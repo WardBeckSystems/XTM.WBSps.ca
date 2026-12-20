@@ -15,6 +15,7 @@
  */
 import { renderDotMatrix, DM_TALL, DM_R } from './dot-matrix';
 import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
+import { DOMAIN_SHAPES } from '../../../core/domains';
 
 /**
  * The cache of drawn screens (user, 2026-12-11: "render one, copy it paste it"). The same name on the same screen is
@@ -75,12 +76,30 @@ const GAP = 3; // the blank characters between the end of a scrolling name and i
 /** Escapes text for HTML (HyperText Markup Language). Why: names come from the user and the network. */
 const escapeText = (value: string) => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
-/** The colour of a dot screen. Why: each colour has a meaning (red = name, green = live, yellow = user label or fault). */
-export type DotColour = 'red' | 'green' | 'blue' | 'yellow' | 'black';
+/**
+ * The colour of a dot screen. Why: each colour has a meaning (red = name, green = live, yellow = user label or fault).
+ * `domain:<NAME>` lights the dots in the colour of a domain (src/core/domains.ts: CONSOLE, MONITORING …), the colour of
+ * a bucket (user, 2026-12-20: "a group that is on screen should be colour coded for what monitor bucket it is in", "Its
+ * bucket's domain colour").
+ */
+export type DotColour = 'red' | 'green' | 'blue' | 'yellow' | 'black' | `domain:${string}`;
 /** Where a short name is on its screen: from the left, or at the right (the second screen of a pair). */
 export type DotAlign = 'left' | 'right';
 /** The lit and unlit dot colours of each DotColour. */
-const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DOT_MATRIX_BLUE, DOT_MATRIX_BLUE_OFF], yellow: [DM_YELLOW, DOT_MATRIX_YELLOW_OFF], black: [DOT_MATRIX_BLACK, DOT_MATRIX_BLACK_OFF] };
+const INK: Record<'red' | 'green' | 'blue' | 'yellow' | 'black', [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DOT_MATRIX_BLUE, DOT_MATRIX_BLUE_OFF], yellow: [DM_YELLOW, DOT_MATRIX_YELLOW_OFF], black: [DOT_MATRIX_BLACK, DOT_MATRIX_BLACK_OFF] };
+
+/**
+ * Gives the lit and unlit dots of `colour`: a named ink, or a domain's colour lit and the same colour faint unlit.
+ * Why: user, 2026-12-20: a bank on screen lights "Its bucket's domain colour"; a name that is no domain is red, as a name.
+ */
+export function inkOf(colour: DotColour): [string, string] {
+  if (!colour.startsWith('domain:')) return INK[colour as keyof typeof INK];
+  const shape = DOMAIN_SHAPES[colour.slice('domain:'.length).toUpperCase()];
+  if (!shape) return INK.red;
+  const hexadecimalColour = shape[2];
+  const [red, green, blue] = [1, 3, 5].map((start) => parseInt(hexadecimalColour.slice(start, start + 2), 16));
+  return [hexadecimalColour, `rgba(${red}, ${green}, ${blue}, 0.09)`];
+}
 
 /**
  * The short forms of key labels. The dot matrix always has a fixed width (user, 2026-12-06: "the dot matrix is a
@@ -162,7 +181,7 @@ let noTapWords = '';
 export function setNoTapWords(words: string): void { noTapWords = words; }
 
 export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour = 'red', align: DotAlign = 'left'): string {
-  const [on, off] = INK[colour];
+  const [on, off] = inkOf(colour);
   const trimmed = text.replace(/\s+/g, ' ').trim();
   // NO TAP alone scrolls on into the way to the download: the screen is that link (no-tap.ts)
   const shownText = noTapWords && /^no tap$/i.test(trimmed) ? `${trimmed} - ${noTapWords}` : trimmed;
@@ -190,7 +209,7 @@ export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour =
 
 /** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII (American Standard Code for Information Interchange) art (the ART of the M5040G, ANC.WBSps.ca). */
 export function dotRow(text: string, columns = 16, colour: DotColour = 'red'): string {
-  const [on, off] = INK[colour];
+  const [on, off] = inkOf(colour);
   const width = columns * PITCH - 1.2 + 1.6;
   return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeText(text)}"><span class="dm-sr">${escapeText(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(columns, off)}</svg></span>`;
 }

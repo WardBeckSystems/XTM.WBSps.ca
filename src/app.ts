@@ -384,6 +384,8 @@ export async function initApp(): Promise<void> {
   mountLazy(nmosexplorerStageEl, () => import('../NMOS-Explorer.WBSps.ca/web'), (m, el) => new m.NmosExplorerView(el).build());
   // SIGNAL MAP (MOIP, XTM #107): the map of /api/graph
   mountLazy(document.getElementById('signalmapStage'), () => import('./views/graph-view'), (m, el) => new m.GraphView(el).build());
+  // `CH PATH` (CONSOLE): one channel's whole signal path from the Tap's session descriptions, opened from the M526 glass
+  mountLazy(document.getElementById('channelPathStage'), () => import('./views/channel-path-view'), (pathModule, stage) => new pathModule.ChannelPathView(stage).build());
   // WEB RTC (MOIP, XTM #91): from the WebRTC.WBSps.ca clone when this build has it (the switcher drops its key if not)
   const webrtc = Object.values(import.meta.glob<{ WebRtcView: new (el: HTMLElement) => { build(): unknown } }>('../WebRTC.WBSps.ca/web/index.ts'))[0];
   if (webrtc) mountLazy(document.getElementById('webrtcStage'), webrtc, (m, el) => new m.WebRtcView(el).build());

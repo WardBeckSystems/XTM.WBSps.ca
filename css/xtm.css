@@ -43,6 +43,7 @@
 @import "./components/timing.css";
 @import "./components/discovery.css";
 @import "./components/signal-map.css";
+@import "./components/channel-path.css";
 @import "./components/schematic.css";
 @import "../Monitor.WBSps.ca/web/monitor.css";
 @import "./components/masking-tape.css";

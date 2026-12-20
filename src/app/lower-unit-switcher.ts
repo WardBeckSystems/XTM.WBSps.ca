@@ -85,9 +85,12 @@
  * - timing:     PTP grandmasters and clocks
  * - schematic:  the signal flow as a hand-drawn Ward-Beck schematic (devices, IPs, selectors, levels, VU (Volume Unit) meters)
  * - logging:    telemetry export and the TAP's live log
+ * - channelpath: `CH PATH`, one channel's whole signal path as the real module faces in signal order, hop by hop from
+ *               the SDP (Session Description Protocol) texts of the Tap (src/views/channel-path-view.ts); opened by a channel number on the
+ *               M526 CHANNEL STATUS glass, BACK or Escape goes back to the bucket before it
  */
 
-import { domainSvg } from '../core/domains';
+import { domainSvg, DOMAIN_SHAPES } from '../core/domains';
 import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
@@ -97,7 +100,8 @@ import { isPending, mountNow, warm } from './lazy-mount';
 import { pickList, listing } from '../modules/venue/pick-list';
 import { clockAt, clockListing } from '../../Studio-Clock.WBSps.ca/web/clock-list';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
-import { BANK, BANKS, bankLabel, bankKeyLabel, bankTo } from '../../Channels.WBSps.ca/web/channels';
+import { BANK, BANKS, bankLabel, bankKeyLabel, bankTo, setBanksOnScreen } from '../../Channels.WBSps.ca/web/channels';
+import { PATH_CHANNEL_KEY } from '../views/channel-path';
 import { openDotMenu } from '../views/xtm/lib/dot-select';
 import { measure, mutate } from './frame-batch';
 import { afterPaint } from './after-paint';
@@ -251,7 +255,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -308,6 +312,8 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // MEMBERS (the cup filled): the named console's modules in a Eurorack builder (src/views/members)
   members: { ids: ['membersStage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
+  // `CH PATH`: one channel's signal path (user, 2026-12-20: "clicking a single digit should bring up that channel in a bucket by itself")
+  channelpath: { ids: ['channelPathStage'], display: 'block' },
   reverb: { ids: ['reverbStage'], display: 'block' },
   longdelay: { ids: ['longdelayStage'], display: 'block' },
   cld: { ids: ['cldStage'], display: 'block' },
@@ -454,6 +460,43 @@ const STRIP_ORDER: readonly LowerUnitMode[] = ['consoleeq', 'compressor', 'fader
 /** channels to a bank (Channels.WBSps.ca/web/channels.ts BANK) */
 const BANK_WIDTH = BANK;
 const consoleStage = (view: LowerUnitMode) => document.getElementById(STAGES[view].ids[0]!);
+/**
+ * Gives the domain of a view: the footer group (the bucket) that holds it, INPUTS … LOGIC, or '' for none.
+ * Why: user, 2026-12-20: a bank on screen lights in "Its bucket's domain colour" (src/core/domains.ts).
+ */
+const domainOfView = (view: LowerUnitMode): string => GROUPS.find(([, views]) => views.includes(view))?.[0] ?? '';
+/**
+ * Tells the CHANNELS modules (Channels.WBSps.ca setBanksOnScreen) which banks the buckets on screen show, each with the
+ * domain of its bucket, rack A's first. A bucket shows the banks of its CHANNELS modules on the shown tab (the others
+ * carry .rack-spill, rack-ratio.ts) and the channel of a `CH PATH` (`data-shows-channel`).
+ *
+ * Why: user, 2026-12-20: "a group that is on screen should be colour coded for what monitor bucket it is in", "Its
+ * bucket's domain colour": several buckets showing different banks light them in several colours; the others stay red.
+ */
+function paintBanksOnScreen(): void {
+  const shown = new Map<number, string>();
+  const isOnScreen = (stage: HTMLElement | null): stage is HTMLElement => !!stage && stage.style.display !== 'none' && !stage.classList.contains('xtm-parked');
+  const stages = MODES.map((view) => ({ view, stage: consoleStage(view) }))
+    .filter((pair): pair is { view: LowerUnitMode; stage: HTMLElement } => isOnScreen(pair.stage))
+    .sort((first, second) => (first.stage.dataset.rackSlot || 'Z').localeCompare(second.stage.dataset.rackSlot || 'Z'));
+  for (const { view, stage } of stages) {
+    const domain = domainOfView(view);
+    if (!DOMAIN_SHAPES[domain]) continue;
+    const add = (bank: number) => { if (bank >= 0 && bank < BANKS && !shown.has(bank)) shown.set(bank, domain); };
+    stage.querySelectorAll<HTMLElement>('.mf-banks[data-mf-bank]:not(.rack-spill)').forEach((module) => {
+      for (let offset = 0; offset < +(module.dataset.mfPer || 1); offset++) add(+module.dataset.mfBank! + offset);
+    });
+    stage.querySelectorAll<HTMLElement>('[data-shows-channel]').forEach((element) => add(Math.floor((+element.dataset.showsChannel! - 1) / BANK_WIDTH)));
+  }
+  setBanksOnScreen(shown);
+}
+/** The frame request of the next paintBanksOnScreen (0: none). */
+let banksFrame = 0;
+/**
+ * Paints the banks on screen once in the next frame, after the racks are laid out, for all the requests of this frame.
+ * Why: user, 2026-12-20: "a group that is on screen should be colour coded for what monitor bucket it is in".
+ */
+const banksOnScreenSoon = (): void => { if (!banksFrame) banksFrame = requestAnimationFrame(() => { banksFrame = 0; paintBanksOnScreen(); }); };
 /** the bank on a tab of a CONSOLE view: its first channel's, else its CHANNELS module's (the `CONSOLE EQ`; rack-ratio.ts
  *  writes each module's data-rack-page) */
 const pageBank = (view: LowerUnitMode, page: number): number => {
@@ -511,7 +554,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['OUTPUTS', ['distribution', 'mxl']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
-  ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'members']],
+  // `CH PATH` after FADERS: one channel's whole path (user, 2026-12-20: "so selecting 1. open up the WHOLE signal path based on the SDP")
+  ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'channelpath', 'members']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
   ['SUMMING', ['summing', 'summingfx', 'gca']],
@@ -1738,6 +1782,8 @@ export function initialiseLowerUnitSwitcher(): void {
     }
 
     if (apk || quad || side1) paintSides();
+    // the banks on screen in their buckets' colours (user, 2026-12-20: "colour coded for what monitor bucket it is in")
+    banksOnScreenSoon();
     // Inform layout and canvas elements
     window.dispatchEvent(new Event('resize'));
   };
@@ -2009,6 +2055,31 @@ export function initialiseLowerUnitSwitcher(): void {
     banking = true;
     try { setMode(currentMode, CONSOLE_BANKED.includes(currentMode) ? bankPage(currentMode, bank) : currentPage, CONSOLE_BANKED.includes(currentMode)); } finally { banking = false; }
   });
+
+  // a rack laid out again (its tabs, the shown tab): the banks it shows now (user, 2026-12-20: "a group that is on
+  // screen should be colour coded for what monitor bucket it is in")
+  document.addEventListener('rack-pages', banksOnScreenSoon);
+
+  // `CH PATH` (src/views/channel-path-view.ts): a channel number on the M526 glass opens that channel's whole path in a
+  // bucket by itself (user, 2026-12-20: "clicking a single digit should bring up that channel in a bucket by itself");
+  // BACK on it or Escape gives back the bucket that showed before it
+  let beforePath: [LowerUnitMode, number] = ['faders', 0];
+  window.addEventListener('xtm-channel-path', (pathEvent) => {
+    const channel = Math.round(+((pathEvent as CustomEvent).detail?.channel ?? 0));
+    if (!(channel >= 1)) return;
+    try { localStorage.setItem(PATH_CHANNEL_KEY, String(channel)); } catch { /* private window */ }
+    if (currentMode !== 'channelpath') beforePath = [currentMode, currentPage];
+    setMode('channelpath', 0);
+    window.dispatchEvent(new CustomEvent('xtm-channel-path-for', { detail: { channel } }));
+  });
+  const pathBack = () => { if (currentMode === 'channelpath') setMode(...beforePath); };
+  window.addEventListener('xtm-channel-path-back', pathBack);
+  // (captured, so that an Escape that only shuts an open drop-up does not also go back)
+  document.addEventListener('keydown', (keyEvent) => {
+    if (keyEvent.key !== 'Escape' || currentMode !== 'channelpath' || keyEvent.defaultPrevented || isOpen() || groups.some((group) => group.classList.contains('open'))) return;
+    if ((keyEvent.target as HTMLElement).closest?.('input, textarea, select')) return;
+    pathBack();
+  }, true);
 
   // a CHANNELS module's view keys (Channels.WBSps.ca: `ROUTE` / `EQ` on the FADER ROUTE rack, user 2026-12-10): the rack
   // showing `from` turns to `to` at `page` (in two racks only that rack; else the page)
