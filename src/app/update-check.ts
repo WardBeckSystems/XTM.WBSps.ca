@@ -24,24 +24,24 @@ export function notifyUpdateAvailable(newVersion?: string): void {
 
   document.body.classList.add('has-new-version');
 
-  const btn = document.getElementById('btnOpenSettings');
-  const lbl = document.querySelector('.drawer-gear-label');
+  const button = document.getElementById('btnOpenSettings');
+  const label = document.querySelector('.drawer-gear-label');
   const toggleLeft = document.getElementById('drawerToggleLeft');
 
-  const verLabel = newVersion ? (newVersion.startsWith('v') ? newVersion : `v${newVersion}`) : '';
+  const versionLabel = newVersion ? (newVersion.startsWith('v') ? newVersion : `v${newVersion}`) : '';
 
-  if (btn) {
-    btn.classList.add('has-update');
-    btn.setAttribute('title', `New version available${verLabel ? ' (' + verLabel + ')' : ''}! Click Settings to update`);
+  if (button) {
+    button.classList.add('has-update');
+    button.setAttribute('title', `New version available${versionLabel ? ' (' + versionLabel + ')' : ''}! Click Settings to update`);
   }
 
-  if (lbl) {
-    lbl.classList.add('has-update');
-    if (!lbl.querySelector('.settings-update-dot')) {
+  if (label) {
+    label.classList.add('has-update');
+    if (!label.querySelector('.settings-update-dot')) {
       const dot = document.createElement('span');
       dot.className = 'settings-update-dot';
       dot.title = 'New update available';
-      lbl.appendChild(dot);
+      label.appendChild(dot);
     }
   }
 
@@ -56,7 +56,7 @@ export function notifyUpdateAvailable(newVersion?: string): void {
     banner.id = 'updateAvailableBanner';
     banner.className = 'update-available-banner';
     banner.innerHTML = `
-      <span>⚡ New version available${verLabel ? ' (' + verLabel + ')' : ''}</span>
+      <span>⚡ New version available${versionLabel ? ' (' + versionLabel + ')' : ''}</span>
       <button type="button" id="btnReloadNewVersion">Reload &amp; Update Now</button>
     `;
     drawerGrid.parentElement?.insertBefore(banner, drawerGrid);
@@ -68,7 +68,7 @@ export function notifyUpdateAvailable(newVersion?: string): void {
   // Change the build stamp of the footer, if it is there.
   const stamp = document.querySelector('.build-stamp');
   if (stamp) {
-    stamp.innerHTML = `<span style="color:#f97316;cursor:pointer;font-weight:bold" title="Click to reload with new version">Update: ${verLabel || 'Available'} ⟳</span>`;
+    stamp.innerHTML = `<span style="color:#f97316;cursor:pointer;font-weight:bold" title="Click to reload with new version">Update: ${versionLabel || 'Available'} ⟳</span>`;
     stamp.addEventListener('click', () => window.location.reload());
   }
 }
@@ -76,11 +76,11 @@ export function notifyUpdateAvailable(newVersion?: string): void {
 /**
  * Starts the check: after 3 s, each 60 s, and when the tab becomes visible. It also shows the current version.
  *
- * Why: src/app.ts calls it once. window.testUpdatePulse(ver) shows the notice for a test.
+ * Why: src/app.ts calls it once. window.testUpdatePulse(version) shows the notice for a test.
  */
-export function initUpdateCheck(): void {
+export function initialiseUpdateCheck(): void {
   // A global test function: it shows the orange pulse at any time.
-  (window as any).testUpdatePulse = (ver = '1.0.99') => notifyUpdateAvailable(ver);
+  (window as any).testUpdatePulse = (version = '1.0.99') => notifyUpdateAvailable(version);
 
   async function checkForUpdates() {
     try {
@@ -107,8 +107,8 @@ export function initUpdateCheck(): void {
   // Show the current version in the footer of the drawer.
   const stamp = document.querySelector('.build-stamp');
   if (stamp) {
-    const curVer = __BUILD_STAMP__.startsWith('v') ? __BUILD_STAMP__ : `v${__BUILD_STAMP__}`;
-    stamp.textContent = curVer;
-    stamp.setAttribute('title', `Ward-Beck Systems XTM-4 ${curVer}`);
+    const currentVersion = __BUILD_STAMP__.startsWith('v') ? __BUILD_STAMP__ : `v${__BUILD_STAMP__}`;
+    stamp.textContent = currentVersion;
+    stamp.setAttribute('title', `Ward-Beck Systems XTM-4 ${currentVersion}`);
   }
 }

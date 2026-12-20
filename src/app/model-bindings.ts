@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The connections between the XTM model and the audio engine, the drawer and the front panel: the first sync,
+ * The connections between the XTM (Ward-Beck XTM console) model and the audio engine, the drawer and the front panel: the first sync,
  * model.onChange, the front-panel keys, the INPUT picker and the audio unlock.
  *
  * Why it is a separate file: all of these connect the model to the rest of the page, and src/app.ts starts them in
@@ -15,10 +15,10 @@ import { onTapDownload } from './no-tap';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
 import { getMeterKey } from '../../VU.WBSps.ca/web/settings/meter-style';
-import { nextMxlVariant, nextMxlSweep, nextMxlCosScale } from '../views/xtm/meter/mxl-variants';
+import { nextMxlVariant, nextMxlSweep, nextMxlCosineScale } from '../views/xtm/meter/mxl-variants';
 import { assignInput, inputAssignment, openInputPicker, selectAssignedInput } from './input-assign';
 
-/** Sends the model's reference level, HPF and VU style to the audio engine. Why: the engine starts with the saved settings. */
+/** Sends the model's reference level, HPF (High-Pass Filter) and VU (Volume Unit) style to the audio engine. Why: the engine starts with the saved settings. */
 export function applyInitialAudioState(ctx: AppContext): void {
   const { model, audio } = ctx;
   audio.setReferenceLevel(model.getActiveReferenceLevel(), model.mode === 'D');
@@ -34,19 +34,19 @@ export function applyInitialAudioState(ctx: AppContext): void {
  */
 export function bindModelChange(ctx: AppContext, refs: DrawerControls, sync: AudioSync): void {
   const { model, audio } = ctx;
-  const { chkHpf, chkTerm, selectLampColor, selectDialBg, selectPpmLampColor, selectPpmDialBg, selectMeterStyle } = refs;
+  const { highPassFilterCheckbox, terminationCheckbox, selectLampColor, selectDialBackground, selectPpmLampColor, selectPpmDialBackground, selectMeterStyle } = refs;
 
   model.onChange = (m: any) => {
     const isDigital = (m.mode === 'D');
     audio.setReferenceLevel(m.getActiveReferenceLevel(), isDigital);
     audio.setHighPass(m.hp === 1);
     audio.setVuStyle(m.meterStyle);
-    if (chkHpf) chkHpf.checked = m.hp === 1;
-    if (chkTerm) chkTerm.checked = m.term === 1;
+    if (highPassFilterCheckbox) highPassFilterCheckbox.checked = m.hp === 1;
+    if (terminationCheckbox) terminationCheckbox.checked = m.term === 1;
     if (selectLampColor) selectLampColor.value = m.dialLamp;
-    if (selectDialBg) selectDialBg.value = m.dialBg;
+    if (selectDialBackground) selectDialBackground.value = m.dialBg;
     if (selectPpmLampColor) selectPpmLampColor.value = m.ppmLamp;
-    if (selectPpmDialBg) selectPpmDialBg.value = m.ppmDialBg;
+    if (selectPpmDialBackground) selectPpmDialBackground.value = m.ppmDialBg;
     if (selectMeterStyle) selectMeterStyle.value = m.meterStyle;
 
     sync.syncAudioWithHardwareMode(m);
@@ -56,7 +56,7 @@ export function bindModelChange(ctx: AppContext, refs: DrawerControls, sync: Aud
 
 /**
  * Sets view.onButtonPressed: the action of each front-panel key (MODE, SOURCE, UP, DOWN, INPUT 1-4, the style
- * logo, the MXL captions and the McCurdy range keys). It also connects the INPUT picker.
+ * logo, the MXL (Media eXchange Layer) captions and the McCurdy range keys). It also connects the INPUT picker.
  *
  * Why: the views send key names only. This function gives each name its action.
  */
@@ -69,7 +69,7 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
       // the racks"). The meter's own mode follows the selected INPUT (input-assign.ts).
       nextRack(1);
     } else if (btnName === 'SOURCE') {
-      // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's MTR 1-4). It skips the empty
+      // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's `MTR 1-4`). It skips the empty
       // inputs, and does the same as a press of that INPUT key.
       captureByInputKey(); // a source chosen: the page may ask for it
       const cur = model.power ? model.getSelectedInput() : 0;
@@ -112,7 +112,7 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
           sel.dispatchEvent(new Event('change'));
         }
       } else if (btnName === 'MXL_SWEEP') nextMxlSweep();
-      else nextMxlCosScale();
+      else nextMxlCosineScale();
       ctx.view.isBuilt = false;
       model.notify();
       return;
@@ -182,10 +182,10 @@ export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
   document.addEventListener('pointerdown', unlock, { passive: true });
 }
 
-/** The time (ms) when the INPUT picker opened. Why: the release of that hold must not also select the input. */
+/** The time (milliseconds) when the INPUT picker opened. Why: the release of that hold must not also select the input. */
 let pickerOpenedAt = 0;
 
-/** Opens the INPUT picker on a hold (450 ms) or a right-click of an INPUT 1-4 key. Why: the user selects what the key plays. */
+/** Opens the INPUT picker on a hold (450 milliseconds) or a right-click of an INPUT 1-4 key. Why: the user selects what the key plays. */
 function bindInputPicker(ctx: AppContext, sync: AudioSync): void {
   const { model, view } = ctx;
   const btnOf = (t: EventTarget | null) => (t as Element | null)?.closest?.('[data-btn^="INPUT_"]') as Element | null;

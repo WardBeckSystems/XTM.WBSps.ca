@@ -4,17 +4,17 @@
  * the POD-22; the vertical VUs hard left, the POD-22's 1-2 LED pair beside them and the coffee cup; the loudness scope
  * over the rest.
  *
- * Why: side by side, the VUs left the scope 80 px (user, 2026-12-14: "when the site is super tall the module aluminum
+ * Why: side by side, the VUs left the scope 80 pixels (user, 2026-12-14: "when the site is super tall the module aluminum
  * extrusion go away and things get tight, the meters go sticky west", "3 rows, meters and pod 22 / vertical vu and
  * coffee cup, loudness at the bottom when very skinny vertical").
  * Used by: src/app.ts, after the rack switcher. Style: css/layout/skinny.css.
  */
 
-/** Skinny: at most 700 px wide and at least half as tall again as it is wide. */
+/** Skinny: at most 700 pixels wide and at least half as tall again as it is wide. */
 const SKINNY = '(max-width: 700px) and (max-aspect-ratio: 2/3)';
 
 /** Starts the watch on the window's shape and on the loudness view. Why: the 1-2 pair and the cup move only while both hold. */
-export function initSkinny(): void {
+export function initialiseSkinny(): void {
   const root = document.documentElement;
   const stage = document.getElementById('dbfsStage');
   const pod = document.getElementById('pod22Wrap');

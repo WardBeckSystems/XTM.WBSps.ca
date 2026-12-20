@@ -2,7 +2,7 @@
 /**
  * M499 FOOTER BUCKETS: a wink key for each of the footer's buckets (INPUTS … DOCUMENTATION), lit while the bucket shows on
  * the footer; a click winks it off and the bucket leaves the footer, a click again brings it back (user, 2026-12-19: "the
- * module next to the meter config should have click wink button m499 to enable buckets and disable them on the footer").
+ * module next to the meter `config` should have click wink button m499 to enable buckets and disable them on the footer").
  *
  * - For a member only: the module and the hiding both need the cup filled (user, 2026-12-19: "this is then enabled only
  *   by filling the cup"; body.xtm-member, views/donate-cup.ts). Muggle mode shows every bucket again; the picks are kept.
@@ -27,7 +27,7 @@ function hidden(): Set<string> {
 export function applyFooterBuckets(): void {
   let st = document.getElementById('xtm-footer-buckets') as HTMLStyleElement | null;
   if (!st) { st = Object.assign(document.createElement('style'), { id: 'xtm-footer-buckets' }); document.head.append(st); }
-  st.textContent = [...hidden()].map((g) => `body.xtm-member #footerViewMenu .fv-group[data-group="${CSS.escape(g)}"]`).join(',\n') +
+  st.textContent = [...hidden()].map((group) => `body.xtm-member #footerViewMenu .fv-group[data-group="${CSS.escape(group)}"]`).join(',\n') +
     (hidden().size ? ' { display: none !important; }' : '');
   // the footer fits its rows again (lower-unit-switcher's fit listens to the window's size)
   dispatchEvent(new Event('resize'));
@@ -35,9 +35,9 @@ export function applyFooterBuckets(): void {
 
 /** Shows or hides buckets on the footer. */
 function set(groups: string | string[], on: boolean): void {
-  const h = hidden();
-  for (const group of [groups].flat()) { if (on) h.delete(group); else h.add(group); }
-  try { localStorage.setItem(KEY, JSON.stringify([...h])); } catch { /* storage blocked: for this page only */ }
+  const hiddenGroups = hidden();
+  for (const group of [groups].flat()) { if (on) hiddenGroups.delete(group); else hiddenGroups.add(group); }
+  try { localStorage.setItem(KEY, JSON.stringify([...hiddenGroups])); } catch { /* storage blocked: for this page only */ }
   applyFooterBuckets();
 }
 
@@ -48,15 +48,15 @@ export function footerBucketsFace(body: HTMLElement): boolean {
   const grid = document.createElement('div');
   grid.className = 'fb-grid';
   const off = hidden();
-  grid.innerHTML = groups.map((g) => `<span class="mf-silk">${g}</span><button type="button" class="mf-wink mf-wink-green${off.has(g) ? '' : ' lit'}" data-fb="${g}" aria-pressed="${!off.has(g)}" title="${g} on the footer: lit = shown"><span class="mf-lens"></span></button>`).join('');
-  grid.addEventListener('click', (e) => {
-    const k = (e.target as Element).closest<HTMLElement>('[data-fb]');
-    if (!k) return;
-    const on = !k.classList.contains('lit');
-    k.classList.toggle('lit', on);
-    k.setAttribute('aria-pressed', String(on));
-    k.classList.remove('mf-wink-now'); void k.offsetWidth; k.classList.add('mf-wink-now');
-    set(k.dataset.fb!, on);
+  grid.innerHTML = groups.map((group) => `<span class="mf-silk">${group}</span><button type="button" class="mf-wink mf-wink-green${off.has(group) ? '' : ' lit'}" data-fb="${group}" aria-pressed="${!off.has(group)}" title="${group} on the footer: lit = shown"><span class="mf-lens"></span></button>`).join('');
+  grid.addEventListener('click', (clickEvent) => {
+    const key = (clickEvent.target as Element).closest<HTMLElement>('[data-fb]');
+    if (!key) return;
+    const on = !key.classList.contains('lit');
+    key.classList.toggle('lit', on);
+    key.setAttribute('aria-pressed', String(on));
+    key.classList.remove('mf-wink-now'); void key.offsetWidth; key.classList.add('mf-wink-now');
+    set(key.dataset.fb!, on);
   });
   body.append(grid);
   body.insertAdjacentHTML('beforeend', '<p class="set-says">Lit = on the footer. The side menus keep every bucket.</p>');
@@ -70,13 +70,13 @@ export function footerBucketsFace(body: HTMLElement): boolean {
     const name = consoleName();
     if (!name) { says.textContent = 'NO CONSOLE YET: fill the cup and name one first'; return; }
     save.disabled = true; says.textContent = 'SAVING…';
-    const err = await saveConsole(name);
+    const failure = await saveConsole(name);
     save.disabled = false;
-    says.textContent = err ? `NOT SAVED: ${err}` : `SAVED TO ${name.toUpperCase()}`;
+    says.textContent = failure ? `NOT SAVED: ${failure}` : `SAVED TO ${name.toUpperCase()}`;
   });
   // ALL / NONE (user, 2026-12-19: "All / None need toggle keys"): every bucket on, or every bucket off
   const all = (on: boolean) => {
-    grid.querySelectorAll<HTMLElement>('[data-fb]').forEach((k) => { k.classList.toggle('lit', on); k.setAttribute('aria-pressed', String(on)); });
+    grid.querySelectorAll<HTMLElement>('[data-fb]').forEach((key) => { key.classList.toggle('lit', on); key.setAttribute('aria-pressed', String(on)); });
     set(groups, on);
   };
   const allKey = Object.assign(document.createElement('button'), { type: 'button', className: 'wbs-key', textContent: 'ALL', title: 'Every bucket on the footer' });

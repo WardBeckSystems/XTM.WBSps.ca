@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The input-device selector of the settings drawer: the source badge, the scan of the device list and the
- * connection of the selected device (sound card, Linux host, XMXL flow, NMOS node).
+ * connection of the selected device (sound card, Linux host, XMXL (cross-machine Media eXchange Layer) flow, NMOS (Networked Media Open Specifications) node).
  *
  * Why it is a separate file: the device list and its selection share one state (the Linux host, the stream). The
  * microphone watchdog is in mic-watchdog.ts. Used by: src/app.ts.
@@ -18,7 +18,7 @@ import {
   connectXmxlStream,
   type XmxlInstance,
 } from '../audio/engine/sources/xmxl-discovery';
-import { micWatchdog } from './mic-watchdog';
+import { microphoneWatchdog } from './mic-watchdog';
 import { tapAt } from '../core/tap-base';
 import { dotName } from '../views/xtm/lib/dot-name';
 import { startTone } from './input-assign';
@@ -26,7 +26,7 @@ import { isPopOut } from '../audio/engine/sources/system-audio';
 
 /** True when the last probe found the Linux host (the TAP on port 8467). */
 let linuxHostAvailable = false;
-/** The SSE stream of the Linux host, or null. */
+/** The SSE (Server-Sent Events) stream of the Linux host, or null. */
 let linuxHostSse: EventSource | null = null;
 /** The function that stops the XMXL level stream, or null. */
 let xmxlDisconnect: (() => void) | null = null;
@@ -179,7 +179,7 @@ export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls, sync: 
     else if (status.type !== 'error' && status.label) audio.meterLabel = status.label;
     // No source: the meters stay at rest, and the screen says why, with a key that starts the tone (#162). A pop-out
     // shows one module and follows the main window, so it says nothing. The share window that opens at the same press
-    // as a refused microphone does not change MIC BLOCKED.
+    // as a refused microphone does not change `MIC BLOCKED`.
     if (status.type === 'error' && audio.sourceType === 'none' && !audio.mxlFeed && !isPopOut()) {
       if (status.denied || model.mode !== 'A' || !model.noInput) model.noInput = status.denied ? 'MIC BLOCKED' : 'NO INPUT';
       void import('../views/no-input').then((m) => m.showNoInput(ctx, { dotName, startTone: () => startTone(ctx, sync) }));
@@ -244,19 +244,19 @@ export async function initDeviceScan(ctx: AppContext, refs: DrawerControls): Pro
  */
 export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: AudioSync): void {
   const { model, audio } = ctx;
-  const { selectDevice, drawerSourceBadge, btnBridgeOsAudio, selectSysAudioMode } = refs;
+  const { selectDevice, drawerSourceBadge, bridgeOsAudioButton, selectSystemAudioMode } = refs;
 
-  if (selectSysAudioMode) {
+  if (selectSystemAudioMode) {
     // Default: Auto / OS audio (user, 2026-12-06: "default"). It has no banner and no tab to share.
     const saved = localStorage.getItem('xtm.sysaudio.surface') || 'loopback';
-    selectSysAudioMode.value = saved;
-    selectSysAudioMode.addEventListener('change', (e: any) => {
+    selectSystemAudioMode.value = saved;
+    selectSystemAudioMode.addEventListener('change', (e: any) => {
       localStorage.setItem('xtm.sysaudio.surface', e.target.value);
     });
   }
 
-  if (btnBridgeOsAudio) {
-    btnBridgeOsAudio.addEventListener('click', async () => {
+  if (bridgeOsAudioButton) {
+    bridgeOsAudioButton.addEventListener('click', async () => {
       const hasHost = await probeLinuxHost();
       if (hasHost && selectDevice) {
         selectDevice.value = '__WBS_LINUX_HOST__';
@@ -285,7 +285,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
 
   if (!selectDevice) return;
 
-  // A click on an MXL flow (the Data Stream view) puts that flow on the meters.
+  // A click on an MXL (Media eXchange Layer) flow (the Data Stream view) puts that flow on the meters.
   window.addEventListener('xtm:meter-flow', (e: Event) => {
     const { port, flowId } = (e as CustomEvent).detail || {};
     if (!port || !flowId) return;
@@ -433,7 +433,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       // permission). The watchdog selects the device again when the browser allows it (user, 2026-12-06: "dont fail",
       // "watchdog this", "if there.... watch it").
       if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') {
-        micWatchdog(selectedId ?? '', selectDevice);
+        microphoneWatchdog(selectedId ?? '', selectDevice);
         if (linuxHostAvailable || await probeLinuxHost()) {
           selectDevice.value = '__WBS_LINUX_HOST__';
           selectDevice.dispatchEvent(new Event('change'));

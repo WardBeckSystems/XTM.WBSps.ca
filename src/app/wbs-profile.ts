@@ -28,7 +28,7 @@ export function restoreSavedConfig(ctx: AppContext): void {
 export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
   const { model, audio, podView, dbfsView } = ctx;
 
-  // Export a .WBS file (JSON).
+  // Export a .WBS file (JSON (JavaScript Object Notation)).
   const btnExportWbs = document.getElementById('btnExportWbs');
   if (btnExportWbs && dbfsView) {
     btnExportWbs.addEventListener('click', async () => {
@@ -37,7 +37,7 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
     });
   }
 
-  // Import a .WBS file (JSON, or the older YAML).
+  // Import a .WBS file (JSON, or the older YAML (YAML Ain't Markup Language)).
   const btnImportWbs = document.getElementById('btnImportWbs');
   const inputImportWbs = document.getElementById('inputImportWbs') as HTMLInputElement | null;
   if (btnImportWbs && inputImportWbs && dbfsView) {
@@ -75,12 +75,12 @@ export function initAutoSave(ctx: AppContext, refs: DrawerControls): void {
   const chkExtendedLed22 = document.getElementById('chkExtendedLed22');
   const selectVuBallistics = document.getElementById('selectVuBallistics');
   const selectScopeLogWarp = document.getElementById('selectScopeLogWarp');
-  const { inputGainSlider, monitorVolSlider, chkMonitor, chkPodHold, selectPodDecay, selectPpmBallistics } = refs;
+  const { inputGainSlider, monitorVolumeSlider, monitorCheckbox, podHoldCheckbox, selectPodDecay, selectPpmBallistics } = refs;
 
-  [inputGainSlider, monitorVolSlider, selectPeakSens].forEach(ctrl => {
+  [inputGainSlider, monitorVolumeSlider, selectPeakSens].forEach(ctrl => {
     ctrl?.addEventListener('change', autoSave);
   });
-  [chkMonitor, chkExtendedLed22, chkPodHold, selectPodDecay, selectPpmBallistics, selectVuBallistics, selectScopeLogWarp].forEach(ctrl => {
+  [monitorCheckbox, chkExtendedLed22, podHoldCheckbox, selectPodDecay, selectPpmBallistics, selectVuBallistics, selectScopeLogWarp].forEach(ctrl => {
     ctrl?.addEventListener('change', autoSave);
   });
 }

@@ -16,7 +16,7 @@
  * Used by: views/xtm/shell/center-console.ts, views/xtm-view.ts.
  */
 import { inputCaption } from '../../../../app/input-assign';
-import { MC_WIN } from '../../layout/mccurdy-layout';
+import { MCCURDY_WINDOW } from '../../layout/mccurdy-layout';
 
 /** Gives the outline of a fluted barrel (count flutes of fluteDepth on radius baseR), centred on 0, 0. */
 function buildFlutedPath(baseRadius: number, fluteDepth: number, count: number): string {
@@ -35,7 +35,7 @@ function buildFlutedPath(baseRadius: number, fluteDepth: number, count: number):
 /** Gives the SVG (Scalable Vector Graphics) of the McCurdyRadio.com centre (the ATS-100 cream console). Why: the theme-mccurdy centre. */
 export function renderMcCurdyComCenter(): string {
   const font = `font-family="Helvetica, Arial, sans-serif" font-weight="700"`;
-  const window = MC_WIN;
+  const window = MCCURDY_WINDOW;
 
   return `<g class="mc-com-only">
       <defs>
@@ -50,10 +50,10 @@ export function renderMcCurdyComCenter(): string {
       <!-- RANGE section: rounded border around the LED window and UP/DOWN buttons -->
       <rect class="mc-range-box" x="1494" y="66" width="212" height="200" rx="14" fill="#e9e5da" stroke="#232325" stroke-width="3"/>
       <!-- RANGE LED window -->
-      <rect x="${window.x - 4}" y="${window.y - 4}" width="${window.w + 8}" height="${window.h + 8}" rx="3" fill="#1b1c1e"/>
-      <rect x="${window.x}" y="${window.y}" width="${window.w}" height="${window.h}" rx="2" fill="url(#mc_led)"/>
+      <rect x="${window.left - 4}" y="${window.top - 4}" width="${window.width + 8}" height="${window.height + 8}" rx="3" fill="#1b1c1e"/>
+      <rect x="${window.left}" y="${window.top}" width="${window.width}" height="${window.height}" rx="2" fill="url(#mc_led)"/>
       <g id="xmc_digits" filter="url(#mc_redglow)"></g>
-      <text class="mc-range-text" x="1600" y="${window.y + window.h + 22}" text-anchor="middle" ${font} font-size="17" letter-spacing="0.6" fill="#232325">RANGE</text>
+      <text class="mc-range-text" x="1600" y="${window.top + window.height + 22}" text-anchor="middle" ${font} font-size="17" letter-spacing="0.6" fill="#232325">RANGE</text>
       <!-- UP / DOWN arrows either side of the moved buttons -->
       <path class="mc-range-arrow" d="M1522 248 V214 M1514 224 L1522 212 L1530 224" stroke="#232325" stroke-width="3" fill="none"/>
       <path class="mc-range-arrow" d="M1678 212 V246 M1670 236 L1678 248 L1686 236" stroke="#232325" stroke-width="3" fill="none"/>

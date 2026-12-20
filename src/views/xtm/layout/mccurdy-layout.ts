@@ -8,7 +8,7 @@
  */
 
 /** The 2-digit red 7-segment RANGE window. Why: range.ts draws it and center.ts leaves space for it. */
-export const MC_WIN = { x: 1540, y: 80, w: 120, h: 56 };
+export const MCCURDY_WINDOW = { left: 1540, top: 80, width: 120, height: 56 };
 
 /** The thickness of the black stepped bezel around each meter window. Why: panel.ts cuts the windows with it. */
 export const MC_BEZEL = { bx: 22, by: 18 } as const;

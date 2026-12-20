@@ -24,7 +24,7 @@
  * either).
  * Used by: views/xtm-view.ts.
  */
-import { VW, VH, MX, MW, MH, MYc } from '../layout/wbs-layout';
+import { VIEW_WIDTH, VIEW_HEIGHT, MX, MW, MH, MYc } from '../layout/wbs-layout';
 import { mxlSquareGeom } from '../meter/mxl-square';
 
 /** The window a needle is seen through, in panel units; `round` for a round dial. */
@@ -142,7 +142,7 @@ export class NeedleLayer {
     layer.setAttribute('aria-hidden', 'true');
     const top = document.createElementNS(SVG_NAMESPACE, 'svg') as SVGSVGElement;
     top.setAttribute('class', 'xtm-ndl-top');
-    top.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
+    top.setAttribute('viewBox', `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`);
     top.setAttribute('aria-hidden', 'true');
 
     for (let meterIndex = 0; meterIndex < 4; meterIndex++) {
@@ -208,7 +208,7 @@ export class NeedleLayer {
     const clip = document.createElement('div');
     clip.className = `xtm-ndl-clip${className ? ` ${className}` : ''}`;
     const radius = meterWindow.round ? ';border-radius:50%' : '';
-    clip.style.cssText = `left:${pc(windowLeft, VW)};top:${pc(wy, VH)};width:${pc(windowWidth, VW)};height:${pc(windowHeight, VH)}${radius}`;
+    clip.style.cssText = `left:${pc(windowLeft, VIEW_WIDTH)};top:${pc(wy, VIEW_HEIGHT)};width:${pc(windowWidth, VIEW_WIDTH)};height:${pc(windowHeight, VIEW_HEIGHT)}${radius}`;
     // The needle's own box (its drawn units) and where it lies on the panel: its pivot on the movement's pivot.
     const boxLeft = pivotLeft - BOX_HALF_WIDTH, boxTop = pivotTop - BOX_UP, boxWidth = 2 * BOX_HALF_WIDTH, boxHeight = BOX_UP + BOX_DOWN;
     const moved = move(pivotLeft, pivotTop);

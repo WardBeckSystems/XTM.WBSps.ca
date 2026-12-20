@@ -7,8 +7,8 @@
  * Used by: views/xtm-view.ts.
  */
 import type { XtmModel } from '../../../../models/xtm-model';
-import { MC_WIN } from '../../layout/mccurdy-layout';
-import { renderSevenSeg } from '../../lib/seven-seg';
+import { MCCURDY_WINDOW } from '../../layout/mccurdy-layout';
+import { renderSevenSegment } from '../../lib/seven-seg';
 
 /**
  * Gives the 2 characters of the RANGE window: blank when off, "--" when no value, "-1" to "-19" for negative values,
@@ -34,7 +34,7 @@ export function mcRangeText(model: XtmModel): string {
   return String(magnitude).padStart(2, '0');
 }
 
-/** Gives the digits of the RANGE window (2 red 7-segment digits). Why: the view draws them in MC_WIN. */
+/** Gives the digits of the RANGE window (2 red 7-segment digits). Why: the view draws them in MCCURDY_WINDOW. */
 export function renderMcRangeDigits(text: string): string {
-  return renderSevenSeg(text, MC_WIN);
+  return renderSevenSegment(text, MCCURDY_WINDOW);
 }

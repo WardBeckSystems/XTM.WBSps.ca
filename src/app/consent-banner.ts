@@ -22,12 +22,12 @@ import { keepAboveFooter } from './banner-place';
  * Why: the first gesture on the page can open the browser's share window, which takes the release of the press, and
  * the answer is lost (#152). The listeners of the first gesture ignore the question and wait for the next gesture.
  */
-export function onConsentBanner(e: Event): boolean {
-  return e.target instanceof Element && !!e.target.closest('#wbsConsentBanner, .wbs-install, .wbs-install-card');
+export function onConsentBanner(clickEvent: Event): boolean {
+  return clickEvent.target instanceof Element && !!clickEvent.target.closest('#wbsConsentBanner, .wbs-install, .wbs-install-card');
 }
 
 /** The context to save with, once the app starts. */
-let appCtx: AppContext | null = null;
+let appContext: AppContext | null = null;
 /** The listeners of a change of the consent (the key under the cup shows or hides its line). */
 const consentListeners = new Set<() => void>();
 /** True while nobody chose: the key under the cup offers ALLOW MEMORY. */
@@ -35,13 +35,13 @@ export const memoryUnasked = (): boolean => configManager.getConsent() === 'prom
 /** Allows the memory and saves the settings now. Why: the line in the card under the cup. */
 export function allowMemory(): void {
   configManager.setConsent('allowed');
-  if (appCtx) saveAppConfig(appCtx);
-  consentListeners.forEach((fn) => fn());
+  if (appContext) saveAppConfig(appContext);
+  consentListeners.forEach((listener) => listener());
 }
 /** Calls `fn` when the consent changes. Gives the stop. */
-export function onConsent(fn: () => void): () => void {
-  consentListeners.add(fn);
-  return () => consentListeners.delete(fn);
+export function onConsent(listener: () => void): () => void {
+  consentListeners.add(listener);
+  return () => consentListeners.delete(listener);
 }
 
 /**
@@ -50,12 +50,12 @@ export function onConsent(fn: () => void): () => void {
  * Why: the page keeps settings in the browser's storage only when the user allows it. The banner shows until the
  * user selects one.
  */
-export function initConsentBanner(ctx: AppContext): void {
-  appCtx = ctx;
+export function initialiseConsentBanner(context: AppContext): void {
+  appContext = context;
   const consentBanner = document.getElementById('wbsConsentBanner');
-  const btnConsentAllow = document.getElementById('btnConsentAllow');
-  const btnConsentSession = document.getElementById('btnConsentSession');
-  const btnResetConsent = document.getElementById('btnResetConsent');
+  const consentAllowButton = document.getElementById('btnConsentAllow');
+  const consentSessionButton = document.getElementById('btnConsentSession');
+  const resetConsentButton = document.getElementById('btnResetConsent');
   const consentStatusText = document.getElementById('consentStatusText');
 
   // above the footer keys (#152), the lowest of the banners
@@ -76,26 +76,26 @@ export function initConsentBanner(ctx: AppContext): void {
       }
     }
     if (consentBanner) consentBanner.style.display = 'none'; // asked in the card under the cup, not on arrival
-    consentListeners.forEach((fn) => fn());
+    consentListeners.forEach((listener) => listener());
   }
 
-  if (btnConsentAllow) {
-    btnConsentAllow.addEventListener('click', () => {
+  if (consentAllowButton) {
+    consentAllowButton.addEventListener('click', () => {
       configManager.setConsent('allowed');
       updateConsentUi();
-      saveAppConfig(ctx);
+      saveAppConfig(context);
     });
   }
 
-  if (btnConsentSession) {
-    btnConsentSession.addEventListener('click', () => {
+  if (consentSessionButton) {
+    consentSessionButton.addEventListener('click', () => {
       configManager.setConsent('session_only');
       updateConsentUi();
     });
   }
 
-  if (btnResetConsent) {
-    btnResetConsent.addEventListener('click', () => {
+  if (resetConsentButton) {
+    resetConsentButton.addEventListener('click', () => {
       configManager.resetConsent();
       updateConsentUi();
     });

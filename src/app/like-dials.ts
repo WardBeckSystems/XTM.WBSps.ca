@@ -1,10 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * Like.audio's four mini needle meters beside the POD-22 bars: LVU · LPPM on the left, RVU · RPPM on the right (user,
- * 2026-12-19: "IN LIKE.AUDIO MODE i would like two mini VU meters in the top right one for right vu and one for right
+ * 2026-12-19: "IN LIKE.AUDIO MODE i would like two mini VU (Volume Unit) meters in the top right one for right vu and one for right
  * ppm then on the left the same", "LVU LPPM  RVU RPPM").
  *
- * Why copies: they are the XTM's own four dials (meter-shell.ts, xtm_meter_group_0…3: L VU, L PPM, R VU, R PPM), drawn
+ * Why copies: they are the XTM (Ward-Beck XTM console)'s own four dials (meter-shell.ts, xtm_meter_group_0…3: L VU, L PPM (Peak Programme Meter), R VU, R PPM), drawn
  * once in the meter bridge and shown here through <use>. The bridge stays drawn (Like.audio only makes it see-through,
  * apk-layout.css), so its needles move and its gradients paint, and every copy follows the theme, the dial and the
  * meter style picked for the big meters: nothing new to draw or keep in step.
@@ -32,22 +32,22 @@ const bars: { meter: Pod22Micro; channel: number; box: HTMLElement }[] = [];
 
 /** Gives one mini dial: a window on meter `id` of the bridge, its face and bezel only. */
 function dial(id: number, name: string): SVGSVGElement {
-  const pad = 6, x = MX[id]! - MW / 2 - pad, y = MYc - MH / 2 - pad;
-  const s = document.createElementNS(SVG, 'svg');
-  s.setAttribute('viewBox', `${x} ${y} ${MW + 2 * pad} ${MH + 2 * pad}`);
-  s.setAttribute('class', 'like-dial');
-  s.setAttribute('role', 'img');
-  s.setAttribute('aria-label', name);
-  const t = document.createElementNS(SVG, 'title');
-  t.textContent = name;
-  const u = document.createElementNS(SVG, 'use');
-  u.setAttribute('href', `#xtm_meter_group_${id}`);
-  s.append(t, u);
-  return s;
+  const pad = 6, left = MX[id]! - MW / 2 - pad, top = MYc - MH / 2 - pad;
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', `${left} ${top} ${MW + 2 * pad} ${MH + 2 * pad}`);
+  svg.setAttribute('class', 'like-dial');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', name);
+  const title = document.createElementNS(SVG, 'title');
+  title.textContent = name;
+  const use = document.createElementNS(SVG, 'use');
+  use.setAttribute('href', `#xtm_meter_group_${id}`);
+  svg.append(title, use);
+  return svg;
 }
 
-/** Puts the two pairs of mini dials beside the POD-22 bars. Why: called once at start; CSS shows them in Like.audio only. */
-export function initLikeDials(): void {
+/** Puts the two pairs of mini dials beside the POD-22 bars. Why: called once at start; CSS (Cascading Style Sheets) shows them in Like.audio only. */
+export function initialiseLikeDials(): void {
   const pod = document.getElementById('pod22Wrap');
   if (!pod?.parentElement || document.querySelector('.like-dials')) return;
   for (const [side, dials, channel, label] of SIDES) {
@@ -68,8 +68,8 @@ export function initLikeDials(): void {
  * Draws the L and R bars with the levels of the 5.1 strip (dBFS, L first). on = false: no signal.
  * Why: the view's frame loop calls it beside Surround51.render; it does nothing while Like.audio is not shown.
  */
-export function renderLikeBars(model: XtmModel, levelsDb: number[], on: boolean): void {
+export function renderLikeBars(model: XtmModel, levelsDecibels: number[], on: boolean): void {
   if (!bars.length || !document.documentElement.classList.contains('xtm-apk-pod-on')) return;
-  const levels: ChannelLevels | null = on ? { peak: levelsDb, rms: levelsDb } : null;
+  const levels: ChannelLevels | null = on ? { peak: levelsDecibels, rms: levelsDecibels } : null;
   for (const bar of bars) if (bar.box.isConnected) bar.meter.render(model, pairFrame(levels, bar.channel, bar.channel));
 }

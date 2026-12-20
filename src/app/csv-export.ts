@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The export section of the settings drawer: the telemetry CSV, the transient-log CSV and the hourly export.
+ * The export section of the settings drawer: the telemetry CSV (Comma-Separated Values), the transient-log CSV and the hourly export.
  *
  * Why it is a separate file: it connects the export keys to the logs. The text is made in csv-format.ts and saved
  * by download-csv.ts. Used by: src/app.ts.
@@ -33,24 +33,24 @@ export function exportTransientCsv(transientLog: any[]): void {
  *
  * Why: src/app.ts calls it once. It gives the recorder to the frame loop, which records each frame.
  */
-export function initCsvExport(): TelemetryRecorder {
-  const btnExportCsvTest = document.getElementById('btnExportCsvTest');
-  const chkAutoExportHourly = document.getElementById('chkAutoExportHourly') as HTMLInputElement | null;
+export function initialiseCsvExport(): TelemetryRecorder {
+  const exportCsvTestButton = document.getElementById('btnExportCsvTest');
+  const autoExportHourlyCheckbox = document.getElementById('chkAutoExportHourly') as HTMLInputElement | null;
   const recorder = createTelemetryRecorder();
   const { telemetryLog, transientLog } = recorder;
 
-  if (btnExportCsvTest) {
-    btnExportCsvTest.addEventListener('click', () => exportTelemetryCsv(telemetryLog));
+  if (exportCsvTestButton) {
+    exportCsvTestButton.addEventListener('click', () => exportTelemetryCsv(telemetryLog));
   }
 
-  const btnExportTransientLog = document.getElementById('btnExportTransientLog');
-  if (btnExportTransientLog) {
-    btnExportTransientLog.addEventListener('click', () => exportTransientCsv(transientLog));
+  const exportTransientLogButton = document.getElementById('btnExportTransientLog');
+  if (exportTransientLogButton) {
+    exportTransientLogButton.addEventListener('click', () => exportTransientCsv(transientLog));
   }
 
-  if (chkAutoExportHourly) {
+  if (autoExportHourlyCheckbox) {
     setInterval(() => {
-      if (chkAutoExportHourly.checked && telemetryLog.length > 0) {
+      if (autoExportHourlyCheckbox.checked && telemetryLog.length > 0) {
         exportTelemetryCsv(telemetryLog);
       }
     }, 3600000); // 1 h

@@ -8,7 +8,7 @@
  * Why: the background and the frames are the skin, not the meters. This file holds them for the shell.
  * Used by: views/xtm/shell/build-shell.ts, views/xtm/shell/defs.ts.
  */
-import { VW, VH } from '../../layout/wbs-layout';
+import { VIEW_WIDTH, VIEW_HEIGHT } from '../../layout/wbs-layout';
 
 /** The gradient of the green panel. Why: the shell `<defs>` holds it for the green parts of the WBS skin. */
 export const GREEN_PANEL_GRADIENT = `<linearGradient id="xgreen_panel" x1="0" y1="0" x2="0" y2="1">
@@ -22,22 +22,22 @@ export const GREEN_PANEL_GRADIENT = `<linearGradient id="xgreen_panel" x1="0" y1
 export function renderWbsCanvas(): string {
   return `
     <!-- Modern Dark Canvas (Ward-Beck.com) -->
-    <rect class="wbs-only wbs-dark-canvas" width="${VW}" height="${VH}" fill="#0f1114"/>
+    <rect class="wbs-only wbs-dark-canvas" width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="#0f1114"/>
 
     <!-- Vintage Ward-Beck M600 Anodized Brushed Aluminum Chassis (Ward-Beck.ca) -->
     <g class="wbs-ca-only" id="wbs-ca-broadcast-chassis">
       <!-- Warm Anodized Aluminum Faceplate Base (MF-6B standard #C6C3B3) -->
-      <rect width="${VW}" height="${VH}" fill="url(#aluPlate)"/>
+      <rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="url(#aluPlate)"/>
 
       <!-- M600 Anodized Extruded Aluminum Top Rail Lip (MF-6B Standard) -->
-      <rect x="0" y="0" width="${VW}" height="18" fill="url(#extrusionBevel)" stroke="#5C5A50" stroke-width="1"/>
-      <line x1="0" y1="18" x2="${VW}" y2="18" stroke="#8C897B" stroke-width="1.2"/>
-      <line x1="0" y1="19.5" x2="${VW}" y2="19.5" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="0.8"/>
+      <rect x="0" y="0" width="${VIEW_WIDTH}" height="18" fill="url(#extrusionBevel)" stroke="#5C5A50" stroke-width="1"/>
+      <line x1="0" y1="18" x2="${VIEW_WIDTH}" y2="18" stroke="#8C897B" stroke-width="1.2"/>
+      <line x1="0" y1="19.5" x2="${VIEW_WIDTH}" y2="19.5" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="0.8"/>
 
       <!-- M600 Anodized Extruded Aluminum Bottom Rail Lip -->
-      <line x1="0" y1="410.5" x2="${VW}" y2="410.5" stroke="#8C897B" stroke-width="1.2"/>
-      <rect x="0" y="412" width="${VW}" height="18" fill="url(#extrusionBevel)" stroke="#5C5A50" stroke-width="1"/>
-      <line x1="0" y1="412" x2="${VW}" y2="412" stroke="#D4D2C5" stroke-width="1.2"/>
+      <line x1="0" y1="410.5" x2="${VIEW_WIDTH}" y2="410.5" stroke="#8C897B" stroke-width="1.2"/>
+      <rect x="0" y="412" width="${VIEW_WIDTH}" height="18" fill="url(#extrusionBevel)" stroke="#5C5A50" stroke-width="1"/>
+      <line x1="0" y1="412" x2="${VIEW_WIDTH}" y2="412" stroke="#D4D2C5" stroke-width="1.2"/>
     </g>`;
 }
 

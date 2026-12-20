@@ -12,14 +12,14 @@
 let deferred: { prompt(): void; userChoice: Promise<{ outcome: string }> } | null = null;
 /** The listeners of a change of the offer (the install key shows or hides). */
 const listeners = new Set<() => void>();
-const tell = (): void => listeners.forEach((fn) => fn());
+const tell = (): void => listeners.forEach((listener) => listener());
 
 const isIos = (): boolean => /iPad|iPhone|iPod/.test(navigator.userAgent);
 const isStandalone = (): boolean => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
 /** Starts to listen for the browser's offer. Why: src/app.ts calls it at start. */
-export function initPwaInstall(): void {
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as unknown as typeof deferred; tell(); });
+export function initialiseProgressiveWebAppInstall(): void {
+  addEventListener('beforeinstallprompt', (promptEvent) => { promptEvent.preventDefault(); deferred = promptEvent as unknown as typeof deferred; tell(); });
   addEventListener('appinstalled', () => { deferred = null; tell(); });
 }
 
@@ -41,9 +41,9 @@ export async function installApp(): Promise<void> {
 }
 
 /** Calls `fn` when the offer comes or goes. Gives the stop. */
-export function onInstallOffer(fn: () => void): () => void {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
+export function onInstallOffer(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 /**
@@ -52,10 +52,10 @@ export function onInstallOffer(fn: () => void): () => void {
  * or bucket installs as an app of its own, and on a phone lands on its home screen (user, 2026-12-19: "each module COULD
  * be an application", "POP OUT AS APP ON PHONE"). Why here: the install offer is this file's.
  */
-export function initPopApp(): void {
-  const q = new URLSearchParams(location.search);
-  if (!q.has('popout') || !q.has('app') || isStandalone()) return;
-  const name = (q.get('name') || 'XTM').toUpperCase();
+export function initialisePopApp(): void {
+  const query = new URLSearchParams(location.search);
+  if (!query.has('popout') || !query.has('app') || isStandalone()) return;
+  const name = (query.get('name') || 'XTM').toUpperCase();
   const card = document.createElement('div');
   card.className = 'wbs-cup-card pop-card pop-app-card';
   card.setAttribute('role', 'dialog');
@@ -69,10 +69,10 @@ export function initPopApp(): void {
   };
   draw();
   const stop = onInstallOffer(() => { if (isStandalone() || (!deferred && !isIos() && card.isConnected && card.dataset.done)) card.remove(); else draw(); });
-  card.addEventListener('click', (e) => {
-    const t = e.target as Element;
-    if (t.closest('[data-shut]')) { card.remove(); stop(); return; }
-    if (t.closest('[data-install]')) void installApp().then(() => { card.dataset.done = '1'; if (!isIos()) { card.remove(); stop(); } });
+  card.addEventListener('click', (clickEvent) => {
+    const target = clickEvent.target as Element;
+    if (target.closest('[data-shut]')) { card.remove(); stop(); return; }
+    if (target.closest('[data-install]')) void installApp().then(() => { card.dataset.done = '1'; if (!isIos()) { card.remove(); stop(); } });
   });
   card.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;';
   const put = () => document.body.append(card);

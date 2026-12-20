@@ -10,9 +10,9 @@
  */
 
 /** The width of the canvas (viewBox). Why: all positions are relative to this width. */
-export const VW = 3200;
+export const VIEW_WIDTH = 3200;
 /** The height of the canvas (viewBox). Why: all positions are relative to this height. */
-export const VH = 430;
+export const VIEW_HEIGHT = 430;
 
 /** The width of a meter window (broadcast aspect ratio, window mask). Why: the faces and the masks use it. */
 export const MW = 580;
@@ -29,7 +29,7 @@ export const PY = 410;
 export const R = 265;
 
 /** The VFD (Vacuum Fluorescent Display) window of the centre console. Why: the VFD and its dot matrix go into this box. */
-export const DISP: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } = {
+export const DISPLAY_WINDOW: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } = {
   x: 1380,
   y: 80,
   w: 440,
@@ -37,7 +37,7 @@ export const DISP: { readonly x: number; readonly y: number; readonly w: number;
 };
 
 /** The X of each button of the centre console (the key order is the draw order). Why: the skins and the runtime find the buttons by name. */
-export const BX: Record<string, number> = {
+export const BUTTON_LEFT: Record<string, number> = {
   MODE: 1385,
   SOURCE: 1499,
   DOWN: 1613,
@@ -45,9 +45,9 @@ export const BX: Record<string, number> = {
 };
 
 /** The width of a centre-console button. */
-export const BW = 94;
+export const BUTTON_WIDTH = 94;
 /** The height of a centre-console button. */
-export const BH = 135;
+export const BUTTON_HEIGHT = 135;
 /** The top Y of the centre-console buttons. */
 export const BY = 224;
 

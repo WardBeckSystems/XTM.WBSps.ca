@@ -7,7 +7,7 @@
  * parts of each skin. The API (Application Programming Interface) card of its keys is in console-api.ts.
  * Used by: views/xtm/shell/build-shell.ts.
  */
-import { DISP, BX, BW } from '../layout/wbs-layout';
+import { DISPLAY_WINDOW, BUTTON_LEFT, BUTTON_WIDTH } from '../layout/wbs-layout';
 import { MC_PHASE_WINDOW } from '../../../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
 import { renderMcCurdyCenter } from '../skins/mccurdy/center';
 import { renderPhaseLedRow } from '../../../../Phase.WBSps.ca/web/skins/wbs/phase-leds';
@@ -44,7 +44,7 @@ const MXL_VFD = 'translate(2008 47) scale(0.68) translate(-1600 -129)';
 const MXL_KEY_LEFT = 3122, MXL_KEY_SCALE = 0.55, MXL_KEY_TOPS = [16, 114, 212, 310];
 /** Gives the transform of key b (index i) in the MXL column. */
 const mxlKey = (keyName: string, keyIndex: number) =>
-  `translate(${MXL_KEY_LEFT} ${MXL_KEY_TOPS[keyIndex]}) scale(${MXL_KEY_SCALE}) translate(${-((BX[keyName] ?? 1385) + BW / 2)} -192)`;
+  `translate(${MXL_KEY_LEFT} ${MXL_KEY_TOPS[keyIndex]}) scale(${MXL_KEY_SCALE}) translate(${-((BUTTON_LEFT[keyName] ?? 1385) + BUTTON_WIDTH / 2)} -192)`;
 /** The MXL plate: x 982 … 2218, with the Lissajous square (1402 … 1798) in its middle. */
 const MXL_PLATE = 'M 994 4 H 2206 A 12 12 0 0 1 2218 16 V 404 A 12 12 0 0 1 2206 416 H 994 A 12 12 0 0 1 982 404 V 16 A 12 12 0 0 1 994 4 Z';
 
@@ -76,7 +76,7 @@ export function renderCenterConsole(on: boolean): string {
 
             <!-- Center VFD Dot-Matrix Display Cutout Window -->
             <g${mxl ? ` transform="${MXL_VFD}"` : ''}>
-            <rect class="wbs-only" x="${DISP.x}" y="${DISP.y}" width="${DISP.w}" height="${DISP.h}" rx="6" fill="#040605" stroke="#052e16" stroke-width="2.5"/>
+            <rect class="wbs-only" x="${DISPLAY_WINDOW.x}" y="${DISPLAY_WINDOW.y}" width="${DISPLAY_WINDOW.w}" height="${DISPLAY_WINDOW.h}" rx="6" fill="#040605" stroke="#052e16" stroke-width="2.5"/>
             <g class="wbs-only" id="xvfd_group" ${on ? 'filter="url(#xglow)"' : ''}></g>
             </g>
           </g>

@@ -25,51 +25,51 @@ import { onShown, shownEvery } from './modules/visible-loop';
 import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
-import { initSettingsDrawer } from './app/settings-drawer';
+import { initialiseSettingsDrawer } from './app/settings-drawer';
 import { initTestimonials } from './app/testimonials';
 import { initRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
-import { initVfdMetric } from './app/vfd-metric';
-import { initLikeDials } from './app/like-dials';
+import { initialiseVfdMetric } from './app/vfd-metric';
+import { initialiseLikeDials } from './app/like-dials';
 import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initPodColors, initRelNeedle } from './app/pod22-options';
-import { initCsvExport } from './app/csv-export';
+import { initialiseCsvExport } from './app/csv-export';
 import { bindRouterMeterInputs, huntInput, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
 import { createAudioSync } from './app/audio-sync';
 import { applyInitialAudioState, bindModelChange, bindFrontPanel, bindAudioUnlock } from './app/model-bindings';
 import { initialiseAudioNotice } from './app/audio-notice';
 import { isPopOut } from './audio/engine/sources/system-audio';
 import { bindAudioCallbacks, initDeviceScan, initDeviceSelector } from './app/device-selector';
-import { initInputMonitor } from './app/input-monitor';
+import { initialiseInputMonitor } from './app/input-monitor';
 import { initMeterStyle, applyModeMeter } from '../VU.WBSps.ca/web/settings/meter-style';
-import { initLampMemory } from './app/lamp-memory';
-import { initNeedleOptions } from './app/needle-options';
-import { initFilterTerm } from './app/filter-term';
+import { initialiseLampMemory } from './app/lamp-memory';
+import { initialiseNeedleOptions } from './app/needle-options';
+import { initialiseFilterTerm } from './app/filter-term';
 import { initPpmStandard } from '../PPM.WBSps.ca/web/settings/ppm-standard';
 import { initScopeOptions } from '../Loudness.WBSps.ca/web/settings/scope-options';
-import { initConsentBanner } from './app/consent-banner';
+import { initialiseConsentBanner } from './app/consent-banner';
 import { restoreSavedConfig, initWbsProfileFiles, initAutoSave } from './app/wbs-profile';
-import { initKeyboardShortcuts } from './app/keyboard-shortcuts';
-import { initUpdateCheck } from './app/update-check';
-import { initGoogleLink } from './app/google-link';
+import { initialiseKeyboardShortcuts } from './app/keyboard-shortcuts';
+import { initialiseUpdateCheck } from './app/update-check';
+import { initialiseGoogleLink } from './app/google-link';
 import { startTapVersionCheck } from './core/tap-version';
 import { registerServiceWorker } from './app/service-worker';
-import { initPwaInstall, initPopApp } from './app/pwa-install';
+import { initialiseProgressiveWebAppInstall, initialisePopApp } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initialiseLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
 import { initLogoLoop } from './app/logo-loop';
-import { initMemberMode } from './app/member-mode';
+import { initialiseMemberMode } from './app/member-mode';
 import { initLedRings } from './app/led-ring';
-import { initSkinny } from './app/skinny';
+import { initialiseSkinny } from './app/skinny';
 import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
-import { initGestureHints } from './app/gesture-hints';
-import { initNoTapLinks } from './app/no-tap';
+import { initialiseGestureHints } from './app/gesture-hints';
+import { initialiseNoTapLinks } from './app/no-tap';
 import { initModulePage } from './modules/module-page';
 import { initModulePop } from './app/module-pop';
 import { initDotSelects } from './views/xtm/lib/dot-select';
-import { initNoSound } from './app/no-sound';
+import { initialiseNoSound } from './app/no-sound';
 import { initSiteUpdate } from './app/site-update';
-import { initRestartPrompt } from './app/version-prompt';
-import { initCupHours } from './app/cup-hours';
+import { initialiseRestartPrompt } from './app/version-prompt';
+import { initialiseCupHours } from './app/cup-hours';
 import { watchBays } from './modules/wbs-module';
 import { startRackReport } from '../NMOS-BCP-008.WBSps.ca/web/rack-report';
 // the HP knob and soft start need the headphones' file only; the MONITOR view loads with its first show (#100)
@@ -81,7 +81,7 @@ import { initMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
 import { initIntercomShows } from './modules/venue/intercom-show';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
-import { initUiScale } from './app/ui-scale';
+import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
 import { tapBase } from './core/tap-base';
 
@@ -94,7 +94,7 @@ export async function initApp(): Promise<void> {
   if (TCR_PAGE) { mountTcrPage(); return; }
   // no page-side tally scan (user, 2026-12-10: "those scan shall be done in the back end … on the rust", "never ever
   // touching the front end until called for", "LAZY FAST LOAD"): the TAP's own tallies only (NMOS-IS-07 rust)
-  initUiScale(); // the chrome in proportion to the window (a huge window, or the browser zoomed out)
+  initialiseUiScale(); // the chrome in proportion to the window (a huge window, or the browser zoomed out)
   const stageEl = document.getElementById('visualizerStage');
   const podStageEl = document.getElementById('pod22Stage');
   const dbfsStageEl = document.getElementById('dbfsStage');
@@ -466,16 +466,16 @@ export async function initApp(): Promise<void> {
   registerXtmFaceApi(model);
   (window as any).xtmCtx = ctx;
 
-  initSettingsDrawer();
-  initNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
+  initialiseSettingsDrawer();
+  initialiseNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
   initTestimonials();
   initRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
 
-  initVfdMetric(ctx);
-  initLikeDials();
+  initialiseVfdMetric(ctx);
+  initialiseLikeDials();
   initPodExtendedRange(ctx);
   initRelNeedle();
-  const recorder = initCsvExport();
+  const recorder = initialiseCsvExport();
 
   const refs = queryDrawerControls();
   applyInitialAudioState(ctx);
@@ -509,46 +509,46 @@ export async function initApp(): Promise<void> {
   await initDeviceScan(ctx, refs);
   initDeviceSelector(ctx, refs, sync);
 
-  initInputMonitor(ctx, refs);
+  initialiseInputMonitor(ctx, refs);
   initMeterStyle(ctx, refs);
-  initLampMemory(ctx, refs);
-  initNeedleOptions(ctx);
-  initFilterTerm(ctx, refs);
+  initialiseLampMemory(ctx, refs);
+  initialiseNeedleOptions(ctx);
+  initialiseFilterTerm(ctx, refs);
   initPodScaleAndHold(ctx, refs);
   initPpmStandard(ctx, refs);
   initPodDecay(ctx, refs);
   initPodColors();
   initScopeOptions(ctx);
 
-  initConsentBanner(ctx);
+  initialiseConsentBanner(ctx);
   restoreSavedConfig(ctx); // after every control is bound, as before
   applyModeMeter(ctx);
   initWbsProfileFiles(ctx, sync);
   initAutoSave(ctx, refs);
 
-  initKeyboardShortcuts(ctx, sync);
-  initUpdateCheck();
-  initGoogleLink(); // the gear: grey = the Google Drive folder is attached, red = not
+  initialiseKeyboardShortcuts(ctx, sync);
+  initialiseUpdateCheck();
+  initialiseGoogleLink(); // the gear: grey = the Google Drive folder is attached, red = not
   startTapVersionCheck(); // this XTM against the build the Tap serves: reload a stale copy, or VERSION (Tap#4)
   registerServiceWorker();
-  initPwaInstall();
-  initPopApp();
+  initialiseProgressiveWebAppInstall();
+  initialisePopApp();
   initTimeModule(ctx);
   initLogoLoop();
-  initMemberMode();
+  initialiseMemberMode();
   initLedRings();
   initialiseLowerUnitSwitcher();
-  initSkinny(); // the three rows of a tall, narrow window
+  initialiseSkinny(); // the three rows of a tall, narrow window
   initRackRatio();
   initRackPan();
   initIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
   initModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
   initModulePage(); // hold any module's model number: its back end, repo, series and consoles
-  initGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
+  initialiseGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();
-  initNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
-  initCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here; Peppermint brings it (cup-hours.ts)
-  void initRestartPrompt(); // after a REFRESH to a new version: RESTART THE TAP (version-prompt.ts)
+  initialiseNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
+  initialiseCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here; Peppermint brings it (cup-hours.ts)
+  void initialiseRestartPrompt(); // after a REFRESH to a new version: RESTART THE TAP (version-prompt.ts)
   initSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initMetersPreview();

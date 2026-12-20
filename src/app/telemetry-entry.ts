@@ -8,9 +8,9 @@
 import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
 
 /**
- * Gives one telemetry record (the time, the levels in dBFS, LUFS, LRA and phase) as text with fixed decimals.
+ * Gives one telemetry record (the time, the levels in dBFS, LUFS (Loudness Units relative to Full Scale), LRA (Loudness Range) and phase) as text with fixed decimals.
  *
- * Why: the CSV export writes these records. Missing values become -60.00 dBFS / LUFS and 0.00 LU; without
+ * Why: the CSV (Comma-Separated Values) export writes these records. Missing values become -60.00 dBFS / LUFS and 0.00 LU; without
  * a measured phase its field is empty.
  */
 export function buildTelemetryEntry(levels: any): any {
@@ -31,27 +31,27 @@ export function buildTelemetryEntry(levels: any): any {
 }
 
 /**
- * Gives one transient record: the time, the levels in dBFS, the jumps in dB and the momentary LUFS.
+ * Gives one transient record: the time, the levels in dBFS, the jumps in decibels and the momentary LUFS.
  *
  * Why: the transient log records each sharp jump or high peak for the transient CSV.
  */
 export function buildTransientEntry(
   levels: any,
-  curA: number,
-  curB: number,
-  curSum: number,
-  curDiff: number,
-  deltaA: number,
-  deltaB: number
+  levelFirstChannel: number,
+  levelSecondChannel: number,
+  levelSum: number,
+  levelDifference: number,
+  jumpFirstChannel: number,
+  jumpSecondChannel: number
 ): any {
   return {
     time: new Date().toISOString(),
-    chA: curA.toFixed(2),
-    chB: curB.toFixed(2),
-    sum: curSum.toFixed(2),
-    diff: curDiff.toFixed(2),
-    deltaA: deltaA.toFixed(2),
-    deltaB: deltaB.toFixed(2),
+    chA: levelFirstChannel.toFixed(2),
+    chB: levelSecondChannel.toFixed(2),
+    sum: levelSum.toFixed(2),
+    diff: levelDifference.toFixed(2),
+    deltaA: jumpFirstChannel.toFixed(2),
+    deltaB: jumpSecondChannel.toFixed(2),
     lufsM: (levels.lufs && isFinite(levels.lufs.m)) ? levels.lufs.m.toFixed(2) : '-60.00'
   };
 }

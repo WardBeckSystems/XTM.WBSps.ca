@@ -6,7 +6,7 @@
  * the view and out of the skin.
  * Used by: views/xtm-view.ts.
  */
-import { BX } from '../layout/wbs-layout';
+import { BUTTON_LEFT } from '../layout/wbs-layout';
 import { BUTTON_PAINT } from '../skins/wbs/buttons';
 
 /** The SVG (Scalable Vector Graphics) elements of one button. Why: paintButtons changes their colours. */
@@ -19,8 +19,8 @@ export interface ButtonElementBundle {
 }
 
 /** Finds the elements of each button (BX) in `container` and puts them in btnEls. Why: the view calls it after each SVG rebuild. */
-export function queryButtonEls(container: HTMLElement, buttonElements: Record<string, ButtonElementBundle>): void {
-  Object.keys(BX).forEach(buttonName => {
+export function queryButtonElements(container: HTMLElement, buttonElements: Record<string, ButtonElementBundle>): void {
+  Object.keys(BUTTON_LEFT).forEach(buttonName => {
     buttonElements[buttonName] = {
       border: container.querySelector<SVGElement>(`#xtm_btn_border_${buttonName}`),
       top: container.querySelector<SVGElement>(`#xtm_btn_top_${buttonName}`),
@@ -33,7 +33,7 @@ export function queryButtonEls(container: HTMLElement, buttonElements: Record<st
 
 /** Paints the `held` button pressed and the other buttons released. Why: the view calls it at each frame. */
 export function paintButtons(buttonElements: Record<string, ButtonElementBundle>, held: string | null): void {
-  Object.keys(BX).forEach(buttonName => {
+  Object.keys(BUTTON_LEFT).forEach(buttonName => {
     const elements = buttonElements[buttonName];
     if (!elements || !elements.top) return;
     const paint = held === buttonName ? BUTTON_PAINT.down : BUTTON_PAINT.up;

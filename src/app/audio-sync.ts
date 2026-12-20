@@ -13,7 +13,7 @@ import { syncAudioCore, type AudioRoutingState } from './audio-sync-core';
 
 /** The sync state and its sync function. Why: the callers share one object, so that they see the same last mode. */
 export interface AudioSync extends AudioRoutingState {
-  syncAudioWithHardwareMode(m: any): Promise<void>;
+  syncAudioWithHardwareMode(model: any): Promise<void>;
 }
 
 export { syncAudioCore } from './audio-sync-core';
@@ -23,8 +23,8 @@ export { syncAudioCore } from './audio-sync-core';
  *
  * Why: src/app.ts makes one at start-up and gives it to each file that changes the input.
  */
-export function createAudioSync(ctx: AppContext, refs: DrawerControls): AudioSync {
-  const { audio } = ctx;
+export function createAudioSync(context: AppContext, controls: DrawerControls): AudioSync {
+  const { audio } = context;
 
   const state: AudioSync = {
     isAudioStarted: false,
@@ -32,12 +32,12 @@ export function createAudioSync(ctx: AppContext, refs: DrawerControls): AudioSyn
     syncAudioWithHardwareMode
   };
 
-  async function syncAudioWithHardwareMode(m: any) {
+  async function syncAudioWithHardwareMode(model: any) {
     const before = state.lastModeKey;
-    await syncAudioCore(audio, m, refs, state);
+    await syncAudioCore(audio, model, controls, state);
     if (state.lastModeKey !== before) {
       // The source is connected again: set the reference level again.
-      audio.setReferenceLevel(m.getActiveReferenceLevel(), m.mode === 'D');
+      audio.setReferenceLevel(model.getActiveReferenceLevel(), model.mode === 'D');
     }
   }
 

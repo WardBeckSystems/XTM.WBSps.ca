@@ -8,7 +8,7 @@
  */
 
 /** The box of the display, in SVG (Scalable Vector Graphics) user units. */
-export interface SegmentWindow { x: number; y: number; w: number; h: number }
+export interface SegmentWindow { left: number; top: number; width: number; height: number }
 
 /** The lit segments (a to g) of each character. '-1', '┫' and '=' are the "-1" in one digit. */
 const SEGMENTS_OF_CHARACTER: Record<string, string> = {
@@ -40,9 +40,9 @@ export function parseTwoDigits(text: string): [string, string] {
 }
 
 /** Gives the SVG of the 2 digits, centred in the box W. Why: off segments show dim red, as on the real display. */
-export function renderSevenSeg(text: string, displayBox: SegmentWindow): string {
+export function renderSevenSegment(text: string, displayBox: SegmentWindow): string {
   const digitWidth = 34, digitHeight = 48, thickness = 6, gap = 14;
-  const firstLeft = displayBox.x + (displayBox.w - (2 * digitWidth + gap)) / 2, firstTop = displayBox.y + (displayBox.h - digitHeight) / 2;
+  const firstLeft = displayBox.left + (displayBox.width - (2 * digitWidth + gap)) / 2, firstTop = displayBox.top + (displayBox.height - digitHeight) / 2;
   const on = '#ff2d1f', off = 'rgba(255,45,31,0.09)';
   let out = '';
   parseTwoDigits(text).forEach((character, digitIndex) => {

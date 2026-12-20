@@ -14,19 +14,19 @@
 export interface McCurdyToggleOptions {
   cx?: number;
   cy?: number;
-  angleDeg?: number;      // -24° = up/left (`MTR`), 0° = centre (CAL), +24° = down/right (MON)
+  angleDegrees?: number;      // -24° = up/left (`MTR`), 0° = centre (CAL), +24° = down/right (MON)
   topLabel?: string;
   midLabel?: string;
   botLabel?: string;
   color?: string;
 }
 
-/** Gives the SVG (Scalable Vector Graphics) of the toggle switch. Why: angleDeg shows the position of the switch. */
+/** Gives the SVG (Scalable Vector Graphics) of the toggle switch. Why: angleDegrees shows the position of the switch. */
 export function renderMcCurdyToggleSwitch(options: McCurdyToggleOptions = {}): string {
   const {
     cx: centreLeft = 0,
     cy: centreTop = 0,
-    angleDeg: angleDegrees = -24,
+    angleDegrees: angleDegrees = -24,
     topLabel = 'MTR',
     midLabel = 'CAL',
     botLabel = 'MON',

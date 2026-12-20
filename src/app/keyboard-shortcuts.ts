@@ -20,23 +20,23 @@ import type { AudioSync } from './audio-sync';
  *
  * Why: the user can operate the front panel without a mouse.
  */
-export function initKeyboardShortcuts(ctx: AppContext, sync: AudioSync): void {
-  const { model } = ctx;
-  window.addEventListener('keydown', (e: any) => {
-    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
-    const k = e.key.toUpperCase();
-    if (k === 'M' || k === 'S') {
+export function initialiseKeyboardShortcuts(context: AppContext, sync: AudioSync): void {
+  const { model } = context;
+  window.addEventListener('keydown', (keyEvent: any) => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(keyEvent.target.tagName)) return;
+    const key = keyEvent.key.toUpperCase();
+    if (key === 'M' || key === 'S') {
       // These keys do the same as the panel's keys: MODE steps the racks, SOURCE steps INPUT 1-4 (model-bindings.ts).
-      ctx.view.onButtonPressed?.(k === 'M' ? 'MODE' : 'SOURCE');
-    } else if (k === 'ARROWDOWN' || k === 'D') {
+      context.view.onButtonPressed?.(key === 'M' ? 'MODE' : 'SOURCE');
+    } else if (key === 'ARROWDOWN' || key === 'D') {
       model.pressDown();
-    } else if (k === 'ARROWUP' || k === 'U') {
+    } else if (key === 'ARROWUP' || key === 'U') {
       model.pressUp();
-    } else if (k === 'H') {
+    } else if (key === 'H') {
       model.holdMode();
-    } else if (k === 'P') {
+    } else if (key === 'P') {
       model.togglePower();
-    } else if (k === 'T') {
+    } else if (key === 'T') {
       window.dispatchEvent(new CustomEvent('xtm:open-clock'));
     }
   });

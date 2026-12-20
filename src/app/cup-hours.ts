@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * THE COFFEE CUP COUNTER: one tiny cup for every hour this person has used the XTM (user, 2026-12-19: "a coffee cup
+ * THE COFFEE CUP COUNTER: one tiny cup for every hour this person has used the XTM (Ward-Beck XTM console) (user, 2026-12-19: "a coffee cup
  * counter that adds a coffee cup for every hour the person uses the website", "the coffee cups start showing up, 10 for
  * the user being there for 10 hours", "every hour it adds a coffee cup somewhere by peppermint").
  *
@@ -20,29 +20,29 @@ const TICK = 15_000, IDLE = 5 * 60_000, SHOWN = 12;
 const MUG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h8v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#f4f1ea" stroke="#3a2a1e" stroke-width="1"/><path d="M11 6.5h1.3a1.8 1.8 0 0 1 0 3.6H11" fill="none" stroke="#3a2a1e" stroke-width="1.1"/><path d="M3.6 6.4h6.8" stroke="#6b3f1f" stroke-width="1.6"/><path d="M6 1.5c-.6.9.6 1.4 0 2.4M8.5 1.5c-.6.9.6 1.4 0 2.4" fill="none" stroke="#bbb" stroke-width=".7" stroke-linecap="round"/></svg>';
 
 const read = (): number => { try { return Number(localStorage.getItem(KEY)) || 0; } catch { return 0; } };
-const write = (s: number) => { try { localStorage.setItem(KEY, String(Math.round(s))); } catch { /* storage blocked */ } };
-const hours = (s = read()) => Math.floor(s / 3600);
+const write = (seconds: number) => { try { localStorage.setItem(KEY, String(Math.round(seconds))); } catch { /* storage blocked */ } };
+const hours = (seconds = read()) => Math.floor(seconds / 3600);
 
 let shelf: HTMLElement | null = null;
 
 function paint(fresh = false): void {
   if (!shelf) return;
-  const h = hours();
-  const n = Math.min(h, SHOWN);
-  shelf.innerHTML = Array.from({ length: n }, (_, i) => `<span class="ch-cup${fresh && i === n - 1 ? ' ch-new' : ''}">${MUG}</span>`).join('')
-    + (h > SHOWN ? `<span class="ch-more">+${h - SHOWN}</span>` : '');
-  const t = h === 0 ? 'The coffee counter: a cup for every hour here (Peppermint brings them)' : `${h} hour${h === 1 ? '' : 's'} here: a coffee cup for each (Peppermint brings them)`;
-  shelf.title = t; shelf.setAttribute('aria-label', t);
-  shelf.hidden = h === 0;
+  const hourCount = hours();
+  const shownCount = Math.min(hourCount, SHOWN);
+  shelf.innerHTML = Array.from({ length: shownCount }, (_, cupIndex) => `<span class="ch-cup${fresh && cupIndex === shownCount - 1 ? ' ch-new' : ''}">${MUG}</span>`).join('')
+    + (hourCount > SHOWN ? `<span class="ch-more">+${hourCount - SHOWN}</span>` : '');
+  const title = hourCount === 0 ? 'The coffee counter: a cup for every hour here (Peppermint brings them)' : `${hourCount} hour${hourCount === 1 ? '' : 's'} here: a coffee cup for each (Peppermint brings them)`;
+  shelf.title = title; shelf.setAttribute('aria-label', title);
+  shelf.hidden = hourCount === 0;
 }
 
 /** A new hour: Peppermint brings the cup, or it drops in alone. */
-function arrive(h: number): void {
+function arrive(hourCount: number): void {
   if (!shelf?.isConnected) { paint(); return; }
   shelf.hidden = false;
-  const r = shelf.getBoundingClientRect();
-  const x = r.left + Math.min(h, SHOWN) * 13 - 6;
-  if (!peppermintBrings(x, r.top, `hour ${h}! ☕`, () => paint(true))) paint(true);
+  const box = shelf.getBoundingClientRect();
+  const left = box.left + Math.min(hourCount, SHOWN) * 13 - 6;
+  if (!peppermintBrings(left, box.top, `hour ${hourCount}! ☕`, () => paint(true))) paint(true);
 }
 
 /** The row of cups on top of the POD-22's wrapper. Why: the XTM view makes it beside the donate cup. */
@@ -60,19 +60,19 @@ export function cupShelf(wrap: HTMLElement): HTMLElement {
 }
 
 /** Counts the hours of use. Why: src/app.ts calls it once. */
-export function initCupHours(): void {
+export function initialiseCupHours(): void {
   let last = Date.now();
-  for (const ev of ['pointerdown', 'keydown', 'wheel', 'pointermove'] as const) addEventListener(ev, () => { last = Date.now(); }, { passive: true, capture: true });
-  let prev = performance.now();
+  for (const eventName of ['pointerdown', 'keydown', 'wheel', 'pointermove'] as const) addEventListener(eventName, () => { last = Date.now(); }, { passive: true, capture: true });
+  let previous = performance.now();
   setInterval(() => {
-    const now = performance.now(), dt = Math.min(now - prev, TICK * 2); prev = now;
+    const now = performance.now(), elapsed = Math.min(now - previous, TICK * 2); previous = now;
     if (document.hidden || Date.now() - last > IDLE) return;
-    const before = read(), after = before + dt / 1000;
+    const before = read(), after = before + elapsed / 1000;
     write(after);
     if (hours(after) > hours(before)) arrive(hours(after));
   }, TICK);
   (window as unknown as { xtmCupHours?: object }).xtmCupHours = {
-    add: (h = 1) => { const b = read(); write(b + h * 3600); arrive(hours(b + h * 3600)); },
+    add: (hourCount = 1) => { const before = read(); write(before + hourCount * 3600); arrive(hours(before + hourCount * 3600)); },
     hours: () => hours(),
   };
 }

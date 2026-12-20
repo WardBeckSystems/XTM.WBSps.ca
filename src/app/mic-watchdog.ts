@@ -16,7 +16,7 @@ let watched: { id: string; done: () => void } | null = null;
  * Why: user, 2026-12-06: "dont fail", "watchdog this", "if there.... watch it". The watch has one device at a time.
  * A manual selection of another input ends it.
  */
-export function micWatchdog(id: string, select: HTMLSelectElement): void {
+export function microphoneWatchdog(id: string, select: HTMLSelectElement): void {
   watched?.done();
   let status: PermissionStatus | null = null;
   const back = () => {
@@ -25,13 +25,13 @@ export function micWatchdog(id: string, select: HTMLSelectElement): void {
     select.value = id;
     select.dispatchEvent(new Event('change'));
   };
-  const ask = async (e: Event) => {
-    if (watched?.id !== id || onTapDownload(e)) return; // The way to the download first (#151).
+  const ask = async (clickEvent: Event) => {
+    if (watched?.id !== id || onTapDownload(clickEvent)) return; // The way to the download first (#151).
     removeEventListener('pointerdown', ask, true);
     removeEventListener('keydown', ask, true);
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      s.getTracks().forEach((t) => t.stop());
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
       back();
     } catch { /* Still refused: the permission watch continues. */ }
   };
@@ -53,5 +53,5 @@ export function micWatchdog(id: string, select: HTMLSelectElement): void {
     if (watched?.id !== id) return;
     status = st;
     st.onchange = () => { if (st.state === 'granted') back(); };
-  }).catch(() => { /* No Permissions API: the next gesture asks. */ });
+  }).catch(() => { /* No Permissions API (Application Programming Interface): the next gesture asks. */ });
 }

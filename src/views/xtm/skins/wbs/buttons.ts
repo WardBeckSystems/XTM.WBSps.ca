@@ -6,7 +6,7 @@
  * Why: the skin owns the look of the buttons; runtime/buttons.ts only changes their colours.
  * Used by: views/xtm/shell/center-console.ts, views/xtm/runtime/buttons.ts, views/xtm-view.ts.
  */
-import { BX, BY, BW, BH } from '../../layout/wbs-layout';
+import { BUTTON_LEFT, BY, BUTTON_WIDTH, BUTTON_HEIGHT } from '../../layout/wbs-layout';
 
 /**
  * Gives the SVG (Scalable Vector Graphics) of the buttons.
@@ -15,23 +15,23 @@ import { BX, BY, BW, BH } from '../../layout/wbs-layout';
  * Why: the centre console and the MXL unit draw the same buttons.
  */
 export function renderButtons(place?: (buttonName: string, buttonIndex: number) => string, big = false): string {
-  return Object.keys(BX).map((buttonName, buttonIndex) => {
-    const left = BX[buttonName] ?? 1385;
+  return Object.keys(BUTTON_LEFT).map((buttonName, buttonIndex) => {
+    const left = BUTTON_LEFT[buttonName] ?? 1385;
     const top = BY;
-    const buttonHeight = BH;
+    const buttonHeight = BUTTON_HEIGHT;
     const topHeight = Math.round(buttonHeight * 0.44);
     const bottomHeight = buttonHeight - topHeight - 5;
     return `
           <g class="xtm-btn" id="xtm_btn_${buttonName}" data-btn="${buttonName}" style="cursor:pointer"${place ? ` transform="${place(buttonName, buttonIndex)}"` : ''}>
-            <text class="xt-btn-lbl" id="xtm_btn_lbl_${buttonName}" x="${left + BW / 2}" y="${big ? 219 : 206}" font-size="${big ? 23 : 14}" font-weight="900" text-anchor="middle"
+            <text class="xt-btn-lbl" id="xtm_btn_lbl_${buttonName}" x="${left + BUTTON_WIDTH / 2}" y="${big ? 219 : 206}" font-size="${big ? 23 : 14}" font-weight="900" text-anchor="middle"
                   fill="#ffffff" letter-spacing="${big ? 0.5 : 1.5}">${buttonName}</text>
-            <rect id="xtm_btn_border_${buttonName}" x="${left}" y="${top}" width="${BW}" height="${buttonHeight}" rx="2"
+            <rect id="xtm_btn_border_${buttonName}" x="${left}" y="${top}" width="${BUTTON_WIDTH}" height="${buttonHeight}" rx="2"
                   fill="#0b0d10" stroke="#1f2937" stroke-width="2"/>
-            <rect id="xtm_btn_top_${buttonName}" x="${left + 3}" y="${top + 3}" width="${BW - 6}" height="${topHeight}" rx="1"
+            <rect id="xtm_btn_top_${buttonName}" x="${left + 3}" y="${top + 3}" width="${BUTTON_WIDTH - 6}" height="${topHeight}" rx="1"
                   fill="#2d3748" stroke="#374151" stroke-width="1"/>
-            <rect id="xtm_btn_sheen_${buttonName}" x="${left + 6}" y="${top + 5}" width="${BW - 12}" height="14" rx="1"
+            <rect id="xtm_btn_sheen_${buttonName}" x="${left + 6}" y="${top + 5}" width="${BUTTON_WIDTH - 12}" height="14" rx="1"
                   fill="rgba(255,255,255,0.08)"/>
-            <rect id="xtm_btn_bot_${buttonName}" x="${left + 3}" y="${top + topHeight + 3}" width="${BW - 6}" height="${bottomHeight}" rx="1"
+            <rect id="xtm_btn_bot_${buttonName}" x="${left + 3}" y="${top + topHeight + 3}" width="${BUTTON_WIDTH - 6}" height="${bottomHeight}" rx="1"
                   fill="#11151c" stroke="#1a202c" stroke-width="1"/>
           </g>`;
   }).join('');

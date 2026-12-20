@@ -1,12 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The hints of the hidden gestures: a hold, a right-click, a double-click, a Ctrl or Shift click, a wheel, a drag, a key.
+ * The hints of the hidden gestures: a hold, a right-click, a double-click, a `Ctrl` or Shift click, a wheel, a drag, a key.
  *
  * Why: each hidden gesture must tell the user about itself (product review 2.7, #34).
  * - The HINTS list below is the only place that has these lines.
  * - When the pointer goes over an element with a gesture (or the element gets the focus), this file adds the line
  *   to its tooltip and to its screen-reader description, one time.
- * - This file does not walk or watch the DOM. The module repositories keep their own titles.
+ * - This file does not walk or watch the DOM (Document Object Model). The module repositories keep their own titles.
  *
  * The keyboard:
  * - Enter or Space on a model number opens its circuit board (src/modules/module-page.ts).
@@ -20,7 +20,7 @@
  * The list of [selector, hint line]. The first selector that matches is used ('' = no hint).
  * Why: one list keeps all the hints the same. A line that is already in a tooltip is not added again.
  */
-const HINTS: [string, string | ((el: Element) => string)][] = [
+const HINTS: [string, string | ((element: Element) => string)][] = [
   [':is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:first-child)', 'HOLD or ENTER: THE CIRCUIT BOARD'],
   [':is(.wbs-mod-top, .dv-m498-top) > span:first-child', 'HOLD: POP OUT THE MODULE OR ITS BUCKET'],
   ['.wr-grid :is(.wr-matrix-btn, .wr-fb-btn, .dm-select, [data-mtape])', 'ARROWS: MOVE IN THE GRID (ONE TAB STOP)'],
@@ -43,13 +43,13 @@ const HINTS: [string, string | ((el: Element) => string)][] = [
   ['.rack-pannable :is(.wbs-mod-top, .rack-blank, .dv-m498-top)', 'DRAG: PAN THE BUCKET'],
 ];
 /** All the selectors in one. Why: one closest() call tells if an element can have a hint. */
-const ALL = HINTS.map(([s]) => s).join(', ');
+const ALL = HINTS.map(([selector]) => selector).join(', ');
 
 /** Gives the element that matches and its hint line, or null. Why: say() needs the element that gets the line. */
-function hintOf(el: Element): [Element, string] | null {
-  for (const [sel, h] of HINTS) {
-    const at = el.closest(sel);
-    if (at) return [at, typeof h === 'string' ? h : h(at)];
+function hintOf(element: Element): [Element, string] | null {
+  for (const [selector, hint] of HINTS) {
+    const at = element.closest(selector);
+    if (at) return [at, typeof hint === 'string' ? hint : hint(at)];
   }
   return null;
 }
@@ -59,10 +59,10 @@ function hintOf(el: Element): [Element, string] | null {
  * Why: the user sees the gesture on hover, and a screen reader says it. An element with no title gets the title of
  * the nearest parent, plus the line.
  */
-function say(t: EventTarget | null): void {
-  const el = t instanceof Element ? t : null;
-  if (!el?.closest(ALL)) return;
-  const got = hintOf(el);
+function say(target: EventTarget | null): void {
+  const element = target instanceof Element ? target : null;
+  if (!element?.closest(ALL)) return;
+  const got = hintOf(element);
   if (!got?.[1]) return;
   const [at, line] = got;
   const now = at.getAttribute('title') ?? at.parentElement?.closest('[title]')?.getAttribute('title') ?? '';
@@ -75,18 +75,18 @@ function say(t: EventTarget | null): void {
  *
  * Why: src/app.ts calls it once at start-up.
  */
-export function initGestureHints(): void {
+export function initialiseGestureHints(): void {
   // Capture: this runs first, so that the hover card (api-hover.ts) reads the tooltip with the line in it.
-  document.addEventListener('pointerover', (e) => say(e.target), { passive: true, capture: true });
-  document.addEventListener('focusin', (e) => say(e.target));
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('pointerover', (pointerEvent) => say(pointerEvent.target), { passive: true, capture: true });
+  document.addEventListener('focusin', (focusEvent) => say(focusEvent.target));
+  document.addEventListener('keydown', (keyEvent) => {
     // The Menu key or Shift+F10 on an element with its own right-click: send that right-click.
-    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
-      const el = (e.target as Element | null)?.closest?.('[data-btn^="INPUT_"]');
-      if (!el) return;
-      e.preventDefault();
-      const r = el.getBoundingClientRect();
-      el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: r.left + r.width / 2, clientY: r.bottom }));
+    if (keyEvent.key === 'ContextMenu' || (keyEvent.key === 'F10' && keyEvent.shiftKey)) {
+      const element = (keyEvent.target as Element | null)?.closest?.('[data-btn^="INPUT_"]');
+      if (!element) return;
+      keyEvent.preventDefault();
+      const box = element.getBoundingClientRect();
+      element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: box.left + box.width / 2, clientY: box.bottom }));
       return;
     }
   });

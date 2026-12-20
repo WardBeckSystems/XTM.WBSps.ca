@@ -12,24 +12,24 @@ import type { DrawerControls } from './dom-refs';
 /**
  * Connects #chkHpf to model.hp and the audio engine's high-pass filter, and #chkTerm to model.term.
  *
- * Why: these are the HPF and TERM switches of the hardware XTM-4. Each change is saved and shown on the face.
+ * Why: these are the HPF (High-Pass Filter) and TERM switches of the hardware XTM-4. Each change is saved and shown on the face.
  */
-export function initFilterTerm(ctx: AppContext, refs: DrawerControls): void {
-  const { model, audio } = ctx;
-  const { chkHpf, chkTerm } = refs;
+export function initialiseFilterTerm(context: AppContext, controls: DrawerControls): void {
+  const { model, audio } = context;
+  const { highPassFilterCheckbox, terminationCheckbox } = controls;
 
-  if (chkHpf) {
-    chkHpf.addEventListener('change', (e: any) => {
-      model.hp = e.target.checked ? 1 : 0;
-      audio.setHighPass(e.target.checked);
+  if (highPassFilterCheckbox) {
+    highPassFilterCheckbox.addEventListener('change', (changeEvent: any) => {
+      model.hp = changeEvent.target.checked ? 1 : 0;
+      audio.setHighPass(changeEvent.target.checked);
       model.saveEEPROM();
       model.notify();
     });
   }
 
-  if (chkTerm) {
-    chkTerm.addEventListener('change', (e: any) => {
-      model.term = e.target.checked ? 1 : 0;
+  if (terminationCheckbox) {
+    terminationCheckbox.addEventListener('change', (changeEvent: any) => {
+      model.term = changeEvent.target.checked ? 1 : 0;
       model.saveEEPROM();
       model.notify();
     });

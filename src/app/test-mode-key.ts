@@ -26,11 +26,11 @@ const TITLE = {
  * Sets the key's look and tooltip from the Tap's answer (null: no Tap).
  * Why: one place draws the three states.
  */
-function show(btn: HTMLButtonElement, on: boolean | null, why?: string): void {
-  btn.disabled = on === null;
-  btn.classList.toggle('active', on === true);
-  btn.setAttribute('aria-pressed', String(on === true));
-  btn.title = why ?? (on === null ? TITLE.away : on ? TITLE.on : TITLE.off);
+function show(button: HTMLButtonElement, on: boolean | null, why?: string): void {
+  button.disabled = on === null;
+  button.classList.toggle('active', on === true);
+  button.setAttribute('aria-pressed', String(on === true));
+  button.title = why ?? (on === null ? TITLE.away : on ? TITLE.on : TITLE.off);
 }
 
 /**
@@ -39,9 +39,9 @@ function show(btn: HTMLButtonElement, on: boolean | null, why?: string): void {
  */
 async function read(): Promise<boolean | null> {
   try {
-    const r = await fetch(`${tapBase()}/api/profile`, { cache: 'no-store' });
-    if (!r.ok) return null;
-    return (await r.json()).test_mode === true;
+    const response = await fetch(`${tapBase()}/api/profile`, { cache: 'no-store' });
+    if (!response.ok) return null;
+    return (await response.json()).test_mode === true;
   } catch {
     return null;
   }
@@ -53,10 +53,10 @@ async function read(): Promise<boolean | null> {
  */
 async function write(on: boolean): Promise<{ on: boolean | null; why?: string }> {
   try {
-    const r = await fetch(`${tapBase()}/api/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_mode: on }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) return { on: !on, why: `TEST MODE not switched: ${d.error ?? d.refused ?? `HTTP ${r.status}`}` };
-    return { on: d.test_mode === true };
+    const response = await fetch(`${tapBase()}/api/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_mode: on }) });
+    const reply = await response.json().catch(() => ({}));
+    if (!response.ok) return { on: !on, why: `TEST MODE not switched: ${reply.error ?? reply.refused ?? `HTTP ${response.status}`}` };
+    return { on: reply.test_mode === true };
   } catch {
     return { on: null };
   }
@@ -64,9 +64,9 @@ async function write(on: boolean): Promise<{ on: boolean | null; why?: string }>
 
 /**
  * Puts the TEST MODE key in SETTINGS, under the Audio Tap rows, and wires it.
- * Why: the user switches TEST MODE from the XTM (docs/INSTALL-PROFILES.md: "Tap page, XTM SETTINGS").
+ * Why: the user switches TEST MODE from the XTM (Ward-Beck XTM console) (docs/INSTALL-PROFILES.md: "Tap page, XTM SETTINGS").
  */
-export function initTestModeKey(): void {
+export function initialiseTestModeKey(): void {
   const anchor = document.getElementById('btnOpenMxlTab')?.closest('.drawer-row');
   if (!anchor || document.querySelector('.test-mode-key')) return;
   const row = document.createElement('div');
@@ -74,14 +74,14 @@ export function initTestModeKey(): void {
   row.style.marginBottom = '10px';
   row.innerHTML = key({ label: 'TEST MODE', cls: 'test-mode-key', attrs: { style: 'width:100%;height:24px;font-size:11px' } });
   anchor.after(row);
-  const btn = row.querySelector<HTMLButtonElement>('.test-mode-key')!;
-  show(btn, null);
-  const refresh = async (): Promise<void> => show(btn, await read());
+  const button = row.querySelector<HTMLButtonElement>('.test-mode-key')!;
+  show(button, null);
+  const refresh = async (): Promise<void> => show(button, await read());
   // Lazy: read the Tap each time the key comes on screen, never while it is off screen.
-  new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) void refresh(); }).observe(btn);
-  btn.addEventListener('click', async () => {
-    const was = btn.classList.contains('active');
-    const r = await write(!was);
-    show(btn, r.on, r.why);
+  new IntersectionObserver((es) => { if (es.some((entry) => entry.isIntersecting)) void refresh(); }).observe(button);
+  button.addEventListener('click', async () => {
+    const was = button.classList.contains('active');
+    const response = await write(!was);
+    show(button, response.on, response.why);
   });
 }

@@ -34,7 +34,7 @@ export function initPodExtendedRange(ctx: AppContext): void {
 /** Connects the scale-mode select and the peak-hold DIP switch (BS1) to the POD-22 view. Why: these are POD-22 settings. */
 export function initPodScaleAndHold(ctx: AppContext, refs: DrawerControls): void {
   const { podView } = ctx;
-  const { chkPodHold } = refs;
+  const { podHoldCheckbox } = refs;
 
   const selectPodScale = document.getElementById('selectPodScale') as HTMLSelectElement | null;
   if (selectPodScale && podView) {
@@ -44,8 +44,8 @@ export function initPodScaleAndHold(ctx: AppContext, refs: DrawerControls): void
     });
   }
 
-  if (chkPodHold) {
-    chkPodHold.addEventListener('change', (e: any) => {
+  if (podHoldCheckbox) {
+    podHoldCheckbox.addEventListener('change', (e: any) => {
       podView.dip.BS1 = e.target.checked ? 1 : 0;
     });
   }
@@ -65,7 +65,7 @@ export function initPodDecay(ctx: AppContext, refs: DrawerControls): void {
 }
 
 /**
- * Connects the check box of the green needle on the VU meters, and keeps it in localStorage. It is off by default.
+ * Connects the check box of the green needle on the VU (Volume Unit) meters, and keeps it in localStorage. It is off by default.
  *
  * Why: the green needle shows each channel as a % of the stronger one. Only some users want it.
  */
@@ -86,7 +86,7 @@ export function initRelNeedle(): void {
  * Connects the BAR setting COLOURS (auto · classic · mxl_blue) and keeps it in localStorage: body data-bar-colors, which
  * POD22.WBSps.ca web/pod22/colors.ts and css/themes/mxl.css read. The POD-22 views build again on their next frame.
  *
- * Why: the MXL blue is a setting of the VU, the PPM and the bargraph (user, 2026-12-13).
+ * Why: the MXL (Media eXchange Layer) blue is a setting of the VU, the PPM (Peak Programme Meter) and the bargraph (user, 2026-12-13).
  */
 export function initPodColors(): void {
   const sel = document.getElementById('selectPodColors') as HTMLSelectElement | null;

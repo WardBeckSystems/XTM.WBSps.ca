@@ -6,7 +6,7 @@
  * #156) must each leave the footer keys free, and must not cover each other. Used by: those two files.
  */
 
-/** The space between the footer and a banner, and between two banners, in px. */
+/** The space between the footer and a banner, and between two banners, in pixels. */
 const GAP = 8;
 /** The banners, the lowest first. */
 const banners: HTMLElement[] = [];
@@ -21,13 +21,13 @@ const footer = () => document.querySelector('#auxDrawer .drawer-toggle');
  */
 function place(): void {
   let up = footer()?.getBoundingClientRect().height ?? 0;
-  const at = banners.map((b) => {
-    const h = b.getBoundingClientRect().height;
+  const at = banners.map((banner) => {
+    const height = banner.getBoundingClientRect().height;
     const mine = up + GAP;
-    if (h) up = mine + h;
+    if (height) up = mine + height;
     return mine;
   });
-  banners.forEach((b, i) => b.style.setProperty('--banner-up', `${at[i]}px`));
+  banners.forEach((banner, bannerIndex) => banner.style.setProperty('--banner-up', `${at[bannerIndex]}px`));
 }
 
 const sizes = new ResizeObserver(place);
@@ -41,7 +41,7 @@ const sizes = new ResizeObserver(place);
 export function keepAboveFooter(banner: HTMLElement): void {
   if (banners.includes(banner)) return;
   banners.push(banner);
-  const f = footer();
-  if (f) sizes.observe(f);
+  const footerElement = footer();
+  if (footerElement) sizes.observe(footerElement);
   sizes.observe(banner, { box: 'border-box' });
 }

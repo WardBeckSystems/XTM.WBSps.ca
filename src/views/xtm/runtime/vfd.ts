@@ -10,11 +10,11 @@
  */
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
 import type { XtmModel } from '../../../models/xtm-model';
-import { DISP, VFD_PITCH } from '../layout/wbs-layout';
+import { DISPLAY_WINDOW, VFD_PITCH } from '../layout/wbs-layout';
 import { renderDotMatrix } from '../lib/dot-matrix';
 
 /** One frame of the VFD: the 8 characters and the lit and unlit dot colours. */
-export interface VfdFrame { txt: string; on: string; off: string }
+export interface VfdFrame { text: string; on: string; off: string }
 
 /** The green VFD colours. */
 const VFD_ON = '#c8f53c';
@@ -58,31 +58,31 @@ function loudnessText(model: XtmModel, levels: MeterFrameTelemetry): string {
 /** Gives the VFD frame for the model, the levels and the time. Why: the view calls it at each frame. */
 export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: number, signalLost: boolean): VfdFrame {
   const on = model.power;
-  if (!on) return { txt: '        ', on: VFD_ON, off: VFD_OFF };
-  if (model.flashMsg) return { txt: model.flashMsg.padEnd(8).substring(0, 8), on: VFD_ON, off: VFD_OFF };
-  if (model.mode === 'SET') return { txt: model.getDisplayText(), on: VFD_ON, off: VFD_OFF };
+  if (!on) return { text: '        ', on: VFD_ON, off: VFD_OFF };
+  if (model.flashMsg) return { text: model.flashMsg.padEnd(8).substring(0, 8), on: VFD_ON, off: VFD_OFF };
+  if (model.mode === 'SET') return { text: model.getDisplayText(), on: VFD_ON, off: VFD_OFF };
   const warnPhase = Math.floor((now % 1600) / 800);
   if (model.noInput && !levels.hasAudio) {
-    return { txt: model.noInput === 'NO INPUT' ? 'NO INPUT' : warnPhase === 0 ? '  MIC   ' : 'BLOCKED ', on: WARN_ON, off: WARN_OFF };
+    return { text: model.noInput === 'NO INPUT' ? 'NO INPUT' : warnPhase === 0 ? '  MIC   ' : 'BLOCKED ', on: WARN_ON, off: WARN_OFF };
   }
   if (signalLost) {
-    return { txt: warnPhase === 0 ? 'LOSS OF ' : ' SIGNAL ', on: WARN_ON, off: WARN_OFF };
+    return { text: warnPhase === 0 ? 'LOSS OF ' : ' SIGNAL ', on: WARN_ON, off: WARN_OFF };
   }
   // The brand words after the value: WardBeck Systems, or MEDIA EXCHANGE LAYER in the MXL theme (user, 2026-12-10).
   const words = typeof document !== 'undefined' && document.body?.classList.contains('theme-mxl')
     ? [' MEDIA  ', 'EXCHANGE', ' LAYER  '] : ['WardBeck', 'Systems '];
   const phaseMilliseconds = now % (4000 + words.length * 1000);
   const text = phaseMilliseconds < 4000 ? loudnessText(model, levels) : words[Math.floor((phaseMilliseconds - 4000) / 1000)];
-  return { txt: text, on: VFD_ON, off: VFD_OFF };
+  return { text: text, on: VFD_ON, off: VFD_OFF };
 }
 
 /** Gives the dot-matrix markup of the frame, centred in the VFD window. Why: the view writes it when the text changes. */
 export function renderVfd(frame: VfdFrame): string {
   const pitch = VFD_PITCH;
   const eightCellWidth = (8 * 6.2 - 1.2) * pitch;
-  const windowLeft = DISP.x + (DISP.w - eightCellWidth) / 2;
-  const windowTop = DISP.y + (DISP.h - 6 * pitch) / 2;
-  return renderDotMatrix(frame.txt, windowLeft, windowTop, pitch, frame.on, frame.off);
+  const windowLeft = DISPLAY_WINDOW.x + (DISPLAY_WINDOW.w - eightCellWidth) / 2;
+  const windowTop = DISPLAY_WINDOW.y + (DISPLAY_WINDOW.h - 6 * pitch) / 2;
+  return renderDotMatrix(frame.text, windowLeft, windowTop, pitch, frame.on, frame.off);
 }
 
 /** Gives the status title of the current mode (#xtm_mode_title). Why: the view shows it above the panel. */

@@ -6,16 +6,16 @@
  * How: deploy.py puts each release on Drive, and drive-files.json tells sw.js where each file is; sw.js stores a file
  * from Drive with the header X-WBS-From: drive. The page asks sw.js (message xtm-source?) how many came from each.
  * No worker yet (the first visit) or no file from Drive: red.
- * The Tap's own copy (localhost, a LAN address) uses neither: no lamp.
+ * The Tap's own copy (localhost, a LAN (Local Area Network) address) uses neither: no lamp.
  * The connection to Drive, the remote cold storage (user, 2026-12-17: "indicate success and failure"): sw.js keeps the
  * last answer from Drive (and tests the link when it is over a minute old). The lamp follows that answer: green when
  * Drive answered, red when it failed; the gear's title says why, and the browser's console logs each change.
  * Used by: src/app.ts.
  */
 
-const CHECK_MS = 60_000;
+const CHECK_MILLISECONDS = 60_000;
 
-/** The public addresses only: a name with a dot that is not an IP address or a .local name. */
+/** The public addresses only: a name with a dot that is not an IP (Internet Protocol) address or a .local name. */
 const PUBLIC_HOST = /^(?!.*\.local$)(?=.*[a-z])[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
 type Link = { ok: boolean; at: number; file: string; why: string };
@@ -26,10 +26,10 @@ function askWorker(): Promise<Source | null> {
   const worker = navigator.serviceWorker?.controller;
   if (!worker) return Promise.resolve(null);
   return new Promise((resolve) => {
-    const ch = new MessageChannel();
+    const channel = new MessageChannel();
     const timer = setTimeout(() => resolve(null), 3000);
-    ch.port1.onmessage = (ev) => { clearTimeout(timer); resolve(ev.data as Source); };
-    worker.postMessage({ type: 'xtm-source?' }, [ch.port2]);
+    channel.port1.onmessage = (messageEvent) => { clearTimeout(timer); resolve(messageEvent.data as Source); };
+    worker.postMessage({ type: 'xtm-source?' }, [channel.port2]);
   });
 }
 
@@ -37,27 +37,27 @@ function askWorker(): Promise<Source | null> {
 function showSource(google: boolean, why = ''): void {
   document.body.classList.toggle('from-google', google);
   document.body.classList.toggle('from-site', !google);
-  const btn = document.getElementById('btnOpenSettings');
-  if (!btn) return;
+  const button = document.getElementById('btnOpenSettings');
+  if (!button) return;
   const say = google ? 'served from Google Drive' : `served from the site (backup)${why ? `: Google Drive failed, ${why}` : ''}`;
-  btn.setAttribute('aria-label', `Views and settings. This page is ${say}`);
+  button.setAttribute('aria-label', `Views and settings. This page is ${say}`);
   // the update notice owns the title once it shows (update-check.ts)
-  if (!btn.classList.contains('has-update')) btn.title = `Views & Settings - ${say}`;
+  if (!button.classList.contains('has-update')) button.title = `Views & Settings - ${say}`;
 }
 
 /** Starts the lamp: at the start, when the worker takes the page, and each minute. src/app.ts calls it once. */
-export function initGoogleLink(): void {
+export function initialiseGoogleLink(): void {
   // A global test function, as testUpdatePulse: it shows either state at any time.
   (window as any).testGoogleLink = showSource;
   if (!PUBLIC_HOST.test(location.hostname)) return;
 
   let last = '';
   const check = async () => {
-    const s = await askWorker();
-    const link = s?.link;
+    const source = await askWorker();
+    const link = source?.link;
     // the connection's last answer decides; with none yet, where the stored files came from
-    const google = link ? link.ok : !!s && s.drive > 0;
-    const why = link && !link.ok ? link.why : !s ? 'no service worker yet' : '';
+    const google = link ? link.ok : !!source && source.drive > 0;
+    const why = link && !link.ok ? link.why : !source ? 'no service worker yet' : '';
     showSource(google, why);
     const now = google ? 'ok' : why;
     if (now !== last) {
@@ -68,6 +68,6 @@ export function initGoogleLink(): void {
   };
   void check();
   navigator.serviceWorker?.addEventListener('controllerchange', () => void check());
-  navigator.serviceWorker?.addEventListener('message', (ev) => { if (ev.data?.type === 'xtm-update-ready') void check(); });
-  setInterval(() => { if (document.visibilityState === 'visible') void check(); }, CHECK_MS);
+  navigator.serviceWorker?.addEventListener('message', (messageEvent) => { if (messageEvent.data?.type === 'xtm-update-ready') void check(); });
+  setInterval(() => { if (document.visibilityState === 'visible') void check(); }, CHECK_MILLISECONDS);
 }

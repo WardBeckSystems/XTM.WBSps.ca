@@ -6,7 +6,7 @@
  * Why: the McCurdy theme needs its own faceplate below the same meters.
  * Used by: views/xtm/shell/build-shell.ts, views/xtm-view.ts.
  */
-import { VW, VH, MW, MH, MX, MYc } from '../../layout/wbs-layout';
+import { VIEW_WIDTH, VIEW_HEIGHT, MW, MH, MX, MYc } from '../../layout/wbs-layout';
 import { MC_BEZEL, MC_LEGENDS } from '../../layout/mccurdy-layout';
 
 /** The gradients and the shadow filter of the panel. */
@@ -49,7 +49,7 @@ function bezel(centreLeft: number, meterIndex: number): string {
 
 /** Gives the INPUT 1 or INPUT 2 legend with its hairlines, below a meter pair (only on the ATS-100 cream console). */
 function legend(centreLeft: number, label: string, legendLeft: number | null): string {
-  const legendTop = VH - 26;
+  const legendTop = VIEW_HEIGHT - 26;
   return `<g class="mc-com-only">
       ${legendLeft === null ? '' : `<line x1="${legendLeft}" y1="${legendTop}" x2="${centreLeft - 70}" y2="${legendTop}" stroke="#5c5952" stroke-width="1.5"/>`}
       <line x1="${centreLeft + 70}" y1="${legendTop}" x2="${centreLeft + 600}" y2="${legendTop}" stroke="#5c5952" stroke-width="1.5"/>
@@ -59,7 +59,7 @@ function legend(centreLeft: number, label: string, legendLeft: number | null): s
 
 /** Gives the SVG (Scalable Vector Graphics) of the McCurdy faceplate (class mc-only). Why: build-shell.ts draws it below the meters. */
 export function renderMcCurdyPanel(): string {
-  const viewWidth = VW, viewHeight = VH;
+  const viewWidth = VIEW_WIDTH, viewHeight = VIEW_HEIGHT;
   let markup = `<g class="mc-only">
       ${PANEL_DEFINITIONS}
       <rect class="mc-panel-bg" x="1" y="1" width="${viewWidth - 2}" height="${viewHeight - 2}" rx="6" fill="url(#mc_panel)" stroke="#b5b1a6" stroke-width="2"/>

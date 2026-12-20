@@ -6,7 +6,7 @@
  * parts (definitions, canvas, frames, meters, centre console) in their order.
  * Used by: views/xtm-view.ts.
  */
-import { VW, VH, MX, MYc } from '../layout/wbs-layout';
+import { VIEW_WIDTH, VIEW_HEIGHT, MX, MYc } from '../layout/wbs-layout';
 import { SHELL_DEFINITIONS } from './defs';
 import { renderCenterConsole } from './center-console';
 import { renderMeterShell } from '../meter/meter-shell';
@@ -17,9 +17,9 @@ import { renderWbsCanvas, CHANNEL_A_FRAME, CHANNEL_B_FRAME, MXL_SHIFT } from '..
 export interface ShellOptions {
   power: boolean;
   dialLamp: string;
-  dialBg?: string;
+  dialBackground?: string;
   ppmLamp?: string;
-  ppmDialBg?: string;
+  ppmDialBackground?: string;
   meterStyle: string;
   ppmStandard: string;
 }
@@ -27,9 +27,9 @@ export interface ShellOptions {
 /** Gives the SVG of the whole panel. Why: the view puts it into its container. */
 export function buildShellSvg(options: ShellOptions): string {
   const on = options.power;
-  const dialBackground = options.dialBg || 'auto';
+  const dialBackground = options.dialBackground || 'auto';
   const ppmLamp = options.ppmLamp || 'unlit';
-  const ppmDialBackground = options.ppmDialBg || 'auto';
+  const ppmDialBackground = options.ppmDialBackground || 'auto';
   // MXL (Media eXchange Layer): no channel frames. The meters stand evenly on each side of the centre unit (skins/wbs/frames.ts). A wrapper group
   // holds the move, so the meter keeps its own coordinates (the needles around `METER_CENTRES_LEFT`, the copies of meter 0 in meterArt).
   const mxl = document.body.classList.contains('theme-mxl');
@@ -47,7 +47,7 @@ export function buildShellSvg(options: ShellOptions): string {
     return shift === null ? meterMarkup : `<g class="xtm-mxl-shift" transform="translate(${shift} 0)">${meterMarkup}</g>`;
   };
 
-  return `<svg class="xtm-master-panel" id="xtm_master_panel" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Ward-Beck Systems XTM Master Visualizer" style="width:100%;display:block;border-radius:0">
+  return `<svg class="xtm-master-panel" id="xtm_master_panel" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}" role="img" aria-label="Ward-Beck Systems XTM Master Visualizer" style="width:100%;display:block;border-radius:0">
       ${SHELL_DEFINITIONS}
 
       <!-- Seamless Borderless Canvas -->

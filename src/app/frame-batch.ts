@@ -37,7 +37,7 @@ function ask(): void {
  */
 function runAll(jobs: Job[]): void {
   for (const job of jobs) {
-    try { job(); } catch (e) { console.error('[frame-batch]', e); }
+    try { job(); } catch (failure) { console.error('[frame-batch]', failure); }
   }
 }
 
@@ -70,17 +70,17 @@ function flush(): void {
  *
  * Why: the read then sees a layout that no write of this frame has made dirty, so it costs no forced layout.
  */
-export function measure(fn: Job): void {
-  reads.push(fn);
+export function measure(job: Job): void {
+  reads.push(job);
   ask();
 }
 
 /**
- * Queues a style or DOM write for the write phase of the next frame (or of this frame, during its read phase).
+ * Queues a style or DOM (Document Object Model) write for the write phase of the next frame (or of this frame, during its read phase).
  *
  * Why: all writes run after all reads, so that a write never makes the next read lay out the page again.
  */
-export function mutate(fn: Job): void {
-  writes.push(fn);
+export function mutate(job: Job): void {
+  writes.push(job);
   ask();
 }

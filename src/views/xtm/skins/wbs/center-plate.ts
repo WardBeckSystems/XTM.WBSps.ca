@@ -6,7 +6,7 @@
  * the buttons.
  * Used by: views/xtm/shell/center-console.ts, views/xtm-view.ts.
  */
-import { DISP, BX, BY, BW, BH } from '../../layout/wbs-layout';
+import { DISPLAY_WINDOW, BUTTON_LEFT, BY, BUTTON_WIDTH, BUTTON_HEIGHT } from '../../layout/wbs-layout';
 
 /** Gives the path of the plate with its cut-outs (fill-rule evenodd). Why: renderCenterPlate and the view use it. */
 export function getCenterPlatePath(): string {
@@ -22,13 +22,13 @@ export function getCenterPlatePath(): string {
     'Z'
   ].join(' ');
 
-  const vfd = `M ${DISP.x} ${DISP.y + 6} a 6 6 0 0 1 6 -6 h ${DISP.w - 12} a 6 6 0 0 1 6 6 v ${DISP.h - 12} a 6 6 0 0 1 -6 6 h -${DISP.w - 12} a 6 6 0 0 1 -6 -6 Z`;
+  const vfd = `M ${DISPLAY_WINDOW.x} ${DISPLAY_WINDOW.y + 6} a 6 6 0 0 1 6 -6 h ${DISPLAY_WINDOW.w - 12} a 6 6 0 0 1 6 6 v ${DISPLAY_WINDOW.h - 12} a 6 6 0 0 1 -6 6 h -${DISPLAY_WINDOW.w - 12} a 6 6 0 0 1 -6 -6 Z`;
 
-  const buttons = Object.keys(BX).map(buttonName => {
-    const left = (BX[buttonName] ?? 1385) - 2;
+  const buttons = Object.keys(BUTTON_LEFT).map(buttonName => {
+    const left = (BUTTON_LEFT[buttonName] ?? 1385) - 2;
     const top = BY - 2;
-    const width = BW + 4;
-    const height = BH + 4;
+    const width = BUTTON_WIDTH + 4;
+    const height = BUTTON_HEIGHT + 4;
     return `M ${left} ${top + 3} a 3 3 0 0 1 3 -3 h ${width - 6} a 3 3 0 0 1 3 3 v ${height - 6} a 3 3 0 0 1 -3 3 h -${width - 6} a 3 3 0 0 1 -3 -3 Z`;
   }).join(' ');
 

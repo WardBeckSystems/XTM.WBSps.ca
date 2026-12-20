@@ -7,7 +7,7 @@
  */
 
 /**
- * Gives the edge between two monitors inside the window, in page (CSS) pixels from the left of the window. It gives
+ * Gives the edge between two monitors inside the window, in page (CSS (Cascading Style Sheets)) pixels from the left of the window. It gives
  * null when the window is on one monitor.
  *
  * Why: the user asked for it (user, 2026-12-04: "the screens should be monitor aware … it should not cut meters
@@ -15,19 +15,19 @@
  * the window position. It asks for no permission. The ratio inner / outer width removes the page zoom.
  */
 export function monitorSeam(): number | null {
-  const s = window.screen as Screen & { availLeft?: number; left?: number };
-  const left = s.availLeft ?? s.left ?? 0;
-  const ow = window.outerWidth;
-  if (!ow || !s.width) return null;
-  const k = window.innerWidth / ow;
-  const mid = ow / 2;
-  const edges = [left, left + s.width]
-    .map((e) => e - window.screenX)
+  const screen = window.screen as Screen & { availLeft?: number; left?: number };
+  const left = screen.availLeft ?? screen.left ?? 0;
+  const outerWidth = window.outerWidth;
+  if (!outerWidth || !screen.width) return null;
+  const scale = window.innerWidth / outerWidth;
+  const mid = outerWidth / 2;
+  const edges = [left, left + screen.width]
+    .map((edge) => edge - window.screenX)
     // A window that is only a little over the edge is on one monitor. The edge counts when each side holds a
-    // quarter of the window (user, 2026-12-04: a window 150 px over the edge split its racks 150 | 1550, "WOWzers that is weird").
-    .filter((d) => d > ow / 4 && d < (ow * 3) / 4)
-    .sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
-  return edges.length ? Math.round(edges[0]! * k) : null;
+    // quarter of the window (user, 2026-12-04: a window 150 pixels over the edge split its racks 150 | 1550, "WOWzers that is weird").
+    .filter((distance) => distance > outerWidth / 4 && distance < (outerWidth * 3) / 4)
+    .sort((first, second) => Math.abs(first - mid) - Math.abs(second - mid));
+  return edges.length ? Math.round(edges[0]! * scale) : null;
 }
 
 /**
@@ -36,13 +36,13 @@ export function monitorSeam(): number | null {
  * Why: the browser has no event when the user moves the window to another monitor. Thus this function looks each
  * 1 s while the page is visible.
  */
-export function watchMonitorSeam(cb: () => void): void {
+export function watchMonitorSeam(callback: () => void): void {
   const at = () => `${monitorSeam()}|${monitorStarts().join()}`;
   let last = at();
   window.setInterval(() => {
     if (document.hidden) return;
     const now = at();
-    if (now !== last) { last = now; cb(); }
+    if (now !== last) { last = now; callback(); }
   }, 1000);
 }
 
@@ -59,16 +59,16 @@ export function watchMonitorSeam(cb: () => void): void {
 export function monitorStarts(): number[] {
   const test = +(new URLSearchParams(location.search).get('monitors') ?? 0);
   if (test === 1) return [0]; // One monitor. The screen of a headless browser is smaller than its window.
-  if (test > 1) return Array.from({ length: Math.floor(test) }, (_, i) => Math.round((window.innerWidth / Math.floor(test)) * i));
-  const s = window.screen as Screen & { availLeft?: number; left?: number };
-  const left = s.availLeft ?? s.left ?? 0, sw = s.width, ow = window.outerWidth;
-  if (!ow || !sw) return [0];
-  const k = window.innerWidth / ow, x0 = window.screenX, x1 = x0 + ow;
+  if (test > 1) return Array.from({ length: Math.floor(test) }, (_, monitorIndex) => Math.round((window.innerWidth / Math.floor(test)) * monitorIndex));
+  const screen = window.screen as Screen & { availLeft?: number; left?: number };
+  const left = screen.availLeft ?? screen.left ?? 0, screenWidth = screen.width, outerWidth = window.outerWidth;
+  if (!outerWidth || !screenWidth) return [0];
+  const scale = window.innerWidth / outerWidth, windowLeft = window.screenX, windowRight = windowLeft + outerWidth;
   const out = [0];
   // Look at the edges of the monitors on each side of this one, as far as the window goes.
-  for (let m = Math.floor((x0 - left) / sw) - 1; m <= Math.ceil((x1 - left) / sw) + 1; m++) {
-    const e = left + m * sw;
-    if (e - x0 > sw / 4 && x1 - e > sw / 4) out.push(Math.round((e - x0) * k));
+  for (let monitorIndex = Math.floor((windowLeft - left) / screenWidth) - 1; monitorIndex <= Math.ceil((windowRight - left) / screenWidth) + 1; monitorIndex++) {
+    const edge = left + monitorIndex * screenWidth;
+    if (edge - windowLeft > screenWidth / 4 && windowRight - edge > screenWidth / 4) out.push(Math.round((edge - windowLeft) * scale));
   }
-  return [...new Set(out)].sort((a, b) => a - b);
+  return [...new Set(out)].sort((first, second) => first - second);
 }

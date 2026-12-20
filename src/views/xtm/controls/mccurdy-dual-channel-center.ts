@@ -67,7 +67,7 @@ export function renderMcCurdyDualChannelCenter(options: DualChannelCenterOptions
       ${renderMcCurdyRangeSwitch(rangeCentreLeft, rangeCentreTop, isHighRange, color)}
 
       <!-- Chrome Bat-Handle Toggle Switch / Stick (Upper Right) -->
-      ${renderMcCurdyToggleSwitch({ cx: stickCentreLeft, cy: stickCentreTop, angleDeg: toggleAngle, topLabel: 'MTR', midLabel: 'CAL', botLabel: 'MON', color })}
+      ${renderMcCurdyToggleSwitch({ cx: stickCentreLeft, cy: stickCentreTop, angleDegrees: toggleAngle, topLabel: 'MTR', midLabel: 'CAL', botLabel: 'MON', color })}
 
       <!-- Blue 1 INPUT 2 Dual Phone Jack Block (Lower Right) -->
       <g id="blue-input-jack-block" transform="translate(${centreLeft + 18}, ${centreTop + 32})">

@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The lamp and dial-background controls of the VU and PPM meters, and the console-background select.
+ * The lamp and dial-background controls of the VU (Volume Unit) and PPM (Peak Programme Meter) meters, and the console-background select.
  *
  * Why it is a separate file: it connects the drawer controls to the rules of lamp-mode.ts and keeps them the same
  * when the theme changes. It re-exports lamp-mode.ts for its callers. Used by: src/app.ts.
@@ -15,7 +15,7 @@ import {
   getPpmLampKey,
   applyModeLamp,
   applyModePpmLamp,
-  updateConsoleBg
+  updateConsoleBackground
 } from './lamp-mode';
 
 export {
@@ -24,7 +24,7 @@ export {
   getDefaultLampForMode,
   applyModeLamp,
   applyModePpmLamp,
-  updateConsoleBg
+  updateConsoleBackground as updateConsoleBg
 } from './lamp-mode';
 
 /**
@@ -32,18 +32,18 @@ export {
  *
  * Why: each theme keeps its own lamps. A change of the body class (the theme) applies the saved lamps of that theme.
  */
-export function initLampMemory(ctx: AppContext, refs: DrawerControls): void {
-  const { model, view } = ctx;
-  const { selectLampColor, selectDialBg, selectPpmLampColor, selectPpmDialBg, selectConsoleBg } = refs;
+export function initialiseLampMemory(context: AppContext, controls: DrawerControls): void {
+  const { model, view } = context;
+  const { selectLampColor, selectDialBackground, selectPpmLampColor, selectPpmDialBackground, selectConsoleBackground } = controls;
 
-  const onModeLampChange = () => applyModeLamp(ctx, selectLampColor);
+  const onModeLampChange = () => applyModeLamp(context, selectLampColor);
   onModeLampChange();
   new MutationObserver(onModeLampChange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   if (selectLampColor) {
     selectLampColor.value = model.dialLamp || 'amber';
-    selectLampColor.addEventListener('change', (e: any) => {
-      model.dialLamp = e.target.value;
+    selectLampColor.addEventListener('change', (changeEvent: any) => {
+      model.dialLamp = changeEvent.target.value;
       lsSet(getLampKey(), model.dialLamp);
       model.saveEEPROM();
       view.isBuilt = false;
@@ -51,31 +51,31 @@ export function initLampMemory(ctx: AppContext, refs: DrawerControls): void {
   }
 
   // The background of the VU dial.
-  const dialBgKey = 'xtm.dial.bg';
-  const savedDialBg = lsGet(dialBgKey) || model.dialBg || 'auto';
-  if (savedDialBg !== model.dialBg) {
-    model.dialBg = savedDialBg;
+  const dialBackgroundKey = 'xtm.dial.bg';
+  const savedDialBackground = lsGet(dialBackgroundKey) || model.dialBg || 'auto';
+  if (savedDialBackground !== model.dialBg) {
+    model.dialBg = savedDialBackground;
   }
-  if (selectDialBg) {
-    selectDialBg.value = model.dialBg || 'auto';
-    selectDialBg.addEventListener('change', (e: any) => {
-      model.dialBg = e.target.value;
-      lsSet(dialBgKey, model.dialBg);
+  if (selectDialBackground) {
+    selectDialBackground.value = model.dialBg || 'auto';
+    selectDialBackground.addEventListener('change', (changeEvent: any) => {
+      model.dialBg = changeEvent.target.value;
+      lsSet(dialBackgroundKey, model.dialBg);
       model.saveEEPROM();
       view.isBuilt = false;
     });
   }
 
   // The PPM lamp.
-  const onModePpmLampChange = () => applyModePpmLamp(ctx, selectPpmLampColor);
+  const onModePpmLampChange = () => applyModePpmLamp(context, selectPpmLampColor);
   if (!lsGet('xtm.ppmLamp.dark')) lsSet('xtm.ppmLamp.dark', model.ppmLamp || 'unlit');
   onModePpmLampChange();
   new MutationObserver(onModePpmLampChange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   if (selectPpmLampColor) {
     selectPpmLampColor.value = model.ppmLamp || 'unlit';
-    selectPpmLampColor.addEventListener('change', (e: any) => {
-      model.ppmLamp = e.target.value;
+    selectPpmLampColor.addEventListener('change', (changeEvent: any) => {
+      model.ppmLamp = changeEvent.target.value;
       lsSet(getPpmLampKey(), model.ppmLamp);
       model.saveEEPROM();
       view.isBuilt = false;
@@ -83,33 +83,33 @@ export function initLampMemory(ctx: AppContext, refs: DrawerControls): void {
   }
 
   // The background of the PPM dial.
-  const ppmDialBgKey = 'xtm.ppmDial.bg';
-  const savedPpmDialBg = lsGet(ppmDialBgKey) || model.ppmDialBg || 'auto';
-  if (savedPpmDialBg !== model.ppmDialBg) {
-    model.ppmDialBg = savedPpmDialBg;
+  const ppmDialBackgroundKey = 'xtm.ppmDial.bg';
+  const savedPpmDialBackground = lsGet(ppmDialBackgroundKey) || model.ppmDialBg || 'auto';
+  if (savedPpmDialBackground !== model.ppmDialBg) {
+    model.ppmDialBg = savedPpmDialBackground;
   }
-  if (selectPpmDialBg) {
-    selectPpmDialBg.value = model.ppmDialBg || 'auto';
-    selectPpmDialBg.addEventListener('change', (e: any) => {
-      model.ppmDialBg = e.target.value;
-      lsSet(ppmDialBgKey, model.ppmDialBg);
+  if (selectPpmDialBackground) {
+    selectPpmDialBackground.value = model.ppmDialBg || 'auto';
+    selectPpmDialBackground.addEventListener('change', (changeEvent: any) => {
+      model.ppmDialBg = changeEvent.target.value;
+      lsSet(ppmDialBackgroundKey, model.ppmDialBg);
       model.saveEEPROM();
       view.isBuilt = false;
     });
   }
 
   // The background of the console (the chassis): the theme.
-  const onConsoleBgChange = () => updateConsoleBg(selectConsoleBg);
-  onConsoleBgChange();
-  new MutationObserver(onConsoleBgChange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  const onConsoleBackgroundChange = () => updateConsoleBackground(selectConsoleBackground);
+  onConsoleBackgroundChange();
+  new MutationObserver(onConsoleBackgroundChange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  if (selectConsoleBg) {
-    selectConsoleBg.addEventListener('change', (e: any) => {
-      const mode = e.target.value;
+  if (selectConsoleBackground) {
+    selectConsoleBackground.addEventListener('change', (changeEvent: any) => {
+      const mode = changeEvent.target.value;
       // Do the same as the theme's footer logo: start the theme (APK.audio also opens its two racks).
-      const w = window as any;
-      if (typeof w.switchOrCycleTab === 'function') w.switchOrCycleTab(mode);
-      else if (typeof w.setMode === 'function') w.setMode(mode);
+      const windowObject = window as any;
+      if (typeof windowObject.switchOrCycleTab === 'function') windowObject.switchOrCycleTab(mode);
+      else if (typeof windowObject.setMode === 'function') windowObject.setMode(mode);
     });
   }
 }

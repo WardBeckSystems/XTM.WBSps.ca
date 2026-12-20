@@ -3,7 +3,7 @@
  * The shell's door to the state of the M5040C closed captioner (ANC.WBSps.ca/web/captions.ts).
  *
  * Why: the loudness chart draws the captions over its trace, and a module does not import another module
- * (docs/DOCUMENTATION.md §4). Only this file knows where the ANC repository is.
+ * (docs/DOCUMENTATION.md §4). Only this file knows where the ANC (Ancillary data) repository is.
  *
  * Used by: Loudness.WBSps.ca (web/dbfs/caption-marks.ts, init-canvas.ts).
  */

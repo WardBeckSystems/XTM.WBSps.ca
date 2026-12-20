@@ -129,7 +129,7 @@ export function vuAngle(movementFraction: number, isFisam = false): number {
  * Values below -12 decibels go smoothly to the left rest stop. No level (null or not finite) gives the rest stop.
  * Why: the PPM needles and the PPM scales use this law.
  */
-export function ppmFrac(decibels: number | null): number {
+export function ppmFraction(decibels: number | null): number {
   if (decibels === null || !Number.isFinite(decibels)) return -0.12;
   return decibels >= -12 ? (decibels + 12) / 24 : -0.12 * (1 - Math.pow(10, (decibels + 12) / 20));
 }

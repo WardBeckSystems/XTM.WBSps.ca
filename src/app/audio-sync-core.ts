@@ -25,25 +25,25 @@ export interface AudioRoutingState {
  */
 export async function syncAudioCore(
   audio: any,
-  m: any,
-  refs: DrawerControls,
+  model: any,
+  controls: DrawerControls,
   state: AudioRoutingState
 ): Promise<void> {
   if (!window.audioReady) return;
-  if (m.mode === 'SET') return;
+  if (model.mode === 'SET') return;
 
-  const { selectDevice, drawerSourceBadge } = refs;
+  const { selectDevice, drawerSourceBadge } = controls;
   // The sound card (A) and the computer's audio (D1) ask the browser for capture: not before the audio notice is
   // answered CONNECT AUDIO, or an INPUT key is pressed (user, 2026-12-18: the capture opened first thing, unasked).
   // The page sets audioReady at launch, so without this the first model change asked for the microphone.
-  if ((m.mode === 'A' || (m.mode === 'D' && m.d.src === 1)) && !captureAllowed()) return;
-  const modeKey = m.mode + ':' + (m.mode === 'A' ? m.a.src : (m.mode === 'D' ? m.d.src : m.s.pair[0]));
+  if ((model.mode === 'A' || (model.mode === 'D' && model.d.src === 1)) && !captureAllowed()) return;
+  const modeKey = model.mode + ':' + (model.mode === 'A' ? model.a.src : (model.mode === 'D' ? model.d.src : model.s.pair[0]));
   if (modeKey === state.lastModeKey && state.isAudioStarted) return;
   state.lastModeKey = modeKey;
   state.isAudioStarted = true;
 
-  if (m.mode === 'A') {
-    // ANALOG MODE: sound card mic, line in or loopback.
+  if (model.mode === 'A') {
+    // ANALOG MODE: sound card microphone, line in or loopback.
     let devices: MediaDeviceInfo[] = [];
     try {
       devices = await audio.getAudioInputDevices();
@@ -53,7 +53,7 @@ export async function syncAudioCore(
 
     let targetId = selectDevice ? selectDevice.value : null;
 
-    // The device selector meters MXL flows and NMOS nodes. They are not sound cards.
+    // The device selector meters MXL (Media eXchange Layer) flows and NMOS (Networked Media Open Specifications) nodes. They are not sound cards.
     if (targetId && (targetId.startsWith('__XMXL_') || targetId.startsWith('__NMOS_'))) return;
 
     if (targetId === '__WBS_LINUX_HOST__') {
@@ -64,59 +64,59 @@ export async function syncAudioCore(
       return;
     }
 
-    // Select by name (A0 = mic, A1 = line) only when the user did not select a device.
-    const micDevices = devices.filter((d: MediaDeviceInfo) => d.label.toLowerCase().includes('mic'));
-    const lineDevices = devices.filter((d: MediaDeviceInfo) => d.label.toLowerCase().includes('line'));
+    // Select by name (A0 = microphone, A1 = line) only when the user did not select a device.
+    const microphoneDevices = devices.filter((device: MediaDeviceInfo) => device.label.toLowerCase().includes('mic'));
+    const lineDevices = devices.filter((device: MediaDeviceInfo) => device.label.toLowerCase().includes('line'));
 
     if (!targetId) {
-      if (m.a.src === 1) { // Line, input 2.
+      if (model.a.src === 1) { // Line, input 2.
         targetId = (lineDevices.length > 0 ? lineDevices[0].deviceId : (devices.length > 1 ? devices[1].deviceId : devices[0]?.deviceId));
-      } else { // Mic, input 1.
-        targetId = (micDevices.length > 0 ? micDevices[0].deviceId : devices[0]?.deviceId);
+      } else { // microphone, input 1.
+        targetId = (microphoneDevices.length > 0 ? microphoneDevices[0].deviceId : devices[0]?.deviceId);
       }
       if (selectDevice) selectDevice.value = targetId || '';
     }
 
-    const activeOpt = selectDevice?.options[selectDevice.selectedIndex];
-    const curName = activeOpt?.text || devices.find((d: MediaDeviceInfo) => d.deviceId === targetId)?.label || 'Soundcard Input';
+    const activeOption = selectDevice?.options[selectDevice.selectedIndex];
+    const currentName = activeOption?.text || devices.find((device: MediaDeviceInfo) => device.deviceId === targetId)?.label || 'Soundcard Input';
 
     if (drawerSourceBadge) {
-      drawerSourceBadge.textContent = 'Source: ' + curName;
+      drawerSourceBadge.textContent = 'Source: ' + currentName;
       drawerSourceBadge.style.color = '#7df9ff';
     }
 
     try {
       await audio.connectSoundCard(targetId ?? null); // with no device it throws NotFoundError
-    } catch (err: any) {
-      const isNotFound = err?.name === 'NotFoundError' || err?.message?.includes('not found') || err?.message?.includes('detected');
-      const isDenied = err?.name === 'NotAllowedError';
+    } catch (failure: any) {
+      const isNotFound = failure?.name === 'NotFoundError' || failure?.message?.includes('not found') || failure?.message?.includes('detected');
+      const isDenied = failure?.name === 'NotAllowedError';
       if (!isNotFound && !isDenied) {
-        console.warn('Could not connect soundcard:', err);
+        console.warn('Could not connect soundcard:', failure);
       }
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = isNotFound
           ? 'Source: none (no audio input device)'
           : isDenied
             ? 'Microphone blocked: allow it from the 🔒 padlock in the address bar'
-            : 'Source Error: ' + (err?.message || 'Failed to open soundcard');
+            : 'Source Error: ' + (failure?.message || 'Failed to open soundcard');
         drawerSourceBadge.style.color = isNotFound ? '#38bdf8' : '#ff4d4f';
       }
     }
-  } else if (m.mode === 'D') {
+  } else if (model.mode === 'D') {
     // DIGITAL MODE: D1 = the computer audio output, D0 = the digital 1 kHz tone.
-    if (m.d.src === 1) {
+    if (model.d.src === 1) {
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = 'Source: Computer Audio Output';
       }
-      const sysMode = (typeof localStorage !== 'undefined' && localStorage.getItem('xtm.sysaudio.surface')) || 'loopback'; // Default: Auto / OS audio.
+      const systemAudioMode = (typeof localStorage !== 'undefined' && localStorage.getItem('xtm.sysaudio.surface')) || 'loopback'; // Default: Auto / OS audio.
       let connected = audio.sourceType === 'system' && !!audio.stream && audio.stream.active;
 
       // Auto or OS loopback: try the OS audio bridge first.
-      if (!connected && (sysMode === 'loopback' || sysMode === 'auto')) {
+      if (!connected && (systemAudioMode === 'loopback' || systemAudioMode === 'auto')) {
         try {
           const devices = await audio.getAudioInputDevices();
-          const loopback = devices.find((d: MediaDeviceInfo) =>
-            /monitor|loopback|stereo mix|what u hear|blackhole|soundflower|cable output|virtual audio|stream monitor|xtm.*bridge/i.test(d.label)
+          const loopback = devices.find((device: MediaDeviceInfo) =>
+            /monitor|loopback|stereo mix|what u hear|blackhole|soundflower|cable output|virtual audio|stream monitor|xtm.*bridge/i.test(device.label)
           );
           if (loopback) {
             if (drawerSourceBadge) {
@@ -130,23 +130,23 @@ export async function syncAudioCore(
 
       // Fall back to getDisplayMedia.
       if (!connected) {
-        const surface = (sysMode === 'monitor') ? 'monitor' : 'browser';
+        const surface = (systemAudioMode === 'monitor') ? 'monitor' : 'browser';
         await audio.connectSystemAudio(surface); // cancelled or refused: no source; huntInput asks again on a later press
       }
     } else {
       if (drawerSourceBadge) {
-        const cal = m.toneCalLevels[m.toneCalIdx];
+        const cal = model.toneCalLevels[model.toneCalIdx];
         drawerSourceBadge.textContent = `Source: 1 kHz Digital Reference Tone (${cal >= 0 ? '+' : ''}${cal} dBFS)`;
       }
-      audio.setToneCalibration(m.toneCalLevels[m.toneCalIdx]);
+      audio.setToneCalibration(model.toneCalLevels[model.toneCalIdx]);
       audio.startTestGenerator('sine1k');
     }
-  } else if (m.mode === 'S') {
-    // TEST GEN = the POD-33. It goes through the router, so that the TAP's tone and the meters follow. Without the Tap,
+  } else if (model.mode === 'S') {
+    // `TEST GEN` = the POD-33. It goes through the router, so that the TAP's tone and the meters follow. Without the Tap,
     // the router plays nothing: the page plays the tone.
-    const wr = (window as any).xtmWebRouter;
+    const webRouter = (window as any).xtmWebRouter;
     if (drawerSourceBadge) drawerSourceBadge.textContent = 'Source: POD-33 Tone';
-    if (wr?.daemonOnline) wr.selectInput(2 + (wr.pod33Out ?? 0));
+    if (webRouter?.daemonOnline) webRouter.selectInput(2 + (webRouter.pod33Out ?? 0));
     else { await audio.ensureContext(); audio.startTestGenerator('sine1k'); }
   }
 }

@@ -9,7 +9,7 @@
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
 
 /** The time without signal before the LOSS OF SIGNAL warning, in milliseconds. Why: a short pause in the audio must not start the warning. */
-export const SIGNAL_LOSS_MS = 10000;
+export const SIGNAL_LOSS_MILLISECONDS = 10000;
 
 /**
  * Tells if a meter frame has a signal: hasAudio, or a PPM (Peak Programme Meter), dBFS or VU (Volume Unit) level above its floor (-55 decibels, -58 dBFS, -55 decibels).

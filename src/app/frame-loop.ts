@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The frame loop (one run for each display frame, usually 60 FPS).
+ * The frame loop (one run for each display frame, usually 60 FPS (frames per second)).
  *
  * Why it is a separate file: it is the one place that draws all the meters in each frame. Used by: src/app.ts.
  */
@@ -11,8 +11,8 @@ import type { TelemetryRecorder } from './telemetry-log';
 /**
  * Starts the loop. In each frame it does these steps, in this order:
  * 1. Gets the levels and moves the needles.
- * 2. Draws the other displays (XTM, POD-22, scope, data view, router).
- * 3. Records the telemetry, sets the LUFS glow of the viewport and shows the FPS.
+ * 2. Draws the other displays (XTM (Ward-Beck XTM console), POD-22, scope, data view, router).
+ * 3. Records the telemetry, sets the LUFS (Loudness Units relative to Full Scale) glow of the viewport and shows the FPS.
  *
  * Why: the needles come first, so that the other work cannot delay them.
  *
@@ -20,12 +20,12 @@ import type { TelemetryRecorder } from './telemetry-log';
  * the needles at rest (the fallback levels below). Why: a needle that does not move looks broken (#101).
  * Do not make it wait for the scan again.
  */
-export function startFrameLoop(ctx: AppContext, recorder: TelemetryRecorder): void {
-  const { model, audio, view, podView, dbfsView, dataView, webRouter } = ctx;
-  const viewportEl = document.querySelector('.console-viewport');
+export function startFrameLoop(context: AppContext, recorder: TelemetryRecorder): void {
+  const { model, audio, view, podView, dbfsView, dataView, webRouter } = context;
+  const viewportElement = document.querySelector('.console-viewport');
   let frameCount = 0;
   let lastTime = performance.now();
-  const fpsEl = document.getElementById('fpsDisplay');
+  const framesPerSecondElement = document.getElementById('fpsDisplay');
   let first = true;
   /** The glow class on the viewport now ('' = none). Why: the class is written only when it changes. */
   let glow = '';
@@ -60,26 +60,26 @@ export function startFrameLoop(ctx: AppContext, recorder: TelemetryRecorder): vo
     if (dataView) dataView.render(model, levels);
     if (webRouter) webRouter.render(levels);
 
-    // Requirement 13: record the telemetry for the CSV export.
+    // Requirement 13: record the telemetry for the CSV (Comma-Separated Values) export.
     recorder.recordTelemetry(levels, now);
     recorder.recordTransientEvent(levels);
 
     // Requirement 11: the background glow of the viewport follows the momentary LUFS.
     // More than −24 LUFS: green. −18 LUFS or more: orange. −12 LUFS or more: red.
-    if (viewportEl) {
-      const curLufs = (levels && levels.lufs && typeof levels.lufs.m === 'number') ? levels.lufs.m : -60;
-      const want = !isFinite(curLufs) || curLufs <= -24 ? '' : curLufs >= -12 ? 'lufs-glow-red' : curLufs >= -18 ? 'lufs-glow-orange' : 'lufs-glow-green';
-      if (want !== glow) setGlow(viewportEl, glow, want);
+    if (viewportElement) {
+      const currentLufs = (levels && levels.lufs && typeof levels.lufs.m === 'number') ? levels.lufs.m : -60;
+      const want = !isFinite(currentLufs) || currentLufs <= -24 ? '' : currentLufs >= -12 ? 'lufs-glow-red' : currentLufs >= -18 ? 'lufs-glow-orange' : 'lufs-glow-green';
+      if (want !== glow) setGlow(viewportElement, glow, want);
       glow = want;
     }
 
     // =========================================================================
-    // STEP 3: THE FPS DISPLAY (each 500 ms)
+    // STEP 3: THE FPS DISPLAY (each 500 milliseconds)
     // =========================================================================
     frameCount++;
     if (now - lastTime >= 500) {
       const fps = (frameCount * 1000) / (now - lastTime);
-      if (fpsEl) fpsEl.textContent = fps.toFixed(1) + ' FPS';
+      if (framesPerSecondElement) framesPerSecondElement.textContent = fps.toFixed(1) + ' FPS';
       frameCount = 0;
       lastTime = now;
     }
@@ -93,16 +93,16 @@ export function startFrameLoop(ctx: AppContext, recorder: TelemetryRecorder): vo
 /**
  * Changes the LUFS glow class of the viewport, and makes the glow layers the first time (Loudness.WBSps.ca/web/lufs-glow.css).
  *
- * Why: the user asked to move drawing to the GPU (user, 2026-12-13: "I would like to offload some of the website
+ * Why: the user asked to move drawing to the GPU (Graphics Processing Unit) (user, 2026-12-13: "I would like to offload some of the website
  * rendering to the gpu"). The glow was the viewport's own background and box-shadow, with a 0.25 s transition. Each
  * change painted the whole page again in each frame of the transition. Now each colour is a layer of its own, painted
  * one time, and a change only fades the layers' opacity: the compositor (GPU) does it, and nothing is painted again.
  * The layers are made at the first glow, so a quiet page has none.
  */
-function setGlow(el: Element, from: string, to: string): void {
-  if (to && !el.querySelector(':scope > .lufs-glow')) {
-    el.insertAdjacentHTML('afterbegin', '<div class="lufs-glow" aria-hidden="true"><i class="lufs-glow-g"></i><i class="lufs-glow-o"></i><i class="lufs-glow-r"></i></div>');
+function setGlow(element: Element, from: string, to: string): void {
+  if (to && !element.querySelector(':scope > .lufs-glow')) {
+    element.insertAdjacentHTML('afterbegin', '<div class="lufs-glow" aria-hidden="true"><i class="lufs-glow-g"></i><i class="lufs-glow-o"></i><i class="lufs-glow-r"></i></div>');
   }
-  if (from) el.classList.remove(from);
-  if (to) el.classList.add(to);
+  if (from) element.classList.remove(from);
+  if (to) element.classList.add(to);
 }

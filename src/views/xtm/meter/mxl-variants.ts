@@ -119,7 +119,7 @@ const COSINE_KEY = 'xtm.mxl.cos.v1';
 /** Gives the COS φ range that the browser keeps. Why: the COS φ meter draws its scale with it. */
 export function mxlCosScale(): MxlCosScale { return ls(COSINE_KEY) === 'pf' ? 'pf' : 'full'; }
 /** Selects and gives the other COS φ range. Why: a click on the caption of the COS φ meter. */
-export function nextMxlCosScale(): MxlCosScale {
+export function nextMxlCosineScale(): MxlCosScale {
   const nextScale: MxlCosScale = mxlCosScale() === 'pf' ? 'full' : 'pf';
   lsSet(COSINE_KEY, nextScale);
   return nextScale;

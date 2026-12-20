@@ -4,7 +4,7 @@
  *
  * Why it is a separate file: each feature file of src/app gets this object from src/app.ts. Thus no feature file
  * imports src/app.ts. Used by: most files of src/app, src/time/time-module.ts, src/views/data-stream-view.ts and the
- * settings files of the VU, PPM and Loudness module repositories.
+ * settings files of the VU (Volume Unit), PPM (Peak Programme Meter) and Loudness module repositories.
  */
 
 import { xtmModel } from '../models/xtm-model';
@@ -16,7 +16,7 @@ import type { DataStreamView } from '../views/data-stream-view';
 import type { WebRouter } from '../../WebRouter/src';
 import { configManager } from '../config/config-manager';
 
-/** The type of the XTM model. Why: the feature files type their `model` argument without the import of the instance. */
+/** The type of the XTM (Ward-Beck XTM console) model. Why: the feature files type their `model` argument without the import of the instance. */
 export type AppModel = typeof xtmModel;
 /** The type of the audio engine. Why: the same reason as AppModel. */
 export type AppAudio = typeof audioEngine;
@@ -41,6 +41,6 @@ export interface AppContext {
  *
  * Why: the configuration manager needs the scope view. A page without the scope view has nothing to save.
  */
-export function saveAppConfig(ctx: AppContext, model: AppModel = ctx.model): void {
-  if (ctx.dbfsView) configManager.saveConfig(model, ctx.audio, ctx.podView, ctx.dbfsView);
+export function saveAppConfig(context: AppContext, model: AppModel = context.model): void {
+  if (context.dbfsView) configManager.saveConfig(model, context.audio, context.podView, context.dbfsView);
 }
