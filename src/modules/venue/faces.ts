@@ -21,7 +21,7 @@ import { racks } from '../../audio/engine/racks';
 import { flowOptions } from '../flow-options';
 import { sharedOptions } from '../../views/xtm/lib/lazy-options';
 import { FORMATS, LEVEL, OWN_MIXES, formatDecibels, type PlaceClient, type PlaceProperties } from './client';
-import { PROPS } from './props';
+import { PROPERTIES } from './props';
 import { layersHtml, banksHtml } from './layers';
 import type { Place } from './set';
 import { PAN_LAW, PUSH_LAW, PICK_LAW, pushRot } from '../elma-knob';
@@ -116,7 +116,7 @@ export const setHtml = (place: Place, title: string): string => `<section class=
  * Why: the list of PROPERTIES is shared (lazy-options.ts, #38). A closed picker holds only its picked thing, not ~60 options.
  */
 const what = (placeProperties: PlaceProperties, position: number): string => {
-  const { attr: attributes, opts: options } = sharedOptions('vn-what', () => PROPS.map((property) => ({ value: property, html: `<option value="${property}">${property}</option>` })), 'props', placeProperties.of(position));
+  const { attr: attributes, opts: options } = sharedOptions('vn-what', () => PROPERTIES.map((property) => ({ value: property, html: `<option value="${property}">${property}</option>` })), 'props', placeProperties.of(position));
   return `<select class="ir-rx-pick" data-vn-what="${position}" data-dm-cols="8"${attributes} aria-label="${escapeHtml(`POSITION ${position}: what stands there`)}">${options}</select>`;
 };
 

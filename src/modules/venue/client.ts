@@ -12,7 +12,7 @@
  */
 
 import { ShownTimer } from '../visible-loop';
-import { PROPS, type Prop } from './props';
+import { PROPERTIES, type Property } from './props';
 import { inputOf, setInput, shareInputs } from './inputs';
 import { onState } from '../../state/statebase';
 import { refill } from '../masking-tape';
@@ -123,14 +123,14 @@ export class PlaceClient {
 
 /** What stands at each position (props.ts): the pick of the user, else the default of the place. This browser keeps it for each place. */
 export class PlaceProperties {
-  readonly properties: Record<string, Prop>;
-  constructor(private storeKey: string, private defaultOf: (position: number) => Prop) {
+  readonly properties: Record<string, Property>;
+  constructor(private storeKey: string, private defaultOf: (position: number) => Property) {
     this.properties = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
   }
   /** Gives what stands at position n. */
-  of(position: number): Prop { const property = this.properties[position]; return property && PROPS.includes(property) ? property : this.defaultOf(position); }
+  of(position: number): Property { const property = this.properties[position]; return property && PROPERTIES.includes(property) ? property : this.defaultOf(position); }
   /** Sets what stands at position n and keeps it. */
-  set(position: number, value: Prop): void {
+  set(position: number, value: Property): void {
     this.properties[position] = value;
     try { localStorage.setItem(this.storeKey, JSON.stringify(this.properties)); } catch {}
   }

@@ -18,7 +18,7 @@
  */
 
 import { loadMics, micCatalogue, chosenOf, setMic, patName, type Chosen } from '../../../Faders.WBSps.ca/web/mic-panel';
-import { PROPS, type Prop } from './props';
+import { PROPERTIES, type Property } from './props';
 import { escapeHtml } from './faces';
 
 /** The own values of an item of gear (a turret, a panel, a headset, a speaker): the name from the user and its microphone. */
@@ -50,8 +50,8 @@ export interface EditTarget {
   /** Puts the headsets first in the MAKER / MODEL lists. */
   headset?: boolean;
   /** What stands there (a position only). */
-  what?: Prop;
-  save: (values: { name: string; mic: Chosen | null; what?: Prop }) => void;
+  what?: Property;
+  save: (values: { name: string; mic: Chosen | null; what?: Property }) => void;
 }
 
 /** The open editor, or null. */
@@ -82,7 +82,7 @@ export function openEditor(target: EditTarget): void {
       <h3 id="vnEditTitle">${escapeHtml(target.title)}</h3>
       <label><span>NAME</span><input data-ed="name" maxlength="8" spellcheck="false" autocomplete="off" value="${escapeHtml(target.name)}" placeholder="${escapeHtml(target.fallbackName)}"></label>
       ${microphoneRows}
-      ${target.what !== undefined ? selectHtml('what', 'WHAT', PROPS.map((property): [string, string] => [property, property]), target.what) : ''}
+      ${target.what !== undefined ? selectHtml('what', 'WHAT', PROPERTIES.map((property): [string, string] => [property, property]), target.what) : ''}
       <div class="vn-edit-actions"><button type="button" data-ed-cancel>Cancel</button><button type="submit" class="vn-edit-ok">Save</button></div>
     </form>`;
   };
@@ -104,7 +104,7 @@ export function openEditor(target: EditTarget): void {
   const key = (keyEvent: KeyboardEvent) => { if (keyEvent.key === 'Escape') { keyEvent.stopPropagation(); close(); } };
   backdrop.addEventListener('submit', (submitEvent) => {
     submitEvent.preventDefault();
-    const what = backdrop.querySelector<HTMLSelectElement>('[data-ed="what"]')?.value as Prop | undefined;
+    const what = backdrop.querySelector<HTMLSelectElement>('[data-ed="what"]')?.value as Property | undefined;
     target.save({ name: keepName().trim().toUpperCase().slice(0, 8), mic: microphone && microphone.model ? microphone : null, what });
     close();
   });

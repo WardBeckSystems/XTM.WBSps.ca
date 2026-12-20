@@ -26,7 +26,7 @@
 
 import { demoOn, demoDecibels, demoOutputDecibels, vuOf, drawColumn } from './meter-column';
 import { tall, decibelsOf, formatDecibels, LEVEL, POSITIONS, type PlacePosition, type Format, type PlaceClient, type PlaceNames, type PlaceProperties } from './client';
-import { drawProp, type Prop } from './props';
+import { drawProperty, type Property } from './props';
 import { drawComsGear, watchComsGear, type GearHit, type GearSay } from './coms-gear';
 import { shows, bankOf, bankRange } from './layers';
 import { faders } from '../../../Faders.WBSps.ca/web/faders';
@@ -119,7 +119,7 @@ export interface Place {
   /** The format before the TAP gives one. */
   format0: Format;
   /** What stands at position n until the user picks (props.ts; NONE: only the column). */
-  props0?: (n: number) => Prop;
+  props0?: (n: number) => Property;
   /** The turn of the camera at rest around the field (radians; a long field is seen from its side: pick-floor.ts). */
   yaw0?: number;
   /** The height of the floor at (X, Z) in metres (the risers of the studio audience). Flat when not given. */
@@ -384,7 +384,7 @@ export class PlaceSet {
         drawColumn({ g, dpr, bx, by, tx, ty, rx, ry, vu, pk, off: c.off, cap: p.n === this.picked ? c.pick : body, dim: !has, tint });
         if (ink) inkOn(g, ink, tx, ty, rx, ry, dpr);
       }
-      drawProp(d, what, X, y0, Z);
+      drawProperty(d, what, X, y0, Z);
       // Its name above it, laid out after all columns are drawn (labelsOut).
       labels.push({ text: p.n > POSITIONS ? (faderTapes.text[p.n] || p.label || `CH ${p.n}`).toUpperCase().slice(0, 8) : has ? this.names.of(p) : String(p.n), horizontal: tx, vertical: (hgt > 0 ? ty - ry : by - ry) - 3 * dpr, anchorHorizontal: tx, anchorVertical: hgt > 0 ? ty - ry : by - ry,
         font: font(R * m * 0.85), fill: p.n === this.picked ? c.pick : has ? c.ink : c.off, first: p.n === this.picked });

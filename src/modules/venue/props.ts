@@ -13,7 +13,7 @@ import type { Draw, V3 } from './set';
 import { headsetIcon } from './coms-gear';
 
 /** All properties, in the order of the WHAT list. */
-export const PROPS = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUITAR', 'BASS', 'KEYS', 'CHAIR', 'STAND', 'TIMPANI',
+export const PROPERTIES = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUITAR', 'BASS', 'KEYS', 'CHAIR', 'STAND', 'TIMPANI',
   // The backline (user, 2026-12-09: "i would like to be able to place" backline, instruments, stage monitoring).
   'COMBO', 'STACK', 'MODELER', 'BASS CAB', 'KEYS AMP', 'LESLIE', 'PEDALS',
   // The instruments: guitars and keys, percussion, mallets, winds, strings, the DJ.
@@ -28,278 +28,278 @@ export const PROPS = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUIT
   // A talent that talks wears one (user, 2026-12-12: "the annoucers should always have a headset with them").
   'HEADSET'] as const;
 /** One property. */
-export type Prop = (typeof PROPS)[number];
+export type Property = (typeof PROPERTIES)[number];
 
 /** Draws a box at (X, Z) on y0: the sides that the camera sees, then the top. Why: most properties and the intercom gear are boxes. */
-export function box(d: Draw, X: number, Z: number, w: number, dz: number, y0: number, h: number, top: string, side: string, edge?: string): void {
-  const [x0, x1, z0, z1, y1] = [X - w / 2, X + w / 2, Z - dz / 2, Z + dz / 2, y0 + h];
-  const e = d.eye;
+export function box(draw: Draw, across: number, ahead: number, width: number, aheadSize: number, base: number, height: number, top: string, side: string, edge?: string): void {
+  const [left, right, near, far, roofHeight] = [across - width / 2, across + width / 2, ahead - aheadSize / 2, ahead + aheadSize / 2, base + height];
+  const eye = draw.eye;
   const faces: [V3[], number][] = [
-    [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], e[2] > z1 ? 1 : 0],
-    [[[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], e[2] < z0 ? 1 : 0],
-    [[[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], e[0] < x0 ? 1 : 0],
-    [[[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], e[0] > x1 ? 1 : 0],
+    [[[left, base, far], [right, base, far], [right, roofHeight, far], [left, roofHeight, far]], eye[2] > far ? 1 : 0],
+    [[[left, base, near], [right, base, near], [right, roofHeight, near], [left, roofHeight, near]], eye[2] < near ? 1 : 0],
+    [[[left, base, near], [left, base, far], [left, roofHeight, far], [left, roofHeight, near]], eye[0] < left ? 1 : 0],
+    [[[right, base, near], [right, base, far], [right, roofHeight, far], [right, roofHeight, near]], eye[0] > right ? 1 : 0],
   ];
   // Only the sides that the camera sees.
-  for (const [f, seen] of faces) if (seen) d.poly(f, side, edge);
-  if (e[1] > y1) d.poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], top, edge);
+  for (const [face, seen] of faces) if (seen) draw.poly(face, side, edge);
+  if (eye[1] > roofHeight) draw.poly([[left, roofHeight, near], [right, roofHeight, near], [right, roofHeight, far], [left, roofHeight, far]], top, edge);
 }
 
 /** Draws a flat circle (the head of a drum, a cymbal) at height y. */
-function disc(d: Draw, X: number, y: number, Z: number, r: number, fill: string, stroke?: string): void {
-  const pts: V3[] = Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [X + Math.cos(a) * r, y, Z + Math.sin(a) * r]; });
-  d.poly(pts, fill, stroke);
+function flatCircle(draw: Draw, across: number, ground: number, ahead: number, radius: number, fill: string, stroke?: string): void {
+  const points: V3[] = Array.from({ length: 20 }, (_, index) => { const angle = (index / 20) * Math.PI * 2; return [across + Math.cos(angle) * radius, ground, ahead + Math.sin(angle) * radius]; });
+  draw.poly(points, fill, stroke);
 }
 
-/** Draws a stand: a line from a to b. */
-function rod(d: Draw, a: V3, b: V3, w = 1.5): void {
-  const [ax, ay] = d.P(a), [bx, by] = d.P(b);
-  d.g.strokeStyle = '#9aa0a8'; d.g.lineWidth = w * d.dpr;
-  d.g.beginPath(); d.g.moveTo(ax, ay); d.g.lineTo(bx, by); d.g.stroke();
+/** Draws a stand: a line from `from` to `to`. */
+function rod(draw: Draw, from: V3, to: V3, width = 1.5): void {
+  const [fromHorizontal, fromVertical] = draw.P(from), [toHorizontal, toVertical] = draw.P(to);
+  draw.g.strokeStyle = '#9aa0a8'; draw.g.lineWidth = width * draw.dpr;
+  draw.g.beginPath(); draw.g.moveTo(fromHorizontal, fromVertical); draw.g.lineTo(toHorizontal, toVertical); draw.g.stroke();
 }
 
 /** Draws a drum: its shell (discs up its side) and its head. */
-function drum(d: Draw, X: number, y0: number, Z: number, r: number, h: number, shell: string): void {
-  for (let i = 0; i < 4; i++) disc(d, X, y0 + (h * i) / 4, Z, r, shell);
-  disc(d, X, y0 + h, Z, r, '#e8e4da', '#55595f');
+function drum(draw: Draw, across: number, base: number, ahead: number, radius: number, height: number, shell: string): void {
+  for (let index = 0; index < 4; index++) flatCircle(draw, across, base + (height * index) / 4, ahead, radius, shell);
+  flatCircle(draw, across, base + height, ahead, radius, '#e8e4da', '#55595f');
 }
 
 /**
  * Draws the upright body of an instrument that faces the camera (a guitar, a cello): an ellipse w × h metres, its
  * centre `up` metres above the floor, and a neck `neck` metres above the body.
  */
-function upright(d: Draw, X: number, y: number, Z: number, w: number, h: number, up: number, neck: number, fill: string): void {
-  const [cx, cy] = d.P([X, y + up, Z]), m = d.ppm([X, y, Z]);
+function upright(draw: Draw, across: number, ground: number, ahead: number, width: number, height: number, up: number, neck: number, fill: string): void {
+  const [centreHorizontal, centreVertical] = draw.P([across, ground + up, ahead]), scale = draw.ppm([across, ground, ahead]);
   if (neck) {
-    const [nx, ny] = d.P([X, y + up + h / 2 + neck, Z]);
-    d.g.strokeStyle = '#2b2118'; d.g.lineWidth = Math.max(d.dpr, 0.05 * m); d.g.beginPath(); d.g.moveTo(cx, cy); d.g.lineTo(nx, ny); d.g.stroke();
+    const [neckHorizontal, neckVertical] = draw.P([across, ground + up + height / 2 + neck, ahead]);
+    draw.g.strokeStyle = '#2b2118'; draw.g.lineWidth = Math.max(draw.dpr, 0.05 * scale); draw.g.beginPath(); draw.g.moveTo(centreHorizontal, centreVertical); draw.g.lineTo(neckHorizontal, neckVertical); draw.g.stroke();
   }
-  d.g.fillStyle = fill; d.g.beginPath(); d.g.ellipse(cx, cy, (w / 2) * m, (h / 2) * m, 0, 0, Math.PI * 2); d.g.fill();
-  d.g.strokeStyle = '#000'; d.g.lineWidth = d.dpr; d.g.stroke();
+  draw.g.fillStyle = fill; draw.g.beginPath(); draw.g.ellipse(centreHorizontal, centreVertical, (width / 2) * scale, (height / 2) * scale, 0, 0, Math.PI * 2); draw.g.fill();
+  draw.g.strokeStyle = '#000'; draw.g.lineWidth = draw.dpr; draw.g.stroke();
 }
 
 /** Draws the chair of a player (the winds hold the instrument in front of it). */
-function seated(d: Draw, X: number, y: number, Z: number): void {
-  box(d, X, Z + 0.15, 0.45, 0.45, y, 0.45, '#1c1e22', '#1c1e22', '#333');
+function seated(draw: Draw, across: number, ground: number, ahead: number): void {
+  box(draw, across, ahead + 0.15, 0.45, 0.45, ground, 0.45, '#1c1e22', '#1c1e22', '#333');
 }
 
-/** Draws a straight tube from a to b in a colour (a flute, the pipe of a trumpet). */
-function tube(d: Draw, a: V3, b: V3, colour: string, w = 0.04): void {
-  const [ax, ay] = d.P(a), [bx, by] = d.P(b), m = d.ppm(a);
-  d.g.strokeStyle = colour; d.g.lineWidth = Math.max(d.dpr, w * m); d.g.lineCap = 'round';
-  d.g.beginPath(); d.g.moveTo(ax, ay); d.g.lineTo(bx, by); d.g.stroke(); d.g.lineCap = 'butt';
+/** Draws a straight tube from `from` to `to` in a colour (a flute, the pipe of a trumpet). */
+function tube(draw: Draw, from: V3, to: V3, colour: string, width = 0.04): void {
+  const [fromHorizontal, fromVertical] = draw.P(from), [toHorizontal, toVertical] = draw.P(to), scale = draw.ppm(from);
+  draw.g.strokeStyle = colour; draw.g.lineWidth = Math.max(draw.dpr, width * scale); draw.g.lineCap = 'round';
+  draw.g.beginPath(); draw.g.moveTo(fromHorizontal, fromVertical); draw.g.lineTo(toHorizontal, toVertical); draw.g.stroke(); draw.g.lineCap = 'butt';
 }
 
 /** Draws bars on a frame (the mallets): n bars from long to short, w wide, at height h. */
-function bars(d: Draw, X: number, y: number, Z: number, w: number, n: number, h: number, bar: string): void {
-  for (const sx of [-w / 2 + 0.05, w / 2 - 0.05]) rod(d, [X + sx, y, Z], [X + sx, y + h, Z]);
-  for (let i = 0; i < n; i++) {
-    const x = X - w / 2 + (w * (i + 0.5)) / n, len = 0.5 - (0.3 * i) / n;
-    box(d, x, Z, (w / n) * 0.8, len, y + h, 0.025, bar, bar, '#00000055');
+function bars(draw: Draw, across: number, ground: number, ahead: number, width: number, count: number, height: number, bar: string): void {
+  for (const offsetAcross of [-width / 2 + 0.05, width / 2 - 0.05]) rod(draw, [across + offsetAcross, ground, ahead], [across + offsetAcross, ground + height, ahead]);
+  for (let index = 0; index < count; index++) {
+    const barAcross = across - width / 2 + (width * (index + 0.5)) / count, barLength = 0.5 - (0.3 * index) / count;
+    box(draw, barAcross, ahead, (width / count) * 0.8, barLength, ground + height, 0.025, bar, bar, '#00000055');
   }
 }
 
 /** Draws a loudspeaker box: its cabinet, with the grille on the side of the listener (−Z: the side of the camera). */
-function cab(d: Draw, X: number, Z: number, w: number, dz: number, y0: number, h: number): void {
-  box(d, X, Z, w, dz, y0, h, '#24262b', '#1a1b1f', '#3a3d44');
-  const r = Math.min(w, h) * 0.32, [cx, cy] = d.P([X, y0 + h / 2, Z - dz / 2]), m = d.ppm([X, y0, Z - dz / 2]);
-  d.g.fillStyle = '#0d0e10'; d.g.beginPath(); d.g.ellipse(cx, cy, r * m, r * m, 0, 0, Math.PI * 2); d.g.fill();
+function cab(draw: Draw, across: number, ahead: number, width: number, aheadSize: number, base: number, height: number): void {
+  box(draw, across, ahead, width, aheadSize, base, height, '#24262b', '#1a1b1f', '#3a3d44');
+  const radius = Math.min(width, height) * 0.32, [centreHorizontal, centreVertical] = draw.P([across, base + height / 2, ahead - aheadSize / 2]), scale = draw.ppm([across, base, ahead - aheadSize / 2]);
+  draw.g.fillStyle = '#0d0e10'; draw.g.beginPath(); draw.g.ellipse(centreHorizontal, centreVertical, radius * scale, radius * scale, 0, 0, Math.PI * 2); draw.g.fill();
 }
 
 /** Draws a property at (X, Z) on the ground y, below its column. Why: the set draws the property of each position. */
-export function drawProp(d: Draw, p: Prop, X: number, y: number, Z: number): void {
-  const { c } = d, wood = '#5a3a22', dark = '#1c1e22', metal = '#c9a227';
-  switch (p) {
+export function drawProperty(draw: Draw, property: Property, across: number, ground: number, ahead: number): void {
+  const { c: colours } = draw, wood = '#5a3a22', dark = '#1c1e22', metal = '#c9a227';
+  switch (property) {
     case 'HEADSET': {
-      const [hx, hy] = d.P([X, y + 1.6, Z]), m = d.ppm([X, y + 1.6, Z]);
-      headsetIcon(d.g, hx, hy, Math.max(10 * d.dpr, 0.5 * m), '#d8dde3');
+      const [headHorizontal, headVertical] = draw.P([across, ground + 1.6, ahead]), scale = draw.ppm([across, ground + 1.6, ahead]);
+      headsetIcon(draw.g, headHorizontal, headVertical, Math.max(10 * draw.dpr, 0.5 * scale), '#d8dde3');
       break;
     }
     case 'MIC':
-      rod(d, [X, y, Z], [X, y + 1.55, Z]);
-      disc(d, X, y, Z, 0.18, dark);
-      disc(d, X, y + 1.58, Z, 0.05, '#bbb', '#333');
+      rod(draw, [across, ground, ahead], [across, ground + 1.55, ahead]);
+      flatCircle(draw, across, ground, ahead, 0.18, dark);
+      flatCircle(draw, across, ground + 1.58, ahead, 0.05, '#bbb', '#333');
       break;
     case 'PODIUM':
-      box(d, X, Z - 0.3, 0.6, 0.45, y, 1.1, '#3b3f46', c.seat, c.board);
-      disc(d, X, y + 1.32, Z - 0.42, 0.03, '#bbb');
-      rod(d, [X, y + 1.1, Z - 0.42], [X, y + 1.32, Z - 0.42], 1);
+      box(draw, across, ahead - 0.3, 0.6, 0.45, ground, 1.1, '#3b3f46', colours.seat, colours.board);
+      flatCircle(draw, across, ground + 1.32, ahead - 0.42, 0.03, '#bbb');
+      rod(draw, [across, ground + 1.1, ahead - 0.42], [across, ground + 1.32, ahead - 0.42], 1);
       break;
     case 'PULPIT':
-      box(d, X, Z - 0.35, 1.0, 0.6, y, 0.25, wood, wood, c.board);
-      box(d, X, Z - 0.35, 0.8, 0.5, y + 0.25, 1.0, '#6b4528', wood, c.board);
+      box(draw, across, ahead - 0.35, 1.0, 0.6, ground, 0.25, wood, wood, colours.board);
+      box(draw, across, ahead - 0.35, 0.8, 0.5, ground + 0.25, 1.0, '#6b4528', wood, colours.board);
       break;
     case 'TABLE':
-      box(d, X, Z - 0.4, 1.4, 0.7, y + 0.7, 0.06, c.seat, c.edge, c.board);
-      for (const [sx, sz] of [[-0.62, -0.3], [0.62, -0.3], [-0.62, 0.3], [0.62, 0.3]]) rod(d, [X + sx, y, Z - 0.4 + sz], [X + sx, y + 0.7, Z - 0.4 + sz]);
+      box(draw, across, ahead - 0.4, 1.4, 0.7, ground + 0.7, 0.06, colours.seat, colours.edge, colours.board);
+      for (const [offsetAcross, offsetAhead] of [[-0.62, -0.3], [0.62, -0.3], [-0.62, 0.3], [0.62, 0.3]]) rod(draw, [across + offsetAcross, ground, ahead - 0.4 + offsetAhead], [across + offsetAcross, ground + 0.7, ahead - 0.4 + offsetAhead]);
       break;
     case 'DRUMS':
-      drum(d, X, y, Z - 0.25, 0.28, 0.4, '#7a1f22');          // the kick
-      drum(d, X - 0.42, y + 0.55, Z - 0.05, 0.17, 0.12, '#7a1f22'); // the snare
-      drum(d, X + 0.42, y + 0.45, Z + 0.05, 0.2, 0.25, '#7a1f22');  // the floor tom
-      drum(d, X - 0.15, y + 0.72, Z - 0.3, 0.12, 0.12, '#7a1f22');
-      drum(d, X + 0.15, y + 0.72, Z - 0.3, 0.12, 0.12, '#7a1f22');
-      for (const [sx, sz, h] of [[-0.6, -0.35, 1.05], [0.6, -0.4, 1.2], [-0.7, 0.05, 0.85]] as const) {
-        rod(d, [X + sx, y, Z + sz], [X + sx, y + h, Z + sz], 1);
-        disc(d, X + sx, y + h, Z + sz, 0.22, metal, '#7a6418');
+      drum(draw, across, ground, ahead - 0.25, 0.28, 0.4, '#7a1f22');          // the kick
+      drum(draw, across - 0.42, ground + 0.55, ahead - 0.05, 0.17, 0.12, '#7a1f22'); // the snare
+      drum(draw, across + 0.42, ground + 0.45, ahead + 0.05, 0.2, 0.25, '#7a1f22');  // the floor tom
+      drum(draw, across - 0.15, ground + 0.72, ahead - 0.3, 0.12, 0.12, '#7a1f22');
+      drum(draw, across + 0.15, ground + 0.72, ahead - 0.3, 0.12, 0.12, '#7a1f22');
+      for (const [offsetAcross, offsetAhead, height] of [[-0.6, -0.35, 1.05], [0.6, -0.4, 1.2], [-0.7, 0.05, 0.85]] as const) {
+        rod(draw, [across + offsetAcross, ground, ahead + offsetAhead], [across + offsetAcross, ground + height, ahead + offsetAhead], 1);
+        flatCircle(draw, across + offsetAcross, ground + height, ahead + offsetAhead, 0.22, metal, '#7a6418');
       }
       break;
     case 'GUITAR':
     case 'BASS': {
       // The amplifier behind, the guitar on its stand.
-      box(d, X, Z + 0.35, p === 'BASS' ? 0.6 : 0.55, 0.3, y, p === 'BASS' ? 0.8 : 0.5, dark, dark, '#444');
-      const [gx, gy] = d.P([X, y + 0.35, Z - 0.2]), [nx, ny] = d.P([X + 0.1, y + (p === 'BASS' ? 1.3 : 1.05), Z - 0.2]), m = d.ppm([X, y, Z - 0.2]);
-      d.g.strokeStyle = '#2b2b2b'; d.g.lineWidth = 0.05 * m; d.g.beginPath(); d.g.moveTo(gx, gy); d.g.lineTo(nx, ny); d.g.stroke();
-      d.g.fillStyle = p === 'BASS' ? '#1d3b6b' : '#b5651d'; d.g.beginPath(); d.g.ellipse(gx, gy, 0.18 * m, 0.24 * m, 0, 0, Math.PI * 2); d.g.fill();
-      d.g.strokeStyle = '#000'; d.g.lineWidth = d.dpr; d.g.stroke();
+      box(draw, across, ahead + 0.35, property === 'BASS' ? 0.6 : 0.55, 0.3, ground, property === 'BASS' ? 0.8 : 0.5, dark, dark, '#444');
+      const [guitarHorizontal, guitarVertical] = draw.P([across, ground + 0.35, ahead - 0.2]), [neckHorizontal, neckVertical] = draw.P([across + 0.1, ground + (property === 'BASS' ? 1.3 : 1.05), ahead - 0.2]), scale = draw.ppm([across, ground, ahead - 0.2]);
+      draw.g.strokeStyle = '#2b2b2b'; draw.g.lineWidth = 0.05 * scale; draw.g.beginPath(); draw.g.moveTo(guitarHorizontal, guitarVertical); draw.g.lineTo(neckHorizontal, neckVertical); draw.g.stroke();
+      draw.g.fillStyle = property === 'BASS' ? '#1d3b6b' : '#b5651d'; draw.g.beginPath(); draw.g.ellipse(guitarHorizontal, guitarVertical, 0.18 * scale, 0.24 * scale, 0, 0, Math.PI * 2); draw.g.fill();
+      draw.g.strokeStyle = '#000'; draw.g.lineWidth = draw.dpr; draw.g.stroke();
       break;
     }
     case 'KEYS':
-      rod(d, [X - 0.5, y, Z], [X - 0.5, y + 0.85, Z]); rod(d, [X + 0.5, y, Z], [X + 0.5, y + 0.85, Z]);
-      box(d, X, Z, 1.25, 0.35, y + 0.85, 0.1, '#f2f0ea', dark, '#333');
+      rod(draw, [across - 0.5, ground, ahead], [across - 0.5, ground + 0.85, ahead]); rod(draw, [across + 0.5, ground, ahead], [across + 0.5, ground + 0.85, ahead]);
+      box(draw, across, ahead, 1.25, 0.35, ground + 0.85, 0.1, '#f2f0ea', dark, '#333');
       break;
     case 'CHAIR':
-      box(d, X, Z, 0.5, 0.5, y, 0.45, c.seat, c.edge);
-      box(d, X, Z - 0.26, 0.5, 0.08, y, 0.9, c.seat, c.edge);
+      box(draw, across, ahead, 0.5, 0.5, ground, 0.45, colours.seat, colours.edge);
+      box(draw, across, ahead - 0.26, 0.5, 0.08, ground, 0.9, colours.seat, colours.edge);
       break;
     case 'STAND':
       // An orchestra desk (the concert hall): the chair, and the music stand in front of it.
-      box(d, X, Z + 0.15, 0.5, 0.5, y, 0.45, dark, dark, '#333');
-      box(d, X, Z + 0.15 - 0.26, 0.5, 0.08, y, 0.9, dark, dark, '#333');
-      rod(d, [X, y, Z - 0.45], [X, y + 1.05, Z - 0.45]);
-      box(d, X, Z - 0.45, 0.5, 0.04, y + 1.05, 0.35, '#2b2b2b', '#2b2b2b', '#555');
+      box(draw, across, ahead + 0.15, 0.5, 0.5, ground, 0.45, dark, dark, '#333');
+      box(draw, across, ahead + 0.15 - 0.26, 0.5, 0.08, ground, 0.9, dark, dark, '#333');
+      rod(draw, [across, ground, ahead - 0.45], [across, ground + 1.05, ahead - 0.45]);
+      box(draw, across, ahead - 0.45, 0.5, 0.04, ground + 1.05, 0.35, '#2b2b2b', '#2b2b2b', '#555');
       break;
     case 'TIMPANI':
       // A pair of copper kettles, with their heads up.
-      for (const sx of [-0.4, 0.4]) {
-        for (let i = 0; i < 5; i++) disc(d, X + sx, y + 0.16 * i, Z, 0.3 + 0.04 * Math.sin((i / 4) * Math.PI), '#9a5a2a');
-        disc(d, X + sx, y + 0.8, Z, 0.34, '#e8e4da', '#55595f');
+      for (const offsetAcross of [-0.4, 0.4]) {
+        for (let index = 0; index < 5; index++) flatCircle(draw, across + offsetAcross, ground + 0.16 * index, ahead, 0.3 + 0.04 * Math.sin((index / 4) * Math.PI), '#9a5a2a');
+        flatCircle(draw, across + offsetAcross, ground + 0.8, ahead, 0.34, '#e8e4da', '#55595f');
       }
       break;
     // ── the backline ──
-    case 'COMBO': cab(d, X, Z + 0.3, 0.6, 0.28, y, 0.5); break;
+    case 'COMBO': cab(draw, across, ahead + 0.3, 0.6, 0.28, ground, 0.5); break;
     case 'STACK':
-      cab(d, X, Z + 0.3, 0.75, 0.36, y, 0.75);
-      box(d, X, Z + 0.3, 0.75, 0.3, y + 0.75, 0.28, '#24262b', '#1a1b1f', metal);
+      cab(draw, across, ahead + 0.3, 0.75, 0.36, ground, 0.75);
+      box(draw, across, ahead + 0.3, 0.75, 0.3, ground + 0.75, 0.28, '#24262b', '#1a1b1f', metal);
       break;
     case 'MODELER':
-      box(d, X, Z - 0.2, 0.55, 0.3, y, 0.07, '#3b3f46', dark, '#555');
-      for (let i = 0; i < 4; i++) disc(d, X - 0.2 + i * 0.13, y + 0.075, Z - 0.28, 0.025, '#ddd');
-      cab(d, X, Z + 0.35, 0.5, 0.3, y, 0.45);
+      box(draw, across, ahead - 0.2, 0.55, 0.3, ground, 0.07, '#3b3f46', dark, '#555');
+      for (let index = 0; index < 4; index++) flatCircle(draw, across - 0.2 + index * 0.13, ground + 0.075, ahead - 0.28, 0.025, '#ddd');
+      cab(draw, across, ahead + 0.35, 0.5, 0.3, ground, 0.45);
       break;
     case 'BASS CAB':
-      cab(d, X, Z + 0.3, 0.6, 0.45, y, 1.2);
-      box(d, X, Z + 0.3, 0.6, 0.4, y + 1.2, 0.2, '#24262b', '#1a1b1f', '#c0c0c0');
+      cab(draw, across, ahead + 0.3, 0.6, 0.45, ground, 1.2);
+      box(draw, across, ahead + 0.3, 0.6, 0.4, ground + 1.2, 0.2, '#24262b', '#1a1b1f', '#c0c0c0');
       break;
-    case 'KEYS AMP': cab(d, X, Z + 0.3, 0.55, 0.35, y, 0.6); break;
+    case 'KEYS AMP': cab(draw, across, ahead + 0.3, 0.55, 0.35, ground, 0.6); break;
     case 'LESLIE':
-      box(d, X, Z + 0.3, 0.58, 0.55, y, 1.05, '#6b4528', wood, '#2b1a0d');
-      box(d, X, Z + 0.3 - 0.28, 0.4, 0.02, y + 0.65, 0.25, '#2b2118', '#2b2118');
+      box(draw, across, ahead + 0.3, 0.58, 0.55, ground, 1.05, '#6b4528', wood, '#2b1a0d');
+      box(draw, across, ahead + 0.3 - 0.28, 0.4, 0.02, ground + 0.65, 0.25, '#2b2118', '#2b2118');
       break;
     case 'PEDALS':
-      box(d, X, Z - 0.25, 0.7, 0.32, y, 0.05, '#2b2b2b', dark, '#555');
-      for (let i = 0; i < 5; i++) box(d, X - 0.26 + i * 0.13, Z - 0.25, 0.1, 0.14, y + 0.05, 0.05, ['#c0392b', '#2e86de', '#f1c40f', '#27ae60', '#8e44ad'][i]!, dark);
+      box(draw, across, ahead - 0.25, 0.7, 0.32, ground, 0.05, '#2b2b2b', dark, '#555');
+      for (let index = 0; index < 5; index++) box(draw, across - 0.26 + index * 0.13, ahead - 0.25, 0.1, 0.14, ground + 0.05, 0.05, ['#c0392b', '#2e86de', '#f1c40f', '#27ae60', '#8e44ad'][index]!, dark);
       break;
     // ── guitars and keys ──
     case 'ACOUSTIC':
-      rod(d, [X, y, Z - 0.15], [X, y + 0.3, Z - 0.15]);
-      upright(d, X, y, Z - 0.2, 0.38, 0.48, 0.42, 0.45, '#c8964a');
+      rod(draw, [across, ground, ahead - 0.15], [across, ground + 0.3, ahead - 0.15]);
+      upright(draw, across, ground, ahead - 0.2, 0.38, 0.48, 0.42, 0.45, '#c8964a');
       break;
     case 'ELECTRIC':
-      rod(d, [X, y, Z - 0.15], [X, y + 0.3, Z - 0.15]);
-      upright(d, X, y, Z - 0.2, 0.32, 0.4, 0.4, 0.5, '#9b1c1c');
+      rod(draw, [across, ground, ahead - 0.15], [across, ground + 0.3, ahead - 0.15]);
+      upright(draw, across, ground, ahead - 0.2, 0.32, 0.4, 0.4, 0.5, '#9b1c1c');
       break;
     case 'SYNTH':
-      rod(d, [X - 0.4, y, Z], [X + 0.4, y + 0.9, Z]); rod(d, [X + 0.4, y, Z], [X - 0.4, y + 0.9, Z]);
-      box(d, X, Z, 1.0, 0.3, y + 0.9, 0.08, '#e8e4da', '#2b2b2b', '#333');
-      for (let i = 0; i < 6; i++) disc(d, X - 0.4 + i * 0.16, y + 0.985, Z + 0.08, 0.02, '#f39c12');
+      rod(draw, [across - 0.4, ground, ahead], [across + 0.4, ground + 0.9, ahead]); rod(draw, [across + 0.4, ground, ahead], [across - 0.4, ground + 0.9, ahead]);
+      box(draw, across, ahead, 1.0, 0.3, ground + 0.9, 0.08, '#e8e4da', '#2b2b2b', '#333');
+      for (let index = 0; index < 6; index++) flatCircle(draw, across - 0.4 + index * 0.16, ground + 0.985, ahead + 0.08, 0.02, '#f39c12');
       break;
     case 'PIANO':
-      box(d, X, Z + 0.25, 1.5, 0.6, y, 1.25, dark, '#141518', '#333');
-      box(d, X, Z - 0.12, 1.4, 0.25, y + 0.7, 0.06, '#f2f0ea', dark, '#333');
+      box(draw, across, ahead + 0.25, 1.5, 0.6, ground, 1.25, dark, '#141518', '#333');
+      box(draw, across, ahead - 0.12, 1.4, 0.25, ground + 0.7, 0.06, '#f2f0ea', dark, '#333');
       break;
     case 'GRAND': {
       // The case seen from above (the curve of the bentside), with its lid up.
-      const pts: V3[] = [[X - 0.75, y + 0.95, Z - 0.6], [X + 0.75, y + 0.95, Z - 0.6], [X + 0.75, y + 0.95, Z + 0.1], [X + 0.3, y + 0.95, Z + 0.6], [X - 0.2, y + 0.95, Z + 1.1], [X - 0.75, y + 0.95, Z + 1.1]];
-      for (const [px, , pz] of [pts[0]!, pts[1]!, pts[4]!]) rod(d, [px, y, pz], [px, y + 0.95, pz], 2);
-      d.poly(pts, dark, '#444');
-      d.poly([[X - 0.75, y + 0.95, Z - 0.5], [X + 0.7, y + 0.95, Z + 0.05], [X - 0.15, y + 1.9, Z + 0.9]], '#0e0f11', '#444');
-      box(d, X, Z - 0.68, 1.4, 0.16, y + 0.7, 0.06, '#f2f0ea', dark, '#333');
+      const points: V3[] = [[across - 0.75, ground + 0.95, ahead - 0.6], [across + 0.75, ground + 0.95, ahead - 0.6], [across + 0.75, ground + 0.95, ahead + 0.1], [across + 0.3, ground + 0.95, ahead + 0.6], [across - 0.2, ground + 0.95, ahead + 1.1], [across - 0.75, ground + 0.95, ahead + 1.1]];
+      for (const [legAcross, , legAhead] of [points[0]!, points[1]!, points[4]!]) rod(draw, [legAcross, ground, legAhead], [legAcross, ground + 0.95, legAhead], 2);
+      draw.poly(points, dark, '#444');
+      draw.poly([[across - 0.75, ground + 0.95, ahead - 0.5], [across + 0.7, ground + 0.95, ahead + 0.05], [across - 0.15, ground + 1.9, ahead + 0.9]], '#0e0f11', '#444');
+      box(draw, across, ahead - 0.68, 1.4, 0.16, ground + 0.7, 0.06, '#f2f0ea', dark, '#333');
       break;
     }
     case 'ORGAN':
-      box(d, X, Z + 0.25, 1.4, 0.55, y, 1.05, '#6b4528', wood, '#2b1a0d');
-      box(d, X, Z - 0.1, 1.2, 0.2, y + 0.75, 0.05, '#f2f0ea', dark, '#333');
-      box(d, X, Z - 0.1, 1.2, 0.2, y + 0.85, 0.05, '#f2f0ea', dark, '#333');
-      box(d, X, Z - 0.35, 1.0, 0.35, y, 0.06, '#2b2118', wood);
+      box(draw, across, ahead + 0.25, 1.4, 0.55, ground, 1.05, '#6b4528', wood, '#2b1a0d');
+      box(draw, across, ahead - 0.1, 1.2, 0.2, ground + 0.75, 0.05, '#f2f0ea', dark, '#333');
+      box(draw, across, ahead - 0.1, 1.2, 0.2, ground + 0.85, 0.05, '#f2f0ea', dark, '#333');
+      box(draw, across, ahead - 0.35, 1.0, 0.35, ground, 0.06, '#2b2118', wood);
       break;
     // ── percussion ──
     case 'CONGAS':
-      for (const [sx, r, h] of [[-0.22, 0.14, 0.75], [0.0, 0.15, 0.78], [0.22, 0.16, 0.72]] as const) drum(d, X + sx, y, Z, r, h, '#8a5a2b');
+      for (const [offsetAcross, radius, height] of [[-0.22, 0.14, 0.75], [0.0, 0.15, 0.78], [0.22, 0.16, 0.72]] as const) drum(draw, across + offsetAcross, ground, ahead, radius, height, '#8a5a2b');
       break;
     case 'BONGOS':
-      rod(d, [X, y, Z], [X, y + 0.6, Z]);
-      drum(d, X - 0.1, y + 0.6, Z, 0.1, 0.14, '#8a5a2b'); drum(d, X + 0.11, y + 0.6, Z, 0.12, 0.14, '#8a5a2b');
+      rod(draw, [across, ground, ahead], [across, ground + 0.6, ahead]);
+      drum(draw, across - 0.1, ground + 0.6, ahead, 0.1, 0.14, '#8a5a2b'); drum(draw, across + 0.11, ground + 0.6, ahead, 0.12, 0.14, '#8a5a2b');
       break;
-    case 'CAJON': box(d, X, Z, 0.3, 0.3, y, 0.48, '#c8964a', '#a87a3a', '#5a3a22'); break;
+    case 'CAJON': box(draw, across, ahead, 0.3, 0.3, ground, 0.48, '#c8964a', '#a87a3a', '#5a3a22'); break;
     case 'PERC':
       // A table of hand percussion (shakers, tambourine).
-      box(d, X, Z, 0.8, 0.45, y + 0.8, 0.04, dark, dark, '#444');
-      for (const [sx, sz] of [[-0.6, -0.2], [0.6, -0.2]]) rod(d, [X + sx / 1.6, y, Z + sz], [X + sx / 1.6, y + 0.8, Z + sz]);
-      disc(d, X - 0.2, y + 0.85, Z, 0.11, '#c9a227', '#7a6418');
-      tube(d, [X + 0.1, y + 0.86, Z], [X + 0.25, y + 0.86, Z + 0.1], '#e67e22', 0.05);
+      box(draw, across, ahead, 0.8, 0.45, ground + 0.8, 0.04, dark, dark, '#444');
+      for (const [offsetAcross, offsetAhead] of [[-0.6, -0.2], [0.6, -0.2]]) rod(draw, [across + offsetAcross / 1.6, ground, ahead + offsetAhead], [across + offsetAcross / 1.6, ground + 0.8, ahead + offsetAhead]);
+      flatCircle(draw, across - 0.2, ground + 0.85, ahead, 0.11, '#c9a227', '#7a6418');
+      tube(draw, [across + 0.1, ground + 0.86, ahead], [across + 0.25, ground + 0.86, ahead + 0.1], '#e67e22', 0.05);
       break;
     case 'CHIMES':
-      rod(d, [X - 0.35, y, Z], [X - 0.35, y + 1.8, Z]); rod(d, [X + 0.35, y, Z], [X + 0.35, y + 1.8, Z]); rod(d, [X - 0.35, y + 1.8, Z], [X + 0.35, y + 1.8, Z]);
-      for (let i = 0; i < 9; i++) tube(d, [X - 0.3 + i * 0.075, y + 1.75, Z], [X - 0.3 + i * 0.075, y + 1.75 - (1.1 - i * 0.06), Z], '#d4c27a', 0.025);
+      rod(draw, [across - 0.35, ground, ahead], [across - 0.35, ground + 1.8, ahead]); rod(draw, [across + 0.35, ground, ahead], [across + 0.35, ground + 1.8, ahead]); rod(draw, [across - 0.35, ground + 1.8, ahead], [across + 0.35, ground + 1.8, ahead]);
+      for (let index = 0; index < 9; index++) tube(draw, [across - 0.3 + index * 0.075, ground + 1.75, ahead], [across - 0.3 + index * 0.075, ground + 1.75 - (1.1 - index * 0.06), ahead], '#d4c27a', 0.025);
       break;
     case 'GONG': {
-      rod(d, [X - 0.55, y, Z], [X - 0.55, y + 1.6, Z]); rod(d, [X + 0.55, y, Z], [X + 0.55, y + 1.6, Z]); rod(d, [X - 0.55, y + 1.6, Z], [X + 0.55, y + 1.6, Z]);
-      upright(d, X, y, Z, 0.9, 0.9, 0.95, 0, '#b8862b');
+      rod(draw, [across - 0.55, ground, ahead], [across - 0.55, ground + 1.6, ahead]); rod(draw, [across + 0.55, ground, ahead], [across + 0.55, ground + 1.6, ahead]); rod(draw, [across - 0.55, ground + 1.6, ahead], [across + 0.55, ground + 1.6, ahead]);
+      upright(draw, across, ground, ahead, 0.9, 0.9, 0.95, 0, '#b8862b');
       break;
     }
-    case 'XYLO': bars(d, X, y, Z, 1.3, 14, 0.85, '#a0522d'); break;
-    case 'MARIMBA': bars(d, X, y, Z, 1.9, 16, 0.85, '#7b3f1d'); break;
-    case 'VIBES': bars(d, X, y, Z, 1.3, 14, 0.85, '#b8bcc4'); break;
-    case 'SNARE': rod(d, [X, y, Z], [X, y + 0.62, Z]); drum(d, X, y + 0.62, Z, 0.18, 0.15, '#c0c4cc'); break;
+    case 'XYLO': bars(draw, across, ground, ahead, 1.3, 14, 0.85, '#a0522d'); break;
+    case 'MARIMBA': bars(draw, across, ground, ahead, 1.9, 16, 0.85, '#7b3f1d'); break;
+    case 'VIBES': bars(draw, across, ground, ahead, 1.3, 14, 0.85, '#b8bcc4'); break;
+    case 'SNARE': rod(draw, [across, ground, ahead], [across, ground + 0.62, ahead]); drum(draw, across, ground + 0.62, ahead, 0.18, 0.15, '#c0c4cc'); break;
     case 'BASSDRUM':
-      rod(d, [X - 0.3, y, Z], [X - 0.3, y + 0.5, Z]); rod(d, [X + 0.3, y, Z], [X + 0.3, y + 0.5, Z]);
-      upright(d, X, y, Z, 0.85, 0.85, 0.75, 0, '#e8e4da');
+      rod(draw, [across - 0.3, ground, ahead], [across - 0.3, ground + 0.5, ahead]); rod(draw, [across + 0.3, ground, ahead], [across + 0.3, ground + 0.5, ahead]);
+      upright(draw, across, ground, ahead, 0.85, 0.85, 0.75, 0, '#e8e4da');
       break;
     case 'CYMBALS':
-      box(d, X, Z, 0.6, 0.35, y + 0.75, 0.04, dark, dark, '#444');
-      disc(d, X - 0.15, y + 0.8, Z, 0.2, metal, '#7a6418'); disc(d, X + 0.17, y + 0.82, Z, 0.2, metal, '#7a6418');
+      box(draw, across, ahead, 0.6, 0.35, ground + 0.75, 0.04, dark, dark, '#444');
+      flatCircle(draw, across - 0.15, ground + 0.8, ahead, 0.2, metal, '#7a6418'); flatCircle(draw, across + 0.17, ground + 0.82, ahead, 0.2, metal, '#7a6418');
       break;
     // ── winds, on a chair ──
     case 'SAX':
-      seated(d, X, y, Z);
-      tube(d, [X + 0.05, y + 1.15, Z - 0.15], [X + 0.05, y + 0.65, Z - 0.18], '#c9a227', 0.07);
-      tube(d, [X + 0.05, y + 0.65, Z - 0.18], [X + 0.18, y + 0.8, Z - 0.2], '#c9a227', 0.12);
+      seated(draw, across, ground, ahead);
+      tube(draw, [across + 0.05, ground + 1.15, ahead - 0.15], [across + 0.05, ground + 0.65, ahead - 0.18], '#c9a227', 0.07);
+      tube(draw, [across + 0.05, ground + 0.65, ahead - 0.18], [across + 0.18, ground + 0.8, ahead - 0.2], '#c9a227', 0.12);
       break;
     case 'TRUMPET':
-      seated(d, X, y, Z);
-      tube(d, [X, y + 1.2, Z - 0.1], [X, y + 1.2, Z - 0.6], '#d4a92a', 0.05);
-      disc(d, X, y + 1.2, Z - 0.62, 0.07, '#d4a92a', '#7a6418');
+      seated(draw, across, ground, ahead);
+      tube(draw, [across, ground + 1.2, ahead - 0.1], [across, ground + 1.2, ahead - 0.6], '#d4a92a', 0.05);
+      flatCircle(draw, across, ground + 1.2, ahead - 0.62, 0.07, '#d4a92a', '#7a6418');
       break;
     case 'TROMBONE':
-      seated(d, X, y, Z);
-      tube(d, [X - 0.05, y + 1.2, Z - 0.1], [X - 0.05, y + 1.1, Z - 0.95], '#d4a92a', 0.03);
-      tube(d, [X + 0.06, y + 1.22, Z - 0.1], [X + 0.06, y + 1.22, Z - 0.55], '#d4a92a', 0.04);
-      disc(d, X + 0.06, y + 1.22, Z - 0.58, 0.11, '#d4a92a', '#7a6418');
+      seated(draw, across, ground, ahead);
+      tube(draw, [across - 0.05, ground + 1.2, ahead - 0.1], [across - 0.05, ground + 1.1, ahead - 0.95], '#d4a92a', 0.03);
+      tube(draw, [across + 0.06, ground + 1.22, ahead - 0.1], [across + 0.06, ground + 1.22, ahead - 0.55], '#d4a92a', 0.04);
+      flatCircle(draw, across + 0.06, ground + 1.22, ahead - 0.58, 0.11, '#d4a92a', '#7a6418');
       break;
-    case 'FLUTE': seated(d, X, y, Z); tube(d, [X - 0.05, y + 1.2, Z - 0.1], [X + 0.55, y + 1.15, Z - 0.15], '#d8dbe0', 0.025); break;
-    case 'CLARINET': seated(d, X, y, Z); tube(d, [X, y + 1.15, Z - 0.12], [X, y + 0.65, Z - 0.35], '#1c1e22', 0.04); break;
+    case 'FLUTE': seated(draw, across, ground, ahead); tube(draw, [across - 0.05, ground + 1.2, ahead - 0.1], [across + 0.55, ground + 1.15, ahead - 0.15], '#d8dbe0', 0.025); break;
+    case 'CLARINET': seated(draw, across, ground, ahead); tube(draw, [across, ground + 1.15, ahead - 0.12], [across, ground + 0.65, ahead - 0.35], '#1c1e22', 0.04); break;
     // ── strings ──
-    case 'VIOLIN': seated(d, X, y, Z); upright(d, X + 0.12, y, Z - 0.1, 0.18, 0.3, 1.1, 0.22, '#8a3b12'); break;
-    case 'VIOLA': seated(d, X, y, Z); upright(d, X + 0.12, y, Z - 0.1, 0.21, 0.34, 1.1, 0.24, '#7a3410'); break;
-    case 'CELLO': seated(d, X, y, Z); upright(d, X, y, Z - 0.3, 0.4, 0.7, 0.5, 0.5, '#7a3410'); break;
-    case 'UPRIGHT': upright(d, X, y, Z - 0.1, 0.6, 1.05, 0.65, 0.75, '#6b2e0e'); break;
+    case 'VIOLIN': seated(draw, across, ground, ahead); upright(draw, across + 0.12, ground, ahead - 0.1, 0.18, 0.3, 1.1, 0.22, '#8a3b12'); break;
+    case 'VIOLA': seated(draw, across, ground, ahead); upright(draw, across + 0.12, ground, ahead - 0.1, 0.21, 0.34, 1.1, 0.24, '#7a3410'); break;
+    case 'CELLO': seated(draw, across, ground, ahead); upright(draw, across, ground, ahead - 0.3, 0.4, 0.7, 0.5, 0.5, '#7a3410'); break;
+    case 'UPRIGHT': upright(draw, across, ground, ahead - 0.1, 0.6, 1.05, 0.65, 0.75, '#6b2e0e'); break;
     case 'HARP': {
-      const [bx, by] = d.P([X, y, Z]), [tx, ty] = d.P([X, y + 1.8, Z]), [fx, fy] = d.P([X + 0.7, y + 1.6, Z]), m = d.ppm([X, y, Z]);
-      d.g.strokeStyle = '#c9a227'; d.g.lineWidth = 0.07 * m;
-      d.g.beginPath(); d.g.moveTo(bx, by); d.g.lineTo(tx, ty); d.g.quadraticCurveTo(fx, fy - 0.3 * m, fx, fy); d.g.lineTo(bx + 0.1 * m, by); d.g.stroke();
-      d.g.strokeStyle = 'rgba(240,230,200,0.7)'; d.g.lineWidth = d.dpr;
-      for (let i = 1; i < 9; i++) { const t = i / 9; d.g.beginPath(); d.g.moveTo(bx + (fx - bx) * t * 0.15, by - (by - ty) * t); d.g.lineTo(bx + (fx - bx) * t, fy + (by - fy) * (1 - t) * 0.1); d.g.stroke(); }
+      const [baseHorizontal, baseVertical] = draw.P([across, ground, ahead]), [topHorizontal, topVertical] = draw.P([across, ground + 1.8, ahead]), [frameHorizontal, frameVertical] = draw.P([across + 0.7, ground + 1.6, ahead]), scale = draw.ppm([across, ground, ahead]);
+      draw.g.strokeStyle = '#c9a227'; draw.g.lineWidth = 0.07 * scale;
+      draw.g.beginPath(); draw.g.moveTo(baseHorizontal, baseVertical); draw.g.lineTo(topHorizontal, topVertical); draw.g.quadraticCurveTo(frameHorizontal, frameVertical - 0.3 * scale, frameHorizontal, frameVertical); draw.g.lineTo(baseHorizontal + 0.1 * scale, baseVertical); draw.g.stroke();
+      draw.g.strokeStyle = 'rgba(240,230,200,0.7)'; draw.g.lineWidth = draw.dpr;
+      for (let index = 1; index < 9; index++) { const fraction = index / 9; draw.g.beginPath(); draw.g.moveTo(baseHorizontal + (frameHorizontal - baseHorizontal) * fraction * 0.15, baseVertical - (baseVertical - topVertical) * fraction); draw.g.lineTo(baseHorizontal + (frameHorizontal - baseHorizontal) * fraction, frameVertical + (baseVertical - frameVertical) * (1 - fraction) * 0.1); draw.g.stroke(); }
       break;
     }
     // ── the DJ ──
@@ -308,44 +308,44 @@ export function drawProp(d: Draw, p: Prop, X: number, y: number, Z: number): voi
     case 'SAMPLER':
     case 'LAPTOP': {
       // The booth table, then what is on it.
-      box(d, X, Z - 0.25, 1.4, 0.6, y, 0.95, dark, '#141518', '#3a3d44');
-      const top = y + 0.95;
-      if (p === 'DJ') { for (const sx of [-0.45, 0.45]) { box(d, X + sx, Z - 0.25, 0.42, 0.35, top, 0.08, '#2b2b2b', dark); disc(d, X + sx, top + 0.085, Z - 0.25, 0.15, '#111', '#666'); } box(d, X, Z - 0.25, 0.3, 0.35, top, 0.09, '#3b3f46', dark); }
-      if (p === 'CDJ') { for (const sx of [-0.45, 0.45]) { box(d, X + sx, Z - 0.25, 0.32, 0.4, top, 0.1, '#2b2b2b', dark); disc(d, X + sx, top + 0.105, Z - 0.2, 0.1, '#444', '#999'); } box(d, X, Z - 0.25, 0.3, 0.38, top, 0.1, '#3b3f46', dark); }
-      if (p === 'SAMPLER') { box(d, X, Z - 0.25, 0.4, 0.3, top, 0.06, '#3b3f46', dark); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) box(d, X - 0.12 + i * 0.08, Z - 0.34 + j * 0.06, 0.06, 0.045, top + 0.06, 0.01, ['#e74c3c', '#f39c12', '#2ecc71', '#3498db'][j]!, dark); }
-      if (p === 'LAPTOP') { box(d, X, Z - 0.3, 0.36, 0.25, top, 0.02, '#b8bcc4', '#888'); d.poly([[X - 0.18, top + 0.02, Z - 0.18], [X + 0.18, top + 0.02, Z - 0.18], [X + 0.18, top + 0.26, Z - 0.13], [X - 0.18, top + 0.26, Z - 0.13]], '#2c3e50', '#888'); }
+      box(draw, across, ahead - 0.25, 1.4, 0.6, ground, 0.95, dark, '#141518', '#3a3d44');
+      const top = ground + 0.95;
+      if (property === 'DJ') { for (const offsetAcross of [-0.45, 0.45]) { box(draw, across + offsetAcross, ahead - 0.25, 0.42, 0.35, top, 0.08, '#2b2b2b', dark); flatCircle(draw, across + offsetAcross, top + 0.085, ahead - 0.25, 0.15, '#111', '#666'); } box(draw, across, ahead - 0.25, 0.3, 0.35, top, 0.09, '#3b3f46', dark); }
+      if (property === 'CDJ') { for (const offsetAcross of [-0.45, 0.45]) { box(draw, across + offsetAcross, ahead - 0.25, 0.32, 0.4, top, 0.1, '#2b2b2b', dark); flatCircle(draw, across + offsetAcross, top + 0.105, ahead - 0.2, 0.1, '#444', '#999'); } box(draw, across, ahead - 0.25, 0.3, 0.38, top, 0.1, '#3b3f46', dark); }
+      if (property === 'SAMPLER') { box(draw, across, ahead - 0.25, 0.4, 0.3, top, 0.06, '#3b3f46', dark); for (let index = 0; index < 4; index++) for (let column = 0; column < 4; column++) box(draw, across - 0.12 + index * 0.08, ahead - 0.34 + column * 0.06, 0.06, 0.045, top + 0.06, 0.01, ['#e74c3c', '#f39c12', '#2ecc71', '#3498db'][column]!, dark); }
+      if (property === 'LAPTOP') { box(draw, across, ahead - 0.3, 0.36, 0.25, top, 0.02, '#b8bcc4', '#888'); draw.poly([[across - 0.18, top + 0.02, ahead - 0.18], [across + 0.18, top + 0.02, ahead - 0.18], [across + 0.18, top + 0.26, ahead - 0.13], [across - 0.18, top + 0.26, ahead - 0.13]], '#2c3e50', '#888'); }
       break;
     }
     // ── stage monitoring and audio hardware ──
     case 'WEDGE': {
       // A floor wedge. Its face slopes up toward the performer (+Z from the camera: the far side).
-      const [x0, x1] = [X - 0.3, X + 0.3], z0 = Z + 0.1, z1 = Z + 0.55;
-      d.poly([[x0, y, z0], [x1, y, z0], [x1, y + 0.18, z0], [x0, y + 0.18, z0]], '#1a1b1f', '#3a3d44');
-      d.poly([[x0, y + 0.18, z0], [x1, y + 0.18, z0], [x1, y + 0.42, z1], [x0, y + 0.42, z1]], '#0d0e10', '#3a3d44');
+      const [left, right] = [across - 0.3, across + 0.3], near = ahead + 0.1, far = ahead + 0.55;
+      draw.poly([[left, ground, near], [right, ground, near], [right, ground + 0.18, near], [left, ground + 0.18, near]], '#1a1b1f', '#3a3d44');
+      draw.poly([[left, ground + 0.18, near], [right, ground + 0.18, near], [right, ground + 0.42, far], [left, ground + 0.42, far]], '#0d0e10', '#3a3d44');
       break;
     }
     case 'IEM':
-      box(d, X, Z + 0.3, 0.48, 0.4, y, 0.6, '#2b2b2b', dark, '#555');
-      for (const sx of [-0.15, 0.15]) rod(d, [X + sx, y + 0.6, Z + 0.15], [X + sx, y + 0.85, Z + 0.15], 1);
-      box(d, X + 0.4, Z - 0.1, 0.07, 0.03, y + 1.1, 0.1, '#1c1e22', dark);
+      box(draw, across, ahead + 0.3, 0.48, 0.4, ground, 0.6, '#2b2b2b', dark, '#555');
+      for (const offsetAcross of [-0.15, 0.15]) rod(draw, [across + offsetAcross, ground + 0.6, ahead + 0.15], [across + offsetAcross, ground + 0.85, ahead + 0.15], 1);
+      box(draw, across + 0.4, ahead - 0.1, 0.07, 0.03, ground + 1.1, 0.1, '#1c1e22', dark);
       break;
     case 'SIDEFILL':
-      cab(d, X, Z, 0.6, 0.6, y, 0.6);
-      cab(d, X, Z, 0.5, 0.45, y + 0.6, 0.8);
+      cab(draw, across, ahead, 0.6, 0.6, ground, 0.6);
+      cab(draw, across, ahead, 0.5, 0.45, ground + 0.6, 0.8);
       break;
     case 'DRUMFILL':
-      cab(d, X, Z, 0.55, 0.55, y, 0.55);
-      cab(d, X, Z, 0.4, 0.35, y + 0.55, 0.55);
+      cab(draw, across, ahead, 0.55, 0.55, ground, 0.55);
+      cab(draw, across, ahead, 0.4, 0.35, ground + 0.55, 0.55);
       break;
-    case 'DI BOX': box(d, X, Z - 0.2, 0.12, 0.18, y, 0.06, '#3b5a8a', '#2c4366', '#1a2a44'); break;
+    case 'DI BOX': box(draw, across, ahead - 0.2, 0.12, 0.18, ground, 0.06, '#3b5a8a', '#2c4366', '#1a2a44'); break;
     case 'STAGEBOX':
-      box(d, X, Z, 0.5, 0.35, y, 0.32, '#2b2b2b', dark, '#666');
-      tube(d, [X, y + 0.1, Z + 0.18], [X + 0.6, y, Z + 0.9], '#111', 0.05);
+      box(draw, across, ahead, 0.5, 0.35, ground, 0.32, '#2b2b2b', dark, '#666');
+      tube(draw, [across, ground + 0.1, ahead + 0.18], [across + 0.6, ground, ahead + 0.9], '#111', 0.05);
       break;
     case 'WIRELESS':
-      box(d, X, Z + 0.25, 0.6, 0.55, y, 1.0, '#1c1e22', '#141518', '#444');
-      for (let i = 0; i < 4; i++) box(d, X, Z + 0.25 - 0.28, 0.48, 0.01, y + 0.2 + i * 0.18, 0.12, '#2c3e50', '#2c3e50', '#2ecc71');
-      for (const sx of [-0.2, 0.2]) rod(d, [X + sx, y + 1.0, Z + 0.25], [X + sx * 1.3, y + 1.35, Z + 0.25], 1);
+      box(draw, across, ahead + 0.25, 0.6, 0.55, ground, 1.0, '#1c1e22', '#141518', '#444');
+      for (let index = 0; index < 4; index++) box(draw, across, ahead + 0.25 - 0.28, 0.48, 0.01, ground + 0.2 + index * 0.18, 0.12, '#2c3e50', '#2c3e50', '#2ecc71');
+      for (const offsetAcross of [-0.2, 0.2]) rod(draw, [across + offsetAcross, ground + 1.0, ahead + 0.25], [across + offsetAcross * 1.3, ground + 1.35, ahead + 0.25], 1);
       break;
     default:
   }

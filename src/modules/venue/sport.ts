@@ -36,83 +36,83 @@ export const AZ: Record<Format, [string, number, number][]> = {
 export interface Size { A: number; B: number; ZC: number; real: [number, number]; near?: number }
 
 /** Gives the point of the pan (x, y) on the floor of a sport. */
-export const at = (s: Size, x: number, y: number): V3 => [x * s.A, 0, s.ZC + y * s.B];
+export const at = (size: Size, across: number, depth: number): V3 => [across * size.A, 0, size.ZC + depth * size.B];
 /** Gives an oval of k times the size of the floor, at height y. */
-export const oval = (s: Size, k: number, y: number, n = 90): V3[] => Array.from({ length: n }, (_, i) => {
-  const a = (i / n) * Math.PI * 2;
-  return [Math.sin(a) * s.A * k, y, s.ZC + Math.cos(a) * s.B * k];
+export const oval = (size: Size, scale: number, height: number, count = 90): V3[] => Array.from({ length: count }, (_, index) => {
+  const angle = (index / count) * Math.PI * 2;
+  return [Math.sin(angle) * size.A * scale, height, size.ZC + Math.cos(angle) * size.B * scale];
 });
 /** Gives a rectangle on the floor (or at height y), centred at (X, Z), w across, d into the screen. */
-export const rect = (X: number, Z: number, w: number, d: number, y = 0): V3[] =>
-  [[X - w / 2, y, Z - d / 2], [X + w / 2, y, Z - d / 2], [X + w / 2, y, Z + d / 2], [X - w / 2, y, Z + d / 2]];
+export const rect = (across: number, ahead: number, width: number, aheadLength: number, height = 0): V3[] =>
+  [[across - width / 2, height, ahead - aheadLength / 2], [across + width / 2, height, ahead - aheadLength / 2], [across + width / 2, height, ahead + aheadLength / 2], [across - width / 2, height, ahead + aheadLength / 2]];
 
 /** Draws a line through points on the floor. Why: the sports draw their marks with it. */
-export function line(d: Draw, pts: V3[], colour: string, width = 1, close = false): void {
-  const { g, P, dpr } = d;
-  g.strokeStyle = colour; g.lineWidth = width * dpr;
-  g.beginPath();
-  pts.forEach((p, i) => { const [x, y] = P(p); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
-  if (close) g.closePath();
-  g.stroke();
+export function line(draw: Draw, points: V3[], colour: string, width = 1, close = false): void {
+  const { g: context, P: project, dpr: pixelRatio } = draw;
+  context.strokeStyle = colour; context.lineWidth = width * pixelRatio;
+  context.beginPath();
+  points.forEach((point, index) => { const [horizontal, vertical] = project(point); if (index) context.lineTo(horizontal, vertical); else context.moveTo(horizontal, vertical); });
+  if (close) context.closePath();
+  context.stroke();
 }
 
 /** Gives a ring on the floor, radius r metres, around (X, Z). */
-export const circle = (X: number, Z: number, r: number, y = 0, n = 40): V3[] =>
-  Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [X + Math.sin(a) * r, y, Z + Math.cos(a) * r]; });
+export const circle = (across: number, ahead: number, radius: number, height = 0, count = 40): V3[] =>
+  Array.from({ length: count }, (_, index) => { const angle = (index / count) * Math.PI * 2; return [across + Math.sin(angle) * radius, height, ahead + Math.cos(angle) * radius]; });
 
 /** Draws the listener (the head, its nose to FRONT) at (X, Z), and writes FRONT at frontZ. */
-export function listener(d: Draw, X: number, Z: number, frontZ: number, y = 0): void {
-  const { g, P, c, font, ppm } = d;
-  const [hx, hy] = P([X, y, Z]), m = ppm(Z), hr = 0.45 * m;
-  g.fillStyle = c.ink; g.beginPath(); g.ellipse(hx, hy, hr, hr * 0.5, 0, 0, Math.PI * 2); g.fill();
-  const [nx, ny] = P([X, y, Z + 0.8]);
-  g.beginPath(); g.moveTo(nx, ny); g.lineTo(hx - hr * 0.5, hy - hr * 0.1); g.lineTo(hx + hr * 0.5, hy - hr * 0.1); g.closePath(); g.fill();
-  const [fx, fy] = P([0, 0.4, frontZ]);
+export function listener(draw: Draw, across: number, ahead: number, frontAhead: number, height = 0): void {
+  const { g: context, P: project, c: colours, font, ppm: pixelsPerMetre } = draw;
+  const [headHorizontal, headVertical] = project([across, height, ahead]), scale = pixelsPerMetre(ahead), headRadius = 0.45 * scale;
+  context.fillStyle = colours.ink; context.beginPath(); context.ellipse(headHorizontal, headVertical, headRadius, headRadius * 0.5, 0, 0, Math.PI * 2); context.fill();
+  const [noseHorizontal, noseVertical] = project([across, height, ahead + 0.8]);
+  context.beginPath(); context.moveTo(noseHorizontal, noseVertical); context.lineTo(headHorizontal - headRadius * 0.5, headVertical - headRadius * 0.1); context.lineTo(headHorizontal + headRadius * 0.5, headVertical - headRadius * 0.1); context.closePath(); context.fill();
+  const [frontHorizontal, frontVertical] = project([0, 0.4, frontAhead]);
   // A picture (#106): while the camera moves the floor is drawn on the set's canvas, where a text restyles the page.
-  textPic(g, 'FRONT', fx, fy, font(0.7 * ppm(frontZ)), c.ink, 'bottom');
+  textPic(context, 'FRONT', frontHorizontal, frontVertical, font(0.7 * pixelsPerMetre(frontAhead)), colours.ink, 'bottom');
 }
 
 /** Draws tiers of seats around the floor, from k0 to k1 of its size, going up (the top tier first, so the far side is behind). */
-export function stands(d: Draw, s: Size, k0: number, k1: number, tiers: number, rise: number): void {
-  for (let i = tiers; i >= 1; i--) d.poly(oval(s, k0 + ((k1 - k0) * i) / tiers, rise * i), i % 2 ? d.c.seat : d.c.edge);
+export function stands(draw: Draw, size: Size, fromScale: number, toScale: number, tiers: number, rise: number): void {
+  for (let index = tiers; index >= 1; index--) draw.poly(oval(size, fromScale + ((toScale - fromScale) * index) / tiers, rise * index), index % 2 ? draw.c.seat : draw.c.edge);
 }
 
 /** The distance (m), the delay (milliseconds) and the loss (decibels) of a position: the same as delay_s and distance_gain in the TAP. */
-const metres = (s: Size, x: number, y: number) => { const r = Math.hypot(x, y), k = r > 1 ? 1 / r : 1; return Math.hypot(x * k * s.real[0], y * k * s.real[1]); };
-export const lateMs = (s: Size, x: number, y: number) => (metres(s, x, y) / SOUND) * 1000;
-export const downDb = (s: Size, x: number, y: number) => (s.near ? 20 * Math.log10(Math.max(metres(s, x, y), s.near) / s.near) : 0);
+const metres = (size: Size, across: number, depth: number) => { const reach = Math.hypot(across, depth), shrink = reach > 1 ? 1 / reach : 1; return Math.hypot(across * shrink * size.real[0], depth * shrink * size.real[1]); };
+export const lateMilliseconds = (size: Size, across: number, depth: number) => (metres(size, across, depth) / SOUND) * 1000;
+export const downDecibels = (size: Size, across: number, depth: number) => (size.near ? 20 * Math.log10(Math.max(metres(size, across, depth), size.near) / size.near) : 0);
 
 /** Gives the Place of a sport: the round pan of the ARENA over its oval floor, with its speakers around the edge at `spk` of its size. Why: each sport repository makes its Place with it. */
-export function sport(s: Size, p: Pick<Place, 'key' | 'name' | 'camY' | 'z0' | 'hmax' | 'r' | 'fit' | 'home' | 'drawFloor'> & Partial<Place>, spk = 1.15, spkY = 3): Place {
+export function sport(size: Size, place: Pick<Place, 'key' | 'name' | 'camY' | 'z0' | 'hmax' | 'r' | 'fit' | 'home' | 'drawFloor'> & Partial<Place>, speakerScale = 1.15, speakerHeight = 3): Place {
   return {
     format0: '5.1',
-    clamp: (x, y) => { const r = Math.hypot(x, y); return r > 1 ? [x / r, y / r] : [x, y]; },
-    toWorld: (x, y) => [x * s.A, s.ZC + y * s.B],
-    fromWorld: (X, Z) => [X / s.A, (Z - s.ZC) / s.B],
-    speakers: (f) => AZ[f].map(([n, az, ch]) => { const a = (az * Math.PI) / 180; return [n, Math.sin(a) * s.A * spk, spkY, s.ZC + Math.cos(a) * s.B * spk, ch]; }),
-    moving: (q) => (s.near ? `${Math.round(lateMs(s, q.x, q.y))} ms −${downDb(s, q.x, q.y).toFixed(0)} dB` : `${Math.round(lateMs(s, q.x, q.y))} ms`),
-    ...p,
+    clamp: (across, depth) => { const reach = Math.hypot(across, depth); return reach > 1 ? [across / reach, depth / reach] : [across, depth]; },
+    toWorld: (across, depth) => [across * size.A, size.ZC + depth * size.B],
+    fromWorld: (across, ahead) => [across / size.A, (ahead - size.ZC) / size.B],
+    speakers: (format) => AZ[format].map(([speakerName, azimuth, channel]) => { const angle = (azimuth * Math.PI) / 180; return [speakerName, Math.sin(angle) * size.A * speakerScale, speakerHeight, size.ZC + Math.cos(angle) * size.B * speakerScale, channel]; }),
+    moving: (position) => (size.near ? `${Math.round(lateMilliseconds(size, position.x, position.y))} ms −${downDecibels(size, position.x, position.y).toFixed(0)} dB` : `${Math.round(lateMilliseconds(size, position.x, position.y))} ms`),
+    ...place,
   };
 }
 
 /** Draws tiers of seats around a rectangular floor (the court, the pool), from k0 to k1 of its size, going up. */
-export function boxStands(d: Draw, s: Size, k0: number, k1: number, tiers: number, rise: number): void {
-  for (let i = tiers; i >= 1; i--) {
-    const k = k0 + ((k1 - k0) * i) / tiers;
-    d.poly(rect(0, s.ZC, 2 * s.A * k, 2 * s.B * k, rise * i), i % 2 ? d.c.seat : d.c.edge);
+export function boxStands(draw: Draw, size: Size, fromScale: number, toScale: number, tiers: number, rise: number): void {
+  for (let index = tiers; index >= 1; index--) {
+    const scale = fromScale + ((toScale - fromScale) * index) / tiers;
+    draw.poly(rect(0, size.ZC, 2 * size.A * scale, 2 * size.B * scale, rise * index), index % 2 ? draw.c.seat : draw.c.edge);
   }
 }
 
 /** Gives smooth points through marks (Catmull-Rom), `per` points for each span. Why: the bobsleigh run is a smooth curve. */
-export function smooth(pts: V3[], per = 10): V3[] {
+export function smooth(points: V3[], per = 10): V3[] {
   const out: V3[] = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-    for (let k = 0; k < per; k++) {
-      const t = k / per, t2 = t * t, t3 = t2 * t;
-      out.push([0, 1, 2].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)) as V3);
+  for (let index = 0; index < points.length - 1; index++) {
+    const before = points[Math.max(0, index - 1)], start = points[index], end = points[index + 1], after = points[Math.min(points.length - 1, index + 2)];
+    for (let step = 0; step < per; step++) {
+      const fraction = step / per, fractionSquared = fraction * fraction, fractionCubed = fractionSquared * fraction;
+      out.push([0, 1, 2].map((axis) => 0.5 * (2 * start[axis] + (-before[axis] + end[axis]) * fraction + (2 * before[axis] - 5 * start[axis] + 4 * end[axis] - after[axis]) * fractionSquared + (-before[axis] + 3 * start[axis] - 3 * end[axis] + after[axis]) * fractionCubed)) as V3);
     }
   }
-  out.push(pts[pts.length - 1]);
+  out.push(points[points.length - 1]);
   return out;
 }

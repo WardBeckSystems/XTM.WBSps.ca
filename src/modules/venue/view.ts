@@ -17,7 +17,7 @@ import { shownFrames, isShown, onShown } from '../visible-loop';
 import { setDotName } from '../../views/xtm/lib/dot-name';
 import { openDotKeyboard, type DotKeyboard } from '../../views/xtm/lib/dot-keyboard';
 import { PlaceClient, PlaceNames, PlaceProperties, POSITIONS, FORMATS } from './client';
-import type { Prop } from './props';
+import type { Property } from './props';
 import { demoOn, demoDecibels, demoOutputDecibels, installDemo } from './meter-column';
 import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob, PPP, pushOfY, yOfPush } from './faces';
 import { PlaceSet, type Place } from './set';
@@ -83,7 +83,7 @@ export class PlaceView {
       const inputSelect = (changeEvent.target as HTMLElement).closest<HTMLSelectElement>('select[data-vn-input]');
       if (inputSelect) this.client.setPosition(+inputSelect.dataset.vnInput!, { flow: inputSelect.value });
       const whatSelect = (changeEvent.target as HTMLElement).closest<HTMLSelectElement>('select[data-vn-what]');
-      if (whatSelect) { this.properties.set(+whatSelect.dataset.vnWhat!, whatSelect.value as Prop); this.client.stamp++; }
+      if (whatSelect) { this.properties.set(+whatSelect.dataset.vnWhat!, whatSelect.value as Property); this.client.stamp++; }
     });
     this.element.addEventListener('click', (clickEvent) => this.click(clickEvent));
     this.element.addEventListener('pointerdown', (pointerEvent) => this.drag(pointerEvent));
