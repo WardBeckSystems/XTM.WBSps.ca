@@ -5,7 +5,7 @@
  *   single file  `vite build --config vite.tap.config.ts` gives dist-tap/tap.html alone, under 1.5 MB, with no link to
  *                another file and no address of another origin to load
  *   racks        the page, run in jsdom as the Tap serves it (http://127.0.0.1:8467/tap), builds the TAP rack
- *                (TX-8, ABS-16, ARP, sound server, Profile) and the CBC rack (5 checks, 4 applications)
+ *                (TX-8, ABS-16, ARP, sound server, Profile) and the CBC (Canadian Broadcasting Corporation) rack (5 checks, 4 applications)
  *   own origin   every request of the page goes to its own origin (a stub Tap); no POST without a click
  *   checks       the check rules: OK, QUIET and FAULT from the Tap's answers
  *
@@ -58,68 +58,68 @@ const answers = {
 
 test('racks: the page builds both racks; every request goes to its own origin, and none is a POST', async () => {
   const dom = new JSDOM(html.replace(/<script type="module">[\s\S]*<\/script>/, ''), { url: `${TAP}/tap`, pretendToBeVisual: true, runScripts: 'outside-only' });
-  const w = dom.window;
+  const domWindow = dom.window;
   // jsdom has no layout: every element is on screen, and the module scripts run as one classic script.
-  w.IntersectionObserver = class { constructor(fn) { this.fn = fn; } observe(el) { queueMicrotask(() => this.fn([{ target: el, isIntersecting: true }])); } unobserve() {} disconnect() {} };
-  w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
-  w.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
-  w.fetch = (url, init = {}) => {
-    const u = new URL(String(url), w.location.href);
-    calls.push([init.method ?? 'GET', u.origin, u.pathname]);
-    const body = answers[u.pathname];
-    return Promise.resolve(new w.Response(JSON.stringify(body ?? {}), { status: body ? 200 : 404, headers: { 'Content-Type': 'application/json' } }));
+  domWindow.IntersectionObserver = class { constructor(callback) { this.fn = callback; } observe(element) { queueMicrotask(() => this.fn([{ target: element, isIntersecting: true }])); } unobserve() {} disconnect() {} };
+  domWindow.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+  domWindow.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+  domWindow.fetch = (url, requestOptions = {}) => {
+    const requestUrl = new URL(String(url), domWindow.location.href);
+    calls.push([requestOptions.method ?? 'GET', requestUrl.origin, requestUrl.pathname]);
+    const body = answers[requestUrl.pathname];
+    return Promise.resolve(new domWindow.Response(JSON.stringify(body ?? {}), { status: body ? 200 : 404, headers: { 'Content-Type': 'application/json' } }));
   };
   // jsdom has no fetch classes: the page's fetch hook (src/core/local-network.ts) needs them.
-  Object.assign(w, { Request, Response, Headers });
+  Object.assign(domWindow, { Request, Response, Headers });
   // A classic script has no import.meta (vite's preload helper reads import.meta.url): the page's own address stands in.
   const code = /<script type="module">([\s\S]*)<\/script>/.exec(html)[1].replace(/\bimport\.meta\b/g, `({ url: ${JSON.stringify(`${TAP}/tap`)} })`);
   // The page's timers keep running until the window closes: close it even when an assert fails.
   try {
-  w.eval(code);
-  await new Promise((r) => setTimeout(r, 300));
-  const models = (rack) => [...w.document.querySelectorAll(`[data-tap-rack="${rack}"] .wbs-mod:not(.rack-blank)`)]
-    .filter((m) => m.style.display !== 'none' && !m.matches('.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-bsset-body *'))
-    .map((m) => m.querySelector('.wbs-mod-does')?.textContent.trim() || m.querySelector('.wbs-mod-top > span:last-child')?.textContent.trim());
-  // METERS sACN: the universes and fixtures of the meters as DMX (Meter-sACN/web, user 2026-12-19)
+  domWindow.eval(code);
+  await new Promise((wake) => setTimeout(wake, 300));
+  const models = (rack) => [...domWindow.document.querySelectorAll(`[data-tap-rack="${rack}"] .wbs-mod:not(.rack-blank)`)]
+    .filter((moduleElement) => moduleElement.style.display !== 'none' && !moduleElement.matches('.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-bsset-body *'))
+    .map((moduleElement) => moduleElement.querySelector('.wbs-mod-does')?.textContent.trim() || moduleElement.querySelector('.wbs-mod-top > span:last-child')?.textContent.trim());
+  // METERS sACN: the universes and fixtures of the meters as DMX (Digital Multiplex lighting control) (Meter-sACN/web, user 2026-12-19)
   assert.deepEqual(models('tap'), ['AES67 TX', 'SET', 'ARP', 'SOUND SERVER', 'PROFILE', 'METERS sACN']);
-  assert.equal(w.document.querySelector('[data-tap-rack="tap"] .wr-rx8'), null, 'the Tap page has no RX-8 (XTM #148)');
+  assert.equal(domWindow.document.querySelector('[data-tap-rack="tap"] .wr-rx8'), null, 'the Tap page has no RX-8 (XTM #148)');
   assert.deepEqual(models('cbc'), ['TAP API', 'SAP', 'PTP', 'SIP', 'MXL', 'TEST GENERATOR', 'FILE PLAYER', 'WEBRTC RECEIVER', 'MXL INFO']);
   // The numbers: X701 to X705 for the checks, X and the port for the applications; each face has its card in module.json.
-  const faces = [...w.document.querySelectorAll('[data-tap-rack="cbc"] .wbs-mod:not(.rack-blank)')].map((m) => ({
-    view: 'tap', model: m.querySelector('.wbs-mod-top > span:last-child').textContent, foot: m.querySelector('.wbs-mod-does').textContent.trim(),
-    words: [...m.querySelectorAll('button, a, b, span, [data-title]')].flatMap((e) => [e.dataset.title ?? '', e.textContent.trim()]),
+  const faces = [...domWindow.document.querySelectorAll('[data-tap-rack="cbc"] .wbs-mod:not(.rack-blank)')].map((moduleElement) => ({
+    view: 'tap', model: moduleElement.querySelector('.wbs-mod-top > span:last-child').textContent, foot: moduleElement.querySelector('.wbs-mod-does').textContent.trim(),
+    words: [...moduleElement.querySelectorAll('button, a, b, span, [data-title]')].flatMap((element) => [element.dataset.title ?? '', element.textContent.trim()]),
   }));
-  assert.deepEqual(faces.map((f) => f.model), ['X702', 'X703', 'X704', 'X705', 'X701', 'X9600', 'X9602', 'X9601', 'X9699']);
-  const cards = JSON.parse(readFileSync(join(ROOT, 'module.json'), 'utf8')).modules.filter((c) => c.view === 'tap').map((c) => ({ ...c, repo: 'XTM' }));
+  assert.deepEqual(faces.map((face) => face.model), ['X702', 'X703', 'X704', 'X705', 'X701', 'X9600', 'X9602', 'X9601', 'X9699']);
+  const cards = JSON.parse(readFileSync(join(ROOT, 'module.json'), 'utf8')).modules.filter((card) => card.view === 'tap').map((card) => ({ ...card, repo: 'XTM' }));
   assert.deepEqual(faceFaults(cards, faces, []), [], 'a face without a card, or a guide with a word that is not on the face');
   assert.ok(calls.length > 5, `the faces read the Tap (${calls.length} requests)`);
-  assert.deepEqual([...new Set(calls.map((c) => c[1]))], [TAP], 'a request to another origin');
-  assert.deepEqual(calls.filter((c) => c[0] !== 'GET'), [], 'a POST without a click');
-  // The checks drew from the stub: SAP heard one session (OK), PTP heard no clock (QUIET), SIP is a fault (dot alarm).
-  const lamp = (chk, k) => w.document.querySelector(`[data-chk="${chk}"] [data-tap-lamp="${k}"]`).classList.contains('on');
+  assert.deepEqual([...new Set(calls.map((call) => call[1]))], [TAP], 'a request to another origin');
+  assert.deepEqual(calls.filter((call) => call[0] !== 'GET'), [], 'a POST without a click');
+  // The checks drew from the stub: SAP (Session Announcement Protocol) heard one session (OK), PTP (Precision Time Protocol) heard no clock (QUIET), SIP is a fault (dot alarm).
+  const lamp = (checkName, lampKey) => domWindow.document.querySelector(`[data-chk="${checkName}"] [data-tap-lamp="${lampKey}"]`).classList.contains('on');
   assert.equal(lamp('sap', 'ok'), true);
   assert.equal(lamp('ptp', 'quiet'), true);
-  assert.ok(w.document.querySelector('[data-chk="sip"] .dm-alarm'), 'SIP shows the dot alarm');
-  } finally { w.close(); }
+  assert.ok(domWindow.document.querySelector('[data-chk="sip"] .dm-alarm'), 'SIP shows the dot alarm');
+  } finally { domWindow.close(); }
 });
 
 test('checks: OK, QUIET and FAULT from the answers', async () => {
-  const b = await build({ input: join(ROOT, 'src', 'tap', 'cbc-checks.ts'), write: false, output: { format: 'esm' }, logLevel: 'silent', platform: 'browser' });
+  const checksBuild = await build({ input: join(ROOT, 'src', 'tap', 'cbc-checks.ts'), write: false, output: { format: 'esm' }, logLevel: 'silent', platform: 'browser' });
   const dom = new JSDOM('<!doctype html><body></body>', { url: `${TAP}/tap` });
-  for (const k of ['window', 'document', 'localStorage', 'location', 'Node', 'HTMLElement', 'Element', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[k] = dom.window[k];
-  const { checkResults } = await import(`data:text/javascript;base64,${Buffer.from(b.output[0].code).toString('base64')}`);
+  for (const globalName of ['window', 'document', 'localStorage', 'location', 'Node', 'HTMLElement', 'Element', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[globalName] = dom.window[globalName];
+  const { checkResults } = await import(`data:text/javascript;base64,${Buffer.from(checksBuild.output[0].code).toString('base64')}`);
   const none = checkResults(null, null, null);
-  assert.deepEqual(Object.values(none).map((r) => r.state), ['bad', 'bad', 'bad', 'bad', 'bad']);
-  const r = checkResults(answers['/api/status'], answers['/api/aoip/multicast'], { domains: { a: {}, b: {} }, flows: [1] });
-  assert.equal(r.tap.state, 'ok');
-  assert.equal(r.tap.screen, '3 SOURCES');
-  // A TAP of XTM#42 answers ?fields=source_count,selected_source: the count without the list.
+  assert.deepEqual(Object.values(none).map((result) => result.state), ['bad', 'bad', 'bad', 'bad', 'bad']);
+  const results = checkResults(answers['/api/status'], answers['/api/aoip/multicast'], { domains: { a: {}, b: {} }, flows: [1] });
+  assert.equal(results.tap.state, 'ok');
+  assert.equal(results.tap.screen, '3 SOURCES');
+  // A TAP of XTM (Ward-Beck XTM console) #42 answers ?fields=source_count,selected_source: the count without the list.
   assert.equal(checkResults({ selected_source: 'tab', source_count: 7116 }, null, null).tap.screen, '7116 SOURCES');
-  assert.equal(r.sap.state, 'ok');
-  assert.equal(r.ptp.state, 'warn');
-  assert.equal(r.sip.state, 'bad');
-  assert.equal(r.sip.screen, 'bind refused');
-  assert.equal(r.mxl.screen, '2 DOMAINS 1 FLOWS');
+  assert.equal(results.sap.state, 'ok');
+  assert.equal(results.ptp.state, 'warn');
+  assert.equal(results.sip.state, 'bad');
+  assert.equal(results.sip.screen, 'bind refused');
+  assert.equal(results.mxl.screen, '2 DOMAINS 1 FLOWS');
 });
 
 test.after(() => rmSync(out, { recursive: true, force: true }));
