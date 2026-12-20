@@ -32,7 +32,7 @@
        src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
   <script>
     (function () {
-      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch'];
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy'];
       var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
       var PARAMS = ['mode', 'console', 'theme'];
       /** The address name of a look, from that name or its file's name; null when it names no look. */
@@ -124,6 +124,13 @@
       } catch (e) {}
     })();
   </script>
+  <!-- The opening screen (user, 2026-12-20: "this should be the loading screen above the opening do you want to allow
+       for audio", "and the message first thing"): the cast badge of the look, large and centred on a dark field, before
+       anything else of the page; a slow light sweeps across its chrome while the page loads. The audio notice's question
+       fades in under it (src/app/audio-notice.ts); with its answer kept, the badge shows while loading, then goes.
+       Here in the head so it is styled on the first paint, before any stylesheet. The badges: <body>'s first lines.
+       The pointer is never hidden; prefers-reduced-motion: no sweep, no fades. -->
+  <style>.xtm-splash{z-index:10001;isolation:isolate;background:radial-gradient(at 50% 36%,#161c26 0%,#080a0e 60%,#030406 100%);transition:opacity .45s;display:flex;position:fixed;inset:0;overflow:auto}.xtm-splash[hidden]{display:none}.xtm-splash-stack{flex-direction:column;align-items:center;gap:6px;margin:auto;padding:24px 16px;display:flex}.xtm-splash-badge{width:min(600px,86vw);position:relative}.xtm-splash-badge svg{width:100%;height:auto;display:block}.xtm-splash-gleam{pointer-events:none;mix-blend-mode:screen;position:absolute;inset:0 0 9%;overflow:hidden;-webkit-mask-position:0 0;mask-position:0 0;-webkit-mask-size:100% 110%;mask-size:100% 110%}.xtm-splash-gleam:before{content:"";background:linear-gradient(90deg,#fff0 0%,#fff6 50%,#fff0 100%);width:34%;animation:5.2s ease-in-out .25s infinite xtmSplashGleam;position:absolute;top:0;bottom:0;left:0;transform:translate(-130%)skew(-14deg)}@keyframes xtmSplashGleam{0%{transform:translate(-130%)skew(-14deg)}50%,to{transform:translate(330%)skew(-14deg)}}.xtm-splash-leaving{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){.xtm-splash-gleam{display:none}.xtm-splash{transition:none}}</style>
   <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the
        full console never flashes up first (user, 2026-12-07: "i see the vu meters then other things render then layers")
        — src/app/rack-ratio.ts shows it; the same tests as src/app/lower-unit-switcher.ts PANEL -->
@@ -398,42 +405,234 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-BvgoV2YL.js"></script>
+  <script type="module" crossorigin src="./assets/main-BzAFIL36.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
+  <link rel="modulepreload" crossorigin href="./assets/tap-flow-DxRu21FN.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-v5yWP55O.js">
-  <link rel="modulepreload" crossorigin href="./assets/knob-drag-BL3E1W_a.js">
+  <link rel="modulepreload" crossorigin href="./assets/knob-drag-BhsU6_00.js">
   <link rel="modulepreload" crossorigin href="./assets/statebase-D6rL32DR.js">
   <link rel="modulepreload" crossorigin href="./assets/frame-batch-CyZAFwbJ.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-name-CPHQ5IIx.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-name-DEFxjrBa.js">
+  <link rel="modulepreload" crossorigin href="./assets/vu-badge-y4jFhe41.js">
+  <link rel="modulepreload" crossorigin href="./assets/lamp-mode-CjM31_5O.js">
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-DGH-slqK.js">
-  <link rel="modulepreload" crossorigin href="./assets/lazy-options-Bnfe5AYM.js">
-  <link rel="modulepreload" crossorigin href="./assets/visible-loop-DzxmXXIc.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-Dcr2f9GL.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-step-DJnoERob.js">
-  <link rel="modulepreload" crossorigin href="./assets/foot-title-CMaP4HeP.js">
-  <link rel="modulepreload" crossorigin href="./assets/rack-ratio-CBHdv73K.js">
-  <link rel="modulepreload" crossorigin href="./assets/square-vu-zW8_caJR.js">
-  <link rel="modulepreload" crossorigin href="./assets/board-parts-Can5vVtN.js">
-  <link rel="modulepreload" crossorigin href="./assets/insert-panel-CGAFEHzP.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-keyboard-DpKKQyeD.js">
-  <link rel="modulepreload" crossorigin href="./assets/web-B6kDM_UB.js">
-  <link rel="modulepreload" crossorigin href="./assets/wbs-module-DHJCgqa7.js">
-  <link rel="modulepreload" crossorigin href="./assets/pick-list-mPWLUZR2.js">
-  <link rel="modulepreload" crossorigin href="./assets/current-Cq8QS3dn.js">
-  <link rel="modulepreload" crossorigin href="./assets/faders-Bz9aTsqa.js">
-  <link rel="modulepreload" crossorigin href="./assets/console-size-71Bu4xec.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-jnn4Yv9q.js">
-  <link rel="modulepreload" crossorigin href="./assets/web-BgFTGJv4.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-B1HOQxGz.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-CiSS2DtZ.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-trJWadWV.js">
-  <link rel="modulepreload" crossorigin href="./assets/kit-CF7sfQI0.js">
+  <link rel="modulepreload" crossorigin href="./assets/visible-loop-BxwTT-uT.js">
+  <link rel="modulepreload" crossorigin href="./assets/wbs-module-By6UCKQZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/lazy-options-Dj5voZPt.js">
+  <link rel="modulepreload" crossorigin href="./assets/flow-list-DAElZNHG.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-Q3DA3Dt-.js">
+  <link rel="modulepreload" crossorigin href="./assets/foot-title-48jPwauw.js">
+  <link rel="modulepreload" crossorigin href="./assets/faders-iRuFArrS.js">
+  <link rel="modulepreload" crossorigin href="./assets/console-size-DX5fTSXE.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-CH1UPlip.js">
+  <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
+  <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-DdJM5sMi.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-BX5vuiPp.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-D6MjeaKj.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-Na6znPL_.js">
+  <link rel="modulepreload" crossorigin href="./assets/kit-C0XU5_Kk.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-  <link rel="stylesheet" crossorigin href="./assets/web-R59FOh4R.css">
-  <link rel="stylesheet" crossorigin href="./assets/pg-fader-Bi7Wr69l.css">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-WLk5LdGE.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-BCTttWRr.css","leitch":"./assets/theme-leitch-q1uUpwNp.css","mccurdy-dark":"./assets/theme-mccurdy-dark-enwyLCpc.css","mccurdy-light":"./assets/theme-mccurdy-light-xymX_Ifu.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-t3wc0CTj.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-FKhVuzKl.css";window.XTM_MAIN_CSS="./assets/main-C0nDwCGu.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  <link rel="stylesheet" crossorigin href="./assets/pg-fader-DxPhQ1HM.css">
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-wweQdszr.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-BCTttWRr.css","leitch":"./assets/theme-leitch-Mt4_z1Ur.css","norcy":"./assets/theme-norcy-Y96H8NmY.css","mccurdy-dark":"./assets/theme-mccurdy-dark-6pPe2GFU.css","mccurdy-light":"./assets/theme-mccurdy-light-Xngre29V.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-o85H4zQk.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-ficMoSu1.css";window.XTM_MAIN_CSS="./assets/main-CprJR30-.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
+  <!-- The opening screen (its style and why: the end of <head>): the badge of the look, McCurdy for the McCurdy looks,
+       Ward-Beck.ca for the others. tools/badge-splash-plugin.mjs writes the two badges in place of the marker below
+       (public/mccurdy-badge.svg, public/wbs-ca-badge.svg); the script clones the one of the look. Not in a pop-out (it
+       follows the window that opened it) nor in a headless test browser (it photographs the page as it was), as the
+       audio notice. -->
+  <div id="xtmSplash" class="xtm-splash" hidden>
+    <div class="xtm-splash-stack">
+      <div class="xtm-splash-badge"><span class="xtm-splash-gleam"></span></div>
+    </div>
+  </div>
+  <template id="xtmBadgeMcCurdy"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" class="badge-svg w-full h-auto" role="img" aria-label="McCurdy Radio Badge">
+  <title>McCurdy Radio Badge</title>
+  <defs>
+    <filter id="mccurdyBadge-badgeDropShadow" x="-10%" y="-14%" width="120%" height="138%">
+      <feDropShadow dx="0" dy="16" stdDeviation="13" flood-color="#000000" flood-opacity="0.72" />
+    </filter>
+    <filter id="mccurdyBadge-raisedShadow" x="-10%" y="-15%" width="125%" height="140%">
+      <feDropShadow dx="1.8" dy="3.6" stdDeviation="2.4" flood-color="#02050a" flood-opacity="0.94" />
+    </filter>
+    <filter id="mccurdyBadge-textRelief" x="-10%" y="-15%" width="125%" height="140%">
+      <feDropShadow dx="1.4" dy="2.8" stdDeviation="1.8" flood-color="#02050a" flood-opacity="0.92" />
+    </filter>
+    <linearGradient id="mccurdyBadge-chromeBezelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="16%" stop-color="#9ca3af" />
+      <stop offset="32%" stop-color="#e5e7eb" />
+      <stop offset="48%" stop-color="#6b7280" />
+      <stop offset="65%" stop-color="#f3f4f6" />
+      <stop offset="82%" stop-color="#4b5563" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <linearGradient id="mccurdyBadge-rimSideGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4b5563" />
+      <stop offset="28%" stop-color="#94a3b8" />
+      <stop offset="50%" stop-color="#334155" />
+      <stop offset="76%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="mccurdyBadge-bevelHighlightGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+      <stop offset="45%" stop-color="#94a3b8" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.88" />
+    </linearGradient>
+    <radialGradient id="mccurdyBadge-enamelGrad" cx="46%" cy="32%" r="72%" fx="38%" fy="22%">
+      <stop offset="0%" stop-color="#162944" />
+      <stop offset="42%" stop-color="#0c1829" />
+      <stop offset="80%" stop-color="#070e18" />
+      <stop offset="100%" stop-color="#04080f" />
+    </radialGradient>
+    <linearGradient id="mccurdyBadge-enamelSheenGrad" x1="0%" y1="0%" x2="100%" y2="85%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="mccurdyBadge-brushedSilverM" x1="0%" y1="0%" x2="18%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="22%" stop-color="#cbd5e1" />
+      <stop offset="46%" stop-color="#f1f5f9" />
+      <stop offset="68%" stop-color="#94a3b8" />
+      <stop offset="88%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+    <linearGradient id="mccurdyBadge-polishedChromeText" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="42%" stop-color="#e2e8f0" />
+      <stop offset="56%" stop-color="#94a3b8" />
+      <stop offset="85%" stop-color="#f1f5f9" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <linearGradient id="mccurdyBadge-chromeBarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="20%" stop-color="#cbd5e1" />
+      <stop offset="52%" stop-color="#94a3b8" />
+      <stop offset="82%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+    <clipPath id="mccurdyBadge-enamelClip">
+      <path d="M 400,47 L 720,72 Q 746,74 738,99 L 688,233 Q 682,249 663,251 L 400,275 L 137,251 Q 118,249 112,233 L 62,99 Q 54,74 80,72 Z" />
+    </clipPath>
+  </defs>
+  <g filter="url(#mccurdyBadge-badgeDropShadow)">
+    <path d="M 756,92 L 761,103 L 707,250 Q 699,272 673,275 L 400,302 L 127,275 Q 101,272 93,250 L 39,103 L 44,92 L 98,240 Q 106,262 130,264 L 400,290 L 670,264 Q 694,262 702,240 Z" fill="url(#mccurdyBadge-rimSideGrad)" stroke="#1e293b" stroke-width="1" stroke-linejoin="round" />
+    <path d="M 400,32 L 732,58 Q 766,61 756,92 L 702,240 Q 694,262 670,264 L 400,290 L 130,264 Q 106,262 98,240 L 44,92 Q 34,61 68,58 Z" fill="url(#mccurdyBadge-chromeBezelGrad)" stroke="#334155" stroke-width="1.5" />
+    <path d="M 400,32 L 732,58 Q 766,61 756,92 L 702,240 Q 694,262 670,264 L 400,290 L 130,264 Q 106,262 98,240 L 44,92 Q 34,61 68,58 Z" fill="none" stroke="url(#mccurdyBadge-bevelHighlightGrad)" stroke-width="2" />
+    <path d="M 400,47 L 720,72 Q 746,74 738,99 L 688,233 Q 682,249 663,251 L 400,275 L 137,251 Q 118,249 112,233 L 62,99 Q 54,74 80,72 Z" fill="url(#mccurdyBadge-enamelGrad)" stroke="#1e293b" stroke-width="2" />
+    <g clip-path="url(#mccurdyBadge-enamelClip)">
+      <path d="M 400,47 L 720,72 Q 746,74 738,99 L 720,148 Q 520,115 80,152 L 62,99 Q 54,74 80,72 Z" fill="url(#mccurdyBadge-enamelSheenGrad)" />
+      <g filter="url(#mccurdyBadge-raisedShadow)">
+        <path d="M 374,178 L 718,178 L 707,211 L 374,211 A 16.5,16.5 0 0 1 374,178 Z" fill="url(#mccurdyBadge-chromeBarGrad)" stroke="#f8fafc" stroke-width="0.9" />
+        <text
+          x="540"
+          y="201.5"
+          fill="#0b1320"
+          font-family="'Inter', Arial, Helvetica, sans-serif"
+          font-size="20"
+          font-weight="800"
+          letter-spacing="5.5"
+          text-anchor="middle"
+        >RADIO</text>
+      </g>
+      <g filter="url(#mccurdyBadge-raisedShadow)">
+        <path d="M 140,104 L 196,104 C 194,111 190,115 190,126 L 190,136 C 206,106 235,96 266,96 C 302,96 322,115 330,144 C 346,110 377,96 410,96 C 453,96 477,125 477,172 L 477,210 C 477,221 482,226 493,227 L 493,234 L 421,234 L 421,227 C 432,226 437,221 437,210 L 437,168 C 437,134 422,114 396,114 C 365,114 344,141 344,178 L 344,210 C 344,221 349,226 360,227 L 360,234 L 285,234 L 285,227 C 296,226 301,221 301,210 L 301,168 C 301,134 286,114 260,114 C 228,114 205,141 205,178 L 205,210 C 205,221 210,226 221,227 L 221,234 L 140,234 L 140,227 C 155,226 160,220 160,208 L 160,126 C 160,115 154,111 140,109 Z" fill="url(#mccurdyBadge-brushedSilverM)" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round" />
+      </g>
+      <g filter="url(#mccurdyBadge-textRelief)" fill="url(#mccurdyBadge-polishedChromeText)" font-family="Georgia, 'Times New Roman', serif" font-weight="700" stroke="#f8fafc" stroke-width="0.5">
+        <text x="488" y="138" font-size="31">c</text>
+        <text x="514" y="159" font-size="56" letter-spacing="2.2">CURDY</text>
+      </g>
+    </g>
+  </g>
+</svg></template>
+<template id="xtmBadgeWardBeck"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" role="img" aria-label="Ward-Beck.ca Badge">
+  <title>Ward-Beck.ca Badge</title>
+  <defs>
+    <filter id="wardBeckBadge-dropShadow" x="-10%" y="-14%" width="120%" height="138%">
+      <feDropShadow dx="0" dy="16" stdDeviation="13" flood-color="#000000" flood-opacity="0.72" />
+    </filter>
+    <filter id="wardBeckBadge-raisedShadow" x="-10%" y="-15%" width="125%" height="140%">
+      <feDropShadow dx="1.8" dy="3.6" stdDeviation="2.4" flood-color="#1a0800" flood-opacity="0.9" />
+    </filter>
+    <linearGradient id="wardBeckBadge-chromeBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="16%" stop-color="#9ca3af" />
+      <stop offset="32%" stop-color="#e5e7eb" />
+      <stop offset="48%" stop-color="#6b7280" />
+      <stop offset="65%" stop-color="#f3f4f6" />
+      <stop offset="82%" stop-color="#4b5563" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <linearGradient id="wardBeckBadge-rimSide" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4b5563" />
+      <stop offset="28%" stop-color="#94a3b8" />
+      <stop offset="50%" stop-color="#334155" />
+      <stop offset="76%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="wardBeckBadge-bevelHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+      <stop offset="45%" stop-color="#94a3b8" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.88" />
+    </linearGradient>
+    <radialGradient id="wardBeckBadge-enamel" cx="46%" cy="32%" r="72%" fx="38%" fy="22%">
+      <stop offset="0%" stop-color="#ff9a4a" />
+      <stop offset="40%" stop-color="#f26a12" />
+      <stop offset="80%" stop-color="#b9500b" />
+      <stop offset="100%" stop-color="#7a3006" />
+    </radialGradient>
+    <linearGradient id="wardBeckBadge-enamelSheen" x1="0%" y1="0%" x2="100%" y2="85%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="wardBeckBadge-polishedChrome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="42%" stop-color="#e2e8f0" />
+      <stop offset="56%" stop-color="#94a3b8" />
+      <stop offset="85%" stop-color="#f1f5f9" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <clipPath id="wardBeckBadge-enamelClip">
+      <path transform="translate(39.10 48.70) scale(9.75)" d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z" />
+    </clipPath>
+  </defs>
+  <g filter="url(#wardBeckBadge-dropShadow)">
+    <path transform="translate(39.10 60.70) scale(9.75)" d="M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z" fill="url(#wardBeckBadge-rimSide)" stroke="#1e293b" stroke-width="0.1" stroke-linejoin="round" />
+    <path transform="translate(39.10 48.70) scale(9.75)" d="M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z" fill="url(#wardBeckBadge-chromeBezel)" stroke="#334155" stroke-width="0.15" />
+    <path transform="translate(39.10 48.70) scale(9.75)" d="M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z" fill="none" stroke="url(#wardBeckBadge-bevelHighlight)" stroke-width="0.2" />
+    <path transform="translate(39.10 48.70) scale(9.75)" d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z" fill="url(#wardBeckBadge-enamel)" stroke="#3a1503" stroke-width="0.2" />
+    <g clip-path="url(#wardBeckBadge-enamelClip)">
+      <path d="M 0,0 L 800,0 L 800,128 Q 520,104 0,142 Z" fill="url(#wardBeckBadge-enamelSheen)" />
+      <g filter="url(#wardBeckBadge-raisedShadow)">
+        <path transform="translate(39.10 48.70) scale(9.75)" d="M7.82 6.09 L13.37 16.43 L15.16 16.43 L9.61 6.09 L7.82 6.09 Z M17.85 6.09 L18.93 6.09 L18.59 6.09 L19.64 6.09 L15.16 16.43 L14.27 14.58 L17.87 6.03 L17.85 6.09 Z M18.74 6.09 L23.4 16.43 L25.19 16.43 L20.53 6.09 L18.74 6.09 Z M25.19 16.43 L30.56 6.09 L28.77 6.09 L24.29 14.58 L25.19 16.43 Z M32.53 6.09 L32.53 16.43 L34.32 16.43 L34.32 6.09 L32.53 6.09 Z M34.32 6.09 L46.14 6.09 L45.24 7.94 L34.32 7.94 L34.32 6.09 Z M45.24 7.94 L46.14 6.09 L47.57 7.01 L46.14 8.49 L45.24 7.94 Z M47.57 7.01 L47.93 7.94 L46.14 8.49 L47.57 7.01 Z M47.93 7.94 L46.14 8.49 L46.14 9.78 L47.93 10.34 L47.93 7.94 Z M47.93 10.34 L46.14 9.78 L45.78 10.34 L47.03 11.26 L47.93 10.34 Z M47.03 11.26 L45.78 12.18 L46.14 12.55 L47.93 12.18 L47.03 11.26 Z M47.93 12.18 L47.93 14.58 L46.14 14.03 L46.14 12.55 L47.93 12.18 Z M47.93 14.58 L47.57 15.51 L46.14 14.03 L47.93 14.58 Z M47.57 15.51 L46.14 16.43 L45.24 14.58 L46.14 14.03 L47.57 15.51 Z M46.14 16.43 L45.24 14.58 L34.32 14.58 L34.32 16.43 L46.14 16.43 Z M34.32 10.34 L34.32 12.18 L45.78 12.18 L45.78 10.34 L34.32 10.34 Z M45.78 10.34 L45.78 12.18 L47.03 11.26 L45.78 10.34 Z M66.19 7.94 L66.19 6.09 L51.69 6.09 L52.58 7.94 L66.19 7.94 Z M52.58 7.94 L51.69 6.09 L50.25 7.01 L51.69 8.49 L52.58 7.94 Z M51.69 8.49 L50.25 7.01 L49.9 7.94 L51.69 8.49 Z M49.9 7.94 L51.69 8.49 L51.69 9.78 L49.9 10.34 L49.9 7.94 Z M49.9 10.34 L51.69 9.78 L51.69 9.78 L50.25 11.26 L49.9 10.34 Z M51.69 9.78 L50.25 11.26 L51.69 12.18 L52.58 10.34 L51.69 9.78 Z M51.69 12.18 L52.58 10.34 L64.4 10.34 L63.5 12.18 L51.69 12.18 Z M63.5 12.18 L64.4 10.34 L65.83 11.26 L64.4 12.55 L63.5 12.18 Z M65.83 11.26 L64.4 12.55 L66.19 12.18 L65.83 11.26 Z M64.4 12.55 L66.19 12.18 L66.19 14.58 L64.4 14.03 L64.4 12.55 Z M66.19 14.58 L65.83 15.51 L64.4 14.03 L66.19 14.58 Z M65.83 15.51 L64.4 14.03 L63.5 14.58 L64.4 16.43 L65.83 15.51 Z M63.5 14.58 L64.4 16.43 L49.9 16.43 L49.9 14.58 L63.5 14.58 Z" fill="url(#wardBeckBadge-polishedChrome)" stroke="url(#wardBeckBadge-polishedChrome)" stroke-width="0.1" stroke-linejoin="round" />
+      </g>
+    </g>
+  </g>
+</svg></template>
+  <script>
+    (function () {
+      var splash = document.getElementById('xtmSplash');
+      if (!splash) return;
+      var testBrowser = /HeadlessChrome/.test(navigator.userAgent) && !window.__wantAudioNotice;
+      var look = window.xtmBootSkin ? window.xtmBootSkin() : 'wbs-ca';
+      var mccurdy = look === 'mccurdy-dark' || look === 'mccurdy-light';
+      var template = document.getElementById(mccurdy ? 'xtmBadgeMcCurdy' : 'xtmBadgeWardBeck');
+      if (testBrowser || /[?&]popout/.test(location.search) || !template) { splash.remove(); return; }
+      var badge = template.content.cloneNode(true);
+      var holder = splash.querySelector('.xtm-splash-badge');
+      holder.insertBefore(badge, holder.firstChild);
+      // the light sweeps only over the badge: the badge's own file is the gleam's mask (src/views/xtm/lib/brand-badges.ts)
+      var gleam = splash.querySelector('.xtm-splash-gleam');
+      var mask = 'url(' + (mccurdy ? 'mccurdy-badge.svg' : 'wbs-ca-badge.svg') + ')';
+      gleam.style.webkitMaskImage = mask;
+      gleam.style.maskImage = mask;
+      splash.hidden = false;
+      // never left over the page: if the app does not take it (src/app/audio-notice.ts), it goes
+      setTimeout(function () { if (!splash.classList.contains('xtm-splash-asking')) splash.remove(); }, 15000);
+    })();
+  </script>
   <!-- The first Tab stop (#160): past the buckets' keys to the footer's view menu; the next Tab is its first group.
        Where the menu is a drop-up of the cog (a narrow bar), to the cog. A script and not the #: the # is the view. -->
   <a class="skip-link" href="#footerViewMenu" onclick="event.preventDefault(); var m = document.getElementById('footerViewMenu'); (m.getClientRects().length ? m : document.getElementById('btnOpenSettings')).focus();">Skip to the view keys</a>
@@ -563,6 +762,7 @@
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
       <!-- LEITCH CLOCKS (Studio-Clock.WBSps.ca): readers either side of the LED, desk and analog clocks; the first view on leitchclocks.com -->
       <div class="meter-unit routing-unit" id="clocksStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="clocks2Stage" style="display: none;"></div>
       <!-- TIME FRAME (Time-Frame.WBSps.ca): the M752F TIME CODE FRAME and the M752N GNSS / NTP COMPARE, in the brand of each theme -->
       <div class="meter-unit routing-unit" id="timeframeStage" style="display: none;"></div>
       <!-- hidden (#m4000 only): the IMS LANTIME M4000 time code rack, private IMS-M4000.WBSps.ca -->
@@ -586,6 +786,8 @@
         <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
         <!-- PRESENCE (Signal-Presence.WBSps.ca): eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally -->
         <div class="meter-unit routing-unit" id="presenceStage" style="display: none;"></div>
+        <!-- NORCY (Norcy-Analyzer): the M439 audio analyzer, NORCY's 1120 AUDIO ANALYZER, one wide module -->
+        <div class="meter-unit routing-unit" id="analyzerStage" style="display: none;"></div>
         <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
@@ -655,7 +857,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">CROSSOVER</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye)">
+          <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Audio Flux Capacitor)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">data</span>
           </button>
@@ -896,6 +1098,10 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">NIELSEN</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewAnalyzer" data-view="analyzer" role="menuitemradio" aria-checked="false" title="NORCY: the M439 audio analyzer (NORCY 1120): level, frequency, THD+N, SINAD, S/N and RATIO through its filters, a sine source and a sweep, in the browser">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">NORCY</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewPresence" data-view="presence" role="menuitemradio" aria-checked="false" title="PRESENCE: eight M458S Signal Presence Indicators: a flow silent for HOLD lights its lamp red, raises DEAD AIR and sets its IS-07 tally">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">PRESENCE</span>
@@ -963,34 +1169,17 @@
                logos, MXL, APK.audio, round again. MXL and APK.audio show twice: its second keys are copies of these,
                made by the turning loop (src/app/logo-loop.ts), so a lone panel lists each once. LEITCHclocks.com rides with
                the .com logos. -->
-          <!-- 1. Ward-Beck.ca (White background with Orange border & WBS - Vintage) -->
+          <!-- 1. Ward-Beck.ca (Vintage): the WBS badge, white on the Ward-Beck orange -->
           <button type="button" class="footer-style-btn wbs-btn-ca" id="btnWardBeckCa" title="Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca) - Switch to Vintage Ward-Beck style" onclick="event.stopPropagation(); switchOrCycleTab('wbs-ca', event);">
-            <svg viewBox="-4 -3 83 28" width="68" height="22" class="wbs-logo-svg footer-logo-badge" aria-hidden="true">
-              <path d="M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z" fill="#ffffff" stroke="#f97316" stroke-width="1.4"/>
-              <path d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z M7.82 6.09 L13.37 16.43 L15.16 16.43 L9.61 6.09 L7.82 6.09 Z M17.85 6.09 L18.93 6.09 L18.59 6.09 L19.64 6.09 L15.16 16.43 L14.27 14.58 L17.87 6.03 L17.85 6.09 Z M18.74 6.09 L23.4 16.43 L25.19 16.43 L20.53 6.09 L18.74 6.09 Z M25.19 16.43 L30.56 6.09 L28.77 6.09 L24.29 14.58 L25.19 16.43 Z M32.53 6.09 L32.53 16.43 L34.32 16.43 L34.32 6.09 L32.53 6.09 Z M34.32 6.09 L46.14 6.09 L45.24 7.94 L34.32 7.94 L34.32 6.09 Z M45.24 7.94 L46.14 6.09 L47.57 7.01 L46.14 8.49 L45.24 7.94 Z M47.57 7.01 L47.93 7.94 L46.14 8.49 L47.57 7.01 Z M47.93 7.94 L46.14 8.49 L46.14 9.78 L47.93 10.34 L47.93 7.94 Z M47.93 10.34 L46.14 9.78 L45.78 10.34 L47.03 11.26 L47.93 10.34 Z M47.03 11.26 L45.78 12.18 L46.14 12.55 L47.93 12.18 L47.03 11.26 Z M47.93 12.18 L47.93 14.58 L46.14 14.03 L46.14 12.55 L47.93 12.18 Z M47.93 14.58 L47.57 15.51 L46.14 14.03 L47.93 14.58 Z M47.57 15.51 L46.14 16.43 L45.24 14.58 L46.14 14.03 L47.57 15.51 Z M46.14 16.43 L45.24 14.58 L34.32 14.58 L34.32 16.43 L46.14 16.43 Z M34.32 10.34 L34.32 12.18 L45.78 12.18 L45.78 10.34 L34.32 10.34 Z M45.78 10.34 L45.78 12.18 L47.03 11.26 L45.78 10.34 Z M66.19 7.94 L66.19 6.09 L51.69 6.09 L52.58 7.94 L66.19 7.94 Z M52.58 7.94 L51.69 6.09 L50.25 7.01 L51.69 8.49 L52.58 7.94 Z M51.69 8.49 L50.25 7.01 L49.9 7.94 L51.69 8.49 Z M49.9 7.94 L51.69 8.49 L51.69 9.78 L49.9 10.34 L49.9 7.94 Z M49.9 10.34 L51.69 9.78 L51.69 9.78 L50.25 11.26 L49.9 10.34 Z M51.69 9.78 L50.25 11.26 L51.69 12.18 L52.58 10.34 L51.69 9.78 Z M51.69 12.18 L52.58 10.34 L64.4 10.34 L63.5 12.18 L51.69 12.18 Z M63.5 12.18 L64.4 10.34 L65.83 11.26 L64.4 12.55 L63.5 12.18 Z M65.83 11.26 L64.4 12.55 L66.19 12.18 L65.83 11.26 Z M64.4 12.55 L66.19 12.18 L66.19 14.58 L64.4 14.03 L64.4 12.55 Z M66.19 14.58 L65.83 15.51 L64.4 14.03 L66.19 14.58 Z M65.83 15.51 L64.4 14.03 L63.5 14.58 L64.4 16.43 L65.83 15.51 Z M63.5 14.58 L64.4 16.43 L49.9 16.43 L49.9 14.58 L63.5 14.58 Z" fill="#f97316" fill-rule="evenodd"/>
-            </svg>
+            <!-- the Ward-Beck.ca badge, flat at this size (public/wbs-ca-badge-flat.svg; the cast one: wbs-ca-badge.svg) -->
+            <img src="wbs-ca-badge-flat.svg"  width="60" height="24" class="footer-logo-badge" alt="" draggable="false">
             <span class="footer-btn-text wbs-ca-text">Ward-Beck.ca</span>
           </button>
 
           <!-- 3. McCurdyRadio.ca (Studio Dark Broadcast) - Style toggle -->
           <button type="button" class="footer-style-btn mc-btn-ca" id="btnMcCurdyCa" title="McCurdy Radio Industries (McCurdyRadio.ca) - Switch to McCurdy Studio Dark Neutral style" onclick="event.stopPropagation(); switchOrCycleTab('mccurdy-dark', event);">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="70 65 860 410" width="58" height="24" class="footer-logo-badge" aria-hidden="true">
-              <defs>
-                <linearGradient id="mcShieldBlueFooter" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#1e3a5f"/>
-                  <stop offset="50%" stop-color="#2a5280"/>
-                  <stop offset="100%" stop-color="#142842"/>
-                </linearGradient>
-              </defs>
-              <path d="M 140,185 Q 132,160 165,155 L 475,112 Q 500,108 525,112 L 835,155 Q 868,160 860,185 L 785,375 Q 775,398 748,402 L 525,442 Q 500,446 475,442 L 252,402 Q 225,398 215,375 Z"
-                    fill="url(#mcShieldBlueFooter)" stroke="#d9e2e8" stroke-width="24" stroke-linejoin="round"/>
-              <path d="M 248,175 L 322,175 L 322,200 C 342,178 368,170 394,173 C 418,176 434,188 444,206 C 464,180 494,170 524,173 C 564,177 586,206 586,250 L 586,322 L 782,322 L 770,350 L 586,350 L 586,362 L 608,362 L 608,385 L 498,385 L 498,362 L 520,362 L 520,350 L 452,350 L 452,322 L 520,322 L 520,255 C 520,230 508,218 488,218 C 468,218 454,232 454,258 L 454,305 L 390,305 L 390,255 C 390,230 378,218 358,218 C 338,218 324,232 324,258 L 324,362 L 346,362 L 346,385 L 248,385 L 248,362 L 268,362 L 268,200 L 248,200 Z"
-                    fill="#f4f6f8"/>
-              <g fill="#f4f6f8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" letter-spacing="1.5">
-                <text x="598" y="258" font-size="32">C</text>
-                <text x="622" y="272" font-size="44">CURDY</text>
-              </g>
-            </svg>
+            <!-- the McCurdy badge, flat at this size (public/mccurdy-badge-flat.svg; the cast one: mccurdy-badge.svg) -->
+            <img src="mccurdy-badge-flat.svg"  width="60" height="24" class="footer-logo-badge" alt="" draggable="false">
             <span class="footer-btn-text mc-ca-text">McCurdyRadio.ca</span>
           </button>
 
@@ -1014,9 +1203,12 @@
                meter and orange"): APK.audio's knob three times, its line stepping 9, 12, 3 o'clock; its look is APK.audio's
                two orange buckets with the POD-22 bars over them (html.xtm-apk-pod) -->
           <button type="button" class="footer-style-btn apk-btn like-btn" id="btnLike" title="Like.audio - Switch to the Like.audio style: two orange buckets under the POD-22 bars" onclick="event.stopPropagation(); switchOrCycleTab('like', event);">
-            <svg viewBox="0 0 72 24" width="54" height="18" class="apk-o" aria-hidden="true">
-              <g fill="#f4902c"><circle cx="12" cy="12" r="10.5"/><circle cx="36" cy="12" r="10.5"/><circle cx="60" cy="12" r="10.5"/></g>
-              <g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="12" x2="3" y2="12"/><line x1="36" y1="12" x2="36" y2="3"/><line x1="60" y1="12" x2="69" y2="12"/></g>
+            <!-- a fourth knob under the middle one, its line down (user, 2026-12-19: "there should be one pointing down below
+                 the one pointing up"); the middle one pans, sweeping 0 … 180° (9 to 3 o'clock over the top) and back
+                 (footer-bar.css .like-sweep) -->
+            <svg viewBox="0 0 72 46" width="54" height="34.5" class="apk-o like-o" aria-hidden="true">
+              <g fill="#f4902c"><circle cx="12" cy="12" r="10.5"/><circle cx="36" cy="12" r="10.5"/><circle cx="60" cy="12" r="10.5"/><circle cx="36" cy="34" r="10.5"/></g>
+              <g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="12" x2="3" y2="12"/><line class="like-sweep" x1="36" y1="12" x2="36" y2="3"/><line x1="60" y1="12" x2="69" y2="12"/><line x1="36" y1="34" x2="36" y2="43"/></g>
             </svg>
             <span class="footer-btn-text apk-text">Like.audio</span>
           </button>
@@ -1171,6 +1363,7 @@
               <option value="apk">APK.audio</option>
               <option value="wbs-uk">British Ward Beck</option>
               <option value="leitch">LEITCHclocks.com</option>
+              <option value="norcy">NORCY</option>
             </select>
           </div>
           <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
@@ -1549,7 +1742,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.19-3</span>
+            <span class="build-stamp">v26.12.20</span>
           </div>
         </div>
       </div>
@@ -1733,8 +1926,9 @@
     var isApk = mode === "apk"; // APK.audio: orange, two racks, no meters
     var isWbsUk = mode === "wbs-uk"; // British Ward Beck: blue-grey desk, fluted Neve/Marconi knobs (css/themes/wbs-uk.css)
     var isLeitch = mode === "leitch"; // LEITCHclocks.com: the studio clock, charcoal panels and red LEDs (css/themes/leitch.css)
+    var isNorcy = mode === "norcy"; // NORCY: the audio analyzer, brushed aluminium, smoked glass, red digits (css/themes/norcy.css)
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
-    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
+    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && !isNorcy && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
 
     document.body.classList.toggle("theme-mccurdy", isMcLight);
     document.body.classList.toggle("theme-mccurdy-dark", isMcDark);
@@ -1744,13 +1938,14 @@
     document.body.classList.toggle("theme-apk", isApk);
     document.body.classList.toggle("theme-wbs-uk", isWbsUk);
     document.body.classList.toggle("theme-leitch", isLeitch);
+    document.body.classList.toggle("theme-norcy", isNorcy);
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
-    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : "wbs-dark");
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isNorcy ? "norcy" : "wbs-dark");
 
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
     document.title = window.xtmSiteTitle();
-    var favHref = isLeitch ? "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
+    var favHref = isLeitch ? "favicon-leitch.svg" : isNorcy ? "favicon-norcy.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
 
@@ -1778,7 +1973,7 @@
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : "#07080a")))));
+      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : (isNorcy ? "#c9cdd2" : "#07080a"))))));
       meta.setAttribute("content", themeColor);
     }
 
@@ -1822,7 +2017,7 @@
 
   // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
   // the racks through these themes
-  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch"];
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "norcy"];
   function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
@@ -1854,17 +2049,26 @@
     if (APK_RACK_SETS.indexOf(apkSet) > 0 || apkSet === "2p") setApkRacks(apkSet);
   } catch (e) {}
 
+  // Like.audio's video pairs, top rack over bottom (video-buckets.ts modes: vb + the bucket's id)
+  var LIKE_VIDEO_PAIRS = [["vbptz", "vbccu"], ["vbvmix", "vbtally"], ["vbreplay", "vbvrouter"]];
   function switchOrCycleTab(targetMode, ev) {
-    // Like.audio: APK.audio's orange, its two racks, the POD-22 over them; pushed again, the racks' theme rotates as
-    // APK.audio's does
+    // Like.audio: APK.audio's orange, its two racks, the POD-22 over them, and the MXL VIDEO buckets in them (XTM #186:
+    // "the Like.audio key opens the MXL VIDEO buckets, PTZ first"); pushed again, the next pair (the APK footer-pair
+    // rule): PTZ over CCU → VISION MIXER over TALLY → REPLAY over VIDEO ROUTER → round
     if (targetMode === "like") {
       var wasLike = isApkLayout() && apkRacks() === "2p";
-      var curL = "apk";
-      try { curL = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
+      var topNow = location.hash.slice(1).split("/")[0].split("+")[0].split("-")[0];
+      var at = -1;
+      if (wasLike) for (var li = 0; li < LIKE_VIDEO_PAIRS.length; li++) if (LIKE_VIDEO_PAIRS[li][0] === topNow) at = li;
+      var pair = LIKE_VIDEO_PAIRS[(at + 1) % LIKE_VIDEO_PAIRS.length];
       setApkRacks("2p");
       setApkLayout(true);
-      setMode(wasLike ? APK_RACKS[(APK_RACKS.indexOf(curL) + 1) % APK_RACKS.length] : "apk");
+      setMode("apk");
       if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+      // the address names both racks (lower-unit-switcher.ts follows it: #vbptz+b=vbccu/apk)
+      var addr = "#" + pair[0] + "+b=" + pair[1] + "/apk";
+      if (location.hash === addr) window.dispatchEvent(new HashChangeEvent("hashchange"));
+      else location.hash = addr;
       return;
     }
     if (targetMode === "apk" && ev && (ev.ctrlKey || ev.metaKey)) {
@@ -1900,6 +2104,7 @@
       (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
       (targetMode === 'wbs-uk' && document.body.classList.contains('theme-wbs-uk')) ||
       (targetMode === 'leitch' && document.body.classList.contains('theme-leitch')) ||
+      (targetMode === 'norcy' && document.body.classList.contains('theme-norcy')) ||
       (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
       (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
     // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time
