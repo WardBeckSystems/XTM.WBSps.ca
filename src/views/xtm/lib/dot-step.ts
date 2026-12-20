@@ -10,9 +10,9 @@
  * - The screen shows the state on two rows (what it is, then its kind: SWEEP / 20-20K, PINK / NOISE).
  * - A click on the screen opens the whole list. The user can then go directly to one state.
  * - The keys hold the state that they go to, in the own data attributes of the panel (`attrs(value)`). Each paint
- *   sets them. Thus the click handling and the API card of a panel work on them as on the old list keys.
+ *   sets them. Thus the click handling and the API (Application Programming Interface) card of a panel work on them as on the old list keys.
  *
- * Used by: the spitters (Generators: SOURCE, LINE FAULT), the M475As (Monitor: INPUT), the Faders mic panel and
+ * Used by: the spitters (Generators: SOURCE, LINE FAULT), the M475As (Monitor: INPUT), the Faders microphone panel and
  * styleguide/controls.ts. The look is in css/components/dot-name.css (.dm-step).
  */
 import { renderDotMatrix, DM_TALL, DM_R } from './dot-matrix';
@@ -23,10 +23,10 @@ import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './dot-select';
 export type StepOpt = readonly [value: string, label: string, title?: string, screen?: readonly [string, string?]];
 
 /** Gives the state one step in direction `dir` from `cur` (the first state when `cur` is not on the ring). Why: BACK and NEXT. */
-export function ringStep(opts: readonly StepOpt[], cur: string, dir: 1 | -1): string {
-  const i = opts.findIndex(([v]) => v === cur);
-  const n = opts.length;
-  return opts[i < 0 ? 0 : (i + dir + n) % n]![0];
+export function ringStep(options: readonly StepOpt[], current: string, direction: 1 | -1): string {
+  const index = options.findIndex(([value]) => value === current);
+  const optionCount = options.length;
+  return options[index < 0 ? 0 : (index + direction + optionCount) % optionCount]![0];
 }
 
 /**
@@ -34,36 +34,36 @@ export function ringStep(opts: readonly StepOpt[], cur: string, dir: 1 | -1): st
  * (the small-screen cheat of dot-matrix.ts): every dot screen as tall as the yellow label screens (user, 2026-12-13:
  * "make all the dot matrix this tall", "8 wide all over"). SCR_H: the height of the viewBox (two rows and the margins).
  */
-const COLS = 8, PITCH = 6.2, ROW = 11;
-export const SCR_H = ROW + 6 * DM_TALL + 1.6;
+const COLUMNS = 8, PITCH = 6.2, ROW = 11;
+export const SCREEN_HEIGHT = ROW + 6 * DM_TALL + 1.6;
 /** The height of the viewBox of a screen of one row (.dm-step-one; css/components/dot-name.css has the same ratio). */
-const ONE_H = 6 * DM_TALL + 1.6;
-/** Puts a label on two rows of eight, whole words where they fit ("POD-33 REF 1" → POD-33 / REF 1). Why: a state without screen rows. */
+const ONE_ROW_HEIGHT = 6 * DM_TALL + 1.6;
+/** Puts a label on two rows of eight, whole words where they fit (`POD-33 REF 1` → `POD-33` / `REF 1`). Why: a state without screen rows. */
 function pack(label: string): [string, string] {
   const words = label.replace(/\s+/g, ' ').trim().split(' ');
-  let a = '', i = 0;
-  while (i < words.length && (a ? `${a} ${words[i]}` : words[i]!).length <= COLS) a = a ? `${a} ${words[i++]}` : words[i++]!;
-  if (!a) return [label.slice(0, COLS), label.slice(COLS)];
-  return [a, words.slice(i).join(' ')];
+  let firstRow = '', wordIndex = 0;
+  while (wordIndex < words.length && (firstRow ? `${firstRow} ${words[wordIndex]}` : words[wordIndex]!).length <= COLUMNS) firstRow = firstRow ? `${firstRow} ${words[wordIndex++]}` : words[wordIndex++]!;
+  if (!firstRow) return [label.slice(0, COLUMNS), label.slice(COLUMNS)];
+  return [firstRow, words.slice(wordIndex).join(' ')];
 }
-/** Gives the two rows of a state, in capitals, max. 8 characters each. */
-const rows = (o: StepOpt | undefined): [string, string] => {
-  const [a, b] = o?.[3] ?? pack(o?.[1] ?? '-');
-  return [a.toUpperCase().slice(0, COLS), (b ?? '').toUpperCase().slice(0, COLS)];
+/** Gives the two rows of a state, in capitals, at most 8 characters each. */
+const rows = (option: StepOpt | undefined): [string, string] => {
+  const [firstRow, secondRow] = option?.[3] ?? pack(option?.[1] ?? '-');
+  return [firstRow.toUpperCase().slice(0, COLUMNS), (secondRow ?? '').toUpperCase().slice(0, COLUMNS)];
 };
 /** Centres a text in 8 cells. */
-const centre = (t: string) => t.padStart(Math.floor((COLS + t.length) / 2)).padEnd(COLS);
+const centre = (text: string) => text.padStart(Math.floor((COLUMNS + text.length) / 2)).padEnd(COLUMNS);
 
 /** Gives the inside of the screen: two rows of eight (one when `one`), green when `lit`, else red. */
-function screenSvg(o: StepOpt | undefined, lit = false, one = false): string {
-  const [a, b] = rows(o);
+function screenSvg(option: StepOpt | undefined, lit = false, one = false): string {
+  const [firstRow, secondRow] = rows(option);
   const [on, off] = lit ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
-  const w = COLS * PITCH - 1.2 + 1.6;
-  return `<svg viewBox="-0.8 -0.8 ${w.toFixed(1)} ${(one ? ONE_H : SCR_H).toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
-    + renderDotMatrix(centre(a), 0, 0, 1, on, off, DM_TALL, DM_R) + (one ? '' : renderDotMatrix(centre(b), 0, ROW, 1, on, off, DM_TALL, DM_R)) + '</svg>';
+  const width = COLUMNS * PITCH - 1.2 + 1.6;
+  return `<svg viewBox="-0.8 -0.8 ${width.toFixed(1)} ${(one ? ONE_ROW_HEIGHT : SCREEN_HEIGHT).toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
+    + renderDotMatrix(centre(firstRow), 0, 0, 1, on, off, DM_TALL, DM_R) + (one ? '' : renderDotMatrix(centre(secondRow), 0, ROW, 1, on, off, DM_TALL, DM_R)) + '</svg>';
 }
 
-/** Gives the HTML of a group: its title, the screen, BACK and NEXT. `id` names it in its panel (data-step). `one`: a screen of one row of 8 characters, for short states. Why: the panel draws the group one time; paintStep fills it. */
+/** Gives the HTML (HyperText Markup Language) of a group: its title, the screen, BACK and NEXT. `id` names it in its panel (data-step). `one`: a screen of one row of 8 characters, for short states. Why: the panel draws the group one time; paintStep fills it. */
 export function stepHtml(title: string, id: string, aria = title, one = false): string {
   return `<div class="wbs-mod-grp dm-step${one ? ' dm-step-one' : ''}" data-title="${title}" data-step="${id}" role="group" aria-label="${aria}">`
     + `<span class="dm-step-scr" role="button" tabindex="0" aria-haspopup="listbox" aria-label="${aria}: the list"></span>`
@@ -71,26 +71,26 @@ export function stepHtml(title: string, id: string, aria = title, one = false): 
 }
 
 /**
- * Shows the state `cur` of the group `grp`, and points its keys at the states on each side.
- * - attrs(v): the data attributes that a key needs to go to `v` (those of the panel, for example { 'bsset-val': v }).
+ * Shows the state `current` of the group `group`, and points its keys at the states on each side.
+ * - `attributes(value)`: the data attributes that a key needs to go to `value` (those of the panel, for example `{ 'bsset-val': value }`).
  * - lit: the setting is live (a signal is routed, not OFF). The screen is then green.
  *
  * Why: the panel calls it at each paint. The screen draws again only when the state or `lit` changes.
  */
-export function paintStep(grp: Element, opts: readonly StepOpt[], cur: string, attrs: (v: string) => Record<string, string>, lit = false): void {
-  const o = opts.find(([v]) => v === cur);
-  const scr = grp.querySelector<HTMLElement>('.dm-step-scr');
-  if (scr && (scr.dataset.dm !== cur || scr.classList.contains('dm-lit') !== lit)) {
-    scr.dataset.dm = cur;
-    scr.classList.toggle('dm-lit', lit);
-    scr.title = o ? `${o[1]}${o[2] ? ` · ${o[2]}` : ''}` : '';
-    scr.innerHTML = `<span class="dm-sr">${o?.[1] ?? ''}</span>${screenSvg(o, lit, grp.classList.contains('dm-step-one'))}`;
+export function paintStep(group: Element, options: readonly StepOpt[], current: string, attributes: (value: string) => Record<string, string>, lit = false): void {
+  const option = options.find(([value]) => value === current);
+  const screen = group.querySelector<HTMLElement>('.dm-step-scr');
+  if (screen && (screen.dataset.dm !== current || screen.classList.contains('dm-lit') !== lit)) {
+    screen.dataset.dm = current;
+    screen.classList.toggle('dm-lit', lit);
+    screen.title = option ? `${option[1]}${option[2] ? ` · ${option[2]}` : ''}` : '';
+    screen.innerHTML = `<span class="dm-sr">${option?.[1] ?? ''}</span>${screenSvg(option, lit, group.classList.contains('dm-step-one'))}`;
   }
-  grp.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((k) => {
-    const to = ringStep(opts, cur, +k.dataset.stepDir! as 1 | -1);
-    for (const [a, v] of Object.entries(attrs(to))) k.setAttribute(`data-${a}`, v);
-    const t = opts.find(([v]) => v === to);
-    k.title = `${k.dataset.stepDir === '1' ? 'NEXT' : 'BACK'}: ${t?.[1] ?? to}`;
+  group.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((stepKey) => {
+    const to = ringStep(options, current, +stepKey.dataset.stepDir! as 1 | -1);
+    for (const [attribute, value] of Object.entries(attributes(to))) stepKey.setAttribute(`data-${attribute}`, value);
+    const target = options.find(([optionValue]) => optionValue === to);
+    stepKey.title = `${stepKey.dataset.stepDir === '1' ? 'NEXT' : 'BACK'}: ${target?.[1] ?? to}`;
   });
 }
 
@@ -101,20 +101,20 @@ export function paintStep(grp: Element, opts: readonly StepOpt[], cur: string, a
  * Why: a pick goes through the NEXT key (pointed at the pick). Thus the own click handling of the panel makes the
  * change, and the panel needs no second path.
  */
-export function stepScreenClick(e: Event, optsOf: (grp: HTMLElement) => readonly StepOpt[] | undefined, attrs: (grp: HTMLElement, v: string) => Record<string, string>): boolean {
-  const scr = (e.target as Element).closest<HTMLElement>('.dm-step-scr');
-  const grp = scr?.closest<HTMLElement>('.dm-step');
-  if (!scr || !grp) return false;
-  e.preventDefault();
-  e.stopPropagation();
-  if (dotMenuOpenFrom(scr)) { closeDotMenu(); return true; }
-  const opts = optsOf(grp);
-  if (!opts) return true;
-  openDotMenu(scr, opts.map(([value, label, title]) => ({ value, label, title })), scr.dataset.dm ?? '', (v) => {
-    const k = grp.querySelector<HTMLButtonElement>('[data-step-dir="1"]');
-    if (!k) return;
-    for (const [a, val] of Object.entries(attrs(grp, v))) k.setAttribute(`data-${a}`, val);
-    k.click();
-  }, grp, grp.getAttribute('aria-label') ?? 'settings');
+export function stepScreenClick(clickEvent: Event, optionsOf: (group: HTMLElement) => readonly StepOpt[] | undefined, attributes: (stepGroup: HTMLElement, value: string) => Record<string, string>): boolean {
+  const screen = (clickEvent.target as Element).closest<HTMLElement>('.dm-step-scr');
+  const group = screen?.closest<HTMLElement>('.dm-step');
+  if (!screen || !group) return false;
+  clickEvent.preventDefault();
+  clickEvent.stopPropagation();
+  if (dotMenuOpenFrom(screen)) { closeDotMenu(); return true; }
+  const options = optionsOf(group);
+  if (!options) return true;
+  openDotMenu(screen, options.map(([value, label, title]) => ({ value, label, title })), screen.dataset.dm ?? '', (value) => {
+    const stepKey = group.querySelector<HTMLButtonElement>('[data-step-dir="1"]');
+    if (!stepKey) return;
+    for (const [attribute, attributeValue] of Object.entries(attributes(group, value))) stepKey.setAttribute(`data-${attribute}`, attributeValue);
+    stepKey.click();
+  }, group, group.getAttribute('aria-label') ?? 'settings');
   return true;
 }

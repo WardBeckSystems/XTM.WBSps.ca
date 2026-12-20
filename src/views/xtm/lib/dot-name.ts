@@ -1,17 +1,17 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * A name on a small red dot-matrix screen (user, 2026-12-04: "red DOT MATRIX … 16 chars … scrolling once
- * selected"): the 5 × 7 font of the XTM in red, `cols` characters wide. A longer name shows its start. It scrolls
+ * selected"): the 5 × 7 font of the XTM (Ward-Beck XTM console) in red, `columns` characters wide. A longer name shows its start. It scrolls
  * when its strip is selected (css/components/dot-name.css: .selected / [data-on="1"] around it).
  * The file also holds the colours of the dot screens and the yellow fault alarm.
  * On a module face (.wbs-mod) a screen reaches from the west edge of its row to the east edge, and its cells grow
- * with it (user, 2026-12-13: "always sticky east west"). One CSS rule does it: css/components/dot-name.css
+ * with it (user, 2026-12-13: "always sticky east west"). One CSS (Cascading Style Sheets) rule does it: css/components/dot-name.css
  * `:where(.wbs-mod) .dm-name`. Do not cap the width of a screen in a module.
  *
  * Why: the names on all modules must look the same and cost little to draw. This file is the one way to put a
  * name or a fault on a dot screen.
  * Used by: most module faces (through src/views/xtm/lib/dot-name), dot-step.ts, dot-select.ts, dot-keyboard.ts,
- * styleguide/controls.ts and many views in src.
+ * styleguide/controls.ts and many views in `src`.
  */
 import { renderDotMatrix, DM_TALL, DM_R } from './dot-matrix';
 import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
@@ -24,26 +24,26 @@ import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
  */
 const drawn = new Map<string, HTMLTemplateElement>();
 onLanguage(() => drawn.clear());
-/** Puts the dots for `key` into `h`, from the cache or from html(). Why: the cache holds max. approx. 2000 screens, then clears. */
-function putDots(h: HTMLElement, key: string, html: () => string): void {
-  let t = drawn.get(key);
-  if (!t) {
+/** Puts the dots for `key` into `h`, from the cache or from html(). Why: the cache holds at most about 2000 screens, then clears. */
+function putDots(host: HTMLElement, key: string, html: () => string): void {
+  let drawnKey = drawn.get(key);
+  if (!drawnKey) {
     if (drawn.size > 2000) drawn.clear();
-    t = document.createElement('template');
-    t.innerHTML = html();
-    drawn.set(key, t);
+    drawnKey = document.createElement('template');
+    drawnKey.innerHTML = html();
+    drawn.set(key, drawnKey);
   }
-  h.replaceChildren(t.content.cloneNode(true));
+  host.replaceChildren(drawnKey.content.cloneNode(true));
   // A scrolling name continues from the wall clock (dotNameSvg), not from the time of its first draw.
-  h.querySelectorAll<SVGGElement>('.dm-run').forEach((g) => {
-    const dur = parseFloat(g.style.getPropertyValue('--dm-dur')) || 0;
-    if (dur) g.style.setProperty('--dm-delay', `${(-((Date.now() / 1000) % dur)).toFixed(2)}s`);
+  host.querySelectorAll<SVGGElement>('.dm-run').forEach((group) => {
+    const duration = parseFloat(group.style.getPropertyValue('--dm-dur')) || 0;
+    if (duration) group.style.setProperty('--dm-delay', `${(-((Date.now() / 1000) % duration)).toFixed(2)}s`);
   });
 }
 
 /** Red, lit dots: the default colour of a name. */
 export const DM_RED = '#ff3b2f';
-/** Red, unlit dots: neutral, not red (user, 2026-12-12: "remove the red bg from the red dots"), so a small screen is
+/** Red, unlit dots: neutral, not red (user, 2026-12-12: `remove the red bg from the red dots`), so a small screen is
  *  black with red dots, not a red haze. */
 export const DM_RED_OFF = 'rgba(255, 255, 255, 0.055)';
 /** Green: a screen with a live setting (user, 2026-12-04: "it should go from red to green"; if it glows it goes). */
@@ -51,36 +51,36 @@ export const DM_GREEN = '#39ff6e';
 /** Green, unlit dots. */
 export const DM_GREEN_OFF = 'rgba(57, 255, 110, 0.08)';
 /** Blue: the Bluetooth screens (user, 2026-12-04: "these should be blue dot matrix"). */
-export const DM_BLUE = '#3aa8ff';
+export const DOT_MATRIX_BLUE = '#3aa8ff';
 /** Blue, unlit dots. */
-export const DM_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
+export const DOT_MATRIX_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
 /**
  * Yellow: a label of the user (user, 2026-12-05: "IF IT's YELLOW dot matrix it is a user label"). Two big blinking
  * lines of yellow are a fault that needs help (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING").
  */
 export const DM_YELLOW = '#ffd21f';
 /** Yellow, unlit dots. */
-export const DM_YELLOW_OFF = 'rgba(255, 210, 31, 0.09)';
+export const DOT_MATRIX_YELLOW_OFF = 'rgba(255, 210, 31, 0.09)';
 /**
  * Black: dark dots on lit glass, as on an LCD (user, 2026-12-12: the display of the M4000 is "a blue screen like
  * robins egg blue with black dotted text").
  */
-export const DM_BLACK = '#0b1418';
+export const DOT_MATRIX_BLACK = '#0b1418';
 /** Black, unlit dots. */
-export const DM_BLACK_OFF = 'rgba(11, 20, 24, 0.07)';
+export const DOT_MATRIX_BLACK_OFF = 'rgba(11, 20, 24, 0.07)';
 /** The width of one character cell, in dots (5 dots + 1.2 gap). */
 const PITCH = 6.2;
 const GAP = 3; // the blank characters between the end of a scrolling name and its start again
 
-/** Escapes text for HTML. Why: names come from the user and the network. */
-const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Escapes text for HTML (HyperText Markup Language). Why: names come from the user and the network. */
+const escapeText = (value: string) => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The colour of a dot screen. Why: each colour has a meaning (red = name, green = live, yellow = user label or fault). */
 export type DotColour = 'red' | 'green' | 'blue' | 'yellow' | 'black';
 /** Where a short name is on its screen: from the left, or at the right (the second screen of a pair). */
 export type DotAlign = 'left' | 'right';
 /** The lit and unlit dot colours of each DotColour. */
-const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF], yellow: [DM_YELLOW, DM_YELLOW_OFF], black: [DM_BLACK, DM_BLACK_OFF] };
+const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DOT_MATRIX_BLUE, DOT_MATRIX_BLUE_OFF], yellow: [DM_YELLOW, DOT_MATRIX_YELLOW_OFF], black: [DOT_MATRIX_BLACK, DOT_MATRIX_BLACK_OFF] };
 
 /**
  * The short forms of key labels. The dot matrix always has a fixed width (user, 2026-12-06: "the dot matrix is a
@@ -94,28 +94,28 @@ const ABBR: [RegExp, string][] = [
 ];
 
 /**
- * Gives `text` in max. `cols` dot-matrix cells, never squeezed. It tries a known short form, then removes the
+ * Gives `text` in at most `columns` dot-matrix cells, never squeezed. It tries a known short form, then removes the
  * spaces, then the inner vowels, then cuts the text.
  * Why: a key label must fit its key and stay readable.
  */
-export function fitDots(text: string, cols: number): string {
-  let t = text.replace(/\s+/g, ' ').trim();
-  if (t.length <= cols) return t;
-  for (const [re, to] of ABBR) if (re.test(t.toUpperCase())) { const v = t.toUpperCase().replace(re, to); if (v.length <= cols) return v; }
-  if (t.replace(/ /g, '').length <= cols) return t.replace(/ /g, '');
-  t = t.replace(/ /g, '');
-  while (t.length > cols) {
-    const i = t.slice(1).search(/[AEIOU](?=.)/i);
-    if (i < 0) break;
-    t = t.slice(0, i + 1) + t.slice(i + 2);
+export function fitDots(text: string, columns: number): string {
+  let cleaned = text.replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= columns) return cleaned;
+  for (const [re, to] of ABBR) if (re.test(cleaned.toUpperCase())) { const shortened = cleaned.toUpperCase().replace(re, to); if (shortened.length <= columns) return shortened; }
+  if (cleaned.replace(/ /g, '').length <= columns) return cleaned.replace(/ /g, '');
+  cleaned = cleaned.replace(/ /g, '');
+  while (cleaned.length > columns) {
+    const vowelIndex = cleaned.slice(1).search(/[AEIOU](?=.)/i);
+    if (vowelIndex < 0) break;
+    cleaned = cleaned.slice(0, vowelIndex + 1) + cleaned.slice(vowelIndex + 2);
   }
-  return t.slice(0, cols);
+  return cleaned.slice(0, columns);
 }
 
 /**
  * The unlit cells east of the text cells, as one pattern for each unlit colour (user, 2026-12-13: "always sticky east
  * west"). A screen that is wider than its cells (a fixed height, a wide row) shows unlit dots of the same size up to its
- * east edge, not a dark band. One <rect> for each screen paints them; the dots are a <pattern> in one hidden <svg>
+ * east edge, not a dark band. One `<rect>` for each screen paints them; the dots are a <pattern> in one hidden <svg>
  * (#dm-defs) in the page.
  *
  * Why: the dots of the cells keep their size, and the window is full of dots side to side, as on the COMS faces.
@@ -129,26 +129,26 @@ function tailPattern(off: string): string {
   if (id && (typeof document === 'undefined' || document.getElementById(id))) return id;
   if (!id) { id = `dm-tail-${tails.size}`; tails.set(off, id); }
   if (typeof document === 'undefined') return id;
-  let defs: Element | null = document.getElementById('dm-defs');
-  if (!defs) {
+  let definitions: Element | null = document.getElementById('dm-defs');
+  if (!definitions) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.id = 'dm-defs';
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
     (document.body ?? document.documentElement).appendChild(svg);
-    defs = svg;
+    definitions = svg;
   }
   // one cell: 5 × 7 dots, the cell pitch PITCH wide and 9.1 tall, from x −0.8 (the left edge of the view box)
-  defs.insertAdjacentHTML('beforeend', `<pattern id="${id}" patternUnits="userSpaceOnUse" x="-0.8" y="-0.8" width="${PITCH}" height="9.1">`
+  definitions.insertAdjacentHTML('beforeend', `<pattern id="${id}" patternUnits="userSpaceOnUse" x="-0.8" y="-0.8" width="${PITCH}" height="9.1">`
     + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DM_TALL, DM_R)}</g></pattern>`);
   return id;
 }
-/** Gives the rect of unlit cells east of `cols` cells. Why: the view box ends there; a wider screen shows this rect. */
-const east = (cols: number, off: string): string =>
-  `<rect class="dm-east" x="${(cols * PITCH - 0.4).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(off)})"/>`;
+/** Gives the rectangle of unlit cells east of `columns` cells. Why: the view box ends there; a wider screen shows this rectangle. */
+const east = (columns: number, off: string): string =>
+  `<rect class="dm-east" x="${(columns * PITCH - 0.4).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(off)})"/>`;
 
 /**
- * Gives the inside of a screen: an SVG `cols` characters wide. A longer name scrolls in it.
+ * Gives the inside of a screen: an SVG (Scalable Vector Graphics) `cols` characters wide. A longer name scrolls in it.
  * East of the cells, unlit cells fill a screen that is wider than its cells (east()).
  * Why: dotName, setDotName and setDotAlarm draw their rows with it.
  */
@@ -161,93 +161,93 @@ let noTapWords = '';
  */
 export function setNoTapWords(words: string): void { noTapWords = words; }
 
-export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'red', align: DotAlign = 'left'): string {
+export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour = 'red', align: DotAlign = 'left'): string {
   const [on, off] = INK[colour];
-  const t0 = text.replace(/\s+/g, ' ').trim();
+  const trimmed = text.replace(/\s+/g, ' ').trim();
   // NO TAP alone scrolls on into the way to the download: the screen is that link (no-tap.ts)
-  const t = noTapWords && /^no tap$/i.test(t0) ? `${t0} - ${noTapWords}` : t0;
+  const shownText = noTapWords && /^no tap$/i.test(trimmed) ? `${trimmed} - ${noTapWords}` : trimmed;
   // The screen keeps its size (--dm-cols) and its cells: never more letters than cells (always a fixed width).
-  const cols = screenCols;
+  const columns = screenColumns;
   const fit = 'xMinYMid meet';
-  const w = cols * PITCH - 1.2 + 1.6;
+  const width = columns * PITCH - 1.2 + 1.6;
   // taller, the dots smaller and spaced (DM_TALL, DM_R): 7 rows at 1.25 make 9.1 (user, 2026-12-12)
-  const vb = `-0.8 -0.8 ${w.toFixed(1)} 9.1`;
-  if (t.length <= cols) {
-    return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? t.padStart(cols) : t.padEnd(cols), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(cols, off)}</svg>`;
+  const viewBox = `-0.8 -0.8 ${width.toFixed(1)} 9.1`;
+  if (shownText.length <= columns) {
+    return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(columns, off)}</svg>`;
   }
   // The unlit dots stay (the screen). The lit dots move: name, gap, name again, so the loop has no jump.
-  const run = t + ' '.repeat(GAP) + t;
-  const shift = (t.length + GAP) * PITCH;
-  const dur = (t.length + GAP) * 0.28;
-  return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">`
-    + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off, DM_TALL, DM_R) + east(cols, off)
+  const run = shownText + ' '.repeat(GAP) + shownText;
+  const shift = (shownText.length + GAP) * PITCH;
+  const duration = (shownText.length + GAP) * 0.28;
+  return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">`
+    + renderDotMatrix(' '.repeat(columns), 0, 0, 1, on, off, DM_TALL, DM_R) + east(columns, off)
     // The phase comes from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"). A screen that is
     // drawn again (at the next poll of a view) continues from where it was. It does not start again.
     // The inner <svg> clips the run to the `cols` cells: a wider screen does not show the name twice east of them.
-    + `<svg x="-0.8" y="-0.8" width="${w.toFixed(1)}" height="9.1" viewBox="-0.8 -0.8 ${w.toFixed(1)} 9.1" overflow="hidden">`
-    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent', DM_TALL, DM_R)}</g></svg></svg>`;
+    + `<svg x="-0.8" y="-0.8" width="${width.toFixed(1)}" height="9.1" viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" overflow="hidden">`
+    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${duration.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % duration)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent', DM_TALL, DM_R)}</g></svg></svg>`;
 }
 
-/** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII art (the ART of the M5040G, ANC.WBSps.ca). */
-export function dotRow(text: string, cols = 16, colour: DotColour = 'red'): string {
+/** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII (American Standard Code for Information Interchange) art (the ART of the M5040G, ANC.WBSps.ca). */
+export function dotRow(text: string, columns = 16, colour: DotColour = 'red'): string {
   const [on, off] = INK[colour];
-  const w = cols * PITCH - 1.2 + 1.6;
-  return `<span class="dm-name" style="--dm-cols:${cols}" data-dm="${esc(text)}"><span class="dm-sr">${esc(text)}</span><svg viewBox="-0.8 -0.8 ${w.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, cols).padEnd(cols), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(cols, off)}</svg></span>`;
+  const width = columns * PITCH - 1.2 + 1.6;
+  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeText(text)}"><span class="dm-sr">${escapeText(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(columns, off)}</svg></span>`;
 }
 
 /** Gives a dot-matrix name as an element. Why: the text stays readable for screen readers and as the tooltip. */
-export function dotName(text: string, cols = 16, cls = '', colour: DotColour = 'red'): string {
-  return `<span class="dm-name${cls ? ` ${cls}` : ''}" style="--dm-cols:${cols}" data-dm="${esc(text)}" title="${esc(text)}"><span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols, colour)}</span>`;
+export function dotName(text: string, columns = 16, className = '', colour: DotColour = 'red'): string {
+  return `<span class="dm-name${className ? ` ${className}` : ''}" style="--dm-cols:${columns}" data-dm="${escapeText(text)}" title="${escapeText(text)}"><span class="dm-sr">${escapeText(text)}</span>${dotNameSvg(text, columns, colour)}</span>`;
 }
 
 /**
  * Gives `text` on two lines of `cols`: whole words where they fit, else a long word is broken. The second line
- * keeps the rest. Why: two-row screens (setDotName with rows 2, the NDI faces).
+ * keeps the rest. Why: two-row screens (setDotName with rows 2, the NDI (Network Device Interface) faces).
  */
-export function twoLines(text: string, cols: number): [string, string] {
-  const t = text.replace(/\s+/g, ' ').trim();
-  if (t.length <= cols) return [t, ''];
-  const cut = t.lastIndexOf(' ', cols);
-  return cut > 0 ? [t.slice(0, cut), t.slice(cut + 1)] : [t.slice(0, cols), t.slice(cols)];
+export function twoLines(text: string, columns: number): [string, string] {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= columns) return [cleaned, ''];
+  const cut = cleaned.lastIndexOf(' ', columns);
+  return cut > 0 ? [cleaned.slice(0, cut), cleaned.slice(cut + 1)] : [cleaned.slice(0, columns), cleaned.slice(columns)];
 }
 
 /**
  * Puts a name on a screen that exists. It draws again only when the name, colour, rows or alignment changed.
  * With `rows` 2, the name is on two lines; the second line scrolls when it is still too long (user, 2026-12-05: "two rows").
- * With `split` 'chars', the two lines are the first 2 × cols characters cut straight (no word wrap; user, 2026-12-12:
+ * With `split` 'chars', the two lines are the first 2 × `columns` characters cut straight (no word wrap; user, 2026-12-12:
  * "first 8 chars across 2 rows of 4").
  * Why: views call it at each poll; most polls change nothing.
  */
-export function setDotName(el: Element | null, text: string, cols = 16, colour: DotColour = 'red', rows: 1 | 2 = 1, align: DotAlign = 'left', split: 'words' | 'chars' = 'words'): void {
-  if (!el || ((el as HTMLElement).dataset.dm === text && ((el as HTMLElement).dataset.dmInk ?? 'red') === colour && +((el as HTMLElement).dataset.dmRows ?? 1) === rows && ((el as HTMLElement).dataset.dmAlign ?? 'left') === align && ((el as HTMLElement).dataset.dmSplit ?? 'words') === split)) return;
-  const h = el as HTMLElement;
-  h.dataset.dmSplit = split;
-  h.dataset.dmAlign = align;
-  h.dataset.dm = text;
-  h.dataset.dmInk = colour;
-  h.dataset.dmRows = String(rows);
+export function setDotName(element: Element | null, text: string, columns = 16, colour: DotColour = 'red', rows: 1 | 2 = 1, align: DotAlign = 'left', split: 'words' | 'chars' = 'words'): void {
+  if (!element || ((element as HTMLElement).dataset.dm === text && ((element as HTMLElement).dataset.dmInk ?? 'red') === colour && +((element as HTMLElement).dataset.dmRows ?? 1) === rows && ((element as HTMLElement).dataset.dmAlign ?? 'left') === align && ((element as HTMLElement).dataset.dmSplit ?? 'words') === split)) return;
+  const host = element as HTMLElement;
+  host.dataset.dmSplit = split;
+  host.dataset.dmAlign = align;
+  host.dataset.dm = text;
+  host.dataset.dmInk = colour;
+  host.dataset.dmRows = String(rows);
   if (rows === 2) {
-    h.title = text;
-    h.classList.add('dm-name', 'dm-rows2');
-    h.style.setProperty('--dm-cols', String(cols));
-    const t = text.replace(/\s+/g, ' ').trim();
+    host.title = text;
+    host.classList.add('dm-name', 'dm-rows2');
+    host.style.setProperty('--dm-cols', String(columns));
+    const cleaned = text.replace(/\s+/g, ' ').trim();
     // 'chars' cuts straight only where no space can take the break: a line breaks at a space when the text has one
-    // that fits (user, 2026-12-13: "CH 25" read "CH 2" / "5"; it should read "CH" / "25")
-    const w = twoLines(t, cols);
-    const lines: [string, string] = split === 'chars' && (w[0].length > cols || w[1].length > cols) ? [t.slice(0, cols).trim(), t.slice(cols).trim().slice(0, cols)] : w;
-    // a channel number ("CH 65", "ST 9"): CH on the left of the first line, the number on the right of the second
-    // (user, 2026-12-14: "CH / ## so the number are aligned right and the CH left")
-    const ch = /^(CH|ST|SUB)\s+(\d+)(?:\s*[—–-])?$/i.exec(t);
-    const aligns: [DotAlign, DotAlign] = ch && ch[2].length <= cols ? ['left', 'right'] : [align, align];
-    if (ch && ch[2].length <= cols) { lines[0] = ch[1]; lines[1] = ch[2]; }
-    putDots(h, `2|${cols}|${colour}|${align}|${split}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>` + lines.map((t, i) => `<span class="dm-line">${dotNameSvg(t, cols, colour, aligns[i])}</span>`).join(''));
+    // that fits (user, 2026-12-13: `CH 25` read `CH 2` / `5`; it should read `CH` / `25`)
+    const twoRows = twoLines(cleaned, columns);
+    const lines: [string, string] = split === 'chars' && (twoRows[0].length > columns || twoRows[1].length > columns) ? [cleaned.slice(0, columns).trim(), cleaned.slice(columns).trim().slice(0, columns)] : twoRows;
+    // a channel number (`CH 65`, `ST 9`): `CH` on the left of the first line, the number on the right of the second
+    // (user, 2026-12-14: `CH / ## so the number are aligned right and the CH left`)
+    const channelMatch = /^(CH|ST|SUB)\s+(\d+)(?:\s*[—–-])?$/i.exec(cleaned);
+    const aligns: [DotAlign, DotAlign] = channelMatch && channelMatch[2].length <= columns ? ['left', 'right'] : [align, align];
+    if (channelMatch && channelMatch[2].length <= columns) { lines[0] = channelMatch[1]; lines[1] = channelMatch[2]; }
+    putDots(host, `2|${columns}|${colour}|${align}|${split}|${text}`, () => `<span class="dm-sr">${escapeText(text)}</span>` + lines.map((line, index) => `<span class="dm-line">${dotNameSvg(line, columns, colour, aligns[index])}</span>`).join(''));
     return;
   }
-  h.classList.remove('dm-rows2');
-  h.title = text;
-  h.classList.add('dm-name');
-  h.style.setProperty('--dm-cols', String(cols));
-  putDots(h, `1|${cols}|${colour}|${align}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols, colour, align)}`);
+  host.classList.remove('dm-rows2');
+  host.title = text;
+  host.classList.add('dm-name');
+  host.style.setProperty('--dm-cols', String(columns));
+  putDots(host, `1|${columns}|${colour}|${align}|${text}`, () => `<span class="dm-sr">${escapeText(text)}</span>${dotNameSvg(text, columns, colour, align)}`);
 }
 
 /**
@@ -256,7 +256,7 @@ export function setDotName(el: Element | null, text: string, cols = 16, colour: 
  * Why: the rack report of the TAP (NMOS-BCP-008.WBSps.ca/web/rack-report.ts) sends the alarms on screen when they
  * change, and does not look for them at each tick (#87).
  */
-const alarmChanged = (el: HTMLElement): void => { window.dispatchEvent(new CustomEvent('dm-alarm', { detail: el })); };
+const alarmChanged = (element: HTMLElement): void => { window.dispatchEvent(new CustomEvent('dm-alarm', { detail: element })); };
 
 /**
  * Shows a fault on a screen: two lines of big, bright, blinking yellow (user, 2026-12-04: "TWO LINES OF BIG BRIGHT
@@ -270,32 +270,32 @@ const alarmChanged = (el: HTMLElement): void => { window.dispatchEvent(new Custo
  *
  * Why: a fault must be clear to see and to hear on the module where it occurs.
  */
-export function setDotAlarm(el: Element | null, message: string, cols = 10): void {
-  if (!el || (el as HTMLElement).dataset.dmAlarm === message) return;
-  const h = el as HTMLElement;
-  h.dataset.dmAlarm = message;
-  delete h.dataset.dm;
-  h.title = message;
+export function setDotAlarm(element: Element | null, message: string, columns = 10): void {
+  if (!element || (element as HTMLElement).dataset.dmAlarm === message) return;
+  const host = element as HTMLElement;
+  host.dataset.dmAlarm = message;
+  delete host.dataset.dm;
+  host.title = message;
   const lines = ['', ''];
-  let i = 0;
-  for (const w of message.split(':')[0].trim().toUpperCase().split(/\s+/)) {
-    if (lines[i] && (lines[i] + ' ' + w).length > cols) i++;
-    if (i > 1) break;
-    lines[i] = (lines[i] ? lines[i] + ' ' : '') + w;
+  let index = 0;
+  for (const word of message.split(':')[0].trim().toUpperCase().split(/\s+/)) {
+    if (lines[index] && (lines[index] + ' ' + word).length > columns) index++;
+    if (index > 1) break;
+    lines[index] = (lines[index] ? lines[index] + ' ' : '') + word;
   }
-  h.classList.add('dm-alarm');
-  h.style.setProperty('--dm-cols', String(cols));
-  h.innerHTML = `<span class="dm-sr" role="alert">${esc(message)}</span>` + lines.map((t) => `<span class="dm-alarm-line">${dotNameSvg(t.slice(0, cols), cols, 'yellow')}</span>`).join('');
-  alarmChanged(h);
+  host.classList.add('dm-alarm');
+  host.style.setProperty('--dm-cols', String(columns));
+  host.innerHTML = `<span class="dm-sr" role="alert">${escapeText(message)}</span>` + lines.map((line) => `<span class="dm-alarm-line">${dotNameSvg(line.slice(0, columns), columns, 'yellow')}</span>`).join('');
+  alarmChanged(host);
 }
 
 /** Removes the fault from a screen and empties it. Why: the next setDotName draws the name again. */
-export function clearDotAlarm(el: Element | null): void {
-  const h = el as HTMLElement | null;
-  if (!h?.dataset.dmAlarm) return;
-  delete h.dataset.dmAlarm;
-  h.classList.remove('dm-alarm');
-  h.removeAttribute('title');
-  h.textContent = '';
-  alarmChanged(h);
+export function clearDotAlarm(element: Element | null): void {
+  const host = element as HTMLElement | null;
+  if (!host?.dataset.dmAlarm) return;
+  delete host.dataset.dmAlarm;
+  host.classList.remove('dm-alarm');
+  host.removeAttribute('title');
+  host.textContent = '';
+  alarmChanged(host);
 }

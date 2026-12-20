@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Draws text as a 5 × 7 dot matrix in SVG (the VFD and the red, green and yellow dot screens).
+ * Draws text as a 5 × 7 dot matrix in SVG (Scalable Vector Graphics) (the VFD (Vacuum Fluorescent Display) and the red, green and yellow dot screens).
  *
- * Why: all dot screens of the XTM and the module faces use one drawing, one cache and one language change.
+ * Why: all dot screens of the XTM (Ward-Beck XTM console) and the module faces use one drawing, one cache and one language change.
  * Used by: views/xtm-view.ts, views/xtm/runtime/vfd.ts, views/xtm/lib/dot-name.ts, dot-keyboard.ts, dot-step.ts,
  * modules/deep-panel.ts, styleguide/controls.ts, and the faces of COMS, Sprockets and Scanalyzers.
  */
@@ -17,10 +17,10 @@ import { rosettaDots, onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosett
  * a tab, 2026-12-05). The path keeps fill="<colour>", so the [fill="…"] selectors of the themes still match it (they
  * set stroke and stroke-width).
  */
-export function renderDotMatrix(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
+export function renderDotMatrix(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   // The group keeps the English text and the position, so that a language change draws it again at the same place (below).
-  const at = JSON.stringify([text, x, y, pitch, onColor, offColor, tall, rf]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  return `<g class="dm-text" data-dm="${at}">${dotsOf(text, x, y, pitch, onColor, offColor, tall, rf)}</g>`;
+  const at = JSON.stringify([text, left, top, pitch, onColor, offColor, tall, rf]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return `<g class="dm-text" data-dm="${at}">${dotsOf(text, left, top, pitch, onColor, offColor, tall, rf)}</g>`;
 }
 
 /**
@@ -37,44 +37,44 @@ export const DM_R = 0.3;
  * Why: #66, each TAP poll drew the dots of the same screens again, hundreds for each poll.
  */
 const dotsDrawn = new Map<string, string>();
-/** Gives the dots of a line from the cache, or draws them. Why: the cache holds max. approx. 4000 lines, then clears. */
-function dotsOf(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
-  const key = `${rosettaDots(text)}|${text.length}|${x}|${y}|${pitch}|${onColor}|${offColor}|${tall}|${rf}`;
-  let s = dotsDrawn.get(key);
-  if (s === undefined) {
+/** Gives the dots of a line from the cache, or draws them. Why: the cache holds at most about 4000 lines, then clears. */
+function dotsOf(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
+  const key = `${rosettaDots(text)}|${text.length}|${left}|${top}|${pitch}|${onColor}|${offColor}|${tall}|${rf}`;
+  let paths = dotsDrawn.get(key);
+  if (paths === undefined) {
     if (dotsDrawn.size > 4000) dotsDrawn.clear();
-    s = drawDots(text, x, y, pitch, onColor, offColor, tall, rf);
-    dotsDrawn.set(key, s);
+    paths = drawDots(text, left, top, pitch, onColor, offColor, tall, rf);
+    dotsDrawn.set(key, paths);
   }
-  return s;
+  return paths;
 }
 /** Draws the dots of a line: one path for each colour. Why: dotsOf calls it when the cache does not have the line. */
-function drawDots(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
-  const d: Record<string, string> = {};
-  // The language that shows (MXL logo): a translation that is longer than the cells of the screen shows in full. Its
+function drawDots(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
+  const pathsByColour: Record<string, string> = {};
+  // The language that shows (MXL (Media eXchange Layer) logo): a translation that is longer than the cells of the screen shows in full. Its
   // dots are smaller, so it fills the same width, centred on the line. The text is never cut.
   const cells = text.length;
   text = rosettaDots(text);
   if (cells && text.length > cells) {
-    const p2 = (pitch * cells) / text.length;
-    y += ((pitch - p2) * 7 * tall) / 2;
-    pitch = p2;
+    const smallerPitch = (pitch * cells) / text.length;
+    top += ((pitch - smallerPitch) * 7 * tall) / 2;
+    pitch = smallerPitch;
   }
   for (let ci = 0; ci < text.length; ci++) {
     const char = text[ci] ?? ' ';
-    const g = dotGlyph(char);
-    const cx = x + ci * pitch * 6.2;
+    const glyph = dotGlyph(char);
+    const cx = left + ci * pitch * 6.2;
     for (let row = 0; row < 7; row++) {
-      const rowBits = g[row] ?? 0;
-      for (let col = 0; col < 5; col++) {
-        const c = (rowBits >> (4 - col)) & 1 ? onColor : offColor;
-        // h0.01, not h0: under CSS zoom (the router's fitted parts) Firefox and Safari smear a zero-length round cap into
+      const rowBits = glyph[row] ?? 0;
+      for (let column = 0; column < 5; column++) {
+        const colour = (rowBits >> (4 - column)) & 1 ? onColor : offColor;
+        // h0.01, not h0: under CSS (Cascading Style Sheets) zoom (the router's fitted parts) Firefox and Safari smear a zero-length round cap into
         // a streak (user, 2026-12-17: "sometimes in firefox and safari it shadowes weirdly"); a hundredth is unseen.
-        d[c] = (d[c] ?? '') + `M${(cx + col * pitch).toFixed(1)} ${(y + row * pitch * tall).toFixed(2)}h0.01`;
+        pathsByColour[colour] = (pathsByColour[colour] ?? '') + `M${(cx + column * pitch).toFixed(1)} ${(top + row * pitch * tall).toFixed(2)}h0.01`;
       }
     }
   }
-  return dotPaths(d, pitch * rf, onColor);
+  return dotPaths(pathsByColour, pitch * rf, onColor);
 }
 
 /**
@@ -82,24 +82,24 @@ function drawDots(text: string, x: number, y: number, pitch: number, onColor: st
  * not only under the pointer (user, 2026-12-13: "there should be no bightness change on these.... bright all the
  * time", "wider full brightness"). The unlit dots keep their size (dot-screens-small, 2026-12-12).
  */
-export const DM_LIT = 1.35;
+export const DOT_MATRIX_LIT = 1.35;
 
 /**
  * Gives one path for each colour, with dots of radius r (strokes a hundredth long with round caps). Transparent dots are
  * not drawn; the dots in colour `lit` are DM_LIT times larger. Why: drawDots makes one element for each colour, not one for each dot.
  */
-export function dotPaths(d: Record<string, string>, r: number, lit?: string): string {
-  let s = '';
-  for (const c in d) if (c !== 'transparent' && c !== 'none') s += `<path class="dm-dots${c === lit ? ' dm-lit' : ''}" fill="${c}" stroke="${c}" stroke-width="${(2 * r * (c === lit ? DM_LIT : 1)).toFixed(2)}" stroke-linecap="round" d="${d[c]}"/>`;
-  return s;
+export function dotPaths(pathsByColour: Record<string, string>, radius: number, lit?: string): string {
+  let paths = '';
+  for (const colour in pathsByColour) if (colour !== 'transparent' && colour !== 'none') paths += `<path class="dm-dots${colour === lit ? ' dm-lit' : ''}" fill="${colour}" stroke="${colour}" stroke-width="${(2 * radius * (colour === lit ? DOT_MATRIX_LIT : 1)).toFixed(2)}" stroke-linecap="round" d="${pathsByColour[colour]}"/>`;
+  return paths;
 }
 
 // When the language changes (Rosetta.WBSps.ca/web/rosetta.ts), draw each screen on the page again in it, at its place.
 onLanguage(() => {
-  document.querySelectorAll<SVGGElement>('g.dm-text[data-dm]').forEach((g) => {
+  document.querySelectorAll<SVGGElement>('g.dm-text[data-dm]').forEach((group) => {
     try {
-      const [t, x, y, p, on, off, tall, rf] = JSON.parse(g.dataset.dm!) as [string, number, number, number, string, string, number?, number?];
-      g.innerHTML = dotsOf(t, x, y, p, on, off, tall ?? 1, rf ?? 0.38);
+      const [text, left, top, pitch, on, off, tall, rf] = JSON.parse(group.dataset.dm!) as [string, number, number, number, string, string, number?, number?];
+      group.innerHTML = dotsOf(text, left, top, pitch, on, off, tall ?? 1, rf ?? 0.38);
     } catch { /* not one of ours */ }
   });
 });

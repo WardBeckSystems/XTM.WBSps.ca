@@ -4,14 +4,14 @@
  * … the QWERTY keyboard should show up with Square white keys … to name the channels of the intercom").
  *
  * Why: names on modules come from the user, and many panels have no text field. One keyboard serves all screens.
- * Used by: the faces of COMS, NDI, Cart-Library, Distribution, PLACE.STAGE, PreMix and Stream-Deck, WebRouter/src/rx8.ts,
+ * Used by: the faces of COMS, NDI (Network Device Interface), Cart-Library, Distribution, PLACE.STAGE, PreMix and Stream-Deck, WebRouter/src/rx8.ts,
  * modules/venue/view.ts, views/data-stream-view.ts, styleguide/controls.ts.
  *
  * QWERTY:
  * - A red screen shows the name while the user types. A QWERTY of square white keys is below it.
  * - The keyboard of the computer also types. Enter keeps the name. Escape keeps the old name.
- * - ← → move the cursor. Ctrl+← and Ctrl+→ go to the name before and after.
- * - Ctrl+Enter keeps the name and starts the next name with its number one higher.
+ * - ← → move the cursor. Control+← and Control+→ go to the name before and after.
+ * - Control+Enter keeps the name and starts the next name with its number one higher.
  * - An empty name gives the screen its default name again.
  *
  * T9 (user, 2026-12-04: "an option lower right that turns this into a t9 console … 123 456 789 0 and ✱ and #
@@ -23,7 +23,7 @@
  * - # changes between letters and numbers. 0 is a space.
  *
  * #☺ (user, 2026-12-04: "a few special characters … an extension that has emojis"): the letter rows change to the
- * marks and the pictographs that the screen can draw (♥ ★ ♪ ☺ ✓ ✕ → ← ↑ ↓ ● ☎ ⚠, and the broadcast ones: MIC, CAM, LX,
+ * marks and the pictographs that the screen can draw (♥ ★ ♪ ☺ ✓ ✕ → ← ↑ ↓ ● ☎ ⚠, and the broadcast ones: `MIC`, `CAM`, LX,
  * SPEAKER, TALLY, HEADPHONES, ON AIR, AUDIO, FADER, MONITOR, PERSON, TALENT, PLACE, THING, DANGER, HIGH VOLTAGE,
  * CLOCK, ALERT, LOCK, HOME; the dot glyphs are in font-5x7.ts). Each key shows its own dots.
  * The look is in css/components/dot-name.css (.dm-kbd).
@@ -35,20 +35,20 @@ import { FONT_5X7 } from './font-5x7';
 /** The letter rows of the QWERTY. */
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL-', 'ZXCVBNM/.+'];
 /** The number keypad beside the letters (user, 2026-12-05: "the keypad should be numbers with the qwerty keyboard"). */
-const NUM_ROWS = ['123', '456', '789', ' 0 '];
+const NUMBER_ROWS = ['123', '456', '789', ' 0 '];
 /** The T9 keypad: each key and its letters (1 = the marks, 0 = space). */
 const PAD: Record<string, string> = { '1': '.-/+', '2': 'ABC', '3': 'DEF', '4': 'GHI', '5': 'JKL', '6': 'MNO', '7': 'PQRS', '8': 'TUV', '9': 'WXYZ', '0': ' ' };
 /** The #☺ rows: the marks in place of the letters. */
-const SYM_ROWS = ["!?#&()'*=_", '<>@,;:%-/+', 'ZXCVBNM/.+'];
+const SYMBOL_ROWS = ["!?#&()'*=_", '<>@,;:%-/+', 'ZXCVBNM/.+'];
 /** The pictographs: always below the keys (user, 2026-12-09: "the emoji should always be there"). */
-const PIC_ROWS = ['♥★♪☺✓✕●☎⚠→←', '⚲◙☼◄◎ΩΨ∿╪▣↑', '♙♔⌖◫☠⚡◷⍾⚿⌂↓'];
+const PICTURE_ROWS = ['♥★♪☺✓✕●☎⚠→←', '⚲◙☼◄◎ΩΨ∿╪▣↑', '♙♔⌖◫☠⚡◷⍾⚿⌂↓'];
 /** The name of each broadcast pictograph (the tooltip of its key). */
-const PIC_NAME: Record<string, string> = { '⚲': 'MIC', '◙': 'CAM', '☼': 'LX', '◄': 'SPEAKER', '◎': 'TALLY', 'Ω': 'HEADPHONES', 'Ψ': 'ON AIR', '∿': 'AUDIO', '╪': 'FADER', '▣': 'MONITOR',
+const PICTURE_NAME: Record<string, string> = { '⚲': 'MIC', '◙': 'CAM', '☼': 'LX', '◄': 'SPEAKER', '◎': 'TALLY', 'Ω': 'HEADPHONES', 'Ψ': 'ON AIR', '∿': 'AUDIO', '╪': 'FADER', '▣': 'MONITOR',
   '♙': 'PERSON', '♔': 'TALENT', '⌖': 'PLACE', '◫': 'THING', '☠': 'DANGER', '⚡': 'HIGH VOLTAGE', '◷': 'CLOCK', '⍾': 'ALERT', '⚿': 'LOCK', '⌂': 'HOME' };
 /** Gives the dots of a pictograph for its key, as the screen draws them. Why: the computer needs no font for them. */
-const glyph = (c: string) => `<svg class="dm-kbd-glyph" viewBox="-0.8 -0.8 5.6 7.6" aria-hidden="true">${renderDotMatrix(c, 0, 0, 1, 'currentColor', 'transparent')}</svg>`;
-/** Escapes text for an HTML attribute. */
-const attr = (c: string) => c.replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]!));
+const glyph = (character: string) => `<svg class="dm-kbd-glyph" viewBox="-0.8 -0.8 5.6 7.6" aria-hidden="true">${renderDotMatrix(character, 0, 0, 1, 'currentColor', 'transparent')}</svg>`;
+/** Escapes text for an HTML (HyperText Markup Language) attribute. */
+const attributeText = (character: string) => character.replace(/[&<>"]/g, (special) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[special]!));
 /** The rows of the T9 keypad. */
 const PAD_ROWS = ['123', '456', '789', '*0#'];
 /** The usual names of a panel. T9 offers them after the names of the caller. */
@@ -56,14 +56,14 @@ const USUAL = ['PRODUCER', 'DIRECTOR', 'TD', 'AUDIO', 'A1', 'A2', 'FLOOR', 'STAG
   'CAM 1', 'CAM 2', 'CAM 3', 'CAM 4', 'CAM 5', 'CAM 6', 'CCU', 'RF', 'MCR', 'ENG', 'IFB', 'PL', 'PGM', 'PROGRAM', 'PARTY', 'CUE', 'SLATE',
   'OPERATOR', 'TB', 'MIX', 'PTZ', 'EVS', 'TRUCK', 'BOOTH', 'ANNOUNCE', 'SPOTTER', 'STATS', 'TELCO', 'CALLER', 'SATELLITE', 'NEWS'];
 /** Gives the T9 key of a character. */
-const keyOf = (c: string) => (/[0-9]/.test(c) ? c : Object.keys(PAD).find((k) => PAD[k]!.includes(c)) ?? '1');
+const keyOf = (character: string) => (/[0-9]/.test(character) ? character : Object.keys(PAD).find((padKey) => PAD[padKey]!.includes(character)) ?? '1');
 /** Gives the T9 keys that spell a name. */
-const spell = (s: string) => [...s].map(keyOf).join('');
+const spell = (text: string) => [...text].map(keyOf).join('');
 /** The localStorage key of the T9 choice. */
 const T9_KEY = 'xtm.kbd.t9';
 /** The open keyboard (one at a time) and its keydown listener. */
 let open: HTMLDivElement | null = null;
-let typing: ((e: KeyboardEvent) => void) | null = null;
+let typing: ((keyEvent: KeyboardEvent) => void) | null = null;
 
 /** What the caller gives to openDotKeyboard. Why: the keyboard does not know the panel; the caller gives the name and keeps it. */
 export interface DotKeyboard {
@@ -79,20 +79,20 @@ export interface DotKeyboard {
   done: (name: string) => void;
   /**
    * Gives the name before (-1) or after (+1) this one, to type next, or null when there is none (user, 2026-12-09:
-   * "CTRL left and CTRL right should go to the next name and last name", "ctrl and enter selects the next channel
-   * and adds 1 to the last digit").
+   * `CTRL left and CTRL right should go to the next name and last name`, `ctrl and enter selects the next channel
+   * and adds 1 to the last digit`).
    */
-  neighbour?: (dir: 1 | -1) => DotKeyboard | null;
+  neighbour?: (direction: 1 | -1) => DotKeyboard | null;
 }
 
-/** Gives the next name in a series: its last number one higher (MIC 1 → MIC 2), else " 2" added. Why: Ctrl+Enter. */
-export const bumpName = (s: string): string => {
-  const m = /^(.*?)(\d+)(\D*)$/.exec(s);
-  return m ? `${m[1]}${String(+m[2]! + 1).padStart(m[2]!.length, '0')}${m[3]}` : s ? `${s} 2` : '';
+/** Gives the next name in a series: its last number one higher (`MIC 1` → `MIC 2`), else " 2" added. Why: Control+Enter. */
+export const bumpName = (text: string): string => {
+  const match = /^(.*?)(\d+)(\D*)$/.exec(text);
+  return match ? `${match[1]}${String(+match[2]! + 1).padStart(match[2]!.length, '0')}${match[3]}` : text ? `${text} 2` : '';
 };
 
 /** Tells if the font has the character. Why: the screen shows only what the font can draw. */
-const fits = (c: string) => !!FONT_5X7[c.toUpperCase()];
+const fits = (character: string) => !!FONT_5X7[character.toUpperCase()];
 
 /** Closes the keyboard and removes its key listener. Why: Enter, Escape, a click elsewhere, or a caller. */
 export function closeDotKeyboard(): void {
@@ -103,144 +103,144 @@ export function closeDotKeyboard(): void {
 }
 
 /** Opens the keyboard for one name. Why: a click on a screen that the user can name. */
-export function openDotKeyboard(o: DotKeyboard): void {
+export function openDotKeyboard(keyboard: DotKeyboard): void {
   closeDotKeyboard();
-  const clean = (s: string) => [...s.toUpperCase()].filter(fits).join('').slice(0, o.max);
-  let v = clean(o.value);
+  const clean = (text: string) => [...text.toUpperCase()].filter(fits).join('').slice(0, keyboard.max);
+  let typedValue = clean(keyboard.value);
   /** The position of the next character (user, 2026-12-09: "this needs left right backspace and a cursor"). */
-  let cur = v.length;
-  let t9 = (() => { try { return localStorage.getItem(T9_KEY) === '1'; } catch { return false; } })();
-  let nums = false; // The # of T9: the keys type their numbers.
-  let sym = false; // #☺: the marks and pictographs in place of the letter rows.
-  let typed = spell(v); // The T9 keys of the name.
+  let cursor = typedValue.length;
+  let predictive = (() => { try { return localStorage.getItem(T9_KEY) === '1'; } catch { return false; } })();
+  let numberMode = false; // The # of T9: the keys type their numbers.
+  let symbolMode = false; // #☺: the marks and pictographs in place of the letter rows.
+  let typed = spell(typedValue); // The T9 keys of the name.
   let ci = 0; // The index of the matching name.
-  const dict = [...new Set([...(o.words ?? []), ...USUAL].map(clean).filter(Boolean))];
+  const dict = [...new Set([...(keyboard.words ?? []), ...USUAL].map(clean).filter(Boolean))];
   /** Gives the names that the typed T9 keys spell. */
-  const matches = () => (typed ? dict.filter((w) => spell(w).startsWith(typed)) : []);
+  const matches = () => (typed ? dict.filter((word) => spell(word).startsWith(typed)) : []);
 
-  const k = document.createElement('div');
-  k.className = 'dm-kbd-back';
+  const keyboardElement = document.createElement('div');
+  keyboardElement.className = 'dm-kbd-back';
   /** Gives the HTML of a pictograph key, of the pictograph rows, of the QWERTY and of the T9 keypad. */
-  const picKey = (c: string) => `<button type="button" class="dm-kbd-key dm-kbd-pic" data-k="${attr(c)}" aria-label="${PIC_NAME[c] ?? attr(c)}" title="${PIC_NAME[c] ?? attr(c)}">${glyph(c)}</button>`;
-  const pics = () => `<div class="dm-kbd-pics" role="group" aria-label="Pictographs">${PIC_ROWS.map((r) => `<div class="dm-kbd-row">${[...r].map(picKey).join('')}</div>`).join('')}</div>`;
-  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(sym ? SYM_ROWS : ROWS).map((r) => `<div class="dm-kbd-row">${[...r].map((c) => `<button type="button" class="dm-kbd-key" data-k="${attr(c)}">${attr(c)}</button>`).join('')}</div>`).join('')}
+  const pictureKey = (character: string) => `<button type="button" class="dm-kbd-key dm-kbd-pic" data-k="${attributeText(character)}" aria-label="${PICTURE_NAME[character] ?? attributeText(character)}" title="${PICTURE_NAME[character] ?? attributeText(character)}">${glyph(character)}</button>`;
+  const pictures = () => `<div class="dm-kbd-pics" role="group" aria-label="Pictographs">${PICTURE_ROWS.map((row) => `<div class="dm-kbd-row">${[...row].map(pictureKey).join('')}</div>`).join('')}</div>`;
+  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(symbolMode ? SYMBOL_ROWS : ROWS).map((row) => `<div class="dm-kbd-row">${[...row].map((character) => `<button type="button" class="dm-kbd-key" data-k="${attributeText(character)}">${attributeText(character)}</button>`).join('')}</div>`).join('')}
     <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-space" data-k=" ">SPACE</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button><button type="button" class="dm-kbd-key" data-k="LEFT" aria-label="Cursor left" title="Cursor left (Ctrl+←: the name before)">◀</button><button type="button" class="dm-kbd-key" data-k="RIGHT" aria-label="Cursor right" title="Cursor right (Ctrl+→: the next name)">▶</button></div></div>
-    <div class="dm-kbd-num" role="group" aria-label="Numbers">${NUM_ROWS.join('').split('').map((c) => (c === ' ' ? '<i></i>' : `<button type="button" class="dm-kbd-key" data-k="${c}">${c}</button>`)).join('')}</div></div>${pics()}`;
-  const pad = () => `<div class="dm-kbd-pad">${PAD_ROWS.map((r) => [...r].map((c) => {
-    const sub = c === '*' ? 'NEXT' : c === '#' ? (nums ? 'ABC' : '123') : c === '0' ? '␣' : PAD[c];
-    return `<button type="button" class="dm-kbd-key dm-kbd-pkey" data-k="T${c}">${c === '*' ? '✱' : c}<small>${sub}</small></button>`;
+    <div class="dm-kbd-num" role="group" aria-label="Numbers">${NUMBER_ROWS.join('').split('').map((character) => (character === ' ' ? '<i></i>' : `<button type="button" class="dm-kbd-key" data-k="${character}">${character}</button>`)).join('')}</div></div>${pictures()}`;
+  const pad = () => `<div class="dm-kbd-pad">${PAD_ROWS.map((row) => [...row].map((character) => {
+    const sub = character === '*' ? 'NEXT' : character === '#' ? (numberMode ? 'ABC' : '123') : character === '0' ? '␣' : PAD[character];
+    return `<button type="button" class="dm-kbd-key dm-kbd-pkey" data-k="T${character}">${character === '*' ? '✱' : character}<small>${sub}</small></button>`;
   }).join('')).join('')}</div>
-    <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button></div>${pics()}`;
+    <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button></div>${pictures()}`;
   /** Draws the whole keyboard again. Why: a change of mode (T9, #☺, numbers). */
   const build = () => {
-    k.innerHTML = `<div class="dm-kbd${t9 ? ' dm-kbd-t9' : ''}" role="dialog" aria-label="Name ${o.title}">
-      <b class="dm-kbd-title">NAME · ${o.title}</b>
+    keyboardElement.innerHTML = `<div class="dm-kbd${predictive ? ' dm-kbd-t9' : ''}" role="dialog" aria-label="Name ${keyboard.title}">
+      <b class="dm-kbd-title">NAME · ${keyboard.title}</b>
       <div class="dm-kbd-scr" aria-live="polite"></div>
-      ${t9 ? '<div class="dm-kbd-names"></div>' : ''}
-      ${t9 ? pad() : qwerty()}
-      <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="ESC">CANCEL</button><button type="button" class="dm-kbd-key dm-kbd-wide dm-kbd-enter" data-k="ENTER">ENTER</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="COPY" title="Copy the name (Ctrl+C)">COPY</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="PASTE" title="Paste at the cursor (Ctrl+V)">PASTE</button>${t9 ? '' : `<button type="button" class="dm-kbd-key dm-kbd-mode${sym ? ' on' : ''}" data-k="SYM" title="${sym ? 'Back to the letters' : 'The marks'}">${sym ? 'ABC' : '#!'}</button>`}<button type="button" class="dm-kbd-key dm-kbd-mode" data-k="MODE" title="${t9 ? 'Back to the QWERTY' : 'A T9 keypad: the panel names as you press'}">${t9 ? 'ABC' : 'T9'}</button></div>
+      ${predictive ? '<div class="dm-kbd-names"></div>' : ''}
+      ${predictive ? pad() : qwerty()}
+      <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="ESC">CANCEL</button><button type="button" class="dm-kbd-key dm-kbd-wide dm-kbd-enter" data-k="ENTER">ENTER</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="COPY" title="Copy the name (Ctrl+C)">COPY</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="PASTE" title="Paste at the cursor (Ctrl+V)">PASTE</button>${predictive ? '' : `<button type="button" class="dm-kbd-key dm-kbd-mode${symbolMode ? ' on' : ''}" data-k="SYM" title="${symbolMode ? 'Back to the letters' : 'The marks'}">${symbolMode ? 'ABC' : '#!'}</button>`}<button type="button" class="dm-kbd-key dm-kbd-mode" data-k="MODE" title="${predictive ? 'Back to the QWERTY' : 'A T9 keypad: the panel names as you press'}">${predictive ? 'ABC' : 'T9'}</button></div>
     </div>`;
     paint();
-    k.querySelector<HTMLElement>('.dm-kbd-enter')?.focus();
+    keyboardElement.querySelector<HTMLElement>('.dm-kbd-enter')?.focus();
   };
   /** Draws the screen and the T9 names again. Why: each key press. */
   const paint = () => {
-    const scr = k.querySelector<HTMLElement>('.dm-kbd-scr')!;
+    const screen = keyboardElement.querySelector<HTMLElement>('.dm-kbd-scr')!;
     // The cursor: its character blinks (user, 2026-12-09: "for editing the selected char blinks"). After the end,
     // a _ blinks.
-    const at = Math.min(cur, o.max - 1);
-    const shown = [...v.padEnd(o.max)].map((c, i) => (i === at ? ' ' : c)).join('');
-    const blink = ' '.repeat(at) + (v[at] && v[at] !== ' ' ? v[at] : '_');
-    scr.innerHTML = `<svg viewBox="-0.8 -0.8 ${(o.max * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMidYMid meet">${renderDotMatrix(shown, 0, 0, 1, DM_RED, DM_RED_OFF)}<g class="dm-kbd-cur">${renderDotMatrix(blink, 0, 0, 1, DM_RED, 'transparent')}</g></svg>`;
-    const list = k.querySelector<HTMLElement>('.dm-kbd-names');
+    const at = Math.min(cursor, keyboard.max - 1);
+    const shown = [...typedValue.padEnd(keyboard.max)].map((character, index) => (index === at ? ' ' : character)).join('');
+    const blink = ' '.repeat(at) + (typedValue[at] && typedValue[at] !== ' ' ? typedValue[at] : '_');
+    screen.innerHTML = `<svg viewBox="-0.8 -0.8 ${(keyboard.max * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMidYMid meet">${renderDotMatrix(shown, 0, 0, 1, DM_RED, DM_RED_OFF)}<g class="dm-kbd-cur">${renderDotMatrix(blink, 0, 0, 1, DM_RED, 'transparent')}</g></svg>`;
+    const list = keyboardElement.querySelector<HTMLElement>('.dm-kbd-names');
     if (list) {
-      const m = matches();
-      list.innerHTML = m.slice(0, 12).map((w, i) => `<button type="button" class="dm-kbd-name${i === ci ? ' on' : ''}" data-name="${w}">${w}</button>`).join('');
+      const candidates = matches();
+      list.innerHTML = candidates.slice(0, 12).map((word, index) => `<button type="button" class="dm-kbd-name${index === ci ? ' on' : ''}" data-name="${word}">${word}</button>`).join('');
     }
   };
   /** Handles a keypad key: the letters of the matching name up to now, else the first letter of the key. ✱ = the next name or letter. */
-  const padKey = (c: string) => {
-    if (c === '#') { nums = !nums; build(); return; }
-    if (c === '*') {
-      const m = matches();
-      if (m.length > 1) { ci = (ci + 1) % m.length; v = m[ci]!.slice(0, typed.length); }
-      else if (v) { const last = v.slice(-1), ls = PAD[keyOf(last)] ?? ''; if (ls.length > 1) v = v.slice(0, -1) + ls[(ls.indexOf(last) + 1) % ls.length]; }
-      cur = v.length;
+  const padKey = (character: string) => {
+    if (character === '#') { numberMode = !numberMode; build(); return; }
+    if (character === '*') {
+      const candidates = matches();
+      if (candidates.length > 1) { ci = (ci + 1) % candidates.length; typedValue = candidates[ci]!.slice(0, typed.length); }
+      else if (typedValue) { const last = typedValue.slice(-1), ls = PAD[keyOf(last)] ?? ''; if (ls.length > 1) typedValue = typedValue.slice(0, -1) + ls[(ls.indexOf(last) + 1) % ls.length]; }
+      cursor = typedValue.length;
       return paint();
     }
-    if (v.length >= o.max) return;
-    typed += c;
+    if (typedValue.length >= keyboard.max) return;
+    typed += character;
     ci = 0;
-    const m = matches();
-    if (nums) v += c;
-    else if (m.length) v = m[0]!.slice(0, typed.length);
-    else v += PAD[c]![0]!;
-    cur = v.length;
+    const currentCandidates = matches();
+    if (numberMode) typedValue += character;
+    else if (currentCandidates.length) typedValue = currentCandidates[0]!.slice(0, typed.length);
+    else typedValue += PAD[character]![0]!;
+    cursor = typedValue.length;
     paint();
   };
   /** Handles one key (a character or a command such as ENTER, BKSP, LEFT). Why: the on-screen keys and the computer keys share it. */
-  const key = (c: string) => {
-    if (c === 'ENTER') { closeDotKeyboard(); o.done(v.trim()); return; }
-    // Keep this name, then open the name after or before it. Ctrl+Enter starts it with the number of this name plus one.
-    if (c === 'NEXTNUM' || c === 'PREV' || c === 'NEXT') {
-      if (!o.neighbour) return;
-      const kept = v.trim();
+  const key = (character: string) => {
+    if (character === 'ENTER') { closeDotKeyboard(); keyboard.done(typedValue.trim()); return; }
+    // Keep this name, then open the name after or before it. Control+Enter starts it with the number of this name plus one.
+    if (character === 'NEXTNUM' || character === 'PREV' || character === 'NEXT') {
+      if (!keyboard.neighbour) return;
+      const kept = typedValue.trim();
       closeDotKeyboard();
-      o.done(kept);
-      const n = o.neighbour(c === 'PREV' ? -1 : 1);
-      if (n) openDotKeyboard(c === 'NEXTNUM' ? { ...n, value: bumpName(kept) || n.value } : n);
+      keyboard.done(kept);
+      const neighbour = keyboard.neighbour(character === 'PREV' ? -1 : 1);
+      if (neighbour) openDotKeyboard(character === 'NEXTNUM' ? { ...neighbour, value: bumpName(kept) || neighbour.value } : neighbour);
       return;
     }
-    if (c === 'COPY') { void navigator.clipboard?.writeText(v.trim()).catch(() => {}); return; }
-    if (c === 'PASTE') {
-      void navigator.clipboard?.readText().then((t) => {
-        const add = [...t.toUpperCase().replace(/\s+/g, ' ')].filter(fits).join('').slice(0, o.max - v.length);
-        v = v.slice(0, cur) + add + v.slice(cur); cur += add.length; typed = spell(v); ci = 0; paint();
+    if (character === 'COPY') { void navigator.clipboard?.writeText(typedValue.trim()).catch(() => {}); return; }
+    if (character === 'PASTE') {
+      void navigator.clipboard?.readText().then((pasted) => {
+        const add = [...pasted.toUpperCase().replace(/\s+/g, ' ')].filter(fits).join('').slice(0, keyboard.max - typedValue.length);
+        typedValue = typedValue.slice(0, cursor) + add + typedValue.slice(cursor); cursor += add.length; typed = spell(typedValue); ci = 0; paint();
       }).catch(() => {});
       return;
     }
-    if (c === 'LEFT') { cur = Math.max(0, cur - 1); return paint(); }
-    if (c === 'RIGHT') { cur = Math.min(v.length, cur + 1); return paint(); }
-    if (c === 'HOME') { cur = 0; return paint(); }
-    if (c === 'END') { cur = v.length; return paint(); }
-    if (c === 'ESC') { closeDotKeyboard(); return; }
-    if (c === 'SYM') { sym = !sym; build(); return; }
-    if (c === 'MODE') { t9 = !t9; try { localStorage.setItem(T9_KEY, t9 ? '1' : '0'); } catch {} build(); return; }
-    if (c.length === 2 && c[0] === 'T') return padKey(c[1]!);
-    if (c === 'BKSP') { if (cur > 0) { v = v.slice(0, cur - 1) + v.slice(cur); cur--; } typed = spell(v); ci = 0; }
-    else if (c === 'DEL') { v = v.slice(0, cur) + v.slice(cur + 1); typed = spell(v); ci = 0; }
-    else if (c === 'CLEAR') { v = ''; cur = 0; typed = ''; ci = 0; }
-    else if (c.length === 1 && fits(c) && v.length < o.max) { v = v.slice(0, cur) + c.toUpperCase() + v.slice(cur); cur++; typed = spell(v); ci = 0; }
+    if (character === 'LEFT') { cursor = Math.max(0, cursor - 1); return paint(); }
+    if (character === 'RIGHT') { cursor = Math.min(typedValue.length, cursor + 1); return paint(); }
+    if (character === 'HOME') { cursor = 0; return paint(); }
+    if (character === 'END') { cursor = typedValue.length; return paint(); }
+    if (character === 'ESC') { closeDotKeyboard(); return; }
+    if (character === 'SYM') { symbolMode = !symbolMode; build(); return; }
+    if (character === 'MODE') { predictive = !predictive; try { localStorage.setItem(T9_KEY, predictive ? '1' : '0'); } catch {} build(); return; }
+    if (character.length === 2 && character[0] === 'T') return padKey(character[1]!);
+    if (character === 'BKSP') { if (cursor > 0) { typedValue = typedValue.slice(0, cursor - 1) + typedValue.slice(cursor); cursor--; } typed = spell(typedValue); ci = 0; }
+    else if (character === 'DEL') { typedValue = typedValue.slice(0, cursor) + typedValue.slice(cursor + 1); typed = spell(typedValue); ci = 0; }
+    else if (character === 'CLEAR') { typedValue = ''; cursor = 0; typed = ''; ci = 0; }
+    else if (character.length === 1 && fits(character) && typedValue.length < keyboard.max) { typedValue = typedValue.slice(0, cursor) + character.toUpperCase() + typedValue.slice(cursor); cursor++; typed = spell(typedValue); ci = 0; }
     paint();
   };
-  k.addEventListener('click', (e) => {
-    if (e.target === k) return key('ESC'); // A click outside the keyboard: keep the old name.
-    const n = (e.target as Element).closest<HTMLElement>('[data-name]');
-    if (n) { v = n.dataset.name!; cur = v.length; typed = spell(v); ci = 0; paint(); return; }
-    const b = (e.target as Element).closest<HTMLElement>('[data-k]');
-    if (b) key(b.dataset.k!);
+  keyboardElement.addEventListener('click', (clickEvent) => {
+    if (clickEvent.target === keyboardElement) return key('ESC'); // A click outside the keyboard: keep the old name.
+    const nameButton = (clickEvent.target as Element).closest<HTMLElement>('[data-name]');
+    if (nameButton) { typedValue = nameButton.dataset.name!; cursor = typedValue.length; typed = spell(typedValue); ci = 0; paint(); return; }
+    const keyButton = (clickEvent.target as Element).closest<HTMLElement>('[data-k]');
+    if (keyButton) key(keyButton.dataset.k!);
   });
   // The keyboard of the computer types while the keyboard is open, wherever the focus is (user: "i should be able to type").
-  typing = (e: KeyboardEvent) => {
-    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+  typing = (keyEvent: KeyboardEvent) => {
+    if ((keyEvent.ctrlKey || keyEvent.metaKey) && !keyEvent.altKey) {
       const cm: Record<string, string> = { Enter: 'NEXTNUM', ArrowLeft: 'PREV', ArrowRight: 'NEXT', c: 'COPY', C: 'COPY', v: 'PASTE', V: 'PASTE' };
-      if (!cm[e.key]) return;
-      e.preventDefault();
-      e.stopPropagation();
-      return key(cm[e.key]!);
+      if (!cm[keyEvent.key]) return;
+      keyEvent.preventDefault();
+      keyEvent.stopPropagation();
+      return key(cm[keyEvent.key]!);
     }
-    if (e.altKey) return;
-    const m: Record<string, string> = { Enter: 'ENTER', Escape: 'ESC', Backspace: 'BKSP', Delete: 'DEL', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Home: 'HOME', End: 'END' };
-    let c = m[e.key] ?? (e.key.length === 1 ? e.key : '');
-    if (!c) return;
+    if (keyEvent.altKey) return;
+    const keyNames: Record<string, string> = { Enter: 'ENTER', Escape: 'ESC', Backspace: 'BKSP', Delete: 'DEL', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Home: 'HOME', End: 'END' };
+    let character = keyNames[keyEvent.key] ?? (keyEvent.key.length === 1 ? keyEvent.key : '');
+    if (!character) return;
     // On the keypad, the digits, * and # of the computer are its keys.
-    if (t9 && /^[0-9*#]$/.test(c)) c = `T${c}`;
-    e.preventDefault();
-    e.stopPropagation();
-    key(c);
+    if (predictive && /^[0-9*#]$/.test(character)) character = `T${character}`;
+    keyEvent.preventDefault();
+    keyEvent.stopPropagation();
+    key(character);
   };
   document.addEventListener('keydown', typing, true);
-  document.body.appendChild(k);
-  open = k;
+  document.body.appendChild(keyboardElement);
+  open = keyboardElement;
   build();
 }
