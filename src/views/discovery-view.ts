@@ -52,6 +52,7 @@ import { SnmpView } from '../../SNMP.WBSps.ca/web';
 import { MidiView } from '../../MIDI.WBSps.ca/web';
 import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
 import { OscView } from '../../OSC.WBSps.ca/web';
+import { MosView } from '../../MOS.WBSps.ca/web';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
@@ -208,6 +209,9 @@ export class DiscoveryView {
           <!-- OSC: a tab of CONTROL (OSC.WBSps.ca/web: Open Sound Control, one more protocol of the tree: the TAP's OSC
                SERVER on :9017, TRY · SEND and the MONITOR) -->
           <div class="dv-rack osc-bay" id="dvOsc" aria-label="OSC"></div>
+          <!-- MOS: a tab of CONTROL (MOS.WBSps.ca/web: the Media Object Server protocol both ways, the TAP a MOS device
+               and a newsroom system: LINK, RUNNING ORDERS, OBJECTS and the MONITOR) -->
+          <div class="dv-rack mos-bay" id="dvMos" aria-label="MOS"></div>
         </div>
         <div class="dv-events" id="dvEvents"></div>
       </div></div>`;
@@ -246,6 +250,7 @@ export class DiscoveryView {
     new St2138View(this.element.querySelector<HTMLElement>('#dvSt2138')!).build();
     new MidiView(this.element.querySelector<HTMLElement>('#dvMidi')!).build();
     new OscView(this.element.querySelector<HTMLElement>('#dvOsc')!).build();
+    new MosView(this.element.querySelector<HTMLElement>('#dvMos')!).build();
     return this;
   }
 

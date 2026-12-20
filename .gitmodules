@@ -256,3 +256,6 @@
 [submodule "M460-Router.WBSps.ca"]
 	path = M460-Router.WBSps.ca
 	url = https://github.com/WardBeckSystems/M460-Router.WBSps.ca.git
+[submodule "MOS.WBSps.ca"]
+	path = MOS.WBSps.ca
+	url = https://github.com/WardBeckSystems/M10540-MOS.WBSps.ca.git

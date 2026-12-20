@@ -111,6 +111,7 @@ import SNMP_CARD from '../../SNMP.WBSps.ca/module.json';
 import ST2138_CARD from '../../SMPTE-ST2138.WBSps.ca/module.json';
 import MIDI_CARD from '../../MIDI.WBSps.ca/module.json';
 import OSC_CARD from '../../OSC.WBSps.ca/module.json';
+import MOS_CARD from '../../MOS.WBSps.ca/module.json';
 import { VIDEO_BUCKETS, videoMode, videoStageId, initialiseVideoBuckets, type VideoMode } from './video-buckets';
 
 /** A popped-out window (?popout, a URL (Uniform Resource Locator) query): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
@@ -581,7 +582,8 @@ const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
   // IS-12 and IS-07 only in NMOS (user, 2026-12-18: "control remove IS-12 and is-07 from the list they should only be
   // in the nmos"; their copies in CONTROL, asked for on 2026-12-12, are gone)
   // OSC (Open Sound Control) after MIDI (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
-  ['CONTROL', ['EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC']],
+  // MOS (Media Object Server protocol) after OSC (user, 2026-12-20: "i would like to add a full MOS protocol in and out")
+  ['CONTROL', ['EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC', 'MOS']],
 ]);
 /**
  * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
@@ -590,7 +592,7 @@ const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
 const DISCOVERY_TAB_CARDS: [string, { modules: { name: string; does: string }[] }][] = [
   ['NMOS IS-04', IS04_CARD], ['NMOS IS-05', IS05_CARD], ['NMOS IS-07', IS07_CARD], ['NMOS IS-12', IS12_CARD],
   ['NMOS BCP-008', BCP008_CARD], ['EMBER+', EMBER_CARD], ['SNMP', SNMP_CARD], ['SMPTE ST 2138', ST2138_CARD],
-  ['MIDI', MIDI_CARD], ['OSC', OSC_CARD],
+  ['MIDI', MIDI_CARD], ['OSC', OSC_CARD], ['MOS', MOS_CARD],
 ];
 function discoveryTabTitle(tab: string): string {
   const firstModule = DISCOVERY_TAB_CARDS.find(([tabName]) => tab === tabName || tab.startsWith(`${tabName} `))?.[1].modules[0];
@@ -605,7 +607,7 @@ function titleDiscoveryTab(key: HTMLElement, tab: string): void {
 /** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
 function discoveryTabGroup(tab: string): string {
   if (/^NMOS\b/.test(tab)) return 'NMOS';
-  if (/^(EMBER\+|SNMP|SMPTE ST 2138|MIDI|OSC)(\s|$)/.test(tab)) return 'CONTROL';
+  if (/^(EMBER\+|SNMP|SMPTE ST 2138|MIDI|OSC|MOS)(\s|$)/.test(tab)) return 'CONTROL';
   return '';
 }
 /** the first group on the footer's second row */

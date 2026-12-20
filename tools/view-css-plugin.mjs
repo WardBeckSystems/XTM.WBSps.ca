@@ -72,6 +72,7 @@ export const VIEW_CSS = [
   { css: 'SNMP.WBSps.ca/web/snmp.css', directory: 'SNMP.WBSps.ca/web' },
   { css: 'MIDI.WBSps.ca/web/midi.css', directory: 'MIDI.WBSps.ca/web' },
   { css: 'OSC.WBSps.ca/web/osc.css', directory: 'OSC.WBSps.ca/web' },
+  { css: 'MOS.WBSps.ca/web/mos.css', directory: 'MOS.WBSps.ca/web' },
   { css: 'SMPTE-ST2138.WBSps.ca/web/st2138.css', directory: 'SMPTE-ST2138.WBSps.ca/web' },
   { css: 'Reverb.WBSps.ca/web/reverb.css', directory: 'Reverb.WBSps.ca/web' },
   { css: 'Multi-Tap-Echo.WBSps.ca/web/multi-tap-echo.css', directory: 'Multi-Tap-Echo.WBSps.ca/web' },
