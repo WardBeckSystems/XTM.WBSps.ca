@@ -17,146 +17,146 @@ import { textPic } from './glow-pics';
 const SPAN = 12;
 
 /** Gives the Place that the set draws for a field. Why: PickView makes the rack of a field with it. */
-export function placeOf(key: 'sports' | 'places', f: Field): Place {
-  const k = SPAN / Math.max(f.half[0], f.half[1]);
+export function placeOf(key: 'sports' | 'places', field: Field): Place {
+  const scale = SPAN / Math.max(field.half[0], field.half[1]);
   // How far the floor goes (stands, hills, a chart), in metres.
-  const pts: FloorPoint[] = [];
-  for (const s of f.floor) {
-    if ('pts' in s) pts.push(...s.pts);
-    if ('at' in s && 'size' in s && s.t !== 'text') pts.push([s.at[0] - s.size[0] / 2, s.at[1] - s.size[1] / 2], [s.at[0] + s.size[0] / 2, s.at[1] + s.size[1] / 2]);
-    if (s.t === 'circle') pts.push([s.at[0] - s.r, s.at[1] - (s.rz ?? s.r)], [s.at[0] + s.r, s.at[1] + (s.rz ?? s.r)]);
-    if (s.t === 'track') { const a = s.straight / 2 + s.r + s.width, b = s.r + s.width; pts.push(s.along === 'z' ? [s.at[0] - b, s.at[1] - a] : [s.at[0] - a, s.at[1] - b], s.along === 'z' ? [s.at[0] + b, s.at[1] + a] : [s.at[0] + a, s.at[1] + b]); }
-    if (s.t === 'stands') pts.push([-f.half[0] * s.to, -f.half[1] * s.to], [f.half[0] * s.to, f.half[1] * s.to]);
+  const points: FloorPoint[] = [];
+  for (const floorShape of field.floor) {
+    if ('pts' in floorShape) points.push(...floorShape.pts);
+    if ('at' in floorShape && 'size' in floorShape && floorShape.t !== 'text') points.push([floorShape.at[0] - floorShape.size[0] / 2, floorShape.at[1] - floorShape.size[1] / 2], [floorShape.at[0] + floorShape.size[0] / 2, floorShape.at[1] + floorShape.size[1] / 2]);
+    if (floorShape.t === 'circle') points.push([floorShape.at[0] - floorShape.r, floorShape.at[1] - (floorShape.rz ?? floorShape.r)], [floorShape.at[0] + floorShape.r, floorShape.at[1] + (floorShape.rz ?? floorShape.r)]);
+    if (floorShape.t === 'track') { const halfLength = floorShape.straight / 2 + floorShape.r + floorShape.width, halfWidth = floorShape.r + floorShape.width; points.push(floorShape.along === 'z' ? [floorShape.at[0] - halfWidth, floorShape.at[1] - halfLength] : [floorShape.at[0] - halfLength, floorShape.at[1] - halfWidth], floorShape.along === 'z' ? [floorShape.at[0] + halfWidth, floorShape.at[1] + halfLength] : [floorShape.at[0] + halfLength, floorShape.at[1] + halfWidth]); }
+    if (floorShape.t === 'stands') points.push([-field.half[0] * floorShape.to, -field.half[1] * floorShape.to], [field.half[0] * floorShape.to, field.half[1] * floorShape.to]);
   }
-  pts.push([-f.half[0], -f.half[1]], [f.half[0], f.half[1]]);
-  const x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
-  const z0 = Math.min(...pts.map((p) => p[1])), z1 = Math.max(...pts.map((p) => p[1]));
+  points.push([-field.half[0], -field.half[1]], [field.half[0], field.half[1]]);
+  const left = Math.min(...points.map((point) => point[0])), right = Math.max(...points.map((point) => point[0]));
+  const near = Math.min(...points.map((point) => point[1])), far = Math.max(...points.map((point) => point[1]));
   // A floor much bigger than the field (a map around its microphones) is limited to three times the field.
-  const cap = (v: number, h: number) => Math.max(-3 * h, Math.min(3 * h, v));
-  const S: Size = { A: f.half[0] * k, B: f.half[1] * k, ZC: 14 + Math.max(0, -cap(z0, f.half[1]) * k - 13), real: [f.half[0], f.half[1]], near: f.near || undefined };
-  const W = (x: number, z: number, y = 0): V3 => [x * k, y * k, S.ZC + z * k];
-  const tall = Math.max(...f.floor.map((s) => ('h' in s ? s.h + (s.y ?? 0) : 0)), 0) * k;
-  return sport(S, {
-    key, name: f.name, store: `${key}.${f.key}`,
-    camY: 13 * (f.cam ?? 1), z0: 12, hmax: 3, r: 0.4,
+  const cap = (value: number, limit: number) => Math.max(-3 * limit, Math.min(3 * limit, value));
+  const size: Size = { A: field.half[0] * scale, B: field.half[1] * scale, ZC: 14 + Math.max(0, -cap(near, field.half[1]) * scale - 13), real: [field.half[0], field.half[1]], near: field.near || undefined };
+  const toWorld = (across: number, ahead: number, base = 0): V3 => [across * scale, base * scale, size.ZC + ahead * scale];
+  const tall = Math.max(...field.floor.map((floorShape) => ('h' in floorShape ? floorShape.h + (floorShape.y ?? 0) : 0)), 0) * scale;
+  return sport(size, {
+    key, name: field.name, store: `${key}.${field.key}`,
+    camY: 13 * (field.cam ?? 1), z0: 12, hmax: 3, r: 0.4,
     // A field that is two times longer than its width (a course, a range, a nave) is seen from its side. Its length
     // goes across the screen (FRONT to the right), so it is not a thin line in the distance.
-    yaw0: f.half[1] >= 2 * f.half[0] ? -Math.PI / 2 : 0,
-    fit: [W(cap(x0, f.half[0]), 0), W(cap(x1, f.half[0]), 0), [0, Math.min(tall, 8), S.ZC + cap(z1, f.half[1]) * k], W(0, cap(z0, f.half[1]))],
-    home: (n) => { const m = f.home[n % 16]; return m ? [m[0], m[1]] : [0, 0]; },
-    who: (n) => f.home[(n - 1) % 16]?.[2] ?? '',
-    spot: (n) => { const r = f.patch?.find((p) => p.ch === n); return r ? [r.x, r.y] : null; },
-    drawFloor: (d) => { for (const s of f.floor) shape(d, s, S, W, k); listener(d, 0, S.ZC, S.ZC + S.B * 1.06); },
+    yaw0: field.half[1] >= 2 * field.half[0] ? -Math.PI / 2 : 0,
+    fit: [toWorld(cap(left, field.half[0]), 0), toWorld(cap(right, field.half[0]), 0), [0, Math.min(tall, 8), size.ZC + cap(far, field.half[1]) * scale], toWorld(0, cap(near, field.half[1]))],
+    home: (position) => { const mark = field.home[position % 16]; return mark ? [mark[0], mark[1]] : [0, 0]; },
+    who: (position) => field.home[(position - 1) % 16]?.[2] ?? '',
+    spot: (channel) => { const row = field.patch?.find((patchRow) => patchRow.ch === channel); return row ? [row.x, row.y] : null; },
+    drawFloor: (draw) => { for (const floorShape of field.floor) shape(draw, floorShape, size, toWorld, scale); listener(draw, 0, size.ZC, size.ZC + size.B * 1.06); },
   });
 }
 
 /** Gives the colour of a Paint: a theme colour for @name, else the Paint. */
-const paint = (c: Colours, p: Paint | undefined): string => (p?.startsWith('@') ? (c as unknown as Record<string, string>)[p.slice(1)] ?? p : p ?? '');
+const paint = (colours: Colours, colour: Paint | undefined): string => (colour?.startsWith('@') ? (colours as unknown as Record<string, string>)[colour.slice(1)] ?? colour : colour ?? '');
 
 /** Gives a ribbon `w` wide through points (the left edge out, the right edge back). */
-function ribbon(pts: V3[], w: number): V3[] {
-  const L: V3[] = [], R: V3[] = [];
-  pts.forEach((p, i) => {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-    const dx = b[0] - a[0], dz = b[2] - a[2], n = Math.hypot(dx, dz) || 1;
-    const nx = (-dz / n) * w / 2, nz = (dx / n) * w / 2;
-    L.push([p[0] + nx, p[1], p[2] + nz]); R.push([p[0] - nx, p[1], p[2] - nz]);
+function ribbon(points: V3[], width: number): V3[] {
+  const leftEdge: V3[] = [], rightEdge: V3[] = [];
+  points.forEach((point, index) => {
+    const before = points[Math.max(0, index - 1)], after = points[Math.min(points.length - 1, index + 1)];
+    const deltaAcross = after[0] - before[0], deltaAhead = after[2] - before[2], span = Math.hypot(deltaAcross, deltaAhead) || 1;
+    const normalAcross = (-deltaAhead / span) * width / 2, normalAhead = (deltaAcross / span) * width / 2;
+    leftEdge.push([point[0] + normalAcross, point[1], point[2] + normalAhead]); rightEdge.push([point[0] - normalAcross, point[1], point[2] - normalAhead]);
   });
-  return [...L, ...R.reverse()];
+  return [...leftEdge, ...rightEdge.reverse()];
 }
 
 /** Gives a stadium shape (two straights, two bends) around (centre x, cz): a is half the straight, r the radius, n the points of a bend. */
-function stadium(W: (x: number, z: number, y?: number) => V3, cx: number, cz: number, a: number, r: number, along: 'x' | 'z', n = 24): V3[] {
+function stadium(toWorld: (across: number, ahead: number, base?: number) => V3, centreAcross: number, centreAhead: number, halfStraight: number, radius: number, along: 'x' | 'z', count = 24): V3[] {
   const out: V3[] = [];
-  for (const [ox, a0] of [[a, -Math.PI / 2], [-a, Math.PI / 2]] as const) {
-    for (let i = 0; i <= n; i++) {
-      const t = a0 + (i / n) * Math.PI, x = ox + Math.cos(t) * r, z = Math.sin(t) * r;
-      out.push(along === 'z' ? W(cx + z, cz + x) : W(cx + x, cz + z));
+  for (const [offsetAcross, startAngle] of [[halfStraight, -Math.PI / 2], [-halfStraight, Math.PI / 2]] as const) {
+    for (let index = 0; index <= count; index++) {
+      const angle = startAngle + (index / count) * Math.PI, across = offsetAcross + Math.cos(angle) * radius, ahead = Math.sin(angle) * radius;
+      out.push(along === 'z' ? toWorld(centreAcross + ahead, centreAhead + across) : toWorld(centreAcross + across, centreAhead + ahead));
     }
   }
   return out;
 }
 
 /** Draws one shape of a floor. */
-function shape(d: Draw, s: Shape, S: Size, W: (x: number, z: number, y?: number) => V3, k: number): void {
-  const { c, poly } = d;
-  const y = 'y' in s ? s.y ?? 0 : 0;
-  const lw = 'w' in s ? s.w ?? 1 : 1;
-  const fillStroke = (pts: V3[], fill?: Paint, stroke?: Paint) => {
-    if (fill) poly(pts, paint(c, fill), stroke ? paint(c, stroke) : undefined);
-    else if (stroke) line(d, pts, paint(c, stroke), lw, true);
+function shape(draw: Draw, floorShape: Shape, size: Size, toWorld: (across: number, ahead: number, base?: number) => V3, scale: number): void {
+  const { c: colours, poly: polygon } = draw;
+  const base = 'y' in floorShape ? floorShape.y ?? 0 : 0;
+  const lineWidth = 'w' in floorShape ? floorShape.w ?? 1 : 1;
+  const fillStroke = (points: V3[], fill?: Paint, stroke?: Paint) => {
+    if (fill) polygon(points, paint(colours, fill), stroke ? paint(colours, stroke) : undefined);
+    else if (stroke) line(draw, points, paint(colours, stroke), lineWidth, true);
   };
-  switch (s.t) {
+  switch (floorShape.t) {
     case 'rect': {
-      const [x, z] = s.at, [w, dd] = s.size;
-      fillStroke([W(x - w / 2, z - dd / 2, y), W(x + w / 2, z - dd / 2, y), W(x + w / 2, z + dd / 2, y), W(x - w / 2, z + dd / 2, y)], s.fill, s.stroke);
+      const [across, ahead] = floorShape.at, [width, aheadSize] = floorShape.size;
+      fillStroke([toWorld(across - width / 2, ahead - aheadSize / 2, base), toWorld(across + width / 2, ahead - aheadSize / 2, base), toWorld(across + width / 2, ahead + aheadSize / 2, base), toWorld(across - width / 2, ahead + aheadSize / 2, base)], floorShape.fill, floorShape.stroke);
       break;
     }
-    case 'poly': fillStroke(s.pts.map(([x, z]) => W(x, z, y)), s.fill, s.stroke); break;
+    case 'poly': fillStroke(floorShape.pts.map(([across, ahead]) => toWorld(across, ahead, base)), floorShape.fill, floorShape.stroke); break;
     case 'line': {
-      let pts = s.pts.map(([x, z]) => W(x, z, y));
-      if (s.smooth) pts = smooth(pts);
-      line(d, pts, paint(c, s.stroke), lw, !!s.close);
+      let points = floorShape.pts.map(([across, ahead]) => toWorld(across, ahead, base));
+      if (floorShape.smooth) points = smooth(points);
+      line(draw, points, paint(colours, floorShape.stroke), lineWidth, !!floorShape.close);
       break;
     }
     case 'circle': {
-      const n = 48, pts = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return W(s.at[0] + Math.sin(a) * s.r, s.at[1] + Math.cos(a) * (s.rz ?? s.r), y); });
-      fillStroke(pts, s.fill, s.stroke);
+      const count = 48, points = Array.from({ length: count }, (_, index) => { const angle = (index / count) * Math.PI * 2; return toWorld(floorShape.at[0] + Math.sin(angle) * floorShape.r, floorShape.at[1] + Math.cos(angle) * (floorShape.rz ?? floorShape.r), base); });
+      fillStroke(points, floorShape.fill, floorShape.stroke);
       break;
     }
     case 'track': {
-      const along = s.along ?? 'x', a = s.straight / 2;
-      poly(stadium(W, s.at[0], s.at[1], a, s.r + s.width, along), paint(c, s.fill));
-      if (s.lanes && s.stroke) for (let i = 1; i < s.lanes; i++) line(d, stadium(W, s.at[0], s.at[1], a, s.r + (s.width * i) / s.lanes, along), paint(c, s.stroke), 0.6, true);
-      poly(stadium(W, s.at[0], s.at[1], a, s.r, along), paint(c, s.infield ?? '@field'), s.stroke ? paint(c, s.stroke) : undefined);
+      const along = floorShape.along ?? 'x', halfStraight = floorShape.straight / 2;
+      polygon(stadium(toWorld, floorShape.at[0], floorShape.at[1], halfStraight, floorShape.r + floorShape.width, along), paint(colours, floorShape.fill));
+      if (floorShape.lanes && floorShape.stroke) for (let index = 1; index < floorShape.lanes; index++) line(draw, stadium(toWorld, floorShape.at[0], floorShape.at[1], halfStraight, floorShape.r + (floorShape.width * index) / floorShape.lanes, along), paint(colours, floorShape.stroke), 0.6, true);
+      polygon(stadium(toWorld, floorShape.at[0], floorShape.at[1], halfStraight, floorShape.r, along), paint(colours, floorShape.infield ?? '@field'), floorShape.stroke ? paint(colours, floorShape.stroke) : undefined);
       break;
     }
     case 'box': {
-      const [x, z] = s.at, [w, dd] = s.size, h = s.h, x0 = x - w / 2, x1 = x + w / 2, z0 = z - dd / 2, z1 = z + dd / 2;
-      const f = paint(c, s.fill), st = s.stroke ? paint(c, s.stroke) : undefined;
+      const [across, ahead] = floorShape.at, [width, aheadSize] = floorShape.size, height = floorShape.h, left = across - width / 2, right = across + width / 2, near = ahead - aheadSize / 2, far = ahead + aheadSize / 2;
+      const fillColour = paint(colours, floorShape.fill), strokeColour = floorShape.stroke ? paint(colours, floorShape.stroke) : undefined;
       // The far face, the sides, the near face, the top (the camera is in front of the field).
-      poly([W(x0, z1, y), W(x1, z1, y), W(x1, z1, y + h), W(x0, z1, y + h)], f, st);
-      poly([W(x0, z0, y), W(x0, z1, y), W(x0, z1, y + h), W(x0, z0, y + h)], f, st);
-      poly([W(x1, z0, y), W(x1, z1, y), W(x1, z1, y + h), W(x1, z0, y + h)], f, st);
-      poly([W(x0, z0, y), W(x1, z0, y), W(x1, z0, y + h), W(x0, z0, y + h)], f, st);
-      poly([W(x0, z0, y + h), W(x1, z0, y + h), W(x1, z1, y + h), W(x0, z1, y + h)], paint(c, s.top ?? s.fill), st);
+      polygon([toWorld(left, far, base), toWorld(right, far, base), toWorld(right, far, base + height), toWorld(left, far, base + height)], fillColour, strokeColour);
+      polygon([toWorld(left, near, base), toWorld(left, far, base), toWorld(left, far, base + height), toWorld(left, near, base + height)], fillColour, strokeColour);
+      polygon([toWorld(right, near, base), toWorld(right, far, base), toWorld(right, far, base + height), toWorld(right, near, base + height)], fillColour, strokeColour);
+      polygon([toWorld(left, near, base), toWorld(right, near, base), toWorld(right, near, base + height), toWorld(left, near, base + height)], fillColour, strokeColour);
+      polygon([toWorld(left, near, base + height), toWorld(right, near, base + height), toWorld(right, far, base + height), toWorld(left, far, base + height)], paint(colours, floorShape.top ?? floorShape.fill), strokeColour);
       break;
     }
     case 'wall': {
-      const f = paint(c, s.fill), st = s.stroke ? paint(c, s.stroke) : undefined;
-      for (let i = 0; i < s.pts.length - 1; i++) {
-        const [a, b] = [s.pts[i], s.pts[i + 1]];
-        poly([W(a[0], a[1], y), W(b[0], b[1], y), W(b[0], b[1], y + s.h), W(a[0], a[1], y + s.h)], f, st);
+      const fillColour = paint(colours, floorShape.fill), strokeColour = floorShape.stroke ? paint(colours, floorShape.stroke) : undefined;
+      for (let index = 0; index < floorShape.pts.length - 1; index++) {
+        const [from, to] = [floorShape.pts[index], floorShape.pts[index + 1]];
+        polygon([toWorld(from[0], from[1], base), toWorld(to[0], to[1], base), toWorld(to[0], to[1], base + floorShape.h), toWorld(from[0], from[1], base + floorShape.h)], fillColour, strokeColour);
       }
       break;
     }
     case 'path': {
-      const pts = s.pts.map(([x, z]) => W(x, z));
-      const sm = smooth(s.close ? [...pts, pts[0]] : pts, 8);
-      poly(ribbon(sm, s.width * k), paint(c, s.fill), s.stroke ? paint(c, s.stroke) : undefined);
+      const points = floorShape.pts.map(([across, ahead]) => toWorld(across, ahead));
+      const smoothed = smooth(floorShape.close ? [...points, points[0]] : points, 8);
+      polygon(ribbon(smoothed, floorShape.width * scale), paint(colours, floorShape.fill), floorShape.stroke ? paint(colours, floorShape.stroke) : undefined);
       break;
     }
     case 'lanes': {
-      const [x, z] = s.at, [w, dd] = s.size;
-      for (let i = 1; i < s.n; i++) {
-        if (s.along === 'x') { const zz = z - dd / 2 + (dd * i) / s.n; line(d, [W(x - w / 2, zz), W(x + w / 2, zz)], paint(c, s.stroke), lw); }
-        else { const xx = x - w / 2 + (w * i) / s.n; line(d, [W(xx, z - dd / 2), W(xx, z + dd / 2)], paint(c, s.stroke), lw); }
+      const [across, ahead] = floorShape.at, [width, aheadSize] = floorShape.size;
+      for (let index = 1; index < floorShape.n; index++) {
+        if (floorShape.along === 'x') { const laneAhead = ahead - aheadSize / 2 + (aheadSize * index) / floorShape.n; line(draw, [toWorld(across - width / 2, laneAhead), toWorld(across + width / 2, laneAhead)], paint(colours, floorShape.stroke), lineWidth); }
+        else { const laneAcross = across - width / 2 + (width * index) / floorShape.n; line(draw, [toWorld(laneAcross, ahead - aheadSize / 2), toWorld(laneAcross, ahead + aheadSize / 2)], paint(colours, floorShape.stroke), lineWidth); }
       }
       break;
     }
     case 'grid': {
-      const [x, z] = s.at, [w, dd] = s.size;
-      for (let v = -w / 2; v <= w / 2 + 1e-6; v += s.step) line(d, [W(x + v, z - dd / 2), W(x + v, z + dd / 2)], paint(c, s.stroke), lw);
-      for (let v = -dd / 2; v <= dd / 2 + 1e-6; v += s.step) line(d, [W(x - w / 2, z + v), W(x + w / 2, z + v)], paint(c, s.stroke), lw);
+      const [across, ahead] = floorShape.at, [width, aheadSize] = floorShape.size;
+      for (let offset = -width / 2; offset <= width / 2 + 1e-6; offset += floorShape.step) line(draw, [toWorld(across + offset, ahead - aheadSize / 2), toWorld(across + offset, ahead + aheadSize / 2)], paint(colours, floorShape.stroke), lineWidth);
+      for (let offset = -aheadSize / 2; offset <= aheadSize / 2 + 1e-6; offset += floorShape.step) line(draw, [toWorld(across - width / 2, ahead + offset), toWorld(across + width / 2, ahead + offset)], paint(colours, floorShape.stroke), lineWidth);
       break;
     }
     case 'stands':
-      if (s.shape === 'box') boxStands(d, S, s.from, s.to, s.tiers, s.rise * k); else stands(d, S, s.from, s.to, s.tiers, s.rise * k);
+      if (floorShape.shape === 'box') boxStands(draw, size, floorShape.from, floorShape.to, floorShape.tiers, floorShape.rise * scale); else stands(draw, size, floorShape.from, floorShape.to, floorShape.tiers, floorShape.rise * scale);
       break;
     case 'text': {
-      const [px, py] = d.P(W(s.at[0], s.at[1], y));
+      const [textHorizontal, textVertical] = draw.P(toWorld(floorShape.at[0], floorShape.at[1], base));
       // A picture (#106): while the camera moves the floor is drawn on the set's canvas, where a text restyles the page.
-      textPic(d.g, s.s, px, py, d.font(Math.min(22 * d.dpr, s.size * k * d.ppm(W(s.at[0], s.at[1])))), paint(c, s.fill ?? '@ink'), 'middle');
+      textPic(draw.g, floorShape.s, textHorizontal, textVertical, draw.font(Math.min(22 * draw.dpr, floorShape.size * scale * draw.ppm(toWorld(floorShape.at[0], floorShape.at[1])))), paint(colours, floorShape.fill ?? '@ink'), 'middle');
       break;
     }
   }

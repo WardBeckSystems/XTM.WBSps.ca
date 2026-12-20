@@ -17,30 +17,30 @@ import { segColor } from '../../../POD22.WBSps.ca/web/pod22/colors';
 import { glowPic, reach, surface, frozen, drop, type Ctx } from './glow-pics';
 
 /** The sixteen segments of the AMS-81, bottom first: [label, lit from (VU decibels, 0 VU = −18 dBFS), POD-22 segment p (its colour)]. */
-const SEGS: [string, number, number][] = [
+const SEGMENTS: [string, number, number][] = [
   ['-36', -36, 1], ['-28', -28, 3], ['-20', -20, 7], ['-12', -12, 13], ['-10', -10, 15], ['-8', -8, 17], ['-6', -6, 19],
   ['-4', -4, 21], ['-2', -2, 23], ['0', 0, 25], ['+2', 2, 27], ['+4', 4, 29], ['+6', 6, 31], ['+8', 8, 33], ['+12', 12, 37], ['PK', 14.5, 40],
 ];
 /** The dBFS to VU offset: 0 VU = −18 dBFS. */
-const VU_REF = 18;
+const VU_REFERENCE_DECIBELS = 18;
 
 export { demoOn, toggleDemo, installDemo, demoScrew, demoDecibels, demoOutputDecibels, demoDecibels as demoDb, demoOutputDecibels as demoOutDb } from './demo';
 
 // ── the meter ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** The ballistic state of one meter. */
-interface Ballistic { v: number; t: number; pk: number; pkT: number }
+interface Ballistic { level: number; time: number; peak: number; peakTime: number }
 /** The ballistic state of each meter, by key. */
 const ballistics = new Map<string, Ballistic>();
 
 /** Gives the level of a meter in VU decibels: it rises and falls as a VU (300 milliseconds), and the peak stays 1.5 s. Why: each column and speaker uses it each frame. */
 export function vuOf(key: string, dbfs: number): { vu: number; pk: number } {
-  const now = performance.now(), want = Math.max(-60, dbfs + VU_REF);
-  const o = ballistics.get(key) ?? { v: -60, t: now, pk: -60, pkT: now };
-  o.v += (want - o.v) * (1 - Math.exp(-(now - o.t) / 300)); o.t = now;
-  if (want >= o.pk || now - o.pkT > 1500) { o.pk = want; o.pkT = now; }
-  ballistics.set(key, o);
-  return { vu: o.v, pk: o.pk };
+  const now = performance.now(), want = Math.max(-60, dbfs + VU_REFERENCE_DECIBELS);
+  const state = ballistics.get(key) ?? { level: -60, time: now, peak: -60, peakTime: now };
+  state.level += (want - state.level) * (1 - Math.exp(-(now - state.time) / 300)); state.time = now;
+  if (want >= state.peak || now - state.peakTime > 1500) { state.peak = want; state.peakTime = now; }
+  ballistics.set(key, state);
+  return { vu: state.level, pk: state.peak };
 }
 
 /** Where and how to draw one column. */
@@ -59,62 +59,62 @@ export interface ColumnAt {
 }
 
 /** Gives an rgba() colour from #rrggbb and an alpha. */
-const rgba = (hex: string, a: number): string => {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
-  return m ? `rgba(${parseInt(m[1]!, 16)},${parseInt(m[2]!, 16)},${parseInt(m[3]!, 16)},${a})` : hex;
+const rgba = (colour: string, alpha: number): string => {
+  const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour);
+  return match ? `rgba(${parseInt(match[1]!, 16)},${parseInt(match[2]!, 16)},${parseInt(match[3]!, 16)},${alpha})` : colour;
 };
 
 /** Makes the path of one ring: from its foot (x0, y0) to its top (x1, y1), r across and e deep. */
-function ringPath(g: Ctx, x0: number, y0: number, x1: number, y1: number, r: number, e: number): void {
-  g.beginPath(); g.moveTo(x0 - r, y0); g.lineTo(x1 - r, y1); g.ellipse(x1, y1, r, e, 0, Math.PI, 0, true); g.lineTo(x0 + r, y0); g.ellipse(x0, y0, r, e, 0, 0, Math.PI); g.closePath();
+function ringPath(context: Ctx, footHorizontal: number, footVertical: number, topHorizontal: number, topVertical: number, radius: number, depth: number): void {
+  context.beginPath(); context.moveTo(footHorizontal - radius, footVertical); context.lineTo(topHorizontal - radius, topVertical); context.ellipse(topHorizontal, topVertical, radius, depth, 0, Math.PI, 0, true); context.lineTo(footHorizontal + radius, footVertical); context.ellipse(footHorizontal, footVertical, radius, depth, 0, 0, Math.PI); context.closePath();
 }
 
 /**
  * Gives the picture of each ring of a column and where it goes (whole pixels), lit as `mask` says (bit i: ring i).
  * Why: drawColumn makes the column's picture from them.
  */
-function ringPics(a: ColumnAt, mask: number): { pic: CanvasImageSource; x: number; y: number; w: number; h: number }[] {
-  const { dpr, bx, by, tx, ty, rx, ry } = a, n = SEGS.length;
-  const slot = 1 / n, fill = 0.62;
-  const out: { pic: CanvasImageSource; x: number; y: number; w: number; h: number }[] = [];
-  for (let i = 0; i < n; i++) {
-    const p = SEGS[i]![2];
-    const lit = (mask & (1 << i)) !== 0;
-    const f0 = i * slot + slot * (1 - fill) / 2, f1 = f0 + slot * fill;
-    const x0 = bx + (tx - bx) * f0, y0 = by + (ty - by) * f0, x1 = bx + (tx - bx) * f1, y1 = by + (ty - by) * f1;
+function ringPictures(column: ColumnAt, mask: number): { picture: CanvasImageSource; horizontal: number; vertical: number; width: number; height: number }[] {
+  const { dpr: pixelRatio, bx: footHorizontal, by: footVertical, tx: topHorizontal, ty: topVertical, rx: radiusAcross, ry: ringDepth } = column, count = SEGMENTS.length;
+  const slot = 1 / count, fill = 0.62;
+  const out: { picture: CanvasImageSource; horizontal: number; vertical: number; width: number; height: number }[] = [];
+  for (let index = 0; index < count; index++) {
+    const segment = SEGMENTS[index]![2];
+    const lit = (mask & (1 << index)) !== 0;
+    const fromFraction = index * slot + slot * (1 - fill) / 2, toFraction = fromFraction + slot * fill;
+    const ringFootHorizontal = footHorizontal + (topHorizontal - footHorizontal) * fromFraction, ringFootVertical = footVertical + (topVertical - footVertical) * fromFraction, ringTopHorizontal = footHorizontal + (topHorizontal - footHorizontal) * toFraction, ringTopVertical = footVertical + (topVertical - footVertical) * toFraction;
     // A little narrower up the column, so it looks like a stack of rings.
-    const r = rx * (1 - 0.18 * f0), e = ry * (1 - 0.18 * f0);
+    const radius = radiusAcross * (1 - 0.18 * fromFraction), depth = ringDepth * (1 - 0.18 * fromFraction);
     // Each ring is a picture (glow-pics.ts, #115): made one time for its shape, its colour and lit or not, and copied
     // in each frame. A lit ring holds its glow (the old shadowBlur of 14 pixels), its colour and its shading; an unlit ring
     // its faint fill and its rim. Its shape is kept to half a pixel, and the picture sits on a whole pixel.
-    const h2 = (v: number) => Math.round(v * 2) / 2;
-    const ax = Math.floor(x0), ay = Math.floor(y0), fx = h2(x0 - ax), fy = h2(y0 - ay);
-    const R = Math.max(0.5, h2(r)), E = Math.max(0.5, h2(e)), DX = h2(x1 - x0), DY = h2(y1 - y0);
-    const mx = Math.floor(Math.min(0, DX) - R + fx), my = Math.floor(Math.min(0, DY) - E + fy);
-    const W = Math.ceil(Math.max(0, DX) + R + fx) - mx + 1, H = Math.ceil(Math.max(0, DY) + E + fy) - my + 1;
-    const ox = fx - mx, oy = fy - my, shape = (q: Ctx) => ringPath(q, ox, oy, ox + DX, oy + DY, R, E);
-    let pic: CanvasImageSource, pad: number;
+    const toHalfPixel = (value: number) => Math.round(value * 2) / 2;
+    const pixelHorizontal = Math.floor(ringFootHorizontal), pixelVertical = Math.floor(ringFootVertical), fractionHorizontal = toHalfPixel(ringFootHorizontal - pixelHorizontal), fractionVertical = toHalfPixel(ringFootVertical - pixelVertical);
+    const roundedRadius = Math.max(0.5, toHalfPixel(radius)), roundedDepth = Math.max(0.5, toHalfPixel(depth)), riseHorizontal = toHalfPixel(ringTopHorizontal - ringFootHorizontal), riseVertical = toHalfPixel(ringTopVertical - ringFootVertical);
+    const minimumHorizontal = Math.floor(Math.min(0, riseHorizontal) - roundedRadius + fractionHorizontal), minimumVertical = Math.floor(Math.min(0, riseVertical) - roundedDepth + fractionVertical);
+    const pictureWidth = Math.ceil(Math.max(0, riseHorizontal) + roundedRadius + fractionHorizontal) - minimumHorizontal + 1, pictureHeight = Math.ceil(Math.max(0, riseVertical) + roundedDepth + fractionVertical) - minimumVertical + 1;
+    const originHorizontal = fractionHorizontal - minimumHorizontal, originVertical = fractionVertical - minimumVertical, shape = (pictureContext: Ctx) => ringPath(pictureContext, originHorizontal, originVertical, originHorizontal + riseHorizontal, originVertical + riseVertical, roundedRadius, roundedDepth);
+    let picture: CanvasImageSource, pad: number;
     if (lit) {
-      const col = segColor(p, 40), b = Math.round(14 * dpr);
-      pad = reach(b);
-      pic = glowPic(`ring|${R}|${E}|${DX}|${DY}|${fx}|${fy}|${b}|${col}`, W, H, pad, col, b, (q) => {
-        shape(q); q.fillStyle = col; q.fill();
-        q.shadowBlur = 0; q.shadowColor = 'transparent';
-        const side = q.createLinearGradient(ox - R, 0, ox + R, 0);
+      const colour = segColor(segment, 40), blurPixels = Math.round(14 * pixelRatio);
+      pad = reach(blurPixels);
+      picture = glowPic(`ring|${roundedRadius}|${roundedDepth}|${riseHorizontal}|${riseVertical}|${fractionHorizontal}|${fractionVertical}|${blurPixels}|${colour}`, pictureWidth, pictureHeight, pad, colour, blurPixels, (pictureContext) => {
+        shape(pictureContext); pictureContext.fillStyle = colour; pictureContext.fill();
+        pictureContext.shadowBlur = 0; pictureContext.shadowColor = 'transparent';
+        const side = pictureContext.createLinearGradient(originHorizontal - roundedRadius, 0, originHorizontal + roundedRadius, 0);
         side.addColorStop(0, 'rgba(0,0,0,0.35)'); side.addColorStop(0.35, 'rgba(255,255,255,0.28)'); side.addColorStop(1, 'rgba(0,0,0,0.45)');
-        shape(q); q.fillStyle = side; q.fill();
+        shape(pictureContext); pictureContext.fillStyle = side; pictureContext.fill();
       });
     } else {
       // In the colour of the console (user, 2026-12-10: "the piller of grey should be coloured to the console").
-      const fillC = a.tint ? rgba(a.tint, a.dim ? 0.14 : 0.3) : a.dim ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)';
-      const rim = a.tint ?? a.off, alpha = a.dim ? 0.3 : a.tint ? 0.75 : 0.5, lw = 0.8 * dpr;
-      pad = Math.ceil(lw) + 1;
-      pic = glowPic(`ring0|${R}|${E}|${DX}|${DY}|${fx}|${fy}|${fillC}|${rim}|${alpha}|${lw}`, W, H, pad, 'transparent', 0, (q) => {
-        shape(q); q.fillStyle = fillC; q.fill();
-        q.strokeStyle = rim; q.globalAlpha = alpha; q.lineWidth = lw; q.stroke();
+      const fillColour = column.tint ? rgba(column.tint, column.dim ? 0.14 : 0.3) : column.dim ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)';
+      const rim = column.tint ?? column.off, alpha = column.dim ? 0.3 : column.tint ? 0.75 : 0.5, lineWidth = 0.8 * pixelRatio;
+      pad = Math.ceil(lineWidth) + 1;
+      picture = glowPic(`ring0|${roundedRadius}|${roundedDepth}|${riseHorizontal}|${riseVertical}|${fractionHorizontal}|${fractionVertical}|${fillColour}|${rim}|${alpha}|${lineWidth}`, pictureWidth, pictureHeight, pad, 'transparent', 0, (pictureContext) => {
+        shape(pictureContext); pictureContext.fillStyle = fillColour; pictureContext.fill();
+        pictureContext.strokeStyle = rim; pictureContext.globalAlpha = alpha; pictureContext.lineWidth = lineWidth; pictureContext.stroke();
       });
     }
-    out.push({ pic, x: ax + mx - pad, y: ay + my - pad, w: (pic as { width: number }).width, h: (pic as { height: number }).height });
+    out.push({ picture, horizontal: pixelHorizontal + minimumHorizontal - pad, vertical: pixelVertical + minimumVertical - pad, width: (picture as { width: number }).width, height: (picture as { height: number }).height });
   }
   return out;
 }
@@ -123,21 +123,21 @@ function ringPics(a: ColumnAt, mask: number): { pic: CanvasImageSource; x: numbe
  * Gives the lit rings of a column at VU level `vu` with the held peak `pk`: bit i is ring i (bottom first).
  * Why: drawColumn keys its picture with it, and a set that skips a frame with no change compares it (#115).
  */
-export function litMask(vu: number, pk: number): number {
+export function litMask(vu: number, peak: number): number {
   let lit = 0;
-  for (let i = 0; i < SEGS.length; i++) {
-    const from = SEGS[i]![1];
-    if (vu >= from || (pk >= from && pk < (SEGS[i + 1]?.[1] ?? 99))) lit |= 1 << i;
+  for (let index = 0; index < SEGMENTS.length; index++) {
+    const from = SEGMENTS[index]![1];
+    if (vu >= from || (peak >= from && peak < (SEGMENTS[index + 1]?.[1] ?? 99))) lit |= 1 << index;
   }
   return lit;
 }
 
 /** A column's rings as one picture, and where its top left goes. */
-interface ColumnPic { cv: CanvasImageSource; x: number; y: number }
+interface ColumnPicture { canvas: CanvasImageSource; horizontal: number; vertical: number }
 /** The column pictures by key (shape, place, lit rings, colours), the last used last. */
-const columns = new Map<string, ColumnPic>();
+const columns = new Map<string, ColumnPicture>();
 /** The most column pictures kept (about 20 kilobytes each). Why: 16 columns × the lit patterns a DEMO shows most often. */
-const MAX_COLUMNS = 600;
+const MOST_COLUMNS = 600;
 
 /**
  * Draws a column as the AMS-81: sixteen rings that float up its height. Each ring is lit in its colour when the level
@@ -147,29 +147,29 @@ const MAX_COLUMNS = 600;
  * rings at one place (XTM.WBSps.ca#115, GPU (Graphics Processing Unit) audit 3.8): a frame copies 16 pictures for 16 columns, not 256 rings, and a
  * column is made again only when its lit rings, its place or its colours change.
  */
-export function drawColumn(a: ColumnAt): void {
-  const { g, dpr, bx, by, tx, ty, rx, ry } = a;
-  const lit = litMask(a.vu, a.pk);
-  const key = `${bx}|${by}|${tx}|${ty}|${rx}|${ry}|${dpr}|${lit}|${a.off}|${a.tint ?? ''}|${a.dim ? 1 : 0}`;
-  let col = columns.get(key);
-  if (col) { columns.delete(key); columns.set(key, col); }
+export function drawColumn(column: ColumnAt): void {
+  const { g: context, dpr: pixelRatio, bx: footHorizontal, by: footVertical, tx: topHorizontal, ty: topVertical, rx: radiusAcross, ry: ringDepth } = column;
+  const lit = litMask(column.vu, column.pk);
+  const key = `${footHorizontal}|${footVertical}|${topHorizontal}|${topVertical}|${radiusAcross}|${ringDepth}|${pixelRatio}|${lit}|${column.off}|${column.tint ?? ''}|${column.dim ? 1 : 0}`;
+  let picture = columns.get(key);
+  if (picture) { columns.delete(key); columns.set(key, picture); }
   else {
-    const rings = ringPics(a, lit);
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const r of rings) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
-    const [cv, q] = surface(Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+    const rings = ringPictures(column, lit);
+    let leftEdge = Infinity, topEdge = Infinity, rightEdge = -Infinity, bottomEdge = -Infinity;
+    for (const ring of rings) { leftEdge = Math.min(leftEdge, ring.horizontal); topEdge = Math.min(topEdge, ring.vertical); rightEdge = Math.max(rightEdge, ring.horizontal + ring.width); bottomEdge = Math.max(bottomEdge, ring.vertical + ring.height); }
+    const [canvas, pictureContext] = surface(Math.max(1, rightEdge - leftEdge), Math.max(1, bottomEdge - topEdge));
     // No 2D context for the picture: the rings are drawn on the set one by one, as before.
-    if (!q) { for (const r of rings) g.drawImage(r.pic, r.x, r.y); }
+    if (!pictureContext) { for (const ring of rings) context.drawImage(ring.picture, ring.horizontal, ring.vertical); }
     else {
       // The rings go on whole pixels, so the picture is the same as the rings drawn on the set one by one.
-      for (const r of rings) q.drawImage(r.pic, r.x - x0, r.y - y0);
-      col = { cv: frozen(cv), x: x0, y: y0 };
-      columns.set(key, col);
-      if (columns.size > MAX_COLUMNS) drop(columns, columns.keys().next().value!);
+      for (const ring of rings) pictureContext.drawImage(ring.picture, ring.horizontal - leftEdge, ring.vertical - topEdge);
+      picture = { canvas: frozen(canvas), horizontal: leftEdge, vertical: topEdge };
+      columns.set(key, picture);
+      if (columns.size > MOST_COLUMNS) drop(columns, columns.keys().next().value!);
     }
   }
-  if (col) g.drawImage(col.cv, col.x, col.y);
+  if (picture) context.drawImage(picture.canvas, picture.horizontal, picture.vertical);
   // The cap: where the user lifts the column.
-  g.beginPath(); g.ellipse(tx, ty, rx, ry, 0, 0, Math.PI * 2);
-  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fill(); g.strokeStyle = a.cap; g.lineWidth = 1.2 * dpr; g.stroke();
+  context.beginPath(); context.ellipse(topHorizontal, topVertical, radiusAcross, ringDepth, 0, 0, Math.PI * 2);
+  context.fillStyle = 'rgba(0,0,0,0.35)'; context.fill(); context.strokeStyle = column.cap; context.lineWidth = 1.2 * pixelRatio; context.stroke();
 }
