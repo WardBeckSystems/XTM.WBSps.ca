@@ -22,14 +22,14 @@
 
 import { DYMO_VIEW, dymoId, ensureDymoSprite } from './dymo-glyphs';
 import { onState } from '../state/statebase';
-import { initTapeStyle } from './tape-style';
+import { initialiseTapeStyle } from './tape-style';
 import { initTapeFit } from './tape-fit';
 
 export { TAPE_STYLES, tapeStyle, setTapeStyle, type TapeStyle } from './tape-style';
 
 /**
  * The named colours of the tapes: masking tape first, then the full resistor colour code in its order: BLACK 0 …
- * WHITE 9, GOLD ±5 %, SILVER ±10 %. The hex values of the old tapes stay the same.
+ * WHITE 9, GOLD ±5 %, SILVER ±10 %. The hexadecimal values of the old tapes stay the same.
  *
  * Why: the user asked for it (user, 2026-12-12: "need all the resistor code and then some"). pg-fader.ts gives the
  * fader cap the same colour.
@@ -59,11 +59,11 @@ export const TAPE_PALETTE: string[] = [
   '#5b0f00', '#660000', '#783f04', '#7f6000', '#274e13', '#0c343d', '#1c4587', '#073763', '#20124d', '#4c1130',
 ];
 /** Returns true for a dark tape. Why: a dark tape gets light marker and pencil. */
-const isDark = (hex: string | undefined): boolean => {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? '');
-  if (!m) return false;
-  const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x!, 16) / 255) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.42;
+const isDark = (colour: string | undefined): boolean => {
+  const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour ?? '');
+  if (!match) return false;
+  const [red, green, blue] = [match[1], match[2], match[3]].map((pair) => parseInt(pair!, 16) / 255) as [number, number, number];
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue < 0.42;
 };
 
 /** The contents of a set of tapes: the text, the colour and the pencil marks of each tape, by its id. Why: each rack keeps its own set. */
@@ -75,8 +75,8 @@ export interface TapeStore {
 }
 
 /** Reads one record from localStorage. A bad or missing value gives {}. */
-const load = (k: string): Record<string, string> => {
-  try { return JSON.parse(localStorage.getItem(k) ?? '{}') ?? {}; } catch { return {}; }
+const load = (key: string): Record<string, string> => {
+  try { return JSON.parse(localStorage.getItem(key) ?? '{}') ?? {}; } catch { return {}; }
 };
 
 /**
@@ -85,11 +85,11 @@ const load = (k: string): Record<string, string> => {
  * Why: the tape stores and other modules (venue/client.ts, WebRouter, PLACE.STAGE) keep a reference to the object,
  * so the object must stay the same.
  */
-export const refill = (o: Record<string, unknown>, key: string) => {
-  let v: Record<string, unknown> = {};
-  try { v = JSON.parse(localStorage.getItem(key) || '{}'); } catch { /* none */ }
-  for (const k of Object.keys(o)) delete o[k];
-  Object.assign(o, v);
+export const refill = (target: Record<string, unknown>, key: string) => {
+  let saved: Record<string, unknown> = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch { /* none */ }
+  for (const key of Object.keys(target)) delete target[key];
+  Object.assign(target, saved);
 };
 
 /**
@@ -98,49 +98,49 @@ export const refill = (o: Record<string, unknown>, key: string) => {
  * Why: each rack that shows tapes makes one store. The statebase keeps the store the same in each window.
  */
 export function tapeStore(prefix: string): TapeStore {
-  const s: TapeStore = {
+  const store: TapeStore = {
     text: load(`${prefix}.tapes`), col: load(`${prefix}.tapecols`), ink: load(`${prefix}.tapeink`),
     save() {
       try {
-        localStorage.setItem(`${prefix}.tapes`, JSON.stringify(s.text));
-        localStorage.setItem(`${prefix}.tapecols`, JSON.stringify(s.col));
-        localStorage.setItem(`${prefix}.tapeink`, JSON.stringify(s.ink));
+        localStorage.setItem(`${prefix}.tapes`, JSON.stringify(store.text));
+        localStorage.setItem(`${prefix}.tapecols`, JSON.stringify(store.col));
+        localStorage.setItem(`${prefix}.tapeink`, JSON.stringify(store.ink));
       } catch { /* A private window: this page only. */ }
     },
   };
   // One copy, in the statebase (src/state/statebase.ts). Read in what another window or machine writes.
-  onState((k) => k.startsWith(`${prefix}.tape`), () => { refill(s.text, `${prefix}.tapes`); refill(s.col, `${prefix}.tapecols`); refill(s.ink, `${prefix}.tapeink`); });
-  return s;
+  onState((key) => key.startsWith(`${prefix}.tape`), () => { refill(store.text, `${prefix}.tapes`); refill(store.col, `${prefix}.tapecols`); refill(store.ink, `${prefix}.tapeink`); });
+  return store;
 }
 
-/** Escapes text for HTML. Why: the user's text goes into the markup. */
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Escapes text for HTML (HyperText Markup Language). Why: the user's text goes into the markup. */
+const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 // Start the page-wide tape setting and the fit of the letters, in this order (tape-style.ts, tape-fit.ts).
-initTapeStyle((text, seed) => maskingTape(null, '', text, { seed }));
+initialiseTapeStyle((text, seed) => maskingTape(null, '', text, { seed }));
 initTapeFit();
 
 /** Gives the name of a tape colour ('red'). Why: MYDO (vinyl) and SISTER (laminate) make their own colour from the name. */
-const colourName = (hex: string | undefined): string => {
-  const c = hex ? TAPE_COLOURS.find(([, h]) => h.toLowerCase() === hex.toLowerCase()) : undefined;
-  return c ? c[0].toLowerCase() : hex ? 'any' : 'masking';
+const colourName = (colour: string | undefined): string => {
+  const named = colour ? TAPE_COLOURS.find(([, namedColour]) => namedColour.toLowerCase() === colour.toLowerCase()) : undefined;
+  return named ? named[0].toLowerCase() : colour ? 'any' : 'masking';
 };
 
 /**
  * Gives the letters, one span for each letter, the letters of each word in one span (.mtape-w).
  *
  * Why: the MYDO wheel puts each letter a little off the line (masking-tape.css nth-child) and draws it as an embossed
- * SVG (dymo-glyphs.ts). The text stays below the SVG, hidden, so that the user can read it and copy it. In MYDO each
+ * SVG (dymo-glyphs.ts). The text stays below the SVG (Scalable Vector Graphics), hidden, so that the user can read it and copy it. In MYDO each
  * letter is a box as tall as the line, so that its glyph is on the middle of the line; the word span keeps those boxes
  * on one line (user, 2026-12-13: "the label should not be so random in height").
  */
-const letters = (t: string): string => {
+const letters = (text: string): string => {
   ensureDymoSprite();
-  const ch = (c: string) => {
-    const g = dymoId(c);
-    return g ? `<span class="mtape-ch mtape-dy">${esc(c)}<svg class="mtape-dyg" viewBox="${DYMO_VIEW}" aria-hidden="true"><use href="#${g}"/></svg></span>` : `<span class="mtape-ch">${esc(c)}</span>`;
+  const characterHtml = (character: string) => {
+    const glyph = dymoId(character);
+    return glyph ? `<span class="mtape-ch mtape-dy">${escapeHtml(character)}<svg class="mtape-dyg" viewBox="${DYMO_VIEW}" aria-hidden="true"><use href="#${glyph}"/></svg></span>` : `<span class="mtape-ch">${escapeHtml(character)}</span>`;
   };
-  return t.split(' ').map((w) => (w ? `<span class="mtape-w">${[...w].map(ch).join('')}</span>` : '')).join(' ');
+  return text.split(' ').map((word) => (word ? `<span class="mtape-w">${[...word].map(characterHtml).join('')}</span>` : '')).join(' ');
 };
 
 /**
@@ -149,29 +149,29 @@ const letters = (t: string): string => {
  * Why: each piece must look different, but the same seed always gives the same piece.
  */
 export function tornStyle(seed: string): string {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  const rnd = () => {
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  let hash = 2166136261;
+  for (let characterIndex = 0; characterIndex < seed.length; characterIndex++) hash = Math.imul(hash ^ seed.charCodeAt(characterIndex), 16777619);
+  const random = () => {
+    hash = Math.imul(hash ^ (hash >>> 15), 2246822507);
+    hash = Math.imul(hash ^ (hash >>> 13), 3266489909);
+    return ((hash ^= hash >>> 16) >>> 0) / 4294967296;
   };
   const end = (right: boolean) => {
-    const n = 5 + Math.floor(rnd() * 4);
-    const pts: string[] = [];
-    for (let i = 0; i <= n; i++) {
-      const y = right ? (i / n) * 100 : 100 - (i / n) * 100;
-      const x = rnd() * 6 + (i % 2 ? 1.5 : 0);
-      pts.push(`${(right ? 100 - x : x).toFixed(1)}% ${y.toFixed(1)}%`);
+    const pointCount = 5 + Math.floor(random() * 4);
+    const points: string[] = [];
+    for (let pointIndex = 0; pointIndex <= pointCount; pointIndex++) {
+      const down = right ? (pointIndex / pointCount) * 100 : 100 - (pointIndex / pointCount) * 100;
+      const across = random() * 6 + (pointIndex % 2 ? 1.5 : 0);
+      points.push(`${(right ? 100 - across : across).toFixed(1)}% ${down.toFixed(1)}%`);
     }
-    return pts;
+    return points;
   };
-  const poly = [...end(true), ...end(false)].join(',');
-  const tilt = ((rnd() - 0.5) * 2.4).toFixed(2);
+  const polygon = [...end(true), ...end(false)].join(',');
+  const tilt = ((random() - 0.5) * 2.4).toFixed(2);
   // A skew of up to 2 % in each direction, different for each piece (user, 2026-12-10: "a skew of 2% a bit or randomeness is key here").
-  const skew = ((rnd() - 0.5) * 2 * 1.15).toFixed(2);
+  const skew = ((random() - 0.5) * 2 * 1.15).toFixed(2);
   // Also give --tilt. MYDO uses a small part of the tilt, and SISTER uses no tilt. Both keep --skew.
-  return `--tilt:${tilt}deg;--skew:${skew}deg;clip-path:polygon(${poly});transform:rotate(${tilt}deg) skewX(${skew}deg)`;
+  return `--tilt:${tilt}deg;--skew:${skew}deg;clip-path:polygon(${polygon});transform:rotate(${tilt}deg) skewX(${skew}deg)`;
 }
 
 /** The viewBox of the pencil marks: 100 × 30, stretched to the tape. */
@@ -183,18 +183,18 @@ const INK_VIEW = 'viewBox="0 0 100 30" preserveAspectRatio="none"';
  *
  * Why: each rack that shows labels draws them with this function.
  */
-export function maskingTape(store: TapeStore | null, id: string, fallback: string, o: { cls?: string; attrs?: string; seed?: string; col?: string } = {}): string {
+export function maskingTape(store: TapeStore | null, id: string, fallback: string, options: { cls?: string; attrs?: string; seed?: string; col?: string } = {}): string {
   // A blank piece shows dashes (user, 2026-12-10: "if the label is blank of the masking tape is blank put ------").
   const text = (id && store?.text[id]) || fallback || '------';
   // `o.col`: the colour of a tape that this one inherits (a turret's tape carried down its rack), unless it has its own.
-  const col = (id ? store?.col[id] : undefined) || o.col;
+  const colour = (id ? store?.col[id] : undefined) || options.col;
   const ink = id ? store?.ink[id] : undefined;
-  const style = `${tornStyle(o.seed ?? (id || fallback))}${col ? `;--tape:${col}` : ''}`;
+  const style = `${tornStyle(options.seed ?? (id || fallback))}${colour ? `;--tape:${colour}` : ''}`;
   const own = id && store?.text[id] ? ' mtape-own' : '';
-  const edit = id ? ` data-mtape="${esc(id)}" data-num="${esc(fallback)}" role="button" tabindex="0" title="Click: write on it, colour it or draw on it"` : '';
-  const tc = colourName(col);
-  return `<span class="mtape${own}${o.cls ? ` ${o.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(col) ? ' data-dark=""' : ''}${o.attrs ?? ''} style="${style}"><span class="mtape-text">${letters(text)}</span>${
-    ink ? `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d="${esc(ink)}"/></svg>` : ''}</span>`;
+  const edit = id ? ` data-mtape="${escapeHtml(id)}" data-num="${escapeHtml(fallback)}" role="button" tabindex="0" title="Click: write on it, colour it or draw on it"` : '';
+  const tc = colourName(colour);
+  return `<span class="mtape${own}${options.cls ? ` ${options.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(colour) ? ' data-dark=""' : ''}${options.attrs ?? ''} style="${style}"><span class="mtape-text">${letters(text)}</span>${
+    ink ? `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d="${escapeHtml(ink)}"/></svg>` : ''}</span>`;
 }
 
 /**
@@ -203,23 +203,23 @@ export function maskingTape(store: TapeStore | null, id: string, fallback: strin
  *
  * Why: a click on a tape calls it, from the rack that owns the tape.
  */
-export function editTape(el: HTMLElement, store: TapeStore, done: () => void, max = 12, unstack?: () => void): void {
-  if (el.querySelector('.mtape-in')) return;
-  const id = el.dataset.mtape!;
+export function editTape(label: HTMLElement, store: TapeStore, done: () => void, maximumLength = 12, unstack?: () => void): void {
+  if (label.querySelector('.mtape-in')) return;
+  const id = label.dataset.mtape!;
   const before = { text: store.text[id], col: store.col[id], ink: store.ink[id] };
-  const inp = document.createElement('input');
-  inp.className = 'mtape-in';
-  inp.value = store.text[id] ?? '';
-  inp.placeholder = el.dataset.num ?? '';
-  inp.maxLength = max;
-  inp.setAttribute('aria-label', 'Label');
-  el.querySelector('.mtape-text')?.replaceWith(inp);
+  const input = document.createElement('input');
+  input.className = 'mtape-in';
+  input.value = store.text[id] ?? '';
+  input.placeholder = label.dataset.num ?? '';
+  input.maxLength = maximumLength;
+  input.setAttribute('aria-label', 'Label');
+  label.querySelector('.mtape-text')?.replaceWith(input);
 
   // The pencil marks: one path in a 100 × 30 box over the tape, stretched to the tape.
-  let svg = el.querySelector<SVGSVGElement>('.mtape-ink');
+  let svg = label.querySelector<SVGSVGElement>('.mtape-ink');
   if (!svg) {
-    el.insertAdjacentHTML('beforeend', `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d=""/></svg>`);
-    svg = el.querySelector<SVGSVGElement>('.mtape-ink')!;
+    label.insertAdjacentHTML('beforeend', `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d=""/></svg>`);
+    svg = label.querySelector<SVGSVGElement>('.mtape-ink')!;
   }
   const path = svg.querySelector('path')!;
   let pencil = false;
@@ -233,29 +233,29 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
   const grid = document.createElement('div');
   grid.className = 'mtape-palette';
   const now = (store.col[id] ?? TAPE_COLOURS[0]![1]).toLowerCase();
-  const swatch = (hex: string, tc: string, title: string, into: HTMLElement) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.title = title;
-    b.className = 'mtape-sw';
-    b.style.background = hex;
-    b.style.setProperty('--tape', hex);
-    b.dataset.tc = tc; // MYDO / SISTER show their own colour for it.
-    if (isDark(hex)) b.dataset.dark = '';
-    if (now === hex.toLowerCase()) b.classList.add('on');
-    b.addEventListener('click', () => {
-      const masking = hex === TAPE_COLOURS[0]![1];
-      if (masking) delete store.col[id]; else store.col[id] = hex;
-      el.style.setProperty('--tape', hex);
-      if (masking) delete el.dataset.tc; else el.dataset.tc = tc;
-      if (isDark(hex)) el.dataset.dark = ''; else delete el.dataset.dark;
-      bar.querySelectorAll('.mtape-sw').forEach((x) => x.classList.toggle('on', x === b));
-      if (!pencil) inp.focus();
+  const swatch = (colour: string, tc: string, title: string, into: HTMLElement) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = title;
+    button.className = 'mtape-sw';
+    button.style.background = colour;
+    button.style.setProperty('--tape', colour);
+    button.dataset.tc = tc; // MYDO / SISTER show their own colour for it.
+    if (isDark(colour)) button.dataset.dark = '';
+    if (now === colour.toLowerCase()) button.classList.add('on');
+    button.addEventListener('click', () => {
+      const masking = colour === TAPE_COLOURS[0]![1];
+      if (masking) delete store.col[id]; else store.col[id] = colour;
+      label.style.setProperty('--tape', colour);
+      if (masking) delete label.dataset.tc; else label.dataset.tc = tc;
+      if (isDark(colour)) label.dataset.dark = ''; else delete label.dataset.dark;
+      bar.querySelectorAll('.mtape-sw').forEach((other) => other.classList.toggle('on', other === button));
+      if (!pencil) input.focus();
     });
-    into.append(b);
+    into.append(button);
   };
-  for (const [name, hex] of TAPE_COLOURS) swatch(hex, name.toLowerCase(), BAND[name] ? `${name} (${BAND[name]})` : name, row);
-  for (const hex of TAPE_PALETTE) swatch(hex, 'any', hex, grid);
+  for (const [name, colour] of TAPE_COLOURS) swatch(colour, name.toLowerCase(), BAND[name] ? `${name} (${BAND[name]})` : name, row);
+  for (const colour of TAPE_PALETTE) swatch(colour, 'any', colour, grid);
   bar.append(row);
   const pen = document.createElement('button');
   pen.type = 'button';
@@ -264,8 +264,8 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
   pen.addEventListener('click', () => {
     pencil = !pencil;
     pen.classList.toggle('on', pencil);
-    el.classList.toggle('mtape-drawing', pencil);
-    if (!pencil) inp.focus();
+    label.classList.toggle('mtape-drawing', pencil);
+    if (!pencil) input.focus();
   });
   const rub = document.createElement('button');
   rub.type = 'button';
@@ -273,15 +273,15 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
   rub.textContent = 'CLEAR';
   rub.title = 'CLEAR: its own text, colour and pencil off; it shows what it inherits again (the name of its source)';
   // CLEAR takes everything of its own off (user, 2026-12-19: "clear should clear the downstream ones to inherit the
-  // source name"): a tape down a chain (an EQ, a compressor, a meter after a turret) shows ~<its source> again, in the
+  // source name"): a tape down a chain (an EQUALISER, a compressor, a meter after a turret) shows ~<its source> again, in the
   // source's colour; a tape of its own shows its number. It keeps at once (end(true) below draws the rack again).
   rub.addEventListener('click', () => {
     path.setAttribute('d', '');
-    inp.value = '';
+    input.value = '';
     delete store.col[id];
-    el.style.removeProperty('--tape');
-    delete el.dataset.tc;
-    delete el.dataset.dark;
+    label.style.removeProperty('--tape');
+    delete label.dataset.tc;
+    delete label.dataset.dark;
     end(true);
   });
   row.append(pen, rub);
@@ -297,31 +297,31 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
     row.append(peel);
   }
   bar.append(grid);
-  bar.addEventListener('pointerdown', (p) => p.preventDefault()); // The label keeps its caret.
+  bar.addEventListener('pointerdown', (pointerEvent) => pointerEvent.preventDefault()); // The label keeps its caret.
   document.body.append(bar);
   const place = () => {
-    const r = el.getBoundingClientRect(), w = bar.offsetWidth, h = bar.offsetHeight;
+    const labelBox = label.getBoundingClientRect(), barWidth = bar.offsetWidth, barHeight = bar.offsetHeight;
     // Keep the bar on screen: centred below the tape, moved in from an edge, or above the tape if there is no space below.
-    bar.style.left = `${Math.min(Math.max(r.left + r.width / 2, w / 2 + 4), innerWidth - w / 2 - 4)}px`;
-    bar.style.top = `${r.bottom + 4 + h > innerHeight - 4 ? Math.max(4, r.top - 4 - h) : r.bottom + 4}px`;
+    bar.style.left = `${Math.min(Math.max(labelBox.left + labelBox.width / 2, barWidth / 2 + 4), innerWidth - barWidth / 2 - 4)}px`;
+    bar.style.top = `${labelBox.bottom + 4 + barHeight > innerHeight - 4 ? Math.max(4, labelBox.top - 4 - barHeight) : labelBox.bottom + 4}px`;
   };
   place();
 
   // Drawing: one stroke for each press, with its points in the 100 × 30 box of the tape.
   let stroke = false;
-  const at = (e: PointerEvent) => {
-    const r = svg!.getBoundingClientRect();
-    return `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)} ${(((e.clientY - r.top) / r.height) * 30).toFixed(1)}`;
+  const at = (pointerEvent: PointerEvent) => {
+    const box = svg!.getBoundingClientRect();
+    return `${(((pointerEvent.clientX - box.left) / box.width) * 100).toFixed(1)} ${(((pointerEvent.clientY - box.top) / box.height) * 30).toFixed(1)}`;
   };
-  svg.addEventListener('pointerdown', (e) => {
+  svg.addEventListener('pointerdown', (pointerEvent) => {
     if (!pencil) return;
-    e.preventDefault();
-    e.stopPropagation();
+    pointerEvent.preventDefault();
+    pointerEvent.stopPropagation();
     stroke = true;
-    svg!.setPointerCapture(e.pointerId);
-    path.setAttribute('d', `${path.getAttribute('d') ?? ''}M${at(e)} `);
+    svg!.setPointerCapture(pointerEvent.pointerId);
+    path.setAttribute('d', `${path.getAttribute('d') ?? ''}M${at(pointerEvent)} `);
   });
-  svg.addEventListener('pointermove', (e) => { if (stroke) path.setAttribute('d', `${path.getAttribute('d')}L${at(e)} `); });
+  svg.addEventListener('pointermove', (pointerEvent) => { if (stroke) path.setAttribute('d', `${path.getAttribute('d')}L${at(pointerEvent)} `); });
   svg.addEventListener('pointerup', () => { stroke = false; });
 
   let finished = false;
@@ -332,37 +332,37 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
     window.removeEventListener('resize', place);
     bar.remove();
     if (keep) {
-      const t = inp.value.trim();
-      if (t) store.text[id] = t; else delete store.text[id];
-      const d = (path.getAttribute('d') ?? '').trim();
-      if (d) store.ink[id] = d; else delete store.ink[id];
+      const text = input.value.trim();
+      if (text) store.text[id] = text; else delete store.text[id];
+      const drawing = (path.getAttribute('d') ?? '').trim();
+      if (drawing) store.ink[id] = drawing; else delete store.ink[id];
     } else {
-      for (const [k, v] of Object.entries(before) as ['text' | 'col' | 'ink', string | undefined][]) {
-        if (v === undefined) delete store[k][id]; else store[k][id] = v;
+      for (const [field, value] of Object.entries(before) as ['text' | 'col' | 'ink', string | undefined][]) {
+        if (value === undefined) delete store[field][id]; else store[field][id] = value;
       }
     }
     store.save();
     // Remove the field before the rack draws again (a rack does not draw over a tape while the user writes: tapeBusy).
     const span = document.createElement('span');
     span.className = 'mtape-text';
-    span.innerHTML = letters(store.text[id] ?? el.dataset.num ?? '');
-    inp.replaceWith(span);
-    el.classList.remove('mtape-drawing');
+    span.innerHTML = letters(store.text[id] ?? label.dataset.num ?? '');
+    input.replaceWith(span);
+    label.classList.remove('mtape-drawing');
     done();
   };
-  const away = (e: Event) => {
-    const t = e.target as Node;
-    if (!el.contains(t) && !bar.contains(t)) end(true);
+  const away = (pageEvent: Event) => {
+    const target = pageEvent.target as Node;
+    if (!label.contains(target) && !bar.contains(target)) end(true);
   };
   document.addEventListener('pointerdown', away, true);
   window.addEventListener('resize', place);
-  inp.addEventListener('keydown', (k) => {
-    k.stopPropagation();
-    if (k.key === 'Enter') end(true);
-    else if (k.key === 'Escape') end(false);
+  input.addEventListener('keydown', (keyEvent) => {
+    keyEvent.stopPropagation();
+    if (keyEvent.key === 'Enter') end(true);
+    else if (keyEvent.key === 'Escape') end(false);
   });
-  inp.addEventListener('click', (c) => c.stopPropagation());
-  inp.focus();
+  input.addEventListener('click', (clickEvent) => clickEvent.stopPropagation());
+  input.focus();
 }
 
 /** Returns true while the user writes on a tape in `root`. Why: the rack waits to draw again, so it does not remove the field. */
@@ -371,7 +371,7 @@ export const tapeBusy = (root: ParentNode): boolean => !!root.querySelector('.mt
 /* ── The chin of a meter (user, 2026-12-08: "If the user clicks here they can Add a piece of Masking tape to the
    meter", "ditto this"). The black of the meter case below its window holds a piece of tape. A click on the bare
    black puts a piece on and opens the editor. A piece with no text, colour or pencil comes off again. `fallback`:
-   a piece that the meter always has (REF n on the POD-33). The host puts the chin box over the black. ── */
+   a piece that the meter always has (`REF n` on the POD-33). The host puts the chin box over the black. ── */
 
 /** Gives the tape on a chin, or '' when the chin is bare. Why: chinHtml and chinClick draw the chin with it. */
 export function chinTapeHtml(store: TapeStore, id: string, fallback = '', always = false): string {
@@ -379,13 +379,13 @@ export function chinTapeHtml(store: TapeStore, id: string, fallback = '', always
 }
 
 /**
- * Gives a chin box. `cls` puts it over the black (the CSS of the meter). `always`: a piece is always on it, blank
- * until the user writes (the VU of the POD02: user, 2026-12-09: "masking tape on the VU").
+ * Gives a chin box. `cls` puts it over the black (the CSS (Cascading Style Sheets) of the meter). `always`: a piece is always on it, blank
+ * until the user writes (the VU (Volume Unit) of the POD02: user, 2026-12-09: "masking tape on the VU").
  *
  * Why: meter faces put tape on their chins with it.
  */
-export function chinHtml(store: TapeStore, id: string, fallback = '', cls = '', always = false): string {
-  return `<div class="mtape-chinbox${cls ? ` ${cls}` : ''}" data-chin="${esc(id)}" data-chin-num="${esc(fallback)}"${always ? ' data-chin-always=""' : ''} title="Click: a piece of masking tape on the meter">${chinTapeHtml(store, id, fallback, always)}</div>`;
+export function chinHtml(store: TapeStore, id: string, fallback = '', className = '', always = false): string {
+  return `<div class="mtape-chinbox${className ? ` ${className}` : ''}" data-chin="${escapeHtml(id)}" data-chin-num="${escapeHtml(fallback)}"${always ? ' data-chin-always=""' : ''} title="Click: a piece of masking tape on the meter">${chinTapeHtml(store, id, fallback, always)}</div>`;
 }
 
 /**
@@ -394,13 +394,13 @@ export function chinHtml(store: TapeStore, id: string, fallback = '', cls = '', 
  *
  * Why: the rack sends each click to it first, so a click on a chin does not reach the meter.
  */
-export function chinClick(e: Event, store: TapeStore, max = 12): boolean {
-  const chin = (e.target as HTMLElement).closest<HTMLElement>('[data-chin]');
-  if (!chin || (e.target as HTMLElement).closest('.mtape-in, .mtape-tools')) return false;
-  e.preventDefault();
-  e.stopPropagation();
-  const id = chin.dataset.chin!, fb = chin.dataset.chinNum ?? '';
-  if (!chin.querySelector('.mtape')) chin.innerHTML = maskingTape(store, id, fb, { cls: 'mtape-chin' });
-  editTape(chin.querySelector<HTMLElement>('.mtape')!, store, () => { chin.innerHTML = chinTapeHtml(store, id, fb, chin.hasAttribute('data-chin-always')); }, max);
+export function chinClick(clickEvent: Event, store: TapeStore, maximumLength = 12): boolean {
+  const chin = (clickEvent.target as HTMLElement).closest<HTMLElement>('[data-chin]');
+  if (!chin || (clickEvent.target as HTMLElement).closest('.mtape-in, .mtape-tools')) return false;
+  clickEvent.preventDefault();
+  clickEvent.stopPropagation();
+  const id = chin.dataset.chin!, fallback = chin.dataset.chinNum ?? '';
+  if (!chin.querySelector('.mtape')) chin.innerHTML = maskingTape(store, id, fallback, { cls: 'mtape-chin' });
+  editTape(chin.querySelector<HTMLElement>('.mtape')!, store, () => { chin.innerHTML = chinTapeHtml(store, id, fallback, chin.hasAttribute('data-chin-always')); }, maximumLength);
   return true;
 }

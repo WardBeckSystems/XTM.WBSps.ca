@@ -11,9 +11,9 @@ import { inventory } from './inventory';
 
 /** Gives the list, with `now` in it also when no control has that id. */
 function options(now: string): [string, string][] {
-  const l = inventory.panel.map((c): [string, string] => [c.label, c.id]);
-  if (now && !l.some(([, id]) => id === now)) l.unshift([inventory.panel.find((c) => c.id === now)?.label ?? now, now]);
-  return l.length ? l : [['no control yet', '']];
+  const options = inventory.panel.map((control): [string, string] => [control.label, control.id]);
+  if (now && !options.some(([, id]) => id === now)) options.unshift([inventory.panel.find((control) => control.id === now)?.label ?? now, now]);
+  return options.length ? options : [['no control yet', '']];
 }
 
 /** The field. Why: see the file comment. */
@@ -25,12 +25,12 @@ export class FieldPanel extends Blockly.FieldDropdown {
   /** Makes the field from the block definition. */
   static override fromJson(): FieldPanel { return new FieldPanel(); }
   /** Takes each id, also one that is not in the list. */
-  protected override doClassValidation_(v?: string): string | null { return typeof v === 'string' ? v : null; }
+  protected override doClassValidation_(value?: string): string | null { return typeof value === 'string' ? value : null; }
   /** Keeps the value, then makes the list again with it, so that the field finds its name. */
-  protected override doValueUpdate_(v: string): void {
-    this.value_ = v;
+  protected override doValueUpdate_(value: string): void {
+    this.value_ = value;
     this.getOptions(false);
-    super.doValueUpdate_(v);
+    super.doValueUpdate_(value);
   }
   /** Shows the name again. Why: the control got a new name, or the TAP came back. */
   refresh(): void {

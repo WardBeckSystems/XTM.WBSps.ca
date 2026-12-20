@@ -31,7 +31,7 @@ import { inventory, registryModules, tallyGroups } from './inventory';
 import { FieldPanel } from './field-panel';
 import { shown } from '../../app/params';
 import { tap } from './engine';
-import { defs } from './defs';
+import { definitions } from './defs';
 
 Blockly.setLocale(En as unknown as { [key: string]: string });
 
@@ -46,7 +46,7 @@ export function defineBlocks(): void {
   if (defined) return;
   defined = true;
   Blockly.fieldRegistry.register('field_wbs_panel', FieldPanel);
-  Blockly.common.defineBlocksWithJsonArray(defs);
+  Blockly.common.defineBlocksWithJsonArray(definitions);
 }
 
 /** Makes #rrggbb darker by k (0…1: 0 = black, 1 = the same). */

@@ -15,7 +15,7 @@ export type Part = 'in' | 'circuit' | 'settings' | 'out';
 
 /** What a face adds to the standard board while its board is open. */
 export interface Extra {
-  /** The HTML for each board. The panel asks again after boardChanged(). */
+  /** The HTML (HyperText Markup Language) for each board. The panel asks again after boardChanged(). */
   parts(): Partial<Record<Part, string>>;
   /** Starts the listeners of these parts, one time for each opening, on the element that holds the boards. */
   wire?(root: HTMLElement): void;
@@ -49,7 +49,7 @@ export interface Held {
 export interface BoardSource {
   root: HTMLElement;
   /** Gives the module, or null when it is not one of this face. */
-  of(mod: HTMLElement): Held | null;
+  of(moduleElement: HTMLElement): Held | null;
   /** Finds the module of an address, also when its name is not drawn yet. */
   find?(id: string): HTMLElement | null;
 }
@@ -57,24 +57,24 @@ export interface BoardSource {
 /** The faces that told about themselves. */
 const sources = new Set<BoardSource>();
 /** A face tells about its modules. Why: a view calls it one time, when it is built. */
-export function boardSource(s: BoardSource): void { sources.add(s); }
+export function boardSource(source: BoardSource): void { sources.add(source); }
 /** Gives what a face knows of its module, or null. */
-export function heldOf(mod: HTMLElement): Held | null {
-  for (const s of sources) { const h = s.root.contains(mod) ? s.of(mod) : null; if (h) return h; }
+export function heldOf(moduleElement: HTMLElement): Held | null {
+  for (const source of sources) { const held = source.root.contains(moduleElement) ? source.of(moduleElement) : null; if (held) return held; }
   return null;
 }
 /** Finds the module of an address in `stage` through its face. */
 export function findHeld(stage: HTMLElement, id: string): HTMLElement | null {
-  for (const s of sources) { const m = stage.contains(s.root) || s.root.contains(stage) ? s.find?.(id) : null; if (m) return m; }
+  for (const source of sources) { const found = stage.contains(source.root) || source.root.contains(stage) ? source.find?.(id) : null; if (found) return found; }
   return null;
 }
 
 /** What the open panel listens to, and how a key opens it (module-board.ts and module-page.ts set them). */
-export const board: { changed: (() => void) | null; open: ((mod: HTMLElement) => void) | null } = { changed: null, open: null };
+export const board: { changed: (() => void) | null; open: ((moduleElement: HTMLElement) => void) | null } = { changed: null, open: null };
 /** Something that a face shows on its board changed: the open board draws its parts again. */
 export const boardChanged = (): void => board.changed?.();
 /** Opens (or closes) the board of a module, as a hold on its name does. Why: a key of a face can do the same (TRANSDUCER on the M470F). */
-export const openBoardOf = (mod: HTMLElement): void => board.open?.(mod);
+export const openBoardOf = (moduleElement: HTMLElement): void => board.open?.(moduleElement);
 
 /** The address of an open board: #<view>/<look>/<id>; null takes the id away. Why: a refresh or a link opens it again. */
 export function boardAddress(id: string | null): void {

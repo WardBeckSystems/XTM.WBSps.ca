@@ -5,15 +5,15 @@
  *
  * Why a separate file: the list of sources is one job, apart from the drawing of the rack. Before, the INPUT list of
  * an ND held only the flows of GET /api/mxl (the master, the POD-33 tones, the Bit Spitter, the 8-channel ID). Now it holds
- * the list that every other source picker of the XTM shows: GET /api/racks/flows (src/modules/flow-options.ts), with
- * the same names (namedFlows: a router output by its POD-22 or its masking tape). That is each MXL flow of every
- * domain: the router outputs and insert returns, the console's MASTER / AUX / SUB / A566 / PRE MIX outputs, the
- * INTERCOM lines, panels and IFBs, the places, the generators and test tones, LTC, the CLD and cart players, NDI RX,
- * the AES67 receivers (RX 1 … 16), the WEB BROWSER RECEIVER (wbs-flow-browser-tab) and the WEB BROWSER MIC
+ * the list that every other source picker of the XTM (Ward-Beck XTM console) shows: GET /api/racks/flows (src/modules/flow-options.ts), with
+ * the same names (namedFlows: a router output by its POD-22 or its masking tape). That is each MXL (Media eXchange Layer) flow of every
+ * domain: the router outputs and insert returns, the console's MASTER / AUXILIARY / SUB / A566 / PRE MIX outputs, the
+ * INTERCOM lines, panels and IFBs, the places, the generators and test tones, LTC (Linear Timecode), the CLD and cart players, NDI (Network Device Interface) RECEIVE,
+ * the AES67 receivers (RECEIVE 1 … 16), the WEB BROWSER RECEIVER (wbs-flow-browser-tab) and the WEB BROWSER MICROPHONE
  * (wbs-flow-browser-mic, which carries any sound-card input of the browser). The Tap decodes channels 1 and 2 of the
  * flow (Ward-Beck-Audio-Tap apps/watermark/src/flow.rs).
  *
- * The list opens as the STREAM MANAGER (dot-select.ts): its families are the groups (ROUTER OUT, RX, NDI RX, COMS …),
+ * The list opens as the STREAM MANAGER (dot-select.ts): its families are the groups (ROUTER OUT, RECEIVE, NDI RECEIVE, COMS …),
  * and typing finds a source. It is built only when a decoder's INPUT opens (lazy).
  * Used by: src/modules/nielsen-rack.ts, tools/check-nielsen-sources.mjs.
  */
@@ -29,8 +29,8 @@ const NAME = 16;
 /** Gets the sources from the TAP, with their known names. Gives null when the TAP does not answer. Why: the rack polls it each 5 s while it shows. */
 export async function fetchSources(): Promise<RackFlow[] | null> {
   try {
-    const d = await (await fetch(`${tapBase()}/api/racks/flows`, { cache: 'no-store' })).json();
-    return namedFlows(Array.isArray(d.flows) ? d.flows : []);
+    const flowList = await (await fetch(`${tapBase()}/api/racks/flows`, { cache: 'no-store' })).json();
+    return namedFlows(Array.isArray(flowList.flows) ? flowList.flows : []);
   } catch { return null; }
 }
 
@@ -39,14 +39,14 @@ export async function fetchSources(): Promise<RackFlow[] | null> {
  * pickers, so the STREAM MANAGER groups it in the same way. Why: the rack calls it when an INPUT opens.
  */
 export function sourceChoices(flows: RackFlow[]): DotChoice[] {
-  return [{ value: '', label: 'NONE' }, ...flows.map((f) => ({
-    value: f.id,
-    label: `${f.label} (${f.channels})`,
-    title: `${f.domain} · ${f.channels} ch · decodes ch ${f.channels > 1 ? '1-2' : '1'}`,
+  return [{ value: '', label: 'NONE' }, ...flows.map((flow) => ({
+    value: flow.id,
+    label: `${flow.label} (${flow.channels})`,
+    title: `${flow.domain} · ${flow.channels} ch · decodes ch ${flow.channels > 1 ? '1-2' : '1'}`,
   }))];
 }
 
 /** Gives the name of source `id` for the INPUT screen. Why: the screen shows the name that the list shows. */
 export function sourceName(flows: RackFlow[], id: string): string {
-  return (flows.find((f) => f.id === id)?.label ?? id).toUpperCase().slice(0, NAME);
+  return (flows.find((flow) => flow.id === id)?.label ?? id).toUpperCase().slice(0, NAME);
 }

@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The letters of the MYDO embossed label, each one an SVG symbol.
+ * The letters of the MYDO embossed label, each one an SVG (Scalable Vector Graphics) symbol.
  *
  * Why: the user asked for it (user, 2026-12-10: "SVG this individually for the embossed dymo", "this is the mydo").
  *
@@ -13,18 +13,18 @@
  * - a thin light on the top-left edge.
  *
  * The page has one hidden sprite with one <symbol> for each glyph (`#dy-<code>`). Each letter of a tape is a <use>
- * of its symbol (masking-tape.ts letters()), so a rack of tapes stays light. The tape sets the colours as CSS custom
+ * of its symbol (masking-tape.ts letters()), so a rack of tapes stays light. The tape sets the colours as CSS (Cascading Style Sheets) custom
  * properties (--dy-rim, --dy-core, --dy-shade, --dy-hi: masking-tape.css). These properties go into the <use> copies.
  *
  * Why a separate file: it holds only the glyph data and the sprite. Used by: masking-tape.ts.
  */
 
 /** The path of O. Why: O and Q share it. The grid is x 0 … 8, y 0 (cap) … 12 (baseline). */
-const O = 'M3.5 0H4.5Q8 0 8 3.5V8.5Q8 12 4.5 12H3.5Q0 12 0 8.5V3.5Q0 0 3.5 0Z';
+const OVAL_GLYPH = 'M3.5 0H4.5Q8 0 8 3.5V8.5Q8 12 4.5 12H3.5Q0 12 0 8.5V3.5Q0 0 3.5 0Z';
 /** The path of P. Why: P and R share it. */
-const P = 'M0 12V0H4.8Q8 0 8 3.25Q8 6.5 4.8 6.5H0';
+const STEM_AND_BOWL_GLYPH = 'M0 12V0H4.8Q8 0 8 3.25Q8 6.5 4.8 6.5H0';
 /** Gives a dot at (x, y): a very short stroke. Why: many marks (. : ; ! ? %) have dots. */
-const DOT = (x: number, y: number) => `M${x} ${y}v.25`;
+const DOT = (left: number, top: number) => `M${left} ${top}v.25`;
 /** The strokes of each glyph, by character. Why: the sprite makes one symbol for each entry. */
 export const DYMO_GLYPHS: Record<string, string> = {
   A: 'M0 12L4 0L8 12M1.4 7.8H6.6',
@@ -42,10 +42,10 @@ export const DYMO_GLYPHS: Record<string, string> = {
   M: 'M0 12V0L4 7.4L8 0V12',
   N: 'M0 12V0L8 12V0',
   'Ñ': 'M0 12V0L8 12V0M2.2 -1.3H5.8',
-  O,
-  P,
-  Q: `${O}M5 8.8L8.2 12.6`,
-  R: `${P}M4.4 6.5L8 12`,
+  O: OVAL_GLYPH,
+  P: STEM_AND_BOWL_GLYPH,
+  Q: `${OVAL_GLYPH}M5 8.8L8.2 12.6`,
+  R: `${STEM_AND_BOWL_GLYPH}M4.4 6.5L8 12`,
   S: 'M7.8 2Q7 0 4 0Q0.4 0 0.4 3Q0.4 5.6 4 6Q8 6.4 8 9Q8 12 4 12Q1 12 0 10',
   T: 'M0 0H8M4 0V12',
   U: 'M0 0V8.5Q0 12 3.5 12H4.5Q8 12 8 8.5V0',
@@ -90,31 +90,31 @@ export const DYMO_GLYPHS: Record<string, string> = {
   '&': 'M8 12L1.6 4.4Q0.8 3.4 0.8 2.6Q0.8 0 3.4 0Q6 0 6 2.4Q6 4.4 3 6.2Q0 8 0 9.4Q0 12 3.4 12Q6 12 8 8.4',
 };
 
-/** Gives the hex code point of a character, for the symbol id. */
-const code = (c: string) => c.codePointAt(0)!.toString(16);
+/** Gives the hexadecimal code point of a character, for the symbol id. */
+const code = (character: string) => character.codePointAt(0)!.toString(16);
 /** Gives the upper case of a character, as the wheel has it. Why: the wheel has capitals only. */
-const up = (c: string) => (c === 'ñ' ? 'Ñ' : c === '¡' ? c : c.toUpperCase());
+const up = (character: string) => (character === 'ñ' ? 'Ñ' : character === '¡' ? character : character.toUpperCase());
 /** Gives the symbol id of a letter, or '' when the wheel does not have the letter (it stays text). Why: masking-tape.ts letters() uses it. */
-export const dymoId = (c: string): string => (DYMO_GLYPHS[up(c)] ? `dy-${code(up(c))}` : '');
+export const dymoId = (character: string): string => (DYMO_GLYPHS[up(character)] ? `dy-${code(up(character))}` : '');
 
 /** The horizontal scale of the glyphs. Why: the letters of the wheel are wide and round (the reference scans). */
 const WIDE = 1.12;
 /** Makes a glyph path wider: it scales the x of each absolute M / L / Q point and of each H. V and v are heights, so they stay. */
-const widen = (d: string): string => d.replace(/([MLQH])([^MLQHVZvz]*)/g, (_, c: string, args: string) => {
-  const n = args.trim().split(/[\s,]+|(?=-)/).filter(Boolean).map(Number);
-  return c + n.map((v, i) => +(c === 'H' || i % 2 === 0 ? v * WIDE : v).toFixed(3)).join(' ');
+const widen = (path: string): string => path.replace(/([MLQH])([^MLQHVZvz]*)/g, (_, command: string, numbers: string) => {
+  const values = numbers.trim().split(/[\s,]+|(?=-)/).filter(Boolean).map(Number);
+  return command + values.map((value, valueIndex) => +(command === 'H' || valueIndex % 2 === 0 ? value * WIDE : value).toFixed(3)).join(' ');
 });
 /** The viewBox of each glyph: the cap grid, with space around it for the stroke, the light and the shadow. */
 export const DYMO_VIEW = '-2.2 -2.2 13.4 16.8';
 
-/** Gives the <symbol> of one glyph with its four layers. Why: dymoDefs makes the sprite from these symbols. */
-function symbol(c: string, d: string): string {
+/** Gives the <symbol> of one glyph with its four layers. Why: dymoDefinitions makes the sprite from these symbols. */
+function symbol(character: string, path: string): string {
   // The layers: the shadow (down and right), the white rim, the whiter core with grit, the light on the top left.
-  return `<symbol id="dy-${code(c)}" viewBox="${DYMO_VIEW}"><g fill="none" stroke-linecap="round" stroke-linejoin="round">`
-    + `<path d="${d}" transform="translate(.6 .75)" style="stroke:var(--dy-shade);stroke-width:2.9"/>`
-    + `<path d="${d}" style="stroke:var(--dy-rim);stroke-width:2.6"/>`
-    + `<path d="${d}" filter="url(#dy-grit)" style="stroke:var(--dy-core);stroke-width:1.15"/>`
-    + `<path d="${d}" transform="translate(-.32 -.32)" style="stroke:var(--dy-hi);stroke-width:.45"/></g></symbol>`;
+  return `<symbol id="dy-${code(character)}" viewBox="${DYMO_VIEW}"><g fill="none" stroke-linecap="round" stroke-linejoin="round">`
+    + `<path d="${path}" transform="translate(.6 .75)" style="stroke:var(--dy-shade);stroke-width:2.9"/>`
+    + `<path d="${path}" style="stroke:var(--dy-rim);stroke-width:2.6"/>`
+    + `<path d="${path}" filter="url(#dy-grit)" style="stroke:var(--dy-core);stroke-width:1.15"/>`
+    + `<path d="${path}" transform="translate(-.32 -.32)" style="stroke:var(--dy-hi);stroke-width:.45"/></g></symbol>`;
 }
 
 /** True after the sprite is in the page. */
@@ -128,16 +128,16 @@ export function ensureDymoSprite(): void {
   box.id = 'dymo-sprite';
   box.setAttribute('aria-hidden', 'true');
   box.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
-  box.innerHTML = dymoDefs();
+  box.innerHTML = dymoDefinitions();
   document.body.prepend(box);
 }
 
 /** Gives the inside of the sprite: the grit filter and one symbol for each glyph. Why: ensureDymoSprite puts it into the sprite. */
-export function dymoDefs(): string {
+export function dymoDefinitions(): string {
   // The grit: the wheel made the plastic of the core whiter, but not evenly. The filter cuts specks out of it.
   return '<defs><filter id="dy-grit" x="-20%" y="-20%" width="140%" height="140%">'
     + '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="7" result="n"/>'
     + '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="m"/>'
     + '<feComposite in="SourceGraphic" in2="m" operator="in"/></filter>'
-    + Object.entries(DYMO_GLYPHS).map(([c, d]) => symbol(c, widen(d))).join('') + '</defs>';
+    + Object.entries(DYMO_GLYPHS).map(([character, path]) => symbol(character, widen(path))).join('') + '</defs>';
 }

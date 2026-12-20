@@ -331,11 +331,11 @@ const ukKnob = (cap: string, wing: boolean | 'gain', radius: number, turn: strin
 const mixColour = (colour: string, to: number, amount: number) =>
   `#${[1, 3, 5].map((channelStart) => Math.round(parseInt(colour.slice(channelStart, channelStart + 2), 16) * (1 - amount) + to * amount).toString(16).padStart(2, '0')).join('')}`;
 /**
- * Gives one radial gradient for a knob part, lit from above: its rings are centred near the top of the disc, so the
+ * Gives one radial gradient for a knob part, lit from above: its rings are centred near the top of the round face, so the
  * shade falls from a lifted highlight at the top through the body to a sunk edge at the bottom.
  *
  * Why: the user, 2026-12-13 (the big black `FREQ` knob under the hover lens): its shading "should show more colour as
- * it tapers from top to bottom", a lit three-dimensional cap, not a flat black disc. Each cap keeps its own colours
+ * it tapers from top to bottom", a lit three-dimensional cap, not a flat black circle. Each cap keeps its own colours
  * ([highlight, body, edge]); only the fall of the light is stronger, so a yellow cap stays yellow.
  */
 const radialGradient = (id: string, [highlight, body, edge]: [string, string, string], bodyAt: number) =>

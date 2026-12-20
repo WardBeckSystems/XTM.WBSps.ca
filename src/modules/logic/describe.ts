@@ -9,7 +9,7 @@
  * describe and Said. Used by: src/views/schematic-view.ts (through core.ts).
  */
 
-import { defs } from './defs';
+import { definitions } from './defs';
 
 /** A block or a part of the workspace JSON of Blockly. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -19,7 +19,7 @@ type B = Record<string, any>;
 export interface Said { depth: number; text: string; hat: boolean }
 
 /** The block definitions, by type. */
-const DEF = new Map<string, B>(defs.map((d: B) => [d.type, d]));
+const DEF = new Map<string, B>(definitions.map((d: B) => [d.type, d]));
 /** The signs of the compare operators. */
 const CMP: Record<string, string> = { EQ: '=', NEQ: '≠', LT: '<', LTE: '≤', GT: '>', GTE: '≥' };
 

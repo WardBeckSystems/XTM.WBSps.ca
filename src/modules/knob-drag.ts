@@ -211,7 +211,7 @@ const rangeT = (r: HTMLInputElement): number => { const min = +r.min || 0, max =
  * Elma range knobs (drag, wheel, no native slide), and the double tap as a double-click.
  *
  * Why: the Elma knobs are native ranges that slid sideways and jumped to the finger; a finger's double tap gives no
- * double-click. ctrl-reset.ts (installCtrlReset, the page-wide knob hook) calls it; knobDrag calls it too.
+ * double-click. ctrl-reset.ts (installControlReset, the page-wide knob hook) calls it; knobDrag calls it too.
  */
 export function installKnobLaw(): void {
   if (typeof window === 'undefined' || (window as any).__wbsKnobLaw) return;

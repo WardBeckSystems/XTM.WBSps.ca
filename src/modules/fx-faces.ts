@@ -4,7 +4,7 @@
  *
  * Why: the REVERB rack shows two SONIC modules (user, 2026-12-09). A module does not import another module
  * (docs/DOCUMENTATION.md §4). The shell owns the shared faces, and each rack imports them from this file.
- * Only this file knows where the DIST repository is.
+ * Only this file knows where the DIST.WBSps.ca repository is.
  *
  * Used by: Reverb.WBSps.ca/web/index.ts.
  */

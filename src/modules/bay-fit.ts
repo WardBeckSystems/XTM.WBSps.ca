@@ -9,17 +9,17 @@
  * Why: the modules must fit the height of the rack (the module tops and bottoms always show). The document has one
  * watcher, so it also fits the bays of Generators and WebRouter, which cannot import this file.
  *
- * The cost (#85, a trace 2026-12-12: 56 fits in 2.2 s, max. 419 ms, 98 forced layouts):
+ * The cost (#85, a trace 2026-12-12: 56 fits in 2.2 s, maximum. 419 milliseconds, 98 forced layouts):
  * - Only the modules of the views on screen are measured (visible-loop.ts isShown). A view fits when it shows.
- * - The pitch comes from a calculation (bay-pitch.ts), not from a loop of one write and one layout for each px.
- *   All bays are read together and written together: max. 5 forced layouts for each fit, for all bays.
+ * - The pitch comes from a calculation (bay-pitch.ts), not from a loop of one write and one layout for each pixel.
+ *   All bays are read together and written together: maximum. 5 forced layouts for each fit, for all bays.
  * - A bay with the same signature (modules, size, theme) and no change in it is not measured again.
  * - One ResizeObserver watches the bays, not document.body.
  *
  * Why a separate file: wbs-module.ts writes the module markup; this file fits the bays at run time. wbs-module.ts
  * re-exports fitBays and watchBays. Used by: src/app.ts (watchBays, through wbs-module.ts).
  */
-import { MIN_ROW, type Need, spillsBy, firstPitch, secondPitch } from './bay-pitch';
+import { MINIMUM_ROW, type Need, spillsBy, firstPitch, secondPitch } from './bay-pitch';
 import { isShown, onShown } from './visible-loop';
 
 /** The selector of the modules that a bay fits. */
@@ -28,27 +28,27 @@ const MODULES = '.wbs-mod, .dv-m498';
 const VIEW = '.meter-unit';
 
 /** Gives the element whose --wbs-row a module follows: its bay, or else its parent. */
-const holder = (m: Element): HTMLElement | null => (m.closest('.wbs-bay') ?? m.parentElement) as HTMLElement | null;
+const holder = (moduleElement: Element): HTMLElement | null => (moduleElement.closest('.wbs-bay') ?? moduleElement.parentElement) as HTMLElement | null;
 
 /** Reads the heights of a module. Why: one place for the read that causes the layout. */
-const measure = (m: HTMLElement): Need => ({ need: m.scrollHeight, have: m.clientHeight });
+const measure = (moduleElement: HTMLElement): Need => ({ need: moduleElement.scrollHeight, have: moduleElement.clientHeight });
 
 /** Gives the theme classes of the page. Why: a theme changes the full pitch, so it is a part of the signature. */
-const themeOf = (): string => Array.from(document.body.classList).filter((c) => c.startsWith('theme-')).sort().join(' ');
+const themeOf = (): string => Array.from(document.body.classList).filter((className) => className.startsWith('theme-')).sort().join(' ');
 
 /** The holders that changed since their last fit (a module or a row added or removed, a new size). */
 const dirty = new Set<HTMLElement>();
 /** The signature of the last fit of each holder. */
-const sigs = new WeakMap<HTMLElement, string>();
+const signatures = new WeakMap<HTMLElement, string>();
 /** The last size of each holder that the ResizeObserver gave (not 0 × 0: a hidden view keeps its last size). */
 const sizes = new WeakMap<HTMLElement, string>();
 /** Increments when a change cannot be put on one holder. It is a part of each signature, so all holders fit again. */
-let gen = 0;
+let generation = 0;
 /** The fit for the next frame. Why: watchBays sets it; the observers of this file call it. */
 let refit: () => void = () => {};
 
 /** The one ResizeObserver of the holders. */
-let ro: ResizeObserver | null = null;
+let resizeObserver: ResizeObserver | null = null;
 /** The holders that the ResizeObserver watches. */
 const observed = new WeakSet<HTMLElement>();
 /**
@@ -56,37 +56,37 @@ const observed = new WeakSet<HTMLElement>();
  *
  * Why: before, one ResizeObserver on document.body fitted all bays at each change of the page (#85).
  */
-function watchSize(h: HTMLElement): void {
-  if (observed.has(h) || typeof ResizeObserver === 'undefined') return;
-  observed.add(h);
-  ro ??= new ResizeObserver((es) => {
+function watchSize(holderElement: HTMLElement): void {
+  if (observed.has(holderElement) || typeof ResizeObserver === 'undefined') return;
+  observed.add(holderElement);
+  resizeObserver ??= new ResizeObserver((es) => {
     let any = false;
-    for (const e of es) {
-      const t = e.target as HTMLElement;
-      const { width, height } = e.contentRect;
+    for (const entry of es) {
+      const target = entry.target as HTMLElement;
+      const { width, height } = entry.contentRect;
       if (!width || !height) continue; // The view hides: keep the last size and the last fit.
-      const s = `${Math.round(width)}x${Math.round(height)}`;
-      const was = sizes.get(t);
-      sizes.set(t, s);
+      const size = `${Math.round(width)}x${Math.round(height)}`;
+      const was = sizes.get(target);
+      sizes.set(target, size);
       // The first entry comes when the watch starts. The fit that started the watch used this size.
-      if (was !== undefined && was !== s) { dirty.add(t); any = true; }
+      if (was !== undefined && was !== size) { dirty.add(target); any = true; }
     }
     if (any) refit();
   });
-  ro.observe(h);
+  resizeObserver.observe(holderElement);
 }
 
 /** The views that fit their bays when they come on screen. */
 const views = new WeakSet<Element>();
 /** Fits the bays of a view when it comes on screen. Why: fitBays skips a hidden view, so its bays fit on show. */
-function watchView(v: Element): void {
-  if (views.has(v)) return;
-  views.add(v);
-  onShown(v, (on) => { if (on) refit(); });
+function watchView(view: Element): void {
+  if (views.has(view)) return;
+  views.add(view);
+  onShown(view, (on) => { if (on) refit(); });
 }
 
 /** A bay that spills, or that has a smaller pitch and can perhaps grow again. */
-interface Job { h: HTMLElement; mods: HTMLElement[]; full: number; atFull: Need[]; row: number }
+interface Job { holder: HTMLElement; mods: HTMLElement[]; full: number; atFull: Need[]; row: number }
 
 /**
  * Fits each bay of the views on screen to the common pitch, or to a smaller pitch if necessary.
@@ -95,53 +95,53 @@ interface Job { h: HTMLElement; mods: HTMLElement[]; full: number; atFull: Need[
  */
 export function fitBays(root: ParentNode = document): void {
   const byHolder = new Map<HTMLElement, HTMLElement[]>();
-  root.querySelectorAll<HTMLElement>(MODULES).forEach((m) => {
+  root.querySelectorAll<HTMLElement>(MODULES).forEach((moduleElement) => {
     // Skip a module that is still under its loading mask (rack-ratio.ts): it fits when the mask lifts.
-    if (m.classList.contains('rack-mask')) return;
+    if (moduleElement.classList.contains('rack-mask')) return;
     // Skip a hidden view without a read of the page (#85: before, each module of each view got getClientRects).
-    const v = m.closest(VIEW);
-    if (v) { watchView(v); if (!isShown(v)) return; }
-    const h = holder(m);
-    if (!h) return;
-    (byHolder.get(h) ?? byHolder.set(h, []).get(h)!).push(m);
+    const view = moduleElement.closest(VIEW);
+    if (view) { watchView(view); if (!isShown(view)) return; }
+    const holderElement = holder(moduleElement);
+    if (!holderElement) return;
+    (byHolder.get(holderElement) ?? byHolder.set(holderElement, []).get(holderElement)!).push(moduleElement);
   });
   const theme = themeOf();
   // Read 1, all bays (one layout). Skip a hidden sub tab, and a bay that did not change since its last fit.
   const jobs: Job[] = [];
-  byHolder.forEach((all, h) => {
-    watchSize(h);
-    const mods = all.filter((m) => m.getClientRects().length);
+  byHolder.forEach((all, holderElement) => {
+    watchSize(holderElement);
+    const mods = all.filter((moduleElement) => moduleElement.getClientRects().length);
     if (!mods.length) return;
-    const sig = [mods.length, sizes.get(h) ?? '?', theme, gen].join('|');
-    if (!dirty.has(h) && sigs.get(h) === sig) return;
-    dirty.delete(h);
-    sigs.set(h, sig);
-    if (h.style.getPropertyValue('--wbs-row') || mods.some((m) => spillsBy(measure(m)))) jobs.push({ h, mods, full: 0, atFull: [], row: 0 });
+    const signature = [mods.length, sizes.get(holderElement) ?? '?', theme, generation].join('|');
+    if (!dirty.has(holderElement) && signatures.get(holderElement) === signature) return;
+    dirty.delete(holderElement);
+    signatures.set(holderElement, signature);
+    if (holderElement.style.getPropertyValue('--wbs-row') || mods.some((moduleElement) => spillsBy(measure(moduleElement)))) jobs.push({ holder: holderElement, mods, full: 0, atFull: [], row: 0 });
   });
   if (!jobs.length) return;
   // Write 1: the pitch of the theme. Read 2: the heights at that pitch.
-  jobs.forEach((j) => j.h.style.removeProperty('--wbs-row'));
-  const left = jobs.filter((j) => {
-    j.full = parseFloat(getComputedStyle(j.h).getPropertyValue('--wbs-row')) || 22;
-    j.atFull = j.mods.map(measure);
-    if (!j.atFull.some(spillsBy)) return false; // It fits at the pitch of the theme.
-    j.row = firstPitch(j.full, j.atFull);
+  jobs.forEach((job) => job.holder.style.removeProperty('--wbs-row'));
+  const left = jobs.filter((job) => {
+    job.full = parseFloat(getComputedStyle(job.holder).getPropertyValue('--wbs-row')) || 22;
+    job.atFull = job.mods.map(measure);
+    if (!job.atFull.some(spillsBy)) return false; // It fits at the pitch of the theme.
+    job.row = firstPitch(job.full, job.atFull);
     return true;
   });
   // Write 2: the first pitch. Read 3: the heights at the first pitch, and the second pitch from the two measurements.
-  left.forEach((j) => j.h.style.setProperty('--wbs-row', `${j.row}px`));
-  let more = left.filter((j) => {
-    const at = j.mods.map(measure);
-    if (!at.some(spillsBy) || j.row <= MIN_ROW) return false;
-    j.row = secondPitch(j.full, j.atFull, j.row, at);
+  left.forEach((job) => job.holder.style.setProperty('--wbs-row', `${job.row}px`));
+  let more = left.filter((job) => {
+    const at = job.mods.map(measure);
+    if (!at.some(spillsBy) || job.row <= MINIMUM_ROW) return false;
+    job.row = secondPitch(job.full, job.atFull, job.row, at);
     return true;
   });
-  // Write 3, then max. 2 checks: 1 px smaller each time while a module still spills.
+  // Write 3, then maximum. 2 checks: 1 pixel smaller each time while a module still spills.
   for (let step = 0; more.length && step < 3; step++) {
-    if (step) more.forEach((j) => { j.row--; });
-    more.forEach((j) => j.h.style.setProperty('--wbs-row', `${j.row}px`));
+    if (step) more.forEach((job) => { job.row--; });
+    more.forEach((job) => job.holder.style.setProperty('--wbs-row', `${job.row}px`));
     if (step === 2) break;
-    more = more.filter((j) => j.row > MIN_ROW && j.mods.some((m) => spillsBy(measure(m))));
+    more = more.filter((job) => job.row > MINIMUM_ROW && job.mods.some((moduleElement) => spillsBy(measure(moduleElement))));
   }
 }
 
@@ -156,30 +156,30 @@ let watching = false;
 export function watchBays(): void {
   if (watching) return;
   watching = true;
-  let raf = 0;
-  refit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => fitBays()); };
+  let frameRequest = 0;
+  refit = () => { cancelAnimationFrame(frameRequest); frameRequest = requestAnimationFrame(() => fitBays()); };
   // The window size changes the size of the views. The bays that did not change size are skipped (their signature).
   window.addEventListener('resize', refit);
   // The mask of a rack lifted (rack-ratio.ts liftMasks): fit now. The new modules change the signature of their bay.
   document.addEventListener('rack-revealed', refit, true);
   // A theme changes the full pitch: fit all bays again (the theme is in the signature).
   let theme = themeOf();
-  new MutationObserver(() => { const t = themeOf(); if (t !== theme) { theme = t; refit(); } })
+  new MutationObserver(() => { const now = themeOf(); if (now !== theme) { theme = now; refit(); } })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // Views draw their modules again (lists grow, the size of a tab changes). Watch only for elements added or removed
   // in a bay. Text readouts and the style writes of this file do not start it. Changes in a dot screen, in the screen
   // of a picker or in an svg do not change the rows of the bay, so they do not start it.
-  const inBay = (n: Node) => !!(n as Element).closest?.('.wbs-bay, .wbs-mod, .dv-m498') && !(n as Element).closest('.dm-name, svg');
-  const isEl = (l: NodeList) => Array.prototype.some.call(l, (n: Node) => n.nodeType === 1);
+  const inBay = (node: Node) => !!(node as Element).closest?.('.wbs-bay, .wbs-mod, .dv-m498') && !(node as Element).closest('.dm-name, svg');
+  const hasElement = (list: NodeList) => Array.prototype.some.call(list, (node: Node) => node.nodeType === 1);
   /** Marks dirty only the holder of the changed node; a node without a holder makes all holders fit again. */
-  const mark = (n: Element) => {
-    const m = n.closest(MODULES);
-    const h = m ? holder(m) : n.closest<HTMLElement>('.wbs-bay');
-    if (h) dirty.add(h); else gen++;
+  const mark = (node: Element) => {
+    const moduleElement = node.closest(MODULES);
+    const holderElement = moduleElement ? holder(moduleElement) : node.closest<HTMLElement>('.wbs-bay');
+    if (holderElement) dirty.add(holderElement); else generation++;
   };
-  new MutationObserver((recs) => {
+  new MutationObserver((records) => {
     let any = false;
-    for (const r of recs) if (inBay(r.target) && (isEl(r.addedNodes) || isEl(r.removedNodes))) { mark(r.target as Element); any = true; }
+    for (const record of records) if (inBay(record.target) && (hasElement(record.addedNodes) || hasElement(record.removedNodes))) { mark(record.target as Element); any = true; }
     if (any) refit();
   }).observe(document.body, { childList: true, subtree: true });
   refit();

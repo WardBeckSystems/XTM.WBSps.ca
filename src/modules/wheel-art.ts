@@ -9,6 +9,6 @@
  * Used by: Stream-Deck.WBSps.ca/web/index.ts.
  */
 
-// From the file of the wheel, not from the repo's index: the index carries the whole MONITOR view, which loads with
+// From the file of the wheel, not from the repository's index: the index carries the whole MONITOR view, which loads with
 // its first show (#100).
 export { wheelArt } from '../../Monitor.WBSps.ca/web/wheel';

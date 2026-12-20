@@ -6,7 +6,7 @@
  * not import Blockly. Used by: Touch-Panel-Builder.WBSps.ca/web/index.ts, index.ts (it takes them).
  */
 
-/** The blocks that wait, as Blockly JSON. */
+/** The blocks that wait, as Blockly JSON (JavaScript Object Notation). */
 const waiting: object[] = [];
 /** Keeps the blocks for the canvas and opens LOGIC. */
 export function blocksToLogic(blocks: object[]): void {

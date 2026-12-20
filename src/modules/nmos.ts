@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The shell's door to the shared NMOS face parts of NMOS-IS-04.WBSps.ca: the list module parts
+ * The shell's door to the shared NMOS (Networked Media Open Specifications) face parts of NMOS-IS-04.WBSps.ca: the list module parts
  * (web/nmos-module.ts) and the NMOS TOOLKIT key (web/toolkit.ts).
  *
  * Why: the NMOS faces (IS-05, IS-07, IS-12, BCP-008) draw their lists with the same parts, and the IS-07 and IS-12

@@ -3,7 +3,7 @@
  * The TAPE STYLE setting: one style for all tapes on the page.
  *
  * Why: the user asked for it (user, 2026-12-10: "an option of masking tape types"). The style is an attribute on
- * <html> (data-tape-style). The CSS reads it, so no rack draws its tapes in a different way.
+ * <html> (data-tape-style). The CSS (Cascading Style Sheets) reads it, so no rack draws its tapes in a different way.
  * - HANDWRITTEN: torn masking tape with marker letters (the default).
  * - MYDO: 1960s embossed plastic label tape, green / red / black / blue vinyl. Raised white capitals from a wheel
  *   that turns by hand (each letter a little off the line). The ends are cut square.
@@ -25,9 +25,9 @@ const STYLE_KEY = 'xtm.tapeSkin';
 const TAPE_SAMPLE: Record<TapeStyle, string> = { HANDWRITTEN: 'HOST MIC', MYDO: 'PGM OUT', SISTER: 'CAM 1' };
 
 /** Changes a stored or typed value into a tape style. An unknown value gives HANDWRITTEN. */
-const asStyle = (v: string | null | undefined): TapeStyle => {
-  const u = (v ?? '').toUpperCase();
-  return (TAPE_STYLES as readonly string[]).includes(u) ? (u as TapeStyle) : 'HANDWRITTEN';
+const asStyle = (value: string | null | undefined): TapeStyle => {
+  const upperCase = (value ?? '').toUpperCase();
+  return (TAPE_STYLES as readonly string[]).includes(upperCase) ? (upperCase as TapeStyle) : 'HANDWRITTEN';
 };
 
 /** Gives the picked tape style (HANDWRITTEN when SETTINGS has no other style). Why: the page starts with the stored style. */
@@ -36,19 +36,19 @@ export function tapeStyle(): TapeStyle {
 }
 
 /** Shows style `s`: the attribute on <html> and the lit key in SETTINGS. */
-function showTapeStyle(s: TapeStyle): void {
-  document.documentElement.dataset.tapeStyle = s.toLowerCase();
-  document.querySelectorAll<HTMLElement>('#tapeStyleKeys [data-tape-key]').forEach((b) => {
-    const on = b.dataset.tapeKey === s;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-pressed', String(on));
+function showTapeStyle(style: TapeStyle): void {
+  document.documentElement.dataset.tapeStyle = style.toLowerCase();
+  document.querySelectorAll<HTMLElement>('#tapeStyleKeys [data-tape-key]').forEach((key) => {
+    const on = key.dataset.tapeKey === style;
+    key.classList.toggle('active', on);
+    key.setAttribute('aria-pressed', String(on));
   });
 }
 
 /** Sets all tapes on the page to style `s` and keeps it. Why: the keys in SETTINGS call it. */
-export function setTapeStyle(s: TapeStyle): void {
-  try { localStorage.setItem(STYLE_KEY, s); } catch { /* A private window: this page only. */ }
-  showTapeStyle(s);
+export function setTapeStyle(style: TapeStyle): void {
+  try { localStorage.setItem(STYLE_KEY, style); } catch { /* A private window: this page only. */ }
+  showTapeStyle(style);
 }
 
 /**
@@ -57,7 +57,7 @@ export function setTapeStyle(s: TapeStyle): void {
  *
  * Why: masking-tape.ts calls it one time when it loads, so each page that shows a tape has the setting.
  */
-export function initTapeStyle(sample: (text: string, seed: string) => string): void {
+export function initialiseTapeStyle(sample: (text: string, seed: string) => string): void {
   if (typeof document === 'undefined') return;
   showTapeStyle(tapeStyle());
   const wire = () => {
@@ -68,14 +68,14 @@ export function initTapeStyle(sample: (text: string, seed: string) => string): v
       // sample is in the style of the key, whatever the style of the page (masking-tape.css scopes each style to its
       // nearest data-tape-style).
       // A microtask: masking-tape.ts calls this function while it loads, before its constants below the call exist.
-      queueMicrotask(() => keys.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((b) => {
-        const s = asStyle(b.dataset.tapeKey);
-        b.innerHTML = `<span class="tape-eg" data-tape-style="${s.toLowerCase()}" aria-hidden="true">${
-          sample(TAPE_SAMPLE[s], s)}</span><span class="tape-eg-name">${s}</span>`;
+      queueMicrotask(() => keys.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((key) => {
+        const style = asStyle(key.dataset.tapeKey);
+        key.innerHTML = `<span class="tape-eg" data-tape-style="${style.toLowerCase()}" aria-hidden="true">${
+          sample(TAPE_SAMPLE[style], style)}</span><span class="tape-eg-name">${style}</span>`;
       }));
-      keys.addEventListener('click', (e) => {
-        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tape-key]');
-        if (b) setTapeStyle(asStyle(b.dataset.tapeKey));
+      keys.addEventListener('click', (clickEvent) => {
+        const key = (clickEvent.target as HTMLElement).closest<HTMLElement>('[data-tape-key]');
+        if (key) setTapeStyle(asStyle(key.dataset.tapeKey));
       });
     }
     showTapeStyle(tapeStyle());
@@ -83,5 +83,5 @@ export function initTapeStyle(sample: (text: string, seed: string) => string): v
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire, { once: true });
   else wire();
   // Another window of this console picked a style.
-  window.addEventListener('storage', (e) => { if (e.key === STYLE_KEY) showTapeStyle(tapeStyle()); });
+  window.addEventListener('storage', (storageEvent) => { if (storageEvent.key === STYLE_KEY) showTapeStyle(tapeStyle()); });
 }

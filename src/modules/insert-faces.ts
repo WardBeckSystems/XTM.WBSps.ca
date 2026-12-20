@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The shell's door to the insert faces of the FILTERS and COMPRESSOR racks: M462B, M462A and M462 (EQ,
+ * The shell's door to the insert faces of the FILTERS and COMPRESSOR racks: M462B, M462A and M462 (EQUALISER,
  * Filters.WBSps.ca), M466, M466M and M467 (compressor, its meter and gate, Compressor.WBSps.ca). It also gives `inY`,
  * the height of the IN key row on a filter panel (Filters.WBSps.ca/web/kit.ts).
  *
@@ -9,7 +9,7 @@
  * Only this file knows where the Filters and Compressor repositories are.
  *
  * Used by: COMS.WBSps.ca/web/index.ts (the chain of each M7886 turret), Faders.WBSps.ca/web/console-inserts.ts (the
- * CONSOLE EQ and the SUMMING inserts). Other faces that import these files directly
+ * CONSOLE EQUALISER and the SUMMING inserts). Other faces that import these files directly
  * move to this file.
  */
 

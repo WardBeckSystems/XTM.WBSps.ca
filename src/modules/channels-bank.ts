@@ -3,7 +3,7 @@
  * The shell's door to the CHANNELS module (M470B, Channels.WBSps.ca/web/channels.ts): the console's bank keys and
  * view keys.
  *
- * Why: the FADERS, FADER ROUTE and CONSOLE EQ racks draw a CHANNELS module beside their faders or equalizers. A module
+ * Why: the FADERS, FADER ROUTE and CONSOLE EQUALISER racks draw a CHANNELS module beside their faders or equalizers. A module
  * does not import another module (docs/DOCUMENTATION.md §4). Only this file knows where the Channels repository is.
  *
  * Used by: Faders.WBSps.ca/web/index.ts, Faders.WBSps.ca/web/console-inserts.ts.

@@ -39,7 +39,7 @@ function check(): void {
   try { was = localStorage.getItem(LOADED_KEY) || ''; } catch { /* None. */ }
   if (was === id) return;
   try { localStorage.setItem(LOADED_KEY, id); } catch { /* A private window. */ }
-  void import('../../../COMS.WBSps.ca/web/mc3').then((m) => console.info(`[intercom] ${m.showVenue(rack, key)}`));
+  void import('../../../COMS.WBSps.ca/web/mc3').then((mc3) => console.info(`[intercom] ${mc3.showVenue(rack, key)}`));
 }
 
 /** Starts to follow the place on the map. Why: src/app.ts calls it one time at start. */
