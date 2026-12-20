@@ -141,3 +141,8 @@ html.xtm-apk.xtm-apk-pod-on .like-dials {
 html.xtm-apk.xtm-apk-pod-on .like-dials-l { justify-self: start; }
 html.xtm-apk.xtm-apk-pod-on .like-dials-r { justify-self: end; }
 .like-dials .like-dial { flex: 1 1 0; min-width: 0; max-height: 100%; height: auto; display: block; }
+/* The POD-22 bar of each side between its VU and its PPM: L on the left, R on the right (user, 2026-12-19: "the L pod
+   22 vertical meter and the R one between the VU and PPM"); the 5.1 strip's L / R pair moved here, so the strip hides it */
+.like-dials .like-bar { flex: none; align-self: stretch; position: relative; aspect-ratio: 26 / 134; }
+.like-dials .like-bar svg.p22m { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.xtm-apk.xtm-apk-pod-on:not(.xtm-skinny) .p22-51 > .p22m-pair:first-child { display: none; }

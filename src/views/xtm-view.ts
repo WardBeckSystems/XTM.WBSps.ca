@@ -42,6 +42,7 @@ import { cupShelf } from '../app/cup-hours';
 import { installKey } from './install-key';
 import { paintCores, systemLevels, systemReads } from './system-meters';
 import { channels51 } from '../audio/engine/surround';
+import { renderLikeBars } from '../app/like-dials';
 import { hasSignal, SIGNAL_LOSS_MS } from './xtm/runtime/signal';
 import { vfdFrame, renderVfd, modeTitle } from './xtm/runtime/vfd';
 import type { ButtonElementBundle } from './xtm/runtime/buttons';
@@ -352,10 +353,13 @@ export class XtmView {
       const five1 = channels51(levels.dbfs[0], levels.dbfs[1]);
       const lv = systemLevels(five1[0]!, five1[1]!) ?? [five1[0]!, five1[1]!, -120, -120, -120, -120];
       this.surround?.render(model, lv, true);
+      renderLikeBars(model, lv, true); // Like.audio: the strip's L / R stand between the VU and the PPM of each side
       paintCores(this.cores);
     } else {
       this.cores?.remove();
-      this.surround?.render(model, channels51(levels.dbfs[0], levels.dbfs[1]), on);
+      const five1 = channels51(levels.dbfs[0], levels.dbfs[1]);
+      this.surround?.render(model, five1, on);
+      renderLikeBars(model, five1, on);
     }
 
     // 3. The signal presence and the 10 s loss-of-signal warning.
