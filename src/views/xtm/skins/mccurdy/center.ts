@@ -81,6 +81,9 @@ export function renderMcCurdyCaCenter(): string {
   const knobLeft = 1600, knobTop = 186;
 
   let scaleTicks = '';
+  // British Ward Beck: each numbered step's line runs on from the scale to the knob's centre, under the knob (user,
+  // 2026-12-20: "the lines need to extend to the knob's center under the knob"); hidden in the other themes.
+  let scaleRays = '';
   let scaleInnerNumbers = '';
   let scaleOuterNumbers = '';
 
@@ -118,6 +121,7 @@ export function renderMcCurdyCaCenter(): string {
     const tickEndLeft = (knobLeft + tickOuterRadius * sine).toFixed(1);
     const tickEndTop = (knobTop - tickOuterRadius * cosine).toFixed(1);
 
+    if (isMajor) scaleRays += `<line class="mc-uk-ray" display="none" x1="${knobLeft}" y1="${knobTop}" x2="${tickEndLeft}" y2="${tickEndTop}"/>`;
     scaleTicks += `<line x1="${tickStartLeft}" y1="${tickStartTop}" x2="${tickEndLeft}" y2="${tickEndTop}" stroke="#ffffff" stroke-width="${isMajor ? '2.2' : '1.3'}" stroke-opacity="${isMajor ? '0.95' : '0.8'}"/>`;
 
     // The numbers of the inner scale (r = 120).
@@ -168,6 +172,7 @@ export function renderMcCurdyCaCenter(): string {
 
         <!-- Silkscreen Scales Group (Inner -30 to +30, Outer -50 to +10) -->
         <g id="mc-knob-scales" ${font}>
+          <g id="mc_scale_rays">${scaleRays}</g>
           ${scaleTicks}
           <g id="mc_scale_inner_group">${scaleInnerNumbers}</g>
           <g id="mc_scale_outer_group">${scaleOuterNumbers}</g>
