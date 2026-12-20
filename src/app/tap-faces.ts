@@ -5,10 +5,10 @@
  *
  * Why: the plan of Tap installs item 17 puts the Tap's state in SETTINGS as status, and the Profile keys are
  * controls, which belong there (docs/INSTALL-PROFILES.md: "Tap page, XTM SETTINGS"). Why a separate file: the
- * mount is one job. The faces read the Tap only while the drawer shows them (lazy off screen).
+ * mount is one job. The faces read the Tap only while the drawer shows them (lazy off screen). Their code loads on
+ * first use, after the row is in place (import(), so it stays out of the launch JavaScript: the drawer is shut at launch).
  * Used by: src/app/settings-drawer.ts.
  */
-import { SoundFace, ProfileFace } from '../../WebRouter/src';
 
 /**
  * Adds a row with the two faces under the TEST MODE key (or under the Audio Tap rows when that key is not there).
@@ -22,6 +22,9 @@ export function initTapFaces(): void {
   row.className = 'drawer-row tap-faces';
   row.style.cssText = 'margin-bottom:10px;gap:6px;align-items:flex-start;justify-content:center;';
   anchor.after(row);
-  new SoundFace(row);
-  new ProfileFace(row);
+  void Promise.all([import('../../WebRouter/src/sound-face'), import('../../WebRouter/src/profile-face')])
+    .then(([soundFaceModule, profileFaceModule]) => {
+      new soundFaceModule.SoundFace(row);
+      new profileFaceModule.ProfileFace(row);
+    });
 }
