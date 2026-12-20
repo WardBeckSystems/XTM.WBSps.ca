@@ -22,6 +22,7 @@ import '../../css/components/dot-name.css';
 import '../../WebRouter/src/web-router.css';
 import '../../Generators.WBSps.ca/web/generators-bitset.css';
 import '../../Generators.WBSps.ca/web/arpeggio.css';
+import '../../Ward-Beck-OBS-Plugin/web/obs.css';
 import '../../css/themes/wbs-ca.css';
 import './cbc.css';
 import './tap.css';
@@ -36,6 +37,9 @@ import { CbcChecks } from './cbc-checks';
 import { CbcApps } from './cbc-apps';
 import { initialiseRackKeys } from './pages';
 import { mountSacnTapFace } from '../../Meter-sACN/web';
+import { racks } from '../audio/engine/racks';
+import { patchRack } from '../modules/rack-patch';
+import { ObsChannelMeterPoller, installObsVuDefs, renderObsMeterModules } from '../../Ward-Beck-OBS-Plugin/web/meters';
 
 /**
  * Builds the two racks into the stage, mounts the faces and starts the fit and the rack keys.
@@ -58,9 +62,12 @@ function boot(): void {
     <div class="wbs-bay tap-bay" data-tap-rack="cbc" data-rack-break="page" aria-label="CBC test set">
       <div class="wbs-contents" data-slot="checks"></div>
       <div class="wbs-contents" data-slot="cbc"></div>
-    </div>`;
+    </div>
+    <div class="wbs-bay tap-bay obs-bay" data-tap-rack="obs" data-rack-break="page" aria-label="OBS channel VU meters"></div>`;
   const slot = (slotName: string) => stage.querySelector<HTMLElement>(`[data-slot="${slotName}"]`)!;
-  const tapBay = stage.querySelector<HTMLElement>('[data-tap-rack="tap"]')!, cbcBay = stage.querySelector<HTMLElement>('[data-tap-rack="cbc"]')!;
+  const tapBay = stage.querySelector<HTMLElement>('[data-tap-rack="tap"]')!;
+  const cbcBay = stage.querySelector<HTMLElement>('[data-tap-rack="cbc"]')!;
+  const obsBay = stage.querySelector<HTMLElement>('[data-tap-rack="obs"]')!;
   // One TX-8 (the first eight transmitters). It is not a group here: the page names its tabs (pages.ts).
   const transmitterBank = slot('tx8').querySelector<HTMLElement>('[data-tx8-bank="0"]')!;
   transmitterBank.removeAttribute('data-rack-group');
@@ -75,10 +82,22 @@ function boot(): void {
   mountSacnTapFace(slot('sacn'));
   new CbcChecks(slot('checks'));
   new CbcApps(slot('cbc'));
+  // OBS tab on the Tap page: small square VU meters for all Console → OBS and OBS → Tap channels.
+  const obsPoller = new ObsChannelMeterPoller(obsBay);
+  const renderObsBay = () => {
+    installObsVuDefs();
+    const { html, flowIds } = renderObsMeterModules();
+    obsPoller.setFlows(flowIds);
+    patchRack(obsBay, html);
+  };
+  racks.onChange(renderObsBay);
+  racks.watch(obsBay);
+  renderObsBay();
   initRackRatio();
   initialiseRackKeys(stage, document.getElementById('tapKeys')!, [
     { bay: tapBay, name: 'TAP', hash: 'tap' },
     { bay: cbcBay, name: 'CBC', hash: 'cbc' },
+    { bay: obsBay, name: 'OBS', hash: 'obs' },
   ]);
 }
 
