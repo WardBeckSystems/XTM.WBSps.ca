@@ -23,7 +23,7 @@ import { meterChin } from './meter-chin';
 import { renderGlassShatter } from './shatter';
 import { renderMxlSquareMeter } from './mxl-square';
 import { pickNeedle } from './needle-pick';
-import { hasMcCurdyMetalTrim, renderMcCurdyMetalTrim } from './mccurdy-metal-trim';
+import { hasMcCurdyMetalTrim, mcCurdyMetalTrimMarkup } from './mccurdy-metal-trim-loader';
 import { SHELL_DEFINITIONS } from '../shell/defs';
 
 /**
@@ -158,7 +158,7 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
 
   markup += bezelRim(left, top, centreLeft, id);
   // The McCurdyRadio.ca metal trim, under the masking tape, which that look puts on the trim's strip.
-  if (isMetalTrim) markup += renderMcCurdyMetalTrim(id, centreLeft, isPpm);
+  if (isMetalTrim) markup += mcCurdyMetalTrimMarkup(id, centreLeft, isPpm);
   markup += meterChin(id, centreLeft);
   markup += `</g>`; // close clip-path="url(#xmc${id})"
   markup += `</g>`; // close xtm_meter_group_${id}

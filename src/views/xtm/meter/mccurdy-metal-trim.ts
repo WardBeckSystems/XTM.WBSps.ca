@@ -13,7 +13,7 @@
  * Why: the McCurdy dark look wears this case in place of the Bakelite bezel (.bezel-mc); meter-shell.ts draws it in
  * that look only, and then gives the meter no window clip, so the frame and the strip reach past the movement's own
  * box (the trim covers the rest). The needle layer lifts it over the needles (runtime/needle-layer.ts).
- * Used by: views/xtm/meter/meter-shell.ts.
+ * Used by: views/xtm/meter/mccurdy-metal-trim-loader.ts (loaded on first use; meter-shell.ts draws it).
  */
 import { renderMcCurdyVuBadge } from '../../../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import { zeroScrewAttributes, zeroScrewTitle, zeroSlotOpen } from './zero-adjust';
@@ -37,11 +37,6 @@ const SILK_SCREEN = '#f1f5f9';
 
 /** The designation on the strip of each meter when it has no tape (0 VU (Volume Unit) left, 1 PPM (Peak Programme Meter) left, 2 VU right, 3 PPM right). */
 const DESIGNATIONS = ['L VU', 'L PPM', 'R VU', 'R PPM'];
-
-/** True in the McCurdy dark look (McCurdyRadio.ca), the one look that wears the trim. Why: meter-shell.ts draws it then. */
-export function hasMcCurdyMetalTrim(): boolean {
-  return typeof document !== 'undefined' && !!document.body?.classList.contains('theme-mccurdy-dark');
-}
 
 /** Gives a closed rectangle as path data (for an even-odd cut-out). */
 function rectanglePath(left: number, top: number, width: number, height: number): string {
