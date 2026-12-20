@@ -6,7 +6,7 @@
  * - PL800 #1 and #2, the Multi-track Loop Players (two wide each, Loop-Player.WBSps.ca, XTM.WBSps.ca#134), looping the
  *   counting voices from the start (user, 2026-12-17: "the last 4 modules to become PL800 … 2 x 8 track players").
  * Rack 2: PL800 #3 to #5, and room for four more.
- * Every player has its audio eye: the PL400 a stereo eye, the PL800 the eight-channel swim-lane eye of the S482.
+ * Every player has its audio flux capacitor: the PL400 a stereo eye, the PL800 the eight-channel swim-lane eye of the S482.
  *
  * Why: the user asked for it (user, 2026-12-06: "I would like a rack under tones that plays these carts").
  * Why a separate file: this file joins three module repos into one view. app.ts uses it.
@@ -27,7 +27,7 @@ import { shownFrames } from '../modules/visible-loop';
  *
  * Why: the TONES tab shows this rack.
  */
-/** Draws an audio eye of a flow into a canvas (the data view's rings): stereo for a PL400, eight lanes for a PL800. */
+/** Draws an audio flux capacitor of a flow into a canvas (the data view's rings): stereo for a PL400, eight lanes for a PL800. */
 export interface CartEyes { stereo(cv: HTMLCanvasElement, flowId: string): void; quad(cv: HTMLCanvasElement, flowId: string): void }
 
 /** The time between two drawings of the eyes, in ms. Why: ten a second is smooth for a 15 s turn and cheap. */
@@ -81,7 +81,7 @@ export class CartsView {
     for (let m = 0; m < MODS; m++) paintPl400(this.el, m);
   }
 
-  /** Draws the audio eye of each player on screen, ten times a second. Why: the eyes turn on the clock, not on the TAP's answers. */
+  /** Draws the audio flux capacitor of each player on screen, ten times a second. Why: the eyes turn on the clock, not on the TAP's answers. */
   private paintEyes(): void {
     const now = performance.now();
     if (!this.eyes || now - this.eyeAt < EYE_MS) return;

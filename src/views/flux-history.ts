@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The last 15 s of a flow for the audio eyes, and the clock that all eyes turn by.
+ * The last 15 s of a flow for the audio flux capacitors, and the clock that all eyes turn by.
  *
- * Why: the user wants each audio eye to be 15 s long, with its hand at the top at the top of the hour (user, 2026-12-16:
+ * Why: the user wants each audio flux capacitor to be 15 s long, with its hand at the top at the top of the hour (user, 2026-12-16:
  * "make them 15 seconds and be sure that at the top of the clock is always where they point at the top of the hour").
  * The rings of the Tap are 2 to 10 s long, so the page keeps the min/max steps of each ring as they come.
  *
@@ -11,12 +11,12 @@
  * - Each step of a ring is taken one time, when its write head is past it. A step has the time of the clock: the offset
  *   between the ring and the clock is eased, so the drawing does not shake with the polls.
  *
- * Why a separate file: the eyes (scanalyzer-eye.ts, quad-eye.ts) draw; this file keeps the audio. It has no DOM.
- * Test: tools/check-eyes.mjs.
+ * Why a separate file: the eyes (flux-capacitor.ts, quad-flux.ts) draw; this file keeps the audio. It has no DOM.
+ * Test: tools/check-flux.mjs.
  */
 
-/** One turn of an audio eye, in s. */
-export const EYE_TURN_S = 15;
+/** One turn of an audio flux capacitor, in s. */
+export const FLUX_TURN_S = 15;
 /** One turn of a swim-lane eye, in s: shared by its hands (15 s each for four pairs, 20 s for three). */
 export const QUAD_TURN_S = 60;
 /**
@@ -29,7 +29,7 @@ export const QUAD_TURN_S = 60;
  * each (user, 2026-12-17: "this should be 3rds because it's only 6 channels", "then 20 seconds per division now");
  * 8 channels four, 16 channels eight; more than that go deeper.
  */
-export function eyeLanes(channels: number): { hands: number; used: number; per: number } {
+export function fluxLanes(channels: number): { hands: number; used: number; per: number } {
   const hands = channels <= 2 ? 1 : Math.min(8, Math.ceil(channels / 2));
   const per = Math.max(2, 2 * Math.ceil(channels / (2 * hands)));
   return { hands, used: Math.ceil(channels / per), per };
@@ -37,20 +37,20 @@ export function eyeLanes(channels: number): { hands: number; used: number; per: 
 
 /** The length of one kept step, in s, and how many are kept (15 s). */
 const STEP_S = 0.025;
-const STEPS = Math.ceil(EYE_TURN_S / STEP_S);
+const STEPS = Math.ceil(FLUX_TURN_S / STEP_S);
 const TAU = Math.PI * 2;
 
 /** Gives the angle of the time `t` (unix s) on an eye with a turn of `turn` s: 0 of each turn at the top, clockwise. */
-export const eyeAngle = (t: number, turn: number): number => (((t % turn) + turn) % turn) / turn * TAU - TAU / 4;
+export const fluxAngle = (t: number, turn: number): number => (((t % turn) + turn) % turn) / turn * TAU - TAU / 4;
 
 /** A flow in the shape of /api/mxl/rings. */
-export interface EyeFlow {
+export interface FluxFlow {
   flow_id?: string; sample_rate?: number; buffer_length?: number; write_head: number; channel_count?: number;
   channels?: ({ max?: ArrayLike<number>; min?: ArrayLike<number> } | null)[];
 }
 
 /** The kept audio of one flow. */
-export class EyeTrack {
+export class FluxTrack {
   private max: Float32Array[];
   private min: Float32Array[];
   /** The number of the step that each place holds. Why: a place of an old turn is not drawn. */
@@ -70,7 +70,7 @@ export class EyeTrack {
   }
 
   /** Takes what is new in `flow` at the time `now` (unix s). Why: the eyes call it at each drawing; the same ring does nothing. */
-  take(flow: EyeFlow, now: number): void {
+  take(flow: FluxFlow, now: number): void {
     const bins = flow.channels?.find((c) => c?.max)?.max?.length ?? 0;
     const sr = flow.sample_rate || 48000, len = flow.buffer_length || 480000;
     if (!bins || flow.write_head === this.lastHead) return;
@@ -135,15 +135,15 @@ export class EyeTrack {
 }
 
 /** The kept audio of each flow that an eye draws. */
-const tracks = new Map<string, { t: EyeTrack; at: number }>();
+const tracks = new Map<string, { t: FluxTrack; at: number }>();
 /** Gives the kept audio of `flow`, with what is new in it. A flow that no eye drew for 30 s is let go. */
-export function eyeTrack(flow: EyeFlow, now: number): EyeTrack {
+export function fluxTrack(flow: FluxFlow, now: number): FluxTrack {
   const n = Math.max(1, flow.channel_count || flow.channels?.length || 1);
   const key = `${flow.flow_id ?? ''}|${flow.sample_rate}|${flow.buffer_length}|${n}`;
   let k = tracks.get(key);
   if (!k) {
     for (const [id, v] of tracks) if (now - v.at > 30) tracks.delete(id);
-    tracks.set(key, (k = { t: new EyeTrack(n), at: now }));
+    tracks.set(key, (k = { t: new FluxTrack(n), at: now }));
   }
   k.at = now;
   k.t.take(flow, now);

@@ -1,31 +1,31 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Scanalyzer Audio Eye: the radial drawing of an MXL ring buffer on a canvas.
+ * The Audio Flux Capacitor: the radial drawing of an MXL ring buffer on a canvas.
  *
  * One turn is 15 s by the UTC clock, with 0 at the top: the hand is at the top at the top of the hour, and at :00, :15,
- * :30 and :45 (user, 2026-12-16). eye-history.ts keeps the 15 s and gives the angles.
+ * :30 and :45 (user, 2026-12-16). flux-history.ts keeps the 15 s and gives the angles.
  *
  * Why a separate file: the eye drawing is a job of its own, with its own state (the theme colours).
  * data-stream-view.ts uses it for the big eye, the eye of the MXL face and the input rings.
  */
 
-import { EyeTrack, eyeTrack, eyeAngle, eyeLanes, fadeTicks, fitText, EYE_TURN_S } from './eye-history';
-import { drawQuadEye } from './quad-eye';
+import { FluxTrack, fluxTrack, fluxAngle, fluxLanes, fadeTicks, fitText, FLUX_TURN_S } from './flux-history';
+import { drawQuadFlux } from './quad-flux';
 
 /** The age in s after which the audio is gone: 75 % of the turn. The audio fades out with age after the hand passes. */
-const FADE_S = 0.75 * EYE_TURN_S;
+const FADE_S = 0.75 * FLUX_TURN_S;
 /** The number of fade steps between new audio and gone. */
 const FADE_STEPS = 16;
 
-/** Draws the audio eyes. */
-export class ScanalyzerEye {
+/** Draws the audio flux capacitors. */
+export class FluxCapacitor {
   /**
    * Draws the radial view of a real MXL ring buffer. The dial does not turn: second 0 is at the top,
    * clockwise. Only the data and the heads move. One or two channels are concentric bands; more are
-   * swim lanes (quad-eye.ts), drawn from the min/max bins of the flow. There are two heads: the buffer write head and the meter read
+   * swim lanes (quad-flux.ts), drawn from the min/max bins of the flow. There are two heads: the buffer write head and the meter read
    * head.
    *
-   * Why: the Scanalyzer eye shows where the audio is in the ring and where the meters read it.
+   * Why: the Audio Flux Capacitor shows where the audio is in the ring and where the meters read it.
    * `compact` draws a small eye with no labels. `label` is the flow line in the hub, or the reason for an idle eye.
    */
   draw(
@@ -79,9 +79,9 @@ export class ScanalyzerEye {
     }
 
     const nCh = flow ? Math.max(1, flow.channel_count || flow.channels?.length || 1) : 2;
-    // More than one pair: swim lanes, two channels a hand (the rule of eyeLanes).
-    if (flow && eyeLanes(nCh).hands > 1) {
-      drawQuadEye(canvas, flow, undefined, compact ? '' : label);
+    // More than one pair: swim lanes, two channels a hand (the rule of fluxLanes).
+    if (flow && fluxLanes(nCh).hands > 1) {
+      drawQuadFlux(canvas, flow, undefined, compact ? '' : label);
       return;
     }
     const bandH = (rOuter - rInner) / nCh;
@@ -98,8 +98,8 @@ export class ScanalyzerEye {
       ctx.arc(cx, cy, rInner + c * bandH, 0, Math.PI * 2);
       ctx.stroke();
     }
-    for (let s = 0; s < EYE_TURN_S; s++) {
-      const a = eyeAngle(s, EYE_TURN_S);
+    for (let s = 0; s < FLUX_TURN_S; s++) {
+      const a = fluxAngle(s, FLUX_TURN_S);
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * (rInner - 4 * k), cy + Math.sin(a) * (rInner - 4 * k));
       ctx.lineTo(cx + Math.cos(a) * (rOuter + 6 * k), cy + Math.sin(a) * (rOuter + 6 * k));
@@ -133,7 +133,7 @@ export class ScanalyzerEye {
     }
 
     const now = Date.now() / 1000;
-    const track = eyeTrack(flow, now);
+    const track = fluxTrack(flow, now);
 
     // 2. The real min/max bins of each channel, stacked from outer (ch1) to inner (chN).
     ctx.save();
@@ -143,14 +143,14 @@ export class ScanalyzerEye {
       ctx.strokeStyle = chCols[c % chCols.length];
       // Solid (user, 2026-12-13: "the eye should be solid"): each tick is as wide as its share of the circle,
       // so the ticks touch and the band reads as one filled envelope, not a ring of dots.
-      const group = EyeTrack.group(base, EYE_TURN_S, 1.3);
+      const group = FluxTrack.group(base, FLUX_TURN_S, 1.3);
       ctx.lineCap = 'butt';
-      ctx.lineWidth = Math.max(1.3, ((Math.PI * 2 * base * 0.025 * group) / EYE_TURN_S) * 1.15);
+      ctx.lineWidth = Math.max(1.3, ((Math.PI * 2 * base * 0.025 * group) / FLUX_TURN_S) * 1.15);
       // The audio fades with age behind the hand and is gone before the hand comes back around.
       fadeTicks(ctx, FADE_STEPS, (path) => track.each(c, now, FADE_S, group, (t, lo, hi) => {
         const p = path((now - t) / FADE_S);
         if (!p) return;
-        const a = eyeAngle(t, EYE_TURN_S);
+        const a = fluxAngle(t, FLUX_TURN_S);
         const r0 = base + lo * reach, r1 = base + Math.max(hi * reach, lo * reach + 0.6);
         p.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
         p.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
@@ -159,8 +159,8 @@ export class ScanalyzerEye {
     ctx.restore();
 
     // The write hand is the clock. The meter hand is behind it by what the meters lag.
-    const wA = eyeAngle(now, EYE_TURN_S);
-    const mA = eyeAngle(now - ((((flow.write_head - flow.meter_head) % len) + len) % len) / sr, EYE_TURN_S);
+    const wA = fluxAngle(now, FLUX_TURN_S);
+    const mA = fluxAngle(now - ((((flow.write_head - flow.meter_head) % len) + len) % len) / sr, FLUX_TURN_S);
 
     // 3. The meter read head: an arm across the bands and a pointer at the centre.
     ctx.save();

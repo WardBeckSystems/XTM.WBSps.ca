@@ -308,7 +308,7 @@ stop; lit while playing, blinking in its last 10 %) and LOOP beside it. The play
 (PL400 #1 tracks 1-4, #2 5-8 …); a PL400's top screw moves it on four tracks, round to the start. The TAP plays them
 (Cart-Library.WBSps.ca/rust, /api/carts: library ~/Music/Carts or WBS_CARTS_DIR, playlists in carts.json); each PL400 one stereo
 transmitter, wbs-carts-pl400-<n> (group CARTS).
-Each player has an audio eye: a PL400 its stereo eye, a PL800 its 8-ch swim-lane eye (the S482 quad eye) over its first
+Each player has an audio flux capacitor: a PL400 its stereo eye, a PL800 its 8-ch swim-lane eye (the S482 quad eye) over its first
 eight channels. A PL800 row pick lists folders first: a folder fills the rows from the one picked, its files in name order.
 PL800 1 and 2 start with the counting voices ("WBS Count", Loop-Player.WBSps.ca/rust/samples/count: tracks 1-8 and 9-16,
 each saying its number in its own second of an 8 s loop), looping, until a row is picked.
@@ -610,7 +610,7 @@ APK.audio keeps its own buckets.
    line (RX n, lit). The meter's INPUT SELECTOR keys carry their input's caption on the closed shutter too.
 5. **Transmitters: four to a module** (2026-12-06, the transmitters tab `#mxl`): one over the other, each its micro
    POD-22 bars (a bar per channel, in pairs, mono and stereo too, no VU) and its yellow name; the details (TX, SDP, ID,
-   the standards) pop out from its meter. No audio eye on any transmitter, nothing drawn for one.
+   the standards) pop out from its meter. No audio flux capacitor on any transmitter, nothing drawn for one.
 6. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
 7. **Rewindle: Ctrl+Z undoes.** The Tap keeps 5 minutes or 1,000 parameter changes (who, old, new, when;
    docs/LOGIC.md §5). Ctrl+Z undoes this window's last change, Ctrl+Shift+Z (or Ctrl+Y) takes the undo back. A text
@@ -932,17 +932,17 @@ window) loads it into the MICROCOM production on screen, through the engine the 
 `src/modules/venue/intercom-show.ts` → `COMS.WBSps.ca/web/mc3.ts loadIntercomShow`. A panel's keys stay in its own key
 places; other key functions are left alone. Once per change.
 
-## Audio eyes (2026-12-16)
+## Audio flux capacitors (2026-12-16)
 
 One turn is 15 s by the UTC clock, second 0 at the top: the hand is at the top at the top of the hour. A trail is gone
-after 75 % of the turn. The eight-channel eye of the S482 (`src/views/quad-eye.ts`) has four hands a quarter turn apart
+after 75 % of the turn. The eight-channel eye of the S482 (`src/views/quad-flux.ts`) has four hands a quarter turn apart
 (1/2 red, 3/4 green, 5/6 blue, 7/8 orange, as on a pool's pace clock: `--eye-hand1…4`), 15 s a quadrant, the odd channels in the inner lane and the even ones in the outer lane; a trail is
 gone after 20 %.
 
 The rule of each eye and its channel count (user, 2026-12-16: "anything more than 1 should be put into a swim lane until
 there are 2 per swim lane"): one pair has one hand with a band for each channel. More than one pair goes into swim lanes:
 a hand for each pair, two channels a hand; four hands to 8 channels, eight to 16 (then the lanes go deeper). One function
-gives it to every eye: `eyeLanes` in `src/views/eye-history.ts`. `src/views/eye-history.ts` keeps the 15 s of each flow. Test: `npm run test:eyes`.
+gives it to every eye: `fluxLanes` in `src/views/flux-history.ts`. `src/views/flux-history.ts` keeps the 15 s of each flow. Test: `npm run test:flux`.
 
 ## A module or a bucket in a window of its own (2026-12-16)
 

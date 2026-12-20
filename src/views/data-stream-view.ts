@@ -1,11 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Data Stream view (footer tab "data"): the Scanalyzer Audio Eye, the MXL rings, the layered Linux audio pipeline
+ * The Data Stream view (footer tab "data"): the Audio Flux Capacitor, the MXL rings, the layered Linux audio pipeline
  * and the X67 transmitters (the EBU DMF / MXL continuous circular ring buffers).
  *
  * Why a separate file: this view owns the rings poll of the TAP and gives the ring data to the eyes, the transmitter
  * modules and the moved modules. app.ts uses it.
- * - scanalyzer-eye.ts draws the eyes. tx-names.ts holds the transmitter names and groups.
+ * - flux-capacitor.ts draws the eyes. tx-names.ts holds the transmitter names and groups.
  * - pipeline-graph.ts draws the pipeline. watermark-box.ts, bpm-module.ts and meter-ring.ts are parts of it.
  * - The routing is in the Web Router submodule (tab "routing"). The POD-33, M452S and CBC panels are in
  *   generators-view.ts (tab "generators").
@@ -44,8 +44,8 @@ import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
 import { flashCopyResult } from './copy-flash';
-import { ScanalyzerEye } from './scanalyzer-eye';
-import { drawQuadEye } from './quad-eye';
+import { FluxCapacitor } from './flux-capacitor';
+import { drawQuadFlux } from './quad-flux';
 import { type MeterArt, Tx8 } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
@@ -81,7 +81,7 @@ export class DataStreamView {
   ctx: AppContext | null = null;
   isBuilt: boolean = false;
 
-  // The Scanalyzer Audio Eye.
+  // The Audio Flux Capacitor.
   eyeCanvas: HTMLCanvasElement | null = null;
   cachedWaveform: any = null;
   // The real MXL ring state, polled from /api/mxl/rings (no data is made up).
@@ -310,12 +310,12 @@ export class DataStreamView {
   private renderHtml(): string {
     return `
       <div class="routing-console-rack">
-        <!-- TOP STUDIO MONITORING DECK: SCANALYZER AUDIO EYE + DUAL STUDIO ANALOG VU METERS -->
+        <!-- TOP STUDIO MONITORING DECK: AUDIO FLUX CAPACITOR + DUAL STUDIO ANALOG VU METERS -->
         <div class="rc-top-monitoring-deck">
-          <!-- LEFT PANE: Scanalyzer Audio Eye Visualizer & Phase Correlation Bar -->
+          <!-- LEFT PANE: Audio Flux Capacitor Visualizer & Phase Correlation Bar -->
           <!-- a module like the rest: CM-510, the theme's plate (user, 2026-12-09: "this needs a module # CM-510", "it also
                is a not aluminum colored") -->
-          <div class="rc-deck-col rc-eye-col wbs-mod" data-rack-units="3" style="--rack-units:3" aria-label="CM-510 Audio Eye">
+          <div class="rc-deck-col rc-eye-col wbs-mod" data-rack-units="3" style="--rack-units:3" aria-label="CM-510 Audio Flux Capacitor">
             <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-510</span></div>
             <!-- INPUT 1-4 rings across the top, the big eye under them -->
             <!-- no INPUT 1-4 eyes here: the scope always shows what the meters show (user, 2026-12-01) -->
@@ -334,7 +334,7 @@ export class DataStreamView {
               <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">QUANTUM</div><div class="rc-eye-hud-val" id="rcEyeQVal"></div><div class="rc-eye-hud-sub" id="rcEyeQSub"></div></div>
               <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">SLIP RATE</div><div class="rc-eye-hud-val" id="rcEyeSlip"></div><div class="rc-eye-hud-sub" id="rcEyeSlipSub"></div></div>
             </div>
-            <div class="wbs-mod-does">AUDIO EYE</div>
+            <div class="wbs-mod-does">AUDIO FLUX CAPACITOR</div>
           </div>
 
           <!-- RIGHT PANE: 4-Layer Linux Audio Pipeline & Topology Grid -->
@@ -412,7 +412,7 @@ export class DataStreamView {
       ringColor1 = '#d97706'; // WBS vintage amber.
     }
 
-    // The Scanalyzer Audio Eye: the last 15 s of the selected flow.
+    // The Audio Flux Capacitor: the last 15 s of the selected flow.
     // Lazy: draw it only while the eye is on screen.
     if (this.eyeCanvas && isShown(this.eyeCanvas)) {
       this.drawScanalyzerEye(this.eyeCanvas, eyeFlow, isMcDark, isMcLight, isWbsCa, false);
@@ -572,11 +572,11 @@ export class DataStreamView {
 
   /** The flows that an eight-channel eye drew, with the time. Why: the poll asks for their steps while one shows. */
   private quadAsked = new Map<string, number>();
-  /** Draws the eight-channel eye of `flowId` (quad-eye.ts) into a canvas; no ring gives an empty dial. Why: the S482 audio monitors have one each. */
+  /** Draws the eight-channel eye of `flowId` (quad-flux.ts) into a canvas; no ring gives an empty dial. Why: the S482 audio monitors have one each. */
   drawQuadEyeFor(canvas: HTMLCanvasElement, flowId: string): void {
     this.quadAsked.set(flowId, performance.now());
     const f = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows.find((x: any) => x.flow_id === flowId) : null;
-    drawQuadEye(canvas, f && !f.idle && f.channels?.length ? f : null);
+    drawQuadFlux(canvas, f && !f.idle && f.channels?.length ? f : null);
   }
 
   /** Gives the peak / RMS (dBFS) of each channel of a flow from the rings poll, or null when the TAP is silent or the flow is idle. */
@@ -756,7 +756,7 @@ export class DataStreamView {
         method: 'POST', path: '/api/aes67', body: { flow_id: id, name: tx.name ?? name }, read: read('name') };
     }
     return { module, does, control: 'RING', value: f?.idle ? 'idle' : `${f?.channel_count ?? 2} ch`, method: 'LOCAL',
-      path: DataStreamView.GEN_PANELS[id] ? 'click opens its generator' : 'click shows the flow in the Scanalyzer eye', read: '/api/mxl/rings → flows[]' };
+      path: DataStreamView.GEN_PANELS[id] ? 'click opens its generator' : 'click shows the flow in the Audio Flux Capacitor', read: '/api/mxl/rings → flows[]' };
   }
 
   /**
@@ -871,9 +871,9 @@ export class DataStreamView {
         ? (noTap ? '<div class="rc-gen-empty rc-no-tap"></div>' : '') // The yellow alarm (filled below) when the TAP has not answered.
         : (() => {
           // Four transmitters in a module, one above the other, full height (user, 2026-12-06: "rebuild the
-          // transmitters page … remove all Audio eyes from the transmitter modules … put 4 tx per module now").
+          // transmitters page … remove all Audio flux capacitors from the transmitter modules … put 4 tx per module now").
           // Each has its micro POD-22 bars (pairs as a set, any channel count) and its yellow name.
-          const half = (f: any, i: number) => `<div class="rc-tx-half${f.idle ? ' idle' : ''}" data-flow-ring="${esc(f.flow_id)}" title="${esc(`${f.label}\n${f.idle ? (f.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}\nThe meter: its details (TX, SDP, ID, the standards)`)}">
+          const half = (f: any, i: number) => `<div class="rc-tx-half${f.idle ? ' idle' : ''}" data-flow-ring="${esc(f.flow_id)}" title="${esc(`${f.label}\n${f.idle ? (f.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Audio Flux Capacitor'}\nThe meter: its details (TX, SDP, ID, the standards)`)}">
               <div class="wbs-mod-meter rc-tx-meter" data-tx-pop="${i}" aria-expanded="false">${
               // One bar for each channel, for each count (also mono and stereo; no VU, because four in a module leave no space).
               `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: Math.ceil((f.channel_count || 2) / 2) }, (_, p) => `<span class="rc-tx-pair">${[2 * p, 2 * p + 1].filter((c) => c < (f.channel_count || 2)).map((c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</span>`).join('')}</div>`}</div>
@@ -1139,7 +1139,7 @@ export class DataStreamView {
     });
   }
 
-  /** Draws an eye with the ScanalyzerEye of this view. Why: the eye keeps its PTP turn between frames. */
+  /** Draws an eye with the FluxCapacitor of this view. Why: the eye keeps its PTP turn between frames. */
   private drawScanalyzerEye(
     canvas: HTMLCanvasElement,
     flow: any | null,
@@ -1157,7 +1157,7 @@ export class DataStreamView {
   /** The time of the last HUD draw (performance.now()). Why: render() draws the HUD at most every HUD_MS (#76). */
   private hudAt = -Infinity;
 
-  /** The eye drawer of this view (scanalyzer-eye.ts). */
-  private eye = new ScanalyzerEye();
+  /** The eye drawer of this view (flux-capacitor.ts). */
+  private eye = new FluxCapacitor();
 
 }

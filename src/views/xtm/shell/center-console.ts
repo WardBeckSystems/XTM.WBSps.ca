@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * Draws the centre console: the phase LED row, the green plate or the McCurdy centre, the VFD window, the buttons,
- * the knobs, and in the MXL theme the plate with PHASE, the Lissajous meter and the Audio Eye.
+ * the knobs, and in the MXL theme the plate with PHASE, the Lissajous meter and the Audio Flux Capacitor.
  *
  * Why: the centre console is the part between the two meter pairs. It is the same for all skins; CSS shows the
  * parts of each skin. The API card of its keys is in console-api.ts.
@@ -31,7 +31,7 @@ let hovering = false;
  * - The Lissajous meter (Phase.WBSps.ca/web/mxl-lissajous.ts) stands in the middle, with the full height of the unit.
  * - PHASE, the COS φ meter (Phase.WBSps.ca/web/mxl-phase.ts), has the same size, at its left (user, 2026-12-05:
  *   "phase the same height and width as the others").
- * - At its right, the VFD at 0.68 is above the Audio Eye.
+ * - At its right, the VFD at 0.68 is above the Audio Flux Capacitor.
  * - MONITOR and HP stand in the black margin at the left of the meters (css/themes/mxl.css). The keys are in a column
  *   at 0.55 in the margin at the right (user, 2026-12-05: "the buttons should be vertical now"; 2026-12-10: the margins).
  * - These meters exist only in MXL. The meter pairs move in to meet the plate (MXL_SHIFT).
@@ -90,7 +90,7 @@ export function renderCenterConsole(on: boolean): string {
           <!-- Mode & Source / Up & Down Front-Panel Buttons -->
           ${mxl ? renderButtons(mxlKey, true) : renderButtons()}
 
-          <!-- MXL: the Audio Eye under the VFD: the meters' Left and Right (the lit input's ring, channels 1 and 2), 330
+          <!-- MXL: the Audio Flux Capacitor under the VFD: the meters' Left and Right (the lit input's ring, channels 1 and 2), 330
                square, the plate's right part to itself (user, 2026-12-10: "eye larger and the eye should be displaying the
                Left and Right of the xtm"); drawn by app.ts through the data view's drawEyeFor -->
           ${mxl ? '<foreignObject class="xtm-mxl-eye" x="1843" y="84" width="330" height="330"><canvas xmlns="http://www.w3.org/1999/xhtml" id="xtmMxlEye" width="660" height="660" style="width:100%;height:100%;display:block"></canvas></foreignObject>' : ''}

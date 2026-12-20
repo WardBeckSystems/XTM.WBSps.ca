@@ -2,7 +2,7 @@
 /**
  * The 10 s ring of the VU meter, kept in the browser. It holds min/max bins of the audio that the meters read.
  *
- * Why a separate file: the Scanalyzer eye must draw the meter audio with or without the Tap. This file gives the
+ * Why a separate file: the Audio Flux Capacitor must draw the meter audio with or without the Tap. This file gives the
  * audio in the shape of a /api/mxl/rings flow. data-stream-view.ts uses it.
  * - The audio comes after the trim and the HPF (the sample tap, or the metered blocks).
  * - The write head is the audio clock (AudioContext.currentTime).

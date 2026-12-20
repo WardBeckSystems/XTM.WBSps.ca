@@ -412,7 +412,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
    the other; each half its meter, its eye and its yellow name; the details (TX, SDP, ID, the standards) pop out over
    the half from its meter */
 #mxlRingsStage .wbs-mod.rc-tx-mod { padding-bottom: 24px; gap: 3px; }
-/* four transmitters to a module, one over the other (user, 2026-12-06: "put 4 tx per module now", no audio eyes):
+/* four transmitters to a module, one over the other (user, 2026-12-06: "put 4 tx per module now", no audio flux capacitors):
    each its micro POD-22 bars filling what its name leaves */
 #mxlRingsStage .rc-tx-quad .rc-tx-half { position: relative; flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
 #mxlRingsStage .rc-tx-quad .rc-tx-half + .rc-tx-half { border-top: 1px solid rgba(0, 0, 0, 0.55); padding-top: 4px; }

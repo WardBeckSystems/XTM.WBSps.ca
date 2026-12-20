@@ -9,7 +9,7 @@
  *               then the M417 Ambient Compensator and three M402G Graphic Equalizers
  * - cinema:     CINEMA: the M419 Cinema Processor, matrixed stereo to 5.1, B-chain, pink noise (Cinema-Processor.WBSps.ca, #144)
  * - crossover:  CROSSOVER: three M418 Crossovers, each way its own flow (Crossover.WBSps.ca)
- * - data:       Scanalyzer Audio Eye
+ * - data:       Audio Flux Capacitor
  * - pipeline:   DMF (MOIP), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)

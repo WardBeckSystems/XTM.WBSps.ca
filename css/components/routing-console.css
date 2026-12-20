@@ -686,7 +686,7 @@
    ----------------------------------------------------------------------------- */
 
 /* =============================================================================
-   TOP STUDIO MONITORING DECK & SCANALYZER AUDIO EYE
+   TOP STUDIO MONITORING DECK & AUDIO FLUX CAPACITOR
    ============================================================================= */
 
 .rc-top-monitoring-deck {
@@ -736,7 +736,7 @@
   text-transform: none;
 }
 
-/* Scanalyzer Audio Eye Container & Canvas */
+/* Audio Flux Capacitor Container & Canvas */
 .rc-eye-canvas-container {
   display: flex;
   justify-content: center;
@@ -1477,7 +1477,7 @@ html body #routingStage .wr-rack .wr-grid .wr-strip.selected {
 :is(#dataStage, #pipelineStage) .rc-pipeline-graph:has(.pg-svg) { overflow-x: auto; overscroll-behavior-x: contain; }
 :is(#dataStage, #pipelineStage) .rc-pipeline-graph .pg-svg[style*="width"] { max-width: none; }
 
-/* The Audio Eye on clear glass in every theme (user, 2026-12-08: "it should be clear translucent on the module",
+/* The Audio Flux Capacitor on clear glass in every theme (user, 2026-12-08: "it should be clear translucent on the module",
    "the dots should be white", "no more black"): no dial face, no black well, white ink. The tokens are set on the
    canvas itself, so they win over every theme's --eye-* on the rack. */
 .rc-eye-canvas {

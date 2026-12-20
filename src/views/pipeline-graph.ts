@@ -15,7 +15,7 @@
  *
  * Each card is a test point. A click on a card opens a chooser of the receivers that can take it.
  * - METER clips the test point of the TAP onto the card (POST /api/testpoint). The TAP holds that point in a 10 s
- *   ring buffer, and the Scanalyzer eye meters it.
+ *   ring buffer, and the Audio Flux Capacitor meters it.
  * - NETWORK RX / MOIP RX point a router receiver at the card (POST /api/receiver {slot, kind, ref, label}). Only AoIP
  *   and MXL audio cards have them.
  * The holder is lit. A second press lifts it ({stop: true}).

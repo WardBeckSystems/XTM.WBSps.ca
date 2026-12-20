@@ -104,7 +104,7 @@ export async function initApp(): Promise<void> {
   const dbfsView = dbfsStageEl ? new DbfsView(dbfsStageEl) : null;
   const dataStageEl = document.getElementById('dataStage');
   const dataView = dataStageEl ? new DataStreamView(dataStageEl) : null;
-  // the MXL face's Audio Eye (center-console.ts #xtmMxlEye): the lit input's ring, its Left and Right only (the
+  // the MXL face's Audio Flux Capacitor (center-console.ts #xtmMxlEye): the lit input's ring, its Left and Right only (the
   // meters' pair: ch 1 and 2, user 2026-12-10), while it shows
   if (dataView && stageEl) {
     dataView.watchEyes(stageEl);
@@ -360,7 +360,7 @@ export async function initApp(): Promise<void> {
   // MEMBERS: the named console's Eurorack builder (the coffee cup filled)
   mountLazy(document.getElementById('membersStage'), () => import('./views/members/members-view'), (m, el) => new m.MembersView(el).build());
   const cartsStageEl = document.getElementById('cartsStage');
-  // the players' audio eyes (user, 2026-12-17): the rings are polled while the CARTS show
+  // the players' audio flux capacitors (user, 2026-12-17): the rings are polled while the CARTS show
   if (dataView && cartsStageEl) dataView.watchEyes(cartsStageEl);
   mountLazy(cartsStageEl, () => import('./views/carts-view'), (m, el) => new m.CartsView(el, dataView ? {
     stereo: (cv, id) => dataView.drawStereoEyeFor(cv, id), quad: (cv, id) => dataView.drawQuadEyeFor(cv, id),
