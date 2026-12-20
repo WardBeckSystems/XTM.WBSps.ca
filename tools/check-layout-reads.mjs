@@ -9,7 +9,7 @@
  *          getComputedStyle()
  *   write  an assignment to `.style.<x>`, `.style.cssText` or `.className`, style.setProperty/removeProperty,
  *          classList.add/remove/toggle/replace
- * It reports the innermost such loop. A function made inside the loop (an event handler, a rAF callback) does not
+ * It reports the innermost such loop. A function made inside the loop (an event handler, a requestAnimationFrame callback) does not
  * count: it does not run in the loop.
  *
  * Why: a read after a write in the same frame makes the browser lay out the whole page again. In a loop, that is one
@@ -32,7 +32,7 @@ import { parseAst } from 'rolldown/parseAst';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** Properties whose read forces a layout. */
-const READ_PROPS = new Set(['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft', 'clientWidth', 'clientHeight',
+const READ_PROPERTIES = new Set(['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft', 'clientWidth', 'clientHeight',
   'scrollWidth', 'scrollHeight']);
 /** Calls that force a layout or a style recalc. */
 const READ_CALLS = new Set(['getBoundingClientRect', 'getComputedStyle']);
@@ -61,7 +61,7 @@ function nameOf(node) {
  * Why: these are the reads that make the browser lay out the page when a write came before them.
  */
 function readOf(node) {
-  if (node.type === 'MemberExpression' && READ_PROPS.has(nameOf(node))) return nameOf(node);
+  if (node.type === 'MemberExpression' && READ_PROPERTIES.has(nameOf(node))) return nameOf(node);
   if (node.type === 'CallExpression' && READ_CALLS.has(nameOf(node.callee))) return nameOf(node.callee) + '()';
   return '';
 }
@@ -89,10 +89,10 @@ function writeOf(node) {
 /** Gives the child nodes of an ESTree node. Why: the walk needs no visitor table for each node type. */
 function children(node) {
   const out = [];
-  for (const [k, v] of Object.entries(node)) {
-    if (k === 'type' || !v || typeof v !== 'object') continue;
-    if (Array.isArray(v)) { for (const c of v) if (c && typeof c.type === 'string') out.push(c); }
-    else if (typeof v.type === 'string') out.push(v);
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'type' || !value || typeof value !== 'object') continue;
+    if (Array.isArray(value)) { for (const child of value) if (child && typeof child.type === 'string') out.push(child); }
+    else if (typeof value.type === 'string') out.push(value);
   }
   return out;
 }
@@ -101,29 +101,29 @@ function children(node) {
 function loopCallback(node) {
   if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression') return null;
   if (!LOOP_CALLS.has(nameOf(node.callee))) return null;
-  const fn = node.arguments[0];
-  return fn && (fn.type === 'ArrowFunctionExpression' || fn.type === 'FunctionExpression') ? fn : null;
+  const callback = node.arguments[0];
+  return callback && (callback.type === 'ArrowFunctionExpression' || callback.type === 'FunctionExpression') ? callback : null;
 }
 
 /**
  * Collects the reads and writes in `node` that run in the same loop, without the bodies of functions made there.
  *
- * Why: a handler or a rAF callback made in the loop runs after the loop, so its reads and writes do not alternate.
+ * Why: a handler or a requestAnimationFrame callback made in the loop runs after the loop, so its reads and writes do not alternate.
  * The callback of an inner forEach does run in the loop, so it counts.
  */
-function scan(node, acc) {
+function scan(node, accesses) {
   // `x.clientWidth = …` is a write to a field, not a layout read: skip the left side of such an assignment.
-  const skip = node.type === 'AssignmentExpression' && READ_PROPS.has(nameOf(node.left)) ? node.left : null;
+  const skip = node.type === 'AssignmentExpression' && READ_PROPERTIES.has(nameOf(node.left)) ? node.left : null;
   if (!skip) {
-    const r = readOf(node);
-    if (r) acc.reads.push(r);
+    const read = readOf(node);
+    if (read) accesses.reads.push(read);
   }
-  const w = writeOf(node);
-  if (w) acc.writes.push(w);
-  const cb = loopCallback(node);
+  const write = writeOf(node);
+  if (write) accesses.writes.push(write);
+  const callback = loopCallback(node);
   for (const child of children(node)) {
-    if (child === skip || (FUNCTIONS.has(child.type) && child !== cb)) continue;
-    scan(child, acc);
+    if (child === skip || (FUNCTIONS.has(child.type) && child !== callback)) continue;
+    scan(child, accesses);
   }
 }
 
@@ -133,15 +133,15 @@ function scan(node, acc) {
  * Why: the innermost loop is the one to fix. Its outer loops contain the same reads and writes.
  */
 function check(file, text) {
-  const ast = parseAst(text, { lang: 'ts' }, file);
+  const syntaxTree = parseAst(text, { lang: 'ts' }, file);
   const lines = text.split('\n');
   const starts = [0];
-  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) starts.push(i + 1);
+  for (let characterIndex = 0; characterIndex < text.length; characterIndex++) if (text.charCodeAt(characterIndex) === 10) starts.push(characterIndex + 1);
   /** The 0-based line of a character offset (binary search). */
-  const lineOf = (pos) => {
-    let lo = 0, hi = starts.length - 1;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; }
-    return lo;
+  const lineOf = (position) => {
+    let low = 0, high = starts.length - 1;
+    while (low < high) { const mid = (low + high + 1) >> 1; if (starts[mid] <= position) low = mid; else high = mid - 1; }
+    return low;
   };
   const found = [];
   /** Visits each node; gives true when a loop at or under it was reported. */
@@ -150,34 +150,34 @@ function check(file, text) {
     for (const child of children(node)) if (visit(child)) inner = true;
     const body = LOOPS.has(node.type) ? node.body : loopCallback(node)?.body;
     if (!body || inner) return inner;
-    const acc = { reads: [], writes: [] };
-    scan(body, acc);
-    if (!acc.reads.length || !acc.writes.length) return false;
+    const accesses = { reads: [], writes: [] };
+    scan(body, accesses);
+    if (!accesses.reads.length || !accesses.writes.length) return false;
     const line = lineOf(node.start);
     if (/layout-ok:/.test(lines[line] ?? '') || /layout-ok:/.test(lines[line - 1] ?? '')) return true;
-    found.push({ file, line: line + 1, reads: [...new Set(acc.reads)], writes: [...new Set(acc.writes)] });
+    found.push({ file, line: line + 1, reads: [...new Set(accesses.reads)], writes: [...new Set(accesses.writes)] });
     return true;
   };
-  visit(ast);
+  visit(syntaxTree);
   return found;
 }
 
-/** Every .ts file under `dir`, without node_modules, dist, target and hidden folders. */
-function tsFiles(dir) {
+/** Every .ts file under `directory`, without node_modules, the build output, target and hidden folders. */
+function typescriptFiles(directory) {
   const out = [];
-  for (const name of readdirSync(dir)) {
+  for (const name of readdirSync(directory)) {
     if (name === 'node_modules' || name === 'dist' || name === 'target' || name.startsWith('.')) continue;
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) out.push(...tsFiles(p));
-    else if (name.endsWith('.ts') && !name.endsWith('.d.ts')) out.push(p);
+    const path = join(directory, name);
+    if (statSync(path).isDirectory()) out.push(...typescriptFiles(path));
+    else if (name.endsWith('.ts') && !name.endsWith('.d.ts')) out.push(path);
   }
   return out;
 }
 
 /** The web/ folders of the module repositories, from .gitmodules. Why: --all checks the faces too. */
-function moduleWebDirs() {
+function moduleWebDirectories() {
   const text = readFileSync(join(ROOT, '.gitmodules'), 'utf8');
-  return [...text.matchAll(/^\s*path\s*=\s*(.+)$/gm)].map((m) => join(ROOT, m[1].trim(), 'web')).filter((p) => existsSync(p));
+  return [...text.matchAll(/^\s*path\s*=\s*(.+)$/gm)].map((match) => join(ROOT, match[1].trim(), 'web')).filter((path) => existsSync(path));
 }
 
 /** A known bad loop and the same work read-then-write. Why: --self-test proves that the check finds the bad one only. */
@@ -206,19 +206,19 @@ function selfTest() {
   return ok;
 }
 
-const args = process.argv.slice(2);
-const strict = args.includes('--strict');
+const argumentsList = process.argv.slice(2);
+const strict = argumentsList.includes('--strict');
 let ok = true;
-if (args.includes('--self-test')) ok = selfTest();
-const paths = args.filter((a) => !a.startsWith('--')).map((p) => resolve(p));
-const dirs = paths.length ? paths : [join(ROOT, 'src'), ...(args.includes('--all') ? moduleWebDirs() : [])];
-const files = dirs.flatMap((d) => (statSync(d).isDirectory() ? tsFiles(d) : [d]));
-const found = files.flatMap((f) => check(f, readFileSync(f, 'utf8')));
-for (const f of found) {
-  const rel = relative(ROOT, f.file);
-  const msg = `loop reads ${f.reads.join(', ')} and writes ${f.writes.join(', ')}: read all first, then write (frame-batch.ts)`;
-  console.log(`${rel}:${f.line}: ${msg}`);
-  if (process.env.GITHUB_ACTIONS) console.log(`::warning file=${rel},line=${f.line}::${msg}`);
+if (argumentsList.includes('--self-test')) ok = selfTest();
+const paths = argumentsList.filter((argument) => !argument.startsWith('--')).map((path) => resolve(path));
+const directories = paths.length ? paths : [join(ROOT, 'src'), ...(argumentsList.includes('--all') ? moduleWebDirectories() : [])];
+const files = directories.flatMap((directory) => (statSync(directory).isDirectory() ? typescriptFiles(directory) : [directory]));
+const found = files.flatMap((file) => check(file, readFileSync(file, 'utf8')));
+for (const finding of found) {
+  const relativePath = relative(ROOT, finding.file);
+  const message = `loop reads ${finding.reads.join(', ')} and writes ${finding.writes.join(', ')}: read all first, then write (frame-batch.ts)`;
+  console.log(`${relativePath}:${finding.line}: ${message}`);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning file=${relativePath},line=${finding.line}::${message}`);
 }
 console.log(`check-layout-reads: ${files.length} files, ${found.length} loop(s) that read layout and write styles`);
 if (!ok || (strict && found.length)) process.exit(1);

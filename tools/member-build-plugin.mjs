@@ -1,13 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A Vite plugin: a member's own build (XTM#184). vite.config.ts adds it only when WBS_RECIPE names a recipe
+ * A Vite plugin: a member's own build (XTM (Ward-Beck XTM console) #184). vite.config.ts adds it only when WBS_RECIPE names a recipe
  * (build.wbs.json, tools/member-recipe.mjs); without it the build is the whole console, as before.
  *
  * What it does, at build time only (no source file is changed on disk):
  *  - src/app.ts: the import() of each view not in the recipe becomes a rejected promise (the stage says it did not
  *    load), so its module faces and their chunks leave the bundle. A line is a view's when it names the view's stage
- *    (getElementById('…Stage'), ['…Stage', …] or a const that holds it); the Generators and the CBC set by NO_STAGE.
- *  - import.meta.glob of a dropped view's repo (WEB RTC, CODEC, the MXL VIDEO buckets) globs nothing, as a build
+ *    (getElementById('…Stage'), ['…Stage', …] or a constant that holds it); the Generators and the CBC (Canadian Broadcasting Corporation) set by NO_STAGE.
+ *  - import.meta.glob of a dropped view's repository (`WEB RTC`, `CODEC`, the MXL (Media eXchange Layer) VIDEO buckets) globs nothing, as a build
  *    without that clone does.
  *  - src/app/lower-unit-switcher.ts: MODES keeps only the recipe's views (its keys go from the footer, FIND and the
  *    address; the switcher's own rule for a view the build does not have). The file is read, never written.
@@ -31,7 +31,7 @@ import { stageViews } from './member-recipe.mjs';
 
 /** import() lines of src/app.ts that name no stage: the views their code builds (one build fills three TONES tabs). */
 const NO_STAGE = { '../Generators.WBSps.ca/web': ['generators', 'reftones', 'arpeggio'], './tap/cbc-bucket': ['cbc'] };
-/** import.meta.glob patterns of a view's repo: the view that needs it. */
+/** import.meta.glob patterns of a view's repository: the view that needs it. */
 const GLOBS = [['/WebRTC.WBSps.ca/web/', 'webrtc'], ['/Codec-Link.WBSps.ca/web/', 'codec']];
 /** The MXL VIDEO buckets' folders by view (src/app/video-buckets.ts). */
 const VIDEO_FOLDER = {
@@ -44,116 +44,116 @@ const LANG_ANCHOR = 'export const LANGUAGES: Language[] = [';
 const CYCLE_ANCHOR = "export const CYCLE = ['en', 'fr', 'de', 'nl', 'uk']";
 
 /** The index of the `]` that closes the `[` at `open`, strings and comments skipped. */
-function closeOf(src, open) {
+function closeOf(source, open) {
   let depth = 0;
-  for (let i = open; i < src.length; i++) {
-    const c = src[i];
-    if (c === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); if (i < 0) break; continue; }
-    if (c === "'" || c === '"' || c === '`') { for (i++; i < src.length && src[i] !== c; i++) if (src[i] === '\\') i++; continue; }
-    if (c === '[') depth++;
-    else if (c === ']' && --depth === 0) return i;
+  for (let position = open; position < source.length; position++) {
+    const character = source[position];
+    if (character === '/' && source[position + 1] === '/') { position = source.indexOf('\n', position); if (position < 0) break; continue; }
+    if (character === "'" || character === '"' || character === '`') { for (position++; position < source.length && source[position] !== character; position++) if (source[position] === '\\') position++; continue; }
+    if (character === '[') depth++;
+    else if (character === ']' && --depth === 0) return position;
   }
   return -1;
 }
 
 /** src/app.ts with the import() of each dropped view rejected. Gives the code and the specifiers dropped. */
-export function dropViewImports(src, dropped, stageToView) {
-  const vars = new Map([...src.matchAll(/const (\w+) = document\.getElementById\('(\w+)'\)/g)].map((m) => [m[1], m[2]]));
+export function dropViewImports(source, dropped, stageToView) {
+  const stageVariables = new Map([...source.matchAll(/const (\w+) = document\.getElementById\('(\w+)'\)/g)].map((match) => [match[1], match[2]]));
   const gone = [];
-  const out = src.split('\n').map((line) => {
+  const out = source.split('\n').map((line) => {
     if (!line.includes('import(')) return line;
     let views = null;
     const stage = /getElementById\('(\w+)'\)/.exec(line)?.[1] ?? /\['(\w+Stage)'/.exec(line)?.[1]
-      ?? [...line.matchAll(/\b(\w+)\b/g)].map((m) => vars.get(m[1])).find(Boolean);
+      ?? [...line.matchAll(/\b(\w+)\b/g)].map((match) => stageVariables.get(match[1])).find(Boolean);
     if (stage && stageToView.has(stage)) views = [stageToView.get(stage)];
-    else for (const [spec, vs] of Object.entries(NO_STAGE)) if (line.includes(`import('${spec}')`)) views = vs;
-    if (!views || !views.every((v) => dropped.has(v))) return line;
-    return line.replace(/import\('([^']+)'\)/g, (_, spec) => {
-      gone.push(spec);
-      return `Promise.reject(new Error(${JSON.stringify(`${spec}: not in this member build (WBS_RECIPE)`)}))`;
+    else for (const [specifier, stageViews] of Object.entries(NO_STAGE)) if (line.includes(`import('${specifier}')`)) views = stageViews;
+    if (!views || !views.every((view) => dropped.has(view))) return line;
+    return line.replace(/import\('([^']+)'\)/g, (_, specifier) => {
+      gone.push(specifier);
+      return `Promise.reject(new Error(${JSON.stringify(`${specifier}: not in this member build (WBS_RECIPE)`)}))`;
     });
   });
   return { code: out.join('\n'), gone };
 }
 
-/** The import.meta.glob patterns of dropped repos changed to match nothing; the MXL VIDEO glob to the chosen folders. */
-export function dropGlobs(src, dropped) {
-  return src.replace(/(import\.meta\.glob[^;]*?\(\s*)'([^']+)'/g, (all, head, pat) => {
+/** The import.meta.glob patterns of dropped repositories changed to match nothing; the MXL VIDEO glob to the chosen folders. */
+export function dropGlobs(source, dropped) {
+  return source.replace(/(import\.meta\.glob[^;]*?\(\s*)'([^']+)'/g, (all, head, pat) => {
     if (pat.includes('/MXL-Video/*/web/')) {
-      const keep = Object.entries(VIDEO_FOLDER).filter(([v]) => !dropped.has(v)).map(([, f]) => f);
+      const keep = Object.entries(VIDEO_FOLDER).filter(([view]) => !dropped.has(view)).map(([, folder]) => folder);
       const set = keep.length === 0 ? '__none__' : keep.length === 1 ? keep[0] : `{${keep.join(',')}}`;
       return `${head}'${pat.replace('/MXL-Video/*/web/', `/MXL-Video/${set}/web/`)}'`;
     }
-    const hit = GLOBS.find(([dir, v]) => pat.includes(dir) && dropped.has(v));
+    const hit = GLOBS.find(([folder, view]) => pat.includes(folder) && dropped.has(view));
     return hit ? `${head}'${pat.replace(hit[0], '/__not_in_this_member_build__/')}'` : all;
   });
 }
 
-/** The plugin. `r` is tools/member-recipe.mjs resolveRecipe's answer; `root` the XTM folder. */
-export function memberBuild(root, r) {
-  const dropped = new Set(r.droppedViews);
+/** The plugin. `recipe` is tools/member-recipe.mjs resolveRecipe's answer; `root` the XTM folder. */
+export function memberBuild(root, recipe) {
+  const dropped = new Set(recipe.droppedViews);
   const stageToView = stageViews(root);
-  const norm = (id) => id.split('?')[0].split(sep).join('/');
-  const is = (id, tail) => norm(id).endsWith(tail);
-  let outDir = 'dist';
+  const normalise = (id) => id.split('?')[0].split(sep).join('/');
+  const is = (id, tail) => normalise(id).endsWith(tail);
+  let outputDirectory = 'dist';
   return {
     name: 'wbs-member-build',
     enforce: 'pre',
     apply: 'build',
-    configResolved(c) { outDir = resolve(c.root, c.build.outDir); },
+    configResolved(configuration) { outputDirectory = resolve(configuration.root, configuration.build.outDir); },
     buildStart() {
-      this.info?.(`member build "${r.name}": ${r.buckets.join(', ') || '(modules only)'}; ${r.views.length} views kept, ${dropped.size} dropped`);
+      this.info?.(`member build "${recipe.name}": ${recipe.buckets.join(', ') || '(modules only)'}; ${recipe.views.length} views kept, ${dropped.size} dropped`);
     },
-    transform(src, id) {
-      if (!/\.(ts|mts|js|mjs)$/.test(norm(id)) || norm(id).includes('/node_modules/')) return null;
-      let code = src;
+    transform(source, id) {
+      if (!/\.(ts|mts|js|mjs)$/.test(normalise(id)) || normalise(id).includes('/node_modules/')) return null;
+      let code = source;
       if (is(id, '/src/app.ts')) {
-        const d = dropViewImports(code, dropped, stageToView);
-        code = d.code;
-        this.info?.(`member build: ${d.gone.length} view imports left out of src/app.ts`);
+        const withoutViews = dropViewImports(code, dropped, stageToView);
+        code = withoutViews.code;
+        this.info?.(`member build: ${withoutViews.gone.length} view imports left out of src/app.ts`);
       }
       if (is(id, '/src/app/lower-unit-switcher.ts')) {
         if (!code.includes(MODES_ANCHOR)) this.error(`member build: "${MODES_ANCHOR}" is no longer in src/app/lower-unit-switcher.ts; tools/member-build-plugin.mjs must follow it`);
-        code = code.replace(MODES_ANCHOR, `const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => ${JSON.stringify(r.views)}.includes(m)).filter(`);
+        code = code.replace(MODES_ANCHOR, `const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => ${JSON.stringify(recipe.views)}.includes(m)).filter(`);
       }
-      if (r.languages && is(id, '/Rosetta.WBSps.ca/web/locales.ts')) {
+      if (recipe.languages && is(id, '/Rosetta.WBSps.ca/web/locales.ts')) {
         const at = code.indexOf(LANG_ANCHOR);
         const end = at < 0 ? -1 : closeOf(code, at + LANG_ANCHOR.length - 1);
         if (end < 0 || !code.includes(CYCLE_ANCHOR)) this.error('member build: LANGUAGES or CYCLE changed in Rosetta.WBSps.ca/web/locales.ts; tools/member-build-plugin.mjs must follow it');
-        const keep = JSON.stringify(r.languages);
+        const keep = JSON.stringify(recipe.languages);
         code = code.slice(0, end + 1) + `.filter((l) => ${keep}.includes(l.code))` + code.slice(end + 1);
         code = code.replace(CYCLE_ANCHOR, `${CYCLE_ANCHOR}.filter((c) => ${keep}.includes(c))`);
       }
       if (code.includes('import.meta.glob')) code = dropGlobs(code, dropped);
-      return code === src ? null : { code, map: null };
+      return code === source ? null : { code, map: null };
     },
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
         if (!html.includes('id="selectConsoleBackground"')) return html;
-        if (r.looks) {
-          html = html.replace(/(<select id="selectConsoleBackground"[^>]*>)([\s\S]*?)(<\/select>)/, (_, a, body, z) =>
-            a + body.replace(/\s*<option value="([^"]+)">[^<]*<\/option>/g, (o, v) => (r.looks.includes(v) ? o : '')) + z);
+        if (recipe.looks) {
+          html = html.replace(/(<select id="selectConsoleBackground"[^>]*>)([\s\S]*?)(<\/select>)/, (_, opening, body, closing) =>
+            opening + body.replace(/\s*<option value="([^"]+)">[^<]*<\/option>/g, (option, value) => (recipe.looks.includes(value) ? option : '')) + closing);
         }
-        const groups = r.hiddenBuckets.map((g) => JSON.stringify(g));
-        const css = groups.length ? groups.map((g) => `#footerViewMenu .fv-group[data-group=${g}],.apk-side-group[data-group=${g}]`).join(',') + '{display:none!important}' : '';
-        const info = { name: r.name, buckets: r.buckets, views: r.views, looks: r.looks, languages: r.languages };
+        const groups = recipe.hiddenBuckets.map((group) => JSON.stringify(group));
+        const css = groups.length ? groups.map((group) => `#footerViewMenu .fv-group[data-group=${group}],.apk-side-group[data-group=${group}]`).join(',') + '{display:none!important}' : '';
+        const information = { name: recipe.name, buckets: recipe.buckets, views: recipe.views, looks: recipe.looks, languages: recipe.languages };
         return { html, tags: [
           { tag: 'style', attrs: { id: 'xtm-member-build' }, children: css, injectTo: 'head' },
-          { tag: 'script', children: `window.XTM_MEMBER_BUILD=${JSON.stringify(info)};`, injectTo: 'head' },
+          { tag: 'script', children: `window.XTM_MEMBER_BUILD=${JSON.stringify(information)};`, injectTo: 'head' },
         ] };
       },
     },
     closeBundle() {
       // the words of the languages not chosen (public/rosetta, copied into the build): only real files of the
       // build's own folder, never through a link
-      if (!r.languages) return;
-      const dir = resolve(outDir, 'rosetta');
-      if (!existsSync(dir) || lstatSync(dir).isSymbolicLink()) return;
-      for (const f of readdirSync(dir)) {
-        const m = /^([a-z]{2,3})\.json$/.exec(f);
-        const p = resolve(dir, f);
-        if (m && !r.languages.includes(m[1]) && lstatSync(p).isFile()) rmSync(p);
+      if (!recipe.languages) return;
+      const rosettaDirectory = resolve(outputDirectory, 'rosetta');
+      if (!existsSync(rosettaDirectory) || lstatSync(rosettaDirectory).isSymbolicLink()) return;
+      for (const fileName of readdirSync(rosettaDirectory)) {
+        const match = /^([a-z]{2,3})\.json$/.exec(fileName);
+        const filePath = resolve(rosettaDirectory, fileName);
+        if (match && !recipe.languages.includes(match[1]) && lstatSync(filePath).isFile()) rmSync(filePath);
       }
     },
   };
