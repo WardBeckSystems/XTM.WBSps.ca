@@ -534,7 +534,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // (XTM #107) shut off here for now: only the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
   ['MOIP', ['discovery', 'anc', 'ndi', 'webrtc', 'codec']],
   // MXL EXPLORER and DMF together, a drop-up of their own (user, 2026-12-13)
-  ['MXL', ['mxlexplorer', 'pipeline']],
+  // CBC: the CBC / Radio-Canada MXL test set, under MXL (user, 2026-12-19: "the CBC bucket should be under MXL"; it
+  // was under TONES)
+  ['MXL', ['mxlexplorer', 'pipeline', 'cbc']],
   // the MXL VIDEO buckets (XTM #185), PTZ first; shown only in the MXL look and Like.audio (footer-bar.css)
   ['VIDEO', VIDEO_BUCKETS.map((b) => videoMode(b.id))],
   // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a
@@ -548,9 +550,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // OBS one page, so a key in CONTROL, not a drop-up of its own (user, 2026-12-17: "OBS has one page and it should be
   // under control"; it was its own drop-up between NMOS and CONTROL)
   ['CONTROL', ['streamdeck', 'rpc', 'obs']],
-  // CBC: the CBC / Radio-Canada MXL test set as a bucket under TONES (user, 2026-12-19: "under Tones, I would like a
-  // bucket for the CBC modules")
-  ['TONES', ['reftones', 'generators', 'arpeggio', 'cbc']],
+  ['TONES', ['reftones', 'generators', 'arpeggio']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
   ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'presence']],
