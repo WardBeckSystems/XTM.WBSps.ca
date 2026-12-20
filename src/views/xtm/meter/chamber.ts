@@ -2,14 +2,14 @@
 /**
  * The meter chamber: the gradients of the recess shadows, the recess shadow overlay and the molded bezel rim.
  *
- * Why: each meter window sits in a recess behind glass and a bezel. The skins share these parts; CSS shows the
+ * Why: each meter window sits in a recess behind glass and a bezel. The skins share these parts; CSS (Cascading Style Sheets) shows the
  * bezel of each theme.
  * Used by: views/xtm/meter/meter-shell.ts, views/xtm/shell/defs.ts.
  */
 import { MW, MH } from '../layout/wbs-layout';
 import { zeroScrewAttributes, zeroScrewTitle, zeroSlotOpen } from './zero-adjust';
 
-/** The gradients and filters of the chamber and the bezels. Why: the shell <defs> holds them one time. */
+/** The gradients and filters of the chamber and the bezels. Why: the shell `<defs>` holds them one time. */
 export const CHAMBER_GRADIENTS = `<linearGradient id="xch_top" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#000000" stop-opacity="0.68"/>
           <stop offset="45%" stop-color="#000000" stop-opacity="0.22"/>
@@ -181,16 +181,16 @@ export const CHAMBER_GRADIENTS = `<linearGradient id="xch_top" x1="0" y1="0" x2=
         </radialGradient>`;
 
 /** Gives the recess shadows and the glass sheen of a window. It also closes the clip group that the face opened. Why: meter-shell.ts draws them above the needle. */
-export function chamberShadows(x0: number, y0: number): string {
+export function chamberShadows(left: number, top: number): string {
   return `
       <!-- Recessed Chamber Inner Glass Shadows (Standard Modern XTM Lighting) -->
-      <rect class="xt-glass" x="${x0}" y="${y0}" width="${MW}" height="28" fill="url(#xch_top)" pointer-events="none"/>
-      <rect class="xt-glass" x="${x0}" y="${y0 + MH - 28}" width="${MW}" height="28" fill="url(#xch_bot)" pointer-events="none"/>
-      <rect class="xt-glass" x="${x0}" y="${y0}" width="20" height="${MH}" fill="url(#xch_left)" pointer-events="none"/>
-      <rect class="xt-glass" x="${x0 + MW - 20}" y="${y0}" width="20" height="${MH}" fill="url(#xch_right)" pointer-events="none"/>
-      <rect class="xt-glass" x="${x0 + 1}" y="${y0 + 1}" width="${MW - 2}" height="${MH - 2}" rx="5" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="2" pointer-events="none"/>
+      <rect class="xt-glass" x="${left}" y="${top}" width="${MW}" height="28" fill="url(#xch_top)" pointer-events="none"/>
+      <rect class="xt-glass" x="${left}" y="${top + MH - 28}" width="${MW}" height="28" fill="url(#xch_bot)" pointer-events="none"/>
+      <rect class="xt-glass" x="${left}" y="${top}" width="20" height="${MH}" fill="url(#xch_left)" pointer-events="none"/>
+      <rect class="xt-glass" x="${left + MW - 20}" y="${top}" width="20" height="${MH}" fill="url(#xch_right)" pointer-events="none"/>
+      <rect class="xt-glass" x="${left + 1}" y="${top + 1}" width="${MW - 2}" height="${MH - 2}" rx="5" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="2" pointer-events="none"/>
       <!-- Diagonal Specular Glass Reflection Sheen -->
-      <path class="xt-glass" d="M ${x0 + 6} ${y0 + 6} L ${x0 + MW * 0.72} ${y0 + 6} L ${x0 + 6} ${y0 + MH * 0.82} Z" fill="url(#meterGlassSheenGrad)" pointer-events="none"/>
+      <path class="xt-glass" d="M ${left + 6} ${top + 6} L ${left + MW * 0.72} ${top + 6} L ${left + 6} ${top + MH * 0.82} Z" fill="url(#meterGlassSheenGrad)" pointer-events="none"/>
     </g>`;
 }
 
@@ -205,56 +205,56 @@ export function chamberShadows(x0: number, y0: number): string {
  * meter it is drawn still.
  * Why: meter-shell.ts draws it as the top layer of each meter.
  */
-export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2, meter?: number): string {
+export function bezelRim(left: number, top: number, centreLeft: number = left + MW / 2, meter?: number): string {
   // The zero-adjust screw's head group and its turning part (the head with its slot), or a still head with no meter.
   const trimmerScrew = (restingSlotDegrees: number): { open: string; slot: string } => meter === undefined
     ? { open: ' class="trim-screw-interactive">', slot: `<g transform="rotate(${restingSlotDegrees})">` }
     : { open: zeroScrewAttributes(meter).replace('class="', 'class="trim-screw-interactive ') + '>' + zeroScrewTitle(meter), slot: zeroSlotOpen(meter, restingSlotDegrees) };
   // 1. McCurdyRadio.ca: the Bakelite bezel of a broadcast console (broadcast aspect ratio, as in uploaded_media_0 and PE1000-A).
-  const bw_mc = 608;
-  const bh_mc = 360; // Ends at y = 407.
-  const bx_mc = cx - 304; // 14 px outside the MW = 580 window on each side (no yellow ears show).
-  const by_mc = 47;
-  const br_mc = 14;
+  const bezelWidthMcCurdy = 608;
+  const bezelHeightMcCurdy = 360; // Ends at y = 407.
+  const bezelLeftMcCurdy = centreLeft - 304; // 14 pixels outside the `MW` = 580 window on each side (no yellow ears show).
+  const bezelTopMcCurdy = 47;
+  const bezelRadiusMcCurdy = 14;
 
-  const ww = 548;
-  const wh = 212; // Ends at y = 277.
-  const wx = cx - 274;
-  const wy = 65;
-  const wr = 10;
-  const winBot = wy + wh; // 277
+  const windowWidth = 548;
+  const windowHeight = 212; // Ends at y = 277.
+  const windowLeft = centreLeft - 274;
+  const windowTop = 65;
+  const windowRadius = 10;
+  const windowBottom = windowTop + windowHeight; // 277
 
-  const seamY_mc = 294;
-  const screwY_mc = 345;
+  const seamTopMcCurdy = 294;
+  const screwTopMcCurdy = 345;
 
   // The outer housing rectangle with the window cut-out (the evenodd rule keeps the dial open).
-  const housingPathMc = `M ${bx_mc + br_mc} ${by_mc} h ${bw_mc - 2 * br_mc} a ${br_mc} ${br_mc} 0 0 1 ${br_mc} ${br_mc} v ${bh_mc - 2 * br_mc} a ${br_mc} ${br_mc} 0 0 1 -${br_mc} ${br_mc} h -${bw_mc - 2 * br_mc} a ${br_mc} ${br_mc} 0 0 1 -${br_mc} -${br_mc} v -${bh_mc - 2 * br_mc} a ${br_mc} ${br_mc} 0 0 1 ${br_mc} -${br_mc} Z M ${wx + wr} ${wy} h ${ww - 2 * wr} a ${wr} ${wr} 0 0 1 ${wr} ${wr} v ${wh - 2 * wr} a ${wr} ${wr} 0 0 1 -${wr} ${wr} h -${ww - 2 * wr} a ${wr} ${wr} 0 0 1 -${wr} -${wr} v -${wh - 2 * wr} a ${wr} ${wr} 0 0 1 ${wr} -${wr} Z`;
+  const housingPathMc = `M ${bezelLeftMcCurdy + bezelRadiusMcCurdy} ${bezelTopMcCurdy} h ${bezelWidthMcCurdy - 2 * bezelRadiusMcCurdy} a ${bezelRadiusMcCurdy} ${bezelRadiusMcCurdy} 0 0 1 ${bezelRadiusMcCurdy} ${bezelRadiusMcCurdy} v ${bezelHeightMcCurdy - 2 * bezelRadiusMcCurdy} a ${bezelRadiusMcCurdy} ${bezelRadiusMcCurdy} 0 0 1 -${bezelRadiusMcCurdy} ${bezelRadiusMcCurdy} h -${bezelWidthMcCurdy - 2 * bezelRadiusMcCurdy} a ${bezelRadiusMcCurdy} ${bezelRadiusMcCurdy} 0 0 1 -${bezelRadiusMcCurdy} -${bezelRadiusMcCurdy} v -${bezelHeightMcCurdy - 2 * bezelRadiusMcCurdy} a ${bezelRadiusMcCurdy} ${bezelRadiusMcCurdy} 0 0 1 ${bezelRadiusMcCurdy} -${bezelRadiusMcCurdy} Z M ${windowLeft + windowRadius} ${windowTop} h ${windowWidth - 2 * windowRadius} a ${windowRadius} ${windowRadius} 0 0 1 ${windowRadius} ${windowRadius} v ${windowHeight - 2 * windowRadius} a ${windowRadius} ${windowRadius} 0 0 1 -${windowRadius} ${windowRadius} h -${windowWidth - 2 * windowRadius} a ${windowRadius} ${windowRadius} 0 0 1 -${windowRadius} -${windowRadius} v -${windowHeight - 2 * windowRadius} a ${windowRadius} ${windowRadius} 0 0 1 ${windowRadius} -${windowRadius} Z`;
 
   // 2. Ward-Beck.ca: a border of half the thickness and a taller lower skirt (a vintage lower bezel bar).
-  const bw_wbs = 612;
-  const bx_wbs = cx - 306;
-  const by_wbs = 48;
-  const bh_wbs = 338;      // Ends at y = 386: a lower bezel bar of 110 px.
-  const br_wbs = 10;
+  const bezelWidthWbs = 612;
+  const bezelLeftWbs = centreLeft - 306;
+  const bezelTopWbs = 48;
+  const bezelHeightWbs = 338;      // Ends at y = 386: a lower bezel bar of 110 pixels.
+  const bezelRadiusWbs = 10;
 
-  const ww_wbs = 576;      // A thin side border of 18 px.
-  const wx_wbs = cx - 288;
-  const wy_wbs = 65;       // Aligned with the meter face at y0 = 65, so no plate edge shows.
-  const wh_wbs = 211;      // Ends at y = 276.
-  const wr_wbs = 7;
-  const winBot_wbs = wy_wbs + wh_wbs; // 276
+  const windowWidthWbs = 576;      // A thin side border of 18 pixels.
+  const windowLeftWbs = centreLeft - 288;
+  const windowTopWbs = 65;       // Aligned with the meter face at y0 = 65, so no plate edge shows.
+  const windowHeightWbs = 211;      // Ends at y = 276.
+  const windowRadiusWbs = 7;
+  const windowBottomWbs = windowTopWbs + windowHeightWbs; // 276
 
-  const seamY_wbs = 292;
-  const screwY_wbs = 339;
+  const seamTopWbs = 292;
+  const screwTopWbs = 339;
 
-  const housingPathWbs = `M ${bx_wbs + br_wbs} ${by_wbs} h ${bw_wbs - 2 * br_wbs} a ${br_wbs} ${br_wbs} 0 0 1 ${br_wbs} ${br_wbs} v ${bh_wbs - 2 * br_wbs} a ${br_wbs} ${br_wbs} 0 0 1 -${br_wbs} ${br_wbs} h -${bw_wbs - 2 * br_wbs} a ${br_wbs} ${br_wbs} 0 0 1 -${br_wbs} -${br_wbs} v -${bh_wbs - 2 * br_wbs} a ${br_wbs} ${br_wbs} 0 0 1 ${br_wbs} -${br_wbs} Z M ${wx_wbs + wr_wbs} ${wy_wbs} h ${ww_wbs - 2 * wr_wbs} a ${wr_wbs} ${wr_wbs} 0 0 1 ${wr_wbs} ${wr_wbs} v ${wh_wbs - 2 * wr_wbs} a ${wr_wbs} ${wr_wbs} 0 0 1 -${wr_wbs} ${wr_wbs} h -${ww_wbs - 2 * wr_wbs} a ${wr_wbs} ${wr_wbs} 0 0 1 -${wr_wbs} -${wr_wbs} v -${wh_wbs - 2 * wr_wbs} a ${wr_wbs} ${wr_wbs} 0 0 1 ${wr_wbs} -${wr_wbs} Z`;
+  const housingPathWbs = `M ${bezelLeftWbs + bezelRadiusWbs} ${bezelTopWbs} h ${bezelWidthWbs - 2 * bezelRadiusWbs} a ${bezelRadiusWbs} ${bezelRadiusWbs} 0 0 1 ${bezelRadiusWbs} ${bezelRadiusWbs} v ${bezelHeightWbs - 2 * bezelRadiusWbs} a ${bezelRadiusWbs} ${bezelRadiusWbs} 0 0 1 -${bezelRadiusWbs} ${bezelRadiusWbs} h -${bezelWidthWbs - 2 * bezelRadiusWbs} a ${bezelRadiusWbs} ${bezelRadiusWbs} 0 0 1 -${bezelRadiusWbs} -${bezelRadiusWbs} v -${bezelHeightWbs - 2 * bezelRadiusWbs} a ${bezelRadiusWbs} ${bezelRadiusWbs} 0 0 1 ${bezelRadiusWbs} -${bezelRadiusWbs} Z M ${windowLeftWbs + windowRadiusWbs} ${windowTopWbs} h ${windowWidthWbs - 2 * windowRadiusWbs} a ${windowRadiusWbs} ${windowRadiusWbs} 0 0 1 ${windowRadiusWbs} ${windowRadiusWbs} v ${windowHeightWbs - 2 * windowRadiusWbs} a ${windowRadiusWbs} ${windowRadiusWbs} 0 0 1 -${windowRadiusWbs} ${windowRadiusWbs} h -${windowWidthWbs - 2 * windowRadiusWbs} a ${windowRadiusWbs} ${windowRadiusWbs} 0 0 1 -${windowRadiusWbs} -${windowRadiusWbs} v -${windowHeightWbs - 2 * windowRadiusWbs} a ${windowRadiusWbs} ${windowRadiusWbs} 0 0 1 ${windowRadiusWbs} -${windowRadiusWbs} Z`;
 
   return `
     <!-- Modern Sleek Bezel (Ward-Beck.com / McCurdyRadio.com) -->
     <g class="modern-bezel">
-      <path d="M${x0 - 4} ${y0 + MH - 24} L${x0 - 4} ${y0 + MH - 18} A24 24 0 0 0 ${x0 + 18} ${y0 + MH + 4} L${x0 + MW - 18} ${y0 + MH + 4} A24 24 0 0 0 ${x0 + MW + 4} ${y0 + MH - 18} L${x0 + MW + 4} ${y0 + MH - 24}" stroke="rgba(0,0,0,0.85)" stroke-width="3" fill="none"/>
-      <rect x="${x0 - 2}" y="${y0 - 2}" width="${MW + 4}" height="${MH + 4}" rx="29" fill="none" stroke="#14181f" stroke-width="3"/>
-      <rect x="${x0}" y="${y0}" width="${MW}" height="${MH}" rx="28" fill="none" stroke="#0a0c0f" stroke-width="2.5"/>
+      <path d="M${left - 4} ${top + MH - 24} L${left - 4} ${top + MH - 18} A24 24 0 0 0 ${left + 18} ${top + MH + 4} L${left + MW - 18} ${top + MH + 4} A24 24 0 0 0 ${left + MW + 4} ${top + MH - 18} L${left + MW + 4} ${top + MH - 24}" stroke="rgba(0,0,0,0.85)" stroke-width="3" fill="none"/>
+      <rect x="${left - 2}" y="${top - 2}" width="${MW + 4}" height="${MH + 4}" rx="29" fill="none" stroke="#14181f" stroke-width="3"/>
+      <rect x="${left}" y="${top}" width="${MW}" height="${MH}" rx="28" fill="none" stroke="#0a0c0f" stroke-width="2.5"/>
     </g>
 
     <!-- McCurdyRadio.ca Vintage 3D Molded Bakelite Bezel Housing (Authentic Broadcast Console, uploaded_media_0) -->
@@ -263,45 +263,45 @@ export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2, meter
       <path fill-rule="evenodd" fill="url(#bakeliteBody)" stroke="url(#bezelRim)" stroke-width="2.2" d="${housingPathMc}"/>
 
       <!-- Top Edge Specular Highlight Line -->
-      <path d="M ${bx_mc + 16} ${by_mc + 2} L ${bx_mc + bw_mc - 16} ${by_mc + 2}" stroke="#484d56" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/>
+      <path d="M ${bezelLeftMcCurdy + 16} ${bezelTopMcCurdy + 2} L ${bezelLeftMcCurdy + bezelWidthMcCurdy - 16} ${bezelTopMcCurdy + 2}" stroke="#484d56" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/>
 
       <!-- Molded Flange Perimeter Groove -->
-      <rect x="${bx_mc + 6}" y="${by_mc + 6}" width="${bw_mc - 12}" height="${bh_mc - 12}" rx="${br_mc - 3}" fill="none" stroke="#25272c" stroke-width="1.0" pointer-events="none"/>
+      <rect x="${bezelLeftMcCurdy + 6}" y="${bezelTopMcCurdy + 6}" width="${bezelWidthMcCurdy - 12}" height="${bezelHeightMcCurdy - 12}" rx="${bezelRadiusMcCurdy - 3}" fill="none" stroke="#25272c" stroke-width="1.0" pointer-events="none"/>
 
       <!-- Inner Stepped Recessed Window Frame Rim (Transparent fill="none" keeps dial face 100% visible) -->
-      <rect x="${wx - 1.5}" y="${wy - 1.5}" width="${ww + 3}" height="${wh + 3}" rx="${wr + 1}" fill="none" stroke="url(#windowBevel)" stroke-width="2.2" pointer-events="none"/>
-      <rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="${wr}" fill="none" stroke="#18191b" stroke-width="1.4" pointer-events="none"/>
+      <rect x="${windowLeft - 1.5}" y="${windowTop - 1.5}" width="${windowWidth + 3}" height="${windowHeight + 3}" rx="${windowRadius + 1}" fill="none" stroke="url(#windowBevel)" stroke-width="2.2" pointer-events="none"/>
+      <rect x="${windowLeft}" y="${windowTop}" width="${windowWidth}" height="${windowHeight}" rx="${windowRadius}" fill="none" stroke="#18191b" stroke-width="1.4" pointer-events="none"/>
 
       <!-- Window Glass Top Shadow & Specular Curved Sheen -->
-      <rect x="${wx}" y="${wy}" width="${ww}" height="28" fill="url(#vuTopShadow)" pointer-events="none"/>
-      <path class="xt-glass" d="M ${wx + 6} ${wy + 6} L ${wx + ww * 0.65} ${wy + 6} L ${wx + 6} ${winBot - 12} Z" fill="url(#meterGlassSheenGrad)" pointer-events="none"/>
+      <rect x="${windowLeft}" y="${windowTop}" width="${windowWidth}" height="28" fill="url(#vuTopShadow)" pointer-events="none"/>
+      <path class="xt-glass" d="M ${windowLeft + 6} ${windowTop + 6} L ${windowLeft + windowWidth * 0.65} ${windowTop + 6} L ${windowLeft + 6} ${windowBottom - 12} Z" fill="url(#meterGlassSheenGrad)" pointer-events="none"/>
 
       <!-- Lower Skirt Horizontal Seam Line -->
-      <line x1="${bx_mc + 2}" y1="${seamY_mc}" x2="${bx_mc + bw_mc - 2}" y2="${seamY_mc}" stroke="#0c0d0f" stroke-width="2.0" pointer-events="none"/>
-      <line x1="${bx_mc + 2}" y1="${seamY_mc + 1.8}" x2="${bx_mc + bw_mc - 2}" y2="${seamY_mc + 1.8}" stroke="#2c2f36" stroke-width="1.1" pointer-events="none"/>
+      <line x1="${bezelLeftMcCurdy + 2}" y1="${seamTopMcCurdy}" x2="${bezelLeftMcCurdy + bezelWidthMcCurdy - 2}" y2="${seamTopMcCurdy}" stroke="#0c0d0f" stroke-width="2.0" pointer-events="none"/>
+      <line x1="${bezelLeftMcCurdy + 2}" y1="${seamTopMcCurdy + 1.8}" x2="${bezelLeftMcCurdy + bezelWidthMcCurdy - 2}" y2="${seamTopMcCurdy + 1.8}" stroke="#2c2f36" stroke-width="1.1" pointer-events="none"/>
 
       <!-- Corner Fluted Vents (from gemini-code-1795317269161.html & photo) -->
       <g stroke="#101113" stroke-width="2.6" pointer-events="none">
-        <line x1="${bx_mc + 38}" y1="${seamY_mc + 10}" x2="${bx_mc + 38}" y2="${bh_mc + by_mc - 16}" />
-        <line x1="${bx_mc + 52}" y1="${seamY_mc + 12}" x2="${bx_mc + 52}" y2="${bh_mc + by_mc - 14}" />
-        <line x1="${bx_mc + bw_mc - 52}" y1="${seamY_mc + 12}" x2="${bx_mc + bw_mc - 52}" y2="${bh_mc + by_mc - 14}" />
-        <line x1="${bx_mc + bw_mc - 38}" y1="${seamY_mc + 10}" x2="${bx_mc + bw_mc - 38}" y2="${bh_mc + by_mc - 16}" />
+        <line x1="${bezelLeftMcCurdy + 38}" y1="${seamTopMcCurdy + 10}" x2="${bezelLeftMcCurdy + 38}" y2="${bezelHeightMcCurdy + bezelTopMcCurdy - 16}" />
+        <line x1="${bezelLeftMcCurdy + 52}" y1="${seamTopMcCurdy + 12}" x2="${bezelLeftMcCurdy + 52}" y2="${bezelHeightMcCurdy + bezelTopMcCurdy - 14}" />
+        <line x1="${bezelLeftMcCurdy + bezelWidthMcCurdy - 52}" y1="${seamTopMcCurdy + 12}" x2="${bezelLeftMcCurdy + bezelWidthMcCurdy - 52}" y2="${bezelHeightMcCurdy + bezelTopMcCurdy - 14}" />
+        <line x1="${bezelLeftMcCurdy + bezelWidthMcCurdy - 38}" y1="${seamTopMcCurdy + 10}" x2="${bezelLeftMcCurdy + bezelWidthMcCurdy - 38}" y2="${bezelHeightMcCurdy + bezelTopMcCurdy - 16}" />
       </g>
       <g stroke="#484d56" stroke-width="1.2" pointer-events="none">
-        <line x1="${bx_mc + 39.5}" y1="${seamY_mc + 10}" x2="${bx_mc + 39.5}" y2="${bh_mc + by_mc - 16}" />
-        <line x1="${bx_mc + 53.5}" y1="${seamY_mc + 12}" x2="${bx_mc + 53.5}" y2="${bh_mc + by_mc - 14}" />
-        <line x1="${bx_mc + bw_mc - 50.5}" y1="${seamY_mc + 12}" x2="${bx_mc + bw_mc - 50.5}" y2="${bh_mc + by_mc - 14}" />
-        <line x1="${bx_mc + bw_mc - 36.5}" y1="${seamY_mc + 10}" x2="${bx_mc + bw_mc - 36.5}" y2="${bh_mc + by_mc - 16}" />
+        <line x1="${bezelLeftMcCurdy + 39.5}" y1="${seamTopMcCurdy + 10}" x2="${bezelLeftMcCurdy + 39.5}" y2="${bezelHeightMcCurdy + bezelTopMcCurdy - 16}" />
+        <line x1="${bezelLeftMcCurdy + 53.5}" y1="${seamTopMcCurdy + 12}" x2="${bezelLeftMcCurdy + 53.5}" y2="${bezelHeightMcCurdy + bezelTopMcCurdy - 14}" />
+        <line x1="${bezelLeftMcCurdy + bezelWidthMcCurdy - 50.5}" y1="${seamTopMcCurdy + 12}" x2="${bezelLeftMcCurdy + bezelWidthMcCurdy - 50.5}" y2="${bezelHeightMcCurdy + bezelTopMcCurdy - 14}" />
+        <line x1="${bezelLeftMcCurdy + bezelWidthMcCurdy - 36.5}" y1="${seamTopMcCurdy + 10}" x2="${bezelLeftMcCurdy + bezelWidthMcCurdy - 36.5}" y2="${bezelHeightMcCurdy + bezelTopMcCurdy - 16}" />
       </g>
 
       <!-- Corner Mounting Screws (Chrome slotted) -->
-      <g transform="translate(${cx - 208}, ${screwY_mc})" pointer-events="none">
+      <g transform="translate(${centreLeft - 208}, ${screwTopMcCurdy})" pointer-events="none">
         <circle cx="0" cy="0" r="14" fill="#121314"/>
         <circle cx="0" cy="0" r="11" fill="url(#screwMetal)" stroke="#232830" stroke-width="0.8"/>
         <line x1="-8" y1="-5" x2="8" y2="5" stroke="#111213" stroke-width="2.6"/>
         <line x1="-7.5" y1="-4" x2="8.5" y2="6" stroke="#7c8189" stroke-width="1.0"/>
       </g>
-      <g transform="translate(${cx + 208}, ${screwY_mc})" pointer-events="none">
+      <g transform="translate(${centreLeft + 208}, ${screwTopMcCurdy})" pointer-events="none">
         <circle cx="0" cy="0" r="14" fill="#121314"/>
         <circle cx="0" cy="0" r="11" fill="url(#screwMetal)" stroke="#232830" stroke-width="0.8"/>
         <line x1="7" y1="-7" x2="-7" y2="7" stroke="#111213" stroke-width="2.6"/>
@@ -309,7 +309,7 @@ export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2, meter
       </g>
 
       <!-- Center Mechanical Zero-Adjust Trimmer Screw Assembly -->
-      <g transform="translate(${cx}, ${screwY_mc})"><g${trimmerScrew(-38).open}
+      <g transform="translate(${centreLeft}, ${screwTopMcCurdy})"><g${trimmerScrew(-38).open}
         <circle cx="0" cy="0" r="18" fill="#0d0e10" stroke="#2c2f36" stroke-width="1.3"/>
         <circle cx="0" cy="0" r="16.5" fill="none" stroke="#08090a" stroke-width="0.9"/>
         ${trimmerScrew(-38).slot}
@@ -327,24 +327,24 @@ export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2, meter
       <path fill-rule="evenodd" fill="url(#bezelMoldedGrad)" stroke="#090a0c" stroke-width="1.1" d="${housingPathWbs}"/>
 
       <!-- Top Edge Specular Highlight Line (Subtle) -->
-      <path d="M ${bx_wbs + 14} ${by_wbs + 1.5} L ${bx_wbs + bw_wbs - 14} ${by_wbs + 1.5}" stroke="rgba(255, 255, 255, 0.12)" stroke-width="0.75" stroke-linecap="round" pointer-events="none"/>
+      <path d="M ${bezelLeftWbs + 14} ${bezelTopWbs + 1.5} L ${bezelLeftWbs + bezelWidthWbs - 14} ${bezelTopWbs + 1.5}" stroke="rgba(255, 255, 255, 0.12)" stroke-width="0.75" stroke-linecap="round" pointer-events="none"/>
 
       <!-- Molded Flange Perimeter Groove -->
-      <rect x="${bx_wbs + 4}" y="${by_wbs + 4}" width="${bw_wbs - 8}" height="${bh_wbs - 8}" rx="${br_wbs - 2}" fill="none" stroke="#25272c" stroke-width="0.8" pointer-events="none"/>
+      <rect x="${bezelLeftWbs + 4}" y="${bezelTopWbs + 4}" width="${bezelWidthWbs - 8}" height="${bezelHeightWbs - 8}" rx="${bezelRadiusWbs - 2}" fill="none" stroke="#25272c" stroke-width="0.8" pointer-events="none"/>
 
       <!-- Inner Stepped Recessed Window Frame Rim -->
-      <rect x="${wx_wbs - 1.5}" y="${wy_wbs - 1.5}" width="${ww_wbs + 3}" height="${wh_wbs + 3}" rx="${wr_wbs + 1}" fill="none" stroke="#08090b" stroke-width="1.6" pointer-events="none"/>
-      <rect x="${wx_wbs}" y="${wy_wbs}" width="${ww_wbs}" height="${wh_wbs}" rx="${wr_wbs}" fill="none" stroke="#23252a" stroke-width="0.8" stroke-opacity="0.6" pointer-events="none"/>
+      <rect x="${windowLeftWbs - 1.5}" y="${windowTopWbs - 1.5}" width="${windowWidthWbs + 3}" height="${windowHeightWbs + 3}" rx="${windowRadiusWbs + 1}" fill="none" stroke="#08090b" stroke-width="1.6" pointer-events="none"/>
+      <rect x="${windowLeftWbs}" y="${windowTopWbs}" width="${windowWidthWbs}" height="${windowHeightWbs}" rx="${windowRadiusWbs}" fill="none" stroke="#23252a" stroke-width="0.8" stroke-opacity="0.6" pointer-events="none"/>
 
       <!-- Window Specular Glass Reflection Sheen -->
-      <path class="xt-glass" d="M ${wx_wbs + 6} ${wy_wbs + 6} L ${wx_wbs + ww_wbs * 0.65} ${wy_wbs + 6} L ${wx_wbs + 6} ${winBot_wbs - 12} Z" fill="url(#meterGlassSheenGrad)" pointer-events="none"/>
+      <path class="xt-glass" d="M ${windowLeftWbs + 6} ${windowTopWbs + 6} L ${windowLeftWbs + windowWidthWbs * 0.65} ${windowTopWbs + 6} L ${windowLeftWbs + 6} ${windowBottomWbs - 12} Z" fill="url(#meterGlassSheenGrad)" pointer-events="none"/>
 
       <!-- Lower Skirt Molded Horizontal Seam Line -->
-      <line x1="${bx_wbs + 2}" y1="${seamY_wbs}" x2="${bx_wbs + bw_wbs - 2}" y2="${seamY_wbs}" stroke="#0c0d0f" stroke-width="1.4" pointer-events="none"/>
-      <line x1="${bx_wbs + 2}" y1="${seamY_wbs + 1.2}" x2="${bx_wbs + bw_wbs - 2}" y2="${seamY_wbs + 1.2}" stroke="#2c2f36" stroke-width="0.8" pointer-events="none"/>
+      <line x1="${bezelLeftWbs + 2}" y1="${seamTopWbs}" x2="${bezelLeftWbs + bezelWidthWbs - 2}" y2="${seamTopWbs}" stroke="#0c0d0f" stroke-width="1.4" pointer-events="none"/>
+      <line x1="${bezelLeftWbs + 2}" y1="${seamTopWbs + 1.2}" x2="${bezelLeftWbs + bezelWidthWbs - 2}" y2="${seamTopWbs + 1.2}" stroke="#2c2f36" stroke-width="0.8" pointer-events="none"/>
 
       <!-- Mechanical Zero-Adjust Trimmer Screw Assembly in Center of Skirt -->
-      <g transform="translate(${cx}, ${screwY_wbs})"><g${trimmerScrew(-38).open}
+      <g transform="translate(${centreLeft}, ${screwTopWbs})"><g${trimmerScrew(-38).open}
         <circle cx="0" cy="0" r="14" fill="#0d0e10" stroke="#2c2f36" stroke-width="1.1"/>
         <circle cx="0" cy="0" r="12.6" fill="none" stroke="#08090a" stroke-width="0.8"/>
         ${trimmerScrew(-38).slot}
