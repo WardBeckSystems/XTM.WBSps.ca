@@ -8,7 +8,7 @@
  *   signal   a level shows no word, also when the module says that it is not on
  *   wide     an output that its module made again with more channels gets its pages
  *   zone     a module of a place finds its device by the flow that its face carries (M495)
- *   page     a module that lives only in the page (VU, PPM, the scanalyzers) says SILENT over the page's meters at rest
+ *   page     a module that lives only in the page (VU (Volume Unit), PPM (Peak Programme Meter), the scanalyzers) says SILENT over the page's meters at rest
  *            (-60 dBFS before the first frame, no signal), and shows a level with a signal
  *
  * Why: user: each board has an IN and an OUT meter that tells the truth (#165). Runs the file in Node with jsdom and a
@@ -20,24 +20,24 @@ import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!DOCTYPE html><body></body>', { pretendToBeVisual: true, url: 'http://localhost/' });
-const w = dom.window;
-for (const k of ['window', 'document', 'Element', 'HTMLElement', 'Node', 'localStorage', 'navigator', 'location', 'addEventListener']) {
-  Object.defineProperty(globalThis, k, { value: k === 'window' ? w : w[k], configurable: true, writable: true });
+const domWindow = dom.window;
+for (const globalName of ['window', 'document', 'Element', 'HTMLElement', 'Node', 'localStorage', 'navigator', 'location', 'addEventListener']) {
+  Object.defineProperty(globalThis, globalName, { value: globalName === 'window' ? domWindow : domWindow[globalName], configurable: true, writable: true });
 }
 // each element is on screen
-globalThis.IntersectionObserver = w.IntersectionObserver = class {
-  constructor(fn) { this.fn = fn; }
-  observe(el) { setTimeout(() => this.fn([{ target: el, isIntersecting: true, intersectionRatio: 1 }])); }
+globalThis.IntersectionObserver = domWindow.IntersectionObserver = class {
+  constructor(callback) { this.callback = callback; }
+  observe(element) { setTimeout(() => this.callback([{ target: element, isIntersecting: true, intersectionRatio: 1 }])); }
   unobserve() {} disconnect() {}
 };
 
 let on = true, level = -120, width = 1;
 const device = (id) => ({ id, label: id, kind: 'test', on, reads: [`${id}-in`], writes: [`${id}-out`], endpoints: [], extra: null });
-globalThis.fetch = w.fetch = async (url) => {
-  const u = new URL(url), id = u.searchParams.get('flow');
-  const body = u.pathname === '/api/plugins' ? [{ name: 'test', devices: ['studio-zone-1', 'arena-zone-1', 'arena-zone-2'].map(device) }]
-    : u.pathname === '/api/racks/flows' ? { flows: ['studio-zone-1', 'arena-zone-1', 'arena-zone-2'].flatMap((d) => [`${d}-in`, `${d}-out`]).map((f) => ({ id: f, label: f, channels: 1, domain: 'test' })) }
-    : u.pathname === '/api/params' ? { params: [] }
+globalThis.fetch = domWindow.fetch = async (url) => {
+  const requestUrl = new URL(url), id = requestUrl.searchParams.get('flow');
+  const body = requestUrl.pathname === '/api/plugins' ? [{ name: 'test', devices: ['studio-zone-1', 'arena-zone-1', 'arena-zone-2'].map(device) }]
+    : requestUrl.pathname === '/api/racks/flows' ? { flows: ['studio-zone-1', 'arena-zone-1', 'arena-zone-2'].flatMap((zone) => [`${zone}-in`, `${zone}-out`]).map((flow) => ({ id: flow, label: flow, channels: 1, domain: 'test' })) }
+    : requestUrl.pathname === '/api/params' ? { params: [] }
     : { id, channels: width, peak_dbfs: Array(width).fill(level), metering: { source: 'ring' } };
   return { ok: true, json: async () => body };
 };
@@ -49,31 +49,31 @@ let bad = 0;
 const check = (name, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${more ? ` (${more})` : ''}`); if (!ok) bad++; };
 /** Opens the meters of zone 2 of the arena, waits for its levels, and gives both sides. */
 async function sides() {
-  const el = document.body.appendChild(document.createElement('div'));
-  const m = new BoardMeters({ model: 'M495', name: 'TEST', engine: { plugin: 'test', device: '*-zone-*' }, io: { in: 'audio', out: 'audio' } }, 2, null, () => {}, [], () => ['arena-zone-2-out'], () => null);
-  m.start(el);
-  await new Promise((r) => setTimeout(r, 900));
-  m.stop();
-  el.remove();
-  return { i: m.side('in'), o: m.side('out') };
+  const host = document.body.appendChild(document.createElement('div'));
+  const meters = new BoardMeters({ model: 'M495', name: 'TEST', engine: { plugin: 'test', device: '*-zone-*' }, io: { in: 'audio', out: 'audio' } }, 2, null, () => {}, [], () => ['arena-zone-2-out'], () => null);
+  meters.start(host);
+  await new Promise((wake) => setTimeout(wake, 900));
+  meters.stop();
+  host.remove();
+  return { input: meters.side('in'), output: meters.side('out') };
 }
 
-let s = await sides();
-check('zone: the device is the one of the face', s.o.name === 'arena-zone-2-out' && s.i.name === 'arena-zone-2-in', `${s.i.name} > ${s.o.name}`);
-check('silent: both sides say SILENT', s.i.state === 'SILENT' && s.o.state === 'SILENT', `${s.i.state} > ${s.o.state}`);
+let sideStates = await sides();
+check('zone: the device is the one of the face', sideStates.output.name === 'arena-zone-2-out' && sideStates.input.name === 'arena-zone-2-in', `${sideStates.input.name} > ${sideStates.output.name}`);
+check('silent: both sides say SILENT', sideStates.input.state === 'SILENT' && sideStates.output.state === 'SILENT', `${sideStates.input.state} > ${sideStates.output.state}`);
 on = false;
-s = await sides();
-check('off: OUT says OFF, IN says SILENT', s.i.state === 'SILENT' && s.o.state === 'OFF', `${s.i.state} > ${s.o.state}`);
+sideStates = await sides();
+check('off: OUT says OFF, IN says SILENT', sideStates.input.state === 'SILENT' && sideStates.output.state === 'OFF', `${sideStates.input.state} > ${sideStates.output.state}`);
 level = -20;
-s = await sides();
-check('signal: no word over a level', s.i.state === '' && s.o.state === '', `${s.i.state} > ${s.o.state}`);
+sideStates = await sides();
+check('signal: no word over a level', sideStates.input.state === '' && sideStates.output.state === '', `${sideStates.input.state} > ${sideStates.output.state}`);
 width = 12;
-s = await sides();
-check('wide: 12 channels are two pages', s.o.pages === 2 && s.o.dbs.length === 8, `${s.o.pages} pages`);
-/** The IN of a page meter (card meter: 'page') over the page's levels `l`. */
-const pageIn = (l) => new BoardMeters({ model: 'M405', name: 'VU', engine: null, io: { in: 'audio', out: 'none' }, meter: 'page' }, 1, null, () => {}, [], () => [], () => ({ online: true, in: pageHeard(l), out: null, from: 'MXL FLOW', to: '' })).side('in');
-s = { i: pageIn({ dbfs: [-60, -60, -60, -60], hasAudio: false }) };
-check('page: the page at rest says SILENT', s.i.state === 'SILENT', s.i.state || `${s.i.dbs}`);
-s = { i: pageIn({ dbfs: [-18, -18, -12, -120], hasAudio: true }) };
-check('page: a signal shows its level', s.i.state === '' && s.i.dbs[0] === -18, s.i.state);
+sideStates = await sides();
+check('wide: 12 channels are two pages', sideStates.output.pages === 2 && sideStates.output.dbs.length === 8, `${sideStates.output.pages} pages`);
+/** The IN of a page meter (card meter: 'page') over the page's levels `levels`. */
+const pageIn = (levels) => new BoardMeters({ model: 'M405', name: 'VU', engine: null, io: { in: 'audio', out: 'none' }, meter: 'page' }, 1, null, () => {}, [], () => [], () => ({ online: true, in: pageHeard(levels), out: null, from: 'MXL FLOW', to: '' })).side('in');
+sideStates = { input: pageIn({ dbfs: [-60, -60, -60, -60], hasAudio: false }) };
+check('page: the page at rest says SILENT', sideStates.input.state === 'SILENT', sideStates.input.state || `${sideStates.input.dbs}`);
+sideStates = { input: pageIn({ dbfs: [-18, -18, -12, -120], hasAudio: true }) };
+check('page: a signal shows its level', sideStates.input.state === '' && sideStates.input.dbs[0] === -18, sideStates.input.state);
 process.exit(bad ? 1 : 0);
