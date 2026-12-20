@@ -187,3 +187,12 @@ export function faceSvg(face: Face): string {
   return `<svg viewBox="-50 -50 100 100" aria-hidden="true" class="dk-face dk-face-${face}">${DEFS}${DRAW[face]()}
     <ellipse class="dk-glass" cx="-12" cy="-20" rx="26" ry="13" transform="rotate(-28)"/></svg>`;
 }
+
+/**
+ * Gives a face's dial without its hands or glass, to draw behind another clock's own hands (the M752C-D desk clock in
+ * the CLOCKS view, Studio-Clock web/desk.ts). Why: the clocks in the CLOCKS view wear the same faces in MXL.
+ */
+export function faceDial(face: Face): string {
+  const body = DRAW[face]().replace(/<g class="dk-[hms]">(?:(?!<g)[\s\S])*?<\/g>/g, '').replace(/<line class="dk-[hms]"[^>]*\/>/g, '');
+  return `${DEFS}${body}`;
+}
