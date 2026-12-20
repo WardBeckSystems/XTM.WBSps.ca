@@ -4,8 +4,8 @@
  * WardBeckSystems/Ward-Beck-Watermark).
  *
  * Why it is a separate file: more than one part shares one feed. A watch is one input to the decoder:
- * - an MXL or receiver flow (with Nielsen's licensed PCM decoder, when it is installed beside the Tap), or
- * - an HLS stream (Nielsen ID3 tags).
+ * - an MXL (Media eXchange Layer) or receiver flow (with Nielsen's licensed PCM (Pulse-Code Modulation) decoder, when it is installed beside the Tap), or
+ * - an HLS (HTTP (HyperText Transfer Protocol) Live Streaming) stream (Nielsen ID3 tags).
  * The detections show as markers on the loudness scope (Loudness.WBSps.ca/web/dbfs/watermark-marks.ts). The data tab
  * selects the inputs (src/views/watermark-box.ts). src/modules/nielsen-rack.ts also uses it.
  */
@@ -43,10 +43,10 @@ export interface WatermarkDecoder {
   search?: string[];
 }
 
-/** The poll interval, in ms. */
-const POLL_MS = 2000;
-/** The poll interval while the Tap does not answer, in ms. */
-const OFFLINE_MS = 15000;
+/** The poll interval, in milliseconds. */
+const POLL_MILLISECONDS = 2000;
+/** The poll interval while the Tap does not answer, in milliseconds. */
+const OFFLINE_MILLISECONDS = 15000;
 /** The number of detections to keep. */
 const KEEP = 500;
 
@@ -62,13 +62,13 @@ class WatermarkFeed {
   found: WatermarkDetection[] = [];
   /** True while the Tap answers /api/watermark. */
   online = false;
-  /** The Tap clock minus the browser clock, in ms. Why: the markers show at the time when the Tap found them. */
+  /** The Tap clock minus the browser clock, in milliseconds. Why: the markers show at the time when the Tap found them. */
   skewMs = 0;
   private since = 0;
   private timer: number | null = null;
   private listeners = new Set<() => void>();
 
-  /** Gives the URL of /api/watermark with `path`. */
+  /** Gives the URL (Uniform Resource Locator) of /api/watermark with `path`. */
   private url(path = ''): string {
     return `${tapAt(this.port)}/api/watermark${path}`;
   }
@@ -80,42 +80,42 @@ class WatermarkFeed {
   private shownBy: Element[] = [];
 
   /** Polls while `el` (an element that shows this feed) is on the screen. Why: each caller gives its own element. */
-  start(el: Element): void {
-    if (!this.shownBy.includes(el)) this.shownBy.push(el);
+  start(element: Element): void {
+    if (!this.shownBy.includes(element)) this.shownBy.push(element);
     if (this.timer !== null) return;
     const tick = () => {
-      const wanted = this.shownBy.some((e) => isShown(e));
-      (wanted ? this.poll() : Promise.resolve()).finally(() => { this.timer = window.setTimeout(tick, wanted && !this.online ? OFFLINE_MS : POLL_MS); });
+      const wanted = this.shownBy.some((shownElement) => isShown(shownElement));
+      (wanted ? this.poll() : Promise.resolve()).finally(() => { this.timer = window.setTimeout(tick, wanted && !this.online ? OFFLINE_MILLISECONDS : POLL_MILLISECONDS); });
     };
     tick();
   }
 
   /** Calls `fn` after each poll. It gives a function that removes `fn`. Why: the views draw again. */
-  onChange(fn: () => void): () => void {
-    this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
+  onChange(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   /** Calls each listener. An error in a listener does not stop the others. */
   private emit(): void {
-    for (const fn of this.listeners) { try { fn(); } catch { /* An error of the listener itself. */ } }
+    for (const listener of this.listeners) { try { listener(); } catch { /* An error of the listener itself. */ } }
   }
 
   /** Reads the decoder, the watches and the new detections, and the clock skew. Why: the timer and watch() call it. */
   async poll(): Promise<void> {
     try {
-      const r = await fetch(this.url(`?since=${this.since}`), { cache: 'no-store' });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json();
+      const response = await fetch(this.url(`?since=${this.since}`), { cache: 'no-store' });
+      if (!response.ok) throw new Error(String(response.status));
+      const reply = await response.json();
       this.online = true;
-      this.decoder = j.decoder ?? null;
-      this.watches = Array.isArray(j.watches) ? j.watches : [];
-      if (typeof j.now_ms === 'number') this.skewMs = j.now_ms - Date.now();
-      const fresh: WatermarkDetection[] = Array.isArray(j.found) ? j.found : [];
+      this.decoder = reply.decoder ?? null;
+      this.watches = Array.isArray(reply.watches) ? reply.watches : [];
+      if (typeof reply.now_ms === 'number') this.skewMs = reply.now_ms - Date.now();
+      const fresh: WatermarkDetection[] = Array.isArray(reply.found) ? reply.found : [];
       if (fresh.length) {
         this.found.push(...fresh);
         if (this.found.length > KEEP) this.found.splice(0, this.found.length - KEEP);
-        this.since = Math.max(this.since, ...fresh.map((d) => d.at_ms));
+        this.since = Math.max(this.since, ...fresh.map((detection) => detection.at_ms));
       }
     } catch {
       this.online = false;
@@ -124,14 +124,14 @@ class WatermarkFeed {
   }
 
   /** Gives the detections of the last `spanMs`, on the browser clock. Why: the scope shows only its time span. */
-  recent(spanMs: number): WatermarkDetection[] {
-    const cut = Date.now() + this.skewMs - spanMs;
-    return this.found.filter((d) => d.at_ms >= cut);
+  recent(spanMilliseconds: number): WatermarkDetection[] {
+    const cut = Date.now() + this.skewMs - spanMilliseconds;
+    return this.found.filter((detection) => detection.at_ms >= cut);
   }
 
   /** Gives the time of a detection on the browser clock. Why: the scope places the marker with it. */
-  localMs(d: WatermarkDetection): number {
-    return d.at_ms - this.skewMs;
+  localMs(detection: WatermarkDetection): number {
+    return detection.at_ms - this.skewMs;
   }
 
   /**
@@ -141,23 +141,23 @@ class WatermarkFeed {
    */
   async watch(body: { flow?: string; hls?: string; stop?: string }): Promise<string | null> {
     try {
-      const r = await fetch(this.url(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({}));
+      const response = await fetch(this.url(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const reply = await response.json().catch(() => ({}));
       await this.poll();
-      return r.ok ? null : String(j.error || r.status);
-    } catch (e) {
+      return response.ok ? null : String(reply.error || response.status);
+    } catch (failure) {
       return 'Tap not answering on :' + this.port;
     }
   }
 
   /** Gives a short name of a watch's source (the flow id, or the host and file of the playlist). Why: the markers show it. */
   sourceName(watchId: string): string {
-    const w = this.watches.find((x) => x.id === watchId);
-    const src = w?.source ?? watchId.replace(/^\w+:/, '');
-    if (/^https?:\/\//.test(src)) {
-      try { const u = new URL(src); return `${u.host}${u.pathname.split('/').slice(-1)[0] ? '/' + u.pathname.split('/').slice(-1)[0] : ''}`; } catch { return src; }
+    const watch = this.watches.find((candidate) => candidate.id === watchId);
+    const source = watch?.source ?? watchId.replace(/^\w+:/, '');
+    if (/^https?:\/\//.test(source)) {
+      try { const address = new URL(source); return `${address.host}${address.pathname.split('/').slice(-1)[0] ? '/' + address.pathname.split('/').slice(-1)[0] : ''}`; } catch { return source; }
     }
-    return src;
+    return source;
   }
 }
 

@@ -24,7 +24,7 @@ import { tapBase } from '../../core/tap-base';
 /** The address of the TAP (tap-base.ts: a test can point LOGIC at a different TAP with localStorage xtm.tap or xtm.logic.tap). */
 export const DAEMON = tapBase();
 
-import type { Param } from '../../app/params';
+import type { Parameter } from '../../app/params';
 
 /** One IS-07 tally of the TAP. */
 export interface Tally { path: string; label: string; group: string; value: unknown; type?: string; from?: string }
@@ -53,7 +53,7 @@ export const inventory = {
   /** href → its objects, as the controller of the TAP last read them. */
   is12Objects: new Map<string, Is12Object[]>(),
   /** The parameter registry of the TAP: path → parameter (null: this TAP has none, and the palette uses `params`). */
-  registry: null as Map<string, Param> | null,
+  registry: null as Map<string, Parameter> | null,
   registryRev: 0,
   /** GET path → its values: [JSON pointer, value]. */
   params: new Map<string, [string, unknown][]>(),
@@ -157,13 +157,13 @@ export async function readIs12Device(href: string): Promise<Is12Object[]> {
  */
 export async function readRegistry(): Promise<void> {
   try {
-    const registry = inventory.registry ?? new Map<string, Param>();
+    const registry = inventory.registry ?? new Map<string, Parameter>();
     const before = registry.size;
     const since = inventory.registryRev;
     let rev = 0, from = 0;
     for (let pages = 0; pages < 100; pages++) {
       const answer = await getJson(since ? `/api/params?since=${since}` : `/api/params?limit=500&from=${from}`);
-      for (const parameter of (answer.params ?? []) as Param[]) if (parameter?.path) registry.set(parameter.path, parameter);
+      for (const parameter of (answer.params ?? []) as Parameter[]) if (parameter?.path) registry.set(parameter.path, parameter);
       if (!pages) rev = Number(answer.rev) || 0;
       if (since || typeof answer.more !== 'number') break;
       from = answer.more;
@@ -176,8 +176,8 @@ export async function readRegistry(): Promise<void> {
 }
 
 /** Gives the modules of the registry, in the order that the TAP declares them: [module, its parameters]. Why: the PARAMETERS palette has one category for each module. */
-export function registryModules(): [string, Param[]][] {
-  const byModule = new Map<string, Param[]>();
+export function registryModules(): [string, Parameter[]][] {
+  const byModule = new Map<string, Parameter[]>();
   for (const parameter of inventory.registry?.values() ?? []) (byModule.get(parameter.module) ?? byModule.set(parameter.module, []).get(parameter.module)!).push(parameter);
   return [...byModule.entries()];
 }

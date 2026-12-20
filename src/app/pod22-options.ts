@@ -15,51 +15,51 @@ import type { DrawerControls } from './dom-refs';
  *
  * Why: the user selects the range of the POD-22 bars, and the page keeps it.
  */
-export function initPodExtendedRange(ctx: AppContext): void {
-  const { podView } = ctx;
-  const chkExtendedLed22 = document.getElementById('chkExtendedLed22') as HTMLInputElement | null;
-  if (chkExtendedLed22 && podView) {
+export function initialisePodExtendedRange(context: AppContext): void {
+  const { podView } = context;
+  const extendedLed22Checkbox = document.getElementById('chkExtendedLed22') as HTMLInputElement | null;
+  if (extendedLed22Checkbox && podView) {
     const savedExtended = localStorage.getItem('xtm_extended_led22');
-    const isExt = savedExtended !== null ? savedExtended === 'true' : true;
-    chkExtendedLed22.checked = isExt;
-    podView.setExtendedRange(isExt);
+    const isExtended = savedExtended !== null ? savedExtended === 'true' : true;
+    extendedLed22Checkbox.checked = isExtended;
+    podView.setExtendedRange(isExtended);
 
-    chkExtendedLed22.addEventListener('change', (e: any) => {
-      podView.setExtendedRange(e.target.checked);
-      try { localStorage.setItem('xtm_extended_led22', e.target.checked); } catch (_) {}
+    extendedLed22Checkbox.addEventListener('change', (changeEvent: any) => {
+      podView.setExtendedRange(changeEvent.target.checked);
+      try { localStorage.setItem('xtm_extended_led22', changeEvent.target.checked); } catch (_) {}
     });
   }
 }
 
 /** Connects the scale-mode select and the peak-hold DIP switch (BS1) to the POD-22 view. Why: these are POD-22 settings. */
-export function initPodScaleAndHold(ctx: AppContext, refs: DrawerControls): void {
-  const { podView } = ctx;
-  const { podHoldCheckbox } = refs;
+export function initialisePodScaleAndHold(context: AppContext, controls: DrawerControls): void {
+  const { podView } = context;
+  const { podHoldCheckbox } = controls;
 
   const selectPodScale = document.getElementById('selectPodScale') as HTMLSelectElement | null;
   if (selectPodScale && podView) {
     selectPodScale.value = podView.scaleMode;
-    selectPodScale.addEventListener('change', (e: any) => {
-      podView.scaleMode = e.target.value;
+    selectPodScale.addEventListener('change', (changeEvent: any) => {
+      podView.scaleMode = changeEvent.target.value;
     });
   }
 
   if (podHoldCheckbox) {
-    podHoldCheckbox.addEventListener('change', (e: any) => {
-      podView.dip.BS1 = e.target.checked ? 1 : 0;
+    podHoldCheckbox.addEventListener('change', (changeEvent: any) => {
+      podView.dip.BS1 = changeEvent.target.checked ? 1 : 0;
     });
   }
 }
 
 /** Connects the decay select to the POD-22 view and saves the configuration. Why: the user selects the decay ballistics. */
-export function initPodDecay(ctx: AppContext, refs: DrawerControls): void {
-  const { podView } = ctx;
-  const { selectPodDecay } = refs;
+export function initialisePodDecay(context: AppContext, controls: DrawerControls): void {
+  const { podView } = context;
+  const { selectPodDecay } = controls;
   if (selectPodDecay) {
     selectPodDecay.value = podView.decayType || 'type2';
-    selectPodDecay.addEventListener('change', (e: any) => {
-      podView.setDecay(e.target.value);
-      saveAppConfig(ctx);
+    selectPodDecay.addEventListener('change', (changeEvent: any) => {
+      podView.setDecay(changeEvent.target.value);
+      saveAppConfig(context);
     });
   }
 }
@@ -69,16 +69,16 @@ export function initPodDecay(ctx: AppContext, refs: DrawerControls): void {
  *
  * Why: the green needle shows each channel as a % of the stronger one. Only some users want it.
  */
-export function initRelNeedle(): void {
-  const chk = document.getElementById('chkRelNeedle') as HTMLInputElement | null;
+export function initialiseRelativeNeedle(): void {
+  const checkbox = document.getElementById('chkRelNeedle') as HTMLInputElement | null;
   let on = false;
   try { on = localStorage.getItem('xtm_rel_needle') === 'true'; } catch (_) {}
   document.body.classList.toggle('rel-needle-on', on);
-  if (!chk) return;
-  chk.checked = on;
-  chk.addEventListener('change', () => {
-    document.body.classList.toggle('rel-needle-on', chk.checked);
-    try { localStorage.setItem('xtm_rel_needle', String(chk.checked)); } catch (_) {}
+  if (!checkbox) return;
+  checkbox.checked = on;
+  checkbox.addEventListener('change', () => {
+    document.body.classList.toggle('rel-needle-on', checkbox.checked);
+    try { localStorage.setItem('xtm_rel_needle', String(checkbox.checked)); } catch (_) {}
   });
 }
 
@@ -88,15 +88,15 @@ export function initRelNeedle(): void {
  *
  * Why: the MXL (Media eXchange Layer) blue is a setting of the VU, the PPM (Peak Programme Meter) and the bargraph (user, 2026-12-13).
  */
-export function initPodColors(): void {
-  const sel = document.getElementById('selectPodColors') as HTMLSelectElement | null;
-  let v = 'auto';
-  try { v = localStorage.getItem('xtm.pod.colors') || 'auto'; } catch (_) {}
-  document.body.dataset.barColors = v;
-  if (!sel) return;
-  sel.value = v;
-  sel.addEventListener('change', () => {
-    document.body.dataset.barColors = sel.value;
-    try { localStorage.setItem('xtm.pod.colors', sel.value); } catch (_) {}
+export function initialisePodColors(): void {
+  const selector = document.getElementById('selectPodColors') as HTMLSelectElement | null;
+  let value = 'auto';
+  try { value = localStorage.getItem('xtm.pod.colors') || 'auto'; } catch (_) {}
+  document.body.dataset.barColors = value;
+  if (!selector) return;
+  selector.value = value;
+  selector.addEventListener('change', () => {
+    document.body.dataset.barColors = selector.value;
+    try { localStorage.setItem('xtm.pod.colors', selector.value); } catch (_) {}
   });
 }

@@ -2,7 +2,7 @@
 /**
  * The input picker: the small list of all inputs that opens on a hold or a right-click of an INPUT 1-4 key.
  *
- * Why it is a separate file: it is the menu (DOM) part of the input assignment. input-assign.ts holds the assignments
+ * Why it is a separate file: it is the menu (DOM (Document Object Model)) part of the input assignment. input-assign.ts holds the assignments
  * and plays the inputs; this file only shows the list. input-assign.ts re-exports openInputPicker, so the callers
  * import it from there. Used by: input-assign.ts (model-bindings.ts calls it).
  */
@@ -15,25 +15,25 @@ import { assignedId, inputChoices } from './input-assign';
  * Why: the picker shows how each generator is set and whether it runs.
  */
 function liveDetail(id: string): string {
-  const r = (window as any).xtmWebRouter;
-  if (!r) return '';
-  const lvl = (db: number | null | undefined) => (db === null || db === undefined || db <= -100 ? 'off' : `${db} dBFS`);
-  const hz = (f: number) => (f >= 1000 ? `${f / 1000} kHz` : `${f} Hz`);
+  const webRouter = (window as any).xtmWebRouter;
+  if (!webRouter) return '';
+  const levelText = (decibels: number | null | undefined) => (decibels === null || decibels === undefined || decibels <= -100 ? 'off' : `${decibels} dBFS`);
+  const hertzText = (frequency: number) => (frequency >= 1000 ? `${frequency / 1000} kHz` : `${frequency} Hz`);
   if (id.startsWith('pod33')) {
-    const n = id === 'pod33' ? 0 : Number(id.split(':')[1]) - 1;
-    const o = r.pod33Outputs?.[n] ?? r.pod33Config;
-    if (!o) return '';
-    const f = !o.freq ? 'silence' : o.freqR && o.freqR !== o.freq ? `${hz(o.freq)} / ${hz(o.freqR)}` : hz(o.freq);
-    const beep = o.beep ? ` · beep 1/${o.beep} s${o.beepLeft ? ' L' : ''}` : '';
-    const on = r.pod33On[n] ? ' · on' : '';
-    return `${f} · ${lvl(o.levelDb)} · ${o.channelMode}${beep}${on}`;
+    const inputIndex = id === 'pod33' ? 0 : Number(id.split(':')[1]) - 1;
+    const output = webRouter.pod33Outputs?.[inputIndex] ?? webRouter.pod33Config;
+    if (!output) return '';
+    const frequencyText = !output.freq ? 'silence' : output.freqR && output.freqR !== output.freq ? `${hertzText(output.freq)} / ${hertzText(output.freqR)}` : hertzText(output.freq);
+    const beep = output.beep ? ` · beep 1/${output.beep} s${output.beepLeft ? ' L' : ''}` : '';
+    const on = webRouter.pod33On[inputIndex] ? ' · on' : '';
+    return `${frequencyText} · ${levelText(output.levelDb)} · ${output.channelMode}${beep}${on}`;
   }
   if (id === 'bitbuddy') {
-    const b = r.bitBuddyConfig;
-    if (!b) return '';
-    const src = b.pattern === 'tone' ? hz(b.tone) : b.pattern === 'file' ? (b.fileName || 'file') : b.pattern;
-    const fault = b.fault && b.fault !== 'clean' ? ` · ${b.fault}` : '';
-    return `${src} · ${lvl(b.level)} · ${b.ext ? 'EXT' : `${b.sampleRate / 1000} kHz`}${fault}${r.bitBuddyEngaged ? ' · on' : ''}`;
+    const bitBuddy = webRouter.bitBuddyConfig;
+    if (!bitBuddy) return '';
+    const source = bitBuddy.pattern === 'tone' ? hertzText(bitBuddy.tone) : bitBuddy.pattern === 'file' ? (bitBuddy.fileName || 'file') : bitBuddy.pattern;
+    const fault = bitBuddy.fault && bitBuddy.fault !== 'clean' ? ` · ${bitBuddy.fault}` : '';
+    return `${source} · ${levelText(bitBuddy.level)} · ${bitBuddy.ext ? 'EXT' : `${bitBuddy.sampleRate / 1000} kHz`}${fault}${webRouter.bitBuddyEngaged ? ' · on' : ''}`;
   }
   return '';
 }
@@ -44,46 +44,46 @@ function liveDetail(id: string): string {
  *
  * Why: the user holds or right-clicks an INPUT key to select what it plays (model-bindings.ts).
  */
-export function openInputPicker(n: number, x: number, y: number, onPick: (id: string) => void): void {
+export function openInputPicker(inputIndex: number, left: number, top: number, onPick: (id: string) => void): void {
   document.getElementById('xtmInputPicker')?.remove();
   const menu = document.createElement('div');
   menu.id = 'xtmInputPicker';
   menu.className = 'xtm-input-picker';
   menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', `Input ${n}`);
-  const cur = assignedId(n);
+  menu.setAttribute('aria-label', `Input ${inputIndex}`);
+  const current = assignedId(inputIndex);
   let group = '';
-  for (const c of inputChoices()) {
-    if (c.group !== group) {
-      group = c.group;
-      const h = document.createElement('div');
-      h.className = 'xtm-input-pick-group';
-      h.textContent = group;
-      menu.appendChild(h);
+  for (const choice of inputChoices()) {
+    if (choice.group !== group) {
+      group = choice.group;
+      const heading = document.createElement('div');
+      heading.className = 'xtm-input-pick-group';
+      heading.textContent = group;
+      menu.appendChild(heading);
     }
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'menuitemradio');
-    b.setAttribute('aria-checked', c.id === cur ? 'true' : 'false');
-    b.className = 'xtm-input-pick' + (c.id === cur ? ' active' : '');
-    // Generators show how they are set and whether they run: "POD-33 REF 1 (1 kHz · -18 dBFS · stereo · on)".
-    const how = liveDetail(c.id);
-    b.textContent = how ? `${c.name} (${how})` : c.name;
-    b.title = b.textContent;
-    b.addEventListener('click', (e) => {
-      e.stopPropagation();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('role', 'menuitemradio');
+    button.setAttribute('aria-checked', choice.id === current ? 'true' : 'false');
+    button.className = 'xtm-input-pick' + (choice.id === current ? ' active' : '');
+    // Generators show how they are set and whether they run: `"POD-33 REF 1 (1 kHz · -18 dBFS · stereo · on)"`.
+    const how = liveDetail(choice.id);
+    button.textContent = how ? `${choice.name} (${how})` : choice.name;
+    button.title = button.textContent;
+    button.addEventListener('click', (clickEvent) => {
+      clickEvent.stopPropagation();
       menu.remove();
-      onPick(c.id);
+      onPick(choice.id);
     });
-    menu.appendChild(b);
+    menu.appendChild(button);
   }
   document.body.appendChild(menu);
-  const r = menu.getBoundingClientRect();
-  menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
-  menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
-  const close = (e: Event) => {
-    if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
-    if (e.type === 'pointerdown' && menu.contains(e.target as Node)) return;
+  const box = menu.getBoundingClientRect();
+  menu.style.left = `${Math.max(8, Math.min(left, innerWidth - box.width - 8))}px`;
+  menu.style.top = `${Math.max(8, Math.min(top, innerHeight - box.height - 8))}px`;
+  const close = (pointerEvent: Event) => {
+    if (pointerEvent instanceof KeyboardEvent && pointerEvent.key !== 'Escape') return;
+    if (pointerEvent.type === 'pointerdown' && menu.contains(pointerEvent.target as Node)) return;
     menu.remove();
     document.removeEventListener('pointerdown', close, true);
     document.removeEventListener('keydown', close, true);

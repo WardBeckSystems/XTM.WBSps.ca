@@ -22,22 +22,22 @@ const FACE = '.wbs-mod, .dv-m498, .wbs-bay, .wr-grid-card, .wr-wire-wrap, .wr-gr
 const GRAB = '.wbs-mod-top, .rack-blank, .dv-m498-top, .wr-grid .wr-mod-top, .wr-grid .wr-mod-foot';
 /** The elements that are never a handle, also on the aluminium. Why: they keep their own clicks. */
 const NOT = 'button, a, input, select, textarea, label, canvas, svg, [role="button"], [role="slider"], [tabindex], .wbs-screw, .dv-screw, .wr-td-crosspoint, .dm-name, .wbs-mod-meter';
-/** The distance in px that a press must move before it is a pan. */
+/** The distance in pixels that a press must move before it is a pan. */
 const MOVE = 4;
 
 /** Tells if a press on `t` can pan the rack. */
-const isHandle = (t: Element): boolean => {
-  if (t.closest(NOT)) return false;
-  return t.matches(FACE) || !!t.closest(GRAB);
+const isHandle = (element: Element): boolean => {
+  if (element.closest(NOT)) return false;
+  return element.matches(FACE) || !!element.closest(GRAB);
 };
 
 /** Gives the nearest parent that scrolls and has more content than it shows, or null. Why: that box is the one to pan. */
 function scroller(from: Element): HTMLElement | null {
-  for (let el = from as HTMLElement | null; el && el !== document.body; el = el.parentElement) {
-    const s = getComputedStyle(el);
-    const x = /auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1;
-    const y = /auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1;
-    if (x || y) return el;
+  for (let element = from as HTMLElement | null; element && element !== document.body; element = element.parentElement) {
+    const style = getComputedStyle(element);
+    const scrollsAcross = /auto|scroll/.test(style.overflowX) && element.scrollWidth > element.clientWidth + 1;
+    const scrollsDown = /auto|scroll/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
+    if (scrollsAcross || scrollsDown) return element;
   }
   return null;
 }
@@ -47,50 +47,50 @@ function scroller(from: Element): HTMLElement | null {
  *
  * Why: src/app.ts calls it once. Touch scrolls the rack by itself, so this file ignores touch.
  */
-export function initRackPan(): void {
+export function initialiseRackPan(): void {
   // The hand cursor shows on the aluminium only where the rack is larger than the screen.
   let hovered: HTMLElement | null = null;
-  document.addEventListener('pointerover', (e) => {
-    if (e.pointerType === 'touch') return;
-    const t = e.target as Element;
-    const s = isHandle(t) ? scroller(t) : null;
-    if (hovered && hovered !== s) hovered.classList.remove('rack-pannable');
-    hovered = s;
-    s?.classList.add('rack-pannable');
+  document.addEventListener('pointerover', (pointerEvent) => {
+    if (pointerEvent.pointerType === 'touch') return;
+    const target = pointerEvent.target as Element;
+    const scrollBox = isHandle(target) ? scroller(target) : null;
+    if (hovered && hovered !== scrollBox) hovered.classList.remove('rack-pannable');
+    hovered = scrollBox;
+    scrollBox?.classList.add('rack-pannable');
   });
 
-  document.addEventListener('pointerdown', (e) => {
+  document.addEventListener('pointerdown', (pointerEvent) => {
     // Touch scrolls the rack by itself. Use the left button only.
-    if (e.pointerType === 'touch' || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const t = e.target as Element;
-    if (!isHandle(t)) return;
-    const box = scroller(t);
+    if (pointerEvent.pointerType === 'touch' || pointerEvent.button !== 0 || pointerEvent.ctrlKey || pointerEvent.metaKey || pointerEvent.shiftKey) return;
+    const target = pointerEvent.target as Element;
+    if (!isHandle(target)) return;
+    const box = scroller(target);
     if (!box) return;
-    const x0 = e.clientX, y0 = e.clientY, l0 = box.scrollLeft, t0 = box.scrollTop;
+    const startLeft = pointerEvent.clientX, startTop = pointerEvent.clientY, startScrollLeft = box.scrollLeft, startScrollTop = box.scrollTop;
     let panning = false;
-    const move = (ev: PointerEvent) => {
-      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+    const move = (moveEvent: PointerEvent) => {
+      const movedLeft = moveEvent.clientX - startLeft, movedTop = moveEvent.clientY - startTop;
       if (!panning) {
-        if (Math.hypot(dx, dy) < MOVE) return;
+        if (Math.hypot(movedLeft, movedTop) < MOVE) return;
         panning = true;
         document.documentElement.classList.add('rack-panning');
         // A pan is not a hold (the deep settings of the model number). Cancel the hold.
-        t.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: e.pointerId }));
+        target.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: pointerEvent.pointerId }));
         window.getSelection()?.removeAllRanges();
       }
-      ev.preventDefault();
+      moveEvent.preventDefault();
       // Scroll instantly. A smooth scroll is slower than the pointer.
-      box.scrollTo({ left: l0 - dx, top: t0 - dy, behavior: 'instant' as ScrollBehavior });
+      box.scrollTo({ left: startScrollLeft - movedLeft, top: startScrollTop - movedTop, behavior: 'instant' as ScrollBehavior });
     };
-    const up = (ev: Event) => {
-      if (!ev.isTrusted) return; // Our own pointercancel stops a hold. It is not the end of the pan.
+    const up = (upEvent: Event) => {
+      if (!upEvent.isTrusted) return; // Our own pointercancel stops a hold. It is not the end of the pan.
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
       document.documentElement.classList.remove('rack-panning');
       // A pan is not a click on the element under the pointer at the end. Stop that click.
       if (!panning) return;
-      const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
+      const eat = (clickEvent: Event) => { clickEvent.stopPropagation(); clickEvent.preventDefault(); };
       window.addEventListener('click', eat, { capture: true, once: true });
       setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 60);
     };

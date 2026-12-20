@@ -26,11 +26,11 @@ import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
 import { initialiseSettingsDrawer } from './app/settings-drawer';
-import { initTestimonials } from './app/testimonials';
+import { initialiseTestimonials } from './app/testimonials';
 import { initRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
 import { initialiseVfdMetric } from './app/vfd-metric';
 import { initialiseLikeDials } from './app/like-dials';
-import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initPodColors, initRelNeedle } from './app/pod22-options';
+import { initialisePodExtendedRange, initialisePodScaleAndHold, initialisePodDecay, initialisePodColors, initialiseRelativeNeedle } from './app/pod22-options';
 import { initialiseCsvExport } from './app/csv-export';
 import { bindRouterMeterInputs, huntInput, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
 import { createAudioSync } from './app/audio-sync';
@@ -46,7 +46,7 @@ import { initialiseFilterTerm } from './app/filter-term';
 import { initPpmStandard } from '../PPM.WBSps.ca/web/settings/ppm-standard';
 import { initScopeOptions } from '../Loudness.WBSps.ca/web/settings/scope-options';
 import { initialiseConsentBanner } from './app/consent-banner';
-import { restoreSavedConfig, initWbsProfileFiles, initAutoSave } from './app/wbs-profile';
+import { restoreSavedConfiguration, initialiseWbsProfileFiles, initialiseAutoSave } from './app/wbs-profile';
 import { initialiseKeyboardShortcuts } from './app/keyboard-shortcuts';
 import { initialiseUpdateCheck } from './app/update-check';
 import { initialiseGoogleLink } from './app/google-link';
@@ -55,19 +55,19 @@ import { registerServiceWorker } from './app/service-worker';
 import { initialiseProgressiveWebAppInstall, initialisePopApp } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initialiseLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
-import { initLogoLoop } from './app/logo-loop';
+import { initialiseLogoLoop } from './app/logo-loop';
 import { initialiseMemberMode } from './app/member-mode';
-import { initLedRings } from './app/led-ring';
+import { initialiseLedRings } from './app/led-ring';
 import { initialiseSkinny } from './app/skinny';
 import { initRackRatio } from './app/rack-ratio';
-import { initRackPan } from './app/rack-pan';
+import { initialiseRackPan } from './app/rack-pan';
 import { initialiseGestureHints } from './app/gesture-hints';
 import { initialiseNoTapLinks } from './app/no-tap';
 import { initModulePage } from './modules/module-page';
-import { initModulePop } from './app/module-pop';
+import { initialiseModulePop } from './app/module-pop';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initialiseNoSound } from './app/no-sound';
-import { initSiteUpdate } from './app/site-update';
+import { initialiseSiteUpdate } from './app/site-update';
 import { initialiseRestartPrompt } from './app/version-prompt';
 import { initialiseCupHours } from './app/cup-hours';
 import { watchBays } from './modules/wbs-module';
@@ -77,7 +77,7 @@ import { bindSoftStart, hpStatus } from '../Monitor.WBSps.ca/web/headphones-modu
 import { TCR_PAGE, mountTcrPage, TCRC_PAGE, mountTcrcPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { registerXtmFaceApi } from './app/xtm-face-api';
 import { inserts } from './audio/engine/inserts';
-import { initMetersPreview } from './app/meters-preview';
+import { initialiseMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
 import { initIntercomShows } from './modules/venue/intercom-show';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
@@ -346,8 +346,6 @@ export async function initApp(): Promise<void> {
   mountLazy(ltcStageEl, () => import('../LTC.WBSps.ca/web'), (m, el) => new m.LtcView(el).build());
   const presenceStageEl = document.getElementById('presenceStage');
   mountLazy(presenceStageEl, () => import('../Signal-Presence.WBSps.ca/web'), (m, el) => new m.PresenceView(el).build());
-  // NORCY: the M439 audio analyzer (NORCY's 1120 AUDIO ANALYZER), measured in the browser (Norcy-Analyzer)
-  mountLazy(document.getElementById('analyzerStage'), () => import('../Norcy-Analyzer/web'), (analyzerModule, stage) => new analyzerModule.NorcyView(stage).build());
   const timerStageEl = document.getElementById('timerStage');
   mountLazy(timerStageEl, () => import('../Timer.WBSps.ca/web'), (m, el) => new m.TimerView(el).build());
   mountLazy(document.getElementById('clocksStage'), () => import('../Studio-Clock.WBSps.ca/web'), (m, el) => new m.ClocksView(el).build());
@@ -470,13 +468,13 @@ export async function initApp(): Promise<void> {
 
   initialiseSettingsDrawer();
   initialiseNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
-  initTestimonials();
+  initialiseTestimonials();
   initRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
 
   initialiseVfdMetric(ctx);
   initialiseLikeDials();
-  initPodExtendedRange(ctx);
-  initRelNeedle();
+  initialisePodExtendedRange(ctx);
+  initialiseRelativeNeedle();
   const recorder = initialiseCsvExport();
 
   const refs = queryDrawerControls();
@@ -516,17 +514,17 @@ export async function initApp(): Promise<void> {
   initialiseLampMemory(ctx, refs);
   initialiseNeedleOptions(ctx);
   initialiseFilterTerm(ctx, refs);
-  initPodScaleAndHold(ctx, refs);
+  initialisePodScaleAndHold(ctx, refs);
   initPpmStandard(ctx, refs);
-  initPodDecay(ctx, refs);
-  initPodColors();
+  initialisePodDecay(ctx, refs);
+  initialisePodColors();
   initScopeOptions(ctx);
 
   initialiseConsentBanner(ctx);
-  restoreSavedConfig(ctx); // after every control is bound, as before
+  restoreSavedConfiguration(ctx); // after every control is bound, as before
   applyModeMeter(ctx);
-  initWbsProfileFiles(ctx, sync);
-  initAutoSave(ctx, refs);
+  initialiseWbsProfileFiles(ctx, sync);
+  initialiseAutoSave(ctx, refs);
 
   initialiseKeyboardShortcuts(ctx, sync);
   initialiseUpdateCheck();
@@ -536,24 +534,24 @@ export async function initApp(): Promise<void> {
   initialiseProgressiveWebAppInstall();
   initialisePopApp();
   initTimeModule(ctx);
-  initLogoLoop();
+  initialiseLogoLoop();
   initialiseMemberMode();
-  initLedRings();
+  initialiseLedRings();
   initialiseLowerUnitSwitcher();
   initialiseSkinny(); // the three rows of a tall, narrow window
   initRackRatio();
-  initRackPan();
+  initialiseRackPan();
   initIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
-  initModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
+  initialiseModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
   initModulePage(); // hold any module's model number: its back end, repo, series and consoles
   initialiseGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();
   initialiseNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
   initialiseCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here; Peppermint brings it (cup-hours.ts)
   void initialiseRestartPrompt(); // after a REFRESH to a new version: RESTART THE TAP (version-prompt.ts)
-  initSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
+  initialiseSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
-  initMetersPreview();
+  initialiseMetersPreview();
   initPeppermint(); // PEPPERMINT: the Christmas gremlin (Peppermint.WBSps.ca): screen-only tricks, 1 Dec - 6 Jan
 
   // Auto-detect local XMXL (EBU DMF shared-memory) instances across loopback

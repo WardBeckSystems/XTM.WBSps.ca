@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Hold the maker name of a module (WBS, MXL, MR …, top left of its face): the coffee cup shakes for a contribution, and
+ * Hold the maker name of a module (WBS (Ward-Beck Systems), MXL (Media eXchange Layer), MR …, top left of its face): the coffee cup shakes for a contribution, and
  * the module, or the rack that it is in, comes out into a window of its own that can have any size.
  *
  * Why: the user asked for it (user, 2026-12-16: "on the module face when a user touches and holds the maker name like WBS
@@ -17,8 +17,8 @@ import { consoleName } from '../config/consoles';
 import { popOutRack, popOutUrl } from './lower-unit-switcher';
 import { placeOf, REF_W, REF_H } from './rack-ratio';
 
-/** The hold time in ms. Why: the same as the hold of the model number. */
-const HOLD_MS = 600;
+/** The hold time in milliseconds. Why: the same as the hold of the model number. */
+const HOLD_MILLISECONDS = 600;
 /** The maker name of a module. Why: .ir-pcb is the board behind a module; its first name is the model number. */
 const BRAND = ':is(.wbs-mod-top, .dv-m498-top) > span:first-child';
 const NOT = '.pcb-host, .rack-blank, .rack-gap';
@@ -29,30 +29,30 @@ let shut: (() => void) | null = null;
 /** The FLOAT key: the module alone in a small window that stays on top of every other window and moves anywhere on the
  * screen, a floating clock (user, 2026-12-19: "i want to be able to pop this out and move it anywhere on the screen like
  * a floating clock"). Chrome and Edge keep it on top (Document Picture-in-Picture); other browsers get a small window. */
-async function float(url: string, w: number, h: number, name: string): Promise<void> {
-  const pip = (window as { documentPictureInPicture?: { requestWindow(o: { width: number; height: number }): Promise<Window> } }).documentPictureInPicture;
+async function float(url: string, width: number, height: number, name: string): Promise<void> {
+  const pip = (window as { documentPictureInPicture?: { requestWindow(options: { width: number; height: number }): Promise<Window> } }).documentPictureInPicture;
   if (!pip) {
-    window.open(url, `xtm-float-${name}`, `popup,resizable=yes,width=${Math.round(w)},height=${Math.round(h)}`)?.focus();
+    window.open(url, `xtm-float-${name}`, `popup,resizable=yes,width=${Math.round(width)},height=${Math.round(height)}`)?.focus();
     return;
   }
-  const win = await pip.requestWindow({ width: Math.round(w), height: Math.round(h) });
-  win.document.title = `${name} · XTM`;
-  win.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden;';
-  const frame = win.document.createElement('iframe');
+  const popWindow = await pip.requestWindow({ width: Math.round(width), height: Math.round(height) });
+  popWindow.document.title = `${name} · XTM`;
+  popWindow.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden;';
+  const frame = popWindow.document.createElement('iframe');
   frame.src = url;
   frame.title = name;
   frame.style.cssText = 'border:0;width:100vw;height:100vh;display:block;';
-  win.document.body.append(frame);
+  popWindow.document.body.append(frame);
 }
 
 /** The AS AN APP keys: the module or its bucket popped out as an app of its own, to install on this computer or on a
  * phone's home screen (user, 2026-12-19: "Each Panel should offer to install as an app when the WBS logo is pushed",
  * "POP OUT AS APP ON PHONE"). */
 function appRow(module: boolean, model: string): string {
-  const k = (what: string, name: string, title: string) => `<button type="button" class="wbs-key" data-pop="${what}" data-app title="${title}">${name}</button>`;
+  const appKey = (what: string, name: string, title: string) => `<button type="button" class="wbs-key" data-pop="${what}" data-app title="${title}">${name}</button>`;
   return `<div class="pop-keys">${module ? `<button type="button" class="wbs-key" data-pop="module" data-float title="${model} in a small window on top of everything: move it anywhere on the screen">FLOAT ON TOP</button>` : ''}</div>
     <div class="wbs-cup-title">AS AN APP</div>
-    <div class="pop-keys">${module ? k('module', 'THIS MODULE', `${model} as an app of its own: install it on this computer or a phone`) : ''}${k('rack', 'THE BUCKET', 'The bucket as an app of its own: install it on this computer or a phone')}</div>`;
+    <div class="pop-keys">${module ? appKey('module', 'THIS MODULE', `${model} as an app of its own: install it on this computer or a phone`) : ''}${appKey('rack', 'THE BUCKET', 'The bucket as an app of its own: install it on this computer or a phone')}</div>`;
 }
 
 /** Opens the card for the module of `brand`. Why: the hold calls it. */
@@ -83,27 +83,27 @@ function ask(brand: HTMLElement): void {
     ${appRow(place !== null, model)}${FAN_ART}`;
   card.querySelector('[data-pop="module"]')?.setAttribute('aria-label', `Pop out ${model}`);
   document.body.append(card);
-  const r = brand.getBoundingClientRect();
-  card.style.left = `${Math.max(6, Math.min(innerWidth - card.offsetWidth - 6, r.left))}px`;
-  card.style.top = `${Math.max(6, Math.min(innerHeight - card.offsetHeight - 6, r.bottom + 6))}px`;
-  const close = (e?: Event): void => {
-    if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
-    if (e?.type === 'pointerdown' && card.contains(e.target as Node)) return;
+  const box = brand.getBoundingClientRect();
+  card.style.left = `${Math.max(6, Math.min(innerWidth - card.offsetWidth - 6, box.left))}px`;
+  card.style.top = `${Math.max(6, Math.min(innerHeight - card.offsetHeight - 6, box.bottom + 6))}px`;
+  const close = (event?: Event): void => {
+    if (event instanceof KeyboardEvent && event.key !== 'Escape') return;
+    if (event?.type === 'pointerdown' && card.contains(event.target as Node)) return;
     card.remove();
     removeEventListener('pointerdown', close, true); removeEventListener('keydown', close, true);
     shut = null;
   };
   shut = close;
   addEventListener('pointerdown', close, true); addEventListener('keydown', close, true);
-  card.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('[data-add]')) {
+  card.addEventListener('click', (clickEvent) => {
+    if ((clickEvent.target as Element).closest('[data-add]')) {
       const said = card.querySelector<HTMLElement>('.pop-said')!;
       // the MEMBERS view's code only when it is used (the launch code stays small)
-      void import('../views/members/members-view').then(({ addToConsole }) => addToConsole(model, (t) => { said.textContent = t; }));
+      void import('../views/members/members-view').then(({ addToConsole }) => addToConsole(model, (title) => { said.textContent = title; }));
       return;
     }
-    const btn = (e.target as Element).closest<HTMLElement>('[data-pop]');
-    const what = btn?.dataset.pop, app = btn?.hasAttribute('data-app') ?? false, floating = btn?.hasAttribute('data-float') ?? false;
+    const button = (clickEvent.target as Element).closest<HTMLElement>('[data-pop]');
+    const what = button?.dataset.pop, app = button?.hasAttribute('data-app') ?? false, floating = button?.hasAttribute('data-float') ?? false;
     if (!what) return; // a way to give: the card stays, so that the module can still come out
     const stage = brand.closest<HTMLElement>('.meter-unit, #dbfsStage');
     close();
@@ -111,11 +111,11 @@ function ask(brand: HTMLElement): void {
     const bucket = stage.querySelector<HTMLElement>('.rack-title, .lower-unit-title')?.textContent?.trim() || '';
     if (!place) popOutRack(stage, null, model, 1800, 760, app);
     else {
-      const [from, to, u] = what === 'module' ? [place.at, place.at, place.u] : place.rack;
+      const [from, to, units] = what === 'module' ? [place.at, place.at, place.u] : place.rack;
       if (floating) {
-        // a small window the shape of the module: 360 px high
+        // a small window the shape of the module: 360 pixels high
         const url = popOutUrl(stage, [from, to, place.part], model);
-        if (url) void float(url, (360 * REF_W * u) / REF_H, 360, model);
+        if (url) void float(url, (360 * REF_W * units) / REF_H, 360, model);
         return;
       }
       // the whole screen: the module, or the bucket in rows (rack-ratio.ts popRows), as large as the window lets it
@@ -127,24 +127,24 @@ function ask(brand: HTMLElement): void {
 }
 
 /** Starts the hold on the maker names. Why: src/app.ts calls it one time. */
-export function initModulePop(): void {
-  document.addEventListener('pointerdown', (e) => {
-    const brand = (e.target as Element).closest<HTMLElement>(BRAND);
-    if (e.button !== 0 || !brand || brand.closest(NOT)) return;
-    const x = e.clientX, y = e.clientY;
+export function initialiseModulePop(): void {
+  document.addEventListener('pointerdown', (pointerEvent) => {
+    const brand = (pointerEvent.target as Element).closest<HTMLElement>(BRAND);
+    if (pointerEvent.button !== 0 || !brand || brand.closest(NOT)) return;
+    const startLeft = pointerEvent.clientX, startTop = pointerEvent.clientY;
     brand.classList.add('pop-holding');
     const stop = () => { clearTimeout(timer); brand.classList.remove('pop-holding'); document.removeEventListener('pointermove', move); };
-    const move = (m: PointerEvent) => { if (Math.hypot(m.clientX - x, m.clientY - y) > 6) stop(); };
+    const move = (moveEvent: PointerEvent) => { if (Math.hypot(moveEvent.clientX - startLeft, moveEvent.clientY - startTop) > 6) stop(); };
     const timer = window.setTimeout(() => {
       stop();
       // The click at the end of the hold is not a click on the module. A finger sends none: then nothing waits for one.
-      const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
+      const eat = (clickEvent: Event) => { clickEvent.stopPropagation(); clickEvent.preventDefault(); };
       document.addEventListener('click', eat, { capture: true, once: true });
       document.addEventListener('pointerup', () => setTimeout(() => document.removeEventListener('click', eat, { capture: true }), 60), { once: true });
       ask(brand);
-    }, HOLD_MS);
+    }, HOLD_MILLISECONDS);
     document.addEventListener('pointermove', move, { passive: true });
-    for (const ev of ['pointerup', 'pointercancel'] as const) document.addEventListener(ev, stop, { once: true });
+    for (const eventName of ['pointerup', 'pointercancel'] as const) document.addEventListener(eventName, stop, { once: true });
   }, true);
-  document.addEventListener('contextmenu', (e) => { if ((e.target as Element).closest?.(BRAND)) e.preventDefault(); });
+  document.addEventListener('contextmenu', (menuEvent) => { if ((menuEvent.target as Element).closest?.(BRAND)) menuEvent.preventDefault(); });
 }

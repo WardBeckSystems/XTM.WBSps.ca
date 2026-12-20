@@ -11,7 +11,7 @@
  * - The list is public/testimonials.json, beside index.html. To add a quote, edit that file and deploy.
  * - Under the quotes, the wall of fame scrolls: the society's supporters and contributors (user, 2026-12-17: "the wall
  *   of fame of the donations should scroll below the what people say", "that should be a json file shared between
- *   repos"). The list is supporters.json in WardBeckSystems/preservation-society, read live, so a name added there shows
+ *   repositories"). The list is supporters.json in WardBeckSystems/preservation-society, read live, so a name added there shows
  *   on every site without a deploy. No network, no list: the wall stays hidden.
  *
  * Used by: src/app.ts.
@@ -24,16 +24,16 @@ interface Quote { quote: string; by: string; where?: string; date?: string; in?:
 
 /** One person of supporters.json. */
 interface Supporter { name: string; as?: string[]; for?: string; since?: string; pin?: number }
-/** The shared wall of fame (one file for every repo and site). */
+/** The shared wall of fame (one file for every repository and site). */
 const FAME_URL = 'https://raw.githubusercontent.com/WardBeckSystems/preservation-society/main/supporters.json';
 /** The scroll's pace, s per name. Why: slow enough to read each name once as it passes. */
-const FAME_S_PER_NAME = 2.5;
+const FAME_SECONDS_PER_NAME = 2.5;
 
-/** The time between two quotes, in ms. Why: the card changes the quote by itself. */
-const TURN_MS = 12000;
-/** Escapes text for HTML. Why: the quotes go into innerHTML. */
-const esc = (v: unknown): string =>
-  String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** The time between two quotes, in milliseconds. Why: the card changes the quote by itself. */
+const TURN_MILLISECONDS = 12000;
+/** Escapes text for HTML (HyperText Markup Language). Why: the quotes go into innerHTML. */
+const escapeText = (value: unknown): string =>
+  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * Fills the QUOTES module (#settingsStage .set-quote-home), loads testimonials.json and starts the turn timer.
@@ -41,7 +41,7 @@ const esc = (v: unknown): string =>
  * Why: src/app.ts calls it once, after the settings racks are built. The module removes itself when the list is empty
  * or cannot load.
  */
-export function initTestimonials(): void {
+export function initialiseTestimonials(): void {
   const home = document.querySelector<HTMLElement>('#settingsStage .set-quote-home');
   if (!home || document.getElementById('quotesCard')) return;
   const card = document.createElement('div');
@@ -53,33 +53,33 @@ export function initTestimonials(): void {
     <span class="quote-count"></span><button type="button" class="wbs-key quote-btn" data-q="1" aria-label="Next quote">›</button></div>`;
   home.append(card);
   const gone = () => (home.closest('.set-mod') ?? card).remove();
-  const fig = card.querySelector<HTMLElement>('.quote-fig')!, nav = card.querySelector<HTMLElement>('.quote-nav')!;
-  let list: Quote[] = [], i = 0, timer = 0;
+  const fig = card.querySelector<HTMLElement>('.quote-fig')!, navigation = card.querySelector<HTMLElement>('.quote-nav')!;
+  let list: Quote[] = [], quoteIndex = 0, timer = 0;
   const show = () => {
-    const q = list[i];
-    if (!q) return;
-    const who = [q.by, q.where].filter(Boolean).map(esc).join(', ');
-    // Show the translation into the current language (the MXL logo, Rosetta.WBSps.ca/web/rosetta.ts) when there is one.
+    const quote = list[quoteIndex];
+    if (!quote) return;
+    const who = [quote.by, quote.where].filter(Boolean).map(escapeText).join(', ');
+    // Show the translation into the current language (the MXL (Media eXchange Layer) logo, Rosetta.WBSps.ca/web/rosetta.ts) when there is one.
     // The tooltip then shows the original words.
-    const said = q.in?.[document.documentElement.lang as keyof NonNullable<Quote['in']>];
-    fig.innerHTML = `<blockquote class="quote-text notranslate"${said ? ` title="${esc(q.quote)}"` : ''}>${esc(said ?? q.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;
-    card.querySelector('.quote-count')!.textContent = `${i + 1} / ${list.length}`;
+    const said = quote.in?.[document.documentElement.lang as keyof NonNullable<Quote['in']>];
+    fig.innerHTML = `<blockquote class="quote-text notranslate"${said ? ` title="${escapeText(quote.quote)}"` : ''}>${escapeText(said ?? quote.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;
+    card.querySelector('.quote-count')!.textContent = `${quoteIndex + 1} / ${list.length}`;
   };
   onLanguage(() => show()); // The MXL logo changed the language.
-  const step = (d: number) => { i = (i + d + list.length) % list.length; show(); };
-  nav.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-q]');
-    if (b) { step(+b.dataset.q!); restart(); }
+  const step = (offset: number) => { quoteIndex = (quoteIndex + offset + list.length) % list.length; show(); };
+  navigation.addEventListener('click', (clickEvent) => {
+    const button = (clickEvent.target as Element).closest<HTMLElement>('[data-q]');
+    if (button) { step(+button.dataset.q!); restart(); }
   });
   // The quotes change only while the card is on the screen ("lazy off screen").
   let seen = false;
-  const restart = () => { clearInterval(timer); if (seen && list.length > 1) timer = window.setInterval(() => step(1), TURN_MS); };
-  new IntersectionObserver(([en]) => { seen = !!en?.isIntersecting; restart(); fame.classList.toggle('fame-run', seen); }).observe(card);
+  const restart = () => { clearInterval(timer); if (seen && list.length > 1) timer = window.setInterval(() => step(1), TURN_MILLISECONDS); };
+  new IntersectionObserver(([entry]) => { seen = !!entry?.isIntersecting; restart(); fame.classList.toggle('fame-run', seen); }).observe(card);
   const fame = wallOfFame(home);
-  void fetch('./testimonials.json', { cache: 'no-cache' }).then((r) => r.json()).then((d: { testimonials?: Quote[] }) => {
-    list = (d.testimonials ?? []).filter((q) => q?.quote && q?.by);
+  void fetch('./testimonials.json', { cache: 'no-cache' }).then((response) => response.json()).then((reply: { testimonials?: Quote[] }) => {
+    list = (reply.testimonials ?? []).filter((quote) => quote?.quote && quote?.by);
     if (!list.length) { gone(); return; }
-    nav.hidden = list.length < 2;
+    navigation.hidden = list.length < 2;
     show();
     restart();
   }).catch(gone);
@@ -92,17 +92,17 @@ const NOT_A_PERSON = /(\.(com|ca|org|net)\b|,|\bLLC\b|\bInc\b|\bElectronics\b|\b
  *
  * Why: the user asked for it (user, 2026-12-17: "first name last initial"); supporters.json keeps the full names.
  */
-export function shortName(n: string): string {
-  const w = n.trim().split(/\s+/);
-  if (w.length < 2 || NOT_A_PERSON.test(n)) return n;
-  return `${w.slice(0, -1).filter((x) => !/^[A-Z]\.$/.test(x)).join(' ')} ${w[w.length - 1][0]}.`;
+export function shortName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2 || NOT_A_PERSON.test(name)) return name;
+  return `${words.slice(0, -1).filter((word) => !/^[A-Z]\.$/.test(word)).join(' ')} ${words[words.length - 1][0]}.`;
 }
 
 /**
  * Adds the wall of fame under the quotes: the names of supporters.json, rolling up like film credits.
  *
  * Why: the user asked for it (see the file comment). The list is drawn twice, so the roll loops without a jump; it
- * moves only while QUOTES is on the screen (.fame-run), and not at all for a reader who asks for less motion (CSS).
+ * moves only while QUOTES is on the screen (.fame-run), and not at all for a reader who asks for less motion (CSS (Cascading Style Sheets)).
  */
 function wallOfFame(home: HTMLElement): HTMLElement {
   const box = document.createElement('section');
@@ -112,21 +112,21 @@ function wallOfFame(home: HTMLElement): HTMLElement {
   // the society's name over it (user, 2026-12-19: "WBSPS.ca wall of fame")
   box.innerHTML = '<div class="fame-head"><span class="notranslate">WBSps.ca</span> WALL OF FAME</div><ul class="fame-pin notranslate"></ul><div class="fame-view"><ul class="fame-roll notranslate"></ul></div>';
   home.append(box);
-  void fetch(FAME_URL, { cache: 'no-cache' }).then((r) => r.json()).then((d: { people?: Supporter[] }) => {
-    const all = (d.people ?? []).filter((p) => p?.name);
+  void fetch(FAME_URL, { cache: 'no-cache' }).then((response) => response.json()).then((reply: { people?: Supporter[] }) => {
+    const all = (reply.people ?? []).filter((person) => person?.name);
     if (!all.length) return;
     // the pinned first, in full and in their order (user, 2026-12-17: "wall of fame should start with Rodger Beck and Ron
     // Ward", "then Eugene and Colleen Johnson"); the rest in three columns, always rolling ("the rest should be 3 columns
     // constantly scrolling")
-    const pinned = all.filter((p) => p.pin).sort((a, b) => a.pin! - b.pin!), people = all.filter((p) => !p.pin);
-    const title = (p: Supporter) => esc([p.as?.join(', '), p.for, p.since && `since ${p.since}`].filter(Boolean).join(' · '));
-    const li = (p: Supporter, copy: boolean) => `<li title="${title(p)}"${copy ? ' aria-hidden="true"' : ''}>${esc(shortName(p.name))}</li>`;
-    box.querySelector<HTMLElement>('.fame-pin')!.innerHTML = pinned.map((p) => `<li title="${title(p)}">${esc(p.name)}</li>`).join('');
+    const pinned = all.filter((person) => person.pin).sort((first, second) => first.pin! - second.pin!), people = all.filter((person) => !person.pin);
+    const title = (person: Supporter) => escapeText([person.as?.join(', '), person.for, person.since && `since ${person.since}`].filter(Boolean).join(' · '));
+    const li = (person: Supporter, copy: boolean) => `<li title="${title(person)}"${copy ? ' aria-hidden="true"' : ''}>${escapeText(shortName(person.name))}</li>`;
+    box.querySelector<HTMLElement>('.fame-pin')!.innerHTML = pinned.map((person) => `<li title="${title(person)}">${escapeText(person.name)}</li>`).join('');
     const roll = box.querySelector<HTMLElement>('.fame-roll')!;
     // each copy fills whole rows of three, so the loop's half is one copy and the roll never jumps
     const pad = '<li aria-hidden="true"></li>'.repeat((3 - (people.length % 3)) % 3);
-    roll.innerHTML = people.map((p) => li(p, false)).join('') + pad + people.map((p) => li(p, true)).join('') + pad;
-    roll.style.setProperty('--fame-s', `${Math.max(12, Math.ceil(people.length / 3) * FAME_S_PER_NAME)}s`);
+    roll.innerHTML = people.map((person) => li(person, false)).join('') + pad + people.map((person) => li(person, true)).join('') + pad;
+    roll.style.setProperty('--fame-s', `${Math.max(12, Math.ceil(people.length / 3) * FAME_SECONDS_PER_NAME)}s`);
     box.hidden = false;
   }).catch(() => { /* offline: no wall */ });
   return box;
