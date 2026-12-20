@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-import { MAX_BUFFER_SIZE } from "./constants";
+import { MAXIMUM_BUFFER_SIZE } from "./constants";
 import { inputBufferL, inputBufferR, outputTelemetry } from "./buffers";
 import { sampleRate, calGain } from "./state";
 import { peakToDbfs } from "./peakToDbfs";
-import { truePeakL, truePeakR } from "./truePeak";
+import { truePeakLeft, truePeakRight } from "./truePeak";
 import { vu_p_L, vu_p_R } from "../../VU.WBSps.ca/assembly/state";
 import { processVuSample } from "../../VU.WBSps.ca/assembly/processVuSample";
 import { kShelfL } from "../../Loudness.WBSps.ca/assembly/kweighting/kShelfL";
@@ -22,125 +22,126 @@ import { processPhaseSample } from "../../Phase.WBSps.ca/assembly/processPhaseSa
 import { updatePhaseCorrelation } from "../../Phase.WBSps.ca/assembly/updatePhaseCorrelation";
 
 /**
- * High-speed DSP processing block executed over linear WASM memory.
- * Computes calibrated VU, PPM, sample peak, true peak (BS.1770-4 Annex 2, 4x oversampled: truePeak.ts),
- * Sum/Diff, Phase & BS.1770 LUFS.
+ * High-speed DSP (Digital Signal Processing) block executed over linear WASM (WebAssembly) memory.
+ * Computes calibrated VU (Volume Unit), PPM (Peak Programme Meter), sample peak, true peak (BS.1770-4 Annex 2, 4 times
+ * oversampled: truePeak.ts), sum and difference, phase and BS.1770 LUFS (Loudness Units relative to Full Scale).
+ * The name processBlock is the WASM export interface.
  */
-export function processBlock(len: i32): void {
-  if (len <= 0) return;
-  const count: i32 = len > MAX_BUFFER_SIZE ? MAX_BUFFER_SIZE : len;
+export function processBlock(requestedSampleCount: i32): void {
+  if (requestedSampleCount <= 0) return;
+  const sampleCount: i32 = requestedSampleCount > MAXIMUM_BUFFER_SIZE ? MAXIMUM_BUFFER_SIZE : requestedSampleCount;
 
   let hasSignal: boolean = false;
-  let maxA: f32 = 0.0;
-  let maxB: f32 = 0.0;
-  let maxSum: f32 = 0.0;
-  let maxDiff: f32 = 0.0;
-  let maxTpA: f64 = 0.0;
-  let maxTpB: f64 = 0.0;
+  let peakLeft: f32 = 0.0;
+  let peakRight: f32 = 0.0;
+  let peakSum: f32 = 0.0;
+  let peakDifference: f32 = 0.0;
+  let truePeakLeftMaximum: f64 = 0.0;
+  let truePeakRightMaximum: f64 = 0.0;
 
-  let sumSqK_L: f64 = 0.0;
-  let sumSqK_R: f64 = 0.0;
+  let weightedSumOfSquaresLeft: f64 = 0.0;
+  let weightedSumOfSquaresRight: f64 = 0.0;
 
-  for (let i: i32 = 0; i < count; i++) {
-    const rawInL: f32 = unchecked(inputBufferL[i]);
-    const rawInR: f32 = unchecked(inputBufferR[i]);
+  for (let sampleIndex: i32 = 0; sampleIndex < sampleCount; sampleIndex++) {
+    const rawInputLeft: f32 = unchecked(inputBufferL[sampleIndex]);
+    const rawInputRight: f32 = unchecked(inputBufferR[sampleIndex]);
 
-    const sA: f64 = (<f64>rawInL) * calGain;
-    const sB: f64 = (<f64>rawInR) * calGain;
+    const calibratedLeft: f64 = (<f64>rawInputLeft) * calGain;
+    const calibratedRight: f64 = (<f64>rawInputRight) * calGain;
 
-    const rA: f64 = Math.abs(sA);
-    const rB: f64 = Math.abs(sB);
+    const rectifiedLeft: f64 = Math.abs(calibratedLeft);
+    const rectifiedRight: f64 = Math.abs(calibratedRight);
 
-    if (rA > 0.0001 || rB > 0.0001) hasSignal = true;
+    if (rectifiedLeft > 0.0001 || rectifiedRight > 0.0001) hasSignal = true;
 
     // 1. VU Ballistics
-    processVuSample(rA, rB);
+    processVuSample(rectifiedLeft, rectifiedRight);
 
-    // Peak & Sum/Diff tracking
-    const absA: f32 = <f32>Math.abs(<f64>rawInL);
-    const absB: f32 = <f32>Math.abs(<f64>rawInR);
-    const absSum: f32 = <f32>Math.abs(<f64>(rawInL + rawInR));
-    const absDiff: f32 = <f32>Math.abs(<f64>(rawInL - rawInR));
+    // Peak and sum / difference tracking
+    const absoluteLeft: f32 = <f32>Math.abs(<f64>rawInputLeft);
+    const absoluteRight: f32 = <f32>Math.abs(<f64>rawInputRight);
+    const absoluteSum: f32 = <f32>Math.abs(<f64>(rawInputLeft + rawInputRight));
+    const absoluteDifference: f32 = <f32>Math.abs(<f64>(rawInputLeft - rawInputRight));
 
-    if (absA > maxA) maxA = absA;
-    if (absB > maxB) maxB = absB;
-    if (absSum > maxSum) maxSum = absSum;
-    if (absDiff > maxDiff) maxDiff = absDiff;
+    if (absoluteLeft > peakLeft) peakLeft = absoluteLeft;
+    if (absoluteRight > peakRight) peakRight = absoluteRight;
+    if (absoluteSum > peakSum) peakSum = absoluteSum;
+    if (absoluteDifference > peakDifference) peakDifference = absoluteDifference;
 
-    // True peak (dBTP): the raw sample, 4x oversampled (issue #116)
-    const tpA: f64 = truePeakL(<f64>rawInL);
-    const tpB: f64 = truePeakR(<f64>rawInR);
-    if (tpA > maxTpA) maxTpA = tpA;
-    if (tpB > maxTpB) maxTpB = tpB;
+    // True peak (in decibels true peak): the raw sample, 4 times oversampled (issue #116)
+    const truePeakLeftSample: f64 = truePeakLeft(<f64>rawInputLeft);
+    const truePeakRightSample: f64 = truePeakRight(<f64>rawInputRight);
+    if (truePeakLeftSample > truePeakLeftMaximum) truePeakLeftMaximum = truePeakLeftSample;
+    if (truePeakRightSample > truePeakRightMaximum) truePeakRightMaximum = truePeakRightSample;
 
     // 2. K-Weighting Stage 1: High Shelf
-    const y1L: f64 = kShelfL(<f64>rawInL);
-    const y1R: f64 = kShelfR(<f64>rawInR);
+    const shelvedLeft: f64 = kShelfL(<f64>rawInputLeft);
+    const shelvedRight: f64 = kShelfR(<f64>rawInputRight);
 
-    // 3. K-Weighting Stage 2: High Pass RLB
-    const y2L: f64 = kHighPassL(y1L);
-    const y2R: f64 = kHighPassR(y1R);
+    // 3. K-Weighting Stage 2: High Pass RLB (Revised Low-frequency B-weighting)
+    const weightedLeft: f64 = kHighPassL(shelvedLeft);
+    const weightedRight: f64 = kHighPassR(shelvedRight);
 
-    sumSqK_L += y2L * y2L;
-    sumSqK_R += y2R * y2R;
+    weightedSumOfSquaresLeft += weightedLeft * weightedLeft;
+    weightedSumOfSquaresRight += weightedRight * weightedRight;
 
-    // 4. PPM Peak Ballistics (IEC 60268-10 Quasi-Peak)
-    processPpmSample(rA, rB);
+    // 4. PPM Peak Ballistics (IEC (International Electrotechnical Commission) 60268-10 Quasi-Peak)
+    processPpmSample(rectifiedLeft, rectifiedRight);
 
     // 5. Stereo Phase Correlation
-    processPhaseSample(sA, sB);
+    processPhaseSample(calibratedLeft, calibratedRight);
   }
 
   // Calculate Output Metrics
   updatePhaseCorrelation(hasSignal);
 
-  // PPM dB and needle fractions (Broadcast alignment: 0 dB PPM = -18 dBFS reference level)
-  const ppmDbA: f64 = ppmEnvToDb(ppm_env_L);
-  const ppmDbB: f64 = ppmEnvToDb(ppm_env_R);
-  const ppmFracA: f64 = ppmDbToFrac(ppmDbA);
-  const ppmFracB: f64 = ppmDbToFrac(ppmDbB);
+  // PPM decibels and needle fractions (Broadcast alignment: 0 decibels PPM = -18 dBFS (decibels relative to full scale) reference level)
+  const ppmDecibelsLeft: f64 = ppmEnvToDb(ppm_env_L);
+  const ppmDecibelsRight: f64 = ppmEnvToDb(ppm_env_R);
+  const ppmFractionLeft: f64 = ppmDbToFrac(ppmDecibelsLeft);
+  const ppmFractionRight: f64 = ppmDbToFrac(ppmDecibelsRight);
 
-  // Digital Peak Full Scale (dBFS)
-  const dbfsA: f64 = peakToDbfs(maxA);
-  const dbfsB: f64 = peakToDbfs(maxB);
-  const dbfsSum: f64 = peakToDbfs(maxSum);
-  const dbfsDiff: f64 = peakToDbfs(maxDiff);
+  // Digital Peak Full Scale (decibels relative to full scale)
+  const dbfsLeft: f64 = peakToDbfs(peakLeft);
+  const dbfsRight: f64 = peakToDbfs(peakRight);
+  const dbfsSum: f64 = peakToDbfs(peakSum);
+  const dbfsDifference: f64 = peakToDbfs(peakDifference);
 
-  // LUFS Integration (ITU-R BS.1770-4)
-  const zBlockL: f64 = sumSqK_L / (<f64>count);
-  const zBlockR: f64 = sumSqK_R / (<f64>count);
-  const blockTotalZ: f64 = zBlockL + zBlockR;
+  // LUFS Integration (ITU-R (International Telecommunication Union, Radiocommunication Sector) BS.1770-4)
+  const blockMeanSquareLeft: f64 = weightedSumOfSquaresLeft / (<f64>sampleCount);
+  const blockMeanSquareRight: f64 = weightedSumOfSquaresRight / (<f64>sampleCount);
+  const blockMeanSquareTotal: f64 = blockMeanSquareLeft + blockMeanSquareRight;
 
   // Real block duration in seconds for accurate integration time constants
-  const blockDt: f64 = (<f64>count) / sampleRate;
-  integrateLoudness(zBlockL, zBlockR, blockDt, hasSignal);
+  const blockSeconds: f64 = (<f64>sampleCount) / sampleRate;
+  integrateLoudness(blockMeanSquareLeft, blockMeanSquareRight, blockSeconds, hasSignal);
 
-  const lufsM: f64 = powerToLufs(msM_L + msM_R);
-  const lufsS: f64 = powerToLufs(msS_L + msS_R);
-  const lufsML: f64 = powerToLufs(msM_L);
-  const lufsMR: f64 = powerToLufs(msM_R);
+  const loudnessMomentary: f64 = powerToLufs(msM_L + msM_R);
+  const loudnessShortTerm: f64 = powerToLufs(msS_L + msS_R);
+  const loudnessMomentaryLeft: f64 = powerToLufs(msM_L);
+  const loudnessMomentaryRight: f64 = powerToLufs(msM_R);
 
-  // Write out 22 telemetry floats directly into WASM output array
+  // Write out 22 telemetry floats directly into the WASM output array
   unchecked(outputTelemetry[0] = <f32>vu_p_L);
   unchecked(outputTelemetry[1] = <f32>vu_p_R);
-  unchecked(outputTelemetry[2] = <f32>ppmDbA);
-  unchecked(outputTelemetry[3] = <f32>ppmDbB);
-  unchecked(outputTelemetry[4] = <f32>ppmFracA);
-  unchecked(outputTelemetry[5] = <f32>ppmFracB);
-  unchecked(outputTelemetry[6] = <f32>dbfsA);
-  unchecked(outputTelemetry[7] = <f32>dbfsB);
+  unchecked(outputTelemetry[2] = <f32>ppmDecibelsLeft);
+  unchecked(outputTelemetry[3] = <f32>ppmDecibelsRight);
+  unchecked(outputTelemetry[4] = <f32>ppmFractionLeft);
+  unchecked(outputTelemetry[5] = <f32>ppmFractionRight);
+  unchecked(outputTelemetry[6] = <f32>dbfsLeft);
+  unchecked(outputTelemetry[7] = <f32>dbfsRight);
   unchecked(outputTelemetry[8] = <f32>dbfsSum);
-  unchecked(outputTelemetry[9] = <f32>dbfsDiff);
-  unchecked(outputTelemetry[10] = <f32>lufsM);
-  unchecked(outputTelemetry[11] = <f32>lufsS);
+  unchecked(outputTelemetry[9] = <f32>dbfsDifference);
+  unchecked(outputTelemetry[10] = <f32>loudnessMomentary);
+  unchecked(outputTelemetry[11] = <f32>loudnessShortTerm);
   unchecked(outputTelemetry[12] = <f32>phase_corr);
   unchecked(outputTelemetry[13] = hasSignal ? 1.0 : 0.0);
-  unchecked(outputTelemetry[14] = maxA >= 1.0 ? 1.0 : 0.0);
-  unchecked(outputTelemetry[15] = maxB >= 1.0 ? 1.0 : 0.0);
-  unchecked(outputTelemetry[16] = <f32>lufsML);
-  unchecked(outputTelemetry[17] = <f32>lufsMR);
-  unchecked(outputTelemetry[18] = <f32>blockTotalZ);
+  unchecked(outputTelemetry[14] = peakLeft >= 1.0 ? 1.0 : 0.0);
+  unchecked(outputTelemetry[15] = peakRight >= 1.0 ? 1.0 : 0.0);
+  unchecked(outputTelemetry[16] = <f32>loudnessMomentaryLeft);
+  unchecked(outputTelemetry[17] = <f32>loudnessMomentaryRight);
+  unchecked(outputTelemetry[18] = <f32>blockMeanSquareTotal);
   unchecked(outputTelemetry[19] = 0.0);
-  unchecked(outputTelemetry[20] = <f32>peakToDbfs(<f32>maxTpA));
-  unchecked(outputTelemetry[21] = <f32>peakToDbfs(<f32>maxTpB));
+  unchecked(outputTelemetry[20] = <f32>peakToDbfs(<f32>truePeakLeftMaximum));
+  unchecked(outputTelemetry[21] = <f32>peakToDbfs(<f32>truePeakRightMaximum));
 }

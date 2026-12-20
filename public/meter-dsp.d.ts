@@ -34,11 +34,11 @@ declare namespace __AdaptedExports {
   export function resetLoudness(): void;
   /**
    * assembly/core/initDsp/initDsp
-   * @param sr `f64`
-   * @param refLevelDb `f64`
+   * @param requestedSampleRate `f64`
+   * @param referenceLevelDecibels `f64`
    * @param peakTrim `f64`
    */
-  export function initDsp(sr: number, refLevelDb: number, peakTrim: number): void;
+  export function initDsp(requestedSampleRate: number, referenceLevelDecibels: number, peakTrim: number): void;
   /**
    * assembly/core/setCalGain/setCalGain
    * @param gain `f64`
@@ -46,20 +46,20 @@ declare namespace __AdaptedExports {
   export function setCalGain(gain: number): void;
   /**
    * assembly/core/setRefLevel/setRefLevel
-   * @param refLevelDb `f64`
+   * @param referenceLevelDecibels `f64`
    * @param isDigital `i32`
    */
-  export function setRefLevel(refLevelDb: number, isDigital: number): void;
+  export function setRefLevel(referenceLevelDecibels: number, isDigital: number): void;
   /**
    * assembly/core/setPeakTrim/setPeakTrim
-   * @param trimDb `f64`
+   * @param trimDecibels `f64`
    */
-  export function setPeakTrim(trimDb: number): void;
+  export function setPeakTrim(trimDecibels: number): void;
   /**
    * assembly/core/processBlock/processBlock
-   * @param len `i32`
+   * @param requestedSampleCount `i32`
    */
-  export function processBlock(len: number): void;
+  export function processBlock(requestedSampleCount: number): void;
 }
 /** Instantiates the compiled WebAssembly module with the given imports. */
 export declare function instantiate(module: WebAssembly.Module, imports: {

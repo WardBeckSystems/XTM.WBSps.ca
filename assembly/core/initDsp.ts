@@ -9,22 +9,22 @@ import { initBs1770Filters } from "../../Loudness.WBSps.ca/assembly/kweighting/i
 import { resetTruePeak } from "./truePeak";
 
 /**
- * Initialize DSP filters and ballistics for a specific sample rate and reference alignment
+ * Initialize DSP (Digital Signal Processing) filters and ballistics for a specific sample rate and reference alignment
  */
-export function initDsp(sr: f64, refLevelDb: f64, peakTrim: f64): void {
-  sampleRate = sr > 8000.0 ? sr : 48000.0;
-  const dt: f64 = 1.0 / sampleRate;
+export function initDsp(requestedSampleRate: f64, referenceLevelDecibels: f64, peakTrim: f64): void {
+  sampleRate = requestedSampleRate > 8000.0 ? requestedSampleRate : 48000.0;
+  const samplePeriod: f64 = 1.0 / sampleRate;
   peakSensTrim = peakTrim;
-  setRefLevel(refLevelDb, 0);
+  setRefLevel(referenceLevelDecibels, 0);
 
-  // Standard VU (ANSI C16.5-1942): 300ms attack / 300ms release, 1.0-1.5% overshoot
+  // Standard VU (Volume Unit) meter (ANSI (American National Standards Institute) C16.5-1942): 300 milliseconds attack / 300 milliseconds release, 1.0-1.5% overshoot
   setVuBallistics(VU_DEFAULT_F0, VU_DEFAULT_ZETA);
 
-  // PPM Attack & Release for the selected PPM type
+  // PPM (Peak Programme Meter) attack and release for the selected PPM type
   updatePpmDecay();
 
-  // Phase smoothing (~300ms)
-  setPhaseSmoothing(dt);
+  // Phase smoothing (about 300 milliseconds)
+  setPhaseSmoothing(samplePeriod);
 
   // Initialize BS.1770-4 filters for sample rate
   initBs1770Filters(sampleRate);
