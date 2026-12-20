@@ -44,8 +44,26 @@ const BAYS = '.wr-grid-card, .wbs-bay, .rc-top-monitoring-deck';
  */
 export const ONLY = ((q) => {
   const m = /^(\d+)-(\d+)$/.exec(q.get('only') ?? '');
-  return m ? { stage: q.get('in') ?? '', from: +m[1], to: +m[2], across: +(q.get('across') ?? 0) || 10, part: q.has('part') ? +q.get('part')! : -1 } : null;
+  if (m) return { stage: q.get('in') ?? '', from: +m[1], to: +m[2], across: +(q.get('across') ?? 0) || 10, part: q.has('part') ? +q.get('part')! : -1, model: '' };
+  // ?model=M470B: the module of that model number, in whichever stage of the view holds it (the ACTIVE monitors of
+  // the preservationalists, src/views/members/members-view.ts: each slot is the live module, user, 2026-12-19)
+  const model = (q.get('model') ?? '').trim().toUpperCase();
+  return model ? { stage: '', from: -1, to: -1, across: 0, part: -1, model } : null;
 })(new URLSearchParams(location.search));
+/** The model number on a module's face (the right end of its top strip). */
+const modelOf = (m: Element): string => (m.querySelector(':scope > .wbs-mod-top > span:last-child, :scope > .dv-m498-top > span:last-child')?.textContent ?? '').trim().toUpperCase();
+/** Gives the place of the piece in `all` that holds the module of model `model`, and which part of it; null: none. */
+function placeOfModel(all: Piece[][], model: string): { at: number; part: number } | null {
+  let at = 0;
+  for (const p of all.flat()) {
+    const parts = partsOf(p.el);
+    if (!parts.length && modelOf(p.el) === model) return { at, part: -1 };
+    const i = parts.findIndex((m) => modelOf(m) === model);
+    if (i >= 0) return { at, part: parts.length > 1 ? i : -1 };
+    at++;
+  }
+  return null;
+}
 /** Gives the modules in a piece of more modules; none for a piece that is one module. */
 const partsOf = (piece: Element): HTMLElement[] => (piece.matches(MOD) ? [] : [...piece.querySelectorAll<HTMLElement>(MOD)].filter((m) => !m.classList.contains('rack-blank') && !m.parentElement!.closest(MOD)));
 /**
@@ -440,7 +458,11 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   if (fresh) bays.forEach((b, i) => keepAtoms(b, key, all[i]));
   // A window of its own (ONLY): only its pieces, all in one row as wide as they are; the others stay hidden.
   const pin = pins.get(stage);
-  const solo = pin ? { from: pin.at, to: pin.at, part: pin.part, across: 0 } : ONLY?.stage === stage.id ? ONLY : null;
+  const byModel = !pin && ONLY?.model ? placeOfModel(all, ONLY.model) : null;
+  const solo = pin ? { from: pin.at, to: pin.at, part: pin.part, across: 0 }
+    : byModel ? { from: byModel.at, to: byModel.at, part: byModel.part, across: 0 }
+    : ONLY?.model ? { from: -1, to: -1, part: -1, across: 0 } // a stage without that module shows none
+    : ONLY?.stage === stage.id ? ONLY : null;
   let at = 0;
   const pieces = all.map((ps) => ps.filter((p) => {
     const i = at++, mine = !solo || (i >= solo.from && i <= solo.to);

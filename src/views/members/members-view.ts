@@ -40,6 +40,11 @@ const RATIO = 1.6 / 5.25;
 const ROWS = 2;
 /** The one monitor of a window popped out by SHOW (?popout&screen=<n>), or -1. */
 const SOLO = (() => { const q = new URLSearchParams(location.search); return q.has('popout') && q.has('screen') ? +q.get('screen')! : -1; })();
+/** True in a window opened by ACTIVE (?popout&screen=<n>&active): the monitor's slots are the live modules. */
+const ACTIVE = SOLO >= 0 && new URLSearchParams(location.search).has('active');
+/** The monitor windows hear ACTIVE on it, and close: the editing windows of SHOW, and the live ones of an earlier ACTIVE. */
+const BUS = typeof BroadcastChannel === 'function' ? new BroadcastChannel('xtm-members-screens') : null;
+if (SOLO >= 0) BUS?.addEventListener('message', (e) => { if (e.data === 'close') window.close(); });
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -206,6 +211,26 @@ export class MembersView {
     </div>`;
   }
 
+  /**
+   * The monitor of an ACTIVE window: its two rows, each slot the live module (the page itself, as a module alone:
+   * ?popout&model=<model>#<its view>, rack-ratio.ts ONLY), an empty slot black. A click goes full screen when the
+   * window did not open full screen.
+   */
+  private activeHtml(): string {
+    const s = this.screens[SOLO];
+    if (!s) return '<div class="mb-wait">NO SUCH MONITOR</div>';
+    const skin = location.hash.slice(1).split('/')[1];
+    const src = (m: string) => {
+      const c = this.cards.get(m);
+      return c?.view ? `${location.pathname}?popout&model=${encodeURIComponent(m)}&name=${encodeURIComponent(m)}#${c.view}${skin ? `/${skin}` : ''}` : '';
+    };
+    const rows = s.rows.map((r) => `<div class="mb-arow" style="--n:${r.slots.length}">${r.slots.map((m) => {
+      const u = m ? src(m) : '';
+      return u ? `<iframe class="mb-live" src="${esc(u)}" title="${esc(m!)}" loading="eager" allow="autoplay; microphone; fullscreen; clipboard-write"></iframe>` : '<div class="mb-aempty"></div>';
+    }).join('')}</div>`).join('');
+    return `<section class="mb-active" aria-label="${esc(`${s.name}: active`)}">${rows}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
+  }
+
   private savedHtml(): string {
     if (!this.saved.length) return '<p class="mb-note">NO SAVED CONSOLES IN THIS TAP</p>';
     return this.saved.map((s) => `<button type="button" class="wbs-key mb-open${this.armed === `open:${s.name}` ? ' armed' : ''}" data-open="${esc(s.name)}" title="${esc(`OPEN ${s.name}: the whole console comes back (the page reloads); press twice`)}">${this.armed === `open:${s.name}` ? 'OPEN?' : esc(s.name)}</button>`).join('');
@@ -229,6 +254,7 @@ export class MembersView {
       this.el.innerHTML = `<div class="mb-lock"><div class="mb-lock-card"><b>PRESERVATIONALISTS</b><p>The console layout is for the preservationalists of the WBSps preservation society: fill the coffee cup beside the 5.1 meters.</p></div></div>`;
       return;
     }
+    if (ACTIVE) { this.el.innerHTML = this.activeHtml(); return; }
     if (SOLO >= 0) {
       const s = this.screens[SOLO];
       this.el.innerHTML = s ? this.monitorHtml(s, SOLO) + (this.target ? this.pickerHtml() : '') : '<div class="mb-wait">NO SUCH MONITOR</div>';
@@ -244,6 +270,7 @@ export class MembersView {
       <div class="mb-keys">
         <button type="button" class="wbs-key" data-save title="${esc(`SAVE: the whole console, its monitors with it, under ${name} in the TAP`)}">SAVE</button>
         <button type="button" class="wbs-key" data-saveas title="SAVE AS: a new name">SAVE AS</button>
+        <button type="button" class="wbs-key mb-activekey" data-active title="ACTIVE: closes the editing windows, opens every monitor with its live modules, full screen">ACTIVE</button>
         <button type="button" class="wbs-key" data-scan title="SCAN: find the monitors again (names and modules stay where they were)">SCAN</button>
         <button type="button" class="wbs-key${this.armed === 'reset' ? ' armed' : ''}" data-reset title="RESET: every row loaded again with the console's racks (press twice)">${this.armed === 'reset' ? 'RESET?' : 'RESET'}</button>
       </div>
@@ -308,7 +335,8 @@ export class MembersView {
       const t = e.target as HTMLElement;
       const was = this.armed;
       if (!t.closest('[data-reset],[data-open]')) this.armed = '';
-      if (t.closest('[data-full]')) { void document.documentElement.requestFullscreen?.().catch(() => undefined); return; }
+      if (t.closest('[data-full]')) { void document.documentElement.requestFullscreen?.().then(() => { if (ACTIVE) this.render(); }).catch(() => undefined); return; }
+      if (t.closest('[data-active]')) { this.active(); return; }
       const at = this.slotOf(t);
       if (t.closest('[data-x]') && at) { this.slots(at)[at[2]] = null; this.change(); return; }
       if (t.closest('[data-assign]') && at) { this.target = { m: at[0], r: at[1], i: at[2] }; this.find = ''; this.render(); return; }
@@ -376,6 +404,23 @@ export class MembersView {
     this.screens = fitScreens(this.screens, await scanScreens(), this.racks);
     this.change();
     this.status(`${this.screens.length} MONITOR${this.screens.length === 1 ? '' : 'S'}`);
+  }
+
+  /**
+   * ACTIVE (user, 2026-12-19: "I need an ACTIVE button", "that closes the other windows, pops all them up and renders
+   * the modules in full screen mode"): the layout is kept, each monitor's window (SHOW's or an earlier ACTIVE's) is
+   * closed, and each monitor opens again with its live modules, on that monitor, full screen where the browser lets a
+   * window open so (Chrome with the window management permission), else at its size with FULL SCREEN on it.
+   */
+  private active(): void {
+    this.keep();
+    // every monitor window of this console closes itself (BUS; a window that the page opened may close)
+    BUS?.postMessage('close');
+    this.screens.forEach((s, i) => {
+      const url = `${location.pathname}?popout&screen=${i}&active&name=${encodeURIComponent(s.name)}#members`;
+      window.open(url, `xtm-active-${i}`, `popup,fullscreen,left=${s.x},top=${s.y},width=${s.w},height=${s.h}`);
+    });
+    this.status(`ACTIVE: ${this.screens.length} MONITOR${this.screens.length === 1 ? '' : 'S'}`);
   }
 
   /** Opens monitor `i`'s two rows in a window of its own, on that monitor, as large as it is; FULL SCREEN there. */
