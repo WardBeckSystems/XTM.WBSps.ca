@@ -428,8 +428,9 @@ body.theme-mccurdy-dark .mc-phase-seg {
 body.theme-mccurdy-dark .wbs-only {
   display: none;
 }
+/* the console meters wear the metal trim (below) in place of the Bakelite bezel */
 body.theme-mccurdy-dark .vintage-bezel-3d.bezel-mc {
-  display: inline !important;
+  display: none !important;
 }
 body.theme-mccurdy-dark .vintage-bezel-3d.bezel-wbs {
   display: none !important;
@@ -901,3 +902,23 @@ body.theme-mccurdy-dark {
   --tf-dome: linear-gradient(175deg, #f6efdf 0%, #e3d8bf 50%, #bfb193 100%);
   --tf-dome-ink: #1e3a5f;
 }
+
+/* ═════ the console meters' metal trim (src/views/xtm/meter/mccurdy-metal-trim.ts; build plan 3b, the user's photo of a
+   McCurdy PS-876A/48 console): a brushed-aluminium frame, smoked acrylic over a navy face, a blue designation strip in
+   an aluminium channel; meter-shell.ts draws it in this look only. The needle, the scale and the ballistics stay the
+   movement's own. ═════ */
+/* the meter's masking tape is the strip's lettering: the tape area moved onto the strip, the tape the strip's blue,
+   its letters white silk-screen, square and level (the tape styles' tear, tilt and fonts lifted) */
+body.theme-mccurdy-dark .xt-chin { display: inline; }
+body.theme-mccurdy-dark .xt-chin foreignObject { y: 352px; width: 584px; height: 52px; }
+body.theme-mccurdy-dark .xt-chin .xt-chinbox .mtape.mtape-chin {
+  width: 100%; height: 100%; max-width: none; max-height: none; padding: 0 2%;
+  clip-path: none !important; transform: none !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; filter: none !important;
+  background: linear-gradient(180deg, #173f8f 0, #2556b8 35%, #1b468f 100%) !important;
+  color: #f1f5f9 !important; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important; font-weight: 500 !important;
+  font-size: 27px !important; letter-spacing: 0.09em !important; text-transform: uppercase;
+}
+body.theme-mccurdy-dark .xt-chin .xt-chinbox .mtape.mtape-chin :is(.mtape-text, .mtape-ch, .mtape-in) {
+  color: #f1f5f9 !important; text-shadow: none !important; transform: none !important; top: 0 !important; opacity: 1 !important;
+}
+body.theme-mccurdy-dark .xt-chin .xt-chinbox .mtape.mtape-chin .mtape-ink path { stroke: #f1f5f9 !important; }

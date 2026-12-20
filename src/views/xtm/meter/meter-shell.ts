@@ -23,6 +23,7 @@ import { meterChin } from './meter-chin';
 import { renderGlassShatter } from './shatter';
 import { renderMxlSquareMeter } from './mxl-square';
 import { pickNeedle } from './needle-pick';
+import { hasMcCurdyMetalTrim, renderMcCurdyMetalTrim } from './mccurdy-metal-trim';
 import { SHELL_DEFINITIONS } from '../shell/defs';
 
 /**
@@ -89,11 +90,13 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
     rootStyle.setProperty('--ir-vu-lamp', isPowered && lampHasBloom(activeLamp) ? '1' : '0');
   }
 
+  // The McCurdyRadio.ca look's metal trim reaches past the window, so its meter has no window clip (the trim covers the rest).
+  const isMetalTrim = hasMcCurdyMetalTrim();
   let markup = `<g id="xtm_meter_group_${id}" class="xtm-meter-group xtm-meter-${id} meter-style-${meterStyle}">
     <clipPath id="xmc${id}"><rect x="${left}" y="${top}" width="${MW}" height="${MH}" rx="5"/></clipPath>
     <!-- Strict glass-only aperture clip ensuring fractures never spill onto metal chassis or bezel -->
     <clipPath id="xshatter_clip_${id}"><rect x="${left + 6}" y="${top + 6}" width="${MW - 12}" height="${MH - 12}" rx="18"/></clipPath>
-    <g clip-path="url(#xmc${id})">
+    <g${isMetalTrim ? '' : ` clip-path="url(#xmc${id})"`}>
       <!-- Base Dial Plate Background with Rich Radiance Gradient -->
       <rect class="xt-face xt-lamp-${activeLamp}" x="${left}" y="${top}" width="${MW}" height="${MH}" rx="5" fill="${fillGrad}"/>`;
 
@@ -154,6 +157,8 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
   }
 
   markup += bezelRim(left, top, centreLeft, id);
+  // The McCurdyRadio.ca metal trim, under the masking tape, which that look puts on the trim's strip.
+  if (isMetalTrim) markup += renderMcCurdyMetalTrim(id, centreLeft, isPpm);
   markup += meterChin(id, centreLeft);
   markup += `</g>`; // close clip-path="url(#xmc${id})"
   markup += `</g>`; // close xtm_meter_group_${id}
