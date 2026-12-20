@@ -36,51 +36,51 @@ import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
 import { mountPod22SacnOut } from '../../Meter-sACN/web';
 
 /** Escapes text for HTML (HyperText Markup Language). Why: names and values go into the markup. */
-const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** A bucket smaller than this (its zoom) has no readable board: the overlay then. */
 const SMALL = 0.55;
 
-const file = <T>(name: string) => { let p: Promise<T | null> | null = null; return () => (p ??= fetch(`${import.meta.env.BASE_URL}${name}`).then((r) => (r.ok ? r.json() as Promise<T> : null)).catch(() => null)); };
+const file = <Content>(name: string) => { let loading: Promise<Content | null> | null = null; return () => (loading ??= fetch(`${import.meta.env.BASE_URL}${name}`).then((response) => (response.ok ? response.json() as Promise<Content> : null)).catch(() => null)); };
 /** The cards of all modules, and the archive. Each is read one time. */
 const cards = file<{ modules: Card[] }>('module-cards.json'), lineage = file<Lineage>('module-lineage.json');
 
 /** The text at the foot as it is compared: letters and signs only, no numbers at the end. */
-const footKey = (t: string) => t.toUpperCase().replace(/[^\p{L}\p{N}+]/gu, '').replace(/\d+$/, '');
+const footKey = (text: string) => text.toUpperCase().replace(/[^\p{L}\p{N}+]/gu, '').replace(/\d+$/, '');
 /** Finds the card of a face: its model number ('' for none), the text at its foot, its view. `name`: data-card, the name of the card that the face says itself; it wins. The rule is the one of tools/build-module-cards.mjs (cardFor). */
 function cardOf(cards: Card[], model: string, footText: string, view: string, name?: string): Card | null {
-  const has = (m: string) => cards.filter((c) => (c.model ?? '') === m);
+  const has = (model: string) => cards.filter((card) => (card.model ?? '') === model);
   let list = has(model);
   if (model && !list.length) list = has(model.replace(/(?:[ -]?\d+|[ -][A-Z])$/, '')); // its copy: DA 3, M752U B
-  if (name) return list.find((c) => c.name === name) ?? null;
-  const foot = footKey(footText), pick = (l: Card[]) => l.find((c) => c.view === view) ?? l[0];
-  const hit = list.filter((c) => (c.foot ? [c.foot].flat() : model ? [] : [c.name]).map(footKey).includes(foot));
-  return pick(hit) ?? (model ? pick(list.filter((c) => !c.foot)) : null) ?? null;
+  if (name) return list.find((card) => card.name === name) ?? null;
+  const foot = footKey(footText), pick = (candidates: Card[]) => candidates.find((card) => card.view === view) ?? candidates[0];
+  const hit = list.filter((card) => (card.foot ? [card.foot].flat() : model ? [] : [card.name]).map(footKey).includes(foot));
+  return pick(hit) ?? (model ? pick(list.filter((card) => !card.foot)) : null) ?? null;
 }
 /** The archive document that a key opens: its name, its address ('' when there is none to open) and whether the module only descends from it. `key`: its key in module-lineage.json. */
 interface Archive { code: string; href: string; from: boolean; key?: string }
 /** Gives the archive document of a card, else the one that the model number proves; null for a new module. */
-function archiveFor(c: Card | null, l: Lineage | null, model: string): Archive | null {
-  const at = (v: NonNullable<Card['archive']>, from: boolean): Archive => {
-    if (typeof v === 'string') return { code: v, href: l?.modules[v]?.github || l?.modules[v]?.site || '', from, key: v };
-    const href = 'page' in v ? v.page : `https://github.com/${v.repo}/tree/main/${v.path}`;
+function archiveFor(card: Card | null, lineage: Lineage | null, model: string): Archive | null {
+  const at = (archive: NonNullable<Card['archive']>, from: boolean): Archive => {
+    if (typeof archive === 'string') return { code: archive, href: lineage?.modules[archive]?.github || lineage?.modules[archive]?.site || '', from, key: archive };
+    const href = 'page' in archive ? archive.page : `https://github.com/${archive.repo}/tree/main/${archive.path}`;
     return { code: decodeURIComponent(href.split(/[?#]/)[0]!.replace(/\/$/, '').split('/').pop()!).replace(/\.html?$/, ''), href, from };
   };
-  if (c?.archive === 'unpublished') return { code: 'NOT PUBLISHED YET', href: '', from: false };
-  if (c?.archive) return at(c.archive, false);
-  if (c) return c.from ? at(c.from, true) : null;
-  const g = archiveOf(l, model);
-  return g ? at(g, g !== model.toUpperCase()) : null;
+  if (card?.archive === 'unpublished') return { code: 'NOT PUBLISHED YET', href: '', from: false };
+  if (card?.archive) return at(card.archive, false);
+  if (card) return card.from ? at(card.from, true) : null;
+  const lineageModel = archiveOf(lineage, model);
+  return lineageModel ? at(lineageModel, lineageModel !== model.toUpperCase()) : null;
 }
 /** Finds the archive module of a model number: as written, else without its last letters (M466S → M466). */
-function archiveOf(l: Lineage | null, model: string): string | null {
-  const m = model.toUpperCase().replace(/\s+/g, '').match(/[A-Z]*\d+[A-Z0-9]*/)?.[0] ?? '';
-  for (let k = m; l && /\d/.test(k); k = k.slice(0, -1)) if (l.modules[k]) return k;
+function archiveOf(lineage: Lineage | null, model: string): string | null {
+  const modelNumber = model.toUpperCase().replace(/\s+/g, '').match(/[A-Z]*\d+[A-Z0-9]*/)?.[0] ?? '';
+  for (let prefix = modelNumber; lineage && /\d/.test(prefix); prefix = prefix.slice(0, -1)) if (lineage.modules[prefix]) return prefix;
   return null;
 }
 
 /** The open board. */
 interface Open {
-  mod: HTMLElement; stage: HTMLElement | null; place: { at: number; part: number } | null;
+  moduleElement: HTMLElement; stage: HTMLElement | null; place: { at: number; part: number } | null;
   id: string; model: string; name: string; host: HTMLElement; extra: Extra | null; meters: BoardMeters; card: Card | null; stops: (() => void)[];
   /** The page of SETTINGS that shows. */
   page: number;
@@ -90,11 +90,11 @@ let open: Open | null = null;
 let turn = 0;
 
 /** Gives the module of the open board as its view drew it last. */
-function now(o: Pick<Open, 'mod' | 'stage' | 'place'>): HTMLElement {
-  if (o.mod.isConnected || !o.place || !o.stage) return o.mod;
-  const p = o.stage.querySelector<HTMLElement>(`[data-rack-at^="${o.place.at},"]`);
-  const ms = p ? (p.matches(MODULE) ? [p] : [...p.querySelectorAll<HTMLElement>(MODULE)]) : [];
-  return (o.mod = ms[Math.max(0, o.place.part)] ?? o.mod);
+function now(opened: Pick<Open, 'moduleElement' | 'stage' | 'place'>): HTMLElement {
+  if (opened.moduleElement.isConnected || !opened.place || !opened.stage) return opened.moduleElement;
+  const piece = opened.stage.querySelector<HTMLElement>(`[data-rack-at^="${opened.place.at},"]`);
+  const modules = piece ? (piece.matches(MODULE) ? [piece] : [...piece.querySelectorAll<HTMLElement>(MODULE)]) : [];
+  return (opened.moduleElement = modules[Math.max(0, opened.place.part)] ?? opened.moduleElement);
 }
 
 /**
@@ -104,24 +104,24 @@ function now(o: Pick<Open, 'mod' | 'stage' | 'place'>): HTMLElement {
  * mean the module's input and output. English keeps IN and OUT.
  */
 const sideWord = (side: 'IN' | 'OUT'): string => {
-  const en = side === 'IN' ? 'input' : 'output';
-  const t = rosetta(en);
-  return t && t !== en ? t.toUpperCase() : side;
+  const englishWord = side === 'IN' ? 'input' : 'output';
+  const translated = rosetta(englishWord);
+  return translated && translated !== englishWord ? translated.toUpperCase() : side;
 };
-onLanguage(() => document.querySelectorAll<HTMLElement>('.pcb-side[data-side]').forEach((e) => { e.textContent = sideWord(e.dataset.side as 'IN' | 'OUT'); }));
+onLanguage(() => document.querySelectorAll<HTMLElement>('.pcb-side[data-side]').forEach((sideElement) => { sideElement.textContent = sideWord(sideElement.dataset.side as 'IN' | 'OUT'); }));
 
 /** Gives one board. */
-const section = (part: string, units: number, label: string, body: string, foot: string, o: { model: string; pcb: string }): string => {
+const section = (part: string, units: number, label: string, body: string, foot: string, names: { model: string; pcb: string }): string => {
   const side = label === 'IN' || label === 'OUT' ? label : null;
-  const head = side ? `<span class="pcb-side notranslate" data-side="${side}">${esc(sideWord(side))}</span>` : `<span>${esc(label)}</span>`;
-  return `<section class="ir-deep ir-pcb wbs-mod pcb-${part}" data-board="${part}" data-rack-units="${units}" style="--rack-units:${units};--pcb:${o.pcb}" aria-label="${esc(`${o.model} ${label}`)}">
-    <div class="wbs-mod-top"><span>${esc(o.model)}</span>${head}</div>${body}<div class="ir-pcb-foot">${esc(foot)}</div></section>`;
+  const head = side ? `<span class="pcb-side notranslate" data-side="${side}">${escapeHtml(sideWord(side))}</span>` : `<span>${escapeHtml(label)}</span>`;
+  return `<section class="ir-deep ir-pcb wbs-mod pcb-${part}" data-board="${part}" data-rack-units="${units}" style="--rack-units:${units};--pcb:${names.pcb}" aria-label="${escapeHtml(`${names.model} ${label}`)}">
+    <div class="wbs-mod-top"><span>${escapeHtml(names.model)}</span>${head}</div>${body}<div class="ir-pcb-foot">${escapeHtml(foot)}</div></section>`;
 };
 
 /** What the page itself hears now (the modules that live only in the page meter it). */
 function pageLevels() {
-  const on = audio.sourceType !== 'none', d = pageHeard(audio.getLevels()), name = { none: '', mic: 'AUDIO DEVICE', system: 'SYS AUDIO', test: 'TEST TONE', mxl: 'MXL FLOW' }[audio.sourceType] ?? '';
-  return { online: true, in: on ? d : null, out: on ? d : null, from: name, to: name };
+  const on = audio.sourceType !== 'none', heard = pageHeard(audio.getLevels()), name = { none: '', mic: 'AUDIO DEVICE', system: 'SYS AUDIO', test: 'TEST TONE', mxl: 'MXL FLOW' }[audio.sourceType] ?? '';
+  return { online: true, in: on ? heard : null, out: on ? heard : null, from: name, to: name };
 }
 
 /** The keys to the next page of a board and back. */
@@ -133,240 +133,240 @@ const meterHtml = (io: 'in' | 'out', data: boolean): string => `<div class="pcb-
     ${PAGES}</div>`;
 
 /** Gives the signal path: in → the stages → out, as silk screen. */
-function pathHtml(o: Open): string {
-  const c = o.card, io = { in: c?.io?.in ?? 'audio', out: c?.io?.out ?? 'audio' };
-  const stages = o.extra?.stages ?? [];
-  const main = `<li class="pcb-main"><b>${esc(o.name)}</b>${c?.does || c?.name ? `<small>${esc(c.does ?? c.name)}</small>` : ''}</li>`;
-  const box = (s: string) => (s === '*' ? main : `<li>${esc(s)}</li>`);
+function pathHtml(opened: Open): string {
+  const card = opened.card, io = { in: card?.io?.in ?? 'audio', out: card?.io?.out ?? 'audio' };
+  const stages = opened.extra?.stages ?? [];
+  const main = `<li class="pcb-main"><b>${escapeHtml(opened.name)}</b>${card?.does || card?.name ? `<small>${escapeHtml(card.does ?? card.name)}</small>` : ''}</li>`;
+  const box = (step: string) => (step === '*' ? main : `<li>${escapeHtml(step)}</li>`);
   // named ports (io.ins / io.outs): one round end each, stacked (user, 2026-12-19, the UDT-5701: "2 inputs 3 outputs")
-  const ports = (k: 'in' | 'out') => (k === 'in' ? c?.io?.ins : c?.io?.outs) ?? [];
-  const end = (k: 'in' | 'out') => (ports(k).length
-    ? `<li class="pcb-ends">${ports(k).map((p) => `<span class="pcb-end">${esc(p)}</span>`).join('')}</li>`
-    : io[k] === 'none' ? '' : `<li class="pcb-end">${io[k] === 'data' ? 'DATA ' : ''}${k.toUpperCase()}</li>`);
+  const ports = (side: 'in' | 'out') => (side === 'in' ? card?.io?.ins : card?.io?.outs) ?? [];
+  const end = (side: 'in' | 'out') => (ports(side).length
+    ? `<li class="pcb-ends">${ports(side).map((port) => `<span class="pcb-end">${escapeHtml(port)}</span>`).join('')}</li>`
+    : io[side] === 'none' ? '' : `<li class="pcb-end">${io[side] === 'data' ? 'DATA ' : ''}${side.toUpperCase()}</li>`);
   return `<ol class="pcb-path" aria-label="signal path">${end('in')}${(stages.includes('*') ? stages : stages.length ? ['*', ...stages] : ['*']).map(box).join('')}${end('out')}</ol>`;
 }
 
 /** Gives the guide: the steps of the card. */
-const guideHtml = (c: Card | null): string =>
-  `<p class="pcb-does">${esc(c?.does || c?.name || '')}</p>${c?.guide?.length ? `<ol class="pcb-steps notranslate">${c.guide.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}`;
+const guideHtml = (card: Card | null): string =>
+  `<p class="pcb-does">${escapeHtml(card?.does || card?.name || '')}</p>${card?.guide?.length ? `<ol class="pcb-steps notranslate">${card.guide.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}`;
 
 /** Gives the four keys at the foot of CIRCUIT. `a`: the archive module and whether the module only descends from it. */
-function keysHtml(c: Card | null, a: Archive | null): string {
+function keysHtml(card: Card | null, archive: Archive | null): string {
   const link = (key: string, href: string | undefined, top: string, sub: string, title: string) => (href
-    ? `<a class="wbs-key" data-pcb-key="${key}" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(title)}"><b>${top}</b><small>${esc(sub)}</small></a>`
-    : `<button type="button" class="wbs-key" data-pcb-key="${key}" disabled><b>${top}</b><small>${esc(sub)}</small></button>`);
-  const core = c?.core?.repo ? `https://github.com/${c.core.repo}${c.core.path ? `/tree/main/${c.core.path}` : ''}` : undefined;
-  return `<div class="pcb-keys">${link('archive', a?.href, 'ARCHIVE', a ? (a.from ? `FROM ${a.code}` : a.code) : 'NEW MODULE', `${a?.code}: its document of the preservation society`)}${
-    link('code', core, 'CODE', (c?.core?.crate ?? c?.core?.repo?.split('/')[1] ?? 'NOT LISTED').replace(/\.WBSps\.ca$/, '').replace(/^wbs-(?=.{13})/, ''), 'The core code of this module, on GitHub')}<button type="button" class="wbs-key" data-pcb-key="back" aria-pressed="false" title="The card edge, and the consoles it came from"><b>BACK END</b><small>CARD EDGE</small></button><button type="button" class="wbs-key" data-pcb-key="close" data-deep-close title="Back to the bucket (Escape, or hold the name again)"><b>CLOSE</b><small>ESC</small></button></div>`;
+    ? `<a class="wbs-key" data-pcb-key="${key}" href="${escapeHtml(href)}" target="_blank" rel="noopener" title="${escapeHtml(title)}"><b>${top}</b><small>${escapeHtml(sub)}</small></a>`
+    : `<button type="button" class="wbs-key" data-pcb-key="${key}" disabled><b>${top}</b><small>${escapeHtml(sub)}</small></button>`);
+  const core = card?.core?.repo ? `https://github.com/${card.core.repo}${card.core.path ? `/tree/main/${card.core.path}` : ''}` : undefined;
+  return `<div class="pcb-keys">${link('archive', archive?.href, 'ARCHIVE', archive ? (archive.from ? `FROM ${archive.code}` : archive.code) : 'NEW MODULE', `${archive?.code}: its document of the preservation society`)}${
+    link('code', core, 'CODE', (card?.core?.crate ?? card?.core?.repo?.split('/')[1] ?? 'NOT LISTED').replace(/\.WBSps\.ca$/, '').replace(/^wbs-(?=.{13})/, ''), 'The core code of this module, on GitHub')}<button type="button" class="wbs-key" data-pcb-key="back" aria-pressed="false" title="The card edge, and the consoles it came from"><b>BACK END</b><small>CARD EDGE</small></button><button type="button" class="wbs-key" data-pcb-key="close" data-deep-close title="Back to the bucket (Escape, or hold the name again)"><b>CLOSE</b><small>ESC</small></button></div>`;
 }
 
 /** Gives one parameter of the engine as a row: its name, its value (the user can type it) and its range. */
-function paramRow(p: Parameter, live: boolean): string {
-  const name = p.label.split('·').slice(1).join('·').trim() || p.label, can = !!p.set && live;
-  const data = `data-pcb-param="${esc(p.path)}"`, dis = can ? '' : ' disabled';
+function parameterRow(parameter: Parameter, live: boolean): string {
+  const name = parameter.label.split('·').slice(1).join('·').trim() || parameter.label, can = !!parameter.set && live;
+  const data = `data-pcb-param="${escapeHtml(parameter.path)}"`, dis = can ? '' : ' disabled';
   let cell: string, range = '';
-  if (p.kind === 'bool') cell = `<button type="button" class="wbs-key${p.value ? ' active' : ''}" ${data} aria-pressed="${!!p.value}"${dis}>${p.value ? 'ON' : 'OFF'}</button>`;
-  else if (p.kind === 'enum') cell = screen(String(p.value ?? ''), `<select ${data} aria-label="${esc(name)}"${dis}>${(p.options ?? []).map((o) => `<option${o === p.value ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`, can);
+  if (parameter.kind === 'bool') cell = `<button type="button" class="wbs-key${parameter.value ? ' active' : ''}" ${data} aria-pressed="${!!parameter.value}"${dis}>${parameter.value ? 'ON' : 'OFF'}</button>`;
+  else if (parameter.kind === 'enum') cell = screen(String(parameter.value ?? ''), `<select ${data} aria-label="${escapeHtml(name)}"${dis}>${(parameter.options ?? []).map((option) => `<option${option === parameter.value ? ' selected' : ''}>${escapeHtml(option)}</option>`).join('')}</select>`, can);
   else {
-    const num = p.kind === 'number', v = typeof p.value === 'number' ? String(+p.value.toFixed(3)) : String(p.value ?? '');
-    cell = screen(v || '-', `<input type="${num ? 'number' : 'text'}" ${data} value="${esc(v)}" aria-label="${esc(name)}"${num && p.min !== undefined && p.max! < 1e9 ? ` min="${p.min}" max="${p.max}"` : ''}${num ? ` step="${p.step || 'any'}"` : ''}${dis}>`, can);
+    const isNumber = parameter.kind === 'number', shown = typeof parameter.value === 'number' ? String(+parameter.value.toFixed(3)) : String(parameter.value ?? '');
+    cell = screen(shown || '-', `<input type="${isNumber ? 'number' : 'text'}" ${data} value="${escapeHtml(shown)}" aria-label="${escapeHtml(name)}"${isNumber && parameter.min !== undefined && parameter.max! < 1e9 ? ` min="${parameter.min}" max="${parameter.max}"` : ''}${isNumber ? ` step="${parameter.step || 'any'}"` : ''}${dis}>`, can);
     // (the Tap says ±1e9 for a number with no limits)
-    if (num && p.min !== undefined && p.max !== undefined && p.max < 1e9) range = `${p.min} … ${p.max}${p.unit ? ` ${p.unit}` : ''}`;
+    if (isNumber && parameter.min !== undefined && parameter.max !== undefined && parameter.max < 1e9) range = `${parameter.min} … ${parameter.max}${parameter.unit ? ` ${parameter.unit}` : ''}`;
   }
-  return `<tr title="${esc(p.path)}"><th scope="row">${esc(name)}${range ? `<small>${esc(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
+  return `<tr title="${escapeHtml(parameter.path)}"><th scope="row">${escapeHtml(name)}${range ? `<small>${escapeHtml(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
 }
 /** Gives what stands on a key for a setting: its name without its note (`ART (moving ASCII art)`), which goes to the title. */
-const keyName = (p: Parameter): string => (p.label.split('·').slice(1).join('·').trim() || p.label).replace(/ · /g, ' ').replace(/\s*\(.*\)$/, '');
+const keyName = (parameter: Parameter): string => (parameter.label.split('·').slice(1).join('·').trim() || parameter.label).replace(/ · /g, ' ').replace(/\s*\(.*\)$/, '');
 /** Gives the settings as rows. Keys beside each other in the list (SUB 1 … 8) share rows of four, their name on them, so a strip with thirty settings is not a page long. */
-function paramRows(ps: Parameter[], live: boolean): string {
+function parameterRows(parameters: Parameter[], live: boolean): string {
   let html = '';
-  for (let i = 0; i < ps.length; i++) {
-    let n = i;
-    while (ps[n]?.kind === 'bool') n++;
-    if (n - i < 2) { html += paramRow(ps[i]!, live); continue; }
+  for (let rowStart = 0; rowStart < parameters.length; rowStart++) {
+    let rowEnd = rowStart;
+    while (parameters[rowEnd]?.kind === 'bool') rowEnd++;
+    if (rowEnd - rowStart < 2) { html += parameterRow(parameters[rowStart]!, live); continue; }
     // (three to a row when a word is too long for a quarter of it: COMPRESSOR; a name of three words takes two places)
-    const keys = ps.slice(i, n), wide = keys.some((p) => keyName(p).split(' ').some((w) => w.length > 9));
-    html += `<tr class="pcb-flags${wide ? ' pcb-flags-3' : ''}"><td colspan="2">${keys.map((p) => {
-      const name = keyName(p);
-      return `<button type="button" class="wbs-key${p.value ? ' active' : ''}${name.length > 20 ? ' pcb-key-2' : ''}" data-pcb-param="${esc(p.path)}" aria-pressed="${!!p.value}" title="${esc(`${p.label}: ${p.path}`)}"${p.set && live ? '' : ' disabled'}>${esc(name)}</button>`;
+    const keys = parameters.slice(rowStart, rowEnd), wide = keys.some((parameter) => keyName(parameter).split(' ').some((word) => word.length > 9));
+    html += `<tr class="pcb-flags${wide ? ' pcb-flags-3' : ''}"><td colspan="2">${keys.map((parameter) => {
+      const name = keyName(parameter);
+      return `<button type="button" class="wbs-key${parameter.value ? ' active' : ''}${name.length > 20 ? ' pcb-key-2' : ''}" data-pcb-param="${escapeHtml(parameter.path)}" aria-pressed="${!!parameter.value}" title="${escapeHtml(`${parameter.label}: ${parameter.path}`)}"${parameter.set && live ? '' : ' disabled'}>${escapeHtml(name)}</button>`;
     }).join('')}</td></tr>`;
-    i = n - 1;
+    rowStart = rowEnd - 1;
   }
   return html;
 }
 /** Gives the settings of a device; undefined when the module has none. */
-function settingsHtml(o: Open): string | undefined {
-  const own = o.extra?.parts().settings;
-  if (own !== undefined && !o.extra?.params) return own;
-  if (!o.card?.engine) return own;
-  if (o.meters.params.length || own !== undefined) return `${own ?? ''}<table>${paramRows(o.meters.params, !!o.meters.device)}</table>`;
-  return o.meters.read ? undefined : o.meters.online ? '' : '<span class="dm-name pcb-state" data-pcb-says="NO TAP"></span>';
+function settingsHtml(opened: Open): string | undefined {
+  const own = opened.extra?.parts().settings;
+  if (own !== undefined && !opened.extra?.params) return own;
+  if (!opened.card?.engine) return own;
+  if (opened.meters.params.length || own !== undefined) return `${own ?? ''}<table>${parameterRows(opened.meters.params, !!opened.meters.device)}</table>`;
+  return opened.meters.read ? undefined : opened.meters.online ? '' : '<span class="dm-name pcb-state" data-pcb-says="NO TAP"></span>';
 }
 
 /** Writes HTML into a part, only when it changed and the user is not typing in it. */
 const drawn = new WeakMap<Element, string>();
-function put(el: Element | null, html: string): boolean {
-  if (!el || drawn.get(el) === html) return false;
-  const a = document.activeElement;
-  if (a && el.contains(a) && a.matches('input, select')) return false;
-  const keys = 'button, a, select, [tabindex="0"]', at = a && el.contains(a) ? [...el.querySelectorAll(keys)].indexOf(a) : -1;
-  el.innerHTML = html;
-  drawn.set(el, html);
-  if (at >= 0) el.querySelectorAll<HTMLElement>(keys)[at]?.focus({ preventScroll: true });
+function put(element: Element | null, html: string): boolean {
+  if (!element || drawn.get(element) === html) return false;
+  const active = document.activeElement;
+  if (active && element.contains(active) && active.matches('input, select')) return false;
+  const keys = 'button, a, select, [tabindex="0"]', at = active && element.contains(active) ? [...element.querySelectorAll(keys)].indexOf(active) : -1;
+  element.innerHTML = html;
+  drawn.set(element, html);
+  if (at >= 0) element.querySelectorAll<HTMLElement>(keys)[at]?.focus({ preventScroll: true });
   return true;
 }
 
 /** Shows one page of SETTINGS: as many whole rows as the board holds. Why: the last row was cut at the foot (M465E has twenty). BACK and NEXT are those of IN and OUT. */
-function settingsPage(o: Open, by = 0): void {
-  const own = o.host.querySelector<HTMLElement>('.pcb-settings .pcb-own')!, keys = o.host.querySelector<HTMLElement>('.pcb-settings .pcb-pages')!;
-  const rows = [...own.children].flatMap((e) => (e.matches('table') ? [...e.querySelectorAll<HTMLElement>('tr')] : [e as HTMLElement]));
-  rows.forEach((r) => { r.hidden = false; });
+function settingsPage(opened: Open, by = 0): void {
+  const own = opened.host.querySelector<HTMLElement>('.pcb-settings .pcb-own')!, keys = opened.host.querySelector<HTMLElement>('.pcb-settings .pcb-pages')!;
+  const rows = [...own.children].flatMap((child) => (child.matches('table') ? [...child.querySelectorAll<HTMLElement>('tr')] : [child as HTMLElement]));
+  rows.forEach((row) => { row.hidden = false; });
   keys.hidden = true;
   own.classList.remove('pcb-tall');
-  if (own.scrollHeight <= own.clientHeight + 1) { o.page = 0; return; }
+  if (own.scrollHeight <= own.clientHeight + 1) { opened.page = 0; return; }
   keys.hidden = false;
   const tall = own.getBoundingClientRect().height, pages: HTMLElement[][] = [[]];
   let top = 0;
-  for (const r of rows) {
-    const b = r.getBoundingClientRect();
-    if (!b.height) continue;
-    if (!pages.at(-1)!.length) top = b.top;
-    else if (b.bottom - top > tall + 0.5) { pages.push([]); top = b.top; }
-    pages.at(-1)!.push(r);
+  for (const row of rows) {
+    const box = row.getBoundingClientRect();
+    if (!box.height) continue;
+    if (!pages.at(-1)!.length) top = box.top;
+    else if (box.bottom - top > tall + 0.5) { pages.push([]); top = box.top; }
+    pages.at(-1)!.push(row);
   }
-  const n = pages.length;
-  o.page = by ? (o.page + by + n) % n : Math.min(o.page, n - 1);
-  pages.forEach((p, i) => p.forEach((r) => { r.hidden = i !== o.page; }));
-  keys.hidden = n < 2;
+  const pageCount = pages.length;
+  opened.page = by ? (opened.page + by + pageCount) % pageCount : Math.min(opened.page, pageCount - 1);
+  pages.forEach((pageRows, pageIndex) => pageRows.forEach((row) => { row.hidden = pageIndex !== opened.page; }));
+  keys.hidden = pageCount < 2;
   own.classList.toggle('pcb-tall', own.scrollHeight > own.clientHeight + 1); // (one part higher than the board: it scrolls)
-  keys.querySelector('b')!.textContent = `${o.page + 1}/${n}`;
+  keys.querySelector('b')!.textContent = `${opened.page + 1}/${pageCount}`;
 }
 
 /** Draws what can change on the open board: the parts of the face, the settings, the room that SETTINGS takes. */
 function redraw(): void {
-  const o = open;
-  if (!o) return;
-  const q = (s: string) => o.host.querySelector<HTMLElement>(s);
-  const parts = o.extra?.parts() ?? {}, set = settingsHtml(o);
+  const opened = open;
+  if (!opened) return;
+  const find = (selector: string) => opened.host.querySelector<HTMLElement>(selector);
+  const parts = opened.extra?.parts() ?? {}, set = settingsHtml(opened);
   let any = false;
-  for (const io of ['in', 'out'] as const) any = put(q(`.pcb-${io} .pcb-own`), parts[io] ?? '') || any;
-  any = put(q('.pcb-circuit .pcb-own'), parts.circuit ?? '') || any;
-  const turned = put(q('.pcb-settings .pcb-own'), set ?? '');
+  for (const io of ['in', 'out'] as const) any = put(find(`.pcb-${io} .pcb-own`), parts[io] ?? '') || any;
+  any = put(find('.pcb-circuit .pcb-own'), parts.circuit ?? '') || any;
+  const turned = put(find('.pcb-settings .pcb-own'), set ?? '');
   any = turned || any;
   // A module with no settings gives their space to CIRCUIT.
-  for (const [s, u] of [['circuit', set === undefined ? 5 : 3], ['settings', 2]] as const) {
-    const b = q(`.pcb-${s}`)!;
-    if (b.dataset.rackUnits !== String(u)) { b.dataset.rackUnits = String(u); b.style.setProperty('--rack-units', String(u)); }
+  for (const [part, units] of [['circuit', set === undefined ? 5 : 3], ['settings', 2]] as const) {
+    const partElement = find(`.pcb-${part}`)!;
+    if (partElement.dataset.rackUnits !== String(units)) { partElement.dataset.rackUnits = String(units); partElement.style.setProperty('--rack-units', String(units)); }
   }
-  q('.pcb-settings')!.hidden = set === undefined;
-  o.host.querySelectorAll<HTMLElement>('[data-pcb-says]').forEach((e) => setDotName(e, e.dataset.pcbSays!, 10, 'red'));
-  if (any) o.extra?.drawn?.(o.host);
-  if (turned && set !== undefined) settingsPage(o);
+  find('.pcb-settings')!.hidden = set === undefined;
+  opened.host.querySelectorAll<HTMLElement>('[data-pcb-says]').forEach((sayer) => setDotName(sayer, sayer.dataset.pcbSays!, 10, 'red'));
+  if (any) opened.extra?.drawn?.(opened.host);
+  if (turned && set !== undefined) settingsPage(opened);
 }
 
 /** Draws the levels, each frame while the board shows. */
 function paint(): void {
-  const o = open;
-  if (!o) return;
-  for (const m of o.host.querySelectorAll<HTMLElement>('.pcb-meter')) {
-    const io = m.dataset.io as 'in' | 'out', s: Side = o.meters.side(io);
-    const bad = /^NO |^NOT /.test(s.state);
+  const opened = open;
+  if (!opened) return;
+  for (const meter of opened.host.querySelectorAll<HTMLElement>('.pcb-meter')) {
+    const io = meter.dataset.io as 'in' | 'out', side: Side = opened.meters.side(io);
+    const bad = /^NO |^NOT /.test(side.state);
     // one word stands on the large screen, a name with its state or its level under it
-    const said = s.name || s.state, long = said.length > 8; // on two lines then
-    setDotName(m.querySelector('.pcb-flow'), said, !long ? 8 : s.name ? Math.max(10, Math.min(18, Math.ceil(said.length / 2) + 3)) : 8, s.name ? 'green' : 'red', long ? 2 : 1);
-    const top = s.levels.reduce<number>((a, d) => Math.max(a, d ?? -120), -120);
-    const state = m.querySelector<HTMLElement>('.pcb-state')!;
-    state.toggleAttribute('hidden', !s.name);
-    if (s.name) setDotName(state, s.state || (s.levels.length ? `${top.toFixed(1)} dBFS` : 'ON'), 10, bad ? 'red' : 'green');
-    const chs = m.querySelector('.pcb-chs');
-    if (chs) {
-      const n = bad ? 0 : s.levels.length, shape = `${n}|${s.first}`;
-      if ((chs as HTMLElement).dataset.shape !== shape) {
-        (chs as HTMLElement).dataset.shape = shape;
-        chs.setAttribute('aria-label', `${n} channels`);
-        chs.innerHTML = Array.from({ length: n || 2 }, (_, i) => `<span${n ? '' : ' class="off"'}><i></i><b>${n ? s.first + i + 1 : ''}</b></span>`).join('');
+    const said = side.name || side.state, long = said.length > 8; // on two lines then
+    setDotName(meter.querySelector('.pcb-flow'), said, !long ? 8 : side.name ? Math.max(10, Math.min(18, Math.ceil(said.length / 2) + 3)) : 8, side.name ? 'green' : 'red', long ? 2 : 1);
+    const top = side.levels.reduce<number>((loudest, level) => Math.max(loudest, level ?? -120), -120);
+    const state = meter.querySelector<HTMLElement>('.pcb-state')!;
+    state.toggleAttribute('hidden', !side.name);
+    if (side.name) setDotName(state, side.state || (side.levels.length ? `${top.toFixed(1)} dBFS` : 'ON'), 10, bad ? 'red' : 'green');
+    const channelsElement = meter.querySelector('.pcb-chs');
+    if (channelsElement) {
+      const channelCount = bad ? 0 : side.levels.length, shape = `${channelCount}|${side.first}`;
+      if ((channelsElement as HTMLElement).dataset.shape !== shape) {
+        (channelsElement as HTMLElement).dataset.shape = shape;
+        channelsElement.setAttribute('aria-label', `${channelCount} channels`);
+        channelsElement.innerHTML = Array.from({ length: channelCount || 2 }, (_, channelIndex) => `<span${channelCount ? '' : ' class="off"'}><i></i><b>${channelCount ? side.first + channelIndex + 1 : ''}</b></span>`).join('');
       }
-      chs.querySelectorAll('i').forEach((b, i) => {
-        const db = s.levels[i] ?? -120, h = `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100)).toFixed(1)}%`;
-        if (b.style.getPropertyValue('--h') !== h) b.style.setProperty('--h', h);
+      channelsElement.querySelectorAll('i').forEach((bar, channelIndex) => {
+        const decibels = side.levels[channelIndex] ?? -120, height = `${Math.max(0, Math.min(100, ((decibels + 60) / 60) * 100)).toFixed(1)}%`;
+        if (bar.style.getPropertyValue('--h') !== height) bar.style.setProperty('--h', height);
       });
-      const needle = m.querySelector('.ir-vu-needle');
-      if (needle) moveVane(needle, n ? top + 20 : -30); // 0 VU is −20 dBFS
+      const needle = meter.querySelector('.ir-vu-needle');
+      if (needle) moveVane(needle, channelCount ? top + 20 : -30); // 0 VU is −20 dBFS
     }
-    const counts = m.querySelector('.pcb-counts');
+    const counts = meter.querySelector('.pcb-counts');
     if (counts) {
-      if (counts.childElementCount !== s.counts.length) counts.innerHTML = s.counts.map(() => '<div><b></b><span class="dm-name"></span></div>').join('');
-      s.counts.forEach(([k, v], i) => { const d = counts.children[i]!; if (d.firstElementChild!.textContent !== k) d.firstElementChild!.textContent = k; setDotName(d.lastElementChild, v, Math.max(8, v.length), 'green', 1, 'right'); });
+      if (counts.childElementCount !== side.counts.length) counts.innerHTML = side.counts.map(() => '<div><b></b><span class="dm-name"></span></div>').join('');
+      side.counts.forEach(([name, value], countIndex) => { const countElement = counts.children[countIndex]!; if (countElement.firstElementChild!.textContent !== name) countElement.firstElementChild!.textContent = name; setDotName(countElement.lastElementChild, value, Math.max(8, value.length), 'green', 1, 'right'); });
     }
-    const pages = m.querySelector<HTMLElement>('.pcb-pages')!;
-    pages.toggleAttribute('hidden', s.pages < 2);
-    const at = `${s.page + 1}/${s.pages}`, b = pages.querySelector('b')!;
-    if (b.textContent !== at) b.textContent = at;
+    const pages = meter.querySelector<HTMLElement>('.pcb-pages')!;
+    pages.toggleAttribute('hidden', side.pages < 2);
+    const at = `${side.page + 1}/${side.pages}`, pageLabel = pages.querySelector('b')!;
+    if (pageLabel.textContent !== at) pageLabel.textContent = at;
   }
-  o.extra?.paint?.(o.host);
+  opened.extra?.paint?.(opened.host);
 }
 
 /** Puts the boards over the nine places east of the module, at the size of the bucket; in the overlay, as large as the window lets them. */
-function layout(o: Open): void {
-  if (!o.stage || !o.place) {
-    const z = Math.min((innerWidth * 0.98) / (9 * REF_W), (innerHeight * 0.96) / REF_H);
+function layout(opened: Open): void {
+  if (!opened.stage || !opened.place) {
+    const zoom = Math.min((innerWidth * 0.98) / (9 * REF_W), (innerHeight * 0.96) / REF_H);
     // a narrow window: the boards in rows, the widest one across it
-    o.host.style.setProperty('--rack-z', Math.max(z, Math.min(1, (innerWidth * 0.96) / (3 * REF_W))).toFixed(4));
+    opened.host.style.setProperty('--rack-z', Math.max(zoom, Math.min(1, (innerWidth * 0.96) / (3 * REF_W))).toFixed(4));
     return;
   }
-  const piece = now(o).closest<HTMLElement>('[data-rack-at]') ?? o.mod, p = piece.getBoundingClientRect();
-  const at = o.host.offsetParent?.getBoundingClientRect() ?? document.body.getBoundingClientRect();
-  const z = +(o.stage.dataset.rackZ || 1);
-  o.host.style.setProperty('--rack-z', z.toFixed(4));
-  Object.assign(o.host.style, { left: `${p.left - at.left + REF_W * z}px`, top: `${p.top - at.top}px` });
+  const piece = now(opened).closest<HTMLElement>('[data-rack-at]') ?? opened.moduleElement, pieceBox = piece.getBoundingClientRect();
+  const at = opened.host.offsetParent?.getBoundingClientRect() ?? document.body.getBoundingClientRect();
+  const stageZoom = +(opened.stage.dataset.rackZ || 1);
+  opened.host.style.setProperty('--rack-z', stageZoom.toFixed(4));
+  Object.assign(opened.host.style, { left: `${pieceBox.left - at.left + REF_W * stageZoom}px`, top: `${pieceBox.top - at.top}px` });
 }
 
 /** Closes the board: the bucket is as it was, nothing is asked any more, the focus is on the name again. */
 export function closeBoard(): void {
-  const o = open;
-  if (!o) return;
+  const opened = open;
+  if (!opened) return;
   open = null;
   turn++;
   board.changed = null;
-  o.meters.stop();
-  o.stops.forEach((f) => f());
-  o.extra?.closed?.();
-  const had = o.host.contains(document.activeElement);
-  o.host.remove();
-  if (o.stage && o.place) pinPiece(o.stage, null);
-  if ((location.hash.split('/')[2] ?? '').toLowerCase() === o.id) boardAddress(null);
-  const name = nameOf(now(o));
+  opened.meters.stop();
+  opened.stops.forEach((stop) => stop());
+  opened.extra?.closed?.();
+  const had = opened.host.contains(document.activeElement);
+  opened.host.remove();
+  if (opened.stage && opened.place) pinPiece(opened.stage, null);
+  if ((location.hash.split('/')[2] ?? '').toLowerCase() === opened.id) boardAddress(null);
+  const name = nameOf(now(opened));
   if (name && (had || document.activeElement === document.body)) { if (name.tabIndex < 0) name.tabIndex = -1; name.focus({ preventScroll: true }); }
 }
 
 /** Opens the board of `mod`, or closes it when it is open. Why: a hold on the name in slot 1 closes it. */
-export function toggleBoard(mod: HTMLElement): void {
-  if (open && now(open) === mod) closeBoard(); else void openBoard(mod);
+export function toggleBoard(moduleElement: HTMLElement): void {
+  if (open && now(open) === moduleElement) closeBoard(); else void openBoard(moduleElement);
 }
 
 /** Opens the board of `mod`. */
-export async function openBoard(mod: HTMLElement): Promise<void> {
-  const name = nameOf(mod);
+export async function openBoard(moduleElement: HTMLElement): Promise<void> {
+  const name = nameOf(moduleElement);
   if (!name) return;
-  const { id } = idOf(mod);
-  if (open?.id === id && now(open) === mod) return;
+  const { id } = idOf(moduleElement);
+  if (open?.id === id && now(open) === moduleElement) return;
   closeBoard();
   const mine = ++turn;
   installKnobDefs();
-  const held = heldOf(mod), text = textOf(name), does = footOf(mod);
-  const view = location.hash.slice(1).split(/[/+-]/)[0] ?? '', stage = mod.closest<HTMLElement>('.meter-unit');
-  const spot = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(mod) : null;
-  const [extra, list, l] = await Promise.all([held?.open?.() ?? null, cards(), lineage()]);
+  const held = heldOf(moduleElement), text = textOf(name), does = footOf(moduleElement);
+  const view = location.hash.slice(1).split(/[/+-]/)[0] ?? '', stage = moduleElement.closest<HTMLElement>('.meter-unit');
+  const spot = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(moduleElement) : null;
+  const [extra, list, lineageData] = await Promise.all([held?.open?.() ?? null, cards(), lineage()]);
   // (its view drew the bucket again while the files came: the module in the same place)
-  if (!mod.isConnected) mod = now({ mod, stage, place: spot && { at: spot.at, part: spot.part } });
-  if (mine !== turn || !mod.isConnected) { extra?.closed?.(); return; }
-  const cardAt = (m: HTMLElement) => { const f = footOf(m); return cardOf(list?.modules ?? [], modelOf(m), f ? textOf(f) : '', view, m.dataset.card); };
-  const card = cardAt(mod);
+  if (!moduleElement.isConnected) moduleElement = now({ moduleElement, stage, place: spot && { at: spot.at, part: spot.part } });
+  if (mine !== turn || !moduleElement.isConnected) { extra?.closed?.(); return; }
+  const cardAt = (moduleElement: HTMLElement) => { const foot = footOf(moduleElement); return cardOf(list?.modules ?? [], modelOf(moduleElement), foot ? textOf(foot) : '', view, moduleElement.dataset.card); };
+  const card = cardAt(moduleElement);
   // The copy of its device: its number among the modules of the same card (the three SPROCKETS are M411 too, and are no track).
-  const nth = held?.copy ?? Math.max(1, [...(stage ?? document).querySelectorAll<HTMLElement>(MODULE)].filter((m) => nameOf(m) && cardAt(m) === card).indexOf(mod) + 1);
-  const a = archiveFor(card, l, held?.model ?? text);
+  const nth = held?.copy ?? Math.max(1, [...(stage ?? document).querySelectorAll<HTMLElement>(MODULE)].filter((moduleElement) => nameOf(moduleElement) && cardAt(moduleElement) === card).indexOf(moduleElement) + 1);
+  const archive = archiveFor(card, lineageData, held?.model ?? text);
 
-  const place = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(mod) : null;
+  const place = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(moduleElement) : null;
   const inBucket = !!place && place.u === 1 && Math.min(stage!.clientWidth / (10 * REF_W), stage!.clientHeight / REF_H) >= SMALL;
   const host = document.createElement('div');
   host.className = `routing-unit rack-fitted pcb-host${inBucket ? '' : ' pcb-over'}`;
@@ -375,57 +375,57 @@ export async function openBoard(mod: HTMLElement): Promise<void> {
   else { host.setAttribute('role', 'dialog'); host.setAttribute('aria-modal', 'true'); }
   host.setAttribute('aria-label', `${text} circuit board`);
   const look = { model: text, pcb: pcbOf(held?.model ?? text) };
-  const o: Open = open = { mod, stage, place: inBucket ? { at: place!.at, part: place!.part } : null, id, model: held?.model ?? text, name: text, host, extra, card, stops: [], page: 0, meters: new BoardMeters(card, nth, extra, redraw, [...new Set([mod, ...mod.querySelectorAll<HTMLElement>('[data-flow-ring]')].map((e) => e.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing ?? '').filter(Boolean))], () => { const m = now(o); return [m, ...m.querySelectorAll<HTMLElement>('[data-bs-flow], [data-batch-flow]')].map((e) => e.dataset.bsFlow ?? e.dataset.batchFlow ?? '').filter(Boolean); }, pageLevels) };
+  const opened: Open = open = { moduleElement, stage, place: inBucket ? { at: place!.at, part: place!.part } : null, id, model: held?.model ?? text, name: text, host, extra, card, stops: [], page: 0, meters: new BoardMeters(card, nth, extra, redraw, [...new Set([moduleElement, ...moduleElement.querySelectorAll<HTMLElement>('[data-flow-ring]')].map((element) => element.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing ?? '').filter(Boolean))], () => { const current = now(opened); return [current, ...current.querySelectorAll<HTMLElement>('[data-bs-flow], [data-batch-flow]')].map((element) => element.dataset.bsFlow ?? element.dataset.batchFlow ?? '').filter(Boolean); }, pageLevels) };
   const data = (io: 'in' | 'out') => !!card?.io?.[io] && card.io[io] !== 'audio';
   host.innerHTML = `<div class="pcb-row">${section('in', 1, 'IN', `${meterHtml('in', data('in'))}<div class="pcb-own"></div>`, 'INPUT', look)
     }${section('guide', 2, 'GUIDE', guideHtml(card), 'GUIDE', look)
-    }${section('circuit', 3, 'CIRCUIT', `<div class="pcb-front"><div class="pcb-own"></div>${pathHtml(o)}</div><div class="pcb-back" hidden></div>${keysHtml(card, a)}`, 'CIRCUIT', look)
+    }${section('circuit', 3, 'CIRCUIT', `<div class="pcb-front"><div class="pcb-own"></div>${pathHtml(opened)}</div><div class="pcb-back" hidden></div>${keysHtml(card, archive)}`, 'CIRCUIT', look)
     }${section('settings', 2, 'SETTINGS', `<div class="pcb-own ir-deep-set"></div>${PAGES}`, 'SETTINGS', look)
     }${section('out', 1, 'OUT', `${meterHtml('out', data('out'))}<div class="pcb-own"></div>`, 'OUTPUT', look)}</div>`;
-  if (inBucket) { stage!.after(host); pinPiece(stage!, o.place); } else document.body.append(host);
+  if (inBucket) { stage!.after(host); pinPiece(stage!, opened.place); } else document.body.append(host);
   board.changed = redraw;
   redraw();
-  layout(o);
+  layout(opened);
   extra?.wire?.(host);
   // The POD-22 exports DMX (Digital Multiplex lighting control): its OUTPUT is the Tap's sACN output (Meter-sACN; user, 2026-12-19: "this is where the
   // `POD 22` should export DMX", "via the `SACN` tap"; sACN: Streaming Architecture for Control Networks). The POD-22 board only.
-  if (/^POD-?22$/i.test(o.model)) o.stops.push(mountPod22SacnOut(host.querySelector<HTMLElement>('.pcb-out')!, host.querySelector<HTMLElement>('.pcb-circuit')));
+  if (/^POD-?22$/i.test(opened.model)) opened.stops.push(mountPod22SacnOut(host.querySelector<HTMLElement>('.pcb-out')!, host.querySelector<HTMLElement>('.pcb-circuit')));
 
-  host.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement, key = t.closest<HTMLElement>('[data-pcb-key]')?.dataset.pcbKey;
-    if (key === 'close' || t === host) return closeBoard();
+  host.addEventListener('click', (clickEvent) => {
+    const target = clickEvent.target as HTMLElement, key = target.closest<HTMLElement>('[data-pcb-key]')?.dataset.pcbKey;
+    if (key === 'close' || target === host) return closeBoard();
     if (key === 'back') {
-      const k = t.closest<HTMLElement>('[data-pcb-key]')!, back = host.querySelector<HTMLElement>('.pcb-back')!, on = !!back.hidden;
-      if (on) put(back, backHtml(a?.key ?? null, l));
+      const keyElement = target.closest<HTMLElement>('[data-pcb-key]')!, back = host.querySelector<HTMLElement>('.pcb-back')!, on = !!back.hidden;
+      if (on) put(back, backHtml(archive?.key ?? null, lineageData));
       back.hidden = !on;
       host.querySelector<HTMLElement>('.pcb-front')!.hidden = on;
-      k.classList.toggle('active', on);
-      k.setAttribute('aria-pressed', String(on));
+      keyElement.classList.toggle('active', on);
+      keyElement.setAttribute('aria-pressed', String(on));
       return;
     }
-    const pg = t.closest<HTMLElement>('[data-pcb-page]');
+    const pg = target.closest<HTMLElement>('[data-pcb-page]');
     if (pg) {
       const io = pg.closest<HTMLElement>('.pcb-meter')?.dataset.io as 'in' | 'out' | undefined;
-      return io ? o.meters.turn(io, +pg.dataset.pcbPage!) : settingsPage(o, +pg.dataset.pcbPage!);
+      return io ? opened.meters.turn(io, +pg.dataset.pcbPage!) : settingsPage(opened, +pg.dataset.pcbPage!);
     }
-    const flag = t.closest<HTMLElement>('button[data-pcb-param]');
-    if (flag) void o.meters.set(flag.dataset.pcbParam!, flag.getAttribute('aria-pressed') !== 'true');
+    const flag = target.closest<HTMLElement>('button[data-pcb-param]');
+    if (flag) void opened.meters.set(flag.dataset.pcbParam!, flag.getAttribute('aria-pressed') !== 'true');
   });
-  host.addEventListener('change', (e) => {
-    const t = (e.target as HTMLElement).closest<HTMLInputElement | HTMLSelectElement>('input[data-pcb-param], select[data-pcb-param]');
-    if (!t || (t.type === 'number' && !Number.isFinite(parseFloat(t.value)))) return;
-    t.blur();
-    const p = o.meters.params.find((x) => x.path === t.dataset.pcbParam);
-    void o.meters.set(t.dataset.pcbParam!, t.type === 'number' ? parseFloat(t.value) : p?.options?.[(t as HTMLSelectElement).selectedIndex] ?? t.value);
+  host.addEventListener('change', (changeEvent) => {
+    const field = (changeEvent.target as HTMLElement).closest<HTMLInputElement | HTMLSelectElement>('input[data-pcb-param], select[data-pcb-param]');
+    if (!field || (field.type === 'number' && !Number.isFinite(parseFloat(field.value)))) return;
+    field.blur();
+    const parameter = opened.meters.params.find((candidate) => candidate.path === field.dataset.pcbParam);
+    void opened.meters.set(field.dataset.pcbParam!, field.type === 'number' ? parseFloat(field.value) : parameter?.options?.[(field as HTMLSelectElement).selectedIndex] ?? field.value);
   });
-  const esc1 = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); closeBoard(); } };
-  document.addEventListener('keydown', esc1, true);
-  const size = new ResizeObserver(() => requestAnimationFrame(() => { if (open === o) layout(o); }));
+  const escapeOnce = (keyEvent: KeyboardEvent) => { if (keyEvent.key === 'Escape') { keyEvent.stopImmediatePropagation(); closeBoard(); } };
+  document.addEventListener('keydown', escapeOnce, true);
+  const size = new ResizeObserver(() => requestAnimationFrame(() => { if (open === opened) layout(opened); }));
   size.observe(inBucket ? stage! : document.documentElement);
-  o.stops.push(() => document.removeEventListener('keydown', esc1, true), () => size.disconnect(), shownFrames(host, paint));
+  opened.stops.push(() => document.removeEventListener('keydown', escapeOnce, true), () => size.disconnect(), shownFrames(host, paint));
   // Another view, or another tab of this one, in the place of the bucket: the board goes with it.
-  if (stage) { let seen = false; o.stops.push(onShown(stage, (on) => { if (on) seen = true; else if (seen && !document.hidden && open === o) setTimeout(closeBoard); })); }
-  o.meters.start(host);
+  if (stage) { let seen = false; opened.stops.push(onShown(stage, (on) => { if (on) seen = true; else if (seen && !document.hidden && open === opened) setTimeout(closeBoard); })); }
+  opened.meters.start(host);
   boardAddress(id);
   host.querySelector<HTMLElement>('[data-deep-close]')?.focus({ preventScroll: true });
 }

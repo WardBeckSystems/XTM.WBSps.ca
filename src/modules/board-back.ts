@@ -20,59 +20,59 @@ interface Back {
   pins: { pin: string; signal: string; kind: string; polarity: string | null }[];
 }
 /** One module in module-lineage.json. `consoles`, `mentions` and `series` are indexes into Lineage.consoles. */
-export interface Mod { function: string; category?: string; site?: string; github?: string; back?: Back; photo?: string; consoles: number[]; mentions: number[]; series: number[]; is_console?: boolean }
+export interface LineageModule { function: string; category?: string; site?: string; github?: string; back?: Back; photo?: string; consoles: number[]; mentions: number[]; series: number[]; is_console?: boolean }
 /** One console, series or intercom in module-lineage.json. */
 interface Console { name: string; kind: 'series' | 'console' | 'intercom'; year: number | null; site: string; github: string; series?: number[] }
 /** The contents of module-lineage.json. */
-export interface Lineage { site: string; consoles: Console[]; modules: Record<string, Mod> }
+export interface Lineage { site: string; consoles: Console[]; modules: Record<string, LineageModule> }
 
 /** Escapes text for HTML (HyperText Markup Language). Why: the archive data goes into innerHTML. */
-const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The label of each kind of contact. The CSS (Cascading Style Sheets) gives each kind its colour on the finger. */
 const KIND: Record<string, string> = { in: 'IN', out: 'OUT', power: 'PWR', ground: 'GND', strap: 'STRAP', logic: 'LOGIC', lamp: 'LAMP', control: 'CTL', control_in: 'CTL', control_out: 'CTL', nc: '' };
 
 /** Gives the card edge: one gold finger for each contact, from top to bottom, with its signal next to it. */
-function edge(b: Back): string {
-  const n = parseInt(b.contacts ?? '', 10) || Math.max(0, ...b.pins.map((p) => parseInt(p.pin, 10) || 0));
+function edge(back: Back): string {
+  const contactCount = parseInt(back.contacts ?? '', 10) || Math.max(0, ...back.pins.map((pin) => parseInt(pin.pin, 10) || 0));
   const at = new Map<string, Back['pins']>();
-  for (const p of b.pins) at.set(p.pin, [...(at.get(p.pin) ?? []), p]);
-  const rows = Array.from({ length: n }, (_, i) => {
-    const ps = at.get(String(i + 1)) ?? [];
-    const p = ps[0]?.kind === 'nc' ? undefined : ps[0];
-    const sig = ps.filter((q) => q.kind !== 'nc').map((q) => `${q.signal}${q.polarity ? ` ${q.polarity}` : ''}`)
+  for (const pin of back.pins) at.set(pin.pin, [...(at.get(pin.pin) ?? []), pin]);
+  const rows = Array.from({ length: contactCount }, (_, contactIndex) => {
+    const ps = at.get(String(contactIndex + 1)) ?? [];
+    const firstPin = ps[0]?.kind === 'nc' ? undefined : ps[0];
+    const signals = ps.filter((pin) => pin.kind !== 'nc').map((pin) => `${pin.signal}${pin.polarity ? ` ${pin.polarity}` : ''}`)
       .join(' · ');
-    return `<li class="mp-pin${p ? ` mp-${esc(p.kind)}` : ' mp-nc'}" title="${esc(`pin ${i + 1}${sig ? `: ${sig}` : ': not connected'}`)}"><b>${i + 1}</b><i></i><span>${esc(sig)}</span><em>${p ? esc(KIND[p.kind] ?? p.kind.toUpperCase()) : ''}</em></li>`;
+    return `<li class="mp-pin${firstPin ? ` mp-${escapeHtml(firstPin.kind)}` : ' mp-nc'}" title="${escapeHtml(`pin ${contactIndex + 1}${signals ? `: ${signals}` : ': not connected'}`)}"><b>${contactIndex + 1}</b><i></i><span>${escapeHtml(signals)}</span><em>${firstPin ? escapeHtml(KIND[firstPin.kind] ?? firstPin.kind.toUpperCase()) : ''}</em></li>`;
   }).join('');
   return `<ol class="mp-edge">${rows}</ol>`;
 }
 
 /** Gives one link to a console, with its repository and the number of times the console names the module. */
-function consoleLink(c: Console, n?: number): string {
-  const name = c.year && !c.name.startsWith(String(c.year)) ? `${yearMark(+c.year)} · ${c.name}` : c.name;
-  return `<li><a href="${esc(c.site)}" target="_blank" rel="noopener">${esc(name)}</a>${c.github ? ` <a class="mp-gh" href="${esc(c.github)}" target="_blank" rel="noopener" title="its repo on GitHub">REPO</a>` : ''}${n && n > 1 ? `<small title="named ${n} times there">×${n}</small>` : ''}</li>`;
+function consoleLink(consoleEntry: Console, mention?: number): string {
+  const name = consoleEntry.year && !consoleEntry.name.startsWith(String(consoleEntry.year)) ? `${yearMark(+consoleEntry.year)} · ${consoleEntry.name}` : consoleEntry.name;
+  return `<li><a href="${escapeHtml(consoleEntry.site)}" target="_blank" rel="noopener">${escapeHtml(name)}</a>${consoleEntry.github ? ` <a class="mp-gh" href="${escapeHtml(consoleEntry.github)}" target="_blank" rel="noopener" title="its repo on GitHub">REPO</a>` : ''}${mention && mention > 1 ? `<small title="named ${mention} times there">×${mention}</small>` : ''}</li>`;
 }
 
 /** Gives the back end of archive module `code` (null: the module has none in the archive). `l` is null when the archive could not be read. */
-export function backHtml(code: string | null, l: Lineage | null): string {
-  const m = code && l ? l.modules[code] : undefined;
-  if (!l || !m) return `<p class="mp-none">${l ? 'NEW MODULE: it has no card edge' : 'the archive could not be read'}</p>`;
-  const b = m.back, cs = l.consoles;
-  const series = m.series.map((i) => cs[i]!);
+export function backHtml(code: string | null, lineage: Lineage | null): string {
+  const lineageModule = code && lineage ? lineage.modules[code] : undefined;
+  if (!lineage || !lineageModule) return `<p class="mp-none">${lineage ? 'NEW MODULE: it has no card edge' : 'the archive could not be read'}</p>`;
+  const back = lineageModule.back, consoles = lineage.consoles;
+  const series = lineageModule.series.map((consoleIndex) => consoles[consoleIndex]!);
   // The consoles that have the module, without the series that the page shows above.
-  const jobs = m.consoles.map((i, j) => [cs[i]!, m.mentions[j]!] as const).filter(([c]) => c.kind !== 'series');
+  const jobs = lineageModule.consoles.map((consoleIndex, mentionIndex) => [consoles[consoleIndex]!, lineageModule.mentions[mentionIndex]!] as const).filter(([consoleEntry]) => consoleEntry.kind !== 'series');
   return `<section class="mp-board">
-      <div class="mp-board-top"><span>${esc(code)} ${esc(b?.connector ?? 'BACK')}</span><span>${esc(b?.contacts ?? '')}</span></div>
-      ${b?.pins.length ? edge(b) : '<p class="mp-none">no pinout in the archive yet</p>'}
-      ${b?.power.length ? `<ul class="mp-rails">${b.power.map((p) => `<li title="${esc(`supply pin ${p.supply}, return pin ${p.ground}, ${p.max_a} A max`)}">${esc(p.rail)} <b>${p.volts} V</b></li>`).join('')}</ul>` : ''}
-      ${b?.straps.length ? `<ul class="mp-straps">${b.straps.map((s) => `<li>${esc(s.from)}–${esc(s.to)} <span>${esc(s.function)}</span></li>`).join('')}</ul>` : ''}
+      <div class="mp-board-top"><span>${escapeHtml(code)} ${escapeHtml(back?.connector ?? 'BACK')}</span><span>${escapeHtml(back?.contacts ?? '')}</span></div>
+      ${back?.pins.length ? edge(back) : '<p class="mp-none">no pinout in the archive yet</p>'}
+      ${back?.power.length ? `<ul class="mp-rails">${back.power.map((rail) => `<li title="${escapeHtml(`supply pin ${rail.supply}, return pin ${rail.ground}, ${rail.max_a} A max`)}">${escapeHtml(rail.rail)} <b>${rail.volts} V</b></li>`).join('')}</ul>` : ''}
+      ${back?.straps.length ? `<ul class="mp-straps">${back.straps.map((strap) => `<li>${escapeHtml(strap.from)}–${escapeHtml(strap.to)} <span>${escapeHtml(strap.function)}</span></li>`).join('')}</ul>` : ''}
     </section>
     <section class="mp-links">
-      ${m.photo ? `<a href="${esc(m.photo)}" target="_blank" rel="noopener"><img class="mp-photo" src="${esc(m.photo)}" alt="${esc(`${code} back`)}" loading="lazy"></a>` : ''}
-      ${m.site ? `<h3>MODULE</h3><ul><li><a href="${esc(m.site)}" target="_blank" rel="noopener">${esc(`${code} ${m.function}`)}</a>${m.github ? ` <a class="mp-gh" href="${esc(m.github)}" target="_blank" rel="noopener">REPO</a>` : ''}</li></ul>` : ''}
-      ${series.length ? `<h3>SERIES</h3><ul>${series.map((c) => consoleLink(c)).join('')}</ul>` : ''}
-      ${jobs.length ? `<h3>CONSOLES <small>${jobs.length}</small></h3><ul>${jobs.map(([c, n]) => consoleLink(c, n)).join('')}</ul>` : ''}
-      ${!m.site && !series.length && !jobs.length ? '<p class="mp-none">no console found for it in the archive</p>' : ''}
-      <p class="mp-foot"><a href="${esc(l.site)}" target="_blank" rel="noopener">WBSps.ca archive</a></p>
+      ${lineageModule.photo ? `<a href="${escapeHtml(lineageModule.photo)}" target="_blank" rel="noopener"><img class="mp-photo" src="${escapeHtml(lineageModule.photo)}" alt="${escapeHtml(`${code} back`)}" loading="lazy"></a>` : ''}
+      ${lineageModule.site ? `<h3>MODULE</h3><ul><li><a href="${escapeHtml(lineageModule.site)}" target="_blank" rel="noopener">${escapeHtml(`${code} ${lineageModule.function}`)}</a>${lineageModule.github ? ` <a class="mp-gh" href="${escapeHtml(lineageModule.github)}" target="_blank" rel="noopener">REPO</a>` : ''}</li></ul>` : ''}
+      ${series.length ? `<h3>SERIES</h3><ul>${series.map((consoleEntry) => consoleLink(consoleEntry)).join('')}</ul>` : ''}
+      ${jobs.length ? `<h3>CONSOLES <small>${jobs.length}</small></h3><ul>${jobs.map(([consoleEntry, mention]) => consoleLink(consoleEntry, mention)).join('')}</ul>` : ''}
+      ${!lineageModule.site && !series.length && !jobs.length ? '<p class="mp-none">no console found for it in the archive</p>' : ''}
+      <p class="mp-foot"><a href="${escapeHtml(lineage.site)}" target="_blank" rel="noopener">WBSps.ca archive</a></p>
     </section>`;
 }

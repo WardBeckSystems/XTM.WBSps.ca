@@ -33,12 +33,12 @@ const DECODERS = 8;
 /** The localStorage key of the picked inputs. */
 const KEY = 'xtm.nielsen.inputs';
 /** The time, in milliseconds, that a code stays fresh (green) after the decoder finds it. */
-const FRESH_MS = 30_000;
+const FRESH_MILLISECONDS = 30_000;
 
 /** Escapes text for HTML (HyperText Markup Language). Why: flow names and codes go into innerHTML. */
-const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** Reads the picked inputs from localStorage. Why: the inputs stay after a reload. */
-const load = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const load = (): string[] => { try { const saved = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(saved) ? saved : []; } catch { return []; } };
 
 /** The source of the levels of each flow. Why: the rack shows levels but does not read the audio itself. */
 export interface FlowLevels { flowLevels(id: string): { peak: number[] } | null }
@@ -50,7 +50,7 @@ export class NielsenRack {
   private flows: RackFlow[] = [];
   private shape = '';
 
-  constructor(private el: HTMLElement, private levels: FlowLevels | null) {}
+  constructor(private host: HTMLElement, private levels: FlowLevels | null) {}
 
   /**
    * Draws the rack and starts its loops: the flow list each 5 s and the needles each 50 milliseconds, only while it shows.
@@ -59,17 +59,17 @@ export class NielsenRack {
    */
   build(): this {
     if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
-    watermarkFeed.start(this.el);
+    watermarkFeed.start(this.host);
     watermarkFeed.onChange(() => this.render());
-    shownEvery(this.el, 5000, () => void this.list());
-    shownEvery(this.el, 50, () => this.paint());
-    this.el.addEventListener('click', (e) => {
-      const s = (e.target as HTMLElement).closest<HTMLElement>('[data-nl-in]');
-      if (!s) return;
-      const k = +s.dataset.nlIn!;
+    shownEvery(this.host, 5000, () => void this.list());
+    shownEvery(this.host, 50, () => this.paint());
+    this.host.addEventListener('click', (clickEvent) => {
+      const selector = (clickEvent.target as HTMLElement).closest<HTMLElement>('[data-nl-in]');
+      if (!selector) return;
+      const decoderIndex = +selector.dataset.nlIn!;
       // Built only now, when the list opens (lazy, #38): the STREAM MANAGER of every flow picker.
       const choices: DotChoice[] = sourceChoices(this.flows);
-      openDotMenu(s, choices, this.inputs[k] ?? '', (v) => void this.pick(k, v), undefined, `ND-${k + 1} input`);
+      openDotMenu(selector, choices, this.inputs[decoderIndex] ?? '', (picked) => void this.pick(decoderIndex, picked), undefined, `ND-${decoderIndex + 1} input`);
     });
     this.render();
     return this;
@@ -79,19 +79,19 @@ export class NielsenRack {
   private async list(): Promise<void> {
     const flows = await fetchSources();
     if (!flows) return; // no TAP
-    const names = (fs: RackFlow[]) => fs.map((f) => f.id + f.label).join();
+    const names = (flowList: RackFlow[]) => flowList.map((flow) => flow.id + flow.label).join();
     const renamed = names(flows) !== names(this.flows);
     this.flows = flows;
     // A TAP that restarts forgets the watches, and a source that was gone (an ingest, a receiver) can come back. Ask
     // again for each input that this browser keeps.
-    for (const id of new Set(this.inputs)) if (id && !watermarkFeed.watches.some((w) => w.id === `flow:${id}`)) void watermarkFeed.watch({ flow: id });
+    for (const id of new Set(this.inputs)) if (id && !watermarkFeed.watches.some((watch) => watch.id === `flow:${id}`)) void watermarkFeed.watch({ flow: id });
     if (renamed) this.render();
   }
 
   /** Sets the input of decoder `k` and tells the TAP. Why: the user picks an input on the INPUT screen. */
-  private async pick(k: number, id: string): Promise<void> {
-    const old = this.inputs[k];
-    this.inputs[k] = id;
+  private async pick(decoderIndex: number, id: string): Promise<void> {
+    const old = this.inputs[decoderIndex];
+    this.inputs[decoderIndex] = id;
     try { localStorage.setItem(KEY, JSON.stringify(this.inputs)); } catch { /* none */ }
     if (old && old !== id && !this.inputs.includes(old)) await watermarkFeed.watch({ stop: `flow:${old}` });
     if (id) await watermarkFeed.watch({ flow: id });
@@ -100,39 +100,39 @@ export class NielsenRack {
 
   /** Draws all decoders. It writes the DOM (Document Object Model) only when the HTML changes. Why: the feed calls it at each change. */
   private render(): void {
-    const dec = watermarkFeed.decoder, online = watermarkFeed.online;
+    const decoder = watermarkFeed.decoder, online = watermarkFeed.online;
     const now = Date.now() + watermarkFeed.skewMs;
-    const mods = Array.from({ length: DECODERS }, (_, k) => {
-      const id = this.inputs[k] ?? '', w = id ? watermarkFeed.watches.find((x) => x.id === `flow:${id}`) : undefined;
-      const last = id ? [...watermarkFeed.found].reverse().find((d) => d.watch === `flow:${id}`) : undefined;
-      const fresh = !!last && now - last.at_ms < FRESH_MS;
+    const mods = Array.from({ length: DECODERS }, (_, decoderIndex) => {
+      const id = this.inputs[decoderIndex] ?? '', watch = id ? watermarkFeed.watches.find((candidate) => candidate.id === `flow:${id}`) : undefined;
+      const last = id ? [...watermarkFeed.found].reverse().find((detection) => detection.watch === `flow:${id}`) : undefined;
+      const fresh = !!last && now - last.at_ms < FRESH_MILLISECONDS;
       const name = id ? sourceName(this.flows, id) : 'NONE';
-      const state = !online ? 'NO TAP' : !id ? 'IDLE' : dec && !dec.pcm ? 'NO DECODER' : (w?.status ?? 'STARTING').toUpperCase();
-      const title = dec && !dec.pcm ? `the licensed PCM decoder is not installed (${dec.why ?? ''}): ${(dec.search ?? []).join(' or ')}` : w?.status ?? '';
-      return `<section class="wbs-mod nl-mod${online ? '' : ' ir-idle'}" data-nl="${k}" aria-label="${esc(`NIELSEN DECODER ${k + 1}`)}">
+      const state = !online ? 'NO TAP' : !id ? 'IDLE' : decoder && !decoder.pcm ? 'NO DECODER' : (watch?.status ?? 'STARTING').toUpperCase();
+      const title = decoder && !decoder.pcm ? `the licensed PCM decoder is not installed (${decoder.why ?? ''}): ${(decoder.search ?? []).join(' or ')}` : watch?.status ?? '';
+      return `<section class="wbs-mod nl-mod${online ? '' : ' ir-idle'}" data-nl="${decoderIndex}" aria-label="${escapeHtml(`NIELSEN DECODER ${decoderIndex + 1}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M458N</span></div>
         <div class="mf-page nl-page">
-          <span class="nl-in" data-nl-in="${k}" role="button" tabindex="0" title="${esc(`INPUT: ${id || 'none'}. Click to pick`)}">${dotName(name, 10, '', id ? 'green' : 'red')}</span>
-          <div class="nl-vu" data-nl-vu="${k}">${squareVuSvg(undefined, 'crop')}</div>
+          <span class="nl-in" data-nl-in="${decoderIndex}" role="button" tabindex="0" title="${escapeHtml(`INPUT: ${id || 'none'}. Click to pick`)}">${dotName(name, 10, '', id ? 'green' : 'red')}</span>
+          <div class="nl-vu" data-nl-vu="${decoderIndex}">${squareVuSvg(undefined, 'crop')}</div>
           <span class="mf-lbl">CODE</span>
-          <span class="nl-code" title="${esc(last ? `${last.system} ${last.code} ${last.fields.join(' ')}` : 'nothing found yet')}">${dotName(last ? last.code : '—', 10, '', fresh ? 'green' : 'red')}</span>
-          <span class="mf-lbl">FOUND ${w?.found ?? 0}</span>
-          <span class="nl-state" title="${esc(title)}">${dotName(state, 10, '', state === 'NO DECODER' ? 'yellow' : state === 'IDLE' || state === 'NO TAP' ? 'red' : 'green')}</span>
+          <span class="nl-code" title="${escapeHtml(last ? `${last.system} ${last.code} ${last.fields.join(' ')}` : 'nothing found yet')}">${dotName(last ? last.code : '—', 10, '', fresh ? 'green' : 'red')}</span>
+          <span class="mf-lbl">FOUND ${watch?.found ?? 0}</span>
+          <span class="nl-state" title="${escapeHtml(title)}">${dotName(state, 10, '', state === 'NO DECODER' ? 'yellow' : state === 'IDLE' || state === 'NO TAP' ? 'red' : 'green')}</span>
         </div>
-        <div class="wbs-mod-does">NIELSEN / ND-${k + 1}</div>
+        <div class="wbs-mod-does">NIELSEN / ND-${decoderIndex + 1}</div>
       </section>`;
     });
     const html = `<div class="wbs-bay mf-bay nl-bay">${mods.join('')}</div>`;
     // (a scrolling screen's phase is not a change: samePhase, rack-patch.ts; NO TAP scrolls and rebuilt the rack each 5 s)
-    if (!samePhase(this.shape, html)) { this.shape = html; this.el.innerHTML = html; }
+    if (!samePhase(this.shape, html)) { this.shape = html; this.host.innerHTML = html; }
   }
 
   /** Moves each needle to the peak of its input. Why: the needles move at 50 milliseconds, between the renders. */
   private paint(): void {
-    this.el.querySelectorAll<HTMLElement>('[data-nl-vu]').forEach((v) => {
-      const id = this.inputs[+v.dataset.nlVu!], n = v.querySelector('.ir-vusq-needle');
-      const l = id ? this.levels?.flowLevels(id) : null;
-      if (n) moveDial(n, (l?.peak.length ? Math.max(...l.peak) : -120) + 20);
+    this.host.querySelectorAll<HTMLElement>('[data-nl-vu]').forEach((meter) => {
+      const id = this.inputs[+meter.dataset.nlVu!], needle = meter.querySelector('.ir-vusq-needle');
+      const levels = id ? this.levels?.flowLevels(id) : null;
+      if (needle) moveDial(needle, (levels?.peak.length ? Math.max(...levels.peak) : -120) + 20);
     });
   }
 }

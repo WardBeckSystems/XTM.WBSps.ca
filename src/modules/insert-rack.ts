@@ -377,7 +377,7 @@ export class InsertRack {
   /** Finds the control of `key` on module `id`: in its groups, on its panel, or in the preamp. */
   private ctl(id: string, key: string): Ctl | undefined {
     const f = this.faces.find((f) => f.id === id);
-    return [...(f?.groups.flatMap((g) => g.ctls) ?? []), ...(f?.panel?.items.filter((i): i is PanelKnob => i.kind === 'knob') ?? []), ...(this.boards?.panel.PRE_CTLS ?? [])].find((c) => c.key === key);
+    return [...(f?.groups.flatMap((g) => g.ctls) ?? []), ...(f?.panel?.items.filter((i): i is PanelKnob => i.kind === 'knob') ?? []), ...(this.boards?.panel.PREAMPLIFIER_CONTROLS ?? [])].find((c) => c.key === key);
   }
 
   /** Handles a click in the rack: screws, tapes, the deep view and the keys. */
