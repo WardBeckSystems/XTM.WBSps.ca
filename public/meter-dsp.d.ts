@@ -24,10 +24,10 @@ declare namespace __AdaptedExports {
   export function setPpmType(type: number): void;
   /**
    * VU.WBSps.ca/assembly/setVuBallistics/setVuBallistics
-   * @param f0 `f64`
-   * @param zeta `f64`
+   * @param naturalFrequency `f64`
+   * @param damping `f64`
    */
-  export function setVuBallistics(f0: number, zeta: number): void;
+  export function setVuBallistics(naturalFrequency: number, damping: number): void;
   /**
    * Loudness.WBSps.ca/assembly/resetLoudness/resetLoudness
    */
