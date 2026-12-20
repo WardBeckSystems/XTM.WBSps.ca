@@ -25,26 +25,9 @@ let speakerSinkWanted: boolean | null = null;
 /** True after the warning that `HW 1` is not found. Why: the warning shows once. */
 let sinkWarned = false;
 
-/**
- * Shows (with the reason) or removes the notice that the monitor is muted.
- *
- * Why: the monitor is muted rather than sent to another output when the TAP's hardware bus 1 cannot be found (#238); the
- * user has to see why there is no sound.
- */
-function showMutedNotice(why: string | null): void {
-  let notice = document.getElementById('monitor-muted-notice');
-  if (!why) { notice?.remove(); return; }
-  if (!notice) {
-    notice = document.createElement('div');
-    notice.id = 'monitor-muted-notice';
-    notice.setAttribute('role', 'status');
-    notice.style.cssText = 'position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:9999;padding:6px 14px;'
-      + 'border-radius:4px;background:#2a0d0d;color:#ffb3a8;font:600 12px/1.3 system-ui,sans-serif;letter-spacing:.04em;'
-      + 'box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none';
-    document.body.append(notice);
-  }
-  notice.textContent = `MONITOR MUTED · ${why}`;
-}
+/** Takes away the notice an older build put over the page. Why: no notice over the page (user, 2026-12-20: "nothing like
+ *  this" of `MONITOR MUTED · TAP HW 1 hidden: allow the microphone for this site`); the reason goes to the console. */
+function removeOldNotice(): void { document.getElementById('monitor-muted-notice')?.remove(); }
 
 /**
  * Sets where the monitor (`HW 1` / speakers) plays. The whole context moves (AudioContext.setSinkId).
@@ -66,17 +49,17 @@ export async function setMonitorSink(engine: XtmAudioEngine, toTap: boolean): Pr
         // No implicit fallback (XTM #238, user 2026-12-20): the monitor is muted, not sent to the default output,
         // until the TAP's hardware bus 1 is found. With the microphone blocked, the browser hides each device's name.
         const hidden = outputs.every((device) => !device.label);
-        const why = hidden ? 'TAP HW 1 hidden: allow the microphone for this site' : 'TAP HW 1 (Speakers) not found';
+        const why = hidden ? 'TAP HW 1 hidden (the browser shows no device names)' : 'TAP HW 1 (Speakers) not found';
         if (!sinkWarned) { sinkWarned = true; console.warn(`[Monitor] muted: ${why}`); }
         // A sink of type 'none' keeps the graph running (the meters still move) with no sound out.
         await (audioContext.setSinkId as (sink: string | { type: 'none' }) => Promise<void>)({ type: 'none' });
-        showMutedNotice(why);
+        removeOldNotice();
         speakerSinkWanted = null; // try again at the next call
         return false;
       }
     }
     if ((audioContext.sinkId ?? '') !== id) await audioContext.setSinkId(id);
-    showMutedNotice(null);
+    removeOldNotice();
     sinkWarned = false;
     return true;
   } catch (sinkError) {
