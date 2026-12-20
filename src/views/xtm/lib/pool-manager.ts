@@ -25,6 +25,7 @@
 import type { DotChoice } from './dot-select';
 import { buildStreamManager, streamFamilies, type Ticks } from './stream-manager';
 import { tapBase } from '../../../core/tap-base';
+import { idOf } from './flow-list';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** The radius of a flow's dot and of a derived flow's dot, in canvas units. */
@@ -328,11 +329,6 @@ const KINDS: [string, RegExp][] = [
  * boxes as well".
  */
 const BOXES = ['CONSOLE', 'COMPUTER', 'SOUND CARDS']; // the INTERCOM stands in its I now (user, 2026-12-19)
-/** Gives the flow id in a picker's value. Why: the router writes a flow as "mxl:<id>" and "rxs:mxl:<id>". */
-const idOf = (v: string): string => v.replace(/^rxs:/, '').replace(/^mxl:/, '');
-/** Tells if a list is a list of flows (three or more). Why: long lists of carts, keys or controls are not streams. */
-export const isFlowList = (choices: DotChoice[]): boolean =>
-  choices.filter((c) => /^wbs-|^[0-9a-f]{8}-[0-9a-f]{4}-/.test(idOf(c.value)) || /^(rxs:|mxl:)/.test(c.value)).length >= 3;
 
 /** Writes the flow ids of `r` as the values of this picker. Why: the spots are found by value. */
 function asValues(r: Routes, values: Iterable<string>): Routes {

@@ -14,7 +14,8 @@
  */
 import { setDotName } from './dot-name';
 import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
-import { buildPoolManager, isFlowList, type Cascade } from './pool-manager';
+import { isFlowList } from './flow-list';
+import type { Cascade } from './pool-manager';
 import { fillOptions, ensureOption, initLazyOptions } from './lazy-options';
 import { onShown } from '../../../modules/visible-loop';
 
@@ -77,11 +78,15 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   if (choices.length >= STREAM_MANAGER_MIN && isFlowList(choices)) {
     const own = owner instanceof HTMLElement ? owner : anchor;
     const dest = { ch: own.dataset.mfCh ? +own.dataset.mfCh : undefined, group: own.dataset.sgGroup ? +own.dataset.sgGroup : undefined, cascade: cascadeOf(own) };
-    buildPoolManager(m, choices, current, (v) => { close(); pick(v); }, close, dest);
     document.body.appendChild(m);
     menu = m;
     menuAnchor = anchor;
-    m.querySelector<HTMLInputElement>('.sm-find')?.focus();
+    // Loaded on the first long pick, not at launch (perf budget mainJsKB, #100); a menu closed meanwhile is left alone.
+    void import('./pool-manager').then(({ buildPoolManager }) => {
+      if (menu !== m) return;
+      buildPoolManager(m, choices, current, (v) => { close(); pick(v); }, close, dest);
+      m.querySelector<HTMLInputElement>('.sm-find')?.focus();
+    });
     return;
   }
   if (sm) buildStreamManager(m, choices, current, (v) => { close(); pick(v); });
