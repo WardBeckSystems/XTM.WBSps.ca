@@ -1,15 +1,15 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The MXL meter (meterStyle 'mxl_square', the movement of the MediaExchangeLayer.com theme), in one of the housings
+ * The MXL (Media eXchange Layer) meter (meterStyle 'mxl_square', the movement of the MediaExchangeLayer.com theme), in one of the housings
  * of mxl-variants.ts (a click on the MXL logo selects the next one). The quadrants (F96A, F72B) are a square panel
  * meter: an MXL blue face with white lettering, the pivot in the bottom-right corner below a raised cover plate with
  * the zero screw, and a 90° sweep from horizontal (rest) to vertical (full scale).
  *
  * - The movement and the law are those of the centred ±45° meters, turned by 45° (user, 2026-12-04:
  *   "same ballistics just rotated 45 degrees").
- * - runtime/needles.ts still writes rotate(angle MX PY) to the needle group. The group around it moves that pivot
+ * - runtime/needles.ts still writes `rotate(angle MX PY)` to the needle group. The group around it moves that pivot
  *   onto the corner and turns it by TURN.
- * - The engravings (the VU scale, each PPM standard) are the shared ones. They are printed around the corner pivot
+ * - The engravings (the VU (Volume Unit) scale, each PPM (Peak Programme Meter) standard) are the shared ones. They are printed around the corner pivot
  *   with the same turn, upright, and scaled into the face by K.
  * - The housing is drawn in the units of a 920-unit square panel meter (bezel 50, mask 48, face 724) and scaled by G
  *   into the console.
@@ -38,11 +38,11 @@ const SIDE = 920;
  * The console units for each housing unit at full size: the 920-unit quadrant housing is 396 wide, the full height
  * of the unit (user, 2026-12-05: "make the meters a bit bigger", from 368).
  */
-const G = 0.43;
+const UNITS_PER_HOUSING_UNIT = 0.43;
 /** The side of a full-size housing, in console units. VU, PPM, PHASE and LISSAJOUS all use it. */
-export const MXL_FULL = SIDE * G;
+export const MXL_FULL = SIDE * UNITS_PER_HOUSING_UNIT;
 /** The scale of the quadrant engraving (scale radius R), so that it fits the face around the corner pivot. */
-const K = 0.7;
+const ENGRAVING_SCALE = 0.7;
 /** In housing units: the face window, and the pivot below the cover plate. */
 const FACE = { x: 118, y: 115, w: 724, h: 730 };
 const PIVOT = { x: 715, y: 735 };
@@ -59,9 +59,9 @@ const DIN_FACE = 724;
 const BEND = 0.24;
 
 /** Gives the middle of the glass (the centre of a round dial; not the pivot of a bend). Why: the clip and the Phase faces centre on it. */
-export function faceCentre(g: MxlSquareGeom): [number, number] {
-  const [fx, fy, fw, fh] = g.face;
-  return [fx + fw / 2, fy + fh / 2];
+export function faceCentre(geometry: MxlSquareGeometry): [number, number] {
+  const [faceLeft, faceTop, faceWidth, faceHeight] = geometry.face;
+  return [faceLeft + faceWidth / 2, faceTop + faceHeight / 2];
 }
 
 /**
@@ -79,14 +79,14 @@ const CAPTION_TITLE: Record<string, string> = {
   MXL_COS: 'Click: COS φ over −1 … 1 … −1, or .5 LEAD … 1 … .5 LAG'
 };
 /** Gives a caption. When it is a key, a click on it selects the next scale option of its meter. */
-function captionText(x: number, y: number, size: number, caption: string, anchor: string, extra = '', ink = WHITE): string {
+function captionText(left: number, top: number, size: number, caption: string, anchor: string, extra = '', ink = WHITE): string {
   const key = captionKey(caption);
-  if (!key) return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${ink}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}>${caption}</text>`;
-  return `<text class="xtm-btn mxl-caption" data-btn="${key}" style="cursor: pointer;" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${ink}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}><title>${CAPTION_TITLE[key]}</title>${caption}</text>`;
+  if (!key) return `<text x="${left.toFixed(1)}" y="${top.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${ink}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}>${caption}</text>`;
+  return `<text class="xtm-btn mxl-caption" data-btn="${key}" style="cursor: pointer;" x="${left.toFixed(1)}" y="${top.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${ink}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}><title>${CAPTION_TITLE[key]}</title>${caption}</text>`;
 }
 
 /** The geometry of one MXL meter in its housing. Why: the meter, the Phase faces and app.ts place their parts with it. */
-export interface MxlSquareGeom {
+export interface MxlSquareGeometry {
   /** The top-left corner and the side of the housing, in console units. */
   ox: number;
   oy: number;
@@ -103,29 +103,29 @@ export interface MxlSquareGeom {
   variant: MxlVariant;
 }
 
-/** Gives where the MXL meter centred on (cx, cy) puts its housing, face and pivot, in the current housing. */
-export function mxlSquareGeom(cx: number, cy: number, v: MxlVariant = mxlVariant(), full = SIDE * G): MxlSquareGeom {
-  const side = full * v.size;
-  const ox = cx - side / 2, oy = cy - side / 2;
-  const gain = mxlGain(v);
+/** Gives where the MXL meter centred on (`centreLeft`, `centreTop`) puts its housing, face and pivot, in the current housing. */
+export function mxlSquareGeom(centreLeft: number, centreTop: number, variant: MxlVariant = mxlVariant(), full = SIDE * UNITS_PER_HOUSING_UNIT): MxlSquareGeometry {
+  const side = full * variant.size;
+  const housingLeft = centreLeft - side / 2, housingTop = centreTop - side / 2;
+  const gain = mxlGain(variant);
   // The corner movements turn the law onto the corner: it bends left from the bottom right, or right from the bottom left.
-  const turn = v.right ? -TURN : TURN;
-  if (v.housing === 'quad') {
-    const g = (side / SIDE);
-    const d = (x: number, y: number): [number, number] => [ox + (x - 20) * g, oy + (y - 20) * g];
-    const [fx, fy] = d(FACE.x, FACE.y);
-    return { ox, oy, side, pivot: d(v.right ? 960 - PIVOT.x : PIVOT.x, PIVOT.y), face: [fx, fy, FACE.w * g, FACE.h * g, 6 * g], k: (K * side) / (SIDE * G), turn, gain, variant: v };
+  const turn = variant.right ? -TURN : TURN;
+  if (variant.housing === 'quad') {
+    const unitScale = (side / SIDE);
+    const toConsole = (left: number, top: number): [number, number] => [housingLeft + (left - 20) * unitScale, housingTop + (top - 20) * unitScale];
+    const [faceLeft, faceTop] = toConsole(FACE.x, FACE.y);
+    return { ox: housingLeft, oy: housingTop, side, pivot: toConsole(variant.right ? 960 - PIVOT.x : PIVOT.x, PIVOT.y), face: [faceLeft, faceTop, FACE.w * unitScale, FACE.h * unitScale, 6 * unitScale], k: (ENGRAVING_SCALE * side) / (SIDE * UNITS_PER_HOUSING_UNIT), turn, gain, variant: variant };
   }
-  if (v.housing === 'bend') {
+  if (variant.housing === 'bend') {
     // A round dial, with its pivot low on one side and the scale a quarter circle above it.
-    const w = side * 0.79;
-    const face: [number, number, number, number, number] = [cx - w / 2, cy - w / 2, w, w, w / 2];
-    return { ox, oy, side, pivot: [cx + (v.right ? -1 : 1) * BEND * side, cy + BEND * side], face, k: (0.4 * side) / R, turn, gain, variant: v };
+    const dialWidth = side * 0.79;
+    const face: [number, number, number, number, number] = [centreLeft - dialWidth / 2, centreTop - dialWidth / 2, dialWidth, dialWidth, dialWidth / 2];
+    return { ox: housingLeft, oy: housingTop, side, pivot: [centreLeft + (variant.right ? -1 : 1) * BEND * side, centreTop + BEND * side], face, k: (0.4 * side) / R, turn, gain, variant: variant };
   }
   // Round: a dial of 0.79 of the side in a black square bezel. DIN: a square face of 0.787 of it. The pivot is in the middle.
-  const w = side * (v.housing === 'round' ? 0.79 : DIN_FACE / SIDE);
-  const face: [number, number, number, number, number] = [cx - w / 2, cy - w / 2, w, w, v.housing === 'round' ? w / 2 : 2];
-  return { ox, oy, side, pivot: [cx, cy], face, k: (CENTRE_SCALE * side) / R, turn: 0, gain, variant: v };
+  const faceSide = side * (variant.housing === 'round' ? 0.79 : DIN_FACE / SIDE);
+  const face: [number, number, number, number, number] = [centreLeft - faceSide / 2, centreTop - faceSide / 2, faceSide, faceSide, variant.housing === 'round' ? faceSide / 2 : 2];
+  return { ox: housingLeft, oy: housingTop, side, pivot: [centreLeft, centreTop], face, k: (CENTRE_SCALE * side) / R, turn: 0, gain, variant: variant };
 }
 
 /**
@@ -152,15 +152,15 @@ const TRIM: Record<'dark' | 'light', Record<string, string>> = {
 };
 /** Gives the trim of the theme: null in MXL (its blue), else dark or light. */
 function trimOf(): Record<string, string> | null {
-  const c = typeof document !== 'undefined' ? document.body?.classList : undefined;
-  if (!c || c.contains('theme-mxl')) return null;
-  const light = c.contains('theme-wbs-ca') || c.contains('theme-wbs-uk') || (c.contains('theme-mccurdy') && !c.contains('theme-mccurdy-dark'));
+  const bodyClasses = typeof document !== 'undefined' ? document.body?.classList : undefined;
+  if (!bodyClasses || bodyClasses.contains('theme-mxl')) return null;
+  const light = bodyClasses.contains('theme-wbs-ca') || bodyClasses.contains('theme-wbs-uk') || (bodyClasses.contains('theme-mccurdy') && !bodyClasses.contains('theme-mccurdy-dark'));
   return TRIM[light ? 'light' : 'dark'];
 }
 /** Puts the theme's trim on a drawing of the housing. */
 function trimmed(svg: string): string {
-  const t = trimOf();
-  return t ? svg.replace(/#[0-9a-f]{6}\b/gi, (m) => t[m.toLowerCase()] ?? m) : svg;
+  const trim = trimOf();
+  return trim ? svg.replace(/#[0-9a-f]{6}\b/gi, (colour) => trim[colour.toLowerCase()] ?? colour) : svg;
 }
 
 /**
@@ -236,8 +236,8 @@ export function housingFront(id: number, cover: boolean, right = false): string 
   const plate = cover ? `<g${right ? ' transform="translate(960 0) scale(-1 1)"' : ''}>
       <path d="M605,845 V730 Q605,672 663,672 H732 V642 H842 V845 Z" fill="url(#mxsq_plate${id})" stroke="#0c1f4d" stroke-width="1.5"/>
       <path d="M607,843 V730 Q607,674 663,674 H734 V644 H840" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.35"/></g>` : '';
-  const sx = (x: number) => (right ? 960 - x : x);
-  const screw = cover ? { x: sx(756), y: 756, r: 35 } : { x: sx(PIVOT.x), y: PIVOT.y, r: 30 };
+  const mirrorLeft = (left: number) => (right ? 960 - left : left);
+  const screw = cover ? { x: mirrorLeft(756), y: 756, r: 35 } : { x: mirrorLeft(PIVOT.x), y: PIVOT.y, r: 30 };
   return `${plate}
       <g transform="translate(${screw.x} ${screw.y}) scale(${screw.r / 35})">
         <circle r="35" fill="#16316f" stroke="#0c1f4d" stroke-width="1.5"/>
@@ -256,147 +256,147 @@ export function housingFront(id: number, cover: boolean, right = false): string 
  * units: a black square bezel (round: corner screws and a dark ring around the dial), the MXL blue face, the caption
  * and the MXL logo below the pivot where the sweep leaves space. Why: the layer below the scale.
  */
-export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boolean, caption: string, logo: boolean, look: FaceLook | null = null): string {
+export function centreHousingBack(id: number, geometry: MxlSquareGeometry, isPowered: boolean, caption: string, logo: boolean, look: FaceLook | null = null): string {
   const ink = look?.ink ?? WHITE;
   const faceFill = look?.fill ?? `url(#mxsq_face${id})`;
-  const { ox, oy, side: s } = g;
-  const [fx, fy, fw] = g.face;
-  const [px, py] = g.pivot;
-  const [cx, cy] = faceCentre(g);
-  const bend = g.variant.housing === 'bend';
-  const round = g.variant.housing === 'round' || bend;
+  const { ox: housingLeft, oy: housingTop, side: housingSide } = geometry;
+  const [faceLeft, faceTop, faceWidth] = geometry.face;
+  const [pivotLeft, pivotTop] = geometry.pivot;
+  const [centreLeft, centreTop] = faceCentre(geometry);
+  const bend = geometry.variant.housing === 'bend';
+  const round = geometry.variant.housing === 'round' || bend;
   const face = faceStops(isPowered, caption);
-  const u = s / 210; // the sheet's units
-  let h = `
+  const sheetUnit = housingSide / 210; // the sheet's units
+  let housingMarkup = `
       <defs>
         <radialGradient id="mxsq_face${id}" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="${face[0]}"/><stop offset="0.75" stop-color="${face[1]}"/><stop offset="1" stop-color="${face[2]}"/></radialGradient>
         <linearGradient id="mxsq_glass${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="0.85" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient>
       </defs>
-      ${round ? `<rect x="${ox}" y="${oy}" width="${s}" height="${s}" rx="${16 * u}" fill="#1c1d1f" stroke="#0e0e10" stroke-width="${1.5 * u}"/>
-      <rect x="${ox + 4 * u}" y="${oy + 4 * u}" width="${s - 8 * u}" height="${s - 8 * u}" rx="${13 * u}" fill="none" stroke="#454a52" stroke-width="${u}"/>`
-        : `<g transform="translate(${ox} ${oy}) scale(${s / SIDE}) translate(-20 -20)">${bezelAndFrame(id, 118, 842)}</g>`}`;
+      ${round ? `<rect x="${housingLeft}" y="${housingTop}" width="${housingSide}" height="${housingSide}" rx="${16 * sheetUnit}" fill="#1c1d1f" stroke="#0e0e10" stroke-width="${1.5 * sheetUnit}"/>
+      <rect x="${housingLeft + 4 * sheetUnit}" y="${housingTop + 4 * sheetUnit}" width="${housingSide - 8 * sheetUnit}" height="${housingSide - 8 * sheetUnit}" rx="${13 * sheetUnit}" fill="none" stroke="#454a52" stroke-width="${sheetUnit}"/>`
+        : `<g transform="translate(${housingLeft} ${housingTop}) scale(${housingSide / SIDE}) translate(-20 -20)">${bezelAndFrame(id, 118, 842)}</g>`}`;
   if (round) {
-    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
-      const x = cx + dx * 87 * u, y = cy + dy * 87 * u;
-      h += `<circle cx="${x}" cy="${y}" r="${6 * u}" fill="#333" stroke="#111" stroke-width="${0.8 * u}"/>
-        <line x1="${x - 3 * u}" y1="${y}" x2="${x + 3 * u}" y2="${y}" stroke="#666" stroke-width="${u}"/>`;
+    for (const [horizontalSign, verticalSign] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      const screwLeft = centreLeft + horizontalSign * 87 * sheetUnit, screwTop = centreTop + verticalSign * 87 * sheetUnit;
+      housingMarkup += `<circle cx="${screwLeft}" cy="${screwTop}" r="${6 * sheetUnit}" fill="#333" stroke="#111" stroke-width="${0.8 * sheetUnit}"/>
+        <line x1="${screwLeft - 3 * sheetUnit}" y1="${screwTop}" x2="${screwLeft + 3 * sheetUnit}" y2="${screwTop}" stroke="#666" stroke-width="${sheetUnit}"/>`;
     }
-    h += `<circle cx="${cx}" cy="${cy}" r="${fw / 2 + 5 * u}" fill="#2c2d30"/>
-      <circle class="mxl-sq-face" cx="${cx}" cy="${cy}" r="${fw / 2}" fill="${faceFill}" stroke="#0a1a44" stroke-width="${1.2 * u}"/>`;
+    housingMarkup += `<circle cx="${centreLeft}" cy="${centreTop}" r="${faceWidth / 2 + 5 * sheetUnit}" fill="#2c2d30"/>
+      <circle class="mxl-sq-face" cx="${centreLeft}" cy="${centreTop}" r="${faceWidth / 2}" fill="${faceFill}" stroke="#0a1a44" stroke-width="${1.2 * sheetUnit}"/>`;
   } else {
-    h += `<rect class="mxl-sq-face" x="${fx}" y="${fy}" width="${fw}" height="${fw}" fill="${faceFill}" stroke="#0a1a44" stroke-width="${1.2 * u}"/>`;
+    housingMarkup += `<rect class="mxl-sq-face" x="${faceLeft}" y="${faceTop}" width="${faceWidth}" height="${faceWidth}" fill="${faceFill}" stroke="#0a1a44" stroke-width="${1.2 * sheetUnit}"/>`;
   }
   // Below the pivot: the caption, then the logo (in the open bottom of the sweep). A bend: the caption in the far top
   // corner of the dial, the logo below the rest line of the pivot.
-  const side = g.variant.right ? 1 : -1;
-  const lw = 34 * u, lh = 13 * u;
-  const logoTop = py + (round ? 52 : 58) * u;
+  const side = geometry.variant.right ? 1 : -1;
+  const logoWidth = 34 * sheetUnit, logoHeight = 13 * sheetUnit;
+  const logoTop = pivotTop + (round ? 52 : 58) * sheetUnit;
   // No logo (the LISSAJOUS): its caption is lower, at the height of the MXL logo of PHASE (user, 2026-12-05).
-  h += bend ? captionText(cx + side * 0.16 * s, cy - 0.1 * s, 15 * u, caption, 'middle', '', ink)
-    : logo ? captionText(px, py + 44 * u, 15 * u, caption, 'middle', '', ink)
-    : captionText(px, logoTop + lh / 2, 15 * u, caption, 'middle', ' dominant-baseline="central"', ink);
+  housingMarkup += bend ? captionText(centreLeft + side * 0.16 * housingSide, centreTop - 0.1 * housingSide, 15 * sheetUnit, caption, 'middle', '', ink)
+    : logo ? captionText(pivotLeft, pivotTop + 44 * sheetUnit, 15 * sheetUnit, caption, 'middle', '', ink)
+    : captionText(pivotLeft, logoTop + logoHeight / 2, 15 * sheetUnit, caption, 'middle', ' dominant-baseline="central"', ink);
   if (logo) {
-    const [lx, ly] = bend ? [cx - side * 0.02 * s - lw / 2, py + 0.035 * s] : [px - lw / 2, logoTop];
-    h += `<g class="xtm-btn dial-logo-interactive" data-btn="CYCLE_STYLE" style="cursor: pointer;" transform="translate(${lx} ${ly})">
+    const [logoPlaceLeft, logoPlaceTop] = bend ? [centreLeft - side * 0.02 * housingSide - logoWidth / 2, pivotTop + 0.035 * housingSide] : [pivotLeft - logoWidth / 2, logoTop];
+    housingMarkup += `<g class="xtm-btn dial-logo-interactive" data-btn="CYCLE_STYLE" style="cursor: pointer;" transform="translate(${logoPlaceLeft} ${logoPlaceTop})">
         <title>Click: the next MXL meter housing | Ctrl+Alt+Click for Dual Meter mode</title>
-        <rect x="0" y="0" width="${lw}" height="${lh}" rx="${1.2 * u}" fill="${WHITE}"/>
-        <text x="${lw / 2}" y="${lh * 0.76}" text-anchor="middle" fill="#1b3f95" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-weight="900" font-size="${9.2 * u}" letter-spacing="${0.4 * u}">MXL</text>
+        <rect x="0" y="0" width="${logoWidth}" height="${logoHeight}" rx="${1.2 * sheetUnit}" fill="${WHITE}"/>
+        <text x="${logoWidth / 2}" y="${logoHeight * 0.76}" text-anchor="middle" fill="#1b3f95" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-weight="900" font-size="${9.2 * sheetUnit}" letter-spacing="${0.4 * sheetUnit}">MXL</text>
       </g>`;
   }
-  return h;
+  return housingMarkup;
 }
 
 /** Gives the zero screw of the pivot and the glass, above the needle (round, bend and DIN). screw false: the glass only (no movement). */
-export function centreHousingFront(id: number, g: MxlSquareGeom, screw = true): string {
-  const [cx, cy] = g.pivot;
-  const [mx, my] = faceCentre(g);
-  const [fx, fy, fw] = g.face;
-  const u = g.side / 210;
-  const round = g.variant.housing === 'round' || g.variant.housing === 'bend';
-  const dome = round ? `<circle cx="${cx}" cy="${cy}" r="${22 * u}" fill="#e2e2df" opacity="0.18" stroke="#9fb6e6" stroke-width="${u}"/>` : '';
-  const glass = round ? `<circle cx="${mx}" cy="${my}" r="${fw / 2}" fill="url(#mxsq_glass${id})" pointer-events="none"/>`
-    : `<rect x="${fx}" y="${fy}" width="${fw}" height="${fw}" fill="url(#mxsq_glass${id})" pointer-events="none"/>`;
+export function centreHousingFront(id: number, geometry: MxlSquareGeometry, screw = true): string {
+  const [pivotLeft, pivotTop] = geometry.pivot;
+  const [faceCentreLeft, faceCentreTop] = faceCentre(geometry);
+  const [faceLeft, faceTop, faceWidth] = geometry.face;
+  const sheetUnit = geometry.side / 210;
+  const round = geometry.variant.housing === 'round' || geometry.variant.housing === 'bend';
+  const dome = round ? `<circle cx="${pivotLeft}" cy="${pivotTop}" r="${22 * sheetUnit}" fill="#e2e2df" opacity="0.18" stroke="#9fb6e6" stroke-width="${sheetUnit}"/>` : '';
+  const glass = round ? `<circle cx="${faceCentreLeft}" cy="${faceCentreTop}" r="${faceWidth / 2}" fill="url(#mxsq_glass${id})" pointer-events="none"/>`
+    : `<rect x="${faceLeft}" y="${faceTop}" width="${faceWidth}" height="${faceWidth}" fill="url(#mxsq_glass${id})" pointer-events="none"/>`;
   if (!screw) return glass;
   // The pivot's screw is the meter's zero adjust (zero-adjust.ts): its slot turns with the trim.
   return `${dome}
-      <g transform="translate(${cx} ${cy})"><g${zeroScrewAttributes(id)}>${zeroScrewTitle(id)}
-        <circle r="${(round ? 11 : 14) * u}" fill="#252525" stroke="#555" stroke-width="${1.2 * u}"/>
-        ${zeroSlotOpen(id, 0)}<line x1="${-7 * u}" y1="0" x2="${7 * u}" y2="0" stroke="#777" stroke-width="${1.2 * u}"/></g>
+      <g transform="translate(${pivotLeft} ${pivotTop})"><g${zeroScrewAttributes(id)}>${zeroScrewTitle(id)}
+        <circle r="${(round ? 11 : 14) * sheetUnit}" fill="#252525" stroke="#555" stroke-width="${1.2 * sheetUnit}"/>
+        ${zeroSlotOpen(id, 0)}<line x1="${-7 * sheetUnit}" y1="0" x2="${7 * sheetUnit}" y2="0" stroke="#777" stroke-width="${1.2 * sheetUnit}"/></g>
       </g></g>
       ${glass}`;
 }
 
 /** Gives the transform that puts the 920-unit drawing of a quadrant housing onto the console. */
-export function mxlHousingTransform(g: MxlSquareGeom): string {
-  return `translate(${g.ox.toFixed(1)} ${g.oy.toFixed(1)}) scale(${(g.side / SIDE).toFixed(4)}) translate(-20 -20)`;
+export function mxlHousingTransform(geometry: MxlSquareGeometry): string {
+  return `translate(${geometry.ox.toFixed(1)} ${geometry.oy.toFixed(1)}) scale(${(geometry.side / SIDE).toFixed(4)}) translate(-20 -20)`;
 }
 
 /**
  * Gives the polar and arc helpers of an engraving: the angles of the ±45° law, made wider by the gain and turned.
  * The arcs can go past 180°. Why: the shared scales draw with P and arc; this makes them draw a wide sweep.
  */
-export function widePolar(px: number, py: number, turn: number, gain: number): { P: PolarFn; arc: ArcFn } {
-  const base = makePolar(px, py, turn);
-  const P: PolarFn = (a, r) => base(a * gain, r);
-  const arc: ArcFn = (a0, a1, r, w, col) => {
-    const [x1, y1] = P(a0, r), [x2, y2] = P(a1, r);
-    const span = (a1 - a0) * gain;
-    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${Math.abs(span) > 180 ? 1 : 0} ${span >= 0 ? 1 : 0} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
+export function widePolar(pivotLeft: number, pivotTop: number, turn: number, gain: number): { P: PolarFn; arc: ArcFn } {
+  const base = makePolar(pivotLeft, pivotTop, turn);
+  const polar: PolarFn = (angle, radius) => base(angle * gain, radius);
+  const arc: ArcFn = (startAngle, endAngle, radius, strokeWidth, colour) => {
+    const [startLeft, startTop] = polar(startAngle, radius), [endLeft, endTop] = polar(endAngle, radius);
+    const span = (endAngle - startAngle) * gain;
+    return `<path d="M${startLeft.toFixed(1)} ${startTop.toFixed(1)} A${radius} ${radius} 0 ${Math.abs(span) > 180 ? 1 : 0} ${span >= 0 ? 1 : 0} ${endLeft.toFixed(1)} ${endTop.toFixed(1)}" fill="none" stroke="${colour}" stroke-width="${strokeWidth}"/>`;
   };
-  return { P, arc };
+  return { P: polar, arc };
 }
 
 /**
  * Gives the whole MXL meter in the current housing, with the same ids and classes as the round-window shell
  * (xtm_needle_N, xt-scale). Why: meter-shell.ts calls it for meterStyle 'mxl_square'; the runtime needs no change.
  */
-export function renderMxlSquareMeter(id: number, cx: number, cy: number, kind: 'vu' | 'ppm', isPowered: boolean,
+export function renderMxlSquareMeter(id: number, centreLeft: number, centreTop: number, kind: 'vu' | 'ppm', isPowered: boolean,
                                      isBlackPpm: boolean, ppmStandard: string, look: FaceLook | null = null): string {
   const ink = look?.ink ?? WHITE;
-  const g = mxlSquareGeom(cx, cy);
-  const v = g.variant;
-  const [qx, qy] = g.pivot;
-  const [fx, fy, fw, fh, fr] = g.face;
+  const geometry = mxlSquareGeom(centreLeft, centreTop);
+  const variant = geometry.variant;
+  const [pivotLeft, pivotTop] = geometry.pivot;
+  const [faceLeft, faceTop, faceWidth, faceHeight, faceRadius] = geometry.face;
   const isPpm = kind === 'ppm' || isBlackPpm;
-  const { P, arc } = widePolar(qx, qy, g.turn, g.gain);
-  const ctx: FaceCtx = { P, arc, ink, isFisam: false, isSifam: false, x0: fx, y0: fy };
-  const quad = v.housing === 'quad';
-  const housing = mxlHousingTransform(g);
-  const engraving = `translate(${qx.toFixed(1)} ${qy.toFixed(1)}) scale(${g.k.toFixed(4)}) translate(${(-qx).toFixed(1)} ${(-qy).toFixed(1)})`;
-  // The own frame of the needle: its runtime pivot (cx, PY) goes onto the pivot of the meter, scaled with the
+  const { P: polar, arc } = widePolar(pivotLeft, pivotTop, geometry.turn, geometry.gain);
+  const context: FaceCtx = { P: polar, arc, ink, isFisam: false, isSifam: false, x0: faceLeft, y0: faceTop };
+  const quad = variant.housing === 'quad';
+  const housing = mxlHousingTransform(geometry);
+  const engraving = `translate(${pivotLeft.toFixed(1)} ${pivotTop.toFixed(1)}) scale(${geometry.k.toFixed(4)}) translate(${(-pivotLeft).toFixed(1)} ${(-pivotTop).toFixed(1)})`;
+  // The own frame of the needle: its runtime pivot (`centreLeft`, `PY`) goes onto the pivot of the meter, scaled with the
   // engraving, and turned. The runtime multiplies its angle by data-gain (runtime/needles.ts).
-  const movement = `translate(${qx.toFixed(1)} ${qy.toFixed(1)}) scale(${g.k.toFixed(4)}) rotate(${g.turn}) translate(${-cx} ${-PY})`;
-  const rest = restAngle(false) * g.gain;
-  const [mx, my] = faceCentre(g);
-  const clip = v.housing === 'round' || v.housing === 'bend' ? `<circle cx="${mx}" cy="${my}" r="${(fw / 2).toFixed(1)}"/>`
-    : `<rect x="${fx.toFixed(1)}" y="${fy.toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" rx="${fr}"/>`;
+  const movement = `translate(${pivotLeft.toFixed(1)} ${pivotTop.toFixed(1)}) scale(${geometry.k.toFixed(4)}) rotate(${geometry.turn}) translate(${-centreLeft} ${-PY})`;
+  const rest = restAngle(false) * geometry.gain;
+  const [faceCentreLeft, faceCentreTop] = faceCentre(geometry);
+  const clip = variant.housing === 'round' || variant.housing === 'bend' ? `<circle cx="${faceCentreLeft}" cy="${faceCentreTop}" r="${(faceWidth / 2).toFixed(1)}"/>`
+    : `<rect x="${faceLeft.toFixed(1)}" y="${faceTop.toFixed(1)}" width="${faceWidth.toFixed(1)}" height="${faceHeight.toFixed(1)}" rx="${faceRadius}"/>`;
   const caption = isPpm ? 'PPM' : 'VU';
 
-  let s = `<g id="xtm_meter_group_${id}" class="xtm-meter-group xtm-meter-${id} meter-style-mxl_square mxl-${v.name}" data-turn="${g.turn}" data-gain="${g.gain}">
+  let markup = `<g id="xtm_meter_group_${id}" class="xtm-meter-group xtm-meter-${id} meter-style-mxl_square mxl-${variant.name}" data-turn="${geometry.turn}" data-gain="${geometry.gain}">
     <clipPath id="xmc${id}">${clip}</clipPath>
-    ${quad ? `<g transform="${housing}">${housingBack(id, isPowered, caption, !!v.right, look)}</g>` : centreHousingBack(id, g, isPowered, caption, true, look)}`;
+    ${quad ? `<g transform="${housing}">${housingBack(id, isPowered, caption, !!variant.right, look)}</g>` : centreHousingBack(id, geometry, isPowered, caption, true, look)}`;
   // A filament lamp glows over the face, as on the round movements (meter-shell.ts).
   if (look?.bloom) {
-    s += `<g clip-path="url(#xmc${id})" pointer-events="none"><ellipse class="xt-bloom" cx="${mx.toFixed(1)}" cy="${(fy + fh * 0.35).toFixed(1)}" rx="${(fw * 0.46).toFixed(1)}" ry="${(fh * 0.32).toFixed(1)}" fill="url(#xincand_bloom)"/></g>`;
+    markup += `<g clip-path="url(#xmc${id})" pointer-events="none"><ellipse class="xt-bloom" cx="${faceCentreLeft.toFixed(1)}" cy="${(faceTop + faceHeight * 0.35).toFixed(1)}" rx="${(faceWidth * 0.46).toFixed(1)}" ry="${(faceHeight * 0.32).toFixed(1)}" fill="url(#xincand_bloom)"/></g>`;
   }
 
-  s += `<g class="xt-scale" data-ink="${ink}" transform="${engraving}">`;
-  s += isPpm ? renderPpmFace(ctx, ppmStandard, isBlackPpm) : renderVuScale(ctx);
-  s += `</g>`;
+  markup += `<g class="xt-scale" data-ink="${ink}" transform="${engraving}">`;
+  markup += isPpm ? renderPpmFace(context, ppmStandard, isBlackPpm) : renderVuScale(context);
+  markup += `</g>`;
 
-  const needle = pickNeedle(isPpm, cx, PY, R, isPpm ? squareNeedle(cx, PY, R + 22, '#ffd600', '#fffbe6') : squareNeedle(cx, PY, R + 22, '#f4f7ff', '#9fb6e6'));
-  s += `<g clip-path="url(#xmc${id})" pointer-events="none"><g transform="${movement}">
-      <g id="xtm_needle_${id}" transform="rotate(${rest} ${cx} ${PY})">${needle.shadow}${needle.body}</g>`;
+  const needle = pickNeedle(isPpm, centreLeft, PY, R, isPpm ? squareNeedle(centreLeft, PY, R + 22, '#ffd600', '#fffbe6') : squareNeedle(centreLeft, PY, R + 22, '#f4f7ff', '#9fb6e6'));
+  markup += `<g clip-path="url(#xmc${id})" pointer-events="none"><g transform="${movement}">
+      <g id="xtm_needle_${id}" transform="rotate(${rest} ${centreLeft} ${PY})">${needle.shadow}${needle.body}</g>`;
   // The green needle on the VU meters: this channel as a percentage of the stronger channel (runtime/needles.ts).
   if (kind === 'vu' && !isBlackPpm) {
-    s += `<g id="xtm_phase_needle_${id}" class="xtm-phase-needle" transform="rotate(${rest} ${cx} ${PY})">
+    markup += `<g id="xtm_phase_needle_${id}" class="xtm-phase-needle" transform="rotate(${rest} ${centreLeft} ${PY})">
         <title>This channel as a percentage of the stronger one (the stronger reads 100)</title>
-        <line x1="${cx}" y1="${PY}" x2="${cx}" y2="${PY - (R - 46)}" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="${centreLeft}" y1="${PY}" x2="${centreLeft}" y2="${PY - (R - 46)}" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round"/>
       </g>`;
   }
-  s += `</g></g>`;
+  markup += `</g></g>`;
 
-  s += quad ? `<g transform="${housing}" pointer-events="none">${housingFront(id, !!v.cover, !!v.right)}</g>` : `<g pointer-events="none">${centreHousingFront(id, g)}</g>`;
-  s += `</g>`;
-  return trimmed(s);
+  markup += quad ? `<g transform="${housing}" pointer-events="none">${housingFront(id, !!variant.cover, !!variant.right)}</g>` : `<g pointer-events="none">${centreHousingFront(id, geometry)}</g>`;
+  markup += `</g>`;
+  return trimmed(markup);
 }
