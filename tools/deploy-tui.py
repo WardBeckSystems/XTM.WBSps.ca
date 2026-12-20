@@ -72,6 +72,50 @@ B, DIM, R = CSI + '1m', CSI + '2m', CSI + '0m'
 GRN, RED, YEL, CYN, ORG = CSI + '32m', CSI + '31m', CSI + '33m', CSI + '36m', CSI + '38;5;208m'
 SPIN = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
 
+# The XTM's meter colours (user, 2026-12-19: "VU meters as installation progress bars... look at the XTM colours"):
+# the VU face's warm backlight, its black legends and red zone; the POD-22's green, amber and red segments.
+def fg(h: str) -> str: return f'{CSI}38;2;{int(h[1:3], 16)};{int(h[3:5], 16)};{int(h[5:7], 16)}m'
+def bg(h: str) -> str: return f'{CSI}48;2;{int(h[1:3], 16)};{int(h[3:5], 16)};{int(h[5:7], 16)}m'
+FACE, INK, VURED, NEEDLE = '#fff1c2', '#141008', '#c8102e', '#0b0c0d'
+SEG_G, SEG_A, SEG_R, SEG_OFF = '#22c55e', '#f59e0b', '#ef4444', '#2a2b2a'
+TIMES = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'xtm-deploy' / 'task-times.json'
+GUESS = 60.0  # seconds, for a task never seen
+# where each VU legend sits along the face (0 … 1), as on the XTM's VU (the scale is not linear)
+VU_MARKS = [('-20', 0.0), ('10', 0.2), ('7', 0.33), ('5', 0.45), ('3', 0.6), ('2', 0.68), ('1', 0.76), ('0', 0.84), ('+1', 0.89), ('2', 0.94), ('3', 1.0)]
+ZERO = 0.84
+
+
+def seg_bar(k: float, n: int = 14, blink: bool = False) -> str:
+    """A POD-22 style bar of n segments, k = elapsed / usual time: green to 70 %, amber to 90 %, red after; past 100 %
+    all lit and the red ones blink."""
+    lit = min(n, round(k * n))
+    out = []
+    for i in range(n):
+        c = SEG_G if i < n * 0.7 else SEG_A if i < n * 0.9 else SEG_R
+        on = i < lit and not (k > 1 and blink and c == SEG_R)
+        out.append(fg(c if on else SEG_OFF) + '▮')
+    return ''.join(out) + R
+
+
+def vu_face(p: float, width: int, label: str) -> list[str]:
+    """The deploy's VU: a backlit face, its legends, the red zone past 0 and the needle at p (1 = all the tasks done,
+    at 0 VU; past 1 the needle goes into the red)."""
+    width = max(40, width)
+    pos = min(1.0, ZERO * max(0.0, p))
+    x = round(pos * (width - 1))
+    zero = round(ZERO * (width - 1))
+    legend = [' '] * width
+    for t, f in VU_MARKS:
+        i = min(width - len(t), round(f * (width - 1)) - (len(t) - 1) // 2)
+        for j, ch in enumerate(t):
+            legend[max(0, i) + j] = ch
+    row1 = ''.join((fg(VURED) if i >= zero else fg(INK)) + B + ch for i, ch in enumerate(legend))
+    row2 = ''.join((fg(VURED) if i >= zero else fg(INK)) + ('▀' if i >= zero else '▔') for i in range(width))
+    row3 = ''.join(fg(NEEDLE) + B + '┃' if i == x else ' ' for i in range(width))
+    lab = f' VU  {label}'
+    row4 = fg(INK) + B + lab[:width].ljust(width)
+    return [bg(FACE) + ' ' + r + bg(FACE) + ' ' + R for r in (row1, row2, row3, row4)]
+
 
 def link(text: str, url: str) -> str:
     return f'\x1b]8;;{url}\x1b\\{text}\x1b]8;;\x1b\\'
@@ -96,6 +140,10 @@ class Screen:
         self.msg = ''
         self.result = ''
         self.ask = ''  # 'sound' | 'quit' while a y/n question is open
+        try:
+            self.times: dict[str, float] = json.loads(TIMES.read_text())
+        except (OSError, ValueError):
+            self.times = {}
         (CACHE / 'deploy-last.result').unlink(missing_ok=True)
         self.outf = open(self.out, 'w', encoding='utf-8')
         env = {**os.environ, 'XTM_DEPLOY_EVENTS': str(self.events), 'PYTHONUNBUFFERED': '1'}
@@ -124,6 +172,13 @@ class Screen:
                     t.update(state='run', t0=e['t'], log=e.get('log'))
                 elif e['kind'] == 'end':
                     t.update(state='ok' if e.get('ok') else 'fail', secs=e.get('seconds', 0), why=e.get('why', ''), log=e.get('log'))
+                    if e.get('ok') and e.get('seconds'):  # learn the usual time of each task, for its bar
+                        old = self.times.get(n)
+                        self.times[n] = round(e['seconds'] if old is None else 0.5 * old + 0.5 * e['seconds'], 1)
+                        try:
+                            TIMES.write_text(json.dumps(self.times, indent=1, sort_keys=True))
+                        except OSError:
+                            pass
             self.pos = f.tell()
 
     def tail(self, n: int) -> list[str]:
@@ -148,6 +203,20 @@ class Screen:
         except OSError:
             pass
 
+    def progress(self, now: float) -> float:
+        """The tasks' share done, by their usual times: 1 when all are done; running ones count their time so far."""
+        if not self.order:
+            return 0.0
+        total = done = 0.0
+        for n in self.order:
+            t, u = self.tasks[n], self.times.get(n, GUESS)
+            total += u
+            if t['state'] in ('ok', 'fail'):
+                done += u
+            elif t['state'] == 'run':
+                done += min(u * 1.2, now - t['t0'])
+        return done / total if total else 0.0
+
     # ---- drawing
     def draw(self):
         cols, rows = shutil.get_terminal_size((110, 45))
@@ -162,6 +231,13 @@ class Screen:
             c = GRN if self.result.startswith('DEPLOYED') else RED
             o.append(f'{c}{B}{self.result}{R}')
         o.append('')
+        p = self.progress(now)
+        if not running:
+            p = 1.0 if self.result.startswith('DEPLOYED') else p
+        label = ('BUILD' if not self.order else f'TASKS {round(min(p, 1) * 100)} %' if any(t['state'] in ('wait', 'run') for t in self.tasks.values())
+                 else 'UPLOAD AND COMMIT' if running else 'DONE' if self.result.startswith('DEPLOYED') else 'STOPPED')
+        o.extend(vu_face(p, min(cols - 4, 72), label))
+        o.append('')
         done = sum(1 for t in self.tasks.values() if t['state'] in ('ok', 'fail'))
         o.append(f'{B}TASKS{R} {DIM}{done}/{len(self.tasks)}{R}')
         half = (len(self.order) + 1) // 2
@@ -175,7 +251,9 @@ class Screen:
             if s == 'fail':
                 return f'{RED}✘ {n:<22} {t["secs"]:6.1f}s{R}'
             if s == 'run':
-                return f'{YEL}{SPIN[int(now * 8) % len(SPIN)]}{R} {B}{n:<22}{R} {YEL}{now - t["t0"]:6.0f}s{R}'
+                el = now - t['t0']
+                k = el / self.times.get(n, GUESS)
+                return f'{YEL}{SPIN[int(now * 8) % len(SPIN)]}{R} {B}{n:<22}{R} {seg_bar(k, 14, int(now * 2) % 2 == 0)} {YEL}{el:4.0f}s{R}'
             return f'{DIM}· {n:<22}   wait{R}'
 
         def vis(s: str) -> int:  # visible width of a cell
