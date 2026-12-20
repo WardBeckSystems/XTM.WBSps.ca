@@ -18,56 +18,56 @@ import { build } from 'rolldown';
 
 const out = join(mkdtempSync(join(tmpdir(), 'eyes-')), 'e.mjs');
 await build({ input: new URL('../FluxCapacitor.WBSps.ca/web/flux-history.ts', import.meta.url).pathname, output: { file: out }, logLevel: 'silent' });
-const { FluxTrack, fluxAngle, fluxLanes, fitText, FLUX_TURN_S, QUAD_TURN_S } = await import(out);
-const TOP = -Math.PI / 2, near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`);
+const { FluxTrack, fluxAngle, fluxLanes, fitText, FLUX_TURN_S: FLUX_TURN_SECONDS, QUAD_TURN_S: QUAD_TURN_SECONDS } = await import(out);
+const TOP = -Math.PI / 2, near = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} is not ${expected}`);
 
 test('clock: the hands are at the top at the top of the hour', () => {
   const hour = Date.UTC(2026, 11, 16, 14) / 1000;
-  for (const turn of [FLUX_TURN_S, QUAD_TURN_S]) near(fluxAngle(hour, turn), TOP);
-  for (const s of [15, 30, 45, 60]) near(fluxAngle(hour + s, FLUX_TURN_S), TOP);
-  near(fluxAngle(hour + 15, QUAD_TURN_S), 0); // a quadrant in 15 s, clockwise: the right
-  near(fluxAngle(hour + 30, QUAD_TURN_S), Math.PI / 2);
+  for (const turn of [FLUX_TURN_SECONDS, QUAD_TURN_SECONDS]) near(fluxAngle(hour, turn), TOP);
+  for (const seconds of [15, 30, 45, 60]) near(fluxAngle(hour + seconds, FLUX_TURN_SECONDS), TOP);
+  near(fluxAngle(hour + 15, QUAD_TURN_SECONDS), 0); // a quadrant in 15 s, clockwise: the right
+  near(fluxAngle(hour + 30, QUAD_TURN_SECONDS), Math.PI / 2);
 });
 
 test('lanes: more than one pair goes into swim lanes, two channels a hand, a hand a pair (6 channels: thirds)', () => {
-  const of = (n) => { const l = fluxLanes(n); return [l.hands, l.used, l.per]; };
+  const of = (handCount) => { const lanes = fluxLanes(handCount); return [lanes.hands, lanes.used, lanes.per]; };
   assert.deepEqual([1, 2, 3, 4, 6, 8, 9, 16].map(of), [[1, 1, 2], [1, 1, 2], [2, 2, 2], [2, 2, 2], [3, 3, 2], [4, 4, 2], [5, 5, 2], [8, 8, 2]]);
-  for (const n of [17, 32, 64]) { const l = fluxLanes(n); assert.ok(l.hands === 8 && l.used * l.per >= n && l.used <= 8, `${n}`); }
+  for (const handCount of [17, 32, 64]) { const lanes = fluxLanes(handCount); assert.ok(lanes.hands === 8 && lanes.used * lanes.per >= handCount && lanes.used <= 8, `${handCount}`); }
 });
 
 test('text: a cut label always ends, also when the … is wide', () => {
-  const ctx = { measureText: (t) => ({ width: [...t].reduce((w, l) => w + (l === '…' ? 30 : 10), 0) }) };
-  assert.equal(fitText(ctx, 'ABB-1', 50), 'ABB-1');
-  assert.equal(fitText(ctx, 'Ward-Beck ABB-1', 100), 'Ward-Be…');
-  assert.ok(fitText(ctx, 'Ward-Beck', 0).length <= 3);
+  const context = { measureText: (text) => ({ width: [...text].reduce((width, letter) => width + (letter === '…' ? 30 : 10), 0) }) };
+  assert.equal(fitText(context, 'ABB-1', 50), 'ABB-1');
+  assert.equal(fitText(context, 'Ward-Beck ABB-1', 100), 'Ward-Be…');
+  assert.ok(fitText(context, 'Ward-Beck', 0).length <= 3);
 });
 
 /** A 2 s ring of 80 steps: a click of one step at each second `t`, loud `t % 7 + 1` tenths. */
-const SR = 48000, LEN = 2 * SR, BINS = 80;
+const SAMPLE_RATE = 48000, RING_LENGTH = 2 * SAMPLE_RATE, BINS = 80;
 const ring = (now) => {
-  const head = Math.round(now * SR), max = new Array(BINS).fill(0);
-  for (let i = 0; i < BINS; i++) {
-    const b = Math.floor(head / 1200) - i, t = (b * 1200) / SR;
-    if (Number.isInteger(t) && t >= 0) max[((b % BINS) + BINS) % BINS] = ((t % 7) + 1) / 10;
+  const head = Math.round(now * SAMPLE_RATE), maximum = new Array(BINS).fill(0);
+  for (let binIndex = 0; binIndex < BINS; binIndex++) {
+    const bin = Math.floor(head / 1200) - binIndex, time = (bin * 1200) / SAMPLE_RATE;
+    if (Number.isInteger(time) && time >= 0) maximum[((bin % BINS) + BINS) % BINS] = ((time % 7) + 1) / 10;
   }
-  return { sample_rate: SR, buffer_length: LEN, write_head: head % LEN, channel_count: 1, channels: [{ max, min: max.map(() => 0) }] };
+  return { sample_rate: SAMPLE_RATE, buffer_length: RING_LENGTH, write_head: head % RING_LENGTH, channel_count: 1, channels: [{ max: maximum, min: maximum.map(() => 0) }] };
 };
-const heard = (tr, now, age) => { const o = []; tr.each(0, now, age, 1, (t, _lo, hi) => o.push([t, hi])); return o; };
+const heard = (track, now, age) => { const heardPoints = []; track.each(0, now, age, 1, (time, _low, high) => heardPoints.push([time, high])); return heardPoints; };
 
 test('audio: 15 s of a 2 s ring, each click at its own time, one time', () => {
-  const tr = new FluxTrack(1), t0 = 1_800_000_000; // the ring's clock is not the wall clock
-  for (let t = 3; t < 30; t += 0.1) tr.take(ring(t), t0 + t);
-  const o = heard(tr, t0 + 30, 14);
-  assert.ok(o.length >= 13 && o.length <= 14, `${o.length} clicks`);
-  for (const [t, hi] of o) { const s = Math.round(t - t0); near(t - t0, s + 0.0125, 0.03); near(hi, ((s % 7) + 1) / 10); }
-  assert.equal(heard(tr, t0 + 30, 3).length, 3, 'a shorter trail');
+  const track = new FluxTrack(1), ringStart = 1_800_000_000; // the ring's clock is not the wall clock
+  for (let time = 3; time < 30; time += 0.1) track.take(ring(time), ringStart + time);
+  const heardPoints = heard(track, ringStart + 30, 14);
+  assert.ok(heardPoints.length >= 13 && heardPoints.length <= 14, `${heardPoints.length} clicks`);
+  for (const [time, high] of heardPoints) { const second = Math.round(time - ringStart); near(time - ringStart, second + 0.0125, 0.03); near(high, ((second % 7) + 1) / 10); }
+  assert.equal(heard(track, ringStart + 30, 3).length, 3, 'a shorter trail');
 });
 
 test('gap: a hidden tab leaves a gap', () => {
-  const tr = new FluxTrack(1), t0 = 1_800_000_000;
-  for (let t = 3; t < 12; t += 0.1) tr.take(ring(t), t0 + t);
-  for (let t = 18; t < 20; t += 0.1) tr.take(ring(t), t0 + t);
-  const at = heard(tr, t0 + 20, 14).map(([t]) => Math.round(t - t0));
-  assert.ok(!at.some((s) => s > 12 && s < 16), `audio in the gap: ${at}`);
+  const track = new FluxTrack(1), ringStart = 1_800_000_000;
+  for (let time = 3; time < 12; time += 0.1) track.take(ring(time), ringStart + time);
+  for (let time = 18; time < 20; time += 0.1) track.take(ring(time), ringStart + time);
+  const at = heard(track, ringStart + 20, 14).map(([time]) => Math.round(time - ringStart));
+  assert.ok(!at.some((second) => second > 12 && second < 16), `audio in the gap: ${at}`);
   assert.ok(at.includes(18) && at.includes(8), `${at}`);
 });

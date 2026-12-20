@@ -14,57 +14,57 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 
-const DIR = 'Placements.WBSps.ca', INDEX = JSON.parse(readFileSync(`${DIR}/index.json`, 'utf8'));
-// a folder per placement: Places/<KEY>/<rack>.<key>.json (the PLACE.* folders beside them are the place repos)
-const all = readdirSync(`${DIR}/Places`).filter((k) => !k.startsWith('PLACE.')).flatMap((k) => readdirSync(`${DIR}/Places/${k}`).filter((f) => /^(venue|sports|places)\..*\.json$/.test(f)).map((f) => ({ f, d: JSON.parse(readFileSync(`${DIR}/Places/${k}/${f}`, 'utf8')) })));
-const MICS = new Set(['Shotgun', 'Ambience condenser', 'Radio lavalier', 'Boundary', 'MEMS capsule', 'Desk dynamic', 'Line in (DI)', 'Line in (radio / comms)', 'Small-diaphragm condenser', 'Measurement condenser', 'Vocal dynamic', 'Large-diaphragm condenser', 'Hydrophone', 'Instrument dynamic', 'Parabolic dish', 'Infrasound sensor', 'Commentary headset', 'Handheld reporter', 'Gooseneck condenser']);
+const PLACEMENTS_DIRECTORY = 'Placements.WBSps.ca', INDEX = JSON.parse(readFileSync(`${PLACEMENTS_DIRECTORY}/index.json`, 'utf8'));
+// a folder per placement: Places/<KEY>/<rack>.<key>.json (the PLACE.* folders beside them are the place repositories)
+const all = readdirSync(`${PLACEMENTS_DIRECTORY}/Places`).filter((folder) => !folder.startsWith('PLACE.')).flatMap((folder) => readdirSync(`${PLACEMENTS_DIRECTORY}/Places/${folder}`).filter((fileName) => /^(venue|sports|places)\..*\.json$/.test(fileName)).map((fileName) => ({ fileName, placement: JSON.parse(readFileSync(`${PLACEMENTS_DIRECTORY}/Places/${folder}/${fileName}`, 'utf8')) })));
+const MICROPHONES = new Set(['Shotgun', 'Ambience condenser', 'Radio lavalier', 'Boundary', 'MEMS capsule', 'Desk dynamic', 'Line in (DI)', 'Line in (radio / comms)', 'Small-diaphragm condenser', 'Measurement condenser', 'Vocal dynamic', 'Large-diaphragm condenser', 'Hydrophone', 'Instrument dynamic', 'Parabolic dish', 'Infrasound sensor', 'Commentary headset', 'Handheld reporter', 'Gooseneck condenser']);
 // past the sixteen positions: the talent (ANNOUNCER BOOTH, FIELD LEVEL) and the athletes (FIELD OF PLAY), all to the console
-const AT = new Set(['ANNOUNCER BOOTH', 'FIELD LEVEL', 'FIELD OF PLAY']);
+const POSITIONS = new Set(['ANNOUNCER BOOTH', 'FIELD LEVEL', 'FIELD OF PLAY']);
 // each placement's patch list: sixteen positions (then, for sports, the talent and the athletes), each named, a known
 // microphone type and a pickup pattern; any talent that talks has its own M7886 announcer turret (1 … 8, each once)
-for (const { f, d } of all) {
-  if (f !== `${d.rack}.${d.key}.json`) console.log(`${f}: named ${d.rack}.${d.key}.json`);
-  if (!Array.isArray(d.patch) || d.patch.length < 16) { console.log(`${f}: ${d.patch?.length ?? 0} channels (16 or more)`); continue; }
-  d.patch.forEach((p, i) => { if (p.ch !== i + 1 || !p.name || !MICS.has(p.mic) || !p.pattern || (i >= 16 && (!AT.has(p.at) || p.to !== 'CONSOLE'))) console.log(`${f}: channel ${i + 1} ${JSON.stringify(p)}`); });
-  const boxes = d.patch.filter((p) => p.box).map((p) => p.box);
-  if (boxes.some((b, i) => b !== `M7886 ${i + 1}`) || boxes.length > 8) console.log(`${f}: turrets ${boxes.join(', ')}`);
+for (const { fileName, placement } of all) {
+  if (fileName !== `${placement.rack}.${placement.key}.json`) console.log(`${fileName}: named ${placement.rack}.${placement.key}.json`);
+  if (!Array.isArray(placement.patch) || placement.patch.length < 16) { console.log(`${fileName}: ${placement.patch?.length ?? 0} channels (16 or more)`); continue; }
+  placement.patch.forEach((patchLine, lineIndex) => { if (patchLine.ch !== lineIndex + 1 || !patchLine.name || !MICROPHONES.has(patchLine.mic) || !patchLine.pattern || (lineIndex >= 16 && (!POSITIONS.has(patchLine.at) || patchLine.to !== 'CONSOLE'))) console.log(`${fileName}: channel ${lineIndex + 1} ${JSON.stringify(patchLine)}`); });
+  const boxes = placement.patch.filter((patchLine) => patchLine.box).map((patchLine) => patchLine.box);
+  if (boxes.some((box, boxIndex) => box !== `M7886 ${boxIndex + 1}`) || boxes.length > 8) console.log(`${fileName}: turrets ${boxes.join(', ')}`);
 }
 // the drop-up's racks as catalogues, in the index's order (the drawing's checks below)
 const files = ['sports', 'places'];
-const catOf = (rack) => ({ columns: INDEX[rack].columns, fields: INDEX[rack].order.map((k) => all.find(({ d }) => d.rack === rack && d.key === k)?.d).filter(Boolean).map((d) => ({ ...d, home: d.patch.slice(0, 16).map((p) => [p.x, p.y, p.name]) })) });
+const catalogueOf = (rack) => ({ columns: INDEX[rack].columns, fields: INDEX[rack].order.map((key) => all.find(({ placement }) => placement.rack === rack && placement.key === key)?.placement).filter(Boolean).map((placement) => ({ ...placement, home: placement.patch.slice(0, 16).map((patchLine) => [patchLine.x, patchLine.y, patchLine.name]) })) });
 const SHAPES = { rect: ['at', 'size'], poly: ['pts'], line: ['pts', 'stroke'], circle: ['at', 'r'], track: ['at', 'straight', 'r', 'width', 'fill'], box: ['at', 'size', 'h', 'fill'], wall: ['pts', 'h', 'fill'], path: ['pts', 'width', 'fill'], lanes: ['at', 'size', 'n', 'along', 'stroke'], grid: ['at', 'size', 'step', 'stroke'], stands: ['shape', 'from', 'to', 'tiers', 'rise'], text: ['at', 's', 'size'] };
-const xz = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
-let bad = 0, n = 0;
-const say = (f, m) => { bad++; console.log(`${f}: ${m}`); };
+const isPair = (value) => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+let bad = 0, fieldCount = 0;
+const say = (fileName, message) => { bad++; console.log(`${fileName}: ${message}`); };
 for (const file of files) {
-  const cat = catOf(file);
+  const catalogue = catalogueOf(file);
   const keys = new Set(), used = new Set();
-  for (const f of cat.fields) {
-    n++;
-    const at = `${file} ${f.key}`;
-    if (!/^[a-z0-9]+$/.test(f.key ?? '')) say(at, 'key must be a-z 0-9');
-    if (keys.has(f.key)) say(at, 'key twice'); keys.add(f.key);
-    if (!f.name || f.name.length > 12) say(at, `name "${f.name}" (1 … 12 letters)`);
-    if (!cat.columns.includes(f.col)) say(at, `column ${f.col} is not one of ${cat.columns}`); used.add(f.col);
-    if (!f.what) say(at, 'what it is is missing');
-    if (!xz(f.half) || f.half.some((v) => v <= 0)) say(at, 'half must be [across, ahead] metres > 0');
-    if (f.room != null && (!xz(f.room) || f.room.some((v) => v < 0 || v > 1))) say(at, 'room must be [a, b] 0 … 1 or null');
-    for (const [i, s] of (f.floor ?? []).entries()) {
-      const need = SHAPES[s.t];
-      if (!need) { say(at, `floor ${i}: no shape "${s.t}"`); continue; }
-      for (const k of need) if (s[k] == null) say(at, `floor ${i} (${s.t}): ${k} is missing`);
-      for (const k of s.t === 'text' ? ['at'] : ['at', 'size']) if (s[k] != null && !xz(s[k])) say(at, `floor ${i} (${s.t}): ${k} must be [x, z]`);
-      if (s.pts && !(s.pts.length >= 2 && s.pts.every(xz))) say(at, `floor ${i} (${s.t}): pts must be [x, z] points`);
+  for (const field of catalogue.fields) {
+    fieldCount++;
+    const at = `${file} ${field.key}`;
+    if (!/^[a-z0-9]+$/.test(field.key ?? '')) say(at, 'key must be a-z 0-9');
+    if (keys.has(field.key)) say(at, 'key twice'); keys.add(field.key);
+    if (!field.name || field.name.length > 12) say(at, `name "${field.name}" (1 … 12 letters)`);
+    if (!catalogue.columns.includes(field.col)) say(at, `column ${field.col} is not one of ${catalogue.columns}`); used.add(field.col);
+    if (!field.what) say(at, 'what it is is missing');
+    if (!isPair(field.half) || field.half.some((value) => value <= 0)) say(at, 'half must be [across, ahead] metres > 0');
+    if (field.room != null && (!isPair(field.room) || field.room.some((value) => value < 0 || value > 1))) say(at, 'room must be [a, b] 0 … 1 or null');
+    for (const [shapeIndex, shape] of (field.floor ?? []).entries()) {
+      const need = SHAPES[shape.t];
+      if (!need) { say(at, `floor ${shapeIndex}: no shape "${shape.t}"`); continue; }
+      for (const part of need) if (shape[part] == null) say(at, `floor ${shapeIndex} (${shape.t}): ${part} is missing`);
+      for (const part of shape.t === 'text' ? ['at'] : ['at', 'size']) if (shape[part] != null && !isPair(shape[part])) say(at, `floor ${shapeIndex} (${shape.t}): ${part} must be [x, z]`);
+      if (shape.pts && !(shape.pts.length >= 2 && shape.pts.every(isPair))) say(at, `floor ${shapeIndex} (${shape.t}): pts must be [x, z] points`);
     }
-    if (!Array.isArray(f.home) || f.home.length !== 16) { say(at, `${f.home?.length ?? 0} marks (16)`); continue; }
-    f.home.forEach((m, i) => {
-      const [x, y, who] = m;
-      if (!(Number.isFinite(x) && Number.isFinite(y)) || Math.hypot(x, y) > 1 + 1e-9) say(at, `mark ${i + 1} (${x}, ${y}) outside the circle`);
-      if (!who || who.length > 8) say(at, `mark ${i + 1} who "${who}" (1 … 8 letters)`);
-      for (const o of f.home.slice(i + 1)) if (Math.hypot(x - o[0], y - o[1]) <= 0.05) say(at, `mark ${i + 1} (${x}, ${y}) on another`);
+    if (!Array.isArray(field.home) || field.home.length !== 16) { say(at, `${field.home?.length ?? 0} marks (16)`); continue; }
+    field.home.forEach((mark, markIndex) => {
+      const [across, ahead, who] = mark;
+      if (!(Number.isFinite(across) && Number.isFinite(ahead)) || Math.hypot(across, ahead) > 1 + 1e-9) say(at, `mark ${markIndex + 1} (${across}, ${ahead}) outside the circle`);
+      if (!who || who.length > 8) say(at, `mark ${markIndex + 1} who "${who}" (1 … 8 letters)`);
+      for (const other of field.home.slice(markIndex + 1)) if (Math.hypot(across - other[0], ahead - other[1]) <= 0.05) say(at, `mark ${markIndex + 1} (${across}, ${ahead}) on another`);
     });
   }
-  for (const c of cat.columns) if (!used.has(c)) say(file, `column ${c} has no field`);
+  for (const column of catalogue.columns) if (!used.has(column)) say(file, `column ${column} has no field`);
 }
-console.log(bad ? `${bad} faults in ${n} fields` : `${n} fields, all good`);
+console.log(bad ? `${bad} faults in ${fieldCount} fields` : `${fieldCount} fields, all good`);
 process.exit(bad ? 1 : 0);

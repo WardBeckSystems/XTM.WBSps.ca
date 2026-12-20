@@ -4,13 +4,13 @@
  * check-bay-fit.mjs: checks that fitBays finds the pitch in few layouts and skips what does not show (#85).
  *
  *   pitch    a bay that spills gets the largest pitch that fits (fixed parts + rows), MIN_ROW at minimum
- *   layouts  one fit of all bays causes max. 5 forced layouts (before: one for each px of each bay)
+ *   layouts  one fit of all bays causes at most 5 forced layouts (before: one for each pixels of each bay)
  *   hidden   the modules of a hidden view are not read and their bay gets no pitch
  *   same     a second fit with no change reads no module height
  *   theme    a new theme fits again: a bay with space again goes back to the pitch of the theme
  *
- * Why: before #85, fitBays read each module of the page and wrote the pitch one px at a time with a layout after each
- * write. Runs src/modules/bay-fit.ts in jsdom. A module's height is a model: fixed px + rows × the pitch of its bay.
+ * Why: before #85, fitBays read each module of the page and wrote the pitch one pixels at a time with a layout after each
+ * write. Runs src/modules/bay-fit.ts in jsdom. A module's height is a model: fixed pixels + rows × the pitch of its bay.
  *
  * Usage: node tools/check-bay-fit.mjs   Exit 1 on any fault.
  */
@@ -18,36 +18,36 @@ import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body class="theme-a"></body>', { pretendToBeVisual: true });
-const w = dom.window;
-for (const k of ['window', 'document', 'Node', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[k] = w[k];
+const domWindow = dom.window;
+for (const globalName of ['window', 'document', 'Node', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[globalName] = domWindow[globalName];
 
 const FULL = 22;
 /** The pitch of a holder: its own --wbs-row, else the pitch of the theme. */
-const pitchOf = (h) => parseFloat(h.style.getPropertyValue('--wbs-row')) || FULL;
+const pitchOf = (bay) => parseFloat(bay.style.getPropertyValue('--wbs-row')) || FULL;
 
 // The layout model. A write of a style makes the layout dirty; the next read of a size is one forced layout.
 let stale = false, layouts = 0, reads = 0, hiddenReads = 0;
 /** Counts a read; a read after a write counts one forced layout. */
-const read = (el) => {
+const read = (element) => {
   reads++;
-  if (el.closest('[data-off]')) hiddenReads++;
+  if (element.closest('[data-off]')) hiddenReads++;
   if (stale) { layouts++; stale = false; }
 };
-const proto = w.CSSStyleDeclaration.prototype;
-for (const k of ['setProperty', 'removeProperty']) {
-  const f = proto[k];
-  proto[k] = function (...a) { stale = true; return f.apply(this, a); };
+const styleDeclarationPrototype = domWindow.CSSStyleDeclaration.prototype;
+for (const methodName of ['setProperty', 'removeProperty']) {
+  const original = styleDeclarationPrototype[methodName];
+  styleDeclarationPrototype[methodName] = function (...parameters) { stale = true; return original.apply(this, parameters); };
 }
-Object.defineProperty(w.HTMLElement.prototype, 'scrollHeight', {
-  get() { read(this); const d = this.dataset; return +d.fixed + +d.rows * pitchOf(this.closest('.wbs-bay')); },
+Object.defineProperty(domWindow.HTMLElement.prototype, 'scrollHeight', {
+  get() { read(this); const data = this.dataset; return +data.fixed + +data.rows * pitchOf(this.closest('.wbs-bay')); },
 });
-Object.defineProperty(w.HTMLElement.prototype, 'clientHeight', { get() { read(this); return +this.dataset.have; } });
-w.Element.prototype.getClientRects = function () { read(this); return [{}]; };
-globalThis.getComputedStyle = (el) => { read(el); return { getPropertyValue: () => `${pitchOf(el)}px` }; };
+Object.defineProperty(domWindow.HTMLElement.prototype, 'clientHeight', { get() { read(this); return +this.dataset.have; } });
+domWindow.Element.prototype.getClientRects = function () { read(this); return [{}]; };
+globalThis.getComputedStyle = (element) => { read(element); return { getPropertyValue: () => `${pitchOf(element)}px` }; };
 // A view shows when it has no data-off. The observer answers in a microtask.
 globalThis.IntersectionObserver = class {
-  constructor(cb) { this.cb = cb; }
-  observe(el) { queueMicrotask(() => this.cb([{ target: el, isIntersecting: !el.hasAttribute('data-off') }])); }
+  constructor(callback) { this.callback = callback; }
+  observe(element) { queueMicrotask(() => this.callback([{ target: element, isIntersecting: !element.hasAttribute('data-off') }])); }
   unobserve() {}
 };
 globalThis.ResizeObserver = class { observe() {} unobserve() {} };
@@ -59,34 +59,34 @@ let bad = 0;
 /** Prints a fault and counts it. */
 const check = (ok, what) => { if (!ok) { console.log(`FAIL ${what}`); bad++; } };
 
-/** Adds a view with one bay of modules; each module is [fixed px, rows, height]. */
+/** Adds a view with one bay of modules; each module is [fixed pixels, rows, height]. */
 const bay = (id, mods, off = false) => {
-  const v = document.createElement('div');
-  v.className = 'meter-unit routing-unit';
-  if (off) v.setAttribute('data-off', '');
-  const b = document.createElement('div');
-  b.className = 'wbs-bay';
-  b.id = id;
+  const view = document.createElement('div');
+  view.className = 'meter-unit routing-unit';
+  if (off) view.setAttribute('data-off', '');
+  const bayElement = document.createElement('div');
+  bayElement.className = 'wbs-bay';
+  bayElement.id = id;
   for (const [fixed, rows, have] of mods) {
-    const m = document.createElement('div');
-    m.className = 'wbs-mod';
-    Object.assign(m.dataset, { fixed, rows, have });
-    b.append(m);
+    const moduleElement = document.createElement('div');
+    moduleElement.className = 'wbs-mod';
+    Object.assign(moduleElement.dataset, { fixed, rows, have });
+    bayElement.append(moduleElement);
   }
-  v.append(b);
-  document.body.append(v);
-  return b;
+  view.append(bayElement);
+  document.body.append(view);
+  return bayElement;
 };
-const row = (b) => b.style.getPropertyValue('--wbs-row');
+const row = (bay) => bay.style.getPropertyValue('--wbs-row');
 
-const rowsBay = bay('rows', [[0, 10, 180], [0, 6, 180], [0, 4, 180]]); // 10 × r ≤ 181: 18 px
-const fixedBay = bay('fixed', [[40, 10, 200], [40, 10, 200], [20, 2, 200]]); // 40 + 10 × r ≤ 201: 16 px
-const tightBay = bay('tight', [[150, 5, 200]]); // 150 + 5 × r ≤ 201: 10 px, so MIN_ROW 15 px
-const fitsBay = bay('fits', [[20, 5, 200]]); // 130 px at 22 px: no pitch
+const rowsBay = bay('rows', [[0, 10, 180], [0, 6, 180], [0, 4, 180]]); // 10 × r ≤ 181: 18 pixels
+const fixedBay = bay('fixed', [[40, 10, 200], [40, 10, 200], [20, 2, 200]]); // 40 + 10 × r ≤ 201: 16 pixels
+const tightBay = bay('tight', [[150, 5, 200]]); // 150 + 5 × r ≤ 201: 10 pixels, so `MIN_ROW` 15 pixels
+const fitsBay = bay('fits', [[20, 5, 200]]); // 130 pixels at 22 pixels: no pitch
 const offBay = bay('off', [[0, 20, 100]], true);
 
 fitBays(); // The first call starts to watch the views; isShown answers after the observer.
-await new Promise((r) => setTimeout(r, 0));
+await new Promise((wake) => setTimeout(wake, 0));
 stale = true; layouts = 0; reads = 0; hiddenReads = 0;
 fitBays();
 check(row(rowsBay) === '18px', `pitch: rows only gives 18px (is ${row(rowsBay)})`);
@@ -101,7 +101,7 @@ fitBays();
 check(reads === rowsBay.children.length + fixedBay.children.length + tightBay.children.length + fitsBay.children.length,
   `same: only the getClientRects of each shown module, no height (is ${reads} reads)`);
 
-fixedBay.querySelectorAll('.wbs-mod').forEach((m) => { m.dataset.have = '400'; });
+fixedBay.querySelectorAll('.wbs-mod').forEach((moduleElement) => { moduleElement.dataset.have = '400'; });
 document.body.className = 'theme-b';
 fitBays();
 check(row(fixedBay) === '', `theme: a bay with space goes back to the theme pitch (is ${row(fixedBay)})`);
