@@ -3,7 +3,7 @@
  * The NIELSEN rack (ANALYZERS drop-up): eight watermark decoders.
  *
  * Why: the user asked for it (user, 2026-12-10: "there needs to be a rack called NIELSEN.... this is just an 8
- * channel rack of Nielsen decoders. they each need a square VU meter").
+ * channel rack of Nielsen decoders. they each need a square VU (Volume Unit) meter").
  *
  * Each decoder, from top to foot:
  * - INPUT: a red screen. Click it to pick any audio of the system: the list of every other source picker
@@ -11,7 +11,7 @@
  * - The square VU of the input. It shows the peak from the TAP (data-stream-view flowLevels), never the audio.
  * - CODE: the last code that the decoder found. It is green while it is fresh.
  * - FOUND: how many codes it found.
- * - The state of the decoder: the watch status of the TAP. It is a yellow alarm while the licensed PCM decoder is
+ * - The state of the decoder: the watch status of the TAP. It is a yellow alarm while the licensed PCM (Pulse-Code Modulation) decoder is
  *   not installed.
  *
  * TAP: apps/watermark, /api/watermark {flow} / {stop} (watermark-feed.ts). This browser keeps the inputs. A decoder
@@ -32,10 +32,10 @@ import type { RackFlow } from '../audio/engine/racks';
 const DECODERS = 8;
 /** The localStorage key of the picked inputs. */
 const KEY = 'xtm.nielsen.inputs';
-/** The time, in ms, that a code stays fresh (green) after the decoder finds it. */
+/** The time, in milliseconds, that a code stays fresh (green) after the decoder finds it. */
 const FRESH_MS = 30_000;
 
-/** Escapes text for HTML. Why: flow names and codes go into innerHTML. */
+/** Escapes text for HTML (HyperText Markup Language). Why: flow names and codes go into innerHTML. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 /** Reads the picked inputs from localStorage. Why: the inputs stay after a reload. */
 const load = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -53,7 +53,7 @@ export class NielsenRack {
   constructor(private el: HTMLElement, private levels: FlowLevels | null) {}
 
   /**
-   * Draws the rack and starts its loops: the flow list each 5 s and the needles each 50 ms, only while it shows.
+   * Draws the rack and starts its loops: the flow list each 5 s and the needles each 50 milliseconds, only while it shows.
    *
    * Why: src/app.ts calls it one time when it makes the rack.
    */
@@ -98,7 +98,7 @@ export class NielsenRack {
     this.render();
   }
 
-  /** Draws all decoders. It writes the DOM only when the HTML changes. Why: the feed calls it at each change. */
+  /** Draws all decoders. It writes the DOM (Document Object Model) only when the HTML changes. Why: the feed calls it at each change. */
   private render(): void {
     const dec = watermarkFeed.decoder, online = watermarkFeed.online;
     const now = Date.now() + watermarkFeed.skewMs;
@@ -127,7 +127,7 @@ export class NielsenRack {
     if (!samePhase(this.shape, html)) { this.shape = html; this.el.innerHTML = html; }
   }
 
-  /** Moves each needle to the peak of its input. Why: the needles move at 50 ms, between the renders. */
+  /** Moves each needle to the peak of its input. Why: the needles move at 50 milliseconds, between the renders. */
   private paint(): void {
     this.el.querySelectorAll<HTMLElement>('[data-nl-vu]').forEach((v) => {
       const id = this.inputs[+v.dataset.nlVu!], n = v.querySelector('.ir-vusq-needle');

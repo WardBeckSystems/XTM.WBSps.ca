@@ -5,13 +5,13 @@
  * Why: the programs run in the TAP, so they continue to work when all browsers are closed. This page edits the
  * programs and shows what they do.
  *
- *   programs   The list of the TAP (id, name, mode, ws, its own tallies). This browser keeps a copy, so the canvas
+ *   programs   The list of the TAP (id, name, mode, websocket, its own tallies). This browser keeps a copy, so the canvas
  *              opens without the TAP. The copy goes to the TAP when the TAP comes.
- *   save       {save: {id, name, ws}}, a short time after the canvas stops changing.
- *   mode       OFF / SIMULATE / ARMED, PANIC, DELETE, MIDI LEARN: one POST each.
+ *   save       {save: {id, name, websocket}}, a short time after the canvas stops changing.
+ *   mode       OFF / SIMULATE / ARMED, PANIC, DELETE, MIDI (Musical Instrument Digital Interface) LEARN: one POST each.
  *   log, fired Read as deltas (?since=rev) while LOGIC shows. Nothing is read while it does not show.
  *
- * Why a separate file: this is the state and the API of the programs; index.ts is the view. Used by: index.ts,
+ * Why a separate file: this is the state and the API (Application Programming Interface) of the programs; index.ts is the view. Used by: index.ts,
  * blocks.ts and examples.ts.
  */
 
@@ -19,7 +19,7 @@ import { DAEMON } from './inventory';
 
 /** The run mode of a program. */
 export type Mode = 'off' | 'simulate' | 'armed';
-/** One program. `ws`: its Blockly workspace JSON. `mine`: its own tallies, from the TAP. */
+/** One program. `ws`: its Blockly workspace JSON (JavaScript Object Notation). `mine`: its own tallies, from the TAP. */
 export interface Program { id: string; name: string; mode: Mode; ws: any; mine?: Record<string, unknown> }
 /** One line of the LOGIC log. */
 export interface LogLine { rev: number; t: number; program: string; text: string; kind: 'fire' | 'write' | 'would' | 'show' | 'stop' | 'error' }
@@ -99,7 +99,7 @@ export async function readEngine(): Promise<void> {
 
 /** The programs whose canvas changed and is not sent yet, with their timers. */
 const dirty = new Map<string, number>();
-/** Records a change of the canvas. It sends the program to the TAP 400 ms after the changes stop. Why: the canvas changes at each drag. */
+/** Records a change of the canvas. It sends the program to the TAP 400 milliseconds after the changes stop. Why: the canvas changes at each drag. */
 export function edited(p: Program): void {
   keep();
   clearTimeout(dirty.get(p.id));

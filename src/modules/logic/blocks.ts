@@ -3,13 +3,13 @@
  * The LOGIC blocks (docs/LOGIC.md §4) in Blockly: the set with the Scratch look (`zelos` renderer), the theme and the
  * palette.
  *
- *   EVENTS   Hats: when a tally turns on / off / changes, each n ms, when MIDI comes in, when an outside IS-07 source
+ *   EVENTS   Hats: when a tally turns on / off / changes, each n milliseconds, when MIDI (Musical Instrument Digital Interface) comes in, when an outside IS-07 source
  *            changes, when an IS-12 property changes, when the program starts.
  *   LOGIC    flip (not), and / or (from Blockly), xor, compare, the value of a tally, any of / all of, just turned
- *            on / off, held for n ms.
- *   CONTROL  if / else, repeat n, repeat until (from Blockly), wait n ms, flip / latch my tally.
+ *            on / off, held for n milliseconds.
+ *   CONTROL  if / else, repeat n, repeat until (from Blockly), wait n milliseconds, flip / latch my tally.
  *   NUMBERS  numbers and sums (from Blockly), scale, MIDI value.
- *   OUT      set my tally (a new IS-07 source on the node of the TAP), POST to the API of the TAP, IS-12 set, send
+ *   OUT      set my tally (a new IS-07 source on the node of the TAP), POST to the API (Application Programming Interface) of the TAP, IS-12 set, send
  *            MIDI, show, log.
  *
  * The lower half of the palette is generated, and is built again when the shape of the inventory changes:
@@ -17,7 +17,7 @@
  * - the WILD IS-07 senders and TALLY IN,
  * - each IS-12 device (the /api paths of this TAP, and the properties of each open device),
  * - PARAMETERS (the parameter registry of the TAP, /api/params): the parameters of each module by name, each with
- *   its trigger, value, MIDI out and MIDI in pair. With an older TAP: any value of its API by JSON pointer.
+ *   its trigger, value, MIDI out and MIDI in pair. With an older TAP: any value of its API by JSON (JavaScript Object Notation) pointer.
  * - the MIDI ports of the TAP.
  *
  * Why a separate file: only this file and index.ts load Blockly, and index.ts loads only when LOGIC opens.

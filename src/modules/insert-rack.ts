@@ -1,18 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A rack of insert modules (the FILTERS and COMPRESSOR racks and others). Each module is a WBS module face (the module
- * contract, docs/MODULE-CONTRACT.md) that controls its Rust DSP in the Audio Tap (src/audio/engine/racks.ts →
+ * A rack of insert modules (the FILTERS and COMPRESSOR racks and others). Each module is a WBS (Ward-Beck Systems) module face (the module
+ * contract, docs/MODULE-CONTRACT.md) that controls its Rust DSP (Digital Signal Processing) in the Audio Tap (src/audio/engine/racks.ts →
  * /api/racks).
  *
- *   RECEIVER  The MXL flow that the module takes (any domain, 1 … 64 channels; the output of a different module
+ *   RECEIVER  The MXL (Media eXchange Layer) flow that the module takes (any domain, 1 … 64 channels; the output of a different module
  *             makes a chain). Below it: what the module transmits: <source>.Filtered / .Equalized / .Compressed /
  *             .Gated. The TAP runs it (src/audio/engine/racks.ts → /api/racks). Without the TAP, the module shows in
  *             colour but idle (nothing lit), with a note that it needs the TAP (user, 2026-12-04).
  *   IN / OUT  A small monitor: one bar for each channel in and out (5.1, 7.1.4, 22.2 … as many as the flow has).
- *   IN        The in / out switch of the module (its EQ IN, INSERT, GATE …): a latching key.
+ *   IN        The in / out switch of the module (its EQUALISER IN, INSERT, GATE …): a latching key.
  *   knobs     Drag up / down (or use the wheel) to turn. Double-click to set the default of the panel. The value
  *             shows below the knob.
- *   lamps     The lamps of the module (COMP / LIM / -6 / -12 on the M466, the gate on the M467). Its meters light them.
+ *   lamps     The lamps of the module (compressor `COMP` / LIMIT / -6 / -12 on the M466, the gate on the M467). Its meters light them.
  *   model     Hold it (0.6 s): the module goes to the first place of the bucket, and its circuit board fills the rest
  *             (module-board.ts, with the parts that deep-panel.ts gives it).
  *
@@ -20,7 +20,7 @@
  * describe their modules. This file draws the racks and controls them. insert-panel.ts draws the knobs, VUs and
  * panels. This file re-exports the public items of both files, so the faces import from this file as before.
  *
- * Used by: the faces of Filters, Compressor, Reverb, Echo, DIST, Faders, P160, PreMix, Sprockets, PLACE.STAGE, COMS,
+ * Used by: the faces of Filters, Compressor, Reverb, Echo, DIST.WBSps.ca, Faders, P160, PreMix, Sprockets, PLACE.STAGE, COMS,
  * Browser, Loudness, Generators and WebRouter, and deep-panel.ts, venue/faces.ts and venue/view.ts.
  */
 
@@ -101,7 +101,7 @@ export function rxScrewClick(e: Event): boolean {
  * them when it is made.
  */
 const modIds = new Map<string, string>();
-/** Gives the HTML of a module ID. Why: other racks show the same ID on their modules. */
+/** Gives the HTML (HyperText Markup Language) of a module ID. Why: other racks show the same ID on their modules. */
 export const modIdHtml = (id: string | undefined) => (id ? `<div class="mod-id" aria-hidden="true">${id}</div>` : '');
 /**
  * The name of each module in words: the model number on its face and its copy, M705E.2. Why: the id of the DSP (AEC-1.2)
@@ -144,7 +144,7 @@ function rxParts(f: InsertFace): { receiver: string; screw: string } {
   const key = m?.key ?? '';
   const keyLost = key && !racks.flows.some((x) => x.id === key) ? `<option value="${esc(key)}" selected>${esc(m?.key_label || key)}</option>` : '';
   const { attr: keyAttr, opts: keyOpts } = flowOptions('ir-key', () => false, key, { ...kHz, prefix: 'KEY ' }, own);
-  // What the KEY does: it opens the gate (M467), or its detector hears it (the M466 and its parts, XTM#133).
+  // What the KEY does: it opens the gate (M467), or its detector hears it (the M466 and its parts, XTM (Ward-Beck XTM console)#133).
   const keyDoes = f.keyDoes ?? (f.id.startsWith('M467') ? 'what opens the gate' : 'what its detector hears');
   const keyPick = keyed
     ? `<select class="ir-rx-pick ir-key-pick"${keyAttr} data-ir-key-rx="${f.id}" aria-label="${esc(`${faceId(f.id)} KEY: ${keyDoes}`)}" title="${esc(`KEY: ${keyDoes}`)}"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
@@ -163,7 +163,7 @@ function rxParts(f: InsertFace): { receiver: string; screw: string } {
 function faceHtml(f: InsertFace): string {
   if (f.follows) return meterFaceHtml(f);
   const m = racks.live(f.id);
-  const s = racks.settingsOf(f.id, f.init); // When it receives nothing: the defaults of the panel (and its face's init).
+  const s = racks.settingsOf(f.id, f.init); // When it receives nothing: the defaults of the panel (and its face's initialise).
   const info = inserts.modules.find((x) => x.id === modelOf(f.id));
   const row = m ? 0 : -1;
   const { receiver, screw } = rxParts(f);
@@ -202,7 +202,7 @@ function meterFaceHtml(f: InsertFace): string {
 
 /**
  * The host of a rack of faces in the bay of a different view (the turret chains of the INTERCOM, COMS.WBSps.ca; user,
- * 2026-12-10: "Right beside each announcer turret I would like an EQ and Compressor and GATE"). The element of the rack
+ * 2026-12-10: "Right beside each announcer turret I would like an `EQ` and Compressor and GATE"). The element of the rack
  * is a display: contents wrapper in the bay of the host. So the faces have no bay of their own, and the layout puts
  * them with the modules of the host.
  */
@@ -226,7 +226,7 @@ export class InsertRack {
   private stamp = -1;
   private drawn: Element | null = null;
   private moving = false;
-  /** `code`: the short name of the rack in the ID of each module (EQ, DYN, FX). */
+  /** `code`: the short name of the rack in the ID of each module (EQUALISER, DYNAMIC, EFFECTS). */
   constructor(private el: HTMLElement, private faces: InsertFace[], private code = '', private host?: InsertHost) { numberRacks(faces, code, host?.rack, host?.places); }
   /** The element that the lazy loops watch: the element of the rack, or of the host. */
   private get seen(): HTMLElement { return this.host?.seen ?? this.el; }
@@ -245,7 +245,7 @@ export class InsertRack {
    */
   build(): this {
     installKnobDefs();
-    // No work off screen (#66, a trace 2026-12-11: each hidden insert rack drew its HTML again at each poll, approx.
+    // No work off screen (#66, a trace 2026-12-11: each hidden insert rack drew its HTML again at each poll, approximately
     // 0.2 s). A change while the rack is hidden is drawn when the rack shows.
     racks.onChange(() => { if (isShown(this.seen)) this.render(); else this.owed = true; });
     onShown(this.seen, (on) => { if (on && this.owed) { this.owed = false; this.render(); } });
@@ -294,7 +294,7 @@ export class InsertRack {
     root.addEventListener('keydown', (e) => this.keys(e));
   }
 
-  /** Gives the API of a control on the Audio Tap. Why: a pointer that rests on a control opens a card with it (src/app/api-hover.ts). */
+  /** Gives the API (Application Programming Interface) of a control on the Audio Tap. Why: a pointer that rests on a control opens a card with it (src/app/api-hover.ts). */
   private apiOf(el: Element): ApiTarget | null {
     if (!this.el.contains(el) && !this.boards?.root?.contains(el)) return null;
     const mod = el.closest<HTMLElement>('[data-ir-face]') ?? (this.boards?.root?.contains(el) ? this.el.querySelector<HTMLElement>(`[data-ir-face="${CSS.escape(this.boards.id)}"]`) : null) ?? el.closest('.ir-slot')?.querySelector<HTMLElement>('[data-ir-face]');
@@ -331,11 +331,11 @@ export class InsertRack {
   /**
    * Draws the rack again now (when it shows; else when it next shows).
    *
-   * Why: a rack whose faces show what another view owns (a turret's tape fed down its mic chain, COMS) redraws when
+   * Why: a rack whose faces show what another view owns (a turret's tape fed down its microphone chain, COMS) redraws when
    * that changes.
    */
   redraw(): void { if (isShown(this.seen)) this.render(); else this.owed = true; }
-  /** Gives the rack other faces (the same modules laid out again: the CONSOLE EQ's banks a row) and draws it again. */
+  /** Gives the rack other faces (the same modules laid out again: the CONSOLE EQUALISER's banks a row) and draws it again. */
   setFaces(faces: InsertFace[]): void { this.faces = faces; numberRacks(faces, this.code, this.host?.rack, this.host?.places); this.redraw(); }
 
   /** Draws the bucket, and the parts of an open circuit board. Why: each change of the racks or the settings calls it. */
@@ -457,8 +457,8 @@ export class InsertRack {
   /** True while the user drags a knob. */
   private dragging = false;
   /**
-   * Turns a knob by the drag law (knob-drag.ts): up / down, 200 px for the sweep, a step for each 24 px of a stepped
-   * knob, Shift / Ctrl / a second finger 4× finer, a tap changes nothing.
+   * Turns a knob by the drag law (knob-drag.ts): up / down, 200 pixels for the sweep, a step for each 24 pixels of a stepped
+   * knob, Shift / Control / a second finger 4× finer, a tap changes nothing.
    */
   private drag(e: PointerEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob');
@@ -544,7 +544,7 @@ export class InsertRack {
         const when = (l.dataset.irWhen ?? '').split(',').filter(Boolean).every((w) => !!s?.[w]);
         const lit = !!s && metered && when;
         l.classList.toggle('lit', lit);
-        // A lamp that a key lights (no meter behind it) pulses 20 % at 1 PPS (user, 2026-12-05), all on the second.
+        // A lamp that a key lights (no meter behind it) pulses 20 % at 1 PPS (Pulse Per Second) (user, 2026-12-05), all on the second.
         const pulse = lit && !key && !!l.dataset.irWhen;
         if (pulse !== l.classList.contains('ir-pulse')) {
           l.style.animationDelay = pulse ? `-${Date.now() % 1000}ms` : '';
@@ -571,7 +571,7 @@ export class InsertRack {
 /**
  * Puts the crease of each pair tape (a meter module's tape over the module it follows) on the seam of the two modules.
  *
- * Why: the tape sits in the panel's text box, narrower than the module, so CSS alone centres it on that box's edge, not
+ * Why: the tape sits in the panel's text box, narrower than the module, so CSS (Cascading Style Sheets) alone centres it on that box's edge, not
  * on the module's edge (user, 2026-12-13: "this masking tape line should be AT the border of the two modules"). Sets
  * --ir-seam-dx on the tape: how far the box's left edge is in from the module's (insert-rack.css reads it).
  */
@@ -582,7 +582,7 @@ function seamTapes(root: HTMLElement): void {
     const mod = t.closest<HTMLElement>('.ir-mod');
     if (!box || !mod || !box.offsetWidth) return [];
     const b = box.getBoundingClientRect();
-    const scale = b.width / box.offsetWidth || 1; // a rack drawn scaled: back to CSS px of the tape
+    const scale = b.width / box.offsetWidth || 1; // a rack drawn scaled: back to CSS pixels of the tape
     return [[t, (b.left - mod.getBoundingClientRect().left) / scale]];
   });
   at.forEach(([t, dx]) => t.style.setProperty('--ir-seam-dx', `${dx.toFixed(2)}px`));

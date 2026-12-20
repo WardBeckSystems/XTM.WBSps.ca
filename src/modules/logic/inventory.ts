@@ -2,16 +2,16 @@
 /**
  * The inventory of LOGIC (docs/LOGIC.md §4.2, §12): all things that a block can use, read from the TAP and the browser.
  *
- *   tallies   Each IS-07 tally that the TAP holds (GET /api/is07): the lamps and keys of the console, the SIG of the
+ *   tallies   Each IS-07 tally that the TAP holds (GET /api/is07): the lamps and keys of the console, the `SIG` (signal) of the
  *             TAP, the tallies of LOGIC.
  *   wild      Each IS-07 sender heard on the network, with its state (the same GET, `wild`).
  *   is12      Each IS-12 device: the modules of this TAP (`transmit.devices`, each /api path a block) and each control
  *             heard (`receive.endpoints`). An open device (GET /api/is12?open=href) gives its objects and properties.
  *   registry  The parameter registry of the TAP (GET /api/params?since=rev, docs/LOGIC.md §5): each parameter that its
  *             modules declare, with label, kind, range, GET + pointer, POST + body. PARAMETERS is made from it.
- *   params    (An older TAP, no registry.) Any value of the API of the TAP: each number, true / false and word in a GET
- *             answer, with its JSON pointer (read when the user opens its path in the palette).
- *   (The MIDI ports come from the TAP, engine.ts.)
+ *   parameters    (An older TAP, no registry.) Any value of the API (Application Programming Interface) of the TAP: each number, true / false and word in a GET
+ *             answer, with its JSON (JavaScript Object Notation) pointer (read when the user opens its path in the palette).
+ *   (The MIDI (Musical Instrument Digital Interface) ports come from the TAP, engine.ts.)
  *
  * Lazy: the caller reads only while LOGIC shows or a program runs. The tallies come as deltas (?since=rev).
  *
@@ -70,7 +70,7 @@ export const onInventory = (fn: () => void): (() => void) => { listeners.add(fn)
 /** Calls the listeners. */
 const tell = () => listeners.forEach((f) => f());
 
-/** Gets JSON from the TAP. It throws on an HTTP error. */
+/** Gets JSON from the TAP. It throws on an HTTP (HyperText Transfer Protocol) error. */
 async function getJson(path: string): Promise<any> {
   const r = await fetch(`${DAEMON}${path}`, { cache: 'no-store' });
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
@@ -79,9 +79,9 @@ async function getJson(path: string): Promise<any> {
 
 /**
  * Reads the tallies (deltas after the first read) and the WILD senders. The TAP answers at most 500 tallies at a time;
- * while it says `more`, this asks again from the revision it gave (max. 100 pages).
+ * while it says `more`, this asks again from the revision it gave (at most 100 pages).
  *
- * Why: the palette and the running programs need them. The whole list in one answer was 2-5 MB (XTM #42).
+ * Why: the palette and the running programs need them. The whole list in one answer was 2-5 MB (issue #42 of the XTM (Ward-Beck XTM console)).
  */
 export async function readTallies(): Promise<void> {
   try {
@@ -152,7 +152,7 @@ export async function readIs12Device(href: string): Promise<Is12Object[]> {
  * Reads the parameter registry: all one time, in pages of 500 (`&limit=500&from=i`, while the TAP says `more`), then
  * only what changed (?since=rev, the revision of the first page). With an older TAP (404), it stays null.
  *
- * Why: the LOGIC palette needs every parameter; the whole list in one answer is 2.5 MB (XTM #42). An older TAP
+ * Why: the LOGIC palette needs every parameter; the whole list in one answer is 2.5 MB (issue #42 of the XTM (Ward-Beck XTM console)). An older TAP
  * ignores limit and sends all at once, with no `more`.
  */
 export async function readRegistry(): Promise<void> {
@@ -182,7 +182,7 @@ export function registryModules(): [string, Param[]][] {
   return [...g.entries()];
 }
 
-/** Reads each number, true / false and short word in a GET answer of the API of the TAP, with its JSON pointer (max. 400). Why: an older TAP has no registry. */
+/** Reads each number, true / false and short word in a GET answer of the API of the TAP, with its JSON pointer (at most 400). Why: an older TAP has no registry. */
 export async function readParams(path: string): Promise<[string, unknown][]> {
   try {
     const d = await getJson(path);

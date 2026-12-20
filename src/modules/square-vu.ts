@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The small square VU meter: its SVG drawing and the movement of its needle.
+ * The small square VU meter: its SVG (Scalable Vector Graphics) drawing and the movement of its needle.
  *
  * Why: the user asked for it (user, 2026-12-07: "on the M406M, I would like a different VU meter … Small square", "it
  * should be 1.25" wide if the module is 1.6"). The dial has the same light as the vertical VU and the console meters
@@ -20,7 +20,7 @@
  * and Sprockets.
  */
 
-/** The marks of the dial: [VU, angle in degrees]. Why: dialAngle interpolates between these marks. */
+/** The marks of the dial: [VU (Volume Unit), angle in degrees]. Why: dialAngle interpolates between these marks. */
 const MARKS: [number, number][] = [[-20, -45], [-10, -34], [-7, -25], [-5, -16.5], [-3, -6.5], [-2, 0.5], [-1, 8.5], [0, 18], [1, 26.5], [2, 36], [3, 45]];
 /** Gives the angle of the needle, in degrees, for a VU value. Why: moveDial and other meter faces aim the needle with it. */
 export function dialAngle(vu: number): number {
@@ -37,7 +37,7 @@ const swings = new WeakMap<Element, { a: number; v: number; t: number }>();
 /**
  * Moves the needle of a square VU by one frame. Returns true while the needle moves.
  *
- * Why: the meter faces call it in their paint loop. When the needle is at rest, it writes nothing to the DOM.
+ * Why: the meter faces call it in their paint loop. When the needle is at rest, it writes nothing to the DOM (Document Object Model).
  */
 export function moveDial(needle: Element, vu: number): boolean {
   const now = performance.now(), st = swings.get(needle) ?? { a: -48, v: 0, t: now };
@@ -56,7 +56,7 @@ const WINDOW = 'M40 24L360 24L362 215Q362 250 328 250L72 250Q38 250 38 215Z';
 /**
  * The gradients of all square VUs. Put them in the document one time (installKnobDefs).
  *
- * Why: a gradient in a hidden svg paints nothing, so the defs must be in the document.
+ * Why: a gradient in a hidden svg paints nothing, so the definitions must be in the document.
  */
 export const SQVU_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sqvu-defs"><defs>
 <linearGradient id="sqvu-top" x2="0" y2="1"><stop offset="0" stop-color="#3e3324" stop-opacity=".58"/><stop offset=".12" stop-color="#3e3324" stop-opacity=".16"/><stop offset=".22" stop-color="#3e3324" stop-opacity="0"/></linearGradient>
@@ -107,7 +107,7 @@ const screw = (x: number, slot: string) => `<g transform="translate(${x} 250)"><
 export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, id = ''): string => {
   const body = `<rect x="195.5" y="218" width="9" height="14" rx="1.5"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}"/>`;
   // The drop shadow is the needle's own static art (XTM.WBSps.ca#112): the shape again, moved as the old feDropShadow
-  // (dx 2.5, dy 3.5), soft-edged by two wide faint strokes, so turning the needle blurs nothing at each frame.
+  // (delta x 2.5, delta y 3.5), soft-edged by two wide faint strokes, so turning the needle blurs nothing at each frame.
   const shadow = `<g transform="translate(2.5 3.5)" fill="#3a2e1f" stroke="#3a2e1f" stroke-linejoin="round" pointer-events="none">`
     + `<g fill-opacity="0" stroke-opacity=".05" stroke-width="9">${body}</g><g fill-opacity="0" stroke-opacity=".07" stroke-width="5">${body}</g>`
     + `<g fill-opacity=".12" stroke-opacity=".08" stroke-width="2">${body}</g></g>`;
@@ -126,7 +126,7 @@ export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, 
  * Why: each face that shows a square VU draws it with this function.
  */
 export const squareVuSvg = (needles = sqvuNeedle(), short: boolean | 'crop' = false): string => `<svg viewBox="${short === 'crop' ? '18 16 364 256' : short ? '0 17 400 300' : '0 0 400 400'}" aria-hidden="true">`
-  + `<path d="${short === 'crop' ? 'M38 18L362 18Q380 18 380 36L380 254Q380 270 364 270L36 270Q20 270 20 254L20 36Q20 18 38 18Z' : short ? 'M38 18L362 18Q380 18 380 36L381 298Q381 316 363 316L37 316Q19 316 19 298L20 36Q20 18 38 18Z' : 'M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z'}" fill="url(#sqvu-case)" stroke="#000" stroke-opacity=".45" stroke-width="2"/>` // The case: the plate of the theme shows through, and the edges have shade (user, 2026-12-08: "the bg of the square should match the theme").
+  + `<path d="${short === 'crop' ? 'M38 18L362 18Q380 18 380 36L380 254Q380 270 364 270L36 270Q20 270 20 254L20 36Q20 18 38 18Z' : short ? 'M38 18L362 18Q380 18 380 36L381 298Q381 316 363 316L37 316Q19 316 19 298L20 36Q20 18 38 18Z' : 'M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z'}" fill="url(#sqvu-case)" stroke="#000" stroke-opacity=".45" stroke-width="2"/>` // The case: the plate of the theme shows through, and the edges have shade (user, 2026-12-08: "the `bg` of the square should match the theme").
   + `<path d="M38 19.5L362 19.5" stroke="#48484e" stroke-width="1.5" stroke-linecap="round"/>`
   + `<g clip-path="url(#sqvu-window)">`
   + `<rect class="ir-vu-card" x="30" y="20" width="340" height="235" fill="url(#ir-vu-card)"/><rect class="ir-vu-lamp" x="30" y="20" width="340" height="235" fill="url(#ir-vu-lamp-bot)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-top)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-side)"/>`

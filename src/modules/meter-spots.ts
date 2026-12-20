@@ -3,9 +3,9 @@
  * The places on the console meters that a hold opens the circuit board from (module-page.ts): no name plate is on a meter,
  * and no letter is added to one.
  *
- * - VU M405 and PPM M433: the case under the needle (the lower skirt of the bezel). A look with no skirt has the foot of
- *   the window there, and an MXL housing its lowest quarter.
- * - POD-22: the end of its scale, from +20 to PK, with the lamps over and under it.
+ * - VU (Volume Unit) M405 and PPM (Peak Programme Meter) M433: the case under the needle (the lower skirt of the bezel). A look with no skirt has the foot of
+ *   the window there, and an MXL (Media eXchange Layer) housing its lowest quarter.
+ * - POD-22: the end of its scale, from +20 to PEAK, with the lamps over and under it.
  * - The 5.1 strip: the scale at its end.
  *
  * A place is an empty box that the pointer goes through: the logo, the caption and the masking tape under it keep their

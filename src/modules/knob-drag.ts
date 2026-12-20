@@ -1,16 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The one knob drag law of the XTM: how a hand (mouse, pen or finger) turns every knob. It maps input to a turn; it
+ * The one knob drag law of the XTM (Ward-Beck XTM console): how a hand (mouse, pen or finger) turns every knob. It maps input to a turn; it
  * never changes what a knob stores.
  *
- * Why: each rack had its own copy (160 px a sweep here, 14 px a step there, 3 px a dB, a drag round on the wheels,
+ * Why: each rack had its own copy (160 pixels a sweep here, 14 pixels a step there, 3 pixels a decibel, a drag round on the wheels,
  * native sliders that jumped to the finger), and every knob was poor on a touch screen and too quick with the mouse
  * (user, 2026-12-13, with a picture of the DR knob: drag the knob up and down with a finger, more movement for a
  * change, finer). The law (docs/DESIGN.md "Knobs: one drag law"):
  * - Vertical drag: up turns clockwise, down anticlockwise, for mouse, pen and touch. Sideways movement is ignored.
- * - The full sweep is KNOB_SWEEP_PX (200 px); a stepped knob (a selector, a detented switch) moves one step for each
- *   KNOB_STEP_PX (24 px), counted from where it last stepped, so it never chatters on the edge.
- * - Fine: Shift or Ctrl held, or a second finger resting anywhere: KNOB_FINE (4×) finer.
+ * - The full sweep is KNOB_SWEEP_PX (200 pixels); a stepped knob (a selector, a detented switch) moves one step for each
+ *   KNOB_STEP_PX (24 pixels), counted from where it last stepped, so it never chatters on the edge.
+ * - Fine: Shift or Control held, or a second finger resting anywhere: KNOB_FINE (4×) finer.
  * - A press does not turn it: the turn counts only after KNOB_SLOP_PX of vertical movement, from where it is then.
  *   A tap changes nothing, and nothing jumps to the finger.
  * - The wheel: one notch is 1 % of the range (a quarter of that fine), or one step of a stepped knob.
@@ -24,20 +24,20 @@
  * Elma range knobs of the AMS-81, M470F, A566, matrix, cinema processor and loudspeakers; ctrl-reset.ts starts it).
  */
 
-/** The drag in CSS px for the whole sweep of a knob. Why: the law (user, 2026-12-13: finer, more movement). */
+/** The drag in CSS (Cascading Style Sheets) pixels for the whole sweep of a knob. Why: the law (user, 2026-12-13: finer, more movement). */
 export const KNOB_SWEEP_PX = 200;
-/** The drag in CSS px for one step of a stepped knob. Why: the law. */
+/** The drag in CSS pixels for one step of a stepped knob. Why: the law. */
 export const KNOB_STEP_PX = 24;
-/** How much finer the fine mode is (Shift, Ctrl, or a second finger). Why: the law. */
+/** How much finer the fine mode is (Shift, Control, or a second finger). Why: the law. */
 export const KNOB_FINE = 4;
-/** The vertical movement in CSS px before a press becomes a turn. Why: a tap must not change the value. */
+/** The vertical movement in CSS pixels before a press becomes a turn. Why: a tap must not change the value. */
 export const KNOB_SLOP_PX = 4;
 /** One wheel notch of a smooth knob: a fraction of its range. Why: the law (1/100 of the range). */
 export const KNOB_WHEEL = 0.01;
 
 /**
  * Everything that is a knob to the page-wide hooks: touch-action none, the double tap. Why: one list, kept beside the
- * law (ctrl-reset.ts has its own list for CTRL + click, which also takes the faders).
+ * law (ctrl-reset.ts has its own list for CONTROL + click, which also takes the faders).
  */
 export const KNOB_SELECTOR = [
   '.ir-knob', '.wr-pan', '[data-bw-level]', '.xtm-monitor-knob', '#instrument-knob', '#mccurdy-vintage-knob-assembly',
@@ -71,7 +71,7 @@ export interface KnobTurn {
   end?(moved: boolean): void;
 }
 
-/** True when the turn is fine now: Shift or Ctrl (⌘), or another finger resting. Why: the law's fine mode. */
+/** True when the turn is fine now: Shift or Control (⌘), or another finger resting. Why: the law's fine mode. */
 export const knobFine = (e: MouseEvent): boolean =>
   e.shiftKey || e.ctrlKey || e.metaKey || [...touches].some((id) => id !== (e as PointerEvent).pointerId);
 
@@ -134,7 +134,7 @@ export function knobDrag(e: PointerEvent, el: Element, k: KnobTurn): void {
 let wheelAcc = 0, wheelAt = 0;
 /**
  * Gives the whole notches of a wheel event, + = up (clockwise). A mouse notch is one; a touch pad's small deltas add up
- * (50 px a notch). Shift + wheel arrives sideways (deltaX) and counts the same.
+ * (50 pixels a notch). Shift + wheel arrives sideways (deltaX) and counts the same.
  *
  * Why: the law's wheel: one notch, one small step.
  */
@@ -171,7 +171,7 @@ export function knobPositions(c: { min: number; max: number; step?: number; log?
   return n <= 12 && Math.abs(n - Math.round(n)) < 1e-6 ? Math.round(n) : undefined;
 }
 
-/** A knob's travel as the panel kit gives it (min, max, step, log). */
+/** A knob's travel as the panel kit gives it (minimum, maximum, step, log). */
 export interface KnobRange { min: number; max: number; step?: number; log?: boolean }
 
 /**
@@ -228,7 +228,7 @@ export function installKnobLaw(): void {
   addEventListener('touchstart', (e) => { if ((e.target as Element | null)?.closest?.(RANGE_KNOB)) e.preventDefault(); }, { capture: true, passive: false });
   addEventListener('pointerdown', (e) => {
     const r = (e.target as Element | null)?.closest?.<HTMLInputElement>(RANGE_KNOB);
-    if (!r || e.button > 0 || e.ctrlKey || e.metaKey) return; // CTRL + click is ctrl-reset's
+    if (!r || e.button > 0 || e.ctrlKey || e.metaKey) return; // CONTROL + click is ctrl-reset's
     if (r.disabled) { e.preventDefault(); return; }
     r.focus({ preventScroll: true });
     knobDrag(e, r, {
@@ -248,7 +248,7 @@ export function installKnobLaw(): void {
     rangeTo(r, Math.min(1, Math.max(0, rangeT(r) + d)));
     r.dispatchEvent(new Event('change', { bubbles: true }));
   }, { capture: true, passive: false });
-  // The double tap (a finger or a pen): two taps on one knob within 400 ms are its double-click (its reset). A native
+  // The double tap (a finger or a pen): two taps on one knob within 400 milliseconds are its double-click (its reset). A native
   // double-click that might follow is eaten, so the reset runs once.
   let down: { id: number; k: Element; x: number; y: number; t: number } | null = null;
   let last: { k: Element; x: number; y: number; t: number } | null = null;

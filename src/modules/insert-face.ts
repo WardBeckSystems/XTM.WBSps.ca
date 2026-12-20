@@ -16,20 +16,20 @@ import type { TapeStore } from './masking-tape';
 export type Setting = number | boolean | string;
 
 /**
- * The colours of the knob caps, as the VST3 / CLAP faces have them (Ward-Beck-Plugin-Core panel `Cap`): LF green,
+ * The colours of the knob caps, as the VST3 / CLAP (CLever Audio Plug-in) faces have them (Ward-Beck-Plugin-Core panel `Cap`): LF green,
  * MF / LMF yellow, HMF amber, HF red, Q and the cut switches black, DRIVE / SENS white.
  */
 // orange = time (user, 2026-12-13: "Orange should be all the things time related in the newest modules")
 export type Cap = 'green' | 'yellow' | 'amber' | 'orange' | 'red' | 'black' | 'white';
 /** The look of a knob. `cap`: the colour of the cap (default black). `ticks`: the number of ticks on the scale, as on the face of the plugin (default 11; 0 = none). */
 export interface KnobLook { cap?: Cap; ticks?: number }
-/** A knob over a number setting. `reverse`: the scale goes from high to low, clockwise (ATTEN on the M467, SLOPE on the M466). */
+/** A knob over a number setting. `reverse`: the scale goes from high to low, clockwise (ATTENUATION on the M467, SLOPE on the M466). */
 export interface KnobCtl extends KnobLook { kind: 'knob'; key: string; label: string; min: number; max: number; log?: boolean; step?: number; unit?: string; reverse?: boolean; fmt?: (v: number) => string }
 /** A switch with positions 0 … n-1, each with its legend (the cut selectors of the M464 / M404). It has one tick for each position. */
 export interface StepsCtl extends KnobLook { kind: 'steps'; key: string; label: string; legends: string[] }
 /** A latching key over a flag setting. */
 export interface KeyCtl { kind: 'key'; key: string; label: string; title?: string }
-/** Interlocked keys over one setting (HI / BOTH / LO on the M404). */
+/** Interlocked keys over one setting (HIGH / BOTH / LOW on the M404). */
 export interface ChoiceCtl { kind: 'choice'; key: string; label: string; choices: [string, string][] }
 /** One control of a group. */
 export type Ctl = KnobCtl | StepsCtl | KeyCtl | ChoiceCtl;
@@ -37,7 +37,7 @@ export type Ctl = KnobCtl | StepsCtl | KeyCtl | ChoiceCtl;
 /** One insert module face, as data. Why: each rack folder describes its modules with it. */
 export interface InsertFace {
   id: string;
-  /** The model number on the face, when it is not the id of the DSP (the DSP of the M466S on the M401 face). */
+  /** The model number on the face, when it is not the id of its DSP (Digital Signal Processing): the M466S DSP on the M401 face. */
   model?: string;
   /** The designation strip. */
   label: string;
@@ -50,7 +50,7 @@ export interface InsertFace {
   /** The module starts a new rack (rack-ratio.ts data-rack-break="rack"). 'page': a tab of its own, where a tab holds more racks than one. */
   rackBreak?: boolean | 'page';
   /**
-   * How many modules wide it is (default 1; its panel's `w` that many module widths, 55.49 mm each). Why: a module whose
+   * How many modules wide it is (default 1; its panel's `w` that many module widths, 55.49 millimetres each). Why: a module whose
    * function needs more room (the M462P's 32 bands and their curve, 2 wide; DSP audit 2026-12-13: "PEQ / GEQ / MTX may
    * be 2–4 units").
    */
@@ -65,7 +65,7 @@ export interface InsertFace {
   keyed?: boolean;
   /**
    * What the KEY does, for its picker's title (default: the M467's "what opens the gate", else "what its detector
-   * hears"). Why: the CM-15's KEY is its REFERENCE (DSP audit 2026-12-13, XTM#137).
+   * hears"). Why: the CM-15's KEY is its REFERENCE (DSP audit 2026-12-13, XTM (Ward-Beck XTM console)#137).
    */
   keyDoes?: string;
   /** The panel of the module (the front panel from its repository). It replaces `groups` / `lamps` / `inKey`. */
@@ -73,7 +73,7 @@ export interface InsertFace {
   /**
    * A meter module next to another module (the M466M next to its M466, the M406M next to its M406B; user, 2026-12-06).
    * It has no DSP and no receiver. It shows the module that `follows` names. Its keys are its own (`local` holds the
-   * defaults; this browser keeps them). `meters` gives the values for its lamps and VU from that module and these keys.
+   * defaults; this browser keeps them). `meters` gives the values for its lamps and VU (Volume Unit) from that module and these keys.
    */
   follows?: string;
   local?: Record<string, Setting>;
@@ -81,12 +81,12 @@ export interface InsertFace {
   /**
    * Gives the `html` parts of the panel (kind 'html', by key) from the settings: the digits of the M423K. The rack
    * handles the buttons in them that have data-ir-kind "step" (data-ir-step, -min, -max: one step of the setting) or
-   * "tap" (the setting becomes the time between two pushes, in ms).
+   * "tap" (the setting becomes the time between two pushes, in milliseconds).
    */
   html?: (s: Record<string, Setting>) => Record<string, string>;
   /**
    * Gives the text of the face's live dot-matrix screens (elements with data-ir-screen = key, data-ir-cols = cells) from
-   * its meters, each frame the lamps are lit. Why: a value that only the DSP knows (the M401F's last howl in Hz).
+   * its meters, each frame the lamps are lit. Why: a value that only the DSP knows (the M401F's last howl in Hertz).
    */
   screens?: (meters: Record<string, unknown> | null) => Record<string, string>;
   /**
@@ -103,17 +103,17 @@ export interface InsertFace {
   tapes?: TapeStore;
   tapeMax?: number;
   /**
-   * Gives the markup of a module of a different kind after this one in the rack (the CHANNELS module of the CONSOLE EQ,
-   * after the eighth EQ of each bank, Faders.WBSps.ca console-inserts.ts). The host of the rack handles its clicks.
+   * Gives the markup of a module of a different kind after this one in the rack (the CHANNELS module of the CONSOLE EQUALISER,
+   * after the eighth EQUALISER of each bank, Faders.WBSps.ca console-inserts.ts). The host of the rack handles its clicks.
    */
   after?: () => string;
 }
 
-/** A point on a panel in mm, as MECHANICAL/<Mxxx>.model.json of the module repository gives its holes: x across from the left edge, y up from the bottom. */
+/** A point on a panel in millimetres, as MECHANICAL/<Mxxx>.model.json of the module repository gives its holes: x across from the left edge, y up from the bottom. */
 export type At = [number, number];
 /**
  * A knob on a panel. `d`: the diameter of the skirt. `scale`: the engraved legends at their values. `values` makes it
- * a switch over a word setting (position i = values[i], HI / BOTH / LO on the M404).
+ * a switch over a word setting (position i = values[i], HIGH / BOTH / LOW on the M404).
  */
 export interface PanelKnob extends KnobCtl {
   at: At; d: number; scale: [number, string][]; values?: string[];
@@ -136,39 +136,39 @@ export interface PanelKnob extends KnobCtl {
   elma?: true;
   /** The small knob on a winged ring, at the same `at`: only its cap, with the collar of the ring around it. */
   onRing?: boolean;
-  /** The radius of the legends in mm (default: skirt + 3.5). The scale of an `onRing` knob is outside its ring. */
+  /** The radius of the legends in millimetres (default: skirt + 3.5). The scale of an `onRing` knob is outside its ring. */
   scaleR?: number;
   /** The legends are one size smaller (the frequency sub-legends). */
   small?: boolean;
   /**
-   * A fader in place of a knob: its travel in mm, bottom (min) to top (max); `d` is its cap's width. Dragged up and
+   * A fader in place of a knob: its travel in millimetres, bottom (minimum) to top (maximum); `d` is its cap's width. Dragged up and
    * down as a knob is. Why: a graphic equaliser's bands are faders (the M402G, DSP audit 2026-12-13 issue #126:
    * "sliders").
    */
   fader?: number;
 }
-/** A push key: a latching flag, or (with `value`) one key of an interlocked set over a number (COMP TIE on the M467). */
+/** A push key: a latching flag, or (with `value`) one key of an interlocked set over a number (the compressor TIE, `COMP TIE`, on the M467). */
 export interface PanelPush {
   kind: 'push'; key: string; label: string; at: At; d: number; colour: 'red' | 'white' | 'black' | 'yellow'; value?: number;
   /** A square lamp key. Its `legend` lines are printed on the cap. It is lit while meter `lamp` is on (CP ON on the M406M). */
   square?: boolean; legend?: string[]; lamp?: string;
-  /** A wide key: `w` mm wide, `d` mm tall (class ir-push-wide). Why: the M7888's stacked TALK and LISTEN fill their column. */
+  /** A wide key: `w` millimetres wide, `d` millimetres tall (class ir-push-wide). Why: the M7888's stacked TALK and LISTEN fill their column. */
   w?: number;
 }
 /**
  * A lamp. It is lit while meter `meter` is on (`!meter`: off) and each setting in `when` is on.
- * `size`: in mm (default 4.6). `square`: a big lit key with rounded corners, as CH ON on the M490.
+ * `size`: in millimetres (default 4.6). `square`: a big lit key with rounded corners, as CHANNEL ON on the M490.
  */
 export interface PanelLed { kind: 'led'; label: string; at: At; colour: 'red' | 'green' | 'amber'; meter?: string; when?: string[]; size?: number; square?: boolean }
 /** The line printed between a lamp and its key. */
 export interface PanelWire { kind: 'wire'; from: At; to: At }
-/** Engraved text. `size`: the letter height in mm. `down`: one letter above the next. */
+/** Engraved text. `size`: the letter height in millimetres. `down`: one letter above the next. */
 export interface PanelText { kind: 'text'; at: At; s: string; size?: number; down?: boolean }
 /**
- * An edgewise VU (−20 … +3) on meter `meter`. `at`: its centre. `w` × `h`: its size in mm.
+ * An edgewise VU (−20 … +3) on meter `meter`. `at`: its centre. `w` × `h`: its size in millimetres.
  * `square`: the small square VU (square-vu.ts), `w` wide and `w` tall, in place of the vertical VU.
  */
-/** `rt`: the reverberation time scale of a plate's remote instead of the VU's (min, 1 … 5 s, max), its pointer at the
+/** `rt`: the reverberation time scale of a plate's remote instead of the VU's (minimum, 1 … 5 s, maximum), its pointer at the
  *  setting `rt` names (1: LONG 4.5 s, 0: SHORT 1.8 s), moving as the damper's motor does (the M465P; user, 2026-12-17:
  *  "this is the scale", their photo of the plate's remote) */
 export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: string; square?: boolean; rt?: string }
@@ -180,5 +180,5 @@ export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: stri
 export interface PanelSlotIn { kind: 'html'; key: string; at: At; w: number }
 /** One item on a panel. */
 export type PanelItem = PanelKnob | PanelPush | PanelLed | PanelWire | PanelText | PanelVu | PanelSlotIn;
-/** A front panel. `w`: its width in mm. `top` … `bottom`: the band of the panel that shows below the INPUT keys. */
+/** A front panel. `w`: its width in millimetres. `top` … `bottom`: the band of the panel that shows below the INPUT keys. */
 export interface Panel { w: number; top: number; bottom: number; items: PanelItem[] }

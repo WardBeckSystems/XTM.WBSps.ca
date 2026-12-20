@@ -15,7 +15,7 @@
 export { describe, type Said } from './describe';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-/** A block or a part of the workspace JSON of Blockly. */
+/** A block or a part of the workspace JSON (JavaScript Object Notation) of Blockly. */
 type B = Record<string, any>;
 /** One core program: its name, the code that does it (`where`) and its workspace. */
 export interface CoreProgram { name: string; where: string; ws: B }

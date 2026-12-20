@@ -3,9 +3,9 @@
  * The glows and the labels of the sets (the venue set, the intercom gear, the AMS-81 columns, the STAGE) as pictures:
  * each is drawn one time, for its size, colour and blur, into a small canvas, and each frame copies it (drawImage).
  *
- * Why: GPU audit 3.8 (XTM.WBSps.ca#115; user, 2026-12-13: "I would like to offload some of the website rendering to
+ * Why: GPU (Graphics Processing Unit) audit 3.8 (XTM.WBSps.ca#115; user, 2026-12-13: "I would like to offload some of the website rendering to
  * the gpu"). A `shadowBlur` on the set's canvas ran a blur for each lit speaker, box and ring in each frame (the venue
- * set 17-65 ms/s of the main thread, `#stage` 91 ms of CPU a frame). A picture is only copied by the GPU. The same
+ * set 17-65 ms/s of the main thread, `#stage` 91 milliseconds of CPU (Central Processing Unit) a frame). A picture is only copied by the GPU. The same
  * way as the POD-22 glow (POD22.WBSps.ca/web/pod22/dom.ts glowUrl / bloomOf).
  *
  * A picture holds what the old code drew: the shape with its shadow, in the same order. It is placed on a whole pixel
@@ -90,7 +90,7 @@ let ruler: Ctx | null = null;
  *
  * Why (XTM.WBSps.ca#106): a font set, a measureText or a fillText on a canvas in the page makes Chrome resolve that
  * canvas's style first, and when the frame has written a class, that is a style recalc of the whole page (measured:
- * 23 ms each with 20k elements). A canvas outside the page (an OffscreenCanvas, or one not added) has no page style.
+ * 23 milliseconds each with 20k elements). A canvas outside the page (an OffscreenCanvas, or one not added) has no page style.
  */
 export function measure(s: string, font: string, baseline: CanvasTextBaseline = 'alphabetic'): TextMetrics | null {
   ruler ??= surface(1, 1)[1];

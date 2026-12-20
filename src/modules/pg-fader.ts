@@ -7,11 +7,11 @@
  *
  * Why: the user asked for one correct fader (user, 2026-12-07: "the fader needs to really be redone … the fader cap is
  * wrong sized"; "these faders should be the same": the faders of the M470F and the POD16).
- * Why a separate file: each fader module uses the same cap and the same SVG defs.
+ * Why a separate file: each fader module uses the same cap and the same SVG (Scalable Vector Graphics) definitions.
  * Used by: src/styleguide/controls.ts and the faces of Faders (index.ts, M470F.ts, summing.ts) and P160 (index.ts, FADER.ts).
  *
  * Markup:
- *   <div class="pgf" style="--pos:0…1">[scale] <i class="pgf-slot"></i> ${PG_CAP} <input type="range" class="pgf-range" …></div>
+ *   `<div class="pgf" style="--pos:0…1">[scale] <i class="pgf-slot"></i> ${PG_CAP} <input type="range" class="pgf-range" …></div>`
  * Call installPgDefs() one time. It puts the gradients of the cap into the document, because a gradient in a hidden
  * svg paints nothing.
  */
@@ -19,9 +19,9 @@
 import { TAPE_COLOURS } from './masking-tape';
 
 /**
- * The SVG symbol of the cap. The code draws it one time into the defs (installPgDefs). Each fader shows a copy (<use>).
+ * The SVG symbol of the cap. The code draws it one time into the definitions (installPgDefs). Each fader shows a copy (<use>).
  *
- * Why: the user asked for one drawing (user, 2026-12-11: "render one, copy it paste it"). A cap has approx. 95
+ * Why: the user asked for one drawing (user, 2026-12-11: "render one, copy it paste it"). A cap has approximately 95
  * elements, and the page has many faders (#65). Custom properties set what is different on each cap:
  * --cap-fill (the body), --cap-line and --cap-line-edge (the middle line: black on the white cap) and --cap-grime (the specks of the worn cream cap).
  */
@@ -59,7 +59,7 @@ const PG_CAP_ART = (() => {
  * Where unity is on the travel of the P&G fader (0 bottom … 1 top): its −15 mark, with 0 at the top.
  *
  * Why: user, 2026-12-16: "across all things 0 is the top and -15 is unity and the starting point". The same place as in
- * the taper of the console (Faders.WBSps.ca/web/faders.ts FADER_TAPER) and of the MIDI layer (map.rs TAPER).
+ * the taper of the console (Faders.WBSps.ca/web/faders.ts FADER_TAPER) and of the MIDI (Musical Instrument Digital Interface) layer (map.rs TAPER).
  */
 export const PG_UNITY = 0.6315;
 /** The cap of one fader: a copy (<use>) of the symbol. Why: each fader puts this into its markup. */
@@ -75,7 +75,7 @@ export function pgCapAttr(tapeHex?: string): string {
   const name = TAPE_COLOURS.find(([, hex]) => hex === tapeHex)?.[0] ?? 'MASKING';
   return ` data-cap="${name.toLowerCase()}"`;
 }
-/** The SVG defs of the cap: gradients and the symbol. Why: the page has many caps, so the ids are in the page one time only. */
+/** The SVG definitions of the cap: gradients and the symbol. Why: the page has many caps, so the ids are in the page one time only. */
 const PG_CAP_DEFS = `<svg id="pgf-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>`
   + `<linearGradient id="pgfCapBody"><stop offset="0" stop-color="#1c1c1c"/><stop offset=".18" stop-color="#262626"/><stop offset=".5" stop-color="#222"/><stop offset=".82" stop-color="#262626"/><stop offset="1" stop-color="#191919"/></linearGradient>`
   + `<linearGradient id="pgfCapFall" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`
@@ -83,7 +83,7 @@ const PG_CAP_DEFS = `<svg id="pgf-defs" width="0" height="0" style="position:abs
   + `<linearGradient id="pgfCapShade"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".2" stop-color="#000" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset=".8" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>`
   + PG_CAP_ART
   + `</defs></svg>`;
-/** Puts the defs of the cap into the document, one time. Why: each fader face calls it before it draws a cap. */
+/** Puts the definitions of the cap into the document, one time. Why: each fader face calls it before it draws a cap. */
 export function installPgDefs(): void {
   if (!document.getElementById('pgf-defs')) document.body.insertAdjacentHTML('beforeend', PG_CAP_DEFS);
 }

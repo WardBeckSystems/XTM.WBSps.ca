@@ -2,18 +2,18 @@
 /**
  * Draws a rack again, module by module.
  *
- * `patchRack(host, html)` parses the new HTML of the rack one time. It changes only the modules whose HTML changed
+ * `patchRack(host, html)` parses the new HTML (HyperText Markup Language) of the rack one time. It changes only the modules whose HTML changed
  * since they were drawn. The other modules keep their elements and their layout. A module whose values changed (a
  * key lit, a level, a label) is updated in place (patch-in-place.ts, #43): it keeps its elements. A new module takes the place of the
  * old module in the fitted rack (rack-ratio.ts swapPiece), so the rack does not fit again. When the shape of the rack
  * changes (a different bay, more or fewer modules), the function draws the whole rack, as before.
  *
  * Why: the user asked for it (user, 2026-12-11: "the racks render MANY MANY MANY of the same elements … render one,
- * copy it paste it"). Before, each TAP poll built the whole rack again (innerHTML) and fitted it again: approx. 0.3 s
+ * copy it paste it"). Before, each TAP poll built the whole rack again (innerHTML) and fitted it again: approximately 0.3 s
  * for each poll (#66, a trace 2026-12-11).
  *
  * Why a separate file: many racks use it. Used by: insert-rack.ts, src/views/carts-view.ts, and the faces of A566,
- * COMS, Distribution, LTC, P160, Faders and PreMix.
+ * COMS, Distribution, LTC (Linear Timecode), P160, Faders and PreMix.
  */
 import { swapPiece } from '../app/rack-ratio';
 import { updateInPlace } from './patch-in-place';
@@ -23,7 +23,7 @@ const drawnFrom = new WeakMap<Element, string>();
 /**
  * The last HTML drawn into each host, with the elements it then held (the bay and its children, or the host's children).
  * Why (#43): most TAP polls and a fader release give the same HTML again. Before, each call parsed the whole rack and
- * wrote each module out again to compare (approx. 15-30 ms for FADERS, 48 modules); now the same HTML into the same
+ * wrote each module out again to compare (approximately 15-30 milliseconds for FADERS, 48 modules); now the same HTML into the same
  * elements does nothing.
  */
 const lastDrawn = new WeakMap<HTMLElement, { html: string; els: Element[] }>();
@@ -41,7 +41,7 @@ const sameEls = (host: HTMLElement, els: Element[]): boolean => {
 /**
  * Matches the phase of a scrolling dot screen (dot-name.ts dotNameSvg: --dm-delay comes from the wall clock).
  * Why: each draw writes a new phase, so a rack with a scrolling name (NO TAP with no Tap) was never "the same HTML" and its
- * modules were built again at each poll: focus, a held board and the layout tests lost them (XTM#178, 2026-12-18).
+ * modules were built again at each poll: focus, a held board and the layout tests lost them (XTM (Ward-Beck XTM console) issue #178, 2026-12-18).
  */
 const PHASE = /--dm-delay:-?[\d.]+s;?/g;
 /** The HTML without the phases of its scrolling screens. Why: two draws that differ only there are the same draw. */

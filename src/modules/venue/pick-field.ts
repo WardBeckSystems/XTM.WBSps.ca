@@ -3,9 +3,9 @@
  * The data of the picked places: the shapes of a floor, a field, its patch list, and the catalogue of each rack that
  * is read from the placement files (Placements.WBSps.ca/Places/<KEY>/*.json, index.json, shows/*.json).
  *
- * Why: the user asked for it (user, 2026-12-09: "each of these placements is a JSON file", "in their own repository",
- * "a single file that explains the mic types and the channel names like a patch list").
- * Why a separate file: the data has no drawing and no DOM. pick.ts re-exports it, so the old imports stay correct.
+ * Why: the user asked for it (user, 2026-12-09: "each of these placements is a `JSON` file", "in their own repository",
+ * "a single file that explains the `mic` types and the channel names like a patch list").
+ * Why a separate file: the data has no drawing and no DOM (Document Object Model). pick.ts re-exports it, so the old imports stay correct.
  * Used by: pick.ts, pick-floor.ts (and through pick.ts: coms-gear.ts, intercom-show.ts, src/views/schematic-sheet-list.ts,
  * PLACE.SPORTS and PLACE.PLACES).
  */
@@ -43,7 +43,7 @@ export type Shape =
 /** One field (the field of play of a sport, or a place). */
 export interface Field {
   key: string;
-  /** The name on its key in the drop-up and on the M456, max. 12 letters. */
+  /** The name on its key in the drop-up and on the M456, at most 12 letters. */
   name: string;
   /** Its column in the drop-up. */
   col: string;
@@ -57,7 +57,7 @@ export interface Field {
   room?: XZ | null;
   /** The room is a long hall (a barn, a nave, a natatorium). */
   hall?: boolean;
-  /** Late by distance (false: the mics come in by wire or radio, so the field is only a map of them). */
+  /** Late by distance (false: the microphones come in by wire or radio, so the field is only a map of them). */
   late?: boolean;
   /** The height of the camera above the floor, as a part of the size of the field (0.5 … 2; 1 when not given). */
   cam?: number;

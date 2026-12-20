@@ -42,7 +42,7 @@ export class PlaceView {
 
   constructor(private el: HTMLElement, private place: Place, private title: string) {
     this.c = new PlaceClient(place.key, place.home, place.format0);
-    // A picked place (SPORTS, PLACES): names and props are kept for each field. The names of the field show until the user gives names.
+    // A picked place (SPORTS, PLACES): names and properties are kept for each field. The names of the field show until the user gives names.
     const store = place.store ?? place.key;
     this.names = new PlaceNames(`xtm.${store}.names`, place.who);
     this.props = new PlaceProps(`xtm.${store}.props`, place.props0 ?? (() => 'NONE'));
@@ -69,7 +69,7 @@ export class PlaceView {
       xy: (n) => [this.c.pos(n).x, this.c.pos(n).y],
       setXY: (n, x, y) => { const [cx, cy] = this.place.clamp(x, y); this.c.setPos(n, { x: cx, y: cy }); },
       depth: this.depth(),
-      // PICK: the height of the position (the mic and its tower off the floor).
+      // PICK: the height of the position (the microphone and its tower off the floor).
       z: (n) => this.c.pos(n).z ?? 0,
       setZ: (n, z) => this.c.setPos(n, { z: Math.max(-1, Math.min(1, z)) }),
       mix: this.c.s.master.out_flow, watch: (el) => this.c.watch(el), onChange: (cb) => this.c.onChange(cb),
@@ -121,7 +121,7 @@ export class PlaceView {
     openEditor({
       title: t.kind === 'SPK' ? `SPEAKER ${t.name} (OUTPUT)` : gearTitle(t),
       name: cur.name ?? '', dflt: t.name,
-      // The wearer of a turret or a headset has a headset mic. A panel, a speaker and the press feed have none.
+      // The wearer of a turret or a headset has a headset microphone. A panel, a speaker and the press feed have none.
       mic: t.kind === 'STN' || t.kind === 'HS' ? cur.mic ?? null : undefined, headset: t.kind === 'STN' || t.kind === 'HS',
       save: (v) => { own.set(id, { name: v.name || undefined, mic: v.mic ?? undefined }); this.c.stamp++; },
     });
@@ -137,7 +137,7 @@ export class PlaceView {
     const nm = t.closest<HTMLElement>('[data-vn-name]');
     if (nm) {
       const n = +nm.dataset.vnName!;
-      // The neighbours are one Ctrl+← / → away (or Ctrl+Enter, one number up).
+      // The neighbours are one Control+← / → away (or Control+Enter, one number up).
       const kb = (n: number): DotKeyboard => ({
         title: `POSITION ${n} NAME`, value: this.names.names[n] ?? '', max: 8, words: Object.values(this.names.names),
         done: (v) => { this.names.set(n, v); this.render(); placementPicked(); },
@@ -204,7 +204,7 @@ export class PlaceView {
     if (d) this.turn(knob, toT(k.k, k.now) + d);
   }
 
-  /** Draws one frame: the set, the lamp, the knobs and the VU. */
+  /** Draws one frame: the set, the lamp, the knobs and the VU (Volume Unit). */
   private paint(): void {
     this.set.draw();
     const fresh = this.c.stamp !== this.stamp || demoOn();

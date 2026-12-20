@@ -3,16 +3,16 @@
  * The hold that opens the circuit board of a module.
  *
  * Why: the user asked for it (user, 2026-12-17: "all modules need to have a click and hold on the model number to open up
- * the PCB of the device"; before, 2026-12-10: "Any and all modules should have a click and hold Module page"). The
+ * the PCB (Printed Circuit Board) of the device"; before, 2026-12-10: "Any and all modules should have a click and hold Module page"). The
  * standard is docs/MODULE-PCB.md.
  *
  * - Hold the model number (top right) for 0.6 s, by mouse or finger. A face with no model number holds its name at the
  *   foot (.wbs-mod-does).
- * - A console meter (VU, PPM, POD-22, the 5.1 strip) has no name: meter-spots.ts says where to hold it.
+ * - A console meter (VU (Volume Unit), PPM (Peak Programme Meter), POD-22, the 5.1 strip) has no name: meter-spots.ts says where to hold it.
  * - From the keyboard: Tab to the name, then Enter. The names become tab stops at the first Tab.
  * - #<view>/<look>/<model> opens the board of that module (#filters/mxl/m462.2: the second one).
  *
- * Why a separate file: this is all that loads at launch. The panel (module-board.ts), its CSS, the cards and the meters
+ * Why a separate file: this is all that loads at launch. The panel (module-board.ts), its CSS (Cascading Style Sheets), the cards and the meters
  * load on the first hold.
  * Used by: src/app.ts (initModulePage).
  */
@@ -21,7 +21,7 @@ import { showRackPage } from '../app/rack-ratio';
 import { board, findHeld, heldOf } from './board-parts';
 import { layMeterSpots, spotAt } from './meter-spots';
 
-/** The hold time in ms that opens the board. */
+/** The hold time in milliseconds that opens the board. */
 const HOLD_MS = 600;
 /** A module on a bucket. The modules of the ROUTER are the columns of one table: the head of a column is its module. */
 export const MODULE = '.wbs-mod:not(.rack-blank, .rack-gap, .ir-pcb), .dv-m498:not(.rack-blank), .dbfs-frame-graph, .wr-grid th:has(> .dv-m498-top), .mp-spot';
@@ -36,7 +36,7 @@ export function nameOf(mod: Element): HTMLElement | null {
   const top = mod.querySelector<HTMLElement>(TOP);
   return top?.textContent?.trim() ? top : footOf(mod);
 }
-/** Gives the model number of a module, '' for none. The top can be a link (RAVENNA on the SAP modules): then the name at the foot is held. */
+/** Gives the model number of a module, '' for none. The top can be a link (RAVENNA (RAVENNA audio-over-IP technology) on the SAP (Session Announcement Protocol) modules): then the name at the foot is held. */
 export const modelOf = (mod: Element): string => (mod.matches('.mp-spot') ? textOf(mod) : mod.querySelector(`${TOP}, :scope > .dv-m498-top > a:last-child`)?.textContent?.trim() ?? '');
 /** Gives the name at the foot of a module. */
 export const footOf = (mod: Element): HTMLElement | null => mod.querySelector<HTMLElement>(':scope > .wbs-mod-does, :scope > .dbfs-foot > span');

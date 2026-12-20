@@ -2,12 +2,12 @@
 /**
  * The client of a place (ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE, CONCERT HALL, OPEN FIELD; in the TAP:
  * PLACE.STAGE.WBSps.ca/rust/venues, /api/<place>). A place has sixteen positions, each one a receiver. Where a
- * position stands is its pan. How tall it stands is its level (−60 off … +10 dB). It has one M477 MASTER, 2.0 / 4.0 / 5.1.
+ * position stands is its pan. How tall it stands is its level (−60 off … +10 decibels). It has one M477 MASTER, 2.0 / 4.0 / 5.1.
  *
  * The client polls ten times each second while the place shows. A change shows at once and goes to the TAP. The next
  * poll gives the value of the TAP. Without the TAP, the place still shows (dim). Its positions still move, but only here.
  *
- * Why a separate file: this is the state and the API of a place; the faces and the set draw it. Used by: view.ts,
+ * Why a separate file: this is the state and the API (Application Programming Interface) of a place; the faces and the set draw it. Used by: view.ts,
  * set.ts, faces.ts, sport.ts and the faces of the PLACE repositories.
  */
 
@@ -27,14 +27,14 @@ export interface Pos { n: number; flow: string; label: string; x: number; y: num
 export type Format = '2.0' | '4.0' | '5.1';
 /** The M477 MASTER (RETURN) of a place, as the TAP gives it. */
 export interface Master { format: Format; master_db: number; channels: number; out_flow: string; out_label: string; out_dbfs: number[] }
-/** One PA zone, as the floor shows it (zones.rs in the TAP; its M495 in LOUDSPEAKERS). */
+/** One PA (Public Address) zone, as the floor shows it (zones.rs in the TAP; its M495 in LOUDSPEAKERS). */
 export interface ZoneDot { n: number; name: string; x: number; y: number; mute: boolean; talk: boolean; keyed?: boolean; out_dbfs: number[] }
 /** The state of a place, as GET /api/<place> gives it. */
 export interface PlaceState { positions: Pos[]; master: Master; error: string; zones?: ZoneDot[] }
 
 /** The number of positions of a place. */
 export const POSITIONS = 16;
-/** The range of a position level in dB. */
+/** The range of a position level in decibels. */
 export const LEVEL: [number, number] = [-60, 10];
 /** The formats, in the order of the FORMAT keys. */
 export const FORMATS: Format[] = ['2.0', '4.0', '5.1'];
@@ -139,12 +139,12 @@ export class PlaceProps {
 /** The names of the positions from the user, on yellow, eight letters (dot keyboard). This browser keeps them for each place, and the statebase shares them. */
 export class PlaceNames {
   readonly names: Record<string, string>;
-  /** `who`: the names of the marks of a picked field (SERVER, REF …). */
+  /** `who`: the names of the marks of a picked field (`SERVER`, `REF` …). */
   constructor(private storeKey: string, private who?: (n: number) => string) {
     this.names = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
     onState((k) => k === storeKey, () => refill(this.names, storeKey));
   }
-  /** Gives the name of a position: the name from the user, from the field, from the TAP, else POS n. */
+  /** Gives the name of a position: the name from the user, from the field, from the TAP, else POSITION n. */
   of(p: Pos): string { return (this.names[p.n] || this.who?.(p.n) || p.label || `POS ${p.n}`).toUpperCase().slice(0, 8); }
   /** Sets the name of position n and keeps it. An empty name removes it. */
   set(n: number, v: string): void {
@@ -153,9 +153,9 @@ export class PlaceNames {
   }
 }
 
-/** Gives the height 0 … 1 of a position for its level in dB. */
+/** Gives the height 0 … 1 of a position for its level in decibels. */
 export const tall = (db: number): number => Math.max(0, Math.min(1, (db - LEVEL[0]) / (LEVEL[1] - LEVEL[0])));
-/** Gives the level in dB for a height 0 … 1, in steps of 0.5 dB. */
+/** Gives the level in decibels for a height 0 … 1, in steps of 0.5 decibels. */
 export const dbOf = (t: number): number => Math.round((LEVEL[0] + Math.max(0, Math.min(1, t)) * (LEVEL[1] - LEVEL[0])) * 2) / 2;
-/** Gives a level as text: OFF, or +n.n dB. */
+/** Gives a level as text: OFF, or +n.n decibels. */
 export const fmtDb = (v: number): string => (v <= LEVEL[0] ? 'OFF' : `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`);

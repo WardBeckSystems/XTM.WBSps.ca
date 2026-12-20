@@ -46,7 +46,7 @@ const hash = (i: number, s: number): number => { const x = Math.sin(i * 127.1 + 
 /** Gives smooth noise 0 … 1. The same (t, seed) always gives the same value. */
 const noise = (t: number, s: number): number => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return hash(i, s) * (1 - u) + hash(i + 1, s) * u; };
 
-/** Gives the cheer, 0 … 1: approx. each 17 s, the room gets louder for approx. 3 s. */
+/** Gives the cheer, 0 … 1: approximately each 17 s, the room gets louder for approximately 3 s. */
 const cheer = (t: number): number => {
   const k = Math.floor(t / 17), at = k * 17 + 4 + hash(k, 9) * 8, d = t - at;
   return d < 0 || d > 3.5 ? 0 : Math.sin((d / 3.5) * Math.PI) ** 0.7;
@@ -72,7 +72,7 @@ export function demoDb(n: number, now = performance.now()): number {
   return Math.min(-2, db + 18 * cheer(t) * (0.6 + 0.4 * hash(n, 3)));
 }
 
-/** Gives the pretended level of channel ch of the mix, in dBFS. Why: the speakers and the RETURN VU show it while the DEMO runs. */
+/** Gives the pretended level of a channel of the mix, in dBFS. Why: the speakers and the RETURN VU (Volume Unit) show it while the DEMO runs. */
 export const demoOutDb = (ch: number, now = performance.now()): number => {
   const t = now / 1000;
   return Math.min(-3, -24 + 6 * noise(t * 1.3, ch + 200) + 14 * cheer(t) - (ch === 3 ? 10 : 0));

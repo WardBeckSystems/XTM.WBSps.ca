@@ -16,9 +16,9 @@
 
 /** What a place gives to the console. Why: FADERS reads and sets the names, levels and positions through it. */
 export interface PlaceLink {
-  /** The name of position n, eight letters (the name of the user, of the field, else POS n). */
+  /** The name of position n, eight letters (the name of the user, of the field, else POSITION n). */
   name(n: number): string;
-  /** The level of position n in dB (−60 off … +10), and its setter. */
+  /** The level of position n in decibels (−60 off … +10), and its setter. */
   level(n: number): number;
   setLevel(n: number, db: number): void;
   /** Position n on the floor: x −1 left … +1 right, y its depth (the range of the place), and its setter. */

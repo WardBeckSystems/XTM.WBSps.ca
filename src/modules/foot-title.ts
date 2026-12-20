@@ -14,22 +14,22 @@
 
 import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
 
-/** Escapes text for HTML. Why: the title text goes back into innerHTML. */
+/** Escapes text for HTML (HyperText Markup Language). Why: the title text goes back into innerHTML. */
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /**
- * The part of its room that a title leaves free, in px: half of it on each side, so 2 px more than the padding.
+ * The part of its room that a title leaves free, in pixels: half of it on each side, so 2 pixels more than the padding.
  *
  * Why: a title that filled its room stood hard against the foot screw (PARAMETRIC on the M462B).
  */
 const SPARE = 4;
 
 /**
- * Gives the width of the text of `p` and the room for it, in px of the layout, with their fractions. It only reads.
+ * Gives the width of the text of `p` and the room for it, in pixels of the layout, with their fractions. It only reads.
  *
  * Why: scrollWidth and clientWidth are whole numbers, and they count the padding. The browser cuts the text at the
- * padding. Thus a title up to 4 px too long seemed to fit, and lost its last letters (IS-04 DEVIC…). The rectangles
- * are in px of the screen, after the rack's zoom: `scale` brings them back.
+ * padding. Thus a title up to 4 pixels too long seemed to fit, and lost its last letters (IS-04 DEVIC…). The rectangles
+ * are in pixels of the screen, after the rack's zoom: `scale` brings them back.
  */
 function measure(p: HTMLElement): { need: number; room: number; font: number; air: number } {
   const cs = getComputedStyle(p), width = parseFloat(cs.width);
@@ -49,7 +49,7 @@ function measure(p: HTMLElement): { need: number; room: number; font: number; ai
  * Lays out each foot title under `roots` (none: the whole page). Call it after a layout, because it measures the titles.
  *
  * Why: a rack shows many titles. The function writes all, then reads all, then writes all. This gives one layout
- * for all titles of the rack, not one layout for each title (#67, a trace 2026-12-11: approx. 380 ms for each
+ * for all titles of the rack, not one layout for each title (#67, a trace 2026-12-11: approximately 380 milliseconds for each
  * change of view).
  */
 export function layoutFootTitles(...roots: ParentNode[]): void {
@@ -72,7 +72,7 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
   });
   // 2. Find the titles that are too long for one line.
   const over = els.map((el) => { const m = measure(el); return m.need > m.room; });
-  // 3. Split these titles. A " / " is the split point (COMP / LIMITER → COMP | LIMITER; the screw replaces the
+  // 3. Split these titles. A " / " is the split point (`COMP / LIMITER` → `COMP | LIMITER`; the screw replaces the
   //    slash). If there is no slash, split at the word nearest the middle. One long word stays in the right half.
   els.forEach((el, i) => {
     if (!over[i]) return;
@@ -97,7 +97,7 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
   //    unit wide; or one long word alone) first closes the space between its letters. Only if that is not enough it
   //    takes smaller letters until it fits, down to 70 %; nothing is cut short then. Read all, then write all (one
   //    layout). Why: the M401F and M417 titles were cut ("SUPPRESS…", "COMPENS…"), and the shared layout must not
-  //    change a title that fits. Why the space first: the letters stay 7 px high or more on a 1600 × 900 screen.
+  //    change a title that fits. Why the space first: the letters stay 7 pixels high or more on a 1600 × 900 screen.
   const parts = els.map((el, i) => (over[i] ? (el.classList.contains('does-split') ? Array.from(el.children) as HTMLElement[] : [el]) : []));
   const fit = parts.map((ps) => {
     const ms = ps.map(measure);
@@ -118,7 +118,7 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
  * size of the letters. It measures nothing, so it also works in a hidden rack. Returns false when a title is new.
  *
  * Why: rack-ratio.ts swapPiece puts the new module in the same place at the same size. Without this, each module that a
- * TAP answer drew again lost the half left of the screw (VARIABLE F…, ECHO CANC…, XTM #163).
+ * TAP answer drew again lost the half left of the screw (VARIABLE F…, ECHO CANC…, XTM (Ward-Beck XTM console) #163).
  */
 export function keepFootTitles(old: Element, nu: Element): boolean {
   const was = old.querySelectorAll<HTMLElement>('.wbs-mod-does'), now = Array.from(nu.querySelectorAll<HTMLElement>('.wbs-mod-does'));

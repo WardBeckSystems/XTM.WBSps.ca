@@ -16,14 +16,14 @@ import { measure, mutate } from '../app/frame-batch';
 /** The last fit of each piece: its text, size and style. Why: a piece that did not change is not measured again. */
 const fitKey = new WeakMap<HTMLElement, string>();
 /**
- * The fitted size for each `text|W|H|style`: the font size in px, or 0 for a piece that takes its height from its
- * text (nothing to fill). Max. CACHE_MAX entries, the oldest go first.
+ * The fitted size for each `text|W|H|style`: the font size in pixels, or 0 for a piece that takes its height from its
+ * text (nothing to fill). At most CACHE_MAX entries, the oldest go first.
  *
  * Why: the views draw their tapes again with innerHTML, so the same tape is a new element each time. Keyed by what
- * it says and the box it has, a drawn-again tape gets its size with no measure at all (XTM #84, step 1).
+ * it says and the box it has, a drawn-again tape gets its size with no measure at all (XTM (Ward-Beck XTM console) issue #84, step 1).
  */
 const sizeOf = new Map<string, number>();
-/** The max. number of sizes kept. */
+/** The largest number of sizes kept. */
 const CACHE_MAX = 2000;
 /** Keeps `size` for `key`, and drops the oldest when the cache is full. */
 const remember = (key: string, size: number) => {
@@ -35,15 +35,15 @@ const remember = (key: string, size: number) => {
 /** One piece being fitted: its text, the space it has, its measuring copy, and the search for the size. */
 interface Fit {
   el: HTMLElement; text: HTMLElement; key: string; W: number; H: number; lo: number; hi: number; m: HTMLElement; lh: number;
-  /** The height of the ink of one line, in em (the CSS property --mtape-ink), or 0 when the line box holds the ink. */
+  /** The height of the ink of one line, in em (the CSS (Cascading Style Sheets) property --mtape-ink), or 0 when the line box holds the ink. */
   ink: number;
 }
 
 /**
  * Gives the box, off the page, where the copies of the letters are measured: fixed, hidden, `contain: strict`.
  *
- * Why: a measure in it lays out only the copies, not the page (XTM #84, step 3). Before, each step of the search
- * laid out the whole document (approx. 50 ms on a full XTM, 12 steps a flush: 0.6 s tasks).
+ * Why: a measure in it lays out only the copies, not the page (XTM (Ward-Beck XTM console) issue #84, step 3). Before, each step of the search
+ * laid out the whole document (approximately 50 milliseconds on a full XTM, 12 steps a flush: 0.6 s tasks).
  */
 let box: HTMLElement | null = null;
 const measureBox = (): HTMLElement => {
@@ -72,8 +72,8 @@ const apply = (el: HTMLElement, text: HTMLElement, size: number) => {
  *
  * Why: the ResizeObserver gives the box after the browser's own layout, at no cost. Before, each flush read
  * getComputedStyle + clientWidth/Height of every queued piece; the first of these reads laid out the whole page when
- * another script had just changed it (XTM #84: `fitTapes` self approx. 0.8 s in a switch to #coms). The box is also
- * exact: clientWidth is rounded to a whole px, so a narrow tape (COMS "1 2 3", 35.1 px) was fitted to 35.6 px.
+ * another script had just changed it (XTM (Ward-Beck XTM console) issue #84: `fitTapes` self approximately 0.8 s in a switch to #coms). The box is also
+ * exact: clientWidth is rounded to a whole pixel, so a narrow tape (COMS "1 2 3", 35.1 pixels) was fitted to 35.6 pixels.
  */
 const boxOf = new WeakMap<HTMLElement, { W: number; H: number }>();
 /**
@@ -87,7 +87,7 @@ const boxOf = new WeakMap<HTMLElement, { W: number; H: number }>();
  * fitted piece. A new tape style can change the CSS: then all are tested again.
  */
 let ownHeight = new WeakMap<HTMLElement, boolean>();
-/** The max. time of the measure of one frame, in ms. Why: a long flush is a long task (XTM #84, step 4). */
+/** The at most time of the measure of one frame, in milliseconds. Why: a long flush is a long task (XTM (Ward-Beck XTM console) issue #84, step 4). */
 const FRAME_MS = 8;
 /** The number of pieces measured in lockstep before the time is examined again. */
 const CHUNK = 16;
@@ -221,7 +221,7 @@ export function initTapeFit(): void {
   const pending = new Set<HTMLElement>();
   /** True while a flush is queued. */
   let asked = false;
-  // Lazy off screen (XTM #84, step 2): only the tapes on screen (or near it) are fitted. A tape in a hidden view waits
+  // Lazy off screen (XTM (Ward-Beck XTM console) issue #84, step 2): only the tapes on screen (or near it) are fitted. A tape in a hidden view waits
   // until it shows.
   const shown = new WeakSet<HTMLElement>();
   const waiting = new WeakSet<HTMLElement>();

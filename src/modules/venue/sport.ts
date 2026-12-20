@@ -77,7 +77,7 @@ export function stands(d: Draw, s: Size, k0: number, k1: number, tiers: number, 
   for (let i = tiers; i >= 1; i--) d.poly(oval(s, k0 + ((k1 - k0) * i) / tiers, rise * i), i % 2 ? d.c.seat : d.c.edge);
 }
 
-/** The distance (m), the delay (ms) and the loss (dB) of a position: the same as delay_s and distance_gain in the TAP. */
+/** The distance (m), the delay (milliseconds) and the loss (decibels) of a position: the same as delay_s and distance_gain in the TAP. */
 const metres = (s: Size, x: number, y: number) => { const r = Math.hypot(x, y), k = r > 1 ? 1 / r : 1; return Math.hypot(x * k * s.real[0], y * k * s.real[1]); };
 export const lateMs = (s: Size, x: number, y: number) => (metres(s, x, y) / SOUND) * 1000;
 export const downDb = (s: Size, x: number, y: number) => (s.near ? 20 * Math.log10(Math.max(metres(s, x, y), s.near) / s.near) : 0);

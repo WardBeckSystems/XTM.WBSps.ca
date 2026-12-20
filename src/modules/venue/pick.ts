@@ -53,7 +53,7 @@ function lev(a: string, b: string): number {
  * Gives the field in the address, or null: #sports/Biathlon, or after a skin #sports/wbs-dark/Biathlon. Its key or its
  * name, in any case. A near miss (one or two wrong letters) also finds it.
  *
- * Why: the user asked for it (user, 2026-12-12: "https://ward-beck.ca/#sports/Biathelon should be the URL").
+ * Why: the user asked for it (user, 2026-12-12: "https://ward-beck.ca/#sports/Biathelon should be the `URL`").
  */
 export function fieldFromHash(view: string, cat: Catalogue): Field | null {
   let segs: string[];

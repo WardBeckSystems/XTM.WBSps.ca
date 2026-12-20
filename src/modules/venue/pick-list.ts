@@ -93,7 +93,7 @@ export function pickList(list: HTMLElement, view: string, cat: Listing, more: [H
     try { localStorage.setItem(pickKey(view), b.dataset.pick!); } catch { /* A private window. */ }
     window.dispatchEvent(new CustomEvent('xtm-pick', { detail: { view, field: b.dataset.pick } }));
     light();
-    // The rack opens (the click of the menu on the key of the view: Shift for the right-hand rack, Ctrl to pop it out).
+    // The rack opens (the click of the menu on the key of the view: Shift for the right-hand rack, Control to pop it out).
     base?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (e as MouseEvent).shiftKey, ctrlKey: (e as MouseEvent).ctrlKey, metaKey: (e as MouseEvent).metaKey }));
     b.closest('.fv-group')?.classList.remove('open');
   });

@@ -5,9 +5,9 @@
  *   M456   The place, eight units wide. The set (set.ts) fills the face, and its name is at the foot.
  *   M456B  POSITION: the picked position. Its yellow name, a red input selector, a red WHAT (what stands there,
  *          props.ts), BACK / NEXT, LEVEL, a signal lamp, ON.
- *   M477   RETURN: FORMAT 2.0 / 4.0 / 5.1, its VU, RETURN LEVEL. The mix of the place, wbs-<place>-mix: the return from
- *          the PA (user, 2026-12-10: "this really isnt a master level... its actually a return... from the pa system",
- *          "the console creates the master"). The ids and the API keys stay MASTER / mlv.
+ *   M477   RETURN: FORMAT 2.0 / 4.0 / 5.1, its VU (Volume Unit), RETURN LEVEL. The mix of the place, wbs-<place>-mix: the return from
+ *          the PA (Public Address) system (user, 2026-12-10: "this really isnt a master level... its actually a return... from the pa system",
+ *          "the console creates the master"). The ids and the API (Application Programming Interface) keys stay MASTER / mlv.
  *
  * Why a separate file: view.ts controls the rack; this file only draws the faces. Used by: view.ts, editor.ts and
  * the faces of PLACE.STAGE.
@@ -26,9 +26,9 @@ import { layersHtml, banksHtml } from './layers';
 import type { Place } from './set';
 import { PAN_LAW, PUSH_LAW, PICK_LAW, pushRot } from '../elma-knob';
 
-/** The width of one module panel in mm. */
+/** The width of one module panel in millimetres. */
 export const STRIP = 40.64;
-/** Escapes text for HTML. Why: names and flow labels go into the markup; editor.ts uses it too. */
+/** Escapes text for HTML (HyperText Markup Language). Why: names and flow labels go into the markup; editor.ts uses it too. */
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** Gives the LEVEL knob of a position. */
@@ -97,7 +97,7 @@ const masterPanel: Panel = {
   ],
 };
 
-/** Gives a red input selector: any MXL flow except the mix of a place. */
+/** Gives a red input selector: any MXL (Media eXchange Layer) flow except the mix of a place. */
 function pick(c: PlaceClient, n: number, cur: string, label: string): string {
   const { attr, opts } = flowOptions('venue', (f) => OWN_MIXES.test(f.id), cur);
   const lost = cur && !racks.flows.some((f) => f.id === cur) ? `<option value="${esc(cur)}" selected>${esc(label || cur)}</option>` : '';
@@ -113,7 +113,7 @@ export const setHtml = (pl: Place, title: string): string => `<section class="wb
 
 /**
  * Gives a red WHAT selector: what stands at the position, drawn on its mark.
- * Why: the list of PROPS is shared (lazy-options.ts, #38). A closed picker holds only its picked thing, not ~60 options.
+ * Why: the list of PROPERTIES is shared (lazy-options.ts, #38). A closed picker holds only its picked thing, not ~60 options.
  */
 const what = (props: PlaceProps, n: number): string => {
   const { attr, opts } = sharedOptions('vn-what', () => PROPS.map((p) => ({ value: p, html: `<option value="${p}">${p}</option>` })), 'props', props.of(n));

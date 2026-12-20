@@ -7,12 +7,12 @@
  * things like flipping, looping … handle any IS-07 and IS-12 parameter … midi receptions and midi creation for any
  * parameter").
  *
- * The view is one bay of WBS modules (user, 2026-12-12: "this needs to be in modules"):
+ * The view is one bay of WBS (Ward-Beck Systems) modules (user, 2026-12-12: "this needs to be in modules"):
  * - M5200 COMPUTER (user, 2026-12-12: "these LOGIC programs should be called M5200 computer and they should be a
  *   listing of dot matrix and the scroll wheel from the monitor should shuffle the list … pages of 5 at a time to
  *   select"): five red dot-matrix lines, the open program green, a green ring for ARMED, a yellow ring for SIMULATE.
  *   The wheel of the M475A turns the pages. Its LED ring shows where the page is in the list.
- * - CONTROL: NEW, NAME, GENERATE, DELETE; MODE OFF / SIMULATE / ARMED; PANIC; MIDI LEARN and OUT.
+ * - CONTROL: NEW, NAME, GENERATE, DELETE; MODE OFF / SIMULATE / ARMED; PANIC; MIDI (Musical Instrument Digital Interface) LEARN and OUT.
  * - BLOCKS: the Blockly canvas (Scratch look, its palette on the left), as wide as the bay permits.
  * - LOG: what fired, what was written, and what would have been written.
  *
@@ -41,7 +41,7 @@ import { knobDrag } from '../knob-drag';
 import { takeBlocks } from './to-canvas';
 import { FieldPanel } from './field-panel';
 
-/** Escapes text for HTML. */
+/** Escapes text for HTML (HyperText Markup Language). */
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** The number of log lines that show. */
 const LOG_ROWS = 60;
@@ -53,7 +53,7 @@ const DETENT = 36;
 const LEDS = 25;
 /** Gives the text of a dot-matrix screen: one line, upper case. */
 const dmText = (l: string) => l.replace(/\s+/g, ' ').trim().toUpperCase();
-/** Gives a program screen: a red and a green dot-matrix copy (CSS shows one of them), and the text for screen readers. */
+/** Gives a program screen: a red and a green dot-matrix copy (the CSS (Cascading Style Sheets) shows one of them), and the text for screen readers. */
 const screen = (t: string) => `<span class="dm-name" style="--dm-cols:${COLS}"><span class="dm-sr">${esc(t)}</span>${
   dotNameSvg(fitDots(dmText(t), COLS), COLS, 'red').replace('<svg ', '<svg class="dm-r" ')}${dotNameSvg(fitDots(dmText(t), COLS), COLS, 'green').replace('<svg ', '<svg class="dm-g" ')}</span>`;
 
@@ -169,7 +169,7 @@ export class LogicView {
   }
 
   /**
-   * Asks for an IS-12 device one time each second until its objects come, for max. 15 s. The controller of the TAP
+   * Asks for an IS-12 device one time each second until its objects come, for at most 15 s. The controller of the TAP
    * connects, reads the device, then keeps it open while LOGIC asks. The palette draws again when the objects come.
    */
   private openIs12(href: string, tries = 15): void {
@@ -321,7 +321,7 @@ export class LogicView {
       }
       this.paintWheel();
     }, { passive: false });
-    // The drag law (src/modules/knob-drag.ts): a detent for each 24 px up (clockwise: the next page) or down.
+    // The drag law (src/modules/knob-drag.ts): a detent for each 24 pixels up (clockwise: the next page) or down.
     w.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
       w.classList.add('is-turning');
@@ -364,7 +364,7 @@ export class LogicView {
 
   /** The timers of the blocks that glow. */
   private glowing = new Map<string, number>();
-  /** Makes a block glow for 350 ms when it fires. Why: the user sees what the program does. */
+  /** Makes a block glow for 350 milliseconds when it fires. Why: the user sees what the program does. */
   private glow(pid: string, bid: string): void {
     if (!this.ws || this.current?.id !== pid || !this.poll) return;
     const b = this.ws.getBlockById(bid) as Blockly.BlockSvg | null;

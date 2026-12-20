@@ -7,10 +7,10 @@
  * has display: none, so it does not intersect. The visibilitychange event tells when the browser tab hides. Work
  * starts when its element shows and stops when it hides.
  *
- *   onShown(el, fn)            Calls fn(true | false) as el comes and goes. Returns an unsubscribe.
- *   isShown(el)                The last state of el. It is false until the observer answers. The first call watches el.
- *   new ShownTimer(ms, fn)     An interval that runs while ONE OR MORE of its elements show. fn runs at once on show.
- *   new ShownFrames(fn)        A requestAnimationFrame loop, the same.
+ *   onShown(element, function)            Calls function(true | false) as element comes and goes. Returns an unsubscribe.
+ *   isShown(element)                The last state of element. It is false until the observer answers. The first call watches element.
+ *   new ShownTimer(milliseconds, function)     An interval that runs while ONE OR MORE of its elements show. function runs at once on show.
+ *   new ShownFrames(function)        A requestAnimationFrame loop, the same.
  *   shownEvery / shownFrames   The timer / frame loop of one element.
  *   putVar / putText / putAttr Writes that do nothing when the value is already there.
  *
@@ -71,8 +71,8 @@ const observer = (): IntersectionObserver => {
 };
 
 /**
- * Gives a redraw function for news that can wait. The redraw calls fn at once when el is on screen. If el is hidden,
- * fn runs one time when el shows again, however many redraws came.
+ * Gives a redraw function for news that can wait. The redraw calls function at once when element is on screen. If element is hidden,
+ * function runs one time when element shows again, however many redraws came.
  *
  * Why: before, each hidden rack drew again at each poll of the racks, and all of them drew when a view opened (#66).
  */
@@ -83,8 +83,8 @@ export function drawWhenShown(el: Element, fn: () => void): () => void {
 }
 
 /**
- * Calls fn(true) when el comes on screen (and the browser tab shows), and fn(false) when it goes.
- * Returns an unsubscribe. If el shows, the unsubscribe calls fn(false) first, so that counts of shown elements stay
+ * Calls function(true) when element comes on screen (and the browser tab shows), and function(false) when it goes.
+ * Returns an unsubscribe. If element shows, the unsubscribe calls function(false) first, so that counts of shown elements stay
  * correct.
  *
  * Why: this is the base of all lazy work. The timers and the frame loops use it.
@@ -116,7 +116,7 @@ export function onShown(el: Element, fn: Fn): () => void {
 /** A callback that does nothing. Why: isShown watches an element without a callback. */
 const idle = (): void => {};
 /**
- * Returns true when el is on screen now, as the observer last told. The first call starts to watch el. It returns
+ * Returns true when element is on screen now, as the observer last told. The first call starts to watch element. It returns
  * false until the observer answers, one frame later.
  *
  * Why: a frame loop can ask this for an element that stays. It does not read offsetParent, which causes a layout.
@@ -133,7 +133,7 @@ export const isShown = (el: Element | null | undefined): boolean => {
 abstract class WhileShown {
   private n = 0;
   private running = false;
-  /** Runs while el shows (and while each other watched element shows). Returns an unwatch. */
+  /** Runs while element shows (and while each other watched element shows). Returns an unwatch. */
   watch(el: Element): () => void {
     return onShown(el, (on) => { this.n += on ? 1 : -1; this.sync(); });
   }
@@ -149,21 +149,21 @@ abstract class WhileShown {
 }
 
 /**
- * Runs setInterval(fn, ms) while one or more watched elements show. fn runs at once when one comes on screen. A tick
+ * Runs setInterval(function, milliseconds) while one or more watched elements show. function runs at once when one comes on screen. A tick
  * when a click or a key waits for the page is skipped (#75: a poll in the frame of a click delays its paint); the
  * next tick comes `ms` later. Why: the polls of the racks and views.
  */
 export class ShownTimer extends WhileShown {
   private t = 0;
   constructor(private ms: number, private fn: () => void) { super(); }
-  /** One tick of the interval. Why: it runs fn only when no click or key waits (#75). */
+  /** One tick of the interval. Why: it runs function only when no click or key waits (#75). */
   private tick = (): void => { if (!inputPending()) this.fn(); };
   protected start(): void { this.fn(); this.t = window.setInterval(this.tick, this.ms); }
   protected stop(): void { window.clearInterval(this.t); this.t = 0; }
 }
 
 /**
- * The time in ms above which a frame is slow. The loop then writes one warning in the console, with the element.
+ * The time in milliseconds above which a frame is slow. The loop then writes one warning in the console, with the element.
  *
  * Why: a trace showed two frames of 1.5 s from a loop that it could not name (#70).
  */
@@ -174,7 +174,7 @@ export class ShownFrames extends WhileShown {
   private told = false;
   private el: Element | null = null;
   constructor(private fn: (now: number) => void) { super(); }
-  /** Watches el, and keeps the first element for the slow-frame warning. */
+  /** Watches element, and keeps the first element for the slow-frame warning. */
   watch(el: Element): () => void { this.el ??= el; return super.watch(el); }
   /** Runs one frame and measures it. */
   private frame = (now: number): void => {
@@ -192,13 +192,13 @@ export class ShownFrames extends WhileShown {
   protected stop(): void { cancelAnimationFrame(this.raf); this.raf = 0; }
 }
 
-/** Runs fn each `ms` while el shows, and at once when it comes. Returns a stop. Why: most racks poll with one element. */
+/** Runs function each `ms` while element shows, and at once when it comes. Returns a stop. Why: most racks poll with one element. */
 export const shownEvery = (el: Element, ms: number, fn: () => void): (() => void) => new ShownTimer(ms, fn).watch(el);
-/** Runs fn each frame while el shows. Returns a stop. Why: most meters animate with one element. */
+/** Runs function each frame while element shows. Returns a stop. Why: most meters animate with one element. */
 export const shownFrames = (el: Element, fn: (now: number) => void): (() => void) => new ShownFrames(fn).watch(el);
 
 /**
- * Sets a CSS custom property only when its value changes.
+ * Sets a CSS (Cascading Style Sheets) custom property only when its value changes.
  *
  * Why: the user asked for it (user, 2026-12-04: "Don't draw what we don't need to see over and over"). A frame loop
  * that writes the same value then causes no style or layout work.
@@ -209,7 +209,7 @@ export const putVar = (el: HTMLElement | SVGElement, name: string, v: string): v
  * text changes.
  *
  * Why: textContent = … inserts a node. An insertion starts each :has() above it, and the page calculates its styles
- * again each frame (30 % of the CPU).
+ * again each frame (30 % of the CPU (Central Processing Unit)).
  */
 export const putText = (el: Element, v: string): void => {
   const t = el.firstChild;

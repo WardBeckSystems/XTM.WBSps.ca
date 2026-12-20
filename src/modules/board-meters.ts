@@ -23,14 +23,14 @@ import { shownEvery } from './visible-loop';
 
 /** An archive document that is no key of module-lineage.json: a folder on GitHub, or a page. */
 export type ArchiveAt = { repo: string; path: string } | { page: string };
-/** The card of a module: its repo's module.json, joined in public/module-cards.json (docs/MODULE-PCB.md). */
+/** The card of a module: its repository's module.json, joined in public/module-cards.json (docs/MODULE-PCB.md). */
 export interface Card {
   model: string | null; name: string; foot?: string | string[]; does?: string; view?: string; repo?: string;
   archive?: string | ArchiveAt | null; from?: string | ArchiveAt | null;
   core?: { repo: string; path?: string; crate?: string } | null;
   engine?: { plugin: string; device?: string | string[] | null } | null;
   meter?: string;
-  /** in / out: the kind of signal; ins / outs: the names of its ports when it has more than one (drawn one end each). */
+  /** in / out: the kind of signal; inputs / outputs: the names of its ports when it has more than one (drawn one end each). */
   io?: { in?: 'audio' | 'data' | 'none'; out?: 'audio' | 'data' | 'none'; ins?: string[]; outs?: string[] };
   guide?: string[];
 }
@@ -55,7 +55,7 @@ const get = async <T>(path: string): Promise<T | null> => {
 /**
  * Gives the two levels (dBFS) that the page itself hears: its dBFS L and R while its frames carry a signal, else silence.
  * Why: the page's meters rest at -60 dBFS before the first frame (a flow that brings no samples); a board of a module that
- * lives only in the page (VU, PPM, POD-22, the scanalyzers) must say SILENT then, not a level (XTM #165).
+ * lives only in the page (VU (Volume Unit), PPM (Peak Programme Meter), POD-22, the scanalyzers) must say SILENT then, not a level (XTM (Ward-Beck XTM console) issue #165).
  */
 export const pageHeard = (l: { dbfs: readonly number[]; hasAudio: boolean }): [number, number] => (l.hasAudio ? [l.dbfs[0] ?? -120, l.dbfs[1] ?? -120] : [-120, -120]);
 /** Puts 2 before 10. */

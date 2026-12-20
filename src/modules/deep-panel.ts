@@ -3,14 +3,14 @@
  * What an insert module adds to its circuit board (module-board.ts).
  *
  * Why: the user asked for it (user, 2026-12-04: "PRESSING and HOLDING the MODEL NUMBER should open up the deep deep
- * settings of the eq filter and compressor and pre amp with gain and overdrive … an over the rack … the module goes
+ * settings of the equaliser filter and compressor and preamplifier with gain and overdrive … an over the rack … the module goes
  * to rack position 1, then the extended panel gets the rest of the screen").
  *
- *   IN / OUT   The preamp around each module, on its meter boards (user, 2026-12-06: "the gain should be on the VU
+ *   IN / OUT   The preamp around each module, on its meter boards (user, 2026-12-06: "the gain should be on the VU (Volume Unit)
  *              module", "two drives, input drive and output drive", "the drive and out on the output module").
  *              IN = GAIN and DRIVE IN (a soft clip), before the module. OUT = DRIVE OUT and OUTPUT, after the module
  *              (Ward-Beck-Plugin-Core inserts `Pre`; pre_gain_db, pre_drive, out_drive, out_db). The RECEIVER is on IN.
- *   the curve  A measurement, not a formula. The DSP of the module runs on a private copy (inserts.response /
+ *   the curve  A measurement, not a formula. The DSP (Digital Signal Processing) of the module runs on a private copy (inserts.response /
  *              .transfer). It shows the frequency response (FILTERS) or the in → out levels (DYNAMICS).
  *   SETTINGS   Each control of the module, with its exact value. The user can type the value.
  *
@@ -24,7 +24,7 @@ import type { Ctl, InsertFace, KnobCtl, PanelItem, Setting } from './insert-face
 import { DM_GREEN, DM_GREEN_OFF, DM_RED, DM_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 
-/** Escapes text for HTML. Why: names and values go into the markup. */
+/** Escapes text for HTML (HyperText Markup Language). Why: names and values go into the markup. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** Gives a year as the archive writes it: YYYY|n, n = YYYY - 1967. */
@@ -47,7 +47,7 @@ const OUT_CTLS: KnobCtl[] = [
  */
 const curveOf = (model: string): 'response' | 'transfer' | null => {
   const c = inserts.modules.find((x) => x.id === model)?.category;
-  if (c === 'DYNAMICS' || model === 'M467E' || model === 'M466R') return 'transfer'; // the expander, the RMS limiter
+  if (c === 'DYNAMICS' || model === 'M467E' || model === 'M466R') return 'transfer'; // the expander, the RMS (Root Mean Square) limiter
   return (c === 'FILTERS' && model !== 'M466S') || model === 'M418' || model === 'M401F' ? 'response' : null; // not the noise reduction; the crossover, the notches of the feedback suppressor
 };
 /** All knobs of the preamp. Why: the SETTINGS list leaves them out, and insert-rack.ts reads them. */
@@ -64,10 +64,10 @@ function controls(f: InsertFace): Map<string, { label: string; c?: Ctl; values?:
   return m;
 }
 
-/** Gives the name of a setting from its key, as the panels engrave it: lf_gain_db → LF GAIN dB, comp_rls_s → COMP RLS s. */
+/** Gives the name of a setting from its key, as the panels engrave it: `lf_gain_db` → `LF GAIN dB`, `comp_rls_s` → `COMP RLS s`. */
 const nameOf = (key: string) => key.split('_').map((w) => ({ hz: 'Hz', db: 'dB', q: 'Q', s: 's' }[w] ?? w.toUpperCase())).join(' ');
 
-/** Gives the shade of PCB green of a model: hue 125 … 165, a darker or lighter board. Why: each model has its own shade, always the same. */
+/** Gives the shade of PCB (Printed Circuit Board) green of a model: hue 125 … 165, a darker or lighter board. Why: each model has its own shade, always the same. */
 export function pcbOf(model: string): string {
   let h = 0;
   for (const c of model) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -170,7 +170,7 @@ function set(t: HTMLInputElement | HTMLSelectElement | HTMLButtonElement): void 
 }
 
 /**
- * The axes of the curve. Response: 20 Hz … 20 kHz across (log), ±24 dB up. Transfer: −60 … 0 dBFS, in across and
+ * The axes of the curve. Response: 20 Hertz … 20 kHz across (log), ±24 decibels up. Transfer: −60 … 0 dBFS, in across and
  * out up.
  */
 const FREQS = Array.from({ length: 160 }, (_, i) => 20 * 1000 ** (i / 159));

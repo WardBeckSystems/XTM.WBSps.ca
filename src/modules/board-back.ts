@@ -26,10 +26,10 @@ interface Console { name: string; kind: 'series' | 'console' | 'intercom'; year:
 /** The contents of module-lineage.json. */
 export interface Lineage { site: string; consoles: Console[]; modules: Record<string, Mod> }
 
-/** Escapes text for HTML. Why: the archive data goes into innerHTML. */
+/** Escapes text for HTML (HyperText Markup Language). Why: the archive data goes into innerHTML. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** The label of each kind of contact. The CSS gives each kind its colour on the finger. */
+/** The label of each kind of contact. The CSS (Cascading Style Sheets) gives each kind its colour on the finger. */
 const KIND: Record<string, string> = { in: 'IN', out: 'OUT', power: 'PWR', ground: 'GND', strap: 'STRAP', logic: 'LOGIC', lamp: 'LAMP', control: 'CTL', control_in: 'CTL', control_out: 'CTL', nc: '' };
 
 /** Gives the card edge: one gold finger for each contact, from top to bottom, with its signal next to it. */

@@ -13,7 +13,7 @@ import { sport, line, listener, smooth, stands, boxStands, type Size } from './s
 import type { Field, Paint, Shape, XZ } from './pick-field';
 import { textPic } from './glow-pics';
 
-/** The size of the drawing: each field fits a floor of approx. this many metres across. */
+/** The size of the drawing: each field fits a floor of approximately this many metres across. */
 const SPAN = 12;
 
 /** Gives the Place that the set draws for a field. Why: PickView makes the rack of a field with it. */
@@ -31,7 +31,7 @@ export function placeOf(key: 'sports' | 'places', f: Field): Place {
   pts.push([-f.half[0], -f.half[1]], [f.half[0], f.half[1]]);
   const x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
   const z0 = Math.min(...pts.map((p) => p[1])), z1 = Math.max(...pts.map((p) => p[1]));
-  // A floor much bigger than the field (a map around its mics) is limited to three times the field.
+  // A floor much bigger than the field (a map around its microphones) is limited to three times the field.
   const cap = (v: number, h: number) => Math.max(-3 * h, Math.min(3 * h, v));
   const S: Size = { A: f.half[0] * k, B: f.half[1] * k, ZC: 14 + Math.max(0, -cap(z0, f.half[1]) * k - 13), real: [f.half[0], f.half[1]], near: f.near || undefined };
   const W = (x: number, z: number, y = 0): V3 => [x * k, y * k, S.ZC + z * k];
@@ -65,7 +65,7 @@ function ribbon(pts: V3[], w: number): V3[] {
   return [...L, ...R.reverse()];
 }
 
-/** Gives a stadium shape (two straights, two bends) around (cx, cz): a is half the straight, r the radius, n the points of a bend. */
+/** Gives a stadium shape (two straights, two bends) around (centre x, cz): a is half the straight, r the radius, n the points of a bend. */
 function stadium(W: (x: number, z: number, y?: number) => V3, cx: number, cz: number, a: number, r: number, along: 'x' | 'z', n = 24): V3[] {
   const out: V3[] = [];
   for (const [ox, a0] of [[a, -Math.PI / 2], [-a, Math.PI / 2]] as const) {

@@ -2,7 +2,7 @@
 /**
  * The circuit board behind a module: one panel for every module (docs/MODULE-PCB.md, "The standard board").
  *
- *   IN        One bar for each input channel, the vane VU of the loudest one, the flow's name. GAIN, DRIVE and the
+ *   IN        One bar for each input channel, the vane VU (Volume Unit) of the loudest one, the flow's name. GAIN, DRIVE and the
  *             RECEIVER stay here where the module has them.
  *   GUIDE     The steps, from the module's card.
  *   CIRCUIT   The measured curve (or what the face shows there), and the signal path. BACK END turns it to the card edge.
@@ -13,12 +13,12 @@
  * The module goes to slot 1 of its bucket and stays live (rack-ratio.ts pinPiece); the boards lie over the other nine.
  * A wide module, a view that is not a bucket, and a small window get the same boards in the overlay.
  * The user's own words for the first of these boards (user, 2026-12-04): "the module goes to rack position 1, then the
- * extended panel gets the rest of the screen", "the compressor insides are like a PCB … each these will have a shade of
+ * extended panel gets the rest of the screen", "the compressor insides are like a PCB (Printed Circuit Board) … each these will have a shade of
  * green".
  *
  * To close: hold the name again, CLOSE or Escape. The focus goes back to the name.
  *
- * Why a separate file: it loads on the first hold (module-page.ts), with its CSS and the data.
+ * Why a separate file: it loads on the first hold (module-page.ts), with its CSS (Cascading Style Sheets) and the data.
  * Used by: module-page.ts.
  */
 import '../../css/components/module-board.css';
@@ -35,7 +35,7 @@ import { onShown, shownFrames } from './visible-loop';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
 import { mountPod22SacnOut } from '../../Meter-sACN/web';
 
-/** Escapes text for HTML. Why: names and values go into the markup. */
+/** Escapes text for HTML (HyperText Markup Language). Why: names and values go into the markup. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 /** A bucket smaller than this (its zoom) has no readable board: the overlay then. */
 const SMALL = 0.55;
@@ -175,7 +175,7 @@ function paramRow(p: Param, live: boolean): string {
   }
   return `<tr title="${esc(p.path)}"><th scope="row">${esc(name)}${range ? `<small>${esc(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
 }
-/** Gives what stands on a key for a setting: its name without its note ("ART (moving ASCII art)"), which goes to the title. */
+/** Gives what stands on a key for a setting: its name without its note (`ART (moving ASCII art)`), which goes to the title. */
 const keyName = (p: Param): string => (p.label.split('·').slice(1).join('·').trim() || p.label).replace(/ · /g, ' ').replace(/\s*\(.*\)$/, '');
 /** Gives the settings as rows. Keys beside each other in the list (SUB 1 … 8) share rows of four, their name on them, so a strip with thirty settings is not a page long. */
 function paramRows(ps: Param[], live: boolean): string {
@@ -387,8 +387,8 @@ export async function openBoard(mod: HTMLElement): Promise<void> {
   redraw();
   layout(o);
   extra?.wire?.(host);
-  // The POD-22 exports DMX: its OUTPUT is the Tap's sACN output (Meter-sACN; user, 2026-12-19: "this is where the
-  // POD 22 should export DMX", "via the SACN tap"). The POD-22 board only.
+  // The POD-22 exports DMX (Digital Multiplex lighting control): its OUTPUT is the Tap's sACN output (Meter-sACN; user, 2026-12-19: "this is where the
+  // `POD 22` should export DMX", "via the `SACN` tap"; sACN: Streaming Architecture for Control Networks). The POD-22 board only.
   if (/^POD-?22$/i.test(o.model)) o.stops.push(mountPod22SacnOut(host.querySelector<HTMLElement>('.pcb-out')!, host.querySelector<HTMLElement>('.pcb-circuit')));
 
   host.addEventListener('click', (e) => {

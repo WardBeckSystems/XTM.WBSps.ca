@@ -4,10 +4,10 @@
  * example names real lamps. All examples start OFF.
  *
  *   ON AIR       A channel ON in the console → my tally ON AIR (an IS-07 source that others can follow).
- *   <flow> LOST  The SIG of a flow is off for 2 s → my tally <flow> LOST + a line on the screen. SIG back → cleared.
- *   BLINK        Each 500 ms → flip my tally BLINK (the loop and the flip).
- *   COUNT IN     When started → repeat 4: flip PULSE, wait 250 ms.
- *   MIDI TALK    MIDI note 60 → flip my tally TALK → the LED of the note follows (MIDI in and MIDI out).
+ *   <flow> LOST  The `SIG` (signal) of a flow is off for 2 s → my tally <flow> LOST + a line on the screen. `SIG` back → cleared.
+ *   BLINK        Each 500 milliseconds → flip my tally BLINK (the loop and the flip).
+ *   COUNT IN     When started → repeat 4: flip PULSE, wait 250 milliseconds.
+ *   MIDI (Musical Instrument Digital Interface) TALK    MIDI note 60 → flip my tally TALK → the LED of the note follows (MIDI in and MIDI out).
  *   MIDI <group> Each tally of a group → a MIDI note out (note n = tally n of the group), on and off.
  *
  * Why a separate file: the examples are data for new users, not the editor. Used by: index.ts.
@@ -20,7 +20,7 @@ import type { Program } from './engine';
 let n = 0;
 /** Gives a new unique id. */
 const id = () => `g${Date.now().toString(36)}${(n++).toString(36)}`;
-/** A block or a part of the workspace JSON of Blockly. */
+/** A block or a part of the workspace JSON (JavaScript Object Notation) of Blockly. */
 type B = Record<string, any>;
 /** Gives a block with its fields, its plugged inputs and its next block. */
 const blk = (type: string, fields: B = {}, inputs: B = {}, next?: B): B => ({
@@ -39,7 +39,7 @@ const ws = (...tops: B[]) => ({ blocks: { languageVersion: 0, blocks: tops } });
 const ifElse = (cond: B, yes: B, no: B): B => ({ ...blk('controls_if', {}, { IF0: cond, DO0: yes, ELSE: no }), extraState: { hasElse: true } });
 const prog = (name: string, w: B): Program => ({ id: id(), name, mode: 'off', ws: w });
 
-/** Gives the channel-on keys to watch: the CH ON of the console (or any ON), as a pattern. Why: the ON AIR example needs a real path. */
+/** Gives the channel-on keys to watch: the CHANNEL ON of the console (or any ON), as a pattern. Why: the ON AIR example needs a real path. */
 function onAirPattern(): string {
   const paths = [...inventory.tallies.keys()];
   for (const want of [/^faders\/[^/]+\/CH ON$/, /^a566\/[^/]+\/CH ON$/, /\/CH ON$/, /\/ON$/]) {
@@ -85,7 +85,7 @@ export function examples(): Program[] {
   return out;
 }
 
-/** Gives a program that sends MIDI for each tally of a group: tally n (in path order, max. 128) → note n, 127 on / 0 off, channel 1. Why: index.ts offers it for each group. */
+/** Gives a program that sends MIDI for each tally of a group: tally n (in path order, at most 128) → note n, 127 on / 0 off, channel 1. Why: index.ts offers it for each group. */
 export function midiForGroup(group: string): Program {
   const paths = [...inventory.tallies.keys()].filter((p) => p.startsWith(`${group}/`)).sort().slice(0, 128);
   const tops = paths.map((p, i) => {

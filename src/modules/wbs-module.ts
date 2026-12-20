@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The WBS module contract: each XTM sub tab is a bay of modules, and nothing else.
+ * The WBS (Ward-Beck Systems) module contract: each XTM (Ward-Beck XTM console) sub tab is a bay of modules, and nothing else.
  *
  * This file is the typed reference renderer. The markup that it writes is the contract (docs/MODULE-CONTRACT.md).
  * A repository that cannot import this file (Generators, WebRouter) writes the same markup by hand. The look is in
@@ -52,7 +52,7 @@ export interface WbsModule {
   model: string;
   /** What the module does, at its foot. */
   does?: string;
-  /** The brand, left of the top screw. The theme sets the brand that shows (--mod-brand: WBS, MXL, none for McCurdy), whatever this says. */
+  /** The brand, left of the top screw. The theme sets the brand that shows (--mod-brand: WBS, MXL (Media eXchange Layer), none for McCurdy), whatever this says. */
   brand?: string;
   /** The markup of the meter. It is at the top, 10 % less wide than the module. */
   meter?: string;
@@ -63,14 +63,14 @@ export interface WbsModule {
   groups?: WbsGroup[];
   cls?: string;
   attrs?: Attrs;
-  /** The width of the module in px. The default is narrow (M451 / M475). */
+  /** The width of the module in pixels. The default is narrow (M451 / M475). */
   width?: number;
 }
 
 /** The narrow blank module between sections. Why: views put it between groups of modules. */
 export const SPACER = '<i class="wbs-spacer" aria-hidden="true"></i>';
 
-/** Escapes text for HTML. Why: labels and titles go into the markup; views import it too. */
+/** Escapes text for HTML (HyperText Markup Language). Why: labels and titles go into the markup; views import it too. */
 export const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 

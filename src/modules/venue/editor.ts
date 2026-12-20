@@ -5,13 +5,13 @@
  * Why: the user asked for it (user, 2026-12-12: "double clicking anything should bring up a channel editor that allows
  * renaming and microphone and thing choosing").
  *
- *   a position   Its NAME (8 letters, the yellow name on the M456B), its MIC (maker, model, pattern: the mic of the
+ *   a position   Its NAME (8 letters, the yellow name on the M456B), its MICROPHONE (maker, model, pattern: the microphone of the
  *                M470R, the same channel on the faders, Microphones.Like.audio) and WHAT stands there (props.ts).
  *   a turret     Its NAME (the talent) and the HEADSET of its announcer (the headsets of the catalogue first).
- *   a panel, a headset, a speaker   Its NAME, and for a headset its MIC.
+ *   a panel, a headset, a speaker   Its NAME, and for a headset its MICROPHONE.
  *
- * This browser keeps the names and mics of the intercom and the outputs for each place (GearStore). The positions
- * keep theirs where they always were (PlaceNames, PlaceProps, the mics of the faders).
+ * This browser keeps the names and microphones of the intercom and the outputs for each place (GearStore). The positions
+ * keep theirs where they always were (PlaceNames, PlaceProps, the microphones of the faders).
  *
  * Why a separate file: the set, the intercom gear and the view all open the same editor. Used by: view.ts, set.ts and
  * coms-gear.ts.
@@ -21,7 +21,7 @@ import { loadMics, micCatalogue, chosenOf, setMic, patName, type Chosen } from '
 import { PROPS, type Prop } from './props';
 import { esc } from './faces';
 
-/** The own values of an item of gear (a turret, a panel, a headset, a speaker): the name from the user and its mic. */
+/** The own values of an item of gear (a turret, a panel, a headset, a speaker): the name from the user and its microphone. */
 export interface GearOwn { name?: string; mic?: Chosen }
 
 /** The own values of the gear of one place, kept in this browser. Why: the intercom and the outputs have no store in the TAP. */
@@ -45,7 +45,7 @@ export interface EditTarget {
   name: string;
   /** The name when the user gives none. */
   dflt: string;
-  /** The mic to choose. Undefined: the item has no mic (a speaker or a panel). Null: no mic is chosen. */
+  /** The microphone to choose. Undefined: the item has no microphone (a speaker or a panel). Null: no microphone is chosen. */
   mic: Chosen | null | undefined;
   /** Puts the headsets first in the MAKER / MODEL lists. */
   headset?: boolean;
@@ -118,7 +118,7 @@ export function openEditor(t: EditTarget): void {
   if (hasMic) loadMics(() => { if (open === el) { const n = keepName(); draw(); el.querySelector<HTMLInputElement>('[data-ed="name"]')!.value = n; } });
 }
 
-/** Gives the mic of the fader channel of a position. Why: the editor of a position shows the same mic as the faders. */
+/** Gives the microphone of the fader channel of a position. Why: the editor of a position shows the same microphone as the faders. */
 export const chosenMic = chosenOf;
-/** Sets the mic of the fader channel of a position. */
+/** Sets the microphone of the fader channel of a position. */
 export const saveMic = setMic;

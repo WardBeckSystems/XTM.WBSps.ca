@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The columns of the placement map as floating VU meters.
+ * The columns of the placement map as floating VU (Volume Unit) meters.
  *
  * Why: the user asked for it (user, 2026-12-09: "I would like the pillers to be a set of floating vu meters that light
  * up using the lini ams81 vu meter also", "I would like the towers to light up").
@@ -16,7 +16,7 @@
 import { segColor } from '../../../POD22.WBSps.ca/web/pod22/colors';
 import { glowPic, reach, surface, frozen, drop, type Ctx } from './glow-pics';
 
-/** The sixteen segments of the AMS-81, bottom first: [label, lit from (VU dB, 0 VU = −18 dBFS), POD-22 segment p (its colour)]. */
+/** The sixteen segments of the AMS-81, bottom first: [label, lit from (VU decibels, 0 VU = −18 dBFS), POD-22 segment p (its colour)]. */
 const SEGS: [string, number, number][] = [
   ['-36', -36, 1], ['-28', -28, 3], ['-20', -20, 7], ['-12', -12, 13], ['-10', -10, 15], ['-8', -8, 17], ['-6', -6, 19],
   ['-4', -4, 21], ['-2', -2, 23], ['0', 0, 25], ['+2', 2, 27], ['+4', 4, 29], ['+6', 6, 31], ['+8', 8, 33], ['+12', 12, 37], ['PK', 14.5, 40],
@@ -33,7 +33,7 @@ interface Ballistic { v: number; t: number; pk: number; pkT: number }
 /** The ballistic state of each meter, by key. */
 const ballistics = new Map<string, Ballistic>();
 
-/** Gives the level of a meter in VU dB: it rises and falls as a VU (300 ms), and the peak stays 1.5 s. Why: each column and speaker uses it each frame. */
+/** Gives the level of a meter in VU decibels: it rises and falls as a VU (300 milliseconds), and the peak stays 1.5 s. Why: each column and speaker uses it each frame. */
 export function vuOf(key: string, dbfs: number): { vu: number; pk: number } {
   const now = performance.now(), want = Math.max(-60, dbfs + VU_REF);
   const o = ballistics.get(key) ?? { v: -60, t: now, pk: -60, pkT: now };
@@ -48,7 +48,7 @@ export interface ColumnAt {
   g: CanvasRenderingContext2D; dpr: number;
   /** Its foot and its top on the screen, its radius across and the depth of the rings. */
   bx: number; by: number; tx: number; ty: number; rx: number; ry: number;
-  /** The VU dB now and the held peak (vuOf). −60: nothing. */
+  /** The VU decibels now and the held peak (vuOf). −60: nothing. */
   vu: number; pk: number;
   /** The rim of an unlit ring (the off colour of the theme), and the colour of the top (picked, live, legend). */
   off: string; cap: string;
@@ -85,7 +85,7 @@ function ringPics(a: ColumnAt, mask: number): { pic: CanvasImageSource; x: numbe
     // A little narrower up the column, so it looks like a stack of rings.
     const r = rx * (1 - 0.18 * f0), e = ry * (1 - 0.18 * f0);
     // Each ring is a picture (glow-pics.ts, #115): made one time for its shape, its colour and lit or not, and copied
-    // in each frame. A lit ring holds its glow (the old shadowBlur of 14 px), its colour and its shading; an unlit ring
+    // in each frame. A lit ring holds its glow (the old shadowBlur of 14 pixels), its colour and its shading; an unlit ring
     // its faint fill and its rim. Its shape is kept to half a pixel, and the picture sits on a whole pixel.
     const h2 = (v: number) => Math.round(v * 2) / 2;
     const ax = Math.floor(x0), ay = Math.floor(y0), fx = h2(x0 - ax), fy = h2(y0 - ay);
@@ -136,7 +136,7 @@ export function litMask(vu: number, pk: number): number {
 interface ColumnPic { cv: CanvasImageSource; x: number; y: number }
 /** The column pictures by key (shape, place, lit rings, colours), the last used last. */
 const columns = new Map<string, ColumnPic>();
-/** The most column pictures kept (about 20 kB each). Why: 16 columns × the lit patterns a DEMO shows most often. */
+/** The most column pictures kept (about 20 kilobytes each). Why: 16 columns × the lit patterns a DEMO shows most often. */
 const MAX_COLUMNS = 600;
 
 /**
@@ -144,7 +144,7 @@ const MAX_COLUMNS = 600;
  * (or the peak) reaches it. The top is a cap to lift it by.
  *
  * Why: the set of each place draws its positions with it. The sixteen rings are one picture for each pattern of lit
- * rings at one place (XTM.WBSps.ca#115, GPU audit 3.8): a frame copies 16 pictures for 16 columns, not 256 rings, and a
+ * rings at one place (XTM.WBSps.ca#115, GPU (Graphics Processing Unit) audit 3.8): a frame copies 16 pictures for 16 columns, not 256 rings, and a
  * column is made again only when its lit rings, its place or its colours change.
  */
 export function drawColumn(a: ColumnAt): void {

@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The response curve of an equaliser: the bands' analogue prototypes summed in dB (the same formulas as
- * Variable-Filter.WBSps.ca rust/src/rbj.rs `analogue_db`; the DSP is held to them within 0.3 dB), drawn as an SVG.
+ * The response curve of an equaliser: the bands' analogue prototypes summed in decibels (the same formulas as
+ * Variable-Filter.WBSps.ca rust/src/rbj.rs `analogue_db`; the DSP (Digital Signal Processing) is held to them within 0.3 decibels), drawn as an SVG (Scalable Vector Graphics).
  *
  * Why: a 32-band setting is read from its curve, not from 32 sets of numbers (less is more: the art over readouts).
  * Why in the shell: two modules draw it (M462P, M402G), and a module repository may not import another
@@ -9,13 +9,13 @@
  * Used by: Parametric-EQ.WBSps.ca web/M462P.ts, Graphic-EQ.WBSps.ca web/M402G.ts.
  */
 
-/** One band as the curve needs it: shape (bell, ls, hs, notch, flat), frequency, Q, gain. */
+/** One band as the curve needs it: shape (`bell`, `ls`, `hs`, `notch`, `flat`), frequency, Q, gain. */
 export interface CurveBand { on?: boolean; shape?: string; hz?: number; q?: number; gain_db?: number }
 
 /** Gives |c2 (jw)² + c1 jw + c0|². Why: every prototype is a ratio of two of them. */
 const m2 = (w: number, c2: number, c1: number, c0: number) => (c0 - c2 * w * w) ** 2 + (c1 * w) ** 2;
 
-/** Gives one section's analogue magnitude in dB at w = f / f0. Why: the prototypes of rbj.rs. */
+/** Gives one section's analogue magnitude in decibels at w = f / f0. Why: the prototypes of rbj.rs. */
 export function sectionDb(shape: string, w: number, q: number, g: number): number {
   const a = 10 ** (g / 40);
   let r: number;
@@ -28,7 +28,7 @@ export function sectionDb(shape: string, w: number, q: number, g: number): numbe
   return 10 * Math.log10(Math.max(r, 1e-30));
 }
 
-/** Gives a band's analogue magnitude in dB at `f` Hz (a flat-top: two high shelves at its edges). Why: the curve. */
+/** Gives a band's analogue magnitude in decibels at `f` Hertz (a flat-top: two high shelves at its edges). Why: the curve. */
 export function bandDb(b: CurveBand, f: number): number {
   if (b.on === false) return 0;
   const hz = b.hz ?? 1000, q = b.q ?? 1.41, g = b.gain_db ?? 0, shape = b.shape ?? 'bell';
@@ -41,7 +41,7 @@ export function bandDb(b: CurveBand, f: number): number {
 }
 
 /**
- * Draws the summed response of `bands` from 20 Hz to 20 kHz, ±`range` dB, with the 0 dB line, the decade lines and a
+ * Draws the summed response of `bands` from 20 Hertz to 20 kHz, ±`range` decibels, with the 0 decibels line, the decade lines and a
  * marker on band `sel` (1-based; 0: none). Why: the M462P's and the M402G's screen.
  */
 export function curveSvg(bands: CurveBand[], range: number, sel = 0, cls = ''): string {

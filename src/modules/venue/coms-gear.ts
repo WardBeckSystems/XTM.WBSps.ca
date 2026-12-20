@@ -1,29 +1,29 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The intercom in the place: the eight M7886 announcer turrets (STN n) and the eight M7880 line panels (PNL n) of the
+ * The intercom in the place: the eight M7886 announcer turrets (STATION n) and the eight M7880 line panels (PANEL n) of the
  * INTERCOM tab (COMS.WBSps.ca), drawn on the floor as small desk boxes.
  *
  * Why: the user asked for it (user, 2026-12-12: "i would like to see the intercom panels and turrets in the
  * visualizer").
  *
  *   a turret   On the mark of its talent when the placement gives one (Placements.WBSps.ca, the box "M7886 n" of a
- *              patch row), else at the production desk. Its lamp is its M755 tally: red while its mic is on, yellow
+ *              patch row), else at the production desk. Its lamp is its M755 tally: red while its microphone is on, yellow
  *              while it talks back, green while off. The box glows while its mix has sound.
- *   a panel    At the production desk, next to the other turrets. Its lamp is green while its own voice (PNL n on the
+ *   a panel    At the production desk, next to the other turrets. Its lamp is green while its own voice (PANEL n on the
  *              matrix) is there.
  *
  * The production desk is a row across the near edge of the place (the side of the camera). The intercom polls
  * /api/coms only while the set is on screen (coms.watch).
  *
  * At each sport (user, 2026-12-12: "at all sports one on the near side 1 on the far side, one in the home one in the
- * away team and then referee box as well"), M7880 1-5 stand at NEAR SIDE, FAR SIDE, HOME bench, AWAY bench and REF
+ * away team and then referee box as well"), M7880 1-5 stand at NEAR SIDE, FAR SIDE, HOME bench, AWAY bench and REFERENCE
  * BOX. At the Olympic fields ("headsets placed all over with panels all over"), M7880 6-8 stand at the far corners and
- * the far end, and eight headsets (beltpacks, HS 1-8) stand around the field of play.
+ * the far end, and eight headsets (beltpacks, HEADSET 1-8) stand around the field of play.
  *
  * Each announcer turret has its headset on it ("the announcers should always have a headset with them").
  *
  * The PRESS FEED (user, 2026-12-12: "every places should have the ability to have a press feed", "this is a default
- * output all the time", "all venues have one... where it is is another story"): the mult box of the mix of the place.
+ * output all the time", "all venues have one... where it is is another story"): the multiplier box of the mix of the place.
  * It is an output, drawn with the OUTPUTS at the near corner of each place. The sound of the mix lights it.
  *
  * Each item shows under the key of its layer (layers.ts). The channel editor (editor.ts) names it or gives it a headset.
@@ -43,7 +43,7 @@ import type { GearStore } from './editor';
 
 /** The level in dBFS above which a box glows. */
 const LIVE_DB = -50;
-/** The colours of the M755: RED while the mic is on (on air), yellow while it talks back, green when off (user, 2026-12-12). */
+/** The colours of the M755: RED while the microphone is on (on air), yellow while it talks back, green when off (user, 2026-12-12). */
 const TALLY = { mic: '#ef4444', talkback: '#facc15', off: '#22c55e' };
 
 /** The kinds of gear: turret, panel, headset, press feed. */
@@ -65,7 +65,7 @@ const OLYMPIC_PANELS: [number, number, string][] = [[-0.7, 0.7, 'FAR L'], [0.7, 
 
 /**
  * The names that the INTERCOM gives its turrets and panels (COMS.WBSps.ca: typed on their screens, `xtm.coms.names`,
- * STN<n> / PNL<n>). They are read again max. one time each second.
+ * STATION<n> / PANEL<n>). They are read again at most one time each second.
  */
 let comsNames: Record<string, string> = {}, namesAt = 0;
 const comsName = (k: string): string => {
@@ -158,7 +158,7 @@ export function headsetIcon(g: CanvasRenderingContext2D, x: number, y: number, s
  * Draws a box of gear (props.ts box) with a glow of `blur` pixels in `glow`, as the old shadowBlur did: the box and its
  * shadow from a picture (glow-pics.ts), made one time for its shape on the screen, then its edges again where they are.
  *
- * Why: GPU audit 3.8 (#115): a shadowBlur ran a blur for each lit box in each frame.
+ * Why: GPU (Graphics Processing Unit) audit 3.8 (#115): a shadowBlur ran a blur for each lit box in each frame.
  */
 function glowGearBox(d: Draw, X: number, Z: number, w: number, dz: number, y0: number, h: number, top: string, side: string, edge: string, blur: number, glow: string): void {
   const b = Math.round(blur);
@@ -222,10 +222,10 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, sa
       lamp = on && lv > LIVE_DB ? TALLY.mic : c.off;
       glow = on && lv > LIVE_DB ? Math.min(1, (lv - LIVE_DB) / 50) : 0;
     }
-    // The turret slopes toward its talent (a low box, a taller back). The panel is upright. The mult box is wide and low.
+    // The turret slopes toward its talent (a low box, a taller back). The panel is upright. The multiplier box is wide and low.
     const bw = o.kind === 'PRESS' ? w * 2 : w, h = o.kind === 'STN' ? w * 0.35 : o.kind === 'PRESS' ? w * 0.5 : w * 0.8;
     glowGearBox(d, o.X, o.Z, bw, dz, y0, h, '#24272b', c.spk, glow > 0 ? c.live : c.off, glow * 16 * dpr, c.live);
-    // The lamp on its front (on the mult box: a row of its outputs), and the name above.
+    // The lamp on its front (on the multiplier box: a row of its outputs), and the name above.
     const [lx, ly] = d.P([o.X, y0 + h * 0.6, o.Z - dz / 2]), m = d.ppm([o.X, y0 + h, o.Z]);
     const jacks = o.kind === 'PRESS' ? [-0.6, -0.3, 0, 0.3, 0.6].map((k) => d.P([o.X + k * bw * 0.5, y0 + h * 0.5, o.Z - dz / 2])) : [[lx, ly] as [number, number]];
     for (const [jx, jy] of jacks) {

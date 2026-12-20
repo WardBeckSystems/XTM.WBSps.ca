@@ -11,7 +11,7 @@
 
 import { definitions } from './defs';
 
-/** A block or a part of the workspace JSON of Blockly. */
+/** A block or a part of the workspace JSON (JavaScript Object Notation) of Blockly. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type B = Record<string, any>;
 

@@ -5,7 +5,7 @@
  * PLACE.STADIUM.WBSps.ca, PLACE.STUDIO.WBSps.ca …) gives its geometry and draws its own floor. This file draws the
  * speakers and the columns, and handles the pointer.
  *
- *   a position   A column on its mark: flat = OFF, the top = +10 dB. Green while it plays (if it glows it goes), the
+ *   a position   A column on its mark: flat = OFF, the top = +10 decibels. Green while it plays (if it glows it goes), the
  *                legend colour of the theme while it has a source and is quiet, a ring on the floor while it has no
  *                source, grey while it is off. The picked position has a yellow ring (the POSITION module next to the
  *                set shows it).
@@ -48,7 +48,7 @@ function inkOn(g: CanvasRenderingContext2D, d: string, cx: number, cy: number, r
   try { path = new Path2D(d); } catch { return; }
   g.save();
   g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.clip();
-  // The strip across the ring: 100 wide over the width of the ring, 30 tall over its depth (min. a third of the width).
+  // The strip across the ring: 100 wide over the width of the ring, 30 tall over its depth (at least a third of the width).
   const sy = Math.max(ry, rx / 3) * 2 / 30;
   g.translate(cx - rx, cy - 15 * sy);
   g.scale(rx * 2 / 100, sy);
@@ -74,7 +74,7 @@ export interface Draw {
   ppm: (at: number | V3) => number;
   /** Fills (and strokes) a polygon of world points. */
   poly: (pts: V3[], fill: string | CanvasGradient, stroke?: string) => void;
-  /** Gives a CSS font of this pixel size. */
+  /** Gives a CSS (Cascading Style Sheets) font of this pixel size. */
   font: (px: number, weight?: number) => string;
   dpr: number;
   c: Colours;
@@ -87,14 +87,14 @@ export interface Place {
   key: 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield'
     | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places';
   name: string;
-  /** Where its names and props are kept (a picked place: for each field, sports.<field>). Else the key. */
+  /** Where its names and properties are kept (a picked place: for each field, sports.<field>). Else the key. */
   store?: string;
-  /** The name of a mark until the user names it (the names of a picked field: SERVER, REF …; n from 1). */
+  /** The name of a mark until the user names it (the names of a picked field: SERVER, REFERENCE …; n from 1). */
   who?: (n: number) => string;
   /** The camera at rest: its height, and its distance in front of Z = 0 (it looks at the middle of `fit`). */
   camY: number;
   z0: number;
-  /** The height of the tallest column (+10 dB) and the radius of a column, in metres. */
+  /** The height of the tallest column (+10 decibels) and the radius of a column, in metres. */
   hmax: number;
   r: number;
   /** The points that must show (fitted to the screen). */
@@ -163,13 +163,13 @@ export class PlaceSet {
 
   /**
    * The size of the canvas from its last ResizeObserver call, and its colours as last read (for each theme). Nothing is
-   * read from the page in a frame (XTM#70: a clientWidth and getComputedStyle in each frame caused a style recalc in each frame).
+   * read from the page in a frame (XTM (Ward-Beck XTM console) issue #70: a clientWidth and getComputedStyle in each frame caused a style recalc in each frame).
    */
   private size: [number, number] = [0, 0];
   private colours: { sig: string; c: Colours } | null = null;
   /**
    * The floor as last drawn, and its key (XTM#97). Why: the floor (grass, field, rings, trees, the listener, FRONT) is
-   * the same in each frame until the size, the dpr, the theme, the camera or the place changes, and it took more time
+   * the same in each frame until the size, the device pixel ratio, the theme, the camera or the place changes, and it took more time
    * than all else on the set. Each frame copies it, then draws the speakers, the zones and the columns over it.
    */
   private floor: { key: string; draw: Place['drawFloor']; cv: HTMLCanvasElement; texts: TextBox[] } | null = null;
@@ -257,7 +257,7 @@ export class PlaceSet {
     const cs = getComputedStyle(this.cv);
     const col = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
     return {
-      screen: col('--stage-screen', 'transparent'), /* no black: the plate shows through (user, 2026-12-17: "no black BG") */ floor: col('--stage-floor', '#3b2a1d'), board: col('--stage-board', 'rgba(0,0,0,0.35)'),
+      screen: col('--stage-screen', 'transparent'), /* no black: the plate shows through (user, 2026-12-17: "no black `BG`") */ floor: col('--stage-floor', '#3b2a1d'), board: col('--stage-board', 'rgba(0,0,0,0.35)'),
       edge: col('--stage-edge', '#1b130c'), drop: col('--stage-drop', '#20120f'), ink: col('--stage-ink', col('--wbs-ink', 'rgba(236,230,214,0.9)')), // the theme's ink ("themed")
       legend: col('--wbs-legend', '#ea580c'), live: col('--stage-live', '#22c55e'), pick: col('--stage-pick', '#facc15'),
       off: col('--stage-off', '#6b7280'), spk: col('--stage-speaker', '#16181b'), field: col('--venue-field', '#1f5130'),
@@ -328,7 +328,7 @@ export class PlaceSet {
       this.spkHits.push({ name, x: px, y: py, r: Math.max(bw, bh) * 0.7 });
     }
 
-    // The zones of the PA where they are (user, 2026-12-10: "these should be reflected here"): a loudspeaker on a pole
+    // The zones of the PA (Public Address) where they are (user, 2026-12-10: "these should be reflected here"): a loudspeaker on a pole
     // with its name below it, lit by its output. Muted: red. Talkback: yellow (their M495s: LOUDSPEAKERS).
     const zs = (shows('out') ? this.c.s.zones ?? [] : []).map((z) => ({ z, w: this.place.toWorld(z.x, z.y) }))
       .sort((a, b) => this.cam([b.w[0], 0, b.w[1]])[2] - this.cam([a.w[0], 0, a.w[1]])[2]);
@@ -354,8 +354,8 @@ export class PlaceSet {
     this.hits = [];
     const labels: Label[] = [];
     for (const { p, w: [X, Z] } of order) {
-      // PICK lifts the mic and its tower off the floor (or lowers them), with a dashed plumb line down to the mark
-      // (user, 2026-12-09: "PULL is not pulling the mic away from the floor or the tower of sound").
+      // PICK lifts the microphone and its tower off the floor (or lowers them), with a dashed plumb line down to the mark
+      // (user, 2026-12-09: "PULL is not pulling the `mic` away from the floor or the tower of sound").
       const yf = this.place.ground?.(X, Z) ?? 0, y0 = yf + (p.z ?? 0) * HMAX * 0.5;
       // What stands there (WYSIWYG): in front of its column. The column is then a slim beam through it.
       const what = this.props.of(p.n), slim = what === 'NONE' ? 1 : 0.45;
@@ -421,9 +421,9 @@ export class PlaceSet {
   /** The fader poll is on (the first time a bank needs the console's channels). */
   private watching = false;
   /**
-   * Gives what the set shows of the shown bank (layers.ts): bank 1-24 the place's positions and CH 17-24, each other
+   * Gives what the set shows of the shown bank (layers.ts): bank 1-24 the place's positions and CHANNEL 17-24, each other
    * bank its console channels. A console channel shows while it has a source, at its spot in the place's patch list,
-   * else in rows across the floor; it stands as tall as its fader (0 dB as tall as a position at 0 dB).
+   * else in rows across the floor; it stands as tall as its fader (0 decibels as tall as a position at 0 decibels).
    */
   private banked(): Pos[] {
     const b = bankOf(), [a, z] = bankRange(b);

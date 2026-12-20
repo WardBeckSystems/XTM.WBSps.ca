@@ -5,14 +5,14 @@
  *
  * Why: the user asked for it (user, 2026-12-06: "gathering can be anything pupit", "three podium", "drum set",
  * "guitar", "WYSIWYG").
- * Why a separate file: the list and the drawings of the props are one kit. Used by: set.ts, client.ts, faces.ts,
+ * Why a separate file: the list and the drawings of the properties are one kit. Used by: set.ts, client.ts, faces.ts,
  * editor.ts, coms-gear.ts, view.ts, PLACE.CONCERTHALL and PLACE.STUDIOAUDIENCE.
  */
 
 import type { Draw, V3 } from './set';
 import { headsetIcon } from './coms-gear';
 
-/** All props, in the order of the WHAT list. */
+/** All properties, in the order of the WHAT list. */
 export const PROPS = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUITAR', 'BASS', 'KEYS', 'CHAIR', 'STAND', 'TIMPANI',
   // The backline (user, 2026-12-09: "i would like to be able to place" backline, instruments, stage monitoring).
   'COMBO', 'STACK', 'MODELER', 'BASS CAB', 'KEYS AMP', 'LESLIE', 'PEDALS',
@@ -27,10 +27,10 @@ export const PROPS = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUIT
   'WEDGE', 'IEM', 'SIDEFILL', 'DRUMFILL', 'DI BOX', 'STAGEBOX', 'WIRELESS',
   // A talent that talks wears one (user, 2026-12-12: "the annoucers should always have a headset with them").
   'HEADSET'] as const;
-/** One prop. */
+/** One property. */
 export type Prop = (typeof PROPS)[number];
 
-/** Draws a box at (X, Z) on y0: the sides that the camera sees, then the top. Why: most props and the intercom gear are boxes. */
+/** Draws a box at (X, Z) on y0: the sides that the camera sees, then the top. Why: most properties and the intercom gear are boxes. */
 export function box(d: Draw, X: number, Z: number, w: number, dz: number, y0: number, h: number, top: string, side: string, edge?: string): void {
   const [x0, x1, z0, z1, y1] = [X - w / 2, X + w / 2, Z - dz / 2, Z + dz / 2, y0 + h];
   const e = d.eye;
@@ -45,7 +45,7 @@ export function box(d: Draw, X: number, Z: number, w: number, dz: number, y0: nu
   if (e[1] > y1) d.poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], top, edge);
 }
 
-/** Draws a flat disc (the head of a drum, a cymbal) at height y. */
+/** Draws a flat circle (the head of a drum, a cymbal) at height y. */
 function disc(d: Draw, X: number, y: number, Z: number, r: number, fill: string, stroke?: string): void {
   const pts: V3[] = Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [X + Math.cos(a) * r, y, Z + Math.sin(a) * r]; });
   d.poly(pts, fill, stroke);
@@ -106,7 +106,7 @@ function cab(d: Draw, X: number, Z: number, w: number, dz: number, y0: number, h
   d.g.fillStyle = '#0d0e10'; d.g.beginPath(); d.g.ellipse(cx, cy, r * m, r * m, 0, 0, Math.PI * 2); d.g.fill();
 }
 
-/** Draws a prop at (X, Z) on the ground y, below its column. Why: the set draws the prop of each position. */
+/** Draws a property at (X, Z) on the ground y, below its column. Why: the set draws the property of each position. */
 export function drawProp(d: Draw, p: Prop, X: number, y: number, Z: number): void {
   const { c } = d, wood = '#5a3a22', dark = '#1c1e22', metal = '#c9a227';
   switch (p) {
@@ -146,7 +146,7 @@ export function drawProp(d: Draw, p: Prop, X: number, y: number, Z: number): voi
       break;
     case 'GUITAR':
     case 'BASS': {
-      // The amp behind, the guitar on its stand.
+      // The amplifier behind, the guitar on its stand.
       box(d, X, Z + 0.35, p === 'BASS' ? 0.6 : 0.55, 0.3, y, p === 'BASS' ? 0.8 : 0.5, dark, dark, '#444');
       const [gx, gy] = d.P([X, y + 0.35, Z - 0.2]), [nx, ny] = d.P([X + 0.1, y + (p === 'BASS' ? 1.3 : 1.05), Z - 0.2]), m = d.ppm([X, y, Z - 0.2]);
       d.g.strokeStyle = '#2b2b2b'; d.g.lineWidth = 0.05 * m; d.g.beginPath(); d.g.moveTo(gx, gy); d.g.lineTo(nx, ny); d.g.stroke();

@@ -5,12 +5,12 @@
  * timers").
  *
  * - The clock: an analog face (hands, a sweep second) and the time in digits under it. Its colours, its brand and its
- *   digits come from the theme (venue.css --vn-clock-*; each theme file sets its own: LEITCH black glass and red LEDs,
- *   MXL blue …).
+ *   digits come from the theme (venue.css --vn-clock-*; each theme file sets its own: LEITCH (Leitch Technology) black glass and red LEDs,
+ *   MXL (Media eXchange Layer) blue …).
  * - UDT-A and UDT-B: what the TIMING ▸ TIMER module counts (Timer.WBSps.ca, the Tap's /api/timer), running on between
  *   the replies; a down count red in its last ten seconds. With no Tap they show dashes.
  *
- * Why a separate file: the wall is one job beside the set's canvas. Used by: faces.ts (the HTML), view.ts (the run).
+ * Why a separate file: the wall is one job beside the set's canvas. Used by: faces.ts (the HTML (HyperText Markup Language)), view.ts (the run).
  */
 
 import { ShownTimer } from '../visible-loop';
