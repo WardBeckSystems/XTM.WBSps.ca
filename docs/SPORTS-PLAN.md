@@ -199,7 +199,7 @@ From the two game-show prototypes in ~/Downloads (no brand of theirs drawn): "ad
 "8th as well", "quizz buzz ins", "one module per columns", "dont use dollar signs, just numbers".
 
 - A new category, SHOWS: GAME SHOW and QUIZ BOWL. Assigned to a venue (a STUDIO) like a sport: one game each.
-- **M752S** board: the round clock, its GREEN / YELLOW / RED cue lamps (red blinks at time's up), BUZZERS OPEN or LOCKED,
+- **S763** board: the round clock, its GREEN / YELLOW / RED cue lamps (red blinks at time's up), BUZZERS OPEN or LOCKED,
   who buzzed and in how many seconds, and **eight podiums** (keys 1-8) with their points.
 - **S759 QUIZ DESK**: the open clue (question and answer typed in place), REVEAL (A), CORRECT (Y), WRONG (N),
   SKIP / CLOSE; ARM (Space) opens the buzzers and runs the clock; RESET / LOCK (R); BUZZER (B); +10 S; PENALTY ON/OFF

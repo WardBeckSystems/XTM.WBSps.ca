@@ -35,5 +35,19 @@
   { "card": "M433", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
   { "card": "X706", "view": "pipeline", "why": "MXL SHARED MEMORY: the columns after the domains, drawn only when the Tap reports flows" },
   { "card": "AMS-81", "view": "loudness", "why": "the 5.1 strip: a meter, its face is the instrument itself, with no number plate" },
-  { "card": "POD-22", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" }
+  { "card": "POD-22", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
+  { "card": "S763", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S752", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S753", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S754", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S755", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S756", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S757", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S758", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S759", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S760", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S761", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S762", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S770", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S771", "view": "sportsgame", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" }
 ]
