@@ -1,6 +1,7 @@
 #!/bin/bash
 # Deploys the XTM (Ward-Beck XTM console: xtm.wbsps.ca + ward-beck.ca) under a lock, commits the build and the WBSps.ca pointer, pushes all.
 # Usage: tools/deploy-xtm.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"] [--minor "<why>"]
+# --no-local-ci: with --minor, no checks at all: build and upload.
 # --minor "<why>": a minor revision: no module faces, looks, boards, set-labels or performance check (minutes, not a quarter hour).
 # A small change is a minor revision by itself (deploylib/minor.py: up to 12 files / 400 lines since the last full
 # deploy, nothing of the build changed, a full one at least daily); --full runs every check anyway.   (commit your own source changes and submodule pointers in XTM first)
@@ -22,7 +23,7 @@ while [ $# -gt 0 ]; do
     --golden-ok|--ignore-ci|--minor)
       [ -n "${2:-}" ] || { echo "$1 wants the reason: tools/deploy-xtm.sh \"<short what>\" $1 \"<why>\""; exit 2; }
       gate+=("$1" "$2"); shift 2 ;;
-    --full) gate+=("$1"); shift ;;
+    --full|--no-local-ci) gate+=("$1"); shift ;;
     *) echo "not an option: $1"; exit 2 ;;
   esac
 done
