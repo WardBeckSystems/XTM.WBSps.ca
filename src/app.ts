@@ -290,6 +290,8 @@ export async function initApp(): Promise<void> {
   mountLazy(p160StageEl, () => import('../P160.WBSps.ca/web'), (m, el) => new m.P160View(el).build());
   const premixStageEl = document.getElementById('premixStage');
   mountLazy(premixStageEl, () => import('../PreMix.WBSps.ca/web'), (m, el) => new m.PreMixView(el).build());
+  // The M460 rack: its strips, matrix and master as rack modules, with the Tap's audio only (user, 2026-12-20)
+  mountLazy(document.getElementById('m460Stage'), () => import('../M460-Router.WBSps.ca/web'), (router, stage) => router.mountM460Router(stage, { rack: { tapBase: tapBase() } }));
   const stageStageEl = document.getElementById('stageStage');
   mountLazy(stageStageEl, () => import('../Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web'), (m, el) => new m.StageView(el).build());
   // the places (PLACE.<NAME>.WBSps.ca): each view's code with its first show (#100); a literal import() each, so vite
