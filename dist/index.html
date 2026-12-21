@@ -405,7 +405,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-BwHCe9_B.js"></script>
+  <script type="module" crossorigin src="./assets/main-CrgPsuFU.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-flow-DxRu21FN.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-v5yWP55O.js">
@@ -418,19 +418,19 @@
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-By6UCKQZ.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-Dj5voZPt.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-list-DAElZNHG.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-C7swCPsc.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-D8C9o-ro.js">
   <link rel="modulepreload" crossorigin href="./assets/pick-list-D__Ulp_P.js">
   <link rel="modulepreload" crossorigin href="./assets/current-Cq8QS3dn.js">
   <link rel="modulepreload" crossorigin href="./assets/foot-title-D5TnDCaF.js">
   <link rel="modulepreload" crossorigin href="./assets/rack-ratio-CUBquLLa.js">
   <link rel="modulepreload" crossorigin href="./assets/faders-iRuFArrS.js">
   <link rel="modulepreload" crossorigin href="./assets/console-size-DX5fTSXE.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-B0dvLhhh.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-BOJ1xmSc.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-DdJM5sMi.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-BodWMsBD.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-Cd2oJ182.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-BS1msjLP.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-BV1jtF9w.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-BKwpxwoP.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-CNae7z8y.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C0XU5_Kk.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
   <link rel="stylesheet" crossorigin href="./assets/pg-fader-DF6XjVW3.css">
@@ -766,6 +766,8 @@
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="sportsControlStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="sportsGameStage" style="display: none;"></div>
       <!-- LEITCH CLOCKS (Studio-Clock.WBSps.ca): readers either side of the LED, desk and analog clocks; the first view on leitchclocks.com -->
       <div class="meter-unit routing-unit" id="clocksStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="clocks2Stage" style="display: none;"></div>
@@ -906,6 +908,14 @@
           <button type="button" class="footer-view-btn" id="btnViewObs" data-view="obs" role="menuitemradio" aria-checked="false" title="OBS: the console's sound cards and control in OBS Studio, and the OBS plugin to download (M830 / M830L)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">OBS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSportsControl" data-view="sportscontrol" role="menuitemradio" aria-checked="false" title="SPORTS CONTROLLER (S750): the venues and the sports assigned to them, one game each; PGM LOCK, COLLECTION ON, the event log">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CONTROLLER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSportsGame" data-view="sportsgame" role="menuitemradio" aria-checked="false" title="GAME: the rack of the game picked: its board, its desk, its keys, the team sheet and player strips, the OBS triggers and the video writer">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">GAME</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
             <span class="footer-view-led"></span>
@@ -1750,7 +1760,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.21</span>
+            <span class="build-stamp">v26.12.21-2</span>
           </div>
         </div>
       </div>
