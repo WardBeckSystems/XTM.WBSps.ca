@@ -409,7 +409,7 @@ export async function initApp(): Promise<void> {
   const rpcStageEl = document.getElementById('rpcStage');
   mountLazy(rpcStageEl, () => import('../RPC.WBSps.ca/web'), (m, el) => new m.RpcView(el).build());
   // the OBS bucket: the plugin's download and the link (Ward-Beck-OBS-Plugin/web)
-  // The OBS bucket, and in its first bay the Timer's M830S OBS GRAPHIC (COUNTER, CLOCK or SCOREBOARD; user, 2026-12-20):
+  // The OBS bucket, and in its first bay the Timer's OBS graphics (M830T, M830K, M830S; user, 2026-12-21):
   // the shell joins the two, because a module repository imports no other (tools/modular-check.mjs).
   mountLazy(document.getElementById('obsStage'), () => Promise.all([import('../Ward-Beck-OBS-Plugin/web'), import('../Timer.WBSps.ca/web/obs-bridge')]),
     ([obs, bridge], stage) => new bridge.ObsGraphicBridge(new obs.ObsView(stage).build().graphicBay).build());

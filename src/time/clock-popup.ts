@@ -51,6 +51,8 @@ export class ClockModalController {
   private leitchView: { show(clock: ClockEntry): void } | null = null;
   /** Sizes the Leitch clock to the stage. */
   private leitchFit: ResizeObserver | null = null;
+  /** The page's address before the window showed a clock's own; null: not changed. */
+  private addressBefore: string | null = null;
 
   private options: ClockOptions = {
     theme: 'wbs-dark',
@@ -212,6 +214,7 @@ export class ClockModalController {
         const th = (button as HTMLElement).getAttribute('data-theme') as ClockTheme;
         if (th) {
           this.leitch = null;
+          this.showAddress(null);
           this.setTheme(th);
         }
       });
@@ -315,6 +318,23 @@ export class ClockModalController {
     }
     this.rebuildClockView();
     this.updateThemePillActive();
+    this.showAddress(clock);
+  }
+
+  /**
+   * Puts the shown clock's own address in the address bar (/DTD-5200: clock-list.ts opens it), and with no clock the
+   * page's address again. Why: every clock of the window has a URL (Uniform Resource Locator) to copy (user, 2026-12-21).
+   */
+  private showAddress(clock: ClockEntry | null): void {
+    // only a page a server gave has addresses (a file or a blank page does not)
+    if (!location.protocol.startsWith('http')) return;
+    if (clock) {
+      this.addressBefore ??= location.pathname + location.search + location.hash;
+      history.replaceState(null, '', `${location.pathname.replace(/[^/]*$/, '')}${clock.homage}`);
+    } else if (this.addressBefore !== null) {
+      history.replaceState(null, '', this.addressBefore);
+      this.addressBefore = null;
+    }
   }
 
   /**
@@ -369,6 +389,7 @@ export class ClockModalController {
       if (desk) this.leitch = desk;
       this.rebuildClockView();
       this.updateThemePillActive();
+      this.showAddress(this.leitch);
       this.isOpen = true;
       this.startLoop();
     }
@@ -378,6 +399,7 @@ export class ClockModalController {
   public close(): void {
     if (!this.isOpen) return;
     this.stopLoop();
+    this.showAddress(null);
     if (this.overlayElement) {
       this.overlayElement.style.display = 'none';
     }

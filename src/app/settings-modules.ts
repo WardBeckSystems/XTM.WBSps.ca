@@ -627,7 +627,7 @@ function defs(): Def[] {
     // ── TAP: one DOWNLOADS module (the Audio Tap, then the plug-ins) and one TAP module (the sound server, then the
     // install profile) (user, 2026-12-13: "the downloads should be one module", "and the tap should be another with
     // server and profile") ──
-    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', units: 2, find: 'ward-beck audio tap download install uninstall linux macos windows docker container releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
+    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', units: 2, find: 'ward-beck audio tap download install uninstall linux macos windows docker container releases open tap page 8467 plug-ins plugins vst3 clap aax obs plugin', page: 'CONSOLE',
       also: [['TAP', 'ward-beck audio tap download install uninstall releases open 8467'], ['PLUG-INS', 'plug-ins plugins vst3 clap aax download']],
       fill: (b) => {
         // a Tap connected (or plug-ins checked in with it): its installers give way to a link to what is installed
@@ -641,6 +641,13 @@ function defs(): Def[] {
           () => links(tapBox, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')), os));
         const plug = downloads(plugBox, 'VST3 CLAP AAX', dl(plugDl), [],
           () => links(plugBox, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS'));
+        // the OBS (Open Broadcaster Software) plugin, always there (user, 2026-12-21: "download OBS plugin"): Linux only
+        const obsPlugin = document.createElement('a');
+        obsPlugin.href = 'https://github.com/WardBeckSystems/Ward-Beck-OBS-Plugin/releases/latest/download/wbs-tap-obs-linux-x86_64.tar.gz';
+        obsPlugin.target = '_blank';
+        obsPlugin.rel = 'noopener';
+        obsPlugin.title = 'Download the WBS TAP plugin for OBS (Linux): unpack it, then run ./install.sh';
+        keys(b, [[obsPlugin, 'OBS PLUGIN · LINUX']]);
         installed(tapBox, tapOn, plugBox, plugOn);
         return tap || plug;
       } },

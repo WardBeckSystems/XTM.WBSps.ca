@@ -16,7 +16,7 @@ import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body></body>', { pretendToBeVisual: true });
-for (const globalName of ['window', 'document', 'Node', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[globalName] = dom.window[globalName];
+for (const globalName of ['window', 'document', 'Node', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame', 'location', 'history']) globalThis[globalName] = dom.window[globalName];
 // jsdom has no ResizeObserver: the window opens on the desk clock (2026-12-21), whose Leitch stage fits itself with one;
 // here nothing is laid out, so an observer that never fires is enough
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
