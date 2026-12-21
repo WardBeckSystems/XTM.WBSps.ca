@@ -43,10 +43,10 @@ async function routes(): Promise<Routes> {
   // stopped: a flow of the TAP's own domain whose writer is gone, or that was never written (unborn)
   // the video flows of every domain, and the cameras among them (their kinds: V, C)
   VIDEO.clear(); CAMERAS.clear(); TALLY.clear(); DOMAIN.clear(); MXL_LABEL.clear();
-  // the cameras the PTZ engine knows name their flow (Tap apps/x-ptz GET /api/ptz/cameras), with their tally (XTM #210)
+  // the cameras the PTZ (Pan-Tilt-Zoom) engine knows name their flow (Tap apps/x-ptz GET /api/ptz/cameras), with their tally (XTM (Ward-Beck XTM console) #210)
   const ptzCams = ((ptz?.cameras ?? []) as { flow_id?: string | null; pgm?: boolean; pvw?: boolean }[]).filter((c) => c.flow_id);
   for (const c of ptzCams) { CAMERAS.add(c.flow_id!); if (c.pgm || c.pvw) TALLY.set(c.flow_id!, c.pgm ? 'pgm' : 'pvw'); }
-  // what the video modules write (GET /api/plugins, each device's kind and writes): the TSG, the test player, the CG,
+  // what the video modules write (GET /api/plugins, each device's kind and writes): the TSG (Test Signal Generator), the test player, the CG,
   // the replay, the vision mixer, the multiviewer are video sources (XTM #209, #217); a camera module's are cameras
   for (const p of (Array.isArray(pl) ? pl : []) as { devices?: { kind?: string; writes?: string[] }[] }[])
     for (const d of p.devices ?? []) for (const w of d.writes ?? []) {
@@ -56,13 +56,13 @@ async function routes(): Promise<Routes> {
     }
   type MxlFlow = { flow_id?: string; media_type?: string; format?: string; label?: string; source_id?: string };
   const domains = Object.entries((mx?.domains ?? {}) as Record<string, { label?: string; flows?: MxlFlow[] }>);
-  // a flow that shares its NMOS source with a camera's flow is that camera too (where the domain gives the source)
+  // a flow that shares its NMOS (Networked Media Open Specifications) source with a camera's flow is that camera too (where the domain gives the source)
   const camSources = new Set(domains.flatMap(([, dm]) => (dm.flows ?? []).filter((x) => x.flow_id && x.source_id && CAMERAS.has(x.flow_id)).map((x) => x.source_id!)));
   for (const [key, dm] of domains) for (const x of dm.flows ?? []) {
     if (!x.flow_id) continue;
     if (x.label) MXL_LABEL.set(x.flow_id, x.label);
     DOMAIN.set(x.flow_id, dm.label || key);
-    // video, not the ANC data (video/smpte291, format data: the captions and chat of domain-wbs-anc, XTM #212)
+    // video, not the ANC (Ancillary data) data (video/smpte291, format data: the captions and chat of domain-wbs-anc, XTM #212)
     const video = /^video\//.test(x.media_type ?? '') && !/smpte291/.test(x.media_type ?? '') && !/format:data$/.test(x.format ?? '');
     if (!video || CAMERAS.has(x.flow_id)) continue;
     ((x.source_id && camSources.has(x.source_id)) || /\b(CAM|CAMERA|PTZ)\b/i.test(x.label ?? '') ? CAMERAS : VIDEO).add(x.flow_id);
@@ -133,13 +133,13 @@ function feedbackSet(r: Routes, dest: PoolDest): Map<string, string> {
   return out;
 }
 
-type Region = 'console' | 'both' | 'racks' | 'pool' | 'stopped';
-const REGION_NAME: Record<Region, string> = { console: 'ON THE CONSOLE', both: 'ON THE CONSOLE AND INTO A BUCKET', racks: 'INTO A BUCKET', pool: 'THE POOL: NOT ROUTED', stopped: 'STOPPED' };
+type Region = 'console' | 'both' | 'racks' | 'pool';
+const REGION_NAME: Record<Region, string> = { console: 'ON THE CONSOLE', both: 'ON THE CONSOLE AND INTO A BUCKET', racks: 'INTO A BUCKET', pool: 'THE POOL: NOT ROUTED' };
 
 /**
  * The bucket that makes each flow and the view it lives in (the first match wins); a bucket module's own output
  * (wbs-rack-m468s-4) is found by its model (M468S). Why: BY BUCKET groups a flow under the bucket that makes it, not
- * NOT PROCESSED (user, 2026-12-17: "some of there are groupable by bucket"), and a stopped flow opens its module.
+ * NOT PROCESSED (user, 2026-12-17: "some of there are groupable by bucket"), and a stopped flow's details open its module.
  */
 const HOMES: [RegExp, string, string][] = [
   [/^wbs-coms-/, 'coms', 'INTERCOM'], [/^wbs-paging-/, 'paging', 'PAGING'], [/^wbs-matrix-/, 'matrix', 'MATRIX'],
@@ -162,6 +162,17 @@ function homeOf(id: string): { bucket: string; view: string } | null {
 /** The points of an octagon of radius `r` (to its corners) about (x, y). */
 const octagon = (x: number, y: number, r: number) => Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + (i * Math.PI) / 4; return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
 
+/**
+ * Draws the spot of one flow under `parent`: a circle, or an octagon for a stopped flow, which stays in its group and
+ * is patched like any other (user, 2026-12-21: "users can still make patches in the pool manager and instead of a
+ * stopped group each circle goes octagonal so it indicates stopped but still shows groups").
+ */
+function spotShape(parent: Element, x: number, y: number, radius: number, stopped: boolean, attributes: Record<string, string | number>): SVGElement {
+  if (!stopped) return el('circle', { cx: x, cy: y, r: radius, ...attributes }, parent);
+  // a little past the circle's radius, so that the flat sides hold about the same area
+  return el('polygon', { points: octagon(x, y, radius * 1.08), ...attributes, class: `${attributes.class} pool-stopped` }, parent);
+}
+
 /** One flow on the canvas. */
 interface Spot { c: DotChoice; fam: string; parent?: string; by?: string; kids: string[]; x: number; y: number; r: number }
 /** A source and every flow made from it: circled together. */
@@ -179,7 +190,7 @@ const SUBS = Array.from({ length: 8 }, (_, i) => `SUB ${i + 1}`);
 const BUSES = [...MASTERS, ...SUBS];
 
 /** The groups of one kind, in one circle or one box of the pool; `w` and `h` are half its width and height. */
-interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean; oct?: boolean; tee?: { barW: number; barH: number; stemW: number }; glyph?: [number, number][] }
+interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean; tee?: { barW: number; barH: number; stemW: number }; glyph?: [number, number][] }
 
 /**
  * Stands the groups of TIMING in a big T (user, 2026-12-17: "this should be all the timing inside the big T"): the
@@ -309,7 +320,7 @@ const KINDS: [string, RegExp][] = [
   ['CAMERAS', /^wbs-(cam|ptz)-/],
   ['VIDEO SOURCES', /^wbs-(video|vid|tsg|vgen|cg|mv|replay)-/],
   ['MICROPHONES', /^wbs-(coms-mic\d|mic\b|mic-|flow-browser-mic)/], // the announcers' microphones (M7886): out of the INTERCOM, into their own M; the WEB BROWSER MIC (M470W) too (XTM #207, #219)
-  ['EFFECTS', /^wbs-(cld|reverb|longdelay|rack-m465|rack-m423)/], // reverbs, the long delays, the CLD
+  ['EFFECTS', /^wbs-(cld|reverb|longdelay|rack-m465|rack-m423)/], // reverbs, the long delays, the CLD (Crazy Long Delay (the M423C rack of the XTM, CLD.WBSps.ca))
   ['INTERCOM', /^wbs-(coms|matrix|paging)-/],
   ['FILTERS + COMPRESSORS', /^wbs-(rack-|faders-(g?filt|g?comp|g?ins)-)/],
   ['CONSOLE', /^wbs-(faders|premix|a\d|pod-pod)/],
@@ -321,7 +332,7 @@ const KINDS: [string, RegExp][] = [
   ['NETWORK + INPUTS', /^wbs-(rx|network|ndi)/],
   ['ROUTER', /^wbs-router/],
   ['PLACES', /^wbs-[a-z]+-(mix|zone)(-|$)/],
-  ['PLUGINS + MXL', /^[0-9a-f]{8}-[0-9a-f]{4}-/], // REAPER's tracks (MXL Bridge) and other MXL programs: their ids are UUIDs
+  ['PLUGINS + MXL (Media eXchange Layer)', /^[0-9a-f]{8}-[0-9a-f]{4}-/], // REAPER's tracks (MXL (Media eXchange Layer) Bridge) and other MXL programs: their ids are UUIDs
 ];
 /**
  * The kinds that are a box of equipment: drawn as a box, the others as circles.
@@ -400,7 +411,7 @@ const sayTime = (t: number): string => {
 /** The colour of group number `i`. */
 const hue = (i: number) => `hsl(${(i * 137.5) % 360} 70% var(--pool-l, 58%))`;
 
-/** Makes an SVG element. A colour of a group goes into its style: an SVG attribute cannot read the theme's --pool-l. */
+/** Makes an SVG (Scalable Vector Graphics) element. A colour of a group goes into its style: an SVG attribute cannot read the theme's --pool-l. */
 function el<K extends keyof SVGElementTagNameMap>(tag: K, a: Record<string, string | number>, parent?: Element): SVGElementTagNameMap[K] {
   const e = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(a)) {
@@ -435,7 +446,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       for (const o of row.outs) { famOf.set(o.c.value, f.head || 'OTHER'); parentOf.set(o.c.value, row.c.value); }
     }
   }
-  // a list with its own groups (REF, RECEIVERS, AES67 / SAP …): a flow with no name family takes its group
+  // a list with its own groups (REF, RECEIVERS, AES67 / SAP (Session Announcement Protocol) …): a flow with no name family takes its group
   for (const c of choices) if (c.value && c.group && (famOf.get(c.value) ?? 'OTHER') === 'OTHER') famOf.set(c.value, c.group.toUpperCase());
   const streamGroup = new Map<string, string>(); // the flows whose group is not their family, for the list
   // a flow of no family stands with its kind (the TAP CARD is a sound card, not "OTHER")
@@ -452,7 +463,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
 
   const regionOf = (v: string): Region => {
     const c = r.console.has(v), k = r.racks.has(v);
-    return c && k ? 'both' : c ? 'console' : k ? 'racks' : r.stopped?.has(idOf(v)) ? 'stopped' : 'pool';
+    return c && k ? 'both' : c ? 'console' : k ? 'racks' : 'pool';
   };
 
   let by: 'name' | 'rack' | 'tape' | 'touched' | 'seen' = 'name';
@@ -522,7 +533,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     // a lineage stands where its members are routed: on the console if one is, into a rack if one is
     for (const l of lines.values()) {
       const rs = new Set(l.members.map(regionOf));
-      l.region = rs.has('both') || (rs.has('console') && rs.has('racks')) ? 'both' : rs.has('console') ? 'console' : rs.has('racks') ? 'racks' : rs.has('pool') ? 'pool' : 'stopped';
+      l.region = rs.has('both') || (rs.has('console') && rs.has('racks')) ? 'both' : rs.has('console') ? 'console' : rs.has('racks') ? 'racks' : 'pool';
       // the generations down the page (signal.gen1.gen2 …): the signal on top, each generation a row below, a
       // generation's flows side by side under their parent
       const depth = (v: string) => { let d = 0, x = v; while (spots.get(x)?.parent && d < 20) { x = spots.get(x)!.parent!; d++; } return d; };
@@ -596,7 +607,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     };
     // the Venn: two circles big enough for their bubbles
     const isBus = (b: Bubble) => !!b.shape;
-    const routed = [...bubbles.values()].filter((b) => b.region !== 'pool' && b.region !== 'stopped' && !isBus(b));
+    const routed = [...bubbles.values()].filter((b) => b.region !== 'pool' && !isBus(b));
     const area = [...routed, busBlock].reduce((s, b) => s + Math.PI * (b.r + 6) ** 2, 0);
     let R = Math.max(200, Math.sqrt((area * 1.9) / Math.PI) / 1.3);
     const cy = R + 70;
@@ -608,7 +619,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       const in2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) <= R - q - 6;
       const out1 = (x: number, y: number, q: number) => Math.hypot(Math.max(0, Math.abs(x - cx1) - R), Math.max(0, Math.abs(y - cy) - R)) >= q + 6;
       const out2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) >= R + q + 6;
-      const zone: Record<Exclude<Region, 'pool' | 'stopped'>, [number, (x: number, y: number, q: number) => boolean]> = {
+      const zone: Record<Exclude<Region, 'pool'>, [number, (x: number, y: number, q: number) => boolean]> = {
         console: [cx1 - d * 0.6, (x, y, q) => in1(x, y, q) && out2(x, y, q)],
         both: [(cx1 + cx2) / 2, (x, y, q) => in1(x, y, q) && in2(x, y, q)],
         racks: [cx2 + d * 0.6, (x, y, q) => in2(x, y, q) && out1(x, y, q)],
@@ -623,24 +634,15 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     // the pool: shelves under the Venn, as wide as it
     const W = Math.max(cx2 + RR + 40, 900);
     let x = 40, y = cy + RR + 120, shelf = 0;
-    const pool = [...bubbles.values()].filter((b) => b.region === 'pool' || b.region === 'stopped');
+    const pool = [...bubbles.values()].filter((b) => b.region === 'pool');
     // by name: the groups of a kind packed in one circle; by rack / by tape a bubble is a kind already
     const byKind = new Map<string, Bubble[]>();
     for (const b of pool) {
-      // the stopped flows all in one octagon (user, 2026-12-17: "the inputs that are stopped should be inside an octagon")
-      const k = b.region === 'stopped' ? REGION_NAME.stopped : by === 'name' ? kindOf(spots.get(b.lines[0].root)!.c) : b.fam;
+      const k = by === 'name' ? kindOf(spots.get(b.lines[0].root)!.c) : b.fam;
       byKind.set(k, [...(byKind.get(k) ?? []), b]);
     }
     const kinds: Kind[] = [...byKind].map(([name, bs]) => {
-      const box = by === 'name' && BOXES.includes(name) && name !== REGION_NAME.stopped;
-      if (name === REGION_NAME.stopped) {
-        pack(bs, 0, 0, () => true, 16);
-        const e = enclose(bs, 18);
-        for (const b of bs) { b.x -= e.x; b.y -= e.y; }
-        // an octagon holds the circle e.r: its corners at e.r / cos 22.5°
-        const w = e.r / Math.cos(Math.PI / 8);
-        return { name, bs, x: 0, y: 0, w, h: w, box: false, oct: true };
-      }
+      const box = by === 'name' && BOXES.includes(name);
       if (by === 'name' && GLYPHS[name]) return { name, bs, x: 0, y: 0, ...glyph(bs, GLYPHS[name]!, 12), box: false, glyph: GLYPHS[name] };
       if (by === 'name' && name === 'TIMING') return { name, bs, x: 0, y: 0, ...tee(bs, 22, 16), box: false };
       if (box) return { name, bs, x: 0, y: 0, ...shelve(bs, 20), box };
@@ -655,7 +657,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       for (const b of k.bs) { b.x += k.x; b.y += k.y; }
     }
     const H = pool.length ? y + shelf + 40 : cy + RR + 60;
-    return { pShape, bubbles: [...bubbles.values()], kinds: kinds.filter((k) => k.oct || k.tee || k.glyph || (by === 'name' && (k.box || k.bs.length > 1))), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
+    return { pShape, bubbles: [...bubbles.values()], kinds: kinds.filter((k) => k.tee || k.glyph || (by === 'name' && (k.box || k.bs.length > 1))), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
   };
 
   /**
@@ -710,7 +712,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       y += 30;
       cs.forEach((c, i) => {
         const v = c.value, x = X0 + CW / 2 + (i % COLS) * CW, cy = y + Math.floor(i / COLS) * CH;
-        const dot = el('circle', { cx: x, cy, r: DOT, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(kindOf(c)), 'data-v': v, tabindex: 0 }, svg!);
+        const dot = spotShape(svg!, x, cy, DOT, !!r.stopped?.has(idOf(v)), { class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(kindOf(c)), 'data-v': v, tabindex: 0 });
         el('title', {}, dot).textContent = barred.has(v) ? `${c.label} — BARRED: ${barred.get(v)}` : c.label;
         if (barred.has(v)) el('line', { x1: x - DOT - 1.5, y1: cy + DOT + 1.5, x2: x + DOT + 1.5, y2: cy - DOT - 1.5, class: 'pool-bar' }, svg!);
         const name = bare(nameOf(c)).toUpperCase();
@@ -749,7 +751,6 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       if (k.box) el('rect', { x: k.x - k.w, y: k.y - k.h, width: 2 * k.w, height: 2 * k.h, rx: 8, ...at }, svg);
       else if (k.tee) el('path', { d: teePath(k.x, k.y, k.h, k.tee), ...at, class: 'pool-kind pool-tee' }, svg);
       else if (k.glyph) el('polygon', { points: glyphAt(k.glyph, k.w, k.h).map(([x, y]) => `${(k.x + x).toFixed(1)},${(k.y + y).toFixed(1)}`).join(' '), ...at, class: 'pool-kind pool-glyph' }, svg);
-      else if (k.oct) el('polygon', { points: octagon(k.x, k.y, k.w), ...at, class: 'pool-kind pool-oct' }, svg);
       else el('circle', { cx: k.x, cy: k.y, r: k.w, ...at }, svg);
       el('text', { x: k.x, y: k.y - k.h - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
     }
@@ -781,13 +782,11 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
         }
         for (const v of l.members) {
           const s = spots.get(v)!;
-          const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
+          const dot = spotShape(lg, s.x, s.y, s.r, !!r.stopped?.has(idOf(v)), { class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 });
           el('title', {}, dot).textContent = barred.has(v) ? `${s.c.label} — BARRED: ${barred.get(v)}` : s.c.label;
-          // stopped: an octagon round it; a click opens its module
           // a camera on air (red) or in preview (green), from the PTZ engine (XTM #210)
           const tally = TALLY.get(idOf(v));
           if (tally) dot.classList.add(`pool-tally-${tally}`);
-          if (r.stopped?.has(idOf(v))) { dot.classList.add('pool-stopped'); el('polygon', { points: octagon(s.x, s.y, s.r + 3), class: 'pool-stop-ring' }, lg); }
           // barred: a bar across it (it would feed back)
           if (barred.has(v)) el('line', { x1: s.x - s.r - 1.5, y1: s.y + s.r + 1.5, x2: s.x + s.r + 1.5, y2: s.y - s.r - 1.5, class: 'pool-bar' }, lg);
           const t = el('text', { x: s.x, y: s.y + s.r + 7, class: 'pool-dot-name' }, lg);
@@ -1035,7 +1034,6 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v;
     if (v) {
       if (e.ctrlKey || e.metaKey || e.shiftKey) setPicked([v], !picked.includes(v));
-      else if (r.stopped?.has(idOf(v)) && homeOf(idOf(v))) { goHome(v); return; }
       show(v);
       return;
     }

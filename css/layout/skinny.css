@@ -10,6 +10,9 @@ html.xtm-skinny #dbfsStage > .dbfs-vu-mod > :is(.wbs-mod-top, .wbs-mod-does) { d
 html.xtm-skinny #dbfsStage > .dbfs-vu-mod { --wbs-screw: linear-gradient(transparent 0 100%) !important; --wbs-screw-b: linear-gradient(transparent 0 100%) !important; } /* its foot screw: no foot here */
 html.xtm-skinny .dbfs-frame-graph > .dbfs-foot > span { display: none; } /* the clock key sits there */
 html.xtm-skinny #dbfsStage > .dbfs-vu-mod > .ir-panel-grp { flex: none; width: auto; height: calc(100% - 18px); aspect-ratio: 1 / 1.45; margin: 0; padding: 0; }
+/* the VUs stand over the INFINITE SILENCE end of the POD-22 (user, 2026-12-21): they rise out of their row, so nothing may cut them */
+html.xtm-skinny #dbfsStage, html.xtm-skinny #dbfsStage > .dbfs-vu-mod { overflow: visible; }
+html.xtm-skinny #dbfsStage > .dbfs-vu-mod > .ir-panel-grp { position: relative; z-index: 3; margin-top: calc(-1 * var(--sk-lift, 0px)); margin-left: -6px; height: calc(100% - 18px + var(--sk-lift, 0px)); }
 html.xtm-skinny #dbfsStage > .dbfs-inner { flex: 1 1 0 !important; min-height: 0; height: auto !important; }
 html.xtm-skinny .dbfs-frame > :is(.wbs-mod-top, .dbfs-foot) { margin: 0; }
 .sk-leds { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; line-height: 0; }
