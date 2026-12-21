@@ -146,7 +146,7 @@
     .xtm-splash-leaving { opacity: 0; pointer-events: none; }
     /* the pyramid that turns at random over the logos (user, 2026-12-20: "there should be a pyramid that rotates
        randomly"): four faces in the colours of the four houses and a base, its turns picked by the script below */
-    .xtm-splash-pyramid-scene { width: 96px; height: 96px; perspective: 520px; margin: 0 0 10px; }
+    .xtm-splash-pyramid-scene { width: 96px; height: 96px; perspective: 520px; margin: 0 0 26px; }
     .xtm-splash-pyramid { position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
       transition: transform 1.5s cubic-bezier(0.45, 0, 0.55, 1); transform: rotateX(-18deg) rotateY(30deg); }
     .xtm-splash-pyramid i { position: absolute; left: 0; top: 0; width: 96px; height: 96px; transform-origin: 50% 100%;
@@ -166,9 +166,27 @@
     .xtm-splash-logo:nth-child(2) { animation-delay: 0.22s; }
     .xtm-splash-logo:nth-child(3) { animation-delay: 0.44s; }
     .xtm-splash-logo:nth-child(4) { animation-delay: 0.66s; }
-    .xtm-splash-leitch svg { width: 86%; }
-    .xtm-splash-apk svg { width: 54px; flex: none; }
-    .xtm-splash-apk b { font: 700 34px/1 'Helvetica Neue', Arial, sans-serif; color: #f2f3f3; letter-spacing: 0.01em; }
+    /* LEITCH and APK.audio cast as the two badges are (user, 2026-12-20: "I want the 3d cast metal depth and shadow
+       look"): the badges' shape (800 × 320), a chrome bezel, the enamel sunk inside it, the mark raised, the cast shadow */
+    .xtm-splash-cast { box-sizing: border-box; width: 86%; aspect-ratio: 800 / 320; padding: 0 9%; border-radius: 22px / 26px;
+      border: 10px solid transparent; margin-bottom: 18px;
+      background: linear-gradient(180deg, var(--enamel-top), var(--enamel-bottom)) padding-box,
+        linear-gradient(158deg, #ffffff 0%, #9aa1aa 22%, #eef1f4 42%, #5d636c 64%, #d7dbe0 82%, #7b828b 100%) border-box;
+      box-shadow: 0 18px 26px rgba(0, 0, 0, 0.62), 0 4px 0 #23262a, 0 5px 2px rgba(0, 0, 0, 0.5),
+        inset 0 3px 4px rgba(255, 255, 255, 0.28), inset 0 -8px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.55); }
+    .xtm-splash-cast > * { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.3)) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+    .xtm-splash-leitch { --enamel-top: #3a3e45; --enamel-bottom: #1a1c20; }
+    .xtm-splash-leitch svg { width: 100%; }
+    .xtm-splash-apk { --enamel-top: #2c2f35; --enamel-bottom: #121316; gap: 6%; }
+    .xtm-splash-apk svg { width: 22%; flex: none; }
+    .xtm-splash-apk b { font: 800 clamp(15px, 2.7vw, 34px)/1 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.01em;
+      background: linear-gradient(180deg, #ffffff 0%, #c4c9cf 45%, #7f868f 55%, #e6e9ec 100%); -webkit-background-clip: text;
+      background-clip: text; color: transparent; }
+    /* the pyramid's shadow on the floor under it */
+    .xtm-splash-pyramid-scene { position: relative; }
+    .xtm-splash-pyramid-scene::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -16px; height: 16px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 70%); filter: blur(2px); }
+    .xtm-splash-pyramid i { filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.6)); }
     @keyframes xtmSplashLogoFlash {
       0% { opacity: 0; transform: scale(0.92); filter: brightness(3.2); }
       35% { opacity: 1; filter: brightness(2.4); }
@@ -469,8 +487,8 @@
       <div class="xtm-splash-logos">
         <div class="xtm-splash-logo xtm-splash-wbs"></div>
         <div class="xtm-splash-logo xtm-splash-mccurdy"></div>
-        <div class="xtm-splash-logo xtm-splash-leitch"><svg viewBox="-2 -2 548 126" aria-hidden="true"><defs><linearGradient id="xtmSplashLeitchB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7a8088"/><stop offset="48%" stop-color="#5d636b"/><stop offset="100%" stop-color="#50555c"/></linearGradient><linearGradient id="xtmSplashLeitchC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#d4dce2"/><stop offset="65%" stop-color="#f5f7f9"/><stop offset="100%" stop-color="#8b96a0"/></linearGradient><linearGradient id="xtmSplashLeitchW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c3ccd4"/></linearGradient><g id="xtmSplashLeitchL" transform="translate(8 0)"><path d="M46,28H65V74H106V88H46Z"/><path d="M122,28H188V42H141V51H182V64H141V74H189V88H122Z"/><path d="M207,28H226V88H207Z"/><path d="M243,28H312V42H287V88H268V42H243Z"/><path d="M351,28H374C387,28 395,35 395,47V49H376V47C376,43 374,41 369,41H356C350,41 347,44 347,50V66C347,72 350,75 356,75H369C374,75 376,73 376,69V67H395V69C395,81 387,88 374,88H351C336,88 327,80 327,65V51C327,36 336,28 351,28Z"/><path d="M412,28H431V51H465V28H484V88H465V65H431V88H412Z"/></g></defs><rect x="2" y="3" width="540" height="116" rx="6" fill="#3a3e44"/><rect width="540" height="116" rx="6" fill="url(#xtmSplashLeitchB)" stroke="#9aa0a8"/><rect x="9" y="9.5" width="524" height="100" rx="3" fill="none" stroke="#5b6670" stroke-width="5.5"/><rect x="8" y="8" width="524" height="100" rx="3" fill="none" stroke="url(#xtmSplashLeitchC)" stroke-width="5"/><use href="#xtmSplashLeitchL" transform="translate(3 4.5)" fill="#031b2b" opacity="0.6"/><use href="#xtmSplashLeitchL" transform="translate(2 3)" fill="#4b5a66"/><use href="#xtmSplashLeitchL" transform="translate(1 1.5)" fill="#8a96a1"/><use href="#xtmSplashLeitchL" fill="url(#xtmSplashLeitchW)"/></svg></div>
-        <div class="xtm-splash-logo xtm-splash-apk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f4902c"/><line x1="12" y1="12" x2="21" y2="12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><b>APK.audio</b></div>
+        <div class="xtm-splash-logo xtm-splash-cast xtm-splash-leitch"><svg viewBox="-2 -2 548 126" aria-hidden="true"><defs><linearGradient id="xtmSplashLeitchB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7a8088"/><stop offset="48%" stop-color="#5d636b"/><stop offset="100%" stop-color="#50555c"/></linearGradient><linearGradient id="xtmSplashLeitchC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#d4dce2"/><stop offset="65%" stop-color="#f5f7f9"/><stop offset="100%" stop-color="#8b96a0"/></linearGradient><linearGradient id="xtmSplashLeitchW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c3ccd4"/></linearGradient><g id="xtmSplashLeitchL" transform="translate(8 0)"><path d="M46,28H65V74H106V88H46Z"/><path d="M122,28H188V42H141V51H182V64H141V74H189V88H122Z"/><path d="M207,28H226V88H207Z"/><path d="M243,28H312V42H287V88H268V42H243Z"/><path d="M351,28H374C387,28 395,35 395,47V49H376V47C376,43 374,41 369,41H356C350,41 347,44 347,50V66C347,72 350,75 356,75H369C374,75 376,73 376,69V67H395V69C395,81 387,88 374,88H351C336,88 327,80 327,65V51C327,36 336,28 351,28Z"/><path d="M412,28H431V51H465V28H484V88H465V65H431V88H412Z"/></g></defs><rect x="2" y="3" width="540" height="116" rx="6" fill="#3a3e44"/><rect width="540" height="116" rx="6" fill="url(#xtmSplashLeitchB)" stroke="#9aa0a8"/><rect x="9" y="9.5" width="524" height="100" rx="3" fill="none" stroke="#5b6670" stroke-width="5.5"/><rect x="8" y="8" width="524" height="100" rx="3" fill="none" stroke="url(#xtmSplashLeitchC)" stroke-width="5"/><use href="#xtmSplashLeitchL" transform="translate(3 4.5)" fill="#031b2b" opacity="0.6"/><use href="#xtmSplashLeitchL" transform="translate(2 3)" fill="#4b5a66"/><use href="#xtmSplashLeitchL" transform="translate(1 1.5)" fill="#8a96a1"/><use href="#xtmSplashLeitchL" fill="url(#xtmSplashLeitchW)"/></svg></div>
+        <div class="xtm-splash-logo xtm-splash-cast xtm-splash-apk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f4902c"/><line x1="12" y1="12" x2="21" y2="12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><b>APK.audio</b></div>
       </div>
     </div>
   </div>
