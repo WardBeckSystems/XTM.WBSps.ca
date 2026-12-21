@@ -127,12 +127,19 @@ export function renderMcCurdyCaCenter(): string {
     // The numbers of the inner scale (r = 120).
     const innerLabelLeft = (knobLeft + innerNumberRadius * sine).toFixed(1);
     const innerLabelTop = (knobTop - innerNumberRadius * cosine + 3.5).toFixed(1);
-    scaleInnerNumbers += `<text x="${innerLabelLeft}" y="${innerLabelTop}" font-size="${Math.abs(innerValue) >= 10 ? '10' : '11'}" font-weight="700" fill="#cbd5e1" text-anchor="middle">${innerText}</text>`;
+    // The reference step: +4 (dBu) on the inner scale, −16 (dBFS) on the outer, bigger and bold, the +4 orange (user,
+    // 2026-12-20: "+4 should be special, -16 dBFS should be special", "4 should be orange", "bigger and bold only").
+    const isReference = innerValue === 4;
+    scaleInnerNumbers += isReference
+      ? `<text class="mc-scale-reference" x="${innerLabelLeft}" y="${innerLabelTop}" font-size="14" font-weight="900" fill="#f97316" text-anchor="middle">${innerText}</text>`
+      : `<text x="${innerLabelLeft}" y="${innerLabelTop}" font-size="${Math.abs(innerValue) >= 10 ? '10' : '11'}" font-weight="700" fill="#cbd5e1" text-anchor="middle">${innerText}</text>`;
 
     // The numbers of the outer scale (r = 164).
     const outerLabelLeft = (knobLeft + outerNumberRadius * sine).toFixed(1);
     const outerLabelTop = (knobTop - outerNumberRadius * cosine + 4.0).toFixed(1);
-    scaleOuterNumbers += `<text x="${outerLabelLeft}" y="${outerLabelTop}" font-size="${Math.abs(outerValue) >= 10 ? '11' : '12'}" font-weight="800" fill="#f8fafc" text-anchor="middle">${outerText}</text>`;
+    scaleOuterNumbers += isReference
+      ? `<text class="mc-scale-reference" x="${outerLabelLeft}" y="${outerLabelTop}" font-size="15" font-weight="900" fill="#f8fafc" text-anchor="middle">${outerText}</text>`
+      : `<text x="${outerLabelLeft}" y="${outerLabelTop}" font-size="${Math.abs(outerValue) >= 10 ? '11' : '12'}" font-weight="800" fill="#f8fafc" text-anchor="middle">${outerText}</text>`;
   }
 
   // The barrel with 14 flutes (30 % larger: baseRadius = 63.7, fluteDepth = 3.38, count = 14).
