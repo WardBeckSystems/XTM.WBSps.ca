@@ -28,6 +28,7 @@ import { demoOn, demoDecibels, demoOutputDecibels, vuOf, drawColumn } from './me
 import { tall, decibelsOf, formatDecibels, LEVEL, POSITIONS, type PlacePosition, type Format, type PlaceClient, type PlaceNames, type PlaceProperties } from './client';
 import { drawProperty, type Property } from './props';
 import { drawComsGear, watchComsGear, type GearHit, type GearSay } from './coms-gear';
+import { wheelNotches } from '../knob-drag';
 import { shows, bankOf, bankRange } from './layers';
 import { faders } from '../../../Faders.WBSps.ca/web/faders';
 import type { GearStore } from './editor';
@@ -648,8 +649,11 @@ export class PlaceSet {
       this.aim();
       return;
     }
+    // a decibel a notch of the wheel or the pad (knob-drag.ts wheelNotches: the Mac's natural scrolling undone)
+    const notches = wheelNotches(e);
+    if (!notches) return;
     const p = this.c.position(hit.n);
-    this.c.setPosition(hit.n, { level_db: Math.max(-60, Math.min(10, p.level_db + (e.deltaY < 0 ? 1 : -1))) });
+    this.c.setPosition(hit.n, { level_db: Math.max(-60, Math.min(10, p.level_db + notches)) });
     this.pick(hit.n);
   }
 

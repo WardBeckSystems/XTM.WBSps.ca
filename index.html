@@ -628,6 +628,8 @@
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="sportsControlStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="sportsGameStage" style="display: none;"></div>
       <!-- LEITCH CLOCKS (Studio-Clock.WBSps.ca): readers either side of the LED, desk and analog clocks; the first view on leitchclocks.com -->
       <div class="meter-unit routing-unit" id="clocksStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="clocks2Stage" style="display: none;"></div>
@@ -768,6 +770,14 @@
           <button type="button" class="footer-view-btn" id="btnViewObs" data-view="obs" role="menuitemradio" aria-checked="false" title="OBS: the console's sound cards and control in OBS Studio, and the OBS plugin to download (M830 / M830L)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">OBS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSportsControl" data-view="sportscontrol" role="menuitemradio" aria-checked="false" title="SPORTS CONTROLLER (S750): the venues and the sports assigned to them, one game each; PGM LOCK, COLLECTION ON, the event log">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CONTROLLER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSportsGame" data-view="sportsgame" role="menuitemradio" aria-checked="false" title="GAME: the rack of the game picked: its board, its desk, its keys, the team sheet and player strips, the OBS triggers and the video writer">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">GAME</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
             <span class="footer-view-led"></span>

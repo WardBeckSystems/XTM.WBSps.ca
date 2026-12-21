@@ -37,7 +37,7 @@ import { addProgram, deleteProgram, edited, learnMidi, log, onEngine, onFire, pa
 import { examples, learnedBlock, midiForGroup } from './examples';
 import { dotNameSvg, fitDots } from '../../views/xtm/lib/dot-name';
 import { wheelArt } from '../../../Monitor.WBSps.ca/web';
-import { knobDrag } from '../knob-drag';
+import { knobDrag, wheelNotches } from '../knob-drag';
 import { takeBlocks } from './to-canvas';
 import { FieldPanel } from './field-panel';
 
@@ -311,14 +311,12 @@ export class LogicView {
 
   /** Wires the wheel of the M475A on the M5200: a drag up / down (one page for each detent, the drag law), a mouse-wheel notch, or the arrow keys. */
   private wheel(wheelElement: HTMLElement): void {
-    let notch = 0;
+    // a notch of the wheel or the pad, as every knob (knob-drag.ts wheelNotches: the Mac's natural scrolling undone)
     wheelElement.addEventListener('wheel', (wheelEvent) => {
       wheelEvent.preventDefault();
-      notch += wheelEvent.deltaMode ? wheelEvent.deltaY * 40 : wheelEvent.deltaY;
-      while (Math.abs(notch) >= 100) {
-        const direction = Math.sign(notch);
-        notch -= direction * 100; this.spin += direction * DETENT; this.turn(direction);
-      }
+      const direction = -wheelNotches(wheelEvent);
+      if (!direction) return;
+      this.spin += direction * DETENT; this.turn(direction);
       this.paintWheel();
     }, { passive: false });
     // The drag law (src/modules/knob-drag.ts): a detent for each 24 pixels up (clockwise: the next page) or down.

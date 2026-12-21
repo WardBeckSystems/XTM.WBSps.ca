@@ -808,6 +808,13 @@ body.theme-leitch #pod22Wrap .p22-bg { fill: transparent; }
 body.theme-leitch #pod22Wrap { background: var(--wbs-plate); }
 body.theme-leitch.theme-leitch #xtm_master_panel .wbs-frame-green:is(rect, path) { stroke: var(--wbs-ink); opacity: 0.55; }
 body.theme-leitch.theme-leitch #xtm_master_panel text.wbs-frame-green { fill: var(--wbs-ink); }
+/* The dial's corners round as its bezel's (user, 2026-12-21: "corners on the meters on the blue not sitting well
+   pointy"): the face, its clip and its glass rim were drawn rx 5 inside the modern bezel's rx 28 (meter-shell.ts,
+   chamber.ts), so the square corners stood out past the bezel; on the dark canvas they hid, on the blue they show. */
+body.theme-leitch clipPath[id^="xmc"] > rect, body.theme-leitch .xtm-meter-group rect.xt-face, body.theme-leitch .xtm-meter-group rect.xt-glass[rx] { rx: 28px; ry: 28px; }
+/* and the bezel's dark shadow under the face (its first path, chamber.ts) off: on the blue its ends stood out past the
+   bottom corners as two spurs */
+body.theme-leitch .modern-bezel > path:first-child { display: none; }
 
 /* MODE / SOURCE / DOWN / UP (views/xtm/skins/wbs/buttons.ts): one whole key, not a cap over a black lower half, and
    the legends above them in Leitch blue (user, 2026-12-19: "this should be whole with bluer text"). The top rect runs
@@ -815,3 +822,9 @@ body.theme-leitch.theme-leitch #xtm_master_panel text.wbs-frame-green { fill: va
 body.theme-leitch .xtm-btn rect[id^="xtm_btn_top_"] { height: 129px; }
 body.theme-leitch .xtm-btn rect[id^="xtm_btn_bot_"] { display: none; }
 body.theme-leitch .xtm-btn .xt-btn-lbl { fill: #8fd3ff; }
+
+/* The Loudness VU module on a phone on its side (Loudness.WBSps.ca web/dbfs-modules.css): the L / R letters stand on
+   the bottom rail, so on the LEITCH plate they are dark */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  body.theme-leitch #dbfsStage .dbfs-vu-mod .ir-vu::after { color: #15171a; }
+}

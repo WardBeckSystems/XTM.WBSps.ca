@@ -23,6 +23,7 @@ import { Pod22Micro, pairFrame, type ChannelLevels } from '../../POD22.WBSps.ca/
 import type { XtmModel } from '../models/xtm-model';
 import { inputAssignment, inputCaption } from './input-assign';
 import { registerApiHover } from './api-hover';
+import { wheelNotches } from '../modules/knob-drag';
 
 const SVG = 'http://www.w3.org/2000/svg';
 /** The dials of each side, in the order the user gave: VU then PPM. [meter id, its name]. */
@@ -147,12 +148,16 @@ function buildInputSelector(): HTMLElement {
   });
 
   panel.addEventListener('wheel', (wheelEvent) => {
-    if (!wheelEvent.deltaY) return;
+    if (!wheelEvent.deltaY && !wheelEvent.deltaX) return;
     wheelEvent.preventDefault();
+    // a notch of the wheel or the pad (knob-drag.ts wheelNotches: the Mac's natural scrolling undone, a pad's flick
+    // not a run through every input)
+    const notches = wheelNotches(wheelEvent);
+    if (!notches) return;
     const globals = window as unknown as ConsoleGlobals;
     const model = globals.xtmModel;
     const current = model?.power ? model.getSelectedInput() : 0;
-    const direction = wheelEvent.deltaY > 0 ? 1 : -1;
+    const direction = notches < 0 ? 1 : -1;
     for (let step = 1; step <= 4; step++) {
       const candidate = ((((current || (direction > 0 ? 0 : 1)) - 1 + direction * step) % 4) + 4) % 4 + 1;
       if (inputAssignment(candidate) === 'none' && step < 4) continue;

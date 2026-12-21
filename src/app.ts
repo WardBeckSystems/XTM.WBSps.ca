@@ -57,6 +57,7 @@ import { initTimeModule } from './time';
 import { initialiseLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
 import { initialiseLogoLoop } from './app/logo-loop';
 import { initialiseMemberMode } from './app/member-mode';
+import { initialiseMemberTouch } from './app/member-touch';
 import { initialiseLedRings } from './app/led-ring';
 import { initialiseSkinny } from './app/skinny';
 import { initRackRatio } from './app/rack-ratio';
@@ -412,6 +413,9 @@ export async function initApp(): Promise<void> {
   // the shell joins the two, because a module repository imports no other (tools/modular-check.mjs).
   mountLazy(document.getElementById('obsStage'), () => Promise.all([import('../Ward-Beck-OBS-Plugin/web'), import('../Timer.WBSps.ca/web/obs-bridge')]),
     ([obs, bridge], stage) => new bridge.ObsGraphicBridge(new obs.ObsView(stage).build().graphicBay).build());
+  // the SPORTS racks (Timer.WBSps.ca/web/sports): the S750 SPORTS CONTROLLER and the GAME rack
+  mountLazy(document.getElementById('sportsControlStage'), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.SportsControllerView(stage).build());
+  mountLazy(document.getElementById('sportsGameStage'), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.SportsGameView(stage).build());
   const sprocketsStageEl = document.getElementById('sprocketsStage');
   mountLazy(sprocketsStageEl, () => import('../Sprockets.WBSps.ca/web'), (m, el) => new m.SprocketsView(el).build());
   const scanalyzersStageEl = document.getElementById('scanalyzersStage');
@@ -545,6 +549,7 @@ export async function initApp(): Promise<void> {
   initTimeModule(ctx);
   initialiseLogoLoop();
   initialiseMemberMode();
+  initialiseMemberTouch();
   initialiseLedRings();
   initialiseLowerUnitSwitcher();
   initialiseSkinny(); // the three rows of a tall, narrow window

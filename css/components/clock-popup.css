@@ -415,3 +415,53 @@
 .clock-stage-container:has(> .clock-leitch-host) { overflow: hidden; }
 .clock-leitch-host { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .clock-leitch-host .wbs-bay { display: flex; flex-wrap: nowrap; justify-content: center; }
+
+/* The Leitch clocks in the clock window are bare (user, 2026-12-21: "all the leitch clocks in the clocks screen should
+   have no module border", "and should have their setting hidden"): no plate, chrome, screws or shadow, and only the
+   clock's own face or well shows; the top row, the status line, WIND and its DIP switch, LTC IN, the keys and the
+   name under it are hidden. Over the LEITCH theme's own module rules (css/themes/leitch.css), hence !important. */
+.clock-leitch-host .stc-mod.wbs-mod { background: none !important; box-shadow: none !important; border: none !important; padding: 0 !important; gap: 0; }
+.clock-leitch-host .stc-mod.wbs-mod::before, .clock-leitch-host .stc-mod.wbs-mod::after { display: none !important; }
+.clock-leitch-host .stc-mod > :not(.stc-face, .stc-well, .stc-spg-face) { display: none !important; }
+.clock-leitch-host .stc-mod > :is(.stc-face, .stc-well, .stc-spg-face) { flex: 1 1 auto; margin: 0; }
+.clock-leitch-host .stc-mod > .stc-well { background: none; box-shadow: none; }
+
+/* The desk clock fills the stage (user, 2026-12-21: "a full screen little desktop leitch … that can be zoomed in" and
+   "moveable in 3d space"): the module as big as the stage, its well a box about 1.6 wide, so the case keeps its size on
+   a wide screen and on a phone held upright. Drag turns it, the wheel or a pinch zooms, two fingers move it, a
+   double-click or double-tap sets it back (Studio-Clock.WBSps.ca desk.ts). */
+.clock-leitch-host.clock-desk-full { container-type: size; }
+.clock-leitch-host.clock-desk-full .wbs-bay { width: 100%; height: 100%; align-items: center; justify-content: center; overflow: visible; }
+.routing-unit.clock-desk-full .stc-desk.wbs-mod { zoom: 1; width: 100% !important; min-width: 0 !important; max-width: none !important; height: 100% !important; align-items: center; justify-content: center; overflow: visible; }
+.clock-desk-full .stc-desk > .stc-desk-well { flex: none; width: min(100cqw, 160cqh); height: min(100cqh, 62.5cqw); overflow: visible; }
+
+/* A swipe on the stage is the window's, not the page's scroll or zoom (clock-popup.ts bindSwipe) */
+.clock-stage-container { touch-action: none; }
+
+/* The previous and next keys at the sides of the stage (clock-popup.ts step) */
+.clock-modal-card { position: relative; }
+.clock-step-btn { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); width: 44px; height: 72px; border-radius: 8px; border: 1px solid #2e3b4e;
+  background: rgba(15, 19, 26, 0.55); color: #cbd5e1; font: 300 40px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; cursor: pointer; opacity: 0.45;
+  transition: opacity 0.15s ease, border-color 0.15s ease; }
+.clock-step-btn:hover, .clock-step-btn:focus-visible { opacity: 1; border-color: #38bdf8; }
+.clock-step-previous { left: 10px; }
+.clock-step-next { right: 10px; }
+
+/* On a phone the keys of the clocks are one row that scrolls sideways (the desk clock first), so the clock keeps the
+   screen; the readouts are smaller and the header shows its keys only */
+@media (max-width: 640px) {
+  .clock-modal-title > span, .clock-modal-title > .clock-nrc-badge, #btnClockWindow { display: none; }
+  .clock-modal-header { padding: 8px 10px; }
+  .clock-modal-footer { padding: 8px 10px; gap: 8px; }
+  .clock-footer-readouts { gap: 6px; }
+  .clock-badge-nrc, .clock-leitch-label { display: none; }
+  .clock-badge { font-size: 11px; padding: 3px 8px; }
+  .clock-badge-time { font-size: 13px; }
+  .clock-leitch-pills, .clock-theme-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .clock-leitch-pills::-webkit-scrollbar, .clock-theme-pills::-webkit-scrollbar { display: none; }
+  .clock-step-btn { width: 34px; height: 56px; font-size: 32px; }
+}
+/* the bare clocks: no plate behind the face either (the blue of the module showed round some faces) */
+.clock-leitch-host .stc-mod > :is(.stc-face, .stc-well, .stc-spg-face) { background-color: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+/* (the bay's plate in wbs-modules.css carries an id through :is(… #routerStage …): two ids here outrank it) */
+#clockModalOverlay #clockModalStage :is(.clock-leitch-host, .clock-leitch-host .wbs-bay) { background: none !important; box-shadow: none !important; border: none !important; }

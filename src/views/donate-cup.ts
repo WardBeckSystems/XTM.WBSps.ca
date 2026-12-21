@@ -129,13 +129,7 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
     pointerEvent.preventDefault();
     cup.setPointerCapture?.(pointerEvent.pointerId);
     cup.classList.add('filling');
-    fill = setTimeout(() => {
-      filled = true;
-      keepFull();
-      markMember();
-      cup.classList.add('full');
-      setTimeout(() => { cup.hidden = true; wrap.classList.add('cup-gone'); document.querySelector('.wbs-cup-card')?.remove(); thanks(); }, 900);
-    }, FILL_MILLISECONDS);
+    fill = setTimeout(() => { filled = true; fillCup(); }, FILL_MILLISECONDS);
   });
   for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) cup.addEventListener(eventName, drain);
 
@@ -158,6 +152,24 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   // (user, 2026-12-19: "the coffee cup should always display the message not right to pay pal"); `Ctrl` + `Alt` fills it instead
   cup.addEventListener('click', (clickEvent) => { clickEvent.stopPropagation(); if (!(clickEvent.ctrlKey && clickEvent.altKey)) toggle(cup); });
   return cup;
+}
+
+/**
+ * Fills the cup: MEMBER MODE. The cup shows full a moment and goes, then the thanks. Why: the 5 s hold on the cup with
+ * `Ctrl` + `Alt` (a computer) and the hold of two left meters and a tap of a third (a phone or tablet,
+ * src/app/member-touch.ts) both fill it.
+ */
+export function fillCup(): void {
+  if (cupFull()) return;
+  keepFull();
+  markMember();
+  const cups = [...document.querySelectorAll<HTMLElement>('.wbs-cup')];
+  cups.forEach((cup) => cup.classList.add('full'));
+  setTimeout(() => {
+    cups.forEach((cup) => { cup.hidden = true; cup.parentElement?.classList.add('cup-gone'); });
+    document.querySelector('.wbs-cup-card')?.remove();
+    thanks();
+  }, 900);
 }
 
 /**

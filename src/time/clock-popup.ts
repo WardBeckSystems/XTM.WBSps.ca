@@ -14,6 +14,24 @@ import type { ClockOptions, ClockTheme, SweepMode } from './types';
 import { renderCompleteClockSvg, computeClockTime, updateClockHandsDom } from './clock-renderer';
 import { renderClockWindowHtml } from './clock-window-template';
 
+/**
+ * The little Leitch desk clock (M752C-D, homage ADC-5112): the first clock the window shows, full screen, and the first
+ * key of its list (user, 2026-12-21: "the first clock that should be shown is a full screen little desktop leitch …
+ * that can be zoomed in … moveable in 3d space … the first of the clocks in the list of choices").
+ */
+const DESK_CLOCK_KEY = 'm752c-d';
+/** The Leitch clocks in the order of the window's keys: the desk clock first, then the others as in their buckets. */
+const LEITCH_ORDER: ClockEntry[] = [
+  ...CLOCK_LIST.filter((clock) => clock.key === DESK_CLOCK_KEY),
+  ...CLOCK_LIST.filter((clock) => clock.key !== DESK_CLOCK_KEY),
+];
+/** A swipe: at least this many pixels across, in at most this many milliseconds, and mostly sideways. */
+const SWIPE_DISTANCE = 60;
+const SWIPE_MILLISECONDS = 700;
+/** The sideways scroll (a trackpad's two-finger swipe) that steps the clock, in pixels, and the pause after a step. */
+const SCROLL_STEP_DISTANCE = 90;
+const SCROLL_STEP_PAUSE_MILLISECONDS = 600;
+
 /** The clock window in the page. Why: one object keeps the window, its options and its animation frame. */
 export class ClockModalController {
   private overlayElement: HTMLElement | null = null;
@@ -97,6 +115,8 @@ export class ClockModalController {
           </div>
 
           <div class="clock-stage-container" id="clockModalStage"></div>
+          <button type="button" class="clock-step-btn clock-step-previous" data-clock-step="-1" aria-label="Previous clock" title="Previous clock (← or swipe right)">‹</button>
+          <button type="button" class="clock-step-btn clock-step-next" data-clock-step="1" aria-label="Next clock" title="Next clock (→ or swipe left)">›</button>
 
           <div class="clock-modal-footer">
             <div class="clock-footer-readouts">
@@ -109,16 +129,16 @@ export class ClockModalController {
                 </a>
               </div>
             </div>
+            <div class="clock-leitch-pills" role="group" aria-label="Leitch clocks">
+              <span class="clock-leitch-label">LEITCH CLOCKS AND TECHNOLOGIES</span>
+              ${LEITCH_ORDER.map((clock) => `<button type="button" class="clock-pill-btn clock-leitch-pill" data-leitch="${clock.key}" title="${clock.homage} (${clock.model}): ${clock.what}">${clock.name}</button>`).join('')}
+            </div>
             <div class="clock-theme-pills">
               <button type="button" class="clock-pill-btn" data-theme="wbs-ca">WBS Vintage</button>
               <button type="button" class="clock-pill-btn" data-theme="wbs-dark">WBS Modern</button>
               <button type="button" class="clock-pill-btn" data-theme="mxl">MXL</button>
               <button type="button" class="clock-pill-btn" data-theme="mccurdy-dark">McCurdy Dark</button>
               <button type="button" class="clock-pill-btn" data-theme="mccurdy-light">McCurdy ATS</button>
-            </div>
-            <div class="clock-leitch-pills" role="group" aria-label="Leitch clocks">
-              <span class="clock-leitch-label">LEITCH CLOCKS AND TECHNOLOGIES</span>
-              ${CLOCK_LIST.map((clock) => `<button type="button" class="clock-pill-btn clock-leitch-pill" data-leitch="${clock.key}" title="${clock.homage} (${clock.model}): ${clock.what}">${clock.name}</button>`).join('')}
             </div>
           </div>
         </div>
@@ -206,12 +226,91 @@ export class ClockModalController {
         if (clock) this.showLeitch(clock);
       });
     });
+
+    // The previous and next keys at the sides of the stage.
+    this.overlayElement.querySelectorAll<HTMLElement>('[data-clock-step]').forEach((button) => {
+      button.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
+        this.step(Number(button.dataset.clockStep) || 1);
+      });
+    });
+
+    // The arrow keys step the clock while the window is open; a key typed into a field is not the clock's.
+    window.addEventListener('keydown', (keyEvent) => {
+      if (!this.isOpen || keyEvent.ctrlKey || keyEvent.metaKey || keyEvent.altKey) return;
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes((keyEvent.target as HTMLElement)?.tagName)) return;
+      if (keyEvent.key === 'ArrowLeft') { keyEvent.preventDefault(); this.step(-1); }
+      else if (keyEvent.key === 'ArrowRight') { keyEvent.preventDefault(); this.step(1); }
+    });
+
+    if (this.clockStageElement) this.bindSwipe(this.clockStageElement);
   }
 
-  /** Shows the Leitch clock `c` in place of the dial, and puts the page in the LEITCH theme. */
-  public showLeitch(clock: ClockEntry): void {
+  /**
+   * A swipe left or right on the stage steps the clock (user, 2026-12-21: "swipe left and right to change the clocks
+   * when in full screen clock mode"): one finger (or pen), quick and mostly sideways. Two fingers are the desk clock's
+   * pinch and move (Studio-Clock.WBSps.ca desk.ts), never a swipe. A trackpad's sideways two-finger scroll steps it too.
+   * The mouse turns the desk clock by dragging, so a mouse drag is not a swipe: the arrow keys and ‹ › are its steps.
+   */
+  private bindSwipe(stage: HTMLElement): void {
+    const touching = new Set<number>();
+    let start: { across: number; down: number; time: number } | null = null;
+    stage.addEventListener('pointerdown', (pointerEvent) => {
+      if (pointerEvent.pointerType === 'mouse') return;
+      // the first finger of a new gesture: forget any finger whose lift was lost
+      if (pointerEvent.isPrimary) touching.clear();
+      touching.add(pointerEvent.pointerId);
+      start = touching.size === 1 ? { across: pointerEvent.clientX, down: pointerEvent.clientY, time: performance.now() } : null;
+    });
+    const finish = (pointerEvent: PointerEvent) => {
+      if (!touching.delete(pointerEvent.pointerId)) return;
+      const gesture = start;
+      start = null;
+      if (!gesture || pointerEvent.type !== 'pointerup') return;
+      const across = pointerEvent.clientX - gesture.across;
+      const down = pointerEvent.clientY - gesture.down;
+      const quick = performance.now() - gesture.time <= SWIPE_MILLISECONDS;
+      if (quick && Math.abs(across) >= SWIPE_DISTANCE && Math.abs(across) > 1.5 * Math.abs(down)) this.step(across < 0 ? 1 : -1);
+    };
+    stage.addEventListener('pointerup', finish);
+    stage.addEventListener('pointercancel', finish);
+
+    let sideways = 0;
+    let pausedUntil = 0;
+    stage.addEventListener('wheel', (wheelEvent) => {
+      if (Math.abs(wheelEvent.deltaX) <= Math.abs(wheelEvent.deltaY)) return;
+      wheelEvent.preventDefault();
+      const now = performance.now();
+      if (now < pausedUntil) return;
+      sideways += wheelEvent.deltaX;
+      if (Math.abs(sideways) < SCROLL_STEP_DISTANCE) return;
+      this.step(sideways > 0 ? 1 : -1);
+      sideways = 0;
+      pausedUntil = now + SCROLL_STEP_PAUSE_MILLISECONDS;
+    }, { passive: false });
+  }
+
+  /**
+   * Steps to the clock `direction` keys along (1 the next, -1 the one before), round the end of the list, as a click on
+   * its key does. Why: the swipe, the arrow keys and ‹ › all walk the same list the user sees, desk clock first.
+   */
+  public step(direction: number): void {
+    if (!this.overlayElement) return;
+    const keys = [...this.overlayElement.querySelectorAll<HTMLElement>('.clock-pill-btn')];
+    if (!keys.length) return;
+    const current = keys.findIndex((key) => key.classList.contains('active'));
+    const next = keys[((current < 0 ? 0 : current) + direction + keys.length) % keys.length];
+    next.click();
+    next.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /**
+   * Shows the Leitch clock `clock` in place of the dial and, with `adoptPageTheme`, puts the page in the LEITCH theme.
+   * Why not always: the window opens on the desk clock, and opening the clock must not change the console's look.
+   */
+  public showLeitch(clock: ClockEntry, adoptPageTheme = true): void {
     this.leitch = clock;
-    if (!document.body.classList.contains('theme-leitch') && typeof (window as any).setMode === 'function') {
+    if (adoptPageTheme && !document.body.classList.contains('theme-leitch') && typeof (window as any).setMode === 'function') {
       try { (window as any).setMode('leitch'); } catch (modeError) { console.warn('setMode failed:', modeError); }
     }
     this.rebuildClockView();
@@ -220,7 +319,10 @@ export class ClockModalController {
 
   /**
    * Draws the Leitch clock in the stage: a bay as in the rack, zoomed so the module fills the stage's height (or its
-   * width, for a wide one). Why: the same face as in the LEITCH CLOCKS bucket, at the size of the window.
+   * width, for a wide one). Why: the same face as in the LEITCH CLOCKS bucket, at the size of the window. Bare: no
+   * module chassis and no settings, the clock alone (user, 2026-12-21: "all the leitch clocks in the clocks screen should
+   * have no module border … and should have their setting hidden"; clock-popup.css .clock-leitch-host). The desk clock
+   * fills the whole stage (.clock-desk-full): it turns in 3D and zooms (desk.ts).
    */
   private drawLeitch(clock: ClockEntry): void {
     const stage = this.clockStageElement!;
@@ -231,9 +333,12 @@ export class ClockModalController {
       host = stage.querySelector<HTMLElement>('.clock-leitch-host')!;
       this.leitchView = null;
     }
+    const deskFull = clock.key === DESK_CLOCK_KEY;
+    host.classList.toggle('clock-desk-full', deskFull);
     const fit = () => {
-      const mods = host!.querySelectorAll<HTMLElement>('.wbs-mod');
-      const units = [...mods].reduce((total, moduleElement) => total + (+(moduleElement.dataset.rackUnits ?? 1) || 1), 0) || 1;
+      if (deskFull) { host!.style.setProperty('--rack-z', '1'); return; }
+      const modules = host!.querySelectorAll<HTMLElement>('.wbs-mod');
+      const units = [...modules].reduce((total, moduleElement) => total + (+(moduleElement.dataset.rackUnits ?? 1) || 1), 0) || 1;
       const stageBox = stage.getBoundingClientRect();
       const zoom = Math.max(0.2, Math.min((stageBox.height - 24) / 574.2, (stageBox.width - 24) / (175 * units)));
       host!.style.setProperty('--rack-z', zoom.toFixed(4));
@@ -259,6 +364,9 @@ export class ClockModalController {
     if (this.overlayElement) {
       this.overlayElement.className = `clock-modal-overlay theme-${this.options.theme}`;
       this.overlayElement.style.display = 'flex';
+      // the desk clock first, each time the window opens, the page's look unchanged
+      const desk = CLOCK_LIST.find((clock) => clock.key === DESK_CLOCK_KEY);
+      if (desk) this.leitch = desk;
       this.rebuildClockView();
       this.updateThemePillActive();
       this.isOpen = true;

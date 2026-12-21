@@ -132,22 +132,38 @@ export function knobDrag(pointerEvent: PointerEvent, knobElement: Element, turn:
 
 /** The wheel's travel not yet a notch (a touch pad sends small deltas), and when it last came. */
 let wheelAccumulated = 0, wheelAt = 0;
+/** A touch pad's pixels for one notch. */
+const PAD_PIXELS_PER_NOTCH = 40;
+/** True on a Mac, whose natural scrolling (on from the factory) sends a wheel or two fingers pushed up as a scroll down. */
+const MAC = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent);
 /**
- * Gives the whole notches of a wheel event, + = up (clockwise). A mouse notch is one; a touch pad's small deltas add up
- * (50 pixels a notch). Shift + wheel arrives sideways (deltaX) and counts the same.
+ * Gives the whole notches of a wheel event, + = up (clockwise), on every computer (user, 2026-12-21: "Fix the Mac
+ * scroll-wheel interaction for adjusting controls. it seems mac os scroll pad is weird on knobs"):
+ * - the hand up turns clockwise on a Mac too: its natural scrolling is undone (Safari says when it is on; another
+ *   browser on a Mac is taken to have the factory setting, on);
+ * - a mouse's notch (lines or pages, or the old wheelDelta a multiple of 120) is one notch;
+ * - a touch pad's pixels add up, PAD_PIXELS_PER_NOTCH a notch and never more than one a event, so a flick and the
+ *   glide after it do not race the knob round;
+ * - only the axis the hand moved most along counts: a push up on a pad drifts sideways, and Shift + wheel is sideways.
  *
  * Why: the law's wheel: one notch, one small step.
  */
 export function wheelNotches(wheelEvent: WheelEvent): number {
-  const raw = wheelEvent.deltaY || wheelEvent.deltaX;
-  const pixels = wheelEvent.deltaMode === 1 ? raw * 33 : wheelEvent.deltaMode === 2 ? raw * 100 : raw;
+  const raw = Math.abs(wheelEvent.deltaY) >= Math.abs(wheelEvent.deltaX) ? wheelEvent.deltaY : wheelEvent.deltaX;
+  if (!raw) return 0;
+  let pixels = wheelEvent.deltaMode === 1 ? raw * 33 : wheelEvent.deltaMode === 2 ? raw * 100 : raw;
+  const legacy = wheelEvent as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean; wheelDeltaY?: number; wheelDeltaX?: number };
+  if (legacy.webkitDirectionInvertedFromDevice ?? MAC) pixels = -pixels;
   if (wheelEvent.timeStamp - wheelAt > 300) wheelAccumulated = 0;
   wheelAt = wheelEvent.timeStamp;
-  if (Math.abs(pixels) >= 50) { wheelAccumulated = 0; return -Math.sign(pixels); }
+  const oldDelta = (raw === wheelEvent.deltaY ? legacy.wheelDeltaY : legacy.wheelDeltaX) ?? 0;
+  const mouseNotch = wheelEvent.deltaMode !== 0 || (oldDelta !== 0 && oldDelta % 120 === 0);
+  if (mouseNotch) { wheelAccumulated = 0; return -Math.sign(pixels); }
   wheelAccumulated += pixels;
-  const notches = Math.trunc(wheelAccumulated / 50);
-  wheelAccumulated -= notches * 50;
-  return notches ? -notches : 0;
+  if (Math.abs(wheelAccumulated) < PAD_PIXELS_PER_NOTCH) return 0;
+  const direction = Math.sign(wheelAccumulated);
+  wheelAccumulated = 0;
+  return -direction;
 }
 
 /**
