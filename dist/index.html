@@ -405,7 +405,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-Ba5kJ6d5.js"></script>
+  <script type="module" crossorigin src="./assets/main-x8aYSA2R.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-flow-DxRu21FN.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-v5yWP55O.js">
@@ -418,23 +418,23 @@
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-By6UCKQZ.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-Dj5voZPt.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-list-DAElZNHG.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-BccPT6lU.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-BTcGeLQU.js">
   <link rel="modulepreload" crossorigin href="./assets/pick-list-D__Ulp_P.js">
   <link rel="modulepreload" crossorigin href="./assets/current-Cq8QS3dn.js">
   <link rel="modulepreload" crossorigin href="./assets/foot-title-D5TnDCaF.js">
   <link rel="modulepreload" crossorigin href="./assets/rack-ratio-CUBquLLa.js">
   <link rel="modulepreload" crossorigin href="./assets/faders-iRuFArrS.js">
   <link rel="modulepreload" crossorigin href="./assets/console-size-DX5fTSXE.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-C2eqd5jj.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-al-rdFk5.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-DdJM5sMi.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-CuBinLjg.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-BJ2B5Hdu.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-2YQU0Wkh.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-BR_t18h5.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-BY0fn3bh.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-BF28JXrf.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C0XU5_Kk.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
   <link rel="stylesheet" crossorigin href="./assets/pg-fader-DF6XjVW3.css">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-Z8s6hxhi.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-bzqvz5zs.css","leitch":"./assets/theme-leitch-pDAHrYAZ.css","norcy":"./assets/theme-norcy-sCoy__-m.css","mccurdy-dark":"./assets/theme-mccurdy-dark-R1_qSGxc.css","mccurdy-light":"./assets/theme-mccurdy-light-Xngre29V.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Hu28ORgU.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-ZHTlTKCk.css";window.XTM_MAIN_CSS="./assets/main-DQZjBaxA.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-Z8s6hxhi.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-bzqvz5zs.css","leitch":"./assets/theme-leitch-pDAHrYAZ.css","norcy":"./assets/theme-norcy-sCoy__-m.css","mccurdy-dark":"./assets/theme-mccurdy-dark-R1_qSGxc.css","mccurdy-light":"./assets/theme-mccurdy-light-Xngre29V.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Hu28ORgU.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-ZHTlTKCk.css";window.XTM_MAIN_CSS="./assets/main-BybObBbr.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- The opening screen (its style and why: the end of <head>): the four logos, WBS, McCurdy, LEITCH and APK.audio,
@@ -630,6 +630,11 @@
       if (testBrowser || popOut || !wardBeck || !mcCurdy) { splash.remove(); return; }
       // all four logos, never one alone: the two cast badges, LEITCH and APK.audio (their markup is above)
       splash.querySelector('.xtm-splash-wbs').appendChild(wardBeck.content.cloneNode(true));
+      // the WBS badge's enamel is green here, not the orange of Ward-Beck.ca (user, 2026-12-22: "in the splash screen the WBS logo should be green"); the footer's key keeps its own
+      ['#6fe08a', '#23a645', '#146b2a', '#0a3d17'].forEach(function (green, at) {
+        var stops = splash.querySelectorAll('#wardBeckBadge-enamel stop');
+        if (stops[at]) stops[at].setAttribute('stop-color', green);
+      });
       splash.querySelector('.xtm-splash-mccurdy').appendChild(mcCurdy.content.cloneNode(true));
       splash.hidden = false;
       // never left over the page: if the app does not take it (src/app/audio-notice.ts), it goes
@@ -773,6 +778,8 @@
       <div class="meter-unit routing-unit" id="clocks2Stage" style="display: none;"></div>
       <!-- TIME FRAME (Time-Frame.WBSps.ca): the M752F TIME CODE FRAME and the M752N GNSS / NTP COMPARE, in the brand of each theme -->
       <div class="meter-unit routing-unit" id="timeframeStage" style="display: none;"></div>
+      <!-- SPEAKER TIMING (Timer.WBSps.ca/web/speaker.ts): the speaker rundown, its timer and its cue lights -->
+      <div class="meter-unit routing-unit" id="speakerStage" style="display: none;"></div>
       <!-- hidden (#m4000 only): the IMS LANTIME M4000 time code rack, private IMS-M4000.WBSps.ca -->
       <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
       <!-- hidden (#meinberg2 only): the phone's GNSS, its 1PPS and the comparison with NTP, the same private repo -->
@@ -1073,6 +1080,10 @@
           <button type="button" class="footer-view-btn" id="btnViewTimer" data-view="timer" role="menuitemradio" aria-checked="false" title="TIMER: the UP/DOWN TIMER, two keypad timers A and B, each sending its count as LTC (wbs-ltc-timer-a, -b)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TIMER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSpeaker" data-view="speaker" role="menuitemradio" aria-checked="false" title="SPEAKER TIMING: the speaker rundown, the speaker timer and the cue lights (green, yellow, red); its countdown goes out as LTC and ANC">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SPEAKER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS AND TECHNOLOGIES: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
             <span class="footer-view-led"></span>
@@ -1760,7 +1771,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.21-4</span>
+            <span class="build-stamp">v26.12.22</span>
           </div>
         </div>
       </div>
