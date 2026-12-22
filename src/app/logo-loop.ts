@@ -72,7 +72,7 @@ export function initialiseLogoLoop(): void {
   const lay = () => {
     keys.forEach((key, keyIndex) => {
       const angle = ((keyIndex - turn) / keyCount) * 2 * Math.PI;
-      const across = Math.sin(angle) * RADIUS_ACROSS, depth = Math.cos(angle); // z 1 = front, -1 = back
+      const across = Math.sin(angle) * Math.min(RADIUS_ACROSS, box.clientWidth / 2 - 24), depth = Math.cos(angle); // z 1 = front, -1 = back
       const front = (depth + 1) / 2;
       key.style.setProperty('--loop-x', `${across.toFixed(1)}px`);
       key.style.setProperty('--loop-s', (0.62 + 0.38 * front).toFixed(3));

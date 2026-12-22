@@ -9,8 +9,15 @@
   .drawer-toggle-left, .drawer-toggle-right { min-width: 0; }
   .drawer-gear-label { display: none; }
   .drawer-toggle-right { gap: 8px; }
+  /* the logo drum keeps off the gear (user, 2026-12-22: "in vertical mode on a phone the logos ... need to be spaced away from the gear ... the gear cannot be touched"): it is as wide as the room right of the gear, not the 360 pixels that cover it */
+  .drawer-toggle-right.logo-loop { width: min(360px, calc(100vw - 290px)); min-width: 0; }
 }
 @media (max-width: 640px) {
+  /* the cog's page is one column on a phone: four or five columns ran off the screen and over each other (user, 2026-12-22: "in double and triple rack mode on a phone should be single column") */
+  html .footer-view-menu.open:not(.inline), html .footer-view-menu.open:not(.inline).fv-5 { columns: 1; width: 100vw; overflow-x: hidden; padding: 14px 16px; }
+  .footer-view-menu.open:not(.inline) > .fv-foot { flex-wrap: wrap; }
+  .footer-view-menu.open:not(.inline) > .fv-foot > .fv-docs { min-width: 0; }
+  .drawer-toggle-right.logo-loop { width: min(360px, calc(100vw - 160px)); }
   .wbs-bottom-text, .mc-toggle-text, .footer-btn-text { display: none; }
   .drawer-toggle-right { gap: 8px; }
   .mc-toggle, .footer-style-btn { padding: 2px 2px; }
