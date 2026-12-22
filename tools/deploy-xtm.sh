@@ -27,7 +27,6 @@ while [ $# -gt 0 ]; do
     *) echo "not an option: $1"; exit 2 ;;
   esac
 done
-attribution="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 exec 9>$deploy_cache/deploy.lock
 flock 9
 cd $xtm_folder || exit 1
@@ -44,12 +43,10 @@ git commit -q -m "Build $version (deployed)
 
 ${why:+$why
 
-}$attribution" -- dist/assets dist/index.html dist/version.json index.html package.json package-lock.json
+}" -- dist/assets dist/index.html dist/version.json index.html package.json package-lock.json
 git pull -q --rebase --autostash; git push -q origin HEAD; git push -q local HEAD 2>/dev/null || true
 cd "$workspace_folder"
-git commit -q -m "Submodule pointer: XTM $version deployed ($what)
-
-$attribution" -- XTM.WBSps.ca
+git commit -q -m "Submodule pointer: XTM $version deployed ($what)" -- XTM.WBSps.ca
 git pull -q --rebase --autostash && git push -q
 # Local copy: the site the Tap serves at / (WBS_SITE), swapped in like linux/install.sh does (site.new → site, old kept as site.prev)
 local_site_folder=$HOME/.local/share/ward-beck-audio-tap
