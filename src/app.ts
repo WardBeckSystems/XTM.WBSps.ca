@@ -355,6 +355,7 @@ export async function initApp(): Promise<void> {
   mountLazy(timerStageEl, () => import('../Timer.WBSps.ca/web'), (m, el) => new m.TimerView(el).build());
   mountLazy(document.getElementById('clocksStage'), () => import('../Studio-Clock.WBSps.ca/web'), (m, el) => new m.ClocksView(el).build());
   mountLazy(document.getElementById('clocks2Stage'), () => import('../Studio-Clock.WBSps.ca/web'), (m, el) => new m.ClocksView(el).build());
+  mountLazy(document.getElementById('speakerStage'), () => import('../Timer.WBSps.ca/web/speaker'), (m, el) => new m.SpeakerView(el).build());
   mountLazy(document.getElementById('timeframeStage'), () => import('../Time-Frame.WBSps.ca/web'), (m, el) => new m.TimeFrameView(el).build());
   // the hidden IMS LANTIME M4000 rack (#m4000): from the private IMS-M4000.WBSps.ca clone when this build has it
   const m4000StageEl = document.getElementById('m4000Stage');

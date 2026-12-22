@@ -640,6 +640,8 @@
       <div class="meter-unit routing-unit" id="clocks2Stage" style="display: none;"></div>
       <!-- TIME FRAME (Time-Frame.WBSps.ca): the M752F TIME CODE FRAME and the M752N GNSS / NTP COMPARE, in the brand of each theme -->
       <div class="meter-unit routing-unit" id="timeframeStage" style="display: none;"></div>
+      <!-- SPEAKER TIMING (Timer.WBSps.ca/web/speaker.ts): the speaker rundown, its timer and its cue lights -->
+      <div class="meter-unit routing-unit" id="speakerStage" style="display: none;"></div>
       <!-- hidden (#m4000 only): the IMS LANTIME M4000 time code rack, private IMS-M4000.WBSps.ca -->
       <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
       <!-- hidden (#meinberg2 only): the phone's GNSS, its 1PPS and the comparison with NTP, the same private repo -->
@@ -940,6 +942,10 @@
           <button type="button" class="footer-view-btn" id="btnViewTimer" data-view="timer" role="menuitemradio" aria-checked="false" title="TIMER: the UP/DOWN TIMER, two keypad timers A and B, each sending its count as LTC (wbs-ltc-timer-a, -b)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TIMER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSpeaker" data-view="speaker" role="menuitemradio" aria-checked="false" title="SPEAKER TIMING: the speaker rundown, the speaker timer and the cue lights (green, yellow, red); its countdown goes out as LTC and ANC">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SPEAKER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS AND TECHNOLOGIES: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
             <span class="footer-view-led"></span>
