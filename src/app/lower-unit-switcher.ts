@@ -692,8 +692,7 @@ function fitSideKeys(): void {
 
 /**
  * A side panel shorter than its keys (quadrants, three or four racks high: user, 2026-12-14: "in a quad these get too
- * small to see all the options"): its rows closer first, then two columns of keys, every panel then a little wider
- * (--apk-side-w) so the names stay readable. Still too short (a short window, user 2026-12-20: "when these get too short
+ * small to see all the options"): its rows closer first, then closer still (never two columns of keys: user, 2026-12-22). Still too short (a short window, user 2026-12-20: "when these get too short
  * i cant see all the things, scrolling or folding"): the panel scrolls, and a group's list folds open under its key
  * instead of dropping out to the left. Never a key cut off. Returns whether it laid the panels out again.
  */
@@ -711,11 +710,9 @@ function fitSideRows(): boolean {
   const over = (panel: HTMLElement) => !panel.hidden && panel.clientHeight > 0 && panel.scrollHeight > panel.clientHeight + 1;
   const dense = panels.filter(over);
   dense.forEach((panel) => panel.classList.add('apk-side-dense'));
-  const twoColumn = dense.filter(over);
-  if (!twoColumn.length) return true;
-  root.style.setProperty('--apk-side-w', '172px');
-  twoColumn.forEach((panel) => panel.classList.add('apk-side-cols'));
-  const tight = twoColumn.filter(over);
+  // never two columns (user, 2026-12-22: "those menus should never be two columns wide"): after the closer rows, the rows
+  // as close as they go, then the scroll
+  const tight = dense.filter(over);
   tight.forEach((panel) => panel.classList.add('apk-side-tight')); // the rows as close as they go
   tight.filter(over).forEach((panel) => panel.classList.add('apk-side-scroll')); // the last step: the panel scrolls
   return true;
