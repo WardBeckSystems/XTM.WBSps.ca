@@ -45,7 +45,7 @@ import { applyModeLamp, applyModePpmLamp } from './app/lamp-mode';
 import { initialiseNeedleOptions } from './app/needle-options';
 import { initialiseFilterTerm } from './app/filter-term';
 import { initPpmStandard } from '../PPM.WBSps.ca/web/settings/ppm-standard';
-import { initScopeOptions } from '../Loudness.WBSps.ca/web/settings/scope-options';
+import { initialiseScopeOptions } from '../Loudness.WBSps.ca/web/settings/scope-options';
 import { initialiseConsentBanner } from './app/consent-banner';
 import { restoreSavedConfiguration, initialiseWbsProfileFiles, initialiseAutoSave } from './app/wbs-profile';
 import { initialiseKeyboardShortcuts } from './app/keyboard-shortcuts';
@@ -562,7 +562,7 @@ export async function initialiseApplication(): Promise<void> {
   initPpmStandard(context, references);
   initialisePodDecay(context, references);
   initialisePodColors();
-  initScopeOptions(context);
+  initialiseScopeOptions(context);
 
   initialiseConsentBanner(context);
   restoreSavedConfiguration(context); // after every control is bound, as before

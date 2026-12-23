@@ -11,7 +11,7 @@ import type { XtmAudioEngine } from '../audio-engine';
 import { VU_K_AVG, vuDbOf, vuStep } from '../../../VU.WBSps.ca/web/ballistics/vu';
 import { ppmDbToFrac, ppmEnvToDb, ppmStep } from '../../../PPM.WBSps.ca/web/ballistics/ppm';
 import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
-import { kHighPassStep, kShelfStep } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
+import { highPassFilterStep, shelfFilterStep } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
 import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { referenceCalibrationGain } from './reference';
 import { rmsDecibelsOf } from './block-rms';
@@ -72,8 +72,8 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
     if (rectifiedLeft > 0.0001 || rectifiedRight > 0.0001) hasSignal = true;
 
     // The K-weighting: the shelf, then the RLB (Revised Low-frequency B-weighting) high-pass.
-    const weightedLeft = kHighPassStep(engine, highPassStageLeft, kShelfStep(engine, shelfStageLeft, inputLeft[sampleIndex]));
-    const weightedRight = kHighPassStep(engine, highPassStageRight, kShelfStep(engine, shelfStageRight, inputRight[sampleIndex]));
+    const weightedLeft = highPassFilterStep(engine, highPassStageLeft, shelfFilterStep(engine, shelfStageLeft, inputLeft[sampleIndex]));
+    const weightedRight = highPassFilterStep(engine, highPassStageRight, shelfFilterStep(engine, shelfStageRight, inputRight[sampleIndex]));
     weightedSumOfSquaresLeft += weightedLeft * weightedLeft;
     weightedSumOfSquaresRight += weightedRight * weightedRight;
 

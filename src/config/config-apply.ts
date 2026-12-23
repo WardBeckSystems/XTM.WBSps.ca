@@ -113,13 +113,13 @@ export function applyScopeSection(configuration: WbsConsoleConfiguration, dbfsVi
     }
 
     if (configuration.scope.traces) {
-      if (typeof configuration.scope.traces.channelA === 'boolean') dbfsView.showChA = configuration.scope.traces.channelA;
-      if (typeof configuration.scope.traces.channelB === 'boolean') dbfsView.showChB = configuration.scope.traces.channelB;
+      if (typeof configuration.scope.traces.channelA === 'boolean') dbfsView.showLeftChannel = configuration.scope.traces.channelA;
+      if (typeof configuration.scope.traces.channelB === 'boolean') dbfsView.showRightChannel = configuration.scope.traces.channelB;
       if (typeof configuration.scope.traces.sum === 'boolean') dbfsView.showSum = configuration.scope.traces.sum;
-      if (typeof configuration.scope.traces.diff === 'boolean') dbfsView.showDiff = configuration.scope.traces.diff;
+      if (typeof configuration.scope.traces.diff === 'boolean') dbfsView.showDifference = configuration.scope.traces.diff;
       if (typeof configuration.scope.traces.momentaryLufs === 'boolean') dbfsView.showLufs = configuration.scope.traces.momentaryLufs;
-      if (typeof configuration.scope.traces.shortTermLufs === 'boolean') dbfsView.showLufsS = configuration.scope.traces.shortTermLufs;
-      if (typeof configuration.scope.traces.integratedLufs === 'boolean') dbfsView.showLufsI = configuration.scope.traces.integratedLufs;
+      if (typeof configuration.scope.traces.shortTermLufs === 'boolean') dbfsView.showLufsShortTerm = configuration.scope.traces.shortTermLufs;
+      if (typeof configuration.scope.traces.integratedLufs === 'boolean') dbfsView.showLufsIntegrated = configuration.scope.traces.integratedLufs;
     }
 
     if (configuration.scope.display) {

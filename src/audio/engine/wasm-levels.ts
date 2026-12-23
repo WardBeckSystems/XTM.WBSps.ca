@@ -13,7 +13,7 @@ import { vuDbOf } from '../../../VU.WBSps.ca/web/ballistics/vu';
 import { blockRmsDecibels } from './block-rms';
 import { phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
 import {
-  LUFS_ABSOLUTE_GATE_Z,
+  LUFS_ABSOLUTE_GATE_ENERGY,
   accumulateIntegrated,
   integratedLufs,
   pushShortTerm
@@ -60,7 +60,7 @@ export function processWasmBlock(engine: XtmAudioEngine, inputLeft: Float32Array
   // The gated integrated loudness and the LRA over time (BS.1770-4).
   const blockEnergy = result.blockEnergy > 0 ? result.blockEnergy : (result.lufsMomentary > -70 ? Math.pow(10, (result.lufsMomentary + 0.691) / 10) : 0);
 
-  if ((result.hasAudio || blockEnergy > LUFS_ABSOLUTE_GATE_Z) && blockEnergy > LUFS_ABSOLUTE_GATE_Z) { // above the absolute gate of -70 LUFS (Loudness Units relative to Full Scale)
+  if ((result.hasAudio || blockEnergy > LUFS_ABSOLUTE_GATE_ENERGY) && blockEnergy > LUFS_ABSOLUTE_GATE_ENERGY) { // above the absolute gate of -70 LUFS (Loudness Units relative to Full Scale)
     accumulateIntegrated(engine.lufsState, blockEnergy);
   }
 

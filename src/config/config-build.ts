@@ -65,13 +65,13 @@ export function buildScopeSection(dbfsView: DbfsView): WbsConsoleConfiguration['
     captureSpeedFps: dbfsView.captureSpeed,
     logWarpBeta: dbfsView.beta,
     traces: {
-      channelA: dbfsView.showChA,
-      channelB: dbfsView.showChB,
+      channelA: dbfsView.showLeftChannel,
+      channelB: dbfsView.showRightChannel,
       sum: dbfsView.showSum,
-      diff: dbfsView.showDiff,
+      diff: dbfsView.showDifference,
       momentaryLufs: dbfsView.showLufs,
-      shortTermLufs: dbfsView.showLufsS,
-      integratedLufs: dbfsView.showLufsI
+      shortTermLufs: dbfsView.showLufsShortTerm,
+      integratedLufs: dbfsView.showLufsIntegrated
     },
     display: {
       show0DbfsCeilingLine: dbfsView.show0DbfsLine,
