@@ -46,9 +46,32 @@
       "engine": null,
       "io": { "in": "none", "out": "none" },
       "guide": [
-        "PICK the AUDIO TAP, or the plug-ins.",
-        "PUSH LINUX, MACOS or WINDOWS.",
+        "PUSH your system to get the TAP.",
+        "PUSH the lower key for the plug-ins.",
         "WATCH the browser save the file."
+      ]
+    },
+    {
+      "model": "M5214",
+      "name": "OBS Plugin",
+      "does": "THE OBS PLUGIN TO INSTALL",
+      "view": "settings",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/app/settings-modules.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "PUSH LINUX to download it.",
+        "TYPE ./install.sh in the unpacked folder.",
+        "WATCH OBS list the plugin."
       ]
     },
     {

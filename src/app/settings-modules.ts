@@ -438,7 +438,10 @@ function downloads(b: HTMLElement, line: string, dls: HTMLAnchorElement[], own: 
   setDotName(scr, line, Math.max(8, line.length), 'red');
   b.append(scr);
   const os = (a: HTMLAnchorElement) => (a.classList.contains('tap-dl-docker') ? 'DOCKER' : /linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
-  const ok = keys(b, dls.map((a) => [a, os(a)] as [HTMLElement, string]));
+  // this computer's build alone (user, 2026-12-23: "display only detected OS"); a system with no build sees each
+  const mine = dls.filter((a) => !mySystem() || os(a) === mySystem());
+  dls.filter((a) => !mine.includes(a)).forEach((a) => { a.hidden = true; });
+  const ok = keys(b, mine.map((a) => [a, os(a)] as [HTMLElement, string]));
   dls.forEach((a) => { const me = os(a) === mySystem(); a.classList.toggle('active', me); if (me) a.title = `${a.title || os(a)} (this computer)`; });
   keys(b, own);
   lks.forEach((l) => l());
@@ -628,7 +631,7 @@ function defs(): Def[] {
     // ── TAP: one DOWNLOADS module (the Audio Tap, then the plug-ins) and one TAP module (the sound server, then the
     // install profile) (user, 2026-12-13: "the downloads should be one module", "and the tap should be another with
     // server and profile") ──
-    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', units: 2, find: 'ward-beck audio tap download install uninstall linux macos windows docker container releases open tap page 8467 plug-ins plugins vst3 clap aax obs plugin', page: 'CONSOLE',
+    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', units: 1, find: 'ward-beck audio tap download install uninstall linux macos windows docker container releases open tap page 8467 plug-ins plugins vst3 clap aax obs plugin', page: 'CONSOLE',
       also: [['TAP', 'ward-beck audio tap download install uninstall releases open 8467'], ['PLUG-INS', 'plug-ins plugins vst3 clap aax download']],
       fill: (b) => {
         // a Tap connected (or plug-ins checked in with it): its installers give way to a link to what is installed
@@ -638,19 +641,49 @@ function defs(): Def[] {
         const tapBox = box(), tapOn = box(), plugBox = box(), plugOn = box();
         tapOn.hidden = plugOn.hidden = true;
         const tap = downloads(tapBox, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
-          () => links(tapBox, '', [$<HTMLAnchorElement>('btnDownloadRouter')], () => 'ALL RELEASES'),
-          () => links(tapBox, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')), os));
+          () => links(tapBox, '', [$<HTMLAnchorElement>('btnDownloadRouter')], () => 'ALL RELEASES'));
         const plug = downloads(plugBox, 'VST3 CLAP AAX', dl(plugDl), [],
           () => links(plugBox, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS'));
-        // the OBS (Open Broadcaster Software) plugin, always there (user, 2026-12-21: "download OBS plugin"): Linux only
-        const obsPlugin = document.createElement('a');
-        obsPlugin.href = 'https://github.com/WardBeckSystems/Ward-Beck-OBS-Plugin/releases/latest/download/wbs-tap-obs-linux-x86_64.tar.gz';
-        obsPlugin.target = '_blank';
-        obsPlugin.rel = 'noopener';
-        obsPlugin.title = 'Download the WBS TAP plugin for OBS (Linux): unpack it, then run ./install.sh';
-        keys(b, [[obsPlugin, 'OBS PLUGIN · LINUX']]);
+        // outside the boxes, so that it stays when a Tap is connected
+        links(b, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')).filter((a) => !mySystem() || os(a) === mySystem()), os);
+        const sites = ([['WBSps.ca', 'https://wbsps.ca/'], ['Ward-Beck.ca', 'https://ward-beck.ca/'], ['Ward-Beck.com', 'https://ward-beck.com/'], ['GitHub', 'https://github.com/WardBeckSystems']] as const).map(([name, address]) => {
+          const site = document.createElement('a');
+          site.textContent = name;
+          site.href = address;
+          site.target = '_blank';
+          site.rel = 'noopener';
+          return site;
+        });
+        links(b, 'SITES', sites);
         installed(tapBox, tapOn, plugBox, plugOn);
         return tap || plug;
+      } },
+    // the OBS (Open Broadcaster Software) plugin in a module of its own (user, 2026-12-23: "OBS installer should be a
+    // second module"): Linux only
+    { no: 'M5214', name: 'OBS PLUGIN', foot: 'OBS PLUGIN', find: 'obs open broadcaster software plugin download install linux wbs tap', page: 'CONSOLE',
+      fill: (b) => {
+        const line = document.createElement('span');
+        line.className = 'dm-name set-read set-line';
+        setDotName(line, 'OBS TAP', 8, 'red');
+        b.append(line);
+        const link = (words: string, address: string, title: string) => {
+          const anchor = document.createElement('a');
+          anchor.textContent = words;
+          anchor.href = address;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener';
+          anchor.title = title;
+          return anchor;
+        };
+        const home = 'https://github.com/WardBeckSystems/Ward-Beck-OBS-Plugin';
+        const download = link('LINUX', `${home}/releases/latest/download/wbs-tap-obs-linux-x86_64.tar.gz`, 'Download the WBS TAP plugin for OBS (Linux): unpack it, then run ./install.sh');
+        const ok = keys(b, [[download, 'LINUX']]);
+        const says = document.createElement('p');
+        says.className = 'set-says';
+        says.textContent = mySystem() === 'LINUX' || !mySystem() ? 'unpack it, then run ./install.sh' : 'for Linux only';
+        b.append(says);
+        links(b, 'SITE', [link('ALL RELEASES', `${home}/releases`, 'Every release of the OBS plugin')]);
+        return ok;
       } },
     // the Tap's own faces (WebRouter: sound server, Profile) inside one module: their row moves whole, so the faces
     // still find their screens and keys in it (tap-faces.ts)
