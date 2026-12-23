@@ -43,3 +43,6 @@ body.theme-winamp :is(footer, .footer-bar) { background: var(--wa-metal-lo) !imp
 body.theme-winamp .footer-view-btn, body.theme-winamp .footer-view-name { font: 700 10px/1.3 'Courier New', ui-monospace, monospace !important; color: var(--wa-lcd) !important; text-transform: uppercase; }
 /* keypad caps (the timers' keys): their small labels stay legible on the skin's metal */
 body.theme-winamp :is([class*="key"], [class*="btn"]) :is(span, small, b, i, em) { color: #fff !important; text-shadow: 0 1px 0 #000 !important; opacity: 1 !important; }
+/* the log windows are playlist windows: black, green text */
+body.theme-winamp :is(.lg-log, .sc-pdf, .ims-logo) { background: var(--wa-lcd-bg) !important; color: var(--wa-lcd) !important; font-family: 'Courier New', ui-monospace, monospace; }
+body.theme-winamp .lg-log * { color: var(--wa-lcd) !important; }
