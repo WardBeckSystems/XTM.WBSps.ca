@@ -1,0 +1,7 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* the AUDIENCE rack (audience-view.ts): the loader, then players with a flux capacitor over their keys */
+.au-mod { display: flex; flex-direction: column; }
+.au-mod .au-key { flex: 1 1 0; max-height: 140px; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 4px 8px; }
+.au-mod .au-screen { display: block; width: 100%; box-sizing: border-box; aspect-ratio: 8 / 2.6; cursor: pointer; }
+.au-mod .au-eye { flex: 1 1 0; min-height: 0; max-height: 140px; display: flex; justify-content: center; align-items: center; padding: 4px 8px 0; }
+.au-mod .au-eye canvas { height: 100%; max-width: 100%; aspect-ratio: 1; display: block; }

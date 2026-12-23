@@ -15,7 +15,7 @@
  *   together with it, the source the larger dot.
  * - A click on a spot gives its details and SELECT; a double-click selects. The list at the side is the whole STREAM
  *   MANAGER (type to find): a row shows its spot, the find dims the spots that do not match.
- * - Several at once: tick boxes in the list, Ctrl+click on a spot, or ADD in the details. Then the window asks: insert
+ * - Several at once: tick boxes in the list, Control+click on a spot, or ADD in the details. Then the window asks: insert
  *   them as NEW CHANNELS (the free channels of the console), or in a CASCADE (from the place that was clicked, down).
  * - RECENTLY TOUCHED and RECENTLY DISCOVERED: no circles; the flows in rows, newest to oldest, under how long ago.
  * - Wheel zooms about the pointer, a drag moves the canvas.
@@ -26,6 +26,7 @@ import type { DotChoice } from './dot-select';
 import { buildStreamManager, streamFamilies, type Ticks } from './stream-manager';
 import { tapBase } from '../../../core/tap-base';
 import { idOf } from './flow-list';
+import { drawMachines, readMachines, type Machine } from './network-streams';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** The radius of a flow's dot and of a derived flow's dot, in canvas units. */
@@ -90,7 +91,7 @@ interface FadersState {
 }
 /** Where the picked flow goes: a console channel, a SUB GROUP, or somewhere else. */
 export interface PoolDest { ch?: number; group?: number; cascade?: Cascade }
-/** The places from the clicked one down, for a picker that is not a console channel or a SUB GROUP (RX 1, RX 2 …). */
+/** The places from the clicked one down, for a picker that is not a console channel or a SUB GROUP (receiver 1, receiver 2 …). */
 export interface Cascade { names: string[]; set(vs: string[]): Promise<void> }
 /** The number of console channels and SUB GROUPS. */
 const CHANNELS = 128, GROUPS = 8;
@@ -146,7 +147,7 @@ const HOMES: [RegExp, string, string][] = [
   [/^wbs-faders-/, 'faders', 'CONSOLE'], [/^wbs-premix-/, 'premix', 'PRE-MIX'], [/^wbs-a\d/, 'a566', 'A566'],
   [/^wbs-router-/, 'routing', 'ROUTER'], [/^wbs-flow-(bit-spitter|8ch|shepard)/, 'generators', 'SPITTERS'],
   [/^wbs-flow-ref/, 'reftones', 'TONES'], [/^wbs-ltc-clock/, 'clocks', 'LEITCH CLOCKS AND TECHNOLOGIES'], [/^wbs-ltc-timer/, 'timer', 'TIMER'],
-  [/^wbs-ltc/, 'ltc', 'LTC'], [/^wbs-(carts|loops)-/, 'carts', 'CARTS'], [/^wbs-cld/, 'cld', 'CLD'],
+  [/^wbs-ltc/, 'ltc', 'LTC'], [/^wbs-(carts|loops)-/, 'carts', 'CARTS'], [/^wbs-crowd-/, 'crowd', 'AUDIENCE'], [/^wbs-laff/, 'laff', 'LAFF BOX'], [/^wbs-cld/, 'cld', 'CLD'],
   [/^wbs-sprockets/, 'sprockets', 'SPROCKETS'], [/^wbs-cinema/, 'cinema', 'CINEMA'], [/^wbs-(rx\d|network-)/, 'receivers', 'RECEIVERS'],
   [/^wbs-ndi/, 'ndi', 'NDI'],
 ];
@@ -230,6 +231,7 @@ const GLYPHS: Record<string, [number, number][]> = {
   EFFECTS: [[0, 0], [1, 0], [1, 0.25], [0.32, 0.25], [0.32, 0.39], [0.86, 0.39], [0.86, 0.61], [0.32, 0.61], [0.32, 0.75], [1, 0.75], [1, 1], [0, 1]],
   'VIDEO SOURCES': [[0, 0], [0.32, 0], [0.5, 0.58], [0.68, 0], [1, 0], [0.66, 1], [0.34, 1]],
   INTERCOM: [[0, 0], [1, 0], [1, 0.22], [0.66, 0.22], [0.66, 0.78], [1, 0.78], [1, 1], [0, 1], [0, 0.78], [0.34, 0.78], [0.34, 0.22], [0, 0.22]], // the panels, the super panels, the matrix ("I for INTERCOM")
+  'CLOSED CAPTIONS': [[0.25, 0], [1, 0], [1, 0.27], [0.36, 0.27], [0.3, 0.33], [0.3, 0.67], [0.36, 0.73], [1, 0.73], [1, 1], [0.25, 1], [0, 0.75], [0, 0.25]],
   CAMERAS: [[0.25, 0], [1, 0], [1, 0.27], [0.36, 0.27], [0.3, 0.33], [0.3, 0.67], [0.36, 0.73], [1, 0.73], [1, 1], [0.25, 1], [0, 0.75], [0, 0.25]],
   // XTM #215, #217, #220, #221 (proposed there): F the inserts, G the generators, N the received streams, R the router
   'FILTERS + COMPRESSORS': [[0, 0], [1, 0], [1, 0.25], [0.34, 0.25], [0.34, 0.42], [0.85, 0.42], [0.85, 0.64], [0.34, 0.64], [0.34, 1], [0, 1]],
@@ -284,7 +286,7 @@ function shelve(bs: Bubble[], pad: number): { w: number; h: number } {
   return { w, h };
 }
 
-/** Places circles `items` (largest first) on a spiral from (cx, cy) where `inside` allows and none overlap. Returns false when one did not fit. */
+/** Places circles `items` (largest first) on a spiral from (centre x, centre y) where `inside` allows and none overlap. Returns false when one did not fit. */
 function pack<T extends { x: number; y: number; r: number }>(items: T[], cx: number, cy: number, inside: (x: number, y: number, r: number) => boolean, pad = 4, reach = 4000): boolean {
   const placed: T[] = [];
   for (const it of [...items].sort((a, b) => b.r - a.r)) {
@@ -319,16 +321,17 @@ function enclose(cs: { x: number; y: number; r: number }[], pad: number): { x: n
 const KINDS: [string, RegExp][] = [
   ['CAMERAS', /^wbs-(cam|ptz)-/],
   ['VIDEO SOURCES', /^wbs-(video|vid|tsg|vgen|cg|mv|replay)-/],
-  ['MICROPHONES', /^wbs-(coms-mic\d|mic\b|mic-|flow-browser-mic)/], // the announcers' microphones (M7886): out of the INTERCOM, into their own M; the WEB BROWSER MIC (M470W) too (XTM #207, #219)
+  ['MICROPHONES', /^wbs-(coms-mic\d|mic\b|mic-|flow-browser-mic)/], // the announcers' microphones (M7886): out of the INTERCOM, into their own M; the WEB BROWSER MICROPHONE (M470W) too (XTM #207, #219)
+  ['CLOSED CAPTIONS', /^wbs-(captions|c303|anc)/], // closed captioning in its own C (user, 2026-12-23)
   ['EFFECTS', /^wbs-(cld|reverb|longdelay|rack-m465|rack-m423)/], // reverbs, the long delays, the CLD (Crazy Long Delay (the M423C rack of the XTM, CLD.WBSps.ca))
   ['INTERCOM', /^wbs-(coms|matrix|paging)-/],
   ['FILTERS + COMPRESSORS', /^wbs-(rack-|faders-(g?filt|g?comp|g?ins)-)/],
   ['CONSOLE', /^wbs-(faders|premix|a\d|pod-pod)/],
   ['TIMING', /^wbs-ltc/],
-  ['PLAYBACK', /^wbs-(carts|loops|cld|sprockets|cinema)/],
+  ['PLAYBACK', /^wbs-(carts|loops|crowd|laff|cld|sprockets|cinema)/],
   ['GENERATORS', /^wbs-flow-(ref-tone|bit-spitter|\d+ch|shepard)/], // the Shepard diagonals too (they stood in OTHERS); the G is GENERATORS (user, 2026-12-20: "GENERATORS", was TONES + TESTS)
   ['SOUND CARDS', /^wbs-(tap-card|in-|out-)/],
-  ['COMPUTER', /^wbs-(flow-browser|flow-master|bt|captions-audio)/], // the browser, the system's own sound, Bluetooth, OBS (isObs), the C303 captioner's audio sent on (wbs-captions-audio, XTM #219)
+  ['COMPUTER', /^wbs-(flow-browser|flow-master|bt|captions-audio)/], // the browser, the system's own sound, Bluetooth, OBS (Open Broadcaster Software), the C303 captioner's audio sent on (wbs-captions-audio, XTM #219)
   ['NETWORK + INPUTS', /^wbs-(rx|network|ndi)/],
   ['ROUTER', /^wbs-router/],
   ['PLACES', /^wbs-[a-z]+-(mix|zone)(-|$)/],
@@ -351,11 +354,11 @@ function asValues(r: Routes, values: Iterable<string>): Routes {
 
 /** The flows the MXL domains call video, and those of them that are cameras (filled by routes()). */
 const VIDEO = new Set<string>(), CAMERAS = new Set<string>();
-/** A camera's tally from the PTZ engine (pgm red, pvw green) by its flow. */
+/** A camera's tally from the PTZ engine (programme red, preview green) by its flow. */
 const TALLY = new Map<string, 'pgm' | 'pvw'>();
 /** The label of the MXL domain each flow is in, and the flow's own MXL label (filled by routes()). */
 const DOMAIN = new Map<string, string>(), MXL_LABEL = new Map<string, string>();
-/** Tells if a flow id is a UUID (REAPER's tracks over the MXL bridge, the other MXL programs). */
+/** Tells if a flow id is a UUID (Universally Unique Identifier) (REAPER's tracks over the MXL bridge, the other MXL programs). */
 const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(id);
 /** Gives the kind of a flow (else its list's own group, else OTHERS). */
 const kindOf = (c: DotChoice): string => /^OBS /.test(c.label) ? 'COMPUTER' : /^M7886\b|\bANNOUNCER \d+ MIC/i.test(c.label) ? 'MICROPHONES' : CAMERAS.has(idOf(c.value)) ? 'CAMERAS' : VIDEO.has(idOf(c.value)) ? 'VIDEO SOURCES' : KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
@@ -399,7 +402,7 @@ async function discover(ids: string[]): Promise<Times> {
 }
 /** The headings of a time view: the age (seconds) each one reaches to. */
 const AGES: [string, number][] = [['LAST 5 MINUTES', 300], ['LAST HOUR', 3600], ['LAST 24 HOURS', 86400], ['LAST 7 DAYS', 604800], ['OLDER', Infinity]];
-/** Gives a time as a reader says it: "4 MIN AGO", the time of day, then the date. */
+/** Gives a time as a reader says it: "4 minutes ago", the time of day, then the date. */
 const sayTime = (t: number): string => {
   const age = Date.now() / 1000 - t, d = new Date(t * 1000);
   if (age < 60) return 'JUST NOW';
@@ -446,7 +449,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       for (const o of row.outs) { famOf.set(o.c.value, f.head || 'OTHER'); parentOf.set(o.c.value, row.c.value); }
     }
   }
-  // a list with its own groups (REF, RECEIVERS, AES67 / SAP (Session Announcement Protocol) …): a flow with no name family takes its group
+  // a list with its own groups (reference, RECEIVERS, AES67 / SAP (Session Announcement Protocol) …): a flow with no name family takes its group
   for (const c of choices) if (c.value && c.group && (famOf.get(c.value) ?? 'OTHER') === 'OTHER') famOf.set(c.value, c.group.toUpperCase());
   const streamGroup = new Map<string, string>(); // the flows whose group is not their family, for the list
   // a flow of no family stands with its kind (the TAP CARD is a sound card, not "OTHER")
@@ -728,6 +731,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     dim();
   };
 
+  /** The machines on the network and their AES67 streams (network-streams.ts). */
+  let machines: Machine[] = [];
   const draw = () => {
     const L = layout();
     if (timed()) { drawTime(); return; }
@@ -796,6 +801,10 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       }
     }
     count.textContent = `${spots.size} streams · ${fams.length} groups · ${r.console.size} on the console · ${r.racks.size} into buckets`;
+    // the AES67 streams, each machine in its ethernet socket, under the pool
+    const bottom = drawMachines(svg, machines, L.H, L.W);
+    svg.setAttribute('viewBox', `0 ${L.top} ${L.W} ${bottom - L.top}`);
+    view = { x: 0, y: L.top, w: L.W, h: bottom - L.top };
     dim();
   };
 
@@ -835,7 +844,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     return at >= 0 ? free.slice(at, at + k) : free.slice(0, k);
   };
   const down = (from: number, max: number) => Array.from({ length: Math.max(0, max - from + 1) }, (_, i) => from + i);
-  /** Says the places of `ps` in short: "CH 7-12". */
+  /** Says the places of `ps` in short: "channel 7-12". */
   const span = (ps: Put[]) => {
     if (!ps.length) return 'NO ROOM';
     const run = ps.every((p, i) => p.n === ps[0]!.n + i), kind = ps[0]!.to.replace(/ \d+$/, '');
@@ -1038,6 +1047,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       return;
     }
     if (moved) return; // the end of a drag
+    const networkDot = (e.target as Element).closest<SVGElement>('.pool-net-dot');
+    if (networkDot) { showNetworkStream(networkDot); return; }
     // The drag holds the pointer, so the click names the canvas: look at what is under it.
     const at = document.elementFromPoint(e.clientX, e.clientY);
     const group = at?.closest<SVGElement>('.pool-fam')?.querySelector<SVGElement>('[data-group]')?.dataset.group;
@@ -1056,7 +1067,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     setView({ x: px - ((px - view.x) * w) / view.w, y: py - ((py - view.y) * h) / view.h, w, h });
   }, { passive: false });
   let drag: { x: number; y: number; v: typeof view } | null = null;
-  canvas.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.pool-dot')) return; moved = false; drag = { x: e.clientX, y: e.clientY, v: view }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.pool-dot, .pool-net-dot')) return; moved = false; drag = { x: e.clientX, y: e.clientY, v: view }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => {
     if (!drag || !svg) return;
     if (!moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return; // a click, not yet a drag
@@ -1066,20 +1077,42 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   });
   canvas.addEventListener('pointerup', () => { drag = null; });
 
+  /** Shows the details of a stream of the network. */
+  const showNetworkStream = (dot: SVGElement) => {
+    const machine = machines[Number(dot.dataset.machine)], stream = machine?.streams[Number(dot.dataset.stream)];
+    if (!machine || !stream) return;
+    detail.innerHTML = `<h3>${esc(stream.name)}</h3><p>AES67 · ${machine.own ? 'ME' : 'THEM'} · ${esc(machine.name)} ${esc(machine.address)}</p><p>${esc(stream.address)}</p><p>${esc(stream.format)}</p>`;
+  };
+  /** Reads the network again while the window is open, so a stream shows as it is turned on. */
+  const watchNetwork = async () => {
+    const found = await readMachines();
+    if (!win.isConnected) return;
+    if (JSON.stringify(found) !== JSON.stringify(machines)) {
+      machines = found;
+      if (!timed()) {
+        const kept = view, first = !svg?.querySelector('.pool-jack');
+        draw();
+        if (!first) setView(kept);
+      }
+    }
+    setTimeout(() => void watchNetwork(), 5000);
+  };
+
   draw();
   show(selected);
+  void watchNetwork();
   // the dead transmitters (BCP-008): a red light with their names (user, 2026-12-14: "the bcp-008 should trigger a
   // dead event... and then flag it with a red light"); a click puts it out
-  const deadEl = win.querySelector<HTMLElement>('.pool-dead')!;
+  const deadElement = win.querySelector<HTMLElement>('.pool-dead')!;
   const api = `${tapBase()}/api/bcp008`;
   void fetch(`${api}/dead`, { cache: 'no-store' }).then((x) => x.json()).then((d: { dead?: { id: string; label: string; at: number }[] }) => {
     const dead = d.dead ?? [];
     if (!dead.length) return;
     const names = dead.map((x) => `${x.label} · ${new Date(x.at * 1000).toLocaleTimeString()}`).join('\n');
-    deadEl.innerHTML = `<button type="button" title="${esc(`${names}\nClick: RESET`)}"><i></i>${dead.length} DEAD: ${esc(dead[0]!.label)}${dead.length > 1 ? ' …' : ''}</button>`;
-    deadEl.firstElementChild!.addEventListener('click', () => {
+    deadElement.innerHTML = `<button type="button" title="${esc(`${names}\nClick: RESET`)}"><i></i>${dead.length} DEAD: ${esc(dead[0]!.label)}${dead.length > 1 ? ' …' : ''}</button>`;
+    deadElement.firstElementChild!.addEventListener('click', () => {
       void Promise.all(dead.map((x) => fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reset: `tx:${x.id}` }) })))
-        .then(() => deadEl.replaceChildren()).catch(() => {});
+        .then(() => deadElement.replaceChildren()).catch(() => {});
     });
   }).catch(() => { /* a Tap without BCP-008 */ });
   void discover([...byValue.keys()].map(idOf)).then((t) => { seen = t; if (by === 'seen') draw(); show(selected); });

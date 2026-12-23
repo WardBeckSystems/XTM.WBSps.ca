@@ -259,7 +259,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
+export type LowerUnitMode = 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -357,6 +357,8 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   arpeggio: { ids: ['arpeggioStage'], display: 'block' },
   cbc: { ids: ['cbcStage'], display: 'block' },
   carts: { ids: ['cartsStage'], display: 'block' },
+  crowd: { ids: ['crowdStage'], display: 'block' },
+  laff: { ids: ['laffStage'], display: 'block' },
   mxl: { ids: ['mxlStage'], display: 'block' },
   timing: { ids: ['timingStage'], display: 'block' },
   logging: { ids: ['loggingStage'], display: 'block' },
@@ -610,7 +612,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
   // PAGING and the cart wall beside CAPTURE, a group of their own (user, 2026-12-13: "paging and the cart wall should be
   // beside the capture with a group called playout")
-  ['PLAYOUT', ['paging', 'carts']],
+  ['PLAYOUT', ['paging', 'carts', 'crowd', 'laff']],
   ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")

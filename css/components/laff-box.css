@@ -1,0 +1,23 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* the LAFF BOX rack (laff-box-view.ts): round key caps in the colours of the machine, red, orange, amber and black, the red clutch and the black speed knob */
+.lb-mod { display: flex; flex-direction: column; }
+.lb-mod .lb-key { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 4px 6px; }
+.lb-mod .lb-screen { display: block; width: 100%; box-sizing: border-box; aspect-ratio: 8 / 2.6; cursor: pointer; }
+.lb-cap { width: 62%; max-width: 62px; aspect-ratio: 22 / 18; border-radius: 50%; border: 1px solid #222; cursor: pointer; touch-action: none;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55); }
+.lb-cap.active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 9px rgba(255, 255, 255, 0.6); }
+.lb-cap:disabled { opacity: 0.45; cursor: default; }
+.lb-red { background: radial-gradient(circle at 38% 32%, #f7b9a1, #c65f42 55%, #762b1a); }
+.lb-orange { background: radial-gradient(circle at 38% 32%, #ffd59a, #e8901f 55%, #8a4d08); }
+.lb-amber { background: radial-gradient(circle at 38% 32%, #c99a52, #6e4514 55%, #2e1c07); }
+.lb-black { background: radial-gradient(circle at 38% 32%, #7a7a76, #252524 55%, #070707); }
+.lb-mod .lb-eye { flex: 1 1 0; min-height: 0; max-height: 140px; display: flex; justify-content: center; align-items: center; padding: 4px 8px 0; }
+.lb-mod .lb-eye canvas { height: 100%; max-width: 100%; aspect-ratio: 1; display: block; }
+.lb-mod .lb-slide { flex: 3 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.lb-knob { position: relative; width: 72%; max-width: 72px; aspect-ratio: 1; border-radius: 50%; transform: rotate(var(--lb-turn, 0deg));
+  background: radial-gradient(circle at 50% 50%, #0d0d0d 0 46%, #2c2c2b 47% 68%, #111 69%); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6); }
+.lb-knob::after { content: ''; position: absolute; left: calc(50% - 3px); top: 5%; width: 6px; height: 6px; border-radius: 50%; background: #e8e8e4; }
+/* the knob is turned by a slider over it that cannot be seen: drag up and down, or the arrow keys */
+.lb-knob input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ns-resize; writing-mode: vertical-lr; direction: rtl; }
+.lb-knob:focus-within { outline: 2px solid var(--wbs-legend, #ea580c); outline-offset: 2px; }
+.lb-mod .lb-pedal { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
