@@ -19,3 +19,6 @@ body.theme-autocad::after { content: 'Command:'; position: fixed; left: 8px; bot
 /* the footer keys and the skip link keep the lettering of the other looks: a look changes colours, never where a key is (#150, #178) */
 body.theme-autocad :is(.footer-view-menu, .footer-view-menu *, .skip-link) { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important; letter-spacing: inherit; }
 body.theme-autocad .footer-view-menu .fv-group-btn { letter-spacing: 0.2px !important; }
+
+/* no glass over a line drawing: the sheen and the chamber shadows would be outlines across the meter (user, 2026-12-23) */
+body.theme-autocad .xt-glass { display: none !important; }

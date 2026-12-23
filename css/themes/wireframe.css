@@ -24,3 +24,6 @@ body.theme-wireframe :is(canvas, img) { filter: grayscale(1) contrast(3) !import
 body.theme-wireframe .dm-dots:not(.dm-lit) { display: none !important; }
 /* the loudness chart is a light canvas: black on white inverted to white on black */
 body.theme-wireframe .dbfs-canvas-wrapper canvas { filter: grayscale(1) invert(1) contrast(3) !important; }
+
+/* no glass over a line drawing: the sheen and the chamber shadows would be outlines across the meter (user, 2026-12-23) */
+body.theme-wireframe .xt-glass { display: none !important; }
