@@ -644,13 +644,14 @@ const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
  * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
  * (its repo's module.json). Why: #179: the keys are copies of the DISCOVERY key and all said DISCOVERY's text.
  */
-const DISCOVERY_TAB_CARDS: [string, { modules: { name: string; does: string }[] }][] = [
+const DISCOVERY_TAB_CARDS: [string, { modules: { model: string; name: string; does: string }[] }][] = [
   ['NMOS IS-04', IS04_CARD], ['NMOS IS-05', IS05_CARD], ['NMOS IS-07', IS07_CARD], ['NMOS IS-12', IS12_CARD],
   ['NMOS BCP-008', BCP008_CARD], ['EMBER+', EMBER_CARD], ['SNMP', SNMP_CARD], ['SMPTE ST 2138', ST2138_CARD],
   ['MIDI', MIDI_CARD], ['OSC', OSC_CARD], ['MOS', MOS_CARD],
 ];
+const discoveryTabModules = (tab: string) => DISCOVERY_TAB_CARDS.find(([tabName]) => tab === tabName || tab.startsWith(`${tabName} `))?.[1].modules ?? [];
 function discoveryTabTitle(tab: string): string {
-  const firstModule = DISCOVERY_TAB_CARDS.find(([tabName]) => tab === tabName || tab.startsWith(`${tabName} `))?.[1].modules[0];
+  const firstModule = discoveryTabModules(tab)[0];
   return firstModule ? `${firstModule.name}: ${firstModule.does}` : tab;
 }
 /** Gives a copy of the DISCOVERY key the tooltip of its own tab (#179). */
@@ -658,6 +659,8 @@ function titleDiscoveryTab(key: HTMLElement, tab: string): void {
   const tooltip = discoveryTabTitle(tab);
   key.title = tooltip;
   key.setAttribute('aria-description', tooltip);
+  // FIND reads every module of the tab by model number, name and what it does (#248)
+  key.dataset.findMore = discoveryTabModules(tab).map((card) => `${card.model} ${card.name} ${card.does}`).join(' · ');
 }
 /** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
 function discoveryTabGroup(tab: string): string {
@@ -807,8 +810,7 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
     const lone = key.classList.contains('fv-group-btn');
     const name = key.querySelector('.footer-view-name')?.textContent?.trim() || key.dataset.view || '';
     const group = lone ? '' : key.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
-    // (an NMOS key is a copy of DISCOVERY's: not its tooltip)
-    const words = [name, group, key.dataset.nmos ? '' : key.title, key.dataset.view ?? '', key.dataset.nmos ?? ''];
+    const words = [name, group, key.title, key.dataset.view ?? '', key.dataset.nmos ?? '', key.dataset.findMore ?? ''];
     return { key: key, name, group, words: words.map((word) => word.toLowerCase()), folded: words.map(fold) };
   }).concat([...document.querySelectorAll<HTMLElement>('.set-mod[data-find], .set-find-alias[data-find]')].map((key) => {
     // each setting by its name and words (src/app/settings-modules.ts: a hit opens its tab, INPUTS or the LOUDNESS
@@ -826,7 +828,8 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
       for (const word of queryWords) {
         const foldedWord = fold(word), at = entry.words.findIndex((entryWord, wordIndex) => entryWord.includes(word) || (!!foldedWord && entry.folded[wordIndex]!.includes(foldedWord)));
         if (at < 0) return null;
-        score += at;
+        // a whole word of the name ahead of a part of one (#248: MOS before NMOS)
+        score += at === 0 && entry.words[0]!.split(/[^a-z0-9]+/).includes(word) ? -1 : at;
       }
       return { ...entry, score };
     }).filter((entry): entry is NonNullable<typeof entry> => !!entry).sort((left, right) => left.score - right.score);
@@ -1243,8 +1246,17 @@ export function initialiseLowerUnitSwitcher(): void {
     const [view, page = '0'] = (lastIn[group.dataset.group ?? ''] ?? '').split(':');
     return keys.find((key) => key.dataset.view === view && pageOf(key) === +page) ?? keys.find((key) => key.dataset.view === view);
   };
+  /** A view picked from a list by keyboard (a click with no pointer presses): focus goes to the list's group key, as
+   *  Escape does, not to the page body when the list shuts (#250). */
+  const focusGroupKey = (clickEvent: MouseEvent, key: HTMLElement) => {
+    if (clickEvent.detail !== 0 || document.activeElement !== key || !key.closest('.fv-group-list')) return;
+    const groupButton = key.closest('.fv-group')?.querySelector<HTMLElement>('.fv-group-btn');
+    groupButton?.setAttribute('aria-expanded', 'false');
+    groupButton?.focus();
+  };
   menu?.querySelectorAll<HTMLElement>('[data-nmos]').forEach((nmosKey) => nmosKey.addEventListener('click', (clickEvent) => {
     clickEvent.preventDefault(); clickEvent.stopPropagation();
+    focusGroupKey(clickEvent as MouseEvent, nmosKey);
     tabWanted = nmosKey.dataset.nmos!; openGroup(null); switchSoon('view', () => setMode('discovery', 0));
   }));
   groups.forEach((group) => group.querySelector('.fv-group-btn')?.addEventListener('click', (clickEvent) => {
@@ -2059,6 +2071,7 @@ export function initialiseLowerUnitSwitcher(): void {
     if (mouseEvent.shiftKey && twoRacks() && view !== 'loudness') { lightNow(key, true); const page = pageOf(key); switchSoon('view', () => putSecond(view, page)); return; }
     lightNow(key, false);
     const page = pageOf(key);
+    focusGroupKey(mouseEvent, key);
     switchSoon('view', () => setMode(view, page));
   };
   menu?.addEventListener('click', viewClick);
