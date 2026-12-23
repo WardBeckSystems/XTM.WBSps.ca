@@ -1,65 +1,104 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck Systems Ltd). */
+/* Each selector of the body carries :not(#wf):not(#wf), which matches everything and counts as two ids: the module
+   sheets paint their faceplates (wood, enamel, aluminium) with ids and !important, and the wireframe must be over them
+   (user, 2026-12-23: "still have shaded stuff ehre and filled in modules") */
 /* WIREFRAME: Ward-Beck.ca drawn as white lines on black: monochrome, solid colours only, no gradients, no shadows, no filters on the parts
    (user, 2026-12-22: "a wireframe one that is just the WBS .ca one with wireframe", "wire frame should have no gradients only solid
    colours", "ultra fast monochrome"). An overlay: the Ward-Beck.ca file loads beside this one (index.html xtmThemeCss BASE). The first version
    ran an SVG edge filter over every module: slow, and it drew grey streaks. This one is plain CSS: nothing to compute for each frame. */
-body.theme-wireframe { --wf-line: #fff; --wf-ink: #fff; --wf-dim: #808080; background: #000 !important; color: #fff; }
+body.theme-wireframe:not(#wf):not(#wf) { --wf-line: #fff; --wf-ink: #fff; --wf-dim: #808080; background: #000 !important; color: #fff; }
 html:has(> body.theme-wireframe) { background: #000 !important; }
 /* every fill is the black of the page, every gradient and shadow gone */
-body.theme-wireframe *:not(svg, svg *, canvas, option, .fv-shape), body.theme-wireframe *::before, body.theme-wireframe *::after { background-image: none !important; background-color: transparent !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
-body.theme-wireframe :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #000 !important; border-color: #fff !important; outline: 1px solid #fff !important; outline-offset: -1px !important; border-radius: 0 !important; color: #fff !important; }
+body.theme-wireframe:not(#wf):not(#wf) *:not(svg, svg *, canvas, option, .fv-shape), body.theme-wireframe:not(#wf):not(#wf) *::before, body.theme-wireframe:not(#wf):not(#wf) *::after { background-image: none !important; background-color: transparent !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #000 !important; border-color: #fff !important; outline: 1px solid #fff !important; outline-offset: -1px !important; border-radius: 0 !important; color: #fff !important; }
 /* no box inside a box (user, 2026-12-23: "there is a dotted boder... ditch that") */
-body.theme-wireframe .wbs-mod-grp { outline: none !important; border-color: transparent !important; }
-body.theme-wireframe :is(.wbs-key, .ctrl-btn).active, body.theme-wireframe .wbs-key[aria-pressed="true"] { background-color: #fff !important; color: #000 !important; }
-body.theme-wireframe .wbs-screw { background: transparent !important; border: 1px solid #fff !important; border-radius: 50%; }
-body.theme-wireframe :is(h1, h2, h3, h4, label, span, b, i, small, button, p, a, td, th, text) { color: #fff; }
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod-grp { outline: none !important; border-color: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-key, .ctrl-btn).active, body.theme-wireframe:not(#wf):not(#wf) .wbs-key[aria-pressed="true"] { background-color: #fff !important; color: #000 !important; }
+body.theme-wireframe:not(#wf):not(#wf) .wbs-screw { background: transparent !important; border: 1px solid #fff !important; border-radius: 50%; }
+body.theme-wireframe:not(#wf):not(#wf) :is(h1, h2, h3, h4, label, span, b, i, small, button, p, a, td, th, text) { color: #fff; }
 /* the drawings: outlines only. A fill that is a gradient or a pattern becomes none; every stroke is white; a plain fill becomes white or black */
-body.theme-wireframe svg :is([fill^="url"], [style*="url("], [style*="gradient"]) { fill: none !important; }
-body.theme-wireframe svg :is(path, rect, circle, ellipse, polygon, polyline, line):not([id^="pod_led_"], [data-seg], .stc-bar) { stroke: #fff !important; }
-body.theme-wireframe svg :is(path, rect, circle, ellipse, polygon):not([fill="none"], [id^="pod_led_"], [data-seg]) { fill: #000 !important; }
-body.theme-wireframe svg text { fill: #fff !important; stroke: none !important; }
-body.theme-wireframe svg :is(stop) { stop-color: #000 !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg :is([fill^="url"], [style*="url("], [style*="gradient"]) { fill: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg :is(path, rect, circle, ellipse, polygon, polyline, line):not([id^="pod_led_"], [data-seg], .stc-bar) { stroke: #fff !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg :is(path, rect, circle, ellipse, polygon):not([fill="none"], [id^="pod_led_"], [data-seg]) { fill: #000 !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg text { fill: #fff !important; stroke: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg :is(stop) { stop-color: #000 !important; }
 /* pictures and canvases cannot be redrawn: black and white, hard (one cheap filter, no convolution) */
-body.theme-wireframe :is(canvas, img) { filter: grayscale(1) contrast(3) !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(canvas, img) { filter: grayscale(1) contrast(3) !important; }
 /* a dot matrix: only the lit dots are drawn; the unlit ones are not seen (user, 2026-12-22: "the dot matrix that are off should not be seen") */
-body.theme-wireframe .dm-dots:not(.dm-lit) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) .dm-dots:not(.dm-lit) { display: none !important; }
 /* the loudness chart draws itself in black and white (Loudness.WBSps.ca palette-wireframe.ts): only the few colours
    that are not of its palette are greyed */
-body.theme-wireframe .dbfs-canvas-wrapper canvas { filter: grayscale(1) !important; }
+body.theme-wireframe:not(#wf):not(#wf) .dbfs-canvas-wrapper canvas { filter: grayscale(1) !important; }
 
 /* no glass over a line drawing: the sheen and the chamber shadows would be outlines across the meter (user, 2026-12-23) */
-body.theme-wireframe .xt-glass { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) .xt-glass { display: none !important; }
 
 /* lamps: only the lit ones, with no outline (user, 2026-12-23: "the led in the pod 22 dont need outlines", "just the lit ones") */
-body.theme-wireframe svg :is(rect[fill="#06080a"], [id^="pod_core_"], [id^="pod_led_"][opacity="0.15"], [id^="pod_led_"][opacity="0.16"]) { display: none !important; }
-body.theme-wireframe svg [data-seg]:not(.on, .stc-on) { display: none !important; }
-body.theme-wireframe svg [data-seg] { fill: #fff !important; stroke: none !important; }
-body.theme-wireframe svg .stc-bar:not(.stc-past, .stc-now) { display: none !important; }
-body.theme-wireframe .stc-udc-ring g:not(.lit) > .led { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg :is(rect[fill="#06080a"], [id^="pod_core_"], [id^="pod_led_"][opacity="0.15"], [id^="pod_led_"][opacity="0.16"]) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg [data-seg]:not(.on, .stc-on) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg [data-seg] { fill: #fff !important; stroke: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg .stc-bar:not(.stc-past, .stc-now) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) .stc-udc-ring g:not(.lit) > .led { display: none !important; }
 
 /* every button keeps an outline, or it cannot be found (user, 2026-12-23: "no intercom buttons in wireframe mode", "button outlines") */
-body.theme-wireframe button, body.theme-wireframe [role="button"]:not(svg *) { outline: 1px solid #fff !important; outline-offset: -1px !important; }
+body.theme-wireframe:not(#wf):not(#wf) button, body.theme-wireframe:not(#wf):not(#wf) [role="button"]:not(svg *) { outline: 1px solid #fff !important; outline-offset: -1px !important; }
 
 /* nor a painted reflection on a drawn face (user, 2026-12-23: "weird glass") */
-body.theme-wireframe svg :is([fill*="glare" i], [fill*="sheen" i]) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg :is([fill*="glare" i], [fill*="sheen" i]) { display: none !important; }
 
 /* the footer icons are backgrounds, which the rule at the top takes away: the bucket shapes stay (left out of it), in
    white, and the magnifier gets its white mask back (user, 2026-12-23: "icons in wireframe mode") */
-body.theme-wireframe .fv-shape { filter: brightness(0) invert(1); }
-body.theme-wireframe .footer-view-menu.inline > .fv-find > .fv-group-btn::before { background-color: #fff !important; }
+body.theme-wireframe:not(#wf):not(#wf) .fv-shape { filter: brightness(0) invert(1); }
+body.theme-wireframe:not(#wf):not(#wf) .footer-view-menu.inline > .fv-find > .fv-group-btn::before { background-color: #fff !important; }
 
 /* a menu stands over the drawings, so it is solid (user, 2026-12-23: "menue should be solid bg") */
-body.theme-wireframe :is(.dm-menu, .fv-group-list, [role="menu"], [role="listbox"], .fv-find-float, .pool-win) { background-color: #000 !important; outline: 1px solid #fff !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.dm-menu, .fv-group-list, [role="menu"], [role="listbox"], .fv-find-float, .pool-win) { background-color: #000 !important; outline: 1px solid #fff !important; }
 
 /* the cream panel of Ward-Beck.ca under the loudness chart is black (user, 2026-12-23: "loudness should match wireframe
    with balc and white") */
-body.theme-wireframe #dbfsStage .dbfs-inner { background: #000 !important; }
+body.theme-wireframe:not(#wf):not(#wf) #dbfsStage .dbfs-inner { background: #000 !important; }
 /* the vertical VU is one drawing copied into each meter, which the rules above do not reach: white by its properties
    (user, 2026-12-23: "the vertical vu meter should be wire frame white white") */
-body.theme-wireframe .ir-vu.ir-vu { --vu-glass: none !important; --vu-ink: #fff !important; --vu-red: #fff !important; --vu-logo-ink: #fff !important; --vu-logo-box: #fff !important; }
+body.theme-wireframe:not(#wf):not(#wf) .ir-vu.ir-vu { --vu-glass: none !important; --vu-ink: #fff !important; --vu-red: #fff !important; --vu-logo-ink: #fff !important; --vu-logo-box: #fff !important; }
 /* the gear and the keys of the footer and the side menus: a border only under the pointer or the focus (user, 2026-12-23:
    "no need for borders around these", "it should havea border when hovered over") */
-body.theme-wireframe :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]), body.theme-wireframe :is(.footer-view-menu, .fv-group) { outline: none !important; border-color: transparent !important; }
-body.theme-wireframe :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]):is(:hover, :focus-visible) { outline: 1px solid #fff !important; outline-offset: -1px !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]), body.theme-wireframe:not(#wf):not(#wf) :is(.footer-view-menu, .fv-group) { outline: none !important; border-color: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]):is(:hover, :focus-visible) { outline: 1px solid #fff !important; outline-offset: -1px !important; }
 /* and no frame round a pair of the small meters (user, 2026-12-23: "no need for borders around these") */
-body.theme-wireframe svg.p22m.p22m rect:not([data-seg]) { stroke: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg.p22m.p22m rect:not([data-seg]) { stroke: transparent !important; }
+/* the printing of a faceplate is dark for a light face: white on black (the same report) */
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod *:not(svg, svg *, .active, .active *, [aria-pressed="true"], [aria-pressed="true"] *) { color: #fff !important; }
+/* the time code generator's digits: the lit segments only, white (user, 2026-12-23: "active 7 segment only") */
+body.theme-wireframe:not(#wf):not(#wf) svg.sk-seg polygon:not(.on) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg.sk-seg polygon.on { fill: #fff !important; stroke: none !important; }
+/* the fader cap is one drawing copied to each fader: lines only, by its properties (user, 2026-12-23: "fader caps tool") */
+body.theme-wireframe:not(#wf):not(#wf) .pgf.pgf { --cap-col: #000; --cap-fill: #000; --cap-shade: none; --cap-grime: none; --cap-rib: #fff; --cap-rib-shadow: transparent; --cap-line: #fff; --cap-line-edge: transparent; --cap-edge: #fff; }
+/* and the same for the digits of the arena scoreboard (user, 2026-12-23: "only used 7 seg") */
+body.theme-wireframe:not(#wf):not(#wf) svg.sb-digit polygon:not(.sb-lit) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg.sb-digit polygon.sb-lit { fill: #fff !important; stroke: none !important; }
+/* no frame round the digits of a clock (user, 2026-12-23: "no border in wire mode") */
+body.theme-wireframe:not(#wf):not(#wf) svg rect.stc-digit-box { stroke: transparent !important; }
+/* no hub or screws on the small square meters (user, 2026-12-23: "reduce the complexity of this center ger for the small
+   vu incat remvoe it") */
+body.theme-wireframe:not(#wf):not(#wf) :is(.ir-vusq, .ir-vusq svg) { --sqvu-hub: none; }
+/* the track of a fader is a line round its black slot, or there is none to see (user, 2026-12-23: "wireframe and no
+   fader tracks") */
+body.theme-wireframe:not(#wf):not(#wf) .pgf-slot { outline: 1px solid #fff !important; }
+/* no frame round a tape, a screen or another thing that is clicked but is no key: only under the pointer (user,
+   2026-12-23: "no need for wires around tape and such") */
+body.theme-wireframe:not(#wf):not(#wf) :is(.mtape, .dm-name, [role="button"]):not(button, svg *, :hover, :focus-visible) { outline: none !important; border-color: transparent !important; }
+/* a key looks like a key: a grey cap with a thick lower edge, solid colours only (user, 2026-12-23: "buttons need to
+   look butttony") */
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod :is(button.wbs-key, button.coms-key, button.ir-push):not(.active, [aria-pressed="true"]) { background-color: #2b2b2b !important; }
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod :is(button.wbs-key, button.coms-key, button.ir-push) { outline: none !important; border: 1px solid #fff !important; border-bottom-width: 4px !important; border-radius: 5px !important; }
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod button:is(.wbs-key, .coms-key, .ir-push):active { border-bottom-width: 1px !important; }
+/* the monitor's keys are a legend over a cap: the cap alone is the key, with no box round both (user, 2026-12-23: "so
+   many borders") */
+body.theme-wireframe:not(#wf):not(#wf) button.wr-ams-btn { outline: none !important; border-color: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf) button.wr-ams-btn::before { border: 1px solid #fff !important; border-bottom-width: 4px !important; border-radius: 5px; background-color: #2b2b2b !important; }
+body.theme-wireframe:not(#wf):not(#wf) button.wr-ams-btn.active::after { background-color: #fff !important; }
+/* the cards of the streams: white on black, no hue of a group (user, 2026-12-23: "this misses the theme styling looks
+   weird") */
+body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip { background: #000 !important; border: 1px solid #fff !important; }
+body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip .dv-name { color: #fff !important; }
+body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip::before, body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip::after { display: none !important; }

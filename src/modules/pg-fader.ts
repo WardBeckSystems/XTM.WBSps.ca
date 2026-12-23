@@ -29,7 +29,7 @@ const PG_CAP_ART = (() => {
   // Three grooves each side of the middle line, then the fall (user, 2026-12-16: "middle, three grooves, then the sharp fall off").
   // The grooves: a light ridge, then its shadow, from the drawing. The middle groove is the white line,
   // always 3 times as thick as the others (6 to 2; user, 2026-12-16: "the middle line is always 3x the other ones"), centred on the mark.
-  const ribs = [21, 33, 46, 77, 90, 102].map((top) => `<rect y="${top}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${top + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
+  const ribs = [21, 33, 46, 77, 90, 102].map((top) => `<rect y="${top}" width="80.5" height="2" style="fill: var(--cap-rib, #dedbd3)" opacity=".72"/><rect y="${top + 2}" width="80.5" height="1.5" style="fill: var(--cap-rib-shadow, #0f0f0f)" opacity=".65"/>`).join('');
   // The end faces fall sharply to the panel (user, 2026-12-16: "the top and bottom need to fall downward sharply"; "not a
   // finger nail"): a hard edge from side to side (no line on it: it would read as a fourth groove), then a steep face that goes
   // dark toward the panel.
@@ -49,11 +49,11 @@ const PG_CAP_ART = (() => {
   }).join('') + `<ellipse cx="14" cy="96" rx="9" ry="5" opacity=".12"/><ellipse cx="62" cy="30" rx="11" ry="4" opacity=".1"/>`;
   return `<clipPath id="pgfCapClip"><path d="${body}"/></clipPath><symbol id="pgfCap" viewBox="0 0 80.5 126">`
     + `<path class="pgf-body" d="${body}" style="fill: var(--cap-fill, url(#pgfCapBody))"/>`
-    + `<g clip-path="url(#pgfCapClip)">${bevel}${ribs}`
+    + `<g clip-path="url(#pgfCapClip)"><g style="display: var(--cap-shade, inline)">${bevel}</g>${ribs}`
     + `<rect y="60" width="80.5" height="6" style="fill: var(--cap-line, #e8e5de)" opacity=".92"/><rect y="66" width="80.5" height="1.5" style="fill: var(--cap-line-edge, #0f0f0f)" opacity=".65"/></g>`
     + `<g class="pgf-grime" fill="#4a3f2c" style="display: var(--cap-grime, none)">${grime}</g>`
-    + `<path class="pgf-shade" d="${body}" fill="url(#pgfCapShade)"/>`
-    + `<path d="${body}" fill="none" stroke="#121212" stroke-width="1"/></symbol>`;
+    + `<path class="pgf-shade" d="${body}" fill="url(#pgfCapShade)" style="display: var(--cap-shade, inline)"/>`
+    + `<path d="${body}" fill="none" style="stroke: var(--cap-edge, #121212)" stroke-width="1"/></symbol>`;
 })();
 /**
  * Where unity is on the travel of the P&G fader (0 bottom … 1 top): its −15 mark, with 0 at the top.

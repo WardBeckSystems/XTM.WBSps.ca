@@ -260,3 +260,8 @@
 /* a found stream's SDP as a .sdp file (VLC, ffplay): a small key beside the SDP's name */
 .dv-sdp-file { margin-left: 8px; padding: 0 5px; border: 1px solid currentColor; border-radius: 2px; color: inherit; font-weight: 800; text-decoration: none; text-transform: none; }
 .dv-sdp-file:hover { color: var(--pg-flow); }
+
+/* The name of the stream is what matters on an M498 card: all of it, over the whole card, and the rest gives way
+   (user, 2026-12-23: "cant read the thing that matters   I want the full stream name", "truncate the rest"). */
+.dv-m498 .dv-strip .dv-name { grid-column: 1 / -1; order: -1; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; font-size: 0.62rem; line-height: 1.1; }
+.dv-m498 .dv-strip .dv-sub:not(.dv-err) { display: none; }

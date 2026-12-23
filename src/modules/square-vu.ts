@@ -130,12 +130,12 @@ export const squareVuSvg = (needles = sqvuNeedle(), short: boolean | 'crop' = fa
   + `<path d="M38 19.5L362 19.5" stroke="#48484e" stroke-width="1.5" stroke-linecap="round"/>`
   + `<g clip-path="url(#sqvu-window)">`
   + `<rect class="ir-vu-card" x="30" y="20" width="340" height="235" fill="url(#ir-vu-card)"/><rect class="ir-vu-lamp" x="30" y="20" width="340" height="235" fill="url(#ir-vu-lamp-bot)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-top)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-side)"/>`
-  + screw(95, 'y1="-9" y2="9"') + screw(305, 'x1="-9" x2="9"') + SCALE + LETTERS
-  + `<circle cx="200" cy="252" r="55" fill="#171718"/><circle cx="200" cy="252" r="42" fill="none" stroke="#3c3c40" stroke-width="5"/><circle cx="200" cy="252" r="32" fill="none" stroke="#2c2c30" stroke-width="3"/>`
+  + `<g style="display: var(--sqvu-hub, inline)">` + screw(95, 'y1="-9" y2="9"') + screw(305, 'x1="-9" x2="9"') + `</g>` + SCALE + LETTERS
+  + `<g style="display: var(--sqvu-hub, inline)"><circle cx="200" cy="252" r="55" fill="#171718"/><circle cx="200" cy="252" r="42" fill="none" stroke="#3c3c40" stroke-width="5"/><circle cx="200" cy="252" r="32" fill="none" stroke="#2c2c30" stroke-width="3"/>`
   + `<line x1="164" y1="224" x2="184" y2="240" stroke="#4a4a50" stroke-width="7"/><line x1="236" y1="224" x2="216" y2="240" stroke="#4a4a50" stroke-width="7"/>`
-  + `<circle cx="200" cy="252" r="24" fill="#252528" stroke="#66666c" stroke-width="2"/>`
+  + `<circle cx="200" cy="252" r="24" fill="#252528" stroke="#66666c" stroke-width="2"/></g>`
   + needles
-  + `<path d="M207 232L210 218L216 219L213 233Z" fill="#b8b8be" stroke="#3a3a3e"/><circle cx="200" cy="252" r="15" fill="url(#sqvu-hub)" stroke="#1f1f22" stroke-width="1.5"/><circle cx="200" cy="252" r="8" fill="none" stroke="#55555a" stroke-width="1.2"/>`
+  + `<g style="display: var(--sqvu-hub, inline)"><path d="M207 232L210 218L216 219L213 233Z" fill="#b8b8be" stroke="#3a3a3e"/><circle cx="200" cy="252" r="15" fill="url(#sqvu-hub)" stroke="#1f1f22" stroke-width="1.5"/><circle cx="200" cy="252" r="8" fill="none" stroke="#55555a" stroke-width="1.2"/></g>`
   + `<path d="M40 24L360 24L360 44L40 44Z" fill="url(#sqvu-hood)"/><line x1="40" y1="34.5" x2="360" y2="34.5" stroke="#fff" stroke-opacity=".65" stroke-width="2.2"/>`
   + `<polygon points="40,24 256,24 140,250 40,250" fill="url(#sqvu-glare)"/></g>`
   + `<path d="${WINDOW}" fill="none" stroke="#111113" stroke-width="3.5"/><path d="M38 215Q38 251.5 72 251.5L328 251.5Q362 251.5 362 215" fill="none" stroke="#3a3a40" stroke-width="1.2"/></svg>`;

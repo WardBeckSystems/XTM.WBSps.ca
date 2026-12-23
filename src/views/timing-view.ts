@@ -373,7 +373,8 @@ export class TimingView {
     // The readouts of the PTP-RX: eight big letters a screen, a longer one scrolls (user, 2026-12-13: "taller
     // brighter!", "like this", the PTP-RX). The server's name above them takes two screens (dm2).
     // drop: the order a row gives way in when the module is too short for all of them (fitRows; 1 goes first)
-    const row = (key: string, value: unknown, drop = 0) => `<div class="tm-rx-row"${drop ? ` data-drop="${drop}"` : ''}><span>${label(key)}</span>${dotMatrix(value)}</div>`;
+    const row = (key: string, value: unknown, drop = 0) => `<div class="tm-rx-row"${drop ? ` data-drop="${drop}"` : ''}><span>${label(key)}</span>${key === 'address' || key === 'ref id' ? dotMatrixTwoLines(String(value ?? '—')) : dotMatrix(value)}</div>`;
+    // (an IP (Internet Protocol) address does not fit one row of the screen: two rows, above; user, 2026-12-23)
     const milliseconds = (value: unknown) => inUnit(value, 'ms');
     // A server on standby shows its answer to the own query of the TAP (cold standby; user, 2026-12-09: "this should
     // capture the values here anyway so there is still a cold standby", "it should get it"). A TAP without probes shows standby.
