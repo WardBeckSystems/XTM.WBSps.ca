@@ -84,7 +84,7 @@ export function blanksAll(jobs: BlankJob[]): void {
     const { width: blankWidth, height: blankHeight } = probe.getBoundingClientRect();
     const plans = live.map(({ bay, bayIndex, rows }, bayPosition) => {
       const bayWidth = bay.clientWidth;
-      const shown = [...jobs[stageIndex].pieces[bayIndex].map((piece) => ({ element: piece.element as HTMLElement, rackBreak: (piece.rackBreak ?? piece.element.getAttribute('data-rack-break')) === 'rack' })),
+      const shown = [...jobs[stageIndex].pieces[bayIndex].map((piece) => ({ element: piece.element as HTMLElement, rackBreak: ['rack', 'page'].includes(piece.rackBreak ?? piece.element.getAttribute('data-rack-break') ?? '') })), // a new page starts a new row too (user, 2026-12-22: the second INTERCOM panel's M451 began in the middle of the first row)
         ...standing[stageIndex][bayPosition].map((element) => ({ element, rackBreak: false }))];
       const rowEnds: { after: HTMLElement; next: HTMLElement | null; usedWidth: number }[] = [];
       let usedWidth = 0, last: HTMLElement | null = null;
