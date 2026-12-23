@@ -1867,14 +1867,14 @@
     import { installLocalNetworkFetch } from '/src/core/local-network.ts';
     import { installFormNames } from '/src/core/form-names.ts';
     import { installControlReset } from '/src/modules/ctrl-reset.ts';
-    import { initApp } from '/src/app.ts';
+    import { initialiseApplication } from '/src/app.ts';
     // before anything polls the Audio Tap on localhost (Chrome Local Network Access)
     installLocalNetworkFetch();
     installFormNames();
     // CTRL + click on any knob: back to unity (user, 2026-12-12)
     installControlReset();
     window.audioReady = true;
-    initApp();
+    initialiseApplication();
     if (window.audioContext && window.audioContext.state === "suspended") {
       window.audioContext.resume();
     }

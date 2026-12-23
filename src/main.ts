@@ -9,7 +9,7 @@
 
 import '../css/xtm.css';
 import { installLocalNetworkFetch } from './core/local-network';
-import { initApp } from './app';
+import { initialiseApplication } from './app';
 
 // Install the patch before any module polls the TAP on localhost (Chrome Local Network Access).
 installLocalNetworkFetch();
@@ -17,5 +17,5 @@ installLocalNetworkFetch();
 // When the document is not "loading", put initApp on window for the page bootstrap. While it loads, do nothing.
 if (document.readyState === 'loading') {
 } else {
-  window.initApp = initApp;
+  window.initApp = initialiseApplication;
 }

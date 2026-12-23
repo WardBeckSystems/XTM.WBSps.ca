@@ -16,7 +16,7 @@
  * LOUDNESS, the data tab, the router, the transmitters, SETTINGS and MEMBERS. Their buckets are still off the footer
  * when not chosen. The Tap always has its `core` feature (host/Cargo.toml).
  *
- * Reads:   the recipe; src/app/lower-unit-switcher.ts (GROUPS, VENUES, SPORT_COLS, STAGES), src/app/video-buckets.ts,
+ * Reads:   the recipe; src/app/lower-unit-switcher.ts (GROUPS, VENUES, SPORT_COLUMNS, STAGES), src/app/video-buckets.ts,
  *          public/module-cards.json, .gitmodules and each repository's test/module-test.json, Rosetta.WBSps.ca/rosetta/
  *          languages.json, the Tap's host/Cargo.toml ($WBS_TAP, default ../Ward-Beck-Audio-Tap)
  * Writes:  nothing (stdout)
@@ -76,7 +76,7 @@ const strings = (body) => [...body.matchAll(/'([^']+)'/g)].map((match) => match[
 export function bucketViews(root = HERE) {
   const switcherSource = code(resolve(root, 'src/app/lower-unit-switcher.ts'));
   const venues = strings(/const VENUES[^=]*=\s*\[([^\]]*)\]/.exec(switcherSource)?.[1] ?? '');
-  const sports = [.../const SPORT_COLS[^=]*=\s*\[([\s\S]*?)\];/.exec(switcherSource)?.[1].matchAll(/\['(\w+)'/g) ?? []].map((match) => match[1]);
+  const sports = [.../const SPORT_COLUMNS[^=]*=\s*\[([\s\S]*?)\];/.exec(switcherSource)?.[1].matchAll(/\['(\w+)'/g) ?? []].map((match) => match[1]);
   const video = [...code(resolve(root, 'src/app/video-buckets.ts')).matchAll(/\{ id: '(\w+)', folder:/g)].map((match) => `vb${match[1]}`);
   const block = /const GROUPS[^=]*=\s*\[([\s\S]*?)\n\];/.exec(switcherSource)?.[1] ?? '';
   const out = new Map();

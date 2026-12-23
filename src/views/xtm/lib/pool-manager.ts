@@ -28,7 +28,7 @@ import { tapBase } from '../../../core/tap-base';
 import { idOf } from './flow-list';
 import { drawMachines, readMachines, type Machine } from './network-streams';
 
-const NS = 'http://www.w3.org/2000/svg';
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 /** The radius of a flow's dot and of a derived flow's dot, in canvas units. */
 const DOT = 7, DOT_OUT = 5;
 
@@ -37,65 +37,65 @@ interface Routes { stopped?: Set<string>; console: Map<string, number[]>; racks:
 
 /** Reads the console channels and the racks from the TAP. Why: the routes are the TAP's, not the view's. */
 async function routes(): Promise<Routes> {
-  const r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
+  const routeTable: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
   const base = tapBase();
-  const get = async (p: string) => { try { return await (await fetch(`${base}${p}`, { cache: 'no-store' })).json(); } catch { return null; } };
-  const [f, k, sb, mx, pl, ptz, gateways] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase'), get('/api/mxl'), get('/api/plugins'), get('/api/ptz/cameras'), get('/api/gateways')]);
+  const get = async (path: string) => { try { return await (await fetch(`${base}${path}`, { cache: 'no-store' })).json(); } catch { return null; } };
+  const [faders, racksReply, statebase, matrix, pl, ptz, gateways] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase'), get('/api/mxl'), get('/api/plugins'), get('/api/ptz/cameras'), get('/api/gateways')]);
   // stopped: a flow of the TAP's own domain whose writer is gone, or that was never written (unborn)
   // the video flows of every domain, and the cameras among them (their kinds: V, C)
   VIDEO.clear(); CAMERAS.clear(); TALLY.clear(); DOMAIN.clear(); MXL_LABEL.clear();
   // the cameras the PTZ (Pan-Tilt-Zoom) engine knows name their flow (Tap apps/x-ptz GET /api/ptz/cameras), with their tally (XTM (Ward-Beck XTM console) #210)
-  const ptzCams = ((ptz?.cameras ?? []) as { flow_id?: string | null; pgm?: boolean; pvw?: boolean }[]).filter((c) => c.flow_id);
-  for (const c of ptzCams) { CAMERAS.add(c.flow_id!); if (c.pgm || c.pvw) TALLY.set(c.flow_id!, c.pgm ? 'pgm' : 'pvw'); }
-  // what the video modules write (GET /api/plugins, each device's kind and writes): the TSG (Test Signal Generator), the test player, the CG,
+  const ptzCams = ((ptz?.cameras ?? []) as { flow_id?: string | null; 'pgm'?: boolean; 'pvw'?: boolean }[]).filter((camera) => camera.flow_id);
+  for (const camera of ptzCams) { CAMERAS.add(camera.flow_id!); if (camera.pgm || camera.pvw) TALLY.set(camera.flow_id!, camera.pgm ? 'pgm' : 'pvw'); }
+  // what the video modules write (GET /api/plugins, each device's kind and writes): the TSG (Test Signal Generator), the test player, the `CG`,
   // the replay, the vision mixer, the multiviewer are video sources (XTM #209, #217); a camera module's are cameras
-  for (const p of (Array.isArray(pl) ? pl : []) as { devices?: { kind?: string; writes?: string[] }[] }[])
-    for (const d of p.devices ?? []) for (const w of d.writes ?? []) {
-      const id = w.replace(/^mxl:/, '');
-      if (/^camera/.test(d.kind ?? '')) CAMERAS.add(id);
-      else if (/^(video-(generator|player)|clip-player|vision-mixer|multiviewer|replay|graphics)/.test(d.kind ?? '')) VIDEO.add(id);
+  for (const patch of (Array.isArray(pl) ? pl : []) as { devices?: { kind?: string; writes?: string[] }[] }[])
+    for (const device of patch.devices ?? []) for (const write of device.writes ?? []) {
+      const id = write.replace(/^mxl:/, '');
+      if (/^camera/.test(device.kind ?? '')) CAMERAS.add(id);
+      else if (/^(video-(generator|player)|clip-player|vision-mixer|multiviewer|replay|graphics)/.test(device.kind ?? '')) VIDEO.add(id);
     }
   // a gateway's input (ST 2110, SRT (Secure Reliable Transport), SDI (Serial Digital Interface)) whose source is named as a camera is one (Tap apps/x-gateways, XTM #210)
   type GatewayLink = { flow_id?: string; direction?: string; label?: string; source_label?: string };
   for (const link of [gateways?.st2110, gateways?.srt, gateways?.sdi].flatMap((links) => (Array.isArray(links) ? links : []) as GatewayLink[]))
     if (link.flow_id && !/^(egress|output)$/i.test(link.direction ?? '') && CAMERA_NAME.test(`${link.label ?? ''} ${link.source_label ?? ''}`)) CAMERAS.add(link.flow_id);
   type MxlFlow = { flow_id?: string; media_type?: string; format?: string; label?: string; source_id?: string; writer?: unknown };
-  const domains = Object.entries((mx?.domains ?? {}) as Record<string, { label?: string; flows?: MxlFlow[] }>);
+  const domains = Object.entries((matrix?.domains ?? {}) as Record<string, { label?: string; flows?: MxlFlow[] }>);
   // a flow that shares its NMOS (Networked Media Open Specifications) source with a camera's flow is that camera too (where the domain gives the source)
-  const camSources = new Set(domains.flatMap(([, dm]) => (dm.flows ?? []).filter((x) => x.flow_id && x.source_id && CAMERAS.has(x.flow_id)).map((x) => x.source_id!)));
-  for (const [key, dm] of domains) for (const x of dm.flows ?? []) {
-    if (!x.flow_id) continue;
-    if (x.label) MXL_LABEL.set(x.flow_id, x.label);
+  const camSources = new Set(domains.flatMap(([, domain]) => (domain.flows ?? []).filter((flow) => flow.flow_id && flow.source_id && CAMERAS.has(flow.flow_id)).map((flow) => flow.source_id!)));
+  for (const [key, domain] of domains) for (const flow of domain.flows ?? []) {
+    if (!flow.flow_id) continue;
+    if (flow.label) MXL_LABEL.set(flow.flow_id, flow.label);
     // one flow in two domains takes the domain where it has a writer, else the first that lists it
-    if (x.writer || !DOMAIN.has(x.flow_id)) DOMAIN.set(x.flow_id, dm.label || key);
+    if (flow.writer || !DOMAIN.has(flow.flow_id)) DOMAIN.set(flow.flow_id, domain.label || key);
     // video, not the ANC (Ancillary data) data (video/smpte291, format data: the captions and chat of domain-wbs-anc, XTM #212)
-    const video = /^video\//.test(x.media_type ?? '') && !/smpte291/.test(x.media_type ?? '') && !/format:data$/.test(x.format ?? '');
-    if (!video || CAMERAS.has(x.flow_id)) continue;
-    ((x.source_id && camSources.has(x.source_id)) || CAMERA_NAME.test(x.label ?? '') ? CAMERAS : VIDEO).add(x.flow_id);
+    const video = /^video\//.test(flow.media_type ?? '') && !/smpte291/.test(flow.media_type ?? '') && !/format:data$/.test(flow.format ?? '');
+    if (!video || CAMERAS.has(flow.flow_id)) continue;
+    ((flow.source_id && camSources.has(flow.source_id)) || CAMERA_NAME.test(flow.label ?? '') ? CAMERAS : VIDEO).add(flow.flow_id);
   }
   for (const id of CAMERAS) VIDEO.delete(id);
-  r.stopped = new Set(((mx?.domains?.[mx?.domain_id]?.flows ?? []) as { flow_id?: string; writer?: unknown; unborn?: boolean }[]).filter((x) => x.flow_id && (!x.writer || x.unborn)).map((x) => x.flow_id!));
+  routeTable.stopped = new Set(((matrix?.domains?.[matrix?.domain_id]?.flows ?? []) as { flow_id?: string; writer?: unknown; unborn?: boolean }[]).filter((flow) => flow.flow_id && (!flow.writer || flow.unborn)).map((flow) => flow.flow_id!));
   // the masking tapes of the console channels (the M470F's, kept in the TAP's statebase)
-  for (const [ch, name] of Object.entries((sb?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) r.tapes.set(+ch, String(name).trim().toUpperCase());
-  r.faders = f ?? undefined;
-  r.rackList = Object.values((k?.racks ?? {}) as Record<string, { id: string; source?: string; key?: string; out_flow?: string }>);
-  for (const c of (f?.channels ?? []) as { ch: number; flow?: string }[]) {
-    if (c.flow) r.console.set(c.flow, [...(r.console.get(c.flow) ?? []), c.ch]);
+  for (const [channelNumber, name] of Object.entries((statebase?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) routeTable.tapes.set(+channelNumber, String(name).trim().toUpperCase());
+  routeTable.faders = faders ?? undefined;
+  routeTable.rackList = Object.values((racksReply?.racks ?? {}) as Record<string, { id: string; source?: string; key?: string; out_flow?: string }>);
+  for (const channel of (faders?.channels ?? []) as { 'ch': number; flow?: string }[]) {
+    if (channel.flow) routeTable.console.set(channel.flow, [...(routeTable.console.get(channel.flow) ?? []), channel.ch]);
   }
-  for (const x of Object.values((k?.racks ?? {}) as Record<string, { id: string; source?: string; source_label?: string; key?: string; out_flow?: string }>)) {
-    for (const s of [x.source, x.key]) if (s) r.racks.set(s, [...(r.racks.get(s) ?? []), x.id]);
-    if (x.out_flow && x.source) r.made.set(x.out_flow, { from: x.source, by: x.id, fromLabel: x.source_label ?? x.source });
+  for (const rack of Object.values((racksReply?.racks ?? {}) as Record<string, { id: string; source?: string; source_label?: string; key?: string; out_flow?: string }>)) {
+    for (const source of [rack.source, rack.key]) if (source) routeTable.racks.set(source, [...(routeTable.racks.get(source) ?? []), rack.id]);
+    if (rack.out_flow && rack.source) routeTable.made.set(rack.out_flow, { from: rack.source, by: rack.id, fromLabel: rack.source_label ?? rack.source });
   }
-  return r;
+  return routeTable;
 }
 
 /** What /api/faders says, as far as feedback needs it. */
 interface FadersState {
-  channels?: { ch: number; m1?: boolean; m2?: boolean; subs?: boolean[]; aux?: { level_db: number; on?: boolean }[] }[];
-  groups?: { group: number; m1?: boolean; m2?: boolean; aux?: { level_db: number; on?: boolean }[] }[];
+  channels?: { 'ch': number; 'm1'?: boolean; 'm2'?: boolean; subs?: boolean[]; 'aux'?: { 'level_db': number; on?: boolean }[] }[];
+  groups?: { group: number; 'm1'?: boolean; 'm2'?: boolean; 'aux'?: { 'level_db': number; on?: boolean }[] }[];
 }
 /** Where the picked flow goes: a console channel, a SUB GROUP, or somewhere else. */
-export interface PoolDest { ch?: number; group?: number; cascade?: Cascade }
+export interface PoolDestination { 'ch'?: number; group?: number; cascade?: Cascade }
 /** The places from the clicked one down, for a picker that is not a console channel or a SUB GROUP (receiver 1, receiver 2 …). */
 export interface Cascade { names: string[]; set(vs: string[]): Promise<void> }
 /** The number of console channels and SUB GROUPS. */
@@ -105,36 +105,36 @@ const CHANNELS = 128, GROUPS = 8;
  * Gives the flows that `dest` feeds, so picking one of them there would feed back (user, 2026-12-14: "the console
  * should be able to see any output - only condition no feedback possibilities ... display them, but display them as
  * barred, based on how things are routed"): its own sends (INSERT, FILTER, COMPRESSOR), the SUB GROUPs it is
- * assigned to, MASTER when M1 / M2, the AUX buses it sends to, each of those groups' own, then everything a rack makes
+ * assigned to, MASTER when M1 / M2, the `AUX` buses it sends to, each of those groups' own, then everything a rack makes
  * from any of them, again and again.
  */
-function feedbackSet(r: Routes, dest: PoolDest): Map<string, string> {
+function feedbackSet(routeTable: Routes, destination: PoolDestination): Map<string, string> {
   const out = new Map<string, string>(); // flow → why
-  const f = r.faders;
-  if (!f || (dest.ch == null && dest.group == null)) return out;
+  const faders = routeTable.faders;
+  if (!faders || (destination.ch == null && destination.group == null)) return out;
   const add = (id: string, why: string) => { if (!out.has(id)) out.set(id, why); };
-  const sends = (aux: { level_db: number; on?: boolean }[] | undefined, who: string) => (aux ?? []).forEach((a, i) => {
-    if (a.on !== false && a.level_db > -59) { add('wbs-faders-aux', `${who} sends to AUX ${i + 1}`); add(`wbs-faders-a${i + 1}`, `${who} sends to AUX ${i + 1}`); }
+  const sends = (auxiliary: { 'level_db': number; on?: boolean }[] | undefined, who: string) => (auxiliary ?? []).forEach((send, index) => {
+    if (send.on !== false && send.level_db > -59) { add('wbs-faders-aux', `${who} sends to AUX ${index + 1}`); add(`wbs-faders-a${index + 1}`, `${who} sends to AUX ${index + 1}`); }
   });
-  const group = (n: number, who: string) => {
-    const g = f.groups?.find((x) => x.group === n);
-    for (const id of [`wbs-faders-s${n}`, `wbs-faders-gfilt-${n}`, `wbs-faders-gcomp-${n}`, `wbs-faders-gins-${n}`]) add(id, `${who} feeds SUB ${n}`);
-    add('wbs-faders-sub', `${who} feeds SUB ${n}`);
-    if (g?.m1 || g?.m2) add('wbs-faders-master', `${who} feeds SUB ${n}, SUB ${n} feeds MASTER`);
-    sends(g?.aux, `SUB ${n}`);
+  const group = (groupNumber: number, who: string) => {
+    const group = faders.groups?.find((found) => found.group === groupNumber);
+    for (const id of [`wbs-faders-s${groupNumber}`, `wbs-faders-gfilt-${groupNumber}`, `wbs-faders-gcomp-${groupNumber}`, `wbs-faders-gins-${groupNumber}`]) add(id, `${who} feeds SUB ${groupNumber}`);
+    add('wbs-faders-sub', `${who} feeds SUB ${groupNumber}`);
+    if (group?.m1 || group?.m2) add('wbs-faders-master', `${who} feeds SUB ${groupNumber}, SUB ${groupNumber} feeds MASTER`);
+    sends(group?.aux, `SUB ${groupNumber}`);
   };
-  if (dest.ch != null) {
-    const c = f.channels?.find((x) => x.ch === dest.ch);
-    const who = `CH ${dest.ch}`;
-    for (const id of [`wbs-faders-ins-${dest.ch}`, `wbs-faders-filt-${dest.ch}`, `wbs-faders-comp-${dest.ch}`]) add(id, `${who}'s own send`);
-    if (c?.m1 || c?.m2) add('wbs-faders-master', `${who} feeds MASTER`);
-    (c?.subs ?? []).forEach((on, i) => { if (on) group(i + 1, who); });
-    sends(c?.aux, who);
-  } else if (dest.group != null) group(dest.group, `SUB ${dest.group}`);
+  if (destination.ch != null) {
+    const found = faders.channels?.find((found) => found.ch === destination.ch);
+    const who = `CH ${destination.ch}`;
+    for (const id of [`wbs-faders-ins-${destination.ch}`, `wbs-faders-filt-${destination.ch}`, `wbs-faders-comp-${destination.ch}`]) add(id, `${who}'s own send`);
+    if (found?.m1 || found?.m2) add('wbs-faders-master', `${who} feeds MASTER`);
+    (found?.subs ?? []).forEach((on, index) => { if (on) group(index + 1, who); });
+    sends(found?.aux, who);
+  } else if (destination.group != null) group(destination.group, `SUB ${destination.group}`);
   // what the racks make from them
   for (let grew = true; grew;) {
     grew = false;
-    for (const x of r.rackList) if (x.out_flow && x.source && out.has(x.source) && !out.has(x.out_flow)) { out.set(x.out_flow, `${out.get(x.source)}, made by ${x.id}`); grew = true; }
+    for (const rack of routeTable.rackList) if (rack.out_flow && rack.source && out.has(rack.source) && !out.has(rack.out_flow)) { out.set(rack.out_flow, `${out.get(rack.source)}, made by ${rack.id}`); grew = true; }
   }
   return out;
 }
@@ -167,30 +167,30 @@ function homeOf(id: string): { bucket: string; view: string } | null {
     return { bucket: face, view: face };
   }
   const place = /^wbs-([a-z]+)-(mix|zone)(-|$)/.exec(id);
-  const h = HOMES.find(([re]) => re.test(id));
-  if (h) return { bucket: h[2], view: h[1] };
+  const home = HOMES.find(([re]) => re.test(id));
+  if (home) return { bucket: home[2], view: home[1] };
   return place ? { bucket: place[1]!.toUpperCase(), view: place[1]! } : null;
 }
 /** The points of an octagon of radius `r` (to its corners) about (x, y). */
-const octagon = (x: number, y: number, r: number) => Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + (i * Math.PI) / 4; return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const octagon = (flow: number, vertical: number, radius: number) => Array.from({ length: 8 }, (_, index) => { const angle = Math.PI / 8 + (index * Math.PI) / 4; return `${(flow + radius * Math.cos(angle)).toFixed(1)},${(vertical + radius * Math.sin(angle)).toFixed(1)}`; }).join(' ');
 
 /**
  * Draws the spot of one flow under `parent`: a circle, or an octagon for a stopped flow, which stays in its group and
  * is patched like any other (user, 2026-12-21: "users can still make patches in the pool manager and instead of a
  * stopped group each circle goes octagonal so it indicates stopped but still shows groups").
  */
-function spotShape(parent: Element, x: number, y: number, radius: number, stopped: boolean, attributes: Record<string, string | number>): SVGElement {
-  if (!stopped) return el('circle', { cx: x, cy: y, r: radius, ...attributes }, parent);
+function spotShape(parent: Element, flow: number, vertical: number, radius: number, stopped: boolean, attributes: Record<string, string | number>): SVGElement {
+  if (!stopped) return svgElement('circle', { cx: flow, cy: vertical, r: radius, ...attributes }, parent);
   // a little past the circle's radius, so that the flat sides hold about the same area
-  return el('polygon', { points: octagon(x, y, radius * 1.08), ...attributes, class: `${attributes.class} pool-stopped` }, parent);
+  return svgElement('polygon', { points: octagon(flow, vertical, radius * 1.08), ...attributes, class: `${attributes.class} pool-stopped` }, parent);
 }
 
 /** One flow on the canvas. */
-interface Spot { c: DotChoice; fam: string; parent?: string; by?: string; kids: string[]; x: number; y: number; r: number }
+interface Spot { choice: DotChoice; family: string; parent?: string; by?: string; kids: string[]; horizontal: number; vertical: number; radius: number }
 /** A source and every flow made from it: circled together. */
-interface Lineage { root: string; members: string[]; region: Region; fam: string; x: number; y: number; r: number }
+interface Lineage { root: string; members: string[]; region: Region; family: string; horizontal: number; vertical: number; radius: number }
 /** The flows of one group in one region. */
-interface Bubble { fam: string; region: Region; lines: Lineage[]; x: number; y: number; r: number; shape?: 'box' | 'diamond' }
+interface Bubble { family: string; region: Region; lines: Lineage[]; horizontal: number; vertical: number; radius: number; shape?: 'box' | 'diamond' }
 
 /**
  * The console's buses, each a shape inside ON THE CONSOLE holding the flows whose channels feed it: MASTER M1 and M2 big
@@ -198,38 +198,38 @@ interface Bubble { fam: string; region: Region; lines: Lineage[]; x: number; y: 
  * "boxes big master", "the subs should be a diamond").
  */
 const MASTERS = ['MASTER M1', 'MASTER M2'];
-const SUBS = Array.from({ length: 8 }, (_, i) => `SUB ${i + 1}`);
+const SUBS = Array.from({ length: 8 }, (_, index) => `SUB ${index + 1}`);
 const BUSES = [...MASTERS, ...SUBS];
 
 /** The groups of one kind, in one circle or one box of the pool; `w` and `h` are half its width and height. */
-interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean; tee?: { barW: number; barH: number; stemW: number }; glyph?: [number, number][] }
+interface Kind { name: string; bs: Bubble[]; horizontal: number; vertical: number; width: number; height: number; box: boolean; tee?: { barWidth: number; barHeight: number; stemWidth: number }; glyph?: [number, number][] }
 
 /**
  * Stands the groups of TIMING in a big T (user, 2026-12-17: "this should be all the timing inside the big T"): the
  * biggest across the bar, the rest down the stem. Places them about (0, 0); gives the T's half width and height and its parts.
  */
-function tee(bs: Bubble[], pad: number, gap: number): { w: number; h: number; tee: { barW: number; barH: number; stemW: number } } {
-  const sorted = [...bs].sort((a, b) => b.r - a.r);
+function tee(bs: Bubble[], pad: number, gap: number): { width: number; height: number; tee: { barWidth: number; barHeight: number; stemWidth: number } } {
+  const sorted = [...bs].sort((first, second) => second.radius - first.radius);
   // a third of them (at least one) down the stem, the rest across the bar
-  const nBar = sorted.length <= 1 ? sorted.length : sorted.length - Math.ceil(sorted.length / 3);
-  const bar = sorted.slice(0, nBar), stem = sorted.slice(nBar);
-  const barH = 2 * Math.max(0, ...bar.map((b) => b.r)) + 2 * pad;
-  const used = bar.reduce((w, b) => w + 2 * b.r, 0) + gap * Math.max(0, bar.length - 1);
-  const stemW = 2 * Math.max(0, ...stem.map((b) => b.r)) + 2 * pad;
+  const barCount = sorted.length <= 1 ? sorted.length : sorted.length - Math.ceil(sorted.length / 3);
+  const bar = sorted.slice(0, barCount), stem = sorted.slice(barCount);
+  const barHeight = 2 * Math.max(0, ...bar.map((bubble) => bubble.radius)) + 2 * pad;
+  const used = bar.reduce((width, bubble) => width + 2 * bubble.radius, 0) + gap * Math.max(0, bar.length - 1);
+  const stemWidth = 2 * Math.max(0, ...stem.map((bubble) => bubble.radius)) + 2 * pad;
   // the bar well over twice the stem, so it reads as a T
-  const barW = Math.max(used + 2 * pad, stemW * 2.6);
-  const stemH = stem.length ? stem.reduce((h, b) => h + 2 * b.r, 0) + gap * stem.length + pad : barH * 0.9;
-  const W = Math.max(barW, stemW), H = barH + stemH;
-  let x = -used / 2;
-  for (const b of bar) { b.x = x + b.r; b.y = -H / 2 + barH / 2; x += 2 * b.r + gap; }
-  let y = -H / 2 + barH + gap;
-  for (const b of stem) { b.x = 0; b.y = y + b.r; y += 2 * b.r + gap; }
-  return { w: W / 2, h: H / 2, tee: { barW, barH, stemW } };
+  const barWidth = Math.max(used + 2 * pad, stemWidth * 2.6);
+  const stemHeight = stem.length ? stem.reduce((total, bubble) => total + 2 * bubble.radius, 0) + gap * stem.length + pad : barHeight * 0.9;
+  const totalWidth = Math.max(barWidth, stemWidth), totalHeight = barHeight + stemHeight;
+  let flow = -used / 2;
+  for (const bubble of bar) { bubble.horizontal = flow + bubble.radius; bubble.vertical = -totalHeight / 2 + barHeight / 2; flow += 2 * bubble.radius + gap; }
+  let vertical = -totalHeight / 2 + barHeight + gap;
+  for (const bubble of stem) { bubble.horizontal = 0; bubble.vertical = vertical + bubble.radius; vertical += 2 * bubble.radius + gap; }
+  return { width: totalWidth / 2, height: totalHeight / 2, tee: { barWidth, barHeight, stemWidth } };
 }
 /** The outline of a T of half height `h` about (x, y). */
-const teePath = (x: number, y: number, h: number, t: { barW: number; barH: number; stemW: number }) => {
-  const top = y - h, bw = t.barW / 2, sw = t.stemW / 2;
-  return `M${x - bw},${top} H${x + bw} V${top + t.barH} H${x + sw} V${y + h} H${x - sw} V${top + t.barH} H${x - bw} Z`;
+const teePath = (flow: number, vertical: number, height: number, tee: { barWidth: number; barHeight: number; stemWidth: number }) => {
+  const top = vertical - height, barHalf = tee.barWidth / 2, sw = tee.stemWidth / 2;
+  return `M${flow - barHalf},${top} H${flow + barHalf} V${top + tee.barHeight} H${flow + sw} V${vertical + height} H${flow - sw} V${top + tee.barHeight} H${flow - barHalf} Z`;
 };
 
 /**
@@ -258,63 +258,63 @@ const GLYPHS: Record<string, [number, number][]> = {
   ROUTER: [[0, 0], [0.72, 0], [1, 0.14], [1, 0.42], [0.8, 0.55], [1, 1], [0.7, 1], [0.5, 0.62], [0.3, 0.62], [0.3, 0.42], [0.64, 0.42], [0.7, 0.36], [0.7, 0.24], [0.64, 0.2], [0.3, 0.2], [0.3, 0.42], [0.3, 0.62], [0.3, 1], [0, 1]],
 };
 /** Gives the letter's polygon at half width `w` and half height `h` about (0, 0). */
-const glyphAt = (g: [number, number][], w: number, h: number): [number, number][] => g.map(([u, v]) => [(u - 0.5) * 2 * w, (v - 0.5) * 2 * h]);
+const glyphAt = (glyph: [number, number][], halfWidth: number, halfHeight: number): [number, number][] => glyph.map(([unitHorizontal, unitVertical]) => [(unitHorizontal - 0.5) * 2 * halfWidth, (unitVertical - 0.5) * 2 * halfHeight]);
 /** Tells if a circle (x, y, r) stands inside polygon `p`, clear of its edges by r. */
-function inPoly(p: [number, number][], x: number, y: number, r: number): boolean {
+function insidePolygon(polygon: [number, number][], flow: number, vertical: number, radius: number): boolean {
   let inside = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const [xi, yi] = p[i]!, [xj, yj] = p[j]!;
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    const dx = xj - xi, dy = yj - yi, t = Math.max(0, Math.min(1, ((x - xi) * dx + (y - yi) * dy) / (dx * dx + dy * dy || 1)));
-    if (Math.hypot(x - (xi + t * dx), y - (yi + t * dy)) < r) return false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
+    const [xi, currentVertical] = polygon[index]!, [previousHorizontal, previousVertical] = polygon[previous]!;
+    if ((currentVertical > vertical) !== (previousVertical > vertical) && flow < ((previousHorizontal - xi) * (vertical - currentVertical)) / (previousVertical - currentVertical) + xi) inside = !inside;
+    const dx = previousHorizontal - xi, deltaVertical = previousVertical - currentVertical, along = Math.max(0, Math.min(1, ((flow - xi) * dx + (vertical - currentVertical) * deltaVertical) / (dx * dx + deltaVertical * deltaVertical || 1)));
+    if (Math.hypot(flow - (xi + along * dx), vertical - (currentVertical + along * deltaVertical)) < radius) return false;
   }
   return inside;
 }
 /** Packs circles `bs` inside the letter `g`, growing it until they fit. Gives its half width and height. */
-function glyph(bs: Bubble[], g: [number, number][], pad: number): { w: number; h: number } {
-  const area = bs.reduce((s, b) => s + (2 * b.r + pad) ** 2, 0);
-  let h = Math.max(60, Math.sqrt(area * 1.4) * 0.75, ...bs.map((b) => b.r * 3.2));
-  for (let i = 0; i < 40; i++, h *= 1.12) {
-    const w = h * 0.9, p = glyphAt(g, w, h);
-    if (pack(bs, 0, 0, (x, y, r) => inPoly(p, x, y, r + pad), 10, 4 * h)) return { w, h };
+function glyph(bs: Bubble[], glyph: [number, number][], pad: number): { width: number; height: number } {
+  const area = bs.reduce((sum, bubble) => sum + (2 * bubble.radius + pad) ** 2, 0);
+  let height = Math.max(60, Math.sqrt(area * 1.4) * 0.75, ...bs.map((bubble) => bubble.radius * 3.2));
+  for (let index = 0; index < 40; index++, height *= 1.12) {
+    const width = height * 0.9, origin = glyphAt(glyph, width, height);
+    if (pack(bs, 0, 0, (flow, vertical, radius) => insidePolygon(origin, flow, vertical, radius + pad), 10, 4 * height)) return { width, height };
   }
-  return { w: h * 0.9, h };
+  return { width: height * 0.9, height };
 }
 
 /** Stands circles in rows in a box about 1.6 times as wide as high, round (0, 0). Gives half its width and height. */
-function shelve(bs: Bubble[], pad: number): { w: number; h: number } {
-  const all = [...bs].sort((a, b) => b.r - a.r);
-  const wide = Math.max(2 * all[0]!.r, Math.sqrt(all.reduce((s, b) => s + (2 * b.r + pad) * (2 * b.r + pad), 0) * 1.6));
+function shelve(bs: Bubble[], pad: number): { width: number; height: number } {
+  const all = [...bs].sort((first, second) => second.radius - first.radius);
+  const wide = Math.max(2 * all[0]!.radius, Math.sqrt(all.reduce((sum, bubble) => sum + (2 * bubble.radius + pad) * (2 * bubble.radius + pad), 0) * 1.6));
   const rows: Bubble[][] = [];
   let used = Infinity;
-  for (const b of all) {
-    if (used + 2 * b.r > wide) { rows.push([]); used = 0; }
-    rows[rows.length - 1]!.push(b);
-    used += 2 * b.r + pad;
+  for (const bubble of all) {
+    if (used + 2 * bubble.radius > wide) { rows.push([]); used = 0; }
+    rows[rows.length - 1]!.push(bubble);
+    used += 2 * bubble.radius + pad;
   }
-  const width = (r: Bubble[]) => r.reduce((s, b) => s + 2 * b.r, 0) + pad * (r.length - 1);
-  const w = Math.max(...rows.map(width)) / 2 + pad, h = rows.reduce((s, r) => s + 2 * r[0]!.r + pad, pad) / 2;
-  let y = pad - h;
-  for (const r of rows) {
-    let x = -width(r) / 2;
-    for (const b of r) { b.x = x + b.r; b.y = y + r[0]!.r; x += 2 * b.r + pad; }
-    y += 2 * r[0]!.r + pad;
+  const width = (row: Bubble[]) => row.reduce((sum, bubble) => sum + 2 * bubble.radius, 0) + pad * (row.length - 1);
+  const widest = Math.max(...rows.map(width)) / 2 + pad, home = rows.reduce((sum, routeTable) => sum + 2 * routeTable[0]!.radius + pad, pad) / 2;
+  let vertical = pad - home;
+  for (const routeTable of rows) {
+    let flow = -width(routeTable) / 2;
+    for (const bubble of routeTable) { bubble.horizontal = flow + bubble.radius; bubble.vertical = vertical + routeTable[0]!.radius; flow += 2 * bubble.radius + pad; }
+    vertical += 2 * routeTable[0]!.radius + pad;
   }
-  return { w, h };
+  return { width: widest, height: home };
 }
 
 /** Places circles `items` (largest first) on a spiral from (centre x, centre y) where `inside` allows and none overlap. Returns false when one did not fit. */
-function pack<T extends { x: number; y: number; r: number }>(items: T[], cx: number, cy: number, inside: (x: number, y: number, r: number) => boolean, pad = 4, reach = 4000): boolean {
-  const placed: T[] = [];
-  for (const it of [...items].sort((a, b) => b.r - a.r)) {
+function pack<Item extends { horizontal: number; vertical: number; radius: number }>(items: Item[], cx: number, centerVertical: number, inside: (flow: number, vertical: number, routeTable: number) => boolean, pad = 4, reach = 4000): boolean {
+  const placed: Item[] = [];
+  for (const it of [...items].sort((first, second) => second.radius - first.radius)) {
     let ok = false;
-    for (let t = 0; t < 6000; t++) {
-      const a = t * 0.35, d = 1.6 * a * Math.max(2, it.r / 4) / Math.PI;
-      if (d > reach) break;
-      const x = cx + d * Math.cos(a), y = cy + d * Math.sin(a);
-      if (!inside(x, y, it.r)) continue;
-      if (placed.some((p) => Math.hypot(p.x - x, p.y - y) < p.r + it.r + pad)) continue;
-      it.x = x; it.y = y; ok = true;
+    for (let attempt = 0; attempt < 6000; attempt++) {
+      const angle = attempt * 0.35, distance = 1.6 * angle * Math.max(2, it.radius / 4) / Math.PI;
+      if (distance > reach) break;
+      const flow = cx + distance * Math.cos(angle), vertical = centerVertical + distance * Math.sin(angle);
+      if (!inside(flow, vertical, it.radius)) continue;
+      if (placed.some((placedSpot) => Math.hypot(placedSpot.horizontal - flow, placedSpot.vertical - vertical) < placedSpot.radius + it.radius + pad)) continue;
+      it.horizontal = flow; it.vertical = vertical; ok = true;
       break;
     }
     if (!ok) return false;
@@ -324,9 +324,9 @@ function pack<T extends { x: number; y: number; r: number }>(items: T[], cx: num
 }
 
 /** Gives the circle around circles `cs` (from their centre of mass, then grown to hold them all). */
-function enclose(cs: { x: number; y: number; r: number }[], pad: number): { x: number; y: number; r: number } {
-  const x = cs.reduce((s, c) => s + c.x, 0) / cs.length, y = cs.reduce((s, c) => s + c.y, 0) / cs.length;
-  return { x, y, r: Math.max(...cs.map((c) => Math.hypot(c.x - x, c.y - y) + c.r)) + pad };
+function enclose(cs: { horizontal: number; vertical: number; radius: number }[], pad: number): { horizontal: number; vertical: number; radius: number } {
+  const flow = cs.reduce((sum, spot) => sum + spot.horizontal, 0) / cs.length, vertical = cs.reduce((sum, spot) => sum + spot.vertical, 0) / cs.length;
+  return { horizontal: flow, vertical, radius: Math.max(...cs.map((spot) => Math.hypot(spot.horizontal - flow, spot.vertical - vertical) + spot.radius)) + pad };
 }
 
 /**
@@ -346,7 +346,7 @@ const KINDS: [string, RegExp][] = [
   ['INTERCOM', /^wbs-(coms|matrix|paging|microcom)-/],
   ['FILTERS + COMPRESSORS', /^wbs-(rack-|faders-(g?filt|g?comp|g?ins)-)/],
   ['AUTOMIXER', /^wbs-a\d+-/], // the A566's buses, in their own A (XTM #214)
-  ['AUTOFADER', /^wbs-pod-/], // the P160 AUTOFADER's pods (POD-22)
+  ['AUTOFADER', /^wbs-pod-/], // the P160 `AUTOFADER`'s pods (POD-22)
   ['CONSOLE', /^wbs-(faders|premix)/],
   ['TIMING', /^wbs-ltc/],
   ['PLAYBACK', /^wbs-(carts|loops|crowd|laff|sprockets|cinema)/],
@@ -366,11 +366,11 @@ const KINDS: [string, RegExp][] = [
 const BOXES = ['CONSOLE', 'COMPUTER', 'SOUND CARDS']; // the INTERCOM stands in its I now (user, 2026-12-19)
 
 /** Writes the flow ids of `r` as the values of this picker. Why: the spots are found by value. */
-function asValues(r: Routes, values: Iterable<string>): Routes {
-  const val = new Map([...values].map((v) => [idOf(v), v]));
-  const to = (id: string) => val.get(id) ?? id;
-  const keys = <T>(m: Map<string, T>) => new Map([...m].map(([k, x]) => [to(k), x]));
-  return { ...r, console: keys(r.console), racks: keys(r.racks), made: new Map([...r.made].map(([k, x]) => [to(k), { ...x, from: to(x.from) }])) };
+function asValues(routeTable: Routes, values: Iterable<string>): Routes {
+  const valuesById = new Map([...values].map((value) => [idOf(value), value]));
+  const to = (id: string) => valuesById.get(id) ?? id;
+  const keys = <Item>(map: Map<string, Item>) => new Map([...map].map(([key, entry]) => [to(key), entry]));
+  return { ...routeTable, console: keys(routeTable.console), racks: keys(routeTable.racks), made: new Map([...routeTable.made].map(([key, entry]) => [to(key), { ...entry, from: to(entry.from) }])) };
 }
 
 /** A flow's name without the writer's age and id (the router's pickers add them) and without its channel count. */
@@ -401,20 +401,20 @@ const DOMAIN = new Map<string, string>(), MXL_LABEL = new Map<string, string>();
 /** Tells if a flow id is a UUID (Universally Unique Identifier) (REAPER's tracks over the MXL bridge, the other MXL programs). */
 const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(id);
 /** Gives the kind of a flow (else its list's own group, else OTHERS). */
-const kindOf = (c: DotChoice): string => /^OBS /.test(c.label) ? 'COMPUTER' : /\bANNOUNCER \d+ MIC/i.test(c.label) ? 'MICROPHONES' : CAMERAS.has(idOf(c.value)) ? 'CAMERAS' : VIDEO.has(idOf(c.value)) ? 'VIDEO SOURCES' : KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
+const kindOf = (choice: DotChoice): string => /^OBS /.test(choice.label) ? 'COMPUTER' : /\bANNOUNCER \d+ MIC/i.test(choice.label) ? 'MICROPHONES' : CAMERAS.has(idOf(choice.value)) ? 'CAMERAS' : VIDEO.has(idOf(choice.value)) ? 'VIDEO SOURCES' : KINDS.find(([, re]) => re.test(idOf(choice.value)))?.[0] ?? (choice.group ? choice.group.toUpperCase() : 'OTHERS');
 
 /** Where the times are kept, shared by every window through the STATEBASE: {flow id: unix seconds}. */
 const SEEN_KEY = 'xtm.pool.seen', TOUCHED_KEY = 'xtm.pool.touched';
 /** The most flows a time log keeps (the newest stay). */
-const TIMES_MAX = 1500;
+const TIMES_MAXIMUM = 1500;
 type Times = Record<string, number>;
 /** Reads a time log. */
-const readTimes = (k: string): Times => { try { return (JSON.parse(localStorage.getItem(k) ?? '{}') as Times) ?? {}; } catch { return {}; } };
+const readTimes = (key: string): Times => { try { return (JSON.parse(localStorage.getItem(key) ?? '{}') as Times) ?? {}; } catch { return {}; } };
 /** Writes a time log. */
-const writeTimes = (k: string, t: Times): void => {
-  const rows = Object.entries(t);
-  if (rows.length > TIMES_MAX) t = Object.fromEntries(rows.sort((a, b) => b[1] - a[1]).slice(0, TIMES_MAX));
-  try { localStorage.setItem(k, JSON.stringify(t)); } catch { /* a private window */ }
+const writeTimes = (key: string, times: Times): void => {
+  const rows = Object.entries(times);
+  if (rows.length > TIMES_MAXIMUM) times = Object.fromEntries(rows.sort((first, second) => second[1] - first[1]).slice(0, TIMES_MAXIMUM));
+  try { localStorage.setItem(key, JSON.stringify(times)); } catch { /* a private window */ }
 };
 /**
  * Notes when each flow of this pick was discovered, and gives the log.
@@ -425,17 +425,17 @@ const writeTimes = (k: string, t: Times): void => {
  */
 async function discover(ids: string[]): Promise<Times> {
   const seen = readTimes(SEEN_KEY), first = !Object.keys(seen).length, now = Math.round(Date.now() / 1000);
-  let d: { domain_id?: string; domains?: Record<string, { flows?: { flow_id?: string; started_at?: number }[] }> } = {};
-  try { d = await (await fetch(`${tapBase()}/api/mxl`, { cache: 'no-store' })).json(); } catch { return seen; }
+  let data: { domain_id?: string; domains?: Record<string, { flows?: { flow_id?: string; started_at?: number }[] }> } = {};
+  try { data = await (await fetch(`${tapBase()}/api/mxl`, { cache: 'no-store' })).json(); } catch { return seen; }
   const other = new Map<string, number>();
-  for (const [k, dom] of Object.entries(d.domains ?? {})) {
-    if (k === d.domain_id) continue;
-    for (const f of dom.flows ?? []) if (f.flow_id && f.started_at) other.set(f.flow_id, Math.min(now, Math.round(f.started_at)));
+  for (const [key, dom] of Object.entries(data.domains ?? {})) {
+    if (key === data.domain_id) continue;
+    for (const flow of dom.flows ?? []) if (flow.flow_id && flow.started_at) other.set(flow.flow_id, Math.min(now, Math.round(flow.started_at)));
   }
   let changed = false;
   for (const id of ids) {
-    const t = other.get(id) ?? seen[id] ?? (first ? 0 : now);
-    if (seen[id] !== t) { seen[id] = t; changed = true; }
+    const seenAt = other.get(id) ?? seen[id] ?? (first ? 0 : now);
+    if (seen[id] !== seenAt) { seen[id] = seenAt; changed = true; }
   }
   if (changed) writeTimes(SEEN_KEY, seen);
   return seen;
@@ -443,94 +443,94 @@ async function discover(ids: string[]): Promise<Times> {
 /** The headings of a time view: the age (seconds) each one reaches to. */
 const AGES: [string, number][] = [['LAST 5 MINUTES', 300], ['LAST HOUR', 3600], ['LAST 24 HOURS', 86400], ['LAST 7 DAYS', 604800], ['OLDER', Infinity]];
 /** Gives a time as a reader says it: "4 minutes ago", the time of day, then the date. */
-const sayTime = (t: number): string => {
-  const age = Date.now() / 1000 - t, d = new Date(t * 1000);
+const sayTime = (time: number): string => {
+  const age = Date.now() / 1000 - time, date = new Date(time * 1000);
   if (age < 60) return 'JUST NOW';
   if (age < 3600) return `${Math.floor(age / 60)} MIN AGO`;
-  const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return age < 43200 ? hm : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' }).toUpperCase()} ${hm}`;
+  const hourMinute = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return age < 43200 ? hourMinute : `${date.toLocaleDateString([], { month: 'short', day: 'numeric' }).toUpperCase()} ${hourMinute}`;
 };
 
 /** The colour of group number `i`. */
-const hue = (i: number) => `hsl(${(i * 137.5) % 360} 70% var(--pool-l, 58%))`;
+const hue = (index: number) => `hsl(${(index * 137.5) % 360} 70% var(--pool-l, 58%))`;
 
 /** Makes an SVG (Scalable Vector Graphics) element. A colour of a group goes into its style: an SVG attribute cannot read the theme's --pool-l. */
-function el<K extends keyof SVGElementTagNameMap>(tag: K, a: Record<string, string | number>, parent?: Element): SVGElementTagNameMap[K] {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(a)) {
-    if (String(v).startsWith('hsl(')) e.style.setProperty(k, String(v));
-    else e.setAttribute(k, String(v));
+function svgElement<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attributes: Record<string, string | number>, parent?: Element): SVGElementTagNameMap[Tag] {
+  const element = document.createElementNS(SVG_NAMESPACE, tag);
+  for (const [key, value] of Object.entries(attributes)) {
+    if (String(value).startsWith('hsl(')) element.style.setProperty(key, String(value));
+    else element.setAttribute(key, String(value));
   }
-  parent?.appendChild(e);
-  return e;
+  parent?.appendChild(element);
+  return element;
 }
 
 /** Fills `win` with the POOL MANAGER. `choose` takes the flow picked with SELECT; `done` closes the window. */
-export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current: string, take: (v: string) => void, done: () => void, dest: PoolDest = {}): void {
+export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[], current: string, take: (value: string) => void, done: () => void, destination: PoolDestination = {}): void {
   // a flow picked here is touched now (RECENTLY TOUCHED)
-  const choose = (v: string) => { if (v) writeTimes(TOUCHED_KEY, { ...readTimes(TOUCHED_KEY), [idOf(v)]: Math.round(Date.now() / 1000) }); take(v); };
-  win.className = 'pool-win';
-  win.setAttribute('role', 'dialog');
-  win.setAttribute('aria-label', 'Pool manager');
-  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" class="pool-browser" title="Let go of the attached browser tab and pick one again">BROWSER</button><button type="button" data-view="rack">BY BUCKET</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+  const choose = (value: string) => { if (value) writeTimes(TOUCHED_KEY, { ...readTimes(TOUCHED_KEY), [idOf(value)]: Math.round(Date.now() / 1000) }); take(value); };
+  windowElement.className = 'pool-win';
+  windowElement.setAttribute('role', 'dialog');
+  windowElement.setAttribute('aria-label', 'Pool manager');
+  windowElement.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" class="pool-browser" title="Let go of the attached browser tab and pick one again">BROWSER</button><button type="button" data-view="rack">BY BUCKET</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
     <div class="pool-body"><div class="dm-menu sm-menu pool-sm"></div><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-ask" hidden></div><div class="pool-detail"></div></aside></div>`;
-  win.querySelector('.pool-x')!.addEventListener('click', done);
-  const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
-  const detail = win.querySelector<HTMLElement>('.pool-detail')!;
-  const count = win.querySelector<HTMLElement>('.pool-count')!;
+  windowElement.querySelector('.pool-x')!.addEventListener('click', done);
+  const canvas = windowElement.querySelector<HTMLElement>('.pool-canvas')!;
+  const detail = windowElement.querySelector<HTMLElement>('.pool-detail')!;
+  const count = windowElement.querySelector<HTMLElement>('.pool-count')!;
 
   // the groups: the STREAM MANAGER's families (a family of one is "OTHER")
-  const famOf = new Map<string, string>();
+  const familyOf = new Map<string, string>();
   const parentOf = new Map<string, string>();
-  for (const f of streamFamilies(choices)) {
-    for (const row of f.rows) {
+  for (const family of streamFamilies(choices)) {
+    for (const row of family.rows) {
       if (!row.c.value) continue;
-      famOf.set(row.c.value, f.head || 'OTHER');
-      for (const o of row.outs) { famOf.set(o.c.value, f.head || 'OTHER'); parentOf.set(o.c.value, row.c.value); }
+      familyOf.set(row.c.value, family.head || 'OTHER');
+      for (const output of row.outs) { familyOf.set(output.c.value, family.head || 'OTHER'); parentOf.set(output.c.value, row.c.value); }
     }
   }
   // a list with its own groups (reference, RECEIVERS, AES67 / SAP (Session Announcement Protocol) …): a flow with no name family takes its group
-  for (const c of choices) if (c.value && c.group && (famOf.get(c.value) ?? 'OTHER') === 'OTHER') famOf.set(c.value, c.group.toUpperCase());
+  for (const camera of choices) if (camera.value && camera.group && (familyOf.get(camera.value) ?? 'OTHER') === 'OTHER') familyOf.set(camera.value, camera.group.toUpperCase());
   const streamGroup = new Map<string, string>(); // the flows whose group is not their family, for the list
-  const nameFamily = new Map(famOf);
-  const byValue = new Map(choices.filter((c) => c.value).map((c) => [c.value, c]));
-  let r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
+  const nameFamily = new Map(familyOf);
+  const byValue = new Map(choices.filter((camera) => camera.value).map((camera) => [camera.value, camera]));
+  let routeTable: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
   let markList = (): void => {};
   /** Gives the group a flow takes in place of its name family: by intercom part, venue, MXL domain or processed source. */
-  const groupByKind = (c: DotChoice): string | undefined => {
-    const id = idOf(c.value), kind = kindOf(c);
+  const groupByKind = (camera: DotChoice): string | undefined => {
+    const id = idOf(camera.value), kind = kindOf(camera);
     if (kind === 'INTERCOM') return INTERCOM_PARTS.find(([pattern]) => pattern.test(id))?.[1];
     // PLACES: one group for each venue (XTM #222)
     if (kind === 'PLACES') return /^wbs-([a-z]+)-/.exec(id)?.[1]!.toUpperCase();
     // PLUGINS + MXL: each domain its own group, by the domain's label, not the flows' UUIDs (XTM #223)
     if (kind === 'PLUGINS + MXL (Media eXchange Layer)') return DOMAIN.get(id)?.toUpperCase();
     if (kind !== 'FILTERS + COMPRESSORS') return undefined;
-    let value = c.value, label = c.label;
-    for (let step = 0, made = r.made.get(value); made && step < 20; step++, made = r.made.get(value)) { value = made.from; label = byValue.get(value)?.label ?? made.fromLabel; }
+    let value = camera.value, label = camera.label;
+    for (let step = 0, made = routeTable.made.get(value); made && step < 20; step++, made = routeTable.made.get(value)) { value = made.from; label = byValue.get(value)?.label ?? made.fromLabel; }
     return sourceName(label);
   };
   /** Sets each flow's group, at first and again when the TAP has said its routes and its video flows. */
   const assignGroups = () => {
-    famOf.clear(); streamGroup.clear();
-    for (const [value, family] of nameFamily) famOf.set(value, family);
-    for (const c of byValue.values()) {
-      const kind = kindOf(c);
+    familyOf.clear(); streamGroup.clear();
+    for (const [value, family] of nameFamily) familyOf.set(value, family);
+    for (const camera of byValue.values()) {
+      const kind = kindOf(camera);
       // a flow of no family stands with its kind (the TAP CARD is a sound card, not "OTHER")
-      const group = groupByKind(c) ?? (nameFamily.get(c.value) === 'OTHER' && kind !== 'OTHERS' ? kind : undefined);
-      if (group) { famOf.set(c.value, group); streamGroup.set(c.value, group); }
+      const group = groupByKind(camera) ?? (nameFamily.get(camera.value) === 'OTHER' && kind !== 'OTHERS' ? kind : undefined);
+      if (group) { familyOf.set(camera.value, group); streamGroup.set(camera.value, group); }
     }
   };
   assignGroups();
   let selected = byValue.has(current) ? current : '';
   let barred = new Map<string, string>();
-  const blocked = (v: string) => barred.has(v) || !!byValue.get(v)?.disabled;
+  const blocked = (value: string) => barred.has(value) || !!byValue.get(value)?.disabled;
   let svg: SVGSVGElement | null = null;
   /**
    * Stands the virtual sound cards of the console's outputs (Ward-Beck Systems MASTER, SUB, auxiliary, MONITOR) in SOUND CARDS, in a pick that
    * has the sound cards. They are no flows: nothing can take one, so each is shown and barred from SELECT (XTM #218).
    */
   const addOutputCards = async () => {
-    if (!choices.some((c) => /^wbs-(tap-card|in-|out-)/.test(idOf(c.value)))) return;
+    if (!choices.some((camera) => /^wbs-(tap-card|in-|out-)/.test(idOf(camera.value)))) return;
     let answer: { outputs?: { source: string; label: string }[] };
     try { answer = await (await fetch(`${tapBase()}/api/soundcards`, { cache: 'no-store' })).json(); } catch { return; }
     for (const output of answer.outputs ?? []) {
@@ -544,204 +544,204 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   let spots = new Map<string, Spot>();
   let view = { x: 0, y: 0, w: 1000, h: 800 };
 
-  const regionOf = (v: string): Region => {
-    const c = r.console.has(v), k = r.racks.has(v);
-    return c && k ? 'both' : c ? 'console' : k ? 'racks' : 'pool';
+  const regionOf = (value: string): Region => {
+    const camera = routeTable.console.has(value), onRack = routeTable.racks.has(value);
+    return camera && onRack ? 'both' : camera ? 'console' : onRack ? 'racks' : 'pool';
   };
 
   let by: 'name' | 'rack' | 'tape' | 'touched' | 'seen' = 'name';
   const timed = () => by === 'touched' || by === 'seen';
   let seen = readTimes(SEEN_KEY);
-  const groupOf = (l: Lineage): string => {
-    if (by === 'name' || timed()) return spots.get(l.root)!.fam;
+  const groupOf = (lineage: Lineage): string => {
+    if (by === 'name' || timed()) return spots.get(lineage.root)!.family;
     if (by === 'rack') {
-      const gen = (v: string) => { let d = 0; for (let x = v; spots.get(x)?.parent && d < 20; x = spots.get(x)!.parent!) d++; return d; };
-      const chain = [...l.members].sort((a, b) => gen(a) - gen(b));
-      const racks = [...new Set(chain.map((v) => r.made.get(v)?.by.split('.')[0]).filter(Boolean))];
-      return racks.length ? racks.join(' › ') : homeOf(idOf(l.root))?.bucket ?? 'NOT PROCESSED';
+      const generation = (value: string) => { let depth = 0; for (let flow = value; spots.get(flow)?.parent && depth < 20; flow = spots.get(flow)!.parent!) depth++; return depth; };
+      const chain = [...lineage.members].sort((first, second) => generation(first) - generation(second));
+      const racks = [...new Set(chain.map((value) => routeTable.made.get(value)?.by.split('.')[0]).filter(Boolean))];
+      return racks.length ? racks.join(' › ') : homeOf(idOf(lineage.root))?.bucket ?? 'NOT PROCESSED';
     }
-    for (const v of l.members) for (const ch of r.console.get(v) ?? []) { const t = r.tapes.get(ch); if (t) return t; }
-    const ch = l.members.flatMap((v) => r.console.get(v) ?? [])[0];
-    return ch ? `CH ${ch}` : 'NO TAPE';
+    for (const unitVertical of lineage.members) for (const channel of routeTable.console.get(unitVertical) ?? []) { const tape = routeTable.tapes.get(channel); if (tape) return tape; }
+    const channel = lineage.members.flatMap((unitVertical) => routeTable.console.get(unitVertical) ?? [])[0];
+    return channel ? `CH ${channel}` : 'NO TAPE';
   };
   /** The group that a click spread out ('' none). */
   let opened = '';
-  const bubbleKey = (b: { region: Region; fam: string }) => `${b.region}|${b.fam}`;
+  const bubbleKey = (bubble: { region: Region; family: string }) => `${bubble.region}|${bubble.family}`;
   /**
    * Places the flows of one group in rows, by name, each with room for its whole name.
    * Why: user, 2026-12-14: "clicking a circle should spread the group out" (the names lay over each other).
    */
   const spread = (ls: Lineage[]) => {
-    const wide = (l: Lineage) => Math.max(2 * l.r, ...l.members.map((v) => shortName(spots.get(v)!).length * 3.2)) + 10;
-    const w = Math.max(...ls.map(wide)), h = Math.max(...ls.map((l) => 2 * l.r)) + 16;
-    const sorted = [...ls].sort((a, b) => spots.get(a.root)!.c.label.localeCompare(spots.get(b.root)!.c.label, undefined, { numeric: true }));
-    const cols = Math.max(1, Math.round(Math.sqrt((sorted.length * h) / w)));
-    const rows = Math.ceil(sorted.length / cols);
-    sorted.forEach((l, i) => {
-      const row = Math.floor(i / cols), inRow = row === rows - 1 ? sorted.length - row * cols : cols;
-      l.x = ((i % cols) - (inRow - 1) / 2) * w;
-      l.y = (row - (rows - 1) / 2) * h;
+    const wide = (lineage: Lineage) => Math.max(2 * lineage.radius, ...lineage.members.map((unitVertical) => shortName(spots.get(unitVertical)!).length * 3.2)) + 10;
+    const write = Math.max(...ls.map(wide)), home = Math.max(...ls.map((lineage) => 2 * lineage.radius)) + 16;
+    const sorted = [...ls].sort((auxiliary, bubble) => spots.get(auxiliary.root)!.choice.label.localeCompare(spots.get(bubble.root)!.choice.label, undefined, { numeric: true }));
+    const columns = Math.max(1, Math.round(Math.sqrt((sorted.length * home) / write)));
+    const rows = Math.ceil(sorted.length / columns);
+    sorted.forEach((placedLineage, index) => {
+      const row = Math.floor(index / columns), inRow = row === rows - 1 ? sorted.length - row * columns : columns;
+      placedLineage.horizontal = ((index % columns) - (inRow - 1) / 2) * write;
+      placedLineage.vertical = (row - (rows - 1) / 2) * home;
     });
   };
   const layout = () => {
     // spots and their lineage (a rack's output from its source wins over the name)
     spots = new Map();
-    const nameIdx = new Map<string, string>();
-    for (const c of byValue.values()) nameIdx.set(`${bare(c.label).toUpperCase()}|${chOf(c.label)}`, c.value);
+    const nameIndex = new Map<string, string>();
+    for (const camera of byValue.values()) nameIndex.set(`${bare(camera.label).toUpperCase()}|${channelNameOf(camera.label)}`, camera.value);
     const byName = (label: string): string | undefined => {
-      let n = bare(label);
-      for (let i = n.lastIndexOf('.'); i > 0; i = n.lastIndexOf('.')) {
-        n = n.slice(0, i);
-        const v = nameIdx.get(`${n.toUpperCase()}|${chOf(label)}`) ?? [...nameIdx.entries()].find(([k]) => k.startsWith(`${n.toUpperCase()}|`))?.[1];
-        if (v) return v;
+      let name = bare(label);
+      for (let index = name.lastIndexOf('.'); index > 0; index = name.lastIndexOf('.')) {
+        name = name.slice(0, index);
+        const unitVertical = nameIndex.get(`${name.toUpperCase()}|${channelNameOf(label)}`) ?? [...nameIndex.entries()].find(([key]) => key.startsWith(`${name.toUpperCase()}|`))?.[1];
+        if (unitVertical) return unitVertical;
       }
       return undefined;
     };
-    for (const c of byValue.values()) spots.set(c.value, { c, fam: famOf.get(c.value) ?? 'OTHER', kids: [], x: 0, y: 0, r: DOT });
-    for (const s of spots.values()) {
-      const m = r.made.get(s.c.value);
+    for (const camera of byValue.values()) spots.set(camera.value, { choice: camera, family: familyOf.get(camera.value) ?? 'OTHER', kids: [], horizontal: 0, vertical: 0, radius: DOT });
+    for (const spot of spots.values()) {
+      const made = routeTable.made.get(spot.choice.value);
       // signal.gen1.gen2.gen3 (user, 2026-12-14): the parent is the longest name before a dot that is a flow here
-      const p = m && spots.has(m.from) ? m.from : byName(s.c.label) ?? parentOf.get(s.c.value);
-      if (p && p !== s.c.value && spots.has(p)) { s.parent = p; s.by = m?.by; s.r = DOT_OUT; }
+      const parent = made && spots.has(made.from) ? made.from : byName(spot.choice.label) ?? parentOf.get(spot.choice.value);
+      if (parent && parent !== spot.choice.value && spots.has(parent)) { spot.parent = parent; spot.by = made?.by; spot.radius = DOT_OUT; }
     }
-    const rootOf = (v: string): string => { const seen = new Set<string>(); let x = v; while (spots.get(x)?.parent && !seen.has(x)) { seen.add(x); x = spots.get(x)!.parent!; } return x; };
-    for (const s of spots.values()) if (s.parent) spots.get(s.parent)!.kids.push(s.c.value);
+    const rootOf = (unitVertical: string): string => { const seen = new Set<string>(); let flow = unitVertical; while (spots.get(flow)?.parent && !seen.has(flow)) { seen.add(flow); flow = spots.get(flow)!.parent!; } return flow; };
+    for (const spot of spots.values()) if (spot.parent) spots.get(spot.parent)!.kids.push(spot.choice.value);
     const lines = new Map<string, Lineage>();
-    for (const v of spots.keys()) {
-      const root = rootOf(v);
-      const l = lines.get(root) ?? { root, members: [], region: 'pool' as Region, fam: spots.get(root)!.fam, x: 0, y: 0, r: 0 };
-      l.members.push(v);
-      lines.set(root, l);
+    for (const unitVertical of spots.keys()) {
+      const root = rootOf(unitVertical);
+      const lineage = lines.get(root) ?? { root, members: [], region: 'pool' as Region, family: spots.get(root)!.family, horizontal: 0, vertical: 0, radius: 0 };
+      lineage.members.push(unitVertical);
+      lines.set(root, lineage);
     }
     // a lineage stands where its members are routed: on the console if one is, into a rack if one is
-    for (const l of lines.values()) {
-      const rs = new Set(l.members.map(regionOf));
-      l.region = rs.has('both') || (rs.has('console') && rs.has('racks')) ? 'both' : rs.has('console') ? 'console' : rs.has('racks') ? 'racks' : 'pool';
+    for (const lineage of lines.values()) {
+      const rs = new Set(lineage.members.map(regionOf));
+      lineage.region = rs.has('both') || (rs.has('console') && rs.has('racks')) ? 'both' : rs.has('console') ? 'console' : rs.has('racks') ? 'racks' : 'pool';
       // the generations down the page (signal.gen1.gen2 …): the signal on top, each generation a row below, a
       // generation's flows side by side under their parent
-      const depth = (v: string) => { let d = 0, x = v; while (spots.get(x)?.parent && d < 20) { x = spots.get(x)!.parent!; d++; } return d; };
+      const depth = (unitVertical: string) => { let depth = 0, flow = unitVertical; while (spots.get(flow)?.parent && depth < 20) { flow = spots.get(flow)!.parent!; depth++; } return depth; };
       const rows = new Map<number, string[]>();
-      for (const v of l.members) rows.set(depth(v), [...(rows.get(depth(v)) ?? []), v]);
-      const STEP_Y = 22, STEP_X = 26;
+      for (const unitVertical of lineage.members) rows.set(depth(unitVertical), [...(rows.get(depth(unitVertical)) ?? []), unitVertical]);
+      const STEP_VERTICAL = 22, STEP_HORIZONTAL = 26;
       const deepest = Math.max(...rows.keys());
-      for (const [d, vs] of rows) {
-        vs.sort((a, b) => (spots.get(a)!.parent ?? '').localeCompare(spots.get(b)!.parent ?? '') || a.localeCompare(b));
-        vs.forEach((v, i) => { const sp = spots.get(v)!; sp.x = (i - (vs.length - 1) / 2) * STEP_X; sp.y = (d - deepest / 2) * STEP_Y; });
+      for (const [depth, vs] of rows) {
+        vs.sort((auxiliary, bubble) => (spots.get(auxiliary)!.parent ?? '').localeCompare(spots.get(bubble)!.parent ?? '') || auxiliary.localeCompare(bubble));
+        vs.forEach((unitVertical, index) => { const sp = spots.get(unitVertical)!; sp.horizontal = (index - (vs.length - 1) / 2) * STEP_HORIZONTAL; sp.vertical = (depth - deepest / 2) * STEP_VERTICAL; });
       }
-      l.r = l.members.length > 1 ? Math.max(...l.members.map((v) => Math.hypot(spots.get(v)!.x, spots.get(v)!.y) + spots.get(v)!.r)) + 9 : DOT + 3;
+      lineage.radius = lineage.members.length > 1 ? Math.max(...lineage.members.map((unitVertical) => Math.hypot(spots.get(unitVertical)!.horizontal, spots.get(unitVertical)!.vertical) + spots.get(unitVertical)!.radius)) + 9 : DOT + 3;
     }
     // the group of each lineage, by the view (user, 2026-12-14: "there should be a few views in the vens... by name,
     // by rack, by masking tape"): NAME its family; RACK the racks its generations went through (M467 › M462B › M466);
     // MASKING TAPE the tape of a console channel that plays one of it
     // the bus a console channel of the lineage feeds: its first SUB, else M1, else M2
-    const busOf = (l: Lineage): string | undefined => {
-      for (const v of l.members) for (const ch of r.console.get(v) ?? []) {
-        const c = r.faders?.channels?.find((x) => x.ch === ch);
-        const sub = c?.subs?.findIndex(Boolean) ?? -1;
+    const busOf = (lineage: Lineage): string | undefined => {
+      for (const unitVertical of lineage.members) for (const channel of routeTable.console.get(unitVertical) ?? []) {
+        const camera = routeTable.faders?.channels?.find((flow) => flow.ch === channel);
+        const sub = camera?.subs?.findIndex(Boolean) ?? -1;
         if (sub >= 0 && sub < 8) return SUBS[sub];
-        if (c?.m1) return MASTERS[0];
-        if (c?.m2) return MASTERS[1];
+        if (camera?.m1) return MASTERS[0];
+        if (camera?.m2) return MASTERS[1];
       }
       return undefined;
     };
-    for (const l of lines.values()) {
-      l.fam = groupOf(l);
-      if (l.region === 'console') { const bus = busOf(l); if (bus) { l.fam = bus; continue; } }
+    for (const lineage of lines.values()) {
+      lineage.family = groupOf(lineage);
+      if (lineage.region === 'console') { const bus = busOf(lineage); if (bus) { lineage.family = bus; continue; } }
       // nothing to say by rack / by tape: its kind, not one circle of everything
-      if (l.fam === 'NOT PROCESSED' || l.fam === 'NO TAPE') l.fam = kindOf(spots.get(l.root)!.c);
+      if (lineage.family === 'NOT PROCESSED' || lineage.family === 'NO TAPE') lineage.family = kindOf(spots.get(lineage.root)!.choice);
     }
     // the bubbles: a group in a region (BY NAME, one for each kind: a name family such as WARD-BECK holds flows of
     // several kinds, and each must stand in its own kind's letter or box)
     const bubbles = new Map<string, Bubble>();
-    for (const l of lines.values()) {
-      const k = `${l.region}|${l.fam}${by === 'name' && !BUSES.includes(l.fam) ? `|${kindOf(spots.get(l.root)!.c)}` : ''}`;
-      const b = bubbles.get(k) ?? { fam: l.fam, region: l.region, lines: [], x: 0, y: 0, r: 0 };
-      b.lines.push(l);
-      bubbles.set(k, b);
+    for (const lineage of lines.values()) {
+      const key = `${lineage.region}|${lineage.family}${by === 'name' && !BUSES.includes(lineage.family) ? `|${kindOf(spots.get(lineage.root)!.choice)}` : ''}`;
+      const bubble = bubbles.get(key) ?? { family: lineage.family, region: lineage.region, lines: [], horizontal: 0, vertical: 0, radius: 0 };
+      bubble.lines.push(lineage);
+      bubbles.set(key, bubble);
     }
     // every bus, also one nothing feeds
-    for (const f of BUSES) if (!bubbles.has(`console|${f}`)) bubbles.set(`console|${f}`, { fam: f, region: 'console', lines: [], x: 0, y: 0, r: 0 });
-    for (const b of bubbles.values()) {
-      const bus = b.region === 'console' && BUSES.includes(b.fam);
-      if (bus) b.shape = MASTERS.includes(b.fam) ? 'box' : 'diamond';
-      if (!b.lines.length) { b.r = 0; continue; }
-      if (bubbleKey(b) === opened) spread(b.lines);
-      else pack(b.lines, 0, 0, () => true, 3);
-      const e = enclose(b.lines, 10);
-      for (const l of b.lines) { l.x -= e.x; l.y -= e.y; }
-      b.r = Math.max(e.r, 26);
+    for (const bus of BUSES) if (!bubbles.has(`console|${bus}`)) bubbles.set(`console|${bus}`, { family: bus, region: 'console', lines: [], horizontal: 0, vertical: 0, radius: 0 });
+    for (const bubble of bubbles.values()) {
+      const bus = bubble.region === 'console' && BUSES.includes(bubble.family);
+      if (bus) bubble.shape = MASTERS.includes(bubble.family) ? 'box' : 'diamond';
+      if (!bubble.lines.length) { bubble.radius = 0; continue; }
+      if (bubbleKey(bubble) === opened) spread(bubble.lines);
+      else pack(bubble.lines, 0, 0, () => true, 3);
+      const enclosure = enclose(bubble.lines, 10);
+      for (const lineage of bubble.lines) { lineage.horizontal -= enclosure.horizontal; lineage.vertical -= enclosure.vertical; }
+      bubble.radius = Math.max(enclosure.radius, 26);
     }
     // the buses in one block, a P (user, 2026-12-17: "a master should be inside a shape of a P called the P"): the two
     // masters side by side (big boxes) in the bowl of the P, the eight subs (diamonds) in two rows of four under the
     // bowl beside the stem. A box's half side is its r, a diamond's half diagonal r·√2 (the flows stay in the circle r).
-    const masters = MASTERS.map((f) => bubbles.get(`console|${f}`)!), subs = SUBS.map((f) => bubbles.get(`console|${f}`)!);
-    const hm = Math.max(60, ...masters.map((b) => b.r)), hs = Math.max(24, ...subs.map((b) => b.r)), hd = hs * Math.SQRT2, GAP = 22, LBL = 16, STEM = 34, PAD = 18;
-    for (const b of masters) b.r = hm;
-    for (const b of subs) b.r = hs;
-    const bowlH = 2 * hm + 2 * PAD + LBL, bx = STEM + PAD + 4 * hm + GAP; // where the bowl's round end begins
-    masters.forEach((b, i) => { b.x = STEM + PAD + hm + i * (2 * hm + GAP); b.y = PAD + LBL + hm; });
-    subs.forEach((b, i) => { b.x = STEM + GAP + hd + (i % 4) * (2 * hd + GAP); b.y = bowlH + GAP + LBL + hd + Math.floor(i / 4) * (2 * hd + GAP + LBL); });
-    const blockH = bowlH + 2 * (GAP + LBL + 2 * hd), blockW = Math.max(bx + bowlH / 2, STEM + GAP + 8 * hd + 4 * GAP);
-    for (const b of [...masters, ...subs]) { b.x -= blockW / 2; b.y -= blockH / 2; }
-    const busBlock = { x: 0, y: 0, r: Math.hypot(blockW / 2, blockH / 2) + 16 };
+    const masters = MASTERS.map((bus) => bubbles.get(`console|${bus}`)!), subs = SUBS.map((bus) => bubbles.get(`console|${bus}`)!);
+    const masterRadius = Math.max(60, ...masters.map((bubble) => bubble.radius)), subRadius = Math.max(24, ...subs.map((bubble) => bubble.radius)), subDiamond = subRadius * Math.SQRT2, GAP = 22, LABEL_HEIGHT = 16, STEM = 34, PAD = 18;
+    for (const bubble of masters) bubble.radius = masterRadius;
+    for (const bubble of subs) bubble.radius = subRadius;
+    const bowlHeight = 2 * masterRadius + 2 * PAD + LABEL_HEIGHT, bx = STEM + PAD + 4 * masterRadius + GAP; // where the bowl's round end begins
+    masters.forEach((bubble, index) => { bubble.horizontal = STEM + PAD + masterRadius + index * (2 * masterRadius + GAP); bubble.vertical = PAD + LABEL_HEIGHT + masterRadius; });
+    subs.forEach((bubble, index) => { bubble.horizontal = STEM + GAP + subDiamond + (index % 4) * (2 * subDiamond + GAP); bubble.vertical = bowlHeight + GAP + LABEL_HEIGHT + subDiamond + Math.floor(index / 4) * (2 * subDiamond + GAP + LABEL_HEIGHT); });
+    const blockHeight = bowlHeight + 2 * (GAP + LABEL_HEIGHT + 2 * subDiamond), blockWidth = Math.max(bx + bowlHeight / 2, STEM + GAP + 8 * subDiamond + 4 * GAP);
+    for (const bubble of [...masters, ...subs]) { bubble.horizontal -= blockWidth / 2; bubble.vertical -= blockHeight / 2; }
+    const busBlock = { horizontal: 0, vertical: 0, radius: Math.hypot(blockWidth / 2, blockHeight / 2) + 16 };
     /** The P's outline about the block's centre: the stem the full height, the bowl round the masters. */
-    const pPath = (ox: number, oy: number) => {
-      const x0 = ox - blockW / 2, y0 = oy - blockH / 2, k = bowlH / 2;
-      return `M${x0},${y0} H${x0 + bx} A${k},${k} 0 0 1 ${x0 + bx},${y0 + bowlH} H${x0 + STEM} V${y0 + blockH} H${x0} Z`;
+    const busPath = (ox: number, originVertical: number) => {
+      const leftEdge = ox - blockWidth / 2, topEdge = originVertical - blockHeight / 2, key = bowlHeight / 2;
+      return `M${leftEdge},${topEdge} H${leftEdge + bx} A${key},${key} 0 0 1 ${leftEdge + bx},${topEdge + bowlHeight} H${leftEdge + STEM} V${topEdge + blockHeight} H${leftEdge} Z`;
     };
     // the Venn: two circles big enough for their bubbles
-    const isBus = (b: Bubble) => !!b.shape;
-    const routed = [...bubbles.values()].filter((b) => b.region !== 'pool' && !isBus(b));
-    const area = [...routed, busBlock].reduce((s, b) => s + Math.PI * (b.r + 6) ** 2, 0);
-    let R = Math.max(200, Math.sqrt((area * 1.9) / Math.PI) / 1.3);
-    const cy = R + 70;
+    const isBus = (bubble: Bubble) => !!bubble.shape;
+    const routed = [...bubbles.values()].filter((bubble) => bubble.region !== 'pool' && !isBus(bubble));
+    const area = [...routed, busBlock].reduce((source, bubble) => source + Math.PI * (bubble.radius + 6) ** 2, 0);
+    let circleRadius = Math.max(200, Math.sqrt((area * 1.9) / Math.PI) / 1.3);
+    const centerVertical = circleRadius + 70;
     let venn: number[] | null = null;
     for (let tries = 0; tries < 12; tries++) {
-      const d = R * 0.62, cx1 = R + 40, cx2 = cx1 + 2 * d;
+      const offset = circleRadius * 0.62, firstCenter = circleRadius + 40, secondCenter = firstCenter + 2 * offset;
       // the console is a box: a square as high as the buckets' circle
-      const in1 = (x: number, y: number, q: number) => Math.max(Math.abs(x - cx1), Math.abs(y - cy)) <= R - q - 6;
-      const in2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) <= R - q - 6;
-      const out1 = (x: number, y: number, q: number) => Math.hypot(Math.max(0, Math.abs(x - cx1) - R), Math.max(0, Math.abs(y - cy) - R)) >= q + 6;
-      const out2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) >= R + q + 6;
-      const zone: Record<Exclude<Region, 'pool'>, [number, (x: number, y: number, q: number) => boolean]> = {
-        console: [cx1 - d * 0.6, (x, y, q) => in1(x, y, q) && out2(x, y, q)],
-        both: [(cx1 + cx2) / 2, (x, y, q) => in1(x, y, q) && in2(x, y, q)],
-        racks: [cx2 + d * 0.6, (x, y, q) => in2(x, y, q) && out1(x, y, q)],
+      const in1 = (flow: number, vertical: number, inset: number) => Math.max(Math.abs(flow - firstCenter), Math.abs(vertical - centerVertical)) <= circleRadius - inset - 6;
+      const in2 = (flow: number, vertical: number, inset: number) => Math.hypot(flow - secondCenter, vertical - centerVertical) <= circleRadius - inset - 6;
+      const out1 = (flow: number, vertical: number, inset: number) => Math.hypot(Math.max(0, Math.abs(flow - firstCenter) - circleRadius), Math.max(0, Math.abs(vertical - centerVertical) - circleRadius)) >= inset + 6;
+      const out2 = (flow: number, vertical: number, inset: number) => Math.hypot(flow - secondCenter, vertical - centerVertical) >= circleRadius + inset + 6;
+      const zone: Record<Exclude<Region, 'pool'>, [number, (flow: number, vertical: number, inset: number) => boolean]> = {
+        console: [firstCenter - offset * 0.6, (flow, vertical, inset) => in1(flow, vertical, inset) && out2(flow, vertical, inset)],
+        both: [(firstCenter + secondCenter) / 2, (flow, vertical, inset) => in1(flow, vertical, inset) && in2(flow, vertical, inset)],
+        racks: [secondCenter + offset * 0.6, (flow, vertical, inset) => in2(flow, vertical, inset) && out1(flow, vertical, inset)],
       };
-      const ok = (Object.keys(zone) as (keyof typeof zone)[]).every((z) => pack<{ x: number; y: number; r: number }>([...routed.filter((b) => b.region === z), ...(z === 'console' ? [busBlock] : [])], zone[z][0], cy, zone[z][1], 6, R * 2));
-      if (ok) { venn = [cx1, cx2, cy, R]; break; }
-      R *= 1.18;
+      const ok = (Object.keys(zone) as (keyof typeof zone)[]).every((zoneName) => pack<{ horizontal: number; vertical: number; radius: number }>([...routed.filter((bubble) => bubble.region === zoneName), ...(zoneName === 'console' ? [busBlock] : [])], zone[zoneName][0], centerVertical, zone[zoneName][1], 6, circleRadius * 2));
+      if (ok) { venn = [firstCenter, secondCenter, centerVertical, circleRadius]; break; }
+      circleRadius *= 1.18;
     }
-    const [cx1, cx2, , RR] = venn ?? [R + 40, R + 40 + 1.24 * R, cy, R];
-    for (const b of bubbles.values()) if (isBus(b)) { b.x += busBlock.x; b.y += busBlock.y; }
-    const pShape = { d: pPath(busBlock.x, busBlock.y), x: busBlock.x - blockW / 2, y: busBlock.y - blockH / 2 };
+    const [firstCenter, secondCenter, , RR] = venn ?? [circleRadius + 40, circleRadius + 40 + 1.24 * circleRadius, centerVertical, circleRadius];
+    for (const bubble of bubbles.values()) if (isBus(bubble)) { bubble.horizontal += busBlock.horizontal; bubble.vertical += busBlock.vertical; }
+    const busShape = { d: busPath(busBlock.horizontal, busBlock.vertical), x: busBlock.horizontal - blockWidth / 2, y: busBlock.vertical - blockHeight / 2 };
     // the pool: shelves under the Venn, as wide as it
-    const W = Math.max(cx2 + RR + 40, 900);
-    let x = 40, y = cy + RR + 120, shelf = 0;
-    const pool = [...bubbles.values()].filter((b) => b.region === 'pool');
+    const totalWidth = Math.max(secondCenter + RR + 40, 900);
+    let flow = 40, vertical = centerVertical + RR + 120, shelf = 0;
+    const pool = [...bubbles.values()].filter((bubble) => bubble.region === 'pool');
     // by name: the groups of a kind packed in one circle; by rack / by tape a bubble is a kind already
     const byKind = new Map<string, Bubble[]>();
-    for (const b of pool) {
-      const k = by === 'name' ? kindOf(spots.get(b.lines[0].root)!.c) : b.fam;
-      byKind.set(k, [...(byKind.get(k) ?? []), b]);
+    for (const bubble of pool) {
+      const key = by === 'name' ? kindOf(spots.get(bubble.lines[0].root)!.choice) : bubble.family;
+      byKind.set(key, [...(byKind.get(key) ?? []), bubble]);
     }
     const kinds: Kind[] = [...byKind].map(([name, bs]) => {
       const box = by === 'name' && BOXES.includes(name);
-      if (by === 'name' && GLYPHS[name]) return { name, bs, x: 0, y: 0, ...glyph(bs, GLYPHS[name]!, 12), box: false, glyph: GLYPHS[name] };
-      if (by === 'name' && name === 'TIMING') return { name, bs, x: 0, y: 0, ...tee(bs, 22, 16), box: false };
-      if (box) return { name, bs, x: 0, y: 0, ...shelve(bs, 20), box };
+      if (by === 'name' && GLYPHS[name]) return { name, bs, horizontal: 0, vertical: 0, ...glyph(bs, GLYPHS[name]!, 12), box: false, glyph: GLYPHS[name] };
+      if (by === 'name' && name === 'TIMING') return { name, bs, horizontal: 0, vertical: 0, ...tee(bs, 22, 16), box: false };
+      if (box) return { name, bs, horizontal: 0, vertical: 0, ...shelve(bs, 20), box };
       pack(bs, 0, 0, () => true, 16);
-      const e = enclose(bs, bs.length > 1 ? 18 : 0);
-      for (const b of bs) { b.x -= e.x; b.y -= e.y; }
-      return { name, bs, x: 0, y: 0, w: e.r, h: e.r, box };
-    }).sort((a, b) => +b.box - +a.box || b.h - a.h);
-    for (const k of kinds) {
-      if (x > 40 && x + 2 * k.w > W - 20) { x = 40; y += shelf + 44; shelf = 0; }
-      k.x = x + k.w; k.y = y + k.h; x += 2 * k.w + 24; shelf = Math.max(shelf, 2 * k.h);
-      for (const b of k.bs) { b.x += k.x; b.y += k.y; }
+      const enclosure = enclose(bs, bs.length > 1 ? 18 : 0);
+      for (const bubble of bs) { bubble.horizontal -= enclosure.horizontal; bubble.vertical -= enclosure.vertical; }
+      return { name, bs, horizontal: 0, vertical: 0, width: enclosure.radius, height: enclosure.radius, box };
+    }).sort((auxiliary, bubble) => +bubble.box - +auxiliary.box || bubble.height - auxiliary.height);
+    for (const key of kinds) {
+      if (flow > 40 && flow + 2 * key.width > totalWidth - 20) { flow = 40; vertical += shelf + 44; shelf = 0; }
+      key.horizontal = flow + key.width; key.vertical = vertical + key.height; flow += 2 * key.width + 24; shelf = Math.max(shelf, 2 * key.height);
+      for (const bubble of key.bs) { bubble.horizontal += key.horizontal; bubble.vertical += key.vertical; }
     }
-    const H = pool.length ? y + shelf + 40 : cy + RR + 60;
-    return { pShape, bubbles: [...bubbles.values()], kinds: kinds.filter((k) => k.tee || k.glyph || (by === 'name' && (k.box || k.bs.length > 1))), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
+    const totalHeight = pool.length ? vertical + shelf + 40 : centerVertical + RR + 60;
+    return { pShape: busShape, bubbles: [...bubbles.values()], kinds: kinds.filter((key) => key.tee || key.glyph || (by === 'name' && (key.box || key.bs.length > 1))), venn: [firstCenter, secondCenter, centerVertical, RR], W: totalWidth, H: totalHeight, top: Math.min(0, centerVertical - RR - 60), poolTop: centerVertical + RR + 60 };
   };
 
   /**
@@ -749,63 +749,63 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
    * inside... filter that out"): the group's words off the front, the channel count off the end; a flow made from
    * another shows only what was done to it (".GATED.EQUALIZED" → "GATED › EQUALIZED").
    */
-  const chOf = (l: string) => l.match(/\(([^()]*)\)\s*$/)?.[1] ?? '';
+  const channelNameOf = (lineage: string) => lineage.match(/\(([^()]*)\)\s*$/)?.[1] ?? '';
   /** A flow's name: a bare UUID (an MXL flow a picker knows only by id) takes the flow's MXL label (XTM #223). */
-  const nameOf = (c: DotChoice): string => {
-    const id = idOf(c.value), n = bare(c.label);
-    return isUuid(id) && (n === id || n === c.value || isUuid(n)) ? MXL_LABEL.get(id) ?? c.label : c.label;
+  const nameOf = (camera: DotChoice): string => {
+    const id = idOf(camera.value), name = bare(camera.label);
+    return isUuid(id) && (name === id || name === camera.value || isUuid(name)) ? MXL_LABEL.get(id) ?? camera.label : camera.label;
   };
-  const shortName = (s: Spot): string => {
-    let n = bare(nameOf(s.c));
-    const par = s.parent ? spots.get(s.parent) : undefined;
+  const shortName = (source: Spot): string => {
+    let name = bare(nameOf(source.choice));
+    const par = source.parent ? spots.get(source.parent) : undefined;
     if (par) {
-      const pb = bare(nameOf(par.c));
-      if (n.toUpperCase().startsWith(pb.toUpperCase()) && n.length > pb.length) return n.slice(pb.length).replace(/^\./, '').replace(/\./g, ' › ').toUpperCase();
+      const pb = bare(nameOf(par.choice));
+      if (name.toUpperCase().startsWith(pb.toUpperCase()) && name.length > pb.length) return name.slice(pb.length).replace(/^\./, '').replace(/\./g, ' › ').toUpperCase();
     }
-    if (s.fam !== 'OTHER' && n.toUpperCase().startsWith(s.fam.toUpperCase())) n = n.slice(s.fam.length).trim();
-    return (n || bare(nameOf(s.c))).replace(/\./g, ' › ').toUpperCase();
+    if (source.family !== 'OTHER' && name.toUpperCase().startsWith(source.family.toUpperCase())) name = name.slice(source.family.length).trim();
+    return (name || bare(nameOf(source.choice))).replace(/\./g, ' › ').toUpperCase();
   };
-  let fams: string[] = [];
-  const colour = (f: string) => hue(Math.max(0, fams.indexOf(f)));
+  let families: string[] = [];
+  const colour = (family: string) => hue(Math.max(0, families.indexOf(family)));
 
   /**
    * Draws the flows in rows, newest to oldest, by when they were touched or discovered, one colour a kind.
    * Why: user, 2026-12-14: "by recently touched... by recently discovered, newest to oldest".
    */
   const drawTime = () => {
-    const COLS = 8, CW = 150, CH = 44, X0 = 40;
+    const COLUMNS = 8, CELL_WIDTH = 150, CELL_HEIGHT = 44, X0 = 40;
     const times = by === 'touched' ? readTimes(TOUCHED_KEY) : seen;
-    const at = (c: DotChoice) => times[idOf(c.value)] ?? 0;
-    const rows = [...byValue.values()].filter((c) => !c.value.startsWith('wbs_out_')).sort((a, b) => at(b) - at(a) || a.label.localeCompare(b.label, undefined, { numeric: true }));
+    const at = (camera: DotChoice) => times[idOf(camera.value)] ?? 0;
+    const rows = [...byValue.values()].filter((camera) => !camera.value.startsWith('wbs_out_')).sort((auxiliary, bubble) => at(bubble) - at(auxiliary) || auxiliary.label.localeCompare(bubble.label, undefined, { numeric: true }));
     const now = Date.now() / 1000;
     const none = by === 'touched' ? 'NOT TOUCHED YET' : 'THERE SINCE THE FIRST LOOK';
     const parts = new Map<string, DotChoice[]>();
-    for (const c of rows) {
-      const k = at(c) ? AGES.find(([, s]) => now - at(c) <= s)![0] : none;
-      parts.set(k, [...(parts.get(k) ?? []), c]);
+    for (const camera of rows) {
+      const key = at(camera) ? AGES.find(([, source]) => now - at(camera) <= source)![0] : none;
+      parts.set(key, [...(parts.get(key) ?? []), camera]);
     }
-    fams = [...new Set(rows.map(kindOf))].sort();
+    families = [...new Set(rows.map(kindOf))].sort();
     canvas.replaceChildren();
-    svg = el('svg', { class: 'pool-svg pool-time', 'aria-label': `Pool: ${by === 'touched' ? 'recently touched' : 'recently discovered'}, newest to oldest` }, canvas) as SVGSVGElement;
-    let y = 34;
+    svg = svgElement('svg', { class: 'pool-svg pool-time', 'aria-label': `Pool: ${by === 'touched' ? 'recently touched' : 'recently discovered'}, newest to oldest` }, canvas) as SVGSVGElement;
+    let vertical = 34;
     for (const [head, cs] of parts) {
-      el('text', { x: X0, y, class: 'pool-region pool-left' }, svg).textContent = `${head} (${cs.length})`;
-      el('line', { x1: X0, x2: X0 + COLS * CW, y1: y + 7, y2: y + 7, class: 'pool-rule' }, svg);
-      y += 30;
-      cs.forEach((c, i) => {
-        const v = c.value, x = X0 + CW / 2 + (i % COLS) * CW, cy = y + Math.floor(i / COLS) * CH;
-        const dot = spotShape(svg!, x, cy, DOT, !!r.stopped?.has(idOf(v)), { class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(kindOf(c)), 'data-v': v, tabindex: 0 });
-        el('title', {}, dot).textContent = barred.has(v) ? `${c.label} — BARRED: ${barred.get(v)}` : c.label;
-        if (barred.has(v)) el('line', { x1: x - DOT - 1.5, y1: cy + DOT + 1.5, x2: x + DOT + 1.5, y2: cy - DOT - 1.5, class: 'pool-bar' }, svg!);
-        const name = bare(nameOf(c)).toUpperCase();
-        el('text', { x, y: cy + 16, class: 'pool-dot-name' }, svg!).textContent = name.length > 29 ? `${name.slice(0, 28)}…` : name;
-        if (at(c)) el('text', { x, y: cy + 25, class: 'pool-dot-name pool-when' }, svg!).textContent = sayTime(at(c));
+      svgElement('text', { x: X0, y: vertical, class: 'pool-region pool-left' }, svg).textContent = `${head} (${cs.length})`;
+      svgElement('line', { x1: X0, x2: X0 + COLUMNS * CELL_WIDTH, y1: vertical + 7, y2: vertical + 7, class: 'pool-rule' }, svg);
+      vertical += 30;
+      cs.forEach((camera, index) => {
+        const unitVertical = camera.value, flow = X0 + CELL_WIDTH / 2 + (index % COLUMNS) * CELL_WIDTH, centerVertical = vertical + Math.floor(index / COLUMNS) * CELL_HEIGHT;
+        const dot = spotShape(svg!, flow, centerVertical, DOT, !!routeTable.stopped?.has(idOf(unitVertical)), { class: `pool-dot${unitVertical === current ? ' pool-current' : ''}${unitVertical === selected ? ' pool-sel' : ''}${barred.has(unitVertical) ? ' pool-barred' : ''}${picked.includes(unitVertical) ? ' pool-picked' : ''}`, fill: colour(kindOf(camera)), 'data-v': unitVertical, tabindex: 0 });
+        svgElement('title', {}, dot).textContent = barred.has(unitVertical) ? `${camera.label} — BARRED: ${barred.get(unitVertical)}` : camera.label;
+        if (barred.has(unitVertical)) svgElement('line', { x1: flow - DOT - 1.5, y1: centerVertical + DOT + 1.5, x2: flow + DOT + 1.5, y2: centerVertical - DOT - 1.5, class: 'pool-bar' }, svg!);
+        const name = bare(nameOf(camera)).toUpperCase();
+        svgElement('text', { x: flow, y: centerVertical + 16, class: 'pool-dot-name' }, svg!).textContent = name.length > 29 ? `${name.slice(0, 28)}…` : name;
+        if (at(camera)) svgElement('text', { x: flow, y: centerVertical + 25, class: 'pool-dot-name pool-when' }, svg!).textContent = sayTime(at(camera));
       });
-      y += Math.ceil(cs.length / COLS) * CH + 24;
+      vertical += Math.ceil(cs.length / COLUMNS) * CELL_HEIGHT + 24;
     }
     // the newest rows fill the window; the older ones are a drag down
-    const s = canvas.getBoundingClientRect(), w = COLS * CW + 2 * X0;
-    setView({ x: 0, y: 0, w, h: s.width ? (w * s.height) / s.width : w * 0.66 });
+    const source = canvas.getBoundingClientRect(), write = COLUMNS * CELL_WIDTH + 2 * X0;
+    setView({ x: 0, y: 0, w: write, h: source.width ? (write * source.height) / source.width : write * 0.66 });
     count.textContent = `${rows.length} streams · newest to oldest`;
     dim();
   };
@@ -813,77 +813,77 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   /** The machines on the network and their AES67 streams (network-streams.ts). */
   let machines: Machine[] = [];
   const draw = () => {
-    const L = layout();
+    const placed = layout();
     if (timed()) { drawTime(); return; }
-    fams = [...new Set(L.bubbles.map((b) => b.fam))].sort();
-    const [cx1, cx2, cy, R] = L.venn;
+    families = [...new Set(placed.bubbles.map((bubble) => bubble.family))].sort();
+    const [firstCenter, secondCenter, centerVertical, circleRadius] = placed.venn;
     canvas.replaceChildren();
-    svg = el('svg', { class: 'pool-svg', viewBox: `0 ${L.top} ${L.W} ${L.H - L.top}`, 'aria-label': 'Pool: groups and routes' }, canvas) as SVGSVGElement;
+    svg = svgElement('svg', { class: 'pool-svg', viewBox: `0 ${placed.top} ${placed.W} ${placed.H - placed.top}`, 'aria-label': 'Pool: groups and routes' }, canvas) as SVGSVGElement;
     // from the top of the routes: they grow to hold their groups, about the same centre
-    view = { x: 0, y: L.top, w: L.W, h: L.H - L.top };
+    view = { x: 0, y: placed.top, w: placed.W, h: placed.H - placed.top };
     // the routes
-    el('rect', { x: cx1 - R, y: cy - R, width: 2 * R, height: 2 * R, rx: 10, class: 'pool-route pool-route-c' }, svg);
-    el('circle', { cx: cx2, cy, r: R, class: 'pool-route pool-route-r' }, svg);
-    el('text', { x: cx1 - R * 0.35, y: cy - R - 14, class: 'pool-region' }, svg).textContent = `${REGION_NAME.console} (${r.console.size})`;
-    el('text', { x: cx2 + R * 0.35, y: cy - R - 14, class: 'pool-region' }, svg).textContent = `${REGION_NAME.racks} (${r.racks.size})`;
-    el('text', { x: (cx1 + cx2) / 2, y: cy - R * 0.82, class: 'pool-region pool-lens' }, svg).textContent = 'BOTH';
-    el('line', { x1: 20, x2: L.W - 20, y1: L.poolTop, y2: L.poolTop, class: 'pool-rule' }, svg);
-    el('text', { x: 40, y: L.poolTop + 22, class: 'pool-region pool-left' }, svg).textContent = REGION_NAME.pool;
+    svgElement('rect', { x: firstCenter - circleRadius, y: centerVertical - circleRadius, width: 2 * circleRadius, height: 2 * circleRadius, rx: 10, class: 'pool-route pool-route-c' }, svg);
+    svgElement('circle', { cx: secondCenter, cy: centerVertical, r: circleRadius, class: 'pool-route pool-route-r' }, svg);
+    svgElement('text', { x: firstCenter - circleRadius * 0.35, y: centerVertical - circleRadius - 14, class: 'pool-region' }, svg).textContent = `${REGION_NAME.console} (${routeTable.console.size})`;
+    svgElement('text', { x: secondCenter + circleRadius * 0.35, y: centerVertical - circleRadius - 14, class: 'pool-region' }, svg).textContent = `${REGION_NAME.racks} (${routeTable.racks.size})`;
+    svgElement('text', { x: (firstCenter + secondCenter) / 2, y: centerVertical - circleRadius * 0.82, class: 'pool-region pool-lens' }, svg).textContent = 'BOTH';
+    svgElement('line', { x1: 20, x2: placed.W - 20, y1: placed.poolTop, y2: placed.poolTop, class: 'pool-rule' }, svg);
+    svgElement('text', { x: 40, y: placed.poolTop + 22, class: 'pool-region pool-left' }, svg).textContent = REGION_NAME.pool;
     // the kinds: similar groups in one circle
-    for (const k of L.kinds) {
-      const at = { class: 'pool-kind', 'data-kind': k.name };
-      if (k.box) el('rect', { x: k.x - k.w, y: k.y - k.h, width: 2 * k.w, height: 2 * k.h, rx: 8, ...at }, svg);
-      else if (k.tee) el('path', { d: teePath(k.x, k.y, k.h, k.tee), ...at, class: 'pool-kind pool-tee' }, svg);
-      else if (k.glyph) el('polygon', { points: glyphAt(k.glyph, k.w, k.h).map(([x, y]) => `${(k.x + x).toFixed(1)},${(k.y + y).toFixed(1)}`).join(' '), ...at, class: 'pool-kind pool-glyph' }, svg);
-      else el('circle', { cx: k.x, cy: k.y, r: k.w, ...at }, svg);
-      el('text', { x: k.x, y: k.y - k.h - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
+    for (const key of placed.kinds) {
+      const at = { class: 'pool-kind', 'data-kind': key.name };
+      if (key.box) svgElement('rect', { x: key.horizontal - key.width, y: key.vertical - key.height, width: 2 * key.width, height: 2 * key.height, rx: 8, ...at }, svg);
+      else if (key.tee) svgElement('path', { d: teePath(key.horizontal, key.vertical, key.height, key.tee), ...at, class: 'pool-kind pool-tee' }, svg);
+      else if (key.glyph) svgElement('polygon', { points: glyphAt(key.glyph, key.width, key.height).map(([flow, vertical]) => `${(key.horizontal + flow).toFixed(1)},${(key.vertical + vertical).toFixed(1)}`).join(' '), ...at, class: 'pool-kind pool-glyph' }, svg);
+      else svgElement('circle', { cx: key.horizontal, cy: key.vertical, r: key.width, ...at }, svg);
+      svgElement('text', { x: key.horizontal, y: key.vertical - key.height - 8, class: 'pool-kind-name' }, svg).textContent = `${key.name} (${key.bs.reduce((count, bubble) => count + bubble.lines.reduce((members, lineage) => members + lineage.members.length, 0), 0)})`;
     }
     // the P: the masters in its bowl
-    el('path', { d: L.pShape.d, class: 'pool-p' }, svg);
+    svgElement('path', { d: placed.pShape.d, class: 'pool-p' }, svg);
     // the P is for PROGRAM audio (user, 2026-12-20: "the P is for PROGRAM audio"): the letter, then its word
-    const programName = el('text', { x: L.pShape.x + 4, y: L.pShape.y - 8, class: 'pool-p-name' }, svg);
+    const programName = svgElement('text', { x: placed.pShape.x + 4, y: placed.pShape.y - 8, class: 'pool-p-name' }, svg);
     programName.textContent = 'P';
-    el('tspan', { dx: 8, class: 'pool-p-word' }, programName).textContent = 'PROGRAM AUDIO';
+    svgElement('tspan', { dx: 8, class: 'pool-p-word' }, programName).textContent = 'PROGRAM AUDIO';
     // the same group in two regions: joined
-    const byFam = new Map<string, Bubble[]>();
-    for (const b of L.bubbles) byFam.set(b.fam, [...(byFam.get(b.fam) ?? []), b]);
-    for (const [f, bs] of byFam) for (let i = 1; i < bs.length; i++) el('line', { x1: bs[0].x, y1: bs[0].y, x2: bs[i].x, y2: bs[i].y, class: 'pool-join', stroke: colour(f) }, svg);
+    const byFamily = new Map<string, Bubble[]>();
+    for (const bubble of placed.bubbles) byFamily.set(bubble.family, [...(byFamily.get(bubble.family) ?? []), bubble]);
+    for (const [family, bs] of byFamily) for (let index = 1; index < bs.length; index++) svgElement('line', { x1: bs[0].horizontal, y1: bs[0].vertical, x2: bs[index].horizontal, y2: bs[index].vertical, class: 'pool-join', stroke: colour(family) }, svg);
     // the groups, their lineages, their flows
-    for (const b of L.bubbles) {
-      const g = el('g', { transform: `translate(${b.x} ${b.y})`, class: 'pool-fam' }, svg);
-      const look = { fill: colour(b.fam), class: `pool-bubble${b.shape ? ` pool-bus pool-${b.shape}` : ''}${bubbleKey(b) === opened ? ' pool-open' : ''}`, stroke: colour(b.fam), 'data-group': bubbleKey(b) };
-      const top = b.shape === 'diamond' ? b.r * Math.SQRT2 : b.r;
-      if (b.shape === 'box') el('rect', { x: -b.r, y: -b.r, width: 2 * b.r, height: 2 * b.r, rx: 6, ...look }, g);
-      else if (b.shape === 'diamond') el('polygon', { points: `0,${-top} ${top},0 0,${top} ${-top},0`, ...look }, g);
-      else el('circle', { r: b.r, ...look }, g);
-      el('text', { y: -top - 4, class: 'pool-fam-name', fill: colour(b.fam) }, g).textContent = `${b.fam} (${b.lines.reduce((n, l) => n + l.members.length, 0)})`;
-      for (const l of b.lines) {
-        const lg = el('g', { transform: `translate(${l.x} ${l.y})` }, g);
-        if (l.members.length > 1) el('circle', { r: l.r, class: 'pool-lineage' }, lg);
-        for (const v of l.members) {
-          const s = spots.get(v)!;
-          if (s.parent && spots.get(s.parent)) { const p = spots.get(s.parent)!; el('line', { x1: p.x, y1: p.y, x2: s.x, y2: s.y, class: 'pool-made' }, lg); }
+    for (const bubble of placed.bubbles) {
+      const graphic = svgElement('g', { transform: `translate(${bubble.horizontal} ${bubble.vertical})`, class: 'pool-fam' }, svg);
+      const look = { fill: colour(bubble.family), class: `pool-bubble${bubble.shape ? ` pool-bus pool-${bubble.shape}` : ''}${bubbleKey(bubble) === opened ? ' pool-open' : ''}`, stroke: colour(bubble.family), 'data-group': bubbleKey(bubble) };
+      const top = bubble.shape === 'diamond' ? bubble.radius * Math.SQRT2 : bubble.radius;
+      if (bubble.shape === 'box') svgElement('rect', { x: -bubble.radius, y: -bubble.radius, width: 2 * bubble.radius, height: 2 * bubble.radius, rx: 6, ...look }, graphic);
+      else if (bubble.shape === 'diamond') svgElement('polygon', { points: `0,${-top} ${top},0 0,${top} ${-top},0`, ...look }, graphic);
+      else svgElement('circle', { r: bubble.radius, ...look }, graphic);
+      svgElement('text', { y: -top - 4, class: 'pool-fam-name', fill: colour(bubble.family) }, graphic).textContent = `${bubble.family} (${bubble.lines.reduce((count, lineage) => count + lineage.members.length, 0)})`;
+      for (const lineage of bubble.lines) {
+        const lg = svgElement('g', { transform: `translate(${lineage.horizontal} ${lineage.vertical})` }, graphic);
+        if (lineage.members.length > 1) svgElement('circle', { r: lineage.radius, class: 'pool-lineage' }, lg);
+        for (const unitVertical of lineage.members) {
+          const source = spots.get(unitVertical)!;
+          if (source.parent && spots.get(source.parent)) { const parentSpot = spots.get(source.parent)!; svgElement('line', { x1: parentSpot.horizontal, y1: parentSpot.vertical, x2: source.horizontal, y2: source.vertical, class: 'pool-made' }, lg); }
         }
-        for (const v of l.members) {
-          const s = spots.get(v)!;
-          const dot = spotShape(lg, s.x, s.y, s.r, !!r.stopped?.has(idOf(v)), { class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 });
-          el('title', {}, dot).textContent = barred.has(v) ? `${s.c.label} — BARRED: ${barred.get(v)}` : s.c.label;
+        for (const unitVertical of lineage.members) {
+          const source = spots.get(unitVertical)!;
+          const dot = spotShape(lg, source.horizontal, source.vertical, source.radius, !!routeTable.stopped?.has(idOf(unitVertical)), { class: `pool-dot${unitVertical === current ? ' pool-current' : ''}${unitVertical === selected ? ' pool-sel' : ''}${barred.has(unitVertical) ? ' pool-barred' : ''}${picked.includes(unitVertical) ? ' pool-picked' : ''}`, fill: colour(bubble.family), 'data-v': unitVertical, tabindex: 0 });
+          svgElement('title', {}, dot).textContent = barred.has(unitVertical) ? `${source.choice.label} — BARRED: ${barred.get(unitVertical)}` : source.choice.label;
           // a camera on air (red) or in preview (green), from the PTZ engine (XTM #210)
-          const tally = TALLY.get(idOf(v));
+          const tally = TALLY.get(idOf(unitVertical));
           if (tally) dot.classList.add(`pool-tally-${tally}`);
           // barred: a bar across it (it would feed back)
-          if (barred.has(v)) el('line', { x1: s.x - s.r - 1.5, y1: s.y + s.r + 1.5, x2: s.x + s.r + 1.5, y2: s.y - s.r - 1.5, class: 'pool-bar' }, lg);
-          const t = el('text', { x: s.x, y: s.y + s.r + 7, class: 'pool-dot-name' }, lg);
-          const name = shortName(s);
-          t.textContent = name.length > 22 && bubbleKey(b) !== opened ? `${name.slice(0, 21)}…` : name;
+          if (barred.has(unitVertical)) svgElement('line', { x1: source.horizontal - source.radius - 1.5, y1: source.vertical + source.radius + 1.5, x2: source.horizontal + source.radius + 1.5, y2: source.vertical - source.radius - 1.5, class: 'pool-bar' }, lg);
+          const label = svgElement('text', { x: source.horizontal, y: source.vertical + source.radius + 7, class: 'pool-dot-name' }, lg);
+          const name = shortName(source);
+          label.textContent = name.length > 22 && bubbleKey(bubble) !== opened ? `${name.slice(0, 21)}…` : name;
         }
       }
     }
-    count.textContent = `${spots.size} streams · ${fams.length} groups · ${r.console.size} on the console · ${r.racks.size} into buckets`;
+    count.textContent = `${spots.size} streams · ${families.length} groups · ${routeTable.console.size} on the console · ${routeTable.racks.size} into buckets`;
     // the AES67 streams, each machine in its ethernet socket, under the pool
-    const bottom = drawMachines(svg, machines, L.H, L.W);
-    svg.setAttribute('viewBox', `0 ${L.top} ${L.W} ${bottom - L.top}`);
-    view = { x: 0, y: L.top, w: L.W, h: bottom - L.top };
+    const bottom = drawMachines(svg, machines, placed.H, placed.W);
+    svg.setAttribute('viewBox', `0 ${placed.top} ${placed.W} ${bottom - placed.top}`);
+    view = { x: 0, y: placed.top, w: placed.W, h: bottom - placed.top };
     dim();
   };
 
@@ -892,42 +892,42 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   const picked: string[] = [];
   /** Adds or removes flows, in the order they were ticked. */
   const setPicked = (vs: string[], on: boolean) => {
-    for (const v of vs) {
-      const i = picked.indexOf(v);
-      if (on && i < 0 && byValue.has(v) && !byValue.get(v)!.disabled) picked.push(v);
-      else if (!on && i >= 0) picked.splice(i, 1);
+    for (const unitVertical of vs) {
+      const index = picked.indexOf(unitVertical);
+      if (on && index < 0 && byValue.has(unitVertical) && !byValue.get(unitVertical)!.disabled) picked.push(unitVertical);
+      else if (!on && index >= 0) picked.splice(index, 1);
     }
     markPicked();
   };
-  const ticks: Ticks = { has: (v) => picked.includes(v), set: setPicked };
+  const ticks: Ticks = { has: (unitVertical) => picked.includes(unitVertical), set: setPicked };
   const markPicked = () => {
-    svg?.querySelectorAll<SVGElement>('.pool-dot').forEach((d) => d.classList.toggle('pool-picked', picked.includes(d.dataset.v!)));
+    svg?.querySelectorAll<SVGElement>('.pool-dot').forEach((dot) => dot.classList.toggle('pool-picked', picked.includes(dot.dataset.v!)));
     markList();
     ask();
   };
   /** One flow and the place it goes to. `bar`: why it cannot go there. `was`: what it replaces. */
-  interface Put { v: string; to: string; n: number; bar?: string; was?: string }
+  interface Put { value: string; to: string; number: number; bar?: string; was?: string }
   /** Tells if a value is a flow the console can play. Why: the router also lists AES67 sessions, which are not flows yet. */
-  const isFlow = (v: string) => /^wbs-|^[0-9a-f]{8}-[0-9a-f]{4}-/.test(idOf(v));
-  const putOn = (vs: string[], what: 'ch' | 'group', ns: number[]): Put[] => vs.slice(0, ns.length).map((v, i) => {
-    const n = ns[i]!, id = idOf(v);
-    const was = what === 'ch' ? [...(full?.console ?? [])].find(([, c]) => c.includes(n))?.[0] : undefined;
-    const bar = !isFlow(v) ? 'not a stream of the console' : full ? feedbackSet(full, { [what]: n }).get(id) : undefined;
-    return { v, n, to: `${what === 'ch' ? 'CH' : 'SUB'} ${n}`, bar, was: was && was !== id ? [...byValue.values()].find((c) => idOf(c.value) === was)?.label ?? was : undefined };
+  const isFlow = (unitVertical: string) => /^wbs-|^[0-9a-f]{8}-[0-9a-f]{4}-/.test(idOf(unitVertical));
+  const putOn = (vs: string[], what: 'ch' | 'group', numbers: number[]): Put[] => vs.slice(0, numbers.length).map((unitVertical, index) => {
+    const number = numbers[index]!, id = idOf(unitVertical);
+    const was = what === 'ch' ? [...(full?.console ?? [])].find(([, camera]) => camera.includes(number))?.[0] : undefined;
+    const bar = !isFlow(unitVertical) ? 'not a stream of the console' : full ? feedbackSet(full, { [what]: number }).get(id) : undefined;
+    return { value: unitVertical, number, to: `${what === 'ch' ? 'CH' : 'SUB'} ${number}`, bar, was: was && was !== id ? [...byValue.values()].find((camera) => idOf(camera.value) === was)?.label ?? was : undefined };
   });
   /** The free channels for `k` flows: the first run of `k` beside each other, else the first free ones. */
-  const freeFor = (k: number): number[] => {
+  const freeFor = (key: number): number[] => {
     const used = new Set([...(full?.console.values() ?? [])].flat());
-    const free = Array.from({ length: CHANNELS }, (_, i) => i + 1).filter((n) => !used.has(n));
-    const at = free.findIndex((n, i) => free[i + k - 1] === n + k - 1);
-    return at >= 0 ? free.slice(at, at + k) : free.slice(0, k);
+    const free = Array.from({ length: CHANNELS }, (_, index) => index + 1).filter((number) => !used.has(number));
+    const at = free.findIndex((number, index) => free[index + key - 1] === number + key - 1);
+    return at >= 0 ? free.slice(at, at + key) : free.slice(0, key);
   };
-  const down = (from: number, max: number) => Array.from({ length: Math.max(0, max - from + 1) }, (_, i) => from + i);
+  const down = (from: number, maximum: number) => Array.from({ length: Math.max(0, maximum - from + 1) }, (_, index) => from + index);
   /** Says the places of `ps` in short: "channel 7-12". */
   const span = (ps: Put[]) => {
     if (!ps.length) return 'NO ROOM';
-    const run = ps.every((p, i) => p.n === ps[0]!.n + i), kind = ps[0]!.to.replace(/ \d+$/, '');
-    return ps.length === 1 ? ps[0]!.to : run ? `${kind} ${ps[0]!.n}-${ps[ps.length - 1]!.n}` : `${kind} ${ps.map((p) => p.n).join(', ')}`;
+    const run = ps.every((put, index) => put.number === ps[0]!.number + index), kind = ps[0]!.to.replace(/ \d+$/, '');
+    return ps.length === 1 ? ps[0]!.to : run ? `${kind} ${ps[0]!.number}-${ps[ps.length - 1]!.number}` : `${kind} ${ps.map((put) => put.number).join(', ')}`;
   };
   /**
    * Puts the flows on their channels (or SUB GROUPS), one after the other, then closes the window.
@@ -936,147 +936,147 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   const assign = async (ps: Put[], what: 'ch' | 'group') => {
     const now = Math.round(Date.now() / 1000), times = readTimes(TOUCHED_KEY);
     const failed: string[] = [];
-    for (const p of ps.filter((x) => !x.bar)) {
-      const body = what === 'ch' ? { ch: p.n, flow: idOf(p.v), on: false } : { group: p.n, flow: idOf(p.v) };
+    for (const path of ps.filter((flow) => !flow.bar)) {
+      const body = what === 'ch' ? { ch: path.number, flow: idOf(path.value), on: false } : { group: path.number, flow: idOf(path.value) };
       try {
-        const a = await fetch(`${tapBase()}/api/faders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        if (!a.ok) throw new Error(String(a.status));
-        times[idOf(p.v)] = now;
-      } catch { failed.push(p.to); }
+        const auxiliary = await fetch(`${tapBase()}/api/faders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!auxiliary.ok) throw new Error(String(auxiliary.status));
+        times[idOf(path.value)] = now;
+      } catch { failed.push(path.to); }
     }
     writeTimes(TOUCHED_KEY, times);
     if (!failed.length) { done(); return; }
-    askEl.insertAdjacentHTML('beforeend', `<p class="pool-why">THE TAP DID NOT TAKE: ${esc(failed.join(', '))}</p>`);
+    askElement.insertAdjacentHTML('beforeend', `<p class="pool-why">THE TAP DID NOT TAKE: ${escapeText(failed.join(', '))}</p>`);
   };
-  const askEl = win.querySelector<HTMLElement>('.pool-ask')!;
+  const askElement = windowElement.querySelector<HTMLElement>('.pool-ask')!;
   /** Asks where the ticked flows go: user, 2026-12-14: "the system should ask if you would like to insert the selected as
    *  new channels", "or assign them in a cascade". */
   const ask = () => {
-    askEl.hidden = !picked.length;
-    if (!picked.length) { askEl.replaceChildren(); return; }
-    const flows = picked.filter(isFlow), k = picked.length;
+    askElement.hidden = !picked.length;
+    if (!picked.length) { askElement.replaceChildren(); return; }
+    const flows = picked.filter(isFlow), pickedCount = picked.length;
     const fresh = full ? putOn(flows, 'ch', freeFor(flows.length)) : [];
-    const what = dest.group != null ? 'group' : 'ch';
-    const own = dest.ch != null || dest.group != null;
-    const fall: Put[] = own ? (full ? putOn(picked, what, dest.ch != null ? down(dest.ch, CHANNELS) : down(dest.group!, GROUPS)) : [])
-      : picked.slice(0, dest.cascade?.names.length ?? 0).map((v, i) => ({ v, n: +(dest.cascade!.names[i]!.match(/\d+$/)?.[0] ?? i + 1), to: dest.cascade!.names[i]! }));
+    const what = destination.group != null ? 'group' : 'ch';
+    const own = destination.ch != null || destination.group != null;
+    const fall: Put[] = own ? (full ? putOn(picked, what, destination.ch != null ? down(destination.ch, CHANNELS) : down(destination.group!, GROUPS)) : [])
+      : picked.slice(0, destination.cascade?.names.length ?? 0).map((unitVertical, index) => ({ value: unitVertical, number: +(destination.cascade!.names[index]!.match(/\d+$/)?.[0] ?? index + 1), to: destination.cascade!.names[index]! }));
     const note = (ps: Put[], of: number) => {
-      const bars = ps.filter((p) => p.bar).length, was = ps.filter((p) => p.was && !p.bar).length;
+      const bars = ps.filter((path) => path.bar).length, was = ps.filter((path) => path.was && !path.bar).length;
       return [was ? `REPLACES ${was}` : '', bars ? `${bars} BARRED` : '', ps.length < of ? `${of - ps.length} LEFT OUT` : ''].filter(Boolean).join(' · ');
     };
-    const tip = (ps: Put[]) => ps.map((p) => `${p.to} ◀ ${byValue.get(p.v)!.label}${p.bar ? ` — BARRED: ${p.bar}` : p.was ? ` (replaces ${p.was})` : ''}`).join('\n');
-    const key = (cls: string, head: string, ps: Put[], of: number) => `<button type="button" class="pool-put ${cls}" title="${esc(tip(ps))}"${ps.some((p) => !p.bar) ? '' : ' disabled'}><b>${head}</b><span>${esc(span(ps))}</span><i>${esc(note(ps, of))}</i></button>`;
-    askEl.innerHTML = `<h3>INSERT ${k} STREAM${k > 1 ? 'S' : ''} AS NEW CHANNELS?</h3>
-      <ol>${picked.map((v) => `<li><span>${esc(bare(byValue.get(v)!.label))}</span><button type="button" class="pool-x" data-drop="${esc(v)}" aria-label="take ${esc(byValue.get(v)!.label)} out">✕</button></li>`).join('')}</ol>
-      <div class="pool-puts">${key('pool-new', 'NEW CHANNELS', fresh, k)}${own || dest.cascade ? key('pool-fall', 'CASCADE', fall, k) : ''}<button type="button" class="pool-put pool-clear"><b>CLEAR</b></button></div>
+    const tip = (ps: Put[]) => ps.map((path) => `${path.to} ◀ ${byValue.get(path.value)!.label}${path.bar ? ` — BARRED: ${path.bar}` : path.was ? ` (replaces ${path.was})` : ''}`).join('\n');
+    const key = (className: string, head: string, ps: Put[], of: number) => `<button type="button" class="pool-put ${className}" title="${escapeText(tip(ps))}"${ps.some((path) => !path.bar) ? '' : ' disabled'}><b>${head}</b><span>${escapeText(span(ps))}</span><i>${escapeText(note(ps, of))}</i></button>`;
+    askElement.innerHTML = `<h3>INSERT ${pickedCount} STREAM${pickedCount > 1 ? 'S' : ''} AS NEW CHANNELS?</h3>
+      <ol>${picked.map((unitVertical) => `<li><span>${escapeText(bare(byValue.get(unitVertical)!.label))}</span><button type="button" class="pool-x" data-drop="${escapeText(unitVertical)}" aria-label="take ${escapeText(byValue.get(unitVertical)!.label)} out">✕</button></li>`).join('')}</ol>
+      <div class="pool-puts">${key('pool-new', 'NEW CHANNELS', fresh, pickedCount)}${own || destination.cascade ? key('pool-fall', 'CASCADE', fall, pickedCount) : ''}<button type="button" class="pool-put pool-clear"><b>CLEAR</b></button></div>
       <p class="pool-title">${what === 'ch' ? 'THE CHANNELS COME IN OFF' : 'NEW CHANNELS COME IN OFF'}</p>`;
-    askEl.querySelector('.pool-new')!.addEventListener('click', () => void assign(fresh, 'ch'));
-    askEl.querySelector('.pool-fall')?.addEventListener('click', () => { if (own) void assign(fall, what); else { done(); void dest.cascade!.set(fall.map((p) => p.v)); } });
-    askEl.querySelector('.pool-clear')!.addEventListener('click', () => setPicked([...picked], false));
-    askEl.querySelectorAll<HTMLElement>('[data-drop]').forEach((b) => b.addEventListener('click', () => setPicked([b.dataset.drop!], false)));
+    askElement.querySelector('.pool-new')!.addEventListener('click', () => void assign(fresh, 'ch'));
+    askElement.querySelector('.pool-fall')?.addEventListener('click', () => { if (own) void assign(fall, what); else { done(); void destination.cascade!.set(fall.map((path) => path.value)); } });
+    askElement.querySelector('.pool-clear')!.addEventListener('click', () => setPicked([...picked], false));
+    askElement.querySelectorAll<HTMLElement>('[data-drop]').forEach((bubble) => bubble.addEventListener('click', () => setPicked([bubble.dataset.drop!], false)));
   };
 
   /** Closes the window and opens the view of the module that makes flow `v` (a stopped flow: to switch it on). */
-  const goHome = (v: string) => {
-    const h = homeOf(idOf(v));
-    if (!h) return;
+  const goHome = (unitVertical: string) => {
+    const home = homeOf(idOf(unitVertical));
+    if (!home) return;
     void import('../../../app/lower-unit-switcher').then(({ viewOfName }) => {
-      const view = viewOfName(h.view);
+      const view = viewOfName(home.view);
       if (!view) return;
       done();
       location.hash = `#${view}`;
     });
   };
   // details and SELECT
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  const link = (v: string) => `<button type="button" class="pool-link" data-go="${esc(v)}">${esc(byValue.get(v)?.label ?? v)}</button>`;
-  const show = (v: string) => {
-    selected = v;
-    svg?.querySelectorAll('.pool-sel').forEach((e) => e.classList.remove('pool-sel'));
-    svg?.querySelector(`[data-v="${CSS.escape(v)}"]`)?.classList.add('pool-sel');
-    const s = spots.get(v), c = byValue.get(v);
-    if (!s || !c) { detail.innerHTML = '<p class="pool-none">click a spot</p>'; return; }
-    const ch = c.label.match(/\(([^()]*)\)\s*$/)?.[1];
-    const made = r.made.get(v);
+  const escapeText = (source: string) => source.replace(/[&<>"]/g, (camera) => `&#${camera.charCodeAt(0)};`);
+  const link = (unitVertical: string) => `<button type="button" class="pool-link" data-go="${escapeText(unitVertical)}">${escapeText(byValue.get(unitVertical)?.label ?? unitVertical)}</button>`;
+  const show = (unitVertical: string) => {
+    selected = unitVertical;
+    svg?.querySelectorAll('.pool-sel').forEach((selected) => selected.classList.remove('pool-sel'));
+    svg?.querySelector(`[data-v="${CSS.escape(unitVertical)}"]`)?.classList.add('pool-sel');
+    const source = spots.get(unitVertical), camera = byValue.get(unitVertical);
+    if (!source || !camera) { detail.innerHTML = '<p class="pool-none">click a spot</p>'; return; }
+    const match = camera.label.match(/\(([^()]*)\)\s*$/)?.[1];
+    const made = routeTable.made.get(unitVertical);
     const rows: [string, string][] = [
-      ...(barred.has(v) ? [['BARRED', `<span class="pool-why">FEEDBACK: ${esc(barred.get(v)!)}</span>`] as [string, string]] : []),
-      ['PATH', pathHtml(v)],
-      ['KIND', esc(kindOf(c))],
-      ['GROUP', esc(s.fam)],
-      ...(by === 'rack' || by === 'tape' ? [[by === 'rack' ? 'BUCKETS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
-      ['ROUTE', esc(REGION_NAME[regionOf(v)])],
-      ...(r.stopped?.has(idOf(v)) ? [['STOPPED', homeOf(idOf(v)) ? `<button type="button" class="pool-link pool-home">OPEN ${esc(homeOf(idOf(v))!.bucket)}</button>` : 'NO WRITER'] as [string, string]] : []),
-      ...(ch ? [['CHANNELS', esc(ch)] as [string, string]] : []),
-      ...(s.kids.length ? [['MADE INTO', s.kids.map(link).join('')] as [string, string]] : []),
-      ...(r.console.has(v) ? [['CONSOLE', esc(r.console.get(v)!.map((n) => `CH ${n}`).join(' · '))] as [string, string]] : []),
-      ...(r.racks.has(v) ? [['BUCKETS', esc(r.racks.get(v)!.join(' · '))] as [string, string]] : []),
-      ...(seen[idOf(v)] ? [['DISCOVERED', esc(sayTime(seen[idOf(v)]!))] as [string, string]] : []),
-      ...(readTimes(TOUCHED_KEY)[idOf(v)] ? [['TOUCHED', esc(sayTime(readTimes(TOUCHED_KEY)[idOf(v)]!))] as [string, string]] : []),
-      ['ID', `<code>${esc(v)}</code>`],
+      ...(barred.has(unitVertical) ? [['BARRED', `<span class="pool-why">FEEDBACK: ${escapeText(barred.get(unitVertical)!)}</span>`] as [string, string]] : []),
+      ['PATH', pathHtml(unitVertical)],
+      ['KIND', escapeText(kindOf(camera))],
+      ['GROUP', escapeText(source.family)],
+      ...(by === 'rack' || by === 'tape' ? [[by === 'rack' ? 'BUCKETS' : 'TAPE', escapeText(groupOfSpot(unitVertical))] as [string, string]] : []),
+      ['ROUTE', escapeText(REGION_NAME[regionOf(unitVertical)])],
+      ...(routeTable.stopped?.has(idOf(unitVertical)) ? [['STOPPED', homeOf(idOf(unitVertical)) ? `<button type="button" class="pool-link pool-home">OPEN ${escapeText(homeOf(idOf(unitVertical))!.bucket)}</button>` : 'NO WRITER'] as [string, string]] : []),
+      ...(match ? [['CHANNELS', escapeText(match)] as [string, string]] : []),
+      ...(source.kids.length ? [['MADE INTO', source.kids.map(link).join('')] as [string, string]] : []),
+      ...(routeTable.console.has(unitVertical) ? [['CONSOLE', escapeText(routeTable.console.get(unitVertical)!.map((number) => `CH ${number}`).join(' · '))] as [string, string]] : []),
+      ...(routeTable.racks.has(unitVertical) ? [['BUCKETS', escapeText(routeTable.racks.get(unitVertical)!.join(' · '))] as [string, string]] : []),
+      ...(seen[idOf(unitVertical)] ? [['DISCOVERED', escapeText(sayTime(seen[idOf(unitVertical)]!))] as [string, string]] : []),
+      ...(readTimes(TOUCHED_KEY)[idOf(unitVertical)] ? [['TOUCHED', escapeText(sayTime(readTimes(TOUCHED_KEY)[idOf(unitVertical)]!))] as [string, string]] : []),
+      ['ID', `<code>${escapeText(unitVertical)}</code>`],
     ];
-    detail.innerHTML = `<h3>${esc(nameOf(c))}</h3>${c.title ? `<p class="pool-title">${esc(c.title)}</p>` : ''}<dl>${rows.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>
-      <button type="button" class="pool-select"${blocked(v) ? ' disabled' : ''}>${v === current ? 'SELECTED' : barred.has(v) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button><button type="button" class="pool-add"${c.disabled ? ' disabled' : ''}>ADD / TAKE OUT</button>`;
-    detail.querySelector('.pool-add')?.addEventListener('click', () => setPicked([v], !picked.includes(v)));
-    detail.querySelector('.pool-select')?.addEventListener('click', () => choose(v));
-    detail.querySelector('.pool-home')?.addEventListener('click', () => goHome(v));
-    detail.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.go!); centre(b.dataset.go!); }));
+    detail.innerHTML = `<h3>${escapeText(nameOf(camera))}</h3>${camera.title ? `<p class="pool-title">${escapeText(camera.title)}</p>` : ''}<dl>${rows.map(([key, flow]) => `<dt>${key}</dt><dd>${flow}</dd>`).join('')}</dl>
+      <button type="button" class="pool-select"${blocked(unitVertical) ? ' disabled' : ''}>${unitVertical === current ? 'SELECTED' : barred.has(unitVertical) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button><button type="button" class="pool-add"${camera.disabled ? ' disabled' : ''}>ADD / TAKE OUT</button>`;
+    detail.querySelector('.pool-add')?.addEventListener('click', () => setPicked([unitVertical], !picked.includes(unitVertical)));
+    detail.querySelector('.pool-select')?.addEventListener('click', () => choose(unitVertical));
+    detail.querySelector('.pool-home')?.addEventListener('click', () => goHome(unitVertical));
+    detail.querySelectorAll<HTMLElement>('[data-go]').forEach((bubble) => bubble.addEventListener('click', () => { show(bubble.dataset.go!); centre(bubble.dataset.go!); }));
   };
   /**
    * Gives the path to flow `v`: where it came from, then each generation (signal.gen1.gen2 …), each with the rack module
    * that made it, the earlier steps clickable (user, 2026-12-14: "this should show the path and where it came from as
    * well"). A source that is not in this pick (a console send) is named from the rack.
    */
-  const groupOfSpot = (v: string): string => {
-    let root = v;
-    for (let n = 0; spots.get(root)?.parent && n < 20; n++) root = spots.get(root)!.parent!;
-    const members = [...spots.values()].filter((x) => { let y = x.c.value; for (let n = 0; spots.get(y)?.parent && n < 20; n++) y = spots.get(y)!.parent!; return y === root; }).map((x) => x.c.value);
-    return groupOf({ root, members, region: 'pool', fam: '', x: 0, y: 0, r: 0 });
+  const groupOfSpot = (unitVertical: string): string => {
+    let root = unitVertical;
+    for (let number = 0; spots.get(root)?.parent && number < 20; number++) root = spots.get(root)!.parent!;
+    const members = [...spots.values()].filter((flow) => { let vertical = flow.choice.value; for (let number = 0; spots.get(vertical)?.parent && number < 20; number++) vertical = spots.get(vertical)!.parent!; return vertical === root; }).map((flow) => flow.choice.value);
+    return groupOf({ root, members, region: 'pool', family: '', horizontal: 0, vertical: 0, radius: 0 });
   };
-  const pathHtml = (v: string): string => {
+  const pathHtml = (unitVertical: string): string => {
     const chain: string[] = [];
-    for (let x: string | undefined = v, n = 0; x && n < 20; x = spots.get(x)?.parent, n++) chain.unshift(x);
+    for (let flow: string | undefined = unitVertical, number = 0; flow && number < 20; flow = spots.get(flow)?.parent, number++) chain.unshift(flow);
     const steps: string[] = [];
-    const first = r.made.get(chain[0]);
-    if (first && !spots.has(first.from)) steps.push(`<span class="pool-step pool-origin">${esc(bare(first.fromLabel))}</span>`);
-    chain.forEach((x, i) => {
-      const by = r.made.get(x)?.by;
-      const full = bare(byValue.get(x)?.label ?? x);
+    const first = routeTable.made.get(chain[0]);
+    if (first && !spots.has(first.from)) steps.push(`<span class="pool-step pool-origin">${escapeText(bare(first.fromLabel))}</span>`);
+    chain.forEach((flow, index) => {
+      const by = routeTable.made.get(flow)?.by;
+      const full = bare(byValue.get(flow)?.label ?? flow);
       const origin = first && !spots.has(first.from) ? bare(first.fromLabel) : '';
-      const name = i > 0 ? shortName(spots.get(x)!)
+      const name = index > 0 ? shortName(spots.get(flow)!)
         : origin && full.toUpperCase().startsWith(`${origin.toUpperCase()}.`) ? full.slice(origin.length + 1).replace(/\./g, ' › ') : full;
-      const inner = `${esc(name)}${by ? ` <i>${esc(by)}</i>` : ''}`;
-      steps.push(x === v ? `<span class="pool-step pool-here">${inner}</span>` : `<button type="button" class="pool-step pool-link" data-go="${esc(x)}">${inner}</button>`);
+      const inner = `${escapeText(name)}${by ? ` <i>${escapeText(by)}</i>` : ''}`;
+      steps.push(flow === unitVertical ? `<span class="pool-step pool-here">${inner}</span>` : `<button type="button" class="pool-step pool-link" data-go="${escapeText(flow)}">${inner}</button>`);
     });
     return `<div class="pool-path">${steps.join('<b>↓</b>')}</div>`;
   };
-  const centre = (v: string) => {
-    const d = svg?.querySelector<SVGGraphicsElement>(`[data-v="${CSS.escape(v)}"]`);
-    if (!d || !svg) return;
-    const b = d.getBoundingClientRect(), s = svg.getBoundingClientRect();
-    const px = view.x + ((b.left + b.width / 2 - s.left) / s.width) * view.w, py = view.y + ((b.top + b.height / 2 - s.top) / s.height) * view.h;
-    const w = Math.min(view.w, 700), h = (w * view.h) / view.w;
-    setView({ x: px - w / 2, y: py - h / 2, w, h });
+  const centre = (unitVertical: string) => {
+    const device = svg?.querySelector<SVGGraphicsElement>(`[data-v="${CSS.escape(unitVertical)}"]`);
+    if (!device || !svg) return;
+    const bubble = device.getBoundingClientRect(), source = svg.getBoundingClientRect();
+    const pointerHorizontal = view.x + ((bubble.left + bubble.width / 2 - source.left) / source.width) * view.w, pointerVertical = view.y + ((bubble.top + bubble.height / 2 - source.top) / source.height) * view.h;
+    const write = Math.min(view.w, 700), home = (write * view.h) / view.w;
+    setView({ x: pointerHorizontal - write / 2, y: pointerVertical - home / 2, w: write, h: home });
   };
-  const setView = (v: typeof view) => { view = v; svg?.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); };
+  const setView = (unitVertical: typeof view) => { view = unitVertical; svg?.setAttribute('viewBox', `${unitVertical.x} ${unitVertical.y} ${unitVertical.w} ${unitVertical.h}`); };
 
   // the whole list at the side: a row shows its spot
-  const side = win.querySelector<HTMLElement>('.pool-sm')!;
+  const side = windowElement.querySelector<HTMLElement>('.pool-sm')!;
   // Two columns at the left: the groups of the view (BY NAME, BY BUCKET, BY MASKING TAPE), then the streams of the one
   // that is picked; its circle on the map opens with it (user, 2026-12-16: "the list should be on the left").
-  const streams = buildStreamManager(side, choices, current, (v) => { if (v) { show(v); centre(v); } else choose(v); }, ticks, {
-    groupOf: (v) => (by === 'rack' || by === 'tape' ? groupOfSpot(v) : streamGroup.get(v)),
-    picked: (h) => {
-      const c = h ? [...(svg?.querySelectorAll<SVGElement>('[data-group]') ?? [])].find((x) => x.dataset.group!.endsWith(`|${h}`)) : undefined;
-      if (c ? c.dataset.group !== opened : opened) openGroup(c?.dataset.group ?? opened, false);
+  const streams = buildStreamManager(side, choices, current, (unitVertical) => { if (unitVertical) { show(unitVertical); centre(unitVertical); } else choose(unitVertical); }, ticks, {
+    groupOf: (unitVertical) => (by === 'rack' || by === 'tape' ? groupOfSpot(unitVertical) : streamGroup.get(unitVertical)),
+    picked: (home) => {
+      const camera = home ? [...(svg?.querySelectorAll<SVGElement>('[data-group]') ?? [])].find((flow) => flow.dataset.group!.endsWith(`|${home}`)) : undefined;
+      if (camera ? camera.dataset.group !== opened : opened) openGroup(camera?.dataset.group ?? opened, false);
     },
   });
   markList = streams.mark;
   const find = side.querySelector<HTMLInputElement>('.sm-find');
   const dim = () => {
     const words = (find?.value ?? '').toUpperCase().split(/\s+/).filter(Boolean);
-    svg?.querySelectorAll<SVGElement>('.pool-dot').forEach((d) => {
-      const lab = byValue.get(d.dataset.v!)?.label.toUpperCase() ?? '';
-      d.classList.toggle('pool-dim', !!words.length && !words.every((w) => lab.includes(w)));
+    svg?.querySelectorAll<SVGElement>('.pool-dot').forEach((device) => {
+      const lab = byValue.get(device.dataset.v!)?.label.toUpperCase() ?? '';
+      device.classList.toggle('pool-dim', !!words.length && !words.every((write) => lab.includes(write)));
     });
   };
   find?.addEventListener('input', dim);
@@ -1085,29 +1085,29 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   // BROWSER (user, 2026-12-18: "a BROWSER key", "this clears the attached browser tab and asks again"): the shared tab
   // let go and the browser's picker opened at once, in this window (the click is the gesture it needs). A pop-out's
   // tab is its opener's: that one is let go too.
-  win.querySelector('.pool-browser')?.addEventListener('click', () => {
-    const a: any = (window as any).xtmAudio;
-    if (!a) return;
+  windowElement.querySelector('.pool-browser')?.addEventListener('click', () => {
+    const auxiliary: any = (window as any).xtmAudio;
+    if (!auxiliary) return;
     try { if (document.documentElement.classList.contains('xtm-popout')) (window.opener as any)?.xtmAudio?.stopTabShare(); } catch { /* another origin */ }
-    a.stopTabShare();
-    void a.connectSystemAudio('browser', true);
+    auxiliary.stopTabShare();
+    void auxiliary.connectSystemAudio('browser', true);
   });
-  win.querySelectorAll<HTMLButtonElement>('.pool-views [data-view]').forEach((b) => b.addEventListener('click', () => {
-    by = b.dataset.view as typeof by;
+  windowElement.querySelectorAll<HTMLButtonElement>('.pool-views [data-view]').forEach((bubble) => bubble.addEventListener('click', () => {
+    by = bubble.dataset.view as typeof by;
     opened = '';
-    win.querySelectorAll('.pool-views [data-view]').forEach((x) => x.classList.toggle('on', x === b));
+    windowElement.querySelectorAll('.pool-views [data-view]').forEach((flow) => flow.classList.toggle('on', flow === bubble));
     draw();
     streams.redraw();
     show(selected);
   }));
   /** Shows the circle `c` as large as the window takes. */
-  const zoomTo = (c: Element | null | undefined) => {
-    if (!c || !svg) return;
-    const b = c.getBoundingClientRect(), s = svg.getBoundingClientRect(), m = (svg.getScreenCTM() as DOMMatrix).inverse();
-    const at = new DOMPoint(b.left + b.width / 2, b.top + b.height / 2).matrixTransform(m);
-    const k = s.width / s.height;
-    const w = Math.max(b.width, b.height * k) * m.a * 1.14, h = w / k;
-    setView({ x: at.x - w / 2, y: at.y - h / 2, w, h });
+  const zoomTo = (camera: Element | null | undefined) => {
+    if (!camera || !svg) return;
+    const bubble = camera.getBoundingClientRect(), source = svg.getBoundingClientRect(), matrixNow = (svg.getScreenCTM() as DOMMatrix).inverse();
+    const at = new DOMPoint(bubble.left + bubble.width / 2, bubble.top + bubble.height / 2).matrixTransform(matrixNow);
+    const key = source.width / source.height;
+    const write = Math.max(bubble.width, bubble.height * key) * matrixNow.a * 1.14, home = write / key;
+    setView({ x: at.x - write / 2, y: at.y - home / 2, w: write, h: home });
   };
   /** Spreads the group `key` out and shows it; the open one closes. */
   const openGroup = (key: string, list = true) => {
@@ -1118,41 +1118,41 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     if (list) streams.open(opened.slice(opened.indexOf('|') + 1));
   };
   let moved = false;
-  canvas.addEventListener('click', (e) => {
-    const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v;
-    if (v) {
-      if (e.ctrlKey || e.metaKey || e.shiftKey) setPicked([v], !picked.includes(v));
-      show(v);
+  canvas.addEventListener('click', (pointerEvent) => {
+    const unitVertical = (pointerEvent.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v;
+    if (unitVertical) {
+      if (pointerEvent.ctrlKey || pointerEvent.metaKey || pointerEvent.shiftKey) setPicked([unitVertical], !picked.includes(unitVertical));
+      show(unitVertical);
       return;
     }
     if (moved) return; // the end of a drag
-    const networkDot = (e.target as Element).closest<SVGElement>('.pool-net-dot');
+    const networkDot = (pointerEvent.target as Element).closest<SVGElement>('.pool-net-dot');
     if (networkDot) { showNetworkStream(networkDot); return; }
     // The drag holds the pointer, so the click names the canvas: look at what is under it.
-    const at = document.elementFromPoint(e.clientX, e.clientY);
+    const at = document.elementFromPoint(pointerEvent.clientX, pointerEvent.clientY);
     const group = at?.closest<SVGElement>('.pool-fam')?.querySelector<SVGElement>('[data-group]')?.dataset.group;
     if (group) openGroup(group);
     else if (at?.matches('.pool-kind')) zoomTo(at);
   });
-  canvas.addEventListener('dblclick', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && !blocked(v) && !picked.length) choose(v); });
-  canvas.addEventListener('keydown', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && e.key === 'Enter') show(v); });
-  canvas.addEventListener('wheel', (e) => {
+  canvas.addEventListener('dblclick', (pointerEvent) => { const unitVertical = (pointerEvent.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (unitVertical && !blocked(unitVertical) && !picked.length) choose(unitVertical); });
+  canvas.addEventListener('keydown', (keyboardEvent) => { const unitVertical = (keyboardEvent.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (unitVertical && keyboardEvent.key === 'Enter') show(unitVertical); });
+  canvas.addEventListener('wheel', (wheelEvent) => {
     if (!svg) return;
-    e.preventDefault();
-    const s = svg.getBoundingClientRect();
-    const k = Math.exp(e.deltaY * 0.0015);
-    const px = view.x + ((e.clientX - s.left) / s.width) * view.w, py = view.y + ((e.clientY - s.top) / s.height) * view.h;
-    const w = Math.max(120, view.w * k), h = (w * view.h) / view.w;
-    setView({ x: px - ((px - view.x) * w) / view.w, y: py - ((py - view.y) * h) / view.h, w, h });
+    wheelEvent.preventDefault();
+    const source = svg.getBoundingClientRect();
+    const key = Math.exp(wheelEvent.deltaY * 0.0015);
+    const pointerHorizontal = view.x + ((wheelEvent.clientX - source.left) / source.width) * view.w, pointerVertical = view.y + ((wheelEvent.clientY - source.top) / source.height) * view.h;
+    const write = Math.max(120, view.w * key), home = (write * view.h) / view.w;
+    setView({ x: pointerHorizontal - ((pointerHorizontal - view.x) * write) / view.w, y: pointerVertical - ((pointerVertical - view.y) * home) / view.h, w: write, h: home });
   }, { passive: false });
-  let drag: { x: number; y: number; v: typeof view } | null = null;
-  canvas.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.pool-dot, .pool-net-dot')) return; moved = false; drag = { x: e.clientX, y: e.clientY, v: view }; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', (e) => {
+  let drag: { horizontal: number; vertical: number; value: typeof view } | null = null;
+  canvas.addEventListener('pointerdown', (pointerEvent) => { if ((pointerEvent.target as Element).closest('.pool-dot, .pool-net-dot')) return; moved = false; drag = { horizontal: pointerEvent.clientX, vertical: pointerEvent.clientY, value: view }; canvas.setPointerCapture(pointerEvent.pointerId); });
+  canvas.addEventListener('pointermove', (element) => {
     if (!drag || !svg) return;
-    if (!moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return; // a click, not yet a drag
+    if (!moved && Math.hypot(element.clientX - drag.horizontal, element.clientY - drag.vertical) < 4) return; // a click, not yet a drag
     moved = true;
-    const s = svg.getBoundingClientRect();
-    setView({ ...drag.v, x: drag.v.x - ((e.clientX - drag.x) / s.width) * drag.v.w, y: drag.v.y - ((e.clientY - drag.y) / s.height) * drag.v.h });
+    const source = svg.getBoundingClientRect();
+    setView({ ...drag.value, x: drag.value.x - ((element.clientX - drag.horizontal) / source.width) * drag.value.w, y: drag.value.y - ((element.clientY - drag.vertical) / source.height) * drag.value.h });
   });
   canvas.addEventListener('pointerup', () => { drag = null; });
 
@@ -1160,12 +1160,12 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   const showNetworkStream = (dot: SVGElement) => {
     const machine = machines[Number(dot.dataset.machine)], stream = machine?.streams[Number(dot.dataset.stream)];
     if (!machine || !stream) return;
-    detail.innerHTML = `<h3>${esc(stream.name)}</h3><p>AES67 · ${machine.own ? 'ME' : 'THEM'} · ${esc(machine.name)} ${esc(machine.address)}</p><p>${esc(stream.address)}</p><p>${esc(stream.format)}</p>`;
+    detail.innerHTML = `<h3>${escapeText(stream.name)}</h3><p>AES67 · ${machine.own ? 'ME' : 'THEM'} · ${escapeText(machine.name)} ${escapeText(machine.address)}</p><p>${escapeText(stream.address)}</p><p>${escapeText(stream.format)}</p>`;
   };
   /** Reads the network again while the window is open, so a stream shows as it is turned on. */
   const watchNetwork = async () => {
     const found = await readMachines();
-    if (!win.isConnected) return;
+    if (!windowElement.isConnected) return;
     if (JSON.stringify(found) !== JSON.stringify(machines)) {
       machines = found;
       if (!timed()) {
@@ -1183,21 +1183,21 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   void addOutputCards();
   // the dead transmitters (BCP-008): a red light with their names (user, 2026-12-14: "the bcp-008 should trigger a
   // dead event... and then flag it with a red light"); a click puts it out
-  const deadElement = win.querySelector<HTMLElement>('.pool-dead')!;
+  const deadElement = windowElement.querySelector<HTMLElement>('.pool-dead')!;
   const api = `${tapBase()}/api/bcp008`;
-  void fetch(`${api}/dead`, { cache: 'no-store' }).then((x) => x.json()).then((d: { dead?: { id: string; label: string; at: number }[] }) => {
-    const dead = d.dead ?? [];
+  void fetch(`${api}/dead`, { cache: 'no-store' }).then((flow) => flow.json()).then((device: { dead?: { id: string; label: string; at: number }[] }) => {
+    const dead = device.dead ?? [];
     if (!dead.length) return;
-    const names = dead.map((x) => `${x.label} · ${new Date(x.at * 1000).toLocaleTimeString()}`).join('\n');
-    deadElement.innerHTML = `<button type="button" title="${esc(`${names}\nClick: RESET`)}"><i></i>${dead.length} DEAD: ${esc(dead[0]!.label)}${dead.length > 1 ? ' …' : ''}</button>`;
+    const names = dead.map((flow) => `${flow.label} · ${new Date(flow.at * 1000).toLocaleTimeString()}`).join('\n');
+    deadElement.innerHTML = `<button type="button" title="${escapeText(`${names}\nClick: RESET`)}"><i></i>${dead.length} DEAD: ${escapeText(dead[0]!.label)}${dead.length > 1 ? ' …' : ''}</button>`;
     deadElement.firstElementChild!.addEventListener('click', () => {
-      void Promise.all(dead.map((x) => fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reset: `tx:${x.id}` }) })))
+      void Promise.all(dead.map((flow) => fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reset: `tx:${flow.id}` }) })))
         .then(() => deadElement.replaceChildren()).catch(() => {});
     });
   }).catch(() => { /* a Tap without BCP-008 */ });
-  void discover([...byValue.keys()].map(idOf)).then((t) => { seen = t; if (by === 'seen') draw(); show(selected); });
-  void routes().then((x) => {
-    full = x; r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest);
+  void discover([...byValue.keys()].map(idOf)).then((times) => { seen = times; if (by === 'seen') draw(); show(selected); });
+  void routes().then((flow) => {
+    full = flow; routeTable = asValues(flow, byValue.keys()); barred = feedbackSet(flow, destination);
     assignGroups();
     draw(); streams.redraw(); show(selected); markPicked();
   });
