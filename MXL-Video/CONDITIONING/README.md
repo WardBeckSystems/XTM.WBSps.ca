@@ -45,6 +45,7 @@ FORMAT MISMATCH, or the function's own error text.
 
 ```sh
 cd Ward-Beck-Audio-Tap && cargo test -p wbs-x-conditioning   # 14 tests: mappings, mock corrector + converter, schemas
+cargo test -p wbs-x-conditioning real -- --ignored   # running colour corrector 1.2.5 and frame rate converter 1.0.0: WBS_REAL_CC_URL, WBS_REAL_FRC_URL
 ```
 
 Licences: the mxl-color-corrector and the mxl-frame-rate-converter are MIT and run as their own containers, driven

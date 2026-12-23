@@ -19,7 +19,7 @@
 .xv-lbl { font: 800 0.55rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-ink, currentColor); }
 .xv-knob .xv-read { width: 100%; max-width: 64px; }
 /* held in the Tap (the function has no such control): greyed out (off greys out) */
-.xv-knob.xv-held { opacity: 0.38; filter: grayscale(1); }
+.xv-knob.xv-held, .xv-cond .dm-step.xv-held { opacity: 0.38; filter: grayscale(1); }
 .ir-idle .xv-knob .wr-mix-pan { cursor: default; }
 .xv-name, .xv-scr { display: block; cursor: pointer; }
 .ir-idle :is(.xv-name, .xv-scr) { cursor: default; }

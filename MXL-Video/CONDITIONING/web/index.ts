@@ -125,6 +125,9 @@ class ConditioningView {
     for (const unitIndex of [0, 1]) {
       const frameSync = state?.fs[unitIndex], corrector = state?.cc[unitIndex];
       ring(`fs${unitIndex + 1}-ref`, REFERENCES, frameSync?.unit.reference ?? 'house', (pick) => ({ 'cd-unit': `fs${unitIndex + 1}`, 'cd-ref': pick }), false);
+      // REFERENCE is held in the Tap (the corrector has no reference input): greyed out as HUE is
+      const reference = this.stage.querySelector<HTMLElement>(`.dm-step[data-step="fs${unitIndex + 1}-ref"]`);
+      if (reference) { reference.classList.add('xv-held'); reference.title = 'HELD in the Tap: the colour corrector 1.x has no reference input'; }
       ring(`fs${unitIndex + 1}-ch`, CHANNELS, String(frameSync?.unit.cc_channel ?? unitIndex + 1), (pick) => ({ 'cd-unit': `fs${unitIndex + 1}`, 'cd-ch': pick }), !!frameSync?.live);
       ring(`cc${unitIndex + 1}-clip`, CLIPS, corrector?.unit.clip ?? 'legal', (pick) => ({ 'cd-unit': `cc${unitIndex + 1}`, 'cd-clip': pick }), false);
       ring(`cc${unitIndex + 1}-ch`, CHANNELS, String(corrector?.unit.cc_channel ?? unitIndex + 3), (pick) => ({ 'cd-unit': `cc${unitIndex + 1}`, 'cd-ch': pick }), !!corrector?.live);
