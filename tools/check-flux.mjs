@@ -1,5 +1,5 @@
 /**
- * Tests the clock and the kept audio of the audio flux capacitors (FluxCapacitor.WBSps.ca/web/flux-history.ts).
+ * Tests the clock and the kept audio of the audio flux capacitors (Audio-Flux-Capacitor.WBSps.ca/web/flux-history.ts).
  *
  *   clock   each hand is at the top at the top of the hour; the 8-channel eye's pairs are a quarter turn apart
  *   audio   the steps of a short ring (2 s) are kept for 15 s, each at the time that it was heard, through the laps
@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { build } from 'rolldown';
 
 const out = join(mkdtempSync(join(tmpdir(), 'eyes-')), 'e.mjs');
-await build({ input: new URL('../FluxCapacitor.WBSps.ca/web/flux-history.ts', import.meta.url).pathname, output: { file: out }, logLevel: 'silent' });
+await build({ input: new URL('../Audio-Flux-Capacitor.WBSps.ca/web/flux-history.ts', import.meta.url).pathname, output: { file: out }, logLevel: 'silent' });
 const { FluxTrack, fluxAngle, fluxLanes, fitText, FLUX_TURN_S: FLUX_TURN_SECONDS, QUAD_TURN_S: QUAD_TURN_SECONDS } = await import(out);
 const TOP = -Math.PI / 2, near = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} is not ${expected}`);
 

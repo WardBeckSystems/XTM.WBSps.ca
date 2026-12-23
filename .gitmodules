@@ -250,9 +250,9 @@
 [submodule "Peppermint.WBSps.ca"]
 	path = Peppermint.WBSps.ca
 	url = https://github.com/WardBeckSystems/Peppermint.WBSps.ca.git
-[submodule "FluxCapacitor.WBSps.ca"]
-	path = FluxCapacitor.WBSps.ca
-	url = https://github.com/WardBeckSystems/FluxCapacitor.WBSps.ca.git
+[submodule "Audio-Flux-Capacitor.WBSps.ca"]
+	path = Audio-Flux-Capacitor.WBSps.ca
+	url = https://github.com/WardBeckSystems/Audio-Flux-Capacitor.WBSps.ca.git
 [submodule "M460-Router.WBSps.ca"]
 	path = M460-Router.WBSps.ca
 	url = https://github.com/WardBeckSystems/M460-Router.WBSps.ca.git
