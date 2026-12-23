@@ -9,12 +9,13 @@
  * APK.audio the next rack theme; `CTRL`: background). A reader who asks for less motion gets a drum that turns only by hand.
  * Why: eight logos took a third of the bar from the keys.
  *
+ * 2026-12-22 (user: "they should bounce", "in free mode they should change the theme to what logo is being shown", "no more than 3
+ * logos at once", "very slow crawl"): the row no longer goes round. It crawls along the bar to the last logo and back, three logos
+ * at most showing, about 40 seconds a logo; left alone, the theme follows the logo in the middle (CRAWL_MODES: not the APK.audio layout).
+ *
  * The order is index.html's (user, 2026-12-18): the .ca logos, APK.audio, MXL, the .com logos, then MXL and APK.audio
  * again, round. The second MXL and APK.audio are made here (TWINS), so only the turning loop shows them twice.
  */
-
-/** The keys shown twice, in the order their copies close the loop. */
-const TWINS = ['btnMxl', 'btnApk'];
 
 /** The theme a logo's key picks: its switchOrCycleTab('…') argument. */
 const modeOf = (key: HTMLElement) => /switchOrCycleTab\('([^']+)'/.exec(key.getAttribute('onclick') ?? '')?.[1] ?? '';
@@ -32,10 +33,15 @@ function modeNow(): string {
   return '';
 }
 
-/** The drum's turn per second when left alone, in logos. */
-const DRIFT = 0.12;
-/** Half the drum's width on the bar, in pixels: a logo at the side is this far from the middle. */
+/**
+ * The crawl per second when left alone, in logos (user, 2026-12-22: "as these change very slowly... they should bounce", "very slow
+ * crawl"): one logo in about 40 seconds. The row goes along the bar to its end and back, it does not go round.
+ */
+const DRIFT = 0.025;
+/** The most space between two logos on the bar, in pixels. */
 const RADIUS_ACROSS = 150;
+/** The themes that the crawl may switch to: the looks, not the APK.audio layout. */
+const CRAWL_MODES = new Set(['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'leitch', 'mxl']);
 /** The pixels of drag for one logo of turn. */
 const PIXELS_PER_LOGO = 60;
 
@@ -43,13 +49,6 @@ export function initialiseLogoLoop(): void {
   const box = document.querySelector<HTMLElement>('.drawer-toggle-right');
   // a lone panel moves the logos down its right edge instead (lower-unit-switcher.ts PANEL)
   if (!box || document.documentElement.classList.contains('xtm-panel')) return;
-  for (const id of TWINS) {
-    const key = document.getElementById(id);
-    if (!key || key.parentElement !== box) continue;
-    const copy = key.cloneNode(true) as HTMLElement;
-    copy.id = `${id}2`;
-    box.append(copy);
-  }
   const keys = [...box.querySelectorAll<HTMLElement>(':scope > .footer-style-btn')];
   if (keys.length < 2) return;
   const keyCount = keys.length;
@@ -62,26 +61,31 @@ export function initialiseLogoLoop(): void {
   box.setAttribute('aria-label', 'Themes: drag or use the arrow keys to turn');
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  /** The drum's turn, in logos (0: the first logo at the front). */
+  /** The row's place, in logos (0: the first logo in the middle). It goes to the last logo and back. */
   let turn = 0;
+  /** The way of the crawl: 1 toward the last logo, -1 back. */
+  let way = 1;
+  /** The logo in the middle that the crawl last switched the theme to. */
+  let crawled = -1;
+  const lastKey = keyCount - 1;
   /** True while a finger or the mouse holds the drum. */
   let held = false;
   let last = performance.now();
 
   /** Places each logo on the drum: x along the bar, size, fade and stacking by its depth. */
   const lay = () => {
+    const spacing = Math.min(RADIUS_ACROSS, box.clientWidth / 3);
     keys.forEach((key, keyIndex) => {
-      const angle = ((keyIndex - turn) / keyCount) * 2 * Math.PI;
-      const across = Math.sin(angle) * Math.min(RADIUS_ACROSS, box.clientWidth / 2 - 24), depth = Math.cos(angle); // z 1 = front, -1 = back
-      const front = (depth + 1) / 2;
-      key.style.setProperty('--loop-x', `${across.toFixed(1)}px`);
+      const away = keyIndex - turn; // in logos: 0 is the middle
+      const front = Math.max(0, 1 - Math.abs(away) / 1.5);
+      key.style.setProperty('--loop-x', `${(away * spacing).toFixed(1)}px`);
       key.style.setProperty('--loop-s', (0.62 + 0.38 * front).toFixed(3));
-      // only the front third of the drum shows: the sides fade out before their names can overlap
-      const show = Math.max(0, Math.min(1, (depth - 0.45) / 0.45));
+      // no more than three logos at once: past one and a third logos from the middle a logo is gone (user, 2026-12-22)
+      const show = Math.max(0, Math.min(1, (1.4 - Math.abs(away)) / 0.4));
       key.style.opacity = (show * show).toFixed(3);
       key.style.zIndex = String(Math.round(front * 100));
       key.style.visibility = show > 0 ? '' : 'hidden';
-      key.tabIndex = depth > 0.9 ? 0 : -1;
+      key.tabIndex = Math.abs(away) < 0.5 ? 0 : -1;
     });
   };
   /** Lights the logo of the theme showing (picked anywhere: SETTINGS ▸ THEME, an address, a logo). */
@@ -93,7 +97,19 @@ export function initialiseLogoLoop(): void {
   const tick = (now: number) => {
     const elapsed = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (!held && !still.matches && !document.hidden) { turn = (turn + DRIFT * elapsed) % keyCount; lay(); }
+    if (!held && !still.matches && !document.hidden) {
+      turn += way * DRIFT * elapsed;
+      // the bounce: at either end the row turns back
+      if (turn >= lastKey) { turn = lastKey; way = -1; } else if (turn <= 0) { turn = 0; way = 1; }
+      lay();
+      // free: the theme follows the logo in the middle, once the logo is there
+      const middle = Math.round(turn);
+      if (middle !== crawled && Math.abs(turn - middle) < 0.04) {
+        crawled = middle;
+        const mode = modeOf(keys[middle]!);
+        if (CRAWL_MODES.has(mode) && mode !== modeNow()) (window as unknown as { setMode?: (mode: string) => void }).setMode?.(mode);
+      }
+    }
     requestAnimationFrame(tick);
   };
 
@@ -108,7 +124,7 @@ export function initialiseLogoLoop(): void {
     const dx = pointerEvent.clientX - startLeft;
     if (!dragged && Math.abs(dx) < 6) return;
     if (!dragged) { dragged = true; box.setPointerCapture(id); box.classList.add('dragging'); }
-    turn = (((startTurn - dx / PIXELS_PER_LOGO) % keyCount) + keyCount) % keyCount;
+    turn = Math.max(0, Math.min(lastKey, startTurn - dx / PIXELS_PER_LOGO));
     lay();
   });
   const up = (pointerEvent: PointerEvent) => {
@@ -126,7 +142,7 @@ export function initialiseLogoLoop(): void {
   // the wheel turns the drum
   box.addEventListener('wheel', (wheelEvent) => {
     wheelEvent.preventDefault();
-    turn = (((turn + (Math.abs(wheelEvent.deltaX) > Math.abs(wheelEvent.deltaY) ? wheelEvent.deltaX : wheelEvent.deltaY) / 120) % keyCount) + keyCount) % keyCount;
+    turn = Math.max(0, Math.min(lastKey, turn + (Math.abs(wheelEvent.deltaX) > Math.abs(wheelEvent.deltaY) ? wheelEvent.deltaX : wheelEvent.deltaY) / 120));
     lay();
   }, { passive: false });
 
@@ -134,7 +150,7 @@ export function initialiseLogoLoop(): void {
   box.addEventListener('keydown', (keyEvent) => {
     if (keyEvent.key !== 'ArrowLeft' && keyEvent.key !== 'ArrowRight') return;
     keyEvent.preventDefault(); keyEvent.stopPropagation();
-    turn = (((Math.round(turn) + (keyEvent.key === 'ArrowLeft' ? -1 : 1)) % keyCount) + keyCount) % keyCount;
+    turn = Math.max(0, Math.min(lastKey, Math.round(turn) + (keyEvent.key === 'ArrowLeft' ? -1 : 1)));
     lay();
     keys[turn]!.focus({ preventScroll: true });
   });
@@ -142,7 +158,7 @@ export function initialiseLogoLoop(): void {
   // the drum starts with the theme showing at the front
   const currentMode = modeNow();
   const at = keys.findIndex((key) => modeOf(key) === currentMode);
-  if (at >= 0) turn = at;
+  if (at >= 0) { turn = at; crawled = at; }
   lay();
   light();
   requestAnimationFrame(tick);
