@@ -24,10 +24,18 @@ const MAP = { 'bg-chassis': 'chassis', 'bg-panel': 'panel', 'bg-channel': 'chann
   'radius-rack': 'radius-rack', 'radius-control': 'radius-control', 'font-display': 'font' };
 const missing = Object.keys(MAP).filter((name) => !tokens[name]);
 if (missing.length) { console.error(`the guide lacks: ${missing.join(', ')}`); process.exit(2); }
+// the guide's own component rules, scoped to the look and to a `.rl-guide` holder (the app's own .vu-meter, .led-red … stay as they are): copied, not retyped (only these classes; the guide's page layout stays out)
+const COMPONENTS = ['.led-red', '.vu-meter', '.vu-arc', '.vu-needle', '.section-label', '.brand-wordmark'];
+const styleText = /<style>([\s\S]*?)<\/style>/.exec(guide)?.[1] ?? '';
+const rules = [...styleText.matchAll(/(^|\n)\s*([.][\w-]+(?:::?[\w-]+)?)\s*\{([^}]*)\}/g)].filter((match) => COMPONENTS.includes(match[2].replace(/::?[\w-]+$/, '')))
+  .map((match) => `body.theme-realistic .rl-guide ${match[2]} { ${match[3].replace(/\s+/g, ' ').trim().replace(/var\(--([\w-]+)/g, (whole, name) => (MAP[name] ? `var(--rl-${MAP[name]}` : whole))} }`);
+const guideRules = `/* GUIDE RULES (written by tools/build-realistic-tokens.mjs from styleguide-realistic.html: do not edit) */\n${rules.join('\n')}\n/* END GUIDE RULES */`;
 const block = `/* GUIDE TOKENS (written by tools/build-realistic-tokens.mjs from styleguide-realistic.html: do not edit) */\n  ${Object.entries(MAP).map(([from, to]) => `--rl-${to}: ${tokens[from]};`).join(' ')}\n  /* END GUIDE TOKENS */`;
 const pattern = /\/\* GUIDE TOKENS[\s\S]*?\/\* END GUIDE TOKENS \*\//;
 if (!pattern.test(css)) { console.error('realistic.css has no GUIDE TOKENS markers'); process.exit(2); }
-const next = css.replace(pattern, block);
+const rulePattern = /\/\* GUIDE RULES[\s\S]*?\/\* END GUIDE RULES \*\//;
+if (!rulePattern.test(css)) { console.error('realistic.css has no GUIDE RULES markers'); process.exit(2); }
+const next = css.replace(pattern, block).replace(rulePattern, guideRules);
 if (process.argv.includes('--check')) {
   if (next !== css) { console.error('realistic.css is behind its style guide: run node tools/build-realistic-tokens.mjs'); process.exit(1); }
   console.log(`realistic.css matches its guide (${Object.keys(MAP).length} tokens)`); process.exit(0);
