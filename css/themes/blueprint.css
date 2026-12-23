@@ -25,3 +25,6 @@ body.theme-blueprint :is(.footer-view-menu, .footer-view-menu *, .skip-link) { f
 
 /* no glass over a line drawing: the sheen and the chamber shadows would be outlines across the meter (user, 2026-12-23) */
 body.theme-blueprint .xt-glass { display: none !important; }
+
+/* nor a painted reflection on a drawn face (user, 2026-12-23: "weird glass") */
+body.theme-blueprint svg :is([fill*="glare" i], [fill*="sheen" i]) { display: none !important; }

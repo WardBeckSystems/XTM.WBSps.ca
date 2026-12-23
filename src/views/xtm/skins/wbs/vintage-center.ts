@@ -144,9 +144,6 @@ export function renderVintageWbsCenter(isPowered = true): string {
             <rect x="-5" y="-50" width="10" height="100" rx="4" transform="rotate(154.2)" />
           </g>
 
-          <!-- Connecting Barrel Side Highlights -->
-          <path d="M -36,-32 L -44,-40 M -16,-46 L -22,-55 M 8,-48 L 4,-58 M 30,-38 L 28,-48" stroke="#4d5157" stroke-width="1.4" stroke-linecap="round" />
-
           <!-- Front Glossy Cap -->
           <circle cx="0" cy="0" r="41" fill="url(#knobCapGrad)" stroke="#070809" stroke-width="1.2" />
           <!-- Chamfered Cap Rim Highlight -->

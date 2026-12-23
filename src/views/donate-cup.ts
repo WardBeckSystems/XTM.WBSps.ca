@@ -83,17 +83,22 @@ function emptyCup(): void {
   markMember();
 }
 let muggleWatch = false;
-/** Listens once, for the whole page, for `Ctrl` + `Alt` and a click on the computer. */
+/**
+ * Listens once, for the whole page, for `Ctrl` + `Alt` and a click on the computer (a Mac: Control + Option and a click,
+ * which arrives as `contextmenu`, not `click`; user, 2026-12-23).
+ */
 function watchMuggle(): void {
   if (muggleWatch) return;
   muggleWatch = true;
-  addEventListener('click', (clickEvent) => {
+  const empty = (clickEvent: MouseEvent): void => {
     if (!(clickEvent.ctrlKey && clickEvent.altKey) || !cupFull()) return;
     if (!(clickEvent.target as Element | null)?.closest?.('.p22-51, .p22-cores')) return;
     clickEvent.preventDefault();
     clickEvent.stopPropagation();
     emptyCup();
-  }, true);
+  };
+  addEventListener('click', empty, true);
+  addEventListener('contextmenu', empty, true);
 }
 function keepFull(): void {
   try {
@@ -131,6 +136,8 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
     cup.classList.add('filling');
     fill = setTimeout(() => { filled = true; fillCup(); }, FILL_MILLISECONDS);
   });
+  // a Mac: Control + Option and a press would open the context menu over the hold
+  cup.addEventListener('contextmenu', (menuEvent) => { if (menuEvent.ctrlKey && menuEvent.altKey) menuEvent.preventDefault(); });
   for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) cup.addEventListener(eventName, drain);
 
   // the shake: after the pointer rests 2.5 s, then every 7 s while it stays still (as on the site); none for reduced motion
