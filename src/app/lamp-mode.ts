@@ -76,6 +76,7 @@ export function updateConsoleBackground(selectConsoleBackground?: HTMLSelectElem
   if (!selectConsoleBackground) return;
   if (document.body.classList.contains('theme-wireframe')) selectConsoleBackground.value = 'wireframe';
   else if (document.body.classList.contains('theme-blueprint')) selectConsoleBackground.value = 'blueprint';
+  else if (document.body.classList.contains('theme-realistic')) selectConsoleBackground.value = 'realistic';
   else if (document.body.classList.contains('theme-autocad')) selectConsoleBackground.value = 'autocad';
   else if (document.body.classList.contains('theme-winamp')) selectConsoleBackground.value = document.documentElement.hasAttribute('data-winamp-skin') ? `winamp-${document.documentElement.getAttribute('data-winamp-skin')}` : 'winamp';
   else if (document.body.classList.contains('theme-mxl')) selectConsoleBackground.value = 'mxl';

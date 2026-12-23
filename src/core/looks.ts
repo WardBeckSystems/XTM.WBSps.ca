@@ -10,7 +10,7 @@
  */
 
 /** The address name of each look: what applyMode takes and the address shows. */
-export const LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy', 'wireframe', 'blueprint', 'autocad', 'winamp'];
+export const LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy', 'wireframe', 'blueprint', 'autocad', 'winamp', 'realistic'];
 /** A theme file's name that is not the address name → the address name. */
 export const LOOK_ALIASES: Record<string, string> = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
 

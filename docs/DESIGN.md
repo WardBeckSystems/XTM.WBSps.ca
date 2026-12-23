@@ -514,13 +514,14 @@ APK.audio keeps its own buckets.
    | WIREFRAME | `wireframe` | | `wireframe.css` (over `wbs-ca.css`) | `theme-wireframe theme-wbs-ca` |
    | BLUEPRINT | `blueprint` | | `blueprint.css` (over `wbs-com.css`) | `theme-blueprint theme-wbs-dark` |
    | CAD | `autocad` | | `autocad.css` (over `wbs-com.css`) | `theme-autocad theme-wbs-dark` |
+   | REALISTIC | `realistic` | | `realistic.css` (over `wbs-com.css`) | `theme-realistic theme-wbs-dark` (tokens from `WBSps.ca/styleguide-realistic.html`) |
    | WINAMP | `winamp` | | `winamp.css` (over `wbs-com.css`) | `theme-winamp theme-wbs-dark` (skins: classic, amber, ice: `data-winamp-skin`) |
 
-   **Overlay looks** (2026-12-22): WIREFRAME, BLUEPRINT, CAD and WINAMP draw over a base look. `applyMode` gives the base's class and
+   **Overlay looks** (2026-12-22): WIREFRAME, BLUEPRINT, CAD, WINAMP and REALISTIC draw over a base look. `applyMode` gives the base's class and
    their own; `xtmThemeCss` loads the base's file and then theirs (its `BASE` table). WIREFRAME is Ward-Beck.ca with every fill taken
    away and an edge filter (`#xtmWireframeEdge`, an SVG (Scalable Vector Graphics) convolution) over what the CSS cannot reach.
    BLUEPRINT is white lines on blueprint blue over a grid; CAD is a black board with cyan, green and yellow lines and a command
-   line; WINAMP is bevelled player-skin metal with a green LCD, in three skins. The cream looks in the selector: Ward-Beck.ca,
+   line; WINAMP is bevelled player-skin metal with a green LCD, in three skins; REALISTIC is the black radio-shop console (charcoal chassis, off-white silkscreen, cream and amber VU, red pilot lamp), its tokens the style guide's. The cream looks in the selector: Ward-Beck.ca,
    McCurdyRadio.com and the LEITCH cream plate.
 
    `#mxl` alone is the transmitters view, not the look. A look the site already wears is left out of its address
