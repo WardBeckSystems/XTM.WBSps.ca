@@ -48,7 +48,7 @@ export const rect = (across: number, ahead: number, width: number, aheadLength: 
 
 /** Draws a line through points on the floor. Why: the sports draw their marks with it. */
 export function line(draw: Draw, points: V3[], colour: string, width = 1, close = false): void {
-  const { g: context, P: project, dpr: pixelRatio } = draw;
+  const { context: context, project: project, pixelRatio: pixelRatio } = draw;
   context.strokeStyle = colour; context.lineWidth = width * pixelRatio;
   context.beginPath();
   points.forEach((point, index) => { const [horizontal, vertical] = project(point); if (index) context.lineTo(horizontal, vertical); else context.moveTo(horizontal, vertical); });
@@ -62,7 +62,7 @@ export const circle = (across: number, ahead: number, radius: number, height = 0
 
 /** Draws the listener (the head, its nose to FRONT) at (X, Z), and writes FRONT at frontZ. */
 export function listener(draw: Draw, across: number, ahead: number, frontAhead: number, height = 0): void {
-  const { g: context, P: project, c: colours, font, ppm: pixelsPerMetre } = draw;
+  const { context: context, project: project, colours: colours, font, ppm: pixelsPerMetre } = draw;
   const [headHorizontal, headVertical] = project([across, height, ahead]), scale = pixelsPerMetre(ahead), headRadius = 0.45 * scale;
   context.fillStyle = colours.ink; context.beginPath(); context.ellipse(headHorizontal, headVertical, headRadius, headRadius * 0.5, 0, 0, Math.PI * 2); context.fill();
   const [noseHorizontal, noseVertical] = project([across, height, ahead + 0.8]);
@@ -74,7 +74,7 @@ export function listener(draw: Draw, across: number, ahead: number, frontAhead: 
 
 /** Draws tiers of seats around the floor, from k0 to k1 of its size, going up (the top tier first, so the far side is behind). */
 export function stands(draw: Draw, size: Size, fromScale: number, toScale: number, tiers: number, rise: number): void {
-  for (let index = tiers; index >= 1; index--) draw.poly(oval(size, fromScale + ((toScale - fromScale) * index) / tiers, rise * index), index % 2 ? draw.c.seat : draw.c.edge);
+  for (let index = tiers; index >= 1; index--) draw.polygon(oval(size, fromScale + ((toScale - fromScale) * index) / tiers, rise * index), index % 2 ? draw.colours.seat : draw.colours.edge);
 }
 
 /** The distance (m), the delay (milliseconds) and the loss (decibels) of a position: the same as delay_s and distance_gain in the TAP. */
@@ -83,7 +83,7 @@ export const lateMilliseconds = (size: Size, across: number, depth: number) => (
 export const downDecibels = (size: Size, across: number, depth: number) => (size.near ? 20 * Math.log10(Math.max(metres(size, across, depth), size.near) / size.near) : 0);
 
 /** Gives the Place of a sport: the round pan of the ARENA over its oval floor, with its speakers around the edge at `spk` of its size. Why: each sport repository makes its Place with it. */
-export function sport(size: Size, place: Pick<Place, 'key' | 'name' | 'camY' | 'z0' | 'hmax' | 'r' | 'fit' | 'home' | 'drawFloor'> & Partial<Place>, speakerScale = 1.15, speakerHeight = 3): Place {
+export function sport(size: Size, place: Pick<Place, 'key' | 'name' | 'cameraHeight' | 'cameraDepth' | 'hmax' | 'radius' | 'fit' | 'home' | 'drawFloor'> & Partial<Place>, speakerScale = 1.15, speakerHeight = 3): Place {
   return {
     format0: '5.1',
     clamp: (across, depth) => { const reach = Math.hypot(across, depth); return reach > 1 ? [across / reach, depth / reach] : [across, depth]; },
@@ -99,7 +99,7 @@ export function sport(size: Size, place: Pick<Place, 'key' | 'name' | 'camY' | '
 export function boxStands(draw: Draw, size: Size, fromScale: number, toScale: number, tiers: number, rise: number): void {
   for (let index = tiers; index >= 1; index--) {
     const scale = fromScale + ((toScale - fromScale) * index) / tiers;
-    draw.poly(rect(0, size.ZC, 2 * size.A * scale, 2 * size.B * scale, rise * index), index % 2 ? draw.c.seat : draw.c.edge);
+    draw.polygon(rect(0, size.ZC, 2 * size.A * scale, 2 * size.B * scale, rise * index), index % 2 ? draw.colours.seat : draw.colours.edge);
   }
 }
 

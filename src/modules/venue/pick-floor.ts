@@ -38,7 +38,7 @@ export function placeOf(key: 'sports' | 'places', field: Field): Place {
   const tall = Math.max(...field.floor.map((floorShape) => ('h' in floorShape ? floorShape.h + (floorShape.y ?? 0) : 0)), 0) * scale;
   return sport(size, {
     key, name: field.name, store: `${key}.${field.key}`,
-    camY: 13 * (field.cam ?? 1), z0: 12, hmax: 3, r: 0.4,
+    cameraHeight: 13 * (field.cam ?? 1), cameraDepth: 12, hmax: 3, radius: 0.4,
     // A field that is two times longer than its width (a course, a range, a nave) is seen from its side. Its length
     // goes across the screen (FRONT to the right), so it is not a thin line in the distance.
     yaw0: field.half[1] >= 2 * field.half[0] ? -Math.PI / 2 : 0,
@@ -79,7 +79,7 @@ function stadium(toWorld: (across: number, ahead: number, base?: number) => V3, 
 
 /** Draws one shape of a floor. */
 function shape(draw: Draw, floorShape: Shape, size: Size, toWorld: (across: number, ahead: number, base?: number) => V3, scale: number): void {
-  const { c: colours, poly: polygon } = draw;
+  const { colours: colours, polygon: polygon } = draw;
   const base = 'y' in floorShape ? floorShape.y ?? 0 : 0;
   const lineWidth = 'w' in floorShape ? floorShape.w ?? 1 : 1;
   const fillStroke = (points: V3[], fill?: Paint, stroke?: Paint) => {
@@ -154,9 +154,9 @@ function shape(draw: Draw, floorShape: Shape, size: Size, toWorld: (across: numb
       if (floorShape.shape === 'box') boxStands(draw, size, floorShape.from, floorShape.to, floorShape.tiers, floorShape.rise * scale); else stands(draw, size, floorShape.from, floorShape.to, floorShape.tiers, floorShape.rise * scale);
       break;
     case 'text': {
-      const [textHorizontal, textVertical] = draw.P(toWorld(floorShape.at[0], floorShape.at[1], base));
+      const [textHorizontal, textVertical] = draw.project(toWorld(floorShape.at[0], floorShape.at[1], base));
       // A picture (#106): while the camera moves the floor is drawn on the set's canvas, where a text restyles the page.
-      textPic(draw.g, floorShape.s, textHorizontal, textVertical, draw.font(Math.min(22 * draw.dpr, floorShape.size * scale * draw.ppm(toWorld(floorShape.at[0], floorShape.at[1])))), paint(colours, floorShape.fill ?? '@ink'), 'middle');
+      textPic(draw.context, floorShape.s, textHorizontal, textVertical, draw.font(Math.min(22 * draw.pixelRatio, floorShape.size * scale * draw.ppm(toWorld(floorShape.at[0], floorShape.at[1])))), paint(colours, floorShape.fill ?? '@ink'), 'middle');
       break;
     }
   }

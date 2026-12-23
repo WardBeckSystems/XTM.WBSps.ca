@@ -41,21 +41,21 @@ export function box(draw: Draw, across: number, ahead: number, width: number, ah
     [[[right, base, near], [right, base, far], [right, roofHeight, far], [right, roofHeight, near]], eye[0] > right ? 1 : 0],
   ];
   // Only the sides that the camera sees.
-  for (const [face, seen] of faces) if (seen) draw.poly(face, side, edge);
-  if (eye[1] > roofHeight) draw.poly([[left, roofHeight, near], [right, roofHeight, near], [right, roofHeight, far], [left, roofHeight, far]], top, edge);
+  for (const [face, seen] of faces) if (seen) draw.polygon(face, side, edge);
+  if (eye[1] > roofHeight) draw.polygon([[left, roofHeight, near], [right, roofHeight, near], [right, roofHeight, far], [left, roofHeight, far]], top, edge);
 }
 
 /** Draws a flat circle (the head of a drum, a cymbal) at height y. */
 function flatCircle(draw: Draw, across: number, ground: number, ahead: number, radius: number, fill: string, stroke?: string): void {
   const points: V3[] = Array.from({ length: 20 }, (_, index) => { const angle = (index / 20) * Math.PI * 2; return [across + Math.cos(angle) * radius, ground, ahead + Math.sin(angle) * radius]; });
-  draw.poly(points, fill, stroke);
+  draw.polygon(points, fill, stroke);
 }
 
 /** Draws a stand: a line from `from` to `to`. */
 function rod(draw: Draw, from: V3, to: V3, width = 1.5): void {
-  const [fromHorizontal, fromVertical] = draw.P(from), [toHorizontal, toVertical] = draw.P(to);
-  draw.g.strokeStyle = '#9aa0a8'; draw.g.lineWidth = width * draw.dpr;
-  draw.g.beginPath(); draw.g.moveTo(fromHorizontal, fromVertical); draw.g.lineTo(toHorizontal, toVertical); draw.g.stroke();
+  const [fromHorizontal, fromVertical] = draw.project(from), [toHorizontal, toVertical] = draw.project(to);
+  draw.context.strokeStyle = '#9aa0a8'; draw.context.lineWidth = width * draw.pixelRatio;
+  draw.context.beginPath(); draw.context.moveTo(fromHorizontal, fromVertical); draw.context.lineTo(toHorizontal, toVertical); draw.context.stroke();
 }
 
 /** Draws a drum: its shell (discs up its side) and its head. */
@@ -69,13 +69,13 @@ function drum(draw: Draw, across: number, base: number, ahead: number, radius: n
  * centre `up` metres above the floor, and a neck `neck` metres above the body.
  */
 function upright(draw: Draw, across: number, ground: number, ahead: number, width: number, height: number, up: number, neck: number, fill: string): void {
-  const [centreHorizontal, centreVertical] = draw.P([across, ground + up, ahead]), scale = draw.ppm([across, ground, ahead]);
+  const [centreHorizontal, centreVertical] = draw.project([across, ground + up, ahead]), scale = draw.ppm([across, ground, ahead]);
   if (neck) {
-    const [neckHorizontal, neckVertical] = draw.P([across, ground + up + height / 2 + neck, ahead]);
-    draw.g.strokeStyle = '#2b2118'; draw.g.lineWidth = Math.max(draw.dpr, 0.05 * scale); draw.g.beginPath(); draw.g.moveTo(centreHorizontal, centreVertical); draw.g.lineTo(neckHorizontal, neckVertical); draw.g.stroke();
+    const [neckHorizontal, neckVertical] = draw.project([across, ground + up + height / 2 + neck, ahead]);
+    draw.context.strokeStyle = '#2b2118'; draw.context.lineWidth = Math.max(draw.pixelRatio, 0.05 * scale); draw.context.beginPath(); draw.context.moveTo(centreHorizontal, centreVertical); draw.context.lineTo(neckHorizontal, neckVertical); draw.context.stroke();
   }
-  draw.g.fillStyle = fill; draw.g.beginPath(); draw.g.ellipse(centreHorizontal, centreVertical, (width / 2) * scale, (height / 2) * scale, 0, 0, Math.PI * 2); draw.g.fill();
-  draw.g.strokeStyle = '#000'; draw.g.lineWidth = draw.dpr; draw.g.stroke();
+  draw.context.fillStyle = fill; draw.context.beginPath(); draw.context.ellipse(centreHorizontal, centreVertical, (width / 2) * scale, (height / 2) * scale, 0, 0, Math.PI * 2); draw.context.fill();
+  draw.context.strokeStyle = '#000'; draw.context.lineWidth = draw.pixelRatio; draw.context.stroke();
 }
 
 /** Draws the chair of a player (the winds hold the instrument in front of it). */
@@ -85,9 +85,9 @@ function seated(draw: Draw, across: number, ground: number, ahead: number): void
 
 /** Draws a straight tube from `from` to `to` in a colour (a flute, the pipe of a trumpet). */
 function tube(draw: Draw, from: V3, to: V3, colour: string, width = 0.04): void {
-  const [fromHorizontal, fromVertical] = draw.P(from), [toHorizontal, toVertical] = draw.P(to), scale = draw.ppm(from);
-  draw.g.strokeStyle = colour; draw.g.lineWidth = Math.max(draw.dpr, width * scale); draw.g.lineCap = 'round';
-  draw.g.beginPath(); draw.g.moveTo(fromHorizontal, fromVertical); draw.g.lineTo(toHorizontal, toVertical); draw.g.stroke(); draw.g.lineCap = 'butt';
+  const [fromHorizontal, fromVertical] = draw.project(from), [toHorizontal, toVertical] = draw.project(to), scale = draw.ppm(from);
+  draw.context.strokeStyle = colour; draw.context.lineWidth = Math.max(draw.pixelRatio, width * scale); draw.context.lineCap = 'round';
+  draw.context.beginPath(); draw.context.moveTo(fromHorizontal, fromVertical); draw.context.lineTo(toHorizontal, toVertical); draw.context.stroke(); draw.context.lineCap = 'butt';
 }
 
 /** Draws bars on a frame (the mallets): n bars from long to short, w wide, at height h. */
@@ -102,17 +102,17 @@ function bars(draw: Draw, across: number, ground: number, ahead: number, width: 
 /** Draws a loudspeaker box: its cabinet, with the grille on the side of the listener (−Z: the side of the camera). */
 function cab(draw: Draw, across: number, ahead: number, width: number, aheadSize: number, base: number, height: number): void {
   box(draw, across, ahead, width, aheadSize, base, height, '#24262b', '#1a1b1f', '#3a3d44');
-  const radius = Math.min(width, height) * 0.32, [centreHorizontal, centreVertical] = draw.P([across, base + height / 2, ahead - aheadSize / 2]), scale = draw.ppm([across, base, ahead - aheadSize / 2]);
-  draw.g.fillStyle = '#0d0e10'; draw.g.beginPath(); draw.g.ellipse(centreHorizontal, centreVertical, radius * scale, radius * scale, 0, 0, Math.PI * 2); draw.g.fill();
+  const radius = Math.min(width, height) * 0.32, [centreHorizontal, centreVertical] = draw.project([across, base + height / 2, ahead - aheadSize / 2]), scale = draw.ppm([across, base, ahead - aheadSize / 2]);
+  draw.context.fillStyle = '#0d0e10'; draw.context.beginPath(); draw.context.ellipse(centreHorizontal, centreVertical, radius * scale, radius * scale, 0, 0, Math.PI * 2); draw.context.fill();
 }
 
 /** Draws a property at (X, Z) on the ground y, below its column. Why: the set draws the property of each position. */
 export function drawProperty(draw: Draw, property: Property, across: number, ground: number, ahead: number): void {
-  const { c: colours } = draw, wood = '#5a3a22', dark = '#1c1e22', metal = '#c9a227';
+  const { colours: colours } = draw, wood = '#5a3a22', dark = '#1c1e22', metal = '#c9a227';
   switch (property) {
     case 'HEADSET': {
-      const [headHorizontal, headVertical] = draw.P([across, ground + 1.6, ahead]), scale = draw.ppm([across, ground + 1.6, ahead]);
-      headsetIcon(draw.g, headHorizontal, headVertical, Math.max(10 * draw.dpr, 0.5 * scale), '#d8dde3');
+      const [headHorizontal, headVertical] = draw.project([across, ground + 1.6, ahead]), scale = draw.ppm([across, ground + 1.6, ahead]);
+      headsetIcon(draw.context, headHorizontal, headVertical, Math.max(10 * draw.pixelRatio, 0.5 * scale), '#d8dde3');
       break;
     }
     case 'MIC':
@@ -148,10 +148,10 @@ export function drawProperty(draw: Draw, property: Property, across: number, gro
     case 'BASS': {
       // The amplifier behind, the guitar on its stand.
       box(draw, across, ahead + 0.35, property === 'BASS' ? 0.6 : 0.55, 0.3, ground, property === 'BASS' ? 0.8 : 0.5, dark, dark, '#444');
-      const [guitarHorizontal, guitarVertical] = draw.P([across, ground + 0.35, ahead - 0.2]), [neckHorizontal, neckVertical] = draw.P([across + 0.1, ground + (property === 'BASS' ? 1.3 : 1.05), ahead - 0.2]), scale = draw.ppm([across, ground, ahead - 0.2]);
-      draw.g.strokeStyle = '#2b2b2b'; draw.g.lineWidth = 0.05 * scale; draw.g.beginPath(); draw.g.moveTo(guitarHorizontal, guitarVertical); draw.g.lineTo(neckHorizontal, neckVertical); draw.g.stroke();
-      draw.g.fillStyle = property === 'BASS' ? '#1d3b6b' : '#b5651d'; draw.g.beginPath(); draw.g.ellipse(guitarHorizontal, guitarVertical, 0.18 * scale, 0.24 * scale, 0, 0, Math.PI * 2); draw.g.fill();
-      draw.g.strokeStyle = '#000'; draw.g.lineWidth = draw.dpr; draw.g.stroke();
+      const [guitarHorizontal, guitarVertical] = draw.project([across, ground + 0.35, ahead - 0.2]), [neckHorizontal, neckVertical] = draw.project([across + 0.1, ground + (property === 'BASS' ? 1.3 : 1.05), ahead - 0.2]), scale = draw.ppm([across, ground, ahead - 0.2]);
+      draw.context.strokeStyle = '#2b2b2b'; draw.context.lineWidth = 0.05 * scale; draw.context.beginPath(); draw.context.moveTo(guitarHorizontal, guitarVertical); draw.context.lineTo(neckHorizontal, neckVertical); draw.context.stroke();
+      draw.context.fillStyle = property === 'BASS' ? '#1d3b6b' : '#b5651d'; draw.context.beginPath(); draw.context.ellipse(guitarHorizontal, guitarVertical, 0.18 * scale, 0.24 * scale, 0, 0, Math.PI * 2); draw.context.fill();
+      draw.context.strokeStyle = '#000'; draw.context.lineWidth = draw.pixelRatio; draw.context.stroke();
       break;
     }
     case 'KEYS':
@@ -222,8 +222,8 @@ export function drawProperty(draw: Draw, property: Property, across: number, gro
       // The case seen from above (the curve of the bentside), with its lid up.
       const points: V3[] = [[across - 0.75, ground + 0.95, ahead - 0.6], [across + 0.75, ground + 0.95, ahead - 0.6], [across + 0.75, ground + 0.95, ahead + 0.1], [across + 0.3, ground + 0.95, ahead + 0.6], [across - 0.2, ground + 0.95, ahead + 1.1], [across - 0.75, ground + 0.95, ahead + 1.1]];
       for (const [legAcross, , legAhead] of [points[0]!, points[1]!, points[4]!]) rod(draw, [legAcross, ground, legAhead], [legAcross, ground + 0.95, legAhead], 2);
-      draw.poly(points, dark, '#444');
-      draw.poly([[across - 0.75, ground + 0.95, ahead - 0.5], [across + 0.7, ground + 0.95, ahead + 0.05], [across - 0.15, ground + 1.9, ahead + 0.9]], '#0e0f11', '#444');
+      draw.polygon(points, dark, '#444');
+      draw.polygon([[across - 0.75, ground + 0.95, ahead - 0.5], [across + 0.7, ground + 0.95, ahead + 0.05], [across - 0.15, ground + 1.9, ahead + 0.9]], '#0e0f11', '#444');
       box(draw, across, ahead - 0.68, 1.4, 0.16, ground + 0.7, 0.06, '#f2f0ea', dark, '#333');
       break;
     }
@@ -295,11 +295,11 @@ export function drawProperty(draw: Draw, property: Property, across: number, gro
     case 'CELLO': seated(draw, across, ground, ahead); upright(draw, across, ground, ahead - 0.3, 0.4, 0.7, 0.5, 0.5, '#7a3410'); break;
     case 'UPRIGHT': upright(draw, across, ground, ahead - 0.1, 0.6, 1.05, 0.65, 0.75, '#6b2e0e'); break;
     case 'HARP': {
-      const [baseHorizontal, baseVertical] = draw.P([across, ground, ahead]), [topHorizontal, topVertical] = draw.P([across, ground + 1.8, ahead]), [frameHorizontal, frameVertical] = draw.P([across + 0.7, ground + 1.6, ahead]), scale = draw.ppm([across, ground, ahead]);
-      draw.g.strokeStyle = '#c9a227'; draw.g.lineWidth = 0.07 * scale;
-      draw.g.beginPath(); draw.g.moveTo(baseHorizontal, baseVertical); draw.g.lineTo(topHorizontal, topVertical); draw.g.quadraticCurveTo(frameHorizontal, frameVertical - 0.3 * scale, frameHorizontal, frameVertical); draw.g.lineTo(baseHorizontal + 0.1 * scale, baseVertical); draw.g.stroke();
-      draw.g.strokeStyle = 'rgba(240,230,200,0.7)'; draw.g.lineWidth = draw.dpr;
-      for (let index = 1; index < 9; index++) { const fraction = index / 9; draw.g.beginPath(); draw.g.moveTo(baseHorizontal + (frameHorizontal - baseHorizontal) * fraction * 0.15, baseVertical - (baseVertical - topVertical) * fraction); draw.g.lineTo(baseHorizontal + (frameHorizontal - baseHorizontal) * fraction, frameVertical + (baseVertical - frameVertical) * (1 - fraction) * 0.1); draw.g.stroke(); }
+      const [baseHorizontal, baseVertical] = draw.project([across, ground, ahead]), [topHorizontal, topVertical] = draw.project([across, ground + 1.8, ahead]), [frameHorizontal, frameVertical] = draw.project([across + 0.7, ground + 1.6, ahead]), scale = draw.ppm([across, ground, ahead]);
+      draw.context.strokeStyle = '#c9a227'; draw.context.lineWidth = 0.07 * scale;
+      draw.context.beginPath(); draw.context.moveTo(baseHorizontal, baseVertical); draw.context.lineTo(topHorizontal, topVertical); draw.context.quadraticCurveTo(frameHorizontal, frameVertical - 0.3 * scale, frameHorizontal, frameVertical); draw.context.lineTo(baseHorizontal + 0.1 * scale, baseVertical); draw.context.stroke();
+      draw.context.strokeStyle = 'rgba(240,230,200,0.7)'; draw.context.lineWidth = draw.pixelRatio;
+      for (let index = 1; index < 9; index++) { const fraction = index / 9; draw.context.beginPath(); draw.context.moveTo(baseHorizontal + (frameHorizontal - baseHorizontal) * fraction * 0.15, baseVertical - (baseVertical - topVertical) * fraction); draw.context.lineTo(baseHorizontal + (frameHorizontal - baseHorizontal) * fraction, frameVertical + (baseVertical - frameVertical) * (1 - fraction) * 0.1); draw.context.stroke(); }
       break;
     }
     // ── the DJ ──
@@ -313,15 +313,15 @@ export function drawProperty(draw: Draw, property: Property, across: number, gro
       if (property === 'DJ') { for (const offsetAcross of [-0.45, 0.45]) { box(draw, across + offsetAcross, ahead - 0.25, 0.42, 0.35, top, 0.08, '#2b2b2b', dark); flatCircle(draw, across + offsetAcross, top + 0.085, ahead - 0.25, 0.15, '#111', '#666'); } box(draw, across, ahead - 0.25, 0.3, 0.35, top, 0.09, '#3b3f46', dark); }
       if (property === 'CDJ') { for (const offsetAcross of [-0.45, 0.45]) { box(draw, across + offsetAcross, ahead - 0.25, 0.32, 0.4, top, 0.1, '#2b2b2b', dark); flatCircle(draw, across + offsetAcross, top + 0.105, ahead - 0.2, 0.1, '#444', '#999'); } box(draw, across, ahead - 0.25, 0.3, 0.38, top, 0.1, '#3b3f46', dark); }
       if (property === 'SAMPLER') { box(draw, across, ahead - 0.25, 0.4, 0.3, top, 0.06, '#3b3f46', dark); for (let index = 0; index < 4; index++) for (let column = 0; column < 4; column++) box(draw, across - 0.12 + index * 0.08, ahead - 0.34 + column * 0.06, 0.06, 0.045, top + 0.06, 0.01, ['#e74c3c', '#f39c12', '#2ecc71', '#3498db'][column]!, dark); }
-      if (property === 'LAPTOP') { box(draw, across, ahead - 0.3, 0.36, 0.25, top, 0.02, '#b8bcc4', '#888'); draw.poly([[across - 0.18, top + 0.02, ahead - 0.18], [across + 0.18, top + 0.02, ahead - 0.18], [across + 0.18, top + 0.26, ahead - 0.13], [across - 0.18, top + 0.26, ahead - 0.13]], '#2c3e50', '#888'); }
+      if (property === 'LAPTOP') { box(draw, across, ahead - 0.3, 0.36, 0.25, top, 0.02, '#b8bcc4', '#888'); draw.polygon([[across - 0.18, top + 0.02, ahead - 0.18], [across + 0.18, top + 0.02, ahead - 0.18], [across + 0.18, top + 0.26, ahead - 0.13], [across - 0.18, top + 0.26, ahead - 0.13]], '#2c3e50', '#888'); }
       break;
     }
     // ── stage monitoring and audio hardware ──
     case 'WEDGE': {
       // A floor wedge. Its face slopes up toward the performer (+Z from the camera: the far side).
       const [left, right] = [across - 0.3, across + 0.3], near = ahead + 0.1, far = ahead + 0.55;
-      draw.poly([[left, ground, near], [right, ground, near], [right, ground + 0.18, near], [left, ground + 0.18, near]], '#1a1b1f', '#3a3d44');
-      draw.poly([[left, ground + 0.18, near], [right, ground + 0.18, near], [right, ground + 0.42, far], [left, ground + 0.42, far]], '#0d0e10', '#3a3d44');
+      draw.polygon([[left, ground, near], [right, ground, near], [right, ground + 0.18, near], [left, ground + 0.18, near]], '#1a1b1f', '#3a3d44');
+      draw.polygon([[left, ground + 0.18, near], [right, ground + 0.18, near], [right, ground + 0.42, far], [left, ground + 0.42, far]], '#0d0e10', '#3a3d44');
       break;
     }
     case 'IEM':

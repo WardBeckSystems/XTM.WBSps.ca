@@ -45,7 +45,7 @@ export class PlaceView {
     // A picked place (SPORTS, PLACES): names and properties are kept for each field. The names of the field show until the user gives names.
     const store = place.store ?? place.key;
     this.names = new PlaceNames(`xtm.${store}.names`, place.who);
-    this.properties = new PlaceProperties(`xtm.${store}.props`, place.props0 ?? (() => 'NONE'));
+    this.properties = new PlaceProperties(`xtm.${store}.props`, place.initialProperties ?? (() => 'NONE'));
   }
 
   /** Removes the view: it stops the polls, the drawing and the listeners. */

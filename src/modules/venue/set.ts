@@ -69,17 +69,17 @@ export interface Colours {
 /** What the floor painter of a place gets. Why: each place draws its floor with these tools. */
 export interface Draw {
   /** The canvas context. */
-  g: CanvasRenderingContext2D;
+  context: CanvasRenderingContext2D;
   /** Gives the screen point of a world point. */
-  P: (point: V3) => [number, number];
+  project: (point: V3) => [number, number];
   /** The pixels for each metre at a point (a number = the point [0, 0, Z]). */
   ppm: (at: number | V3) => number;
   /** Fills (and strokes) a polygon of world points. */
-  poly: (points: V3[], fill: string | CanvasGradient, stroke?: string) => void;
+  polygon: (points: V3[], fill: string | CanvasGradient, stroke?: string) => void;
   /** Gives a CSS (Cascading Style Sheets) font of this pixel size. */
   font: (pixels: number, weight?: number) => string;
-  dpr: number;
-  c: Colours;
+  pixelRatio: number;
+  colours: Colours;
   /** Where the camera is (a wall in front of it is not drawn, so a turn never looks into a wall). */
   eye: V3;
 }
@@ -94,11 +94,11 @@ export interface Place {
   /** The name of a mark until the user names it (the names of a picked field: SERVER, REFERENCE …; n from 1). */
   who?: (number: number) => string;
   /** The camera at rest: its height, and its distance in front of Z = 0 (it looks at the middle of `fit`). */
-  camY: number;
-  z0: number;
+  cameraHeight: number;
+  cameraDepth: number;
   /** The height of the tallest column (+10 decibels) and the radius of a column, in metres. */
   hmax: number;
-  r: number;
+  radius: number;
   /** The points that must show (fitted to the screen). */
   fit: V3[];
   /** Where console channel n stands in the patch list of the place (pan x, y), or null. Why: the channel banks. */
@@ -121,7 +121,7 @@ export interface Place {
   /** The format before the TAP gives one. */
   format0: Format;
   /** What stands at position n until the user picks (props.ts; NONE: only the column). */
-  props0?: (number: number) => Property;
+  initialProperties?: (number: number) => Property;
   /** The turn of the camera at rest around the field (radians; a long field is seen from its side: pick-floor.ts). */
   yaw0?: number;
   /** The height of the floor at (X, Z) in metres (the risers of the studio audience). Flat when not given. */
@@ -196,7 +196,7 @@ export class PlaceSet {
     // The camera at rest: from (0, cameraHeight, -z0), it looks at the middle of what must show.
     const fit = place.fit, cx = (Math.min(...fit.map((point) => point[0])) + Math.max(...fit.map((point) => point[0]))) / 2;
     const centerDepth = (Math.min(...fit.map((point) => point[2])) + Math.max(...fit.map((point) => point[2]))) / 2;
-    this.rest = { yaw: place.yaw0 ?? 0, pitch: Math.atan2(place.camY, centerDepth + place.z0), dist: Math.hypot(place.camY, centerDepth + place.z0, cx), px: cx, pz: centerDepth };
+    this.rest = { yaw: place.yaw0 ?? 0, pitch: Math.atan2(place.cameraHeight, centerDepth + place.cameraDepth), dist: Math.hypot(place.cameraHeight, centerDepth + place.cameraDepth, cx), px: cx, pz: centerDepth };
     this.home();
   }
 
@@ -283,8 +283,8 @@ export class PlaceSet {
     const font = (pixels: number, weight = 800) => `${weight} ${(1.5 * Math.max(9 * pixelRatio, pixels)).toFixed(0)}px 'Helvetica Neue', Helvetica, Arial, sans-serif`;
     /** Gives the painter tools on a context (the set, or the canvas of the floor). */
     const tools = (context: CanvasRenderingContext2D): Draw => ({
-      g: context, P: this.project, ppm: this.ppm, font, dpr: pixelRatio, c: colours, eye: this.eye,
-      poly: (points, fill, stroke) => {
+      context: context, project: this.project, ppm: this.ppm, font, pixelRatio: pixelRatio, colours: colours, eye: this.eye,
+      polygon: (points, fill, stroke) => {
         context.beginPath(); points.forEach((point, index) => { const [screenHorizontal, screenVertical] = this.project(point); if (index) context.lineTo(screenHorizontal, screenVertical); else context.moveTo(screenHorizontal, screenVertical); }); context.closePath();
         context.fillStyle = fill; context.fill(); if (stroke) { context.strokeStyle = stroke; context.lineWidth = pixelRatio; context.stroke(); }
       },
@@ -292,7 +292,7 @@ export class PlaceSet {
     const draw = tools(context);
     let floorTexts: TextBox[];
     /** Draws the floor, then its words, none over another; gives the words. */
-    const floor = (draw: Draw) => { const words = held(() => this.place.drawFloor(draw)); return written(() => floorNames(draw.g, words, canvasWidth, canvasHeight)); };
+    const floor = (draw: Draw) => { const words = held(() => this.place.drawFloor(draw)); return written(() => floorNames(draw.context, words, canvasWidth, canvasHeight)); };
     // The floor: drawn again only when its key changes. While the camera moves (a drag or two fingers), the key changes
     // in each frame, so the floor is then drawn on the set directly and the copy is let go.
     if (this.look || this.pinch) {
@@ -359,7 +359,7 @@ export class PlaceSet {
     this.gearHits = drawComsGear(draw, this.place, (point) => this.cam(point)[2], gearSay, this.gearOwn, demoOn() ? Math.max(demoOutputDecibels(0), demoOutputDecibels(1)) : this.client.online ? peak(master.out_dbfs) : -120);
 
     // The positions, far to near, so that the near positions are in front.
-    const ringRadius = this.place.r, HMAX = this.place.hmax;
+    const ringRadius = this.place.radius, HMAX = this.place.hmax;
     const order = (shows('ch') ? this.banked() : []).map((position) => ({ p: position, w: this.place.toWorld(position.x, position.y) }))
       .map((item) => ({ ...item, z: this.cam([item.w[0], 0, item.w[1]])[2] })).sort((first, second) => second.z - first.z);
     this.hits = [];

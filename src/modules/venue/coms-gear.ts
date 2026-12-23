@@ -164,20 +164,20 @@ function glowGearBox(draw: Draw, worldHorizontal: number, worldDepth: number, wi
   const roundedBlur = Math.round(blur);
   if (roundedBlur < 1) { box(draw, worldHorizontal, worldDepth, width, dz, baseHeight, height, top, side, edge); return; }
   const acrossValues = [worldHorizontal - width / 2, worldHorizontal + width / 2], depthValues = [worldDepth - dz / 2, worldDepth + dz / 2], heightValues = [baseHeight, baseHeight + height];
-  const points = acrossValues.flatMap((horizontal) => heightValues.flatMap((vertical) => depthValues.map((depth) => draw.P([horizontal, vertical, depth]).map(Math.round))));
+  const points = acrossValues.flatMap((horizontal) => heightValues.flatMap((vertical) => depthValues.map((depth) => draw.project([horizontal, vertical, depth]).map(Math.round))));
   const ax = Math.min(...points.map((point) => point[0]!)), ay = Math.min(...points.map((point) => point[1]!));
   const totalWidth = Math.max(...points.map((point) => point[0]!)) - ax, totalHeight = Math.max(...points.map((point) => point[1]!)) - ay;
   const eye = draw.eye, seen = [eye[2] > depthValues[1]!, eye[2] < depthValues[0]!, eye[0] < acrossValues[0]!, eye[0] > acrossValues[1]!, eye[1] > heightValues[1]!].map(Number).join('');
-  const key = `gear|${roundedBlur}|${glow}|${top}|${side}|${edge}|${draw.dpr}|${seen}|${points.map((point) => `${point[0]! - ax},${point[1]! - ay}`).join(';')}`;
+  const key = `gear|${roundedBlur}|${glow}|${top}|${side}|${edge}|${draw.pixelRatio}|${seen}|${points.map((point) => `${point[0]! - ax},${point[1]! - ay}`).join(';')}`;
   const pad = reach(roundedBlur) + 2;
   const picture = glowPic(key, totalWidth, totalHeight, pad, glow, roundedBlur, (shadowContext) => {
-    const project = (point: V3): [number, number] => { const [horizontal, vertical] = draw.P(point); return [Math.round(horizontal) - ax, Math.round(vertical) - ay]; };
-    box({ ...draw, g: shadowContext as CanvasRenderingContext2D, P: project, poly: (ps, fill, stroke) => {
+    const project = (point: V3): [number, number] => { const [horizontal, vertical] = draw.project(point); return [Math.round(horizontal) - ax, Math.round(vertical) - ay]; };
+    box({ ...draw, context: shadowContext as CanvasRenderingContext2D, project: project, polygon: (ps, fill, stroke) => {
       shadowContext.beginPath(); ps.forEach((point, index) => { const [screenHorizontal, screenVertical] = project(point); if (index) shadowContext.lineTo(screenHorizontal, screenVertical); else shadowContext.moveTo(screenHorizontal, screenVertical); }); shadowContext.closePath();
-      shadowContext.fillStyle = fill; shadowContext.fill(); if (stroke) { shadowContext.strokeStyle = stroke; shadowContext.lineWidth = draw.dpr; shadowContext.stroke(); }
+      shadowContext.fillStyle = fill; shadowContext.fill(); if (stroke) { shadowContext.strokeStyle = stroke; shadowContext.lineWidth = draw.pixelRatio; shadowContext.stroke(); }
     } }, worldHorizontal, worldDepth, width, dz, baseHeight, height, top, side, edge);
   });
-  draw.g.drawImage(picture, ax - pad, ay - pad);
+  draw.context.drawImage(picture, ax - pad, ay - pad);
   box(draw, worldHorizontal, worldDepth, width, dz, baseHeight, height, 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', edge);
 }
 
@@ -192,16 +192,16 @@ export interface GearSay { labels: Label[]; names: Label[] }
  * Why: the set calls it each frame after the floor.
  */
 export function drawComsGear(draw: Draw, place: Place, depth: (point: V3) => number, say: GearSay, own?: GearStore, press = -120): GearHit[] {
-  const state = coms.state, on = coms.online, { g: context, dpr: pixelRatio, c: colours } = draw, hits: GearHit[] = [];
+  const state = coms.state, on = coms.online, { context: context, pixelRatio: pixelRatio, colours: colours } = draw, hits: GearHit[] = [];
   const show = (kind: GearKind) => (kind === 'STN' ? shows('tur') : kind === 'PRESS' ? shows('out') : shows('ic'));
   const gear = gearOf(place).filter((unit) => show(unit.kind)).map((unit) => ({ o: unit, z: depth([unit.worldHorizontal, 0, unit.worldDepth]) })).sort((first, second) => second.z - first.z);
   // A unit as big as the columns of the place, so that the gear in a stadium still shows.
-  const width = place.r * 1.5, dz = width * 0.7;
+  const width = place.radius * 1.5, dz = width * 0.7;
   for (const { o: unit } of gear) {
     const baseHeight = place.ground?.(unit.worldHorizontal, unit.worldDepth) ?? 0, name = nameOf(unit, own);
     if (unit.kind === 'HS') {
       // A headset where its wearer stands: at head height, with a dashed line down to the floor.
-      const [footHorizontal, footVertical] = draw.P([unit.worldHorizontal, baseHeight, unit.worldDepth]), [homeHorizontal, homeVertical] = draw.P([unit.worldHorizontal, baseHeight + 1.6, unit.worldDepth]), metres = draw.ppm([unit.worldHorizontal, baseHeight + 1.6, unit.worldDepth]);
+      const [footHorizontal, footVertical] = draw.project([unit.worldHorizontal, baseHeight, unit.worldDepth]), [homeHorizontal, homeVertical] = draw.project([unit.worldHorizontal, baseHeight + 1.6, unit.worldDepth]), metres = draw.ppm([unit.worldHorizontal, baseHeight + 1.6, unit.worldDepth]);
       const iconSize = Math.max(10 * pixelRatio, width * metres * 0.9);
       context.save(); context.strokeStyle = colours.off; context.lineWidth = pixelRatio; context.setLineDash([3 * pixelRatio, 3 * pixelRatio]); context.beginPath(); context.moveTo(footHorizontal, footVertical); context.lineTo(homeHorizontal, homeVertical + iconSize * 0.5); context.stroke(); context.restore();
       headsetIcon(context, homeHorizontal, homeVertical, iconSize, on ? colours.ink : colours.off, on ? TALLY.off : colours.off);
@@ -226,13 +226,13 @@ export function drawComsGear(draw: Draw, place: Place, depth: (point: V3) => num
     const boxWidth = unit.kind === 'PRESS' ? width * 2 : width, height = unit.kind === 'STN' ? width * 0.35 : unit.kind === 'PRESS' ? width * 0.5 : width * 0.8;
     glowGearBox(draw, unit.worldHorizontal, unit.worldDepth, boxWidth, dz, baseHeight, height, '#24272b', colours.speaker, glow > 0 ? colours.live : colours.off, glow * 16 * pixelRatio, colours.live);
     // The lamp on its front (on the multiplier box: a row of its outputs), and the name above.
-    const [labelHorizontal, labelVertical] = draw.P([unit.worldHorizontal, baseHeight + height * 0.6, unit.worldDepth - dz / 2]), metres = draw.ppm([unit.worldHorizontal, baseHeight + height, unit.worldDepth]);
-    const jacks = unit.kind === 'PRESS' ? [-0.6, -0.3, 0, 0.3, 0.6].map((offset) => draw.P([unit.worldHorizontal + offset * boxWidth * 0.5, baseHeight + height * 0.5, unit.worldDepth - dz / 2])) : [[labelHorizontal, labelVertical] as [number, number]];
+    const [labelHorizontal, labelVertical] = draw.project([unit.worldHorizontal, baseHeight + height * 0.6, unit.worldDepth - dz / 2]), metres = draw.ppm([unit.worldHorizontal, baseHeight + height, unit.worldDepth]);
+    const jacks = unit.kind === 'PRESS' ? [-0.6, -0.3, 0, 0.3, 0.6].map((offset) => draw.project([unit.worldHorizontal + offset * boxWidth * 0.5, baseHeight + height * 0.5, unit.worldDepth - dz / 2])) : [[labelHorizontal, labelVertical] as [number, number]];
     for (const [jackHorizontal, jackVertical] of jacks) {
       context.beginPath(); context.arc(jackHorizontal, jackVertical, Math.max(2 * pixelRatio, width * metres * 0.12), 0, Math.PI * 2);
       context.fillStyle = lamp; context.fill(); context.strokeStyle = '#000'; context.lineWidth = pixelRatio * 0.6; context.stroke();
     }
-    const [topHorizontal, ty] = draw.P([unit.worldHorizontal, baseHeight + height, unit.worldDepth]);
+    const [topHorizontal, ty] = draw.project([unit.worldHorizontal, baseHeight + height, unit.worldDepth]);
     // The announcer of each turret has a headset. It lies on the turret.
     if (unit.kind === 'STN') headsetIcon(context, topHorizontal, ty - width * metres * 0.25, Math.max(9 * pixelRatio, width * metres * 0.7), colours.ink, lamp);
     const labelFont = draw.font(Math.min(13 * pixelRatio, width * metres * 0.45)), top = unit.kind === 'STN' ? ty - width * metres * 0.65 : ty;
