@@ -11,7 +11,7 @@
  *
  * 2026-12-22 (user: "they should bounce", "in free mode they should change the theme to what logo is being shown", "no more than 3
  * logos at once", "very slow crawl"): the row no longer goes round. It crawls along the bar to the last logo and back, three logos
- * at most showing, about 40 seconds a logo; left alone, the theme follows the logo in the middle (CRAWL_MODES: not the APK.audio layout).
+ * at most showing, about 40 seconds a logo; left alone, the theme follows the logo in the middle (CRAWL_MODES: not the APK.audio layout), but never in member mode or a member console / pop-out.
  *
  * The order is index.html's (user, 2026-12-18): the .ca logos, APK.audio, MXL, the .com logos, then MXL and APK.audio
  * again, round. The second MXL and APK.audio are made here (TWINS), so only the turning loop shows them twice.
@@ -107,7 +107,9 @@ export function initialiseLogoLoop(): void {
       if (middle !== crawled && Math.abs(turn - middle) < 0.04) {
         crawled = middle;
         const mode = modeOf(keys[middle]!);
-        if (CRAWL_MODES.has(mode) && mode !== modeNow()) (window as unknown as { setMode?: (mode: string) => void }).setMode?.(mode);
+        // never in member mode, in a member console or a pop-out: those keep the look they were given (user, 2026-12-22: "i am in member mode and it is changing themes every 30 seconds")
+        const keepsLook = document.body.classList.contains('xtm-member') || /^#?(members|popout)\b/i.test(location.hash) || /[?&]popout\b/.test(location.search) || location.pathname.includes('popout');
+        if (!keepsLook && CRAWL_MODES.has(mode) && mode !== modeNow()) (window as unknown as { setMode?: (mode: string) => void }).setMode?.(mode);
       }
     }
     requestAnimationFrame(tick);
