@@ -1313,7 +1313,15 @@ export function initialiseLowerUnitSwitcher(): void {
     // another group's view showing: back to this group's last, the list shut
     if (!on) { (lastKey(group, keys) ?? keys[0]!).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: toSecond })); return; }
     // this group's view showing: its list opens (a group of one view has nothing to step to)
-    if (!open) { if (keys.length > 1) openGroup(group); return; }
+    // (user, 2026-12-22: "if I touch sprockets again it should go to the next page of sprockets"): a view with more pages steps to its next
+    // page first; on its last page the list opens
+    if (!open) {
+      const showingPage = pageOf(on);
+      const nextPage = keys.find((key) => key.dataset.view === on.dataset.view && pageOf(key) === showingPage + 1);
+      if (nextPage) { nextPage.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: toSecond })); return; }
+      if (keys.length > 1) openGroup(group);
+      return;
+    }
     keys[(keys.indexOf(on) + 1) % keys.length]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: toSecond }));
     // the list stays open: after the switch, which shuts the lists (the switch runs after the click's paint, #75)
     switchSoon('then', () => groups.forEach((other) => { other.classList.toggle('open', other === group); other.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', other === group ? 'true' : 'false'); }));
