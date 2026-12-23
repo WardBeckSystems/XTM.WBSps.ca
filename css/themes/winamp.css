@@ -47,7 +47,8 @@ body.theme-winamp .footer-view-btn, body.theme-winamp .footer-view-name { color:
 /* keypad caps (the timers' keys): their small labels stay legible on the skin's metal */
 body.theme-winamp :is([class*="key"], [class*="btn"]) :is(span, small, b, i, em) { color: #fff !important; text-shadow: 0 1px 0 #000 !important; opacity: 1 !important; }
 /* the log windows are playlist windows: black, green text */
-body.theme-winamp :is(.lg-log, .sc-pdf, .ims-logo) { background: var(--wa-lcd-bg) !important; color: var(--wa-lcd) !important; font-family: 'Courier New', ui-monospace, monospace; }
+body.theme-winamp :is(.lg-log, .sc-pdf, .ims-logo) { background: var(--wa-lcd-bg) !important; color: var(--wa-lcd) !important; }
+body.theme-winamp .lg-log { font-family: 'Courier New', ui-monospace, monospace; }
 body.theme-winamp .lg-log * { color: var(--wa-lcd) !important; }
 /* the timers' keycaps: dark metal keys with light legends (their own caps are light grey) */
 body.theme-winamp .udt-key { background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)) !important; border: 1px solid #000 !important; border-radius: 0 !important; }

@@ -699,6 +699,8 @@ function fitSideKeys(): void {
   if (signature === sideKeysSignature) return;
   sideKeysSignature = signature;
   keys.forEach(({ name }) => { name.style.fontSize = ''; name.style.letterSpacing = ''; });
+  // the keys or their names changed, so the rows are measured again, also at the same panel heights (XTM#178)
+  sideRowsSignature = '';
   fitSideRows();
   const tight = keys.filter(({ key }) => key.offsetWidth && key.scrollWidth > key.clientWidth);
   tight.forEach(({ name }) => { name.style.letterSpacing = '0'; });
@@ -2015,6 +2017,9 @@ export function initialiseLowerUnitSwitcher(): void {
     return panel;
   };
   makeSide('a', 0); makeSide('b', 0); makeSide('l', 0); requestAnimationFrame(fitSideKeys); document.fonts?.ready.then(() => { sideKeysSignature = ''; fitSideKeys(); }).catch(() => {});
+    // the same when the main stylesheet is in (index.html xtmCssSplit): the rows' heights measured before it kept a side
+    // menu that runs over from closing its rows until something else changed (XTM#178)
+    (window as { xtmCssReady?: Promise<void> }).xtmCssReady?.then(() => { sideKeysSignature = ''; requestAnimationFrame(fitSideKeys); });
   /** APK.audio's grid: per monitor a rack column and its side panels, each column from that monitor's left edge */
   function apkGrid(starts: number[], three = false, meters = false, pod = false): void {
     const stack = document.querySelector<HTMLElement>('.meter-stack');
