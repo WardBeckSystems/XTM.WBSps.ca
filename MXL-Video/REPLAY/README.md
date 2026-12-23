@@ -26,4 +26,8 @@ X753 is kept free for this bucket.
 
 ## Tests
 
-`cargo test -p wbs-x-replay` (mock HTTP far end; 10 tests).
+`cargo test -p wbs-x-replay` (mock HTTP far end; 10 tests). Against a running mxl-replay 1.9.1:
+`WBS_REAL_REPLAY_URL=http://… cargo test -p wbs-x-replay real -- --ignored`.
+
+A REC key takes effect when mxl-replay next starts (the RESTART lamp says so). DISK LEFT is worked out from the free
+bytes and the write rate of the far end's `/metrics`.
