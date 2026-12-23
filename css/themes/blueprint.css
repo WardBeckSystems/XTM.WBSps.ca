@@ -5,8 +5,8 @@
 body.theme-blueprint { --bp-blue: #0f4c9c; --bp-line: #fff; --bp-dim: #a9c4ea;
   background-color: #0f4c9c !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cpath d='M100 0H0V100' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='1'/%3E%3C/svg%3E") !important; background-size: 100px 100px !important; color: #fff; font-family: 'Courier New', ui-monospace, monospace; }
 body.theme-blueprint *:not(svg, svg *, canvas, option), body.theme-blueprint *::before, body.theme-blueprint *::after { background-image: none !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
-body.theme-blueprint :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #0f4c9c !important; border: 1px solid #fff !important; border-radius: 0 !important; color: #fff !important; }
-body.theme-blueprint .wbs-mod-grp { border: 1px dashed #a9c4ea !important; }
+body.theme-blueprint :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #0f4c9c !important; border-color: #fff !important; outline: 1px solid #fff !important; outline-offset: -1px !important; border-radius: 0 !important; color: #fff !important; }
+body.theme-blueprint .wbs-mod-grp { border-color: #a9c4ea !important; outline: 1px dashed #a9c4ea !important; outline-offset: -1px !important; }
 body.theme-blueprint :is(.wbs-key, .ctrl-btn).active, body.theme-blueprint .wbs-key[aria-pressed="true"] { background-color: #fff !important; color: #0f4c9c !important; }
 body.theme-blueprint .wbs-screw { background: transparent !important; border: 1px solid #fff !important; border-radius: 50%; }
 body.theme-blueprint :is(h1, h2, h3, h4, label, span, b, i, small, button, p, a, td, th) { color: #fff; letter-spacing: 0.04em; }
@@ -20,3 +20,6 @@ body.theme-blueprint svg stop { stop-color: #0f4c9c !important; }
 body.theme-blueprint :is(canvas, img) { filter: grayscale(1) contrast(3) !important; mix-blend-mode: screen; }
 /* a dot matrix: only the lit dots are drawn */
 body.theme-blueprint .dm-dots:not(.dm-lit) { display: none !important; }
+/* the footer keys and the skip link keep the lettering of the other looks: a look changes colours, never where a key is (#150, #178) */
+body.theme-blueprint :is(.footer-view-menu, .footer-view-menu *, .skip-link) { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important; letter-spacing: inherit; }
+body.theme-blueprint .footer-view-menu .fv-group-btn { letter-spacing: 0.2px !important; }

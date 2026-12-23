@@ -7,8 +7,8 @@ body.theme-wireframe { --wf-line: #fff; --wf-ink: #fff; --wf-dim: #808080; backg
 html:has(> body.theme-wireframe) { background: #000 !important; }
 /* every fill is the black of the page, every gradient and shadow gone */
 body.theme-wireframe *:not(svg, svg *, canvas, option), body.theme-wireframe *::before, body.theme-wireframe *::after { background-image: none !important; background-color: transparent !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
-body.theme-wireframe :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #000 !important; border: 1px solid #fff !important; border-radius: 0 !important; color: #fff !important; }
-body.theme-wireframe .wbs-mod-grp { border-style: dashed !important; border-color: #808080 !important; }
+body.theme-wireframe :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #000 !important; border-color: #fff !important; outline: 1px solid #fff !important; outline-offset: -1px !important; border-radius: 0 !important; color: #fff !important; }
+body.theme-wireframe .wbs-mod-grp { outline-style: dashed !important; border-color: #808080 !important; outline-color: #808080 !important; }
 body.theme-wireframe :is(.wbs-key, .ctrl-btn).active, body.theme-wireframe .wbs-key[aria-pressed="true"] { background-color: #fff !important; color: #000 !important; }
 body.theme-wireframe .wbs-screw { background: transparent !important; border: 1px solid #fff !important; border-radius: 50%; }
 body.theme-wireframe :is(h1, h2, h3, h4, label, span, b, i, small, button, p, a, td, th, text) { color: #fff; }
