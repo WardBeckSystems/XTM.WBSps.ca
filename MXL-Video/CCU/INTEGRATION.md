@@ -56,16 +56,15 @@ The CCU bucket (XTM#194) was built without touching shared files. These are the 
    (Checked meanwhile with a scratch tsconfig that extends the XTM's and includes `src/**/*.d.ts` and this folder:
    no errors.)
 
-4. `css/themes/*` — nothing needed. One wish: an Elma cap in blue (`#ir-cap-blue` in `KNOB_DEFS`,
-   `src/modules/insert-panel.ts`, and `'blue'` in `Cap`, `src/modules/insert-face.ts`), so that B GAIN and B BLACK wear a
-   blue cap beside the red and green ones. Until then they wear black.
+4. `css/themes/*` — nothing needed. The blue Elma cap (`'blue'` in `Cap`, `src/modules/insert-face.ts`, and in `CAPS`,
+   `src/modules/insert-panel.ts`) is in: B GAIN and B BLACK wear it beside the red and green ones.
 
 ## Not done here (needs a device or a decision)
 
 - **GAMMA and BARS are held in the Tap.** The mxl-color-corrector 1.x has no gamma and no bars, and VISCA has no
   command common to most cameras for either (Sony BRC: gamma select only; bars are per maker). Add per-maker VISCA in
   `apps/x-ccu/src/visca.rs` + a row in `route.rs` once a camera is on the bench.
-- **VISCA replies are not read** (UDP, no ACK wait): a wrong address shows only as a camera that does not change.
+- **VISCA answers are read** (400 ms each): a refusal (`y0 6z ee`) or no answer shows as the camera's fault.
   The PTZ crate (apps/x-ptz) has its own VISCA; the two could share a `utils/visca` crate later (no application may
   depend on another).
 - **STATEBASE**: the camera names and scenes are kept in the Tap's own `ccu.json` (beside the log). Moving the

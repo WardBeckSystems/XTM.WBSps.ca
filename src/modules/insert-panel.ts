@@ -263,6 +263,7 @@ const CAPS: Record<Cap, [string, string, string]> = {
   red: ['#ff664d', '#d93218', '#871908'],
   black: ['#4d525a', '#22252a', '#101215'],
   white: ['#ffffff', '#dce0e4', '#9da3a9'],
+  blue: ['#7fa6ff', '#2752c9', '#122a72'], // web only: the MXL look's cap and the CCU's (Camera Control Unit) blue channel
 };
 /**
  * The British-Ward-Beck knobs (css/themes/wbs-uk.css; user, 2026-12-13: the Neve/Marconi fluted knob "with the taper"
@@ -354,7 +355,6 @@ const KNOB_DEFINITIONS = `<svg class="ir-defs" width="0" height="0" aria-hidden=
   // The caps of the MXL theme (css/themes/mxl.css uses these; user, 2026-12-10: low ice blue as the VU, mid a darker
   // blue, then orange, the high end purple).
   + radialGradient('ir-cap-ice', ['#e6f6ff', '#8fd3ff', '#3f8fc4'], 0.52)
-  + radialGradient('ir-cap-blue', ['#7fa6ff', '#2752c9', '#122a72'], 0.52)
   + radialGradient('ir-cap-purple', ['#d6a6ff', '#8a3fd9', '#4a1785'], 0.52)
   + (Object.keys(CAPS) as Cap[]).map((capName) => radialGradient(`ir-cap-${capName}`, CAPS[capName], 0.52)).join('')
   // The barrel, cap rim and flutes of the two-flute knob (wbs-2flute-knob of the user, 2026-12-09).

@@ -44,10 +44,10 @@ const CONTROLS: Record<string, KnobControl> = {
   shutter_hz: { key: 'shutter_hz', label: 'SHUTTER', minimum: 50, maximum: 1000, step: 1, defaultValue: 50, cap: 'orange', format: (value) => `1/${Math.round(value)}`, what: 'SHUTTER, 1/50 … 1/1000 s' },
   r_gain: { key: 'r_gain', label: 'R', minimum: -100, maximum: 100, step: 0.5, defaultValue: 0, cap: 'red', wings: true, format: signed, what: 'R GAIN (white balance), ±100 %' },
   g_gain: { key: 'g_gain', label: 'G', minimum: -100, maximum: 100, step: 0.5, defaultValue: 0, cap: 'green', wings: true, format: signed, what: 'G GAIN (white balance), ±100 %' },
-  b_gain: { key: 'b_gain', label: 'B', minimum: -100, maximum: 100, step: 0.5, defaultValue: 0, cap: 'black', wings: true, format: signed, what: 'B GAIN (white balance), ±100 %' },
+  b_gain: { key: 'b_gain', label: 'B', minimum: -100, maximum: 100, step: 0.5, defaultValue: 0, cap: 'blue', wings: true, format: signed, what: 'B GAIN (white balance), ±100 %' },
   r_black: { key: 'r_black', label: 'R', minimum: -100, maximum: 100, step: 0.5, defaultValue: 0, cap: 'red', format: signed, what: 'R BLACK, ±100 %' },
   g_black: { key: 'g_black', label: 'G', minimum: -100, maximum: 100, step: 0.5, defaultValue: 0, cap: 'green', format: signed, what: 'G BLACK, ±100 %' },
-  b_black: { key: 'b_black', label: 'B', minimum: -100, maximum: 100, step: 0.5, defaultValue: 0, cap: 'black', format: signed, what: 'B BLACK, ±100 %' },
+  b_black: { key: 'b_black', label: 'B', minimum: -100, maximum: 100, step: 0.5, defaultValue: 0, cap: 'blue', format: signed, what: 'B BLACK, ±100 %' },
   saturation: { key: 'saturation', label: 'SAT', minimum: 0, maximum: 200, step: 1, defaultValue: 100, cap: 'white', wings: true, format: (value) => `${Math.round(value)}%`, what: 'SATURATION, 0 … 200 %' },
 };
 /** What each path is called in a tooltip. */

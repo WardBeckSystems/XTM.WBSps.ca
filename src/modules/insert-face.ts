@@ -20,7 +20,7 @@ export type Setting = number | boolean | string;
  * MF / LMF yellow, HMF amber, HF red, Q and the cut switches black, DRIVE / SENS white.
  */
 // orange = time (user, 2026-12-13: "Orange should be all the things time related in the newest modules")
-export type Cap = 'green' | 'yellow' | 'amber' | 'orange' | 'red' | 'black' | 'white';
+export type Cap = 'green' | 'yellow' | 'amber' | 'orange' | 'red' | 'black' | 'white' | 'blue';
 /** The look of a knob. `cap`: the colour of the cap (default black). `ticks`: the number of ticks on the scale, as on the face of the plugin (default 11; 0 = none). */
 export interface KnobLook { cap?: Cap; ticks?: number }
 /** A knob over a number setting. `reverse`: the scale goes from high to low, clockwise (ATTENUATION on the M467, SLOPE on the M466). */
