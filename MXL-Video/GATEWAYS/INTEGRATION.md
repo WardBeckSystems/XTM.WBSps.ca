@@ -45,10 +45,12 @@ Each function is one install choice. The installer writes a Compose service only
 
 | Module | Image (pinned) | Ports the Tap expects | Needs |
 |---|---|---|---|
-| X760 ST 2110 IN/OUT | `ghcr.io/leeo86/mxl-st2110-gateway:1.1.4` | `NMOS_PORT=8140`: web, REST and the MXL NMOS node. 8141: the ST 2110 node, where SDPs are staged | Lab profile only: Intel E810/E830 NIC with DPDK (`vfio-pci`), `intel_iommu=on iommu=pt`, hugepages, `/dev/vfio`, `/dev/hugepages`, `network_mode: host`, `cap_add [IPC_LOCK, SYS_NICE]`, memlock unlimited, PTP-disciplined CLOCK_TAI, config at `/config/gateway.json` |
+| X760 ST 2110 IN/OUT | `ghcr.io/leeo86/mxl-st2110-gateway:1.1.4` | `NMOS_PORT=8220`: web, REST and the MXL NMOS node. 8221: the ST 2110 node, where SDPs are staged | Lab profile only: Intel E810/E830 NIC with DPDK (`vfio-pci`), `intel_iommu=on iommu=pt`, hugepages, `/dev/vfio`, `/dev/hugepages`, `network_mode: host`, `cap_add [IPC_LOCK, SYS_NICE]`, memlock unlimited, PTP-disciplined CLOCK_TAI, config at `/config/gateway.json` |
 | X761 SRT IN/OUT | `ghcr.io/leeo86/mxl-srt-gateway:1.5.6` | `WEB_PORT=8120`, SRT 9000-9099 (`SRT_PORT_RANGE`) | `network_mode: host`, `/etc/mxl-srt-gateway:/config`. The image is GPL-2.0+ because it bundles x264/x265: ship it as published. NVIDIA GPU is optional (`DECODER`/`ENCODER`) |
-| X762 SDI IN/OUT | `ghcr.io/leeo86/mxl-decklink:1.0.8` | `WEB_PORT=8150`, `NMOS_PORT=3212` | A Blackmagic DeckLink card with Desktop Video installed on the host, `/dev/blackmagic`, `libDeckLinkAPI.so` mounted read-only (`DECKLINK_LIB_MODE=hostmount`), `MXL_DECKLINK_CARD_INDEX`, `MXL_DOMAIN_PATH` |
+| X762 SDI IN/OUT | `ghcr.io/leeo86/mxl-decklink:1.0.8` | `WEB_PORT=8230`, `NMOS_PORT=3212` | A Blackmagic DeckLink card with Desktop Video installed on the host, `/dev/blackmagic`, `libDeckLinkAPI.so` mounted read-only (`DECKLINK_LIB_MODE=hostmount`), `MXL_DECKLINK_CARD_INDEX`, `MXL_DOMAIN_PATH` |
 | X763 INTERCOM BRIDGE | `ghcr.io/leeo86/mxl-talktome-bridge:1.1.0` | `WEB_PORT=8210`, TSL 8930/udp and 8931/tcp | A TalkToMe server (`TALKTOME_URL`), its companion API key in `/run/secrets/talktome-api-key`, `TSL_ENABLE=true` for TALLY OUT, `network_mode: host` |
+
+The Tap's default ports for X760 (8220, 8221) and X762 (8230) are its own, so that one host can also run the colour corrector (8140) and the replay server (8150).
 
 Compose sketch: the installer fills in the values; this sketch was not run here.
 
@@ -62,7 +64,7 @@ services:
     ulimits: { memlock: -1 }
     devices: [/dev/vfio]
     volumes: [/dev/hugepages:/dev/hugepages, /Volumes/mxl:/Volumes/mxl, ./st2110:/config]
-    environment: { NMOS_PORT: "8140", NMOS_SEED: wbs-st2110, MXL_DOMAIN_SCAN_PATH: /Volumes/mxl, MXL_OUTPUT_DOMAIN_DIR: /Volumes/mxl/st2110gw }
+    environment: { NMOS_PORT: "8220", NMOS_SEED: wbs-st2110, MXL_DOMAIN_SCAN_PATH: /Volumes/mxl, MXL_OUTPUT_DOMAIN_DIR: /Volumes/mxl/st2110gw }
   mxl-srt-gateway:
     image: ghcr.io/leeo86/mxl-srt-gateway:1.5.6
     network_mode: host
@@ -75,7 +77,7 @@ services:
     group_add: [video]
     devices: [/dev/blackmagic:/dev/blackmagic]
     volumes: [/Volumes/mxl:/Volumes/mxl, /usr/lib/x86_64-linux-gnu/libDeckLinkAPI.so:/usr/lib/libDeckLinkAPI.so:ro, ./decklink:/config]
-    environment: { WEB_PORT: "8150", NMOS_PORT: "3212", DECKLINK_LIB_MODE: hostmount, MXL_DECKLINK_CARD_INDEX: "0", MXL_DOMAIN_PATH: /Volumes/mxl/decklink, MXL_CONFIG_FILE: /config/mxl-decklink.json }
+    environment: { WEB_PORT: "8230", NMOS_PORT: "3212", DECKLINK_LIB_MODE: hostmount, MXL_DECKLINK_CARD_INDEX: "0", MXL_DOMAIN_PATH: /Volumes/mxl/decklink, MXL_CONFIG_FILE: /config/mxl-decklink.json }
   mxl-talktome-bridge:
     image: ghcr.io/leeo86/mxl-talktome-bridge:1.1.0
     network_mode: host
