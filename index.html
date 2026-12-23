@@ -1829,6 +1829,20 @@
       e.preventDefault();
       location.reload();
     });
+    // The same for a plain import() whose file the deploy replaced (user, 2026-12-22: a pop-out left open across a deploy showed dark
+    // empty modules; the page said NEW VERSION but the faces never drew): reload once instead of leaving blank modules.
+    window.xtmReloadForStaleImport = function (reason) {
+      var text = String((reason && (reason.message || reason)) || '');
+      if (!/dynamically imported module|Importing a module script failed|error loading dynamically imported/i.test(text)) return false;
+      try {
+        var last = +(sessionStorage.getItem('xtm.reloadedForBuild') || 0);
+        if (Date.now() - last < 60000) return false;
+        sessionStorage.setItem('xtm.reloadedForBuild', String(Date.now()));
+      } catch (x) {}
+      location.reload();
+      return true;
+    };
+    window.addEventListener('unhandledrejection', function (e) { window.xtmReloadForStaleImport(e.reason); });
   </script>
   <script type="module">
     import { installLocalNetworkFetch } from '/src/core/local-network.ts';

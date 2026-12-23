@@ -87,6 +87,8 @@ export function mountNow(el: Element | null): void {
     out.then(() => { quiet(); end(); }, (e) => {
       quiet();
       console.error(`XTM: the view of #${el.id} did not load`, e);
+      // the deploy replaced its file under a page left open: load the new build once (index.html xtmReloadForStaleImport)
+      if ((window as unknown as { xtmReloadForStaleImport?: (reason: unknown) => boolean }).xtmReloadForStaleImport?.(e)) return;
       // A build that failed after it made modules: they stay, and a second build would make them twice.
       if (el.querySelector('.wbs-mod')) end();
       else sayFailed(el as HTMLElement, run);
