@@ -6,7 +6,8 @@
  *                another file and no address of another origin to load
  *   racks        the page, run in jsdom as the Tap serves it (http://127.0.0.1:8467/tap), builds the TAP rack
  *                (TX-8, ABS-16, ARP, sound server, Profile) and the CBC (Canadian Broadcasting Corporation) rack (5 checks, 4 applications)
- *   own origin   every request of the page goes to its own origin (a stub Tap); no POST without a click
+ *   own origin   every request of the page goes to its own origin (a stub Tap), but for one plain read of the latest Tap
+ *                release from GitHub (src/core/tap-version.ts); no POST without a click
  *   checks       the check rules: OK, QUIET and FAULT from the Tap's answers
  *
  * Why: the issue's acceptance ("dist-tap/tap.html under ~1.5 MB, no external requests") must stay true when a face
@@ -45,6 +46,8 @@ test('single file: tap.html alone, under 1.5 MB, nothing to load from another fi
 /** The stub Tap: every request of the page, and the answers. */
 const calls = [];
 const TAP = 'http://127.0.0.1:8467';
+/** The one request to another origin: the latest Tap release (user, 2026-12-23: "any version backwards is dead"). */
+const LATEST_RELEASE = 'https://api.github.com/repos/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 const answers = {
   '/api/status': { selected_source: 'tab', sources: [1, 2, 3] },
   '/api/aoip/multicast': { sap: { listening: true, sessions: [{ session_name: 'Desk 1', multicast_ip: '239.1.1.1', port: 5004 }] }, ptp: { listening: true, clocks: [], grandmasters: [] }, sip: { listening: false, error: 'bind refused' } },
@@ -93,7 +96,8 @@ test('racks: the page builds both racks; every request goes to its own origin, a
   const cards = JSON.parse(readFileSync(join(ROOT, 'module.json'), 'utf8')).modules.filter((card) => card.view === 'tap').map((card) => ({ ...card, repo: 'XTM' }));
   assert.deepEqual(faceFaults(cards, faces, []), [], 'a face without a card, or a guide with a word that is not on the face');
   assert.ok(calls.length > 5, `the faces read the Tap (${calls.length} requests)`);
-  assert.deepEqual([...new Set(calls.map((call) => call[1]))], [TAP], 'a request to another origin');
+  const elsewhere = calls.filter((call) => call[1] !== TAP && call[1] + call[2] !== LATEST_RELEASE);
+  assert.deepEqual(elsewhere, [], 'a request to another origin');
   assert.deepEqual(calls.filter((call) => call[0] !== 'GET'), [], 'a POST without a click');
   // The checks drew from the stub: SAP (Session Announcement Protocol) heard one session (OK), PTP (Precision Time Protocol) heard no clock (QUIET), SIP is a fault (dot alarm).
   const lamp = (checkName, lampKey) => domWindow.document.querySelector(`[data-chk="${checkName}"] [data-tap-lamp="${lampKey}"]`).classList.contains('on');
