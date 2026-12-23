@@ -63,8 +63,21 @@ export async function setEnabled(on: boolean): Promise<void> {
   await refresh();
 }
 
+/** One flow the meter list can name (GET /api/meter-sacn/flows). */
+export interface SacnFlow { flow: string; label: string; channels: number }
+
+/** Reads every born audio flow of the Tap; null: no Tap, or a Tap with no list to pick from. */
+export async function readFlows(): Promise<SacnFlow[] | null> {
+  try {
+    const response = await fetch(`${tapBase()}/api/meter-sacn/flows`, { cache: 'no-store' });
+    return response.ok ? ((await response.json()) as { flows: SacnFlow[] }).flows : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Sets other settings (POST /api/meter-sacn); the plugin checks the body whole. */
-export async function setSettings(body: Partial<Pick<SacnState, 'universe' | 'address' | 'mode' | 'scale' | 'law' | 'colours' | 'unlit' | 'level' | 'priority' | 'dest'>>): Promise<void> {
+export async function setSettings(body: Partial<Pick<SacnState, 'universe' | 'address' | 'mode' | 'scale' | 'law' | 'colours' | 'unlit' | 'level' | 'priority' | 'dest' | 'meters'>>): Promise<void> {
   try {
     await fetch(`${tapBase()}/api/meter-sacn`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch { /* no Tap */ }

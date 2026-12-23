@@ -18,6 +18,9 @@ Not a module: a key and its settings where the meters are set.
 
 The key writes the Tap parameter `meter-sacn/enabled` through `POST /api/params`; the rings `POST /api/meter-sacn`.
 One poll (1 s) is shared by every mount on screen (`web/sacn-api.ts`). Default **off**.
+The settings also hold the **meter list**: the **METER** ring steps through every born audio flow of the Tap
+(`GET /api/meter-sacn/flows`), **PICK** puts it in `meters` or takes it out, **ALL** empties the list (every meter).
+A bar keeps its DMX address when flows come and go; a new list starts the addresses afresh.
 
 ## The map (default STD × RGB)
 

@@ -32,3 +32,10 @@
 .msacn-pcb .msacn-key { flex-direction: column; align-items: center; gap: 6px; }
 .msacn-pcb .msacn-btn { width: 72px; height: 72px; }
 .msacn-pcb .msacn-btn > span, .msacn-pcb .msacn-rate { display: none; }
+
+/* the meter list: the METER ring with PICK and ALL under it */
+.msacn-meters { display: flex; flex-direction: column; gap: 4px; }
+.msacn-meters[hidden] { display: none; }
+/* the Tap page's module is two wide: the rings stand in three columns (in one they ran out under the bottom screw) */
+.msacn-mod .msacn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; column-gap: 8px; }
+.msacn-mod .msacn-label, .msacn-mod .msacn-key { grid-column: 1 / -1; }

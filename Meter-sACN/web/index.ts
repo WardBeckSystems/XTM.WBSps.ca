@@ -21,10 +21,10 @@
  * Without the Tap the key is dark and disabled, and the readout says NO TAP.
  */
 import './meter-sacn.css';
-import { dotNameSvg, setDotAlarm, clearDotAlarm } from '../../src/views/xtm/lib/dot-name';
+import { dotNameSvg, setDotAlarm, clearDotAlarm, fitDots } from '../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
-import { watch, setEnabled, setSettings, sacnState, universesText, type SacnState } from './sacn-api';
+import { watch, setEnabled, setSettings, readFlows, sacnState, universesText, type SacnFlow, type SacnState } from './sacn-api';
 
 export { watch as watchSacn, type SacnState } from './sacn-api';
 
@@ -97,6 +97,66 @@ const optionsOf = (setting: string, state: SacnState | null): readonly StepOpt[]
 /** Gives the ring value of a setting now. */
 const valueOf = (setting: string, state: SacnState): string => (setting === 'dest' ? (state.dest ? 'unicast' : '') : String((state as unknown as Record<string, unknown>)[setting] ?? ''));
 
+/** How often the flows the meter list can name are read while a settings group is on screen. */
+const FLOWS_MILLISECONDS = 5000;
+
+/** The meter list: the METER ring (every born flow, and listed flows that are away), PICK and ALL. */
+const meterListHtml = (): string => `<div class="msacn-meters" hidden>`
+  + stepHtml('METER', 'meter', 'SACN METER LIST')
+  + `<div class="wbs-keys" style="--wbs-keys:2">`
+  + `<button type="button" class="wbs-key" data-sacn-pick aria-pressed="false" title="PICK: this meter is in the list that is sent (a new list starts its addresses afresh)">PICK</button>`
+  + `<button type="button" class="wbs-key" data-sacn-all aria-pressed="false" title="ALL: every meter is sent (no list)">ALL</button>`
+  + `</div></div>`;
+
+/** Binds the meter list inside `root`: the ring's place is the face's own, the list is the Tap's `meters`. Gives the unsubscribe. */
+function bindMeterList(root: HTMLElement): () => void {
+  const group = root.querySelector<HTMLElement>('.msacn-meters')!;
+  const step = group.querySelector<HTMLElement>('.dm-step')!;
+  const pickKey = group.querySelector<HTMLButtonElement>('[data-sacn-pick]')!;
+  const allKey = group.querySelector<HTMLButtonElement>('[data-sacn-all]')!;
+  let flows: SacnFlow[] | null = null;
+  let shown = '';
+  /** The flows of the ring: the born ones, then the listed ones that are not born now (so they can be taken out). */
+  const ringFlows = (state: SacnState | null): SacnFlow[] => {
+    const born = flows ?? [];
+    const away = (state?.meters ?? []).filter((listed) => !born.some((flow) => flow.flow === listed));
+    return [...born, ...away.map((flow) => ({ flow, label: flow, channels: 0 }))];
+  };
+  const options = (state: SacnState | null): StepOpt[] => ringFlows(state).map((flow) => [flow.flow, flow.label, flow.channels ? `${flow.label}: ${flow.channels} bar(s)` : `${flow.label}: not there now`,
+    [fitDots(flow.label.toUpperCase(), 8), state?.meters.includes(flow.flow) ? 'PICKED' : flow.channels ? `${flow.channels} BAR${flow.channels > 1 ? 'S' : ''}` : 'AWAY']] as const);
+  const paint = (state: SacnState | null): void => {
+    const ring = options(state);
+    group.hidden = !state || !flows;
+    if (group.hidden || !state) return;
+    if (!ring.some(([flow]) => flow === shown)) shown = ring[0]?.[0] ?? '';
+    paintStep(step, ring.length ? ring : [['', 'NO METERS', 'no audio flow is born now', ['NO', 'METERS']]], shown, (pick) => ({ 'sacn-val': pick }), !!state.enabled);
+    const picked = state.meters.includes(shown);
+    const listKeys: [HTMLButtonElement, boolean][] = [[pickKey, picked], [allKey, state.meters.length === 0]];
+    for (const [button, lit] of listKeys) {
+      button.classList.toggle('active', lit);
+      button.setAttribute('aria-pressed', String(lit));
+    }
+    pickKey.disabled = !shown;
+  };
+  group.addEventListener('click', (clickEvent) => {
+    // the METER ring is not a setting: its clicks stay here
+    clickEvent.stopPropagation();
+    const state = sacnState();
+    if (!state) return;
+    if (stepScreenClick(clickEvent, () => options(state), (_step, pick) => ({ 'sacn-val': pick }))) return;
+    const target = (clickEvent.target as Element).closest<HTMLButtonElement>('button');
+    if (!target || target.disabled) return;
+    if (target === allKey) void setSettings({ meters: [] });
+    else if (target === pickKey) void setSettings({ meters: state.meters.includes(shown) ? state.meters.filter((flow) => flow !== shown) : [...state.meters, shown] });
+    else if (target.dataset.sacnVal !== undefined) { shown = target.dataset.sacnVal; paint(state); }
+  });
+  const read = (): void => { void readFlows().then((answer) => { flows = answer; paint(sacnState()); }); };
+  read();
+  const timer = window.setInterval(() => { if (group.isConnected) read(); }, FLOWS_MILLISECONDS);
+  const off = watch(paint);
+  return () => { clearInterval(timer); off(); };
+}
+
 /** Asks for the unicast address on the dot keyboard, then sets it. */
 function askAddress(state: SacnState | null): void {
   openDotKeyboard({
@@ -111,9 +171,11 @@ export function mountSacnSettings(host: HTMLElement): () => void {
     + `<span class="msacn-label" title="the universes in use"></span>`
     + sacnKeyHtml()
     + Object.keys(TITLES).map((setting) => stepHtml(TITLES[setting]!, setting, `SACN ${TITLES[setting]}`)).join('')
+    + meterListHtml()
     + `</div>`;
   const root = host.querySelector<HTMLElement>('.msacn')!;
   const offKey = bindSacnKey(root);
+  const offMeters = bindMeterList(root);
   root.addEventListener('click', (clickEvent) => {
     const state = sacnState();
     if (stepScreenClick(clickEvent, (step) => optionsOf(step.dataset.step ?? '', state), (_step, pick) => ({ 'sacn-val': pick }))) return;
@@ -132,14 +194,14 @@ export function mountSacnSettings(host: HTMLElement): () => void {
     const universes = universesText(state) || (state ? 'NO BARS' : '');
     if (label.dataset.dm !== universes) { label.dataset.dm = universes; label.innerHTML = dotNameSvg(universes.slice(0, 8), 8, 'yellow'); label.title = state ? `${state.map.bars.length} bars of ${state.map.fixtures_per_bar ?? 0} fixtures; ${state.map.unpatched.length} not patched` : ''; }
     root.classList.toggle('wbs-dim', !state?.enabled);
-    root.querySelectorAll<HTMLElement>('.dm-step').forEach((step) => {
+    root.querySelectorAll<HTMLElement>(':scope > .dm-step').forEach((step) => {
       const setting = step.dataset.step ?? '';
       paintStep(step, optionsOf(setting, state), state ? valueOf(setting, state) : '', (pick) => ({ 'sacn-val': pick }), !!state?.enabled);
       step.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((button) => { button.disabled = !state; });
       if (setting === 'dest' && state?.dest) step.querySelector('.dm-step-scr')?.setAttribute('title', `UNICAST ${escapeAttribute(state.dest)}: click to change`);
     });
   });
-  return () => { off(); offKey(); };
+  return () => { off(); offKey(); offMeters(); };
 }
 
 /**
@@ -148,7 +210,7 @@ export function mountSacnSettings(host: HTMLElement): () => void {
  * 2026-12-19: "the tap should talk about this", "there should be a button for sacn dmx output"). Gives the unsubscribe.
  */
 export function mountSacnTapFace(host: HTMLElement): () => void {
-  host.innerHTML = `<section class="wbs-mod msacn-mod" aria-label="METERS sACN" title="METERS AS sACN: every lamp of every meter a DMX fixture in its colour (ANSI E1.31, UDP 5568)">`
+  host.innerHTML = `<section class="wbs-mod msacn-mod" data-rack-units="2" style="--rack-units:2" aria-label="METERS sACN" title="METERS AS sACN: every lamp of every meter a DMX fixture in its colour (ANSI E1.31, UDP 5568)">`
     + `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>E1.31</span></div>`
     + `<div class="msacn-body"></div><div class="wbs-mod-does">METERS sACN</div></section>`;
   return mountSacnSettings(host.querySelector<HTMLElement>('.msacn-body')!);
