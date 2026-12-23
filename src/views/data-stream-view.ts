@@ -334,22 +334,63 @@ export class DataStreamView {
   private mountMixSources(host: HTMLElement): void {
     const section = document.createElement('div');
     section.className = 'ms-section';
-    section.innerHTML = '<div class="ms-head"><span>MIX SOURCES</span><button type="button" class="ms-tab ms-on" data-ms-master="A">M1 · A</button><button type="button" class="ms-tab" data-ms-master="B">M2 · B</button><button type="button" class="ms-tab" data-ms-follow title="SPROCKETS records the masters and everything that sums into them (a sidecar per file lists their SDP, place and time, and the ANC data)">TO SPROCKETS</button></div><div class="ms-list"></div>';
+    section.innerHTML = '<div class="ms-head"><span>MIX SOURCES</span><button type="button" class="ms-tab" data-ms-follow title="SPROCKETS records the masters and everything that sums into them (a sidecar per file lists their SDP, place and time, and the ANC data)">TO SPROCKETS</button></div><div class="ms-tabs"></div><div class="ms-list"></div>';
     host.querySelector('.wbs-mod-does')!.before(section);
-    let master: 'A' | 'B' = 'A', sources: MixSourceMap = { A: [], B: [] };
-    const list = section.querySelector<HTMLElement>('.ms-list')!;
-    const draw = () => { list.innerHTML = mixSourcesHtml(sources[master], master); };
+    let master = 'M1', sources: MixSourceMap = {};
+    const tabs = section.querySelector<HTMLElement>('.ms-tabs')!, list = section.querySelector<HTMLElement>('.ms-list')!;
+    // the whole mix in the eye: each source a dot at its pan, big with its level, later on a ring with its delay (a click picks it)
+    const container = this.eyeCanvas?.parentElement ?? null;
+    const overlay = document.createElement('canvas');
+    overlay.className = 'ms-constellation';
+    container?.append(overlay);
+    const places = new Map<string, { x: number; y: number; flow: string }>();
+    const colours = ['#7dd3fc', '#fca5a5', '#86efac', '#fde68a', '#c4b5fd', '#fdba74'];
+    const paint = () => {
+      const size = Math.max(64, Math.round(container?.clientWidth ?? 256));
+      if (overlay.width !== size) { overlay.width = size; overlay.height = size; }
+      const context = overlay.getContext('2d')!;
+      context.clearRect(0, 0, size, size);
+      places.clear();
+      const list_ = sources[master] ?? [];
+      const centre = size / 2, owners = [...new Set(list_.map((source) => source.owner))];
+      list_.forEach((source, index) => {
+        // pan across, -1 ... +1 as an angle of up to 80 degrees from straight up; the radius is the delay (the later, the farther out) or, with none, spread by number
+        const angle = ((source.pan ?? ((index / Math.max(1, list_.length - 1)) * 2 - 1)) * 80 * Math.PI) / 180;
+        const radius = (0.35 + Math.min(0.55, (source.delaySamples ?? 0) / 48_000 / 0.3 + (source.delaySamples == null ? 0.08 * (index % 5) : 0))) * centre;
+        const x = centre + Math.sin(angle) * radius, y = centre - Math.cos(angle) * radius;
+        places.set(source.flow, { x, y, flow: source.flow });
+        const grown = 3 + Math.max(0, (source.levelDecibels + 60) / 12);
+        context.fillStyle = colours[owners.indexOf(source.owner) % colours.length]!;
+        context.globalAlpha = 0.85;
+        context.beginPath(); context.arc(x, y, grown, 0, Math.PI * 2); context.fill();
+        context.globalAlpha = 1;
+        context.fillStyle = 'rgba(255,255,255,0.9)';
+        context.font = `${Math.max(9, size / 40)}px ui-monospace, monospace`;
+        context.fillText(source.label.slice(0, 12), x + grown + 2, y + 3);
+      });
+    };
+    const drawTabs = () => {
+      tabs.innerHTML = Object.keys(sources).map((name) => `<button type="button" class="ms-tab${name === master ? ' ms-on' : ''}" data-ms-master="${name.replace(/"/g, '')}">${name} · ${sources[name]!.length}</button>`).join('');
+    };
+    const draw = () => { drawTabs(); list.innerHTML = mixSourcesHtml(sources[master] ?? [], master); paint(); };
+    container?.addEventListener('click', (clickEvent) => {
+      const rect = overlay.getBoundingClientRect(), scale = overlay.width / rect.width;
+      const x = (clickEvent.clientX - rect.left) * scale, y = (clickEvent.clientY - rect.top) * scale;
+      let nearest: { flow: string; distance: number } | null = null;
+      for (const place of places.values()) { const distance = Math.hypot(place.x - x, place.y - y); if (distance < 18 && (!nearest || distance < nearest.distance)) nearest = { flow: place.flow, distance }; }
+      if (nearest) this.setFlow(nearest.flow);
+    });
     section.addEventListener('click', (clickEvent) => {
       const clicked = clickEvent.target as HTMLElement;
       const tab = clicked.closest<HTMLElement>('[data-ms-master]');
-      if (tab) { master = tab.dataset.msMaster as 'A' | 'B'; section.querySelectorAll('.ms-tab').forEach((other) => other.classList.toggle('ms-on', other === tab)); draw(); return; }
+      if (tab) { master = tab.dataset.msMaster!; draw(); return; }
       if (clicked.closest('[data-ms-follow]')) { void fetch(`${tapBase()}/api/sprockets`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ follow_mix: true }) }).catch(() => undefined); return; }
       const pick = clicked.closest<HTMLElement>('[data-ms-pick]');
       if (pick) { this.setFlow(pick.dataset.msPick!); return; }
       const jump = clicked.closest<HTMLElement>('[data-ms-jump]');
       if (jump) document.querySelector<HTMLElement>(`.footer-view-btn[data-view="${jump.dataset.msJump}"]`)?.click();
     });
-    const refresh = async () => { if (this.eyeCanvas && isShown(this.eyeCanvas) || isShown(section)) { sources = await readMixSources(); draw(); } };
+    const refresh = async () => { if (this.eyeCanvas && isShown(this.eyeCanvas) || isShown(section)) { sources = await readMixSources(); if (!(master in sources)) master = Object.keys(sources)[0] ?? 'M1'; draw(); } };
     void refresh();
     window.setInterval(() => { void refresh(); }, 1000);
   }

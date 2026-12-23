@@ -1503,3 +1503,9 @@ html body .rc-eye-canvas-container { background: rgba(255, 255, 255, 0.04) !impo
 .ms-meter i { display: block; height: 100%; background: #22c55e; }
 .ms-jump { font: 800 0.5rem/14px ui-monospace, monospace; color: var(--wbs-legend, #ea580c); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 3px; padding: 0 6px; cursor: pointer; white-space: nowrap; }
 .ms-none { margin: 4px 0; font: 700 0.52rem/12px ui-monospace, monospace; color: var(--wbs-ink, #e6eaee); opacity: 0.6; }
+.ms-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.ms-tabs .ms-tab { font: 800 0.5rem/12px ui-monospace, monospace; color: var(--wbs-legend, #ea580c); background: none; border: 1px solid currentColor; border-radius: 3px; padding: 1px 6px; cursor: pointer; opacity: 0.6; }
+.ms-tabs .ms-tab.ms-on { opacity: 1; background: rgba(255, 255, 255, 0.08); }
+/* every source of the picked master as a dot over the eye of the flux capacitor (CM-510) */
+.rc-eye-canvas-container { position: relative; }
+.ms-constellation { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

@@ -38,8 +38,8 @@ export interface MixSource {
   sdp?: string;
 }
 
-/** The sources of each master: 'A' and 'B' (the M457 masters; the M450 feeds them as M1 and M2). */
-export type MixSourceMap = Record<'A' | 'B', MixSource[]>;
+/** The sources of each master, by the master's name (M1, M2, PREMIX A, PREMIX B ...), in the Tap's order. */
+export type MixSourceMap = Record<string, MixSource[]>;
 
 interface PremixInput { flow?: string; label?: string; level_db?: number; a?: boolean; b?: boolean; dbfs?: number[] }
 interface PremixAnswer { mixers?: Record<string, { id?: string; inputs?: PremixInput[] }>; master?: Record<'a' | 'b', { source?: string; ext?: string; ext_label?: string; level_db?: number; dbfs?: number[] }> }
@@ -54,10 +54,11 @@ async function readManifest(): Promise<MixSourceMap | null> {
   try {
     const answer = await (await fetch(`${TAP}/api/mixmanifest`, { cache: 'no-store' })).json() as ManifestAnswer;
     if (!answer.masters?.length) return null;
-    const sources: MixSourceMap = { A: [], B: [] };
+    const sources: MixSourceMap = {};
     for (const master of answer.masters) {
-      const side = master.master === 'M1' ? 'A' : master.master === 'M2' ? 'B' : null;
-      if (side) for (const source of master.sources) sources[side].push({ flow: source.flow, label: source.label, view: source.view, owner: source.owner, levelDecibels: source.level_db, peakDecibels: -120, pan: source.pan, delaySamples: source.delay_samples, sdp: source.sdp });
+      const side = master.master;
+      sources[side] = [];
+      for (const source of master.sources) sources[side]!.push({ flow: source.flow, label: source.label, view: source.view, owner: source.owner, levelDecibels: source.level_db, peakDecibels: -120, pan: source.pan, delaySamples: source.delay_samples, sdp: source.sdp });
     }
     return sources;
   } catch { return null; }
@@ -67,20 +68,20 @@ async function readManifest(): Promise<MixSourceMap | null> {
 export async function readMixSources(): Promise<MixSourceMap> {
   const fromManifest = await readManifest();
   if (fromManifest) return fromManifest;
-  const sources: MixSourceMap = { A: [], B: [] };
+  const sources: MixSourceMap = { 'PREMIX A': [], 'PREMIX B': [] };
   try {
     const premix = await (await fetch(`${TAP}/api/premix`, { cache: 'no-store' })).json() as PremixAnswer;
     for (const [mixerId, mixer] of Object.entries(premix.mixers ?? {})) {
       for (const [inputIndex, input] of (mixer.inputs ?? []).entries()) {
         if (!input.flow) continue;
         const source: MixSource = { flow: input.flow, label: input.label || `${mixerId} INPUT ${inputIndex + 1}`, view: 'premix', owner: mixerId.split('.')[0]!, levelDecibels: input.level_db ?? 0, peakDecibels: peakOf(input.dbfs) };
-        if (input.a) sources.A.push(source);
-        if (input.b) sources.B.push(source);
+        if (input.a) sources['PREMIX A']!.push(source);
+        if (input.b) sources['PREMIX B']!.push(source);
       }
     }
     for (const side of ['a', 'b'] as const) {
       const master = premix.master?.[side];
-      if (master?.source === 'ext' && master.ext) sources[side === 'a' ? 'A' : 'B'].push({ flow: master.ext, label: master.ext_label || 'EXTERNAL', view: 'premix', owner: 'M457A', levelDecibels: master.level_db ?? 0, peakDecibels: peakOf(master.dbfs) });
+      if (master?.source === 'ext' && master.ext) sources[side === 'a' ? 'PREMIX A' : 'PREMIX B']!.push({ flow: master.ext, label: master.ext_label || 'EXTERNAL', view: 'premix', owner: 'M457A', levelDecibels: master.level_db ?? 0, peakDecibels: peakOf(master.dbfs) });
     }
   } catch { /* no Tap: no sources */ }
   try {
@@ -89,8 +90,8 @@ export async function readMixSources(): Promise<MixSourceMap> {
       const flow = radio.input === 'b' ? radio.flow_b : radio.flow_a;
       if (!flow) continue;
       const source: MixSource = { flow, label: `RADIO MIXER ${radioIndex + 1} INPUT ${(radio.input ?? 'a').toUpperCase()}`, view: 'radiomix', owner: `M450 · ${radioIndex + 1}`, levelDecibels: radio.level_db ?? 0, peakDecibels: -120 };
-      if (radio.m1) sources.A.push(source);
-      if (radio.m2) sources.B.push(source);
+      if (radio.m1) sources['PREMIX A']!.push(source);
+      if (radio.m2) sources['PREMIX B']!.push(source);
     }
   } catch { /* no radio mixers */ }
   return sources;
@@ -99,8 +100,8 @@ export async function readMixSources(): Promise<MixSourceMap> {
 const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** The list of the sources of one master, as HTML (HyperText Markup Language): a row each, its meter, a pick and a jump. */
-export function mixSourcesHtml(sources: MixSource[], master: 'A' | 'B'): string {
-  if (!sources.length) return `<p class="ms-none">NOTHING IS SUMMED INTO MASTER ${master}</p>`;
+export function mixSourcesHtml(sources: MixSource[], master: string): string {
+  if (!sources.length) return `<p class="ms-none">NOTHING IS SUMMED INTO ${master}</p>`;
   return sources.map((source) => {
     const fill = Math.max(0, Math.min(100, ((source.peakDecibels + 60) / 60) * 100));
     return `<div class="ms-row" data-ms-flow="${escapeText(source.flow)}"><button type="button" class="ms-pick" data-ms-pick="${escapeText(source.flow)}" title="${escapeText(`Show ${source.label} in the flux capacitor${source.pan == null ? '' : ` · pan ${source.pan > 0 ? 'R' : source.pan < 0 ? 'L' : 'C'}${Math.round(Math.abs(source.pan) * 100)}`}${source.delaySamples == null ? '' : ` · ${source.delaySamples} samples late`}${source.sdp ? `\n\n${source.sdp}` : ''}`)}">
