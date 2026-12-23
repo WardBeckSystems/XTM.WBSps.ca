@@ -294,7 +294,24 @@ export class DataStreamView {
     deck?.appendChild(new ComputerModule().el);
     // The visualizers of the Scanalyzer, live, after the eye (user, 2026-12-05: "this should be in the data tab").
     const eyeColumn = this.container?.querySelector('.rc-eye-col');
-    if (eyeColumn) mountVisualizers(eyeColumn);
+    if (eyeColumn) {
+      const visualizers = mountVisualizers(eyeColumn);
+      // The eye's dot-matrix readings move to a module of their own, CM-511, beside the 4D FACE BALL, so the eye can be
+      // larger (user, 2026-12-22: "all the things in the dot matrix should appear in the module beside the soccer ball",
+      // "then the audio flux capacitor should be there larger"). The readings keep their ids: hudDots() fills them there.
+      const readings = eyeColumn.querySelector('.rc-eye-hud-grid');
+      const faceBall = visualizers.find((visualizer) => visualizer.dataset.vizMod === '4d');
+      if (readings && faceBall) {
+        const readingsModule = document.createElement('div');
+        readingsModule.className = 'wbs-mod rc-readings-mod';
+        readingsModule.dataset.rackUnits = '3';
+        readingsModule.style.setProperty('--rack-units', '3');
+        readingsModule.setAttribute('aria-label', 'CM-511 Flux Capacitor Readings');
+        readingsModule.innerHTML = '<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-511</span></div><div class="wbs-mod-does">FLUX READINGS</div>';
+        readingsModule.querySelector('.wbs-mod-top')!.after(readings);
+        faceBall.after(readingsModule);
+      }
+    }
     const clockModule = model(moduleSection('CLOCK', ...boxes), 'M319');
     clockModule.classList.add('tm-clock-mod');
     clockModule.dataset.rackUnits = '2'; // two modules wide (user, 2026-12-13); css/components/timing.css
@@ -315,13 +332,13 @@ export class DataStreamView {
           <!-- LEFT PANE: Audio Flux Capacitor Visualizer & Phase Correlation Bar -->
           <!-- a module like the rest: CM-510, the theme's plate (user, 2026-12-09: "this needs a module # CM-510", "it also
                is a not aluminum colored") -->
-          <div class="rc-deck-col rc-eye-col wbs-mod" data-rack-units="3" style="--rack-units:3" aria-label="CM-510 Audio Flux Capacitor">
+          <div class="rc-deck-col rc-eye-col wbs-mod" data-rack-units="4" style="--rack-units:4" aria-label="CM-510 Audio Flux Capacitor">
             <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-510</span></div>
             <!-- INPUT 1-4 rings across the top, the big eye under them -->
             <!-- no INPUT 1-4 eyes here: the scope always shows what the meters show (user, 2026-12-01) -->
 
             <div class="rc-eye-canvas-container">
-              <canvas id="rcEyeCanvas" width="440" height="440" class="rc-eye-canvas"></canvas>
+              <canvas id="rcEyeCanvas" width="640" height="640" class="rc-eye-canvas"></canvas>
             </div>
 
             <!-- Telemetry HUD: the readings on dot-matrix screens, their names silk-screened on the plate (user,

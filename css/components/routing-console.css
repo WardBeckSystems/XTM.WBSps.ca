@@ -750,7 +750,7 @@
 
 .rc-eye-canvas {
   width: 100%;
-  max-width: 460px;
+  max-width: none; /* the eye fills its module (CM-510 is four modules wide; user, 2026-12-22: "the audio flux capacitor should be there larger") */
   height: auto;
   aspect-ratio: 1 / 1;
   display: block;
@@ -814,7 +814,7 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   width: 100%;
-  max-width: 440px;
+  max-width: none;
   margin: 0 auto;
 }
 

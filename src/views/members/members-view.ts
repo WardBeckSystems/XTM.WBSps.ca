@@ -24,6 +24,7 @@ import { openDotKeyboard } from '../xtm/lib/dot-keyboard';
 import { consoleName, listConsoles, openConsole, saveConsole, NAME_MAX, type ConsoleRow } from '../../config/consoles';
 import { isMember } from '../donate-cup';
 import { openMemberBuild } from './member-build';
+import { consoleSlug, publishedConsoleName } from './console-page';
 
 /** One module of the catalogue (public/module-cards.json). */
 interface Card { model: string; name: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
@@ -162,6 +163,8 @@ export class MembersView {
   /** Where the open catalogue puts its pick, or null. */
   private target: Target | null = null;
   private find = '';
+  /** True once a published console has folded all its monitors into this one window (fewer monitors here than it needs). */
+  private folded = false;
 
   constructor(private root: HTMLElement) {}
 
@@ -221,6 +224,11 @@ export class MembersView {
   private activeHtml(): string {
     const monitor = this.screens[SOLO];
     if (!monitor) return '<div class="mb-wait">NO SUCH MONITOR</div>';
+    return `<section class="mb-active" aria-label="${escapeText(`${monitor.name}: active`)}">${this.activeRows(monitor)}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
+  }
+
+  /** The two rows of a monitor with their live modules (an ACTIVE window, or one monitor of the folded window). */
+  private activeRows(monitor: Monitor): string {
     const skin = location.hash.slice(1).split('/')[1];
     const liveSource = (model: string) => {
       const card = this.cards.get(model);
@@ -230,7 +238,52 @@ export class MembersView {
       const url = model ? liveSource(model) : '';
       return url ? `<iframe class="mb-live" src="${escapeText(url)}" title="${escapeText(model!)}" loading="eager" allow="autoplay; microphone; fullscreen; clipboard-write"></iframe>` : '<div class="mb-aempty"></div>';
     }).join('')}</div>`).join('');
-    return `<section class="mb-active" aria-label="${escapeText(`${monitor.name}: active`)}">${rows}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
+    return rows;
+  }
+
+  /** The published console's front door: its name, how many monitors it needs, and the key that opens it. */
+  private launcherHtml(): string {
+    const needed = this.screens.length;
+    return `<section class="mb-launch" aria-label="${escapeText(publishedConsoleName())}"><div class="mb-launch-card"><b>${escapeText(publishedConsoleName())}</b>
+      <p>${needed} MONITOR${needed === 1 ? '' : 'S'} · ${this.screens.flatMap((monitor) => monitor.rows.flatMap((row) => row.slots)).filter(Boolean).length} MODULES</p>
+      <button type="button" class="wbs-key mb-activekey" data-launch title="Opens each monitor of this console full screen; with fewer monitors here, all of it in this window">OPEN ${escapeText(publishedConsoleName())}</button>
+      <p class="mb-status" role="status"></p></div></section>`;
+  }
+
+  /** Every monitor of the console in this one window, one under the other, each in its own shape. */
+  private foldedHtml(): string {
+    return `<section class="mb-fold" aria-label="${escapeText(`${publishedConsoleName()}: all monitors in one window`)}">${this.screens.map((monitor) =>
+      `<div class="mb-fold-monitor" style="aspect-ratio:${monitor.w}/${monitor.h}" aria-label="${escapeText(monitor.name)}">${this.activeRows(monitor)}</div>`).join('')}</section>`;
+  }
+
+  /**
+   * OPEN on a published console: with as many monitors here as it needs (Window Management API), each monitor opens
+   * full screen as ACTIVE does; with fewer, all of it loads in this one window (user, 2026-12-22: "if the monitors are
+   * not all there, it should load the window to one window").
+   */
+  private async launch(): Promise<void> {
+    const needed = this.screens.length, seen = await scanScreens();
+    if (needed > 1 && seen.length >= needed) {
+      this.screens = fitScreens(this.screens, seen.slice(0, needed), this.racks);
+      this.keep();
+      this.active();
+      return;
+    }
+    this.folded = true;
+    this.render();
+    void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  }
+
+  /** PUBLISH: the layout as `<Name>.json`, for the site's consoles folder, where ward-beck.ca/<Name> reads it. */
+  private publish(): void {
+    const name = consoleName(), slug = consoleSlug(name);
+    if (slug.length < 2) { this.status('NAME THE CONSOLE FIRST (LETTERS AND DIGITS)'); return; }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify({ name, screens: this.screens }, null, 1)], { type: 'application/json' }));
+    link.download = `${slug}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    this.status(`${slug}.json: PUT IT IN consoles/ ON THE SITE, THEN ward-beck.ca/${slug}`);
   }
 
   private savedHtml(): string {
@@ -252,7 +305,8 @@ export class MembersView {
   }
 
   private render(): void {
-    if (!isMember()) {
+    if (publishedConsoleName() && SOLO < 0) { this.root.innerHTML = this.folded ? this.foldedHtml() : this.launcherHtml(); return; }
+    if (!isMember() && !publishedConsoleName()) {
       this.root.innerHTML = `<div class="mb-lock"><div class="mb-lock-card"><b>PRESERVATIONALISTS</b><p>The console layout is for the preservationalists of the WBSps preservation society: fill the coffee cup beside the 5.1 meters.</p></div></div>`;
       return;
     }
@@ -273,6 +327,7 @@ export class MembersView {
         <button type="button" class="wbs-key" data-save title="${escapeText(`SAVE: the whole console, its monitors with it, under ${name} in the TAP`)}">SAVE</button>
         <button type="button" class="wbs-key" data-saveas title="SAVE AS: a new name">SAVE AS</button>
         <button type="button" class="wbs-key mb-activekey" data-active title="ACTIVE: closes the editing windows, opens every monitor with its live modules, full screen">ACTIVE</button>
+        <button type="button" class="wbs-key" data-publish title="PUBLISH: this console as a file for ward-beck.ca/<its name>">PUBLISH</button>
         <button type="button" class="wbs-key" data-scan title="SCAN: find the monitors again (names and modules stay where they were)">SCAN</button>
         <button type="button" class="wbs-key${this.armed === 'reset' ? ' armed' : ''}" data-reset title="RESET: every row loaded again with the console's racks (press twice)">${this.armed === 'reset' ? 'RESET?' : 'RESET'}</button>
         <button type="button" class="wbs-key" data-build title="BUILD: your own build's recipe (buckets, looks, languages), SAVE and DOWNLOAD (XTM#184)">BUILD</button>
@@ -340,6 +395,8 @@ export class MembersView {
       if (!clicked.closest('[data-reset],[data-open]')) this.armed = '';
       if (clicked.closest('[data-full]')) { void document.documentElement.requestFullscreen?.().then(() => { if (ACTIVE) this.render(); }).catch(() => undefined); return; }
       if (clicked.closest('[data-active]')) { this.active(); return; }
+      if (clicked.closest('[data-launch]')) { void this.launch(); return; }
+      if (clicked.closest('[data-publish]')) { this.publish(); return; }
       const at = this.slotOf(clicked);
       if (clicked.closest('[data-x]') && at) { this.slots(at)[at[2]] = null; this.change(); return; }
       if (clicked.closest('[data-assign]') && at) { this.target = { monitorIndex: at[0], rowIndex: at[1], slotIndex: at[2] }; this.find = ''; this.render(); return; }

@@ -112,3 +112,11 @@ body:not(.xtm-member) .footer-view-btn[data-view="members"] { display: none !imp
 .mb-build .mb-bmods { width: 100%; box-sizing: border-box; margin: 4px 0 10px; }
 .mb-build .mb-bcmd { display: block; padding: 6px; margin: 4px 0; background: rgba(0, 0, 0, 0.35); border-radius: 3px; font: 0.72rem ui-monospace, monospace; user-select: all; }
 .mb-build .mb-status { min-height: 1.2em; margin: 0; padding: 6px 10px; font: 700 0.68rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; }
+
+/* a published console (ward-beck.ca/<Name>): the front door, and all its monitors in one window */
+.mb-launch { position: fixed; inset: 0; display: grid; place-items: center; background: #000; z-index: 50; }
+.mb-launch-card { text-align: center; color: #e6eaee; font: 700 12px/1.6 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; }
+.mb-launch-card b { display: block; font-size: 48px; letter-spacing: 0.12em; margin-bottom: 8px; }
+.mb-fold { position: fixed; inset: 0; overflow: auto; background: #000; z-index: 50; }
+.mb-fold-monitor { width: 100%; display: grid; grid-template-rows: repeat(2, 1fr); border-bottom: 2px solid #1c1f23; }
+.mb-fold-monitor .mb-arow { min-height: 0; }

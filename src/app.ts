@@ -86,6 +86,7 @@ import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
 import { tapBase } from './core/tap-base';
 import { installComputerLink } from './views/system-meters';
+import { loadPublishedConsole } from './views/members/console-page';
 
 export async function initApp(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
@@ -94,6 +95,7 @@ export async function initApp(): Promise<void> {
   // ?tcr: the M752R reader popped out, a big dot-matrix screen and nothing else
   if (TCRC_PAGE) { mountTcrcPage(); return; } // /tcrc: the two receivers compared
   if (TCR_PAGE) { mountTcrPage(); return; }
+  await loadPublishedConsole(); // ward-beck.ca/Pauline: a member's published console, its layout kept before the page routes
   // no page-side tally scan (user, 2026-12-10: "those scan shall be done in the back end … on the rust", "never ever
   // touching the front end until called for", "LAZY FAST LOAD"): the TAP's own tallies only (NMOS-IS-07 rust)
   installComputerLink(); // a push on the CPU bars opens the CM444 COMPUTER
