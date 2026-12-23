@@ -21,22 +21,23 @@ from typing import Callable
 
 @dataclass
 class Chunk:
-    """One piece of work: `cmds` (shell commands, in order) or `fn` (a callable that returns True when it passes)."""
+    """One piece of work: `commands` (shell commands, in order) or `check` (a callable that returns True when it passes)."""
     name: str
-    cmds: list[str] = field(default_factory=list)
-    fn: Callable[[Path], bool] | None = None
-    timeout: float = 2700  # 45 min, as a CI job
+    commands: list[str] = field(default_factory=list)
+    check: Callable[[Path], bool] | None = None
+    timeout: float = 2700  # 45 minutes, as a CI (continuous integration) job
 
 
-def event(kind: str, name: str, **kw) -> None:
-    """One line of JSON to $XTM_DEPLOY_EVENTS (queued / start / end of a chunk), when set. Why: the deploy window's task
+def event(kind: str, name: str, **details) -> None:
+    """One line of JSON (JavaScript Object Notation) to $XTM_DEPLOY_EVENTS (queued / start / end of a chunk), when set. Why: the deploy window's task
     screen (tools/deploy-tui.py) shows each chunk waiting, running, passed or failed."""
-    p = os.environ.get('XTM_DEPLOY_EVENTS')
-    if not p:
+    events_path = os.environ.get('XTM_DEPLOY_EVENTS')
+    if not events_path:
         return
     try:
-        with open(p, 'a', encoding='utf-8') as f:
-            f.write(json.dumps({'t': time.time(), 'kind': kind, 'name': name, **kw}) + '\n')
+        with open(events_path, 'a', encoding='utf-8') as events_file:
+            # 't' is the time key tools/deploy-tui.py reads
+            events_file.write(json.dumps({'t': time.time(), 'kind': kind, 'name': name, **details}) + '\n')
     except OSError:
         pass
 
@@ -54,56 +55,56 @@ class Pool:
     """Runs chunks on `threads` threads. submit() starts a chunk at once (or as soon as a thread is free); wait() gives
     every result in the order they were submitted."""
 
-    def __init__(self, threads: int, logs: Path, cwd: Path):
-        self.ex = ThreadPoolExecutor(max_workers=max(1, threads), thread_name_prefix='chunk')
-        self.logs, self.cwd = logs, cwd
+    def __init__(self, threads: int, logs: Path, working_directory: Path):
+        self.executor = ThreadPoolExecutor(max_workers=max(1, threads), thread_name_prefix='chunk')
+        self.logs, self.working_directory = logs, working_directory
         self.logs.mkdir(parents=True, exist_ok=True)
         self.futures: list[Future] = []
         self.lock = threading.Lock()
 
-    def submit(self, c: Chunk) -> Future:
-        event('queued', c.name)
-        f = self.ex.submit(self._run, c)
-        self.futures.append(f)
-        return f
+    def submit(self, chunk: Chunk) -> Future:
+        event('queued', chunk.name)
+        future = self.executor.submit(self._run, chunk)
+        self.futures.append(future)
+        return future
 
-    def _run(self, c: Chunk) -> Result:
-        log = self.logs / f"{c.name.replace('/', '-').replace(' ', '_')}.log"
-        t0 = time.time()
-        event('start', c.name, log=str(log))
+    def _run(self, chunk: Chunk) -> Result:
+        log = self.logs / f"{chunk.name.replace('/', '-').replace(' ', '_')}.log"
+        started_at = time.time()
+        event('start', chunk.name, log=str(log))
         ok, why = True, ''
         try:
-            if c.fn is not None:
-                ok = bool(c.fn(log))
+            if chunk.check is not None:
+                ok = bool(chunk.check(log))
                 why = '' if ok else 'failed'
             else:
                 with open(log, 'w', encoding='utf-8') as out:
-                    for cmd in c.cmds:
-                        out.write(f"$ {cmd}\n"); out.flush()
+                    for command in chunk.commands:
+                        out.write(f"$ {command}\n"); out.flush()
                         try:
-                            res = subprocess.run(cmd, shell=True, cwd=str(self.cwd), stdout=out, stderr=subprocess.STDOUT,
-                                                 timeout=c.timeout, env={**os.environ, 'CI': '1'})
+                            completed = subprocess.run(command, shell=True, cwd=str(self.working_directory), stdout=out, stderr=subprocess.STDOUT,
+                                                 timeout=chunk.timeout, env={**os.environ, 'CI': '1'})
                         except subprocess.TimeoutExpired:
-                            ok, why = False, f'timed out: {cmd}'
+                            ok, why = False, f'timed out: {command}'
                             break
-                        if res.returncode != 0:
-                            ok, why = False, f'exit {res.returncode}: {cmd}'
+                        if completed.returncode != 0:
+                            ok, why = False, f'exit {completed.returncode}: {command}'
                             break
-        except Exception as e:  # a chunk that throws fails alone
-            ok, why = False, f'{type(e).__name__}: {e}'
-        r = Result(c.name, ok, time.time() - t0, log, why)
-        event('end', c.name, ok=ok, seconds=round(r.seconds, 1), why=why, log=str(log))
+        except Exception as chunk_error:  # a chunk that throws fails alone
+            ok, why = False, f'{type(chunk_error).__name__}: {chunk_error}'
+        result = Result(chunk.name, ok, time.time() - started_at, log, why)
+        event('end', chunk.name, ok=ok, seconds=round(result.seconds, 1), why=why, log=str(log))
         with self.lock:
-            print(f"  {'✔' if ok else '✘'} {c.name:<22} {r.seconds:6.1f}s{'' if ok else f'  {why}  (log: {log})'}", flush=True)
-        return r
+            print(f"  {'✔' if ok else '✘'} {chunk.name:<22} {result.seconds:6.1f}s{'' if ok else f'  {why}  (log: {log})'}", flush=True)
+        return result
 
     def wait(self) -> list[Result]:
-        out = [f.result() for f in self.futures]
+        out = [future.result() for future in self.futures]
         self.futures = []
         return out
 
     def close(self):
-        self.ex.shutdown(wait=False, cancel_futures=True)
+        self.executor.shutdown(wait=False, cancel_futures=True)
 
 
 def threads_default() -> int:
