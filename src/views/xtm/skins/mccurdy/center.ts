@@ -121,7 +121,9 @@ export function renderMcCurdyCaCenter(): string {
     const tickEndLeft = (knobLeft + tickOuterRadius * sine).toFixed(1);
     const tickEndTop = (knobTop - tickOuterRadius * cosine).toFixed(1);
 
-    if (isMajor) scaleRays += `<line class="mc-uk-ray" display="none" x1="${knobLeft}" y1="${knobTop}" x2="${tickEndLeft}" y2="${tickEndTop}"/>`;
+    // each ray is 100 units long, from the scale in toward the centre (user, 2026-12-22: "the lines should be just 100 pixels long towards the center in this bwb knob")
+    const rayStartLeft = (knobLeft + (tickOuterRadius - 100) * sine).toFixed(1), rayStartTop = (knobTop - (tickOuterRadius - 100) * cosine).toFixed(1);
+    if (isMajor) scaleRays += `<line class="mc-uk-ray" display="none" x1="${rayStartLeft}" y1="${rayStartTop}" x2="${tickEndLeft}" y2="${tickEndTop}"/>`;
     scaleTicks += `<line x1="${tickStartLeft}" y1="${tickStartTop}" x2="${tickEndLeft}" y2="${tickEndTop}" stroke="#ffffff" stroke-width="${isMajor ? '2.2' : '1.3'}" stroke-opacity="${isMajor ? '0.95' : '0.8'}"/>`;
 
     // The numbers of the inner scale (r = 120).
