@@ -1,17 +1,26 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck Systems Ltd). */
-/* WIREFRAME: Ward-Beck.ca drawn as lines only (user, 2026-12-22: "a wireframe one that is just the WBS .ca one with wireframe").
-   An overlay: the Ward-Beck.ca file loads beside this one (index.html xtmThemeCss BASE), and this file takes the fills, the
-   gradients and the shadows away and leaves each part's outline. */
-body.theme-wireframe { --wf-line: #c9b98a; --wf-ink: #e8dfc4; --wf-dim: rgba(201, 185, 138, 0.45); background: #0d0c09 !important; color: var(--wf-ink); }
-html:has(> body.theme-wireframe) { background: #0d0c09 !important; }
-body.theme-wireframe *:not(svg, svg *, canvas, option), body.theme-wireframe *::before, body.theme-wireframe *::after { background-image: none !important; background-color: transparent !important; box-shadow: none !important; text-shadow: none !important; }
-body.theme-wireframe :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: transparent !important; border: 1px solid var(--wf-line) !important; border-radius: 0 !important; color: var(--wf-ink) !important; }
-body.theme-wireframe .wbs-mod-grp { border-style: dashed !important; border-color: var(--wf-dim) !important; }
-body.theme-wireframe :is(.wbs-key, .ctrl-btn).active, body.theme-wireframe .wbs-key[aria-pressed="true"] { background-color: var(--wf-line) !important; color: #0d0c09 !important; }
-body.theme-wireframe :is(canvas, svg, img) { opacity: 0.92; }
-body.theme-wireframe .wbs-screw { background: transparent !important; border: 1px solid var(--wf-line) !important; border-radius: 50%; }
-body.theme-wireframe :is(h1, h2, h3, h4, label, span, b, i, small, button) { color: var(--wf-ink); }
-
-/* what the CSS above cannot reach (the faces painted by the Ward-Beck.ca file, images, canvases, SVG (Scalable Vector Graphics)) is drawn
-   as its edges: an edge filter, black where the picture is flat and light on each edge. The filter is index.html's #xtmWireframeEdge. */
-body.theme-wireframe :is(canvas, img, svg, .meter-unit, .wbs-mod, .wbs-bay) { filter: url(#xtmWireframeEdge) !important; }
+/* WIREFRAME: Ward-Beck.ca drawn as white lines on black: monochrome, solid colours only, no gradients, no shadows, no filters on the parts
+   (user, 2026-12-22: "a wireframe one that is just the WBS .ca one with wireframe", "wire frame should have no gradients only solid
+   colours", "ultra fast monochrome"). An overlay: the Ward-Beck.ca file loads beside this one (index.html xtmThemeCss BASE). The first version
+   ran an SVG edge filter over every module: slow, and it drew grey streaks. This one is plain CSS: nothing to compute for each frame. */
+body.theme-wireframe { --wf-line: #fff; --wf-ink: #fff; --wf-dim: #808080; background: #000 !important; color: #fff; }
+html:has(> body.theme-wireframe) { background: #000 !important; }
+/* every fill is the black of the page, every gradient and shadow gone */
+body.theme-wireframe *:not(svg, svg *, canvas, option), body.theme-wireframe *::before, body.theme-wireframe *::after { background-image: none !important; background-color: transparent !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
+body.theme-wireframe :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #000 !important; border: 1px solid #fff !important; border-radius: 0 !important; color: #fff !important; }
+body.theme-wireframe .wbs-mod-grp { border-style: dashed !important; border-color: #808080 !important; }
+body.theme-wireframe :is(.wbs-key, .ctrl-btn).active, body.theme-wireframe .wbs-key[aria-pressed="true"] { background-color: #fff !important; color: #000 !important; }
+body.theme-wireframe .wbs-screw { background: transparent !important; border: 1px solid #fff !important; border-radius: 50%; }
+body.theme-wireframe :is(h1, h2, h3, h4, label, span, b, i, small, button, p, a, td, th, text) { color: #fff; }
+/* the drawings: outlines only. A fill that is a gradient or a pattern becomes none; every stroke is white; a plain fill becomes white or black */
+body.theme-wireframe svg :is([fill^="url"], [style*="url("], [style*="gradient"]) { fill: none !important; }
+body.theme-wireframe svg :is(path, rect, circle, ellipse, polygon, polyline, line) { stroke: #fff !important; }
+body.theme-wireframe svg :is(path, rect, circle, ellipse, polygon):not([fill="none"]) { fill: #000 !important; }
+body.theme-wireframe svg text { fill: #fff !important; stroke: none !important; }
+body.theme-wireframe svg :is(stop) { stop-color: #000 !important; }
+/* pictures and canvases cannot be redrawn: black and white, hard (one cheap filter, no convolution) */
+body.theme-wireframe :is(canvas, img) { filter: grayscale(1) contrast(3) !important; }
+/* a dot matrix: only the lit dots are drawn; the unlit ones are not seen (user, 2026-12-22: "the dot matrix that are off should not be seen") */
+body.theme-wireframe .dm-dots:not(.dm-lit) { display: none !important; }
+/* the loudness chart is a light canvas: black on white inverted to white on black */
+body.theme-wireframe .dbfs-canvas-wrapper canvas { filter: grayscale(1) invert(1) contrast(3) !important; }

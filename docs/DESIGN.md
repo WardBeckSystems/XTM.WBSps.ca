@@ -518,9 +518,8 @@ APK.audio keeps its own buckets.
    | WINAMP | `winamp` | | `winamp.css` (over `wbs-com.css`) | `theme-winamp theme-wbs-dark` (skins: classic, amber, ice: `data-winamp-skin`) |
 
    **Overlay looks** (2026-12-22): WIREFRAME, BLUEPRINT, CAD, WINAMP and REALISTIC draw over a base look. `applyMode` gives the base's class and
-   their own; `xtmThemeCss` loads the base's file and then theirs (its `BASE` table). WIREFRAME is Ward-Beck.ca with every fill taken
-   away and an edge filter (`#xtmWireframeEdge`, an SVG (Scalable Vector Graphics) convolution) over what the CSS cannot reach.
-   BLUEPRINT is white lines on blueprint blue over a grid; CAD is a black board with cyan, green and yellow lines and a command
+   their own; `xtmThemeCss` loads the base's file and then theirs (its `BASE` table). WIREFRAME is Ward-Beck.ca as white lines on black: monochrome, solid colours only, no gradients, shadows or convolution filter (2026-12-22: "ultra fast monochrome"); unlit dot-matrix dots are not drawn.
+   BLUEPRINT is white lines on one solid blueprint blue over a drawn grid, no gradients, unlit dots not drawn; CAD is a black board with cyan, green and yellow lines and a command
    line; WINAMP is bevelled player-skin metal with a green LCD, in three skins; REALISTIC is the black radio-shop console (charcoal chassis, off-white silkscreen, cream and amber VU, red pilot lamp), its tokens the style guide's. The cream looks in the selector: Ward-Beck.ca,
    McCurdyRadio.com and the LEITCH cream plate.
 
