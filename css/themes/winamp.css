@@ -21,3 +21,23 @@ body.theme-winamp .wbs-screw { background: var(--wa-metal-lo) !important; border
 body.theme-winamp :is(h1, h2, h3, h4, label, span, b, small) { color: var(--wa-ink); }
 body.theme-winamp :is(.wbs-mod-grp, .scte-readout, .anc-screen, output) { color: var(--wa-lcd) !important; font-family: 'Courier New', ui-monospace, monospace; }
 body.theme-winamp :is(canvas, svg, img) { filter: saturate(0.6) hue-rotate(0deg); }
+
+/* ── the player window, all through ── */
+/* each module is a player window: a ridged title bar, bevelled metal, an LCD well */
+body.theme-winamp .wbs-mod-top { background: repeating-linear-gradient(180deg, var(--wa-metal-hi) 0 1px, var(--wa-metal-lo) 1px 2px) , linear-gradient(90deg, var(--wa-metal-hi), var(--wa-metal-lo)) !important; background-blend-mode: normal; text-transform: uppercase; padding: 1px 4px; border-bottom: 1px solid #000; }
+body.theme-winamp .wbs-mod-top > span { background: var(--wa-metal); padding: 0 4px; color: var(--wa-lcd) !important; }
+body.theme-winamp .meter-unit, body.theme-winamp .routing-unit { background: linear-gradient(180deg, var(--wa-metal-hi) 0, var(--wa-metal) 4px, var(--wa-metal) 100%) !important; }
+/* every readout is the green LCD in a dotted mono face */
+body.theme-winamp :is([class*="dot"], [class*="led"], [class*="screen"], [class*="readout"], [class*="lcd"], [class*="display"]) { color: var(--wa-lcd) !important; font-family: 'Courier New', ui-monospace, monospace !important; text-shadow: 0 0 3px var(--wa-lcd) !important; }
+body.theme-winamp :is([class*="screen"], [class*="lcd"], [class*="display"]) { background: var(--wa-lcd-bg) !important; border: 1px solid #000 !important; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 var(--wa-metal-hi) !important; }
+/* sliders and faders: the player's slim groove with a small bevelled thumb */
+body.theme-winamp :is(.pgf-slot, input[type="range"]) { background: #000 !important; border: 1px solid var(--wa-metal-lo) !important; box-shadow: inset 0 1px 0 #000, 0 1px 0 var(--wa-metal-hi) !important; border-radius: 0 !important; }
+body.theme-winamp input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 10px; background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)); border: 1px solid #000; border-radius: 0; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.4); }
+body.theme-winamp .pgf-cap, body.theme-winamp [class*="cap"][class*="pgf"] { background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)) !important; border: 1px solid #000 !important; border-radius: 0 !important; }
+/* the dials, meters and pictures take the skin's colour */
+body.theme-winamp :is(canvas, img, svg):not(.wbs-screw) { filter: grayscale(1) sepia(1) hue-rotate(var(--wa-hue, 70deg)) saturate(2.2) brightness(0.95) contrast(1.1); }
+html[data-winamp-skin="amber"] body.theme-winamp { --wa-hue: -10deg; }
+html[data-winamp-skin="ice"] body.theme-winamp { --wa-hue: 140deg; }
+/* the footer is the player's status bar; the menu a playlist */
+body.theme-winamp :is(footer, .footer-bar) { background: var(--wa-metal-lo) !important; color: var(--wa-lcd) !important; border-top: 1px solid var(--wa-metal-hi) !important; }
+body.theme-winamp .footer-view-btn, body.theme-winamp .footer-view-name { font: 700 10px/1.3 'Courier New', ui-monospace, monospace !important; color: var(--wa-lcd) !important; text-transform: uppercase; }
