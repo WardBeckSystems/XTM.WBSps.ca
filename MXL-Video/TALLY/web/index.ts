@@ -3,7 +3,8 @@
  * The TALLY bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#203): who is on air, to everything that lights. Control only.
  *
  *   X738 TALLY MASTER (2 wide)  16 lamps (red programme, green preview, amber programme in `REH`) with their yellow source names; a
- *                               press on a lamp picks it for the SOURCE ring (the source-to-lamp map); LIVE / REH;
+ *                               press on a lamp picks it for the SOURCE ring (the source-to-lamp map) and the CAMERA
+ *                               ring (the PTZ (Pan-Tilt-Zoom) camera whose key that lamp lights); LIVE / REH;
  *                               TEST ALL (every lamp lit while it is latched)
  *   X739 TSL OUT (× 8)          per destination: its yellow name, ON (the lamp: packets going out), TSL (Television
  *                               Systems Limited tally protocol) 3.1 / 5, UDP (User Datagram Protocol) / TCP
@@ -27,6 +28,8 @@ export const bucket = { id: 'tally', title: 'TALLY', order: 110 };
 
 const LAMPS = 16;
 const DESTINATIONS = 8;
+/** The PTZ cameras the CAMERA ring offers (the Tap's `CAMERAS`, apps/x-tally). */
+const CAMERAS = 64;
 const POLL_MILLISECONDS = 250;
 
 /** The lamp the SOURCE ring edits (the face's own). */
@@ -44,6 +47,7 @@ function html(): string {
     <span class="dm-name tl-state" data-tl-state></span>
     <div class="tl-grid">${lamps}</div>
     ${stepHtml('SOURCE', 'map', 'LAMP SOURCE')}
+    ${stepHtml('CAMERA', 'cam', 'LAMP PTZ CAMERA', true)}
     <div class="wbs-mod-grp" data-title="MODE"><div class="wbs-keys tl-big" style="--wbs-keys:3">
       ${key('LIVE', 'data-tl-mode="live"', 'LIVE: programme red, preset green')}${key('REH', 'data-tl-mode="reh"', 'REHEARSAL: programme amber, nothing red goes out')}${key('TEST ALL', 'data-tl-test', 'TEST ALL: every lamp lit while latched')}
     </div></div>
@@ -103,6 +107,9 @@ class Tally {
 
   private optionsOf(id: string, state: TallyState): StepOpt[] {
     if (id === 'map') return [['0', 'NONE', 'the lamp stays dark', ['NONE']], ...state.sources.map((source) => [String(source.n), `${source.n} ${source.name}`, '', [fitDots(source.name, 8), `SRC ${source.n}`]] as const)];
+    if (id === 'cam') return Array.from({ length: CAMERAS + 1 }, (_, camera) => camera
+      ? [String(camera), `PTZ CAMERA ${camera}`, `the lamp lights the key of camera ${camera}`, [`CAM ${camera}`]] as const
+      : ['0', 'NONE', 'the lamp lights no camera', ['NONE']] as const);
     const destination = state.dests[+id.slice(4) - 1]!;
     return addressOptions(destination.version);
   }
@@ -117,6 +124,7 @@ class Tally {
       const id = target.closest<HTMLElement>('.dm-step')!.dataset.step!;
       const value = +(data.tlStep ?? 0);
       if (id === 'map') this.send({ lamp: ui.lamp, source: value });
+      else if (id === 'cam') this.send({ lamp: ui.lamp, camera: value });
       else this.send({ dest: +id.slice(4), address: value });
       return;
     }
@@ -153,6 +161,9 @@ class Tally {
     }
     const map = this.find('[data-step="map"]');
     if (map) { map.setAttribute('data-title', `LAMP ${ui.lamp} SOURCE`); paintStep(map, this.optionsOf('map', state), String(state.map[ui.lamp - 1] ?? 0), (pick) => ({ 'tl-step': pick }), true); }
+    const cameraRing = this.find('[data-step="cam"]');
+    // a Tap without the camera map answers no `cams`: the ring stays dark
+    if (cameraRing && state.cams) { cameraRing.setAttribute('data-title', `LAMP ${ui.lamp} PTZ`); paintStep(cameraRing, this.optionsOf('cam', state), String(state.cams[ui.lamp - 1] ?? 0), (pick) => ({ 'tl-step': pick }), !!state.cams[ui.lamp - 1]); }
     for (const modeKey of this.findAll('[data-tl-mode]')) lit(modeKey, modeKey.dataset.tlMode === state.mode);
     lit(this.find('[data-tl-test]'), state.test);
     for (const destination of state.dests) {
