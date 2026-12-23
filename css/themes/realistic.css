@@ -3,8 +3,10 @@
    VU face, a red pilot lamp, narrow grotesque lettering (user, 2026-12-22: a look called "Realistic", a radio shop theme).
    Its tokens are those of the style guide WBSps.ca/styleguide-realistic.html (the guide is the source, this file its output); the console
    it is drawn from is WBSps.ca/realistic-console-3d.html. An overlay on Ward-Beck.com. */
-body.theme-realistic { --rl-chassis: #161719; --rl-panel: #1d1f22; --rl-channel: #191b1e; --rl-recess: #0f1012; --rl-hairline: #cfd3d8; --rl-dim: #34383e;
-  --rl-ink: #eceff2; --rl-ink-2: #b7bdc4; --rl-ink-3: #7c838c; --rl-cream: #f4ebd0; --rl-amber: #f59e0b; --rl-glow: #d97706; --rl-red: #d93829; --rl-red-glow: rgba(217, 56, 41, 0.45);
+body.theme-realistic {
+  /* GUIDE TOKENS (written by tools/build-realistic-tokens.mjs from styleguide-realistic.html: do not edit) */
+  --rl-chassis: #161719; --rl-panel: #1d1f22; --rl-channel: #191b1e; --rl-recess: #0f1012; --rl-hairline: #cfd3d8; --rl-dim: #34383e; --rl-ink: #eceff2; --rl-ink-2: #b7bdc4; --rl-ink-3: #7c838c; --rl-cream: #f4ebd0; --rl-amber: #f59e0b; --rl-glow: #d97706; --rl-red: #d93829; --rl-red-glow: rgba(217, 56, 41, 0.45);
+  /* END GUIDE TOKENS */
   background: radial-gradient(circle at 50% 25%, #2b2e35 0%, #15171b 48%, #0a0b0d 100%) fixed !important; color: var(--rl-ink);
   font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0.04em; }
 body.theme-realistic :is(.meter-unit, .routing-unit, .wbs-bay, .drawer-card, footer, .footer-bar) {

@@ -270,6 +270,7 @@ const PAGE_CSS = `
   .cl-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   .cl-head h1 { color: #e6eaee; font-size: 16px; margin: 0 12px 0 0; letter-spacing: .04em; }
   .cl-theme { padding: 5px 10px; border: 1px solid #555; border-radius: 3px; background: #1a1d22; color: #cbd5e1; cursor: pointer; font-weight: 700; font-size: 11px; }
+  .cl-guides { color: #94a3b8; font-size: 11px; margin-left: 8px; } .cl-guides a { color: #7dd3fc; font-weight: 700; text-decoration: none; } .cl-guides a:hover { text-decoration: underline; }
   .cl-theme[aria-pressed="true"] { background: #15803d; border-color: #86efac; color: #fff; }
   table.cl { border-collapse: collapse; width: 100%; background: var(--bg-panel, #1a1d22); }
   table.cl th, table.cl td { border: 1px solid var(--border-subtle, #333); padding: 8px 10px; vertical-align: middle; text-align: left; }
@@ -337,7 +338,7 @@ function build(): void {
       <td class="cl-lib"><b>CSS</b> ${esc(row.css)}<br><b>Builder</b> ${esc(row.builder)}</td>
       <td class="cl-states">${esc(row.states)}</td></tr>`).join('')).join('');
   const live = LIVE_ONLY.map(([controlName, builder]) => `<tr><td><b>${esc(controlName)}</b></td><td class="cl-demo"><i>live in the app</i></td><td class="cl-lib"><b>Builder</b> ${esc(builder)}</td><td>drawn per frame</td></tr>`).join('');
-  root.innerHTML = `<div class="cl-head"><h1>XTM Control Library</h1>${THEMES.map(([themeMode, themeName]) => `<button class="cl-theme" data-mode="${themeMode}">${esc(themeName)}</button>`).join('')}<span class="cl-guides"> Style guides: <a href="https://wbsps.ca/styleguide-realistic.html">REALISTIC</a> · <a href="https://wbsps.ca/realistic-console-3d.html">REALISTIC 3D console</a> · <a href="https://wbsps.ca/styleguide-m600.html">M600</a> · <a href="https://wbsps.ca/styleguide-m482.html">M482</a> · <a href="https://wbsps.ca/styleguide-dr-knob.html">DR knob</a> · <a href="https://wbsps.ca/styleguide-xtm4.html">XTM 4</a></span></div>
+  root.innerHTML = `<div class="cl-head"><h1>XTM Control Library</h1>${THEMES.map(([themeMode, themeName]) => `<button class="cl-theme" data-mode="${themeMode}">${esc(themeName)}</button>`).join('')}<span class="cl-guides"> Style guides: <a href="https://wbsps.ca/styleguide-realistic.html">REALISTIC</a> · <a href="https://wbsps.ca/realistic-console-3d.html">REALISTIC 3D console</a> · <a href="https://wbsps.ca/styleguide-m600.html">M600</a> · <a href="https://wbsps.ca/styleguide-dr-knob.html">DR knob</a></span></div>
     <table class="cl"><thead><tr><th>Name</th><th>Demo</th><th>Library</th><th>States</th></tr></thead><tbody>${rows}
     <tr class="cl-grp"><th colspan="4">Live only (canvas or per-frame paint)</th></tr>${live}</tbody></table>
     <p class="cl-note">Every demo is drawn by the app's own stylesheet and builders: change a control there and it changes here. A new control gets its row in src/styleguide/controls.ts.</p>`;
