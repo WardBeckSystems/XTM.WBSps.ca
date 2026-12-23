@@ -85,6 +85,7 @@ import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './aud
 import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
 import { tapBase } from './core/tap-base';
+import { installComputerLink } from './views/system-meters';
 
 export async function initApp(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
@@ -95,6 +96,7 @@ export async function initApp(): Promise<void> {
   if (TCR_PAGE) { mountTcrPage(); return; }
   // no page-side tally scan (user, 2026-12-10: "those scan shall be done in the back end … on the rust", "never ever
   // touching the front end until called for", "LAZY FAST LOAD"): the TAP's own tallies only (NMOS-IS-07 rust)
+  installComputerLink(); // a push on the CPU bars opens the CM444 COMPUTER
   initialiseUiScale(); // the chrome in proportion to the window (a huge window, or the browser zoomed out)
   const stageEl = document.getElementById('visualizerStage');
   const podStageEl = document.getElementById('pod22Stage');

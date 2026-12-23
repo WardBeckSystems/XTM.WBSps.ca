@@ -69,3 +69,29 @@ export function paintCores(host: HTMLElement): void {
     }
   });
 }
+
+/**
+ * Makes the computer's bars open the CM444 COMPUTER: a push on the bars of the cores, or on the 5.1 strip while it shows CPU, RAM, LOAD
+ * and SWAP, goes to the DATA view and brings the CM444 into sight (user, 2026-12-22: "pushing the cpu graph should open the CM444 modules rack").
+ *
+ * Why: the graph says how loaded the machine is, and the CM444 says why. Used by: src/app.ts (once).
+ */
+export function installComputerLink(): void {
+  document.addEventListener('click', (clickEvent) => {
+    const target = clickEvent.target as HTMLElement | null;
+    if (!target?.closest('.p22-cores, [title^="L / R: the sound. CPU"]')) return;
+    (document.getElementById('btnViewData') as HTMLButtonElement | null)?.click();
+    let attempts = 0;
+    const find = window.setInterval(() => {
+      const computerModule = document.querySelector<HTMLElement>('.cm444');
+      if (computerModule || ++attempts > 30) {
+        window.clearInterval(find);
+        // the CM444 is on a later tab of the DATA rack: the address names the tab (#data-2 …), the switcher shows it
+        const tab = +(computerModule?.closest<HTMLElement>('[data-rack-page]')?.dataset.rackPage ?? 0);
+        if (tab > 0) location.hash = `data-${tab + 1}`;
+        computerModule?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        computerModule?.animate([{ outline: '2px solid #f59e0b' }, { outline: '2px solid transparent' }], { duration: 1600 });
+      }
+    }, 100);
+  });
+}
