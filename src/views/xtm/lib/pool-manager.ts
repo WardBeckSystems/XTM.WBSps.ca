@@ -526,7 +526,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   const blocked = (v: string) => barred.has(v) || !!byValue.get(v)?.disabled;
   let svg: SVGSVGElement | null = null;
   /**
-   * Stands the virtual sound cards of the console's outputs (WBS MASTER, SUB, AUX, MON) in SOUND CARDS, in a pick that
+   * Stands the virtual sound cards of the console's outputs (Ward-Beck Systems MASTER, SUB, auxiliary, MONITOR) in SOUND CARDS, in a pick that
    * has the sound cards. They are no flows: nothing can take one, so each is shown and barred from SELECT (XTM #218).
    */
   const addOutputCards = async () => {

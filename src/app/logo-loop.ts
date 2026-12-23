@@ -46,7 +46,7 @@ export function initialiseLogoLoop(): void {
   // a lone panel moves the logos down its right edge instead (lower-unit-switcher.ts PANEL)
   if (!box) return;
   const keys = [...box.querySelectorAll<HTMLElement>(':scope > .footer-style-btn')];
-  // index.html marks the box as the loop, so that the first paint already holds its final 360 by 40 pixels (XTM#170)
+  // index.html marks the box as the loop, so that the first paint already holds its final 360 by 40 pixels (XTM (Ward-Beck XTM console) issue 170)
   if (document.documentElement.classList.contains('xtm-panel') || keys.length < 2) {
     box.classList.remove('logo-loop');
     return;

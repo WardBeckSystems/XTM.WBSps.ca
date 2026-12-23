@@ -385,15 +385,15 @@ export async function initApp(): Promise<void> {
     stereo: (cv, id) => dataView.drawStereoEyeFor(cv, id), quad: (cv, id) => dataView.drawQuadEyeFor(cv, id),
   } : undefined).build());
   // AUDIENCE: the audience loader, loop players, laughs, hoots and hollers
-  const crowdStageEl = document.getElementById('crowdStage');
-  if (dataView && crowdStageEl) dataView.watchEyes(crowdStageEl);
-  mountLazy(crowdStageEl, () => import('./views/audience-view'), (audienceModule, stage) => new audienceModule.AudienceView(stage, dataView ? {
+  const crowdStageElement = document.getElementById('crowdStage');
+  if (dataView && crowdStageElement) dataView.watchEyes(crowdStageElement);
+  mountLazy(crowdStageElement, () => import('./views/audience-view'), (audienceModule, stage) => new audienceModule.AudienceView(stage, dataView ? {
     stereo: (canvas, flow) => dataView.drawStereoEyeFor(canvas, flow),
   } : undefined).build());
   // LAFF BOX: 32 keys, speed and clutch
-  const laffStageEl = document.getElementById('laffStage');
-  if (dataView && laffStageEl) dataView.watchEyes(laffStageEl);
-  mountLazy(laffStageEl, () => import('./views/laff-box-view'), (laffModule, stage) => new laffModule.LaffBoxView(stage, dataView ? {
+  const laffStageElement = document.getElementById('laffStage');
+  if (dataView && laffStageElement) dataView.watchEyes(laffStageElement);
+  mountLazy(laffStageElement, () => import('./views/laff-box-view'), (laffModule, stage) => new laffModule.LaffBoxView(stage, dataView ? {
     stereo: (canvas, flow) => dataView.drawStereoEyeFor(canvas, flow),
   } : undefined).build());
   const comsStageEl = document.getElementById('comsStage');

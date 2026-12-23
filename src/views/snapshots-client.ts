@@ -2,7 +2,7 @@
 /**
  * What the SNAPSHOTS rack knows without the page: the shape of GET /api/snapshot (Audio Tap apps/snapshot) and the
  * part of a snapshot that the page keeps: its own monitor and meter routes, and which views and tabs stand in the
- * monitor buckets (XTM #253).
+ * monitor buckets (XTM (Ward-Beck XTM console) issue 253).
  *
  * Why: the routes of the METERS, SPEAKERS and CUE columns live in the browser (WebRouter), not in the Tap, so the
  * page sends them with a store and sets them again after a recall. A separate file, so that a test can run it.

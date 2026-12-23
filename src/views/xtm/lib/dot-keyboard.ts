@@ -76,7 +76,7 @@ export interface DotKeyboard {
   /** The names on the panel now (T9 offers these first). */
   words?: string[];
   /**
-   * Keeps capitals and small letters as typed, with a SHIFT key (XTM#202: the text of a graphic on air). Without it
+   * Keeps capitals and small letters as typed, with a SHIFT key (XTM (Ward-Beck XTM console) issue 202: the text of a graphic on air). Without it
    * every name is in capitals. T9 spells panel names in capitals, so it is not offered then.
    */
   anyCase?: boolean;

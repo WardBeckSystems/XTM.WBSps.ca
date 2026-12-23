@@ -815,7 +815,7 @@ let rightClickFinds = false;
  * A right click does one thing only, everywhere: it opens FIND at the pointer (user, 2026-12-23: "just the right click
  * straight to search", "no right click anything"). No menu of the browser and no menu of a module opens (their other
  * ways stay: a click or a hold). A finger or a pen held (a momentary key) opens nothing. Left alone, because they are no
- * right click: Control + Alt (member mode) and a Mac's Control + click (a knob's reset).
+ * right click: Control + alternate key (member mode) and a Mac's Control + click (a knob's reset).
  */
 function findOnRightClick(menu: HTMLElement): void {
   if (rightClickFinds) return;
