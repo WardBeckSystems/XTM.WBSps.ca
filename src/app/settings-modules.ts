@@ -70,6 +70,7 @@ const ROWS: Record<string, Rows> = {
   selectConsoleBackground: {
     'wbs-ca': ['WARDBECK', '.CA'], 'wbs-dark': ['WARDBECK', '.COM'], 'mccurdy-dark': ['MCCURDY', '.CA'], 'mccurdy-light': ['MCCURDY', '.COM'],
     mxl: ['MXL'], apk: ['APK', 'AUDIO'], 'wbs-uk': ['BRITISH', 'WARDBECK'], leitch: ['LEITCH', 'CLOCKS'], norcy: ['NORCY'],
+    'leitch-cream': ['LEITCH', 'CREAM'], 'leitch-baby': ['LEITCH', 'BABY'], 'leitch-grey': ['LEITCH', 'GREY'], wireframe: ['WIRE', 'FRAME'], blueprint: ['BLUE', 'PRINT'], autocad: ['CAD'], winamp: ['WINAMP'], 'winamp-amber': ['WINAMP', 'AMBER'], 'winamp-ice': ['WINAMP', 'ICE'],
   },
   selectMeterStyle: { pimson: ['PIMSON', '42V400C'], fisam: ['FISAM', 'DIR 14'], wbs_m405: ['M405', 'S4 DIAL'], mccurdy_vu: ['MCCURDY', '0-100%'], mxl_square: ['MXL', 'SQUARE'] },
   selectVuBallistics: {

@@ -1,0 +1,17 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck Systems Ltd). */
+/* WIREFRAME: Ward-Beck.ca drawn as lines only (user, 2026-12-22: "a wireframe one that is just the WBS .ca one with wireframe").
+   An overlay: the Ward-Beck.ca file loads beside this one (index.html xtmThemeCss BASE), and this file takes the fills, the
+   gradients and the shadows away and leaves each part's outline. */
+body.theme-wireframe { --wf-line: #c9b98a; --wf-ink: #e8dfc4; --wf-dim: rgba(201, 185, 138, 0.45); background: #0d0c09 !important; color: var(--wf-ink); }
+html:has(> body.theme-wireframe) { background: #0d0c09 !important; }
+body.theme-wireframe *:not(svg, svg *, canvas, option), body.theme-wireframe *::before, body.theme-wireframe *::after { background-image: none !important; background-color: transparent !important; box-shadow: none !important; text-shadow: none !important; }
+body.theme-wireframe :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: transparent !important; border: 1px solid var(--wf-line) !important; border-radius: 0 !important; color: var(--wf-ink) !important; }
+body.theme-wireframe .wbs-mod-grp { border-style: dashed !important; border-color: var(--wf-dim) !important; }
+body.theme-wireframe :is(.wbs-key, .ctrl-btn).active, body.theme-wireframe .wbs-key[aria-pressed="true"] { background-color: var(--wf-line) !important; color: #0d0c09 !important; }
+body.theme-wireframe :is(canvas, svg, img) { opacity: 0.92; }
+body.theme-wireframe .wbs-screw { background: transparent !important; border: 1px solid var(--wf-line) !important; border-radius: 50%; }
+body.theme-wireframe :is(h1, h2, h3, h4, label, span, b, i, small, button) { color: var(--wf-ink); }
+
+/* what the CSS above cannot reach (the faces painted by the Ward-Beck.ca file, images, canvases, SVG (Scalable Vector Graphics)) is drawn
+   as its edges: an edge filter, black where the picture is flat and light on each edge. The filter is index.html's #xtmWireframeEdge. */
+body.theme-wireframe :is(canvas, img, svg, .meter-unit, .wbs-mod, .wbs-bay) { filter: url(#xtmWireframeEdge) !important; }

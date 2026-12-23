@@ -1,0 +1,13 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck Systems Ltd). */
+/* BLUEPRINT: white lines on blueprint blue, a grid under it, drawn in a draughtsman's capitals (user, 2026-12-22: "a blue print mode").
+   An overlay on Ward-Beck.com (index.html xtmThemeCss BASE). */
+body.theme-blueprint { --bp-blue: #0f4c9c; --bp-line: #dcecff; --bp-dim: rgba(220, 236, 255, 0.4); --bp-grid: rgba(220, 236, 255, 0.12);
+  background-color: var(--bp-blue) !important; background-image: linear-gradient(var(--bp-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px), linear-gradient(rgba(220, 236, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(220, 236, 255, 0.05) 1px, transparent 1px) !important;
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px !important; color: var(--bp-line); font-family: 'Courier New', ui-monospace, monospace; }
+body.theme-blueprint *, body.theme-blueprint *::before, body.theme-blueprint *::after { box-shadow: none !important; text-shadow: none !important; }
+body.theme-blueprint :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background: rgba(15, 76, 156, 0.55) !important; border: 1px solid var(--bp-line) !important; border-radius: 0 !important; color: var(--bp-line) !important; }
+body.theme-blueprint .wbs-mod-grp { border: 1px dashed var(--bp-dim) !important; }
+body.theme-blueprint :is(.wbs-key, .ctrl-btn).active, body.theme-blueprint .wbs-key[aria-pressed="true"] { background: var(--bp-line) !important; color: var(--bp-blue) !important; }
+body.theme-blueprint .wbs-screw { background: transparent !important; border: 1px solid var(--bp-line) !important; border-radius: 50%; }
+body.theme-blueprint :is(h1, h2, h3, h4, label, span, b, small, button) { color: var(--bp-line); letter-spacing: 0.04em; }
+body.theme-blueprint :is(canvas, svg, img) { filter: grayscale(1) invert(1) sepia(1) hue-rotate(185deg) saturate(2.5) brightness(1.1) !important; mix-blend-mode: screen; }

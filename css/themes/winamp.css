@@ -1,0 +1,23 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck Systems Ltd). */
+/* WINAMP: every module a little player skin: bevelled grey metal, a green LCD, small beveled buttons (user, 2026-12-22: "a WINAMP
+   view that makes everything look like a set of winamp skins"). Three skins by html[data-winamp-skin]: classic (default), amber, ice.
+   Draws no WINAMP artwork: the bevels, the LCD and the colours are plain CSS. An overlay on Ward-Beck.com. */
+body.theme-winamp { --wa-metal: #3a3b4c; --wa-metal-hi: #6b6d86; --wa-metal-lo: #14141c; --wa-lcd: #00e000; --wa-lcd-bg: #000; --wa-ink: #c8c9d8; --wa-key-top: #5a5c74; --wa-key-bottom: #2a2b3a;
+  background: #14141c !important; color: var(--wa-ink); font-family: 'Arial', 'Helvetica Neue', sans-serif; }
+html[data-winamp-skin="amber"] body.theme-winamp { --wa-metal: #3a2c1c; --wa-metal-hi: #8a6a3a; --wa-metal-lo: #140e06; --wa-lcd: #ffb000; --wa-ink: #e6d2a8; --wa-key-top: #7a5a30; --wa-key-bottom: #3a2a14; }
+html[data-winamp-skin="ice"] body.theme-winamp { --wa-metal: #2c3f55; --wa-metal-hi: #8fb4d6; --wa-metal-lo: #0c1622; --wa-lcd: #7ff0ff; --wa-ink: #d6ecff; --wa-key-top: #6d95b8; --wa-key-bottom: #2a4560; }
+body.theme-winamp *, body.theme-winamp *::before, body.theme-winamp *::after { text-shadow: none !important; }
+body.theme-winamp :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .drawer-card, .ir-mod, footer, .footer-bar) {
+  background: linear-gradient(180deg, var(--wa-metal-hi) 0, var(--wa-metal) 3px, var(--wa-metal) calc(100% - 3px), var(--wa-metal-lo) 100%) !important;
+  border: 1px solid var(--wa-metal-lo) !important; border-radius: 0 !important; color: var(--wa-ink) !important;
+  box-shadow: inset 1px 1px 0 var(--wa-metal-hi), inset -1px -1px 0 var(--wa-metal-lo) !important; }
+body.theme-winamp .wbs-mod-grp { background: var(--wa-lcd-bg) !important; border: 1px solid var(--wa-metal-lo) !important; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 var(--wa-metal-hi) !important; border-radius: 0 !important; }
+body.theme-winamp :is(.wbs-key, .ctrl-btn, .ctrl-select) { background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)) !important; border: 1px solid var(--wa-metal-lo) !important; border-radius: 0 !important; color: var(--wa-ink) !important;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35), inset -1px -1px 0 rgba(0, 0, 0, 0.5) !important; font: 700 9px/1 Arial, sans-serif; letter-spacing: 0.04em; }
+body.theme-winamp :is(.wbs-key, .ctrl-btn):active { box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.6), inset -1px -1px 0 rgba(255, 255, 255, 0.25) !important; }
+body.theme-winamp :is(.wbs-key, .ctrl-btn).active, body.theme-winamp .wbs-key[aria-pressed="true"] { background: var(--wa-lcd-bg) !important; color: var(--wa-lcd) !important; }
+body.theme-winamp .wbs-mod-top { background: linear-gradient(90deg, var(--wa-metal-hi), var(--wa-metal) 30%, var(--wa-metal-lo)) !important; color: #fff !important; font: 700 9px/12px Arial, sans-serif; letter-spacing: 0.08em; }
+body.theme-winamp .wbs-screw { background: var(--wa-metal-lo) !important; border-radius: 0; }
+body.theme-winamp :is(h1, h2, h3, h4, label, span, b, small) { color: var(--wa-ink); }
+body.theme-winamp :is(.wbs-mod-grp, .scte-readout, .anc-screen, output) { color: var(--wa-lcd) !important; font-family: 'Courier New', ui-monospace, monospace; }
+body.theme-winamp :is(canvas, svg, img) { filter: saturate(0.6) hue-rotate(0deg); }

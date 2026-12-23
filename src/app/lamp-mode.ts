@@ -74,10 +74,14 @@ export function applyModePpmLamp(context: AppContext, selectPpmLampColor?: HTMLS
 /** Sets the console-background select to the current theme. Why: the select shows the theme that is on. */
 export function updateConsoleBackground(selectConsoleBackground?: HTMLSelectElement | null): void {
   if (!selectConsoleBackground) return;
-  if (document.body.classList.contains('theme-mxl')) selectConsoleBackground.value = 'mxl';
+  if (document.body.classList.contains('theme-wireframe')) selectConsoleBackground.value = 'wireframe';
+  else if (document.body.classList.contains('theme-blueprint')) selectConsoleBackground.value = 'blueprint';
+  else if (document.body.classList.contains('theme-autocad')) selectConsoleBackground.value = 'autocad';
+  else if (document.body.classList.contains('theme-winamp')) selectConsoleBackground.value = document.documentElement.hasAttribute('data-winamp-skin') ? `winamp-${document.documentElement.getAttribute('data-winamp-skin')}` : 'winamp';
+  else if (document.body.classList.contains('theme-mxl')) selectConsoleBackground.value = 'mxl';
   else if (document.body.classList.contains('theme-apk')) selectConsoleBackground.value = 'apk';
   else if (document.body.classList.contains('theme-wbs-uk')) selectConsoleBackground.value = 'wbs-uk';
-  else if (document.body.classList.contains('theme-leitch')) selectConsoleBackground.value = 'leitch';
+  else if (document.body.classList.contains('theme-leitch')) selectConsoleBackground.value = ['cream', 'baby', 'grey'].includes(document.documentElement.getAttribute('data-leitch-plate') ?? '') ? `leitch-${document.documentElement.getAttribute('data-leitch-plate')}` : 'leitch';
   else if (document.body.classList.contains('theme-norcy')) selectConsoleBackground.value = 'norcy';
   else if (document.body.classList.contains('theme-wbs-ca')) selectConsoleBackground.value = 'wbs-ca';
   else if (document.body.classList.contains('theme-mccurdy-dark')) selectConsoleBackground.value = 'mccurdy-dark';

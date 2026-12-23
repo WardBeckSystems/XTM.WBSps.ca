@@ -64,6 +64,10 @@ const THEMES: [string, string, string[]][] = [
   ['wbs-uk', 'British Ward Beck', ['theme-wbs-uk']],
   ['leitch', 'LEITCHclocks.com', ['theme-leitch']],
   ['norcy', 'NORCY', ['theme-norcy']],
+  ['wireframe', 'WIREFRAME', ['theme-wireframe']],
+  ['blueprint', 'BLUEPRINT', ['theme-blueprint']],
+  ['autocad', 'CAD', ['theme-autocad']],
+  ['winamp', 'WINAMP', ['theme-winamp']],
 ];
 /** All the theme classes. Why: a theme change removes each of them first. */
 const ALL_THEME_CLASSES = THEMES.flatMap(([, , themeClasses]) => themeClasses);
