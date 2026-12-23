@@ -52,6 +52,8 @@ import { SnmpView } from '../../SNMP.WBSps.ca/web';
 import { MidiView } from '../../MIDI.WBSps.ca/web';
 import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
 import { OscView } from '../../OSC.WBSps.ca/web';
+import { Aes70View } from '../../AES70.WBSps.ca/web';
+import { Midi2View } from '../../MIDI.WBSps.ca/web/midi2';
 import { MosView } from '../../MOS.WBSps.ca/web';
 
 /** The address of the TAP. */
@@ -209,6 +211,10 @@ export class DiscoveryView {
           <!-- OSC: a tab of CONTROL (OSC.WBSps.ca/web: Open Sound Control, one more protocol of the tree: the TAP's OSC
                SERVER on :9017, TRY · SEND and the MONITOR) -->
           <div class="dv-rack osc-bay" id="dvOsc" aria-label="OSC"></div>
+          <!-- AES70: a tab of CONTROL (AES70.WBSps.ca/web: every parameter an AES70 object on :9018) -->
+          <div class="dv-rack aes70-bay" id="dvAes70" aria-label="AES70"></div>
+          <!-- MIDI 2.0: a tab of CONTROL (MIDI.WBSps.ca/web/midi2: browser, tree, generator, analyzer) -->
+          <div class="dv-rack midi2-bay" id="dvMidi2" aria-label="MIDI 2.0"></div>
           <!-- MOS: a tab of CONTROL (MOS.WBSps.ca/web: the Media Object Server protocol both ways, the TAP a MOS device
                and a newsroom system: LINK, RUNNING ORDERS, OBJECTS and the MONITOR) -->
           <div class="dv-rack mos-bay" id="dvMos" aria-label="MOS"></div>
@@ -250,6 +256,8 @@ export class DiscoveryView {
     new St2138View(this.element.querySelector<HTMLElement>('#dvSt2138')!).build();
     new MidiView(this.element.querySelector<HTMLElement>('#dvMidi')!).build();
     new OscView(this.element.querySelector<HTMLElement>('#dvOsc')!).build();
+    new Aes70View(this.element.querySelector<HTMLElement>('#dvAes70')!).build();
+    new Midi2View(this.element.querySelector<HTMLElement>('#dvMidi2')!).build();
     new MosView(this.element.querySelector<HTMLElement>('#dvMos')!).build();
     return this;
   }
