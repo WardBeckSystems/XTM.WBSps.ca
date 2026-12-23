@@ -41,3 +41,5 @@ html[data-winamp-skin="ice"] body.theme-winamp { --wa-hue: 140deg; }
 /* the footer is the player's status bar; the menu a playlist */
 body.theme-winamp :is(footer, .footer-bar) { background: var(--wa-metal-lo) !important; color: var(--wa-lcd) !important; border-top: 1px solid var(--wa-metal-hi) !important; }
 body.theme-winamp .footer-view-btn, body.theme-winamp .footer-view-name { font: 700 10px/1.3 'Courier New', ui-monospace, monospace !important; color: var(--wa-lcd) !important; text-transform: uppercase; }
+/* keypad caps (the timers' keys): their small labels stay legible on the skin's metal */
+body.theme-winamp :is([class*="key"], [class*="btn"]) :is(span, small, b, i, em) { color: #fff !important; text-shadow: 0 1px 0 #000 !important; opacity: 1 !important; }
