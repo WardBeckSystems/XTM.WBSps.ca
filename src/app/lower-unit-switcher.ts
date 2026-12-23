@@ -475,7 +475,7 @@ const consoleStage = (view: LowerUnitMode) => document.getElementById(STAGES[vie
  * Gives the domain of a view: the footer group (the bucket) that holds it, INPUTS … LOGIC, or '' for none.
  * Why: user, 2026-12-20: a bank on screen lights in "Its bucket's domain colour" (src/core/domains.ts).
  */
-const domainOfView = (view: LowerUnitMode): string => GROUPS.find(([, views]) => views.includes(view))?.[0] ?? '';
+const domainOfView = (view: LowerUnitMode): string => (view === 'scte' ? 'SCTE' : GROUPS.find(([, views]) => views.includes(view))?.[0] ?? '');
 /**
  * Tells the CHANNELS modules (Channels.WBSps.ca setBanksOnScreen) which banks the buckets on screen show, each with the
  * domain of its bucket, rack A's first. A bucket shows the banks of its CHANNELS modules on the shown tab (the others
@@ -558,59 +558,19 @@ export function viewGroups(): readonly [string, readonly string[]][] { return GR
  *  the second row. The history of each group is in git (was INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT ·
  *  PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS …). */
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
-  // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
-  // reciever"), then the router, then the receivers
-  ['INPUTS', ['browser', 'routing', 'receivers']],
-  // the DAs and the transmitters (MONITORING its own drop-up now)
-  ['OUTPUTS', ['distribution', 'mxl']],
+  // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
+  // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
+  // NORCY: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
+  // 'analyzer', not 'norcy': #norcy names the Norcy look
+  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'presence']],
+  // the recorder's two tabs, SPROCKETS and MAG WRITER
+  // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
+  ['CAPTURE', ['sprockets', 'statebase', 'logging']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
   // `CH PATH` after FADERS: one channel's whole path (user, 2026-12-20: "so selecting 1. open up the WHOLE signal path based on the SDP")
   ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'channelpath', 'members']],
-  // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
-  // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
-  ['SUMMING', ['summing', 'summingfx', 'gca']],
-  // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
-  ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
-  ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
-  // the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
-  ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
-  // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
-  ['EFFECTS', ['reverb', 'longdelay', 'cld']],
-  // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
-  ['MONITORING', ['monitoring', 'cinema', 'ifb', 'loudspeakers', 'crossover']],
-  // the second row
-  ['INTERCOM', ['coms']],
-  // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
-  ['TURRETS', []],
-  ['PANELS', []],
-  // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
-  // LTC first (user, 2026-12-09: "LTC should be first in the timing list")
-  ['TIMING', ['ltc', 'timer', 'clocks', 'timeframe', 'timing']],
-  // the speaker timing, a bucket of its own (user, 2026-12-22: "speaker timing should be a titled timing bucket on its own")
-  ['SPEAKER TIMING', ['speaker']],
-  // the SCTE triggers, a bucket of their own: generators and a judging receiver (user, 2026-12-22)
-  ['SCTE', ['scte']],
-  // the recorder's two tabs, SPROCKETS and MAG WRITER
-  // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
-  ['CAPTURE', ['sprockets', 'statebase', 'logging']],
-  // PAGING and the cart wall beside CAPTURE, a group of their own (user, 2026-12-13: "paging and the cart wall should be
-  // beside the capture with a group called playout")
-  ['PLAYOUT', ['paging', 'carts']],
-  // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
-  // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); WEB RTC last (XTM #91). SIGNAL MAP
-  // (XTM #107) shut off here for now: only the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
-  ['MOIP', ['discovery', 'anc', 'ndi', 'webrtc', 'codec']],
-  // MXL EXPLORER and DMF together, a drop-up of their own (user, 2026-12-13)
-  // CBC (Canadian Broadcasting Corporation): the CBC / Radio-Canada MXL test set, under MXL (user, 2026-12-19: "the CBC bucket should be under MXL"; it
-  // was under TONES)
-  ['MXL', ['mxlexplorer', 'pipeline', 'cbc']],
-  // the MXL VIDEO buckets (XTM #185), PTZ (Pan-Tilt-Zoom) first; shown only in the MXL look and Like.audio (footer-bar.css)
-  ['VIDEO', VIDEO_BUCKETS.map((bucket) => videoMode(bucket.id))],
-  // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a
-  // shock.... i expect them always", "a new drop up just for NMOS"): IS-12, IS-07, filled as the bay lays out (rack-pages)
-  // NMOS EXPLORER first (user, 2026-12-14: "MXL explorer should be duplicated into nmos as a whole new rack")
-  ['NMOS', ['nmosexplorer']],
+  // NMOS, the SCTE triggers and the control protocols all live here (user, 2026-12-22: "put all the nmos under control", "put SCTE under Control"); the buckets are in alphabetical order, DOCUMENTATION last
   // the DISCOVERY bay's control-protocol tabs, a drop-up of their own right after NMOS (user, 2026-12-12: "should be
   // under a new group called Control", "right after NMOS"): EMBER+, SNMP (Simple Network Management Protocol), SMPTE (Society of Motion Picture and
   // Television Engineers) ST 2138, filled as the bay lays out;
@@ -618,18 +578,52 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // (user, 2026-12-12: "a control rack created called RPC … the remote procedure calls for all of the IS-12 parameters")
   // OBS one page, so a key in CONTROL, not a drop-up of its own (user, 2026-12-17: "OBS has one page and it should be
   // under control"; it was its own drop-up between NMOS and CONTROL)
-  ['CONTROL', ['streamdeck', 'rpc', 'obs']],
+  ['CONTROL', ['nmosexplorer', 'streamdeck', 'rpc', 'obs', 'scte']],
+  // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
+  ['EFFECTS', ['reverb', 'longdelay', 'cld']],
+  // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
+  // reciever"), then the router, then the receivers
+  ['INPUTS', ['browser', 'routing', 'receivers']],
+  // the second row
+  ['INTERCOM', ['coms']],
+  // LOGIC: the block canvas over the commands and the API (docs/LOGIC.md)
+  ['LOGIC', ['logic', 'touchpanel']],
+  // the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
+  ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
+  // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
+  // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); WEB RTC last (XTM #91). SIGNAL MAP
+  // (XTM #107) shut off here for now: only the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
+  ['MOIP', ['discovery', 'anc', 'ndi', 'webrtc', 'codec']],
+  // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
+  ['MONITORING', ['monitoring', 'cinema', 'ifb', 'loudspeakers', 'crossover']],
+  // MXL EXPLORER and DMF together, a drop-up of their own (user, 2026-12-13)
+  // CBC (Canadian Broadcasting Corporation): the CBC / Radio-Canada MXL test set, under MXL (user, 2026-12-19: "the CBC bucket should be under MXL"; it
+  // was under TONES)
+  ['MXL', ['mxlexplorer', 'pipeline', 'cbc']],
+  // the DAs and the transmitters (MONITORING its own drop-up now)
+  ['OUTPUTS', ['distribution', 'mxl']],
+  ['PANELS', []],
+  // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
+  ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
+  // PAGING and the cart wall beside CAPTURE, a group of their own (user, 2026-12-13: "paging and the cart wall should be
+  // beside the capture with a group called playout")
+  ['PLAYOUT', ['paging', 'carts']],
+  ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
   // SPORTS, after CONTROL (user, 2026-12-21: "controls - SPORTS and then under the controls controllers and outputs", "it
   // needs a sports controller"): the S750 SPORTS CONTROLLER, then the GAME rack of the game picked (one game a sport a venue)
   ['SPORTS', ['sportscontrol', 'sportsgame']],
+  // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
+  // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
+  ['SUMMING', ['summing', 'summingfx', 'gca']],
+  // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
+  // LTC first (user, 2026-12-09: "LTC should be first in the timing list")
+  ['TIMING', ['ltc', 'timer', 'clocks', 'timeframe', 'timing']],
   ['TONES', ['reftones', 'generators', 'arpeggio']],
-  // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
-  // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
-  // NORCY: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
-  // 'analyzer', not 'norcy': #norcy names the Norcy look
-  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'presence']],
-  // LOGIC: the block canvas over the commands and the API (docs/LOGIC.md)
-  ['LOGIC', ['logic', 'touchpanel']],
+  // SPEAKER TIMING is the first turret (user, 2026-12-22: "put speaker timer as the first turret"), then the INTERCOM's announcers
+  // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
+  ['TURRETS', ['speaker']],
+  // the MXL VIDEO buckets (XTM #185), PTZ (Pan-Tilt-Zoom) first; shown only in the MXL look and Like.audio (footer-bar.css)
+  ['VIDEO', VIDEO_BUCKETS.map((bucket) => videoMode(bucket.id))],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
   ['DOCUMENTATION', ['schematic']],
@@ -640,12 +634,11 @@ let keepSheet = false;
 /** the DISCOVERY bay's tabs that live in a drop-up of their own, not MOIP: group → its tabs (the keys shown before the
  *  bay is laid out) */
 const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
-  ['NMOS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008']],
   // IS-12 and IS-07 only in NMOS (user, 2026-12-18: "control remove IS-12 and is-07 from the list they should only be
   // in the nmos"; their copies in CONTROL, asked for on 2026-12-12, are gone)
   // OSC (Open Sound Control) after MIDI (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
   // MOS (Media Object Server protocol) after OSC (user, 2026-12-20: "i would like to add a full MOS protocol in and out")
-  ['CONTROL', ['EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC', 'MOS']],
+  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC', 'MOS']],
 ]);
 /**
  * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
@@ -668,12 +661,11 @@ function titleDiscoveryTab(key: HTMLElement, tab: string): void {
 }
 /** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
 function discoveryTabGroup(tab: string): string {
-  if (/^NMOS\b/.test(tab)) return 'NMOS';
-  if (/^(EMBER\+|SNMP|SMPTE ST 2138|MIDI|OSC|MOS)(\s|$)/.test(tab)) return 'CONTROL';
+  if (/^(NMOS|EMBER\+|SNMP|SMPTE ST 2138|MIDI|OSC|MOS)(\s|$)/.test(tab)) return 'CONTROL';
   return '';
 }
 /** the first group on the footer's second row */
-const ROW2 = 'INTERCOM';
+const ROW2 = 'OUTPUTS';
 
 /**
  * The side panels' group keys are one width (85 pixels); a longer name (another language, or PROCESSORS) is set smaller
