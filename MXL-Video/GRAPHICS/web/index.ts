@@ -24,6 +24,7 @@ import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-dra
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { esc } from '../../../src/modules/wbs-module';
 import { gfx, type GfxState } from './gfx';
+import { openScriptBox } from './script-box';
 import './graphics.css';
 
 /** The bucket: its id (the address, #gfx), its footer name and its place in the VIDEO drop-up. */
@@ -100,7 +101,7 @@ function html(): string {
         <div class="gfx-col">
           <div class="wbs-mod-grp" data-title="NAME">${screen('data-gfx-name', 'the script\'s name: click to type it', true)}</div>
           ${stepHtml('SCRIPT', 'pr-script', 'X772 SCRIPT')}
-          <div class="wbs-keys" style="--wbs-keys:1">${key('NEW', 'data-gfx-new', 'NEW: a new script (type its name); its text comes over the API')}</div>
+          <div class="wbs-keys" style="--wbs-keys:2">${key('NEW', 'data-gfx-new', 'NEW: a new script (type its name); LOAD brings its text')}${key('LOAD', 'data-gfx-load', 'LOAD: paste the text of this script, or read it from a text file')}</div>
           ${stepHtml('SIZE', 'pr-size', 'X772 SIZE', true)}
         </div>
         <div class="gfx-col">
@@ -234,7 +235,7 @@ class Graphics {
     if (d.gfxText !== undefined) {
       const f = s.cg.fields.find((x) => x.key === s.cg.field);
       if (!f) return;
-      openDotKeyboard({ title: `X770 ${f.label.toUpperCase()}`, value: f.value, max: 64, words: s.cg.fields.map((x) => x.value).filter(Boolean),
+      openDotKeyboard({ title: `X770 ${f.label.toUpperCase()}`, value: f.value, max: 64, words: s.cg.fields.map((x) => x.value).filter(Boolean), anyCase: true,
         done: (v) => this.send('cg', { cg: { value: v } }) });
       return;
     }
@@ -257,6 +258,13 @@ class Graphics {
     }
     if (d.gfxNew !== undefined) {
       openDotKeyboard({ title: 'X772 NEW SCRIPT', value: '', max: 16, words: s.prompter.scripts, done: (v) => { if (v) this.send('prompter', { prompter: { new: v } }); } });
+      return;
+    }
+    if (d.gfxLoad !== undefined) {
+      const script = s.prompter.script;
+      void gfx.script().then((text) => {
+        openScriptBox({ title: `X772 SCRIPT · ${script}`, value: text, done: (typed) => this.send('prompter', { prompter: { script, text: typed } }) });
+      }).catch((error: unknown) => setDotAlarm(this.statusOf('prompter'), `NO SCRIPT: ${error}`, COLS));
       return;
     }
     if (d.gfxAddr) {

@@ -60,6 +60,12 @@ export const gfx = {
       .catch(() => this.take(null, false))
       .finally(() => { this.busy = false; });
   },
+  /** Reads the text of the script picked (GET /api/gfx/script). Why: LOAD opens with what is there now. */
+  async script(): Promise<string> {
+    const response = await fetch(`${TAP}/api/gfx/script`, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return String(((await response.json()) as { text?: string }).text ?? '');
+  },
   /** POSTs one body; the reply is the new state. Gives the error text ('' on success). Why: every key and ring. */
   async set(body: Record<string, unknown>): Promise<string> {
     try {

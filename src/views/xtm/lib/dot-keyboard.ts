@@ -75,6 +75,11 @@ export interface DotKeyboard {
   max: number;
   /** The names on the panel now (T9 offers these first). */
   words?: string[];
+  /**
+   * Keeps capitals and small letters as typed, with a SHIFT key (XTM#202: the text of a graphic on air). Without it
+   * every name is in capitals. T9 spells panel names in capitals, so it is not offered then.
+   */
+  anyCase?: boolean;
   /** Keeps the name ("" = back to the default). */
   done: (name: string) => void;
   /**
@@ -105,16 +110,20 @@ export function closeDotKeyboard(): void {
 /** Opens the keyboard for one name. Why: a click on a screen that the user can name. */
 export function openDotKeyboard(keyboard: DotKeyboard): void {
   closeDotKeyboard();
-  const clean = (text: string) => [...text.toUpperCase()].filter(fits).join('').slice(0, keyboard.max);
+  const inCase = (text: string) => (keyboard.anyCase ? text : text.toUpperCase());
+  const clean = (text: string) => [...inCase(text)].filter(fits).join('').slice(0, keyboard.max);
   let typedValue = clean(keyboard.value);
   /** The position of the next character (user, 2026-12-09: "this needs left right backspace and a cursor"). */
   let cursor = typedValue.length;
-  let predictive = (() => { try { return localStorage.getItem(T9_KEY) === '1'; } catch { return false; } })();
+  let predictive = !keyboard.anyCase && (() => { try { return localStorage.getItem(T9_KEY) === '1'; } catch { return false; } })();
   let numberMode = false; // The # of T9: the keys type their numbers.
   let symbolMode = false; // #☺: the marks and pictographs in place of the letter rows.
+  let smallLetters = false; // SHIFT of `anyCase`: the letter keys type small letters.
   let typed = spell(typedValue); // The T9 keys of the name.
   let ci = 0; // The index of the matching name.
   const dict = [...new Set([...(keyboard.words ?? []), ...USUAL].map(clean).filter(Boolean))];
+  /** Gives the character of a letter key as SHIFT shows it. */
+  const shifted = (character: string) => (smallLetters ? character.toLowerCase() : character);
   /** Gives the names that the typed T9 keys spell. */
   const matches = () => (typed ? dict.filter((word) => spell(word).startsWith(typed)) : []);
 
@@ -123,8 +132,8 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
   /** Gives the HTML of a pictograph key, of the pictograph rows, of the QWERTY and of the T9 keypad. */
   const pictureKey = (character: string) => `<button type="button" class="dm-kbd-key dm-kbd-pic" data-k="${attributeText(character)}" aria-label="${PICTURE_NAME[character] ?? attributeText(character)}" title="${PICTURE_NAME[character] ?? attributeText(character)}">${glyph(character)}</button>`;
   const pictures = () => `<div class="dm-kbd-pics" role="group" aria-label="Pictographs">${PICTURE_ROWS.map((row) => `<div class="dm-kbd-row">${[...row].map(pictureKey).join('')}</div>`).join('')}</div>`;
-  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(symbolMode ? SYMBOL_ROWS : ROWS).map((row) => `<div class="dm-kbd-row">${[...row].map((character) => `<button type="button" class="dm-kbd-key" data-k="${attributeText(character)}">${attributeText(character)}</button>`).join('')}</div>`).join('')}
-    <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-space" data-k=" ">SPACE</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button><button type="button" class="dm-kbd-key" data-k="LEFT" aria-label="Cursor left" title="Cursor left (Ctrl+←: the name before)">◀</button><button type="button" class="dm-kbd-key" data-k="RIGHT" aria-label="Cursor right" title="Cursor right (Ctrl+→: the next name)">▶</button></div></div>
+  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(symbolMode ? SYMBOL_ROWS : ROWS).map((row) => `<div class="dm-kbd-row">${[...row].map(shifted).map((character) => `<button type="button" class="dm-kbd-key" data-k="${attributeText(character)}">${attributeText(character)}</button>`).join('')}</div>`).join('')}
+    <div class="dm-kbd-row">${keyboard.anyCase ? `<button type="button" class="dm-kbd-key dm-kbd-wide" data-k="SHIFT" aria-pressed="${smallLetters}" title="SHIFT: capitals or small letters">${smallLetters ? '⇧ abc' : '⇧ ABC'}</button>` : ''}<button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-space" data-k=" ">SPACE</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button><button type="button" class="dm-kbd-key" data-k="LEFT" aria-label="Cursor left" title="Cursor left (Ctrl+←: the name before)">◀</button><button type="button" class="dm-kbd-key" data-k="RIGHT" aria-label="Cursor right" title="Cursor right (Ctrl+→: the next name)">▶</button></div></div>
     <div class="dm-kbd-num" role="group" aria-label="Numbers">${NUMBER_ROWS.join('').split('').map((character) => (character === ' ' ? '<i></i>' : `<button type="button" class="dm-kbd-key" data-k="${character}">${character}</button>`)).join('')}</div></div>${pictures()}`;
   const pad = () => `<div class="dm-kbd-pad">${PAD_ROWS.map((row) => [...row].map((character) => {
     const sub = character === '*' ? 'NEXT' : character === '#' ? (numberMode ? 'ABC' : '123') : character === '0' ? '␣' : PAD[character];
@@ -138,7 +147,7 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
       <div class="dm-kbd-scr" aria-live="polite"></div>
       ${predictive ? '<div class="dm-kbd-names"></div>' : ''}
       ${predictive ? pad() : qwerty()}
-      <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="ESC">CANCEL</button><button type="button" class="dm-kbd-key dm-kbd-wide dm-kbd-enter" data-k="ENTER">ENTER</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="COPY" title="Copy the name (Ctrl+C)">COPY</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="PASTE" title="Paste at the cursor (Ctrl+V)">PASTE</button>${predictive ? '' : `<button type="button" class="dm-kbd-key dm-kbd-mode${symbolMode ? ' on' : ''}" data-k="SYM" title="${symbolMode ? 'Back to the letters' : 'The marks'}">${symbolMode ? 'ABC' : '#!'}</button>`}<button type="button" class="dm-kbd-key dm-kbd-mode" data-k="MODE" title="${predictive ? 'Back to the QWERTY' : 'A T9 keypad: the panel names as you press'}">${predictive ? 'ABC' : 'T9'}</button></div>
+      <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="ESC">CANCEL</button><button type="button" class="dm-kbd-key dm-kbd-wide dm-kbd-enter" data-k="ENTER">ENTER</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="COPY" title="Copy the name (Ctrl+C)">COPY</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="PASTE" title="Paste at the cursor (Ctrl+V)">PASTE</button>${predictive ? '' : `<button type="button" class="dm-kbd-key dm-kbd-mode${symbolMode ? ' on' : ''}" data-k="SYM" title="${symbolMode ? 'Back to the letters' : 'The marks'}">${symbolMode ? 'ABC' : '#!'}</button>`}${keyboard.anyCase ? '' : `<button type="button" class="dm-kbd-key dm-kbd-mode" data-k="MODE" title="${predictive ? 'Back to the QWERTY' : 'A T9 keypad: the panel names as you press'}">${predictive ? 'ABC' : 'T9'}</button>`}</div>
     </div>`;
     paint();
     keyboardElement.querySelector<HTMLElement>('.dm-kbd-enter')?.focus();
@@ -194,7 +203,7 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
     if (character === 'COPY') { void navigator.clipboard?.writeText(typedValue.trim()).catch(() => {}); return; }
     if (character === 'PASTE') {
       void navigator.clipboard?.readText().then((pasted) => {
-        const add = [...pasted.toUpperCase().replace(/\s+/g, ' ')].filter(fits).join('').slice(0, keyboard.max - typedValue.length);
+        const add = [...inCase(pasted).replace(/\s+/g, ' ')].filter(fits).join('').slice(0, keyboard.max - typedValue.length);
         typedValue = typedValue.slice(0, cursor) + add + typedValue.slice(cursor); cursor += add.length; typed = spell(typedValue); ci = 0; paint();
       }).catch(() => {});
       return;
@@ -204,13 +213,14 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
     if (character === 'HOME') { cursor = 0; return paint(); }
     if (character === 'END') { cursor = typedValue.length; return paint(); }
     if (character === 'ESC') { closeDotKeyboard(); return; }
+    if (character === 'SHIFT') { smallLetters = !smallLetters; build(); return; }
     if (character === 'SYM') { symbolMode = !symbolMode; build(); return; }
     if (character === 'MODE') { predictive = !predictive; try { localStorage.setItem(T9_KEY, predictive ? '1' : '0'); } catch {} build(); return; }
     if (character.length === 2 && character[0] === 'T') return padKey(character[1]!);
     if (character === 'BKSP') { if (cursor > 0) { typedValue = typedValue.slice(0, cursor - 1) + typedValue.slice(cursor); cursor--; } typed = spell(typedValue); ci = 0; }
     else if (character === 'DEL') { typedValue = typedValue.slice(0, cursor) + typedValue.slice(cursor + 1); typed = spell(typedValue); ci = 0; }
     else if (character === 'CLEAR') { typedValue = ''; cursor = 0; typed = ''; ci = 0; }
-    else if (character.length === 1 && fits(character) && typedValue.length < keyboard.max) { typedValue = typedValue.slice(0, cursor) + character.toUpperCase() + typedValue.slice(cursor); cursor++; typed = spell(typedValue); ci = 0; }
+    else if (character.length === 1 && fits(character) && typedValue.length < keyboard.max) { typedValue = typedValue.slice(0, cursor) + inCase(character) + typedValue.slice(cursor); cursor++; typed = spell(typedValue); ci = 0; }
     paint();
   };
   keyboardElement.addEventListener('click', (clickEvent) => {

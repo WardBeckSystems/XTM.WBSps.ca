@@ -24,3 +24,11 @@
 .gfx-screw:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--wbs-legend, currentColor); outline: none; }
 .gfx-cfg-open .gfx-screw { box-shadow: 0 0 0 2px var(--wbs-legend, currentColor); }
 .gfx-off .wbs-mod-grp:not(.gfx-cfg *) { opacity: 0.55; }
+
+/* X772 LOAD: the box a script is pasted into (script-box.ts) */
+.gfx-script-back { position: fixed; inset: 0; z-index: 10001; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+.gfx-script { display: flex; flex-direction: column; gap: 8px; width: min(640px, 92vw); padding: 12px; border-radius: 4px; background: linear-gradient(180deg, #2c3136, #1d2024); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); }
+.gfx-script-title { font: 800 0.6rem ui-monospace, monospace; letter-spacing: 0.08em; color: #ea580c; }
+.gfx-script-text { max-height: 60vh; resize: vertical; padding: 8px; border: 0; border-radius: 2px; background: #0a0606; color: #ffd21f; font: 400 0.95rem/1.4 ui-monospace, monospace; }
+.gfx-script-keys { display: flex; gap: 6px; justify-content: flex-end; }
+.gfx-script-keys .wbs-key { min-width: 80px; height: 28px; }
