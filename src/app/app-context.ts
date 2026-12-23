@@ -41,6 +41,6 @@ export interface AppContext {
  *
  * Why: the configuration manager needs the scope view. A page without the scope view has nothing to save.
  */
-export function saveAppConfig(context: AppContext, model: AppModel = context.model): void {
+export function saveApplicationConfiguration(context: AppContext, model: AppModel = context.model): void {
   if (context.dbfsView) configManager.saveConfig(model, context.audio, context.podView, context.dbfsView);
 }

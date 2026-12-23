@@ -34,7 +34,7 @@ export function consoleApi(element: Element): ApiTarget | null {
   const press = knob ? 'UP' : buttonName;
   /** Gives a LOCAL card: the key acts in the page. */
   const local = (control: string, value: string, range: string, path: string): ApiTarget =>
-    ({ module, does, control, value, range, method: 'LOCAL', path, js: `xtmCtx.view.onButtonPressed('${press}')` });
+    ({ module, does, control, value, range, method: 'LOCAL', path, javascript: `xtmCtx.view.onButtonPressed('${press}')` });
   if (!model) return null;
   const on = model.power;
 

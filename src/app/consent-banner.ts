@@ -13,7 +13,7 @@
  */
 
 import { configManager } from '../config/config-manager';
-import { type AppContext, saveAppConfig } from './app-context';
+import { type AppContext, saveApplicationConfiguration } from './app-context';
 import { keepAboveFooter } from './banner-place';
 
 /**
@@ -35,7 +35,7 @@ export const memoryUnasked = (): boolean => configManager.getConsent() === 'prom
 /** Allows the memory and saves the settings now. Why: the line in the card under the cup. */
 export function allowMemory(): void {
   configManager.setConsent('allowed');
-  if (appContext) saveAppConfig(appContext);
+  if (appContext) saveApplicationConfiguration(appContext);
   consentListeners.forEach((listener) => listener());
 }
 /** Calls `fn` when the consent changes. Gives the stop. */
@@ -83,7 +83,7 @@ export function initialiseConsentBanner(context: AppContext): void {
     consentAllowButton.addEventListener('click', () => {
       configManager.setConsent('allowed');
       updateConsentUi();
-      saveAppConfig(context);
+      saveApplicationConfiguration(context);
     });
   }
 

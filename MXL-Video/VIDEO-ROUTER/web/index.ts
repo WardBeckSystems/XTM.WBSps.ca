@@ -317,11 +317,11 @@ class VideoRouter {
     if (!this.root.contains(el)) return null;
     const h = el as HTMLElement, s = vr.s;
     const does = 'Video routing: NMOS IS-05 with the MXL transport (BCP-007-03)';
-    if (h.closest('[data-vr-take]')) return { module: 'X740 VIDEO X/Y', does, control: 'TAKE', value: s?.source ?? '', method: 'POST', path: '/api/vrouter', body: { take: true }, param: 'vrouter/take' };
-    if (h.closest('[data-vr-follow]')) return { module: 'X740 VIDEO X/Y', does, control: 'FOLLOW', value: String(s?.follow), range: 'true | false', method: 'POST', path: '/api/vrouter', body: { follow: !s?.follow }, read: '/api/vrouter → follow', param: 'vrouter/follow' };
+    if (h.closest('[data-vr-take]')) return { module: 'X740 VIDEO X/Y', does, control: 'TAKE', value: s?.source ?? '', method: 'POST', path: '/api/vrouter', body: { take: true }, parameter: 'vrouter/take' };
+    if (h.closest('[data-vr-follow]')) return { module: 'X740 VIDEO X/Y', does, control: 'FOLLOW', value: String(s?.follow), range: 'true | false', method: 'POST', path: '/api/vrouter', body: { follow: !s?.follow }, read: '/api/vrouter → follow', parameter: 'vrouter/follow' };
     const sv = h.closest<HTMLElement>('[data-vr-salvo]')?.dataset.vrSalvo;
-    if (sv) return { module: 'X741 SALVOS', does: 'IS-05 scheduled activations: one TAI time for every route', control: `SALVO ${sv}`, value: s?.salvos[+sv - 1]?.name ?? 'empty', method: 'POST', path: '/api/vrouter', body: { fire: +sv }, param: `vrouter/salvo/${sv}/fire` };
-    if (h.closest('[data-vr-knob]')) return { module: 'X741 SALVOS', does: 'IS-05 scheduled activations', control: 'SCHEDULE', value: `${s?.schedule_s ?? 0} s`, range: '0 … 60 s', method: 'POST', path: '/api/vrouter', body: { schedule_s: s?.schedule_s ?? 0 }, read: '/api/vrouter → schedule_s', param: 'vrouter/schedule_s' };
+    if (sv) return { module: 'X741 SALVOS', does: 'IS-05 scheduled activations: one TAI time for every route', control: `SALVO ${sv}`, value: s?.salvos[+sv - 1]?.name ?? 'empty', method: 'POST', path: '/api/vrouter', body: { fire: +sv }, parameter: `vrouter/salvo/${sv}/fire` };
+    if (h.closest('[data-vr-knob]')) return { module: 'X741 SALVOS', does: 'IS-05 scheduled activations', control: 'SCHEDULE', value: `${s?.schedule_s ?? 0} s`, range: '0 … 60 s', method: 'POST', path: '/api/vrouter', body: { schedule_s: s?.schedule_s ?? 0 }, read: '/api/vrouter → schedule_s', parameter: 'vrouter/schedule_s' };
     if (h.closest('[data-vr-mirror]')) return { module: 'X742 FABRIC MIRRORS', does: 'mxl-fabrics-agent: MIRROR_MODE eager | on-demand', control: 'MIRROR', value: h.textContent ?? '', range: 'EAGER | LAZY', method: 'POST', path: '/api/vrouter/fabric', body: { host_id: '…', mode: 'lazy' } };
     return null;
   }

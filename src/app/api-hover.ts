@@ -1,16 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The API hover: a card that shows how to operate a control through the Audio Tap.
+ * The API (Application Programming Interface) hover: a card that shows how to operate a control through the Audio Tap.
  *
  * Why: the user asked for it (user, 2026-12-04: "when a user hovers too much over a fader or control … the device or
- * module starts selling itself and the API capabilities it has, the values etc"; "the nerd information on how to
+ * module starts selling itself and the API capabilities it has, the values and so on"; "the nerd information on how to
  * control it"). Keep the pointer on a control for a short time, and a card opens next to it. The card shows the
- * module, the control, its value and range, the call that sets it on the Audio Tap (the endpoint, the JSON, a curl
+ * module, the control, its value and range, the call that sets it on the Audio Tap (the endpoint, the JSON (JavaScript Object Notation), a curl
  * line to copy), and the GET that reads it back.
  *
  * Why it is a separate file: it is a shell library (docs/DOCUMENTATION.md §4). The module faces import it. The lens,
  * the text and the card are the steps of one hover and share one state (hide() clears all of them), so they stay in
- * one file. Used by: most module faces (`web/index.ts`), the XTM racks, xtm-face-api.ts and params-api-card.ts.
+ * one file. Used by: most module faces (`web/index.ts`), the XTM (Ward-Beck XTM console) racks, xtm-face-api.ts and params-api-card.ts.
  *
  * Resolvers:
  * - Each rack tells what its controls are with registerApiHover(resolver). The first resolver that answers is used.
@@ -18,16 +18,16 @@
  *   of each rack a card from the Tap's parameter registry (/api/params). Thus each rack has a card.
  *
  * The steps of a hover (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
- * read it better... a zoom in, then after the alt text, then below all that the API call out window"):
+ * read it better... a zoom in, then after the alternate text, then below all that the API call out window"):
  * 1. At once: the control glows (the legend colour of the theme).
- * 2. After ZOOM_MS: a lens shows the control and the controls around it at 5 × (user: "I LOVE the zoom … extended to
+ * 2. After ZOOM_MILLISECONDS: a lens shows the control and the controls around it at 5 × (user: "I LOVE the zoom … extended to
  *    all the buttons around it … like 3 X the size"). This is for targets smaller than 1/20 of the window: keys, knobs,
  *    meters, screens. Nothing under it moves. The lens is live (user: "when mouse over the animation should scale up as
  *    well"): canvases, needles, lamps and words follow the real ones in each frame. A target too big for 5 × (a meter:
  *    user, "hover over should 10X these") gets a loupe: 10 × the area under the pointer, which follows the pointer.
- * 3. After TEXT_MS: the alt text (title or aria-label), in large text, in a card under the control. The browser's own
+ * 3. After TEXT_MILLISECONDS: the alternate text (title or aria-label), in large text, in a card under the control. The browser's own
  *    tooltip does not show.
- * 4. After API_MS: the API call-out comes below the text (when a rack tells what the control is). The card moves so
+ * 4. After API_MILLISECONDS: the API call-out comes below the text (when a rack tells what the control is). The card moves so
  *    that its COPY CURL key is under the pointer. A click copies the line. When the pointer leaves the key, the card closes.
  *
  * Each control with a title or a rack's resolver gets these steps. A whole module (larger than a control) only glows
@@ -57,20 +57,20 @@ export interface ApiTarget {
    * For a control in the page: the call that does the same, to type in the browser's console (window.xtmWebRouter,
    * window.xtmCtx).
    */
-  js?: string;
+  javascript?: string;
   /** Its parameter in the Tap's registry ("faders/3/level"). It is also an IS-07 tally and an IS-12 object of that path. */
-  param?: string;
-  /** The last changes of the parameter (REWINDLE, rewindle.ts), newest first: "-12 → -6 dB  14:02:11  xtm#3f2c". */
+  parameter?: string;
+  /** The last changes of the parameter (REWINDLE, rewindle.ts), newest first: "-12 → -6 decibels  14:02:11  xtm#3f2c". */
   history?: string[];
 }
 
 /** Gives the ApiTarget of an element, or null when the element is not one of its controls. */
-export type ApiResolver = (el: Element) => ApiTarget | null;
+export type ApiResolver = (element: Element) => ApiTarget | null;
 
 /** The address of the Tap in the curl lines. */
 const DAEMON = tapBase();
-/** The times of the steps (zoom, alt text, API call-out), in ms after the pointer comes. */
-const ZOOM_MS = 600, TEXT_MS = 3000, API_MS = 4500;
+/** The times of the steps (zoom, alternate text, API call-out), in milliseconds after the pointer comes. */
+const ZOOM_MILLISECONDS = 600, TEXT_MILLISECONDS = 3000, API_MILLISECONDS = 4500;
 /**
  * The localStorage key of the magnifier (step 2). The magnifier is off until SETTINGS turns it on (Display for
  * Meters → Magnifier). Why: user, 2026-12-08: "shut off the magnifier", "should be a setting to re enable".
@@ -80,11 +80,11 @@ const LENS_KEY = 'xtm.hoverLens';
 let lensOn = (() => { try { return localStorage.getItem(LENS_KEY) === '1'; } catch { return false; } })();
 /** Connects the #chkHoverLens check box to lensOn, one time. Why: the drawer can be in the page later than this file. */
 function wireLensSetting(): void {
-  const chk = document.getElementById('chkHoverLens') as HTMLInputElement | null;
-  if (!chk || chk.dataset.wired) return;
-  chk.dataset.wired = '1';
-  chk.checked = lensOn;
-  chk.addEventListener('change', () => { lensOn = chk.checked; try { localStorage.setItem(LENS_KEY, lensOn ? '1' : '0'); } catch { /* A private window. */ } });
+  const checkbox = document.getElementById('chkHoverLens') as HTMLInputElement | null;
+  if (!checkbox || checkbox.dataset.wired) return;
+  checkbox.dataset.wired = '1';
+  checkbox.checked = lensOn;
+  checkbox.addEventListener('change', () => { lensOn = checkbox.checked; try { localStorage.setItem(LENS_KEY, lensOn ? '1' : '0'); } catch { /* A private window. */ } });
 }
 
 /** The resolvers of the racks. */
@@ -103,26 +103,26 @@ let heldTitle: string | null = null;
 const heldUp: [Element, string][] = [];
 /** The lens element, or null. */
 let lens: HTMLElement | null = null;
-/** The lens: its magnification and its size in px. */
+/** The lens: its magnification and its size in pixels. */
 // 5 × (user, 2026-12-06: "larger": the zoom, not the lens).
-const LENS_X = 5, LENS_PX = 420;
-/** The loupe over a big target (the face of a meter): its magnification and its size in px. */
-const LOUPE_X = 10, LOUPE_PX = 520;
+const LENS_MAGNIFICATION = 5, LENS_PIXELS = 420;
+/** The loupe over a big target (the face of a meter): its magnification and its size in pixels. */
+const LOUPE_MAGNIFICATION = 10, LOUPE_PIXELS = 520;
 /** The pointer position, the frame request of the live lens, and the function that moves the loupe with the pointer. */
-let px = 0, py = 0, live = 0;
-let follow: ((x: number, y: number) => void) | null = null;
+let pointerHorizontal = 0, pointerVertical = 0, live = 0;
+let follow: ((horizontalPosition: number, verticalPosition: number) => void) | null = null;
 /** The card element, or null. */
 let card: HTMLElement | null = null;
 /** The element in its steps now, or null. */
 let over: Element | null = null;
 
-/** Escapes text for HTML. Why: titles and values go into innerHTML. */
-const esc = (v: unknown): string =>
-  String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Escapes text for HTML (HyperText Markup Language). Why: titles and values go into innerHTML. */
+const escapeMarkup = (value: unknown): string =>
+  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Adds a rack's resolver and installs the listeners. Why: each rack tells the card what its controls are. */
-export function registerApiHover(r: ApiResolver): void {
-  resolvers.push(r);
+export function registerApiHover(resolver: ApiResolver): void {
+  resolvers.push(resolver);
   install();
 }
 
@@ -130,18 +130,18 @@ export function registerApiHover(r: ApiResolver): void {
  * Adds a fallback resolver. It answers only when no rack's resolver answers for the element or any parent.
  * Why: params-api-card.ts gives a card to each control that has no rack resolver.
  */
-export function registerApiFallback(r: ApiResolver): void {
-  fallbacks.push(r);
+export function registerApiFallback(resolver: ApiResolver): void {
+  fallbacks.push(resolver);
   install();
 }
 
 /** Gives the first answer for `el` or its parents: first the rack resolvers, then the fallbacks. */
-function resolve(el: Element): { at: Element; t: ApiTarget } | null {
+function resolve(element: Element): { at: Element; target: ApiTarget } | null {
   for (const list of [resolvers, fallbacks]) {
-    for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
-      for (const r of list) {
-        const t = r(e);
-        if (t) return { at: e, t };
+    for (let ancestor: Element | null = element; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+      for (const resolver of list) {
+        const found = resolver(ancestor);
+        if (found) return { at: ancestor, target: found };
       }
     }
   }
@@ -149,11 +149,11 @@ function resolve(el: Element): { at: Element; t: ApiTarget } | null {
 }
 
 /** Gives the curl line of a target ('' for LOCAL). Why: the COPY CURL key copies it. */
-function curl(t: ApiTarget): string {
-  if (t.method === 'LOCAL') return '';
-  return t.method === 'GET'
-    ? `curl ${DAEMON}${t.path}`
-    : `curl -X POST ${DAEMON}${t.path} -H 'Content-Type: application/json' -d '${JSON.stringify(t.body ?? {})}'`;
+function curl(target: ApiTarget): string {
+  if (target.method === 'LOCAL') return '';
+  return target.method === 'GET'
+    ? `curl ${DAEMON}${target.path}`
+    : `curl -X POST ${DAEMON}${target.path} -H 'Content-Type: application/json' -d '${JSON.stringify(target.body ?? {})}'`;
 }
 
 /** Removes the card and the lens, stops the timers and puts back the removed titles. Why: each step ends here. */
@@ -166,7 +166,7 @@ function hide(): void {
   lens = null;
   cancelAnimationFrame(live);
   follow = null;
-  heldUp.splice(0).forEach(([e, t]) => e.setAttribute('title', t));
+  heldUp.splice(0).forEach(([titledElement, title]) => titledElement.setAttribute('title', title));
   if (lit) {
     lit.classList.remove('hv-glow', 'hv-zoom');
     lit.style.removeProperty('--hv-scale');
@@ -177,13 +177,13 @@ function hide(): void {
 }
 
 /** Gives the text of a control: its title, else its aria-label. */
-const altOf = (el: Element) => (el.getAttribute('title') || el.getAttribute('aria-label') || '').trim();
+const alternativeTextOf = (element: Element) => (element.getAttribute('title') || element.getAttribute('aria-label') || '').trim();
 
 /** The big targets that are meters (the meter bridge). They get the loupe, though they are too big for the lens. */
 const METERS = '.xtm-master-panel, [data-hv-loupe]';
 
 /**
- * Shows the lens: a copy of the control and the controls around it, at LENS_X, with the control at its centre, over
+ * Shows the lens: a copy of the control and the controls around it, at LENS_MAGNIFICATION, with the control at its centre, over
  * the page.
  *
  * Why: step 2 of the hover. The lens takes no pointer events: the pointer stays on the real control, and a move to
@@ -191,28 +191,28 @@ const METERS = '.xtm-master-panel, [data-hv-loupe]';
  * display: contents), so that all the theme rules still apply. The canvases are painted from the real ones.
  */
 function showLens(at: HTMLElement): void {
-  const r = at.getBoundingClientRect();
+  const bounds = at.getBoundingClientRect();
   // Large enough for the whole control at 3 × (a meter is wider than a key), but never larger than the window.
-  const whole = Math.min(Math.max(LENS_PX, Math.max(r.width, r.height) * LENS_X * 1.3), 900, innerWidth - 8, innerHeight - 8);
-  // LENS_X when the whole control fits. When it is too big (the face of a meter), use the loupe: LOUPE_X at the pointer.
-  const loupe = at.matches(METERS) || (whole * 0.85) / Math.max(1, r.width, r.height) < LENS_X;
-  const box = loupe ? Math.min(LOUPE_PX, innerWidth - 8, innerHeight - 8) : whole;
-  const X = loupe ? LOUPE_X : LENS_X, need = box / X;
-  const inside = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-  const cx = loupe ? inside(px, r.left, r.right) : r.left + r.width / 2, cy = loupe ? inside(py, r.top, r.bottom) : r.top + r.height / 2;
+  const whole = Math.min(Math.max(LENS_PIXELS, Math.max(bounds.width, bounds.height) * LENS_MAGNIFICATION * 1.3), 900, innerWidth - 8, innerHeight - 8);
+  // LENS_MAGNIFICATION when the whole control fits. When it is too big (the face of a meter), use the loupe: LOUPE_MAGNIFICATION at the pointer.
+  const loupe = at.matches(METERS) || (whole * 0.85) / Math.max(1, bounds.width, bounds.height) < LENS_MAGNIFICATION;
+  const box = loupe ? Math.min(LOUPE_PIXELS, innerWidth - 8, innerHeight - 8) : whole;
+  const magnification = loupe ? LOUPE_MAGNIFICATION : LENS_MAGNIFICATION, need = box / magnification;
+  const inside = (value: number, minimum: number, maximum: number) => Math.min(maximum, Math.max(minimum, value));
+  const cx = loupe ? inside(pointerHorizontal, bounds.left, bounds.right) : bounds.left + bounds.width / 2, centerVertical = loupe ? inside(pointerVertical, bounds.top, bounds.bottom) : bounds.top + bounds.height / 2;
   // Find the smallest ancestor that holds the area that the lens shows.
-  let src: Element = at;
-  while (src.parentElement && src.parentElement !== document.body) {
-    const q = src.getBoundingClientRect();
-    if (q.width >= need * 1.5 && q.height >= need * 1.5) break;
-    src = src.parentElement;
+  let source: Element = at;
+  while (source.parentElement && source.parentElement !== document.body) {
+    const sourceBounds = source.getBoundingClientRect();
+    if (sourceBounds.width >= need * 1.5 && sourceBounds.height >= need * 1.5) break;
+    source = source.parentElement;
   }
-  // Copy an HTML box. An SVG element has no layout size of its own.
-  while (!(src instanceof HTMLElement) && src.parentElement) src = src.parentElement;
-  if (!(src instanceof HTMLElement)) return;
-  const q = src.getBoundingClientRect();
+  // Copy an HTML box. An SVG (Scalable Vector Graphics) element has no layout size of its own.
+  while (!(source instanceof HTMLElement) && source.parentElement) source = source.parentElement;
+  if (!(source instanceof HTMLElement)) return;
+  const sourceBounds = source.getBoundingClientRect();
   at.setAttribute('data-hv-at', '');
-  const copy = src.cloneNode(true) as HTMLElement;
+  const copy = source.cloneNode(true) as HTMLElement;
   at.removeAttribute('data-hv-at');
   // What the page hides stays hidden in the copy. A rule by id (APK.audio's #pod22Wrap { display: none }, the XTM-4
   // meters drawn hidden in #visualizerStage with opacity 0) does not apply when the ids are removed (user, 2026-12-06:
@@ -223,32 +223,32 @@ function showLens(at: HTMLElement): void {
     // Hidden but in place: opacity 0 keeps its space, so the copy keeps it too.
     if (cs.opacity === '0') { (twin as HTMLElement).style.setProperty('visibility', 'hidden', 'important'); return; }
     if (cs.visibility === 'hidden') (twin as HTMLElement).style.setProperty('visibility', 'hidden', 'important');
-    for (let i = 0; i < real.children.length; i++) if (twin.children[i]) hide(real.children[i], twin.children[i]);
+    for (let childIndex = 0; childIndex < real.children.length; childIndex++) if (twin.children[childIndex]) hide(real.children[childIndex], twin.children[childIndex]);
   };
-  hide(src, copy);
-  copy.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
-  const reals = src.querySelectorAll('canvas'), fakes = copy.querySelectorAll('canvas');
-  const paint = () => reals.forEach((c, i) => {
-    const f = fakes[i];
-    if (!f) return;
-    if (f.width !== c.width || f.height !== c.height) { f.width = c.width; f.height = c.height; }
-    try { const g = f.getContext('2d'); g?.clearRect(0, 0, f.width, f.height); g?.drawImage(c, 0, 0); } catch { /* A tainted canvas. */ }
+  hide(source, copy);
+  copy.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+  const reals = source.querySelectorAll('canvas'), fakes = copy.querySelectorAll('canvas');
+  const paint = () => reals.forEach((real, childIndex) => {
+    const fake = fakes[childIndex];
+    if (!fake) return;
+    if (fake.width !== real.width || fake.height !== real.height) { fake.width = real.width; fake.height = real.height; }
+    try { const graphics = fake.getContext('2d'); graphics?.clearRect(0, 0, fake.width, fake.height); graphics?.drawImage(real, 0, 0); } catch { /* A tainted canvas. */ }
   });
   paint();
   // Keep the rest live: when the page changes a needle's transform, a lamp's class or a screen's words, the copy follows.
   const hidden = new Set<Element>();
-  copy.querySelectorAll('[style*="important"]').forEach((e) => hidden.add(e));
-  const realAll = [src, ...src.querySelectorAll('*')], twinAll = [copy, ...copy.querySelectorAll('*')];
-  const pairs = realAll.map((e, i) => [e, twinAll[i]] as const).slice(1).filter(([, t]) => t && !hidden.has(t) && !(t instanceof HTMLCanvasElement));
+  copy.querySelectorAll('[style*="important"]').forEach((element) => hidden.add(element));
+  const realAll = [source, ...source.querySelectorAll('*')], twinAll = [copy, ...copy.querySelectorAll('*')];
+  const pairs = realAll.map((element, childIndex) => [element, twinAll[childIndex]] as const).slice(1).filter(([, twin]) => twin && !hidden.has(twin) && !(twin instanceof HTMLCanvasElement));
   const sync = () => {
-    for (const [e, t] of pairs) {
-      const tf = e.getAttribute('transform');
-      if (tf !== t.getAttribute('transform')) { if (tf === null) t.removeAttribute('transform'); else t.setAttribute('transform', tf); }
-      const st = e.getAttribute('style') ?? '';
-      if (st !== (t.getAttribute('style') ?? '')) t.setAttribute('style', st);
-      const cl = e.getAttribute('class') ?? '';
-      if (cl !== (t.getAttribute('class') ?? '')) t.setAttribute('class', cl);
-      if (!e.firstElementChild && e.textContent !== t.textContent) t.textContent = e.textContent;
+    for (const [element, twin] of pairs) {
+      const transform = element.getAttribute('transform');
+      if (transform !== twin.getAttribute('transform')) { if (transform === null) twin.removeAttribute('transform'); else twin.setAttribute('transform', transform); }
+      const st = element.getAttribute('style') ?? '';
+      if (st !== (twin.getAttribute('style') ?? '')) twin.setAttribute('style', st);
+      const cl = element.getAttribute('class') ?? '';
+      if (cl !== (twin.getAttribute('class') ?? '')) twin.setAttribute('class', cl);
+      if (!element.firstElementChild && element.textContent !== twin.textContent) twin.textContent = element.textContent;
     }
   };
   let frame = 0;
@@ -256,28 +256,28 @@ function showLens(at: HTMLElement): void {
   cancelAnimationFrame(live);
   live = requestAnimationFrame(tick);
   // The rack can be drawn smaller than its layout (the rack-ratio zoom). Copy at layout size and include that ratio.
-  const k = q.width / Math.max(1, src.offsetWidth), Z = X * k;
-  Object.assign(copy.style, { position: 'absolute', margin: '0', width: `${src.offsetWidth}px`, height: `${src.offsetHeight}px`,
-    transform: `scale(${Z})`, scale: 'none', zoom: '1' });
+  const scale = sourceBounds.width / Math.max(1, source.offsetWidth), zoom = magnification * scale;
+  Object.assign(copy.style, { position: 'absolute', margin: '0', width: `${source.offsetWidth}px`, height: `${source.offsetHeight}px`,
+    transform: `scale(${zoom})`, scale: 'none', zoom: '1' });
   // Copy the ancestors (shallow), so that the theme's selectors match.
   let inner: HTMLElement = copy;
-  for (let a = src.parentElement; a && a !== document.body; a = a.parentElement) {
-    const s = a.cloneNode(false) as HTMLElement;
-    s.removeAttribute('id');
-    s.style.display = 'contents';
-    s.appendChild(inner);
-    inner = s;
+  for (let ancestor = source.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+    const shell = ancestor.cloneNode(false) as HTMLElement;
+    shell.removeAttribute('id');
+    shell.style.display = 'contents';
+    shell.appendChild(inner);
+    inner = shell;
   }
   lens = document.createElement('div');
   lens.className = 'hv-lens';
-  const left = Math.min(Math.max(4, cx - box / 2), innerWidth - box - 4), top = Math.min(Math.max(4, cy - box / 2), innerHeight - box - 4);
+  const left = Math.min(Math.max(4, cx - box / 2), innerWidth - box - 4), top = Math.min(Math.max(4, centerVertical - box / 2), innerHeight - box - 4);
   Object.assign(lens.style, { left: `${left}px`, top: `${top}px`, width: `${box}px`, height: `${box}px` });
-  // Put the control's point in the copy (layout px) where the control is. Then the lens centres it.
-  const ox = (cx - q.left) / k, oy = (cy - q.top) / k;
-  copy.style.transformOrigin = `${ox}px ${oy}px`;
+  // Put the control's point in the copy (layout pixels) where the control is. Then the lens centres it.
+  const ox = (cx - sourceBounds.left) / scale, originVertical = (centerVertical - sourceBounds.top) / scale;
+  copy.style.transformOrigin = `${ox}px ${originVertical}px`;
   copy.style.left = `${cx - left - ox}px`;
-  copy.style.top = `${cy - top - oy}px`;
-  copy.style.translate = `${box / 2 - (cx - left)}px ${box / 2 - (cy - top)}px`;
+  copy.style.top = `${centerVertical - top - originVertical}px`;
+  copy.style.translate = `${box / 2 - (cx - left)}px ${box / 2 - (centerVertical - top)}px`;
 
   lens.appendChild(inner);
   document.body.appendChild(lens);
@@ -285,20 +285,20 @@ function showLens(at: HTMLElement): void {
   const twin = copy.matches('[data-hv-at]') ? copy : copy.querySelector('[data-hv-at]');
   let me = twin?.getBoundingClientRect();
   // Make it exactly X times the size on the screen.
-  if (me && me.width > 0 && Math.abs(me.width / r.width - X) / X > 0.05) {
-    copy.style.transform = `scale(${(Z * X * r.width) / me.width})`;
+  if (me && me.width > 0 && Math.abs(me.width / bounds.width - magnification) / magnification > 0.05) {
+    copy.style.transform = `scale(${(zoom * magnification * bounds.width) / me.width})`;
     me = twin!.getBoundingClientRect();
   }
   if (!me) return;
   // Move the point of interest (the middle of the control; for the loupe, the pointer) to the middle of the lens.
-  const aim = (x: number, y: number) => {
-    const m = twin!.getBoundingClientRect(), k2 = m.width / Math.max(1, r.width);
-    const dx = left + box / 2 - (m.left + (x - r.left) * k2), dy = top + box / 2 - (m.top + (y - r.top) * k2);
-    const [tx, ty] = (copy.style.translate || '0px 0px').split(' ').map(parseFloat);
-    copy.style.translate = `${(tx || 0) + dx}px ${(ty || 0) + dy}px`;
+  const aim = (horizontalPosition: number, verticalPosition: number) => {
+    const twinBounds = twin!.getBoundingClientRect(), twinScale = twinBounds.width / Math.max(1, bounds.width);
+    const dx = left + box / 2 - (twinBounds.left + (horizontalPosition - bounds.left) * twinScale), offsetVertical = top + box / 2 - (twinBounds.top + (verticalPosition - bounds.top) * twinScale);
+    const [translateHorizontal, ty] = (copy.style.translate || '0px 0px').split(' ').map(parseFloat);
+    copy.style.translate = `${(translateHorizontal || 0) + dx}px ${(ty || 0) + offsetVertical}px`;
   };
-  aim(cx, cy);
-  if (loupe) follow = (x, y) => aim(inside(x, r.left, r.right), inside(y, r.top, r.bottom));
+  aim(cx, centerVertical);
+  if (loupe) follow = (horizontalPosition, verticalPosition) => aim(inside(horizontalPosition, bounds.left, bounds.right), inside(verticalPosition, bounds.top, bounds.bottom));
 }
 
 /**
@@ -307,86 +307,86 @@ function showLens(at: HTMLElement): void {
  */
 function place(at: Element): void {
   if (!card) return;
-  const r = at.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+  const bounds = at.getBoundingClientRect(), cardWidth = card.offsetWidth, cardHeight = card.offsetHeight;
   // Next to the lens when it shows (the card never covers the lens). Else under the control.
-  const l = lens?.getBoundingClientRect();
-  if (l) {
-    const x = l.right + 10 + w <= innerWidth - 4 ? l.right + 10 : Math.max(4, l.left - w - 10);
-    card.style.left = `${x}px`;
-    card.style.top = `${Math.min(Math.max(4, l.top), innerHeight - h - 4)}px`;
+  const lensBounds = lens?.getBoundingClientRect();
+  if (lensBounds) {
+    const cardLeft = lensBounds.right + 10 + cardWidth <= innerWidth - 4 ? lensBounds.right + 10 : Math.max(4, lensBounds.left - cardWidth - 10);
+    card.style.left = `${cardLeft}px`;
+    card.style.top = `${Math.min(Math.max(4, lensBounds.top), innerHeight - cardHeight - 4)}px`;
     return;
   }
-  let x = r.left + r.width / 2 - w / 2, y = r.bottom + 10;
-  x = Math.min(Math.max(4, x), innerWidth - w - 4);
-  if (y + h > innerHeight - 4) y = Math.max(4, r.top - h - 10);
-  card.style.left = `${x}px`;
-  card.style.top = `${y}px`;
+  let cardLeft = bounds.left + bounds.width / 2 - cardWidth / 2, verticalPosition = bounds.bottom + 10;
+  cardLeft = Math.min(Math.max(4, cardLeft), innerWidth - cardWidth - 4);
+  if (verticalPosition + cardHeight > innerHeight - 4) verticalPosition = Math.max(4, bounds.top - cardHeight - 10);
+  card.style.left = `${cardLeft}px`;
+  card.style.top = `${verticalPosition}px`;
 }
-/** Adds the alt text in large text to the top of the card (step 3). Why: the user reads what the control is. */
+/** Adds the alternate text in large text to the top of the card (step 3). Why: the user reads what the control is. */
 function showText(at: Element, text: string): void {
   if (!text) return;
   if (!card) {
     card = document.createElement('div');
     card.className = 'api-hover';
     card.setAttribute('role', 'tooltip');
-    card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) { over = null; hide(); } });
+    card.addEventListener('pointerleave', (pointerEvent) => { if (!at.contains(pointerEvent.relatedTarget as Node)) { over = null; hide(); } });
     document.body.appendChild(card);
   }
-  card.insertAdjacentHTML('afterbegin', `<div class="hv-alt">${esc(text)}</div>`);
+  card.insertAdjacentHTML('afterbegin', `<div class="hv-alt">${escapeMarkup(text)}</div>`);
   place(at);
 }
 
 /** Adds the API call-out to the card (step 4) and moves the COPY key under the pointer. Why: the user copies the call. */
-function show(at: Element, t: ApiTarget): void {
+function show(at: Element, target: ApiTarget): void {
   if (!card) {
     card = document.createElement('div');
     card.className = 'api-hover';
     card.setAttribute('role', 'tooltip');
     document.body.appendChild(card);
   }
-  const c = curl(t);
+  const command = curl(target);
   const api = document.createElement('div');
   api.className = 'hv-api';
   card.append(api);
   api.innerHTML = `
-    <div class="api-hover-mod">${esc(t.module)}</div>
-    ${t.does ? `<div class="api-hover-does">${esc(t.does)}</div>` : ''}
-    <div class="api-hover-row"><span>${esc(t.control)}</span><b>${esc(t.value)}</b></div>
-    ${t.range ? `<div class="api-hover-range">${esc(t.range)}</div>` : ''}
-    ${t.method === 'LOCAL'
-      ? `<div class="api-hover-api"><span class="api-hover-verb">IN THE PAGE</span> ${esc(t.path)}</div>`
-      : `<div class="api-hover-api"><span class="api-hover-verb">${t.method}</span> ${esc(t.path)}</div>`}
-    ${t.body ? `<pre class="api-hover-json">${esc(JSON.stringify(t.body, null, 1))}</pre>` : ''}
-    ${t.read ? `<div class="api-hover-read">read back: GET ${esc(t.read)}</div>` : ''}
-    ${t.param ? `<div class="api-hover-read">parameter ${esc(t.param)}: IS-07 tally, IS-12 object, POST /api/params {"path", "value"}</div>` : ''}
-    ${t.history?.length ? `<div class="api-hover-read">last changes (Ctrl+Z undoes yours):</div>${t.history.map((h) => `<div class="api-hover-range">${esc(h)}</div>`).join('')}` : ''}
-    ${t.js ? `<div class="api-hover-read">in the browser's console:</div><pre class="api-hover-json">${esc(t.js)}</pre>` : ''}
-    ${c ? `<button type="button" class="api-hover-copy" title="${esc(c)}">COPY CURL</button>`
-      : t.js ? `<button type="button" class="api-hover-copy" title="${esc(t.js)}">COPY JS</button>` : ''}`;
+    <div class="api-hover-mod">${escapeMarkup(target.module)}</div>
+    ${target.does ? `<div class="api-hover-does">${escapeMarkup(target.does)}</div>` : ''}
+    <div class="api-hover-row"><span>${escapeMarkup(target.control)}</span><b>${escapeMarkup(target.value)}</b></div>
+    ${target.range ? `<div class="api-hover-range">${escapeMarkup(target.range)}</div>` : ''}
+    ${target.method === 'LOCAL'
+      ? `<div class="api-hover-api"><span class="api-hover-verb">IN THE PAGE</span> ${escapeMarkup(target.path)}</div>`
+      : `<div class="api-hover-api"><span class="api-hover-verb">${target.method}</span> ${escapeMarkup(target.path)}</div>`}
+    ${target.body ? `<pre class="api-hover-json">${escapeMarkup(JSON.stringify(target.body, null, 1))}</pre>` : ''}
+    ${target.read ? `<div class="api-hover-read">read back: GET ${escapeMarkup(target.read)}</div>` : ''}
+    ${target.parameter ? `<div class="api-hover-read">parameter ${escapeMarkup(target.parameter)}: IS-07 tally, IS-12 object, POST /api/params {"path", "value"}</div>` : ''}
+    ${target.history?.length ? `<div class="api-hover-read">last changes (Ctrl+Z undoes yours):</div>${target.history.map((range) => `<div class="api-hover-range">${escapeMarkup(range)}</div>`).join('')}` : ''}
+    ${target.javascript ? `<div class="api-hover-read">in the browser's console:</div><pre class="api-hover-json">${escapeMarkup(target.javascript)}</pre>` : ''}
+    ${command ? `<button type="button" class="api-hover-copy" title="${escapeMarkup(command)}">COPY CURL</button>`
+      : target.javascript ? `<button type="button" class="api-hover-copy" title="${escapeMarkup(target.javascript)}">COPY JS</button>` : ''}`;
   api.querySelector('button')?.addEventListener('click', () => {
-    void navigator.clipboard?.writeText(c || t.js || '').then(() => { const b = api.querySelector('button'); if (b) b.textContent = 'COPIED'; });
+    void navigator.clipboard?.writeText(command || target.javascript || '').then(() => { const copyButton = api.querySelector('button'); if (copyButton) copyButton.textContent = 'COPIED'; });
   });
-  card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) { over = null; hide(); } });
+  card.addEventListener('pointerleave', (pointerEvent) => { if (!at.contains(pointerEvent.relatedTarget as Node)) { over = null; hide(); } });
   place(at);
   // The copy key comes under the pointer (user, 2026-12-09: "the mouse should be always on the copy curl button …
   // click and you have it, move and the window goes away"). Move the card so that the middle of the key is at the
   // pointer. When the pointer leaves the key, the card closes.
   const key = api.querySelector<HTMLElement>('.api-hover-copy');
   if (key) {
-    const k = key.getBoundingClientRect();
-    const x = parseFloat(card.style.left) + px - (k.left + k.width / 2), y = parseFloat(card.style.top) + py - (k.top + k.height / 2);
-    card.style.left = `${Math.min(Math.max(4, x), innerWidth - card.offsetWidth - 4)}px`;
-    card.style.top = `${Math.min(Math.max(4, y), innerHeight - card.offsetHeight - 4)}px`;
+    const keyBounds = key.getBoundingClientRect();
+    const anchorHorizontal = parseFloat(card.style.left) + pointerHorizontal - (keyBounds.left + keyBounds.width / 2), anchorVertical = parseFloat(card.style.top) + pointerVertical - (keyBounds.top + keyBounds.height / 2);
+    card.style.left = `${Math.min(Math.max(4, anchorHorizontal), innerWidth - card.offsetWidth - 4)}px`;
+    card.style.top = `${Math.min(Math.max(4, anchorVertical), innerHeight - card.offsetHeight - 4)}px`;
     key.addEventListener('pointerleave', () => { over = null; hide(); });
   }
 }
 
 /** Gives the element under the pointer that gets the steps: a rack's control (with api: true), else the nearest element with a text. */
-function target(el: Element): { at: Element; api: boolean } | null {
-  const hit = resolve(el);
+function target(element: Element): { at: Element; api: boolean } | null {
+  const hit = resolve(element);
   if (hit) return { at: hit.at, api: true };
-  const t = el.closest('[title], [aria-label]');
-  return t && t !== document.body && !t.closest('.api-hover') ? { at: t, api: false } : null;
+  const titled = element.closest('[title], [aria-label]');
+  return titled && titled !== document.body && !titled.closest('.api-hover') ? { at: titled, api: false } : null;
 }
 
 /** Installs the document listeners one time. Why: the first register call starts the hover. */
@@ -395,47 +395,47 @@ function install(): void {
   installed = true;
   wireLensSetting();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireLensSetting, { once: true });
-  document.addEventListener('pointerover', (e) => {
-    const el = e.target as Element;
-    if (card?.contains(el)) return;
-    const hit = target(el);
+  document.addEventListener('pointerover', (pointerEvent) => {
+    const element = pointerEvent.target as Element;
+    if (card?.contains(element)) return;
+    const hit = target(element);
     if (hit?.at === over) return;
     over = hit?.at ?? null;
     hide();
     if (!hit) return;
     const at = hit.at as HTMLElement;
-    const r = at.getBoundingClientRect();
+    const bounds = at.getBoundingClientRect();
     // A control, not a whole module, gets the lens. A control is smaller than 1/20 of the window: a key, a knob, a
     // meter, a screen. A larger element only glows and shows its text.
-    const small = r.width * r.height < (innerWidth * innerHeight) / 20 && r.height > 0 && r.width < innerWidth / 4;
-    const text = altOf(at);
+    const small = bounds.width * bounds.height < (innerWidth * innerHeight) / 20 && bounds.height > 0 && bounds.width < innerWidth / 4;
+    const text = alternativeTextOf(at);
     // 1. The control glows. Remove its title, so that the browser's own tooltip does not cover the steps.
     lit = at;
     at.classList.add('hv-glow');
     if (at.hasAttribute('title')) { heldTitle = at.getAttribute('title'); at.removeAttribute('title'); }
-    for (let a = at.parentElement; a && a !== document.body; a = a.parentElement) {
-      const t = a.getAttribute('title');
-      if (t !== null) { heldUp.push([a, t]); a.removeAttribute('title'); }
+    for (let ancestor = at.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+      const titleText = ancestor.getAttribute('title');
+      if (titleText !== null) { heldUp.push([ancestor, titleText]); ancestor.removeAttribute('title'); }
     }
     const still = () => over === at && at.isConnected;
     // 2. The lens: the control and the controls around it.
-    if (lensOn && (small || at.matches(METERS))) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MS));
-    // 3. The alt text, in large text, under the control.
-    timers.push(window.setTimeout(() => { if (still()) showText(at, text); }, TEXT_MS));
+    if (lensOn && (small || at.matches(METERS))) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MILLISECONDS));
+    // 3. The alternate text, in large text, under the control.
+    timers.push(window.setTimeout(() => { if (still()) showText(at, text); }, TEXT_MILLISECONDS));
     // 4. The API call-out under the text. Resolve it at that time, so that the value is current.
     if (hit.api) timers.push(window.setTimeout(() => {
       if (!still()) return;
       const now = resolve(at);
-      if (now) show(at, now.t);
-    }, API_MS));
+      if (now) show(at, now.target);
+    }, API_MILLISECONDS));
   });
-  document.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; follow?.(px, py); }, { passive: true });
-  document.addEventListener('pointerout', (e) => {
-    const to = e.relatedTarget as Node | null;
+  document.addEventListener('pointermove', (pointerEvent) => { pointerHorizontal = pointerEvent.clientX; pointerVertical = pointerEvent.clientY; follow?.(pointerHorizontal, pointerVertical); }, { passive: true });
+  document.addEventListener('pointerout', (pointerEvent) => {
+    const to = pointerEvent.relatedTarget as Node | null;
     if (over && !over.contains(to) && !card?.contains(to)) { over = null; hide(); }
   });
   // A press on the control means work, not reading. Close the card.
-  document.addEventListener('pointerdown', (e) => { if (!card?.contains(e.target as Node)) { over = null; hide(); } }, true);
+  document.addEventListener('pointerdown', (pointerEvent) => { if (!card?.contains(pointerEvent.target as Node)) { over = null; hide(); } }, true);
   document.addEventListener('wheel', () => hide(), { passive: true, capture: true });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  addEventListener('keydown', (keyboardEvent) => { if (keyboardEvent.key === 'Escape') hide(); });
 }

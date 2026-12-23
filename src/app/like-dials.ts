@@ -183,7 +183,7 @@ function buildInputSelector(): HTMLElement {
       range: 'one at a time; hold or right-click: choose; scroll wheel: step; Ctrl-click: new pick',
       method: 'LOCAL',
       path: `plays what the router routes to MTR ${inputNumber}`,
-      js: `xtmView.onButtonPressed('INPUT_${inputNumber}')`,
+      javascript: `xtmView.onButtonPressed('INPUT_${inputNumber}')`,
     };
   });
 

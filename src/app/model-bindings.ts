@@ -8,7 +8,7 @@
  */
 
 import { nextRack } from './lower-unit-switcher';
-import { type AppContext, saveAppConfig } from './app-context';
+import { type AppContext, saveApplicationConfiguration } from './app-context';
 import { onConsentBanner } from './consent-banner';
 import { captureAllowed, captureByInputKey, onAudioNotice } from './audio-notice';
 import { onTapDownload } from './no-tap';
@@ -50,7 +50,7 @@ export function bindModelChange(context: AppContext, controls: DrawerControls, s
     if (selectMeterStyle) selectMeterStyle.value = changedModel.meterStyle;
 
     sync.syncAudioWithHardwareMode(changedModel);
-    saveAppConfig(context, changedModel);
+    saveApplicationConfiguration(context, changedModel);
   };
 }
 

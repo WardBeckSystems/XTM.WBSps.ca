@@ -76,7 +76,7 @@ function parameterCard(parameter: Parameter): ApiTarget {
   return {
     module: parameter.module.toUpperCase(), control: parameter.label, value: shown(parameter), range: rangeOf(parameter) + (parameter.on_air ? ' · ON AIR: can take signal off air' : ''),
     method: 'POST', path: parameter.set?.path ?? '/api/params', body: parameter.set ? bodyOf(parameter, now) : { path: parameter.path, value: now },
-    read: parameter.get ? `${parameter.get.path} → ${parameter.get.pointer}` : undefined, param: parameter.path,
+    read: parameter.get ? `${parameter.get.path} → ${parameter.get.pointer}` : undefined, parameter: parameter.path,
     history: parameter.set && parameter.kind !== 'action' ? recentOf(parameter.path).map((change) => changeLine(change, parameter.kind === 'number' ? parameter.unit : '')) : undefined,
   };
 }

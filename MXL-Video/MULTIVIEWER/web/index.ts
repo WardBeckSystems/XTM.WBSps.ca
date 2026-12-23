@@ -262,12 +262,12 @@ class Multiviewer {
     const h = el as HTMLElement, s = mv.s;
     const does = 'mxl-multiviewer over its HTTP API; tile sources by NMOS IS-05 (MXL transport)';
     const m = h.closest<HTMLElement>('[data-mv-mem]')?.dataset.mvMem;
-    if (m) return { module: 'X745 MV LAYOUT', does, control: `MEMORY ${m}`, value: s?.memories[+m - 1] ? 'stored' : 'empty', method: 'POST', path: '/api/mv', body: { recall: +m }, param: `mv/memory/${m}/recall` };
+    if (m) return { module: 'X745 MV LAYOUT', does, control: `MEMORY ${m}`, value: s?.memories[+m - 1] ? 'stored' : 'empty', method: 'POST', path: '/api/mv', body: { recall: +m }, parameter: `mv/memory/${m}/recall` };
     if (h.closest('[data-mv-store]')) return { module: 'X745 MV LAYOUT', does, control: 'STORE', value: s?.layout ?? '', method: 'POST', path: '/api/mv', body: { store: 1 } };
     if (h.closest('[data-mv-bars]')) return { module: 'X746 MV TILES', does, control: 'AUDIO BARS', value: String(s ? this.tile(s)?.bars : ''), range: 'true | false', method: 'POST', path: '/api/mv', body: { bars: { on: true } } };
     if (h.closest('[data-mv-umd]')) return { module: 'X746 MV TILES', does, control: 'UMD', value: s ? this.tile(s)?.umd ?? '' : '', method: 'POST', path: '/api/mv', body: { umd: { text: 'CAM 1' } } };
     if (h.closest('[data-mv-src],[data-mv-source]')) return { module: 'X746 MV TILES', does, control: 'SOURCE', value: s ? this.tile(s)?.video?.label ?? '' : '', method: 'POST', path: '/api/mv', body: { route: { source: '<flow id>' } } };
-    if (h.closest('[data-mv-tsl]')) return { module: 'X747 MV TALLY IN', does: 'TSL 5.0 into the multiviewer', control: 'TSL ON', value: String(s?.tsl.enable), range: 'true | false', method: 'POST', path: '/api/mv', body: { tsl: !s?.tsl.enable }, param: 'mv/tsl' };
+    if (h.closest('[data-mv-tsl]')) return { module: 'X747 MV TALLY IN', does: 'TSL 5.0 into the multiviewer', control: 'TSL ON', value: String(s?.tsl.enable), range: 'true | false', method: 'POST', path: '/api/mv', body: { tsl: !s?.tsl.enable }, parameter: 'mv/tsl' };
     return null;
   }
 }

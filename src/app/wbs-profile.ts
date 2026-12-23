@@ -7,7 +7,7 @@
  */
 
 import { configManager } from '../config/config-manager';
-import { type AppContext, saveAppConfig } from './app-context';
+import { type AppContext, saveApplicationConfiguration } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
 
@@ -70,7 +70,7 @@ export function initialiseWbsProfileFiles(context: AppContext, sync: AudioSync):
 
 /** Saves the configuration at each change of the drawer controls. Why: the user does not have to save by hand. */
 export function initialiseAutoSave(context: AppContext, controls: DrawerControls): void {
-  const autoSave = () => saveAppConfig(context);
+  const autoSave = () => saveApplicationConfiguration(context);
   const selectPeakSens = document.getElementById('selectPeakSens');
   const extendedLed22Checkbox = document.getElementById('chkExtendedLed22');
   const selectVuBallistics = document.getElementById('selectVuBallistics');

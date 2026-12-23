@@ -7,7 +7,7 @@
  * Used by: src/app.ts.
  */
 
-import { type AppContext, saveAppConfig } from './app-context';
+import { type AppContext, saveApplicationConfiguration } from './app-context';
 import type { DrawerControls } from './dom-refs';
 
 /**
@@ -59,7 +59,7 @@ export function initialisePodDecay(context: AppContext, controls: DrawerControls
     selectPodDecay.value = podView.decayType || 'type2';
     selectPodDecay.addEventListener('change', (changeEvent: any) => {
       podView.setDecay(changeEvent.target.value);
-      saveAppConfig(context);
+      saveApplicationConfiguration(context);
     });
   }
 }

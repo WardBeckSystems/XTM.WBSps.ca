@@ -6,19 +6,19 @@
  *               (always the view on load)
  * - monitoring: the M475As (Cue/HP, one per hardware output) and the Bluetooth modules (Monitor.WBSps.ca)
  * - ifb:        the eight IFB (Interruptible Foldback) feeds of the COMS, a rack of their own
- * - loudspeakers: LOUDSPEAKERS, the place's PA zones, an M495 each (PLACE.STAGE.WBSps.ca web/loudspeakers.ts);
+ * - loudspeakers: LOUDSPEAKERS, the place's PA (Public Address) zones, an M495 each (PLACE.STAGE.WBSps.ca web/loudspeakers.ts);
  *               then the M417 Ambient Compensator and three M402G Graphic Equalizers
  * - cinema:     CINEMA: the M419 Cinema Processor, matrixed stereo to 5.1, B-chain, pink noise (Cinema-Processor.WBSps.ca, #144)
  * - crossover:  CROSSOVER: three M418 Crossovers, each way its own flow (Crossover.WBSps.ca)
  * - data:       Audio Flux Capacitor
- * - pipeline:   DMF (MOIP), the signal-flow graph: ALSA (Advanced Linux Sound Architecture) → PipeWire → MXL (Media
- *               eXchange Layer) shared memory → network AoIP (tab name DMF)
+ * - pipeline:   DMF: MOIP (Media over IP, that is Internet Protocol), the signal-flow graph: ALSA (Advanced Linux Sound Architecture) → PipeWire → MXL (Media
+ *               eXchange Layer) shared memory → network AoIP (tab name DMF (Dynamic Media Facility (EBU)))
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - trim:       the TRIM rack: ten M425 Trim Modules, gain / MUTE / polarity per channel (Trim.WBSps.ca)
  * - shuffler:   the SHUFFLER rack: five M468S Channel Shufflers, a crosspoint matrix per flow (Channel-Shuffler.WBSps.ca)
  * - level:      the LEVEL rack: ten M466L Limiters in TRUE PEAK, look-ahead on the true peak (Compressor.WBSps.ca), ten M406L Levelers,
- *               slow AGC to a loudness target (Leveler.WBSps.ca), five M467E Expanders + five M466R RMS (Root Mean Square) Limiters; src/views/level-view.ts
+ *               slow AGC (Automatic Gain Control) to a loudness target (Leveler.WBSps.ca), five M467E Expanders + five M466R RMS (Root Mean Square) Limiters; src/views/level-view.ts
  * - echo:       the ECHO rack: M705E echo cancellers (KEY = the far end), M705C crosstalk cancellers (Echo.WBSps.ca)
  * - longdelay:  the LONG DELAY rack: ten M423 Long Delays, four fractional taps up to 60 s, DUMP (Long-Delay.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
@@ -28,7 +28,7 @@
  *               master, with the Tap's audio only (M460-Router.WBSps.ca; user, 2026-12-20)
  * - stage:      the STAGE: a 3D set of positions, where each stands its pan, how tall its level (PLACE.STAGE.WBSps.ca)
  * - arena, stadium, studio, gathering, audience, concerthall, openfield: the same idea in other places
- *   (PLACE.ARENA / STADIUM / STUDIO / GATHERING / STUDIOAUDIENCE / CONCERTHALL / OPENFIELD.WBSps.ca, src/modules/venue)
+ *   (PLACE.ARENA / STADIUM / STUDIO / GATHERING / `STUDIOAUDIENCE` / `CONCERTHALL` / OPENFIELD.WBSps.ca, src/modules/venue)
  * - bobsleigh, tennis, pingpong, hockey, boxing, swimming: the SPORTS, places too (PLACE.<NAME>.WBSps.ca,
  *   src/modules/venue/sport.ts)
  * - sports, places: the picked places, one rack each, the field picked from the drop-up's columns (PLACE.SPORTS /
@@ -37,35 +37,35 @@
  * - faders:     the FADERS rack: ten M470F faders, FADER and ROUTE pages (Faders.WBSps.ca)
  * - summing:    the SUMMING rack: eight M473 sub-groups, any width in, onto the masters and auxes (Faders.WBSps.ca)
  * - consoleeq:  the channels' equaliser racks, M462B / M462A / M462 by bank of eight (Faders.WBSps.ca console-inserts.ts)
- * - gca:        GCA 1-8, the M470G GCA masters over the strips' faders (Faders.WBSps.ca gca.ts)
+ * - gca:        GCA (Group Control Amplifier) 1-8, the M470G GCA masters over the strips' faders (Faders.WBSps.ca gca.ts)
  * - summingfx:  the sub-groups' M462B equaliser and M466 compressor + M466M meter (Faders.WBSps.ca console-inserts.ts)
  * - a566:       the A566 rack: the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 (A566.WBSps.ca)
  * - matrix:     the MATRIX rack: the M826 Matrix Mixer, 16 flows in × 16 out, mix-minus (Matrix-Mixer.WBSps.ca, #131)
- * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
+ * - ltc:        the LTC (Linear Timecode) rack: TC24 … TC100 timecode generators, UTC (Coordinated Universal Time) / COMPUTER / OFFSET (LTC.WBSps.ca)
  * - presence:   the PRESENCE rack: eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally (Signal-Presence.WBSps.ca)
- * - analyzer:   the NORCY rack: the M439 audio analyzer (NORCY's 1120 AUDIO ANALYZER), level, frequency, THD+N (total harmonic
- *               distortion plus noise), SINAD (signal to noise and distortion), S/N, a sine source and a sweep, in the browser (Norcy-Analyzer)
+ * - analyzer:   the `NORCY` rack: the M439 audio analyzer (`NORCY`'s 1120 AUDIO ANALYZER), level, frequency, `THD`+N (total harmonic
+ *               distortion plus noise), `SINAD` (signal to noise and distortion), S/N, a sine source and a sweep, in the browser (Norcy-Analyzer)
  * - timer:      the TIMER rack: the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC (Timer.WBSps.ca)
  * - clocks:     the LEITCH (Leitch Technology) CLOCKS rack: M752R | M752C-L LED clock | M752C-D desk clock | M752C-A analog clock | M752R
  *               (Studio-Clock.WBSps.ca); the first view on leitchclocks.com
- * - timeframe:  the TIME FRAME racks, PTP (Precision Time Protocol) clocks: M752F TIME CODE FRAME (`PTP-RX 1-4`, NTP 1/2, CHANGEOVER, WATCH, TCG 1-8) and M752N
- *               GNSS / NTP COMPARE (Time-Frame.WBSps.ca); the brand of each theme
+ * - timeframe:  the TIME FRAME racks, PTP (Precision Time Protocol) clocks: M752F TIME CODE FRAME (`PTP-RX 1-4`, NTP (Network Time Protocol) 1/2, CHANGEOVER, WATCH, TCG (Timecode Generator) 1-8) and M752N
+ *               GNSS (Global Navigation Satellite System) / NTP COMPARE (Time-Frame.WBSps.ca); the brand of each theme
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
  * - distribution: DISTRIBUTION, ten DAs: one stream in, eight outputs announced under new SDPs (Distribution.WBSps.ca)
- * - sprockets:  SPROCKETS, the mag-film recorder and player: M411 amps, heads, timecoded WAV (Waveform Audio File Format), 10-minute files (Sprockets.WBSps.ca)
+ * - sprockets:  SPROCKETS, the magnetic-film recorder and player: M411 amps, heads, timecoded WAV (Waveform Audio File Format), 10-minute files (Sprockets.WBSps.ca)
  * - scanalyzers: SCANALYZERS, the Scanalyzer's data tools live: CHORDS, NOTES, RHYTHM, GUITAR (Song Glide), then SPECTRUM, WATERFALL, ASSAY (Scanalyzers.WBSps.ca); rack 3 two CM-14 Real-time Analysers (RTA.WBSps.ca) and a CM-15 Transfer Function Analyser (Transfer-Function.WBSps.ca), src/views/scanalyzers-view.ts
  * - browser:    BROWSER, first in INPUTS: M490W, the WEB BROWSER RECEIVER (a shared tab into the TAP), and M470W, the WEB
  *               BROWSER MICROPHONE + HEADPHONE MONITOR (this browser's microphone in, any flow out to its headphones) (Browser.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid) in the XTM (Ward-Beck XTM console)
- * - discovery:  every flow heard (SAP (Session Announcement Protocol), RAVENNA (audio-over-IP technology), NMOS, Dante), the TAP's own, and the ones it wraps
+ * - discovery:  every flow heard (SAP (Session Announcement Protocol), RAVENNA (RAVENNA audio-over-IP technology), NMOS (Networked Media Open Specifications), Dante), the TAP's own, and the ones it wraps
  * - receivers:  RECEIVERS, sixteen S482 audio monitors (`RX 1` … `RX 16`: four presets A-D) each with its AMS-81 (2-mix), tabs by range (RECEIVERS 1-2 …);
  *               `CH 8` key: router `CH 8`
- * - (hardware: now the HW OUT module at the end of routing; #hardware opens routing)
+ * - (hardware: now the `HW` OUT module at the end of routing; #hardware opens routing)
  * - reftones:   `Ref Tones`, the POD-33's four reference tones (align to loudness standards) and the phase meter
  * - generators: Spitters: M452S Bit Spitter and its set (mode name kept for links)
  * - arpeggio:   the M452M arpeggio (an 8-channel song, its own flow and transmitter)
- * - scte:       SCTE 104 triggers: M5041S splice, M5041T signal, M5041B breaks, M5041R receiver and judge (ANC.WBSps.ca web/scte.ts)
- * - anc:        the ANC rack: M5040G ST 2110-40 ancillary data generator, M5040R receiver (ANC.WBSps.ca)
+ * - scte:       `SCTE` 104 triggers: M5041S splice, M5041T signal, M5041B breaks, M5041R receiver and judge (ANC.WBSps.ca web/scte.ts)
+ * - anc:        the ANC (Ancillary data) rack: M5040G ST 2110-40 ancillary data generator, M5040R receiver (ANC.WBSps.ca)
  * - remote:     REMOTE: a touch panel built from the tree of a device found on the network (src/views/remote-panel-view.ts)
  * - touchpanel: the TOUCH PANEL BUILDER: pages of controls that the user draws; each is a block of LOGIC
  *               (Touch-Panel-Builder.WBSps.ca)
@@ -74,17 +74,17 @@
  * - obs:        the OBS (Open Broadcaster Software) bucket: M830 OBS PLUGIN (the download that ties the console into OBS) and M830L OBS LINK
  *               (Ward-Beck-OBS-Plugin/web)
  * - rpc:        the RPC (Remote Procedure Call) rack: XML-RPC / JSON-RPC gets and sets of every IS-12 parameter on :9016 (RPC.WBSps.ca)
- * - ndi:        the NDI rack: four NDI audio transmitters (MXL flow out) and four receivers (into the MXL pool) (NDI.WBSps.ca)
+ * - ndi:        the NDI (Network Device Interface) rack: four NDI audio transmitters (MXL flow out) and four receivers (into the MXL pool) (NDI.WBSps.ca)
  * - mxlexplorer: MXL DOMAIN EXPLORER: each MXL domain on the Tap's machine, its flows, their state and loudness
  *               (MXL-Explorer.WBSps.ca)
  * - nmosexplorer: NMOS EXPLORER: each NMOS node, its resources and the picked one (NMOS-Explorer.WBSps.ca)
  * - signalmap:  SIGNAL MAP: every flow of the Tap and what feeds it, origins left, outputs right, a root fault as a
  *               dot alarm (src/views/graph-view.ts, GET /api/graph, XTM #107)
- * - webrtc:     the WEB RTC rack: one module for each WebRTC session (WHIP peers into wbs-webrtc-<peer>, WHEP (WebRTC-HTTP Egress Protocol) players),
+ * - webrtc:     the WEB RTC (Real-Time Communication) rack: one module for each WebRTC session (WHIP peers into wbs-webrtc-<peer>, WHEP (WebRTC-HTTP Egress Protocol) players),
  *               the COMS backup leg (WebRTC.WBSps.ca, XTM #91); only in a build that has the clone
  * - codec:      the CODEC rack: ten M429 Codec Link modules, MP3 / AAC (Advanced Audio Coding) / Opus to and from one far address over
  *               RTP (Real-time Transport Protocol) or HTTP (HyperText Transfer Protocol) into wbs-codec-rx-<n> (Codec-Link.WBSps.ca, XTM #123); only in a build that has the clone
- * - cld:        the CLD rack: the Crazy Long Delay, outputs 15, 30, 60, 120 minutes late (CLD.WBSps.ca)
+ * - cld:        the CLD (Crazy Long Delay (the M423C rack of the XTM, CLD.WBSps.ca)) rack: the Crazy Long Delay, outputs 15, 30, 60, 120 minutes late (CLD.WBSps.ca)
  * - carts:      the CARTS rack: the cart LIBRARY, four PL400 cart players (Cart-Library.WBSps.ca, PL400.WBSps.ca) and PL800 loop players 1-2 (Loop-Player.WBSps.ca); rack 2 PL800 3-5
  * - mxl:        one EBU (European Broadcasting Union) DMF / MXL ring buffer per transmitter
  * - timing:     PTP grandmasters and clocks
@@ -385,7 +385,7 @@ const mountView = (mode: LowerUnitMode): void => STAGES[mode].ids.forEach((id) =
  *
  * Why: #100: a view's code loads with its first show. The pointer is on a key some 100 milliseconds before the click; the code is
  * fetched then, so that the first show waits only for the build. One listener on the document serves every menu
- * (footer drop-ups, APK side panels, the rack keys); a key already warmed costs one Set look-up.
+ * (footer drop-ups, APK (APK.audio (the two-rack APK.audio layout and site)) side panels, the rack keys); a key already warmed costs one Set look-up.
  */
 const warmOnIntent = (): void => {
   const done = new Set<string>();
@@ -436,13 +436,13 @@ function showStage(stage: HTMLElement, shown: boolean, display: string): void {
 }
 
 /** Hidden views: no footer key, no FIND entry, never picked to fill a quadrant; only their address opens them.
- *  m4000: the IMS LANTIME M4000 time code rack (user, 2026-12-12: "a new HIDDEN ... Time code rack"), in a private repo
+ *  m4000: the `IMS` `LANTIME` M4000 time code rack (user, 2026-12-12: "a new HIDDEN ... Time code rack"), in a private repository
  *  (IMS-M4000.WBSps.ca, git-ignored here): a build without the clone has no such view and #m4000 opens the default.
- *  meinberg2: the phone's GNSS, its 1PPS and the comparison with NTP (user, 2026-12-16), in the same repo. */
+ *  meinberg2: the phone's GNSS, its 1PPS and the comparison with NTP (user, 2026-12-16), in the same repository. */
 const HIDDEN: readonly LowerUnitMode[] = Object.keys(import.meta.glob('../../IMS-M4000.WBSps.ca/web/index.ts')).length ? ['m4000', 'meinberg2'] : [];
-/** WEB RTC (XTM #91) is in the build only when its module repo is (WebRTC.WBSps.ca); without it, no key and no view. */
+/** WEB RTC (XTM #91) is in the build only when its module repository is (WebRTC.WBSps.ca); without it, no key and no view. */
 const HAS_WEBRTC = Object.keys(import.meta.glob('../../WebRTC.WBSps.ca/web/index.ts')).length > 0;
-/** CODEC (M429, XTM #123) is in the build only when its module repo is (Codec-Link.WBSps.ca). */
+/** CODEC (M429, XTM #123) is in the build only when its module repository is (Codec-Link.WBSps.ca). */
 const HAS_CODEC = Object.keys(import.meta.glob('../../Codec-Link.WBSps.ca/web/index.ts')).length > 0;
 /** The views of a member's own build (XTM #184; vite.config.ts defines it from the recipe). Not defined: every view. */
 declare const __WBS_VIEWS__: readonly string[] | undefined;
@@ -459,7 +459,7 @@ const HOST_SKIN = ((hostName) => /(^|\.)mediaexchangelayer\.com$/i.test(hostName
   : /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(hostName) ? 'mccurdy-dark' : '')(location.hostname);
 
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup); a TURRET is an
- *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
+ *  M7886 announcer turret, in the INTERCOM (the AutoFaders are `AUTOFADER`) */
 const TRANSMITTER_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', CBC: 'cbc', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'SPEAKER TIMING': 'speaker', SCTE: 'scte', M450: 'radiomix', 'RADIO MIXER': 'radiomix', 'SCTE 104': 'scte', 'SCTE 35': 'scte', 'AD BREAKS': 'scte', 'SPEAKER TIMER': 'speaker', 'SPEAKER RUNDOWN': 'speaker', 'CUE LIGHT': 'speaker', PAGING: 'paging', M718P: 'paging', 'PAGING ROUTER': 'paging', 'UP/DOWN TIMER': 'timer', 'LEITCH CLOCKS': 'clocks', CLOCKS: 'clocks', CLOCK: 'clocks', M752C: 'clocks', 'STUDIO CLOCK': 'clocks', 'TIME FRAME': 'timeframe', TIMEFRAME: 'timeframe', M752F: 'timeframe', M752N: 'timeframe', 'TIME CODE FRAME': 'timeframe', 'GNSS / NTP COMPARE': 'timeframe', GNSS: 'timeframe', UDT: 'timer', FILTERS: 'filters', M464V: 'filters', 'VARIABLE FILTER': 'filters',
   'TOUCH PANEL': 'touchpanel', 'TOUCH PANEL BUILDER': 'touchpanel', S482: 'receivers', 'AUDIO MONITOR': 'receivers', DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', M705E: 'echo', M705C: 'echo', TRIM: 'trim', M425: 'trim', SHUFFLER: 'shuffler', M468S: 'shuffler', 'CHANNEL SHUFFLER': 'shuffler', CROSSOVER: 'crossover', CINEMA: 'cinema', M419: 'cinema', M419B: 'cinema', 'B-CHAIN': 'cinema', 'B-CHAIN EQ': 'cinema', 'CINEMA PROCESSOR': 'cinema', M418: 'crossover', 'FIR FILTER': 'filters', FIR: 'filters', M404F: 'filters', M402G: 'loudspeakers', 'GRAPHIC EQUALIZER': 'loudspeakers', M417: 'loudspeakers', 'AMBIENT COMPENSATOR': 'loudspeakers', M462P: 'filters', 'PARAMETRIC EQUALIZER': 'filters', LEVEL: 'level', 'PEAK LIMITER': 'level', 'TRUE PEAK LIMITER': 'level', M406L: 'level', LEVELER: 'level', AGC: 'level', M467E: 'level', EXPANDER: 'level', M466R: 'level', 'RMS LIMITER': 'level', FADES: 'p160', FADE: 'p160', 'LONG DELAY': 'longdelay', M423: 'longdelay', M423C: 'cld', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', M426: 'reverb', PITCH: 'reverb', 'PITCH SHIFTER': 'reverb', M465E: 'reverb', 'MULTI-TAP ECHO': 'reverb', M427: 'reverb', FLANGER: 'reverb', M428: 'reverb', 'FREQUENCY SHIFTER': 'reverb', 'FREQ SHIFTER': 'reverb', PL800: 'carts', 'LOOP PLAYER': 'carts', 'CM-14': 'scanalyzers', RTA: 'scanalyzers', 'REAL-TIME ANALYSER': 'scanalyzers', 'CM-15': 'scanalyzers', 'TRANSFER FUNCTION': 'scanalyzers', 'RMA-404': 'reverb', SONIC: 'reverb', M459S: 'reverb', M465S: 'reverb', M465P: 'reverb', M423K: 'reverb', M400F: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', M460: 'm460', 'M460 ROUTER': 'm460', M460A: 'm460', M460M: 'm460', 'M460-MX': 'm460', 'M460-BUS': 'm460', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', SNAPSHOT: 'snapshots', CUES: 'snapshots', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', MATRIX: 'matrix', M826: 'matrix', 'MIX-MINUS': 'matrix', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', 'ADC-40': 'anc', M5040G: 'anc', M5040R: 'anc', M5040T: 'anc', M5040C: 'anc', 'ANC CHAT': 'anc', 'CHAT ROOM': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'NMOS EXPLORER': 'nmosexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc', OBS: 'obs', 'OBS PLUGIN': 'obs', 'OBS LINK': 'obs', M830: 'obs', M830L: 'obs', 'SPORTS CONTROLLER': 'sportscontrol', S750: 'sportscontrol', GAME: 'sportsgame', 'GAME RACK': 'sportsgame', S751: 'timer', S760: 'sportsgame', S761: 'sportsgame', S770: 'sportsgame', S771: 'sportsgame',
@@ -533,7 +533,7 @@ const bankPage = (view: LowerUnitMode, bank: number): number => {
   return at !== undefined && at !== '' ? +at : pages ? Math.min(bank, pages - 1) : bank;
 };
 /** Views whose two tabs pair with each other in APK's two racks, the first up top, the second below (user, 2026-12-06:
- *  "bottom button in APK mode loads sprockets up top and mag writer below") */
+ *  "bottom button in APK mode loads sprockets up top and `MAG` writer below") */
 // the ROUTER's part 1 over its part 2 (user, 2026-12-06: "a part 1 and part 2", "top and bottom")
 const SELF_PAIR: readonly LowerUnitMode[] = ['sprockets', 'routing'];
 const transmitterSource = (page: number): LowerUnitMode | null =>
@@ -546,8 +546,8 @@ const transmitterSource = (page: number): LowerUnitMode | null =>
  */
 const VENUES: readonly LowerUnitMode[] = ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'concerthall', 'openfield'];
 /** the sports with racks of their own, and their columns among the SPORTS catalogue's */
-const SPORT_COLS: readonly [LowerUnitMode, string][] = [['pingpong', 'INDOOR'], ['hockey', 'INDOOR'], ['boxing', 'INDOOR'], ['tennis', 'FIELDS'], ['swimming', 'WATER'], ['bobsleigh', 'MOUNTAIN']];
-const SPORT_VIEWS = SPORT_COLS.map(([view]) => view);
+const SPORT_COLUMNS: readonly [LowerUnitMode, string][] = [['pingpong', 'INDOOR'], ['hockey', 'INDOOR'], ['boxing', 'INDOOR'], ['tennis', 'FIELDS'], ['swimming', 'WATER'], ['bobsleigh', 'MOUNTAIN']];
+const SPORT_VIEWS = SPORT_COLUMNS.map(([view]) => view);
 /** every placement map: one shows at a time */
 const PLACE_VIEWS: readonly LowerUnitMode[] = [...VENUES, ...SPORT_VIEWS, 'sports', 'places'];
 const PLACE_KEY = 'xtm.placement.v1';
@@ -570,17 +570,17 @@ export function viewGroups(): readonly [string, readonly string[]][] { return GR
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
-  // NORCY: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
+  // `NORCY`: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
   // 'analyzer', not 'norcy': #norcy names the Norcy look
   ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'presence']],
-  // the recorder's two tabs, SPROCKETS and MAG WRITER
+  // the recorder's two tabs, SPROCKETS and `MAG` WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
   ['CAPTURE', ['sprockets', 'statebase', 'logging']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
   // `CH PATH` after FADERS: one channel's whole path (user, 2026-12-20: "so selecting 1. open up the WHOLE signal path based on the SDP")
   ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'channelpath', 'snapshots', 'members']],
-  // NMOS, the SCTE triggers and the control protocols all live here (user, 2026-12-22: "put all the nmos under control", "put SCTE under Control"); the buckets are in alphabetical order, DOCUMENTATION last
+  // NMOS, the `SCTE` triggers and the control protocols all live here (user, 2026-12-22: "put all the nmos under control", "put `SCTE` under Control"); the buckets are in alphabetical order, DOCUMENTATION last
   // the DISCOVERY bay's control-protocol tabs, a drop-up of their own right after NMOS (user, 2026-12-12: "should be
   // under a new group called Control", "right after NMOS"): EMBER+, SNMP (Simple Network Management Protocol), SMPTE (Society of Motion Picture and
   // Television Engineers) ST 2138, filled as the bay lays out;
@@ -599,11 +599,11 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['INPUTS', ['browser', 'routing', 'receivers']],
   // the second row
   ['INTERCOM', ['coms']],
-  // LOGIC: the block canvas over the commands and the API (docs/LOGIC.md)
+  // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
   ['LOGIC', ['logic', 'touchpanel']],
-  // the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
+  // the stand-alone mixers (the `AUTOFADER`, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
-  // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
+  // DMF and DISCOVERY, the media-over-IP (Internet Protocol) views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
   // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); WEB RTC last (XTM #91). SIGNAL MAP
   // (XTM #107) shut off here for now: only the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
   ['MOIP', ['discovery', 'anc', 'ndi', 'webrtc', 'codec']],
@@ -648,13 +648,13 @@ let keepSheet = false;
 const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
   // IS-12 and IS-07 only in NMOS (user, 2026-12-18: "control remove IS-12 and is-07 from the list they should only be
   // in the nmos"; their copies in CONTROL, asked for on 2026-12-12, are gone)
-  // OSC (Open Sound Control) after MIDI (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
+  // OSC (Open Sound Control) after MIDI (Musical Instrument Digital Interface) (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
   // MOS (Media Object Server protocol) after OSC (user, 2026-12-20: "i would like to add a full MOS protocol in and out")
   ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC', 'AES70', 'MOS', 'MIDI 2.0']],
 ]);
 /**
  * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
- * (its repo's module.json). Why: #179: the keys are copies of the DISCOVERY key and all said DISCOVERY's text.
+ * (its repository's module.json). Why: #179: the keys are copies of the DISCOVERY key and all said DISCOVERY's text.
  */
 const DISCOVERY_TAB_CARDS: [string, { modules: { model: string; name: string; does: string }[] }][] = [
   ['NMOS IS-04', IS04_CARD], ['NMOS IS-05', IS05_CARD], ['NMOS IS-07', IS07_CARD], ['NMOS IS-12', IS12_CARD],
@@ -743,7 +743,7 @@ const sidePanelSizes = typeof ResizeObserver === 'undefined' ? null : new Resize
 /** A group's key: its name, and under it, small, the view open in it (the key keeps its name: product review 2.3) */
 // each bucket is a domain and wears its shape in place of its lamp (src/core/domains.ts; user, 2026-12-19: "I want the
 // domains to look like the CBC logo"); a name that is no domain (FIND) keeps the lamp. The shape is the span's background
-// (a data: URL), not inline SVG: one element per key in place of 16-odd, 362 at launch (perf-launch domElements over its limit)
+// (a data: URL), not inline SVG (Scalable Vector Graphics): one element per key in place of 16-odd, 362 at launch (perf-launch domElements over its limit)
 const shapeStyle = (name: string) => `background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(domainSvg(name))}&quot;)`;
 const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false">${domainSvg(name) ? `<span class="fv-shape" aria-hidden="true" style="${shapeStyle(name)}"></span>` : '<span class="footer-view-led"></span>'}<span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
 
@@ -777,7 +777,7 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     if (name === 'PLACEMENT') {
       const at = (view: string) => list.querySelector<HTMLElement>(`[data-view="${view}"]`);
       pickList(list as HTMLElement, 'places', listing('places'), VENUES.map((view) => [at(view)!, 'VENUES'] as [HTMLElement, string]).filter(([key]) => key));
-      pickList(list as HTMLElement, 'sports', listing('sports'), SPORT_COLS.map(([view, column]) => [at(view)!, column] as [HTMLElement, string]).filter(([key]) => key));
+      pickList(list as HTMLElement, 'sports', listing('sports'), SPORT_COLUMNS.map(([view, column]) => [at(view)!, column] as [HTMLElement, string]).filter(([key]) => key));
     }
     // every LEITCH clock a key of its own in TIMING (user, 2026-12-17: "all the Leitch clocks should be pickable from
     // the buttons"): a click opens the bucket that holds it (ClocksView, the xtm-pick event)
@@ -1165,7 +1165,7 @@ export function initialiseLowerUnitSwitcher(): void {
    */
   type Slot = [LowerUnitMode, number];
   const FILL: [LowerUnitMode, LowerUnitMode][] = [['faders', 'fadersroute'], ['filters', 'compressor'], ['coms', 'monitoring']];
-  const extra: { a: Slot; b: Slot }[] = [];
+  const extra: Record<'a' | 'b', Slot>[] = [];
   let segmentCount = 1;
   type Row = 'a' | 'b' | 'l';
   const slotOf = (segment: number, row: Row): Slot => segment === 0 ? (row === 'a' ? [firstRack, firstPage] : row === 'b' ? [secondRack, secondPage] : [topRightRack, topRightPage]) : extra[segment - 1]![row === 'l' ? 'a' : row];
@@ -1666,7 +1666,7 @@ export function initialiseLowerUnitSwitcher(): void {
     currentMode = mode;
     currentPage = page;
     // APK.audio (css/themes/apk.css): two racks, one over the other, and nothing else: no meters, no POD-22, no
-    // loudness (user, 2026-12-06: "it is 2 racks tall no XTM 4 and No POD 22")
+    // loudness (user, 2026-12-06: "it is 2 racks tall no XTM 4 and No POD (Ward-Beck POD (the POD-22 / POD-33 consoles)) 22")
     const apk = apkTheme();
     document.documentElement.classList.toggle('xtm-apk', apk);
     // the loudness a rack like the others when asked for (user, 2026-12-06: "loudness should display in APK mode"); an
@@ -1713,10 +1713,10 @@ export function initialiseLowerUnitSwitcher(): void {
     if (apk && asked && picked && !secondFromAddress && !sideAlone && !banking) {
       const partnerView = mode === 'mxl' ? transmitterSource(firstPage) : PARTNER[mode] ?? null;
       if (partnerView && partnerView !== firstRack) { secondRack = partnerView; secondPage = 0; }
-      // SPROCKETS up top, MAG WRITER below (the swap under puts the first tab up top whichever was picked)
+      // SPROCKETS up top, `MAG` WRITER below (the swap under puts the first tab up top whichever was picked)
       if (SELF_PAIR.includes(mode)) { secondRack = mode; secondPage = firstPage === 0 ? 1 : 0; }
     }
-    // one view on both racks: two tabs of it running on, the stage over both racks (user, 2026-12-06: SPROCKETS and MAG
+    // one view on both racks: two tabs of it running on, the stage over both racks (user, 2026-12-06: SPROCKETS and `MAG`
     // WRITER "both load when dropped up"); any other pairing of a view with itself gives the bottom another view
     if (apk && firstRack === secondRack && secondPage === firstPage - 1) [firstPage, secondPage] = [secondPage, firstPage];
     const spanned = apk && !allOver && firstRack === secondRack && secondPage === firstPage + 1;
@@ -2276,7 +2276,7 @@ export function initialiseLowerUnitSwitcher(): void {
       tabButton.classList.remove('fv-has-nums');
       tabButton.dataset.page = String(tabIndex);
       const name = tabButton.querySelector('.footer-view-name');
-      // a stage may name its tabs (data-rack-page-names="SPROCKETS|MAG WRITER"), else "routing 2" …
+      // a stage may name its tabs (data-rack-page-names="SPROCKETS|`MAG` WRITER"), else "routing 2" …
       const named = stage.dataset.rackPageNames?.split('|')[tabIndex];
       // a named tab run over: its name again, numbered (RAV2SAP, RAV2SAP 2)
       const all = stage.dataset.rackPageNames?.split('|') ?? [];

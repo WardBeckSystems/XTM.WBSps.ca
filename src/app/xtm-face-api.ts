@@ -24,9 +24,9 @@ export function registerXtmFaceApi(model: XtmModel): void {
   registerApiHover((element) => {
     const buttonName = (element as HTMLElement).getAttribute?.('data-btn');
     if (buttonName === 'CYCLE_STYLE')
-      return { module, does, control: 'STYLE', value: String(model.meterStyle), range: 'fisam | pimson | wbs_m405 | mccurdy_vu | standard_vu | mxl_square', method: 'LOCAL', path: 'the meter face, in this page; ctrl+alt-click: dual meters only', js: `xtmCtx.view.onButtonPressed('CYCLE_STYLE')` };
+      return { module, does, control: 'STYLE', value: String(model.meterStyle), range: 'fisam | pimson | wbs_m405 | mccurdy_vu | standard_vu | mxl_square', method: 'LOCAL', path: 'the meter face, in this page; ctrl+alt-click: dual meters only', javascript: `xtmCtx.view.onButtonPressed('CYCLE_STYLE')` };
     if (buttonName?.startsWith('MC_'))
-      return { module, does, control: buttonName.slice(3).replace('_', ' '), value: String((model as any).mcRangeMode ?? ''), range: 'outer | inner | cal', method: 'LOCAL', path: 'the McCurdy range switch, in this page', js: `xtmCtx.view.onButtonPressed('${buttonName}')` };
+      return { module, does, control: buttonName.slice(3).replace('_', ' '), value: String((model as any).mcRangeMode ?? ''), range: 'outer | inner | cal', method: 'LOCAL', path: 'the McCurdy range switch, in this page', javascript: `xtmCtx.view.onButtonPressed('${buttonName}')` };
     return null;
   });
 }

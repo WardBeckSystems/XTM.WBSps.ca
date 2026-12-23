@@ -367,23 +367,23 @@ class PtzBucket {
     const target = element as HTMLElement, camera = ptz.selectedCamera, cameraNumber = camera?.n ?? 1;
     const does = 'PTZ: robotic cameras over VISCA over IP / Pelco-D (MXL VIDEO)';
     const select = target.closest<HTMLElement>('[data-ptz-sel]')?.dataset.ptzSel;
-    if (select) return { module: 'X710 CAMERA SELECT', does, control: `CAMERA ${select}`, value: String(ptz.status?.selected ?? ''), method: 'POST', path: '/api/ptz', body: { select: +select }, read: '/api/ptz → selected', param: 'ptz/camera' };
+    if (select) return { module: 'X710 CAMERA SELECT', does, control: `CAMERA ${select}`, value: String(ptz.status?.selected ?? ''), method: 'POST', path: '/api/ptz', body: { select: +select }, read: '/api/ptz → selected', parameter: 'ptz/camera' };
     const knobId = target.closest<HTMLElement>('[data-ptz-knob]')?.dataset.ptzKnob;
-    if (knobId === 'fly') return { module: 'X714 PRESETS', does, control: 'FLY', value: String(ptz.status?.fly_s ?? ''), range: '0 … 10 s', method: 'POST', path: '/api/ptz', body: { fly_s: ptz.status?.fly_s ?? 2 }, read: '/api/ptz → fly_s', param: 'ptz/fly' };
+    if (knobId === 'fly') return { module: 'X714 PRESETS', does, control: 'FLY', value: String(ptz.status?.fly_s ?? ''), range: '0 … 10 s', method: 'POST', path: '/api/ptz', body: { fly_s: ptz.status?.fly_s ?? 2 }, read: '/api/ptz → fly_s', parameter: 'ptz/fly' };
     if (knobId) {
       const knob = KNOB_BY_ID.get(knobId)!;
-      return { module: knobId === 'rate' ? 'X711 JOYSTICK' : 'X712 LENS', does, control: knob.label, value: target.dataset.v ?? '', range: `${knob.minimum} … ${knob.maximum}`, method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [knobId]: +(target.dataset.v ?? knob.defaultValue) }, read: `/api/ptz → cameras.${cameraNumber}.${knobId}`, param: `ptz/${cameraNumber}/${knobId}` };
+      return { module: knobId === 'rate' ? 'X711 JOYSTICK' : 'X712 LENS', does, control: knob.label, value: target.dataset.v ?? '', range: `${knob.minimum} … ${knob.maximum}`, method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [knobId]: +(target.dataset.v ?? knob.defaultValue) }, read: `/api/ptz → cameras.${cameraNumber}.${knobId}`, parameter: `ptz/${cameraNumber}/${knobId}` };
     }
     if (target.closest('[data-ptz-stick]')) return { module: 'X711 JOYSTICK', does, control: 'PAN / TILT', value: camera ? `${oneDecimal(camera.pan)}° ${oneDecimal(camera.tilt)}°` : '', range: '−1 … 1 speed', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { pan_speed: 0.5, tilt_speed: 0 }, read: `/api/ptz → cameras.${cameraNumber}.pan` };
     if (target.closest('[data-ptz-rocker]')) return { module: 'X712 LENS', does, control: 'ZOOM SPEED', value: '', range: '−1 wide … 1 tele', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { zoom_speed: 0.5 } };
     const fader = target.closest<HTMLElement>('[data-ptz-fader]')?.dataset.ptzFader;
-    if (fader) return { module: 'X713 PED / DOLLY', does, control: fader.toUpperCase(), value: '', range: '−1 … 1 speed', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [fader]: 0.5 }, param: `ptz/${cameraNumber}/${fader}` };
+    if (fader) return { module: 'X713 PED / DOLLY', does, control: fader.toUpperCase(), value: '', range: '−1 … 1 speed', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [fader]: 0.5 }, parameter: `ptz/${cameraNumber}/${fader}` };
     const preset = target.closest<HTMLElement>('[data-ptz-pre]')?.dataset.ptzPre;
-    if (preset) return { module: 'X714 PRESETS', does, control: `PRESET ${preset}`, value: camera?.presets[+preset - 1] ? 'stored' : 'empty', method: 'POST', path: `/api/ptz/${cameraNumber}/preset/${preset}`, body: {}, param: `ptz/${cameraNumber}/preset` };
+    if (preset) return { module: 'X714 PRESETS', does, control: `PRESET ${preset}`, value: camera?.presets[+preset - 1] ? 'stored' : 'empty', method: 'POST', path: `/api/ptz/${cameraNumber}/preset/${preset}`, body: {}, parameter: `ptz/${cameraNumber}/preset` };
     const action = target.closest<HTMLElement>('[data-ptz-act]')?.dataset.ptzAct;
     if (action === 'stop') return { module: 'X711 JOYSTICK', does, control: 'STOP', value: '', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { stop: true } };
-    if (action === 'af' || action === 'autoiris') { const field = action === 'af' ? 'autofocus' : 'autoiris'; return { module: 'X712 LENS', does, control: action.toUpperCase(), value: String(!!camera?.[field]), range: 'true | false', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [field]: !camera?.[field] }, param: `ptz/${cameraNumber}/${field}` }; }
-    if (action === 'path') return { module: 'X714 PRESETS', does, control: 'PATH', value: String(!!ptz.status?.path_on), method: 'POST', path: '/api/ptz', body: { path: !ptz.status?.path_on, camera: cameraNumber }, param: 'ptz/path' };
+    if (action === 'af' || action === 'autoiris') { const field = action === 'af' ? 'autofocus' : 'autoiris'; return { module: 'X712 LENS', does, control: action.toUpperCase(), value: String(!!camera?.[field]), range: 'true | false', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [field]: !camera?.[field] }, parameter: `ptz/${cameraNumber}/${field}` }; }
+    if (action === 'path') return { module: 'X714 PRESETS', does, control: 'PATH', value: String(!!ptz.status?.path_on), method: 'POST', path: '/api/ptz', body: { path: !ptz.status?.path_on, camera: cameraNumber }, parameter: 'ptz/path' };
     if (action === 'aim') return { module: 'X714 PRESETS', does, control: 'LOOK-AT AIM', value: String(this.look), method: 'POST', path: `/api/ptz/${cameraNumber}/look_at`, body: { x: 0, y: 0, z: 0 } };
     return null;
   }
