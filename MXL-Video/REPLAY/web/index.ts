@@ -1,17 +1,17 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The REPLAY / ISO (International Organization for Standardization) bucket of MXL (Media eXchange Layer) VIDEO (shown in the MXL look only): instant replay and ISO record as keys and a lever.
+ * The REPLAY / `ISO` (isolated camera record) bucket of MXL (Media eXchange Layer) VIDEO (shown in the MXL look only): instant replay and `ISO` record as keys and a lever.
  *
  * Why: WardBeckSystems/XTM.WBSps.ca #198 (umbrella #185). Control only: no picture, no preview; keys, a lever, a knob,
  * lamps and dot-matrix readouts. The Tap's plugins (Ward-Beck-Audio-Tap apps/x-replay) drive mxl-replay, a separate
  * GPL-3.0 process, over its HTTP (HyperText Transfer Protocol) API (Application Programming Interface) only. The controls come from SPOG (Like.audio SPOG) iso-recorder (replay_angle, replay_speed,
- * replay_position, mark_poi, replay_play, to_air; the ISO lanes; RECORD ALL; the disk bar), none of its drawing.
+ * replay_position, mark_poi, replay_play, to_air; the `ISO` lanes; RECORD ALL; the disk bar), none of its drawing.
  *
- *   X750 REPLAY CONTROL  2 wide. Yellow: the LSM (EVS Live Slow Motion replay server) channel's name. Red: its position timecode, its state and speed.
+ *   X750 REPLAY CONTROL  2 wide. Yellow: the LSM (`EVS` Live Slow Motion replay server) channel's name. Red: its position timecode, its state and speed.
  *                        CHANNEL ring, ANGLE keys (one per camera), SPEED 25 / 50 / 75 / 100, MARK IN / OUT,
  *                        PLAY (latching), LIVE, TO AIR (red). The POSITION lever: top = the live edge, bottom = WINDOW
  *                        seconds back (a move scrubs, paused). WINDOW: an orange time knob, 5 … 600 s.
- *   X751 ISO RECORD      a `REC` key per camera (red when latched), its yellow name and red lamp (frames arriving);
+ *   X751 `ISO RECORD`      a `REC` key per camera (red when latched), its yellow name and red lamp (frames arriving);
  *                        `REC` ALL, STOP ALL; DISK LEFT; the amber RESTART lamp when the replay needs a restart.
  *   X752 CLIPS/PLAYLIST  CLIP ring (name / length), MAKE CLIP, SHOT, ADD TO LIST; PLAYLIST ring, CUE, PLAY, NEXT;
  *                        the time left of the list.
@@ -88,7 +88,7 @@ const controlHtml = () => `<section class="wbs-mod xr-mod xr-ctl" data-xr-mod="r
   <div class="wbs-mod-does">REPLAY CONTROL</div>
 </section>`;
 
-/** X751 ISO RECORD. */
+/** X751 `ISO RECORD`. */
 const isoHtml = () => `<section class="wbs-mod xr-mod xr-iso" data-xr-mod="iso" data-rack-units="1" style="--rack-units:1" aria-label="X751 ISO RECORD">
   ${top('X751')}
   ${screen('data-xr-alarm', 10, 'xr-alarm')}

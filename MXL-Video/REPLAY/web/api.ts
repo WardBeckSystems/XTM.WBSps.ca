@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The REPLAY / ISO (International Organization for Standardization) bucket's Tap API (Application Programming Interface): the three replies and bodies (Ward-Beck-Audio-Tap apps/x-replay, src/types.rs)
+ * The REPLAY / `ISO` (isolated camera record) bucket's Tap API (Application Programming Interface): the three replies and bodies (Ward-Beck-Audio-Tap apps/x-replay, src/types.rs)
  * and the calls.
  *
  * Why the types are written here: the crate's schemas (apps/x-replay/schema/*.schema.json) are in the Tap, outside
@@ -17,7 +17,7 @@ export interface ReplayChannel { id: string; label: string; state: string; speed
 /** GET /api/x-replay: X750 REPLAY CONTROL. */
 export interface ReplayState { link: Link; channel: string; channels: ReplayChannel[]; cameras: string[]; angle: number; speed: string; position: number; 'window_s': number; playing: boolean; live: boolean }
 export interface IsoCam { 'n': number; label: string; record: boolean; recording: boolean; write_error: string }
-/** GET /api/x-iso: X751 ISO RECORD. */
+/** GET /api/x-iso: X751 `ISO RECORD`. */
 export interface IsoState { link: Link; cameras: IsoCam[]; disk_free_bytes: number; 'disk_left_min': number; restart_required: boolean }
 export interface Clip { id: string; name: string; 'duration_s': number }
 export interface Playlist { id: string; name: string; entries: number; looped: boolean }
