@@ -1,0 +1,85 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * MIX SOURCES: every channel that sums into a master, listed beside the Audio Flux Capacitor, so a user can pick a
+ * track and jump back to its source.
+ *
+ * Why: the user asked for it (user, 2026-12-22: "I want to be able to see in the audio flux capacitor all the channels
+ * that make up the master m1 m2", "so a user can pick a track and jump back to the source", "i can see the mix, but not
+ * all the flux of what summed together to make the mixes"). This is the first step: the list, its levels, the pick
+ * (the eye shows that source) and the jump (the module that owns it). Where each source stands in space and time, the
+ * full SDP (Session Description Protocol) and ANC (ancillary) data, and the sidecar of a recording are the next steps.
+ * Reads: the Tap's /api/premix (the two M457 mixers, their inputs, and the two masters) and /api/radiomix (the M450).
+ * Used by: data-stream-view.ts (the CM-511 module).
+ */
+
+import { tapBase } from '../core/tap-base';
+
+const TAP = tapBase();
+
+/** One source of a master. */
+export interface MixSource {
+  /** The MXL (Media eXchange Layer) flow that carries it. */
+  flow: string;
+  /** What the module calls it (the label of the input, or its mixer). */
+  label: string;
+  /** The module that owns it, as the footer view that shows it. */
+  view: string;
+  /** The module's model number. */
+  owner: string;
+  /** Its level on the way in, in decibels. */
+  levelDecibels: number;
+  /** Its peak now, in decibels full scale ( -120 when silent). */
+  peakDecibels: number;
+}
+
+/** The sources of each master: 'A' and 'B' (the M457 masters; the M450 feeds them as M1 and M2). */
+export type MixSourceMap = Record<'A' | 'B', MixSource[]>;
+
+interface PremixInput { flow?: string; label?: string; level_db?: number; a?: boolean; b?: boolean; dbfs?: number[] }
+interface PremixAnswer { mixers?: Record<string, { id?: string; inputs?: PremixInput[] }>; master?: Record<'a' | 'b', { source?: string; ext?: string; ext_label?: string; level_db?: number; dbfs?: number[] }> }
+interface RadiomixAnswer { input?: 'a' | 'b'; level_db?: number; m1?: boolean; m2?: boolean; flow_a?: string; flow_b?: string }
+
+const peakOf = (levels: number[] | undefined): number => (levels && levels.length ? Math.max(...levels) : -120);
+
+/** Reads the Tap and gives the sources of both masters ({A: [], B: []} when the Tap is off). */
+export async function readMixSources(): Promise<MixSourceMap> {
+  const sources: MixSourceMap = { A: [], B: [] };
+  try {
+    const premix = await (await fetch(`${TAP}/api/premix`, { cache: 'no-store' })).json() as PremixAnswer;
+    for (const [mixerId, mixer] of Object.entries(premix.mixers ?? {})) {
+      for (const [inputIndex, input] of (mixer.inputs ?? []).entries()) {
+        if (!input.flow) continue;
+        const source: MixSource = { flow: input.flow, label: input.label || `${mixerId} INPUT ${inputIndex + 1}`, view: 'premix', owner: mixerId.split('.')[0]!, levelDecibels: input.level_db ?? 0, peakDecibels: peakOf(input.dbfs) };
+        if (input.a) sources.A.push(source);
+        if (input.b) sources.B.push(source);
+      }
+    }
+    for (const side of ['a', 'b'] as const) {
+      const master = premix.master?.[side];
+      if (master?.source === 'ext' && master.ext) sources[side === 'a' ? 'A' : 'B'].push({ flow: master.ext, label: master.ext_label || 'EXTERNAL', view: 'premix', owner: 'M457A', levelDecibels: master.level_db ?? 0, peakDecibels: peakOf(master.dbfs) });
+    }
+  } catch { /* no Tap: no sources */ }
+  try {
+    const radio = await (await fetch(`${TAP}/api/radiomix`, { cache: 'no-store' })).json() as RadiomixAnswer;
+    const flow = radio.input === 'b' ? radio.flow_b : radio.flow_a;
+    if (flow) {
+      const source: MixSource = { flow, label: `RADIO MIXER INPUT ${(radio.input ?? 'a').toUpperCase()}`, view: 'radiomix', owner: 'M450', levelDecibels: radio.level_db ?? 0, peakDecibels: -120 };
+      if (radio.m1) sources.A.push(source);
+      if (radio.m2) sources.B.push(source);
+    }
+  } catch { /* no radio mixer */ }
+  return sources;
+}
+
+const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
+
+/** The list of the sources of one master, as HTML (HyperText Markup Language): a row each, its meter, a pick and a jump. */
+export function mixSourcesHtml(sources: MixSource[], master: 'A' | 'B'): string {
+  if (!sources.length) return `<p class="ms-none">NOTHING IS SUMMED INTO MASTER ${master}</p>`;
+  return sources.map((source) => {
+    const fill = Math.max(0, Math.min(100, ((source.peakDecibels + 60) / 60) * 100));
+    return `<div class="ms-row" data-ms-flow="${escapeText(source.flow)}"><button type="button" class="ms-pick" data-ms-pick="${escapeText(source.flow)}" title="${escapeText(`Show ${source.label} in the flux capacitor`)}">
+        <span class="ms-name">${escapeText(source.label)}</span><span class="ms-meter"><i style="width:${fill.toFixed(0)}%"></i></span><span class="ms-level">${source.levelDecibels.toFixed(1)} dB</span></button>
+      <button type="button" class="ms-jump" data-ms-jump="${escapeText(source.view)}" title="${escapeText(`Jump to ${source.owner}, the source`)}">${escapeText(source.owner)} ↗</button></div>`;
+  }).join('');
+}

@@ -1487,3 +1487,19 @@ html body #routingStage .wr-rack .wr-grid .wr-strip.selected {
   --eye-zero: #ff4834; --eye-meter: #ff4834;
 }
 html body .rc-eye-canvas-container { background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.14) !important; box-shadow: none !important; }
+
+/* MIX SOURCES under the flux readings (CM-511; src/views/mix-sources.ts) */
+.ms-section { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; min-height: 0; flex: 1 1 auto; overflow: hidden; }
+.ms-head { display: flex; align-items: center; gap: 6px; font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); }
+.ms-head span { flex: 1; }
+.ms-tab { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 3px; padding: 1px 6px; cursor: pointer; opacity: 0.6; }
+.ms-tab.ms-on { opacity: 1; background: rgba(255, 255, 255, 0.08); }
+.ms-list { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; min-height: 0; }
+.ms-row { display: flex; gap: 4px; align-items: stretch; }
+.ms-pick { flex: 1; display: grid; grid-template-columns: 1fr 44px auto; gap: 6px; align-items: center; text-align: left; font: 700 0.55rem/14px ui-monospace, monospace; color: var(--wbs-ink, #e6eaee); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 3px; padding: 2px 6px; cursor: pointer; min-width: 0; }
+.ms-pick:hover, .ms-jump:hover { background: rgba(255, 255, 255, 0.12); }
+.ms-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-meter { height: 6px; background: rgba(0, 0, 0, 0.5); border-radius: 2px; overflow: hidden; }
+.ms-meter i { display: block; height: 100%; background: #22c55e; }
+.ms-jump { font: 800 0.5rem/14px ui-monospace, monospace; color: var(--wbs-legend, #ea580c); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 3px; padding: 0 6px; cursor: pointer; white-space: nowrap; }
+.ms-none { margin: 4px 0; font: 700 0.52rem/12px ui-monospace, monospace; color: var(--wbs-ink, #e6eaee); opacity: 0.6; }

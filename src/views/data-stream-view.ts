@@ -40,6 +40,7 @@ import { BpmModule } from './bpm-module';
 import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
 import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
+import { mixSourcesHtml, readMixSources, type MixSourceMap } from './mix-sources';
 import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
@@ -310,6 +311,7 @@ export class DataStreamView {
         readingsModule.innerHTML = '<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-511</span></div><div class="wbs-mod-does">FLUX READINGS</div>';
         readingsModule.querySelector('.wbs-mod-top')!.after(readings);
         faceBall.after(readingsModule);
+        this.mountMixSources(readingsModule);
       }
     }
     const clockModule = model(moduleSection('CLOCK', ...boxes), 'M319');
@@ -321,6 +323,33 @@ export class DataStreamView {
     const bpmModule = model(moduleSection('BPM', bpm.element), 'M752B');
     bpmModule.classList.add('bpm-mod');
     later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), bpmModule));
+  }
+
+  /**
+   * MIX SOURCES under the readings of CM-511: the channels that sum into master A or B (user, 2026-12-22: "I want to be able
+   * to see in the audio flux capacitor all the channels that make up the master m1 m2 … so a user can pick a track and jump
+   * back to the source"). A pick shows that flow in the eye; the jump key opens the module that owns it.
+   */
+  private mountMixSources(host: HTMLElement): void {
+    const section = document.createElement('div');
+    section.className = 'ms-section';
+    section.innerHTML = '<div class="ms-head"><span>MIX SOURCES</span><button type="button" class="ms-tab ms-on" data-ms-master="A">M1 · A</button><button type="button" class="ms-tab" data-ms-master="B">M2 · B</button></div><div class="ms-list"></div>';
+    host.querySelector('.wbs-mod-does')!.before(section);
+    let master: 'A' | 'B' = 'A', sources: MixSourceMap = { A: [], B: [] };
+    const list = section.querySelector<HTMLElement>('.ms-list')!;
+    const draw = () => { list.innerHTML = mixSourcesHtml(sources[master], master); };
+    section.addEventListener('click', (clickEvent) => {
+      const clicked = clickEvent.target as HTMLElement;
+      const tab = clicked.closest<HTMLElement>('[data-ms-master]');
+      if (tab) { master = tab.dataset.msMaster as 'A' | 'B'; section.querySelectorAll('.ms-tab').forEach((other) => other.classList.toggle('ms-on', other === tab)); draw(); return; }
+      const pick = clicked.closest<HTMLElement>('[data-ms-pick]');
+      if (pick) { this.setFlow(pick.dataset.msPick!); return; }
+      const jump = clicked.closest<HTMLElement>('[data-ms-jump]');
+      if (jump) document.querySelector<HTMLElement>(`.footer-view-btn[data-view="${jump.dataset.msJump}"]`)?.click();
+    });
+    const refresh = async () => { if (this.eyeCanvas && isShown(this.eyeCanvas) || isShown(section)) { sources = await readMixSources(); draw(); } };
+    void refresh();
+    window.setInterval(() => { void refresh(); }, 1000);
   }
 
   /** Gives the HTML (HyperText Markup Language) of the data tab. */
