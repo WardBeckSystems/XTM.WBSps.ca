@@ -121,6 +121,13 @@ body.from-site .cog-lamp { fill: #e5322d; }
    the logos before them stood 42: the whole footer grew 60 → 67 px and every meter above it moved. In the critical
    sheet (css/critical.json keeps .drawer-toggle-left), so the bar is that tall from the first paint on. */
 @media (min-width: 1380px) { .drawer-toggle-left { min-height: 48px; } }
+/* The cog as the fit will leave it, before the fit has run (XTM#170): at these widths the views sit on the bar and the
+   cog has no label. Without this the cog shrank from 125 to 44 pixels when the fit ran. A fit that keeps the drop-up
+   marks the box as fitted too, and the label shows again. */
+@media (min-width: 1380px) {
+  .drawer-toggle-left:not(.views-fitted) { gap: 6px; }
+  .drawer-toggle-left:not(.views-fitted) .drawer-gear-label { display: none; }
+}
 #footerViewCurrentName { text-transform: uppercase; letter-spacing: 0.8px; }
 
 .footer-view-menu {
@@ -455,6 +462,8 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
   cursor: grab;
 }
 .drawer-toggle-right.logo-loop.dragging { cursor: grabbing; }
+/* before the script has put each logo on the drum they would all stand in one heap in the middle (XTM#170) */
+.drawer-toggle-right.logo-loop:not(.loop-laid) > .footer-style-btn { visibility: hidden; }
 .drawer-toggle-right.logo-loop > .footer-style-btn {
   position: absolute;
   left: 50%;

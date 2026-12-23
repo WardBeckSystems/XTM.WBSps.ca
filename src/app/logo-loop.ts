@@ -44,10 +44,13 @@ const PIXELS_PER_LOGO = 60;
 export function initialiseLogoLoop(): void {
   const box = document.querySelector<HTMLElement>('.drawer-toggle-right');
   // a lone panel moves the logos down its right edge instead (lower-unit-switcher.ts PANEL)
-  if (!box || document.documentElement.classList.contains('xtm-panel')) return;
+  if (!box) return;
   const keys = [...box.querySelectorAll<HTMLElement>(':scope > .footer-style-btn')];
-  if (keys.length < 2) return;
-  box.classList.add('logo-loop');
+  // index.html marks the box as the loop, so that the first paint already holds its final 360 by 40 pixels (XTM#170)
+  if (document.documentElement.classList.contains('xtm-panel') || keys.length < 2) {
+    box.classList.remove('logo-loop');
+    return;
+  }
   box.setAttribute('role', 'group');
   box.setAttribute('aria-roledescription', 'carousel');
   box.setAttribute('aria-label', 'Themes: drag or use the arrow keys to turn');
@@ -171,6 +174,7 @@ export function initialiseLogoLoop(): void {
   line.push(...deal([]));
   if (current) turn = line.indexOf(current);
   lay();
+  box.classList.add('loop-laid');
   light();
   requestAnimationFrame(tick);
   new MutationObserver(light).observe(document.body, { attributes: true, attributeFilter: ['class'] });

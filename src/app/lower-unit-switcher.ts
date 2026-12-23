@@ -1398,6 +1398,7 @@ export function initialiseLowerUnitSwitcher(): void {
     if (signature === barSignature && (names.size === barNames.size ? gained : gained && (barHow !== 'inline' || keyWidthCache.width >= 108))) { barNames = names; return; }
     barSignature = signature; barNames = names; barHow = 'inline';
     setOpen(false);
+    left.classList.add('views-fitted');
     // measured from one row every time (a wrap left from the last fit would hide the overflow)
     menu.classList.remove('wrap');
     left.classList.remove('views-wrap');
