@@ -16,7 +16,7 @@
  * your photo"). Used by: src/app.ts (NorcyView, mounted lazily on #analyzerStage).
  */
 
-import { ShownTimer } from '../../src/modules/visible-loop';
+import { onShown, ShownTimer } from '../../src/modules/visible-loop';
 import { faceSvg, paint } from './face';
 import { Instrument } from './instrument';
 
@@ -51,6 +51,7 @@ export class NorcyView {
       this.press(keyEvent);
     });
     this.timer.watch(this.element);
+    onShown(this.element, (shown) => this.instrument.show(shown));
     this.paint();
     return this;
   }

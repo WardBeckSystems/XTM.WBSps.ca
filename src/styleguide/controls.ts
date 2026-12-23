@@ -11,7 +11,7 @@
  * - where the control lives (stylesheet, builder);
  * - its states.
  *
- * The theme keys put the page in one of the seven themes, as the app's setMode does (index.html applyMode).
+ * The theme keys put the page in one of the themes, as the app's setMode does (index.html applyMode).
  * When you add a control to the XTM, add its row here (docs/DESIGN.md).
  *
  * Used by: controls.html (its only script).
@@ -19,7 +19,7 @@
 import '../../css/xtm.css';
 // the tail of the app's CSS, after css/xtm.css and before the themes, as in the app (#45, index.html xtmCssBeforeTail)
 import '../../css/xtm-tail.css';
-// the seven themes: the app loads only the one it shows (#45, index.html xtmThemeCss); this page switches between all seven
+// every theme: the app loads only the one it shows (#45, index.html xtmThemeCss); this page switches between all of them
 import '../../css/themes/wbs-ca.css';
 import '../../css/themes/wbs-com.css';
 import '../../css/themes/mxl.css';
@@ -27,6 +27,13 @@ import '../../css/themes/apk.css';
 import '../../css/themes/mccurdy-ca.css';
 import '../../css/themes/mccurdy-com.css';
 import '../../css/themes/wbs-uk.css';
+import '../../css/themes/leitch.css';
+import '../../css/themes/norcy.css';
+import '../../css/themes/wireframe.css';
+import '../../css/themes/blueprint.css';
+import '../../css/themes/autocad.css';
+import '../../css/themes/winamp.css';
+import '../../css/themes/realistic.css';
 import { key, group, module, SPACER, esc } from '../modules/wbs-module';
 import { dotName, setDotAlarm } from '../views/xtm/lib/dot-name';
 import { keyRefused } from '../views/xtm/lib/refused-key';
@@ -53,7 +60,7 @@ import { lookOf } from '../core/looks';
 import { Pod22Micro, pairFrame } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { ELMA_KNOB, PAN_LAW, PUSH_LAW, PICK_LAW, mixStrip } from '../../WebRouter/src/ams81';
 
-/** The seven themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
+/** The themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
 const THEMES: [string, string, string[]][] = [
   ['wbs-ca', 'Ward-Beck.ca', ['theme-wbs-ca']],
   ['wbs-dark', 'Ward-Beck.com', ['theme-wbs-dark']],

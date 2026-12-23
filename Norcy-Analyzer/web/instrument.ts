@@ -209,10 +209,24 @@ export class Instrument {
     this.applySource();
   }
 
+  /** False while the NORCY rack is off screen. Why: a hidden rack does not read the XTM's meters. */
+  private shown = true;
+
+  /** Says whether the rack shows, and listens to the meters or stops. */
+  show(shown: boolean): void {
+    this.shown = shown;
+    this.listenToMeters();
+  }
+
+  /** Listens to the meters while METERS is picked, and the rack shows or a sweep is running. */
+  private listenToMeters(): void {
+    this.meters.listen(this.lineOn && this.input === 'meters' && (this.shown || this.sweeping));
+  }
+
   /** Sends the source settings to the sine. */
   applySource(): void {
     this.source.set(this.sourceFrequencyHertz, peakOf(this.sourceLevelDecibelsUnloaded), this.lineOn && this.sourceOn, this.outputChannels, this.lineOn && this.output === 'speakers');
-    this.meters.listen(this.lineOn && this.input === 'meters');
+    this.listenToMeters();
   }
 
   /** The highest frequency the source may make: 45 % of its sample rate. */
@@ -413,9 +427,6 @@ export class Instrument {
     this.applySource();
     this.changed();
   }
-
-  /** Stops listening to the meters (the view went away). */
-  rest(): void { this.meters.listen(false); }
 }
 
 /** Gives the decibels a value plots at: decibels as they are, volts as dBu, a percentage as decibels; null for hertz. */
