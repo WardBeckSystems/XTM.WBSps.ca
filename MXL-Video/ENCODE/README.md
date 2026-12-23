@@ -6,7 +6,7 @@ Out to the world (XTM #204, umbrella #185). Control only: no picture. Shown in t
 | Model | Module | Controls | Far end |
 |---|---|---|---|
 | X755 | ENCODER | DESTINATION ring, PRIMARY / SECOND, AUTO + orange FAILOVER knob, DRM (SRT AES-256), ON AIR, EGRESS Mbit/s, CONNECTED lamp | mxl-srt-gateway HTTP (`:8120`) |
-| X756 | MONITOR OUT | CHANNEL ring 1–4, SOURCE ring (MXL flows) + TAKE, VIDEO / AUDIO legs with lamps and OFF | mxl-webrtc-monitor (`:8100`) and its NMOS node by IS-05 (`:3242`) |
+| X756 | MONITOR OUT | CHANNEL ring 1–4, SOURCE ring (MXL flows) + TAKE, VIDEO / AUDIO legs with lamps and OFF | mxl-webrtc-monitor (`:8100`; its receivers from `/api/v1/nmos`) and its NMOS node by IS-05 (`:3242`) |
 | X757 | RECORD DESTINATION | REC, PAUSE, STOP, record TIME, SCENE ring + TAKE | OBS Studio by obs-websocket v5 (`ws://127.0.0.1:4455`) |
 
 X758 is kept free for this bucket.
@@ -25,4 +25,4 @@ X758 is kept free for this bucket.
 
 ## Tests
 
-`cargo test -p wbs-x-encode` (mock gateway, monitor, NMOS node and OBS; 9 tests).
+`cargo test -p wbs-x-encode` (mock gateway, monitor, NMOS node and OBS; 10 tests).
