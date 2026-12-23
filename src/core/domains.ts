@@ -39,6 +39,7 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
   ANALYZERS: [12, 'dot', '#4ab0a0'],
   LOGIC: [3, 'diamond', '#7b4a24'],
   SCTE: [7, 'half', '#d4a017'],
+  REMOTE: [5, 'bar', '#2f9e8f'],
 };
 
 const PART: Record<Petal, string> = {

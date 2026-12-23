@@ -423,6 +423,7 @@ export async function initApp(): Promise<void> {
   const streamdeckStageEl = document.getElementById('streamdeckStage');
   mountLazy(streamdeckStageEl, () => import('../Stream-Deck.WBSps.ca/web'), (m, el) => new m.StreamDeckView(el).build());
   // TOUCH PANEL BUILDER, beside LOGIC: the controls that start its programs
+  mountLazy(document.getElementById('remoteStage'), () => import('./views/remote-panel-view'), (m, el) => new m.RemotePanelView(el).build());
   const touchpanelStageEl = document.getElementById('touchpanelStage');
   mountLazy(touchpanelStageEl, () => import('../Touch-Panel-Builder.WBSps.ca/web'), (m, el) => new m.TouchPanelView(el).build());
   const rpcStageEl = document.getElementById('rpcStage');
