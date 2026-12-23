@@ -20,7 +20,8 @@ const rootBlock = /:root\s*\{([\s\S]*?)\}/.exec(guide)?.[1] ?? '';
 const tokens = Object.fromEntries([...rootBlock.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]));
 // guide token → the look's token
 const MAP = { 'bg-chassis': 'chassis', 'bg-panel': 'panel', 'bg-channel': 'channel', 'bg-recess': 'recess', 'border-hairline': 'hairline', 'border-dim': 'dim',
-  'ink-primary': 'ink', 'ink-secondary': 'ink-2', 'ink-muted': 'ink-3', 'vu-cream': 'cream', 'vu-amber': 'amber', 'vu-glow': 'glow', 'signal-red': 'red', 'signal-red-glow': 'red-glow' };
+  'ink-primary': 'ink', 'ink-secondary': 'ink-2', 'ink-muted': 'ink-3', 'vu-cream': 'cream', 'vu-amber': 'amber', 'vu-glow': 'glow', 'signal-red': 'red', 'signal-red-glow': 'red-glow',
+  'radius-rack': 'radius-rack', 'radius-control': 'radius-control', 'font-display': 'font' };
 const missing = Object.keys(MAP).filter((name) => !tokens[name]);
 if (missing.length) { console.error(`the guide lacks: ${missing.join(', ')}`); process.exit(2); }
 const block = `/* GUIDE TOKENS (written by tools/build-realistic-tokens.mjs from styleguide-realistic.html: do not edit) */\n  ${Object.entries(MAP).map(([from, to]) => `--rl-${to}: ${tokens[from]};`).join(' ')}\n  /* END GUIDE TOKENS */`;
