@@ -59,14 +59,15 @@ async function routes(): Promise<Routes> {
   type GatewayLink = { flow_id?: string; direction?: string; label?: string; source_label?: string };
   for (const link of [gateways?.st2110, gateways?.srt, gateways?.sdi].flatMap((links) => (Array.isArray(links) ? links : []) as GatewayLink[]))
     if (link.flow_id && !/^(egress|output)$/i.test(link.direction ?? '') && CAMERA_NAME.test(`${link.label ?? ''} ${link.source_label ?? ''}`)) CAMERAS.add(link.flow_id);
-  type MxlFlow = { flow_id?: string; media_type?: string; format?: string; label?: string; source_id?: string };
+  type MxlFlow = { flow_id?: string; media_type?: string; format?: string; label?: string; source_id?: string; writer?: unknown };
   const domains = Object.entries((mx?.domains ?? {}) as Record<string, { label?: string; flows?: MxlFlow[] }>);
   // a flow that shares its NMOS (Networked Media Open Specifications) source with a camera's flow is that camera too (where the domain gives the source)
   const camSources = new Set(domains.flatMap(([, dm]) => (dm.flows ?? []).filter((x) => x.flow_id && x.source_id && CAMERAS.has(x.flow_id)).map((x) => x.source_id!)));
   for (const [key, dm] of domains) for (const x of dm.flows ?? []) {
     if (!x.flow_id) continue;
     if (x.label) MXL_LABEL.set(x.flow_id, x.label);
-    DOMAIN.set(x.flow_id, dm.label || key);
+    // one flow in two domains takes the domain where it has a writer, else the first that lists it
+    if (x.writer || !DOMAIN.has(x.flow_id)) DOMAIN.set(x.flow_id, dm.label || key);
     // video, not the ANC (Ancillary data) data (video/smpte291, format data: the captions and chat of domain-wbs-anc, XTM #212)
     const video = /^video\//.test(x.media_type ?? '') && !/smpte291/.test(x.media_type ?? '') && !/format:data$/.test(x.format ?? '');
     if (!video || CAMERAS.has(x.flow_id)) continue;
