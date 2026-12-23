@@ -2460,6 +2460,9 @@ export function initialiseLowerUnitSwitcher(): void {
     // (the ResizeObserver only, after the layout: the window 'resize' that each switch sends forced a layout here, #86)
     new ResizeObserver(onWidth).observe(bar);
     document.fonts?.ready.then(() => { barSignature = ''; refit(); }).catch(() => {});
+    // and when the main stylesheet is in (index.html xtmCssSplit: until then only the critical rules dress the keys). A fit
+    // made before it found the keys wider than they are, and kept them tight by chance (XTM#254, #178)
+    (window as { xtmCssReady?: Promise<void> }).xtmCssReady?.then(() => { barSignature = ''; refit(); });
     // a theme changes the keys' lettering, not the bar's width: fit them again
     const theme = () => [...document.body.classList].filter((bodyClass) => bodyClass.startsWith('theme-')).join(' ');
     let was = theme();
