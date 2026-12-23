@@ -145,17 +145,35 @@ export function initModulePage(): void {
     if (target instanceof Element && (target.closest('button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk]') || nameAt(target, menuEvent.clientX, menuEvent.clientY))) menuEvent.preventDefault();
   });
   document.addEventListener('keydown', (keyEvent) => {
-    // The first Tab makes each name that shows a tab stop (a bucket drawn later: the next Tab). Why not in the markup:
-    // a page has hundreds of names, and only the keyboard needs them.
+    // The names of one bucket are one tab stop, ← and → go from name to name (#180: a stop for each name put 52 presses
+    // before the view keys). The first Tab makes it (a bucket drawn later: the next Tab). Why not in the markup: a page has
+    // hundreds of names, and only the keyboard needs them.
+    const namesIn = (stage: Element) => [...stage.querySelectorAll<HTMLElement>(MODULE)].map(nameOf).filter((name): name is HTMLElement => !!name && name.offsetWidth > 0);
+    const oneStop = (names: HTMLElement[], stop: HTMLElement) => names.forEach((name) => {
+      name.tabIndex = name === stop ? 0 : -1;
+      name.toggleAttribute('data-name-stop', name === stop);
+      name.setAttribute('role', 'button');
+      name.setAttribute('aria-label', `${textOf(name)}: circuit board`);
+    });
     if (keyEvent.key === 'Tab') {
       layMeterSpots();
       for (const stage of document.querySelectorAll<HTMLElement>('.meter-unit')) {
         if (!stage.offsetWidth) continue;
-        for (const moduleElement of stage.querySelectorAll(MODULE)) {
-          const name = nameOf(moduleElement);
-          if (name && name.tabIndex < 0) { name.tabIndex = 0; name.setAttribute('role', 'button'); name.setAttribute('aria-label', `${textOf(name)}: circuit board`); }
-        }
+        const names = namesIn(stage);
+        const stop = names.find((name) => name.hasAttribute('data-name-stop')) ?? names[0];
+        if (stop) oneStop(names, stop);
       }
+      return;
+    }
+    if ((keyEvent.key === 'ArrowLeft' || keyEvent.key === 'ArrowRight') && !keyEvent.altKey && !keyEvent.ctrlKey && !keyEvent.metaKey) {
+      const focused = keyEvent.target as HTMLElement, stage = focused.closest?.('.meter-unit');
+      const names = stage ? namesIn(stage) : [], place = names.indexOf(focused);
+      if (place < 0) return;
+      keyEvent.preventDefault();
+      keyEvent.stopPropagation();
+      const next = names[(place + (keyEvent.key === 'ArrowLeft' ? -1 : 1) + names.length) % names.length]!;
+      oneStop(names, next);
+      next.focus({ preventScroll: true });
       return;
     }
     if ((keyEvent.key !== 'Enter' && keyEvent.key !== ' ') || keyEvent.repeat || keyEvent.altKey || keyEvent.ctrlKey || keyEvent.metaKey) return;
