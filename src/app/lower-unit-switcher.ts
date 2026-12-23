@@ -574,7 +574,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
   ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
   // the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
-  ['MIXERS', ['radiomix', 'p160', 'premix', 'm460', 'a566', 'matrix']],
+  ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
