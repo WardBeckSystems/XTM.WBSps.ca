@@ -60,6 +60,11 @@ body.theme-wireframe:not(#wf):not(#wf) .ir-vu.ir-vu { --vu-glass: none !importan
    "no need for borders around these", "it should havea border when hovered over") */
 body.theme-wireframe:not(#wf):not(#wf) :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]), body.theme-wireframe:not(#wf):not(#wf) :is(.footer-view-menu, .fv-group) { outline: none !important; border-color: transparent !important; }
 body.theme-wireframe:not(#wf):not(#wf) :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]):is(:hover, :focus-visible) { outline: 1px solid #fff !important; outline-offset: -1px !important; }
+/* the items of the input list: a border only under the pointer or the focus (user, 2026-12-23: "each item in monochrom mono
+   does not need the border, only when hovered over"); the selected item is white, so that its black words show */
+body.theme-wireframe:not(#wf):not(#wf) button.xtm-input-pick { outline: none !important; border-color: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf) button.xtm-input-pick:is(:hover, :focus-visible) { outline: 1px solid #fff !important; outline-offset: -1px !important; }
+body.theme-wireframe:not(#wf):not(#wf) button.xtm-input-pick.active { background-color: #fff !important; color: #000 !important; }
 /* and no frame round a pair of the small meters (user, 2026-12-23: "no need for borders around these") */
 body.theme-wireframe:not(#wf):not(#wf) svg.p22m.p22m rect:not([data-seg]) { stroke: transparent !important; }
 /* the printing of a faceplate is dark for a light face: white on black (the same report) */
