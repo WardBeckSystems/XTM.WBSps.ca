@@ -23,8 +23,9 @@ body.theme-wireframe svg :is(stop) { stop-color: #000 !important; }
 body.theme-wireframe :is(canvas, img) { filter: grayscale(1) contrast(3) !important; }
 /* a dot matrix: only the lit dots are drawn; the unlit ones are not seen (user, 2026-12-22: "the dot matrix that are off should not be seen") */
 body.theme-wireframe .dm-dots:not(.dm-lit) { display: none !important; }
-/* the loudness chart is a light canvas: black on white inverted to white on black */
-body.theme-wireframe .dbfs-canvas-wrapper canvas { filter: grayscale(1) invert(1) contrast(3) !important; }
+/* the loudness chart draws itself in black and white (Loudness.WBSps.ca palette-wireframe.ts): only the few colours
+   that are not of its palette are greyed */
+body.theme-wireframe .dbfs-canvas-wrapper canvas { filter: grayscale(1) !important; }
 
 /* no glass over a line drawing: the sheen and the chamber shadows would be outlines across the meter (user, 2026-12-23) */
 body.theme-wireframe .xt-glass { display: none !important; }
@@ -49,3 +50,16 @@ body.theme-wireframe .footer-view-menu.inline > .fv-find > .fv-group-btn::before
 
 /* a menu stands over the drawings, so it is solid (user, 2026-12-23: "menue should be solid bg") */
 body.theme-wireframe :is(.dm-menu, .fv-group-list, [role="menu"], [role="listbox"], .fv-find-float, .pool-win) { background-color: #000 !important; outline: 1px solid #fff !important; }
+
+/* the cream panel of Ward-Beck.ca under the loudness chart is black (user, 2026-12-23: "loudness should match wireframe
+   with balc and white") */
+body.theme-wireframe #dbfsStage .dbfs-inner { background: #000 !important; }
+/* the vertical VU is one drawing copied into each meter, which the rules above do not reach: white by its properties
+   (user, 2026-12-23: "the vertical vu meter should be wire frame white white") */
+body.theme-wireframe .ir-vu.ir-vu { --vu-glass: none !important; --vu-ink: #fff !important; --vu-red: #fff !important; --vu-logo-ink: #fff !important; --vu-logo-box: #fff !important; }
+/* the gear and the keys of the footer and the side menus: a border only under the pointer or the focus (user, 2026-12-23:
+   "no need for borders around these", "it should havea border when hovered over") */
+body.theme-wireframe :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]), body.theme-wireframe :is(.footer-view-menu, .fv-group) { outline: none !important; border-color: transparent !important; }
+body.theme-wireframe :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]):is(:hover, :focus-visible) { outline: 1px solid #fff !important; outline-offset: -1px !important; }
+/* and no frame round a pair of the small meters (user, 2026-12-23: "no need for borders around these") */
+body.theme-wireframe svg.p22m.p22m rect:not([data-seg]) { stroke: transparent !important; }
