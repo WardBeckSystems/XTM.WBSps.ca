@@ -181,3 +181,5 @@ body:not(.xtm-member) .set-mod.fb-mod { display: none !important; }
 .set-mod .set-dl-plugs { margin: 0; padding: 0; list-style: none; font: 600 10px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
 .set-mod .set-dl-plugs li { display: flex; gap: 6px; padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .set-mod .set-dl-plugs li span { margin-left: auto; opacity: 0.7; }
+/* the installed Tap is too old for this page: its line stands out */
+.set-says.set-replace { color: #ef4444; font-weight: 700; }

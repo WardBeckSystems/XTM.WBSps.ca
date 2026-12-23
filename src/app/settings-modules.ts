@@ -41,6 +41,7 @@ import { mountSacnKey } from '../../Meter-sACN/web';
 import { mountPeppermintKeys } from '../../Peppermint.WBSps.ca/web';
 import { footerBucketsFace } from './footer-buckets';
 import { onTapVersion } from '../core/tap-version';
+import { OLDEST_TAP_VERSION, tapTooOld } from '../core/version-match';
 import { tapBase } from '../core/tap-base';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
@@ -520,14 +521,17 @@ interface DawPlug { model: string; name?: string; host?: string; format?: string
 function installed(tapBox: HTMLElement, tapOn: HTMLElement, plugBox: HTMLElement, plugOn: HTMLElement): void {
   let version = '', plugs: DawPlug[] = [];
   const draw = () => {
-    tapBox.hidden = !!version; tapOn.hidden = !version;
+    // a Tap too old for this page: say so, and keep the installers on the face
+    const replace = tapTooOld(version);
+    tapBox.hidden = !!version && !replace; tapOn.hidden = !version;
     if (version) {
       tapOn.innerHTML = '<span class="dm-name set-read set-line"></span><a class="wbs-key set-dl-open" target="_blank" rel="noopener"></a><p class="set-says"></p>';
-      setDotName(tapOn.querySelector<HTMLElement>('.dm-name')!, `TAP V${version}`, Math.max(8, `TAP V${version}`.length), 'green');
+      setDotName(tapOn.querySelector<HTMLElement>('.dm-name')!, `TAP V${version}`, Math.max(8, `TAP V${version}`.length), replace ? 'red' : 'green');
       const link = tapOn.querySelector<HTMLAnchorElement>('a')!;
       link.href = `${tapBase()}/`; link.textContent = 'OPEN THE TAP';
       link.title = `The Audio Tap installed on this computer, version ${version}: its own page`;
-      tapOn.querySelector('p')!.textContent = `installed and connected · ${tapBase().replace(/^https?:\/\//, '')}`;
+      tapOn.querySelector('p')!.textContent = replace ? `REPLACE THE TAP: this page needs ${OLDEST_TAP_VERSION} or newer` : `installed and connected · ${tapBase().replace(/^https?:\/\//, '')}`;
+      tapOn.querySelector('p')!.classList.toggle('set-replace', replace);
     }
     const checkedIn = version !== '' && plugs.length > 0;
     plugBox.hidden = checkedIn; plugOn.hidden = !checkedIn;

@@ -70,7 +70,7 @@ import { initialiseModulePop } from './app/module-pop';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initialiseNoSound } from './app/no-sound';
 import { initialiseSiteUpdate } from './app/site-update';
-import { initialiseRestartPrompt } from './app/version-prompt';
+import { initialiseReplaceTapPrompt, initialiseRestartPrompt } from './app/version-prompt';
 import { initialiseCupHours } from './app/cup-hours';
 import { watchBays } from './modules/wbs-module';
 import { startRackReport } from '../NMOS-BCP-008.WBSps.ca/web/rack-report';
@@ -593,6 +593,7 @@ export async function initialiseApplication(): Promise<void> {
   initDotSelects();
   initialiseNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
   initialiseCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here; Peppermint brings it (cup-hours.ts)
+  initialiseReplaceTapPrompt(); // a Tap too old for this page: REPLACE THE TAP (version-prompt.ts)
   void initialiseRestartPrompt(); // after a REFRESH to a new version: RESTART THE TAP (version-prompt.ts)
   initialiseSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)

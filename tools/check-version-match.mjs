@@ -9,11 +9,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { versionAct } from '../src/core/version-match.ts';
+import { tapTooOld, versionAct } from '../src/core/version-match.ts';
 
 const APP = '26.12.12-32';
 /** Gives an answer of /api/version with the site build `site` (null: no site-version.json). */
-const answer = (site) => ({ tap_version: '26.12.12', site: { dir: '/site', source: 'env', xtm_version: site, xtm_commit: 'cfbfcb5', built: '2026-12-11T00:00:00Z' } });
+const answer = (site) => ({ tap_version: '26.12.22', site: { dir: '/site', source: 'env', xtm_version: site, xtm_commit: 'cfbfcb5', built: '2026-12-11T00:00:00Z' } });
 
 test('same build: nothing, from the Tap or hosted', () => {
   assert.deepEqual(versionAct(answer(APP), APP, true), { act: 'none' });
@@ -22,8 +22,8 @@ test('same build: nothing, from the Tap or hosted', () => {
 
 test('no Tap, no site, or a site without site-version.json: nothing', () => {
   assert.deepEqual(versionAct(null, APP, false), { act: 'none' });
-  assert.deepEqual(versionAct({ tap_version: '26.12.12', site: null }, APP, false), { act: 'none' });
-  assert.deepEqual(versionAct({ tap_version: '26.12.12' }, APP, true), { act: 'none' });
+  assert.deepEqual(versionAct({ tap_version: '26.12.22', site: null }, APP, false), { act: 'none' });
+  assert.deepEqual(versionAct({ tap_version: '26.12.22' }, APP, true), { act: 'none' });
   assert.deepEqual(versionAct(answer(null), APP, false), { act: 'none' });
 });
 
@@ -36,6 +36,21 @@ test('from the Tap, a different build: one reload for each site build', () => {
 test('hosted, a different build: the VERSION alarm with both versions', () => {
   const action = versionAct(answer('26.12.11-27'), APP, false);
   assert.equal(action.act, 'alarm');
-  assert.equal(action.message, 'VERSION: this XTM is 26.12.12-32; the Tap serves XTM 26.12.11-27 (Tap 26.12.12)');
+  assert.equal(action.message, 'VERSION: this XTM is 26.12.12-32; the Tap serves XTM 26.12.11-27 (Tap 26.12.22)');
   assert.equal(action.message.split(':')[0], 'VERSION', 'the head on the dot matrix is VERSION');
+});
+
+test('a Tap too old for this XTM: REPLACE TAP, before the site rules', () => {
+  for (const [version, served] of [['26.12.9', false], ['26.12.21', true], ['0', false]]) {
+    const action = versionAct({ tap_version: version, site: null }, APP, served);
+    assert.equal(action.act, 'alarm');
+    assert.equal(action.message.split(':')[0], 'REPLACE TAP');
+  }
+});
+
+test('numbers are compared, not text', () => {
+  assert.equal(tapTooOld('26.12.9', '26.12.22'), true);
+  assert.equal(tapTooOld('26.12.22', '26.12.22'), false);
+  assert.equal(tapTooOld('27.1.1', '26.12.22'), false);
+  assert.equal(tapTooOld('', '26.12.22'), false);
 });

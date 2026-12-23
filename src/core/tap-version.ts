@@ -52,6 +52,8 @@ async function read(): Promise<void> {
   try {
     const response = await fetch(`${tapBase()}/api/version`, { cache: 'no-store' });
     if (response.ok) answer = await response.json();
+    // a Tap from before /api/version answers 404: it is there, and it is too old
+    else if (response.status === 404) answer = { tap_version: '0' };
   } catch {
     // No Tap: null.
   }

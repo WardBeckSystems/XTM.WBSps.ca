@@ -7,6 +7,8 @@
  * src/core/tap-version.ts reads GET /api/version and does what this file tells.
  *
  * Rules:
+ * - The Tap is older than OLDEST_TAP_VERSION: the alarm REPLACE TAP, before any other rule (user, 2026-12-23: "if the
+ *   locally installed tap is in compatible with the ne version, it should say it needs to be replaced").
  * - The Tap has no site, or its site has no site-version.json (xtm_version null): nothing to do.
  * - The two versions are the same: nothing to do.
  * - The page came from the Tap and the versions differ: the browser shows an old copy from its cache. Reload one
@@ -19,6 +21,23 @@
 export interface TapVersionAnswer {
   tap_version?: string;
   site?: { dir?: string; source?: string; xtm_version?: string | null; xtm_commit?: string | null; built?: string | null } | null;
+}
+
+/**
+ * The oldest Tap that this XTM works with. Raise it in the same change that makes the XTM need something a newer Tap
+ * does, and only to a Tap version that is released: a user must be able to install what the message asks for.
+ */
+export const OLDEST_TAP_VERSION = '26.12.22';
+
+/** Gives true when `tapVersion` is older than `oldest`, number by number (26.12.9 is older than 26.12.22). */
+export function tapTooOld(tapVersion: string, oldest = OLDEST_TAP_VERSION): boolean {
+  if (!tapVersion) return false;
+  const parts = (version: string): number[] => version.split(/[.-]/).map((part) => Number(part) || 0);
+  const has = parts(tapVersion), needs = parts(oldest);
+  for (let place = 0; place < needs.length; place += 1) {
+    if ((has[place] ?? 0) !== needs[place]) return (has[place] ?? 0) < needs[place]!;
+  }
+  return false;
 }
 
 /** What to do after a read of /api/version. */
@@ -34,6 +53,10 @@ export type VersionAct =
  * - `reloaded`: the Tap site version for which this tab already reloaded one time (sessionStorage), or ''.
  */
 export function versionAct(answer: TapVersionAnswer | null, appVersion: string, servedByTap: boolean, reloaded = ''): VersionAct {
+  if (tapTooOld(answer?.tap_version ?? '')) {
+    const has = answer!.tap_version === '0' ? 'a Tap too old to tell its version' : `Tap ${answer!.tap_version}`;
+    return { act: 'alarm', message: `REPLACE TAP: this computer has ${has}; this XTM needs Tap ${OLDEST_TAP_VERSION} or newer` };
+  }
   const site = answer?.site?.xtm_version;
   if (!site || !appVersion || site === appVersion) return { act: 'none' };
   if (servedByTap) return reloaded === site ? { act: 'none' } : { act: 'reload', site };

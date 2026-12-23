@@ -16,6 +16,8 @@
  * Used by: update-check.ts (step 1), src/app.ts (step 2 at start).
  */
 import { tapBase } from '../core/tap-base';
+import { onTapVersion } from '../core/tap-version';
+import { tapTooOld } from '../core/version-match';
 
 const MARK = 'xtm.restartTap';
 const SEEN = 'xtm.versionPrompted';
@@ -51,6 +53,19 @@ export function promptNewVersion(version: string): void {
     ['REFRESH', () => { try { sessionStorage.setItem(MARK, '1'); } catch { /* storage blocked */ } location.reload(); }],
     ['LATER', close],
   ]);
+}
+
+/** Says one time for each page load that the installed Tap must be replaced, when it is too old for this page. */
+export function initialiseReplaceTapPrompt(): void {
+  let said = false;
+  onTapVersion((state) => {
+    if (said || !state?.alarm || !tapTooOld(state.tap)) return;
+    said = true;
+    prompt('REPLACE THE TAP', `${escapeText(state.alarm.replace(/^REPLACE TAP: /, ''))}. Download the new Tap and install it over the old one.`, [
+      ['DOWNLOAD', () => { window.open('https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest', '_blank', 'noopener'); close(); }],
+      ['LATER', close],
+    ]);
+  });
 }
 
 /** Sends the restart and shows how it went. */
