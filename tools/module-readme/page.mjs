@@ -1,14 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The pictures of the module READMEs, and what each face says about its controls, from a built XTM in headless Chrome.
+ * The pictures of the module READMEs, and what each face says about its controls, from a built XTM (Ward-Beck XTM console) in headless Chrome.
  *
- * Why one Chrome for all repos: a start takes seconds, and each view gets a fresh page in it anyway. The Audio Tap is
+ * Why one Chrome for all repositories: a start takes seconds, and each view gets a fresh page in it anyway. The Audio Tap is
  * blocked from the first request, so each run gives the same picture and no sound of this machine is in it. A face that
- * is empty without a Tap gets the simulated answers of its repo's test/module-test.json (`mock`, see
+ * is empty without a Tap gets the simulated answers of its repository's test/module-test.json (`mock`, see
  * ../module-test.mjs). It clicks nothing.
  *
- * The sizes are the same in each repo: front-*.png is 1000 pixels high, bucket.png and pcb.png are 1900 wide. pngquant
- * (when it is there) makes them small, then they are at most approx. 300 kB.
+ * The sizes are the same in each repository: front-*.png is 1000 pixels high, bucket.png and pcb.png are 1900 wide. pngquant
+ * (when it is there) makes them small, then they are at most approximately 300 kilobytes.
  *
  * Used by: ../module-readme.mjs (`--shots`).
  */
@@ -21,7 +21,7 @@ import { extname, join, resolve, sep } from 'node:path';
 export const FRONT_HIGH = 1000;
 const WIDE = 1900, HIGH = 1050;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 /** In the page: finds the modules and what they say. `.wbs-mod-top` ends with the model number; a face without one has its name at the foot. */
 const FINDER = `
@@ -46,38 +46,38 @@ const controls = (mod) => {
 /** Starts a server of the build and a Chrome. Gives { open, evaluate, shot, close }. */
 export async function startPage(build) {
   const root = resolve(build);
-  const server = createServer((q, s) => {
-    const path = decodeURIComponent(new URL(q.url, 'http://x').pathname);
-    const f = resolve(join(root, path.endsWith('/') ? `${path}index.html` : path));
-    if (!f.startsWith(root + sep) || !existsSync(f)) { s.writeHead(404); s.end(); return; }
-    s.writeHead(200, { 'Content-Type': TYPES[extname(f)] ?? 'application/octet-stream' });
-    s.end(readFileSync(f));
+  const server = createServer((request, response) => {
+    const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+    const file = resolve(join(root, path.endsWith('/') ? `${path}index.html` : path));
+    if (!file.startsWith(root + sep) || !existsSync(file)) { response.writeHead(404); response.end(); return; }
+    response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    response.end(readFileSync(file));
   });
-  await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const bin = process.env.CHROME || ['google-chrome', 'chromium', 'chromium-browser'].find((b) => spawnSync('which', [b]).status === 0);
+  const bin = process.env.CHROME || ['google-chrome', 'chromium', 'chromium-browser'].find((browser) => spawnSync('which', [browser]).status === 0);
   if (!bin) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const profile = mkdtempSync(join(tmpdir(), 'module-readme-chrome-'));
   const chrome = spawn(bin, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--mute-audio', `--user-data-dir=${profile}`, '--remote-debugging-port=0', `--window-size=${WIDE},${HIGH}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const port = await new Promise((ok, no) => {
-    let err = '';
-    chrome.stderr.setEncoding('utf8').on('data', (d) => { err += d; const m = /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/.exec(err); if (m) ok(m[1]); });
+    let errorText = '';
+    chrome.stderr.setEncoding('utf8').on('data', (chunk) => { errorText += chunk; const match = /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/.exec(errorText); if (match) ok(match[1]); });
     setTimeout(() => no(new Error('Chrome did not start')), 60_000).unref();
   });
-  const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((r) => { ws.onopen = r; });
+  const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((target) => target.type === 'page');
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve) => { socket.onopen = resolve; });
   let id = 0, hook = null;
   const pending = new Map();
-  ws.onmessage = (e) => { const m = JSON.parse(e.data), p = pending.get(m.id); if (!p) return; pending.delete(m.id); if (m.error) p.no(new Error(m.error.message)); else p.ok(m.result); };
-  const send = (method, params = {}) => new Promise((ok, no) => { pending.set(++id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); });
+  socket.onmessage = (event) => { const message = JSON.parse(event.data), waiting = pending.get(message.id); if (!waiting) return; pending.delete(message.id); if (message.error) waiting.no(new Error(message.error.message)); else waiting.ok(message.result); };
+  const send = (method, params = {}) => new Promise((ok, no) => { pending.set(++id, { ok, no }); socket.send(JSON.stringify({ id, method, params })); });
   await send('Page.enable');
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*://localhost:8467/*', '*://127.0.0.1:8467/*', 'ws://localhost:8467/*', 'ws://127.0.0.1:8467/*'] });
-  const evaluate = async (js) => {
-    const r = await send('Runtime.evaluate', { expression: `(async () => { ${FINDER} ${js} })()`, awaitPromise: true, returnByValue: true });
-    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
-    return r.result.value;
+  const evaluate = async (expression) => {
+    const result = await send('Runtime.evaluate', { expression: `(async () => { ${FINDER} ${expression} })()`, awaitPromise: true, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+    return result.result.value;
   };
   const size = (scale, high = HIGH) => send('Emulation.setDeviceMetricsOverride', { width: WIDE, height: high, deviceScaleFactor: scale, mobile: false });
   return {
@@ -85,7 +85,7 @@ export async function startPage(build) {
     /** Opens #view/wbs-ca as a bucket in its own window (?popout) on a fresh page, its storage empty, and waits until its stage shows. `mock`: { path: answer } of the Tap. */
     async open(view, { mock, stage, tab, board, whole } = {}) {
       if (hook) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hook });
-      const js = `try { localStorage.clear(); } catch {}
+      const expression = `try { localStorage.clear(); } catch {}
         // the page waits for the answer about the microphone: this Chrome has none, and that is no fault to show
         if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
         const mock = ${JSON.stringify(mock ?? {})}; const f0 = window.fetch.bind(window);
@@ -93,11 +93,11 @@ export async function startPage(build) {
         window.fetch = (i, o) => { const u = String(typeof i === 'string' || i instanceof URL ? i : i.url); const tap = /^https?:\\/\\/(localhost|127\\.0\\.0\\.1):8467\\//.test(u);
           if (tap) { const q = new URL(u), k = q.searchParams.get('module'); let a = mock[q.pathname]; if (k && a?.params) a = { ...a, params: a.params.filter((p) => p.module === k) }; return a !== undefined && (!o?.method || o.method === 'GET') ? Promise.resolve(new Response(JSON.stringify(a), { headers: { 'Content-Type': 'application/json' } })) : there ? Promise.resolve(new Response('{}', { status: 404 })) : Promise.reject(new TypeError('Failed to fetch')); }
           return f0(i, o); };`;
-      hook = (await send('Page.addScriptToEvaluateOnNewDocument', { source: js })).identifier;
+      hook = (await send('Page.addScriptToEvaluateOnNewDocument', { source: expression })).identifier;
       await size(1);
       await send('Page.navigate', { url: 'about:blank' });
       await send('Page.navigate', { url: `${origin}/${whole ? '' : '?popout'}#${view}${tab > 1 ? `-${tab}` : ''}/wbs-ca${board ? `/${board}` : ''}` });
-      for (let t = 0; t < 60; t++) {
+      for (let attempt = 0; attempt < 60; attempt++) {
         await sleep(500);
         if (await evaluate(`return shows(document.getElementById(${JSON.stringify(stage)})) && ${whole ? 'true' : `mods(document.getElementById(${JSON.stringify(stage)})).length > 0`};`).catch(() => false)) break;
       }
@@ -105,7 +105,7 @@ export async function startPage(build) {
       await evaluate(`await document.fonts.ready; document.activeElement?.blur?.();
         const s = document.createElement('style'); s.textContent = '#wbsConsentBanner, .pg-fix-backdrop, .toast, [role=tooltip] { display: none !important }'; document.head.append(s);`);
     },
-    /** Writes the box { x, y, w, h } (CSS pixels of the page) to `file`, `scale` device pixels for one. */
+    /** Writes the box { x, y, w, h } (CSS (Cascading Style Sheets) pixels of the page) to `file`, `scale` device pixels for one. */
     async shot(file, box) {
       const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: box.x, y: box.y, width: box.w, height: box.h, scale: 1 }, captureBeyondViewport: false });
       writeFileSync(file, Buffer.from(data, 'base64'));
@@ -119,6 +119,6 @@ export async function startPage(build) {
         }
       }
     },
-    async close() { ws.close(); chrome.kill(); server.close(); await sleep(500); try { execFileSync('rm', ['-rf', profile]); } catch { /* a temporary folder */ } },
+    async close() { socket.close(); chrome.kill(); server.close(); await sleep(500); try { execFileSync('rm', ['-rf', profile]); } catch { /* a temporary folder */ } },
   };
 }

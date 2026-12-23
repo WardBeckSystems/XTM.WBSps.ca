@@ -1,31 +1,31 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * module-test.mjs: the test of each XTM module repo (the XTM's git submodules), run from the XTM.
+ * module-test.mjs: the test of each XTM (Ward-Beck XTM console) module repository (the XTM's git submodules), run from the XTM.
  *
- * Each repo says what to test in its own test/module-test.json; its TEST.md is the procedure a person follows.
+ * Each repository says what to test in its own test/module-test.json; its TEST.md is the procedure a person follows.
  *
- *   links    every link in the repo's tracked (or new) *.md / *.html resolves: relative paths exist in this letter
+ *   links    every link in the repository's tracked (or new) *.md / *.html resolves: relative paths exist in this letter
  *            case and are tracked by git, #anchors name a heading or id (../tools/qc_links.py --strict);
  *            --external also asks each outside host, politely (HEAD, one at a time per host, one retry on 429)
- *   rust     `cargo test` of the repo's crate(s) in the Audio Tap's checkout (../Ward-Beck-Audio-Tap): the
+ *   rust     `cargo test` of the repository's crate(s) in the Audio Tap's checkout (../Ward-Beck-Audio-Tap): the
  *            workspace members by -p, or a crate with its own workspace by --manifest-path
- *   checks   the repo's own data checks (node scripts in the XTM), when it lists any
- *   browser  the XTM built once into a scratch folder, then per repo one headless page (../tools/screenshot.mjs,
+ *   checks   the repository's own data checks (node scripts in the XTM), when it lists any
+ *   browser  the XTM built once into a scratch folder, then per repository one headless page (../tools/screenshot.mjs,
  *            its own Chrome on a random port): the footer key of each listed view clicked, 2.5 s later the view's
  *            stage asserted (modules shown, model numbers, named selectors, nothing spilling out of a module,
  *            no uncaught script error while switching); then each listed `press`: the Tap shut out in the page
  *            (every request to :8467 fails there, nothing is sent), the key clicked, and asserted unlit with its
- *            module's dot alarm saying so; one screenshot per repo into the scratch folder
+ *            module's dot alarm saying so; one screenshot per repository into the scratch folder
  *   api      only when the Audio Tap answers on http://localhost:8467: each listed endpoint, GET only, answers
- *            200 JSON with the listed keys
+ *            200 JSON (JavaScript Object Notation) with the listed keys
  *   golden   with --golden (XTM #24): every machine sees the same state (the one CI sees: no Tap); each listed view's showing
  *            modules are snapshot after its stage checks: model number, number of keys, which keys are lit
  *            (.active, aria-pressed, .connected) and the text of each dot-matrix screen (data-dm; a running clock
  *            hh:mm:ss[.ff] reads <time>). The snapshot is
- *            taken twice, 1 s apart (a face that is not steady fails), then compared with the repo's
- *            test/golden/<view>.json. No file: a warning (CI sees a repo's files only from the XTM's submodule
- *            pointer on). --bless writes the files (commit them in the module repo with the change of the face).
+ *            taken twice, 1 s apart (a face that is not steady fails), then compared with the repository's
+ *            test/golden/<view>.json. No file: a warning (CI sees a repository's files only from the XTM's submodule
+ *            pointer on). --bless writes the files (commit them in the module repository with the change of the face).
  *
  * Safe next to live audio (house rule): the page never reaches the Audio Tap. Its ports are blocked from the first request, in
  * every run (2026-12-17: before that, pages had talked to the live Tap for the 7 s of their load, and POSTed to it). The page
@@ -41,7 +41,7 @@
  *     "rust":   { "crates": ["wbs-pods"] }  or  { "manifest": "Generators/rust/Cargo.toml" },
  *     "checks": ["node tools/check-places.mjs"],
  *     "api":    [{ "path": "/api/pods", "keys": ["pods"] }],
- *     "links":  { "ignore": ["regex of a URL not to check"] },
+ *     "links":  { "ignore": ["regular expression of a URL (Uniform Resource Locator) not to check"] },
  *     "look":   "mxl",  "address": "vbptz/mxl" }
  *   look      the look the page must open in (src/core/looks.ts: mxl, leitch …): the page opens at #data/<look> and every
  *             view fails unless the body wears theme-<look>; default: the default look (the MXL (Media eXchange Layer)
@@ -51,7 +51,7 @@
  *   view      a footer key (src/app/lower-unit-switcher.ts STAGES); stage = its element id (default from STAGES)
  *   tab       the view's second, third … tab (2, 3 …: a rack behind the first, LEVEL 3): its key is clicked after the
  *             view's own; the modules named in `models` must then show, not only exist; its golden is <view>-<tab>.json
- *             tab can also be the word on its key ("MIDI"): a place in the row changes when a tab is added
+ *             tab can also be the word on its key ("MIDI (Musical Instrument Digital Interface)"): a place in the row changes when a tab is added
  *   minModules  at least this many modules (.wbs-mod, not rack blanks, and .dv-m498) showing in the stage
  *   models    each shown as a module's model number (.wbs-mod-top or .dv-m498-top, right)
  *   selectors at least N matches inside the stage; page: anywhere on the page
@@ -75,18 +75,18 @@
  *             exactly one [role="alert"] node in that module reading this text, inserted once (still once 3 s later,
  *             while the polls keep failing and the alarm blinks: announced once per alarm)
  *
- * Reads:   .gitmodules; each repo's test/module-test.json, *.md, *.html; src/app/lower-unit-switcher.ts (STAGES);
+ * Reads:   .gitmodules; each repository's test/module-test.json, *.md, *.html; src/app/lower-unit-switcher.ts (STAGES);
  *          the Tap's checkout (cargo); http://localhost:8467 (GET); the network only with --external
  * Writes:  the scratch folder only (--scratch, default $TMPDIR/xtm-module-test): build/, shots/<repo>.png, logs;
- *          with --bless also each repo's test/golden/<view>.json
+ *          with --bless also each repository's test/golden/<view>.json
  * Status:  active
- * Rerun:   safe: read-only for the repos (but --bless); the scratch build is replaced each run (unless --build DIR)
+ * Rerun:   safe: read-only for the repositories (but --bless); the scratch build is replaced each run (unless --build `DIR`)
  * Needs:   Node 22+, python3, git, cargo (rust), Chrome or Chromium (browser), vite (the XTM's devDependencies, run by this node)
  *
  * Usage:
  *     node tools/module-test.mjs --help
- *     node tools/module-test.mjs Filters.WBSps.ca             # one repo, every part
- *     node tools/module-test.mjs --all                        # every module repo, summary table, exit 1 on a FAIL
+ *     node tools/module-test.mjs Filters.WBSps.ca             # one repository, every part
+ *     node tools/module-test.mjs --all                        # every module repository, summary table, exit 1 on a FAIL
  *     node tools/module-test.mjs --only Filters.WBSps.ca,Trim.WBSps.ca --build /tmp/m  # a member build's modules (XTM#184)
  *     node tools/module-test.mjs --all --no-browser --no-rust # links (and api) only: quick
  *     node tools/module-test.mjs COMS.WBSps.ca --external     # outside links too
@@ -97,15 +97,15 @@
  *     node tools/module-test.mjs Filters --no-rust --no-api --bless  # write Filters' snapshots again (a meant change)
  *
  * Tutorial:
- *     1. A new module repo: add test/module-test.json (copy a neighbour's), list the view its face shows in and its
+ *     1. A new module repository: add test/module-test.json (copy a neighbour's), list the view its face shows in and its
  *        models, its crate(s), its GET endpoints; write TEST.md (automated command + manual procedure).
- *     2. Run it on that repo; open the screenshot (scratch/shots/<repo>.png) to see the assertions mean something.
- *     3. A FAIL prints why under the table: a broken link (fix the doc), a test that fails (cargo prints it), a view
+ *     2. Run it on that repository; open the screenshot (scratch/shots/<repo>.png) to see the assertions mean something.
+ *     3. A FAIL prints why under the table: a broken link (fix the document), a test that fails (cargo prints it), a view
  *        missing modules or a part spilling out (fix the face), an endpoint without a key (fix the Tap or the list).
  *     4. Exit status: 0 all pass (or skip), 1 any fail, 2 bad arguments.
  *
  * Related: ../tools/qc_links.py, ../tools/screenshot.mjs, tools/check-places.mjs, tools/check-themes.mjs,
- *          docs/MODULE-CONTRACT.md, each repo's TEST.md and .github/workflows/links.yml
+ *          docs/MODULE-CONTRACT.md, each repository's TEST.md and .github/workflows/links.yml
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -136,7 +136,7 @@ const HELP = `usage: node tools/module-test.mjs <Repo>... | --all [options]
   -h, --help      this help`;
 
 async function main() {
-  const { values: o, positionals } = parseArgs({
+  const { values: options, positionals } = parseArgs({
     allowPositionals: true,
     options: {
       all: { type: 'boolean' }, 'no-links': { type: 'boolean' }, 'no-rust': { type: 'boolean' }, 'no-checks': { type: 'boolean' },
@@ -146,105 +146,105 @@ async function main() {
       'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, only: { type: 'string', multiple: true },
     },
   });
-  // --only A,B: these repos (a member build's chosen modules, tools/member-build.sh, XTM#184), as if named one by one
-  for (const l of o.only ?? []) positionals.push(...l.split(',').map((x) => x.trim()).filter(Boolean));
-  if (o.only && !positionals.length) { console.log('--only: no module repo chosen: nothing to test'); return 0; }
-  if (o.help) { console.log(HELP); return 0; }
-  const jobs = Number(o.jobs);
+  // --only A,B: these repositories (a member build's chosen modules, tools/member-build.sh, XTM#184), as if named one by one
+  for (const line of options.only ?? []) positionals.push(...line.split(',').map((name) => name.trim()).filter(Boolean));
+  if (options.only && !positionals.length) { console.log('--only: no module repo chosen: nothing to test'); return 0; }
+  if (options.help) { console.log(HELP); return 0; }
+  const jobs = Number(options.jobs);
   if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs wants a whole number, 1 or more'); return 2; }
   const XTM = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const SITE = resolve(XTM, '..');
   const TAP = join(SITE, 'Ward-Beck-Audio-Tap');
-  const paths = (dir) => git(join(XTM, dir), 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((l) => join(dir, l.split(' ')[1]));
-  // the place repos live in Placements.WBSps.ca/Places (user, 2026-12-14): its submodules count as module repos too
+  const paths = (directory) => git(join(XTM, directory), 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((line) => join(directory, line.split(' ')[1]));
+  // the place repositories live in Placements.WBSps.ca/Places (user, 2026-12-14): its submodules count as module repositories too
   const all = [...paths('.'), ...paths('Placements.WBSps.ca')];
-  const base = (r) => r.split('/').pop();
-  let repos;
-  if (o.all) repos = all;
+  const base = (repository) => repository.split('/').pop();
+  let repositories;
+  if (options.all) repositories = all;
   else {
     // a private module's own clone (git-ignored, not a submodule: IMS-M4000.WBSps.ca) counts when it has its test
-    const own = (p) => { const d = p.replace(/\/$/, ''); return existsSync(join(XTM, d, 'test', 'module-test.json')) ? d : undefined; };
-    repos = positionals.map((p) => all.find((r) => r === p.replace(/\/$/, '') || base(r) === p.replace(/\/$/, '')) ?? all.find((r) => base(r).toLowerCase() === `${p}.wbsps.ca`.toLowerCase()) ?? all.find((r) => base(r).toLowerCase().startsWith(p.toLowerCase())) ?? own(p));
-    const bad = positionals.filter((p, i) => !repos[i]);
+    const own = (path) => { const name = path.replace(/\/$/, ''); return existsSync(join(XTM, name, 'test', 'module-test.json')) ? name : undefined; };
+    repositories = positionals.map((path) => all.find((repository) => repository === path.replace(/\/$/, '') || base(repository) === path.replace(/\/$/, '')) ?? all.find((repository) => base(repository).toLowerCase() === `${path}.wbsps.ca`.toLowerCase()) ?? all.find((repository) => base(repository).toLowerCase().startsWith(path.toLowerCase())) ?? own(path));
+    const bad = positionals.filter((name, index) => !repositories[index]);
     if (!positionals.length || bad.length) { console.error(bad.length ? `not a module repo: ${bad.join(', ')}` : HELP); return 2; }
   }
-  const scratch = resolve(o.scratch ?? join(tmpdir(), 'xtm-module-test'));
-  const dry = o['dry-run'];
-  const golden = o.golden || o.bless;
+  const scratch = resolve(options.scratch ?? join(tmpdir(), 'xtm-module-test'));
+  const dry = options['dry-run'];
+  const golden = options.golden || options.bless;
   const stages = readStages(join(XTM, 'src/app/lower-unit-switcher.ts'));
-  const tapUp = !o['no-api'] && !dry && tapAnswers();
-  let build = o.build ? resolve(o.build) : null;
-  const wantBrowser = !o['no-browser'] && repos.some((r) => readSpec(join(XTM, r)).spec?.views?.length);
+  const tapUp = !options['no-api'] && !dry && tapAnswers();
+  let build = options.build ? resolve(options.build) : null;
+  const wantBrowser = !options['no-browser'] && repositories.some((repository) => readSpecification(join(XTM, repository)).spec?.views?.length);
 
   if (wantBrowser && !build) {
     build = join(scratch, 'build');
     // the XTM's own vite, run by this node (no npx, no node on PATH needed: #148)
-    const cmd = [process.execPath, join(XTM, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--outDir', build, '--emptyOutDir'];
-    if (dry) console.log(`would run (in ${XTM}): ${cmd.join(' ')}`);
+    const command = [process.execPath, join(XTM, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--outDir', build, '--emptyOutDir'];
+    if (dry) console.log(`would run (in ${XTM}): ${command.join(' ')}`);
     else {
       mkdirSync(scratch, { recursive: true });
       process.stdout.write(`building the XTM into ${build} … `);
-      const r = spawnSync(cmd[0], cmd.slice(1), { cwd: XTM, encoding: 'utf8', maxBuffer: 1 << 26 });
-      writeFileSync(join(scratch, 'vite.log'), `${r.stdout}\n${r.stderr}`);
-      if (r.status !== 0) { console.log(`failed (see ${join(scratch, 'vite.log')})`); build = null; } else console.log('done');
+      const repository = spawnSync(command[0], command.slice(1), { cwd: XTM, encoding: 'utf8', maxBuffer: 1 << 26 });
+      writeFileSync(join(scratch, 'vite.log'), `${repository.stdout}\n${repository.stderr}`);
+      if (repository.status !== 0) { console.log(`failed (see ${join(scratch, 'vite.log')})`); build = null; } else console.log('done');
     }
   }
 
-  const testRepo = async (repo) => {
-    const dir = join(XTM, repo);
-    const { spec, error } = readSpec(dir);
-    const row = { repo, links: null, rust: null, checks: null, browser: null, api: null, golden: null, notes: [] };
+  const testRepository = async (repository) => {
+    const directory = join(XTM, repository);
+    const { spec: specification, error } = readSpecification(directory);
+    const row = { repo: repository, links: null, rust: null, checks: null, browser: null, api: null, golden: null, notes: [] };
     if (error) row.notes.push(error);
-    row.links = o['no-links'] ? skip('--no-links') : linkCheck(dir, SITE, spec, o.external, scratch, dry);
-    row.rust = o['no-rust'] ? skip('--no-rust') : rustTest(repo, spec, XTM, TAP, dry);
-    row.checks = o['no-checks'] ? skip('--no-checks') : dataChecks(spec, XTM, dry);
-    row.browser = o['no-browser'] ? skip('--no-browser')
-      : !spec?.views?.length ? skip('no views listed')
+    row.links = options['no-links'] ? skip('--no-links') : linkCheck(directory, SITE, specification, options.external, scratch, dry);
+    row.rust = options['no-rust'] ? skip('--no-rust') : rustTest(repository, specification, XTM, TAP, dry);
+    row.checks = options['no-checks'] ? skip('--no-checks') : dataChecks(specification, XTM, dry);
+    row.browser = options['no-browser'] ? skip('--no-browser')
+      : !specification?.views?.length ? skip('no views listed')
         : !build ? fail('no XTM build')
-          : await browserTest(repo, spec.views, stages, build, scratch, SITE, o.size, dry, golden, spec);
-    row.golden = !golden ? skip('no --golden') : row.browser.snaps?.length ? goldenCheck(dir, row.browser.snaps, o.bless)
+          : await browserTest(repository, specification.views, stages, build, scratch, SITE, options.size, dry, golden, specification);
+    row.golden = !golden ? skip('no --golden') : row.browser.snaps?.length ? goldenCheck(directory, row.browser.snaps, options.bless)
       : skip(row.browser.s === 'SKIP' ? row.browser.why : row.browser.snaps ? 'no view snapshot ("golden": false)' : 'no snapshot (see browser)');
-    row.api = o['no-api'] ? skip('--no-api') : !spec?.api?.length ? skip('no endpoints listed')
-      : dry ? skip(`would GET ${spec.api.map((a) => a.path).join(' ')}`) : !tapUp ? skip('Tap not answering on :8467') : apiTest(spec.api);
-    console.log([`\n== ${repo}`, ...PARTS.map((k) => `   ${k.padEnd(8)} ${row[k].s}${row[k].why ? `  ${row[k].why}` : ''}`)].join('\n'));
+    row.api = options['no-api'] ? skip('--no-api') : !specification?.api?.length ? skip('no endpoints listed')
+      : dry ? skip(`would GET ${specification.api.map((entry) => entry.path).join(' ')}`) : !tapUp ? skip('Tap not answering on :8467') : apiTest(specification.api);
+    console.log([`\n== ${repository}`, ...PARTS.map((part) => `   ${part.padEnd(8)} ${row[part].s}${row[part].why ? `  ${row[part].why}` : ''}`)].join('\n'));
     return row;
   };
-  // --jobs repos at a time (only the headless pages overlap); the results keep the order of `repos`
-  const results = new Array(repos.length);
+  // --jobs repositories at a time (only the headless pages overlap); the results keep the order of `repos`
+  const results = new Array(repositories.length);
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(jobs, repos.length) }, async () => {
-    while (next < repos.length) { const i = next++; results[i] = await testRepo(repos[i]); }
+  await Promise.all(Array.from({ length: Math.min(jobs, repositories.length) }, async () => {
+    while (next < repositories.length) { const index = next++; results[index] = await testRepository(repositories[index]); }
   }));
-  // side by side on a loaded machine a page can load too late for its test: a repo that failed runs again, alone
+  // side by side on a loaded machine a page can load too late for its test: a repository that failed runs again, alone
   if (jobs > 1) {
-    for (let i = 0; i < repos.length; i++) {
-      if (!PARTS.some((k) => results[i][k].s === 'FAIL')) continue;
-      console.log(`\n${repos[i]} failed: again, alone`);
-      results[i] = await testRepo(repos[i]);
+    for (let index = 0; index < repositories.length; index++) {
+      if (!PARTS.some((part) => results[index][part].s === 'FAIL')) continue;
+      console.log(`\n${repositories[index]} failed: again, alone`);
+      results[index] = await testRepository(repositories[index]);
     }
   }
 
   // the summary table
-  const W = Math.max(...results.map((r) => r.repo.length), 4);
-  const cols = PARTS;
-  console.log(`\n${'repo'.padEnd(W)}  ${cols.map((c) => c.padEnd(7)).join(' ')}`);
-  for (const r of results) console.log(`${r.repo.padEnd(W)}  ${cols.map((c) => r[c].s.padEnd(7)).join(' ')}`);
-  const failed = results.filter((r) => cols.some((c) => r[c].s === 'FAIL'));
+  const repositoryWidth = Math.max(...results.map((repository) => repository.repo.length), 4);
+  const columns = PARTS;
+  console.log(`\n${'repo'.padEnd(repositoryWidth)}  ${columns.map((column) => column.padEnd(7)).join(' ')}`);
+  for (const repository of results) console.log(`${repository.repo.padEnd(repositoryWidth)}  ${columns.map((column) => repository[column].s.padEnd(7)).join(' ')}`);
+  const failed = results.filter((repository) => columns.some((column) => repository[column].s === 'FAIL'));
   if (failed.length) {
     console.log('\nfailures:');
-    for (const r of failed) for (const c of cols) if (r[c].s === 'FAIL') console.log(`  ${r.repo} ${c}: ${r[c].why}${r[c].detail ? `\n    ${r[c].detail.join('\n    ')}` : ''}`);
+    for (const repository of failed) for (const column of columns) if (repository[column].s === 'FAIL') console.log(`  ${repository.repo} ${column}: ${repository[column].why}${repository[column].detail ? `\n    ${repository[column].detail.join('\n    ')}` : ''}`);
   }
-  if (o.json) {
-    const list = failed.flatMap((r) => cols.filter((c) => r[c].s === 'FAIL').map((c) => ({ repo: r.repo, part: c, why: r[c].why, detail: r[c].detail ?? [] })));
-    mkdirSync(dirname(resolve(o.json)), { recursive: true });
-    writeFileSync(resolve(o.json), `${JSON.stringify({ repos: results.length, failed: list }, null, 2)}\n`);
+  if (options.json) {
+    const list = failed.flatMap((repository) => columns.filter((column) => repository[column].s === 'FAIL').map((column) => ({ repo: repository.repo, part: column, why: repository[column].why, detail: repository[column].detail ?? [] })));
+    mkdirSync(dirname(resolve(options.json)), { recursive: true });
+    writeFileSync(resolve(options.json), `${JSON.stringify({ repos: results.length, failed: list }, null, 2)}\n`);
   }
-  const warned = results.filter((r) => cols.some((c) => r[c].warn?.length) || r.notes.length);
+  const warned = results.filter((repository) => columns.some((column) => repository[column].warn?.length) || repository.notes.length);
   if (warned.length) {
     console.log('\nwarnings:');
-    for (const r of warned) {
-      for (const n of r.notes) console.log(`  ${r.repo}: ${n}`);
-      for (const c of cols) for (const w of r[c].warn ?? []) console.log(`  ${r.repo} ${c}: ${w}`);
+    for (const repository of warned) {
+      for (const note of repository.notes) console.log(`  ${repository.repo}: ${note}`);
+      for (const column of columns) for (const warning of repository[column].warn ?? []) console.log(`  ${repository.repo} ${column}: ${warning}`);
     }
   }
   console.log(`\n${results.length} repos: ${results.length - failed.length} pass, ${failed.length} fail`);
@@ -256,183 +256,183 @@ const pass = (why = '', extra = {}) => ({ s: 'PASS', why, ...extra });
 const fail = (why, extra = {}) => ({ s: 'FAIL', why, ...extra });
 const skip = (why) => ({ s: 'SKIP', why });
 /** spawnSync's { status, stdout, stderr }, without holding up the other pages (--jobs) */
-const run = ([bin, ...args], timeout) => new Promise((done) => {
+const run = ([bin, ...argumentList], timeout) => new Promise((done) => {
   // (setpriv of Linux: the child ends when this process ends, also when this process is killed)
   const tied = existsSync('/usr/bin/setpriv') ? ['/usr/bin/setpriv', '--pdeathsig', 'TERM', bin] : [bin];
-  const p = spawn(tied[0], [...tied.slice(1), ...args], { timeout, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(tied[0], [...tied.slice(1), ...argumentList], { timeout, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '', stderr = '';
-  p.stdout.setEncoding('utf8').on('data', (d) => { stdout += d; });
-  p.stderr.setEncoding('utf8').on('data', (d) => { stderr += d; });
-  p.on('error', (e) => done({ status: null, stdout, stderr: String(e.message) }));
-  p.on('close', (status) => done({ status, stdout, stderr }));
+  child.stdout.setEncoding('utf8').on('data', (chunk) => { stdout += chunk; });
+  child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
+  child.on('error', (failure) => done({ status: null, stdout, stderr: String(failure.message) }));
+  child.on('close', (status) => done({ status, stdout, stderr }));
 });
-function git(cwd, ...args) { return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 }); }
+function git(workingDirectory, ...argumentList) { return execFileSync('git', ['-C', workingDirectory, ...argumentList], { encoding: 'utf8', maxBuffer: 1 << 26 }); }
 
-function readSpec(dir) {
-  const f = join(dir, 'test', 'module-test.json');
-  if (!existsSync(f)) return { spec: null, error: 'no test/module-test.json' };
-  try { return { spec: JSON.parse(readFileSync(f, 'utf8')) }; } catch (e) { return { spec: null, error: `test/module-test.json: ${e.message}` }; }
+function readSpecification(directory) {
+  const file = join(directory, 'test', 'module-test.json');
+  if (!existsSync(file)) return { spec: null, error: 'no test/module-test.json' };
+  try { return { spec: JSON.parse(readFileSync(file, 'utf8')) }; } catch (failure) { return { spec: null, error: `test/module-test.json: ${failure.message}` }; }
 }
 
 /** view key → its stage's element id, from the STAGES table */
 function readStages(file) {
-  const src = readFileSync(file, 'utf8');
-  const body = src.slice(src.indexOf('const STAGES'), src.indexOf('};', src.indexOf('const STAGES')));
-  return Object.fromEntries([...body.matchAll(/^\s*(\w+):\s*\{\s*ids:\s*\['(\w+)'/gm)].map((m) => [m[1], m[2]]));
+  const source = readFileSync(file, 'utf8');
+  const body = source.slice(source.indexOf('const STAGES'), source.indexOf('};', source.indexOf('const STAGES')));
+  return Object.fromEntries([...body.matchAll(/^\s*(\w+):\s*\{\s*ids:\s*\['(\w+)'/gm)].map((pair) => [pair[1], pair[2]]));
 }
 
-/** links: ../tools/qc_links.py on the repo's tracked (and new, not ignored) pages; new files are a warning, not a fail */
-function linkCheck(dir, SITE, spec, external, scratch, dry) {
-  const pages = git(dir, 'ls-files', '-z', '-co', '--exclude-standard', '--', '*.md', '*.html', '*.htm')
-    .split('\0').filter((f) => f && !f.includes('node_modules/')).map((f) => join(dir, f)).filter(existsSync);
+/** links: ../tools/qc_links.py on the repository's tracked (and new, not ignored) pages; new files are a warning, not a fail */
+function linkCheck(directory, SITE, specification, external, scratch, dry) {
+  const pages = git(directory, 'ls-files', '-z', '-co', '--exclude-standard', '--', '*.md', '*.html', '*.htm')
+    .split('\0').filter((file) => file && !file.includes('node_modules/')).map((file) => join(directory, file)).filter(existsSync);
   if (!pages.length) return skip('no pages');
-  const json = join(scratch, `links-${dir.split('/').pop()}.json`);
-  const cmd = ['python3', join(SITE, 'tools/qc_links.py'), '--root', dir, '--strict', '-q', '--json', json, ...(external ? ['--external'] : []), ...pages];
-  if (dry) return skip(`would run: python3 ../tools/qc_links.py --root ${dir} --strict${external ? ' --external' : ''} (${pages.length} pages)`);
+  const json = join(scratch, `links-${directory.split('/').pop()}.json`);
+  const command = ['python3', join(SITE, 'tools/qc_links.py'), '--root', directory, '--strict', '-q', '--json', json, ...(external ? ['--external'] : []), ...pages];
+  if (dry) return skip(`would run: python3 ../tools/qc_links.py --root ${directory} --strict${external ? ' --external' : ''} (${pages.length} pages)`);
   mkdirSync(scratch, { recursive: true });
-  const r = spawnSync(cmd[0], cmd.slice(1), { encoding: 'utf8', cwd: dir });
-  if (!existsSync(json) || r.status === 2) return fail(`qc_links.py: ${r.stderr.trim().split('\n').pop()}`);
-  const res = JSON.parse(readFileSync(json, 'utf8'));
-  const ignore = (spec?.links?.ignore ?? []).map((x) => new RegExp(x));
-  const bad = [], warn = res.warn.map((w) => `${w.page} → ${w.url} (${w.why})`), fresh = new Set();
-  for (const f of res.fail) {
-    if (ignore.some((x) => x.test(f.url))) continue;
+  const repository = spawnSync(command[0], command.slice(1), { encoding: 'utf8', cwd: directory });
+  if (!existsSync(json) || repository.status === 2) return fail(`qc_links.py: ${repository.stderr.trim().split('\n').pop()}`);
+  const report = JSON.parse(readFileSync(json, 'utf8'));
+  const ignore = (specification?.links?.ignore ?? []).map((pattern) => new RegExp(pattern));
+  const bad = [], warn = report.warn.map((warning) => `${warning.page} → ${warning.url} (${warning.why})`), fresh = new Set();
+  for (const file of report.fail) {
+    if (ignore.some((pattern) => pattern.test(file.url))) continue;
     // a page or folder on GitHub: a folder link opens its tree; a file not yet committed is the author's to add
-    if (/folder with no index/.test(f.why)) { warn.push(`${f.page} → ${f.url} (a folder: fine on GitHub, no page on Pages)`); continue; }
-    if (/not published/.test(f.why) && f.page !== '(external)') {
-      const target = resolve(dirname(join(dir, f.page)), decodeURIComponent(f.url.split('#')[0]));
-      if (spawnSync('git', ['-C', dir, 'check-ignore', '-q', target]).status !== 0) { fresh.add(f.url.split('#')[0]); continue; }
+    if (/folder with no index/.test(file.why)) { warn.push(`${file.page} → ${file.url} (a folder: fine on GitHub, no page on Pages)`); continue; }
+    if (/not published/.test(file.why) && file.page !== '(external)') {
+      const target = resolve(dirname(join(directory, file.page)), decodeURIComponent(file.url.split('#')[0]));
+      if (spawnSync('git', ['-C', directory, 'check-ignore', '-q', target]).status !== 0) { fresh.add(file.url.split('#')[0]); continue; }
     }
-    bad.push(`${f.page} → ${f.url} (${f.why})`);
+    bad.push(`${file.page} → ${file.url} (${file.why})`);
   }
   if (fresh.size) warn.push(`links to files not committed yet: ${[...fresh].join(', ')}`);
-  const what = `${res.pages} pages, ${res.links} links${external ? '' : ', external skipped'}`;
+  const what = `${report.pages} pages, ${report.links} links${external ? '' : ', external skipped'}`;
   return bad.length ? fail(`${bad.length} broken (${what})`, { detail: bad, warn }) : pass(what, { warn });
 }
 
 /**
  * The cargo arguments that reach each crate: the members of the Tap's workspace together by -p, any other crate by the
- * manifest of the repo's rust/ (a crate with no [workspace] of its own from the XTM's checkout of the repo, as cargo
+ * manifest of the repository's rust/ (a crate with no [workspace] of its own from the XTM's checkout of the repository, as cargo
  * refuses it below the Tap's workspace). Why: -p fails for a crate that is no member (wbs-m423, wbs-m425 …).
  */
-function crateArgs(repo, crates, XTM, TAP) {
-  const m = spawnSync('cargo', ['metadata', '--no-deps', '--offline', '--format-version', '1'], { cwd: TAP, encoding: 'utf8', maxBuffer: 1 << 26 });
-  if (m.status !== 0) return [crates.flatMap((c) => ['-p', c])]; // Cargo says then what is wrong.
-  const members = new Set(JSON.parse(m.stdout).packages.map((p) => p.name));
-  const inside = crates.filter((c) => members.has(c));
-  const runs = inside.length ? [inside.flatMap((c) => ['-p', c])] : [];
+function crateArguments(repository, crates, XTM, TAP) {
+  const match = spawnSync('cargo', ['metadata', '--no-deps', '--offline', '--format-version', '1'], { cwd: TAP, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (match.status !== 0) return [crates.flatMap((column) => ['-p', column])]; // Cargo says then what is wrong.
+  const members = new Set(JSON.parse(match.stdout).packages.map((path) => path.name));
+  const inside = crates.filter((column) => members.has(column));
+  const runs = inside.length ? [inside.flatMap((column) => ['-p', column])] : [];
   if (inside.length < crates.length) {
-    const tap = join(TAP, 'modules', repo.split('/').pop(), 'rust', 'Cargo.toml');
+    const tap = join(TAP, 'modules', repository.split('/').pop(), 'rust', 'Cargo.toml');
     const own = existsSync(tap) && /^\[workspace\]/m.test(readFileSync(tap, 'utf8'));
-    runs.push(['--manifest-path', own ? tap : join(XTM, repo, 'rust', 'Cargo.toml'), '--target-dir', join(TAP, 'target')]);
+    runs.push(['--manifest-path', own ? tap : join(XTM, repository, 'rust', 'Cargo.toml'), '--target-dir', join(TAP, 'target')]);
   }
   return runs;
 }
 
-/** rust: cargo test of the repo's crate(s) in the Tap's checkout */
-function rustTest(repo, spec, XTM, TAP, dry) {
-  const r = spec?.rust;
-  if (!r) return skip(existsSync(join(TAP, 'modules', repo.split('/').pop())) ? 'rust not listed in module-test.json' : 'no rust/');
+/** rust: cargo test of the repository's crate(s) in the Tap's checkout */
+function rustTest(repository, specification, XTM, TAP, dry) {
+  const rustPart = specification?.rust;
+  if (!rustPart) return skip(existsSync(join(TAP, 'modules', repository.split('/').pop())) ? 'rust not listed in module-test.json' : 'no rust/');
   if (!dry && !existsSync(TAP)) return fail(`no Tap checkout at ${TAP}`);
-  const runs = r.manifest ? [['--manifest-path', join(TAP, r.manifest)]] : crateArgs(repo, r.crates, XTM, TAP);
-  if (dry) return skip(`would run (in ${TAP}): ${runs.map((a) => `cargo test -q ${a.join(' ')}`).join(' ; ')}`);
-  const t = Date.now();
-  const ps = runs.map((a) => spawnSync('cargo', ['test', '-q', ...a], { cwd: TAP, encoding: 'utf8', timeout: 30 * 60_000, maxBuffer: 1 << 26 }));
-  const p = { status: ps.every((x) => x.status === 0) ? 0 : 1 };
-  const args = ['', '', ...runs.flat()];
-  const out = ps.map((x) => `${x.stdout}\n${x.stderr}`).join('\n');
-  const n = [...out.matchAll(/test result: \w+\. (\d+) passed; (\d+) failed/g)].reduce((a, m) => [a[0] + +m[1], a[1] + +m[2]], [0, 0]);
-  const what = `cargo ${args.slice(2).filter((a) => !a.startsWith('-')).map((a) => a.split('/').slice(-3).join('/')).join(' ') || ''}: ${n[0]} passed, ${n[1]} failed (${Math.round((Date.now() - t) / 1000)} s)`;
-  if (p.status === 0) return pass(what);
-  return fail(what, { detail: out.split('\n').filter((l) => /^error|FAILED|panicked|^test .* FAILED|failures:/.test(l)).slice(0, 20) });
+  const runs = rustPart.manifest ? [['--manifest-path', join(TAP, rustPart.manifest)]] : crateArguments(repository, rustPart.crates, XTM, TAP);
+  if (dry) return skip(`would run (in ${TAP}): ${runs.map((run) => `cargo test -q ${run.join(' ')}`).join(' ; ')}`);
+  const startTime = Date.now();
+  const ps = runs.map((run) => spawnSync('cargo', ['test', '-q', ...run], { cwd: TAP, encoding: 'utf8', timeout: 30 * 60_000, maxBuffer: 1 << 26 }));
+  const path = { status: ps.every((run) => run.status === 0) ? 0 : 1 };
+  const argumentList = ['', '', ...runs.flat()];
+  const out = ps.map((item) => `${item.stdout}\n${item.stderr}`).join('\n');
+  const note = [...out.matchAll(/test result: \w+\. (\d+) passed; (\d+) failed/g)].reduce((total, match) => [total[0] + +match[1], total[1] + +match[2]], [0, 0]);
+  const what = `cargo ${argumentList.slice(2).filter((entry) => !entry.startsWith('-')).map((entry) => entry.split('/').slice(-3).join('/')).join(' ') || ''}: ${note[0]} passed, ${note[1]} failed (${Math.round((Date.now() - startTime) / 1000)} s)`;
+  if (path.status === 0) return pass(what);
+  return fail(what, { detail: out.split('\n').filter((line) => /^error|FAILED|panicked|^test .* FAILED|failures:/.test(line)).slice(0, 20) });
 }
 
-/** the repo's own data checks: node scripts, run in the XTM */
-function dataChecks(spec, XTM, dry) {
-  const list = spec?.checks ?? [];
+/** the repository's own data checks: node scripts, run in the XTM */
+function dataChecks(specification, XTM, dry) {
+  const list = specification?.checks ?? [];
   if (!list.length) return skip('none listed');
   if (dry) return skip(`would run: ${list.join(' ; ')}`);
   const bad = [];
-  for (const c of list) {
-    const [bin, ...args] = c.split(/\s+/);
-    if (bin !== 'node') { bad.push(`${c}: only node scripts`); continue; }
-    const p = spawnSync(process.execPath, args, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
-    if (p.status !== 0) bad.push(`${c}: exit ${p.status}: ${`${p.stdout}${p.stderr}`.trim().split('\n').slice(-3).join(' | ')}`);
+  for (const column of list) {
+    const [bin, ...argumentList] = column.split(/\s+/);
+    if (bin !== 'node') { bad.push(`${column}: only node scripts`); continue; }
+    const path = spawnSync(process.execPath, argumentList, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
+    if (path.status !== 0) bad.push(`${column}: exit ${path.status}: ${`${path.stdout}${path.stderr}`.trim().split('\n').slice(-3).join(' | ')}`);
   }
   return bad.length ? fail(`${bad.length} of ${list.length} failed`, { detail: bad }) : pass(`${list.length} ran`);
 }
 
 /** browser: one headless page; each view's footer key clicked and its stage asserted, in the page */
-async function browserTest(repo, views, stages, build, scratch, SITE, size, dry, golden, specification = {}) {
-  const unknown = views.filter((v) => !v.stage && !stages[v.view]).map((v) => v.view);
+async function browserTest(repository, views, stages, build, scratch, SITE, size, dry, golden, specification = {}) {
+  const unknown = views.filter((view) => !view.stage && !stages[view.view]).map((view) => view.view);
   if (unknown.length) return fail(`views not in STAGES: ${unknown.join(', ')}`);
-  const plan = views.map((v) => ({ ...v, stage: v.stage ?? stages[v.view] }));
-  const shot = join(scratch, 'shots', `${repo}.png`);
+  const plan = views.map((view) => ({ ...view, stage: view.stage ?? stages[view.view] }));
+  const shot = join(scratch, 'shots', `${repository}.png`);
   // the Tap blocked from the first request, always: the page must never write to it, and the state is the same on every machine
   const block = [8467, 9000, 9012, 9013, 9014, 9015, 9016, 9017].flatMap((port) => ['--block', `*:${port}*`]);
   // the address the page opens at: the repository's own (`address`, for example vbptz/mxl), else DATA in the repository's
   // `look`, else DATA in the default look. Why: the MXL (Media eXchange Layer) VIDEO buckets show only in the MXL look; in
   // any other they step back to ROUTER
   const address = `#${String(specification.address ?? (specification.look ? `data/${specification.look}` : 'data')).replace(/^#/, '')}`;
-  const cmd = [process.execPath, join(SITE, 'tools/screenshot.mjs'), address, '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden, specification.look), '--out', shot];
-  if (dry) return skip(`would open ${address}, then ${plan.map((v) => v.view).join(', ')} (shot ${shot})`);
+  const command = [process.execPath, join(SITE, 'tools/screenshot.mjs'), address, '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden, specification.look), '--out', shot];
+  if (dry) return skip(`would open ${address}, then ${plan.map((view) => view.view).join(', ')} (shot ${shot})`);
   mkdirSync(dirname(shot), { recursive: true });
   const timeout = 5 * 60_000 + plan.length * 10_000;
-  let p = await run(cmd, timeout);
+  let path = await run(command, timeout);
   // a cold or busy machine can take longer than screenshot.mjs waits for Chrome: nothing was tested yet, so once more
-  if (/Chrome did not start/.test(p.stderr)) p = await run(cmd, timeout);
-  const line = (p.stdout ?? '').split('\n').find((l) => l.startsWith('eval: '));
-  if (!line) return fail(`headless page gave no verdict (exit ${p.status}): ${(p.stderr ?? '').trim().split('\n').pop()}`);
-  let v;
-  try { v = JSON.parse(line.slice(6)); } catch { return fail(`verdict not JSON: ${line.slice(0, 200)}`); }
-  if (typeof v === 'string') { try { v = JSON.parse(v); } catch { return fail(`page: ${v}`); } }
-  if (!v?.views) return fail(`page: ${JSON.stringify(v).slice(0, 300)}`);
-  const bad = v.views.flatMap((x) => x.fails.map((f) => `${x.view}: ${f}`));
-  bad.push(...v.errors.map((e) => `script error: ${e}`));
-  const warn = [...v.logged.map((e) => `console.error: ${e}`), ...(v.blocked ?? []).map((b) => `the page tried a write, not sent: ${b}`), ...(v.skipped ?? [])];
-  const what = v.views.map((x) => `${x.view} ${x.n} modules`).join(', ');
-  const snaps = golden ? v.views.filter((x) => x.snap) : undefined;
+  if (/Chrome did not start/.test(path.stderr)) path = await run(command, timeout);
+  const line = (path.stdout ?? '').split('\n').find((line) => line.startsWith('eval: '));
+  if (!line) return fail(`headless page gave no verdict (exit ${path.status}): ${(path.stderr ?? '').trim().split('\n').pop()}`);
+  let view;
+  try { view = JSON.parse(line.slice(6)); } catch { return fail(`verdict not JSON: ${line.slice(0, 200)}`); }
+  if (typeof view === 'string') { try { view = JSON.parse(view); } catch { return fail(`page: ${view}`); } }
+  if (!view?.views) return fail(`page: ${JSON.stringify(view).slice(0, 300)}`);
+  const bad = view.views.flatMap((item) => item.fails.map((file) => `${item.view}: ${file}`));
+  bad.push(...view.errors.map((scriptError) => `script error: ${scriptError}`));
+  const warn = [...view.logged.map((logged) => `console.error: ${logged}`), ...(view.blocked ?? []).map((write) => `the page tried a write, not sent: ${write}`), ...(view.skipped ?? [])];
+  const what = view.views.map((item) => `${item.view} ${item.n} modules`).join(', ');
+  const snaps = golden ? view.views.filter((item) => item.snap) : undefined;
   return bad.length ? fail(`${bad.length} problem(s); ${what}; shot ${shot}`, { detail: bad, warn, snaps }) : pass(`${what}; shot ${shot}`, { warn, snaps });
 }
 
 /**
- * golden: each view's snapshot against the repo's test/golden/<view>.json, or written there with --bless.
+ * golden: each view's snapshot against the repository's test/golden/<view>.json, or written there with --bless.
  *
  * Why: a change to a face shows as a named difference (XTM #24), the way Plugin-Core's and the Tap's golden files
  * show a change to the sound. A snapshot that was not the same twice fails: it cannot have a golden file.
  */
-function goldenCheck(dir, snaps, bless) {
+function goldenCheck(directory, snaps, bless) {
   const bad = [], warn = [], wrote = [];
-  for (const x of snaps) {
-    if (!x.snap.steady) { bad.push(`${x.view}: not the same twice, 1 s apart (${x.snap.drift})`); continue; }
-    const file = join(dir, 'test', 'golden', `${x.view}.json`);
-    const got = { view: x.view, modules: x.snap.modules };
+  for (const item of snaps) {
+    if (!item.snap.steady) { bad.push(`${item.view}: not the same twice, 1 s apart (${item.snap.drift})`); continue; }
+    const file = join(directory, 'test', 'golden', `${item.view}.json`);
+    const got = { view: item.view, modules: item.snap.modules };
     if (bless) {
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, `${JSON.stringify(got, null, 2)}\n`);
-      wrote.push(x.view);
+      wrote.push(item.view);
       continue;
     }
-    if (!existsSync(file)) { warn.push(`${x.view}: no test/golden/${x.view}.json (write it with --bless)`); continue; }
+    if (!existsSync(file)) { warn.push(`${item.view}: no test/golden/${item.view}.json (write it with --bless)`); continue; }
     let want;
-    try { want = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { bad.push(`test/golden/${x.view}.json: ${e.message}`); continue; }
+    try { want = JSON.parse(readFileSync(file, 'utf8')); } catch (failure) { bad.push(`test/golden/${item.view}.json: ${failure.message}`); continue; }
     const diffs = [];
-    jsonDiff(x.view, got, want, diffs);
+    jsonDifference(item.view, got, want, diffs);
     if (diffs.length) bad.push(`${diffs.length} difference(s): ${diffs.slice(0, 6).join('; ')}${diffs.length > 6 ? ' …' : ''}`);
   }
   if (bless) return bad.length ? fail(`${bad.length} view(s) not written`, { detail: bad, warn }) : pass(`wrote test/golden/ ${wrote.join(', ')}`, { warn });
-  const n = snaps.length - warn.length;
-  return bad.length ? fail(`${bad.length} view(s) differ`, { detail: bad, warn }) : n ? pass(`${n} view(s) as stored`, { warn }) : skip(warn[0]);
+  const clean = snaps.length - warn.length;
+  return bad.length ? fail(`${bad.length} view(s) differ`, { detail: bad, warn }) : clean ? pass(`${clean} view(s) as stored`, { warn }) : skip(warn[0]);
 }
 
-/** Adds to `out` every difference between `got` and `want`, as "path: got vs want". Why: a failure names what moved. */
-function jsonDiff(path, got, want, out) {
+/** Adds to `out` every difference between `got` and `want`, as "path: got versus want". Why: a failure names what moved. */
+function jsonDifference(path, got, want, out) {
   if (Array.isArray(want) && Array.isArray(got)) {
     if (got.length !== want.length) out.push(`${path}: ${got.length} items vs ${want.length}`);
-    for (let i = 0; i < Math.min(got.length, want.length); i++) jsonDiff(`${path}[${i}]`, got[i], want[i], out);
+    for (let index = 0; index < Math.min(got.length, want.length); index++) jsonDifference(`${path}[${index}]`, got[index], want[index], out);
   } else if (want && typeof want === 'object' && got && typeof got === 'object' && !Array.isArray(want) && !Array.isArray(got)) {
-    for (const k of Object.keys(want)) if (k in got) jsonDiff(`${path}.${k}`, got[k], want[k], out); else out.push(`${path}.${k}: missing`);
-    for (const k of Object.keys(got)) if (!(k in want)) out.push(`${path}.${k}: not in the golden file`);
+    for (const part of Object.keys(want)) if (part in got) jsonDifference(`${path}.${part}`, got[part], want[part], out); else out.push(`${path}.${part}: missing`);
+    for (const part of Object.keys(got)) if (!(part in want)) out.push(`${path}.${part}: not in the golden file`);
   } else if (JSON.stringify(got) !== JSON.stringify(want)) out.push(`${path}: ${JSON.stringify(got)} vs ${JSON.stringify(want)}`);
 }
 
@@ -604,9 +604,9 @@ function pageScript(plan, golden = false, look = '') {
 
 /** the Tap answers GET /api/status (three tries: it can be busy for a moment) */
 function tapAnswers() {
-  for (let i = 0; i < 3; i++) {
-    const p = spawnSync('curl', ['-s', '-m', '3', '-o', '/dev/null', '-w', '%{http_code}', 'http://localhost:8467/api/status'], { encoding: 'utf8' });
-    if (p.stdout === '200') return true;
+  for (let index = 0; index < 3; index++) {
+    const path = spawnSync('curl', ['-s', '-m', '3', '-o', '/dev/null', '-w', '%{http_code}', 'http://localhost:8467/api/status'], { encoding: 'utf8' });
+    if (path.stdout === '200') return true;
     spawnSync('sleep', ['1']);
   }
   return false;
@@ -615,23 +615,23 @@ function tapAnswers() {
 /** api: GET only, 200 JSON with the listed keys */
 function apiTest(list) {
   const bad = [];
-  for (const a of list) {
-    if (!/^\/api\/[\w/.-]+$/.test(a.path)) { bad.push(`${a.path}: not a plain /api/ path`); continue; }
+  for (const entry of list) {
+    if (!/^\/api\/[\w/.-]+$/.test(entry.path)) { bad.push(`${entry.path}: not a plain /api/ path`); continue; }
     // one retry when there is no answer at all (a busy Tap)
-    let p;
-    for (let t = 0; t < 2; t++) {
-      p = spawnSync('curl', ['-s', '-m', '8', '-X', 'GET', '-w', '\n%{http_code}', `http://localhost:8467${a.path}`], { encoding: 'utf8', maxBuffer: 1 << 26 });
-      if (!/\n000$/.test(p.stdout) && p.stdout) break;
+    let path;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      path = spawnSync('curl', ['-s', '-m', '8', '-X', 'GET', '-w', '\n%{http_code}', `http://localhost:8467${entry.path}`], { encoding: 'utf8', maxBuffer: 1 << 26 });
+      if (!/\n000$/.test(path.stdout) && path.stdout) break;
     }
-    const i = p.stdout.lastIndexOf('\n'), code = p.stdout.slice(i + 1), body = p.stdout.slice(0, i);
-    if (code !== '200') { bad.push(`${a.path}: HTTP ${code || 'no answer'}`); continue; }
-    let j;
-    try { j = JSON.parse(body); } catch { bad.push(`${a.path}: not JSON`); continue; }
-    const miss = (a.keys ?? []).filter((k) => !(j && typeof j === 'object' && k in j));
-    if (miss.length) bad.push(`${a.path}: no ${miss.join(', ')}`);
+    const index = path.stdout.lastIndexOf('\n'), code = path.stdout.slice(index + 1), body = path.stdout.slice(0, index);
+    if (code !== '200') { bad.push(`${entry.path}: HTTP ${code || 'no answer'}`); continue; }
+    let reply;
+    try { reply = JSON.parse(body); } catch { bad.push(`${entry.path}: not JSON`); continue; }
+    const miss = (entry.keys ?? []).filter((part) => !(reply && typeof reply === 'object' && part in reply));
+    if (miss.length) bad.push(`${entry.path}: no ${miss.join(', ')}`);
   }
   // no answer at all and the Tap gone since the start (restarted by someone): not this module's fault
-  if (bad.length && bad.every((b) => /HTTP no answer|HTTP 000/.test(b)) && !tapAnswers()) return skip('the Tap stopped answering on :8467');
+  if (bad.length && bad.every((failure) => /HTTP no answer|HTTP 000/.test(failure)) && !tapAnswers()) return skip('the Tap stopped answering on :8467');
   return bad.length ? fail(`${bad.length} of ${list.length} endpoints`, { detail: bad }) : pass(`${list.length} endpoints`);
 }
 

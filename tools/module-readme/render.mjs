@@ -1,11 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The README of a module repo: the made parts between markers, and the text of a person around them.
+ * The README of a module repository: the made parts between markers, and the text of a person around them.
  *
- * The order of the headings is the standard (docs/MODULE-PCB.md, "The README of each module repo"). A made part is
+ * The order of the headings is the standard (docs/MODULE-PCB.md, "The README of each module repository"). A made part is
  * `<!-- made:NAME -->` … `<!-- /made:NAME -->`. The tool writes only there. The text of a person stays:
  *  - what stands before the first heading stays at the top, after the made links;
- *  - a heading of the standard (Controls, API, Parameters, Test …) keeps its text in its own place;
+ *  - a heading of the standard (Controls, API (Application Programming Interface), Parameters, Test …) keeps its text in its own place;
  *  - each other heading stays, in its old order, after Test. The licence is the last.
  * So the tool can run again on its own output and change nothing.
  *
@@ -26,28 +26,28 @@ const MERGED = /^(?:Test(?:s| procedure| procedure and link check)?: )?\[TEST\.m
 export function parse(md) {
   const text = md.replace(/\r\n/g, '\n').replace(/<!-- made:([\w-]+) -->\n[\s\S]*?<!-- \/made:\1 -->\n?/g, '');
   const out = { title: '', intro: '', sections: [] };
-  let fence = null, at = null, buf = [];
-  const flush = () => { const t = buf.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd(); if (at === null) out.intro = t; else out.sections.push({ heading: at, text: t }); buf = []; };
-  for (const l of text.split('\n')) {
-    const f = /^\s*(```+|~~~+)/.exec(l);
-    if (f) fence = fence ? (l.trim().startsWith(fence) && l.trim() === fence[0].repeat(l.trim().length) ? null : fence) : f[1];
-    if (!fence && !f) {
-      if (!out.title && /^# /.test(l) && at === null && !buf.some((x) => x.trim())) { out.title = l.slice(2).trim(); continue; }
-      const h = /^## (.*)$/.exec(l);
-      if (h) { flush(); at = h[1].trim(); continue; }
+  let fence = null, at = null, buffered = [];
+  const flush = () => { const text = buffered.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd(); if (at === null) out.intro = text; else out.sections.push({ heading: at, text: text }); buffered = []; };
+  for (const line of text.split('\n')) {
+    const opening = /^\s*(```+|~~~+)/.exec(line);
+    if (opening) fence = fence ? (line.trim().startsWith(fence) && line.trim() === fence[0].repeat(line.trim().length) ? null : fence) : opening[1];
+    if (!fence && !opening) {
+      if (!out.title && /^# /.test(line) && at === null && !buffered.some((item) => item.trim())) { out.title = line.slice(2).trim(); continue; }
+      const found = /^## (.*)$/.exec(line);
+      if (found) { flush(); at = found[1].trim(); continue; }
     }
-    buf.push(l);
+    buffered.push(line);
   }
   flush();
   return out;
 }
 
-const key = (h) => h.toLowerCase().replace(/[^a-z ]/g, '').trim();
+const key = (heading) => heading.toLowerCase().replace(/[^a-z ]/g, '').trim();
 /** Which part of the standard an old heading of a person belongs to; null: it stays a heading of its own. */
-function home(h) {
-  const k = key(h);
-  for (const [name, title] of PLAN) if (key(title) === k) return name;
-  return { use: 'use', usage: 'use', 'controls and screens': 'controls', 'api reference': 'api', endpoints: 'api', tests: 'test', testing: 'test', 'ins and outs': 'io' }[k] ?? null;
+function home(heading) {
+  const headingKey = key(heading);
+  for (const [name, title] of PLAN) if (key(title) === headingKey) return name;
+  return { use: 'use', usage: 'use', 'controls and screens': 'controls', 'api reference': 'api', endpoints: 'api', tests: 'test', testing: 'test', 'ins and outs': 'io' }[headingKey] ?? null;
 }
 
 /** The licence line of a README that had none. */
@@ -55,68 +55,68 @@ const LICENCE = 'Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@li
 
 /**
  * Puts the README together. `made`: { top, front, …, test } texts; a part with no text is left out, and so is its heading when
- * no person wrote there either. `title`: for a repo without one.
+ * no person wrote there either. `title`: for a repository without one.
  */
 export function compose(old, made, title) {
-  const p = parse(old);
-  const mine = Object.fromEntries(PLAN.map(([n]) => [n, []]));
+  const parsed = parse(old);
+  const mine = Object.fromEntries(PLAN.map(([name]) => [name, []]));
   const rest = [], last = [];
-  const drop = (t) => t.split(/\n{2,}/).filter((x) => !(made.test && MERGED.test(x.trim()))).join('\n\n').trimEnd();
-  let intro = drop(p.intro);
+  const drop = (text) => text.split(/\n{2,}/).filter((item) => !(made.test && MERGED.test(item.trim()))).join('\n\n').trimEnd();
+  let intro = drop(parsed.intro);
   // a copyright line at the foot of a README without a licence heading gets the heading
-  const lift = (t) => t.replace(/(?:^|\n\n)(?:---\n+)?((?:Copyright \(c\)|©) [^\n]*(?:\n(?!\n)[^\n]*)*)\s*$/, (_, c) => { last.push({ heading: 'Licence', text: c }); return ''; }).trimEnd();
-  const licensed = p.sections.some((s) => LAST.test(s.heading));
-  if (!licensed && !p.sections.length) intro = lift(intro);
+  const lift = (text) => text.replace(/(?:^|\n\n)(?:---\n+)?((?:Copyright \(c\)|©) [^\n]*(?:\n(?!\n)[^\n]*)*)\s*$/, (_, copyright) => { last.push({ heading: 'Licence', text: copyright }); return ''; }).trimEnd();
+  const licensed = parsed.sections.some((section) => LAST.test(section.heading));
+  if (!licensed && !parsed.sections.length) intro = lift(intro);
   // the table of the controls in the introduction of an old README goes under its heading
   const table = /(?:^|\n\n)((?:\| ?Control ?\|)[^\n]*\n\|[^\n]*(?:\n\|[^\n]*)*)/i.exec(intro);
-  if (table && !p.sections.some((s) => home(s.heading) === 'controls')) { intro = intro.replace(table[0], '').replace(/^\n+/, '').trimEnd(); mine.controls.push(table[1]); }
-  p.sections.forEach((s, i) => {
-    let text = drop(s.text);
-    if (!licensed && i === p.sections.length - 1) text = lift(text);
-    const n = home(s.heading);
-    if (n) { if (text) mine[n].push(text); } else if (LAST.test(s.heading)) last.push({ ...s, text }); else if (text) rest.push({ ...s, text });
+  if (table && !parsed.sections.some((section) => home(section.heading) === 'controls')) { intro = intro.replace(table[0], '').replace(/^\n+/, '').trimEnd(); mine.controls.push(table[1]); }
+  parsed.sections.forEach((section, index) => {
+    let text = drop(section.text);
+    if (!licensed && index === parsed.sections.length - 1) text = lift(text);
+    const into = home(section.heading);
+    if (into) { if (text) mine[into].push(text); } else if (LAST.test(section.heading)) last.push({ ...section, text }); else if (text) rest.push({ ...section, text });
   });
   // a way to reuse the module that a person described needs no made line too; a made line with code in it stays
   if (made.reuse && mine.reuse.length) {
-    const said = new Set([...mine.reuse.join('\n').matchAll(/\*\*(As [^*:]*):?\*\*/g)].map((m) => m[1].trim()));
-    const keep = made.reuse.split(/\n(?=- )/).filter((b) => b.includes('```') || !said.has(/^- \*\*([^*]*)\*\*/.exec(b)?.[1]));
+    const said = new Set([...mine.reuse.join('\n').matchAll(/\*\*(As [^*:]*):?\*\*/g)].map((match) => match[1].trim()));
+    const keep = made.reuse.split(/\n(?=- )/).filter((block) => block.includes('```') || !said.has(/^- \*\*([^*]*)\*\*/.exec(block)?.[1]));
     made = { ...made, reuse: keep.join('\n') };
   }
-  const block = (n) => `<!-- made:${n} -->\n${made[n].trim()}\n<!-- /made:${n} -->`;
-  const out = [`# ${p.title || title}`];
+  const block = (section) => `<!-- made:${section} -->\n${made[section].trim()}\n<!-- /made:${section} -->`;
+  const out = [`# ${parsed.title || title}`];
   if (made.top) out.push(block('top'));
   if (intro) out.push(intro);
-  for (const [n, h] of PLAN) {
+  for (const [name, heading] of PLAN) {
     // the controls are the words of a person: the made list of them stands in only while nobody wrote them
-    const own = mine[n].join('\n\n');
-    const gen = made[n] && !(n === 'controls' && own) ? block(n) : '';
-    if (!own && !gen) continue;
-    out.push(`## ${h}`);
-    if (gen) out.push(gen);
+    const own = mine[name].join('\n\n');
+    const generated = made[name] && !(name === 'controls' && own) ? block(name) : '';
+    if (!own && !generated) continue;
+    out.push(`## ${heading}`);
+    if (generated) out.push(generated);
     if (own) out.push(own);
   }
   if (!last.length) last.push({ heading: 'Licence', text: LICENCE });
-  for (const s of [...rest, ...last]) out.push(`## ${s.heading}`, s.text);
+  for (const section of [...rest, ...last]) out.push(`## ${section.heading}`, section.text);
   return `${out.filter(Boolean).join('\n\n')}\n`;
 }
 
 /** A cell of a table: no line break, its bars escaped. */
-export const cell = (v) => String(v ?? '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim() || '–';
+export const cell = (cell) => String(cell ?? '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim() || '–';
 /** A Markdown table. `heads` and each row are lists. */
-export const table = (heads, rows) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(cell).join(' | ')} |`)].join('\n');
+export const table = (heads, rows) => [`| ${heads.join(' | ')} |`, `|${heads.map(() => '---').join('|')}|`, ...rows.map((row) => `| ${row.map(cell).join(' | ')} |`)].join('\n');
 /** Folds a long table away under a line that says what is in it. Why: a reader must reach the next heading. */
 export const fold = (text, summary, when) => (when ? `<details>\n<summary>${summary}</summary>\n\n${text}\n\n</details>` : text);
 
-/** JSON as a person would write it: short lists and objects on one line. */
-export function json(v, wide = 100, pad = '') {
-  const flat = flatJson(v);
-  if (flat.length + pad.length <= wide || v === null || typeof v !== 'object') return flat;
+/** JSON (JavaScript Object Notation) as a person would write it: short lists and objects on one line. */
+export function json(value, wide = 100, pad = '') {
+  const flat = flatJson(value);
+  if (flat.length + pad.length <= wide || value === null || typeof value !== 'object') return flat;
   const inner = `${pad}  `;
-  if (Array.isArray(v)) return `[\n${v.map((x) => inner + json(x, wide, inner)).join(',\n')}\n${pad}]`;
-  return `{\n${Object.entries(v).map(([k, x]) => `${inner}${JSON.stringify(k)}: ${json(x, wide, inner)}`).join(',\n')}\n${pad}}`;
+  if (Array.isArray(value)) return `[\n${value.map((item) => inner + json(item, wide, inner)).join(',\n')}\n${pad}]`;
+  return `{\n${Object.entries(value).map(([headingKey, entry]) => `${inner}${JSON.stringify(headingKey)}: ${json(entry, wide, inner)}`).join(',\n')}\n${pad}}`;
 }
-function flatJson(v) {
-  if (Array.isArray(v)) return `[${v.map(flatJson).join(', ')}]`;
-  if (v && typeof v === 'object') return Object.keys(v).length ? `{ ${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${flatJson(x)}`).join(', ')} }` : '{}';
-  return JSON.stringify(v);
+function flatJson(value) {
+  if (Array.isArray(value)) return `[${value.map(flatJson).join(', ')}]`;
+  if (value && typeof value === 'object') return Object.keys(value).length ? `{ ${Object.entries(value).map(([headingKey, item]) => `${JSON.stringify(headingKey)}: ${flatJson(item)}`).join(', ')} }` : '{}';
+  return JSON.stringify(value);
 }

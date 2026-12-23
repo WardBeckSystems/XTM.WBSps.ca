@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * module-readme.mjs: the README of each module repo says how to use the module, how to build with it and how to reuse it.
+ * module-readme.mjs: the README of each module repository says how to use the module, how to build with it and how to reuse it.
  *
- * Why: the same headings in the same order in each repo (docs/MODULE-PCB.md, "The README of each module repo"; XTM #167).
+ * Why: the same headings in the same order in each repository (docs/MODULE-PCB.md, "The README of each module repository"; XTM (Ward-Beck XTM console) #167).
  * The tool writes only between its markers (`<!-- made:NAME -->`). The text that a person wrote stays.
  *
  * Where the made parts come from:
- *   top, How to use      the cards (module.json of the repo)
+ *   top, How to use      the cards (module.json of the repository)
  *   Front, In its bucket, Its board   docs/front.png, docs/bucket.png, docs/pcb.png (--shots). No file: no heading
- *   Ins and outs, API, Parameters     tools/module-readme/facts.json, made from a test Tap (--facts)
- *   Hooks and handles    the source: the public Rust items with their doc comments, the exports and data-* hooks of the face
- *   Build with it        the example file of the repo: rust/examples/use_it.rs, docs/example.rs or docs/example.ts (a person writes it,
+ *   Inputs and outputs, API (Application Programming Interface), Parameters     tools/module-readme/facts.json, made from a test Tap (--facts)
+ *   Hooks and handles    the source: the public Rust items with their document comments, the exports and data-* hooks of the face
+ *   Build with it        the example file of the repository: rust/examples/use_it.rs, docs/example.rs or docs/example.ts (a person writes it,
  *                        --compile builds it)
  *   Reuse it             the crates, the list of inserts, the plugin bundles and src/app.ts
  *
- * Reads:   .gitmodules; each repo's module.json, sources, docs/ and test/module-test.json; facts.json;
+ * Reads:   .gitmodules; each repository's module.json, sources, docs/ and test/module-test.json; facts.json;
  *          public/module-lineage.json; with --facts the Tap's checkout and the folder of the other clones
  * Writes:  <repo>/README.md; with --shots <repo>/docs/*.png and the controls in facts.json; with --facts facts.json
  * Status:  active
@@ -23,20 +23,20 @@
  * Needs:   Node 22+; --shots: Chrome and a build of the XTM, pngquant; --facts: Linux (unshare) and a built Tap
  *
  * Usage:
- *     node tools/module-readme.mjs Trim                        # write the README of one repo
- *     node tools/module-readme.mjs --all                       # … of each module repo
+ *     node tools/module-readme.mjs Trim                        # write the README of one repository
+ *     node tools/module-readme.mjs --all                       # … of each module repository
  *     node tools/module-readme.mjs --all --check               # write nothing; exit 1 when one is out of date
- *     node tools/module-readme.mjs Trim --shots --build DIR    # take front.png and bucket.png, then write
- *     node tools/module-readme.mjs --all --shots pcb --build DIR   # add only docs/pcb.png (the board), then write
- *     node tools/module-readme.mjs --facts --tap DIR --repos DIR   # read a test Tap and the sources elsewhere again
- *     node tools/module-readme.mjs --all --names NAMES.tsv     # the repos got new names: refresh every link
- *     node tools/module-readme.mjs --all --compile --tap DIR   # build each example (cargo, tsc)
+ *     node tools/module-readme.mjs Trim --shots --build `DIR`    # take front.png and bucket.png, then write
+ *     node tools/module-readme.mjs --all --shots pcb --build `DIR`   # add only docs/pcb.png (the board), then write
+ *     node tools/module-readme.mjs --facts --tap `DIR` --repos `DIR`   # read a test Tap and the sources elsewhere again
+ *     node tools/module-readme.mjs --all --names NAMES.tsv     # the repositories got new names: refresh every link
+ *     node tools/module-readme.mjs --all --compile --tap `DIR`   # build each example (cargo, tsc)
  *
  * Tutorial:
- *     1. A new module repo: write module.json and the example file, then run it with --shots.
- *     2. A changed route or parameter: build the Tap, run --facts, then --all. Look at the diff of the READMEs.
+ *     1. A new module repository: write module.json and the example file, then run it with --shots.
+ *     2. A changed route or parameter: build the Tap, run --facts, then --all. Look at the difference of the READMEs.
  *        --facts runs a whole Tap for some minutes and takes the processor: run it once, not while a Tap is on air here.
- *     3. --check says which repo is out of date; run the tool on it and commit the README there.
+ *     3. --check says which repository is out of date; run the tool on it and commit the README there.
  *
  * Related: tools/module-test.mjs, tools/build-module-cards.mjs, docs/MODULE-PCB.md
  */
@@ -67,92 +67,92 @@ const HELP = `usage: node tools/module-readme.mjs <Repo>... | --all [options]
                  README.md, TEST.md and module.json of each repo, then writes the READMEs
   --cards DIR    read module.json and the lineage from this XTM checkout in place of this one`;
 
-const argv = process.argv.slice(2).map((a) => (a === '--shots' ? '--shots=front,bucket,pcb' : a));
-const { values: o, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
+const commandLine = process.argv.slice(2).map((argument) => (argument === '--shots' ? '--shots=front,bucket,pcb' : argument));
+const { values: options, positionals } = parseArgs({ args: commandLine, allowPositionals: true, options: {
   all: { type: 'boolean' }, check: { type: 'boolean' }, shots: { type: 'string' }, build: { type: 'string' }, facts: { type: 'boolean' }, cores: { type: 'boolean' },
   tap: { type: 'string' }, repos: { type: 'string' }, compile: { type: 'boolean' }, cards: { type: 'string' }, names: { type: 'string' }, answers: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
-if (o.help || (!o.all && !o.facts && !o.cores && !positionals.length)) { console.log(HELP); process.exit(o.help ? 0 : 2); }
+if (options.help || (!options.all && !options.facts && !options.cores && !positionals.length)) { console.log(HELP); process.exit(options.help ? 0 : 2); }
 
-const CARDS = resolve(o.cards ?? XTM);
-const TAP = resolve(o.tap ?? join(XTM, '../Ward-Beck-Audio-Tap'));
-const REPOS = resolve(o.repos ?? join(XTM, '..'));
+const CARDS = resolve(options.cards ?? XTM);
+const TAP = resolve(options.tap ?? join(XTM, '../Ward-Beck-Audio-Tap'));
+const REPOSITORIES = resolve(options.repos ?? join(XTM, '..'));
 
-/** The module repos: { path, repo (owner/name) } of each submodule, and of the place repos and the simulator inside them that have a card. */
-function moduleRepos(dir = '.') {
-  const f = join(XTM, dir, '.gitmodules');
-  if (!existsSync(f)) return [];
-  const get = (what) => execFileSync('git', ['config', '-f', f, '--get-regexp', `^submodule\\..*\\.${what}$`], { encoding: 'utf8' }).trim().split('\n').map((l) => { const i = l.indexOf(' '); return [l.slice(10, l.lastIndexOf(`.${what} `)), l.slice(i + 1)]; });
+/** The module repositories: { path, repository (owner/name) } of each submodule, and of the place repositories and the simulator inside them that have a card. */
+function moduleRepositories(directory = '.') {
+  const file = join(XTM, directory, '.gitmodules');
+  if (!existsSync(file)) return [];
+  const get = (what) => execFileSync('git', ['config', '-f', file, '--get-regexp', `^submodule\\..*\\.${what}$`], { encoding: 'utf8' }).trim().split('\n').map((line) => { const space = line.indexOf(' '); return [line.slice(10, line.lastIndexOf(`.${what} `)), line.slice(space + 1)]; });
   const url = new Map(get('url'));
-  return get('path').map(([n, p]) => ({ path: join(dir, p), repo: url.get(n).replace(/^.*github\.com[:/]/, '').replace(/\.git$/, '') }));
+  return get('path').map(([name, path]) => ({ path: join(directory, path), repo: url.get(name).replace(/^.*github\.com[:/]/, '').replace(/\.git$/, '') }));
 }
-const all = moduleRepos();
-for (const r of [...all]) all.push(...moduleRepos(r.path).filter((n) => existsSync(join(CARDS, n.path, 'module.json'))));
-const base = (r) => r.path.split('/').pop();
-const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
-const cardsOf = (r) => { const f = join(CARDS, r.path, 'module.json'); return existsSync(f) ? read(f) : null; };
-let picked = o.all ? all.filter(cardsOf) : positionals.map((p) => all.find((r) => r.path === p.replace(/\/$/, '')) ?? all.find((r) => base(r).toLowerCase() === p.toLowerCase()) ?? all.find((r) => base(r).toLowerCase() === `${p}.wbsps.ca`.toLowerCase()) ?? (() => { console.error(`not a module repo: ${p}`); process.exit(2); })());
+const all = moduleRepositories();
+for (const repository of [...all]) all.push(...moduleRepositories(repository.path).filter((name) => existsSync(join(CARDS, name.path, 'module.json'))));
+const base = (repository) => repository.path.split('/').pop();
+const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const cardsOf = (repository) => { const file = join(CARDS, repository.path, 'module.json'); return existsSync(file) ? read(file) : null; };
+let picked = options.all ? all.filter(cardsOf) : positionals.map((path) => all.find((repository) => repository.path === path.replace(/\/$/, '')) ?? all.find((repository) => base(repository).toLowerCase() === path.toLowerCase()) ?? all.find((repository) => base(repository).toLowerCase() === `${path}.wbsps.ca`.toLowerCase()) ?? (() => { console.error(`not a module repo: ${path}`); process.exit(2); })());
 
 const facts = existsSync(FACTS) ? read(FACTS) : { plugins: {}, inserts: {}, cores: {}, faces: {} };
 /** Writes the keys `keep` of the facts, the others as the file has them now. Why: --facts and --shots can run at the same time. */
-const save = (keep) => writeFileSync(FACTS, `${JSON.stringify({ ...facts, ...(existsSync(FACTS) ? read(FACTS) : {}), ...Object.fromEntries(keep.map((k) => [k, facts[k]])) }, null, 1)}\n`);
+const save = (keep) => writeFileSync(FACTS, `${JSON.stringify({ ...facts, ...(existsSync(FACTS) ? read(FACTS) : {}), ...Object.fromEntries(keep.map((key) => [key, facts[key]])) }, null, 1)}\n`);
 const lineage = read(existsSync(join(CARDS, 'public/module-lineage.json')) ? join(CARDS, 'public/module-lineage.json') : join(XTM, 'public/module-lineage.json')).modules;
 
-if (o.facts || o.cores) {
+if (options.facts || options.cores) {
   const { tapFacts } = await import('./module-readme/facts.mjs');
   const { snapshot } = await import('./module-readme/parts.mjs');
-  if (o.facts) {
+  if (options.facts) {
     const got = tapFacts(join(TAP, 'target/debug/ward-beck-audio-tap'));
     Object.assign(facts, got.facts);
-    if (o.answers) writeFileSync(o.answers, JSON.stringify(got.answers));
+    if (options.answers) writeFileSync(options.answers, JSON.stringify(got.answers));
   }
-  const cards = all.flatMap((r) => (cardsOf(r)?.modules ?? []).map((c) => ({ ...c, home: r.repo })));
-  facts.cores = snapshot(cards, REPOS, TAP, Object.fromEntries(all.map((r) => [r.repo, join(XTM, r.path)])));
-  facts.plugin = { core: snapshot.core(REPOS) };
-  save(Object.keys(facts).filter((k) => k !== 'faces'));
+  const cards = all.flatMap((repository) => (cardsOf(repository)?.modules ?? []).map((card) => ({ ...card, home: repository.repo })));
+  facts.cores = snapshot(cards, REPOSITORIES, TAP, Object.fromEntries(all.map((repository) => [repository.repo, join(XTM, repository.path)])));
+  facts.plugin = { core: snapshot.core(REPOSITORIES) };
+  save(Object.keys(facts).filter((key) => key !== 'faces'));
   console.log(`facts.json: Tap ${facts.tap}, ${Object.keys(facts.plugins).length} plugins, ${Object.keys(facts.inserts).length} inserts, ${Object.keys(facts.cores).length} cores elsewhere`);
 }
 
-if (o.shots) {
-  if (!o.build) { console.error('--shots wants --build DIR (vite build --outDir DIR)'); process.exit(2); }
+if (options.shots) {
+  if (!options.build) { console.error('--shots wants --build DIR (vite build --outDir DIR)'); process.exit(2); }
   const { shoot } = await import('./module-readme/shoot.mjs');
-  const faces = {}; // only the new ones: several runs, each with its own repos, can go at the same time
-  const bad = await shoot({ xtm: XTM, build: o.build, repos: picked.map((r) => ({ ...r, cards: cardsOf(r)?.modules ?? [] })), want: o.shots.split(','), answers: o.answers ? read(o.answers) : {}, faces });
+  const faces = {}; // only the new ones: several runs, each with its own repositories, can go at the same time
+  const bad = await shoot({ xtm: XTM, build: options.build, repos: picked.map((repository) => ({ ...repository, cards: cardsOf(repository)?.modules ?? [] })), want: options.shots.split(','), answers: options.answers ? read(options.answers) : {}, faces });
   facts.faces = { ...(existsSync(FACTS) ? read(FACTS) : facts).faces, ...faces };
   save(['faces']);
-  for (const b of bad) console.log(`picture: ${b}`);
+  for (const picture of bad) console.log(`picture: ${picture}`);
 }
 
-if (o.names) {
+if (options.names) {
   // the made parts take the names from .gitmodules; this is for the text of a person, TEST.md and the cards
-  const names = readFileSync(o.names, 'utf8').split('\n').map((l) => l.split('\t')).filter((x) => x[0] && x[1] && x[0] !== 'repo' && x[0] !== x[1]);
-  const esc = (s) => s.replace(/[.]/g, '\\.');
+  const names = readFileSync(options.names, 'utf8').split('\n').map((line) => line.split('\t')).filter((fields) => fields[0] && fields[1] && fields[0] !== 'repo' && fields[0] !== fields[1]);
+  const escapeDots = (text) => text.replace(/[.]/g, '\\.');
   // a name like WebRouter is a word too, so without its ending it counts only in a link or a path
-  const rules = names.map(([a, b]) => [new RegExp(`${/\./.test(a) ? '(?<![\\w-])' : '(?<=WardBeckSystems/|modules/)'}${esc(a)}(?![\\w-])`, 'g'), b]);
-  for (const r of picked) for (const n of ['README.md', 'TEST.md', 'module.json']) {
-    const f = join(XTM, r.path, n);
-    if (!existsSync(f)) continue;
-    const was = readFileSync(f, 'utf8'), now = rules.reduce((t, [a, b]) => t.replace(a, b), was);
-    if (now !== was && !o.check) { writeFileSync(f, now); console.log(`${r.path}/${n}: new names`); } else if (now !== was) console.log(`${r.path}/${n}: an old name`);
+  const rules = names.map(([from, to]) => [new RegExp(`${/\./.test(from) ? '(?<![\\w-])' : '(?<=WardBeckSystems/|modules/)'}${escapeDots(from)}(?![\\w-])`, 'g'), to]);
+  for (const repository of picked) for (const name of ['README.md', 'TEST.md', 'module.json']) {
+    const file = join(XTM, repository.path, name);
+    if (!existsSync(file)) continue;
+    const was = readFileSync(file, 'utf8'), now = rules.reduce((text, [from, to]) => text.replace(from, to), was);
+    if (now !== was && !options.check) { writeFileSync(file, now); console.log(`${repository.path}/${name}: new names`); } else if (now !== was) console.log(`${repository.path}/${name}: an old name`);
   }
 }
 
 let stale = 0;
-for (const r of picked) {
-  const dir = join(XTM, r.path), card = cardsOf(r);
-  if (!card) { console.log(`${r.path}: no module.json yet`); if (o.check) stale++; continue; }
-  const file = join(dir, 'README.md');
+for (const repository of picked) {
+  const directory = join(XTM, repository.path), card = cardsOf(repository);
+  if (!card) { console.log(`${repository.path}: no module.json yet`); if (options.check) stale++; continue; }
+  const file = join(directory, 'README.md');
   const was = existsSync(file) ? readFileSync(file, 'utf8') : '';
-  const parts = made({ xtm: XTM, dir, path: r.path, repo: r.repo, card, facts, lineage });
-  const now = compose(was, parts, base(r));
-  if (compose(now, parts, base(r)) !== now) { console.error(`${r.path}: a second run would change it again (a fault of this tool)`); stale++; }
+  const parts = made({ xtm: XTM, dir: directory, path: repository.path, repo: repository.repo, card, facts, lineage });
+  const now = compose(was, parts, base(repository));
+  if (compose(now, parts, base(repository)) !== now) { console.error(`${repository.path}: a second run would change it again (a fault of this tool)`); stale++; }
   if (was === now) continue;
-  if (o.check) { console.log(`${r.path}: README.md is out of date (node tools/module-readme.mjs ${base(r)})`); stale++; continue; }
+  if (options.check) { console.log(`${repository.path}: README.md is out of date (node tools/module-readme.mjs ${base(repository)})`); stale++; continue; }
   writeFileSync(file, now);
-  console.log(`${r.path}: wrote README.md`);
+  console.log(`${repository.path}: wrote README.md`);
 }
-if (o.compile) {
+if (options.compile) {
   const { compile } = await import('./module-readme/compile.mjs');
   stale += await compile({ xtm: XTM, tap: TAP, picked });
 }
-if (o.check) console.log(stale ? `${stale} out of date` : `${picked.length} READMEs up to date`);
+if (options.check) console.log(stale ? `${stale} out of date` : `${picked.length} READMEs up to date`);
 process.exit(stale ? 1 : 0);
