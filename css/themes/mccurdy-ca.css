@@ -858,6 +858,7 @@ body.theme-mccurdy-dark .ir-pknob.ir-pfader svg > .ir-rot { display: inline; }
 /* the edgewise VU's dial: McCurdy's badge (insert-rack.ts) */
 body.theme-mccurdy-dark .ir-vu-logo-wbs { display: none; }
 body.theme-mccurdy-dark .ir-vu-logo-mc { display: inline; }
+body.theme-mccurdy-dark { --copy-mc-only: inline; --copy-mc-ca-only: inline; --copy-wbs-only: none; }
 body.theme-mccurdy-dark { --vu-logo-wbs: none; --vu-logo-mc: inline; --vu-mc-ca: inline; --vu-mc-text: #cbd5e1; } /* the VU dial's copies (insert-rack.css) */
 
 /* the POD-33's small VU in a black bezel (user, 2026-12-09: "in the POD 33 in the Mccurdy it should be a black bezel on
