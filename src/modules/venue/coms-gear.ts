@@ -192,7 +192,7 @@ export interface GearSay { labels: Label[]; names: Label[] }
  * Why: the set calls it each frame after the floor.
  */
 export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, say: GearSay, own?: GearStore, press = -120): GearHit[] {
-  const s = coms.s, on = coms.online, { g, dpr, c } = d, hits: GearHit[] = [];
+  const s = coms.state, on = coms.online, { g, dpr, c } = d, hits: GearHit[] = [];
   const show = (k: GearKind) => (k === 'STN' ? shows('tur') : k === 'PRESS' ? shows('out') : shows('ic'));
   const gear = gearOf(place).filter((o) => show(o.kind)).map((o) => ({ o, z: depth([o.X, 0, o.Z]) })).sort((a, b) => b.z - a.z);
   // A unit as big as the columns of the place, so that the gear in a stadium still shows.
