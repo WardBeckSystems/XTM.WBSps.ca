@@ -113,7 +113,7 @@ class LightingBucket {
       <section class="wbs-mod lx-mod lx-scenes" data-rack-units="2" style="--rack-units:2" aria-label="X780 LIGHT SCENES" title="X780: the scenes and the cue stack of the rig">
         ${top('X780')}
         <span class="lx-live" title="the live cue"></span>
-        ${stepHtml('SCENE', 'armed', 'SCENE: the next cue')}
+        ${stepHtml('SCENE', 'armed', 'SCENE: the next cue', true)}
         <div class="wbs-mod-grp" data-title="CUE"><div class="wr-ams-btns lx-cues">${ledKey('BACK', 'data-lx-act="back"', 'CUE BACK: fade to the cue before the live one')}${ledKey('GO', 'data-lx-act="go"', 'CUE GO: fade to the armed scene', true)}</div></div>
         ${stepHtml('FADE', 'fade', 'FADE time', true)}
         <div class="wbs-mod-grp lx-fdrs" data-title="MASTER">${fader('MASTER', 'data-lx-master="1"', 'lighting master')}</div>
