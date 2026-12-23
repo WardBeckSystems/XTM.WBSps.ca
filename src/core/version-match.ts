@@ -20,7 +20,9 @@
 /** The answer of the Tap's GET /api/version (apps/patchbay/src/plugin.rs version_payload). */
 export interface TapVersionAnswer {
   tap_version?: string;
-  site?: { dir?: string; source?: string; xtm_version?: string | null; xtm_commit?: string | null; built?: string | null } | null;
+  site?: { 'dir'?: string; source?: string; xtm_version?: string | null; xtm_commit?: string | null; built?: string | null } | null;
+  /** The install choice (Ward-Beck-Audio-Tap#84), null for every module. */
+  modules?: { hidden_views?: string[] } | null;
 }
 
 /**

@@ -41,6 +41,8 @@ const listeners = new Set<Listener>();
 let last: TapVersionState | null | undefined;
 /** True after the timer and the hooks are set. */
 let started = false;
+/** True while the last answer had an install choice. Why: the keys come back when a later answer has none. */
+let tapWasLimited = false;
 
 /** Gives the reload flag, or ''. Why: storage can be blocked. */
 function reloadedFor(): string {
@@ -86,6 +88,13 @@ async function read(): Promise<void> {
     try { sessionStorage.setItem(RELOADED_KEY, act.site); } catch { /* no storage: the flag cannot hold, so no reload */ return; }
     location.reload();
     return;
+  }
+  // no answer keeps the last choice: a Tap that restarts must not put the keys back for that time
+  // The code of the install choice comes only for a Tap that has one (the launch script stays small).
+  if (answer && (answer.modules || tapWasLimited)) {
+    tapWasLimited = !!answer.modules;
+    const { modules } = answer;
+    void import('../app/tap-modules').then(({ applyTapModules }) => applyTapModules(modules));
   }
   last = answer ? { tap: answer.tap_version ?? '', site: answer.site?.xtm_version ?? '', alarm: act.act === 'alarm' ? act.message : null, replace: tapTooOld(answer.tap_version ?? '', needed) ? needed : '' } : null;
   listeners.forEach((listener) => { try { listener(last!); } catch { /* the listener's own fault */ } });

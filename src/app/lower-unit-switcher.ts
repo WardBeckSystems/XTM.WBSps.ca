@@ -864,7 +864,7 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
   const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
   /** every view's own key (its first tab), the NMOS keys and the groups made only of tabs (TURRETS, PANELS:
    *  their key opens them), what each says and where it lives */
-  const index = () => [...menu.querySelectorAll<HTMLElement>('.fv-group:not(.fv-find) [data-view]:not([data-page]), .fv-group [data-nmos], [data-view="settings"], .fv-group:not(.fv-find):not(:has([data-view]:not([data-page]), [data-nmos])) > .fv-group-btn')].map((key) => {
+  const index = () => [...menu.querySelectorAll<HTMLElement>('.fv-group:not(.fv-find) [data-view]:not([data-page]), .fv-group [data-nmos], [data-view="settings"], .fv-group:not(.fv-find):not(:has([data-view]:not([data-page]), [data-nmos])) > .fv-group-btn')].filter((key) => !key.closest('[data-left-out]')).map((key) => {
     const lone = key.classList.contains('fv-group-btn');
     const name = key.querySelector('.footer-view-name')?.textContent?.trim() || key.dataset.view || '';
     const group = lone ? '' : key.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
@@ -1141,7 +1141,7 @@ export function initialiseLowerUnitSwitcher(): void {
   const currentName = document.getElementById('footerViewCurrentName');
   // the views' buttons, and a button per extra tab of a view's racks ("routing 2": ten modules to a
   // rack, the rest spill to another tab; rack-ratio.ts)
-  const all = () => Array.from(document.querySelectorAll<HTMLElement>('#footerViewMenu [data-view]'));
+  const all = () => Array.from(document.querySelectorAll<HTMLElement>('#footerViewMenu [data-view]:not([data-left-out])'));
   let currentMode: LowerUnitMode = 'loudness';
   let currentPage = 0;
   // quadrants: the left rack (the last view that was not loudness) and the right one (kept per browser)
@@ -1322,7 +1322,7 @@ export function initialiseLowerUnitSwitcher(): void {
     clickEvent.stopPropagation();
     // (the keys of DISCOVERY's tabs in NMOS and CONTROL, [data-nmos], are in its turn too: user, 2026-12-13: "when toggling this list it
     // skips all the nmos")
-    const keys = Array.from(group.querySelectorAll<HTMLElement>('.fv-group-list :is([data-view], [data-nmos])'));
+    const keys = Array.from(group.querySelectorAll<HTMLElement>('.fv-group-list :is([data-view], [data-nmos]):not([data-left-out])'));
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
     // (and PANELS: its tab of M7880 line panels)
     if (!keys.length && (group.dataset.group === 'TURRETS' || group.dataset.group === 'PANELS')) { tabWanted = group.dataset.group; switchSoon('view', () => setMode('coms', 0)); return; }
@@ -1654,6 +1654,12 @@ export function initialiseLowerUnitSwitcher(): void {
     if (!second) { key.setAttribute('aria-checked', 'true'); key.querySelector('.footer-view-led')?.classList.add('lit-green'); }
     key.closest('.fv-group')?.classList.add(second ? 'on-b' : 'on');
   };
+  // The install choice (Ward-Beck-Audio-Tap#84, tap-modules.ts marks the keys): no rack shows a view that the Tap does
+  // not carry. LOUDNESS and SETTINGS are the page's own and always stay.
+  const leftOut = (view: LowerUnitMode) => view !== 'loudness' && view !== 'settings' && !!menu?.querySelector(`[data-view="${view}"][data-left-out]`);
+  /** `view`, or when it is left out the first carried view that is not `taken`, or LOUDNESS with none. */
+  const carried = (view: LowerUnitMode, taken?: LowerUnitMode): LowerUnitMode => (!leftOut(view) ? view
+    : all().map((key) => key.dataset.view as LowerUnitMode).find((other) => other !== 'settings' && other !== taken) ?? 'loudness');
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
     settingMode++;
     try { setModeIn(mode, page, asked); } finally { settingMode--; }
@@ -1663,6 +1669,7 @@ export function initialiseLowerUnitSwitcher(): void {
   const setModeIn = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (mode === 'settings' && currentMode !== 'settings') beforeSettings = [currentMode, currentPage];
     if (mode === 'settings') setTab = page;
+    if (leftOut(mode)) { mode = carried(mode); page = 0; }
     // SCHEMATIC pressed in a rack: the sheet of what that rack showed (schematic-view.ts SHEET_OF)
     mountView(mode);
     if (mode === 'schematic' && currentMode !== 'schematic' && !keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
@@ -1727,6 +1734,10 @@ export function initialiseLowerUnitSwitcher(): void {
     if (apk && firstRack === secondRack && secondPage === firstPage - 1) [firstPage, secondPage] = [secondPage, firstPage];
     const spanned = apk && !allOver && firstRack === secondRack && secondPage === firstPage + 1;
     if (firstRack === secondRack && !spanned) { secondRack = firstRack === 'routing' ? 'monitoring' : 'routing'; secondPage = 0; }
+    if (leftOut(firstRack)) { firstRack = carried(firstRack, secondRack); firstPage = 0; }
+    if (leftOut(secondRack)) { secondRack = carried(secondRack, firstRack); secondPage = 0; }
+    if (leftOut(topRightRack)) setTopRight('loudness', 0);
+    for (const pair of extra) for (const row of ['a', 'b'] as const) if (leftOut(pair[row][0])) pair[row] = [carried(pair[row][0], firstRack), 0];
     if (quad && (topRightRack === firstRack || topRightRack === secondRack) && !allOver) setTopRight('loudness', 0);
     // a view picked on the first monitor that another monitor showed: that monitor takes one nobody shows
     if (apk) for (const pair of extra) for (const row of ['a', 'b'] as const) {
@@ -1994,7 +2005,7 @@ export function initialiseLowerUnitSwitcher(): void {
         return;
       }
       const taken = elsewhere(segment, row);
-      const keys = (menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${group.dataset.group}"] .fv-group-list [data-view]`)) : [])
+      const keys = (menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${group.dataset.group}"] .fv-group-list [data-view]:not([data-left-out])`)) : [])
         .filter((key) => !taken.has(key.dataset.view as LowerUnitMode));
       if (!keys.length) return;
       const [shownView, shownPage] = slotNow(segment, row);
@@ -2460,6 +2471,8 @@ export function initialiseLowerUnitSwitcher(): void {
   };
   window.addEventListener('hashchange', followAddress);
   window.addEventListener('popstate', followAddress);
+  // the Tap said what it carries (tap-modules.ts): the racks show again, a left-out view giving its place
+  window.addEventListener('xtm-tap-modules', () => setMode(currentMode, currentPage, false));
 
   if (bar) {
     let refitFrame = 0;
@@ -2530,7 +2543,7 @@ export function initialiseLowerUnitSwitcher(): void {
   stepRack = (direction) => {
     // the placement maps count as one: the one showing, else the one last shown
     const one = PLACE_VIEWS.includes(currentMode) ? currentMode : placeNow();
-    const order = GROUPS.flatMap(([, views]) => views).filter((view) => document.querySelector(`.footer-view-btn[data-view="${view}"]`) && (!PLACE_VIEWS.includes(view) || view === one));
+    const order = GROUPS.flatMap(([, views]) => views).filter((view) => document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out])`) && (!PLACE_VIEWS.includes(view) || view === one));
     if (!order.length) return;
     // every bucket page of a view before the next view (user, 2026-12-18: "pushing the AC light of the mode should not
     // just go through the topics but the individual sub buckets"); a view not yet built counts its pages when shown
