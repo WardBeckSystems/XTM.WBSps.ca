@@ -583,6 +583,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
   // reciever"), then the router, then the receivers
+  // GAMES (was SPORTS; user, 2026-12-22: "new GAME instead of sport", "all the game show and scores can live with games"): the S750
+  // GAMES CONTROLLER, then the GAME rack of the game picked (one game a sport a venue; user, 2026-12-21: "it needs a sports controller")
+  ['GAMES', ['sportscontrol', 'sportsgame']],
   ['INPUTS', ['browser', 'routing', 'receivers']],
   // the second row
   ['INTERCOM', ['coms']],
@@ -609,9 +612,6 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // beside the capture with a group called playout")
   ['PLAYOUT', ['paging', 'carts']],
   ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
-  // SPORTS, after CONTROL (user, 2026-12-21: "controls - SPORTS and then under the controls controllers and outputs", "it
-  // needs a sports controller"): the S750 SPORTS CONTROLLER, then the GAME rack of the game picked (one game a sport a venue)
-  ['SPORTS', ['sportscontrol', 'sportsgame']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
   ['SUMMING', ['summing', 'summingfx', 'gca']],
