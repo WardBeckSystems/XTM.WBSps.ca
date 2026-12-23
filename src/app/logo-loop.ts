@@ -86,10 +86,16 @@ export function initialiseLogoLoop(): void {
   /** True while a finger or the mouse holds the drum. */
   let held = false;
   let last = performance.now();
+  /**
+   * The width of the drum. Why (XTM#237): reading box.clientWidth in each frame, after the writes of the frame before,
+   * forced a style recalc and a layout 45 times a second. The observer gives it after the browser's own layout.
+   * Until then: the 360 pixels of css/components/footer-bar.css.
+   */
+  let boxWidth = 360;
 
   /** Places each logo on the drum: x along the bar, size, fade and stacking by its depth. */
   const lay = () => {
-    const spacing = Math.min(RADIUS_ACROSS, box.clientWidth / 3);
+    const spacing = Math.min(RADIUS_ACROSS, boxWidth / 3);
     const showing = new Map<HTMLElement, number>();
     for (let place = Math.ceil(turn - 1.4); place <= Math.floor(turn + 1.4); place++) showing.set(keyAt(place), place);
     keys.forEach((key) => {
@@ -173,6 +179,11 @@ export function initialiseLogoLoop(): void {
   const current = keys.find((key) => modeOf(key) === currentMode);
   line.push(...deal([]));
   if (current) turn = line.indexOf(current);
+  new ResizeObserver(() => {
+    if (!box.clientWidth || box.clientWidth === boxWidth) return;
+    boxWidth = box.clientWidth;
+    lay();
+  }).observe(box);
   lay();
   box.classList.add('loop-laid');
   light();
