@@ -57,13 +57,13 @@ jobs:
           repository: WardBeckSystems/WBSps.ca
           path: _site
           sparse-checkout: |
-            styleguide-realistic.html
+            WBSps.ca/styleguide-realistic.html
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Place the style guide in ../WBSps.ca
         run: |
           mkdir -p ../WBSps.ca
-          mv _site/styleguide-realistic.html ../WBSps.ca/
+          mv _site/WBSps.ca/styleguide-realistic.html ../WBSps.ca/
           rm -rf _site
       - name: Themes
         run: npm run check:themes
