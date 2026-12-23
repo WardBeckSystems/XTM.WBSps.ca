@@ -585,6 +585,9 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   // (toggle: with the pieces from the cache, a piece of the last tab still has its .rack-spill. A toggle to the same
   // state writes nothing.)
   pageOf.forEach((pg, p) => { p.element.classList.toggle('rack-spill', !showing(pg)); });
+  // Each piece says that a fit has given it a tab. Why (XTM#170): a module with no .rack-spill is on the shown tab only
+  // after a fit that had it; before that, FADER ROUTE took all 16 banks as shown and built them all (+45,000 elements).
+  pageOf.forEach((_, p) => { const element = p.element as HTMLElement; if (!element.dataset.rackSeen) element.dataset.rackSeen = '1'; });
   // Each piece tells its tab (lower-unit-switcher.ts: the tabs of the announcers go to TURRETS).
   if (!pin) pageOf.forEach((pg, p) => { (p.element as HTMLElement).dataset.rackPage = String(pg); });
   // Each piece tells its place, its rack (two rows of five are one rack) and its width (placeOf).
