@@ -144,6 +144,11 @@ export interface PanelKnob extends KnobCtl {
    * lives in the face's own file, loaded with its rack.
    */
   body?: (radius: number, rotation: string) => string;
+  /**
+   * Which McCurdy knob this one wears (controls/mccurdy-filter-knobs.ts). Without it the cap decides: knurled for a black
+   * cap, fluted for any other. Why: a fluted knob can have a black cap.
+   */
+  mcCurdyStyle?: 'knurled' | 'fluted';
   /** The Elma double wing on a knob that is not a gain (the M466's DS-NG; user, 2026-12-16: "the DSNG should be elma"). */
   elma?: true;
   /** The small knob on a winged ring, at the same `at`: only its cap, with the collar of the ring around it. */

@@ -7,7 +7,7 @@
  *   green, red), a white pointer line on the cap.
  *
  * Each knob is drawn once, at radius 50, into definitions of their own (installMcCurdyKnobDefinitions, loaded on first
- * use), and every panel knob carries a `.ir-mc` group (insert-panel.ts mcCurdyKnob) that uses both: knurled for a black cap, fluted for any other (data-mc-style),
+ * use), and every panel knob carries a `.ir-mc` group (insert-panel.ts mcCurdyKnob) that uses both: knurled for a black cap, fluted for any other unless the knob says which (mcCurdyStyle; data-mc-style),
  * the cap's colour from the `--mc-cap` property (the knob's own cap by default; a McCurdy face sets its own per knob).
  * css/components/insert-rack.css hides the group; the McCurdy looks (css/themes/mccurdy-ca.css, mccurdy-com.css) show it
  * in place of the Ward-Beck knobs, and the McCurdy filter faces show it in every look.

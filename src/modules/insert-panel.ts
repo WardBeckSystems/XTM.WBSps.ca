@@ -374,9 +374,9 @@ const MCCURDY_KNOB_RADIUS = 50;
  * top; `cap` the fluted cap's default colour. Its drawings are definitions that load on first use (mcCurdyKnobsWanted).
  * Why: build plan 3: every knob can wear the McCurdy knob; CSS (Cascading Style Sheets) chooses whether and which shows.
  */
-function mcCurdyKnob(cap: string, radius: number, rotation: string): string {
+function mcCurdyKnob(cap: string, radius: number, rotation: string, style: 'knurled' | 'fluted' = cap === 'black' ? 'knurled' : 'fluted'): string {
   const scale = `transform="scale(${(radius / MCCURDY_KNOB_RADIUS).toFixed(4)})"`;
-  return `<g class="ir-mc" data-mc-style="${cap === 'black' ? 'knurled' : 'fluted'}" style="--mc-cap: url(#ir-cap-${cap})">`
+  return `<g class="ir-mc" data-mc-style="${style}" style="--mc-cap: url(#ir-cap-${cap})">`
     + `<circle class="ir-mc-shadow" cx="${(radius * 0.06).toFixed(2)}" cy="${(radius * 0.12).toFixed(2)}" r="${radius.toFixed(2)}"/>`
     + `<g class="ir-rot" ${rotation}><use href="#ir-mc-knurled" class="ir-mc-knurled" ${scale}/><use href="#ir-mc-fluted" class="ir-mc-fluted" ${scale}/></g>`
     + `<use href="#ir-mc-knurled-light" class="ir-mc-knurled" ${scale}/></g>`;
@@ -582,7 +582,7 @@ function panelKnobSvg(knob: PanelKnob, travel: number): string {
   const uk = ukKnob(cap, all && isGain(knob) ? 'gain' : !!knob.wing, knob.onRing ? radius * 1.25 : radius, rotation, ' ir-rot');
   // McCurdy: the knurled silver knob for a black cap, the fluted grey one with its coloured cap otherwise (build plan 3;
   // shown by the McCurdy looks and on the McCurdy filters' faces, hidden elsewhere)
-  const mcCurdy = mcCurdyKnob(cap, knob.onRing ? radius * 1.25 : radius, rotation);
+  const mcCurdy = mcCurdyKnob(cap, knob.onRing ? radius * 1.25 : radius, rotation, knob.mcCurdyStyle);
   return `<svg viewBox="${-reach} ${-reach} ${2 * reach} ${2 * reach}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${knob.small ? ' ir-scale-small' : ''}">${legends}</g>${body}${uk}${mcCurdy}</svg>`;
 }
 

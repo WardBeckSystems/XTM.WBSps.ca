@@ -301,6 +301,6 @@ html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [
 html body .wbs-mod.ir-mod[data-ir-face^="M462S"] .ir-push { transform: translate(-50%, -50%) rotate(90deg) !important; }
 /* the three-band filter's push keys: red, and the mid band's green */
 html body .wbs-mod.ir-mod[data-ir-face^="M462T"] .ir-push[data-ir-key="middle_low"] { background: radial-gradient(circle at 35% 30%, #6fdc98 0%, #1e8a46 55%, #0c4522 100%) !important; }
-/* the McCurdy model on the face (data-homage: the original's number); the three-band filter's photo shows none */
+/* the McCurdy model on the face; the three-band filter's photo shows none */
 .mc-face-model { display: block; text-align: center; }
 .wbs-mod.ir-mod[data-ir-face^="M462T"] .mc-face-model { display: none; }
