@@ -826,6 +826,236 @@
         "PUSH SWEEP: the source steps START to STOP.",
         "WATCH the X-Y RECORDER draw the log."
       ]
+    },
+    {
+      "model": "SNAPSHOTS",
+      "name": "Snapshots",
+      "does": "STORE AND RECALL THE CONSOLE",
+      "view": "snapshots",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/snapshots-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE a name for this setting.",
+        "PUSH STORE NEW to keep it.",
+        "WATCH it appear in the list."
+      ]
+    },
+    {
+      "model": "RECALL",
+      "name": "Recall Scope",
+      "does": "WHAT A RECALL WRITES AND LEAVES",
+      "view": "snapshots",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/snapshots-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH the SCOPE keys a recall writes.",
+        "PUSH the SAFE keys it must leave.",
+        "WATCH the lit keys."
+      ]
+    },
+    {
+      "model": "CUES",
+      "name": "Cue List",
+      "does": "STEP THROUGH SNAPSHOTS IN ORDER",
+      "view": "snapshots",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/snapshots-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH GO to fire the next cue.",
+        "PUSH BACK for the one before.",
+        "WATCH the lit cue."
+      ]
+    },
+    {
+      "model": "AU100",
+      "name": "Audience Loader",
+      "does": "PICK THE AUDIENCE AND ITS SIZE",
+      "view": "crowd",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/audience-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK the AUDIENCE.",
+        "PICK its SIZE.",
+        "WATCH the players load."
+      ]
+    },
+    {
+      "model": "AU200",
+      "name": "Audience Loops",
+      "does": "LOOPS OF A CROWD",
+      "view": "crowd",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/audience-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "audio"
+      },
+      "guide": [
+        "PICK a sound at a screen.",
+        "PUSH PLAY until you push it again.",
+        "LISTEN to the crowd."
+      ]
+    },
+    {
+      "model": "AU300",
+      "name": "Audience Laughs",
+      "does": "ONE-SHOT LAUGHS",
+      "view": "crowd",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/audience-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "audio"
+      },
+      "guide": [
+        "PICK a sound at a screen.",
+        "PUSH PLAY to fire it.",
+        "LISTEN to the laugh."
+      ]
+    },
+    {
+      "model": "AU400",
+      "name": "Audience Hoots",
+      "does": "HOOTS AND HOLLERS",
+      "view": "crowd",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/audience-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "audio"
+      },
+      "guide": [
+        "PICK a sound at a screen.",
+        "PUSH PLAY to fire it.",
+        "LISTEN to the hoot."
+      ]
+    },
+    {
+      "model": "LB100",
+      "name": "Laff Keys",
+      "does": "PLAY A LAUGH FROM EACH KEY",
+      "view": "laff",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/laff-box-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "audio"
+      },
+      "guide": [
+        "PICK a sound at a screen.",
+        "PUSH its key to play it.",
+        "LISTEN to the laugh."
+      ]
+    },
+    {
+      "model": "LB200",
+      "name": "Laff Speed",
+      "does": "THE PITCH OF THE LAFF BOX",
+      "view": "laff",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/laff-box-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "audio"
+      },
+      "guide": [
+        "TURN SPEED to change the pitch.",
+        "PUSH RESCAN after you add files.",
+        "LISTEN to the pitch change."
+      ]
+    },
+    {
+      "model": "LB300",
+      "name": "Laff Clutch",
+      "does": "ENGAGE THE MACHINE",
+      "view": "laff",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/laff-box-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "audio"
+      },
+      "guide": [
+        "PUSH the red key to engage.",
+        "PUSH it again to let go.",
+        "WATCH the word under the key."
+      ]
     }
   ]
 }
