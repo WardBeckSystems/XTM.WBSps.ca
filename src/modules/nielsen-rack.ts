@@ -101,7 +101,7 @@ export class NielsenRack {
   /** Draws all decoders. It writes the DOM (Document Object Model) only when the HTML changes. Why: the feed calls it at each change. */
   private render(): void {
     const decoder = watermarkFeed.decoder, online = watermarkFeed.online;
-    const now = Date.now() + watermarkFeed.skewMs;
+    const now = Date.now() + watermarkFeed.skewMilliseconds;
     const mods = Array.from({ length: DECODERS }, (_, decoderIndex) => {
       const id = this.inputs[decoderIndex] ?? '', watch = id ? watermarkFeed.watches.find((candidate) => candidate.id === `flow:${id}`) : undefined;
       const last = id ? [...watermarkFeed.found].reverse().find((detection) => detection.watch === `flow:${id}`) : undefined;

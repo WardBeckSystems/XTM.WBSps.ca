@@ -13,7 +13,7 @@ import { tapAt } from '../core/tap-base';
 import { lsGet, lsSet } from './lamp-mode';
 
 /** The current reading: its time (Tap milliseconds), the BPM, the confidence and the time of the last beat (Tap milliseconds). */
-export interface BpmNow { at_ms: number; bpm: number; confidence: number; beat_ms: number }
+export interface BpmNow { 'at_ms': number; bpm: number; confidence: number; 'beat_ms': number }
 
 /** The poll interval, in milliseconds. */
 const POLL_MILLISECONDS = 1000;

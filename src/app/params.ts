@@ -25,8 +25,8 @@ export interface Parameter {
   label: string;
   module: string;
   kind: 'bool' | 'number' | 'enum' | 'text' | 'action';
-  min?: number;
-  max?: number;
+  'min'?: number;
+  'max'?: number;
   unit?: string;
   step?: number;
   options?: string[];

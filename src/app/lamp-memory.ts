@@ -112,7 +112,7 @@ export function initialiseLampMemory(context: AppContext, controls: DrawerContro
         try { localStorage.setItem('xtm.winamp.skin', skin); } catch { /* kept only when allowed */ }
         (window as any).setWinampSkin?.(skin);
       }
-      // a LEITCH plate is a choice of the same look: the plate first, then the look (index.html setLeitchPlate)
+      // a LEITCH (Leitch Technology) plate is a choice of the same look: the plate first, then the look (index.html setLeitchPlate)
       if (typeof mode === 'string' && mode.startsWith('leitch-')) {
         const plate = mode.slice('leitch-'.length);
         mode = 'leitch';

@@ -19,9 +19,9 @@ export interface WatermarkDetection {
   system: string;
   code: string;
   fields: string[];
-  offset_s: number | null;
+  'offset_s': number | null;
   confidence: number | null;
-  at_ms: number;
+  'at_ms': number;
   watch: string;
 }
 
@@ -63,7 +63,7 @@ class WatermarkFeed {
   /** True while the Tap answers /api/watermark. */
   online = false;
   /** The Tap clock minus the browser clock, in milliseconds. Why: the markers show at the time when the Tap found them. */
-  skewMs = 0;
+  skewMilliseconds = 0;
   private since = 0;
   private timer: number | null = null;
   private listeners = new Set<() => void>();
@@ -110,7 +110,7 @@ class WatermarkFeed {
       this.online = true;
       this.decoder = reply.decoder ?? null;
       this.watches = Array.isArray(reply.watches) ? reply.watches : [];
-      if (typeof reply.now_ms === 'number') this.skewMs = reply.now_ms - Date.now();
+      if (typeof reply.now_ms === 'number') this.skewMilliseconds = reply.now_ms - Date.now();
       const fresh: WatermarkDetection[] = Array.isArray(reply.found) ? reply.found : [];
       if (fresh.length) {
         this.found.push(...fresh);
@@ -125,13 +125,13 @@ class WatermarkFeed {
 
   /** Gives the detections of the last `spanMs`, on the browser clock. Why: the scope shows only its time span. */
   recent(spanMilliseconds: number): WatermarkDetection[] {
-    const cut = Date.now() + this.skewMs - spanMilliseconds;
+    const cut = Date.now() + this.skewMilliseconds - spanMilliseconds;
     return this.found.filter((detection) => detection.at_ms >= cut);
   }
 
   /** Gives the time of a detection on the browser clock. Why: the scope places the marker with it. */
-  localMs(detection: WatermarkDetection): number {
-    return detection.at_ms - this.skewMs;
+  localMilliseconds(detection: WatermarkDetection): number {
+    return detection.at_ms - this.skewMilliseconds;
   }
 
   /**
