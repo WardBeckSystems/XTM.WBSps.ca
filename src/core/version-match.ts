@@ -24,8 +24,9 @@ export interface TapVersionAnswer {
 }
 
 /**
- * The oldest Tap that this XTM works with. Raise it in the same change that makes the XTM need something a newer Tap
- * does, and only to a Tap version that is released: a user must be able to install what the message asks for.
+ * The oldest Tap this XTM accepts when the latest release cannot be read (no network). With the network, the limit is
+ * the latest released Tap: every version behind it must be replaced (user, 2026-12-23: "any version backwards is
+ * dead").
  */
 export const OLDEST_TAP_VERSION = '26.12.22';
 
@@ -52,10 +53,10 @@ export type VersionAct =
  * Why: one pure function holds the three cases of the rules above; the test checks each of them.
  * - `reloaded`: the Tap site version for which this tab already reloaded one time (sessionStorage), or ''.
  */
-export function versionAct(answer: TapVersionAnswer | null, appVersion: string, servedByTap: boolean, reloaded = ''): VersionAct {
-  if (tapTooOld(answer?.tap_version ?? '')) {
+export function versionAct(answer: TapVersionAnswer | null, appVersion: string, servedByTap: boolean, reloaded = '', needed = OLDEST_TAP_VERSION): VersionAct {
+  if (tapTooOld(answer?.tap_version ?? '', needed)) {
     const has = answer!.tap_version === '0' ? 'a Tap too old to tell its version' : `Tap ${answer!.tap_version}`;
-    return { act: 'alarm', message: `REPLACE TAP: this computer has ${has}; this XTM needs Tap ${OLDEST_TAP_VERSION} or newer` };
+    return { act: 'alarm', message: `REPLACE TAP: this computer has ${has}; this XTM needs Tap ${needed} or newer` };
   }
   const site = answer?.site?.xtm_version;
   if (!site || !appVersion || site === appVersion) return { act: 'none' };

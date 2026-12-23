@@ -14,7 +14,7 @@
  */
 import { servedByTap, tapBase } from './tap-base';
 import { onTapLink } from './tap-flow';
-import { versionAct, type TapVersionAnswer } from './version-match';
+import { OLDEST_TAP_VERSION, tapTooOld, versionAct, type TapVersionAnswer } from './version-match';
 
 /** The time between two reads, in milliseconds (5 minutes). Why: the plan of #4; the version changes only with a new install. */
 const EVERY_MILLISECONDS = 5 * 60 * 1000;
@@ -29,6 +29,8 @@ export interface TapVersionState {
   site: string;
   /** The VERSION alarm (its whole text is the tooltip), or null. */
   alarm: string | null;
+  /** The Tap version this computer must have, when the installed one is behind it; else ''. */
+  replace: string;
 }
 /** A listener: the state, or null for no Tap. */
 type Listener = (state: TapVersionState | null) => void;
@@ -45,6 +47,27 @@ function reloadedFor(): string {
   try { return sessionStorage.getItem(RELOADED_KEY) ?? ''; } catch { return ''; }
 }
 
+/** Where GitHub tells the latest release of the Tap. A plain read: nothing about the user goes with it. */
+const LATEST_RELEASE = 'https://api.github.com/repos/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
+const LATEST_KEY = 'xtm.latestTapRelease';
+
+/** Gives the latest released Tap version, read one time for each tab; the fixed oldest version when it cannot be read. */
+async function latestTap(): Promise<string> {
+  try {
+    const kept = sessionStorage.getItem(LATEST_KEY);
+    if (kept) return kept;
+  } catch { /* storage blocked: read again */ }
+  try {
+    const response = await fetch(LATEST_RELEASE);
+    const tag = response.ok ? String((await response.json() as { tag_name?: string }).tag_name ?? '').replace(/^v/, '') : '';
+    if (tag) {
+      try { sessionStorage.setItem(LATEST_KEY, tag); } catch { /* storage blocked */ }
+      return tag;
+    }
+  } catch { /* no network */ }
+  return OLDEST_TAP_VERSION;
+}
+
 /** Reads GET /api/version one time, does what the rule says and tells each listener. Why: the timer and the hooks call it. */
 async function read(): Promise<void> {
   if (document.hidden) return;
@@ -57,13 +80,14 @@ async function read(): Promise<void> {
   } catch {
     // No Tap: null.
   }
-  const act = versionAct(answer, __APP_VERSION__, servedByTap(), reloadedFor());
+  const needed = answer ? await latestTap() : OLDEST_TAP_VERSION;
+  const act = versionAct(answer, __APP_VERSION__, servedByTap(), reloadedFor(), needed);
   if (act.act === 'reload') {
     try { sessionStorage.setItem(RELOADED_KEY, act.site); } catch { /* no storage: the flag cannot hold, so no reload */ return; }
     location.reload();
     return;
   }
-  last = answer ? { tap: answer.tap_version ?? '', site: answer.site?.xtm_version ?? '', alarm: act.act === 'alarm' ? act.message : null } : null;
+  last = answer ? { tap: answer.tap_version ?? '', site: answer.site?.xtm_version ?? '', alarm: act.act === 'alarm' ? act.message : null, replace: tapTooOld(answer.tap_version ?? '', needed) ? needed : '' } : null;
   listeners.forEach((listener) => { try { listener(last!); } catch { /* the listener's own fault */ } });
 }
 

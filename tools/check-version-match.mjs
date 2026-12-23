@@ -54,3 +54,8 @@ test('numbers are compared, not text', () => {
   assert.equal(tapTooOld('27.1.1', '26.12.22'), false);
   assert.equal(tapTooOld('', '26.12.22'), false);
 });
+
+test('the latest release is the limit: any version behind it is replaced', () => {
+  assert.equal(versionAct({ tap_version: '26.12.22', site: null }, APP, false, '', '26.12.23').act, 'alarm');
+  assert.equal(versionAct({ tap_version: '26.12.23', site: null }, APP, false, '', '26.12.23').act, 'none');
+});

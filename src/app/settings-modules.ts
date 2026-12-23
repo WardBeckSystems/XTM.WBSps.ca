@@ -41,7 +41,6 @@ import { mountSacnKey } from '../../Meter-sACN/web';
 import { mountPeppermintKeys } from '../../Peppermint.WBSps.ca/web';
 import { footerBucketsFace } from './footer-buckets';
 import { onTapVersion } from '../core/tap-version';
-import { OLDEST_TAP_VERSION, tapTooOld } from '../core/version-match';
 import { tapBase } from '../core/tap-base';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
@@ -519,10 +518,10 @@ interface DawPlug { model: string; name?: string; host?: string; format?: string
  * the Tap's version (tap-version.ts) and each 30 s while the module is shown; no Tap or no plug-ins: the installers.
  */
 function installed(tapBox: HTMLElement, tapOn: HTMLElement, plugBox: HTMLElement, plugOn: HTMLElement): void {
-  let version = '', plugs: DawPlug[] = [];
+  let version = '', needed = '', plugs: DawPlug[] = [];
   const draw = () => {
     // a Tap too old for this page: say so, and keep the installers on the face
-    const replace = tapTooOld(version);
+    const replace = !!needed;
     tapBox.hidden = !!version && !replace; tapOn.hidden = !version;
     if (version) {
       tapOn.innerHTML = '<span class="dm-name set-read set-line"></span><a class="wbs-key set-dl-open" target="_blank" rel="noopener"></a><p class="set-says"></p>';
@@ -530,7 +529,7 @@ function installed(tapBox: HTMLElement, tapOn: HTMLElement, plugBox: HTMLElement
       const link = tapOn.querySelector<HTMLAnchorElement>('a')!;
       link.href = `${tapBase()}/`; link.textContent = 'OPEN THE TAP';
       link.title = `The Audio Tap installed on this computer, version ${version}: its own page`;
-      tapOn.querySelector('p')!.textContent = replace ? `REPLACE THE TAP: this page needs ${OLDEST_TAP_VERSION} or newer` : `installed and connected · ${tapBase().replace(/^https?:\/\//, '')}`;
+      tapOn.querySelector('p')!.textContent = replace ? `REPLACE THE TAP: install ${needed}` : `installed and connected · ${tapBase().replace(/^https?:\/\//, '')}`;
       tapOn.querySelector('p')!.classList.toggle('set-replace', replace);
     }
     const checkedIn = version !== '' && plugs.length > 0;
@@ -552,7 +551,7 @@ function installed(tapBox: HTMLElement, tapOn: HTMLElement, plugBox: HTMLElement
       if (JSON.stringify(next) !== JSON.stringify(plugs)) { plugs = next; draw(); }
     } catch { /* an older Tap: no check-ins */ }
   };
-  onTapVersion((state) => { const now = state?.tap ?? ''; if (now !== version) { version = now; if (!now) plugs = []; draw(); void readPlugs(); } });
+  onTapVersion((state) => { const now = state?.tap ?? '', must = state?.replace ?? ''; if (now !== version || must !== needed) { version = now; needed = must; if (!now) plugs = []; draw(); void readPlugs(); } });
   setInterval(() => { if (tapOn.isConnected) void readPlugs(); }, 30_000);
 }
 
