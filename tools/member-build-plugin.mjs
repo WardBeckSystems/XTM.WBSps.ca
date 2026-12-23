@@ -9,8 +9,6 @@
  *    (getElementById('…Stage'), ['…Stage', …] or a constant that holds it); the Generators and the CBC (Canadian Broadcasting Corporation) set by NO_STAGE.
  *  - import.meta.glob of a dropped view's repository (`WEB RTC`, `CODEC`, the MXL (Media eXchange Layer) VIDEO buckets) globs nothing, as a build
  *    without that clone does.
- *  - src/app/lower-unit-switcher.ts: MODES keeps only the recipe's views (its keys go from the footer, FIND and the
- *    address; the switcher's own rule for a view the build does not have). The file is read, never written.
  *  - Rosetta.WBSps.ca/web/locales.ts: LANGUAGES and CYCLE keep only the recipe's languages; dist/rosetta/<code>.json
  *    of the others go.
  *  - index.html: the buckets not chosen are off the footer and the side menus (a <style>), the looks not chosen are
@@ -39,7 +37,6 @@ const VIDEO_FOLDER = {
   vbconditioning: 'CONDITIONING', vbgateways: 'GATEWAYS', vbtsig: 'TEST-SIGNALS', vbgfx: 'GRAPHICS', vbtally: 'TALLY',
   vbencode: 'ENCODE', vbvmeasure: 'VIDEO-MEASURE', vblighting: 'LIGHTING',
 };
-const MODES_ANCHOR = 'const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter(';
 const LANG_ANCHOR = 'export const LANGUAGES: Language[] = [';
 const CYCLE_ANCHOR = "export const CYCLE = ['en', 'fr', 'de', 'nl', 'uk']";
 
@@ -111,10 +108,6 @@ export function memberBuild(root, recipe) {
         const withoutViews = dropViewImports(code, dropped, stageToView);
         code = withoutViews.code;
         this.info?.(`member build: ${withoutViews.gone.length} view imports left out of src/app.ts`);
-      }
-      if (is(id, '/src/app/lower-unit-switcher.ts')) {
-        if (!code.includes(MODES_ANCHOR)) this.error(`member build: "${MODES_ANCHOR}" is no longer in src/app/lower-unit-switcher.ts; tools/member-build-plugin.mjs must follow it`);
-        code = code.replace(MODES_ANCHOR, `const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => ${JSON.stringify(recipe.views)}.includes(m)).filter(`);
       }
       if (recipe.languages && is(id, '/Rosetta.WBSps.ca/web/locales.ts')) {
         const at = code.indexOf(LANG_ANCHOR);

@@ -40,7 +40,9 @@ export default defineConfig({
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(APP_VERSION),
-    __BUILD_STAMP__: JSON.stringify(APP_VERSION)
+    __BUILD_STAMP__: JSON.stringify(APP_VERSION),
+    // a member build: the switcher keeps only the recipe's views (their keys go from the footer, FIND and the address)
+    ...(RECIPE ? { __WBS_VIEWS__: JSON.stringify(RECIPE.views) } : {})
   },
   // each theme its own stylesheet, loaded when it shows, and the tail of the app's CSS (#45: tools/theme-css-plugin.mjs)
   // a view's CSS (Cascading Style Sheets) loads with the view's code, not at launch (#45: tools/view-css-plugin.mjs)

@@ -439,7 +439,9 @@ const HIDDEN: readonly LowerUnitMode[] = Object.keys(import.meta.glob('../../IMS
 const HAS_WEBRTC = Object.keys(import.meta.glob('../../WebRTC.WBSps.ca/web/index.ts')).length > 0;
 /** CODEC (M429, XTM #123) is in the build only when its module repo is (Codec-Link.WBSps.ca). */
 const HAS_CODEC = Object.keys(import.meta.glob('../../Codec-Link.WBSps.ca/web/index.ts')).length > 0;
-const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((mode) => ((mode !== 'm4000' && mode !== 'meinberg2') || HIDDEN.includes(mode)) && (mode !== 'webrtc' || HAS_WEBRTC) && (mode !== 'codec' || HAS_CODEC));
+/** The views of a member's own build (XTM #184; vite.config.ts defines it from the recipe). Not defined: every view. */
+declare const __WBS_VIEWS__: readonly string[] | undefined;
+const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((mode) => ((mode !== 'm4000' && mode !== 'meinberg2') || HIDDEN.includes(mode)) && (mode !== 'webrtc' || HAS_WEBRTC) && (mode !== 'codec' || HAS_CODEC) && (typeof __WBS_VIEWS__ === 'undefined' || __WBS_VIEWS__.includes(mode)));
 /** the views a quadrant may be filled with (never a hidden one) */
 const FILLABLE = MODES.filter((mode) => !HIDDEN.includes(mode));
 /** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
