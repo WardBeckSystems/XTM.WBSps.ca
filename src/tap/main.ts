@@ -28,7 +28,7 @@ import './cbc.css';
 import './tap.css';
 import { installLocalNetworkFetch } from '../core/local-network';
 import { initialiseRackRatio } from '../app/rack-ratio';
-import { tx8Module, Tx8 } from '../../WebRouter/src/tx8';
+import { transmit8Module, Transmit8 } from '../../WebRouter/src/tx8';
 import { SoundFace } from '../../WebRouter/src/sound-face';
 import { ProfileFace } from '../../WebRouter/src/profile-face';
 import { BitSpitterSetPanel } from '../../Generators.WBSps.ca/web/views/bit-spitter-set-panel';
@@ -52,7 +52,7 @@ function boot(): void {
   const set = new BitSpitterSetPanel(), arpeggio = new ArpeggioPanel();
   stage.innerHTML = `
     <div class="wbs-bay tap-bay" data-tap-rack="tap" aria-label="The TAP">
-      <div class="wbs-contents" data-slot="tx8">${tx8Module(0)}</div>
+      <div class="wbs-contents" data-slot="tx8">${transmit8Module(0)}</div>
       ${set.html()}
       ${arpeggio.html()}
       <div class="wbs-contents" data-slot="sound"></div>
@@ -72,7 +72,7 @@ function boot(): void {
   const transmitterBank = slot('tx8').querySelector<HTMLElement>('[data-tx8-bank="0"]')!;
   transmitterBank.removeAttribute('data-rack-group');
   transmitterBank.removeAttribute('data-rack-group-name');
-  new Tx8(slot('tx8'), { banks: 1, shownBy: transmitterBank });
+  new Transmit8(slot('tx8'), { banks: 1, shownBy: transmitterBank });
   set.bind(tapBay);
   arpeggio.bind(tapBay);
   new SoundFace(slot('sound'));
