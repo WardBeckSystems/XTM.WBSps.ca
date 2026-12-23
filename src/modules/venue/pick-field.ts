@@ -77,8 +77,10 @@ export interface PatchRow {
   ch: number; name: string; mic: string; pattern: string; x: number; y: number;
   /** Its own source on this map (a flow, or `flow#n` for channel n), not the shared set (inputs.ts). */
   src?: string;
-  /** After the sixteen positions: where the talent is (ANNOUNCER BOOTH, FIELD LEVEL) or FIELD OF PLAY (an athlete). */
+  /** After the sixteen positions: where the talent is (ANNOUNCER BOOTH, FIELD LEVEL), FIELD OF PLAY (an athlete), or where a timer or scoreboard hangs (ON THE WALL, ON A STAND, OVER THE FAR END). */
   at?: string; role?: string;
+  /** The sport rack's module this position is: the game clock M752S-C, the scoreboard M752S (user, 2026-12-22: a place with each timer and scoreboard). */
+  unit?: string;
   /** A talent that talks: its announcer turret, M7886 n, THEN the console (user, 2026-12-09). */
   box?: string; to?: string;
 }

@@ -19,7 +19,7 @@ const PLACEMENTS_DIRECTORY = 'Placements.WBSps.ca', INDEX = JSON.parse(readFileS
 const all = readdirSync(`${PLACEMENTS_DIRECTORY}/Places`).filter((folder) => !folder.startsWith('PLACE.')).flatMap((folder) => readdirSync(`${PLACEMENTS_DIRECTORY}/Places/${folder}`).filter((fileName) => /^(venue|sports|places)\..*\.json$/.test(fileName)).map((fileName) => ({ fileName, placement: JSON.parse(readFileSync(`${PLACEMENTS_DIRECTORY}/Places/${folder}/${fileName}`, 'utf8')) })));
 const MICROPHONES = new Set(['Shotgun', 'Ambience condenser', 'Radio lavalier', 'Boundary', 'MEMS capsule', 'Desk dynamic', 'Line in (DI)', 'Line in (radio / comms)', 'Small-diaphragm condenser', 'Measurement condenser', 'Vocal dynamic', 'Large-diaphragm condenser', 'Hydrophone', 'Instrument dynamic', 'Parabolic dish', 'Infrasound sensor', 'Commentary headset', 'Handheld reporter', 'Gooseneck condenser']);
 // past the sixteen positions: the talent (ANNOUNCER BOOTH, FIELD LEVEL) and the athletes (FIELD OF PLAY), all to the console
-const POSITIONS = new Set(['ANNOUNCER BOOTH', 'FIELD LEVEL', 'FIELD OF PLAY']);
+const POSITIONS = new Set(['ANNOUNCER BOOTH', 'FIELD LEVEL', 'FIELD OF PLAY', 'ON THE WALL', 'ON A STAND', 'OVER THE FAR END']);
 // each placement's patch list: sixteen positions (then, for sports, the talent and the athletes), each named, a known
 // microphone type and a pickup pattern; any talent that talks has its own M7886 announcer turret (1 … 8, each once)
 for (const { fileName, placement } of all) {
