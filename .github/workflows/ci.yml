@@ -49,6 +49,22 @@ jobs:
         run: node tools/gen-types.mjs --check
       - name: Types
         run: npx tsc --noEmit
+      # The REALISTIC look's style sheet is written from its guide in the site repository (tools/build-realistic-tokens.mjs);
+      # check:themes compares the two, so the guide is fetched beside this checkout.
+      - name: Checkout the style guide of the REALISTIC look
+        uses: actions/checkout@v7
+        with:
+          repository: WardBeckSystems/WBSps.ca
+          path: _site
+          sparse-checkout: |
+            styleguide-realistic.html
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Place the style guide in ../WBSps.ca
+        run: |
+          mkdir -p ../WBSps.ca
+          mv _site/styleguide-realistic.html ../WBSps.ca/
+          rm -rf _site
       - name: Themes
         run: npm run check:themes
       - name: Languages
