@@ -38,7 +38,7 @@ export function getDefaultLampForMode(): string {
  *
  * Why: lamp-memory.ts calls it when the theme changes.
  */
-export function applyModeLamp(context: AppContext, selectLampColor?: HTMLSelectElement | null): void {
+export function applyModeLamp(context: Pick<AppContext, 'model' | 'view'>, selectLampColor?: HTMLSelectElement | null): void {
   const { model, view } = context;
   const defaultLamp = getDefaultLampForMode();
   const lamp = lsGet(getLampKey()) || defaultLamp;
@@ -61,7 +61,7 @@ export function getPpmLampKey(): string {
 }
 
 /** Sets model.ppmLamp from storage (default 'unlit') and the PPM lamp select. Why: the same as applyModeLamp, for the PPM. */
-export function applyModePpmLamp(context: AppContext, selectPpmLampColor?: HTMLSelectElement | null): void {
+export function applyModePpmLamp(context: Pick<AppContext, 'model' | 'view'>, selectPpmLampColor?: HTMLSelectElement | null): void {
   const { model, view } = context;
   const lamp = lsGet(getPpmLampKey()) || (document.body.classList.contains('theme-mxl') ? 'mxl_blue' : 'unlit');
   if (lamp !== model.ppmLamp) {

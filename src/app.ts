@@ -39,8 +39,9 @@ import { initialiseAudioNotice } from './app/audio-notice';
 import { isPopOut } from './audio/engine/sources/system-audio';
 import { bindAudioCallbacks, initialiseDeviceScan, initialiseDeviceSelector } from './app/device-selector';
 import { initialiseInputMonitor } from './app/input-monitor';
-import { initMeterStyle, applyModeMeter } from '../VU.WBSps.ca/web/settings/meter-style';
+import { initMeterStyle, applyModeMeter, getMeterForMode } from '../VU.WBSps.ca/web/settings/meter-style';
 import { initialiseLampMemory } from './app/lamp-memory';
+import { applyModeLamp, applyModePpmLamp } from './app/lamp-mode';
 import { initialiseNeedleOptions } from './app/needle-options';
 import { initialiseFilterTerm } from './app/filter-term';
 import { initPpmStandard } from '../PPM.WBSps.ca/web/settings/ppm-standard';
@@ -104,6 +105,11 @@ export async function initApp(): Promise<void> {
   const podStageEl = document.getElementById('pod22Stage');
   const dbfsStageEl = document.getElementById('dbfsStage');
   const view = new XtmView(stageEl);
+  // the look's meter before the first face (XTM#237): else the face is drawn again when initMeterStyle sets it
+  model.meterStyle = getMeterForMode();
+  view.ppmStandard = audio.ppmBallisticPreset || 'type2';
+  applyModeLamp({ model, view });
+  applyModePpmLamp({ model, view });
   view.build(model);
   const podView = new Pod22View(podStageEl);
   const dbfsView = dbfsStageEl ? new DbfsView(dbfsStageEl) : null;
