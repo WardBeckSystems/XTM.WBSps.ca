@@ -55,7 +55,7 @@ body.theme-wireframe:not(#wf):not(#wf) :is(.dm-menu, .fv-group-list, [role="menu
 body.theme-wireframe:not(#wf):not(#wf) #dbfsStage .dbfs-inner { background: #000 !important; }
 /* the vertical VU is one drawing copied into each meter, which the rules above do not reach: white by its properties
    (user, 2026-12-23: "the vertical vu meter should be wire frame white white") */
-body.theme-wireframe:not(#wf):not(#wf) .ir-vu.ir-vu { --vu-glass: none !important; --vu-ink: #fff !important; --vu-red: #fff !important; --vu-logo-ink: #fff !important; --vu-logo-box: #fff !important; }
+body.theme-wireframe:not(#wf):not(#wf) .ir-vu.ir-vu { --vu-glass: none !important; --vu-ink: #fff !important; --vu-red: #ff3b30 !important; --vu-logo-ink: #fff !important; --vu-logo-box: #fff !important; }
 /* the gear and the keys of the footer and the side menus: a border only under the pointer or the focus (user, 2026-12-23:
    "no need for borders around these", "it should havea border when hovered over") */
 body.theme-wireframe:not(#wf):not(#wf) :is(.drawer-toggle, .apk-side-group) :is(button, a, [role="button"]), body.theme-wireframe:not(#wf):not(#wf) :is(.footer-view-menu, .fv-group) { outline: none !important; border-color: transparent !important; }
@@ -135,3 +135,14 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(button, [role="button"]):is(
 body.theme-wireframe:not(#wf):not(#wf) .xt-bloom { display: none !important; }
 /* the eye and the 3D pictures lie on the sheet itself: no frame and no tint round them (user, 2026-12-23: "no bornder no shading") */
 html body.theme-wireframe:not(#wf):not(#wf) :is(.rc-eye-canvas-container, .rc-eye-canvas, .viz-screen, .viz-screen canvas, .wbs-mod .wbs-mod-meter.viz-screen) { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; }
+/* the colour that a meter needs to be read stays: red needles, the red zone of the VU (Volume Unit) and the yellow zone of
+   the PPM (Peak Programme Meter) (user, 2026-12-23: "the needeles should be red and and the red aread ofg the vu red and
+   yellow of PPM yello"); the vertical meter is white with a red needle and red zone */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg [stroke="#dc2626" i] { stroke: #ff3b30 !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg text[fill="#dc2626" i] { fill: #ff3b30 !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg [stroke="#facc15" i] { stroke: #facc15 !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg text[fill="#facc15" i] { fill: #facc15 !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.xtm-ndl-clip:not(.xtm-phase-needle) .xtm-ndl, [id^="xtm_needle_"]) :is(path, line, polygon, rect, circle) { fill: #ff3b30 !important; stroke: #ff3b30 !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.xtm-ndl, [id^="xtm_needle_"]) [fill^="rgba"] { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg .ir-vu-needle :is(polygon, line, rect) { fill: #ff3b30 !important; stroke: #ff3b30 !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg .ir-vu-needle polygon.ir-vu-glass { display: none !important; }
