@@ -13,14 +13,14 @@ import { tapBase } from '../../../src/core/tap-base';
 
 /** One camera, as GET /api/ptz gives it (apps/x-ptz/src/api.rs camera_json). */
 export interface PtzCamera {
-  n: number;
+  'n': number;
   id: string;
   name: string;
   protocol: 'visca' | 'pelco-d';
   address: string;
   flow_id: string | null;
   freed_id: number | null;
-  place: { x: number; y: number; z: number; heading: number };
+  place: { 'x': number; 'y': number; 'z': number; heading: number };
   online: boolean;
   error: string;
   pan: number | null;
@@ -32,13 +32,13 @@ export interface PtzCamera {
   autoiris: boolean | null;
   /** null: not known yet; false: the head has no pedestal / track */
   axes: boolean | null;
-  ped_mm: number | null;
-  dolly_mm: number | null;
-  ped: number;
+  'ped_mm': number | null;
+  'dolly_mm': number | null;
+  'ped': number;
   dolly: number;
   rate: number;
-  pgm: boolean;
-  pvw: boolean;
+  'pgm': boolean;
+  'pvw': boolean;
   presets: boolean[];
   going_to: number | null;
   flying: boolean;
@@ -48,7 +48,7 @@ export interface PtzCamera {
 /** GET /api/ptz. */
 export interface PtzStatus {
   selected: number;
-  fly_s: number;
+  'fly_s': number;
   path: { camera: number; at: number | null } | null;
   path_on: boolean;
   freed_port: number | null;

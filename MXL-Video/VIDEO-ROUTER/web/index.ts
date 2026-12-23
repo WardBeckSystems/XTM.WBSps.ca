@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The VIDEO ROUTER bucket (MXL VIDEO, XTM.WBSps.ca#196): video flows routed the way the audio ROUTER routes sound, with
- * NMOS IS-05 and the MXL transport. Control only: no picture. The Tap (apps/x-vrouter) sends the PATCHes; this face
+ * The VIDEO ROUTER bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#196): video flows routed the way the audio ROUTER routes sound, with
+ * NMOS (Networked Media Open Specifications) IS-05 and the MXL transport. Control only: no picture. The Tap (apps/x-vrouter) sends the PATCHes; this face
  * sends keys.
  *
  *   X740 VIDEO X/Y (2 wide)   DESTINATION ring (rooms → monitors, the receivers the IS-04 rack found), its yellow name
@@ -11,10 +11,10 @@
  *   X741 SALVOS               eight salvo keys (lit: stored; the one waiting for its time blinks), STORE and CLEAR
  *                             (armed, then a salvo key), SCHEDULE (orange: 0 … 60 s from FIRE), the screen (NOW, + n S,
  *                             the count down)
- *   X742 FABRIC MIRRORS (2)   the agent of this host (a click types it), then a row a host: name, LINK lamp, LAG (ms),
+ *   X742 FABRIC MIRRORS (2)   the agent of this host (a click types it), then a row a host: name, LINK lamp, LAG (milliseconds),
  *                             MIRROR key (lit: EAGER, dark: LAZY)
  *
- * Control elements after SPOG (LikeDotAudio/APK.softapp.SPOG): routing-core take / salvo, the Routes/Destinations tree
+ * Control elements after SPOG (Like.audio SPOG: LikeDotAudio/APK.softapp.SPOG): routing-core take / salvo, the Routes/Destinations tree
  * (rooms → monitors), Routes/Schedule; none of its drawing.
  */
 import './vrouter.css';
@@ -27,7 +27,7 @@ import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-dra
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
 import { esc } from '../../../src/modules/wbs-module';
-import { vr, nameOf, type VrDest, type VrState } from './vrouter';
+import { videoRouter, nameOf, type VideoRouterDestination, type VideoRouterState } from './vrouter';
 
 /** The bucket: its id (the address, #vrouter), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'vrouter', title: 'VIDEO ROUTER', order: 40 };
@@ -36,42 +36,42 @@ export const bucket = { id: 'vrouter', title: 'VIDEO ROUTER', order: 40 };
 const PAGE = 8;
 /** The hosts on a page of the FABRIC MIRRORS. */
 const ROWS = 6;
-/** The poll periods while shown (ms). */
-const POLL_MS = 1000, FABRIC_MS = 1000;
+/** The poll periods while shown (milliseconds). */
+const POLL_MILLISECONDS = 1000, FABRIC_MILLISECONDS = 1000;
 /** The SCHEDULE knob: 0 … 60 s, a second a step (the Tap's SCHEDULE_MAX_S). */
 const SCHEDULE: KnobRange = { min: 0, max: 60, step: 1 };
 
 /** The top of a module: brand (the theme's), screw, model number. */
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
-const key = (label: string, attrs: string, title: string, cls = '') =>
-  `<button type="button" class="wbs-key${cls ? ` ${cls}` : ''}" aria-pressed="false" ${attrs} title="${esc(title)}">${esc(label)}</button>`;
+const key = (label: string, attributes: string, title: string, className = '') =>
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
 /** Sets a key lit or not (aria-pressed with it), writing only on a change. Why: the tallies read them. */
-function lit(el: Element | null, on: boolean, cls = 'active'): void {
-  if (!el) return;
-  if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
-  const a = String(on);
-  if (el.getAttribute('aria-pressed') !== a) el.setAttribute('aria-pressed', a);
+function lit(element: Element | null, on: boolean, className = 'active'): void {
+  if (!element) return;
+  if (element.classList.contains(className) !== on) element.classList.toggle(className, on);
+  const text = String(on);
+  if (element.getAttribute('aria-pressed') !== text) element.setAttribute('aria-pressed', text);
 }
 /** Gives the name a destination shows: its yellow name (STATEBASE, else the Tap's), else its label. */
-const destName = (d: VrDest) => nameOf(d) || d.label;
+const destinationName = (destination: VideoRouterDestination) => nameOf(destination) || destination.label;
 
-/** The HTML of the bucket. Why: drawn once; `paint` fills it from each answer. */
+/** The HTML (HyperText Markup Language) of the bucket. Why: drawn once; `paint` fills it from each answer. */
 function html(): string {
-  const srcKeys = Array.from({ length: PAGE }, (_, i) => `<button type="button" class="wbs-key vr-src" data-vr-src-i="${i}" aria-pressed="false"></button>`).join('');
-  const x740 = `<section class="wbs-mod vr-mod vr-xy" data-rack-units="2" style="--rack-units:2" aria-label="X740 VIDEO X/Y">
+  const sourceKeys = Array.from({ length: PAGE }, (_, index) => `<button type="button" class="wbs-key vr-src" data-vr-src-i="${index}" aria-pressed="false"></button>`).join('');
+  const panelX740 = `<section class="wbs-mod vr-mod vr-xy" data-rack-units="2" style="--rack-units:2" aria-label="X740 VIDEO X/Y">
     ${top('X740')}
     ${stepHtml('DESTINATION', 'dest', 'DESTINATION')}
     <div class="wbs-mod-grp" data-title="NAME"><span class="dm-name vr-alias" data-vr-alias role="button" tabindex="0" title="The monitor's yellow name: click to type it"></span></div>
     <div class="wbs-mod-grp" data-title="NOW"><span class="dm-name vr-now" data-vr-now></span></div>
     <div class="wbs-mod-grp" data-title="SOURCE"><span class="dm-name vr-source" data-vr-source role="button" tabindex="0" aria-haspopup="listbox" title="The source: click for the POOL MANAGER (video flows)"></span></div>
-    <div class="wbs-mod-grp" data-title="SOURCES"><div class="wbs-keys vr-srcs" style="--wbs-keys:4">${srcKeys}</div>
+    <div class="wbs-mod-grp" data-title="SOURCES"><div class="wbs-keys vr-srcs" style="--wbs-keys:4">${sourceKeys}</div>
       <div class="wbs-keys" style="--wbs-keys:2">${key('BACK', 'data-vr-page="-1"', 'the sources before')}${key('NEXT', 'data-vr-page="1"', 'the next sources')}</div></div>
     <div class="vr-run wbs-keys" style="--wbs-keys:2">${key('FOLLOW', 'data-vr-follow', 'FOLLOW: the audio twin goes with the video in the same take')}${key('TAKE', 'data-vr-take', 'TAKE: route the SOURCE to the DESTINATION (IS-05, now)', 'vr-take')}</div>
     <div class="wbs-mod-does">VIDEO X/Y</div>
   </section>`;
-  const salvoKeys = Array.from({ length: 8 }, (_, i) => key(String(i + 1), `data-vr-salvo="${i + 1}"`, `SALVO ${i + 1}`, 'vr-salvo')).join('');
-  const x741 = `<section class="wbs-mod vr-mod vr-salvos" aria-label="X741 SALVOS">
+  const salvoKeys = Array.from({ length: 8 }, (_, index) => key(String(index + 1), `data-vr-salvo="${index + 1}"`, `SALVO ${index + 1}`, 'vr-salvo')).join('');
+  const panelX741 = `<section class="wbs-mod vr-mod vr-salvos" aria-label="X741 SALVOS">
     ${top('X741')}
     <div class="wbs-mod-grp" data-title="SALVO"><span class="dm-name vr-sv-scr" data-vr-sv-scr></span></div>
     <div class="wbs-mod-grp" data-title="FIRE"><div class="wbs-keys vr-sv-keys" style="--wbs-keys:4">${salvoKeys}</div></div>
@@ -82,13 +82,13 @@ function html(): string {
     </div></div>
     <div class="wbs-mod-does">SALVOS</div>
   </section>`;
-  const rows = Array.from({ length: ROWS }, (_, i) => `<div class="vr-fab-row" data-vr-row="${i}">
-      <span class="dm-name vr-host" data-vr-host="${i}"></span>
-      <span class="ir-lamp ir-lamp-green vr-link" data-vr-link="${i}" title="LINK"><i></i>LINK</span>
-      <span class="dm-name vr-lag" data-vr-lag="${i}"></span>
-      <button type="button" class="wbs-key vr-mirror" data-vr-mirror="${i}" aria-pressed="false" title="MIRROR: lit EAGER (every flow mirrored at once), dark LAZY (on demand)">EAGER</button>
+  const rows = Array.from({ length: ROWS }, (_, index) => `<div class="vr-fab-row" data-vr-row="${index}">
+      <span class="dm-name vr-host" data-vr-host="${index}"></span>
+      <span class="ir-lamp ir-lamp-green vr-link" data-vr-link="${index}" title="LINK"><i></i>LINK</span>
+      <span class="dm-name vr-lag" data-vr-lag="${index}"></span>
+      <button type="button" class="wbs-key vr-mirror" data-vr-mirror="${index}" aria-pressed="false" title="MIRROR: lit EAGER (every flow mirrored at once), dark LAZY (on demand)">EAGER</button>
     </div>`).join('');
-  const x742 = `<section class="wbs-mod vr-mod vr-fabric" data-rack-units="2" style="--rack-units:2" aria-label="X742 FABRIC MIRRORS">
+  const panelX742 = `<section class="wbs-mod vr-mod vr-fabric" data-rack-units="2" style="--rack-units:2" aria-label="X742 FABRIC MIRRORS">
     ${top('X742')}
     <div class="wbs-mod-grp" data-title="AGENT"><span class="dm-name vr-agent" data-vr-agent role="button" tabindex="0" title="This host's mxl-fabrics-agent: click to type its address"></span></div>
     <div class="vr-fab-head"><span>HOST</span><span>LINK</span><span>LAG MS</span><span>MIRROR</span></div>
@@ -96,7 +96,7 @@ function html(): string {
     <div class="wbs-keys" style="--wbs-keys:2">${key('BACK', 'data-vr-fpage="-1"', 'the hosts before')}${key('NEXT', 'data-vr-fpage="1"', 'the next hosts')}</div>
     <div class="wbs-mod-does">FABRIC MIRRORS</div>
   </section>`;
-  return `<div class="wbs-bay vr-bay" data-rack-group="VIDEO ROUTER">${x740}${x741}${x742}</div>`;
+  return `<div class="wbs-bay vr-bay" data-rack-group="VIDEO ROUTER">${panelX740}${panelX741}${panelX742}</div>`;
 }
 
 /** The face. */
@@ -116,213 +116,213 @@ class VideoRouter {
     installKnobDefs();
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.vr-bay')!;
-    this.root.addEventListener('click', (e) => this.click(e));
+    this.root.addEventListener('click', (domEvent) => this.click(domEvent));
     // Enter on a screen (a button clicks by itself)
-    this.root.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !(e.target as Element).closest('button')) this.click(e); });
-    this.root.addEventListener('pointerdown', (e) => this.drag(e));
-    this.root.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
-    vr.onChange = () => this.paint();
-    new ShownTimer(POLL_MS, () => vr.poll()).watch(this.q('.vr-xy')!);
-    new ShownTimer(FABRIC_MS, () => vr.pollFabric()).watch(this.q('.vr-fabric')!);
-    registerApiHover((el) => this.apiOf(el));
+    this.root.addEventListener('keydown', (domEvent) => { if ((domEvent as KeyboardEvent).key === 'Enter' && !(domEvent.target as Element).closest('button')) this.click(domEvent); });
+    this.root.addEventListener('pointerdown', (domEvent) => this.drag(domEvent));
+    this.root.addEventListener('wheel', (domEvent) => this.wheel(domEvent), { passive: false });
+    videoRouter.onChange = () => this.paint();
+    new ShownTimer(POLL_MILLISECONDS, () => videoRouter.poll()).watch(this.query('.vr-xy')!);
+    new ShownTimer(FABRIC_MILLISECONDS, () => videoRouter.pollFabric()).watch(this.query('.vr-fabric')!);
+    registerApiHover((element) => this.apiOf(element));
     this.paint();
   }
 
-  private q<T extends Element = HTMLElement>(s: string): T | null { return this.root.querySelector<T>(s); }
-  private qa<T extends Element = HTMLElement>(s: string): T[] { return [...this.root.querySelectorAll<T>(s)]; }
+  private query<ElementType extends Element = HTMLElement>(state: string): ElementType | null { return this.root.querySelector<ElementType>(state); }
+  private qa<ElementType extends Element = HTMLElement>(state: string): ElementType[] { return [...this.root.querySelectorAll<ElementType>(state)]; }
 
   /** The video destinations, in the ring's order. */
-  private dests(s: VrState): VrDest[] { return s.dests.filter((d) => d.kind === 'video'); }
+  private destinations(state: VideoRouterState): VideoRouterDestination[] { return state.dests.filter((destination) => destination.kind === 'video'); }
   /** The ring's states: room / monitor on two rows. */
-  private destOpts(s: VrState): StepOpt[] {
-    return this.dests(s).map((d) => [d.id, `${d.room} · ${destName(d)}`, d.routed ? `takes ${d.routed.label}` : 'takes nothing', [fitDots(d.room, 8), fitDots(destName(d), 8)]] as const);
+  private destinationOptions(state: VideoRouterState): StepOpt[] {
+    return this.destinations(state).map((destination) => [destination.id, `${destination.room} · ${destinationName(destination)}`, destination.routed ? `takes ${destination.routed.label}` : 'takes nothing', [fitDots(destination.room, 8), fitDots(destinationName(destination), 8)]] as const);
   }
 
   /** Handles a click or Enter on a key or a screen. */
-  private click(e: Event): void {
-    const t = e.target as HTMLElement;
-    const s = vr.s;
+  private click(domEvent: Event): void {
+    const target = domEvent.target as HTMLElement;
+    const state = videoRouter.s;
     // the destination ring: its screen opens the list by rooms; BACK / NEXT step
-    const scr = t.closest<HTMLElement>('.dm-step-scr');
-    if (scr && s) {
-      e.preventDefault();
-      const choices: DotChoice[] = this.dests(s).map((d) => ({ value: d.id, label: destName(d), group: d.room, title: d.routed ? `takes ${d.routed.label}` : 'takes nothing' }));
-      openDotMenu(scr, choices, s.dest, (v) => vr.send({ dest: v }), scr.closest('.dm-step') ?? undefined, 'destination');
+    const screen = target.closest<HTMLElement>('.dm-step-scr');
+    if (screen && state) {
+      domEvent.preventDefault();
+      const choices: DotChoice[] = this.destinations(state).map((destination) => ({ value: destination.id, label: destinationName(destination), group: destination.room, title: destination.routed ? `takes ${destination.routed.label}` : 'takes nothing' }));
+      openDotMenu(screen, choices, state.dest, (value) => videoRouter.send({ dest: value }), screen.closest('.dm-step') ?? undefined, 'destination');
       return;
     }
-    const step = t.closest<HTMLElement>('[data-step-dir]');
-    if (step?.dataset.vrDest) { vr.send({ dest: step.dataset.vrDest }); return; }
-    if (t.closest('[data-vr-alias]') && s?.dest) {
-      const d = s.dests.find((x) => x.id === s.dest);
-      if (!d) return;
-      openDotKeyboard({ title: d.label, value: nameOf(d), max: 8, words: s.dests.map(nameOf).filter(Boolean), done: (v) => { void vr.setName(d.id, v); } });
+    const step = target.closest<HTMLElement>('[data-step-dir]');
+    if (step?.dataset.vrDest) { videoRouter.send({ dest: step.dataset.vrDest }); return; }
+    if (target.closest('[data-vr-alias]') && state?.dest) {
+      const destination = state.dests.find((destination) => destination.id === state.dest);
+      if (!destination) return;
+      openDotKeyboard({ title: destination.label, value: nameOf(destination), max: 8, words: state.dests.map(nameOf).filter(Boolean), done: (value) => { void videoRouter.setName(destination.id, value); } });
       return;
     }
-    const src = t.closest<HTMLElement>('[data-vr-source]');
-    if (src && s) {
-      const choices: DotChoice[] = s.sources.map((x) => ({ value: `mxl:${x.flow_id}`, label: x.label, title: `${x.flow_id} · ${x.domain_id}` }));
-      openDotMenu(src, choices, s.source ? `mxl:${s.source}` : '', (v) => vr.send({ source: v.replace(/^mxl:/, '') }), src, 'video source');
+    const source = target.closest<HTMLElement>('[data-vr-source]');
+    if (source && state) {
+      const choices: DotChoice[] = state.sources.map((source) => ({ value: `mxl:${source.flow_id}`, label: source.label, title: `${source.flow_id} · ${source.domain_id}` }));
+      openDotMenu(source, choices, state.source ? `mxl:${state.source}` : '', (value) => videoRouter.send({ source: value.replace(/^mxl:/, '') }), source, 'video source');
       return;
     }
-    const sk = t.closest<HTMLElement>('[data-vr-src]');
-    if (sk?.dataset.vrSrc) { vr.send({ source: sk.dataset.vrSrc }); return; }
-    const pg = t.closest<HTMLElement>('[data-vr-page]');
-    if (pg && s) {
-      const pages = Math.max(1, Math.ceil(s.sources.length / PAGE));
+    const sourceKey = target.closest<HTMLElement>('[data-vr-src]');
+    if (sourceKey?.dataset.vrSrc) { videoRouter.send({ source: sourceKey.dataset.vrSrc }); return; }
+    const pg = target.closest<HTMLElement>('[data-vr-page]');
+    if (pg && state) {
+      const pages = Math.max(1, Math.ceil(state.sources.length / PAGE));
       this.page = (this.page + +pg.dataset.vrPage! + pages) % pages;
       this.paint();
       return;
     }
-    if (t.closest('[data-vr-follow]') && s) { vr.send({ follow: !s.follow }); return; }
-    if (t.closest('[data-vr-take]')) { vr.send({ take: true }); return; }
-    const arm = t.closest<HTMLElement>('[data-vr-arm]')?.dataset.vrArm as 'store' | 'clear' | undefined;
+    if (target.closest('[data-vr-follow]') && state) { videoRouter.send({ follow: !state.follow }); return; }
+    if (target.closest('[data-vr-take]')) { videoRouter.send({ take: true }); return; }
+    const arm = target.closest<HTMLElement>('[data-vr-arm]')?.dataset.vrArm as 'store' | 'clear' | undefined;
     if (arm) { this.arm = this.arm === arm ? '' : arm; this.paint(); return; }
-    const sv = t.closest<HTMLElement>('[data-vr-salvo]')?.dataset.vrSalvo;
-    if (sv && s) {
-      const n = +sv;
-      if (this.arm === 'store') vr.send({ store: n });
-      else if (this.arm === 'clear') vr.send({ clear: n });
-      else if (s.salvos[n - 1]) vr.send({ fire: n });
+    const salvoKey = target.closest<HTMLElement>('[data-vr-salvo]')?.dataset.vrSalvo;
+    if (salvoKey && state) {
+      const number = +salvoKey;
+      if (this.arm === 'store') videoRouter.send({ store: number });
+      else if (this.arm === 'clear') videoRouter.send({ clear: number });
+      else if (state.salvos[number - 1]) videoRouter.send({ fire: number });
       this.arm = '';
       this.paint();
       return;
     }
-    if (t.closest('[data-vr-agent]')) {
-      openDotKeyboard({ title: 'FABRICS AGENT', value: (vr.f?.agent ?? '').replace(/^https?:\/\//, ''), max: 32, done: (v) => { if (v) vr.send({ agent: v }, true); } });
+    if (target.closest('[data-vr-agent]')) {
+      openDotKeyboard({ title: 'FABRICS AGENT', value: (videoRouter.f?.agent ?? '').replace(/^https?:\/\//, ''), max: 32, done: (value) => { if (value) videoRouter.send({ agent: value }, true); } });
       return;
     }
-    const m = t.closest<HTMLElement>('[data-vr-mirror]');
-    if (m && vr.f) {
-      const row = vr.f.rows[this.fpage * ROWS + +m.dataset.vrMirror!];
-      if (row) vr.send({ host_id: row.host_id, mode: row.mode === 'eager' ? 'lazy' : 'eager' }, true);
+    const menu = target.closest<HTMLElement>('[data-vr-mirror]');
+    if (menu && videoRouter.f) {
+      const row = videoRouter.f.rows[this.fpage * ROWS + +menu.dataset.vrMirror!];
+      if (row) videoRouter.send({ host_id: row.host_id, mode: row.mode === 'eager' ? 'lazy' : 'eager' }, true);
       return;
     }
-    const fp = t.closest<HTMLElement>('[data-vr-fpage]');
-    if (fp && vr.f) {
-      const pages = Math.max(1, Math.ceil(vr.f.rows.length / ROWS));
-      this.fpage = (this.fpage + +fp.dataset.vrFpage! + pages) % pages;
+    const fabricPage = target.closest<HTMLElement>('[data-vr-fpage]');
+    if (fabricPage && videoRouter.f) {
+      const pages = Math.max(1, Math.ceil(videoRouter.f.rows.length / ROWS));
+      this.fpage = (this.fpage + +fabricPage.dataset.vrFpage! + pages) % pages;
       this.paint();
     }
   }
 
   /** SCHEDULE: dragged by the one knob law; the value goes on release. */
-  private drag(e: PointerEvent): void {
-    const el = (e.target as Element).closest<HTMLElement>('[data-vr-knob]');
-    if (!el || !vr.s) return;
-    const t0 = (this.sched ?? vr.s.schedule_s) / SCHEDULE.max;
-    knobDragT(e, el, SCHEDULE, t0, (t) => { this.sched = Math.round(t * SCHEDULE.max); this.paint(); }, (moved) => {
-      if (moved && this.sched !== null) vr.send({ schedule_s: this.sched }).then(() => { this.sched = null; });
+  private drag(domEvent: PointerEvent): void {
+    const element = (domEvent.target as Element).closest<HTMLElement>('[data-vr-knob]');
+    if (!element || !videoRouter.s) return;
+    const startFraction = (this.sched ?? videoRouter.s.schedule_s) / SCHEDULE.max;
+    knobDragT(domEvent, element, SCHEDULE, startFraction, (value) => { this.sched = Math.round(value * SCHEDULE.max); this.paint(); }, (moved) => {
+      if (moved && this.sched !== null) videoRouter.send({ schedule_s: this.sched }).then(() => { this.sched = null; });
       else this.sched = null;
     });
   }
 
   /** SCHEDULE by the wheel: a second a notch. */
-  private wheel(e: WheelEvent): void {
-    const el = (e.target as Element).closest<HTMLElement>('[data-vr-knob]');
-    if (!el || !vr.s) return;
-    e.preventDefault();
-    const v = Math.round(Math.max(0, Math.min(1, vr.s.schedule_s / SCHEDULE.max + wheelT(e, SCHEDULE))) * SCHEDULE.max);
-    if (v !== vr.s.schedule_s) { vr.s.schedule_s = v; vr.send({ schedule_s: v }); }
+  private wheel(domEvent: WheelEvent): void {
+    const element = (domEvent.target as Element).closest<HTMLElement>('[data-vr-knob]');
+    if (!element || !videoRouter.s) return;
+    domEvent.preventDefault();
+    const value = Math.round(Math.max(0, Math.min(1, videoRouter.s.schedule_s / SCHEDULE.max + wheelT(domEvent, SCHEDULE))) * SCHEDULE.max);
+    if (value !== videoRouter.s.schedule_s) { videoRouter.s.schedule_s = value; videoRouter.send({ schedule_s: value }); }
   }
 
   /** Paints every module from the last answers. */
   private paint(): void {
-    const s = vr.s;
-    const now = this.q('[data-vr-now]');
-    if (vr.tap === false || !s) {
-      setDotAlarm(now, vr.tap === false ? 'NO TAP: start the Ward-Beck Audio Tap' : '', 16);
-      this.qa<HTMLButtonElement>('.vr-mod button').forEach((b) => { b.disabled = vr.tap === false; });
+    const state = videoRouter.s;
+    const now = this.query('[data-vr-now]');
+    if (videoRouter.tap === false || !state) {
+      setDotAlarm(now, videoRouter.tap === false ? 'NO TAP: start the Ward-Beck Audio Tap' : '', 16);
+      this.qa<HTMLButtonElement>('.vr-mod button').forEach((button) => { button.disabled = videoRouter.tap === false; });
       return;
     }
-    this.qa<HTMLButtonElement>('.vr-mod button').forEach((b) => { b.disabled = false; });
+    this.qa<HTMLButtonElement>('.vr-mod button').forEach((button) => { button.disabled = false; });
     // X740: the ring, the name, NOW, SOURCE, the source keys, FOLLOW, TAKE
-    const d = s.dests.find((x) => x.id === s.dest);
-    paintStep(this.q('[data-step="dest"]')!, this.destOpts(s), s.dest, (v) => ({ 'vr-dest': v }), !!d?.routed);
-    setDotName(this.q('[data-vr-alias]'), d ? destName(d) : '-', 8, 'yellow');
-    if (vr.error) setDotAlarm(now, `REFUSED: ${vr.error}`, 16);
-    else if (!s.dests.length) setDotAlarm(now, s.reading ? '' : 'NO MXL RECEIVERS: none found by IS-04', 16);
-    else { clearDotAlarm(now); setDotName(now, d?.routed?.label ?? (d ? 'NOTHING' : 'PICK A MONITOR'), 16, d?.routed ? 'green' : 'red'); }
-    const src = s.sources.find((x) => x.flow_id === s.source);
-    setDotName(this.q('[data-vr-source]'), src?.label ?? (s.sources.length ? 'PICK A SOURCE' : 'NO VIDEO FLOWS'), 16, 'red');
-    const pages = Math.max(1, Math.ceil(s.sources.length / PAGE));
+    const destination = state.dests.find((destination) => destination.id === state.dest);
+    paintStep(this.query('[data-step="dest"]')!, this.destinationOptions(state), state.dest, (value) => ({ 'vr-dest': value }), !!destination?.routed);
+    setDotName(this.query('[data-vr-alias]'), destination ? destinationName(destination) : '-', 8, 'yellow');
+    if (videoRouter.error) setDotAlarm(now, `REFUSED: ${videoRouter.error}`, 16);
+    else if (!state.dests.length) setDotAlarm(now, state.reading ? '' : 'NO MXL RECEIVERS: none found by IS-04', 16);
+    else { clearDotAlarm(now); setDotName(now, destination?.routed?.label ?? (destination ? 'NOTHING' : 'PICK A MONITOR'), 16, destination?.routed ? 'green' : 'red'); }
+    const source = state.sources.find((item) => item.flow_id === state.source);
+    setDotName(this.query('[data-vr-source]'), source?.label ?? (state.sources.length ? 'PICK A SOURCE' : 'NO VIDEO FLOWS'), 16, 'red');
+    const pages = Math.max(1, Math.ceil(state.sources.length / PAGE));
     this.page = Math.min(this.page, pages - 1);
-    this.qa<HTMLButtonElement>('[data-vr-src-i]').forEach((b, i) => {
-      const x = s.sources[this.page * PAGE + i];
-      b.dataset.vrSrc = x?.flow_id ?? '';
-      b.textContent = x ? fitDots(x.label, 6) : '';
-      b.title = x ? `${x.label} (${x.flow_id})` : '';
-      b.disabled = !x;
-      lit(b, !!x && x.flow_id === s.source);
-      b.classList.toggle('live', !!x && d?.routed?.flow_id === x.flow_id);
+    this.qa<HTMLButtonElement>('[data-vr-src-i]').forEach((button, index) => {
+      const item = state.sources[this.page * PAGE + index];
+      button.dataset.vrSrc = item?.flow_id ?? '';
+      button.textContent = item ? fitDots(item.label, 6) : '';
+      button.title = item ? `${item.label} (${item.flow_id})` : '';
+      button.disabled = !item;
+      lit(button, !!item && item.flow_id === state.source);
+      button.classList.toggle('live', !!item && destination?.routed?.flow_id === item.flow_id);
     });
-    lit(this.q('[data-vr-follow]'), s.follow);
-    lit(this.q('[data-vr-take]'), !!d && !!src && d.routed?.flow_id !== src.flow_id);
+    lit(this.query('[data-vr-follow]'), state.follow);
+    lit(this.query('[data-vr-take]'), !!destination && !!source && destination.routed?.flow_id !== source.flow_id);
     // X741
-    this.qa<HTMLButtonElement>('[data-vr-salvo]').forEach((b) => {
-      const n = +b.dataset.vrSalvo!;
-      const v = s.salvos[n - 1];
-      lit(b, !!v);
-      b.title = v ? `SALVO ${n}: ${v.name}, ${v.takes} routes` : `SALVO ${n}: empty`;
-      b.classList.toggle('vr-wait', s.pending?.salvo === n);
+    this.qa<HTMLButtonElement>('[data-vr-salvo]').forEach((button) => {
+      const number = +button.dataset.vrSalvo!;
+      const value = state.salvos[number - 1];
+      lit(button, !!value);
+      button.title = value ? `SALVO ${number}: ${value.name}, ${value.takes} routes` : `SALVO ${number}: empty`;
+      button.classList.toggle('vr-wait', state.pending?.salvo === number);
     });
-    lit(this.q('[data-vr-arm="store"]'), this.arm === 'store');
-    lit(this.q('[data-vr-arm="clear"]'), this.arm === 'clear');
-    const sched = this.sched ?? s.schedule_s;
-    const knob = this.q('[data-vr-knob]')!;
+    lit(this.query('[data-vr-arm="store"]'), this.arm === 'store');
+    lit(this.query('[data-vr-arm="clear"]'), this.arm === 'clear');
+    const sched = this.sched ?? state.schedule_s;
+    const knob = this.query('[data-vr-knob]')!;
     knob.innerHTML = knobSvg(sched / SCHEDULE.max, { cap: 'orange', ticks: 7 });
     knob.setAttribute('aria-valuenow', String(sched));
-    setDotName(this.q('[data-vr-sched]'), sched ? `+${sched} S` : 'NOW', 6, 'red');
-    const svScr = this.q('[data-vr-sv-scr]');
-    const fire = s.last && (s.last as { fire?: { sent: number; immediate: number; failed: unknown[] } }).fire;
-    if (s.pending) {
-      const left = Math.max(0, (s.pending.at_unix_ms - Date.now()) / 1000);
-      setDotName(svScr, `${s.pending.salvo} IN ${left.toFixed(1)}`, 10, 'green');
-    } else if (this.arm) setDotName(svScr, this.arm === 'store' ? 'STORE TO?' : 'CLEAR?', 10, 'red');
-    else if (fire?.failed?.length) setDotAlarm(svScr, `${fire.failed.length} FAILED: a receiver refused`, 10);
-    else { clearDotAlarm(svScr); setDotName(svScr, fire ? `SENT ${fire.sent + fire.immediate}` : 'READY', 10, 'red'); }
+    setDotName(this.query('[data-vr-sched]'), sched ? `+${sched} S` : 'NOW', 6, 'red');
+    const salvoScreen = this.query('[data-vr-sv-scr]');
+    const fire = state.last && (state.last as { fire?: { sent: number; immediate: number; failed: unknown[] } }).fire;
+    if (state.pending) {
+      const left = Math.max(0, (state.pending.at_unix_ms - Date.now()) / 1000);
+      setDotName(salvoScreen, `${state.pending.salvo} IN ${left.toFixed(1)}`, 10, 'green');
+    } else if (this.arm) setDotName(salvoScreen, this.arm === 'store' ? 'STORE TO?' : 'CLEAR?', 10, 'red');
+    else if (fire?.failed?.length) setDotAlarm(salvoScreen, `${fire.failed.length} FAILED: a receiver refused`, 10);
+    else { clearDotAlarm(salvoScreen); setDotName(salvoScreen, fire ? `SENT ${fire.sent + fire.immediate}` : 'READY', 10, 'red'); }
     this.paintFabric();
   }
 
   /** Paints the FABRIC MIRRORS. */
   private paintFabric(): void {
-    const f = vr.f;
-    const agent = this.q('[data-vr-agent]');
-    if (f && !f.ok && f.error) setDotAlarm(agent, `AGENT ${f.error}`, 16);
-    else { clearDotAlarm(agent); setDotName(agent, (f?.agent ?? '').replace(/^https?:\/\//, '') || 'NO AGENT', 16, f?.ok ? 'green' : 'red'); }
-    const rows = f?.rows ?? [];
+    const fabric = videoRouter.f;
+    const agent = this.query('[data-vr-agent]');
+    if (fabric && !fabric.ok && fabric.error) setDotAlarm(agent, `AGENT ${fabric.error}`, 16);
+    else { clearDotAlarm(agent); setDotName(agent, (fabric?.agent ?? '').replace(/^https?:\/\//, '') || 'NO AGENT', 16, fabric?.ok ? 'green' : 'red'); }
+    const rows = fabric?.rows ?? [];
     const pages = Math.max(1, Math.ceil(rows.length / ROWS));
     this.fpage = Math.min(this.fpage, pages - 1);
-    for (let i = 0; i < ROWS; i++) {
-      const r = rows[this.fpage * ROWS + i];
-      const row = this.q(`[data-vr-row="${i}"]`)!;
-      row.classList.toggle('wbs-dim', !r);
-      setDotName(this.q(`[data-vr-host="${i}"]`), r ? (r.me ? `*${r.host_id}` : r.host_id) : '', 8, r?.me ? 'yellow' : 'red');
-      const link = this.q(`[data-vr-link="${i}"]`)!;
-      const up = !!r && r.up && r.link_up;
+    for (let index = 0; index < ROWS; index++) {
+      const entry = rows[this.fpage * ROWS + index];
+      const row = this.query(`[data-vr-row="${index}"]`)!;
+      row.classList.toggle('wbs-dim', !entry);
+      setDotName(this.query(`[data-vr-host="${index}"]`), entry ? (entry.me ? `*${entry.host_id}` : entry.host_id) : '', 8, entry?.me ? 'yellow' : 'red');
+      const link = this.query(`[data-vr-link="${index}"]`)!;
+      const up = !!entry && entry.up && entry.link_up;
       link.classList.toggle('lit', up);
-      link.classList.toggle('ir-lamp-red', !!r && !up);
-      link.classList.toggle('ir-lamp-green', !r || up);
-      if (r && !up) link.classList.add('lit');
-      link.title = r ? (up ? `${r.host_id}: link up, ${r.replications} replications` : `${r.host_id}: ${r.link_error || 'down'}`) : '';
-      setDotName(this.q(`[data-vr-lag="${i}"]`), r?.lag_ms != null ? r.lag_ms.toFixed(r.lag_ms < 10 ? 1 : 0) : '', 5, 'red');
-      const m = this.q<HTMLButtonElement>(`[data-vr-mirror="${i}"]`)!;
-      m.textContent = r?.mode === 'lazy' ? 'LAZY' : r?.mode === 'eager' ? 'EAGER' : '-';
-      m.disabled = !r || !r.api;
-      lit(m, r?.mode === 'eager');
+      link.classList.toggle('ir-lamp-red', !!entry && !up);
+      link.classList.toggle('ir-lamp-green', !entry || up);
+      if (entry && !up) link.classList.add('lit');
+      link.title = entry ? (up ? `${entry.host_id}: link up, ${entry.replications} replications` : `${entry.host_id}: ${entry.link_error || 'down'}`) : '';
+      setDotName(this.query(`[data-vr-lag="${index}"]`), entry?.lag_ms != null ? entry.lag_ms.toFixed(entry.lag_ms < 10 ? 1 : 0) : '', 5, 'red');
+      const button = this.query<HTMLButtonElement>(`[data-vr-mirror="${index}"]`)!;
+      button.textContent = entry?.mode === 'lazy' ? 'LAZY' : entry?.mode === 'eager' ? 'EAGER' : '-';
+      button.disabled = !entry || !entry.api;
+      lit(button, entry?.mode === 'eager');
     }
   }
 
   /** What a control is on the Tap: the card a resting pointer opens. */
-  private apiOf(el: Element): ApiTarget | null {
-    if (!this.root.contains(el)) return null;
-    const h = el as HTMLElement, s = vr.s;
+  private apiOf(element: Element): ApiTarget | null {
+    if (!this.root.contains(element)) return null;
+    const item = element as HTMLElement, state = videoRouter.s;
     const does = 'Video routing: NMOS IS-05 with the MXL transport (BCP-007-03)';
-    if (h.closest('[data-vr-take]')) return { module: 'X740 VIDEO X/Y', does, control: 'TAKE', value: s?.source ?? '', method: 'POST', path: '/api/vrouter', body: { take: true }, parameter: 'vrouter/take' };
-    if (h.closest('[data-vr-follow]')) return { module: 'X740 VIDEO X/Y', does, control: 'FOLLOW', value: String(s?.follow), range: 'true | false', method: 'POST', path: '/api/vrouter', body: { follow: !s?.follow }, read: '/api/vrouter → follow', parameter: 'vrouter/follow' };
-    const sv = h.closest<HTMLElement>('[data-vr-salvo]')?.dataset.vrSalvo;
-    if (sv) return { module: 'X741 SALVOS', does: 'IS-05 scheduled activations: one TAI time for every route', control: `SALVO ${sv}`, value: s?.salvos[+sv - 1]?.name ?? 'empty', method: 'POST', path: '/api/vrouter', body: { fire: +sv }, parameter: `vrouter/salvo/${sv}/fire` };
-    if (h.closest('[data-vr-knob]')) return { module: 'X741 SALVOS', does: 'IS-05 scheduled activations', control: 'SCHEDULE', value: `${s?.schedule_s ?? 0} s`, range: '0 … 60 s', method: 'POST', path: '/api/vrouter', body: { schedule_s: s?.schedule_s ?? 0 }, read: '/api/vrouter → schedule_s', parameter: 'vrouter/schedule_s' };
-    if (h.closest('[data-vr-mirror]')) return { module: 'X742 FABRIC MIRRORS', does: 'mxl-fabrics-agent: MIRROR_MODE eager | on-demand', control: 'MIRROR', value: h.textContent ?? '', range: 'EAGER | LAZY', method: 'POST', path: '/api/vrouter/fabric', body: { host_id: '…', mode: 'lazy' } };
+    if (item.closest('[data-vr-take]')) return { module: 'X740 VIDEO X/Y', does, control: 'TAKE', value: state?.source ?? '', method: 'POST', path: '/api/vrouter', body: { take: true }, parameter: 'vrouter/take' };
+    if (item.closest('[data-vr-follow]')) return { module: 'X740 VIDEO X/Y', does, control: 'FOLLOW', value: String(state?.follow), range: 'true | false', method: 'POST', path: '/api/vrouter', body: { follow: !state?.follow }, read: '/api/vrouter → follow', parameter: 'vrouter/follow' };
+    const salvoKey = item.closest<HTMLElement>('[data-vr-salvo]')?.dataset.vrSalvo;
+    if (salvoKey) return { module: 'X741 SALVOS', does: 'IS-05 scheduled activations: one TAI time for every route', control: `SALVO ${salvoKey}`, value: state?.salvos[+salvoKey - 1]?.name ?? 'empty', method: 'POST', path: '/api/vrouter', body: { fire: +salvoKey }, parameter: `vrouter/salvo/${salvoKey}/fire` };
+    if (item.closest('[data-vr-knob]')) return { module: 'X741 SALVOS', does: 'IS-05 scheduled activations', control: 'SCHEDULE', value: `${state?.schedule_s ?? 0} s`, range: '0 … 60 s', method: 'POST', path: '/api/vrouter', body: { schedule_s: state?.schedule_s ?? 0 }, read: '/api/vrouter → schedule_s', parameter: 'vrouter/schedule_s' };
+    if (item.closest('[data-vr-mirror]')) return { module: 'X742 FABRIC MIRRORS', does: 'mxl-fabrics-agent: MIRROR_MODE eager | on-demand', control: 'MIRROR', value: item.textContent ?? '', range: 'EAGER | LAZY', method: 'POST', path: '/api/vrouter/fabric', body: { host_id: '…', mode: 'lazy' } };
     return null;
   }
 }

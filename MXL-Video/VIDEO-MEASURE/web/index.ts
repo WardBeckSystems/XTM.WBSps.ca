@@ -1,14 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The VIDEO MEASURE bucket (MXL VIDEO, XTM.WBSps.ca#205): numbers, not pictures. No scope trace and no picture here:
+ * The VIDEO MEASURE bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#205): numbers, not pictures. No scope trace and no picture here:
  * the mxl-scopes keep their own (to the MULTIVIEWER). The Tap (apps/x-vmeasure) reads their Prometheus metrics,
- * counts the edits and routes them over NMOS IS-05; this face shows dot-matrix readouts and sends keys.
+ * counts the edits and routes them over NMOS (Networked Media Open Specifications) IS-05; this face shows dot-matrix readouts and sends keys.
  *
- *   X775 VIDEO INPUT METER (2 wide)   SOURCE ring, the input's FORMAT, SENS ring, RESET; AVG LUMA (%), LOW / HIGH,
+ *   X775 VIDEO INPUT METER (2 wide)   SOURCE ring, the input's FORMAT, SENS ring, RESET; `AVG` LUMA (%), LOW / HIGH,
  *                                     EDITS, EDIT TEMPO (cuts a minute), LEGAL (below 0 % / above 100 %)
  *   X776 SCOPE SETUP                  SOURCE ring, MODE ring (luma, parades, overlays, vectorscope), SPLIT, STATE
  *
- * Each module's bottom screw opens its settings: the address of its mxl-scopes. Control elements after SPOG's
+ * Each module's bottom screw opens its settings: the address of its mxl-scopes. Control elements after SPOG (Like.audio SPOG)'s
  * meter-input (LikeDotAudio/APK.softapp.SPOG: avg_luma, edits, edit_tempo, SENS) and the mxl-scopes' own settings.
  */
 
@@ -23,10 +23,10 @@ import './video-measure.css';
 /** The bucket: its id (the address, #vmeasure), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'vmeasure', title: 'VIDEO MEASURE', order: 130 };
 
-/** The poll period while shown (ms): the Tap reads the metrics each 200 ms. */
-const POLL_MS = 250;
+/** The poll period while shown (milliseconds): the Tap reads the metrics each 200 milliseconds. */
+const POLL_MILLISECONDS = 250;
 /** The width of the module screens, in characters. */
-const COLS = 8;
+const COLUMNS = 8;
 /** The SENS steps, % of luma. */
 const SENS = [2, 4, 6, 8, 10, 12, 16, 20, 25, 32, 40, 50];
 /** The words of the MODE ring. */
@@ -42,22 +42,22 @@ const STATE_WORDS: Record<string, string> = {
 /** The top of a module: brand (the theme's), screw, model number. */
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
-const key = (label: string, attrs: string, title: string) =>
-  `<button type="button" class="wbs-key" aria-pressed="false" ${attrs} title="${esc(title)}">${esc(label)}</button>`;
+const key = (label: string, attributes: string, title: string) =>
+  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
 /** A dot-matrix screen; `click`: it opens the keyboard. */
-const screen = (attrs: string, title: string, click = false) =>
-  `<span class="dm-name vms-scr${click ? ' vms-click' : ''}" ${attrs}${click ? ' role="button" tabindex="0"' : ''} title="${esc(title)}"></span>`;
+const screen = (attributes: string, title: string, click = false) =>
+  `<span class="dm-name vms-scr${click ? ' vms-click' : ''}" ${attributes}${click ? ' role="button" tabindex="0"' : ''} title="${esc(title)}"></span>`;
 /** A readout group: its engraved title and its screen. */
-const readout = (title: string, attr: string, tip: string) => `<div class="wbs-mod-grp" data-title="${title}">${screen(attr, tip)}</div>`;
+const readout = (title: string, attribute: string, tip: string) => `<div class="wbs-mod-grp" data-title="${title}">${screen(attribute, tip)}</div>`;
 /** The settings under the bottom screw: the address of the module's mxl-scopes. */
-const cfg = (id: string) => `<div class="vms-cfg" hidden>
+const settingKey = (id: string) => `<div class="vms-cfg" hidden>
     <div class="wbs-mod-grp" data-title="SCOPES AT">${screen(`data-vms-addr="${id}"`, 'the mxl-scopes this module reads: click to type its address (host:port)', true)}</div>
   </div>
   <button type="button" class="vms-screw" data-vms-screw aria-pressed="false" title="the settings: the scope's address"><i class="wbs-screw"></i></button>`;
 
-/** The HTML of the bucket. Why: drawn once; `paint` fills the screens and rings from each answer. */
+/** The HTML (HyperText Markup Language) of the bucket. Why: drawn once; `paint` fills the screens and rings from each answer. */
 function html(): string {
-  const x775 = `<section class="wbs-mod vms-mod" data-vms-mod="meter" data-rack-units="2" style="--rack-units:2" aria-label="X775 VIDEO INPUT METER">
+  const panelX775 = `<section class="wbs-mod vms-mod" data-vms-mod="meter" data-rack-units="2" style="--rack-units:2" aria-label="X775 VIDEO INPUT METER">
     ${top('X775')}
     <div class="vms-main">
       <div class="vms-cols">
@@ -76,10 +76,10 @@ function html(): string {
         </div>
       </div>
     </div>
-    ${cfg('meter')}
+    ${settingKey('meter')}
     <div class="wbs-mod-does">VIDEO INPUT METER</div>
   </section>`;
-  const x776 = `<section class="wbs-mod vms-mod" data-vms-mod="scope" aria-label="X776 SCOPE SETUP">
+  const panelX776 = `<section class="wbs-mod vms-mod" data-vms-mod="scope" aria-label="X776 SCOPE SETUP">
     ${top('X776')}
     <div class="vms-main">
       ${stepHtml('SOURCE', 's-source', 'X776 SOURCE')}
@@ -87,19 +87,19 @@ function html(): string {
       <div class="wbs-keys" style="--wbs-keys:1">${key('SPLIT', 'data-vms-split', 'SPLIT: the vectorscope beside the mode')}</div>
       ${readout('STATE', 'data-vms-sstate', 'the scope\'s input: its state, then its format')}
     </div>
-    ${cfg('scope')}
+    ${settingKey('scope')}
     <div class="wbs-mod-does">SCOPE SETUP</div>
   </section>`;
-  return `<div class="wbs-bay vms-bay">${x775}${x776}</div>`;
+  return `<div class="wbs-bay vms-bay">${panelX775}${panelX776}</div>`;
 }
 
 /** A number on a screen: one decimal, or dashes for none. */
-const num = (v: number | null | undefined, unit = '') => (v == null ? '--' : `${v.toFixed(1)}${unit}`);
+const numberText = (value: number | null | undefined, unit = '') => (value == null ? '--' : `${value.toFixed(1)}${unit}`);
 
 /** The face of the VIDEO MEASURE bucket. */
 class VideoMeasure {
   private root!: HTMLElement;
-  /** until when a module's refusal stays on its state screen (ms) */
+  /** until when a module's refusal stays on its state screen (milliseconds) */
   private refused: Record<string, number> = {};
 
   constructor(private stage: HTMLElement) {}
@@ -107,118 +107,118 @@ class VideoMeasure {
   mount(): void {
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.vms-bay')!;
-    this.root.addEventListener('click', (e) => this.click(e));
-    this.root.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('[role="button"]')) this.click(e); });
+    this.root.addEventListener('click', (domEvent) => this.click(domEvent));
+    this.root.addEventListener('keydown', (domEvent) => { if ((domEvent.key === 'Enter' || domEvent.key === ' ') && (domEvent.target as HTMLElement).matches('[role="button"]')) this.click(domEvent); });
     vmeasure.onChange(() => this.paint());
-    new ShownTimer(POLL_MS, () => vmeasure.poll()).watch(this.root);
+    new ShownTimer(POLL_MILLISECONDS, () => vmeasure.poll()).watch(this.root);
     this.paint();
   }
 
-  private q<T extends Element = HTMLElement>(s: string): T | null { return this.root.querySelector<T>(s); }
-  private qa<T extends Element = HTMLElement>(s: string): T[] { return [...this.root.querySelectorAll<T>(s)]; }
+  private query<ElementType extends Element = HTMLElement>(state: string): ElementType | null { return this.root.querySelector<ElementType>(state); }
+  private qa<ElementType extends Element = HTMLElement>(state: string): ElementType[] { return [...this.root.querySelectorAll<ElementType>(state)]; }
 
   /** The screen a module's faults show on. */
-  private statusOf(mod: 'meter' | 'scope'): HTMLElement | null {
-    return this.q(mod === 'meter' ? '[data-vms-mstate]' : '[data-vms-sstate]');
+  private statusOf(moduleName: 'meter' | 'scope'): HTMLElement | null {
+    return this.query(moduleName === 'meter' ? '[data-vms-mstate]' : '[data-vms-sstate]');
   }
 
   /** Sends a body; a refusal stays on the module's state screen for a few seconds. */
-  private send(mod: 'meter' | 'scope', body: Record<string, unknown>): void {
-    void vmeasure.set(body).then((err) => {
-      if (!err) return;
-      this.refused[mod] = Date.now() + 4000;
-      setDotAlarm(this.statusOf(mod), `REFUSED: ${err}`, COLS);
+  private send(moduleName: 'meter' | 'scope', body: Record<string, unknown>): void {
+    void vmeasure.set(body).then((failure) => {
+      if (!failure) return;
+      this.refused[moduleName] = Date.now() + 4000;
+      setDotAlarm(this.statusOf(moduleName), `REFUSED: ${failure}`, COLUMNS);
     });
   }
 
   /** The states of ring `id`. */
-  private opts(id: string, s: VmeasureState): StepOpt[] {
-    if (id === 'm-sens') return SENS.map((x) => [String(x), `SENS ${x} %`, `a jump of ${x} % of luma is an edit`, [`SENS ${x}`]] as const);
-    if (id === 's-mode') return s.scope.modes.map((m) => [m, (MODE_WORDS[m] ?? [m, ''])!.join(' ').trim(), m, MODE_WORDS[m] ?? [m.toUpperCase()]] as const);
-    const cur = id === 'm-source' ? s.meter : s.scope;
-    const o: StepOpt[] = [['', 'NONE', 'unrouted', ['NONE', '']], ...s.sources.map((f) => [f.flow_id, f.label, `${f.flow_id} (domain ${f.domain_id})`, [fitDots(f.label.toUpperCase(), COLS), 'VIDEO']] as const)];
+  private options(id: string, state: VmeasureState): StepOpt[] {
+    if (id === 'm-sens') return SENS.map((level) => [String(level), `SENS ${level} %`, `a jump of ${level} % of luma is an edit`, [`SENS ${level}`]] as const);
+    if (id === 's-mode') return state.scope.modes.map((mode) => [mode, (MODE_WORDS[mode] ?? [mode, ''])!.join(' ').trim(), mode, MODE_WORDS[mode] ?? [mode.toUpperCase()]] as const);
+    const current = id === 'm-source' ? state.meter : state.scope;
+    const options: StepOpt[] = [['', 'NONE', 'unrouted', ['NONE', '']], ...state.sources.map((source) => [source.flow_id, source.label, `${source.flow_id} (domain ${source.domain_id})`, [fitDots(source.label.toUpperCase(), COLUMNS), 'VIDEO']] as const)];
     // routed by someone else to a flow not in the list: still shown
-    if (cur.source && !s.sources.some((f) => f.flow_id === cur.source)) o.push([cur.source, cur.source_label || cur.source, cur.source, [fitDots((cur.source_label || cur.source).toUpperCase(), COLS), 'ROUTED']]);
-    return o;
+    if (current.source && !state.sources.some((source) => source.flow_id === current.source)) options.push([current.source, current.source_label || current.source, current.source, [fitDots((current.source_label || current.source).toUpperCase(), COLUMNS), 'ROUTED']]);
+    return options;
   }
 
   /** Handles a click (or Enter / Space) anywhere in the bucket. */
-  private click(e: Event): void {
-    const s = vmeasure.s;
-    if (stepScreenClick(e, (grp) => (s ? this.opts(grp.dataset.step!, s) : undefined), (grp, v) => ({ 'vms-ring': grp.dataset.step!, 'vms-val': v }))) return;
-    const t = (e.target as HTMLElement).closest<HTMLElement>('button, [role="button"]');
-    if (!t) return;
-    const d = t.dataset;
-    if (d.vmsScrew !== undefined) {
-      const m = t.closest<HTMLElement>('.vms-mod')!;
-      const open = !m.classList.contains('vms-cfg-open');
-      m.classList.toggle('vms-cfg-open', open);
-      m.querySelector<HTMLElement>('.vms-cfg')!.hidden = !open;
-      m.querySelector<HTMLElement>('.vms-main')!.hidden = open;
-      t.setAttribute('aria-pressed', String(open));
+  private click(domEvent: Event): void {
+    const state = vmeasure.s;
+    if (stepScreenClick(domEvent, (group) => (state ? this.options(group.dataset.step!, state) : undefined), (group, value) => ({ 'vms-ring': group.dataset.step!, 'vms-val': value }))) return;
+    const target = (domEvent.target as HTMLElement).closest<HTMLElement>('button, [role="button"]');
+    if (!target) return;
+    const data = target.dataset;
+    if (data.vmsScrew !== undefined) {
+      const menu = target.closest<HTMLElement>('.vms-mod')!;
+      const open = !menu.classList.contains('vms-cfg-open');
+      menu.classList.toggle('vms-cfg-open', open);
+      menu.querySelector<HTMLElement>('.vms-cfg')!.hidden = !open;
+      menu.querySelector<HTMLElement>('.vms-main')!.hidden = open;
+      target.setAttribute('aria-pressed', String(open));
       return;
     }
-    if (!s) return;
-    if (d.vmsRing && d.vmsVal !== undefined) {
-      const v = d.vmsVal;
-      if (d.vmsRing === 'm-source') this.send('meter', { meter: { source: v } });
-      else if (d.vmsRing === 'm-sens') this.send('meter', { meter: { sens: +v } });
-      else if (d.vmsRing === 's-source') this.send('scope', { scope: { source: v } });
-      else if (d.vmsRing === 's-mode') this.send('scope', { scope: { mode: v } });
+    if (!state) return;
+    if (data.vmsRing && data.vmsVal !== undefined) {
+      const value = data.vmsVal;
+      if (data.vmsRing === 'm-source') this.send('meter', { meter: { source: value } });
+      else if (data.vmsRing === 'm-sens') this.send('meter', { meter: { sens: +value } });
+      else if (data.vmsRing === 's-source') this.send('scope', { scope: { source: value } });
+      else if (data.vmsRing === 's-mode') this.send('scope', { scope: { mode: value } });
       return;
     }
-    if (d.vmsReset !== undefined) { this.send('meter', { meter: { reset: true } }); return; }
-    if (d.vmsSplit !== undefined) { this.send('scope', { scope: { layout: s.scope.layout === 'split' ? 'single' : 'split' } }); return; }
-    if (d.vmsAddr) {
-      const id = d.vmsAddr as 'meter' | 'scope';
-      openDotKeyboard({ title: `${s[id].model} SCOPES AT (HOST:PORT)`, value: s[id].base.replace(/^https?:\/\//, ''), max: 40, done: (v) => {
-        if (v) this.send(id, { [id]: { base: `http://${v.replace(/^https?:\/\//i, '').toLowerCase()}` } });
+    if (data.vmsReset !== undefined) { this.send('meter', { meter: { reset: true } }); return; }
+    if (data.vmsSplit !== undefined) { this.send('scope', { scope: { layout: state.scope.layout === 'split' ? 'single' : 'split' } }); return; }
+    if (data.vmsAddr) {
+      const id = data.vmsAddr as 'meter' | 'scope';
+      openDotKeyboard({ title: `${state[id].model} SCOPES AT (HOST:PORT)`, value: state[id].base.replace(/^https?:\/\//, ''), max: 40, done: (value) => {
+        if (value) this.send(id, { [id]: { base: `http://${value.replace(/^https?:\/\//i, '').toLowerCase()}` } });
       } });
     }
   }
 
   /** Puts the state of an input on its screen: a dot alarm when the scope does not answer or has no picture. */
-  private state(mod: 'meter' | 'scope', online: boolean, error: string, base: string, state: string, format: string): void {
-    const el = this.statusOf(mod);
-    if ((this.refused[mod] ?? 0) > Date.now()) return;
-    if (!online) { setDotAlarm(el, `NO SCOPE: ${error || 'the mxl-scopes does not answer'} (${base})`, COLS); return; }
-    if (state === 'no_signal' || state === 'format_mismatch') { setDotAlarm(el, `${STATE_WORDS[state]}: the scope's input`, COLS); return; }
-    clearDotAlarm(el);
+  private state(moduleName: 'meter' | 'scope', online: boolean, error: string, base: string, state: string, format: string): void {
+    const element = this.statusOf(moduleName);
+    if ((this.refused[moduleName] ?? 0) > Date.now()) return;
+    if (!online) { setDotAlarm(element, `NO SCOPE: ${error || 'the mxl-scopes does not answer'} (${base})`, COLUMNS); return; }
+    if (state === 'no_signal' || state === 'format_mismatch') { setDotAlarm(element, `${STATE_WORDS[state]}: the scope's input`, COLUMNS); return; }
+    clearDotAlarm(element);
     // the format on two rows: the raster, then the rate ("1080P" / "59.94")
-    const f = format.toUpperCase().replace(/^(\d+[PI])/, '$1 ');
-    setDotName(el, state === 'running' && format ? f : STATE_WORDS[state] ?? (state.toUpperCase() || '--'), COLS, state === 'running' ? 'green' : 'red', 2);
+    const upper = format.toUpperCase().replace(/^(\d+[PI])/, '$1 ');
+    setDotName(element, state === 'running' && format ? upper : STATE_WORDS[state] ?? (state.toUpperCase() || '--'), COLUMNS, state === 'running' ? 'green' : 'red', 2);
   }
 
   /** Paints everything from the last answer. */
   private paint(): void {
-    const s = vmeasure.s;
-    this.root.classList.toggle('vms-off', !s);
-    this.qa<HTMLButtonElement>('button:not([data-vms-screw])').forEach((b) => { b.disabled = !s; });
-    if (!s) {
-      for (const m of ['meter', 'scope'] as const) { clearDotAlarm(this.statusOf(m)); setDotName(this.statusOf(m), vmeasure.tap === false ? 'NO TAP' : '', COLS, 'red'); }
+    const state = vmeasure.s;
+    this.root.classList.toggle('vms-off', !state);
+    this.qa<HTMLButtonElement>('button:not([data-vms-screw])').forEach((button) => { button.disabled = !state; });
+    if (!state) {
+      for (const moduleName of ['meter', 'scope'] as const) { clearDotAlarm(this.statusOf(moduleName)); setDotName(this.statusOf(moduleName), vmeasure.tap === false ? 'NO TAP' : '', COLUMNS, 'red'); }
       return;
     }
-    const m = s.meter, c = s.scope;
-    this.qa('.dm-step').forEach((grp) => {
-      const id = grp.dataset.step!;
-      const cur = id === 'm-source' ? m.source : id === 'm-sens' ? String(SENS.reduce((a, b) => (Math.abs(b - m.sens) < Math.abs(a - m.sens) ? b : a))) : id === 's-source' ? c.source : c.mode;
-      const live = id.startsWith('m') ? m.state === 'running' : c.state === 'running';
-      paintStep(grp, this.opts(id, s), cur, (v) => ({ 'vms-ring': id, 'vms-val': v }), live);
+    const mode = state.meter, scope = state.scope;
+    this.qa('.dm-step').forEach((group) => {
+      const id = group.dataset.step!;
+      const current = id === 'm-source' ? mode.source : id === 'm-sens' ? String(SENS.reduce((first, second) => (Math.abs(second - mode.sens) < Math.abs(first - mode.sens) ? second : first))) : id === 's-source' ? scope.source : scope.mode;
+      const live = id.startsWith('m') ? mode.state === 'running' : scope.state === 'running';
+      paintStep(group, this.options(id, state), current, (value) => ({ 'vms-ring': id, 'vms-val': value }), live);
     });
     // X775: the readouts, green while the picture runs
-    this.state('meter', m.online, m.error, m.base, m.state, m.format);
-    const run = m.online && m.state === 'running';
+    this.state('meter', mode.online, mode.error, mode.base, mode.state, mode.format);
+    const run = mode.online && mode.state === 'running';
     const ink = run ? 'green' : 'red';
-    setDotName(this.q('[data-vms-avg]'), m.avg_luma == null ? (m.online && run ? 'NO LUMA' : '--') : `${num(m.avg_luma)}%`, COLS, ink);
-    setDotName(this.q('[data-vms-lohi]'), `${num(m.low)} ${num(m.high)}`, COLS, 'red', 2);
-    setDotName(this.q('[data-vms-edits]'), String(m.edits), COLS, ink);
-    setDotName(this.q('[data-vms-tempo]'), `${m.edit_tempo.toFixed(1)}/MIN`, COLS, ink);
-    setDotName(this.q('[data-vms-legal]'), `${num(m.below_pct)} ${num(m.above_pct)}`, COLS, 'red', 2);
+    setDotName(this.query('[data-vms-avg]'), mode.avg_luma == null ? (mode.online && run ? 'NO LUMA' : '--') : `${numberText(mode.avg_luma)}%`, COLUMNS, ink);
+    setDotName(this.query('[data-vms-lohi]'), `${numberText(mode.low)} ${numberText(mode.high)}`, COLUMNS, 'red', 2);
+    setDotName(this.query('[data-vms-edits]'), String(mode.edits), COLUMNS, ink);
+    setDotName(this.query('[data-vms-tempo]'), `${mode.edit_tempo.toFixed(1)}/MIN`, COLUMNS, ink);
+    setDotName(this.query('[data-vms-legal]'), `${numberText(mode.below_pct)} ${numberText(mode.above_pct)}`, COLUMNS, 'red', 2);
     // X776
-    this.state('scope', c.online, c.error, c.base, c.state, c.format);
-    const split = c.layout === 'split';
-    this.qa('[data-vms-split]').forEach((b) => { b.classList.toggle('active', split); b.setAttribute('aria-pressed', String(split)); });
-    for (const id of ['meter', 'scope'] as const) setDotName(this.q(`[data-vms-addr="${id}"]`), s[id].base.replace(/^https?:\/\//, '').toUpperCase(), COLS, 'red', 2, 'left', 'chars');
+    this.state('scope', scope.online, scope.error, scope.base, scope.state, scope.format);
+    const split = scope.layout === 'split';
+    this.qa('[data-vms-split]').forEach((button) => { button.classList.toggle('active', split); button.setAttribute('aria-pressed', String(split)); });
+    for (const id of ['meter', 'scope'] as const) setDotName(this.query(`[data-vms-addr="${id}"]`), state[id].base.replace(/^https?:\/\//, '').toUpperCase(), COLUMNS, 'red', 2, 'left', 'chars');
   }
 }
 

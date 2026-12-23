@@ -13,9 +13,9 @@ import { tapBase } from '../../../src/core/tap-base';
 export interface Link { online: boolean; error: string; url: string }
 export interface Destination { id: string; label: string; peer: string }
 /** GET /api/x-encoder: X755 ENCODER. */
-export interface EncoderState { link: Link; dests: Destination[]; dest: number; state: string; on_air: boolean; connected: boolean; leg: string; primary: string; secondary: string; auto: boolean; failover_s: number; drm: boolean; egress_mbps: number }
+export interface EncoderState { link: Link; 'dests': Destination[]; 'dest': number; state: string; on_air: boolean; connected: boolean; leg: string; primary: string; secondary: string; auto: boolean; 'failover_s': number; drm: boolean; 'egress_mbps': number }
 export interface MonitorLeg { receiver: string; state: string; flow: string; live: boolean }
-export interface MonitorChannel { n: number; label: string; video: MonitorLeg; audio: MonitorLeg }
+export interface MonitorChannel { 'n': number; label: string; video: MonitorLeg; audio: MonitorLeg }
 export interface Source { flow: string; domain: string; label: string; kind: string }
 /** GET /api/x-monitor-out: X756 MONITOR OUT. */
 export interface MonitorState { link: Link; channel: number; channels: MonitorChannel[]; sources: Source[] }
@@ -24,7 +24,7 @@ export interface Scene { name: string }
 export interface RecordState { link: Link; recording: boolean; paused: boolean; timecode: string; scenes: Scene[]; scene: number }
 
 /** POST /api/x-encoder. */
-export interface EncoderPost { url?: string; dest?: number; primary?: string; secondary?: string; leg?: 'primary' | 'secondary'; auto?: boolean; failover_s?: number; drm?: boolean; passphrase?: string; on_air?: boolean }
+export interface EncoderPost { url?: string; 'dest'?: number; primary?: string; secondary?: string; leg?: 'primary' | 'secondary'; auto?: boolean; 'failover_s'?: number; drm?: boolean; passphrase?: string; on_air?: boolean }
 /** POST /api/x-monitor-out. */
 export interface MonitorPost { url?: string; nmos?: string; channel?: number; source?: string; leg?: 'video' | 'audio' }
 /** POST /api/x-record. */

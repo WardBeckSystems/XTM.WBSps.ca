@@ -11,15 +11,15 @@ import { tapBase } from '../../../src/core/tap-base';
 
 export type Colour = 'off' | 'red' | 'green' | 'amber';
 /** One destination of TSL OUT. */
-export interface TallyDestination { n: number; name: string; host: string; port: number; proto: 'udp' | 'tcp'; version: '3.1' | '5'; address: number; screen: number; on: boolean; sent: number; error: string; ok: boolean }
+export interface TallyDestination { 'n': number; name: string; host: string; port: number; 'proto': 'udp' | 'tcp'; version: '3.1' | '5'; address: number; screen: number; on: boolean; sent: number; error: string; ok: boolean }
 /** The GET /api/tally reply (apps/x-tally/src/lib.rs `reply`). */
 export interface TallyState {
   mode: 'live' | 'reh'; test: boolean; map: number[]; vmix: boolean;
   /** lamp number → the PTZ (Pan-Tilt-Zoom) camera it lights (0 none), kept in STATEBASE `tally.cams` (#203) */
   cams: number[];
-  sources: { n: number; name: string }[];
-  lamps: { n: number; source: number; camera: number; name: string; colour: Colour }[];
-  dests: TallyDestination[];
+  sources: { 'n': number; name: string }[];
+  lamps: { 'n': number; source: number; camera: number; name: string; colour: Colour }[];
+  'dests': TallyDestination[];
 }
 
 const TAP = tapBase();
