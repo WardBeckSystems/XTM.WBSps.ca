@@ -803,7 +803,45 @@ function findGroup(menu: HTMLElement): HTMLElement {
   group.querySelector<HTMLElement>('.fv-group-btn')!.title = 'FIND: a view by name, tooltip or model number (AES67, M470 …)';
   // opened: the box takes the typing
   group.querySelector('.fv-group-btn')!.addEventListener('click', () => requestAnimationFrame(() => { if (group.classList.contains('open')) box.focus(); }));
+  findOnRightClick(menu);
   return group;
+}
+
+let rightClickFinds = false;
+
+/**
+ * A right click does one thing only, everywhere: it opens FIND at the pointer (user, 2026-12-23: "just the right click
+ * straight to search", "no right click anything"). No menu of the browser and no menu of a module opens (their other
+ * ways stay: a click or a hold). A finger or a pen held (a momentary key) opens nothing. Left alone, because they are no
+ * right click: Control + Alt (member mode) and a Mac's Control + click (a knob's reset).
+ */
+function findOnRightClick(menu: HTMLElement): void {
+  if (rightClickFinds) return;
+  rightClickFinds = true;
+  let box: HTMLElement | null = null;
+  const close = (): void => { box?.remove(); box = null; };
+  const open = (left: number, top: number): void => {
+    close();
+    box = document.createElement('div');
+    box.className = 'fv-find fv-find-float';
+    box.append(...makeFind(menu, close).childNodes);
+    document.body.append(box);
+    box.style.left = `${Math.max(4, Math.min(left, innerWidth - box.offsetWidth - 4))}px`;
+    box.style.top = `${Math.max(4, Math.min(top, innerHeight * 0.4))}px`;
+    box.querySelector<HTMLInputElement>('.fv-find-box')!.focus();
+    // a hit is picked: the box has done its job
+    box.addEventListener('click', (clickEvent) => { if ((clickEvent.target as Element).closest('.fv-find-hit')) setTimeout(close, 0); });
+  };
+  addEventListener('pointerdown', (pointerEvent) => { if (box && !box.contains(pointerEvent.target as Node)) close(); }, true);
+  addEventListener('contextmenu', (menuEvent) => {
+    // made by the page itself (the gesture hints), or member mode
+    if (!menuEvent.isTrusted || (menuEvent.ctrlKey && menuEvent.altKey)) return;
+    menuEvent.preventDefault();
+    if (menuEvent.ctrlKey) return;
+    menuEvent.stopImmediatePropagation();
+    const pointerType = (menuEvent as PointerEvent).pointerType;
+    if (pointerType !== 'touch' && pointerType !== 'pen') open(menuEvent.clientX, menuEvent.clientY);
+  }, true);
 }
 
 /**

@@ -497,3 +497,8 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 .fv-group-btn .fv-shape { background-position: center; background-size: contain; background-repeat: no-repeat; }
 .fv-group.on > .fv-group-btn .fv-shape, .fv-group.on-b > .fv-group-btn .fv-shape { opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35)); }
 .fv-group-btn:hover .fv-shape { opacity: 0.9; filter: none; }
+
+/* FIND at the pointer, opened by a right click (lower-unit-switcher.ts findOnRightClick) */
+.fv-find-float { position: fixed; z-index: 100000; width: 22rem; max-width: calc(100vw - 8px); padding: 6px; box-sizing: border-box; background: #14171b; color: #fff; border: 1px solid #fff; border-radius: 6px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+.fv-find-float .fv-find-box { width: 100%; box-sizing: border-box; }
+.fv-find-float .fv-find-hits { max-height: 55vh; }
