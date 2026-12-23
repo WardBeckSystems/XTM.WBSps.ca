@@ -30,6 +30,12 @@ export interface MixSource {
   levelDecibels: number;
   /** Its peak now, in decibels full scale ( -120 when silent). */
   peakDecibels: number;
+  /** Where it stands in the stereo field, -1 (left) ... +1 (right), when its module knows. */
+  pan?: number | null;
+  /** How late it is against the master, in samples, when its module knows. */
+  delaySamples?: number | null;
+  /** Its SDP (Session Description Protocol), as the Tap makes it from the flow. */
+  sdp?: string;
 }
 
 /** The sources of each master: 'A' and 'B' (the M457 masters; the M450 feeds them as M1 and M2). */
@@ -41,8 +47,26 @@ interface RadiomixAnswer { input?: 'a' | 'b'; level_db?: number; m1?: boolean; m
 
 const peakOf = (levels: number[] | undefined): number => (levels && levels.length ? Math.max(...levels) : -120);
 
+interface ManifestAnswer { masters?: { master: string; sources: { flow: string; label: string; owner: string; view: string; level_db: number; pan?: number | null; delay_samples?: number | null; sdp?: string }[] }[] }
+
+/** Reads the Tap's mix manifest (/api/mixmanifest, SPROCKETS): every source of M1 and M2 with its SDP, place and time. Gives null when the Tap has none. */
+async function readManifest(): Promise<MixSourceMap | null> {
+  try {
+    const answer = await (await fetch(`${TAP}/api/mixmanifest`, { cache: 'no-store' })).json() as ManifestAnswer;
+    if (!answer.masters?.length) return null;
+    const sources: MixSourceMap = { A: [], B: [] };
+    for (const master of answer.masters) {
+      const side = master.master === 'M1' ? 'A' : master.master === 'M2' ? 'B' : null;
+      if (side) for (const source of master.sources) sources[side].push({ flow: source.flow, label: source.label, view: source.view, owner: source.owner, levelDecibels: source.level_db, peakDecibels: -120, pan: source.pan, delaySamples: source.delay_samples, sdp: source.sdp });
+    }
+    return sources;
+  } catch { return null; }
+}
+
 /** Reads the Tap and gives the sources of both masters ({A: [], B: []} when the Tap is off). */
 export async function readMixSources(): Promise<MixSourceMap> {
+  const fromManifest = await readManifest();
+  if (fromManifest) return fromManifest;
   const sources: MixSourceMap = { A: [], B: [] };
   try {
     const premix = await (await fetch(`${TAP}/api/premix`, { cache: 'no-store' })).json() as PremixAnswer;
@@ -79,7 +103,7 @@ export function mixSourcesHtml(sources: MixSource[], master: 'A' | 'B'): string 
   if (!sources.length) return `<p class="ms-none">NOTHING IS SUMMED INTO MASTER ${master}</p>`;
   return sources.map((source) => {
     const fill = Math.max(0, Math.min(100, ((source.peakDecibels + 60) / 60) * 100));
-    return `<div class="ms-row" data-ms-flow="${escapeText(source.flow)}"><button type="button" class="ms-pick" data-ms-pick="${escapeText(source.flow)}" title="${escapeText(`Show ${source.label} in the flux capacitor`)}">
+    return `<div class="ms-row" data-ms-flow="${escapeText(source.flow)}"><button type="button" class="ms-pick" data-ms-pick="${escapeText(source.flow)}" title="${escapeText(`Show ${source.label} in the flux capacitor${source.pan == null ? '' : ` · pan ${source.pan > 0 ? 'R' : source.pan < 0 ? 'L' : 'C'}${Math.round(Math.abs(source.pan) * 100)}`}${source.delaySamples == null ? '' : ` · ${source.delaySamples} samples late`}${source.sdp ? `\n\n${source.sdp}` : ''}`)}">
         <span class="ms-name">${escapeText(source.label)}</span><span class="ms-meter"><i style="width:${fill.toFixed(0)}%"></i></span><span class="ms-level">${source.levelDecibels.toFixed(1)} dB</span></button>
       <button type="button" class="ms-jump" data-ms-jump="${escapeText(source.view)}" title="${escapeText(`Jump to ${source.owner}, the source`)}">${escapeText(source.owner)} ↗</button></div>`;
   }).join('');

@@ -41,6 +41,7 @@ import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
 import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
 import { mixSourcesHtml, readMixSources, type MixSourceMap } from './mix-sources';
+import { tapBase } from '../core/tap-base';
 import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
@@ -333,7 +334,7 @@ export class DataStreamView {
   private mountMixSources(host: HTMLElement): void {
     const section = document.createElement('div');
     section.className = 'ms-section';
-    section.innerHTML = '<div class="ms-head"><span>MIX SOURCES</span><button type="button" class="ms-tab ms-on" data-ms-master="A">M1 · A</button><button type="button" class="ms-tab" data-ms-master="B">M2 · B</button></div><div class="ms-list"></div>';
+    section.innerHTML = '<div class="ms-head"><span>MIX SOURCES</span><button type="button" class="ms-tab ms-on" data-ms-master="A">M1 · A</button><button type="button" class="ms-tab" data-ms-master="B">M2 · B</button><button type="button" class="ms-tab" data-ms-follow title="SPROCKETS records the masters and everything that sums into them (a sidecar per file lists their SDP, place and time, and the ANC data)">TO SPROCKETS</button></div><div class="ms-list"></div>';
     host.querySelector('.wbs-mod-does')!.before(section);
     let master: 'A' | 'B' = 'A', sources: MixSourceMap = { A: [], B: [] };
     const list = section.querySelector<HTMLElement>('.ms-list')!;
@@ -342,6 +343,7 @@ export class DataStreamView {
       const clicked = clickEvent.target as HTMLElement;
       const tab = clicked.closest<HTMLElement>('[data-ms-master]');
       if (tab) { master = tab.dataset.msMaster as 'A' | 'B'; section.querySelectorAll('.ms-tab').forEach((other) => other.classList.toggle('ms-on', other === tab)); draw(); return; }
+      if (clicked.closest('[data-ms-follow]')) { void fetch(`${tapBase()}/api/sprockets`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ follow_mix: true }) }).catch(() => undefined); return; }
       const pick = clicked.closest<HTMLElement>('[data-ms-pick]');
       if (pick) { this.setFlow(pick.dataset.msPick!); return; }
       const jump = clicked.closest<HTMLElement>('[data-ms-jump]');
