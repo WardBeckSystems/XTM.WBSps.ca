@@ -8,21 +8,23 @@ body.theme-realistic {
   --rl-chassis: #161719; --rl-panel: #1d1f22; --rl-channel: #191b1e; --rl-recess: #0f1012; --rl-hairline: #cfd3d8; --rl-dim: #34383e; --rl-ink: #eceff2; --rl-ink-2: #b7bdc4; --rl-ink-3: #7c838c; --rl-cream: #f4ebd0; --rl-amber: #f59e0b; --rl-glow: #d97706; --rl-red: #d93829; --rl-red-glow: rgba(217, 56, 41, 0.45); --rl-radius-rack: 6px; --rl-radius-control: 2px; --rl-font: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   /* END GUIDE TOKENS */
   background: radial-gradient(circle at 50% 25%, #2b2e35 0%, #15171b 48%, #0a0b0d 100%) fixed !important; color: var(--rl-ink);
-  font-family: var(--rl-font); letter-spacing: 0.04em; }
+  }
+/* the look's own lettering is on the titles only: other lettering changes how wide a control is, and a look never moves one (#150, #178) */
+body.theme-realistic :is(h1, h2, h3, h4, .wbs-mod-top, .wbs-mod-does) { font-family: var(--rl-font); }
 body.theme-realistic :is(.meter-unit, .routing-unit, .wbs-bay, .drawer-card, footer, .footer-bar) {
   background: linear-gradient(180deg, var(--rl-panel), var(--rl-chassis)) !important; border-color: var(--rl-dim) !important; outline: 1px solid var(--rl-dim) !important; outline-offset: -1px !important; border-radius: var(--rl-radius-rack) !important; color: var(--rl-ink) !important; }
 body.theme-realistic :is(.wbs-mod, .ir-mod) { background: linear-gradient(180deg, #1d1f23, #121316) !important; border-color: #111214 !important; outline: 1px solid #090a0c !important; outline-offset: -1px !important;
   border-radius: var(--rl-radius-control) !important; color: var(--rl-ink) !important; box-shadow: inset 4px 0 0 #111214, inset -4px 0 0 #111214, inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 14px rgba(0, 0, 0, 0.55) !important; }
 body.theme-realistic .wbs-mod-grp { background: var(--rl-channel) !important; border-color: var(--rl-dim) !important; outline: 1px solid var(--rl-dim) !important; outline-offset: -1px !important; border-radius: var(--rl-radius-control) !important; box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.5) !important; }
 /* the silkscreen: off-white, narrow, upper case, a hairline under a heading */
-body.theme-realistic :is(h1, h2, h3, h4, label, span, b, small, legend, .wbs-mod-top, .wbs-mod-does):not(.footer-view-menu *) { color: var(--rl-ink); text-transform: uppercase; letter-spacing: 0.1em; text-shadow: none !important; }
+body.theme-realistic :is(h1, h2, h3, h4, label, span, b, small, legend, .wbs-mod-top, .wbs-mod-does) { color: var(--rl-ink); text-shadow: none !important; }
+body.theme-realistic :is(h1, h2, h3, h4, .wbs-mod-top, .wbs-mod-does) { text-transform: uppercase; letter-spacing: 0.1em; }
 body.theme-realistic :is(h1, h2, h3) { box-shadow: 0 1.5px 0 var(--rl-hairline); }
 body.theme-realistic .wbs-mod-top { border-bottom: 1px solid var(--rl-hairline) !important; font-weight: 800; font-style: italic; background: transparent !important; }
 body.theme-realistic .wbs-mod-does { color: var(--rl-ink-2); }
 body.theme-realistic .wbs-screw { background: radial-gradient(circle at 35% 30%, #5a5d63, #121316) !important; border-radius: 50%; }
 /* the keys: moulded black with a cream legend; lit, they are amber */
-body.theme-realistic :is(.wbs-key, .ctrl-btn, .ctrl-select, .udt-key) { background: linear-gradient(180deg, #2c3037, #1b1e23) !important; color: #e6eaef !important; border-color: rgba(255, 255, 255, 0.16) !important; border-radius: 6px !important;
-  font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+body.theme-realistic :is(.wbs-key, .ctrl-btn, .ctrl-select, .udt-key) { background: linear-gradient(180deg, #2c3037, #1b1e23) !important; color: #e6eaef !important; border-color: rgba(255, 255, 255, 0.16) !important; border-radius: 6px !important; }
 body.theme-realistic :is(.wbs-key, .ctrl-btn):hover { border-color: rgba(255, 255, 255, 0.35) !important; background: linear-gradient(180deg, #373c45, #22262c) !important; }
 body.theme-realistic :is(.wbs-key, .ctrl-btn, .udt-key).active, body.theme-realistic .wbs-key[aria-pressed="true"] { background: linear-gradient(180deg, #f59e0b, #b45309) !important; color: #120d05 !important; border-color: #fde68a !important; box-shadow: 0 0 12px rgba(245, 158, 11, 0.35) !important; }
 /* readouts: a recessed amber window */
@@ -33,10 +35,6 @@ body.theme-realistic :is(.footer-view-led, .led-red, .ir-led.lit) { background: 
 body.theme-realistic :is(.vu-meter, .ir-vu) { background: radial-gradient(circle at 50% 85%, #ffd27d 0%, var(--rl-amber) 58%, var(--rl-glow) 100%) !important; border-color: #0d0e10 !important; outline: 3px solid #0d0e10 !important; outline-offset: -3px !important; border-radius: 2px !important; box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.45) !important; }
 body.theme-realistic input[type="range"] { accent-color: var(--rl-amber); }
 
-/* the footer keys and the skip link keep the lettering of the other looks: a look changes colours, never where a key is (#150, #178) */
-body.theme-realistic :is(.footer-view-menu, .footer-view-menu *, .skip-link) { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important; }
-body.theme-realistic :is(.footer-view-menu, .skip-link) { letter-spacing: normal; }
-body.theme-realistic .timeline-now-time-btn { letter-spacing: normal !important; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important; }
 
 /* GUIDE RULES (written by tools/build-realistic-tokens.mjs from styleguide-realistic.html: do not edit) */
 body.theme-realistic .rl-guide .brand-wordmark { font-size: 1.5rem; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0.12em; border-bottom: 2px solid var(--rl-ink); padding-right: 10px; }
