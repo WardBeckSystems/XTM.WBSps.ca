@@ -7,7 +7,7 @@
 import { patchRack } from '../modules/rack-patch';
 import { tapBase } from '../core/tap-base';
 import { ShownTimer } from '../modules/visible-loop';
-import { PARTS, freeNumber, moved, pageRoutes, restorePageRoutes, type Crosspoints, type CueLine, type SnapshotStatus } from './snapshots-client';
+import { PARTS, bucketsOf, freeNumber, moved, pageRoutes, restorePageRoutes, withBuckets, type Crosspoints, type CueLine, type SnapshotStatus } from './snapshots-client';
 import '../../css/components/snapshots.css';
 
 /** The time between two questions to the Tap, in milliseconds. */
@@ -74,7 +74,11 @@ export class SnapshotsView {
     // the first answer only notes where the Tap is: an old recall is not done again when the rack opens
     if (this.sequence !== null && recall && sequence !== this.sequence) {
       const router = this.routes.router();
-      if (router) restorePageRoutes(router, recall.page, this.routes.skip);
+      if (router && recall.parts.includes('routes')) restorePageRoutes(router, recall.page, this.routes.skip);
+      if (recall.parts.includes('monitor')) {
+        const wanted = withBuckets(location.hash, recall.page?.layout);
+        if (wanted !== location.hash) location.hash = wanted;
+      }
       const trouble = recall.failures.length ? `, ${recall.failures.length} refused: ${recall.failures[0]}` : recall.missing ? `, ${recall.missing} settings not in this Tap` : '';
       this.said = `snapshot ${recall.number} recalled: ${recall.changed} changes${trouble}`;
     } else if (this.sequence === null) this.said = 'ready';
@@ -91,10 +95,10 @@ export class SnapshotsView {
     return again;
   }
 
-  /** Stores the console under `number`, with the page's own routes. */
+  /** Stores the console under `number`, with the page's own routes and buckets. */
   private store(number: number, name: string): void {
     const router = this.routes.router();
-    void this.ask({ action: 'store', number, name, page: router ? pageRoutes(router, this.routes.skip) : null });
+    void this.ask({ action: 'store', number, name, page: { ...(router ? pageRoutes(router, this.routes.skip) : { outputs: [] }), layout: bucketsOf(location.hash) } });
   }
 
   /** A key of the rack. */

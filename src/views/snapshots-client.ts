@@ -1,7 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * What the SNAPSHOTS rack knows without the page: the shape of GET /api/snapshot (Audio Tap apps/snapshot) and the
- * part of a snapshot that the page keeps, its own monitor and meter routes (XTM #253).
+ * part of a snapshot that the page keeps: its own monitor and meter routes, and which views and tabs stand in the
+ * monitor buckets (XTM #253).
  *
  * Why: the routes of the METERS, SPEAKERS and CUE columns live in the browser (WebRouter), not in the Tap, so the
  * page sends them with a store and sets them again after a recall. A separate file, so that a test can run it.
@@ -15,7 +16,7 @@ export interface SnapshotLine { number: number; name: string; saved_at: number; 
 /** One step of the cue list. */
 export interface CueLine { snapshot: number; fade_seconds: number; name?: string }
 /** What the last recall did; `page` is what this page kept in the snapshot. */
-export interface Recall { sequence: number; number: number; parts: string[]; changed: number; missing: number; failures: string[]; page: PageRoutes | null }
+export interface Recall { sequence: number; number: number; parts: string[]; changed: number; missing: number; failures: string[]; page: PageState | null }
 /** The answer of GET and POST /api/snapshot. */
 export interface SnapshotStatus {
   snapshots: SnapshotLine[];
@@ -27,6 +28,21 @@ export interface SnapshotStatus {
 
 /** The page's own routes: for each output column of the router view, the input row on it, or -1. */
 export interface PageRoutes { outputs: number[] }
+
+/** What a page keeps in a snapshot: its routes, and the view part of its address (the buckets and their tabs). */
+export interface PageState extends PageRoutes { layout?: string }
+
+/** Gives the part of an address that names the views of the buckets: what stands before the look ("#faders+b=coms/mxl" → "faders+b=coms"). */
+export function bucketsOf(hash: string): string {
+  return hash.replace(/^#/, '').split('/')[0]!;
+}
+
+/** Gives the address with the buckets of `layout` and the look of `hash`; `hash` itself when nothing changes. */
+export function withBuckets(hash: string, layout: string | undefined): string {
+  if (!layout || layout === bucketsOf(hash)) return hash;
+  const slash = hash.indexOf('/');
+  return `#${layout}${slash < 0 ? '' : hash.slice(slash)}`;
+}
 
 /** The part of the router view that this file needs. */
 export interface Crosspoints { matrix: boolean[][]; toggleCrosspoint(row: number, column: number): void }
