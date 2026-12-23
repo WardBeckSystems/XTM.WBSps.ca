@@ -1420,8 +1420,11 @@ export function initialiseLowerUnitSwitcher(): void {
     // Ward-Beck.ca: "science should carriage return this")
     const logos = bar.querySelector<HTMLElement>('.drawer-toggle-right');
     const under = () => {
-      // the first logo's own edge, not its box's (a squeezed box let them spill out to its left)
-      const edge = Math.min(logos?.getBoundingClientRect().left ?? Infinity, ...[...(logos?.children ?? [])].map((child) => child.getBoundingClientRect().left));
+      // the first logo's own edge, not its box's (a squeezed box let them spill out to its left). Not on the turning loop
+      // (logo-loop.ts): its logos move all the time, so the fit came out different from one moment to the next, and the
+      // keys went tight or into the drop-up by chance (XTM#254, #178); the box of the loop is what the keys keep clear of
+      const turning = logos?.classList.contains('logo-loop');
+      const edge = Math.min(logos?.getBoundingClientRect().left ?? Infinity, ...[...(turning ? [] : logos?.children ?? [])].map((child) => child.getBoundingClientRect().left));
       return groups.some((group) => group.offsetParent && group.getBoundingClientRect().right > edge - 4);
     };
     const over = () => bar.scrollWidth > bar.clientWidth + 1 || menu.scrollWidth > menu.clientWidth + 1 || under();
