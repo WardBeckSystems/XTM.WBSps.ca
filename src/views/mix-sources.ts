@@ -60,14 +60,15 @@ export async function readMixSources(): Promise<MixSourceMap> {
     }
   } catch { /* no Tap: no sources */ }
   try {
-    const radio = await (await fetch(`${TAP}/api/radiomix`, { cache: 'no-store' })).json() as RadiomixAnswer;
-    const flow = radio.input === 'b' ? radio.flow_b : radio.flow_a;
-    if (flow) {
-      const source: MixSource = { flow, label: `RADIO MIXER INPUT ${(radio.input ?? 'a').toUpperCase()}`, view: 'radiomix', owner: 'M450', levelDecibels: radio.level_db ?? 0, peakDecibels: -120 };
+    const answer = await (await fetch(`${TAP}/api/radiomix`, { cache: 'no-store' })).json() as { radios?: RadiomixAnswer[] };
+    for (const [radioIndex, radio] of (answer.radios ?? []).entries()) {
+      const flow = radio.input === 'b' ? radio.flow_b : radio.flow_a;
+      if (!flow) continue;
+      const source: MixSource = { flow, label: `RADIO MIXER ${radioIndex + 1} INPUT ${(radio.input ?? 'a').toUpperCase()}`, view: 'radiomix', owner: `M450 · ${radioIndex + 1}`, levelDecibels: radio.level_db ?? 0, peakDecibels: -120 };
       if (radio.m1) sources.A.push(source);
       if (radio.m2) sources.B.push(source);
     }
-  } catch { /* no radio mixer */ }
+  } catch { /* no radio mixers */ }
   return sources;
 }
 
