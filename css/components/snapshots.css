@@ -1,0 +1,23 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* the SNAPSHOTS rack (snapshots-view.ts): three wide modules, theme tokens only */
+.snap-bay > .snap-mod { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.snap-lines { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0; padding: 0 6px; list-style: none; }
+.snap-line { display: flex; align-items: center; gap: 4px; padding: 3px 0; }
+.snap-line > .wbs-key { flex: none; min-width: 2.6em; padding: 0 6px; }
+.snap-number { flex: none; width: 2.2em; text-align: right; font: 800 0.8rem ui-monospace, monospace; color: var(--wbs-legend, #ea580c); }
+.snap-title { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 0.75rem ui-monospace, monospace; }
+.snap-current { outline: 2px solid var(--wbs-legend, #ea580c); outline-offset: -1px; }
+.snap-bay .snap-mod input { box-sizing: border-box; min-width: 0; font: 700 0.75rem ui-monospace, monospace; color: #e6eaee; background: #101214; border: 1px solid #64748b; border-radius: 2px; padding: 2px 4px; }
+.snap-line > input.snap-name { flex: 1 1 0; }
+.snap-mod input.snap-seconds { flex: none; width: 5em; }
+.snap-store { display: flex; gap: 6px; padding: 0 6px; }
+.snap-store > input { flex: 1 1 0; }
+.snap-store > .wbs-key { flex: none; padding: 0 8px; }
+.snap-parts .wbs-keys { --wbs-keys: 2; padding: 0 6px; }
+.snap-field { display: flex; flex-direction: column; gap: 3px; padding: 0 6px; font: 800 0.65rem ui-monospace, monospace; color: var(--wbs-legend, #ea580c); }
+.snap-field > input.snap-seconds { width: 100%; }
+.snap-transport { display: flex; gap: 8px; padding: 0 6px; }
+.snap-transport > .wbs-key { height: 44px; font-size: 1rem; }
+.snap-transport > .wbs-key:first-child { flex: 1 1 0; }
+.snap-transport > .wbs-key:last-child { flex: 2 1 0; }
+.snap-empty { padding: 6px 0; font: 700 0.72rem ui-monospace, monospace; opacity: 0.75; }

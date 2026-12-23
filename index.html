@@ -631,6 +631,7 @@
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <!-- CH PATH (src/views/channel-path-view.ts): one channel's whole signal path from the SDPs, opened from the M526 glass -->
       <div class="meter-unit routing-unit" id="channelPathStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="snapshotsStage" style="display: none;"></div>
       <!-- A566 (A566.WBSps.ca): the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 -->
       <div class="meter-unit routing-unit" id="summingStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="consoleEqStage" style="display: none;"></div>
@@ -924,6 +925,10 @@
           <button type="button" class="footer-view-btn" id="btnViewChannelPath" data-view="channelpath" role="menuitemradio" aria-checked="false" title="CH PATH: one channel's whole signal path, its real modules in signal order, read hop by hop from the Tap's SDPs; a channel number on the M526 CHANNEL STATUS glass opens it, BACK or Escape goes back">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">CH PATH</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSnapshots" data-view="snapshots" role="menuitemradio" aria-checked="false" title="SNAPSHOTS: store the console under a number and a name, recall it in one press, keep parts safe, and step a cue list with GO and BACK">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SNAPSHOTS</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewSumming" data-view="summing" role="menuitemradio" aria-checked="false" title="SUMMING: eight M473 sub-groups, each a bus of any width (the placement's mix, a SUB, a PRE-MIX bus), its level and ON onto MASTER 1 / 2 and the four AUX sends">
             <span class="footer-view-led"></span>

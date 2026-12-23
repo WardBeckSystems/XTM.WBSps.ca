@@ -407,6 +407,10 @@ export async function initApp(): Promise<void> {
   // SIGNAL MAP (MOIP, XTM #107): the map of /api/graph
   mountLazy(document.getElementById('signalmapStage'), () => import('./views/graph-view'), (m, el) => new m.GraphView(el).build());
   // `CH PATH` (CONSOLE): one channel's whole signal path from the Tap's session descriptions, opened from the M526 glass
+  // SNAPSHOTS: the Tap keeps them; the page adds its own monitor and meter routes (the router's outputs are the Tap's)
+  mountLazy(document.getElementById('snapshotsStage'), () => Promise.all([import('./views/snapshots-view'), import('../WebRouter/src/kit')]), ([snapshotModule, kit], stage) => new snapshotModule.SnapshotsView(stage, {
+    router: () => (window as any).xtmWebRouter, skip: kit.isRouterColumn,
+  }).build());
   mountLazy(document.getElementById('channelPathStage'), () => import('./views/channel-path-view'), (pathModule, stage) => new pathModule.ChannelPathView(stage).build());
   // WEB RTC (MOIP, XTM #91): from the WebRTC.WBSps.ca clone when this build has it (the switcher drops its key if not)
   const webrtc = Object.values(import.meta.glob<{ WebRtcView: new (el: HTMLElement) => { build(): unknown } }>('../WebRTC.WBSps.ca/web/index.ts'))[0];
