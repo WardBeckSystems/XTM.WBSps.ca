@@ -152,6 +152,8 @@ export class SchematicView {
   private cache = new Map<number, { width: number; height: number; svg: string }>();
   private others!: SVGGElement;
   private othersAt = 0;
+  /** The markup of the other sheets as drawn now. */
+  private othersMarkup = '';
   /** Fit the sheet after it is drawn (turned to from the strip or the desk). */
   private look = false;
 
@@ -232,7 +234,9 @@ export class SchematicView {
     foot();
     shownEvery(this.host, 1000, foot);
     // Only while it shows. When hidden, it measured the footer on each resize of a view switch (XTM#66). shownEvery runs foot on show.
-    window.addEventListener('resize', () => { if (isShown(this.host)) { foot(); this.fit(); } else this.fitted = false; });
+    // A ResizeObserver runs after the layout, so fit() reads the sizes without forcing one. The window's resize event ran
+    // before the layout, and each view switch sends it: fit() then cost a layout of the full page.
+    new ResizeObserver(() => { if (this.host.clientWidth) { foot(); this.fit(); } else this.fitted = false; }).observe(this.host);
     return this;
   }
 
@@ -343,13 +347,16 @@ export class SchematicView {
   /** Draws the desk around the sheet on the paper (only when zoomed out). */
   private drawOthers(): void {
     if (this.view.zoom >= OVERVIEW) { if (this.others.firstChild) this.others.innerHTML = ''; return; }
-    this.others.innerHTML = SHEETS.map((sheetEntry, sheetIndex) => {
+    const markup = SHEETS.map((sheetEntry, sheetIndex) => {
       if (sheetIndex === this.sheetIndex) return '';
       const [left, top] = slot(sheetIndex), cached = this.cache.get(sheetIndex);
       return `<g class="sc-other" data-goto="${sheetIndex}" transform="translate(${left} ${top})">`
         + (cached ? cached.svg : `<rect class="sc-paper" width="2560" height="1400"/>` + svgText(1280, 700, `${sheetIndex + 1}  ${escapeText(sheetEntry.name)}`, 'sc-head', 'middle'))
         + `</g>`;
     }).join('');
+    // The same sheets as drawn now: do not parse them again (each poll rebuilt all of them).
+    if (markup === this.othersMarkup && this.others.firstChild) return;
+    this.others.innerHTML = this.othersMarkup = markup;
   }
 
   /** Gets the data of the signal flow sheet from the TAP. */
