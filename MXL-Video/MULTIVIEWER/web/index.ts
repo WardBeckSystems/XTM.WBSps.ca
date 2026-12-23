@@ -1,19 +1,19 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The MULTIVIEWER bucket (MXL VIDEO, XTM.WBSps.ca#197): lay out the monitor wall; the picture stays in the multiviewer
- * (mxl-multiviewer, Apache-2.0, its own container). Control only. The Tap (apps/x-mv) talks to its HTTP API and sends
+ * The MULTIVIEWER bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#197): lay out the monitor wall; the picture stays in the multiviewer
+ * (mxl-multiviewer, Apache-2.0, its own container). Control only. The Tap (apps/x-mv) talks to its HTTP (HyperText Transfer Protocol) API (Application Programming Interface) and sends
  * the IS-05 routes to its inputs; this face sends keys.
  *
- *   X745 MV LAYOUT (2 wide)   the MULTIVIEWER (its address: a click types it), HEAD 1-4, the LAYOUT ring (the book's
+ *   X745 `MV` LAYOUT (2 wide)   the MULTIVIEWER (its address: a click types it), HEAD 1-4, the LAYOUT ring (the book's
  *                             layouts and presets), MEMORY 1-8 (lit: stored; a push recalls) and STORE (armed, then a
  *                             memory key)
- *   X746 MV TILES (2 wide)    the TILE ring 1 … 32, its UMD (yellow: a click types it; empty: back to the IS-04 label),
- *                             SIGNAL and the TSL lamps (LH, RH), NOW (what it shows), SOURCE (a click opens the POOL
+ *   X746 `MV` TILES (2 wide)    the TILE ring 1 … 32, its UMD (yellow: a click types it; empty: back to the IS-04 label),
+ *                             SIGNAL and the TSL (Television Systems Limited tally protocol) lamps (`LH`, RH), NOW (what it shows), SOURCE (a click opens the POOL
  *                             MANAGER: video flows only) and eight source keys a page, AUDIO BARS
- *   X747 MV TALLY IN          TSL ON, the PORT ring (UDP; TCP is the next port), a restart alarm when the multiviewer
+ *   X747 `MV` TALLY IN          TSL ON, the PORT ring (UDP (User Datagram Protocol); TCP (Transmission Control Protocol) is the next port), a restart alarm when the multiviewer
  *                             must restart for them
  *
- * Control elements after SPOG's multi-viewer (LikeDotAudio/APK.softapp.SPOG: layout presets, tiles, UMD, audio bars) and
+ * Control elements after SPOG (Like.audio SPOG)'s multi-viewer (LikeDotAudio/APK.softapp.SPOG: layout presets, tiles, UMD (Under-Monitor Display), audio bars) and
  * its signaling editor (TSL); none of its drawing.
  */
 import './mv.css';
@@ -24,45 +24,45 @@ import { openDotMenu, type DotChoice } from '../../../src/views/xtm/lib/dot-sele
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
 import { esc } from '../../../src/modules/wbs-module';
-import { mv, type MvState, type MvTile } from './mv';
+import { multiviewer, type MultiviewerState, type MultiviewerTile } from './mv';
 
 /** The bucket: its id (the address, #mv), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'mv', title: 'MULTIVIEWER', order: 50 };
 
 /** The source keys on a page. */
 const PAGE = 8;
-/** The poll periods while shown (ms): the multiviewer, the flows. */
-const POLL_MS = 1000, FLOWS_MS = 5000;
+/** The poll periods while shown (milliseconds): the multiviewer, the flows. */
+const POLL_MILLISECONDS = 1000, FLOWS_MILLISECONDS = 5000;
 /** The TSL ports offered on the ring (UDP; TCP the next one). 8910 is the multiviewer's default. */
 const PORTS = [8910, 8900, 8920, 8930, 9000, 9800, 9910, 40001];
 
 /** The top of a module: brand (the theme's), screw, model number. */
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
-const key = (label: string, attrs: string, title: string, cls = '') =>
-  `<button type="button" class="wbs-key${cls ? ` ${cls}` : ''}" aria-pressed="false" ${attrs} title="${esc(title)}">${esc(label)}</button>`;
+const key = (label: string, attributes: string, title: string, className = '') =>
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
 /** A lamp (an IS-07 tally: its class ends in lamp, lit with `lit`). */
-const lamp = (label: string, attr: string) => `<span class="ir-lamp ir-lamp-green mv-lamp" ${attr}><i></i>${esc(label)}</span>`;
+const lamp = (label: string, attribute: string) => `<span class="ir-lamp ir-lamp-green mv-lamp" ${attribute}><i></i>${esc(label)}</span>`;
 /** Sets a key lit or not (aria-pressed with it), writing only on a change. Why: the tallies read them. */
-function lit(el: Element | null, on: boolean): void {
-  if (!el) return;
-  if (el.classList.contains('active') !== on) el.classList.toggle('active', on);
-  const a = String(on);
-  if (el.getAttribute('aria-pressed') !== a) el.setAttribute('aria-pressed', a);
+function lit(element: Element | null, on: boolean): void {
+  if (!element) return;
+  if (element.classList.contains('active') !== on) element.classList.toggle('active', on);
+  const text = String(on);
+  if (element.getAttribute('aria-pressed') !== text) element.setAttribute('aria-pressed', text);
 }
 /** Lights a lamp in a TSL colour: 0 off, 1 red, 2 green, 3 amber. */
-function tslLamp(el: Element | null, v: number | null | undefined): void {
-  if (!el) return;
-  const c = v === 1 ? 'red' : v === 2 ? 'green' : v === 3 ? 'amber' : '';
-  for (const k of ['red', 'green', 'amber']) el.classList.toggle(`ir-lamp-${k}`, c ? c === k : k === 'green');
-  el.classList.toggle('lit', !!c);
+function tslLamp(element: Element | null, value: number | null | undefined): void {
+  if (!element) return;
+  const colour = value === 1 ? 'red' : value === 2 ? 'green' : value === 3 ? 'amber' : '';
+  for (const colourName of ['red', 'green', 'amber']) element.classList.toggle(`ir-lamp-${colourName}`, colour ? colour === colourName : colourName === 'green');
+  element.classList.toggle('lit', !!colour);
 }
 
-/** The HTML of the bucket. Why: drawn once; `paint` fills it from each answer. */
+/** The HTML (HyperText Markup Language) of the bucket. Why: drawn once; `paint` fills it from each answer. */
 function html(): string {
-  const heads = [1, 2, 3, 4].map((h) => key(String(h), `data-mv-head="${h}"`, `HEAD ${h}: the output the LAYOUT keys drive`)).join('');
-  const mems = Array.from({ length: 8 }, (_, i) => key(String(i + 1), `data-mv-mem="${i + 1}"`, `MEMORY ${i + 1}`)).join('');
-  const x745 = `<section class="wbs-mod mv-mod mv-layout" data-rack-units="2" style="--rack-units:2" aria-label="X745 MV LAYOUT">
+  const heads = [1, 2, 3, 4].map((head) => key(String(head), `data-mv-head="${head}"`, `HEAD ${head}: the output the LAYOUT keys drive`)).join('');
+  const mems = Array.from({ length: 8 }, (_, index) => key(String(index + 1), `data-mv-mem="${index + 1}"`, `MEMORY ${index + 1}`)).join('');
+  const panelX745 = `<section class="wbs-mod mv-mod mv-layout" data-rack-units="2" style="--rack-units:2" aria-label="X745 MV LAYOUT">
     ${top('X745')}
     <div class="wbs-mod-grp" data-title="MULTIVIEWER"><span class="dm-name mv-url" data-mv-url role="button" tabindex="0" title="The multiviewer's address: click to type it"></span></div>
     <div class="wbs-mod-grp" data-title="HEAD"><div class="wbs-keys" style="--wbs-keys:4">${heads}</div></div>
@@ -71,20 +71,20 @@ function html(): string {
     <div class="wbs-keys" style="--wbs-keys:1">${key('STORE', 'data-mv-store', 'STORE, then a MEMORY key: keep this head\'s layout there')}</div>
     <div class="wbs-mod-does">MV LAYOUT</div>
   </section>`;
-  const srcKeys = Array.from({ length: PAGE }, (_, i) => `<button type="button" class="wbs-key mv-src" data-mv-src-i="${i}" aria-pressed="false"></button>`).join('');
-  const x746 = `<section class="wbs-mod mv-mod mv-tiles" data-rack-units="2" style="--rack-units:2" aria-label="X746 MV TILES">
+  const sourceKeys = Array.from({ length: PAGE }, (_, index) => `<button type="button" class="wbs-key mv-src" data-mv-src-i="${index}" aria-pressed="false"></button>`).join('');
+  const panelX746 = `<section class="wbs-mod mv-mod mv-tiles" data-rack-units="2" style="--rack-units:2" aria-label="X746 MV TILES">
     ${top('X746')}
     ${stepHtml('TILE', 'tile', 'TILE')}
     <div class="wbs-mod-grp" data-title="UMD"><span class="dm-name mv-umd" data-mv-umd role="button" tabindex="0" title="The tile's caption: click to type it (empty: the source's IS-04 name)"></span></div>
     <div class="mv-lamps">${lamp('SIGNAL', 'data-mv-signal')}${lamp('TALLY L', 'data-mv-lh')}${lamp('TALLY R', 'data-mv-rh')}</div>
     <div class="wbs-mod-grp" data-title="NOW"><span class="dm-name mv-now" data-mv-now></span></div>
     <div class="wbs-mod-grp" data-title="SOURCE"><span class="dm-name mv-source" data-mv-source role="button" tabindex="0" aria-haspopup="listbox" title="The tile's source: click for the POOL MANAGER (video flows)"></span></div>
-    <div class="wbs-mod-grp" data-title="SOURCES"><div class="wbs-keys mv-srcs" style="--wbs-keys:4">${srcKeys}</div>
+    <div class="wbs-mod-grp" data-title="SOURCES"><div class="wbs-keys mv-srcs" style="--wbs-keys:4">${sourceKeys}</div>
       <div class="wbs-keys" style="--wbs-keys:2">${key('BACK', 'data-mv-page="-1"', 'the sources before')}${key('NEXT', 'data-mv-page="1"', 'the next sources')}</div></div>
     <div class="wbs-keys mv-foot" style="--wbs-keys:1">${key('AUDIO BARS', 'data-mv-bars', 'AUDIO BARS on the tile')}</div>
     <div class="wbs-mod-does">MV TILES</div>
   </section>`;
-  const x747 = `<section class="wbs-mod mv-mod mv-tally" aria-label="X747 MV TALLY IN">
+  const panelX747 = `<section class="wbs-mod mv-mod mv-tally" aria-label="X747 MV TALLY IN">
     ${top('X747')}
     <div class="wbs-keys" style="--wbs-keys:1">${key('TSL ON', 'data-mv-tsl', 'TSL ON: the multiviewer listens for TSL 5.0 from the TALLY bucket', 'mv-big')}</div>
     ${stepHtml('PORT', 'port', 'TSL UDP PORT', true)}
@@ -92,7 +92,7 @@ function html(): string {
     <div class="wbs-mod-grp" data-title="STATE"><span class="dm-name mv-restart" data-mv-restart></span></div>
     <div class="wbs-mod-does">MV TALLY IN</div>
   </section>`;
-  return `<div class="wbs-bay mv-bay" data-rack-group="MULTIVIEWER">${x745}${x746}${x747}</div>`;
+  return `<div class="wbs-bay mv-bay" data-rack-group="MULTIVIEWER">${panelX745}${panelX746}${panelX747}</div>`;
 }
 
 /** The face. */
@@ -106,168 +106,168 @@ class Multiviewer {
   mount(): void {
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.mv-bay')!;
-    this.root.addEventListener('click', (e) => this.click(e));
-    this.root.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !(e.target as Element).closest('button')) this.click(e); });
-    mv.onChange = () => this.paint();
-    new ShownTimer(POLL_MS, () => mv.poll()).watch(this.root);
-    new ShownTimer(FLOWS_MS, () => mv.pollFlows()).watch(this.q('.mv-tiles')!);
-    registerApiHover((el) => this.apiOf(el));
+    this.root.addEventListener('click', (domEvent) => this.click(domEvent));
+    this.root.addEventListener('keydown', (domEvent) => { if ((domEvent as KeyboardEvent).key === 'Enter' && !(domEvent.target as Element).closest('button')) this.click(domEvent); });
+    multiviewer.onChange = () => this.paint();
+    new ShownTimer(POLL_MILLISECONDS, () => multiviewer.poll()).watch(this.root);
+    new ShownTimer(FLOWS_MILLISECONDS, () => multiviewer.pollFlows()).watch(this.query('.mv-tiles')!);
+    registerApiHover((element) => this.apiOf(element));
     this.paint();
   }
 
-  private q<T extends Element = HTMLElement>(s: string): T | null { return this.root.querySelector<T>(s); }
-  private qa<T extends Element = HTMLElement>(s: string): T[] { return [...this.root.querySelectorAll<T>(s)]; }
+  private query<ElementType extends Element = HTMLElement>(selector: string): ElementType | null { return this.root.querySelector<ElementType>(selector); }
+  private qa<ElementType extends Element = HTMLElement>(selector: string): ElementType[] { return [...this.root.querySelectorAll<ElementType>(selector)]; }
 
   /** The rings' states. */
-  private layoutOpts(s: MvState): StepOpt[] { return s.layouts.map((l) => [l, l, `layout ${l}`, [fitDots(l, 8), /^WBS-\d$/.test(l) ? 'MEMORY' : 'LAYOUT']] as const); }
-  private tileOpts(s: MvState): StepOpt[] { return s.tiles.map((t) => [String(t.input), `TILE ${t.input} · ${t.umd || '-'}`, t.video?.state ?? '', [`TILE ${t.input}`, fitDots(t.umd || '-', 8)]] as const); }
-  private portOpts(s: MvState): StepOpt[] {
-    const p = s.tsl.udp_port;
-    const list = p && !PORTS.includes(p) ? [p, ...PORTS] : PORTS;
-    return list.map((n) => [String(n), `UDP ${n}`, `TCP ${n + 1}`, [String(n)]] as const);
+  private layoutOptions(state: MultiviewerState): StepOpt[] { return state.layouts.map((layout) => [layout, layout, `layout ${layout}`, [fitDots(layout, 8), /^WBS-\d$/.test(layout) ? 'MEMORY' : 'LAYOUT']] as const); }
+  private tileOptions(selector: MultiviewerState): StepOpt[] { return selector.tiles.map((tile) => [String(tile.input), `TILE ${tile.input} · ${tile.umd || '-'}`, tile.video?.state ?? '', [`TILE ${tile.input}`, fitDots(tile.umd || '-', 8)]] as const); }
+  private portOptions(selector: MultiviewerState): StepOpt[] {
+    const port = selector.tsl.udp_port;
+    const list = port && !PORTS.includes(port) ? [port, ...PORTS] : PORTS;
+    return list.map((number) => [String(number), `UDP ${number}`, `TCP ${number + 1}`, [String(number)]] as const);
   }
   /** The tile picked. */
-  private tile(s: MvState): MvTile | undefined { return s.tiles.find((t) => t.input === s.tile); }
+  private tile(selector: MultiviewerState): MultiviewerTile | undefined { return selector.tiles.find((tile) => tile.input === selector.tile); }
 
   /** Handles a click or Enter on a key or a screen. */
-  private click(e: Event): void {
-    const s = mv.s;
-    const t = e.target as HTMLElement;
-    if (s && stepScreenClick(e, (g) => {
-      const id = g.dataset.step;
-      return id === 'layout' ? this.layoutOpts(s) : id === 'tile' ? this.tileOpts(s) : id === 'port' ? this.portOpts(s) : undefined;
-    }, (g, v) => ({ [`mv-${g.dataset.step}`]: v }))) return;
-    const step = t.closest<HTMLElement>('[data-step-dir]');
+  private click(domEvent: Event): void {
+    const selector = multiviewer.s;
+    const target = domEvent.target as HTMLElement;
+    if (selector && stepScreenClick(domEvent, (group) => {
+      const id = group.dataset.step;
+      return id === 'layout' ? this.layoutOptions(selector) : id === 'tile' ? this.tileOptions(selector) : id === 'port' ? this.portOptions(selector) : undefined;
+    }, (group, value) => ({ [`mv-${group.dataset.step}`]: value }))) return;
+    const step = target.closest<HTMLElement>('[data-step-dir]');
     if (step) {
-      if (step.dataset.mvLayout) mv.send({ layout: step.dataset.mvLayout });
-      else if (step.dataset.mvTile) mv.send({ tile: +step.dataset.mvTile });
-      else if (step.dataset.mvPort) mv.send({ tsl_port: +step.dataset.mvPort });
+      if (step.dataset.mvLayout) multiviewer.send({ layout: step.dataset.mvLayout });
+      else if (step.dataset.mvTile) multiviewer.send({ tile: +step.dataset.mvTile });
+      else if (step.dataset.mvPort) multiviewer.send({ tsl_port: +step.dataset.mvPort });
       return;
     }
-    if (t.closest('[data-mv-url]')) {
-      openDotKeyboard({ title: 'MULTIVIEWER', value: (s?.url ?? '').replace(/^https?:\/\//, ''), max: 32, done: (v) => { if (v) mv.send({ url: v }); } });
+    if (target.closest('[data-mv-url]')) {
+      openDotKeyboard({ title: 'MULTIVIEWER', value: (selector?.url ?? '').replace(/^https?:\/\//, ''), max: 32, done: (value) => { if (value) multiviewer.send({ url: value }); } });
       return;
     }
-    const h = t.closest<HTMLElement>('[data-mv-head]')?.dataset.mvHead;
-    if (h) { mv.send({ head: +h }); return; }
-    if (t.closest('[data-mv-store]')) { this.storeArmed = !this.storeArmed; this.paint(); return; }
-    const m = t.closest<HTMLElement>('[data-mv-mem]')?.dataset.mvMem;
-    if (m && s) {
-      if (this.storeArmed) mv.send({ store: +m });
-      else if (s.memories[+m - 1]) mv.send({ recall: +m });
+    const head = target.closest<HTMLElement>('[data-mv-head]')?.dataset.mvHead;
+    if (head) { multiviewer.send({ head: +head }); return; }
+    if (target.closest('[data-mv-store]')) { this.storeArmed = !this.storeArmed; this.paint(); return; }
+    const menu = target.closest<HTMLElement>('[data-mv-mem]')?.dataset.mvMem;
+    if (menu && selector) {
+      if (this.storeArmed) multiviewer.send({ store: +menu });
+      else if (selector.memories[+menu - 1]) multiviewer.send({ recall: +menu });
       this.storeArmed = false;
       this.paint();
       return;
     }
-    if (t.closest('[data-mv-umd]') && s) {
-      const tl = this.tile(s);
-      openDotKeyboard({ title: `TILE ${s.tile} UMD`, value: tl?.umd_source === 'manual' ? tl.umd_text : '', max: 16, words: s.tiles.map((x) => x.umd).filter(Boolean), done: (v) => mv.send({ umd: { text: v } }) });
+    if (target.closest('[data-mv-umd]') && selector) {
+      const tl = this.tile(selector);
+      openDotKeyboard({ title: `TILE ${selector.tile} UMD`, value: tl?.umd_source === 'manual' ? tl.umd_text : '', max: 16, words: selector.tiles.map((tile) => tile.umd).filter(Boolean), done: (value) => multiviewer.send({ umd: { text: value } }) });
       return;
     }
-    const src = t.closest<HTMLElement>('[data-mv-source]');
-    if (src && s) {
-      const choices: DotChoice[] = mv.flows.map((x) => ({ value: `mxl:${x.flow_id}`, label: x.label, title: `${x.flow_id} · ${x.domain_id}` }));
-      const cur = this.tile(s)?.video?.flow_id;
-      openDotMenu(src, choices, cur ? `mxl:${cur}` : '', (v) => this.route(v.replace(/^mxl:/, '')), src, 'tile source');
+    const source = target.closest<HTMLElement>('[data-mv-source]');
+    if (source && selector) {
+      const choices: DotChoice[] = multiviewer.flows.map((flow) => ({ value: `mxl:${flow.flow_id}`, label: flow.label, title: `${flow.flow_id} · ${flow.domain_id}` }));
+      const current = this.tile(selector)?.video?.flow_id;
+      openDotMenu(source, choices, current ? `mxl:${current}` : '', (value) => this.route(value.replace(/^mxl:/, '')), source, 'tile source');
       return;
     }
-    const sk = t.closest<HTMLElement>('[data-mv-src]');
-    if (sk?.dataset.mvSrc) { this.route(sk.dataset.mvSrc); return; }
-    const pg = t.closest<HTMLElement>('[data-mv-page]');
+    const sourceKey = target.closest<HTMLElement>('[data-mv-src]');
+    if (sourceKey?.dataset.mvSrc) { this.route(sourceKey.dataset.mvSrc); return; }
+    const pg = target.closest<HTMLElement>('[data-mv-page]');
     if (pg) {
-      const pages = Math.max(1, Math.ceil(mv.flows.length / PAGE));
+      const pages = Math.max(1, Math.ceil(multiviewer.flows.length / PAGE));
       this.page = (this.page + +pg.dataset.mvPage! + pages) % pages;
       this.paint();
       return;
     }
-    if (t.closest('[data-mv-bars]') && s) { mv.send({ bars: { on: !this.tile(s)?.bars } }); return; }
-    if (t.closest('[data-mv-tsl]') && s) mv.send({ tsl: !s.tsl.enable });
+    if (target.closest('[data-mv-bars]') && selector) { multiviewer.send({ bars: { on: !this.tile(selector)?.bars } }); return; }
+    if (target.closest('[data-mv-tsl]') && selector) multiviewer.send({ tsl: !selector.tsl.enable });
   }
 
   /** Routes flow `id` to the tile picked (an IS-05 PATCH of its input receiver, by the Tap). */
   private route(id: string): void {
-    const f = mv.flows.find((x) => x.flow_id === id);
-    mv.send({ route: { source: id, domain: f?.domain_id ?? '' } });
+    const flow = multiviewer.flows.find((flow) => flow.flow_id === id);
+    multiviewer.send({ route: { source: id, domain: flow?.domain_id ?? '' } });
   }
 
   /** Paints every module from the last answers. */
   private paint(): void {
-    const s = mv.s;
-    const url = this.q('[data-mv-url]');
-    if (mv.tap === false || !s) {
-      setDotAlarm(url, mv.tap === false ? 'NO TAP: start the Ward-Beck Audio Tap' : '', 16);
-      this.qa<HTMLButtonElement>('.mv-mod button').forEach((b) => { b.disabled = mv.tap === false; });
+    const selector = multiviewer.s;
+    const url = this.query('[data-mv-url]');
+    if (multiviewer.tap === false || !selector) {
+      setDotAlarm(url, multiviewer.tap === false ? 'NO TAP: start the Ward-Beck Audio Tap' : '', 16);
+      this.qa<HTMLButtonElement>('.mv-mod button').forEach((button) => { button.disabled = multiviewer.tap === false; });
       return;
     }
-    this.qa<HTMLButtonElement>('.mv-mod button').forEach((b) => { b.disabled = false; });
-    if (mv.error) setDotAlarm(url, `REFUSED: ${mv.error}`, 16);
-    else if (!s.ok && s.error) setDotAlarm(url, `NO MULTIVIEWER: ${s.error}`, 16);
-    else { clearDotAlarm(url); setDotName(url, (s.label as string) || s.url.replace(/^https?:\/\//, ''), 16, s.ok ? 'green' : 'red'); }
+    this.qa<HTMLButtonElement>('.mv-mod button').forEach((button) => { button.disabled = false; });
+    if (multiviewer.error) setDotAlarm(url, `REFUSED: ${multiviewer.error}`, 16);
+    else if (!selector.ok && selector.error) setDotAlarm(url, `NO MULTIVIEWER: ${selector.error}`, 16);
+    else { clearDotAlarm(url); setDotName(url, (selector.label as string) || selector.url.replace(/^https?:\/\//, ''), 16, selector.ok ? 'green' : 'red'); }
     // X745
-    this.qa<HTMLButtonElement>('[data-mv-head]').forEach((b) => { const h = +b.dataset.mvHead!; b.disabled = h > s.outputs; lit(b, h === s.head); });
-    paintStep(this.q('[data-step="layout"]')!, this.layoutOpts(s), s.layout, (v) => ({ 'mv-layout': v }), s.ok);
-    this.qa<HTMLButtonElement>('[data-mv-mem]').forEach((b) => {
-      const n = +b.dataset.mvMem!;
-      lit(b, !!s.memories[n - 1]);
-      b.classList.toggle('live', s.layout === `WBS-${n}`);
-      b.title = s.memories[n - 1] ? `MEMORY ${n}: push to recall` : `MEMORY ${n}: empty`;
+    this.qa<HTMLButtonElement>('[data-mv-head]').forEach((button) => { const head = +button.dataset.mvHead!; button.disabled = head > selector.outputs; lit(button, head === selector.head); });
+    paintStep(this.query('[data-step="layout"]')!, this.layoutOptions(selector), selector.layout, (value) => ({ 'mv-layout': value }), selector.ok);
+    this.qa<HTMLButtonElement>('[data-mv-mem]').forEach((button) => {
+      const number = +button.dataset.mvMem!;
+      lit(button, !!selector.memories[number - 1]);
+      button.classList.toggle('live', selector.layout === `WBS-${number}`);
+      button.title = selector.memories[number - 1] ? `MEMORY ${number}: push to recall` : `MEMORY ${number}: empty`;
     });
-    lit(this.q('[data-mv-store]'), this.storeArmed);
+    lit(this.query('[data-mv-store]'), this.storeArmed);
     // X746
-    const tl = this.tile(s);
-    paintStep(this.q('[data-step="tile"]')!, this.tileOpts(s), String(s.tile), (v) => ({ 'mv-tile': v }), tl?.video?.state === 'running');
-    setDotName(this.q('[data-mv-umd]'), tl?.umd || `MV IN ${s.tile}`, 8, 'yellow', 2, 'left', 'chars');
-    const sig = this.q('[data-mv-signal]');
+    const tl = this.tile(selector);
+    paintStep(this.query('[data-step="tile"]')!, this.tileOptions(selector), String(selector.tile), (value) => ({ 'mv-tile': value }), tl?.video?.state === 'running');
+    setDotName(this.query('[data-mv-umd]'), tl?.umd || `MV IN ${selector.tile}`, 8, 'yellow', 2, 'left', 'chars');
+    const signal = this.query('[data-mv-signal]');
     const running = tl?.video?.state === 'running';
-    sig?.classList.toggle('lit', !!tl?.video && tl.video.state !== 'not_routed');
-    sig?.classList.toggle('ir-lamp-red', !!tl?.video && !running && tl.video.state !== 'not_routed');
-    sig?.classList.toggle('ir-lamp-green', running || !tl?.video || tl.video.state === 'not_routed');
-    tslLamp(this.q('[data-mv-lh]'), tl?.tsl_lh);
-    tslLamp(this.q('[data-mv-rh]'), tl?.tsl_rh);
-    const now = this.q('[data-mv-now]');
+    signal?.classList.toggle('lit', !!tl?.video && tl.video.state !== 'not_routed');
+    signal?.classList.toggle('ir-lamp-red', !!tl?.video && !running && tl.video.state !== 'not_routed');
+    signal?.classList.toggle('ir-lamp-green', running || !tl?.video || tl.video.state === 'not_routed');
+    tslLamp(this.query('[data-mv-lh]'), tl?.tsl_lh);
+    tslLamp(this.query('[data-mv-rh]'), tl?.tsl_rh);
+    const now = this.query('[data-mv-now]');
     if (tl?.alarm) setDotAlarm(now, `${tl.alarm}: on tile ${tl.input}`, 16);
     else {
       clearDotAlarm(now);
       const st = tl?.video?.state ?? '';
       setDotName(now, running ? (tl?.video?.label || tl?.video?.flow_id || 'RUNNING') : st ? st.replace(/_/g, ' ').toUpperCase() : '-', 16, running ? 'green' : 'red');
     }
-    const cur = mv.flows.find((x) => x.flow_id === tl?.video?.flow_id);
-    setDotName(this.q('[data-mv-source]'), cur?.label ?? (tl?.video?.flow_id ? tl.video.label || tl.video.flow_id : mv.flows.length ? 'PICK A SOURCE' : 'NO VIDEO FLOWS'), 16, 'red');
-    const pages = Math.max(1, Math.ceil(mv.flows.length / PAGE));
+    const current = multiviewer.flows.find((tile) => tile.flow_id === tl?.video?.flow_id);
+    setDotName(this.query('[data-mv-source]'), current?.label ?? (tl?.video?.flow_id ? tl.video.label || tl.video.flow_id : multiviewer.flows.length ? 'PICK A SOURCE' : 'NO VIDEO FLOWS'), 16, 'red');
+    const pages = Math.max(1, Math.ceil(multiviewer.flows.length / PAGE));
     this.page = Math.min(this.page, pages - 1);
-    this.qa<HTMLButtonElement>('[data-mv-src-i]').forEach((b, i) => {
-      const x = mv.flows[this.page * PAGE + i];
-      b.dataset.mvSrc = x?.flow_id ?? '';
-      b.textContent = x ? fitDots(x.label, 6) : '';
-      b.title = x ? `${x.label} (${x.flow_id})` : '';
-      b.disabled = !x;
-      lit(b, !!x && x.flow_id === tl?.video?.flow_id);
+    this.qa<HTMLButtonElement>('[data-mv-src-i]').forEach((button, index) => {
+      const tile = multiviewer.flows[this.page * PAGE + index];
+      button.dataset.mvSrc = tile?.flow_id ?? '';
+      button.textContent = tile ? fitDots(tile.label, 6) : '';
+      button.title = tile ? `${tile.label} (${tile.flow_id})` : '';
+      button.disabled = !tile;
+      lit(button, !!tile && tile.flow_id === tl?.video?.flow_id);
     });
-    lit(this.q('[data-mv-bars]'), !!tl?.bars);
-    this.q('[data-mv-bars]')?.toggleAttribute('disabled', !tl?.shown);
-    this.q('.mv-tiles')?.classList.toggle('mv-off-layout', !!tl && !tl.shown);
+    lit(this.query('[data-mv-bars]'), !!tl?.bars);
+    this.query('[data-mv-bars]')?.toggleAttribute('disabled', !tl?.shown);
+    this.query('.mv-tiles')?.classList.toggle('mv-off-layout', !!tl && !tl.shown);
     // X747
-    lit(this.q('[data-mv-tsl]'), s.tsl.enable);
-    paintStep(this.q('[data-step="port"]')!, this.portOpts(s), String(s.tsl.udp_port ?? 8910), (v) => ({ 'mv-port': v }), s.tsl.enable);
-    this.q('[data-step="port"]')?.classList.toggle('wbs-dim', !s.tsl.enable);
-    setDotName(this.q('[data-mv-tcp]'), s.tsl.tcp_port ? String(s.tsl.tcp_port) : '-', 6, 'red');
-    const rs = this.q('[data-mv-restart]');
-    if (s.restart) setDotAlarm(rs, 'RESTART MV: TSL settings take effect after the multiviewer restarts', 10);
-    else { clearDotAlarm(rs); setDotName(rs, s.tsl.enable ? 'LISTENING' : 'OFF', 10, s.tsl.enable ? 'green' : 'red'); }
+    lit(this.query('[data-mv-tsl]'), selector.tsl.enable);
+    paintStep(this.query('[data-step="port"]')!, this.portOptions(selector), String(selector.tsl.udp_port ?? 8910), (value) => ({ 'mv-port': value }), selector.tsl.enable);
+    this.query('[data-step="port"]')?.classList.toggle('wbs-dim', !selector.tsl.enable);
+    setDotName(this.query('[data-mv-tcp]'), selector.tsl.tcp_port ? String(selector.tsl.tcp_port) : '-', 6, 'red');
+    const rs = this.query('[data-mv-restart]');
+    if (selector.restart) setDotAlarm(rs, 'RESTART MV: TSL settings take effect after the multiviewer restarts', 10);
+    else { clearDotAlarm(rs); setDotName(rs, selector.tsl.enable ? 'LISTENING' : 'OFF', 10, selector.tsl.enable ? 'green' : 'red'); }
   }
 
   /** What a control is on the Tap: the card a resting pointer opens. */
-  private apiOf(el: Element): ApiTarget | null {
-    if (!this.root.contains(el)) return null;
-    const h = el as HTMLElement, s = mv.s;
+  private apiOf(element: Element): ApiTarget | null {
+    if (!this.root.contains(element)) return null;
+    const head = element as HTMLElement, selector = multiviewer.s;
     const does = 'mxl-multiviewer over its HTTP API; tile sources by NMOS IS-05 (MXL transport)';
-    const m = h.closest<HTMLElement>('[data-mv-mem]')?.dataset.mvMem;
-    if (m) return { module: 'X745 MV LAYOUT', does, control: `MEMORY ${m}`, value: s?.memories[+m - 1] ? 'stored' : 'empty', method: 'POST', path: '/api/mv', body: { recall: +m }, parameter: `mv/memory/${m}/recall` };
-    if (h.closest('[data-mv-store]')) return { module: 'X745 MV LAYOUT', does, control: 'STORE', value: s?.layout ?? '', method: 'POST', path: '/api/mv', body: { store: 1 } };
-    if (h.closest('[data-mv-bars]')) return { module: 'X746 MV TILES', does, control: 'AUDIO BARS', value: String(s ? this.tile(s)?.bars : ''), range: 'true | false', method: 'POST', path: '/api/mv', body: { bars: { on: true } } };
-    if (h.closest('[data-mv-umd]')) return { module: 'X746 MV TILES', does, control: 'UMD', value: s ? this.tile(s)?.umd ?? '' : '', method: 'POST', path: '/api/mv', body: { umd: { text: 'CAM 1' } } };
-    if (h.closest('[data-mv-src],[data-mv-source]')) return { module: 'X746 MV TILES', does, control: 'SOURCE', value: s ? this.tile(s)?.video?.label ?? '' : '', method: 'POST', path: '/api/mv', body: { route: { source: '<flow id>' } } };
-    if (h.closest('[data-mv-tsl]')) return { module: 'X747 MV TALLY IN', does: 'TSL 5.0 into the multiviewer', control: 'TSL ON', value: String(s?.tsl.enable), range: 'true | false', method: 'POST', path: '/api/mv', body: { tsl: !s?.tsl.enable }, parameter: 'mv/tsl' };
+    const menu = head.closest<HTMLElement>('[data-mv-mem]')?.dataset.mvMem;
+    if (menu) return { module: 'X745 MV LAYOUT', does, control: `MEMORY ${menu}`, value: selector?.memories[+menu - 1] ? 'stored' : 'empty', method: 'POST', path: '/api/mv', body: { recall: +menu }, parameter: `mv/memory/${menu}/recall` };
+    if (head.closest('[data-mv-store]')) return { module: 'X745 MV LAYOUT', does, control: 'STORE', value: selector?.layout ?? '', method: 'POST', path: '/api/mv', body: { store: 1 } };
+    if (head.closest('[data-mv-bars]')) return { module: 'X746 MV TILES', does, control: 'AUDIO BARS', value: String(selector ? this.tile(selector)?.bars : ''), range: 'true | false', method: 'POST', path: '/api/mv', body: { bars: { on: true } } };
+    if (head.closest('[data-mv-umd]')) return { module: 'X746 MV TILES', does, control: 'UMD', value: selector ? this.tile(selector)?.umd ?? '' : '', method: 'POST', path: '/api/mv', body: { umd: { text: 'CAM 1' } } };
+    if (head.closest('[data-mv-src],[data-mv-source]')) return { module: 'X746 MV TILES', does, control: 'SOURCE', value: selector ? this.tile(selector)?.video?.label ?? '' : '', method: 'POST', path: '/api/mv', body: { route: { source: '<flow id>' } } };
+    if (head.closest('[data-mv-tsl]')) return { module: 'X747 MV TALLY IN', does: 'TSL 5.0 into the multiviewer', control: 'TSL ON', value: String(selector?.tsl.enable), range: 'true | false', method: 'POST', path: '/api/mv', body: { tsl: !selector?.tsl.enable }, parameter: 'mv/tsl' };
     return null;
   }
 }

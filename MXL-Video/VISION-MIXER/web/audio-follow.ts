@@ -21,12 +21,12 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg } from '../../../src/modules/insert-panel';
 import { esc } from '../../../src/modules/wbs-module';
-import { vm, type VmState, type VmGpi, type VmFollow } from './vmix';
+import { visionMixer, type VisionMixerState, type VisionMixerAudioFollow, type VisionMixerFollow } from './vmix';
 
 /** The mixer's state with its AUDIO FOLLOW (a Tap from before the AUDIO FOLLOW has none). */
-type FollowState = VmState & { follow: VmFollow };
+type FollowState = VisionMixerState & { follow: VisionMixerFollow };
 /** The last answer when it has the AUDIO FOLLOW, else null: the module stays dark. */
-const current = (): FollowState | null => (vm.s?.follow ? (vm.s as FollowState) : null);
+const current = (): FollowState | null => (visionMixer.s?.follow ? (visionMixer.s as FollowState) : null);
 
 /** The GPI inputs (one per announcer turret). */
 const GPI_COUNT = 8;
@@ -52,7 +52,7 @@ const knob = (name: string) =>
 
 /**
  * The yellow label of turret `number`: the name the COMS faces gave it (kept in this browser under xtm.coms.names,
- * COMS.WBSps.ca names.ts), else STN n (the COMS faces' own name of a turret). Why: #225 "the turret's yellow label under each".
+ * COMS.WBSps.ca names.ts), else `STN` n (the COMS faces' own name of a turret). Why: #225 "the turret's yellow label under each".
  */
 function turretName(number: number): string {
   try {
@@ -118,7 +118,7 @@ function lit(element: Element | null, on: boolean): void {
 }
 
 /** The mixer's sources as a camera ring's states (0 = `none`). */
-function cameraOptions(state: VmState, none: string): StepOpt[] {
+function cameraOptions(state: VisionMixerState, none: string): StepOpt[] {
   const sources: StepOpt[] = state.sources.map((source) => [String(source.n), `${source.n} ${source.name}`, source.id, [fitDots(source.name, 8), `SRC ${source.n}`]] as const);
   return [['0', none, none === 'OFF' ? 'no camera' : 'stay on the last camera', [none]], ...sources];
 }
@@ -131,7 +131,7 @@ function ringOptions(ring: string, state: FollowState): StepOpt[] {
 }
 
 /** The GPI being edited. */
-const editedGpi = (state: FollowState): VmGpi => state.follow.gpis[editing.gpi - 1]!;
+const editedGpi = (state: FollowState): VisionMixerAudioFollow => state.follow.gpis[editing.gpi - 1]!;
 
 /** A knob's value now and the body that sets it. */
 function knobOf(name: string, state: FollowState): { value: number; body: (value: number) => Record<string, unknown> } {

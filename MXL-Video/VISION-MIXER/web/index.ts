@@ -1,22 +1,22 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The VISION MIXER bucket (MXL VIDEO, XTM.WBSps.ca#195): the production switcher as keys and levers. Control only: no
- * picture, no preview. The Tap (apps/x-vmix) drives the FlowXer vision mixer over its HTTP API; this face sends keys.
+ * The VISION MIXER bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#195): the production switcher as keys and levers. Control only: no
+ * picture, no preview. The Tap (apps/x-vmix) drives the FlowXer vision mixer over its HTTP (HyperText Transfer Protocol) API (Application Programming Interface); this face sends keys.
  *
  * Ten modules wide:
- *   X730 PGM / PST BUSES (3 wide)  PGM row (red), the yellow source names, PST row (green), SHIFT: 1-12 › 13-24 › MEDIA
+ *   X730 `PGM` / PST BUSES (3 wide)  `PGM` row (red), the yellow source names, PST row (green), SHIFT: 1-12 › 13-24 › MEDIA
  *   X731 M/E TRANSITION (2 wide)   the T-bar, CUT, AUTO, RATE (orange), MIX / WIPE / STING, PATTERN ring, REV, FLIP,
- *                                  NEXT: BKGD KEY 1-4; under its bottom screw the FlowXer LINK (address, LINK key)
+ *                                  NEXT: `BKGD` KEY 1-4; under its bottom screw the FlowXer LINK (address, LINK key)
  *   X732 KEYERS                    ON 1-4, TIE 1-4, EDIT 1-4, MODE, FILL ring, CLIP knob, GAIN (Elma double-wing)
- *   X733 DSK                       DSK 1-2: CUT, AUTO, TIE, RATE (orange), FILL ring
- *   X734 AUX BUSES                 AUX 1-6: a source ring each (green while the IS-05 route is made)
- *   X735 ME PRESETS / MACROS       PRESET 1-8 + STORE, MACRO 1-8 + REC, SCENE ring + RECALL / STORE
+ *   X733 DSK (Downstream Keyer)                       DSK 1-2: CUT, AUTO, TIE, RATE (orange), FILL ring
+ *   X734 `AUX` BUSES                 `AUX` 1-6: a source ring each (green while the IS-05 route is made)
+ *   X735 ME PRESETS / MACROS       PRESET 1-8 + STORE, MACRO 1-8 + `REC`, SCENE ring + RECALL / STORE
  *   X736 STILLS / CLIPS            the player ring, PLAY, STOP, LOOP, CUE
- *   X737 AUDIO FOLLOW (3 wide)     8 GPI lamps (one per announcer turret) with the turrets' yellow labels, EDIT 1-8:
- *                                  SOURCE / CAMERA A / CAMERA B / PTZ PRESET rings, THRESHOLD, ATTACK, RELEASE, HOLD-OFF;
+ *   X737 AUDIO FOLLOW (3 wide)     8 GPI (General Purpose Interface) lamps (one per announcer turret) with the turrets' yellow labels, EDIT 1-8:
+ *                                  SOURCE / CAMERA A / CAMERA B / PTZ (Pan-Tilt-Zoom) PRESET rings, THRESHOLD, ATTACK, RELEASE, HOLD-OFF;
  *                                  SET A / SET B, AUTO-FOLLOW, CUT / AUTO, WIDE ring, WIDE AFTER (audio-follow.ts, #225, #226)
  *
- * Control elements after SPOG's vision-mixer (LikeDotAudio/APK.softapp.SPOG: inputs 24, keyersPerMe 4, dsks, auxes 6,
+ * Control elements after SPOG (Like.audio SPOG)'s vision-mixer (LikeDotAudio/APK.softapp.SPOG: inputs 24, keyersPerMe 4, dsks, auxes 6,
  * mePresets, macros, scenes, stills / clips); none of its drawing.
  */
 
@@ -28,7 +28,7 @@ import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-dra
 import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { installPgDefs, PG_CAP } from '../../../src/modules/pg-fader';
 import { esc } from '../../../src/modules/wbs-module';
-import { vm, type VmState } from './vmix';
+import { visionMixer, type VisionMixerState } from './vmix';
 import { audioFollowHtml, attachAudioFollow } from './audio-follow';
 import './vmix.css';
 
@@ -39,48 +39,48 @@ export const bucket = { id: 'vmix', title: 'VISION MIXER', order: 30 };
 const ROW = 12;
 /** The pages of SHIFT: 1-12, 13-24, the media 25-28. */
 const PAGES = 3;
-/** The poll period while shown (ms). */
-const POLL_MS = 300;
+/** The poll period while shown (milliseconds). */
+const POLL_MILLISECONDS = 300;
 /** The RATE knobs' range, in frames (the Tap takes 1 … 999; the knob sweeps 1 … 250). */
 const RATE: KnobRange = { min: 1, max: 250, step: 1 };
 /** CLIP and GAIN, 0 … 1. */
 const UNIT: KnobRange = { min: 0, max: 1, step: 0.01 };
 
-/** The local state of the face (not the mixer's): the SHIFT page, the keyer being edited, REC armed. */
+/** The local state of the face (not the mixer's): the SHIFT page, the keyer being edited, `REC` armed. */
 const ui = { page: 0, edit: 1, rec: false };
 
 /** The top of a module: brand (the theme's), screw, model number. */
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
-const key = (label: string, attrs: string, title: string, cls = '') =>
-  `<button type="button" class="wbs-key${cls ? ` ${cls}` : ''}" aria-pressed="false" ${attrs} title="${esc(title)}">${esc(label)}</button>`;
+const key = (label: string, attributes: string, title: string, className = '') =>
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
 /** A knob: `kind` names it for the drag (data-vm-knob), `orange` for a time. */
 const knob = (kind: string, label: string, title: string) =>
   `<div class="vm-knob-wrap"><span class="ir-knob ir-pknob vm-knob" data-vm-knob="${kind}" tabindex="0" role="slider" aria-label="${esc(label)}" title="${esc(title)}"></span><span class="vm-legend">${esc(label)}</span></div>`;
 
 /** The sources as a ring's states (0 = none when `none`). */
-function sourceOpts(s: VmState, none: boolean): StepOpt[] {
-  const o: StepOpt[] = s.sources.map((x) => [String(x.n), `${x.n} ${x.name}`, x.id, [fitDots(x.name, 8), `SRC ${x.n}`]] as const);
-  return none ? [['0', 'NONE', 'nothing', ['NONE']], ...o] : o;
+function sourceOptions(state: VisionMixerState, none: boolean): StepOpt[] {
+  const options: StepOpt[] = state.sources.map((source) => [String(source.n), `${source.n} ${source.name}`, source.id, [fitDots(source.name, 8), `SRC ${source.n}`]] as const);
+  return none ? [['0', 'NONE', 'nothing', ['NONE']], ...options] : options;
 }
 
-/** The HTML of the bucket. Why: drawn once; `paint` sets the lamps, screens and knobs from each answer. */
+/** The HTML (HyperText Markup Language) of the bucket. Why: drawn once; `paint` sets the lamps, screens and knobs from each answer. */
 function html(): string {
-  const srcRow = (bus: 'pgm' | 'pvw') => Array.from({ length: ROW }, (_, i) =>
-    `<button type="button" class="wbs-key vm-src vm-${bus}" data-vm-bus="${bus}" data-vm-col="${i}" aria-pressed="false"></button>`).join('');
-  const names = Array.from({ length: ROW }, (_, i) => `<span class="dm-name vm-name" data-vm-name="${i}"></span>`).join('');
-  const x730 = `<section class="wbs-mod vm-mod vm-buses" data-rack-units="3" style="--rack-units:3" aria-label="X730 PGM PST BUSES">
+  const sourceRow = (bus: 'pgm' | 'pvw') => Array.from({ length: ROW }, (_, index) =>
+    `<button type="button" class="wbs-key vm-src vm-${bus}" data-vm-bus="${bus}" data-vm-col="${index}" aria-pressed="false"></button>`).join('');
+  const names = Array.from({ length: ROW }, (_, index) => `<span class="dm-name vm-name" data-vm-name="${index}"></span>`).join('');
+  const panelX730 = `<section class="wbs-mod vm-mod vm-buses" data-rack-units="3" style="--rack-units:3" aria-label="X730 PGM PST BUSES">
     ${top('X730')}
     <div class="vm-bus-grid">
-      <span class="vm-row-legend">PGM</span>${srcRow('pgm')}
+      <span class="vm-row-legend">PGM</span>${sourceRow('pgm')}
       <button type="button" class="wbs-key vm-shift" data-vm-shift aria-pressed="false" title="SHIFT: 1-12, 13-24, then STILL / CLIP"><b>SHIFT</b><small data-vm-page></small></button>
       <span class="vm-row-legend"></span>${names}
-      <span class="vm-row-legend">PST</span>${srcRow('pvw')}
+      <span class="vm-row-legend">PST</span>${sourceRow('pvw')}
     </div>
     <div class="wbs-mod-does">PGM / PST BUSES</div>
   </section>`;
-  const ties = ['BKGD', 'KEY 1', 'KEY 2', 'KEY 3', 'KEY 4'].map((l, i) => key(l, i ? `data-vm-tie="${i}"` : 'data-vm-bkgd', i ? `KEY ${i} goes with the next transition` : 'the background goes with the next transition')).join('');
-  const x731 = `<section class="wbs-mod vm-mod vm-me" data-rack-units="2" style="--rack-units:2" aria-label="X731 M/E TRANSITION">
+  const ties = ['BKGD', 'KEY 1', 'KEY 2', 'KEY 3', 'KEY 4'].map((label, index) => key(label, index ? `data-vm-tie="${index}"` : 'data-vm-bkgd', index ? `KEY ${index} goes with the next transition` : 'the background goes with the next transition')).join('');
+  const panelX731 = `<section class="wbs-mod vm-mod vm-me" data-rack-units="2" style="--rack-units:2" aria-label="X731 M/E TRANSITION">
     ${top('X731')}
     <div class="vm-me-body">
       <div class="vm-tbar-col">
@@ -112,8 +112,8 @@ function html(): string {
     <button type="button" class="vm-screw" data-vm-screw aria-pressed="false" aria-label="the FlowXer link" title="the FlowXer link: its address and the LINK key"></button>
     <div class="wbs-mod-does">M/E TRANSITION</div>
   </section>`;
-  const four = (attr: string, title: string) => [1, 2, 3, 4].map((k) => key(String(k), `${attr}="${k}"`, `${title} ${k}`)).join('');
-  const x732 = `<section class="wbs-mod vm-mod vm-keyers" aria-label="X732 KEYERS">
+  const four = (attribute: string, title: string) => [1, 2, 3, 4].map((keyNumber) => key(String(keyNumber), `${attribute}="${keyNumber}"`, `${title} ${keyNumber}`)).join('');
+  const panelX732 = `<section class="wbs-mod vm-mod vm-keyers" aria-label="X732 KEYERS">
     ${top('X732')}
     <div class="wbs-mod-grp" data-title="ON AIR"><div class="wbs-keys" style="--wbs-keys:4">${four('data-vm-keyon', 'KEY ON')}</div></div>
     <div class="wbs-mod-grp" data-title="TIE"><div class="wbs-keys" style="--wbs-keys:4">${four('data-vm-keytie', 'KEY TIE')}</div></div>
@@ -125,19 +125,19 @@ function html(): string {
     <div class="vm-knobs">${knob('clip', 'CLIP', 'CLIP: the key threshold')}${knob('gain', 'GAIN', 'GAIN: the key gain')}</div>
     <div class="wbs-mod-does">KEYERS</div>
   </section>`;
-  const dsk = (d: number) => `<div class="vm-dsk" data-vm-dsk="${d}">
-    <div class="wbs-mod-grp" data-title="DSK ${d}"><div class="wbs-keys" style="--wbs-keys:3">
-      ${key('CUT', `data-vm-dskcut="${d}"`, `DSK ${d} CUT: on / off now (lit: on air)`)}${key('AUTO', `data-vm-dskauto="${d}"`, `DSK ${d} AUTO: on / off at its RATE`)}${key('TIE', `data-vm-dsktie="${d}"`, `DSK ${d} goes with the next transition`)}
+  const dsk = (keyerNumber: number) => `<div class="vm-dsk" data-vm-dsk="${keyerNumber}">
+    <div class="wbs-mod-grp" data-title="DSK ${keyerNumber}"><div class="wbs-keys" style="--wbs-keys:3">
+      ${key('CUT', `data-vm-dskcut="${keyerNumber}"`, `DSK ${keyerNumber} CUT: on / off now (lit: on air)`)}${key('AUTO', `data-vm-dskauto="${keyerNumber}"`, `DSK ${keyerNumber} AUTO: on / off at its RATE`)}${key('TIE', `data-vm-dsktie="${keyerNumber}"`, `DSK ${keyerNumber} goes with the next transition`)}
     </div></div>
-    ${stepHtml(`FILL ${d}`, `dskfill${d}`, `DSK ${d} FILL`, true)}
-    <div class="vm-knobs">${knob(`dskrate${d}`, 'RATE', `DSK ${d} RATE in frames`)}<span class="dm-name vm-rate" data-vm-dskrate="${d}"></span></div>
+    ${stepHtml(`FILL ${keyerNumber}`, `dskfill${keyerNumber}`, `DSK ${keyerNumber} FILL`, true)}
+    <div class="vm-knobs">${knob(`dskrate${keyerNumber}`, 'RATE', `DSK ${keyerNumber} RATE in frames`)}<span class="dm-name vm-rate" data-vm-dskrate="${keyerNumber}"></span></div>
   </div>`;
-  const x733 = `<section class="wbs-mod vm-mod vm-dsks" aria-label="X733 DSK">${top('X733')}${dsk(1)}${dsk(2)}<div class="wbs-mod-does">DSK</div></section>`;
-  const x734 = `<section class="wbs-mod vm-mod vm-auxes" aria-label="X734 AUX BUSES">${top('X734')}
-    ${Array.from({ length: 6 }, (_, i) => stepHtml(`AUX ${i + 1}`, `aux${i + 1}`, `AUX ${i + 1} SOURCE`, true)).join('')}
+  const panelX733 = `<section class="wbs-mod vm-mod vm-dsks" aria-label="X733 DSK">${top('X733')}${dsk(1)}${dsk(2)}<div class="wbs-mod-does">DSK</div></section>`;
+  const panelX734 = `<section class="wbs-mod vm-mod vm-auxes" aria-label="X734 AUX BUSES">${top('X734')}
+    ${Array.from({ length: 6 }, (_, index) => stepHtml(`AUX ${index + 1}`, `aux${index + 1}`, `AUX ${index + 1} SOURCE`, true)).join('')}
     <div class="wbs-mod-does">AUX BUSES</div></section>`;
-  const eight = (attr: string, title: string) => Array.from({ length: 8 }, (_, i) => key(String(i + 1), `${attr}="${i + 1}"`, `${title} ${i + 1}`)).join('');
-  const x735 = `<section class="wbs-mod vm-mod vm-presets" aria-label="X735 ME PRESETS AND MACROS">${top('X735')}
+  const eight = (attribute: string, title: string) => Array.from({ length: 8 }, (_, index) => key(String(index + 1), `${attribute}="${index + 1}"`, `${title} ${index + 1}`)).join('');
+  const panelX735 = `<section class="wbs-mod vm-mod vm-presets" aria-label="X735 ME PRESETS AND MACROS">${top('X735')}
     <div class="wbs-mod-grp" data-title="ME PRESET"><div class="wbs-keys" style="--wbs-keys:4">${eight('data-vm-preset', 'ME PRESET')}</div></div>
     <div class="wbs-keys" style="--wbs-keys:1">${key('STORE', 'data-vm-store', 'STORE, then a PRESET key: keep the look there')}</div>
     <div class="wbs-mod-grp" data-title="MACRO"><div class="wbs-keys" style="--wbs-keys:4">${eight('data-vm-macro', 'MACRO')}</div></div>
@@ -145,21 +145,21 @@ function html(): string {
     ${stepHtml('SCENE', 'scene', 'SCENE')}
     <div class="wbs-keys" style="--wbs-keys:2">${key('RECALL', 'data-vm-scene="recall"', 'RECALL the scene: the whole switcher')}${key('STORE', 'data-vm-scene="store"', 'STORE the whole switcher in this scene')}</div>
     <div class="wbs-mod-does">ME PRESETS / MACROS</div></section>`;
-  const x736 = `<section class="wbs-mod vm-mod vm-players" aria-label="X736 STILLS AND CLIPS">${top('X736')}
+  const panelX736 = `<section class="wbs-mod vm-mod vm-players" aria-label="X736 STILLS AND CLIPS">${top('X736')}
     ${stepHtml('PLAYER', 'player', 'STILL OR CLIP')}
     <div class="wbs-mod-grp" data-title="TRANSPORT"><div class="wbs-keys vm-big" style="--wbs-keys:2">
       ${key('PLAY', 'data-vm-do="play"', 'PLAY')}${key('STOP', 'data-vm-do="stop"', 'STOP')}${key('LOOP', 'data-vm-loop', 'LOOP')}${key('CUE', 'data-vm-do="cue"', 'CUE: to the first frame')}
     </div></div>
     <div class="wbs-mod-does">STILLS / CLIPS</div></section>`;
-  return `<div class="wbs-bay vm-bay" data-rack-group="VISION MIXER">${x730}${x731}${x732}${x733}${x734}${x735}${x736}${audioFollowHtml()}</div>`;
+  return `<div class="wbs-bay vm-bay" data-rack-group="VISION MIXER">${panelX730}${panelX731}${panelX732}${panelX733}${panelX734}${panelX735}${panelX736}${audioFollowHtml()}</div>`;
 }
 
 /** Sets a key lit or not, writing only on a change. Why: the tallies of the page read aria-pressed. */
-function lit(el: Element | null, on: boolean): void {
-  if (!el) return;
-  if (el.classList.contains('active') !== on) el.classList.toggle('active', on);
-  const a = String(on);
-  if (el.getAttribute('aria-pressed') !== a) el.setAttribute('aria-pressed', a);
+function lit(element: Element | null, on: boolean): void {
+  if (!element) return;
+  if (element.classList.contains('active') !== on) element.classList.toggle('active', on);
+  const text = String(on);
+  if (element.getAttribute('aria-pressed') !== text) element.setAttribute('aria-pressed', text);
 }
 
 /** The face. */
@@ -182,285 +182,285 @@ class VisionMixer {
     installPgDefs();
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.vm-bay')!;
-    this.root.addEventListener('click', (e) => this.click(e));
-    this.root.addEventListener('pointerdown', (e) => this.drag(e));
-    this.root.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
+    this.root.addEventListener('click', (domEvent) => this.click(domEvent));
+    this.root.addEventListener('pointerdown', (domEvent) => this.drag(domEvent));
+    this.root.addEventListener('wheel', (domEvent) => this.wheel(domEvent), { passive: false });
     const bar = this.root.querySelector<HTMLInputElement>('[data-vm-tbar]')!;
     bar.addEventListener('input', () => { this.bar = true; this.lever(1 - +bar.value); });
     bar.addEventListener('change', () => { this.bar = false; });
     this.paintFollow = attachAudioFollow(this.root, (body) => this.send(body), (name, body) => this.coalesce(name, body));
-    vm.onChange(() => this.paint());
-    new ShownTimer(POLL_MS, () => vm.poll()).watch(this.root);
+    visionMixer.onChange(() => this.paint());
+    new ShownTimer(POLL_MILLISECONDS, () => visionMixer.poll()).watch(this.root);
     this.paint();
   }
 
-  private q<T extends Element = HTMLElement>(s: string): T | null { return this.root.querySelector<T>(s); }
-  private qa<T extends Element = HTMLElement>(s: string): T[] { return [...this.root.querySelectorAll<T>(s)]; }
+  private query<ElementType extends Element = HTMLElement>(selector: string): ElementType | null { return this.root.querySelector<ElementType>(selector); }
+  private qa<ElementType extends Element = HTMLElement>(selector: string): ElementType[] { return [...this.root.querySelectorAll<ElementType>(selector)]; }
 
   /** Sends a body; a refusal shows on the link screen as an alarm. */
   private send(body: Record<string, unknown>): void {
-    vm.set(body).then((err) => { if (err) setDotAlarm(this.q('[data-vm-link]'), `REFUSED: ${err}`, 10); });
+    visionMixer.set(body).then((failure) => { if (failure) setDotAlarm(this.query('[data-vm-link]'), `REFUSED: ${failure}`, 10); });
   }
 
   /** The T-bar: the newest lever goes, one request at a time. */
-  private lever(v: number): void {
-    this.barNext = Math.max(0, Math.min(1, v));
+  private lever(value: number): void {
+    this.barNext = Math.max(0, Math.min(1, value));
     if (this.barBusy) return;
     const go = (): void => {
       if (this.barNext === null) { this.barBusy = false; return; }
-      const l = this.barNext;
+      const next = this.barNext;
       this.barNext = null;
       this.barBusy = true;
-      vm.set({ lever: l }).finally(go);
+      visionMixer.set({ lever: next }).finally(go);
     };
     go();
   }
 
   /** Sends the newest body of a knob being turned, one request at a time (a drag makes many). */
-  private pend = new Map<string, Record<string, unknown>>();
-  private pendBusy = false;
+  private pending = new Map<string, Record<string, unknown>>();
+  private pendingBusy = false;
   private coalesce(kind: string, body: Record<string, unknown>): void {
-    this.pend.set(kind, body);
-    if (this.pendBusy) return;
+    this.pending.set(kind, body);
+    if (this.pendingBusy) return;
     const go = (): void => {
-      const first = this.pend.entries().next();
-      if (first.done) { this.pendBusy = false; return; }
-      this.pend.delete(first.value[0]);
-      this.pendBusy = true;
-      vm.set(first.value[1]).finally(go);
+      const first = this.pending.entries().next();
+      if (first.done) { this.pendingBusy = false; return; }
+      this.pending.delete(first.value[0]);
+      this.pendingBusy = true;
+      visionMixer.set(first.value[1]).finally(go);
     };
     go();
   }
 
   /** The source number of a bus key, from the SHIFT page and its column (0: a key with nothing on this page). */
-  private srcOf(col: number): number {
-    const n = ui.page * ROW + col + 1;
-    return n <= (vm.s?.sources.length ?? 0) ? n : 0;
+  private sourceOf(column: number): number {
+    const number = ui.page * ROW + column + 1;
+    return number <= (visionMixer.s?.sources.length ?? 0) ? number : 0;
   }
 
-  private click(e: Event): void {
+  private click(domEvent: Event): void {
     // X737 handles its own keys and rings (audio-follow.ts)
-    if ((e.target as Element).closest('.vm-follow')) return;
-    const s = vm.s;
-    if (stepScreenClick(e, (g) => (s ? this.optsOf(g.dataset.step!, s) : undefined), (_group, value) => ({ 'vm-step': value }))) return;
-    const t = (e.target as HTMLElement).closest<HTMLElement>('button, [data-vm-host]');
-    if (!t) return;
-    const d = t.dataset;
-    if (d.vmScrew !== undefined) {
-      const g = this.q<HTMLElement>('[data-vm-linkgrp]')!;
-      g.hidden = !g.hidden;
-      lit(t, !g.hidden);
+    if ((domEvent.target as Element).closest('.vm-follow')) return;
+    const state = visionMixer.s;
+    if (stepScreenClick(domEvent, (group) => (state ? this.optionsOf(group.dataset.step!, state) : undefined), (_group, value) => ({ 'vm-step': value }))) return;
+    const target = (domEvent.target as HTMLElement).closest<HTMLElement>('button, [data-vm-host]');
+    if (!target) return;
+    const data = target.dataset;
+    if (data.vmScrew !== undefined) {
+      const ringElement = this.query<HTMLElement>('[data-vm-linkgrp]')!;
+      ringElement.hidden = !ringElement.hidden;
+      lit(target, !ringElement.hidden);
       return;
     }
-    if (d.vmShift !== undefined) { ui.page = (ui.page + 1) % PAGES; this.paint(); return; }
-    if (d.vmEdit) { ui.edit = +d.vmEdit; this.paint(); return; }
-    if (d.vmHost !== undefined && s) {
-      openDotKeyboard({ title: 'FLOWXER API', value: s.base.replace(/^http:\/\//, ''), max: 40, done: (v) => { if (v) this.send({ link: { base: `http://${v.replace(/^http:\/\//i, '')}` } }); } });
+    if (data.vmShift !== undefined) { ui.page = (ui.page + 1) % PAGES; this.paint(); return; }
+    if (data.vmEdit) { ui.edit = +data.vmEdit; this.paint(); return; }
+    if (data.vmHost !== undefined && state) {
+      openDotKeyboard({ title: 'FLOWXER API', value: state.base.replace(/^http:\/\//, ''), max: 40, done: (value) => { if (value) this.send({ link: { base: `http://${value.replace(/^http:\/\//i, '')}` } }); } });
       return;
     }
-    if (!s) return;
-    if (d.stepDir) {
-      const grp = t.closest<HTMLElement>('.dm-step')!;
-      this.ring(grp.dataset.step!, d.vmStep ?? '');
+    if (!state) return;
+    if (data.stepDir) {
+      const group = target.closest<HTMLElement>('.dm-step')!;
+      this.ring(group.dataset.step!, data.vmStep ?? '');
       return;
     }
-    if (d.vmBus) { const n = this.srcOf(+d.vmCol!); if (n) this.send({ [d.vmBus]: n }); }
-    else if (d.vmTrans) this.send({ trans: d.vmTrans });
-    else if (d.vmFlag) this.send({ [d.vmFlag]: !(s.trans as unknown as Record<string, boolean>)[d.vmFlag] });
-    else if (d.vmBkgd !== undefined) this.send({ bkgd: !s.trans.bkgd });
-    else if (d.vmTie) this.send({ key: +d.vmTie, tie: !s.keyers[+d.vmTie - 1]!.tie });
-    else if (d.vmCut !== undefined) this.send({ cut: true });
-    else if (d.vmAuto !== undefined) this.send({ auto: true });
-    else if (d.vmLinkon !== undefined) this.send({ link: { enabled: !s.enabled } });
-    else if (d.vmKeyon) this.send({ key: +d.vmKeyon, on: !s.keyers[+d.vmKeyon - 1]!.on });
-    else if (d.vmKeytie) this.send({ key: +d.vmKeytie, tie: !s.keyers[+d.vmKeytie - 1]!.tie });
-    else if (d.vmMode) this.send({ key: ui.edit, mode: d.vmMode });
-    else if (d.vmDskcut) this.send({ dsk: +d.vmDskcut, cut: true });
-    else if (d.vmDskauto) this.send({ dsk: +d.vmDskauto, auto: true });
-    else if (d.vmDsktie) this.send({ dsk: +d.vmDsktie, tie: !s.dsks[+d.vmDsktie - 1]!.tie });
-    else if (d.vmPreset) this.send({ preset: +d.vmPreset });
-    else if (d.vmStore !== undefined) this.send({ store: !s.store });
-    else if (d.vmRec !== undefined) {
-      if (s.recording) this.send({ macro: s.recording, record: false });
+    if (data.vmBus) { const number = this.sourceOf(+data.vmCol!); if (number) this.send({ [data.vmBus]: number }); }
+    else if (data.vmTrans) this.send({ trans: data.vmTrans });
+    else if (data.vmFlag) this.send({ [data.vmFlag]: !(state.trans as unknown as Record<string, boolean>)[data.vmFlag] });
+    else if (data.vmBkgd !== undefined) this.send({ bkgd: !state.trans.bkgd });
+    else if (data.vmTie) this.send({ key: +data.vmTie, tie: !state.keyers[+data.vmTie - 1]!.tie });
+    else if (data.vmCut !== undefined) this.send({ cut: true });
+    else if (data.vmAuto !== undefined) this.send({ auto: true });
+    else if (data.vmLinkon !== undefined) this.send({ link: { enabled: !state.enabled } });
+    else if (data.vmKeyon) this.send({ key: +data.vmKeyon, on: !state.keyers[+data.vmKeyon - 1]!.on });
+    else if (data.vmKeytie) this.send({ key: +data.vmKeytie, tie: !state.keyers[+data.vmKeytie - 1]!.tie });
+    else if (data.vmMode) this.send({ key: ui.edit, mode: data.vmMode });
+    else if (data.vmDskcut) this.send({ dsk: +data.vmDskcut, cut: true });
+    else if (data.vmDskauto) this.send({ dsk: +data.vmDskauto, auto: true });
+    else if (data.vmDsktie) this.send({ dsk: +data.vmDsktie, tie: !state.dsks[+data.vmDsktie - 1]!.tie });
+    else if (data.vmPreset) this.send({ preset: +data.vmPreset });
+    else if (data.vmStore !== undefined) this.send({ store: !state.store });
+    else if (data.vmRec !== undefined) {
+      if (state.recording) this.send({ macro: state.recording, record: false });
       else { ui.rec = !ui.rec; this.paint(); }
-    } else if (d.vmMacro) {
-      const m = +d.vmMacro;
-      if (ui.rec) { ui.rec = false; this.send({ macro: m, record: true }); }
-      else if (s.recording === m) this.send({ macro: m, record: false });
-      else this.send({ macro: m, play: true });
-    } else if (d.vmScene) this.send({ [d.vmScene === 'recall' ? 'scene_recall' : 'scene_store']: true });
-    else if (d.vmDo) this.send({ player: s.player, do: d.vmDo });
-    else if (d.vmLoop !== undefined) this.send({ player: s.player, loop: !s.players[s.player - 1]!.looped });
+    } else if (data.vmMacro) {
+      const macro = +data.vmMacro;
+      if (ui.rec) { ui.rec = false; this.send({ macro: macro, record: true }); }
+      else if (state.recording === macro) this.send({ macro: macro, record: false });
+      else this.send({ macro: macro, play: true });
+    } else if (data.vmScene) this.send({ [data.vmScene === 'recall' ? 'scene_recall' : 'scene_store']: true });
+    else if (data.vmDo) this.send({ player: state.player, do: data.vmDo });
+    else if (data.vmLoop !== undefined) this.send({ player: state.player, loop: !state.players[state.player - 1]!.looped });
   }
 
   /** A ring's states. */
-  private optsOf(id: string, s: VmState): StepOpt[] {
-    if (id === 'pattern') return s.patterns.map(([c, n]) => [String(c), n, `SMPTE ${c}`, [n.slice(0, 8), n.slice(8) || `SMPTE ${c}`]] as const);
-    if (id === 'scene') return Array.from({ length: s.scenes }, (_, i) => [String(i + 1), `SCENE ${i + 1}`, `snapshot ${21 + i}`, ['SCENE', String(i + 1)]] as const);
-    if (id === 'player') return s.players.map((p) => [String(p.n), p.name, `source ${p.source}`, [fitDots(p.name, 8), p.playing ? 'PLAYING' : '']] as const);
-    return sourceOpts(s, true);
+  private optionsOf(id: string, state: VisionMixerState): StepOpt[] {
+    if (id === 'pattern') return state.patterns.map(([pattern, number]) => [String(pattern), number, `SMPTE ${pattern}`, [number.slice(0, 8), number.slice(8) || `SMPTE ${pattern}`]] as const);
+    if (id === 'scene') return Array.from({ length: state.scenes }, (_, index) => [String(index + 1), `SCENE ${index + 1}`, `snapshot ${21 + index}`, ['SCENE', String(index + 1)]] as const);
+    if (id === 'player') return state.players.map((layer) => [String(layer.n), layer.name, `source ${layer.source}`, [fitDots(layer.name, 8), layer.playing ? 'PLAYING' : '']] as const);
+    return sourceOptions(state, true);
   }
 
   /** A ring's pick (BACK / NEXT or the list). */
-  private ring(id: string, v: string): void {
-    const n = +v;
-    if (id === 'pattern') this.send({ pattern: n });
-    else if (id === 'scene') this.send({ scene: n });
-    else if (id === 'player') this.send({ player: n });
-    else if (id === 'fill') this.send({ key: ui.edit, fill: n });
-    else if (id.startsWith('dskfill')) this.send({ dsk: +id.slice(7), fill: n });
-    else if (id.startsWith('aux')) this.send({ aux: +id.slice(3), source: n });
+  private ring(id: string, value: string): void {
+    const number = +value;
+    if (id === 'pattern') this.send({ pattern: number });
+    else if (id === 'scene') this.send({ scene: number });
+    else if (id === 'player') this.send({ player: number });
+    else if (id === 'fill') this.send({ key: ui.edit, fill: number });
+    else if (id.startsWith('dskfill')) this.send({ dsk: +id.slice(7), fill: number });
+    else if (id.startsWith('aux')) this.send({ aux: +id.slice(3), source: number });
   }
 
   /** A knob's range, value and body maker. */
-  private knobOf(kind: string): { c: KnobRange; v: number; body: (v: number) => Record<string, unknown> } | null {
-    const s = vm.s;
-    if (!s) return null;
-    const k = s.keyers[ui.edit - 1]!;
-    if (kind === 'rate') return { c: RATE, v: s.trans.rate, body: (v) => ({ rate: Math.round(v) }) };
-    if (kind === 'clip') return { c: UNIT, v: k.clip, body: (v) => ({ key: ui.edit, clip: v }) };
-    if (kind === 'gain') return { c: UNIT, v: k.gain, body: (v) => ({ key: ui.edit, gain: v }) };
-    const d = /^dskrate(\d)$/.exec(kind);
-    if (d) return { c: RATE, v: s.dsks[+d[1]! - 1]!.rate, body: (v) => ({ dsk: +d[1]!, rate: Math.round(v) }) };
+  private knobOf(kind: string): { range: KnobRange; value: number; body: (value: number) => Record<string, unknown> } | null {
+    const state = visionMixer.s;
+    if (!state) return null;
+    const keyer = state.keyers[ui.edit - 1]!;
+    if (kind === 'rate') return { range: RATE, value: state.trans.rate, body: (value) => ({ rate: Math.round(value) }) };
+    if (kind === 'clip') return { range: UNIT, value: keyer.clip, body: (value) => ({ key: ui.edit, clip: value }) };
+    if (kind === 'gain') return { range: UNIT, value: keyer.gain, body: (value) => ({ key: ui.edit, gain: value }) };
+    const match = /^dskrate(\d)$/.exec(kind);
+    if (match) return { range: RATE, value: state.dsks[+match[1]! - 1]!.rate, body: (value) => ({ dsk: +match[1]!, rate: Math.round(value) }) };
     return null;
   }
 
   /** Turns a knob by the drag law (knob-drag.ts). */
-  private drag(e: PointerEvent): void {
-    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-vm-knob]');
-    if (!el) return;
-    const k = this.knobOf(el.dataset.vmKnob!);
-    if (!k) return;
-    const t0 = (k.v - k.c.min) / (k.c.max - k.c.min);
-    this.turning = el.dataset.vmKnob!;
-    knobDragT(e, el, k.c, t0, (t) => {
-      const v = k.c.min + Math.max(0, Math.min(1, t)) * (k.c.max - k.c.min);
-      const r = k.c.step ? Math.round(v / k.c.step) * k.c.step : v;
-      this.drawKnob(el, (r - k.c.min) / (k.c.max - k.c.min));
-      this.coalesce(this.turning!, k.body(r));
+  private drag(domEvent: PointerEvent): void {
+    const element = (domEvent.target as HTMLElement).closest<HTMLElement>('[data-vm-knob]');
+    if (!element) return;
+    const knob = this.knobOf(element.dataset.vmKnob!);
+    if (!knob) return;
+    const startFraction = (knob.value - knob.range.min) / (knob.range.max - knob.range.min);
+    this.turning = element.dataset.vmKnob!;
+    knobDragT(domEvent, element, knob.range, startFraction, (moved) => {
+      const value = knob.range.min + Math.max(0, Math.min(1, moved)) * (knob.range.max - knob.range.min);
+      const rounded = knob.range.step ? Math.round(value / knob.range.step) * knob.range.step : value;
+      this.drawKnob(element, (rounded - knob.range.min) / (knob.range.max - knob.range.min));
+      this.coalesce(this.turning!, knob.body(rounded));
     }, () => { this.turning = null; });
   }
 
   /** Turns a knob by the wheel. */
-  private wheel(e: WheelEvent): void {
-    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-vm-knob]');
-    if (!el) return;
-    const k = this.knobOf(el.dataset.vmKnob!);
-    if (!k) return;
-    e.preventDefault();
-    const t = Math.max(0, Math.min(1, (k.v - k.c.min) / (k.c.max - k.c.min) + wheelT(e, k.c)));
-    const v = k.c.min + t * (k.c.max - k.c.min);
-    this.send(k.body(k.c.step ? Math.round(v / k.c.step) * k.c.step : v));
+  private wheel(domEvent: WheelEvent): void {
+    const element = (domEvent.target as HTMLElement).closest<HTMLElement>('[data-vm-knob]');
+    if (!element) return;
+    const keyNumber = this.knobOf(element.dataset.vmKnob!);
+    if (!keyNumber) return;
+    domEvent.preventDefault();
+    const fraction = Math.max(0, Math.min(1, (keyNumber.value - keyNumber.range.min) / (keyNumber.range.max - keyNumber.range.min) + wheelT(domEvent, keyNumber.range)));
+    const value = keyNumber.range.min + fraction * (keyNumber.range.max - keyNumber.range.min);
+    this.send(keyNumber.body(keyNumber.range.step ? Math.round(value / keyNumber.range.step) * keyNumber.range.step : value));
   }
 
   /** Draws a knob at place `t`: the barrel Elma of every face; RATE orange (a time), GAIN the double-wing, CLIP black. */
-  private drawKnob(el: HTMLElement, t: number): void {
-    const kind = el.dataset.vmKnob!;
-    if (!el.firstElementChild) el.innerHTML = elmaKnobSvg(kind === 'clip' || kind === 'gain' ? 'black' : 'orange', kind === 'gain');
-    el.style.setProperty('--rot', `${(-150 + 300 * t).toFixed(1)}deg`);
+  private drawKnob(element: HTMLElement, target: number): void {
+    const kind = element.dataset.vmKnob!;
+    if (!element.firstElementChild) element.innerHTML = elmaKnobSvg(kind === 'clip' || kind === 'gain' ? 'black' : 'orange', kind === 'gain');
+    element.style.setProperty('--rot', `${(-150 + 300 * target).toFixed(1)}deg`);
   }
 
   /** Paints everything from the last answer. */
   private paint(): void {
-    const s = vm.s;
-    this.root.classList.toggle('vm-off', !s);
+    const state = visionMixer.s;
+    this.root.classList.toggle('vm-off', !state);
     this.paintFollow();
-    const link = this.q('[data-vm-link]');
-    if (!s) {
+    const link = this.query('[data-vm-link]');
+    if (!state) {
       clearDotAlarm(link);
-      setDotName(link, vm.tap === false ? 'NO TAP' : '', 10, 'red');
+      setDotName(link, visionMixer.tap === false ? 'NO TAP' : '', 10, 'red');
       return;
     }
     // the link: green while FlowXer answers, a yellow alarm while it is away and the link is on
-    if (s.enabled && !s.online) setDotAlarm(link, `NO MIXER: ${s.error || 'FlowXer does not answer'} (${s.base})`, 10);
-    else { clearDotAlarm(link); setDotName(link, s.enabled ? 'FLOWXER' : 'LINK OFF', 10, s.enabled ? 'green' : 'red'); }
-    setDotName(this.q('[data-vm-host]'), s.base.replace(/^http:\/\//, ''), 16, 'red');
-    lit(this.q('[data-vm-linkon]'), s.enabled);
-    this.q('[data-vm-online]')?.classList.toggle('lit', s.online);
+    if (state.enabled && !state.online) setDotAlarm(link, `NO MIXER: ${state.error || 'FlowXer does not answer'} (${state.base})`, 10);
+    else { clearDotAlarm(link); setDotName(link, state.enabled ? 'FLOWXER' : 'LINK OFF', 10, state.enabled ? 'green' : 'red'); }
+    setDotName(this.query('[data-vm-host]'), state.base.replace(/^http:\/\//, ''), 16, 'red');
+    lit(this.query('[data-vm-linkon]'), state.enabled);
+    this.query('[data-vm-online]')?.classList.toggle('lit', state.online);
     // X730
-    const pg = this.q('[data-vm-page]');
+    const pg = this.query('[data-vm-page]');
     if (pg) pg.textContent = ['1-12', '13-24', 'MEDIA'][ui.page]!;
-    lit(this.q('[data-vm-shift]'), ui.page > 0);
-    for (let c = 0; c < ROW; c++) {
-      const n = this.srcOf(c);
-      const src = n ? s.sources[n - 1]! : null;
+    lit(this.query('[data-vm-shift]'), ui.page > 0);
+    for (let column = 0; column < ROW; column++) {
+      const number = this.sourceOf(column);
+      const source = number ? state.sources[number - 1]! : null;
       for (const bus of ['pgm', 'pvw'] as const) {
-        const k = this.q<HTMLButtonElement>(`[data-vm-bus="${bus}"][data-vm-col="${c}"]`)!;
-        const label = n > LIVE_COUNT ? (n <= LIVE_COUNT + 2 ? `S${n - LIVE_COUNT}` : `C${n - LIVE_COUNT - 2}`) : n ? String(n) : '';
-        if (k.textContent !== label) k.textContent = label;
-        k.disabled = !n;
-        k.title = src ? `${bus === 'pgm' ? 'PGM' : 'PST'} ${n}: ${src.name}` : '';
-        lit(k, !!n && (bus === 'pgm' ? s.pgm === n : s.pvw === n));
+        const keyNumber = this.query<HTMLButtonElement>(`[data-vm-bus="${bus}"][data-vm-col="${column}"]`)!;
+        const label = number > LIVE_COUNT ? (number <= LIVE_COUNT + 2 ? `S${number - LIVE_COUNT}` : `C${number - LIVE_COUNT - 2}`) : number ? String(number) : '';
+        if (keyNumber.textContent !== label) keyNumber.textContent = label;
+        keyNumber.disabled = !number;
+        keyNumber.title = source ? `${bus === 'pgm' ? 'PGM' : 'PST'} ${number}: ${source.name}` : '';
+        lit(keyNumber, !!number && (bus === 'pgm' ? state.pgm === number : state.pvw === number));
       }
-      const nm = this.q(`[data-vm-name="${c}"]`);
-      if (nm) { setDotName(nm, src?.name ?? '', 4, 'yellow', 2, 'left', 'chars'); nm.title = src?.name ?? ''; }
+      const nameElement = this.query(`[data-vm-name="${column}"]`);
+      if (nameElement) { setDotName(nameElement, source?.name ?? '', 4, 'yellow', 2, 'left', 'chars'); nameElement.title = source?.name ?? ''; }
     }
     // X731
-    for (const k of this.qa('[data-vm-trans]')) lit(k, k.dataset.vmTrans === s.trans.kind);
-    lit(this.q('[data-vm-flag="reverse"]'), s.trans.reverse);
-    lit(this.q('[data-vm-flag="flip_flop"]'), s.trans.flip_flop);
-    lit(this.q('[data-vm-bkgd]'), s.trans.bkgd);
-    for (const k of this.qa('[data-vm-tie]')) lit(k, s.keyers[+k.dataset.vmTie! - 1]!.tie);
-    this.q('.vm-me')?.querySelector('[data-step="pattern"]')?.classList.toggle('wbs-dim', s.trans.kind !== 'wipe');
-    const pat = this.q('[data-step="pattern"]');
-    if (pat) paintStep(pat, this.optsOf('pattern', s), String(s.trans.pattern), (v) => ({ 'vm-step': v }), s.trans.kind === 'wipe');
-    lit(this.q('[data-vm-auto]'), s.trans.progress > 0 && s.trans.progress < 1);
-    setDotName(this.q('[data-vm-rate]'), `${s.trans.rate}F`, 4, 'red');
+    for (const keyNumber of this.qa('[data-vm-trans]')) lit(keyNumber, keyNumber.dataset.vmTrans === state.trans.kind);
+    lit(this.query('[data-vm-flag="reverse"]'), state.trans.reverse);
+    lit(this.query('[data-vm-flag="flip_flop"]'), state.trans.flip_flop);
+    lit(this.query('[data-vm-bkgd]'), state.trans.bkgd);
+    for (const keyNumber of this.qa('[data-vm-tie]')) lit(keyNumber, state.keyers[+keyNumber.dataset.vmTie! - 1]!.tie);
+    this.query('.vm-me')?.querySelector('[data-step="pattern"]')?.classList.toggle('wbs-dim', state.trans.kind !== 'wipe');
+    const pat = this.query('[data-step="pattern"]');
+    if (pat) paintStep(pat, this.optionsOf('pattern', state), String(state.trans.pattern), (value) => ({ 'vm-step': value }), state.trans.kind === 'wipe');
+    lit(this.query('[data-vm-auto]'), state.trans.progress > 0 && state.trans.progress < 1);
+    setDotName(this.query('[data-vm-rate]'), `${state.trans.rate}F`, 4, 'red');
     if (!this.bar) {
-      const bar = this.q<HTMLInputElement>('[data-vm-tbar]')!;
-      const pos = 1 - s.trans.lever;
-      if (+bar.value !== pos) bar.value = String(pos);
-      this.q<HTMLElement>('.vm-tbar')!.style.setProperty('--pos', pos.toFixed(3));
+      const bar = this.query<HTMLInputElement>('[data-vm-tbar]')!;
+      const position = 1 - state.trans.lever;
+      if (+bar.value !== position) bar.value = String(position);
+      this.query<HTMLElement>('.vm-tbar')!.style.setProperty('--pos', position.toFixed(3));
     }
     // X732
-    const k = s.keyers[ui.edit - 1]!;
-    for (const b of this.qa('[data-vm-keyon]')) lit(b, s.keyers[+b.dataset.vmKeyon! - 1]!.on);
-    for (const b of this.qa('[data-vm-keytie]')) lit(b, s.keyers[+b.dataset.vmKeytie! - 1]!.tie);
-    for (const b of this.qa('[data-vm-edit]')) lit(b, +b.dataset.vmEdit! === ui.edit);
-    for (const b of this.qa('[data-vm-mode]')) lit(b, b.dataset.vmMode === k.mode);
-    const fill = this.q('[data-step="fill"]');
-    if (fill) paintStep(fill, sourceOpts(s, true), String(k.fill), (v) => ({ 'vm-step': v }), k.on);
+    const keyNumber = state.keyers[ui.edit - 1]!;
+    for (const key of this.qa('[data-vm-keyon]')) lit(key, state.keyers[+key.dataset.vmKeyon! - 1]!.on);
+    for (const key of this.qa('[data-vm-keytie]')) lit(key, state.keyers[+key.dataset.vmKeytie! - 1]!.tie);
+    for (const key of this.qa('[data-vm-edit]')) lit(key, +key.dataset.vmEdit! === ui.edit);
+    for (const button of this.qa('[data-vm-mode]')) lit(button, button.dataset.vmMode === keyNumber.mode);
+    const fill = this.query('[data-step="fill"]');
+    if (fill) paintStep(fill, sourceOptions(state, true), String(keyNumber.fill), (value) => ({ 'vm-step': value }), keyNumber.on);
     // X733
-    s.dsks.forEach((dk, i) => {
-      const d = i + 1;
-      lit(this.q(`[data-vm-dskcut="${d}"]`), dk.on);
-      lit(this.q(`[data-vm-dsktie="${d}"]`), dk.tie);
-      const g = this.q(`[data-step="dskfill${d}"]`);
-      if (g) paintStep(g, sourceOpts(s, true), String(dk.fill), (v) => ({ 'vm-step': v }), dk.on);
-      setDotName(this.q(`[data-vm-dskrate="${d}"]`), `${dk.rate}F`, 4, 'red');
+    state.dsks.forEach((downstreamKey, index) => {
+      const keyerNumber = index + 1;
+      lit(this.query(`[data-vm-dskcut="${keyerNumber}"]`), downstreamKey.on);
+      lit(this.query(`[data-vm-dsktie="${keyerNumber}"]`), downstreamKey.tie);
+      const ringElement = this.query(`[data-step="dskfill${keyerNumber}"]`);
+      if (ringElement) paintStep(ringElement, sourceOptions(state, true), String(downstreamKey.fill), (value) => ({ 'vm-step': value }), downstreamKey.on);
+      setDotName(this.query(`[data-vm-dskrate="${keyerNumber}"]`), `${downstreamKey.rate}F`, 4, 'red');
     });
     // X734
-    s.auxes.forEach((a) => {
-      const g = this.q(`[data-step="aux${a.n}"]`);
-      if (g) { g.setAttribute('data-title', a.name); paintStep(g, sourceOpts(s, true), String(a.source), (v) => ({ 'vm-step': v }), a.routed); }
+    state.auxes.forEach((automatic) => {
+      const group = this.query(`[data-step="aux${automatic.n}"]`);
+      if (group) { group.setAttribute('data-title', automatic.name); paintStep(group, sourceOptions(state, true), String(automatic.source), (value) => ({ 'vm-step': value }), automatic.routed); }
     });
     // X735
-    for (const b of this.qa('[data-vm-preset]')) {
-      const p = +b.dataset.vmPreset!;
-      lit(b, s.last_preset === p);
-      b.classList.toggle('vm-stored', s.presets[p - 1]!.stored);
+    for (const button of this.qa('[data-vm-preset]')) {
+      const preset = +button.dataset.vmPreset!;
+      lit(button, state.last_preset === preset);
+      button.classList.toggle('vm-stored', state.presets[preset - 1]!.stored);
     }
-    lit(this.q('[data-vm-store]'), s.store);
-    lit(this.q('[data-vm-rec]'), ui.rec || s.recording > 0);
-    for (const b of this.qa('[data-vm-macro]')) {
-      const m = +b.dataset.vmMacro!;
-      lit(b, s.playing === m || s.recording === m);
-      b.classList.toggle('vm-rec', s.recording === m);
-      b.classList.toggle('vm-stored', s.macros[m - 1]!.steps > 0);
+    lit(this.query('[data-vm-store]'), state.store);
+    lit(this.query('[data-vm-rec]'), ui.rec || state.recording > 0);
+    for (const button of this.qa('[data-vm-macro]')) {
+      const macro = +button.dataset.vmMacro!;
+      lit(button, state.playing === macro || state.recording === macro);
+      button.classList.toggle('vm-rec', state.recording === macro);
+      button.classList.toggle('vm-stored', state.macros[macro - 1]!.steps > 0);
     }
-    const sc = this.q('[data-step="scene"]');
-    if (sc) paintStep(sc, this.optsOf('scene', s), String(s.scene), (v) => ({ 'vm-step': v }));
+    const sc = this.query('[data-step="scene"]');
+    if (sc) paintStep(sc, this.optionsOf('scene', state), String(state.scene), (value) => ({ 'vm-step': value }));
     // X736
-    const pl = s.players[s.player - 1]!;
-    const pr = this.q('[data-step="player"]');
-    if (pr) paintStep(pr, this.optsOf('player', s), String(s.player), (v) => ({ 'vm-step': v }), pl.playing);
-    lit(this.q('[data-vm-do="play"]'), pl.playing);
-    lit(this.q('[data-vm-loop]'), pl.looped);
+    const pl = state.players[state.player - 1]!;
+    const pr = this.query('[data-step="player"]');
+    if (pr) paintStep(pr, this.optionsOf('player', state), String(state.player), (value) => ({ 'vm-step': value }), pl.playing);
+    lit(this.query('[data-vm-do="play"]'), pl.playing);
+    lit(this.query('[data-vm-loop]'), pl.looped);
     // the knobs (not the one in the hand)
-    for (const el of this.qa<HTMLElement>('[data-vm-knob]')) {
-      if (el.dataset.vmKnob === this.turning) continue;
-      const kk = this.knobOf(el.dataset.vmKnob!);
-      if (kk) this.drawKnob(el, Math.max(0, Math.min(1, (kk.v - kk.c.min) / (kk.c.max - kk.c.min))));
+    for (const element of this.qa<HTMLElement>('[data-vm-knob]')) {
+      if (element.dataset.vmKnob === this.turning) continue;
+      const knob = this.knobOf(element.dataset.vmKnob!);
+      if (knob) this.drawKnob(element, Math.max(0, Math.min(1, (knob.value - knob.range.min) / (knob.range.max - knob.range.min))));
     }
   }
 }
