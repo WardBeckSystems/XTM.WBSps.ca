@@ -46,3 +46,6 @@ body.theme-winamp :is([class*="key"], [class*="btn"]) :is(span, small, b, i, em)
 /* the log windows are playlist windows: black, green text */
 body.theme-winamp :is(.lg-log, .sc-pdf, .ims-logo) { background: var(--wa-lcd-bg) !important; color: var(--wa-lcd) !important; font-family: 'Courier New', ui-monospace, monospace; }
 body.theme-winamp .lg-log * { color: var(--wa-lcd) !important; }
+/* the timers' keycaps: dark metal keys with light legends (their own caps are light grey) */
+body.theme-winamp .udt-key { background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)) !important; border: 1px solid #000 !important; border-radius: 0 !important; }
+body.theme-winamp .udt-key b, body.theme-winamp .udt-key span { color: #fff !important; }
