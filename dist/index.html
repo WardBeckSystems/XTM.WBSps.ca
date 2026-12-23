@@ -32,7 +32,7 @@
        src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
   <script>
     (function () {
-      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy', 'wireframe', 'blueprint', 'autocad', 'winamp'];
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy', 'wireframe', 'blueprint', 'autocad', 'winamp', 'realistic'];
       var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
       var PARAMS = ['mode', 'console', 'theme'];
       /** The address name of a look, from that name or its file's name; null when it names no look. */
@@ -335,7 +335,7 @@
       // applyMode's rule: a mode it does not know is Ward-Beck.com
       var want = map[mode] ? mode : 'wbs-dark';
       // an overlay look (wireframe, blueprint, autocad, winamp) draws over its base look's file
-      var BASE = { wireframe: 'wbs-ca', blueprint: 'wbs-dark', autocad: 'wbs-dark', winamp: 'wbs-dark' };
+      var BASE = { wireframe: 'wbs-ca', blueprint: 'wbs-dark', autocad: 'wbs-dark', winamp: 'wbs-dark', realistic: 'wbs-dark' };
       var wanted = [want]; if (BASE[want]) wanted.unshift(BASE[want]);
       Object.keys(map).forEach(function (k) {
         var l = document.getElementById('xtmTheme-' + k);
@@ -408,7 +408,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-0ri2flRL.js"></script>
+  <script type="module" crossorigin src="./assets/main-J0QwHo8f.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-flow-DxRu21FN.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-v5yWP55O.js">
@@ -422,23 +422,23 @@
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-By6UCKQZ.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-Dj5voZPt.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-list-DAElZNHG.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-DpMFXWFW.js">
-  <link rel="modulepreload" crossorigin href="./assets/pick-list-DQkHGIdC.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-Bz_Kx4Ea.js">
+  <link rel="modulepreload" crossorigin href="./assets/pick-list-CE4zo4XD.js">
   <link rel="modulepreload" crossorigin href="./assets/current-Cq8QS3dn.js">
   <link rel="modulepreload" crossorigin href="./assets/foot-title-CiKHujY0.js">
   <link rel="modulepreload" crossorigin href="./assets/rack-ratio-BxfqJBwI.js">
   <link rel="modulepreload" crossorigin href="./assets/faders-iRuFArrS.js">
   <link rel="modulepreload" crossorigin href="./assets/console-size-DX5fTSXE.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-B74Xhm0z.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-CWZMO-XO.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-DdJM5sMi.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-CAPAs4Zb.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-DMuQDm3i.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-BB-c01GJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-C9XkrjLV.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-P0MfGu9q.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-C9abWD7h.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C0XU5_Kk.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
   <link rel="stylesheet" crossorigin href="./assets/pg-fader-DF6XjVW3.css">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-Z8s6hxhi.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-bzqvz5zs.css","leitch":"./assets/theme-leitch-pDAHrYAZ.css","norcy":"./assets/theme-norcy-sCoy__-m.css","wireframe":"./assets/theme-wireframe-rQKgTbTq.css","blueprint":"./assets/theme-blueprint-ndKVUDhK.css","autocad":"./assets/theme-autocad-xWw1UiBv.css","winamp":"./assets/theme-winamp-3Xa6WtR_.css","mccurdy-dark":"./assets/theme-mccurdy-dark-R1_qSGxc.css","mccurdy-light":"./assets/theme-mccurdy-light-Xngre29V.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Hu28ORgU.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-ZHTlTKCk.css";window.XTM_MAIN_CSS="./assets/main-BybObBbr.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-Z8s6hxhi.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-bzqvz5zs.css","leitch":"./assets/theme-leitch-pDAHrYAZ.css","norcy":"./assets/theme-norcy-sCoy__-m.css","wireframe":"./assets/theme-wireframe-rQKgTbTq.css","blueprint":"./assets/theme-blueprint-ndKVUDhK.css","autocad":"./assets/theme-autocad-xWw1UiBv.css","winamp":"./assets/theme-winamp-3Xa6WtR_.css","realistic":"./assets/theme-realistic-6pXsH24v.css","mccurdy-dark":"./assets/theme-mccurdy-dark-R1_qSGxc.css","mccurdy-light":"./assets/theme-mccurdy-light-Xngre29V.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Hu28ORgU.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-ZHTlTKCk.css";window.XTM_MAIN_CSS="./assets/main-BybObBbr.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="xtmWireframeEdge" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0"/><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" divisor="1" bias="0" preserveAlpha="true"/><feColorMatrix type="matrix" values="1.6 0 0 0 0  0 1.4 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter></svg>
@@ -741,6 +741,7 @@
       <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="radiomixStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="m460Stage" style="display: none;"></div>
       <!-- STAGE (PLACE.STAGE.WBSps.ca): a 3D set of positions, where each stands its pan, how tall its level -->
@@ -971,6 +972,10 @@
           <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">AUTOFADER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewRadiomix" data-view="radiomix" role="menuitemradio" aria-checked="false" title="RADIO MIXER: the M450, an early radio console's channel: two inputs A and B, one big knob, M1 and M2 switches and a PHONE key">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">RADIO MIXER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewPremix" data-view="premix" role="menuitemradio" aria-checked="false" title="PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them">
             <span class="footer-view-led"></span>
@@ -1411,6 +1416,7 @@
               <option value="wireframe">WIREFRAME (Ward-Beck.ca as lines)</option>
               <option value="blueprint">BLUEPRINT</option>
               <option value="autocad">CAD (black drawing board)</option>
+              <option value="realistic">REALISTIC (radio shop console)</option>
               <option value="winamp">WINAMP (classic skin)</option>
               <option value="winamp-amber">WINAMP (amber skin)</option>
               <option value="winamp-ice">WINAMP (ice skin)</option>
@@ -1792,7 +1798,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.22-4</span>
+            <span class="build-stamp">v26.12.22-5</span>
           </div>
         </div>
       </div>
@@ -1979,7 +1985,7 @@
     var isNorcy = mode === "norcy"; // NORCY: the audio analyzer, brushed aluminium, smoked glass, red digits (css/themes/norcy.css)
     // the OVERLAY looks wear a base look and draw over it (user, 2026-12-22): WIREFRAME is Ward-Beck.ca as lines; BLUEPRINT, CAD and WINAMP
     // sit on Ward-Beck.com. Each has its own class and file (css/themes/<look>.css); xtmThemeCss loads the base file beside it.
-    var isWireframe = mode === "wireframe", isBlueprint = mode === "blueprint", isAutocad = mode === "autocad", isWinamp = mode === "winamp";
+    var isWireframe = mode === "wireframe", isBlueprint = mode === "blueprint", isAutocad = mode === "autocad", isWinamp = mode === "winamp", isRealistic = mode === "realistic";
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
     var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && !isNorcy && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
 
@@ -1996,8 +2002,9 @@
     document.body.classList.toggle("theme-blueprint", isBlueprint);
     document.body.classList.toggle("theme-autocad", isAutocad);
     document.body.classList.toggle("theme-winamp", isWinamp);
+    document.body.classList.toggle("theme-realistic", isRealistic);
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
-    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWireframe ? "wireframe" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isNorcy ? "norcy" : isWireframe ? "wireframe" : isBlueprint ? "blueprint" : isAutocad ? "autocad" : isWinamp ? "winamp" : "wbs-dark");
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWireframe ? "wireframe" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isNorcy ? "norcy" : isWireframe ? "wireframe" : isBlueprint ? "blueprint" : isAutocad ? "autocad" : isWinamp ? "winamp" : isRealistic ? "realistic" : "wbs-dark");
 
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
@@ -2074,7 +2081,7 @@
 
   // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
   // the racks through these themes
-  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "norcy", "wireframe", "blueprint", "autocad", "winamp"];
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "norcy", "wireframe", "blueprint", "autocad", "winamp", "realistic"];
   function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
