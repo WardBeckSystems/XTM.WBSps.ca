@@ -289,6 +289,7 @@ export async function initApp(): Promise<void> {
   mountLazy(longdelayStageEl, () => import('../Long-Delay.WBSps.ca/web'), (m, el) => new m.LongDelayView(el).build());
   const p160StageEl = document.getElementById('p160Stage');
   mountLazy(p160StageEl, () => import('../P160.WBSps.ca/web'), (m, el) => new m.P160View(el).build());
+  mountLazy(document.getElementById('radiomixStage'), () => import('../PreMix.WBSps.ca/web/radiomix'), (m, el) => new m.RadioMixView(el).build());
   const premixStageEl = document.getElementById('premixStage');
   mountLazy(premixStageEl, () => import('../PreMix.WBSps.ca/web'), (m, el) => new m.PreMixView(el).build());
   // The M460 rack: its strips, matrix and master as rack modules, with the Tap's audio only (user, 2026-12-20)

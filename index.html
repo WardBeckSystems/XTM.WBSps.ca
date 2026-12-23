@@ -602,6 +602,7 @@
       <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="radiomixStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="m460Stage" style="display: none;"></div>
       <!-- STAGE (PLACE.STAGE.WBSps.ca): a 3D set of positions, where each stands its pan, how tall its level -->
@@ -832,6 +833,10 @@
           <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">AUTOFADER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewRadiomix" data-view="radiomix" role="menuitemradio" aria-checked="false" title="RADIO MIXER: the M450, an early radio console's channel: two inputs A and B, one big knob, M1 and M2 switches and a PHONE key">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">RADIO MIXER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewPremix" data-view="premix" role="menuitemradio" aria-checked="false" title="PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them">
             <span class="footer-view-led"></span>
