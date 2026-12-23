@@ -7,7 +7,8 @@
  * (/api/lighting), sent as sACN through the same sender as the meters (utils/sacn).
  *
  *   X780 LIGHT SCENES   the SCENE ring (the armed cue), CUE GO / CUE BACK, the FADE ring, the LIVE screen, MASTER fader
- *   X781 LIGHT CHANNELS one per floor (2 wide): the floor's name on a yellow screen (click: rename), KEY FILL BACK SET faders
+ *   X781 LIGHT CHANNELS one per floor (2 wide): the floor's name on a yellow screen (click: rename), KEY FILL BACK SET faders,
+ *                       each with its colour temperature knob (3200 to 5600 K, sent when SLOTS is DIM+CCT)
  *   X782 sACN OUT       SACN DMX OUTPUT (the lighting's own), UNIVERSE, SLOTS (DIM / DIM+CCT), PRIORITY rings
  *
  * Every control is an IS-12 parameter of the plugin (lighting/…); GO and BACK are actions. Nothing is sent until
@@ -20,6 +21,8 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { PG_CAP, installPgDefs } from '../../../src/modules/pg-fader';
 import { shownEvery } from '../../../src/modules/visible-loop';
+import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 
 /** The bucket: its key in the MXL VIDEO set. */
 export const bucket = { id: 'lighting', title: 'LIGHTING', order: 140 };
@@ -32,6 +35,12 @@ interface LightState {
   floors: { name: string; channels: Chan[] }[]; scenes: { name: string; levels: number[] }[];
   live: number | null; armed: number; armed_name: string | null; live_name: string | null; fade_s: number; master: number; fading: boolean;
 }
+
+/** The colour temperature knob: kelvin, in the Tap's range (apps/x-lighting `desk::kelvin`). */
+const KELVIN: KnobRange = { min: 3200, max: 5600, step: 100 };
+/** The knob and its readout under one fader. */
+const kelvinKnob = (floor: number, channel: number, name: string): string =>
+  `<span class="ir-knob lx-kelvin" data-lx-kelvin="${floor}/${channel}" tabindex="0" role="slider" aria-valuemin="3200" aria-valuemax="5600" aria-label="floor ${floor + 1} ${name} colour temperature" title="${name} colour temperature (K), sent when SLOTS is DIM+CCT"></span><span class="lx-kelvin-screen" data-lx-kelvin-screen="${floor}/${channel}"></span>`;
 
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const CH_NAMES = ['KEY', 'FILL', 'BACK', 'SET'];
@@ -47,9 +56,9 @@ const unis = (cur: number): StepOpt[] => {
 /** The top of a module: brand by theme, model no. */
 const top = (model: string): string => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A P&G fader: its label above, the slot, the cap and the range. */
-const fader = (label: string, attrs: string, aria: string): string =>
+const fader = (label: string, attrs: string, aria: string, below = ''): string =>
   `<div class="lx-fdr"><span class="lx-fdr-name">${label}</span><div class="pgf lx-pgf" style="--pos:0"><i class="pgf-slot" aria-hidden="true"></i>${PG_CAP}`
-  + `<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0" ${attrs} aria-label="${esc(aria)}" disabled></div></div>`;
+  + `<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0" ${attrs} aria-label="${esc(aria)}" disabled></div>${below}</div>`;
 /** A square LED push button (DESIGN.md §10), legend above. */
 const ledKey = (legend: string, attrs: string, title: string, preset = false): string =>
   `<button type="button" class="wr-ams-btn${preset ? ' wr-ams-preset' : ''} lx-key" ${attrs} aria-pressed="false" title="${esc(title)}" disabled><span>${legend}</span></button>`;
@@ -65,6 +74,10 @@ class LightingBucket {
 
   constructor(private el: HTMLElement) {
     installPgDefs();
+    installKnobDefs();
+    el.addEventListener('pointerdown', (pointerEvent) => this.turnKelvin(pointerEvent));
+    el.addEventListener('wheel', (wheelEvent) => this.wheelKelvin(wheelEvent), { passive: false });
+    el.addEventListener('keydown', (keyEvent) => this.keyKelvin(keyEvent));
     el.addEventListener('click', (e) => this.click(e));
     el.addEventListener('input', (e) => this.input(e));
     el.addEventListener('dblclick', (e) => this.rename(e));
@@ -94,7 +107,7 @@ class LightingBucket {
     const floorMods = Array.from({ length: n }, (_, f) => `<section class="wbs-mod lx-mod lx-chan" data-rack-units="2" style="--rack-units:2" data-floor="${f}" aria-label="X781 LIGHT CHANNELS ${f + 1}" title="X781: KEY, FILL, BACK and SET of one floor">
       ${top('X781')}
       <span class="lx-floor" role="button" tabindex="0" data-lx-rename="${f}" title="the floor (double-click: rename)"></span>
-      <div class="wbs-mod-grp lx-fdrs" data-title="CHANNELS">${CH_NAMES.map((c, k) => fader(c, `data-lx-floor="${f}" data-lx-ch="${k}"`, `floor ${f + 1} ${c}`)).join('')}</div>
+      <div class="wbs-mod-grp lx-fdrs" data-title="CHANNELS">${CH_NAMES.map((c, k) => fader(c, `data-lx-floor="${f}" data-lx-ch="${k}"`, `floor ${f + 1} ${c}`, kelvinKnob(f, k, c))).join('')}</div>
       <div class="wbs-mod-does">LIGHT CHANNELS</div></section>`).join('');
     this.el.innerHTML = `<div class="wbs-bay lx-bay">
       <section class="wbs-mod lx-mod lx-scenes" data-rack-units="2" style="--rack-units:2" aria-label="X780 LIGHT SCENES" title="X780: the scenes and the cue stack of the rig">
@@ -163,6 +176,7 @@ class LightingBucket {
         const fl = this.el.querySelector<HTMLElement>(`.lx-chan[data-floor="${i}"]`);
         const nm = fl?.querySelector<HTMLElement>('.lx-floor');
         if (nm && nm.dataset.dm !== f.name) { nm.dataset.dm = f.name; nm.innerHTML = dotNameSvg(f.name.slice(0, 8), 8, 'yellow'); }
+        f.channels.forEach((channel, channelIndex) => this.drawKelvin(fl?.querySelector<HTMLElement>(`[data-lx-kelvin="${i}/${channelIndex}"]`), channel.kelvin));
         f.channels.forEach((c, k) => this.setFader(fl?.querySelector<HTMLInputElement>(`[data-lx-ch="${k}"]`), c.level, `${f.name} ${c.name} ${Math.round(c.level * 100)} % · ${c.kelvin} K`));
       });
       this.setFader(this.el.querySelector<HTMLInputElement>('[data-lx-master]'), s.master, `MASTER ${Math.round(s.master * 100)} %`);
@@ -248,6 +262,59 @@ class LightingBucket {
         else { const [f, c] = k.split('/'); void this.post({ floor: Number(f), ch: Number(c), level: v }); }
       }
     }, 50);
+  }
+
+  /** Draws one colour temperature knob and its readout at `kelvin`. */
+  private drawKelvin(knob: HTMLElement | null | undefined, kelvin: number): void {
+    if (!knob) return;
+    const drawn = String(Math.round(kelvin));
+    if (knob.dataset.drawn === drawn) return;
+    knob.dataset.drawn = drawn;
+    knob.innerHTML = knobSvg((kelvin - KELVIN.min) / (KELVIN.max - KELVIN.min), { cap: 'black' });
+    knob.setAttribute('aria-valuenow', drawn);
+    const screen = this.el.querySelector<HTMLElement>(`[data-lx-kelvin-screen="${knob.dataset.lxKelvin}"]`);
+    if (screen) screen.innerHTML = dotNameSvg(drawn, 4, 'yellow');
+  }
+
+  /** Sends a knob's new kelvin (on the step of the knob) to the Tap, as the 0 to 1 it takes. */
+  private setKelvin(knob: HTMLElement, kelvin: number): void {
+    const step = KELVIN.step!;
+    const value = Math.max(KELVIN.min, Math.min(KELVIN.max, Math.round(kelvin / step) * step));
+    if (knob.dataset.drawn === String(value)) return;
+    this.touched = performance.now();
+    this.drawKelvin(knob, value);
+    const [floor, channel] = knob.dataset.lxKelvin!.split('/');
+    void this.post({ floor: Number(floor), ch: Number(channel), cct: (value - KELVIN.min) / (KELVIN.max - KELVIN.min) });
+  }
+
+  /** The knob under an event, when there is a Tap to hear it. */
+  private kelvinKnobOf(event: Event): HTMLElement | null {
+    return this.st ? (event.target as Element).closest<HTMLElement>('[data-lx-kelvin]') : null;
+  }
+
+  /** Turns a colour temperature knob by the drag law (knob-drag.ts). */
+  private turnKelvin(pointerEvent: PointerEvent): void {
+    const knob = this.kelvinKnobOf(pointerEvent);
+    if (!knob) return;
+    const span = KELVIN.max - KELVIN.min;
+    knobDragT(pointerEvent, knob, KELVIN, (Number(knob.dataset.drawn) - KELVIN.min) / span, (travel) => this.setKelvin(knob, KELVIN.min + travel * span));
+  }
+
+  /** Turns a colour temperature knob by the wheel: one step a notch. */
+  private wheelKelvin(wheelEvent: WheelEvent): void {
+    const knob = this.kelvinKnobOf(wheelEvent);
+    if (!knob) return;
+    wheelEvent.preventDefault();
+    this.setKelvin(knob, Number(knob.dataset.drawn) + Math.sign(wheelT(wheelEvent, KELVIN)) * KELVIN.step!);
+  }
+
+  /** Turns a colour temperature knob by the arrow keys: one step a press. */
+  private keyKelvin(keyEvent: KeyboardEvent): void {
+    const knob = this.kelvinKnobOf(keyEvent);
+    const direction = keyEvent.key === 'ArrowUp' || keyEvent.key === 'ArrowRight' ? 1 : keyEvent.key === 'ArrowDown' || keyEvent.key === 'ArrowLeft' ? -1 : 0;
+    if (!knob || !direction) return;
+    keyEvent.preventDefault();
+    this.setKelvin(knob, Number(knob.dataset.drawn) + direction * KELVIN.step!);
   }
 
   /** Renames a floor on the dot keyboard (the yellow screen of X781). */

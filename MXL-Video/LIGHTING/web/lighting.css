@@ -18,6 +18,15 @@
 .lx-key > span { position: absolute; left: -12px; right: -12px; top: 0; text-align: center; font: 700 9px/1.1 var(--wbs-font, inherit);
   color: var(--wbs-legend, var(--wbs-ink)); }
 .lx-out .lx-key { height: 58px; }
+/* the long legend has the module's width to itself (it was cut at the left edge) */
+.lx-out .wr-ams-btns { justify-content: center; }
+.lx-out .lx-key > span { left: -40px; right: -40px; }
 .lx-key.lx-blink::after { animation: lx-blink 0.5s steps(2, jump-none) infinite; }
 @keyframes lx-blink { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .lx-key.lx-blink::after { animation: none; } }
+/* X781: the colour temperature of each channel, a small knob and its yellow readout under the fader */
+.lx-chan .lx-pgf { min-height: 80px; }
+.lx-chan .lx-kelvin { display: block; width: 94%; max-width: 72px; height: auto; aspect-ratio: 1; flex: 0 0 auto; margin-top: 4px; }
+.lx-kelvin svg { display: block; width: 100%; height: 100%; }
+.lx-kelvin-screen { display: block; width: 84%; height: 22px; flex: 0 0 auto; }
+.lx-kelvin-screen svg { display: block; width: 100%; height: 100%; }
