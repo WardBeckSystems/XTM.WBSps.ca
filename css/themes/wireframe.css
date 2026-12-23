@@ -102,3 +102,16 @@ body.theme-wireframe:not(#wf):not(#wf) button.wr-ams-btn.active::after { backgro
 body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip { background: #000 !important; border: 1px solid #fff !important; }
 body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip .dv-name { color: #fff !important; }
 body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip::before, body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip::after { display: none !important; }
+/* the strip of unlit dots that runs on to the right edge of a screen (src/views/xtm/lib/dot-name.ts): emptied and
+   outlined by the rules above, its left edge stood as a line (user, 2026-12-23: "what is with the vertical line on the
+   right of the dot matrix?") */
+body.theme-wireframe:not(#wf):not(#wf) svg rect.dm-east { display: none !important; }
+/* the placement room is drawn in dim greys on a canvas: the hard contrast of the pictures sent them all to black, so it
+   is lifted instead (user, 2026-12-23: "planning sucks in wire mode") */
+body.theme-wireframe:not(#wf):not(#wf) .vn-set .vn-screen canvas { filter: grayscale(1) brightness(2.2) contrast(1.15) !important; }
+/* the Laff Box: its keys are round, and its SPEED knob, all paint, is a ring with a skirt and a pointer (user,
+   2026-12-23: "should be circles here... and the speed needs to be a themed knob") */
+body.theme-wireframe:not(#wf):not(#wf) .lb-cap { aspect-ratio: 1 !important; background-color: #2b2b2b !important; border: 1px solid #fff !important; border-bottom-width: 4px !important; }
+body.theme-wireframe:not(#wf):not(#wf) .lb-cap.active { background-color: #fff !important; border-bottom-width: 1px !important; }
+body.theme-wireframe:not(#wf):not(#wf) .lb-knob { border: 2px solid #fff !important; outline: 1px dashed #fff !important; outline-offset: 4px !important; }
+body.theme-wireframe:not(#wf):not(#wf) .lb-knob::after { left: calc(50% - 2px); top: 2px; width: 4px; height: 38%; border-radius: 2px; background-color: #fff !important; }
