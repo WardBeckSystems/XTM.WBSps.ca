@@ -61,7 +61,7 @@ services:
     network_mode: host
     user: "1000:1000"
     volumes: [/Volumes/mxl:/Volumes/mxl, ./avsync-gen:/config]
-    environment: { AVSYNC_ROLE: generator, WEB_PORT: "8180", NMOS_PORT: "3332", NMOS_ENABLE: "false", NMOS_DNS_SD: "false", NMOS_SEED: wbs-avsync-gen, MXL_DOMAIN_SCAN_PATH: /Volumes/mxl, MXL_OUTPUT_DOMAIN_DIR: /Volumes/mxl/avsync-gen }
+    environment: { AVSYNC_ROLE: generator, AVSYNC_VIDEO_FORMAT: 1080p50, WEB_PORT: "8180", NMOS_PORT: "3332", NMOS_ENABLE: "false", NMOS_DNS_SD: "false", NMOS_SEED: wbs-avsync-gen, MXL_DOMAIN_SCAN_PATH: /Volumes/mxl, MXL_OUTPUT_DOMAIN_DIR: /Volumes/mxl/avsync-gen }
   mxl-avsync-analyzer:
     image: ghcr.io/leeo86/mxl-avsync:2.2.1
     network_mode: host

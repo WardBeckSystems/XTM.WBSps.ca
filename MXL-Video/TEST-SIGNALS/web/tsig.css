@@ -25,3 +25,5 @@
 .ts-lamp[data-grade="pass"] { background: radial-gradient(circle at 40% 35%, #c9ffd8 0%, #39ff6e 50%, #0b7a2c 100%); box-shadow: 0 0 0 2px #15171a, 0 0 12px 3px rgba(57, 255, 110, 0.7); }
 .ts-lamp[data-grade="warn"] { background: radial-gradient(circle at 40% 35%, #fff2c2 0%, #ffb31f 55%, #8d5a04 100%); box-shadow: 0 0 0 2px #15171a, 0 0 12px 3px rgba(255, 179, 31, 0.7); }
 .ts-lamp[data-grade="fail"] { background: radial-gradient(circle at 40% 35%, #ffc2b8 0%, #ff2d16 55%, #8d1204 100%); box-shadow: 0 0 0 2px #15171a, 0 0 12px 3px rgba(255, 45, 22, 0.8); }
+.ts-sdr { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.ts-lamp.ts-lamp-small { width: 14px; height: 14px; }

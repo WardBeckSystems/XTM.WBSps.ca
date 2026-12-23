@@ -7,7 +7,7 @@
  *   X765 TSG                IDENT (yellow, the dot keyboard: burnt into the picture), ON AIR (the lamp key),
  *                           PATTERN (SPOG's catalogue names, a red ring), OUTPUT 1 / 2
  *   X766 TEST PLAYER        OUTPUT 1 / 2, CLIP (the player's library), FORMAT, AUDIO CH, PLAY, LOOP; the time left
- *   X767 AV SYNC GENERATOR  GENERATE, OFFSET (orange: a time), MUTE, FORMAT
+ *   X767 AV SYNC GENERATOR  GENERATE, OFFSET (orange: a time), MUTE; FORMAT read out (set where its container starts)
  *   X768 AV SYNC ANALYZER   ANALYZE (an MXL video flow: the POOL MANAGER), the PASS lamp and its grade, OFFSET and
  *                           LATENCY in ms (red dot matrix)
  *
@@ -49,6 +49,7 @@ function html(): string {
     ${stepHtml('PATTERN', 'pattern', 'X765 PATTERN')}
     ${outs('tsg')}
     ${readout('tsg-format')}
+    <div class="ts-sdr" title="lit: the player draws BT.709 only, so this HDR (High Dynamic Range) name goes out as its nearest SDR (Standard Dynamic Range) picture"><i class="ts-lamp ts-lamp-small" data-ts-sdr aria-hidden="true"></i><span class="ts-legend">SDR ONLY</span></div>
     <div class="wbs-mod-does">TSG</div>
   </section>
   <section class="wbs-mod ts-mod" data-ts-mod="player" aria-label="X766 TEST PLAYER">
@@ -66,7 +67,7 @@ function html(): string {
     <div class="ts-row">${led('GENERATE', 'data-ts-key="avgen.generate"', 'flashes and beeps, a known A/V sync test signal (off: black and silence)')}</div>
     <div class="ts-knob-wrap"><span class="ir-knob ts-knob" data-ts-knob="offset" tabindex="0" role="slider" aria-label="X767 OFFSET" title="OFFSET: the audio moved against the video, ms (a time: orange)"></span><span class="ts-legend">OFFSET</span>${readout('avgen-offset')}</div>
     <div class="ts-row">${led('MUTE', 'data-ts-key="avgen.muted"', 'the beeps silent')}</div>
-    ${stepHtml('FORMAT', 'av_format', 'X767 FORMAT')}
+    <div class="ts-legend">FORMAT</div>${readout('avgen-format')}
     <div class="wbs-mod-does">AV SYNC GEN</div>
   </section>
   <section class="wbs-mod ts-mod" data-ts-mod="avana" aria-label="X768 AV SYNC ANALYZER">
@@ -94,7 +95,6 @@ function ringOf(k: string, s: TsigState | null): StepOpt[] {
   if (!s) return [];
   if (k === 'pattern') return s.patterns.map((p): StepOpt => [p.id, p.label, `${p.group}${p.exact ? '' : ' · the nearest SDR picture of the player'}`, p.screen]);
   if (k === 'format') return s.formats.map((f): StepOpt => [f, f.toUpperCase(), '', [f.replace(/[ip].*/, (m) => m[0]!).toUpperCase(), f.replace(/^\d+[ip]/, '')]]);
-  if (k === 'av_format') return s.av_formats.map((f): StepOpt => [f, f.toUpperCase(), '', [f.replace(/[ip].*/, (m) => m[0]!).toUpperCase(), f.replace(/^\d+[ip]/, '')]]);
   if (k === 'audio_channels') return s.audio_channels.map((n): StepOpt => [n, `${n} CHANNELS`, '', [`${n} CH`]]);
   if (k === 'clip') return [['', 'PATTERN', 'no clip: the output shows a pattern', ['PATTERN', '']], ...s.player.clips.map((c): StepOpt => [c.id, c.name.toUpperCase(), `${c.kind} · ${c.id}`, [c.name.toUpperCase().slice(0, 8), (c.kind === 'still' ? 'STILL' : 'CLIP')]])];
   // ANALYZE: the MXL video flows (POOL MANAGER), the one analyzed first when the list has lost it
@@ -106,7 +106,7 @@ function ringOf(k: string, s: TsigState | null): StepOpt[] {
 /** The current value of ring `k`. */
 function cur(k: string, s: TsigState | null): string {
   if (!s) return '';
-  return k === 'pattern' ? s.tsg.pattern : k === 'format' ? s.player.format : k === 'av_format' ? s.avgen.format : k === 'audio_channels' ? String(s.player.audio_channels)
+  return k === 'pattern' ? s.tsg.pattern : k === 'format' ? s.player.format : k === 'audio_channels' ? String(s.player.audio_channels)
     : k === 'clip' ? s.player.clip : s.avana.source ? `mxl:${s.avana.source}` : '';
 }
 /** The POST body of value `v` of ring `k`. */
@@ -115,7 +115,6 @@ function bodyOf(k: string, v: string): Record<string, unknown> {
   if (k === 'format') return { player: { format: v } };
   if (k === 'audio_channels') return { player: { audio_channels: +v } };
   if (k === 'clip') return { player: { clip: v } };
-  if (k === 'av_format') return { avgen: { format: v } };
   return { avana: { source: v } };
 }
 
@@ -235,6 +234,9 @@ class TsigView {
     const left = s?.player.remaining_s ?? 0;
     setDotName(this.q('[data-ts-read="player-left"] .dm-name'), s?.player.playing ? `-${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}` : (s?.player.transport || '-').toUpperCase(), 8);
     if (this.turning == null) this.paintKnob(s?.avgen.offset_ms ?? 0);
+    setDotName(this.q('[data-ts-read="avgen-format"] .dm-name'), s?.avgen.format.toUpperCase() || '-', 8);
+    const standard = this.q('[data-ts-sdr]');
+    if (standard) standard.dataset.grade = s && !s.tsg.exact ? 'warn' : 'off';
     const g = s?.avana.grade ?? 'off';
     const lamp = this.q('[data-ts-lamp]');
     if (lamp) { lamp.dataset.grade = g; lamp.title = s?.avana.sentence || g.toUpperCase(); }
