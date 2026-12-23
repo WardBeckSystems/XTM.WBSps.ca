@@ -7,7 +7,7 @@
  * are in rack-blanks.ts.
  *
  * The module ratio (user, 2026-12-03):
- * - Each module is a 3U panel, 1.6 wide by 3 × 1.75 = 5.25 high. It is drawn at one size (REF_W × REF_H) and zoomed,
+ * - Each module is a 3U panel, 1.6 wide by 3 × 1.75 = 5.25 high. It is drawn at one size (REFERENCE_WIDTH × REFERENCE_HEIGHT) and zoomed,
  *   so that its face keeps its proportions in all places.
  * - The Rack never makes a module longer. When there is space for one more row of modules, it makes one more row,
  *   and the modules continue into it.
@@ -21,14 +21,14 @@ import { blanksAll, type BlankJob, type Piece } from './rack-blanks';
 
 /** The width / height ratio of a module. */
 const RATIO = 1.6 / 5.25;
-/** The drawn width of one module at zoom 1, in px. Why: the module CSS and the other racks use the same size. */
-export const REF_W = 175;
-/** The drawn height of one module at zoom 1: 574.2 px. */
-export const REF_H = REF_W / RATIO;
+/** The drawn width of one module at zoom 1, in pixels. Why: the module CSS (Cascading Style Sheets) and the other racks use the same size. */
+export const REFERENCE_WIDTH = 175;
+/** The drawn height of one module at zoom 1: 574.2 pixels. */
+export const REFERENCE_HEIGHT = REFERENCE_WIDTH / RATIO;
 /** The selector of a module. */
-const MOD = '.wbs-mod, .dv-m498';
+const MODULE_SELECTOR = '.wbs-mod, .dv-m498';
 /**
- * The height that an insert rack's slot adds under a module, in px at zoom 1. It is 0 now: the RECEIVER is in the
+ * The height that an insert rack's slot adds under a module, in pixels at zoom 1. It is 0 now: the RECEIVER is in the
  * module's own bottom screw (css/components/insert-rack.css .ir-rx-screw).
  */
 const HAT = 0;
@@ -42,41 +42,41 @@ const BAYS = '.wr-grid-card, .wbs-bay, .rc-top-monitoring-deck';
  * of the pieces in the stage (data-rack-at); `across` is the width of the rack that they came from, for the views that
  * lay their pieces out by it. `part` is one module of a piece of more modules (an S482 without its AMS-81s).
  */
-export const ONLY = ((q) => {
-  const m = /^(\d+)-(\d+)$/.exec(q.get('only') ?? '');
-  if (m) return { stage: q.get('in') ?? '', from: +m[1], to: +m[2], across: +(q.get('across') ?? 0) || 10, part: q.has('part') ? +q.get('part')! : -1, model: '' };
+export const ONLY = ((query) => {
+  const onlyRange = /^(\d+)-(\d+)$/.exec(query.get('only') ?? '');
+  if (onlyRange) return { stage: query.get('in') ?? '', from: +onlyRange[1], to: +onlyRange[2], across: +(query.get('across') ?? 0) || 10, part: query.has('part') ? +query.get('part')! : -1, model: '' };
   // ?model=M470B: the module of that model number, in whichever stage of the view holds it (the ACTIVE monitors of
   // the preservationalists, src/views/members/members-view.ts: each slot is the live module, user, 2026-12-19)
-  const model = (q.get('model') ?? '').trim().toUpperCase();
+  const model = (query.get('model') ?? '').trim().toUpperCase();
   return model ? { stage: '', from: -1, to: -1, across: 0, part: -1, model } : null;
 })(new URLSearchParams(location.search));
 /** The model number on a module's face (the right end of its top strip). */
-const modelOf = (m: Element): string => (m.querySelector(':scope > .wbs-mod-top > span:last-child, :scope > .dv-m498-top > span:last-child')?.textContent ?? '').trim().toUpperCase();
+const modelOf = (module: Element): string => (module.querySelector(':scope > .wbs-mod-top > span:last-child, :scope > .dv-m498-top > span:last-child')?.textContent ?? '').trim().toUpperCase();
 /** Gives the place of the piece in `all` that holds the module of model `model`, and which part of it; null: none. */
 function placeOfModel(all: Piece[][], model: string): { at: number; part: number } | null {
   let at = 0;
-  for (const p of all.flat()) {
-    const parts = partsOf(p.element);
-    if (!parts.length && modelOf(p.element) === model) return { at, part: -1 };
-    const i = parts.findIndex((m) => modelOf(m) === model);
-    if (i >= 0) return { at, part: parts.length > 1 ? i : -1 };
+  for (const spot of all.flat()) {
+    const parts = partsOf(spot.element);
+    if (!parts.length && modelOf(spot.element) === model) return { at, part: -1 };
+    const found = parts.findIndex((module) => modelOf(module) === model);
+    if (found >= 0) return { at, part: parts.length > 1 ? found : -1 };
     at++;
   }
   return null;
 }
 /** Gives the modules in a piece of more modules; none for a piece that is one module. */
-const partsOf = (piece: Element): HTMLElement[] => (piece.matches(MOD) ? [] : [...piece.querySelectorAll<HTMLElement>(MOD)].filter((m) => !m.classList.contains('rack-blank') && !m.parentElement!.closest(MOD)));
+const partsOf = (piece: Element): HTMLElement[] => (piece.matches(MODULE_SELECTOR) ? [] : [...piece.querySelectorAll<HTMLElement>(MODULE_SELECTOR)].filter((module) => !module.classList.contains('rack-blank') && !module.parentElement!.closest(MODULE_SELECTOR)));
 /**
  * Gives where the piece around `el` is: its place, the number of the module in it (-1: the piece is one module), the module's width, and its rack (first place, last place, width).
  * Null when `el` is not in a fitted rack. Why: module-pop.ts opens a window for it.
  */
-export function placeOf(el: Element): { at: number; part: number; u: number; rack: [number, number, number] } | null {
-  const p = el.closest<HTMLElement>('[data-rack-at]'), stage = p?.closest('.rack-fitted');
-  if (!p || !stage) return null;
-  const [at, row, u] = p.dataset.rackAt!.split(',').map(Number);
-  const mates = [...stage.querySelectorAll<HTMLElement>('[data-rack-at]')].map((e) => e.dataset.rackAt!.split(',').map(Number)).filter((m) => m[1] === row);
-  const parts = partsOf(p), part = parts.length > 1 ? parts.findIndex((m) => m.contains(el)) : -1;
-  return { at, part, u: part < 0 ? u : units(parts[part], getComputedStyle(parts[part])), rack: [Math.min(...mates.map((m) => m[0])), Math.max(...mates.map((m) => m[0])), mates.reduce((n, m) => n + m[2], 0)] };
+export function placeOf(element: Element): { at: number; part: number; units: number; rack: [number, number, number] } | null {
+  const placed = element.closest<HTMLElement>('[data-rack-at]'), stage = placed?.closest('.rack-fitted');
+  if (!placed || !stage) return null;
+  const [at, row, placedUnits] = placed.dataset.rackAt!.split(',').map(Number);
+  const mates = [...stage.querySelectorAll<HTMLElement>('[data-rack-at]')].map((entry) => entry.dataset.rackAt!.split(',').map(Number)).filter((place) => place[1] === row);
+  const parts = partsOf(placed), part = parts.length > 1 ? parts.findIndex((mate) => mate.contains(element)) : -1;
+  return { at, part, units: part < 0 ? placedUnits : units(parts[part], getComputedStyle(parts[part])), rack: [Math.min(...mates.map((mate) => mate[0])), Math.max(...mates.map((mate) => mate[0])), mates.reduce((total, mate) => total + mate[2], 0)] };
 }
 
 /** The module of each stage whose circuit board is open (pinPiece). */
@@ -91,39 +91,39 @@ const pins = new WeakMap<HTMLElement, { at: number; part: number }>();
  */
 export function pinPiece(stage: HTMLElement, place: { at: number; part: number } | null): void {
   if (place) pins.set(stage, { at: place.at, part: place.part }); else pins.delete(stage);
-  stage.querySelectorAll('.rack-one-part').forEach((e) => e.classList.remove('rack-one-part'));
+  stage.querySelectorAll('.rack-one-part').forEach((element) => element.classList.remove('rack-one-part'));
   stage.classList.toggle('rack-pinned', !!place);
   changed(stage);
   fit(stage, true);
 }
 
 /** Gives the width of a piece in modules: data-rack-units or --rack-units (CSS), else 1. */
-function units(el: Element, cs: CSSStyleDeclaration): number {
-  return Math.max(1, Math.round(+(el.getAttribute('data-rack-units') || cs.getPropertyValue('--rack-units') || 1)));
+function units(element: Element, cs: CSSStyleDeclaration): number {
+  return Math.max(1, Math.round(+(element.getAttribute('data-rack-units') || cs.getPropertyValue('--rack-units') || 1)));
 }
 
 /** Gives the pieces of a bay: modules, or groups that stay together (with their width in modules). */
 function atoms(bay: Element): Piece[] {
   const out: Piece[] = [];
-  // A display: contents wrapper with data-rack-break (the Monitoring rack's IFBs: "then IFB as a whole page") gives
+  // A display: contents wrapper with data-rack-break (the Monitoring rack's IFBs: "then IFB (Interruptible Foldback) as a whole page") gives
   // the break to its first piece.
   let carry = '';
-  const push = (p: Piece) => { if (carry) { p.rackBreak = carry; carry = ''; } out.push(p); };
-  const walk = (el: Element) => {
-    for (const c of Array.from(el.children)) {
-      if (c.classList.contains('rack-blank') || c.hasAttribute('data-rack-spare')) continue; // A spare shows only in the space of blanks.
-      const cs = getComputedStyle(c);
+  const push = (piece: Piece) => { if (carry) { piece.rackBreak = carry; carry = ''; } out.push(piece); };
+  const walk = (element: Element) => {
+    for (const child of Array.from(element.children)) {
+      if (child.classList.contains('rack-blank') || child.hasAttribute('data-rack-spare')) continue; // A spare shows only in the space of blanks.
+      const cs = getComputedStyle(child);
       if (cs.display === 'none') continue;
-      if (cs.display === 'contents') { carry = c.getAttribute('data-rack-break') || carry; walk(c); continue; }
-      if (c.matches(MOD) || c.hasAttribute('data-rack-units')) { push({ element: c, units: units(c, cs) }); continue; }
-      if (c.classList.contains('wr-wire-wrap')) {
+      if (cs.display === 'contents') { carry = child.getAttribute('data-rack-break') || carry; walk(child); continue; }
+      if (child.matches(MODULE_SELECTOR) || child.hasAttribute('data-rack-units')) { push({ element: child, units: units(child, cs) }); continue; }
+      if (child.classList.contains('wr-wire-wrap')) {
         // The crosspoint table: the input module and one module for each output column.
-        const cols = Array.from(c.querySelectorAll('thead tr:last-child > *')).filter((th) => getComputedStyle(th).display !== 'none').length;
-        if (cols) push({ element: c, units: cols });
+        const columns = Array.from(child.querySelectorAll('thead tr:last-child > *')).filter((th) => getComputedStyle(th).display !== 'none').length;
+        if (columns) push({ element: child, units: columns });
         continue;
       }
-      const n = Array.from(c.querySelectorAll(MOD)).filter((m) => getComputedStyle(m).display !== 'none').reduce((a, m) => a + units(m, getComputedStyle(m)), 0);
-      if (n) push({ element: c, units: n });
+      const moduleCount = Array.from(child.querySelectorAll(MODULE_SELECTOR)).filter((module) => getComputedStyle(module).display !== 'none').reduce((total, module) => total + units(module, getComputedStyle(module)), 0);
+      if (moduleCount) push({ element: child, units: moduleCount });
     }
   };
   walk(bay);
@@ -133,12 +133,12 @@ function atoms(bay: Element): Piece[] {
 /** The pieces of each bay at its last fit, with the key of that fit and the direct children of the bay then. */
 const atomCache = new WeakMap<Element, { key: string; kids: Element[]; looks: string; pieces: Piece[] }>();
 /** Gives the direct children of a bay that are not blanks. Why: the cache checks them without reading a style. */
-const kidsOf = (bay: Element) => Array.from(bay.children).filter((c) => !c.classList.contains('rack-blank'));
+const kidsOf = (bay: Element) => Array.from(bay.children).filter((child) => !child.classList.contains('rack-blank'));
 /**
  * Gives the classes and widths of the pieces and of the direct children of a bay, without the classes of this file.
  * Why: rack-patch.ts can change the classes of a module in place (a class can hide it), with no change of the children.
  */
-const looksOf = (els: Element[]) => els.map((e) => `${e.className}`.replace(/\brack-\S+/g, '') + (e.getAttribute('data-rack-units') ?? '')).join('|');
+const looksOf = (elements: Element[]) => elements.map((element) => `${element.className}`.replace(/\brack-\S+/g, '') + (element.getAttribute('data-rack-units') ?? '')).join('|');
 /**
  * Gives the pieces of a bay from the cache when nothing that can change them changed since the last fit, else null.
  *
@@ -148,21 +148,21 @@ const looksOf = (els: Element[]) => els.map((e) => `${e.className}`.replace(/\br
  * the bay. A copy is given, because the fit changes the width of a piece that grows.
  */
 function cachedAtoms(bay: Element, key: string): Piece[] | null {
-  const c = atomCache.get(bay);
-  if (!c || c.key !== key) return null;
+  const cached = atomCache.get(bay);
+  if (!cached || cached.key !== key) return null;
   const kids = kidsOf(bay);
-  if (kids.length !== c.kids.length || kids.some((k, i) => k !== c.kids[i])) return null;
-  if (c.pieces.some((p) => !bay.contains(p.element)) || looksOf([...kids, ...c.pieces.map((p) => p.element)]) !== c.looks) return null;
-  return c.pieces.map((p) => ({ ...p }));
+  if (kids.length !== cached.kids.length || kids.some((childIndex, index) => childIndex !== cached.kids[index])) return null;
+  if (cached.pieces.some((piece) => !bay.contains(piece.element)) || looksOf([...kids, ...cached.pieces.map((piece) => piece.element)]) !== cached.looks) return null;
+  return cached.pieces.map((piece) => ({ ...piece }));
 }
 /** Keeps the pieces of a bay for cachedAtoms (a copy). */
 function keepAtoms(bay: Element, key: string, pieces: Piece[]): void {
   const kids = kidsOf(bay);
-  atomCache.set(bay, { key, kids, looks: looksOf([...kids, ...pieces.map((p) => p.element)]), pieces: pieces.map((p) => ({ ...p })) });
+  atomCache.set(bay, { key, kids, looks: looksOf([...kids, ...pieces.map((piece) => piece.element)]), pieces: pieces.map((piece) => ({ ...piece })) });
 }
 /** Gives the key of the pieces of a stage (see cachedAtoms). */
 function atomKey(stage: HTMLElement): string {
-  const own = Array.from(stage.classList).filter((c) => !c.startsWith('rack-')).join(' ');
+  const own = Array.from(stage.classList).filter((name) => !name.startsWith('rack-')).join(' ');
   return [pieceRev.get(stage) ?? 0, own, document.body.className, document.documentElement.className, innerWidth, innerHeight].join('|');
 }
 
@@ -188,28 +188,28 @@ function quadPartner(stage: HTMLElement): HTMLElement | null {
   const html = document.documentElement.classList;
   if (!html.contains('xtm-quad') && !html.contains('xtm-apk')) return null;
   const other = stage.classList.contains('quad-a') ? 'quad-b' : stage.classList.contains('quad-b') ? 'quad-a' : '';
-  const p = other ? document.querySelector<HTMLElement>(`.meter-unit.routing-unit.${other}`) : null;
-  return p && p !== stage && p.clientWidth > 0 ? p : null;
+  const partner = other ? document.querySelector<HTMLElement>(`.meter-unit.routing-unit.${other}`) : null;
+  return partner && partner !== stage && partner.clientWidth > 0 ? partner : null;
 }
 
-/** Fits a stage again after a short delay (set by initRackRatio). Why: a change of a piece's size calls it. */
-let refit: (s: HTMLElement) => void = () => {};
+/** Fits a stage again after a short delay (set by initialiseRackRatio). Why: a change of a piece's size calls it. */
+let refit: (stage: HTMLElement) => void = () => {};
 /** The last size of each piece. The first report of a piece (when the watch starts) is its size, not a change. */
 const pieceSize = new WeakMap<Element, string>();
 /** Watches the size of each piece, and fits the rack again when a piece changes size. */
-const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
+const pieceSizes = new ResizeObserver((es) => es.forEach((observed) => {
   // The pieces of a hidden tab report 0 × 0. This is not a size. (A tab that shows again is not a change of its
   // pieces. Before, each show caused a full fit, and one more at the end of each rack's reveal.)
-  if (!e.contentRect.width || !e.contentRect.height) return;
-  const was = pieceSize.get(e.target), now = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`;
-  pieceSize.set(e.target, now);
+  if (!observed.contentRect.width || !observed.contentRect.height) return;
+  const was = pieceSize.get(observed.target), now = `${Math.round(observed.contentRect.width)}x${Math.round(observed.contentRect.height)}`;
+  pieceSize.set(observed.target, now);
   if (was === undefined || was === now) return;
-  const s = (e.target as Element).closest<HTMLElement>('.meter-unit.routing-unit');
+  const target = (observed.target as Element).closest<HTMLElement>('.meter-unit.routing-unit');
   // During the reveal: a mask has the width of its module, but not always its height (the inside of a module can be
   // higher than its empty face). The fit uses widths, so only a new width fits the rack again, after all the masks lift.
-  if (s?.classList.contains('rack-revealing')) { if (was.split('x')[0] !== now.split('x')[0]) resized.add(s); return; }
+  if (target?.classList.contains('rack-revealing')) { if (was.split('x')[0] !== now.split('x')[0]) resized.add(target); return; }
   // A module that comes out from its mask is not a change. The rack is fitted one time when all of them are out.
-  if (s?.classList.contains('rack-fitted') && !s.classList.contains('rack-revealing')) { changed(s); refit(s); }
+  if (target?.classList.contains('rack-fitted') && !target.classList.contains('rack-revealing')) { changed(target); refit(target); }
 }));
 
 /**
@@ -225,7 +225,7 @@ const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
  *   more time at the end.
  * - Nothing is built again: each module keeps its elements, its listeners and its state under the mask.
  */
-const PANEL_SEL = '.wbs-mod, .dv-m498, [data-rack-units]';
+const PANEL_SELECTOR = '.wbs-mod, .dv-m498, [data-rack-units]';
 
 /**
  * The nodes that swapPiece() put in or took out. Why: the mutation watch ignores them, so that no fit follows.
@@ -238,20 +238,20 @@ const FIT_PIECES = '.wbs-mod, .dv-m498, [data-rack-units], .ir-slot';
  * as this file left it (its tab, spill, width, mask).
  *
  * Why: the swap is not a change of the rack's pieces, so no fit follows (#66: each TAP poll built a full rack again
- * and fitted it again, approx. 0.3 s). A new size still causes a fit (pieceSizes).
+ * and fitted it again, approximately 0.3 s). A new size still causes a fit (pieceSizes).
  */
 export function swapPiece(old: Element, nu: Element): void {
-  const a = [old, ...old.querySelectorAll(FIT_PIECES)], b = [nu, ...nu.querySelectorAll(FIT_PIECES)];
-  if (a.length === b.length) a.forEach((o, i) => {
-    const n = b[i] as HTMLElement, oh = o as HTMLElement;
-    for (const c of ['rack-spill', 'rack-grown', 'rack-mask']) n.classList.toggle(c, oh.classList.contains(c));
-    if (oh.dataset.rackPage !== undefined) n.dataset.rackPage = oh.dataset.rackPage;
-    if (oh.dataset.rackAt !== undefined) n.dataset.rackAt = oh.dataset.rackAt;
-    if (oh.style.width && !n.style.width) { n.style.width = oh.style.width; n.style.minWidth = oh.style.minWidth; }
+  const oldParts = [old, ...old.querySelectorAll(FIT_PIECES)], freshParts = [nu, ...nu.querySelectorAll(FIT_PIECES)];
+  if (oldParts.length === freshParts.length) oldParts.forEach((oldPart, index) => {
+    const fresh = freshParts[index] as HTMLElement, oh = oldPart as HTMLElement;
+    for (const name of ['rack-spill', 'rack-grown', 'rack-mask']) fresh.classList.toggle(name, oh.classList.contains(name));
+    if (oh.dataset.rackPage !== undefined) fresh.dataset.rackPage = oh.dataset.rackPage;
+    if (oh.dataset.rackAt !== undefined) fresh.dataset.rackAt = oh.dataset.rackAt;
+    if (oh.style.width && !fresh.style.width) { fresh.style.width = oh.style.width; fresh.style.minWidth = oh.style.minWidth; }
   });
   quiet.add(old); quiet.add(nu);
   // The cached pieces of its bays name the old element: they are read again at the next fit.
-  for (let b = old.parentElement?.closest(BAYS); b; b = b.parentElement?.closest(BAYS)) atomCache.delete(b);
+  for (let ancestor = old.parentElement?.closest(BAYS); ancestor; ancestor = ancestor.parentElement?.closest(BAYS)) atomCache.delete(ancestor);
   const was = pieceSize.get(old);
   if (was !== undefined) pieceSize.set(nu, was); // The same size: not a change.
   old.replaceWith(nu);
@@ -263,20 +263,20 @@ export function swapPiece(old: Element, nu: Element): void {
 const reveals = new WeakMap<HTMLElement, number>();
 /** The stages whose modules changed size during the reveal. They are fitted again at the end. */
 const resized = new WeakSet<HTMLElement>();
-/** Puts .rack-mask on each module of a hidden stage, except the first. Why: the next show is fast (see PANEL_SEL). */
+/** Puts .rack-mask on each module of a hidden stage, except the first. Why: the next show is fast (see PANEL_SELECTOR). */
 function maskPanels(stage: HTMLElement): void {
   const cancel = reveals.get(stage);
   if (cancel) { cancelAnimationFrame(cancel); reveals.delete(stage); }
   stage.classList.remove('rack-revealing');
   let first = true;
-  for (const el of stage.querySelectorAll<HTMLElement>(PANEL_SEL)) {
+  for (const element of stage.querySelectorAll<HTMLElement>(PANEL_SELECTOR)) {
     // Only a whole module (not a part in a module). Never a blank, a spare or the router's crosspoint table.
-    if (el.classList.contains('rack-blank') || el.hasAttribute('data-rack-spare') || el.parentElement?.closest('.wbs-mod, .dv-m498, [data-rack-units], .wr-wire-wrap')) continue;
-    if (first) { first = false; el.classList.remove('rack-mask'); continue; } // The first module is drawn fully.
-    el.classList.add('rack-mask');
+    if (element.classList.contains('rack-blank') || element.hasAttribute('data-rack-spare') || element.parentElement?.closest('.wbs-mod, .dv-m498, [data-rack-units], .wr-wire-wrap')) continue;
+    if (first) { first = false; element.classList.remove('rack-mask'); continue; } // The first module is drawn fully.
+    element.classList.add('rack-mask');
   }
 }
-/** Removes the masks of a stage in order, a few in each frame, then fits again if needed. Why: see PANEL_SEL. */
+/** Removes the masks of a stage in order, a few in each frame, then fits again if needed. Why: see PANEL_SELECTOR. */
 function liftMasks(stage: HTMLElement): void {
   if (reveals.has(stage) || !stage.querySelector('.rack-mask')) return;
   stage.classList.add('rack-revealing');
@@ -289,14 +289,14 @@ function liftMasks(stage: HTMLElement): void {
     last = now;
     const left = stage.querySelectorAll<HTMLElement>('.rack-mask');
     const out: HTMLElement[] = [];
-    let n = 0;
-    for (const el of left) {
-      el.classList.remove('rack-mask');
-      out.push(el);
+    let moved = 0;
+    for (const element of left) {
+      element.classList.remove('rack-mask');
+      out.push(element);
       // A module on another tab (display: none) costs nothing, so it is not counted.
-      if (!el.closest('.rack-spill') && ++n >= batch) break;
+      if (!element.closest('.rack-spill') && ++moved >= batch) break;
     }
-    // A module comes out with its name whole, in the layout that this frame needs for it anyway (XTM #163: the names
+    // A module comes out with its name whole, in the layout that this frame needs for it anyway (XTM (Ward-Beck XTM console) #163: the names
     // stood cut, "VARIABLE F…", until the last module was out).
     if (out.length) layoutFootTitles(...out);
     if (stage.querySelector('.rack-mask')) { reveals.set(stage, requestAnimationFrame(step)); return; }
@@ -318,9 +318,9 @@ function liftMasks(stage: HTMLElement): void {
  */
 const pieceRev = new WeakMap<HTMLElement, number>();
 /** Gives the outer bays of a stage (a bay in a bay is a part of its piece). */
-const baysOf = (stage: HTMLElement) => Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
+const baysOf = (stage: HTMLElement) => Array.from(stage.querySelectorAll(BAYS)).filter((ancestor) => !ancestor.parentElement?.closest(BAYS));
 /** The signature of the last fit of each stage. */
-const fitSig = new WeakMap<HTMLElement, string>();
+const fitSignature = new WeakMap<HTMLElement, string>();
 /** Increments the change count of a stage. */
 const changed = (stage: HTMLElement) => { pieceRev.set(stage, (pieceRev.get(stage) ?? 0) + 1); };
 /**
@@ -329,22 +329,22 @@ const changed = (stage: HTMLElement) => { pieceRev.set(stage, (pieceRev.get(stag
  * Why: a fit with the same signature as the last one has nothing to do (#67, a trace 2026-12-11: each click fitted the
  * same rack again, and each fit caused some forced layouts of the full page).
  */
-function sigOf(stage: HTMLElement, W: number, H: number): string {
-  const p = quadPartner(stage);
-  return [W, H, stage.dataset.rackPage ?? '', stage.dataset.rackSpan ?? '', stage.dataset.rackAlign ?? '', p?.dataset.rackZn ?? '',
+function signatureOf(stage: HTMLElement, width: number, height: number): string {
+  const partner = quadPartner(stage);
+  return [width, height, stage.dataset.rackPage ?? '', stage.dataset.rackSpan ?? '', stage.dataset.rackAlign ?? '', partner?.dataset.rackZn ?? '',
     pieceRev.get(stage) ?? 0, document.body.className, document.documentElement.className].join('|');
 }
 
 /** The stages (and the modules drawn again, swapPiece) that need their foot titles laid out in the next frame. */
 const titlesDue = new Set<HTMLElement>();
-let titlesRaf = 0;
+let titlesFrame = 0;
 /**
  * Lays out the foot titles of the modules on the line of the screw, one time in each frame for each stage, after
  * its layout (src/modules/foot-title.ts). A module under its mask gets its title as it comes out (liftMasks).
  */
 function footTitlesSoon(stage: HTMLElement): void {
   titlesDue.add(stage);
-  titlesRaf ||= requestAnimationFrame(() => { titlesRaf = 0; const ss = [...titlesDue]; titlesDue.clear(); layoutFootTitles(...ss); });
+  titlesFrame ||= requestAnimationFrame(() => { titlesFrame = 0; const ss = [...titlesDue]; titlesDue.clear(); layoutFootTitles(...ss); });
 }
 
 /**
@@ -358,62 +358,62 @@ const POP_KEEP = 0.85;
 /**
  * Lays a bucket in a window of its own (?popout) in rows that fill the window, or null: the usual fit.
  *
- * Why: the user asked for it (user, 2026-12-19, LEITCH CLOCKS popped out: "make the same bucket take up the screen space
+ * Why: the user asked for it (user, 2026-12-19, LEITCH (Leitch Technology) CLOCKS popped out: "make the same bucket take up the screen space
  * in a pop out", "the desk clock should drop below and so should the timer", "the timer should be near the keyboard
  * right"). The widest pieces go first, in as many rows as keep the modules at POP_KEEP of their largest size; each row
  * keeps the bucket's order (the desk clock left of the timer), a shorter row to the right, without blanks. Only the
  * bucket on screen (`shown`) of one bay, without groups or breaks; never one module or a lone panel (`skip`).
  */
-function popRows(bays: Element[], pieces: Piece[][], shown: (p: Piece) => boolean, W: number, H: number, unitH: number, skip: boolean): { rows: number; z: number } | null {
+function popRows(bays: Element[], pieces: Piece[][], shown: (piece: Piece) => boolean, width: number, height: number, unitHeight: number, skip: boolean): { rows: number; zoom: number } | null {
   // what an earlier fit of this window set
-  for (const b of bays) { b.classList.remove('rack-pop-rows'); (b as HTMLElement).style.removeProperty('--rack-pop-w'); }
-  for (const p of pieces.flat()) { const el = p.element as HTMLElement; if (el.dataset.popOrder) { el.style.order = ''; delete el.dataset.popOrder; } }
-  const lit = pieces.map((ps, i) => [ps.filter(shown), i] as const).filter(([ps]) => ps.length);
+  for (const bay of bays) { bay.classList.remove('rack-pop-rows'); (bay as HTMLElement).style.removeProperty('--rack-pop-w'); }
+  for (const piece of pieces.flat()) { const element = piece.element as HTMLElement; if (element.dataset.popOrder) { element.style.order = ''; delete element.dataset.popOrder; } }
+  const lit = pieces.map((ps, index) => [ps.filter(shown), index] as const).filter(([ps]) => ps.length);
   if (skip || lit.length !== 1 || !document.documentElement.classList.contains('xtm-popout')) return null;
   const [flat, bayAt] = lit[0];
-  const total = flat.reduce((a, p) => a + p.units, 0);
-  if (flat.length < 2 || total > PER_RACK || flat.some((p) => p.element.hasAttribute('data-rack-group') || (p.rackBreak ?? p.element.getAttribute('data-rack-break')))) return null;
+  const total = flat.reduce((total, piece) => total + piece.units, 0);
+  if (flat.length < 2 || total > PER_RACK || flat.some((piece) => piece.element.hasAttribute('data-rack-group') || (piece.rackBreak ?? piece.element.getAttribute('data-rack-break')))) return null;
   // widest first; the rows cut that list where the widest row is the narrowest
-  const wide = flat.map((p, i) => ({ p, i })).sort((a, b) => b.p.units - a.p.units || a.i - b.i);
-  const cut = (r: number) => {
-    for (let cap = Math.max(...flat.map((p) => p.units)); ; cap++) {
+  const wide = flat.map((piece, index) => ({ p: piece, i: index })).sort((total, bay) => bay.p.units - total.p.units || total.i - bay.i);
+  const cut = (rows: number) => {
+    for (let cap = Math.max(...flat.map((piece) => piece.units)); ; cap++) {
       const rowOf: number[] = [];
       let row = 0, used = 0;
-      for (const { p } of wide) { if (used + p.units > cap) { row++; used = 0; } used += p.units; rowOf.push(row); }
-      if (row < r) return { rows: row + 1, cap, rowOf };
+      for (const { p: piece } of wide) { if (used + piece.units > cap) { row++; used = 0; } used += piece.units; rowOf.push(row); }
+      if (row < rows) return { rows: row + 1, cap, rowOf };
     }
   };
-  const tries = Array.from({ length: Math.min(4, flat.length) }, (_, k) => {
-    const c = cut(k + 1);
-    return { ...c, z: Math.min(W / (c.cap * REF_W) * 0.999, H / (c.rows * unitH)) };
+  const tries = Array.from({ length: Math.min(4, flat.length) }, (_, tryIndex) => {
+    const next = cut(tryIndex + 1);
+    return { ...next, z: Math.min(width / (next.cap * REFERENCE_WIDTH) * 0.999, height / (next.rows * unitHeight)) };
   });
-  const top = Math.max(...tries.map((t) => t.z));
-  const pick = tries.filter((t) => t.z >= top * POP_KEEP).reduce((a, t) => (t.rows > a.rows ? t : a));
+  const top = Math.max(...tries.map((attempt) => attempt.z));
+  const pick = tries.filter((picked) => picked.z >= top * POP_KEEP).reduce((total, picked) => (picked.rows > total.rows ? picked : total));
   if (pick.rows < 2) return null;
-  wide.forEach(({ p, i }, k) => { const el = p.element as HTMLElement; el.style.order = String(pick.rowOf[k] * 100 + i); el.dataset.popOrder = '1'; });
+  wide.forEach(({ p: piece, i: index }, sortedIndex) => { const element = piece.element as HTMLElement; element.style.order = String(pick.rowOf[sortedIndex] * 100 + index); element.dataset.popOrder = '1'; });
   const bay = bays[bayAt] as HTMLElement;
   bay.classList.add('rack-pop-rows');
-  bay.style.setProperty('--rack-pop-w', `${pick.cap * REF_W}px`);
-  return { rows: pick.rows, z: pick.z };
+  bay.style.setProperty('--rack-pop-w', `${pick.cap * REFERENCE_WIDTH}px`);
+  return { rows: pick.rows, zoom: pick.z };
 }
 
 function fit(stage: HTMLElement, force = false, size?: readonly [number, number]): void {
-  const [W, H] = size ?? [stage.clientWidth, stage.clientHeight];
-  if (W && H) {
-    const sig = sigOf(stage, W, H);
+  const [width, height] = size ?? [stage.clientWidth, stage.clientHeight];
+  if (width && height) {
+    const signature = signatureOf(stage, width, height);
     // It shows again as it was fitted (the same size, tab, theme and modules): lift the masks and measure nothing
-    // (#66: each view that opened fitted its rack again, approx. 80 ms of its first frame).
-    if (!force && stage.classList.contains('rack-fitted') && fitSig.get(stage) === sig) {
+    // (#66: each view that opened fitted its rack again, approximately 80 milliseconds of its first frame).
+    if (!force && stage.classList.contains('rack-fitted') && fitSignature.get(stage) === signature) {
       if (stage.querySelector('.rack-mask')) liftMasks(stage);
       return;
     }
-    fitSig.set(stage, sig);
+    fitSignature.set(stage, signature);
   }
-  if (!W || !H) {
+  if (!width || !height) {
     maskPanels(stage);
     // Hidden: keep the fit (its blanks, tabs and sizes stay). Fit again on show only if the inputs of the fit changed
-    // (sigOf: a module that changed while hidden increments pieceRev). A stage that names its tabs puts them in the
-    // menu now (user, 2026-12-05: CAPTURE "should be two tabs": SPROCKETS and MAG WRITER before the recorder opens).
+    // (signatureOf: a module that changed while hidden increments pieceRev). A stage that names its tabs puts them in the
+    // menu now (user, 2026-12-05: CAPTURE "should be two tabs": SPROCKETS and `MAG` WRITER before the recorder opens).
     const named = stage.dataset.rackPageNames?.split('|').length ?? 0;
     if (named > 1 && !stage.dataset.rackPages) {
       stage.dataset.rackPages = String(named);
@@ -425,22 +425,22 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   // The pieces of the last fit, when nothing changed that can change them (another tab, the partner rack, a new size of
   // the stage only). Else measure again what an earlier tab hid.
   const key = atomKey(stage);
-  const kept = bays.map((b) => cachedAtoms(b, key));
-  const fresh = kept.some((k) => !k);
-  if (fresh) stage.querySelectorAll('.rack-spill').forEach((e) => e.classList.remove('rack-spill'));
+  const kept = bays.map((bay) => cachedAtoms(bay, key));
+  const fresh = kept.some((found) => !found);
+  if (fresh) stage.querySelectorAll('.rack-spill').forEach((element) => element.classList.remove('rack-spill'));
   // A module with its RECEIVER under it (an insert rack, css/components/insert-rack.css --ir-hat) is not made smaller
   // for it: a row then has the height of a module plus the receiver.
   // A stage of shorter modules (data-rack-h: the Transmitters are half height, two rows) holds more rows.
-  const unitH = REF_H * (+(stage.dataset.rackH || 1) || 1) + (stage.querySelector('.ir-slot') ? HAT : 0);
+  const unitHeight = REFERENCE_HEIGHT * (+(stage.dataset.rackH || 1) || 1) + (stage.querySelector('.ir-slot') ? HAT : 0);
   // A stage over two racks (data-rack-span="2", the two tabs of one view in APK.audio): lay it out for the height of
   // one rack, and show that many tabs one above the other.
-  const span = Math.max(1, +(stage.dataset.rackSpan || 1) || 1), Hr = H / span;
+  const span = Math.max(1, +(stage.dataset.rackSpan || 1) || 1), Hr = height / span;
   // Ten modules across (a very small amount less, so that ten always fit in one line). As many racks down as fit at
   // that size, and never higher than the stage.
-  const across = (n: number) => {
-    const zW = W / (n * REF_W) * 0.999;
-    const rows = Math.max(1, Math.floor(Hr / (unitH * zW) + 0.01));
-    return { n, rows, z: Math.min(zW, Hr / rows / unitH) };
+  const across = (across: number) => {
+    const widthZoom = width / (across * REFERENCE_WIDTH) * 0.999;
+    const rows = Math.max(1, Math.floor(Hr / (unitHeight * widthZoom) + 0.01));
+    return { n: across, rows, z: Math.min(widthZoom, Hr / rows / unitHeight) };
   };
   // A rack splits only at its centre (user, 2026-12-04: "5 and 5 split … always have a center split point"). In a
   // high, narrow window, a rack of ten shows as two rows of five when the halves are bigger. Never 6 + 4, and never a
@@ -455,7 +455,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   }
   // Put each piece of the stage, in order, into rows of `lay.n` (racks of ten, or their halves). A tab holds `rows`.
   const all = fresh ? bays.map(atoms) : kept as Piece[][];
-  if (fresh) bays.forEach((b, i) => keepAtoms(b, key, all[i]));
+  if (fresh) bays.forEach((bay, index) => keepAtoms(bay, key, all[index]));
   // A window of its own (ONLY): only its pieces, all in one row as wide as they are; the others stay hidden.
   const pin = pins.get(stage);
   const byModel = !pin && ONLY?.model ? placeOfModel(all, ONLY.model) : null;
@@ -464,27 +464,27 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     : ONLY?.model ? { from: -1, to: -1, part: -1, across: 0 } // a stage without that module shows none
     : ONLY?.stage === stage.id ? ONLY : null;
   let at = 0;
-  const pieces = all.map((ps) => ps.filter((p) => {
-    const i = at++, mine = !solo || (i >= solo.from && i <= solo.to);
-    if (!mine) p.element.classList.add('rack-spill');
-    if (pin) (p.element as HTMLElement).dataset.rackAt ??= [i, 0, p.units].join(); // a bucket drawn again while a board is open
+  const pieces = all.map((ps) => ps.filter((piece) => {
+    const index = at++, mine = !solo || (index >= solo.from && index <= solo.to);
+    if (!mine) piece.element.classList.add('rack-spill');
+    if (pin) (piece.element as HTMLElement).dataset.rackAt ??= [index, 0, piece.units].join(); // a bucket drawn again while a board is open
     return mine;
   }));
   // One module of a piece: the other modules of the piece are hidden, and the piece is as wide as that module.
   const one = solo && solo.part >= 0 ? pieces.flat()[0] : undefined;
   if (one) {
     const parts = partsOf(one.element);
-    parts.forEach((m, i) => m.classList.toggle('rack-spill', i !== solo!.part));
+    parts.forEach((module, index) => module.classList.toggle('rack-spill', index !== solo!.part));
     one.element.classList.add('rack-one-part');
     if (parts[solo!.part]) one.units = units(parts[solo!.part], getComputedStyle(parts[solo!.part]));
   }
-  if (pin) lay = { n: PER_RACK, rows: 1, z: Math.min(W / (PER_RACK * REF_W) * 0.999, Hr / unitH) };
-  else if (solo) { const n = pieces.flat().reduce((a, p) => a + p.units, 0) || 1; lay = { n, rows: 1, z: Math.min(W / (n * REF_W) * 0.999, Hr / unitH) }; }
-  let { rows, z } = lay;
+  if (pin) lay = { n: PER_RACK, rows: 1, z: Math.min(width / (PER_RACK * REFERENCE_WIDTH) * 0.999, Hr / unitHeight) };
+  else if (solo) { const count = pieces.flat().reduce((total, piece) => total + piece.units, 0) || 1; lay = { n: count, rows: 1, z: Math.min(width / (count * REFERENCE_WIDTH) * 0.999, Hr / unitHeight) }; }
+  let { rows, z: zoom } = lay;
   // A bank that is too low for its racks of ten to fill its width (the height sets the module size) is filled with
   // modules, not blanks: as many as fit across. Only what the full bank cannot hold goes to another tab
   // (user, 2026-12-04: "the bottom half of the screen should be modules in the whole bank … it could be everything at once").
-  if (!solo) lay.n = Math.max(lay.n, Math.floor(W / (REF_W * z) + 0.01));
+  if (!solo) lay.n = Math.max(lay.n, Math.floor(width / (REFERENCE_WIDTH * zoom) + 0.01));
   // The modules across a rack, for a view that lays its pieces out by it (the CONSOLE's banks per rack, user,
   // 2026-12-14: "if there are this many module spaces... fill it with the others"): 'rack-across' when it changes.
   const wide = solo?.across ?? lay.n;
@@ -500,129 +500,129 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   // 2026-12-06: "fill the empty space with the next group of transmitters"). It starts its own tab only when the rest
   // of this tab cannot hold all of it (and a full tab can).
   const flat = pieces.flat(), perPage = rows * lay.n;
-  const groupU = (k: number) => {
-    let n = flat[k].units;
-    for (let j = k + 1; j < flat.length && !flat[j].element.hasAttribute('data-rack-group'); j++) n += flat[j].units;
-    return n;
+  const groupUnits = (from: number) => {
+    let used = flat[from].units;
+    for (let nextIndex = from + 1; nextIndex < flat.length && !flat[nextIndex].element.hasAttribute('data-rack-group'); nextIndex++) used += flat[nextIndex].units;
+    return used;
   };
-  pieces.forEach((ps, i) => {
-    // A bay with data-rack-break="page" starts its own tab (SPROCKETS: the M411s on MAG WRITER).
-    if (bays[i].getAttribute('data-rack-break') === 'page' && ps.length && (used || rack % rows)) {
+  pieces.forEach((ps, index) => {
+    // A bay with data-rack-break="page" starts its own tab (SPROCKETS: the M411s on `MAG` WRITER).
+    if (bays[index].getAttribute('data-rack-break') === 'page' && ps.length && (used || rack % rows)) {
       rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
     }
-    for (const p of ps) {
+    for (const piece of ps) {
       // A piece with data-rack-break="page" also starts its own tab (DATA 2: the 4D, 5D and EXAMINER).
-      if ((p.rackBreak ?? p.element.getAttribute('data-rack-break')) === 'page' && (used || rack % rows)) {
+      if ((piece.rackBreak ?? piece.element.getAttribute('data-rack-break')) === 'page' && (used || rack % rows)) {
         rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
       }
-      if (p.element.hasAttribute('data-rack-group') && (used || rack % rows)) {
-        const g = groupU(flat.indexOf(p)), taken = (rack % rows) * lay.n + used;
-        if (taken + g > perPage && g <= perPage) { rack = (Math.floor(rack / rows) + 1) * rows; used = 0; }
+      if (piece.element.hasAttribute('data-rack-group') && (used || rack % rows)) {
+        const groupSize = groupUnits(flat.indexOf(piece)), taken = (rack % rows) * lay.n + used;
+        if (taken + groupSize > perPage && groupSize <= perPage) { rack = (Math.floor(rack / rows) + 1) * rows; used = 0; }
       }
       // data-rack-break="rack" starts its own rack (user, 2026-12-06: COMPRESSOR and FILTERS "2 racks of 4 …
       // 8 modules each rack"). The rest of the row is blanks.
-      if (used && (used + p.units > lay.n || (p.rackBreak ?? p.element.getAttribute('data-rack-break')) === 'rack')) { rack++; used = 0; }
-      used += p.units;
-      pageOf.set(p, Math.floor(rack / rows));
-      rowOf.set(p, rack);
+      if (used && (used + piece.units > lay.n || (piece.rackBreak ?? piece.element.getAttribute('data-rack-break')) === 'rack')) { rack++; used = 0; }
+      used += piece.units;
+      pageOf.set(piece, Math.floor(rack / rows));
+      rowOf.set(piece, rack);
       rowUsed[rack] = used;
     }
   });
   const pages = pieces.flat().length ? Math.floor(rack / rows) + 1 : 1;
   // The groups give the names of the tabs that they start on (TONES · SPITTERS …). The first group on a tab is its
   // source (lower-unit-switcher.ts txSource).
-  const grouped = flat.filter((p) => p.element.hasAttribute('data-rack-group'));
+  const grouped = flat.filter((piece) => piece.element.hasAttribute('data-rack-group'));
   if (grouped.length && !pin) {
     const names: string[][] = Array.from({ length: pages }, () => []), keys: string[] = Array(pages).fill('');
-    for (const p of grouped) {
-      const pg = pageOf.get(p)!;
-      names[pg].push(p.element.getAttribute('data-rack-group-name') || p.element.getAttribute('data-rack-group')!);
-      keys[pg] ||= p.element.getAttribute('data-rack-group')!;
+    for (const piece of grouped) {
+      const pg = pageOf.get(piece)!;
+      names[pg].push(piece.element.getAttribute('data-rack-group-name') || piece.element.getAttribute('data-rack-group')!);
+      keys[pg] ||= piece.element.getAttribute('data-rack-group')!;
     }
     // A stage that numbers its tabs by range (data-rack-group-range="RECEIVERS"): each tab its first and last number,
     // RECEIVERS 1-2 · 3-4 …, the number keys (data-rack-page-nums) the ranges (user, 2026-12-13: "receivers 1-8 and 9-16")
     const prefix = stage.dataset.rackGroupRange;
-    const range = (x: string[]) => (x.length > 1 ? `${x[0]}-${x[x.length - 1]}` : x[0] ?? '');
+    const range = (names: string[]) => (names.length > 1 ? `${names[0]}-${names[names.length - 1]}` : names[0] ?? '');
     // A name once a tab (two groups of one name on a tab: METERS · METERS), and a tab whose name an earlier tab has is
     // numbered (SETTINGS' chart rack run over: METERS, METERS 2; as a named tab run over, RAV2SAP 2; issue #148)
     const seen = new Map<string, number>();
-    const own = (x: string[]) => {
-      const t = [...new Set(x)].join(' · ');
-      if (!t) return t;
-      const k = (seen.get(t) ?? 0) + 1;
-      seen.set(t, k);
-      return k > 1 ? `${t} ${k}` : t;
+    const own = (names: string[]) => {
+      const text = [...new Set(names)].join(' · ');
+      if (!text) return text;
+      const seenCount = (seen.get(text) ?? 0) + 1;
+      seen.set(text, seenCount);
+      return seenCount > 1 ? `${text} ${seenCount}` : text;
     };
-    const n = prefix ? names.map((x) => `${prefix} ${range(x)}`).join('|') : names.map(own).join('|');
+    const label = prefix ? names.map((names) => `${prefix} ${range(names)}`).join('|') : names.map(own).join('|');
     if (prefix) stage.dataset.rackPageNums = names.map(range).join('|');
-    if (stage.dataset.rackPageNames !== n) { stage.dataset.rackPageNames = n; stage.dataset.rackPages = ''; }
+    if (stage.dataset.rackPageNames !== label) { stage.dataset.rackPageNames = label; stage.dataset.rackPages = ''; }
     stage.dataset.rackPageGroups = keys.join('|');
   }
   // A short rack (less than ten modules, all in one row) has no blanks and grows into the height that it leaves empty
   // (user, 2026-12-05: "when zoomed out this far a blank space can be dropped so the vertical space is grown").
   // The same on each tab when each tab is one short row (DATA | DATA 2: a tab that breaks early is not a rack of blanks).
   const racksOn = new Map<number, Set<number>>(), widest = new Map<number, number>();
-  pageOf.forEach((pg, p) => {
+  pageOf.forEach((pg, piece) => {
     if (!racksOn.has(pg)) racksOn.set(pg, new Set());
-    racksOn.get(pg)!.add(rowOf.get(p)!);
-    widest.set(pg, (widest.get(pg) ?? 0) + p.units);
+    racksOn.get(pg)!.add(rowOf.get(piece)!);
+    widest.set(pg, (widest.get(pg) ?? 0) + piece.units);
   });
   const longest = Math.max(0, ...widest.values());
-  if (!pin && longest && longest < lay.n && [...racksOn.values()].every((r) => r.size === 1)) {
-    const grown = Math.min(W / (longest * REF_W) * 0.999, Hr / unitH);
-    if (grown > z) { z = grown; rows = 1; }
+  if (!pin && longest && longest < lay.n && [...racksOn.values()].every((rowSet) => rowSet.size === 1)) {
+    const grown = Math.min(width / (longest * REFERENCE_WIDTH) * 0.999, Hr / unitHeight);
+    if (grown > zoom) { zoom = grown; rows = 1; }
   }
   // Quadrants: the two racks side by side use one module height, the smaller of the two (user, 2026-12-05: "the
   // modules should be the same height"). Each keeps its own size in rackZn, and the other is fitted again to match.
-  stage.dataset.rackZn = z.toFixed(4);
+  stage.dataset.rackZn = zoom.toFixed(4);
   const partner = quadPartner(stage);
-  if (partner?.dataset.rackZn) z = Math.min(z, +partner.dataset.rackZn);
+  if (partner?.dataset.rackZn) zoom = Math.min(zoom, +partner.dataset.rackZn);
   const page = pin ? 0 : Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
   const showing = (pg: number | undefined) => pg !== undefined && pg >= page && pg < page + span;
   // a window of its own fills the window with the bucket that it shows
-  const popped = popRows(bays, pieces, (p) => showing(pageOf.get(p)), W, Hr, unitH, !!pin || lone || span > 1 || (!!solo && solo.part >= 0));
-  if (popped) { z = popped.z; rows = popped.rows; }
+  const popped = popRows(bays, pieces, (piece) => showing(pageOf.get(piece)), width, Hr, unitHeight, !!pin || lone || span > 1 || (!!solo && solo.part >= 0));
+  if (popped) { zoom = popped.zoom; rows = popped.rows; }
   // (toggle: with the pieces from the cache, a piece of the last tab still has its .rack-spill. A toggle to the same
   // state writes nothing.)
-  pageOf.forEach((pg, p) => { p.element.classList.toggle('rack-spill', !showing(pg)); });
+  pageOf.forEach((pg, piece) => { piece.element.classList.toggle('rack-spill', !showing(pg)); });
   // Each piece says that a fit has given it a tab. Why (XTM#170): a module with no .rack-spill is on the shown tab only
   // after a fit that had it; before that, FADER ROUTE took all 16 banks as shown and built them all (+45,000 elements).
-  pageOf.forEach((_, p) => { const element = p.element as HTMLElement; if (!element.dataset.rackSeen) element.dataset.rackSeen = '1'; });
+  pageOf.forEach((_, piece) => { const element = piece.element as HTMLElement; if (!element.dataset.rackSeen) element.dataset.rackSeen = '1'; });
   // Each piece tells its tab (lower-unit-switcher.ts: the tabs of the announcers go to TURRETS).
-  if (!pin) pageOf.forEach((pg, p) => { (p.element as HTMLElement).dataset.rackPage = String(pg); });
+  if (!pin) pageOf.forEach((pg, piece) => { (piece.element as HTMLElement).dataset.rackPage = String(pg); });
   // Each piece tells its place, its rack (two rows of five are one rack) and its width (placeOf).
-  if (!solo) flat.forEach((p, i) => { (p.element as HTMLElement).dataset.rackAt = [i, lay === half ? rowOf.get(p)! >> 1 : rowOf.get(p)!, p.units].join(); });
+  if (!solo) flat.forEach((piece, index) => { (piece.element as HTMLElement).dataset.rackAt = [index, lay === half ? rowOf.get(piece)! >> 1 : rowOf.get(piece)!, piece.units].join(); });
   // A piece that can grow (data-rack-grow="5": the screen of the MICROCOM III, user, 2026-12-05: "if the space allows,
   // make the terminal larger") takes the free whole modules of its row, up to that number.
-  for (const p of pieces.flat()) {
-    const el = p.element as HTMLElement, max = +(el.dataset.rackGrow || 0);
-    if (!max) continue;
-    const r = rowOf.get(p)!;
-    const extra = showing(pageOf.get(p)) ? Math.max(0, Math.min(max - p.units, lay.n - rowUsed[r])) : 0;
-    rowUsed[r] += extra;
-    p.units += extra;
-    const w = extra ? `${REF_W * p.units}px` : '';
-    el.style.width = w; el.style.minWidth = w;
-    el.classList.toggle('rack-grown', !!extra);
+  for (const piece of pieces.flat()) {
+    const element = piece.element as HTMLElement, maximum = +(element.dataset.rackGrow || 0);
+    if (!maximum) continue;
+    const row = rowOf.get(piece)!;
+    const extra = showing(pageOf.get(piece)) ? Math.max(0, Math.min(maximum - piece.units, lay.n - rowUsed[row])) : 0;
+    rowUsed[row] += extra;
+    piece.units += extra;
+    const width = extra ? `${REFERENCE_WIDTH * piece.units}px` : '';
+    element.style.width = width; element.style.minWidth = width;
+    element.classList.toggle('rack-grown', !!extra);
   }
-  const onPage = pieces.map((ps) => ps.filter((p) => showing(pageOf.get(p))));
-  const shown = onPage.map((ps) => ps.map((p) => p.units));
-  // A bay with nothing on this tab takes no space (SPROCKETS: the bay of the machine on MAG WRITER).
-  bays.forEach((b, i) => { b.classList.toggle('rack-spill', !!all[i].length && !shown[i].length); });
-  stage.style.setProperty('--rack-z', z.toFixed(4));
-  stage.dataset.rackZ = z.toFixed(4);
-  if (partner && Math.abs(+(partner.dataset.rackZ || 0) - z) > 1e-3) fit(partner, true);
+  const onPage = pieces.map((ps) => ps.filter((piece) => showing(pageOf.get(piece))));
+  const shown = onPage.map((ps) => ps.map((piece) => piece.units));
+  // A bay with nothing on this tab takes no space (SPROCKETS: the bay of the machine on `MAG` WRITER).
+  bays.forEach((bay, index) => { bay.classList.toggle('rack-spill', !!all[index].length && !shown[index].length); });
+  stage.style.setProperty('--rack-z', zoom.toFixed(4));
+  stage.dataset.rackZ = zoom.toFixed(4);
+  if (partner && Math.abs(+(partner.dataset.rackZ || 0) - zoom) > 1e-3) fit(partner, true);
   stage.style.setProperty('--rack-rows', String(rows * span));
   stage.classList.toggle('rack-cascade', rows * span > 1);
   // Over two racks, a bay fills only the tabs that it shows (SPROCKETS at the top, its blanks in the rows of one rack,
-  // the bay of MAG WRITER under it). A single bay over both racks gets the rows of both.
+  // the bay of `MAG` WRITER under it). A single bay over both racks gets the rows of both.
   const lit = onPage.filter((ps) => ps.length).length;
   // …and each bay then has the height of one rack (css/components/wbs-modules.css .rack-span-bays).
   stage.classList.toggle('rack-span-bays', span > 1 && lit > 1);
   stage.style.setProperty('--rack-span', String(span));
-  const bayRows = onPage.map((ps) => (span > 1 && lit > 1 ? rows * Math.max(1, new Set(ps.map((p) => pageOf.get(p))).size) : rows * span));
+  const bayRows = onPage.map((ps) => (span > 1 && lit > 1 ? rows * Math.max(1, new Set(ps.map((piece) => pageOf.get(piece))).size) : rows * span));
   // (a window of its own has no blanks: its modules stand in the middle, css/components/popout.css)
-  const job: BlankJob = { bays, pieces: solo || popped ? onPage.map(() => []) : onPage, cap: Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rowsOf: bayRows, align: stage.dataset.rackAlign };
+  const job: BlankJob = { bays, pieces: solo || popped ? onPage.map(() => []) : onPage, cap: Math.max(1, Math.floor(width / (REFERENCE_WIDTH * zoom) + 0.01)), rowsOf: bayRows, align: stage.dataset.rackAlign };
   // In a flush of many stages, the blanks of all the stages are put in together, then the rest of each fit (see batch).
   if (batch) batch.push({ stage, job, tail: () => fitTail(stage, bays, pages) });
   else { blanksAll([job]); fitTail(stage, bays, pages); }
@@ -634,7 +634,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
  */
 function fitTail(stage: HTMLElement, bays: Element[], pages: number): void {
   // A piece that draws late (the lanes of the data tab) fits the rack again when its size is stable.
-  bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
+  bays.forEach((bay) => Array.from(bay.children).forEach((child) => { if (!child.classList.contains('rack-blank')) pieceSizes.observe(child); }));
   // The foot titles of the modules on the line of the screw, after this layout is drawn (src/modules/foot-title.ts).
   footTitlesSoon(stage);
   // The rails show already. Now show the inside of the rack, at its scale (css/components/wbs-modules.css).
@@ -668,16 +668,16 @@ let batch: { stage: HTMLElement; job: BlankJob; tail: () => void }[] | null = nu
  */
 function primeAtoms(ss: HTMLElement[], sizes: (readonly [number, number])[]): void {
   const todo: { bays: Element[]; key: string; stage: HTMLElement }[] = [];
-  ss.forEach((stage, i) => {
-    const [W, H] = sizes[i];
-    if (!W || !H) return; // Hidden: fit measures nothing.
-    if (stage.classList.contains('rack-fitted') && fitSig.get(stage) === sigOf(stage, W, H)) return; // Shown as fitted.
+  ss.forEach((stage, index) => {
+    const [width, height] = sizes[index];
+    if (!width || !height) return; // Hidden: fit measures nothing.
+    if (stage.classList.contains('rack-fitted') && fitSignature.get(stage) === signatureOf(stage, width, height)) return; // Shown as fitted.
     const bays = baysOf(stage), key = atomKey(stage);
-    if (bays.every((b) => cachedAtoms(b, key))) return;
+    if (bays.every((bay) => cachedAtoms(bay, key))) return;
     todo.push({ bays, key, stage });
   });
-  todo.forEach(({ stage }) => stage.querySelectorAll('.rack-spill').forEach((e) => e.classList.remove('rack-spill')));
-  todo.forEach(({ bays, key }) => bays.forEach((b) => keepAtoms(b, key, atoms(b))));
+  todo.forEach(({ stage }) => stage.querySelectorAll('.rack-spill').forEach((element) => element.classList.remove('rack-spill')));
+  todo.forEach(({ bays, key }) => bays.forEach((bay) => keepAtoms(bay, key, atoms(bay))));
 }
 
 /** The stages to fit after the next layout (fitSoon). */
@@ -687,17 +687,17 @@ const due = new Set<HTMLElement>();
  * shown: true. Then lower-unit-switcher.ts knows that the tabs came from the show, as when the fit was inside setMode.
  */
 const onShow = new WeakSet<HTMLElement>();
-/** The ResizeObserver of the stages (set by initRackRatio). Its callback comes after the layout, before the paint. */
+/** The ResizeObserver of the stages (set by initialiseRackRatio). Its callback comes after the layout, before the paint. */
 let post: ResizeObserver | null = null;
 /** True while flushDue fits. Why: a fit that a fit causes (a setMode from 'rack-pages') goes into the same loop. */
 let flushing = false;
 /** The frame request of the fall-back flush. */
-let dueRaf = 0;
+let dueFrame = 0;
 /**
  * Fits a stage after the next layout and before the paint, with the other stages of that frame.
  *
  * Why: #86 (a trace 2026-12-12): each view switch fitted its racks inside the click, at once after the switch wrote
- * its classes. Each read of a size then forced a style recalc and a layout of the full page (median 164 ms a switch).
+ * its classes. Each read of a size then forced a style recalc and a layout of the full page (median 164 milliseconds a switch).
  * Now the switch only writes. The browser lays out one time, and the ResizeObserver callback (after the layout,
  * before the paint) fits all the stages: all the sizes are read first, then each fit writes. The rule "fit before the
  * paint" stays (user, 2026-12-04: "NO rendering or effects" between tabs): no frame shows the rack at its old fit.
@@ -709,7 +709,7 @@ function fitSoon(stage: HTMLElement): void {
   if (flushing) return;
   if (!post) { flushDue(); return; }
   post.observe(stage);
-  dueRaf ||= requestAnimationFrame(() => { dueRaf = 0; flushDue(); });
+  dueFrame ||= requestAnimationFrame(() => { dueFrame = 0; flushDue(); });
 }
 /**
  * Fits all the stages in `due`: first all the sizes (one layout), then the fits. A fit that asks for more fits
@@ -721,24 +721,24 @@ function flushDue(): void {
   if (flushing) return;
   flushing = true;
   try {
-    for (let n = 0; due.size && n < 8; n++) {
+    for (let round = 0; due.size && round < 8; round++) {
       const ss = [...due];
       due.clear();
-      const sizes = ss.map((s) => [s.clientWidth, s.clientHeight] as const);
+      const sizes = ss.map((shown) => [shown.clientWidth, shown.clientHeight] as const);
       primeAtoms(ss, sizes);
       const jobs: NonNullable<typeof batch> = [];
       batch = jobs;
-      try { ss.forEach((s, i) => fit(s, false, sizes[i])); } finally { batch = null; }
+      try { ss.forEach((stage, index) => fit(stage, false, sizes[index])); } finally { batch = null; }
       // A stage fitted two times in the flush (its partner rack fitted it again) gets the blanks of its last fit only:
       // one after the other, the second call took out the blanks of the first; together both would be put in.
-      const lastJob = new Map(jobs.map((j) => [j.stage, j.job]));
+      const lastJob = new Map(jobs.map((job) => [job.stage, job.job]));
       blanksAll([...lastJob.values()]);
-      jobs.forEach((j) => j.tail());
-      ss.forEach((s) => onShow.delete(s));
+      jobs.forEach((job) => job.tail());
+      ss.forEach((stage) => onShow.delete(stage));
     }
   } finally {
     flushing = false;
-    if (due.size) dueRaf ||= requestAnimationFrame(() => { dueRaf = 0; flushDue(); });
+    if (due.size) dueFrame ||= requestAnimationFrame(() => { dueFrame = 0; flushDue(); });
   }
 }
 
@@ -760,13 +760,13 @@ export function showRackPage(stage: HTMLElement, page: number): void {
  *
  * Why: css/components/wbs-modules.css used `.routing-unit:has(.wbs-bay)` for this. A :has() with a descendant
  * argument on a stage is checked again at each change anywhere in the stage, and the stages hold most of the page
- * (XTM.WBSps.ca#45). The stage's mutation watch (initRackRatio) already sees each bay that comes or goes.
+ * (XTM.WBSps.ca#45). The stage's mutation watch (initialiseRackRatio) already sees each bay that comes or goes.
  */
 function markBay(stage: HTMLElement): void {
-  const mark = (el: Element, cls: string, on: boolean) => { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); };
+  const mark = (element: Element, className: string, on: boolean) => { if (element.classList.contains(className) !== on) element.classList.toggle(className, on); };
   mark(stage, 'rack-has-bay', !!stage.querySelector('.wbs-bay'));
   // The old rack wrappers that hold a bay pass the height through (rack-bay-wrap, wbs-modules.css).
-  stage.querySelectorAll('.routing-console-rack, .routing-aux-panels').forEach((w) => mark(w, 'rack-bay-wrap', !!w.querySelector('.wbs-bay')));
+  stage.querySelectorAll('.routing-console-rack, .routing-aux-panels').forEach((wrap) => mark(wrap, 'rack-bay-wrap', !!wrap.querySelector('.wbs-bay')));
 }
 
 /**
@@ -775,55 +775,55 @@ function markBay(stage: HTMLElement): void {
  *
  * Why: src/app.ts calls it once at start-up.
  */
-export function initRackRatio(): void {
+export function initialiseRackRatio(): void {
   const stages = Array.from(document.querySelectorAll<HTMLElement>('.meter-unit.routing-unit'));
   const timers = new Map<HTMLElement, number>();
-  const later = (s: HTMLElement) => {
-    if (timers.has(s)) return;
-    timers.set(s, window.setTimeout(() => { timers.delete(s); changed(s); fitSoon(s); }, 120));
+  const later = (stage: HTMLElement) => {
+    if (timers.has(stage)) return;
+    timers.set(stage, window.setTimeout(() => { timers.delete(stage); changed(stage); fitSoon(stage); }, 120));
   };
   refit = later;
   // Fit a stage whose size changed at once, before the paint (user, 2026-12-05: "the filter always opens with more
   // models than displayed … then fits": the meters above were drawn after the rack showed, the rack became shorter,
-  // and the old, bigger modules showed for 120 ms before the new fit).
+  // and the old, bigger modules showed for 120 milliseconds before the new fit).
   // The same observer gives the fits of fitSoon after the layout (#86): all the stages of the frame in one flush.
-  const ro = new ResizeObserver((es) => {
-    es.forEach((e) => {
-      const s = e.target as HTMLElement;
-      const t = timers.get(s);
-      if (t !== undefined) { clearTimeout(t); timers.delete(s); }
-      due.add(s);
+  const observer = new ResizeObserver((es) => {
+    es.forEach((observed) => {
+      const stage = observed.target as HTMLElement;
+      const timer = timers.get(stage);
+      if (timer !== undefined) { clearTimeout(timer); timers.delete(stage); }
+      due.add(stage);
     });
     flushDue();
   });
-  post = ro;
-  stages.forEach((s) => {
-    ro.observe(s);
+  post = observer;
+  stages.forEach((stage) => {
+    observer.observe(stage);
     // Modules mount late and tabs draw again: fit again when the modules of the stage change.
     // The blank panels of this file do not count, and nothing inside a module counts. Its screens draw again in each
     // frame and the fit itself splits its foot title. When they counted, the rack was fitted in each frame, more and
-    // more often, until the LTC rack was very slow (user, 2026-12-08: "starts fast then lags to nothing").
+    // more often, until the LTC (Linear Timecode) rack was very slow (user, 2026-12-08: "starts fast then lags to nothing").
     const PIECE = '.wbs-mod, .dv-m498, .wbs-bay, [data-rack-units], .ir-slot';
-    const real = (n: Node) => n instanceof Element && !quiet.has(n) && !n.classList.contains('rack-blank')
-      && (n.matches(PIECE) || (!n.closest('.wbs-mod, .dv-m498') && !!n.querySelector(PIECE)));
+    const real = (node: Node) => node instanceof Element && !quiet.has(node) && !node.classList.contains('rack-blank')
+      && (node.matches(PIECE) || (!node.closest('.wbs-mod, .dv-m498') && !!node.querySelector(PIECE)));
     // Before the paint: a rack that is built again never shows the modules of its next tab.
     // (#86: after the next layout, with the other stages, not in the microtask: still before the paint.)
     // The swapped pieces (quiet) can hold a bay: they do not cause a fit, but the bay mark is read again.
-    new MutationObserver((ms) => {
-      const nodes = ms.flatMap((m) => m.type === 'childList' ? [...m.addedNodes, ...m.removedNodes] : []);
-      if (nodes.some((n) => quiet.has(n) || real(n))) markBay(s);
-      if (nodes.some(real)) { changed(s); fitSoon(s); }
-    }).observe(s, { childList: true, subtree: true });
-    markBay(s);
-    due.add(s);
+    new MutationObserver((mutations) => {
+      const nodes = mutations.flatMap((module) => module.type === 'childList' ? [...module.addedNodes, ...module.removedNodes] : []);
+      if (nodes.some((node) => quiet.has(node) || real(node))) markBay(stage);
+      if (nodes.some(real)) { changed(stage); fitSoon(stage); }
+    }).observe(stage, { childList: true, subtree: true });
+    markBay(stage);
+    due.add(stage);
   });
   // All the stages at once, in one flush (#46: one read of all their pieces and blanks, not one forced layout each).
   flushDue();
   // A theme can show or hide a module (the PHASE module of the .ca themes). Fit each stage again on a change of the
   // theme only (not of each class of the page).
-  const themeOf = () => Array.from(document.body.classList).filter((c) => c.startsWith('theme-')).sort().join(' ');
+  const themeOf = () => Array.from(document.body.classList).filter((name) => name.startsWith('theme-')).sort().join(' ');
   let theme = themeOf();
-  new MutationObserver(() => { const t = themeOf(); if (t !== theme) { theme = t; stages.forEach(later); } })
+  new MutationObserver(() => { const current = themeOf(); if (current !== theme) { theme = current; stages.forEach(later); } })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // The router removes its TAP-only columns when the TAP is off (a class on #routerStage).
   const rs = document.getElementById('routerStage');

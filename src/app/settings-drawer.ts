@@ -10,11 +10,11 @@
  */
 import { initialiseTestModeKey } from './test-mode-key';
 import { initialiseTapFaces } from './tap-faces';
-import { initSettingsModules } from './settings-modules';
+import { initialiseSettingsModules } from './settings-modules';
 
 /** Adds the keys that the drawer's HTML (HyperText Markup Language) does not hold. Why: src/app.ts calls it at start-up. */
 export function initialiseSettingsDrawer(): void {
   initialiseTestModeKey();
   initialiseTapFaces();
-  initSettingsModules(); // each setting a module, in racks (user, 2026-12-13: "each setting is a module")
+  initialiseSettingsModules(); // each setting a module, in racks (user, 2026-12-13: "each setting is a module")
 }

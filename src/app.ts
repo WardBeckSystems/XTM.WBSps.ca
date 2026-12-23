@@ -61,7 +61,7 @@ import { initialiseMemberMode } from './app/member-mode';
 import { initialiseMemberTouch } from './app/member-touch';
 import { initialiseLedRings } from './app/led-ring';
 import { initialiseSkinny } from './app/skinny';
-import { initRackRatio } from './app/rack-ratio';
+import { initialiseRackRatio } from './app/rack-ratio';
 import { initialiseRackPan } from './app/rack-pan';
 import { initialiseGestureHints } from './app/gesture-hints';
 import { initialiseNoTapLinks } from './app/no-tap';
@@ -583,7 +583,7 @@ export async function initApp(): Promise<void> {
   initialiseLedRings();
   initialiseLowerUnitSwitcher();
   initialiseSkinny(); // the three rows of a tall, narrow window
-  initRackRatio();
+  initialiseRackRatio();
   initialiseRackPan();
   initIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
   initialiseModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own

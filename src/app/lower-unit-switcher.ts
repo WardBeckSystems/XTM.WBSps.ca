@@ -100,7 +100,7 @@ import { domainSvg, DOMAIN_SHAPES } from '../core/domains';
 import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
-import { showRackPage, REF_W, REF_H, PER_RACK, ONLY } from './rack-ratio';
+import { showRackPage, REFERENCE_WIDTH, REFERENCE_HEIGHT, PER_RACK, ONLY } from './rack-ratio';
 import { isPending, mountNow, warm } from './lazy-mount';
 // the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
 import { pickList, listing } from '../modules/venue/pick-list';
@@ -1042,7 +1042,7 @@ function quadColumns(): void {
   // automatic: the racks' row only as tall as a rack of ten at the width it has, the top grows into the rest; no
   // empty panel under the modules (user, 2026-12-05: "spaces and free spaces is acordioned in the middle")
   else if (auto > 0) {
-    const need = Math.ceil(REF_H * Math.min(split, windowWidth - split) / (PER_RACK * REF_W) * 0.999) + 2;
+    const need = Math.ceil(REFERENCE_HEIGHT * Math.min(split, windowWidth - split) / (PER_RACK * REFERENCE_WIDTH) * 0.999) + 2;
     top = Math.max(top, Math.min(0.85 * windowHeight, (stack.clientHeight || windowHeight) - need));
   }
   // the meters and the POD-22 always whole in the top: narrower when the top is shorter than they are

@@ -27,7 +27,7 @@ import '../../css/themes/wbs-ca.css';
 import './cbc.css';
 import './tap.css';
 import { installLocalNetworkFetch } from '../core/local-network';
-import { initRackRatio } from '../app/rack-ratio';
+import { initialiseRackRatio } from '../app/rack-ratio';
 import { tx8Module, Tx8 } from '../../WebRouter/src/tx8';
 import { SoundFace } from '../../WebRouter/src/sound-face';
 import { ProfileFace } from '../../WebRouter/src/profile-face';
@@ -93,7 +93,7 @@ function boot(): void {
   racks.onChange(renderObsBay);
   racks.watch(obsBay);
   renderObsBay();
-  initRackRatio();
+  initialiseRackRatio();
   initialiseRackKeys(stage, document.getElementById('tapKeys')!, [
     { bay: tapBay, name: 'TAP', hash: 'tap' },
     { bay: cbcBay, name: 'CBC', hash: 'cbc' },

@@ -15,7 +15,7 @@
 import { CUP, donateWays, isMember, FAN_ART } from '../views/donate-cup';
 import { consoleName } from '../config/consoles';
 import { popOutRack, popOutUrl } from './lower-unit-switcher';
-import { placeOf, REF_W, REF_H } from './rack-ratio';
+import { placeOf, REFERENCE_WIDTH, REFERENCE_HEIGHT } from './rack-ratio';
 
 /** The hold time in milliseconds. Why: the same as the hold of the model number. */
 const HOLD_MILLISECONDS = 600;
@@ -111,11 +111,11 @@ function ask(brand: HTMLElement): void {
     const bucket = stage.querySelector<HTMLElement>('.rack-title, .lower-unit-title')?.textContent?.trim() || '';
     if (!place) popOutRack(stage, null, model, 1800, 760, app);
     else {
-      const [from, to, units] = what === 'module' ? [place.at, place.at, place.u] : place.rack;
+      const [from, to, units] = what === 'module' ? [place.at, place.at, place.units] : place.rack;
       if (floating) {
         // a small window the shape of the module: 360 pixels high
         const url = popOutUrl(stage, [from, to, place.part], model);
-        if (url) void float(url, (360 * REF_W * units) / REF_H, 360, model);
+        if (url) void float(url, (360 * REFERENCE_WIDTH * units) / REFERENCE_HEIGHT, 360, model);
         return;
       }
       // the whole screen: the module, or the bucket in rows (rack-ratio.ts popRows), as large as the window lets it

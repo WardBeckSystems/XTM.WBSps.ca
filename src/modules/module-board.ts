@@ -22,7 +22,7 @@
  * Used by: module-page.ts.
  */
 import '../../css/components/module-board.css';
-import { pinPiece, placeOf, ONLY, REF_H, REF_W } from '../app/rack-ratio';
+import { pinPiece, placeOf, ONLY, REFERENCE_HEIGHT, REFERENCE_WIDTH } from '../app/rack-ratio';
 import { setDotName } from '../views/xtm/lib/dot-name';
 import { board, boardAddress, heldOf, type Extra, type Part } from './board-parts';
 import { backHtml, type Lineage } from './board-back';
@@ -309,16 +309,16 @@ function paint(): void {
 /** Puts the boards over the nine places east of the module, at the size of the bucket; in the overlay, as large as the window lets them. */
 function layout(opened: Open): void {
   if (!opened.stage || !opened.place) {
-    const zoom = Math.min((innerWidth * 0.98) / (9 * REF_W), (innerHeight * 0.96) / REF_H);
+    const zoom = Math.min((innerWidth * 0.98) / (9 * REFERENCE_WIDTH), (innerHeight * 0.96) / REFERENCE_HEIGHT);
     // a narrow window: the boards in rows, the widest one across it
-    opened.host.style.setProperty('--rack-z', Math.max(zoom, Math.min(1, (innerWidth * 0.96) / (3 * REF_W))).toFixed(4));
+    opened.host.style.setProperty('--rack-z', Math.max(zoom, Math.min(1, (innerWidth * 0.96) / (3 * REFERENCE_WIDTH))).toFixed(4));
     return;
   }
   const piece = now(opened).closest<HTMLElement>('[data-rack-at]') ?? opened.moduleElement, pieceBox = piece.getBoundingClientRect();
   const at = opened.host.offsetParent?.getBoundingClientRect() ?? document.body.getBoundingClientRect();
   const stageZoom = +(opened.stage.dataset.rackZ || 1);
   opened.host.style.setProperty('--rack-z', stageZoom.toFixed(4));
-  Object.assign(opened.host.style, { left: `${pieceBox.left - at.left + REF_W * stageZoom}px`, top: `${pieceBox.top - at.top}px` });
+  Object.assign(opened.host.style, { left: `${pieceBox.left - at.left + REFERENCE_WIDTH * stageZoom}px`, top: `${pieceBox.top - at.top}px` });
 }
 
 /** Closes the board: the bucket is as it was, nothing is asked any more, the focus is on the name again. */
@@ -367,7 +367,7 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
   const archive = archiveFor(card, lineageData, held?.model ?? text);
 
   const place = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(moduleElement) : null;
-  const inBucket = !!place && place.u === 1 && Math.min(stage!.clientWidth / (10 * REF_W), stage!.clientHeight / REF_H) >= SMALL;
+  const inBucket = !!place && place.units === 1 && Math.min(stage!.clientWidth / (10 * REFERENCE_WIDTH), stage!.clientHeight / REFERENCE_HEIGHT) >= SMALL;
   const host = document.createElement('div');
   host.className = `routing-unit rack-fitted pcb-host${inBucket ? '' : ' pcb-over'}`;
   host.dataset.pcb = id;
