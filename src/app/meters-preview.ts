@@ -8,8 +8,8 @@
  * The preview is a pair of SVG (Scalable Vector Graphics) <use> references to the real meters. Thus it is the real display, and the browser
  * keeps it the same. Needles, lamps, dial faces and scales change with the settings, with no more drawing work.
  * A <use> copy takes no `body.theme-…` rule, so a look tells the copy which of its pieces to show by custom properties
- * (css/components/mccurdy-panel.css). The masking tape of a meter is drawn by the needle layer, not by the panel, so the
- * sample shows the meter's own default designation in its place.
+ * (css/components/mccurdy-panel.css). The masking tape of a meter is drawn by the needle layer, not by the panel, so it is
+ * not part of the sample, which is framed on the meters alone.
  */
 
 import { setNeedleMirror } from '../views/xtm/runtime/needle-layer';
