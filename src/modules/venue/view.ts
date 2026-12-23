@@ -105,7 +105,7 @@ export class PlaceView {
   /** Opens the channel editor for the item that the user double-clicked (editor.ts). */
   private edit(hit: EditHit): void {
     if (hit.kind === 'pos') {
-      const position = hit.n, state = this.client.position(position);
+      const position = hit.number, state = this.client.position(position);
       this.set.pick(position);
       openEditor({
         title: `POSITION ${position}`, name: this.names.names[position] ?? '', fallbackName: this.names.of({ ...state, n: position }), mic: chosenMicrophone(position), what: this.properties.of(position),
