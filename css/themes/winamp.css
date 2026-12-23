@@ -9,10 +9,10 @@ html[data-winamp-skin="ice"] body.theme-winamp { --wa-metal: #2c3f55; --wa-metal
 body.theme-winamp *, body.theme-winamp *::before, body.theme-winamp *::after { text-shadow: none !important; }
 body.theme-winamp :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .drawer-card, .ir-mod, footer, .footer-bar) {
   background: linear-gradient(180deg, var(--wa-metal-hi) 0, var(--wa-metal) 3px, var(--wa-metal) calc(100% - 3px), var(--wa-metal-lo) 100%) !important;
-  border: 1px solid var(--wa-metal-lo) !important; border-radius: 0 !important; color: var(--wa-ink) !important;
+  border-color: var(--wa-metal-lo) !important; outline: 1px solid var(--wa-metal-lo) !important; outline-offset: -1px !important; border-radius: 0 !important; color: var(--wa-ink) !important;
   box-shadow: inset 1px 1px 0 var(--wa-metal-hi), inset -1px -1px 0 var(--wa-metal-lo) !important; }
-body.theme-winamp .wbs-mod-grp { background: var(--wa-lcd-bg) !important; border: 1px solid var(--wa-metal-lo) !important; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 var(--wa-metal-hi) !important; border-radius: 0 !important; }
-body.theme-winamp :is(.wbs-key, .ctrl-btn, .ctrl-select) { background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)) !important; border: 1px solid var(--wa-metal-lo) !important; border-radius: 0 !important; color: var(--wa-ink) !important;
+body.theme-winamp .wbs-mod-grp { background: var(--wa-lcd-bg) !important; border-color: var(--wa-metal-lo) !important; outline: 1px solid var(--wa-metal-lo) !important; outline-offset: -1px !important; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 var(--wa-metal-hi) !important; border-radius: 0 !important; }
+body.theme-winamp :is(.wbs-key, .ctrl-btn, .ctrl-select) { background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)) !important; border-color: var(--wa-metal-lo) !important; border-radius: 0 !important; color: var(--wa-ink) !important;
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35), inset -1px -1px 0 rgba(0, 0, 0, 0.5) !important; font: 700 9px/1 Arial, sans-serif; letter-spacing: 0.04em; }
 body.theme-winamp :is(.wbs-key, .ctrl-btn):active { box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.6), inset -1px -1px 0 rgba(255, 255, 255, 0.25) !important; }
 body.theme-winamp :is(.wbs-key, .ctrl-btn).active, body.theme-winamp .wbs-key[aria-pressed="true"] { background: var(--wa-lcd-bg) !important; color: var(--wa-lcd) !important; }
@@ -24,23 +24,25 @@ body.theme-winamp :is(canvas, svg, img) { filter: saturate(0.6) hue-rotate(0deg)
 
 /* ── the player window, all through ── */
 /* each module is a player window: a ridged title bar, bevelled metal, an LCD well */
-body.theme-winamp .wbs-mod-top { background: repeating-linear-gradient(180deg, var(--wa-metal-hi) 0 1px, var(--wa-metal-lo) 1px 2px) , linear-gradient(90deg, var(--wa-metal-hi), var(--wa-metal-lo)) !important; background-blend-mode: normal; text-transform: uppercase; padding: 1px 4px; border-bottom: 1px solid #000; }
+body.theme-winamp .wbs-mod-top { background: repeating-linear-gradient(180deg, var(--wa-metal-hi) 0 1px, var(--wa-metal-lo) 1px 2px) , linear-gradient(90deg, var(--wa-metal-hi), var(--wa-metal-lo)) !important; background-blend-mode: normal; text-transform: uppercase; border-bottom-color: #000 !important; }
 body.theme-winamp .wbs-mod-top > span { background: var(--wa-metal); padding: 0 4px; color: var(--wa-lcd) !important; }
 body.theme-winamp .meter-unit, body.theme-winamp .routing-unit { background: linear-gradient(180deg, var(--wa-metal-hi) 0, var(--wa-metal) 4px, var(--wa-metal) 100%) !important; }
 /* every readout is the green LCD in a dotted mono face */
 body.theme-winamp :is([class*="dot"], [class*="led"], [class*="screen"], [class*="readout"], [class*="lcd"], [class*="display"]) { color: var(--wa-lcd) !important; font-family: 'Courier New', ui-monospace, monospace !important; text-shadow: 0 0 3px var(--wa-lcd) !important; }
-body.theme-winamp :is([class*="screen"], [class*="lcd"], [class*="display"]) { background: var(--wa-lcd-bg) !important; border: 1px solid #000 !important; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 var(--wa-metal-hi) !important; }
+body.theme-winamp :is([class*="screen"], [class*="lcd"], [class*="display"]) { background: var(--wa-lcd-bg) !important; border-color: #000 !important; outline: 1px solid #000; outline-offset: -1px; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 var(--wa-metal-hi) !important; }
 /* sliders and faders: the player's slim groove with a small bevelled thumb */
-body.theme-winamp :is(.pgf-slot, input[type="range"]) { background: #000 !important; border: 1px solid var(--wa-metal-lo) !important; box-shadow: inset 0 1px 0 #000, 0 1px 0 var(--wa-metal-hi) !important; border-radius: 0 !important; }
+body.theme-winamp :is(.pgf-slot, input[type="range"]) { background: #000 !important; border-color: var(--wa-metal-lo) !important; box-shadow: inset 0 1px 0 #000, 0 1px 0 var(--wa-metal-hi) !important; border-radius: 0 !important; }
 body.theme-winamp input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 10px; background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)); border: 1px solid #000; border-radius: 0; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.4); }
-body.theme-winamp .pgf-cap, body.theme-winamp [class*="cap"][class*="pgf"] { background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)) !important; border: 1px solid #000 !important; border-radius: 0 !important; }
+body.theme-winamp .pgf-cap, body.theme-winamp [class*="cap"][class*="pgf"] { background: linear-gradient(180deg, var(--wa-key-top), var(--wa-key-bottom)) !important; border-color: #000 !important; border-radius: 0 !important; }
 /* the dials, meters and pictures take the skin's colour */
 body.theme-winamp :is(canvas, img, svg):not(.wbs-screw) { filter: grayscale(1) sepia(1) hue-rotate(var(--wa-hue, 70deg)) saturate(2.2) brightness(0.95) contrast(1.1); }
 html[data-winamp-skin="amber"] body.theme-winamp { --wa-hue: -10deg; }
 html[data-winamp-skin="ice"] body.theme-winamp { --wa-hue: 140deg; }
 /* the footer is the player's status bar; the menu a playlist */
-body.theme-winamp :is(footer, .footer-bar) { background: var(--wa-metal-lo) !important; color: var(--wa-lcd) !important; border-top: 1px solid var(--wa-metal-hi) !important; }
-body.theme-winamp .footer-view-btn, body.theme-winamp .footer-view-name { font: 700 10px/1.3 'Courier New', ui-monospace, monospace !important; color: var(--wa-lcd) !important; text-transform: uppercase; }
+body.theme-winamp :is(footer, .footer-bar) { background: var(--wa-metal-lo) !important; color: var(--wa-lcd) !important; border-top-color: var(--wa-metal-hi) !important; }
+body.theme-winamp .footer-view-btn, body.theme-winamp .footer-view-name { color: var(--wa-lcd) !important; text-transform: uppercase; }
+/* the footer keys and the skip link keep the lettering of the other looks: a look changes colours, never where a key is (#150, #178) */
+body.theme-winamp :is(.footer-view-menu, .footer-view-menu *, .skip-link) { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important; }
 /* keypad caps (the timers' keys): their small labels stay legible on the skin's metal */
 body.theme-winamp :is([class*="key"], [class*="btn"]) :is(span, small, b, i, em) { color: #fff !important; text-shadow: 0 1px 0 #000 !important; opacity: 1 !important; }
 /* the log windows are playlist windows: black, green text */
