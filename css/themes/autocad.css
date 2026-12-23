@@ -24,3 +24,7 @@ body.theme-autocad .xt-glass { display: none !important; }
 
 /* nor a painted reflection on a drawn face (user, 2026-12-23: "weird glass") */
 body.theme-autocad svg :is([fill*="glare" i], [fill*="sheen" i]) { display: none !important; }
+/* the lamp's bloom is light, not a line (user, 2026-12-23: "there is a circle in the vu") */
+body.theme-autocad .xt-bloom { display: none !important; }
+/* the eye and the 3D pictures lie on the sheet itself: no frame and no tint round them (user, 2026-12-23: "no bornder no shading") */
+html body.theme-autocad :is(.rc-eye-canvas-container, .rc-eye-canvas, .viz-screen, .viz-screen canvas, .wbs-mod .wbs-mod-meter.viz-screen) { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; }

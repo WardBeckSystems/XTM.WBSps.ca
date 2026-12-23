@@ -346,7 +346,10 @@ export class DataStreamView {
     const places = new Map<string, { x: number; y: number; flow: string }>();
     const colours = ['#7dd3fc', '#fca5a5', '#86efac', '#fde68a', '#c4b5fd', '#fdba74'];
     const paint = () => {
-      const size = Math.max(64, Math.round(container?.clientWidth ?? 256));
+      // a hidden eye has no width: a picture drawn small then stretched would show the names huge and blurred
+      // (user, 2026-12-23: "anme is weird … then goes small")
+      const size = Math.round(container?.clientWidth ?? 0);
+      if (size < 64) return;
       if (overlay.width !== size) { overlay.width = size; overlay.height = size; }
       const context = overlay.getContext('2d')!;
       context.clearRect(0, 0, size, size);
@@ -369,6 +372,8 @@ export class DataStreamView {
         context.fillText(source.label.slice(0, 12), x + grown + 2, y + 3);
       });
     };
+    // drawn again when the eye gets its size, or a new one
+    if (container) new ResizeObserver(paint).observe(container);
     const drawTabs = () => {
       tabs.innerHTML = Object.keys(sources).map((name) => `<button type="button" class="ms-tab${name === master ? ' ms-on' : ''}" data-ms-master="${name.replace(/"/g, '')}">${name} · ${sources[name]!.length}</button>`).join('');
     };

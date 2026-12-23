@@ -29,7 +29,7 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
   TURRETS: [5, 'half', '#7bc043'],
   PANELS: [4, 'diamond', '#8d9095'],
   TIMING: [12, 'bar', '#d62c2c'],
-  CAPTURE: [3, 'wedge', '#b5472b'],
+  RECORDING: [3, 'wedge', '#b5472b'],
   PLAYOUT: [5, 'wedge', '#e07a1f'],
   MOIP: [8, 'dot', '#2f7fd0'],
   MXL: [8, 'quarter', '#1f5fa8'],

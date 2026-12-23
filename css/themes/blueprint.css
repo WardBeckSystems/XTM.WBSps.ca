@@ -8,7 +8,6 @@ body.theme-blueprint { --bp-blue: #0f4c9c; --bp-line: #fff; --bp-dim: #a9c4ea;
 body.theme-blueprint :is(h1, h2, h3, h4, .wbs-mod-top, .wbs-mod-does) { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: 0.04em; }
 body.theme-blueprint *:not(svg, svg *, canvas, option), body.theme-blueprint *::before, body.theme-blueprint *::after { background-image: none !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
 body.theme-blueprint :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #0f4c9c !important; border-color: #fff !important; outline: 1px solid #fff !important; outline-offset: -1px !important; border-radius: 0 !important; color: #fff !important; }
-body.theme-blueprint .wbs-mod-grp { border-color: #a9c4ea !important; outline: 1px dashed #a9c4ea !important; outline-offset: -1px !important; }
 body.theme-blueprint :is(.wbs-key, .ctrl-btn).active, body.theme-blueprint .wbs-key[aria-pressed="true"] { background-color: #fff !important; color: #0f4c9c !important; }
 body.theme-blueprint .wbs-screw { background: transparent !important; border: 1px solid #fff !important; border-radius: 50%; }
 body.theme-blueprint :is(h1, h2, h3, h4, label, span, b, i, small, button, p, a, td, th) { color: #fff; }
@@ -28,3 +27,14 @@ body.theme-blueprint .xt-glass { display: none !important; }
 
 /* nor a painted reflection on a drawn face (user, 2026-12-23: "weird glass") */
 body.theme-blueprint svg :is([fill*="glare" i], [fill*="sheen" i]) { display: none !important; }
+
+/* the lamp's bloom is light, not a line: drawn as a line it is a ring across the meter (user, 2026-12-23: "there is a circle in the vu") */
+body.theme-blueprint .xt-bloom { display: none !important; }
+/* the loudness chart draws itself in the sheet's colours, so no filter goes over it (user, 2026-12-23: "the loudness is not on theme") */
+body.theme-blueprint #dbfsStage canvas { filter: none !important; mix-blend-mode: normal !important; }
+body.theme-blueprint #dbfsStage .dbfs-inner { background: #0f4c9c !important; }
+/* the eye and the 3D pictures lie on the sheet itself: no frame and no tint round them (user, 2026-12-23: "no bornder no shading") */
+html body.theme-blueprint :is(.rc-eye-canvas-container, .rc-eye-canvas, .viz-screen, .viz-screen canvas, .wbs-mod .wbs-mod-meter.viz-screen) { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; }
+/* no dashed lines: a group is told by its title and its space (user, 2026-12-23: "no dotted borders") */
+body.theme-blueprint :is(.wbs-mod-grp, .wbs-mod-meter, .viz-screen, .an-screen) { border: 0 !important; outline: 0 !important; }
+body.theme-blueprint .wbs-mod :is(div, section, fieldset, figure, canvas) { border-style: solid; outline-style: none; }

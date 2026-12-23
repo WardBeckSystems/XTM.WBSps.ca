@@ -66,6 +66,7 @@
  * - arpeggio:   the M452M arpeggio (an 8-channel song, its own flow and transmitter)
  * - scte:       `SCTE` 104 triggers: M5041S splice, M5041T signal, M5041B breaks, M5041R receiver and judge (ANC.WBSps.ca web/scte.ts)
  * - anc:        the ANC (Ancillary data) rack: M5040G ST 2110-40 ancillary data generator, M5040R receiver (ANC.WBSps.ca)
+ * - crew:       CREW: who sits where in the control, replay and acquisitions rooms (Timer.WBSps.ca sports)
  * - remote:     REMOTE: a touch panel built from the tree of a device found on the network (src/views/remote-panel-view.ts)
  * - touchpanel: the TOUCH PANEL BUILDER: pages of controls that the user draws; each is a block of LOGIC
  *               (Touch-Panel-Builder.WBSps.ca)
@@ -262,7 +263,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
+export type LowerUnitMode = 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -343,6 +344,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   sportsgame: { ids: ['sportsGameStage'], display: 'block' },
   touchpanel: { ids: ['touchpanelStage'], display: 'block' },
   remote: { ids: ['remoteStage'], display: 'block' },
+  crew: { ids: ['crewStage'], display: 'block' },
   rpc: { ids: ['rpcStage'], display: 'block' },
   obs: { ids: ['obsStage'], display: 'block' },
   statebase: { ids: ['statebaseStage'], display: 'block' },
@@ -575,7 +577,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'presence']],
   // the recorder's two tabs, SPROCKETS and `MAG` WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
-  ['CAPTURE', ['sprockets', 'statebase', 'logging']],
+  // (the bucket was CAPTURE; user, 2026-12-23: "Capture becomes Recording")
+  ['RECORDING', ['sprockets', 'statebase', 'logging']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
   // `CH PATH` after FADERS: one channel's whole path (user, 2026-12-20: "so selecting 1. open up the WHOLE signal path based on the SDP")
@@ -588,7 +591,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // (user, 2026-12-12: "a control rack created called RPC … the remote procedure calls for all of the IS-12 parameters")
   // OBS one page, so a key in CONTROL, not a drop-up of its own (user, 2026-12-17: "OBS has one page and it should be
   // under control"; it was its own drop-up between NMOS and CONTROL)
-  ['CONTROL', ['nmosexplorer', 'streamdeck', 'rpc', 'obs', 'scte']],
+  // and REMOTE, the devices found on the network, each as a touch panel built from its tree (user, 2026-12-23: "remote
+  // should be inside the control group")
+  ['CONTROL', ['nmosexplorer', 'streamdeck', 'rpc', 'obs', 'scte', 'remote']],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
@@ -598,7 +603,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['GAMES', ['sportscontrol', 'sportsgame']],
   ['INPUTS', ['browser', 'routing', 'receivers']],
   // the second row
-  ['INTERCOM', ['coms']],
+  ['INTERCOM', ['coms', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
   ['LOGIC', ['logic', 'touchpanel']],
   // the stand-alone mixers (the `AUTOFADER`, PRE-MIX, the A566 automixer)
@@ -624,8 +629,6 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
-  // the devices found on the network, each as a touch panel built from its tree (user, 2026-12-23)
-  ['REMOTE', ['remote']],
   ['SUMMING', ['summing', 'summingfx', 'gca']],
   // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
   // LTC first (user, 2026-12-09: "LTC should be first in the timing list")

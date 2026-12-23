@@ -797,7 +797,16 @@ function definitions(): Definition[] {
         no: 'M437S', name: 'LOUDNESS', foot: 'LOUDNESS OVER TIME', units: 2, page: 'LOUDNESS', find: 'loudness chart over time scope ' + parts.map(([, fill]) => fill).join(' '),
         also: [...parts.map(([name, fill]): [string, string] => [name, fill]), ['PHASE', 'scope phase plot'], ['0 DBFS', '0 dbfs red ceiling line'], ['HOVER HUD', 'hover telemetry hud floating'], ['CURSOR', 'cursor trace line crosshair']],
         // two settings a row, as the other meter modules (.set-meter)
-        fill: (body, moduleElement) => { moduleElement.classList.add('set-meter', 'set-lz'); return parts.map(([name, , fill]) => column(body, name, fill)).some(Boolean); },
+        // and the saving of what it measures (user, 2026-12-23: "saving telemetry should be with the loudness meter setting")
+        fill: (body, moduleElement) => {
+          moduleElement.classList.add('set-meter', 'set-lz');
+          const some = parts.map(([name, , fill]) => column(body, name, fill)).some(Boolean);
+          column(body, 'TELEMETRY', (holder) => {
+            keys(holder, [[$('btnExportCsvTest'), 'EXPORT CSV'], [$('btnExportTransientLog'), 'TRANSIENT LOG']]);
+            toggle(holder, $('chkAutoExportHourly'), 'HOURLY', 'auto-export every hour');
+          });
+          return some;
+        },
       };
     })(),
     // ── MEMORY: the console's memory and the telemetry export (user, 2026-12-13: on the settings racks, not only in LOGGING) ──
@@ -806,11 +815,11 @@ function definitions(): Definition[] {
     // two modules wide, a column a section with white silk between them, smaller keys (user, 2026-12-14: "make this 2
     // modules with white silkscreen between the sections and smaller buttons")
     { no: 'M748C', name: 'MEMORY', foot: 'CONSOLE MEMORY', units: 2, find: 'memory storage permission consent local storage change console profile wbs yaml export import save load', page: 'CONSOLE',
-      also: [['.WBS', 'console profile memory wbs yaml export import save load'], ['CSV', 'telemetry data export csv test super transient log'], ['HOURLY LOG', 'hourly telemetry log auto export']],
+      also: [['.WBS', 'console profile memory wbs yaml export import save load']],
       fill: (body, moduleElement) => {
         moduleElement.classList.add('set-silk');
         let ok = false;
-        column(body, 'STORAGE', (column) => {
+        column(body, 'LOCAL COOKIE', (column) => {
           mirror(column, $('consentStatusText'), 8, (text) => (/allow/i.test(text) ? 'ALLOWED' : /session/i.test(text) ? 'SESSION ONLY' : /prompt/i.test(text) ? 'ASKING' : text));
           ok = keys(column, [[$('btnResetConsent'), 'CHANGE']]);
         });
@@ -818,10 +827,10 @@ function definitions(): Definition[] {
           keys(column, [[$('btnExportWbs'), 'EXPORT'], [$('btnImportWbs'), 'IMPORT']]);
           const fileInput = $('inputImportWbs');
           if (fileInput) { const hint = document.createElement('span'); hint.className = 'set-hidden'; hint.append(fileInput); column.append(hint); }
-        });
-        column(body, 'TELEMETRY', (column) => {
-          keys(column, [[$('btnExportCsvTest'), 'EXPORT CSV'], [$('btnExportTransientLog'), 'TRANSIENT LOG']]);
-          toggle(column, $('chkAutoExportHourly'), 'HOURLY', 'auto-export every hour');
+          const says = document.createElement('p');
+          says.className = 'set-says';
+          says.textContent = 'saves everything: console, Tap core, intercom';
+          column.append(says);
         });
         return ok;
       } },

@@ -22,13 +22,9 @@ body.theme-wireframe:not(#wf):not(#wf) svg :is(path, rect, circle, ellipse, poly
 body.theme-wireframe:not(#wf):not(#wf) svg :is(path, rect, circle, ellipse, polygon):not([fill="none"], [id^="pod_led_"], [data-seg]) { fill: #000 !important; }
 body.theme-wireframe:not(#wf):not(#wf) svg text { fill: #fff !important; stroke: none !important; }
 body.theme-wireframe:not(#wf):not(#wf) svg :is(stop) { stop-color: #000 !important; }
-/* pictures and canvases cannot be redrawn: black and white, hard (one cheap filter, no convolution) */
-body.theme-wireframe:not(#wf):not(#wf) :is(canvas, img) { filter: grayscale(1) contrast(3) !important; }
+
 /* a dot matrix: only the lit dots are drawn; the unlit ones are not seen (user, 2026-12-22: "the dot matrix that are off should not be seen") */
 body.theme-wireframe:not(#wf):not(#wf) .dm-dots:not(.dm-lit) { display: none !important; }
-/* the loudness chart draws itself in black and white (Loudness.WBSps.ca palette-wireframe.ts): only the few colours
-   that are not of its palette are greyed */
-body.theme-wireframe:not(#wf):not(#wf) .dbfs-canvas-wrapper canvas { filter: grayscale(1) !important; }
 
 /* no glass over a line drawing: the sheen and the chamber shadows would be outlines across the meter (user, 2026-12-23) */
 body.theme-wireframe:not(#wf):not(#wf) .xt-glass { display: none !important; }
@@ -106,12 +102,31 @@ body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip::before, body.theme-wi
    outlined by the rules above, its left edge stood as a line (user, 2026-12-23: "what is with the vertical line on the
    right of the dot matrix?") */
 body.theme-wireframe:not(#wf):not(#wf) svg rect.dm-east { display: none !important; }
-/* the placement room is drawn in dim greys on a canvas: the hard contrast of the pictures sent them all to black, so it
-   is lifted instead (user, 2026-12-23: "planning sucks in wire mode") */
-body.theme-wireframe:not(#wf):not(#wf) .vn-set .vn-screen canvas { filter: grayscale(1) brightness(2.2) contrast(1.15) !important; }
+
 /* the Laff Box: its keys are round, and its SPEED knob, all paint, is a ring with a skirt and a pointer (user,
    2026-12-23: "should be circles here... and the speed needs to be a themed knob") */
 body.theme-wireframe:not(#wf):not(#wf) .lb-cap { aspect-ratio: 1 !important; background-color: #2b2b2b !important; border: 1px solid #fff !important; border-bottom-width: 4px !important; }
 body.theme-wireframe:not(#wf):not(#wf) .lb-cap.active { background-color: #fff !important; border-bottom-width: 1px !important; }
 body.theme-wireframe:not(#wf):not(#wf) .lb-knob { border: 2px solid #fff !important; outline: 1px dashed #fff !important; outline-offset: 4px !important; }
 body.theme-wireframe:not(#wf):not(#wf) .lb-knob::after { left: calc(50% - 2px); top: 2px; width: 4px; height: 38%; border-radius: 2px; background-color: #fff !important; }
+/* pictures and canvases draw as they are: no contrast or grey filter, the fastest way (user, 2026-12-23: "in the wire
+   frame mode the contrast filters should be off.", "raw rendering", "fastest mode") */
+body.theme-wireframe:not(#wf):not(#wf) :is(canvas, img) { filter: none !important; }
+/* a selected key is white, so its words are black (user, 2026-12-23: "text of selected buttons") */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(button, [role="button"]):is(.active, [aria-pressed="true"]), body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(button, [role="button"]):is(.active, [aria-pressed="true"]) * { color: #000 !important; }
+/* a tape is stuck over what is under it: solid, not see-through (user, 2026-12-23: "tape statinking is translucent") */
+body.theme-wireframe:not(#wf):not(#wf) :is(.mtape, .mtape-chinbox) { background-color: #000 !important; }
+/* a wink key shows its lamp: white when lit, black when not (user, 2026-12-23: "winks arent showing up in mono") */
+body.theme-wireframe:not(#wf):not(#wf) .mf-lens { filter: none !important; background-color: #000 !important; outline: 1px solid #808080 !important; }
+body.theme-wireframe:not(#wf):not(#wf) .mf-lens::before, body.theme-wireframe:not(#wf):not(#wf) .mf-lens::after { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) .mf-wink.lit .mf-lens { background-color: #fff !important; outline-color: #fff !important; }
+/* the hover magnifier is a solid lens: black behind the zoomed copy, a white rim, and a white ring on the control it
+   shows (user, 2026-12-23: "wgat is on?", the magnifier drawn see-through over the console) */
+body.theme-wireframe:not(#wf):not(#wf) .hv-lens { background: #000 !important; border: 2px solid #fff !important; overflow: hidden !important; box-shadow: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) .hv-glow { outline-color: #fff !important; box-shadow: none !important; }
+/* a tape on a selected key stays readable: black words on the white key (user, 2026-12-23: "text of selected buttons") */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(button, [role="button"]):is(.active, [aria-pressed="true"]) :is(.mtape, .mtape-chinbox) { background-color: #fff !important; color: #000 !important; }
+/* the lamp's bloom is light, not a line (user, 2026-12-23: "there is a circle in the vu") */
+body.theme-wireframe:not(#wf):not(#wf) .xt-bloom { display: none !important; }
+/* the eye and the 3D pictures lie on the sheet itself: no frame and no tint round them (user, 2026-12-23: "no bornder no shading") */
+html body.theme-wireframe:not(#wf):not(#wf) :is(.rc-eye-canvas-container, .rc-eye-canvas, .viz-screen, .viz-screen canvas, .wbs-mod .wbs-mod-meter.viz-screen) { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; }
