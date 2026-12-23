@@ -569,7 +569,7 @@ export function viewGroups(): readonly [string, readonly string[]][] { return GR
  *  monitoring … on the second row... intercom turrets, panels, timing", "capture is bottom row"); the rest after them on
  *  the second row. The history of each group is in git (was INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT ·
  *  PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS …). */
-const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
+const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
   // `NORCY`: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
@@ -643,6 +643,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
   ['DOCUMENTATION', ['schematic']],
 ];
+/** The buckets as the menus show them: in alphabetical order, DOCUMENTATION last (user, 2026-12-23: "alpha betical
+ *  always", "Documentation last"). Sorted here, so that a renamed or new bucket cannot stand out of order. */
+const GROUPS = [...GROUP_LIST].sort(([first], [second]) => Number(first === 'DOCUMENTATION') - Number(second === 'DOCUMENTATION') || first.localeCompare(second, 'en'));
 /** DOCUMENTATION's key opened the schematic: it opens at the sheet last shown, not at the leaving rack's sheet (user,
  *  2026-12-13: "each push of the documentation button goes to the next page"); setMode / putB use it up */
 let keepSheet = false;
