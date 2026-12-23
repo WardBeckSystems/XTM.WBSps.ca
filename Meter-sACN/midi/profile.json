@@ -1,0 +1,122 @@
+{
+  "midi_ci_version": 2,
+  "status": "draft",
+  "profile_messages": {
+    "20": "Profile Inquiry",
+    "21": "Reply to Profile Inquiry",
+    "22": "Set Profile On",
+    "23": "Set Profile Off",
+    "24": "Profile Enabled Report",
+    "25": "Profile Disabled Report"
+  },
+  "models": [
+    "E1.31"
+  ],
+  "names": [
+    "Meters sACN"
+  ],
+  "devices": [
+    {
+      "plugin": "meter-sacn",
+      "bucket": "CONTROL",
+      "bucket_identifier": 19,
+      "profile_identifier": [
+        "7D",
+        "00",
+        "00",
+        "13",
+        "01"
+      ],
+      "resources": [
+        "ResourceList",
+        "DeviceInfo",
+        "State"
+      ],
+      "parameters": [
+        {
+          "path": "meter-sacn/address",
+          "kind": "number",
+          "min": 1.0,
+          "max": 512.0,
+          "step": 1.0,
+          "unit": ""
+        },
+        {
+          "path": "meter-sacn/colours",
+          "kind": "enum",
+          "options": [
+            "CLASSIC",
+            "MXL"
+          ]
+        },
+        {
+          "path": "meter-sacn/dest",
+          "kind": "text"
+        },
+        {
+          "path": "meter-sacn/enabled",
+          "kind": "bool"
+        },
+        {
+          "path": "meter-sacn/law",
+          "kind": "enum",
+          "options": [
+            "POD-22",
+            "VU",
+            "PPM"
+          ]
+        },
+        {
+          "path": "meter-sacn/level",
+          "kind": "number",
+          "min": 0.0,
+          "max": 100.0,
+          "step": 1.0,
+          "unit": "%"
+        },
+        {
+          "path": "meter-sacn/mode",
+          "kind": "enum",
+          "options": [
+            "RGB",
+            "RGBW",
+            "DIMMER"
+          ]
+        },
+        {
+          "path": "meter-sacn/priority",
+          "kind": "number",
+          "min": 0.0,
+          "max": 200.0,
+          "step": 1.0,
+          "unit": ""
+        },
+        {
+          "path": "meter-sacn/scale",
+          "kind": "enum",
+          "options": [
+            "STD",
+            "EXT",
+            "WIDE"
+          ]
+        },
+        {
+          "path": "meter-sacn/universe",
+          "kind": "number",
+          "min": 1.0,
+          "max": 63999.0,
+          "step": 1.0,
+          "unit": ""
+        },
+        {
+          "path": "meter-sacn/unlit",
+          "kind": "number",
+          "min": 0.0,
+          "max": 100.0,
+          "step": 1.0,
+          "unit": "%"
+        }
+      ]
+    }
+  ]
+}
