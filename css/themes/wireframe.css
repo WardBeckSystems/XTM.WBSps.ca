@@ -146,3 +146,5 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.xtm-ndl-clip:not(.xtm-phase
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.xtm-ndl, [id^="xtm_needle_"]) [fill^="rgba"] { display: none !important; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg .ir-vu-needle :is(polygon, line, rect) { fill: #ff3b30 !important; stroke: #ff3b30 !important; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg .ir-vu-needle polygon.ir-vu-glass { display: none !important; }
+/* LOSS OF SIGNAL on the black scope: the dark alarm red of the cream plate cannot be read on it (#155) */
+body.theme-wireframe:not(#wf):not(#wf) .meter-unit.dbfs-unit { --dbfs-warn: #ff5a4a !important; }
