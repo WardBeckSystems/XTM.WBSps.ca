@@ -7,7 +7,7 @@
  * M464 + M462 pairs (the signal runs left to right, rack order). Rack 5 is the M404F FIR (Finite Impulse Response) Filter (FIR-Filter.WBSps.ca,
  * issue #143), moved here from MONITORING ▸ CROSSOVER (user, 2026-12-13: "this should be in the filters"). Rack 6 is the McCurdy
  * filters (Filters.WBSps.ca web/McCurdy.ts; user, 2026-12-19: "call them filters"): EQ155D, EQ155A, EQ150 and the
- * three-band filter, Ward-Beck numbers M462D, M462N, M462S, M462T with the McCurdy models on their faces.
+ * EQ8991 three-band, Ward-Beck numbers M462D, M462N, M462S, M462T with the McCurdy models on their faces.
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
  * FILTERS rack holds several modules' faces.
