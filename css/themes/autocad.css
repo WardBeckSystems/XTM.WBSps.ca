@@ -1,33 +1,51 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck Systems Ltd). */
-/* CAD: a black drawing board with thin coloured lines, a crosshair, a dotted grid (user, 2026-12-22: "a Autocad looking mode").
-   The line colours follow the CAD index: cyan, green, yellow, white on black. An overlay on Ward-Beck.com. */
-body.theme-autocad { --cad-white: #e8e8e8; --cad-cyan: #00e5ff; --cad-green: #00e060; --cad-yellow: #ffe600; --cad-red: #ff3b3b;
-  background-color: #000 !important; background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1.2px) !important; background-size: 20px 20px !important;
-  color: var(--cad-white); cursor: crosshair; }
+/* GENERIC BLAND (user, 2026-12-24: "the CAD theme... to be called Generic Bland ... the most minimalistic generic button no
+   grid lines sort of black interface with pastel buttons ... the most standard 2020 themes site ... similar to microsoft word
+   or excel"): flat near-black panels, hairline edges, rounded pastel keys, system lettering on the titles. No grid, no glass,
+   no screws, no shadows. An overlay on Ward-Beck.ca dark. The id stays `autocad`: saved choices and addresses name it. */
+body.theme-autocad { --generic-page: #121214; --generic-panel: #1c1c1f; --generic-edge: #303035; --generic-ink: #e4e4e7; --generic-dim: #9a9aa2;
+  --generic-blue: #b4cdef; --generic-green: #bfe3c6; --generic-red: #f2bcbc; --generic-yellow: #f6e2ab; --generic-type: 'Segoe UI', Calibri, system-ui, sans-serif;
+  --wbs-plate: #1c1c1f; --wbs-ink: #e4e4e7; --wbs-edge: #303035; --tone-accent: #b4cdef;
+  --wbs-rail-line: #303035; --wbs-rail-hi: #303035; --wbs-rail-mid: #26262a; --wbs-rail-lo: #26262a;
+  background: var(--generic-page) !important; color: var(--generic-ink); }
 /* the look's own lettering is on the titles only: other lettering changes how wide a control is, and a look never moves one (#150, #178) */
-body.theme-autocad :is(h1, h2, h3, h4) { font-family: 'Consolas', 'DejaVu Sans Mono', ui-monospace, monospace; }
-body.theme-autocad * { cursor: crosshair; }
-body.theme-autocad :is(button, a, select, input, [role="button"]) { cursor: pointer; }
+body.theme-autocad :is(h1, h2, h3, h4) { font-family: var(--generic-type); }
 body.theme-autocad *, body.theme-autocad *::before, body.theme-autocad *::after { box-shadow: none !important; text-shadow: none !important; }
-body.theme-autocad :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background: rgba(0, 0, 0, 0.78) !important; border-color: var(--cad-cyan) !important; outline: 1px solid var(--cad-cyan) !important; outline-offset: -1px !important; border-radius: 0 !important; color: var(--cad-white) !important; }
-body.theme-autocad .wbs-mod-grp { border-color: var(--cad-green) !important; outline: 1px solid var(--cad-green) !important; outline-offset: -1px !important; }
-body.theme-autocad .wbs-mod-top { border-bottom: 1px solid var(--cad-yellow) !important; color: var(--cad-yellow) !important; }
-body.theme-autocad :is(.wbs-key, .ctrl-btn).active, body.theme-autocad .wbs-key[aria-pressed="true"] { background: var(--cad-yellow) !important; color: #000 !important; border-color: var(--cad-yellow) !important; }
-body.theme-autocad .wbs-screw { background: transparent !important; border: 1px solid var(--cad-red) !important; border-radius: 50%; }
-body.theme-autocad :is(h1, h2, h3, h4, label, span, b, small, button) { color: var(--cad-white); }
-body.theme-autocad :is(canvas, svg, img) { filter: grayscale(1) contrast(1.3) brightness(1.15) !important; }
-/* the command line at the foot, as the drawing program has it */
-body.theme-autocad::after { content: 'Command:'; position: fixed; left: 8px; bottom: 4px; z-index: 5; padding: 1px 8px; font: 12px/1.4 Consolas, ui-monospace, monospace; color: var(--cad-white); background: #000; border: 1px solid var(--cad-white); pointer-events: none; }
 
-/* no glass over a line drawing: the sheen and the chamber shadows would be outlines across the meter (user, 2026-12-23) */
-body.theme-autocad .xt-glass { display: none !important; }
+/* panels: one flat colour, a hairline round each */
+body.theme-autocad :is(.meter-unit, .routing-unit, .wbs-bay, .wbs-rack) { background: var(--generic-page) !important; }
+body.theme-autocad :is(.wbs-mod, .drawer-card, .ir-mod, .rack-blank) { background: var(--generic-panel) !important; border-color: var(--generic-edge) !important; }
+body.theme-autocad .wbs-mod-grp { background: transparent !important; border-color: var(--generic-edge) !important; }
+body.theme-autocad .wbs-mod-top { border-bottom: 1px solid var(--generic-edge) !important; color: var(--generic-dim) !important; }
+body.theme-autocad :is(footer, .footer-bar) { background: var(--generic-panel) !important; border-color: var(--generic-edge) !important; }
+body.theme-autocad .wbs-screw { visibility: hidden; }
+body.theme-autocad :is(h1, h2, h3, h4, label, small) { color: var(--generic-ink); }
 
-/* nor a painted reflection on a drawn face (user, 2026-12-23: "weird glass") */
+/* keys: pastel, flat, rounded; lit: pastel green */
+body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel) { background: var(--generic-blue) !important; color: #16161a !important; border: 1px solid transparent !important; border-radius: 4px !important; }
+body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel) :is(span, b, small) { color: #16161a !important; }
+body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel):hover { filter: brightness(1.08); }
+body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel):is(.active, .lit, [aria-pressed="true"]) { background: var(--generic-green) !important; border-color: #5f9e6e !important; }
+body.theme-autocad .wbs-key.set-select { background: var(--generic-red) !important; }
+body.theme-autocad .wbs-sel:is(.active, [aria-pressed="true"]) { border-color: #2f7d46 !important; }
+body.theme-autocad :is(select, input[type="text"], input[type="number"]) { background: var(--generic-panel) !important; color: var(--generic-ink) !important; border: 1px solid var(--generic-edge) !important; border-radius: 4px !important; }
+
+/* the wink keys as flat pastel caps: no shutter, no glass */
+body.theme-autocad .mf-wink { background: #45454d !important; border: 1px solid transparent !important; border-radius: 4px !important; }
+body.theme-autocad .mf-wink::after, body.theme-autocad .mf-lens::before, body.theme-autocad .mf-lens::after { display: none !important; }
+body.theme-autocad .mf-lens { background: transparent !important; filter: none !important; }
+body.theme-autocad .mf-lens b { color: var(--generic-ink) !important; }
+body.theme-autocad .mf-wink.lit { background: var(--generic-yellow) !important; }
+body.theme-autocad .mf-wink-red.lit { background: var(--generic-red) !important; }
+body.theme-autocad .mf-wink-green.lit { background: var(--generic-green) !important; }
+body.theme-autocad .mf-wink.lit .mf-lens b { color: #16161a !important; }
+body.theme-autocad .set-mod .wbs-key::before, body.theme-autocad .set-mod .wbs-key::after { display: none !important; }
+
+/* screens: plain light text on black, no coloured dots */
+body.theme-autocad .dm-name { background: #0d0d0f !important; border: 1px solid var(--generic-edge) !important; border-radius: 4px; }
+body.theme-autocad .dm-dots:is([fill="#ff3b2f"], [fill="#39ff6e"]) { fill: var(--generic-ink); stroke: var(--generic-ink); }
+body.theme-autocad .dm-dots:is([fill="rgba(57, 255, 110, 0.08)"], [fill="rgba(255, 59, 47, 0.08)"]) { fill: transparent; stroke: transparent; }
+
+/* no glass, sheen or bloom on the meters */
+body.theme-autocad :is(.xt-glass, .xt-bloom) { display: none !important; }
 body.theme-autocad svg :is([fill*="glare" i], [fill*="sheen" i]) { display: none !important; }
-/* the lamp's bloom is light, not a line (user, 2026-12-23: "there is a circle in the vu") */
-body.theme-autocad .xt-bloom { display: none !important; }
-/* the eye and the 3D pictures lie on the sheet itself: no frame and no tint round them (user, 2026-12-23: "no bornder no shading") */
-html body.theme-autocad :is(.rc-eye-canvas-container, .rc-eye-canvas, .viz-screen, .viz-screen canvas, .wbs-mod .wbs-mod-meter.viz-screen) { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; }
-
-/* SETTINGS wink keys (css/components/settings-modules.css): a drawing has no smoked glass */
-body.theme-autocad:not(#wf):not(#wf) .set-mod .wbs-key::before, body.theme-autocad:not(#wf):not(#wf) .set-mod .wbs-key::after { display: none; }

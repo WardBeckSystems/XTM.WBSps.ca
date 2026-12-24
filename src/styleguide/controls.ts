@@ -73,7 +73,7 @@ const THEMES: [string, string, string[]][] = [
   ['norcy', 'NORCY', ['theme-norcy']],
   ['wireframe', 'WIREFRAME', ['theme-wireframe']],
   ['blueprint', 'BLUEPRINT', ['theme-blueprint']],
-  ['autocad', 'CAD', ['theme-autocad']],
+  ['autocad', 'GENERIC BLAND', ['theme-autocad']],
   ['winamp', 'WINAMP', ['theme-winamp']],
   ['realistic', 'REALISTIC', ['theme-realistic']],
 ];
