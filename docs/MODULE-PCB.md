@@ -142,6 +142,7 @@ Each module repo gets one file, `module.json`. The board, the README and the che
     number of channels on the face (`wbs-flow-bit-spitter-16`).
 - `io`: `audio`, `data` or `none`.
 - `model` is null for a face with no model number; then `name` is the text at its foot.
+- `homage` is only for a face with `data-homage` (the maker's model number that it is an homage to); the two must agree.
 - `foot`: the text at the foot of the face, when more than one face has the same model number.
 - **Which card a face has** (`cardFor` in `tools/build-module-cards.mjs`; the board uses the same rule, in this order):
   1. The cards with its model number. None: the cards with the number without its copy at the end (`DA 3` → `DA`).

@@ -811,6 +811,7 @@
     },
     {
       "model": "M439",
+      "homage": "1120",
       "name": "Audio Analyzer",
       "does": "LEVEL, FREQUENCY, THD+N, SINAD AND S/N, WITH A SINE SOURCE AND A SWEEP",
       "view": "analyzer",

@@ -8,6 +8,7 @@
  *
  * A card (module.json `modules[]`):
  *   model    the model number on the face; null for a face with none (then `name` is the text at its foot)
+ *   homage   only for a face with data-homage: the maker's model number that the face is an homage to (that attribute)
  *   name     the name of the module
  *   foot     only when one model number (or none) has more than one face: the text at the foot of this card's faces
  *   does     what it does, in a few words; view: the view that shows it

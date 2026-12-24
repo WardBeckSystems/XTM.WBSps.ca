@@ -97,7 +97,7 @@ export function coveredSteps(guide, under) {
 // ---------------------------------------------------------------- one card
 
 const GITHUB = /^[\w.-]+\/[\w.-]+$/;
-const KEYS = ['model', 'name', 'foot', 'does', 'view', 'archive', 'from', 'core', 'engine', 'meter', 'io', 'guide'];
+const KEYS = ['model', 'name', 'foot', 'does', 'view', 'archive', 'from', 'core', 'engine', 'meter', 'io', 'guide', 'homage'];
 /** What is wrong with the card, without a browser or the network. `here`: GitHub name → folder in this checkout. */
 export function cardFaults(card, { lineage, here, root = ROOT }) {
   const out = [], text = (value) => typeof value === 'string' && value.trim() !== '';
@@ -112,6 +112,7 @@ export function cardFaults(card, { lineage, here, root = ROOT }) {
     if (typeof target === 'string') { if (!lineage[target]) out.push(`${key} ${target} is not in ${LINEAGE}`); }
     else if (!(GITHUB.test(target.repo ?? '') && text(target.path) && !target.page) && !(/^https:\/\/(www\.)?wbsps\.ca\/./.test(target.page ?? '') && !target.repo)) out.push(`"${key}" is not a key of ${LINEAGE}, { repo: "owner/name", path } or { page: "https://wbsps.ca/…" }`);
   }
+  if ('homage' in card && !text(card.homage)) out.push('"homage" is not a text');
   if (card.archive && card.from) out.push('both "archive" and "from": a card of an archive module descends from no other');
   if (!card.core || !GITHUB.test(card.core.repo ?? '') || !text(card.core.path) || !('crate' in card.core)) out.push('"core" is not { repo: "owner/name", path, crate }');
   else {
@@ -205,7 +206,7 @@ const FACES = (id) => `(() => {
   const drawn = feet.length ? [...svg.querySelectorAll('.pg-model')].map((t, i) => ({ model: clean(t.textContent), foot: clean(feet[i]?.textContent), cls: 'pg-lane', tab: '', empty: false, words: [...svg.querySelectorAll('text')].map((x) => clean(x.textContent)) })) : [];
   return [...drawn, ...[...st.querySelectorAll('.wbs-mod, .dv-m498, .dbfs-frame, .wr-grid th:has(> .dv-m498-top)')].filter((m) => !m.matches('.rack-blank, .rack-gap')).map((m) => {
     const top = m.querySelector(TOP), foot = m.querySelector('.wbs-mod-does, .dbfs-foot');
-    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent), card: m.dataset.card, cut: cut(foot), cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), under: under(m), words: read(m) };
+    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent), card: m.dataset.card, homage: top?.lastElementChild?.dataset.homage, cut: cut(foot), cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), under: under(m), words: read(m) };
   })];
 })()`;
 
@@ -268,6 +269,7 @@ export function faceFaults(cards, faces, allow, opened = () => true) {
   for (const face of faces) if (face.model) beside.set(kin(face), [...(beside.get(kin(face)) ?? []), face.foot, ...face.words]);
   for (const face of faces) {
     const card = cardFor(cards, face), entry = allow.find((candidate) => candidate.face && has(candidate.face.view, face.view) && has(candidate.face.model, face.model) && has(candidate.face.foot, face.foot));
+    if (card && face.homage !== card.homage) out.push(`the homage of the face and of its card differ: ${face.view}: ${face.model}: ${face.homage ?? '(none)'} on the face, ${card.homage ?? '(none)'} in ${card.repo}`);
     if (card) { text.set(card, [...(text.get(card) ?? []), ...face.words]); under.set(card, [...(under.get(card) ?? []), ...(face.under ?? [])]); }
     else if (entry) used.add(entry);
     else out.push(`a face without a card: ${face.view}: ${face.model || '(no number)'} "${face.foot}"`);
@@ -367,6 +369,9 @@ async function selfTest() {
     ['a good card', one({}), null],
     ['a good face', faceFaults([ok], [face], []), null],
     ['a face without a card', faceFaults([ok], [face, { ...face, model: 'M999', foot: 'NEW' }], []), 'a face without a card: trim: M999'],
+    ['a homage on the face and its card', faceFaults([{ ...ok, homage: 'CP159' }], [{ ...face, homage: 'CP159' }], []), null],
+    ['a homage that the card does not have', faceFaults([ok], [{ ...face, homage: 'CP159' }], []), 'the homage of the face and of its card differ'],
+    ['a homage that is no text', one({ homage: '' }), '"homage" is not a text'],
     ['a card without a face', faceFaults([ok, { ...ok, model: 'M998' }], [face], []), 'a card without a face'],
     ['a word that is not on the face', faceFaults([{ ...ok, guide: [...ok.guide, 'WATCH the LEVER.'] }], [face], []), 'LEVER is not on the face'],
     ['a word on the module that a step names', faceFaults([{ ...ok, guide: ['PUSH POP OUT at an M7886.', ...ok.guide] }, { ...ok, model: 'M7886' }], [face, { ...face, model: 'M7886', words: [...face.words, 'POP OUT'] }], []), null],
