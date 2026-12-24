@@ -7,7 +7,7 @@
  *
  * A recipe, the same names as the page (SETTINGS, the footer, module-cards.json):
  *   { "name": "MY CONSOLE",                       the named console (the output is <name>-<version>)
- *     "buckets":   ["PROCESSING"],                footer groups (src/app/lower-unit-switcher.ts GROUPS)
+ *     "buckets":   ["PROCESSING"],                footer groups (src/app/lower-unit-switcher.ts GROUP_LIST)
  *     "modules":   ["M466"],                      model numbers of module-cards.json: their views come too
  *     "looks":     ["wbs-ca"],                    themes (tools/theme-css-plugin.mjs THEMES); none: every look
  *     "languages": `["en", "fr"]` }               Rosetta codes; none: every language (`en` always)
@@ -16,7 +16,7 @@
  * LOUDNESS, the data tab, the router, the transmitters, SETTINGS and MEMBERS. Their buckets are still off the footer
  * when not chosen. The Tap always has its `core` feature (host/Cargo.toml).
  *
- * Reads:   the recipe; src/app/lower-unit-switcher.ts (GROUPS, VENUES, SPORT_COLUMNS, STAGES), src/app/video-buckets.ts,
+ * Reads:   the recipe; src/app/lower-unit-switcher.ts (GROUP_LIST, VENUES, SPORT_COLUMNS, STAGES), src/app/video-buckets.ts,
  *          public/module-cards.json, .gitmodules and each repository's test/module-test.json, Rosetta.WBSps.ca/rosetta/
  *          languages.json, the Tap's host/Cargo.toml ($WBS_TAP, default ../Ward-Beck-Audio-Tap)
  * Writes:  nothing (stdout)
@@ -78,7 +78,7 @@ export function bucketViews(root = HERE) {
   const venues = strings(/const VENUES[^=]*=\s*\[([^\]]*)\]/.exec(switcherSource)?.[1] ?? '');
   const sports = [.../const SPORT_COLUMNS[^=]*=\s*\[([\s\S]*?)\];/.exec(switcherSource)?.[1].matchAll(/\['(\w+)'/g) ?? []].map((match) => match[1]);
   const video = [...code(resolve(root, 'src/app/video-buckets.ts')).matchAll(/\{ id: '(\w+)', folder:/g)].map((match) => `vb${match[1]}`);
-  const block = /const GROUPS[^=]*=\s*\[([\s\S]*?)\n\];/.exec(switcherSource)?.[1] ?? '';
+  const block = /const GROUP_LIST[^=]*=\s*\[([\s\S]*?)\n\];/.exec(switcherSource)?.[1] ?? '';
   const out = new Map();
   for (const match of block.matchAll(/^\s*\['([A-Z][A-Z +/-]*)',\s*(.*)\],?\s*$/gm)) {
     const body = match[2];
@@ -86,7 +86,7 @@ export function bucketViews(root = HERE) {
       : [...(body.includes('...VENUES') ? venues : []), ...(body.includes('...SPORT_VIEWS') ? sports : []), ...strings(body)];
     out.set(match[1], views);
   }
-  if (out.size < 10 || !out.has('PROCESSING')) throw new Error(`member-recipe: read ${out.size} buckets from src/app/lower-unit-switcher.ts GROUPS; its shape changed`);
+  if (out.size < 10 || !out.has('PROCESSING')) throw new Error(`member-recipe: read ${out.size} buckets from src/app/lower-unit-switcher.ts GROUP_LIST; its shape changed`);
   return out;
 }
 
