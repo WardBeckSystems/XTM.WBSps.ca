@@ -168,3 +168,6 @@ body.theme-wireframe:not(#wf):not(#wf) svg circle[id^="xphase_led_"][data-lit] {
 @media not all and (pointer: coarse) and (max-height: 500px) {
   body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E") !important; background-position: center bottom 6px !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; }
 }
+
+/* the silkscreen lines of a module face (the elbows from knob to knob) are drawn as backgrounds: keep them */
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .ir-wire.ir-wire { background-color: #fff !important; }

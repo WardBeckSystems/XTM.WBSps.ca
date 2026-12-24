@@ -13,6 +13,12 @@
 .modern-bezel {
   display: inline;
 }
+/* The dial takes the round corners of the modern rim, so that no square corner shows outside it. A theme with a
+   moulded bezel gives the dial its small corners back. */
+clipPath[id^="xmc"] > rect, .xtm-meter-group rect.xt-face, .xtm-meter-group rect.xt-glass[rx] {
+  rx: 28px;
+  ry: 28px;
+}
 
 /* Rotary knob hover & active animations for vintage feel */
 .wbs-vintage-knob {

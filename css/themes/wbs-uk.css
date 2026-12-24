@@ -1523,3 +1523,6 @@ body.theme-wbs-uk .sp-mod.wbs-mod > .wbs-mod-grp + .wbs-mod-grp { padding-top: 0
 
 /* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
 body.theme-wbs-uk :is(.pool-win, .sm-menu) { --pool-bg: #edeae0; --pool-head: linear-gradient(#dcd9cb, #c6c3b3); --pool-line: #b5b2a2; --pool-ink: #2a2b2a; --pool-sub: #4f5560; --pool-on: #c2410c; --pool-on-ink: #fff; --pool-box: rgba(42, 43, 42, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
+
+/* the moulded bezel has a window with small corners: the dial keeps its own */
+body.theme-wbs-uk clipPath[id^="xmc"] > rect, body.theme-wbs-uk .xtm-meter-group rect.xt-face, body.theme-wbs-uk .xtm-meter-group rect.xt-glass[rx] { rx: 5px; ry: 5px; }
