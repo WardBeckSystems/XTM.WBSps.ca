@@ -73,18 +73,49 @@ Before video, SPOG had already given the XTM its UP/DOWN TIMER (after SPOG's dua
 ## The console
 
 Under the meter bridge and the POD-22 is **The Bucket**: frames of ten 3U Ward-Beck modules, one bucket per view. The
-views sit in four drop-ups in the footer. The work is done by the
-[Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) (`localhost:8467`); without it the
-buckets are drawn but nothing is lit.
+work is done by the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) (`localhost:8467`);
+without it the buckets are drawn but nothing is lit.
 
-| Group | Views (repo, where it has its own) |
-|---|---|
-| INPUTS | Routing ([WebRouter](WebRouter/README.md)), Receivers, DMF (signal flow), Discovery |
-| PROCESSORS | [FILTERS](Filters.WBSps.ca/README.md), [COMPRESSOR](Compressor.WBSps.ca/README.md): each module run by the Tap on any MXL flow (1 … 64 channels) with the modules' own Rust DSP, its output sent on as `<source>.Filtered` / `.Compressed` …; hold a model number for its deep settings |
-| ANALYZERS | Loudness, Data ([VISUALIZERS](Visualizers.WBSps.ca/README.md)), MXL (signal flow), [SCANALYZERS](Scanalyzers.WBSps.ca/README.md), [SPROCKETS](Sprockets.WBSps.ca/README.md) (the recorder), Timing, Logging |
-| OUTPUTS | Monitoring ([Monitor](Monitor.WBSps.ca/README.md)), TURRET ([P160](P160.WBSps.ca/README.md)), [DISTRIBUTION](Distribution.WBSps.ca/README.md), Transmitters |
+The footer has 24 groups and 107 views (settings are on the cog):
 
-Each folder above is its own public repo, a submodule here. How it is built:
+```
+XTM
+├── ANALYZERS (6)      Loudness, Data, Scanalyzers, Nielsen, Norcy, Presence
+├── CONSOLE (6)        Faders Route, EQ, Faders, CH Path, Snapshots, Preservationalists*
+├── CONTROL (6)        NMOS Explorer, Stream Deck, RPC, OBS, SCTE, Remote
+│   └── protocol tabs  NMOS IS-12, IS-07, BCP-008, Ember+, SNMP, SMPTE ST 2138,
+│                      MIDI, OSC, AES70, MOS, MIDI 2.0
+├── EFFECTS (3)        Reverb, Long Delay, CLD
+├── GAMES (2)          Sports Controller, Game
+├── INPUTS (3)         Browser, Routing, Receivers
+├── INTERCOM (2)       Intercom, Crew
+├── LOGIC (2)          Logic, Touch Panel Builder
+├── MIXERS (6)         AutoFader, Radio Mixer, Pre-Mix, M460, A566, Matrix
+├── MOIP (5)           Discovery, ANC, NDI, WebRTC†, Codec†
+├── MONITORING (5)     Monitoring, Cinema, IFB, Loudspeakers, Crossover
+├── MXL (3)            MXL Explorer, DMF, CBC
+├── OUTPUTS (2)        Distribution, Transmitters
+├── PANELS (0)         filled at run time
+├── PLACEMENT (16)
+│   ├── venues         Stage, Arena, Stadium, Studio, Gathering, Audience, Concert Hall, Open Field
+│   ├── sports         Ping Pong, Hockey, Boxing, Tennis, Swimming, Bobsleigh
+│   └── catalogues     Sports, Places
+├── PLAYOUT (4)        Paging, Carts, Audience, Laff Box
+├── PROCESSING (6)     Filters, Compressor, Echo, Level, Trim, Shuffler
+├── RECORDING (3)      Sprockets, State-a-Base, Logging
+├── SUMMING (3)        Summing, Summing EQ · Comp, GCA
+├── TIMING (5)         LTC, Timer, Leitch Clocks, Time Frame, Timing (PTP / NTP)
+├── TONES (3)          Ref Tones, Spitters, Arpeggio
+├── TURRETS (1)        Speaker Timing, plus announcer turret tabs
+├── VIDEO (14)         PTZ, CCU, Vision Mixer, Video Router, Multiviewer, Replay / ISO,
+│                      Conditioning, Gateways, Test Signals, Graphics, Tally, Encode,
+│                      Video Measure, Lighting          (MXL and Like.audio looks only)
+└── DOCUMENTATION (1)  Schematic
+
+* members only    † only when its module repository is in the build
+```
+
+Many modules have their own public repo, a submodule here. How it is built:
 
 - [docs/DESIGN.md](docs/DESIGN.md): the design rules and why (show don't tell, if it glows it goes, buckets of ten,
   themes, N channels, be lazy).
