@@ -669,7 +669,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['VIDEO', ['obs', ...VIDEO_BUCKETS.filter((bucket) => !PROTOCOL_BUCKETS.includes(bucket.id)).map((bucket) => videoMode(bucket.id))]],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
-  ['DOCUMENTATION', ['schematic', 'reference']],
+  // REFERENCE first (user, 2026-12-24: "in documentation reference should be the first page")
+  ['DOCUMENTATION', ['reference', 'schematic']],
 ];
 /** The buckets as the menus show them: in alphabetical order, DOCUMENTATION last (user, 2026-12-23: "alpha betical
  *  always", "Documentation last"). Sorted here, so that a renamed or new bucket cannot stand out of order. */
@@ -1398,14 +1399,13 @@ export function initialiseLowerUnitSwitcher(): void {
     // (and CONTROL: its EMBER+, SNMP, SMPTE ST 2138 tabs)
     if (!keys.some((key) => key.dataset.view) && DISCOVERY_TAB_GROUPS.has(group.dataset.group ?? '')) { tabWanted = group.dataset.group!; switchSoon('view', () => setMode('discovery', 0)); return; }
     if (!keys.length) { openGroup(group); return; } // KEY PANELS: windows, not views: the key opens its list
-    // DOCUMENTATION: the schematic's sheets are its pages. Pushed while it shows: the next sheet, round; from another
-    // view: the schematic at the sheet last shown (user, 2026-12-13: "each push of the DOCUMENTATION button goes to the
-    // next page"). Before the APK pair: the schematic is a window over both racks, not a rack's view.
+    // DOCUMENTATION: from another view its key opens the REFERENCE; while one of its pages shows, the key opens the list,
+    // so that the other page can be picked (user, 2026-12-24: "i cant seem to get to it or change to it while the schematic
+    // is up"; before that each push turned the schematic's sheet)
     if (group.dataset.group === 'DOCUMENTATION') {
+      const shows = (view: string) => currentMode === view || (twoRacks() && secondRack === view);
+      if (shows('schematic') || shows('reference')) { openGroup(group); return; }
       openGroup(null);
-      // (either rack may hold it: it is a window over both; the rack's mode, not the stage's style, which follows a frame later)
-      if (currentMode === 'schematic' || (twoRacks() && secondRack === 'schematic')) { window.dispatchEvent(new CustomEvent('xtm-schematic-next')); return; }
-      keepSheet = true;
       keys[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (clickEvent as MouseEvent).shiftKey && twoRacks() }));
       return;
     }

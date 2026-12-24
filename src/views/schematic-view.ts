@@ -192,11 +192,18 @@ export class SchematicView {
       <g class="sc-view"><g class="sc-others"></g><g class="sc-sheet"></g></g></svg></div>
       ${this.pin ? `<button type="button" class="sc-pdf" title="This sheet, one PDF">DOWNLOAD ${escapeText(SHEETS[this.sheetIndex].name)} AS PDF</button>`
         : '<button type="button" class="sc-pdf" title="Every sheet, one PDF">DOWNLOAD SCHEMATIC AS PDF</button>'}
-      <button type="button" class="sc-close" title="Close (Esc)" aria-label="Close">✕</button>`;
+      <button type="button" class="sc-close" title="Close (Esc)" aria-label="Close">✕</button>
+      ${this.pin ? '' : '<button type="button" class="sc-reference" title="Open the REFERENCE, the first page of DOCUMENTATION">REFERENCE</button>'}`;
     // CLOSE, and Escape (user, 2026-12-09: `"the schematic view needs a close and should close on esc key"`). The rack
     // shows what it showed before.
     const close = () => (window as unknown as { xtmCloseView?: (view: string) => void }).xtmCloseView?.(this.pin?.view ?? 'schematic');
     this.host.querySelector('.sc-close')!.addEventListener('click', close);
+    // the schematic covers the side menus, so the way to the other page is here (user, 2026-12-24: "i cant seem to get
+    // to it or change to it while the schematic is up")
+    this.host.querySelector('.sc-reference')?.addEventListener('click', () => {
+      close();
+      document.querySelector<HTMLElement>('.footer-view-btn[data-view="reference"]')?.click();
+    });
     document.addEventListener('keydown', (keyEvent) => {
       // isShown, not offsetParent: the desk is position: fixed, and a fixed element has no offsetParent.
       if (keyEvent.key !== 'Escape' || !isShown(this.host) || keyEvent.defaultPrevented) return;
