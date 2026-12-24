@@ -26,6 +26,7 @@ import type { DotChoice } from './dot-select';
 import { buildStreamManager, streamFamilies, type Ticks } from './stream-manager';
 import { tapBase } from '../../../core/tap-base';
 import { idOf } from './flow-list';
+import { blockDiagramSvg, DIAGRAM_WIDTH, SYSTEM_BLOCKS } from './flow-blocks';
 import { drawMachines, readMachines, type Machine } from './network-streams';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -490,7 +491,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
   windowElement.className = 'pool-win';
   windowElement.setAttribute('role', 'dialog');
   windowElement.setAttribute('aria-label', 'Pool manager');
-  windowElement.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" class="pool-browser" title="Let go of the attached browser tab and pick one again">BROWSER</button><button type="button" data-view="rack">BY BUCKET</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+  windowElement.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="flow" class="on" title="The flow of the pools: receivers, channels, inserts, busses, outputs">FLOW</button><button type="button" data-view="name">BY NAME</button><button type="button" class="pool-browser" title="Let go of the attached browser tab and pick one again">BROWSER</button><button type="button" data-view="rack">BY BUCKET</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
     <div class="pool-body"><div class="dm-menu sm-menu pool-sm"></div><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-ask" hidden></div><div class="pool-detail"></div></aside></div>`;
   windowElement.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = windowElement.querySelector<HTMLElement>('.pool-canvas')!;
@@ -567,7 +568,9 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     return camera && onRack ? 'both' : camera ? 'console' : onRack ? 'racks' : 'pool';
   };
 
-  let by: 'name' | 'rack' | 'tape' | 'touched' | 'seen' = 'name';
+  let by: 'flow' | 'name' | 'rack' | 'tape' | 'touched' | 'seen' = 'flow';
+  /** The block of the FLOW view that shows all its names ('' none). */
+  let openBlock = '';
   const timed = () => by === 'touched' || by === 'seen';
   let seen = readTimes(SEEN_KEY);
   const groupOf = (lineage: Lineage): string => {
@@ -830,8 +833,21 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
 
   /** The machines on the network and their AES67 streams (network-streams.ts). */
   let machines: Machine[] = [];
+  /** The FLOW view: the block diagram of the system, the flows of this pick in their receiver pools. */
+  const drawFlow = () => {
+    const inPool = (kinds: string[]) => [...byValue.values()].filter((choice) => choice.value && kinds.includes(kindOf(choice)))
+      .map((choice) => ({ value: choice.value, name: choice.label })).sort((first, second) => first.name.localeCompare(second.name, undefined, { numeric: true }));
+    const drawn = blockDiagramSvg(SYSTEM_BLOCKS, inPool, 'var(--pool-ink)', 'var(--pool-bg)', openBlock);
+    canvas.replaceChildren();
+    svg = svgElement('svg', { class: 'pool-svg', viewBox: `0 0 ${DIAGRAM_WIDTH} ${drawn.height}`, 'aria-label': 'Pool: the flow of the pools' }, canvas) as SVGSVGElement;
+    svg.innerHTML = drawn.body;
+    view = { x: 0, y: 0, w: DIAGRAM_WIDTH, h: drawn.height };
+    svg.querySelectorAll<SVGGElement>('[data-block]').forEach((more) => more.addEventListener('click', () => { openBlock = more.dataset.block!; draw(); show(selected); }));
+    svg.querySelectorAll<SVGGElement>('[data-flow]').forEach((name) => name.addEventListener('click', () => { selected = name.dataset.flow!; show(selected); }));
+  };
   const draw = () => {
     const placed = layout();
+    if (by === 'flow') { drawFlow(); return; }
     if (timed()) { drawTime(); return; }
     families = [...new Set(placed.bubbles.map((bubble) => bubble.family))].sort();
     const [firstCenter, secondCenter, centerVertical, circleRadius] = placed.venn;

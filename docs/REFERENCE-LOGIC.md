@@ -15,6 +15,7 @@
 ## Groups and views
 
 - The footer lists the groups in alphabetical order, `DOCUMENTATION` last.
+- `DOCUMENTATION` opens the schematic: sheet 1 the system, sheet 2 the intercom (block diagrams), then every rack. The POOL MANAGER's `FLOW` view holds the same pools, filled with the flows of the moment.
 - A group's key lists its views; a view's key shows it. In two racks, Shift + click puts it in the other rack.
 - `MODE` (the `AC` lamp, or the middle of the `DR` knob) steps to the first page of the next group; with Control, the one before.
 - `LAB TEST BENCH` shows in the `APK.audio` look only.

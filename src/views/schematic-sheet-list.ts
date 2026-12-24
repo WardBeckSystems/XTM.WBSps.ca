@@ -8,6 +8,7 @@
  */
 
 import { mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, signalMap, type Drawn } from './schematic-sheets';
+import { blockDiagramSvg, DIAGRAM_WIDTH, TITLE_BLOCK_ROOM, SYSTEM_BLOCKS, INTERCOM_BLOCKS, type BlockDiagram } from './xtm/lib/flow-blocks';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
 import { CHANNELS } from '../../Faders.WBSps.ca/web/faders';
 
@@ -128,10 +129,18 @@ export const SHEET_OF: Record<string, string> = {
   tennis: 'placement', pingpong: 'placement', hockey: 'placement', boxing: 'placement', swimming: 'placement',
 };
 /**
+ * A block diagram sheet (xtm/lib/flow-blocks.ts): high level, left to right. Drawn with or with no Tap.
+ */
+const blocks = (key: string, name: string, diagram: BlockDiagram): SheetDefinition => ({ key, name, api: '/api/faders', always: true, kind: 'BLOCK DIAGRAM',
+  draw: () => { const drawn = blockDiagramSvg(diagram); return { width: DIAGRAM_WIDTH, height: drawn.height + TITLE_BLOCK_ROOM, body: drawn.body, notes: [] }; } });
+/**
  * All the sheets, in order: the placement first (user, 2026-12-09: "the placement should be page 1"), then the signal
  * flow, the outputs, the routing, the racks, the I/O lists and the logic; the signal map (PRELIMINARY) the very last.
  */
-export const SHEETS: SheetDefinition[] = [RACKS.find((sheet) => sheet.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((sheet) => sheet.key !== 'placement'),
+export const SHEETS: SheetDefinition[] = [
+  // pages 1 and 2 (user, 2026-12-24: "the first 2 pages of the documentation shall be" the system, then the intercom)
+  blocks('system', 'SYSTEM', SYSTEM_BLOCKS), blocks('intercom-blocks', 'INTERCOM FLOW', INTERCOM_BLOCKS),
+  RACKS.find((sheet) => sheet.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((sheet) => sheet.key !== 'placement'),
   // The last pages: each input and output, patched or not, and its patch path. Then the logic (user, 2026-12-11).
   { key: 'inputlist', name: 'INPUT LIST' }, { key: 'outputlist', name: 'OUTPUT LIST' }, { key: 'logic', name: 'LOGIC' },
   // The SIGNAL MAP the absolute last page, stamped PRELIMINARY (user, 2026-12-17: "signal map should be shut off for now

@@ -18,6 +18,7 @@ Written by `tools/build-reference.mjs`; do not edit (the hand-written rules are 
 ## Groups and views
 
 - The footer lists the groups in alphabetical order, `DOCUMENTATION` last.
+- `DOCUMENTATION` opens the schematic: sheet 1 the system, sheet 2 the intercom (block diagrams), then every rack. The POOL MANAGER's `FLOW` view holds the same pools, filled with the flows of the moment.
 - A group's key lists its views; a view's key shows it. In two racks, Shift + click puts it in the other rack.
 - `MODE` (the `AC` lamp, or the middle of the `DR` knob) steps to the first page of the next group; with Control, the one before.
 - `LAB TEST BENCH` shows in the `APK.audio` look only.
@@ -7285,7 +7286,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | `/api/codec` | Codec-Link.WBSps.ca/web/codec.ts, Codec-Link.WBSps.ca/web/index.ts |
 | `/api/companions` | MXL-Video/COMPANIONS/web/companions.ts, src/app/newer-tap.ts |
 | `/api/computer` | Computer.WBSps.ca/web/index.ts, src/views/system-meters.ts |
-| `/api/coms` | COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts |
+| `/api/coms` | COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
 | `/api/concerthall` | Placements.WBSps.ca/Places/PLACE.CONCERTHALL.WBSps.ca/web/index.ts |
 | `/api/conditioning` | MXL-Video/CONDITIONING/web/api-types.ts, MXL-Video/CONDITIONING/web/index.ts |
 | `/api/consoles` | src/config/consoles.ts |
@@ -21214,6 +21215,19 @@ Why: a long list of keys takes too much space on a module. A ring of states on o
 
 Used by: the spitters (Generators: SOURCE, LINE FAULT), the M475As (Monitor: INPUT), the Faders microphone panel and
 styleguide/controls.ts. The look is in css/components/dot-name.css (.dm-step).
+```
+
+### src/views/xtm/lib/flow-blocks.ts
+
+```text
+The flow of the pools as a block diagram: left to right, layers of groups, high level (user, 2026-12-24: "a work flow
+from left to right. explain all the recievers, the busses, the module type then a second document explain the intercom
+like this as a flow chart", "BLOCK DIAGRAM of the components. I dont want crazy detail. layers of groups. The POOL
+manager shall be the place where all this lives. this is the flow of the pools how they shall be arranged and
+grouped").
+
+The one model of that arrangement. Used by: schematic-blocks.ts (DOCUMENTATION pages 1 and 2) and pool-manager.ts
+(its FLOW view, which puts the flows of the moment in the receiver pools).
 ```
 
 ### src/views/xtm/lib/flow-list.ts

@@ -222,7 +222,7 @@ export class SchematicView {
     // Opened from a rack: show the sheet of that rack (lower-unit-switcher.ts sends xtm-schematic-for with the view that it left).
     // A pinned desk does not hear these: its sheet never turns.
     if (!this.pin) window.addEventListener('xtm-schematic-for', (forEvent) => {
-      const sheetIndex = SHEETS.findIndex((sheetEntry) => sheetEntry.key === (SHEET_OF[(forEvent as CustomEvent<string>).detail] ?? 'flow'));
+      const sheetIndex = SHEETS.findIndex((sheetEntry) => sheetEntry.key === (SHEET_OF[(forEvent as CustomEvent<string>).detail] ?? 'system'));
       if (sheetIndex >= 0 && sheetIndex !== this.sheetIndex) this.turn(sheetIndex, true);
     });
     // DOCUMENTATION pushed while the schematic shows: the next sheet, round (lower-unit-switcher.ts; user, 2026-12-13:
