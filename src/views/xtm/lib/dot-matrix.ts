@@ -37,6 +37,38 @@ export const DOT_MATRIX_RADIUS = 0.3;
  * Why: #66, each TAP poll drew the dots of the same screens again, hundreds for each poll.
  */
 const dotsDrawn = new Map<string, string>();
+/**
+ * The short forms of key labels. The dot matrix always has a fixed width (user, 2026-12-06: "the dot matrix is a
+ * fixed width always"; this replaces the squeeze of 2026-12-05, "cheat this to fit"). Each character has the same
+ * cell everywhere and is never narrower. A name that is longer than its screen shows its start and scrolls (when
+ * selected). A key label gets a shorter form instead (fitDots).
+ */
+const SHORT_FORMS: [RegExp, string][] = [
+  // French words that a short screen cannot hold (user, 2026-12-24): `AUCUN TAP` reads `PAS TAP`, `PARTIE` reads `ABS`.
+  [/^AUCUNE?$/, 'PAS'], [/^PARTIE?$/, 'ABS'],
+  [/^PROFESSIONAL$/, 'PRO'], [/^CONSUMER$/, 'CONSMR'], [/^NON-AUDIO$/, 'NONAUD'], [/^SAME AS A$/, 'SAME A'],
+  [/^PHASE ?180$/, 'PH 180'], [/^INVALID$/, 'INVAL'], [/^(\d+(?:\.\d+)?) KHZ$/, '$1K'], [/^(\d+) HZ$/, '$1HZ'],
+];
+
+/**
+ * Gives `text` in at most `columns` dot-matrix cells, never squeezed. It tries a known short form, then removes the
+ * spaces, then the inner vowels, then cuts the text.
+ * Why: a key label must fit its key and stay readable.
+ */
+export function fitDots(text: string, columns: number): string {
+  let cleaned = text.replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= columns) return cleaned;
+  for (const [pattern, replacement] of SHORT_FORMS) if (pattern.test(cleaned.toUpperCase())) { const shortened = cleaned.toUpperCase().replace(pattern, replacement); if (shortened.length <= columns) return shortened; }
+  if (cleaned.replace(/ /g, '').length <= columns) return cleaned.replace(/ /g, '');
+  cleaned = cleaned.replace(/ /g, '');
+  while (cleaned.length > columns) {
+    const vowelIndex = cleaned.slice(1).search(/[AEIOU](?=.)/i);
+    if (vowelIndex < 0) break;
+    cleaned = cleaned.slice(0, vowelIndex + 1) + cleaned.slice(vowelIndex + 2);
+  }
+  return cleaned.slice(0, columns);
+}
+
 /** Gives the dots of a line from the cache, or draws them. Why: the cache holds at most about 4000 lines, then clears. */
 function dotsOf(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   const key = `${rosettaDots(text)}|${text.length}|${left}|${top}|${pitch}|${onColor}|${offColor}|${tall}|${rf}`;
@@ -51,15 +83,12 @@ function dotsOf(text: string, left: number, top: number, pitch: number, onColor:
 /** Draws the dots of a line: one path for each colour. Why: dotsOf calls it when the cache does not have the line. */
 function drawDots(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   const pathsByColour: Record<string, string> = {};
-  // The language that shows (MXL (Media eXchange Layer) logo): a translation that is longer than the cells of the screen shows in full. Its
-  // dots are smaller, so it fills the same width, centred on the line. The text is never cut.
+  // The cells of a screen are fixed (user, 2026-12-24: "8 wide.... how is 4 and 5 there?": GONE became PARTIE on a
+  // 4-cell row, with smaller dots than the row above). A translation longer than the cells is shortened (fitDots), and
+  // every row keeps the same cells.
   const cells = text.length;
   text = rosettaDots(text);
-  if (cells && text.length > cells) {
-    const smallerPitch = (pitch * cells) / text.length;
-    top += ((pitch - smallerPitch) * 7 * tall) / 2;
-    pitch = smallerPitch;
-  }
+  if (cells && text.length > cells) text = fitDots(text, cells).padEnd(cells);
   for (let ci = 0; ci < text.length; ci++) {
     const char = text[ci] ?? ' ';
     const glyph = dotGlyph(char);

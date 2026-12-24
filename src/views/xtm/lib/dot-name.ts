@@ -13,7 +13,9 @@
  * Used by: most module faces (through src/views/xtm/lib/dot-name), dot-step.ts, dot-select.ts, dot-keyboard.ts,
  * styleguide/controls.ts and many views in `src`.
  */
-import { renderDotMatrix, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './dot-matrix';
+import { renderDotMatrix, fitDots, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './dot-matrix';
+
+export { fitDots };
 import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
 import { DOMAIN_SHAPES } from '../../../core/domains';
 
@@ -99,36 +101,6 @@ export function inkOf(colour: DotColour): [string, string] {
   const hexadecimalColour = shape[2];
   const [red, green, blue] = [1, 3, 5].map((start) => parseInt(hexadecimalColour.slice(start, start + 2), 16));
   return [hexadecimalColour, `rgba(${red}, ${green}, ${blue}, 0.09)`];
-}
-
-/**
- * The short forms of key labels. The dot matrix always has a fixed width (user, 2026-12-06: "the dot matrix is a
- * fixed width always"; this replaces the squeeze of 2026-12-05, "cheat this to fit"). Each character has the same
- * cell everywhere and is never narrower. A name that is longer than its screen shows its start and scrolls (when
- * selected). A key label gets a shorter form instead (fitDots).
- */
-const ABBR: [RegExp, string][] = [
-  [/^PROFESSIONAL$/, 'PRO'], [/^CONSUMER$/, 'CONSMR'], [/^NON-AUDIO$/, 'NONAUD'], [/^SAME AS A$/, 'SAME A'],
-  [/^PHASE ?180$/, 'PH 180'], [/^INVALID$/, 'INVAL'], [/^(\d+(?:\.\d+)?) KHZ$/, '$1K'], [/^(\d+) HZ$/, '$1HZ'],
-];
-
-/**
- * Gives `text` in at most `columns` dot-matrix cells, never squeezed. It tries a known short form, then removes the
- * spaces, then the inner vowels, then cuts the text.
- * Why: a key label must fit its key and stay readable.
- */
-export function fitDots(text: string, columns: number): string {
-  let cleaned = text.replace(/\s+/g, ' ').trim();
-  if (cleaned.length <= columns) return cleaned;
-  for (const [re, to] of ABBR) if (re.test(cleaned.toUpperCase())) { const shortened = cleaned.toUpperCase().replace(re, to); if (shortened.length <= columns) return shortened; }
-  if (cleaned.replace(/ /g, '').length <= columns) return cleaned.replace(/ /g, '');
-  cleaned = cleaned.replace(/ /g, '');
-  while (cleaned.length > columns) {
-    const vowelIndex = cleaned.slice(1).search(/[AEIOU](?=.)/i);
-    if (vowelIndex < 0) break;
-    cleaned = cleaned.slice(0, vowelIndex + 1) + cleaned.slice(vowelIndex + 2);
-  }
-  return cleaned.slice(0, columns);
 }
 
 /**

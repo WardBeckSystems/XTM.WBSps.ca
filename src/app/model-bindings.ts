@@ -63,8 +63,8 @@ export function bindModelChange(context: AppContext, controls: DrawerControls, s
 export function bindFrontPanel(context: AppContext, sync: AudioSync): void {
   const { model, view, audio } = context;
   bindInputPicker(context, sync);
-  // Control (or Command) held as MODE is pressed steps the racks back (user, 2026-12-24: "holding ctrl and pressing mode
-  // should go back 1 mode"). The views send key names only, so the held key is read from the last press on the page.
+  // Control (or Command) held as MODE is pressed steps the racks back (user, 2026-12-24: "holding control and pressing mode
+  // should go back one mode"). The views send key names only, so the held key is read from the last press on the page.
   let backwards = false;
   const readHeld = (heldEvent: MouseEvent | KeyboardEvent): void => { backwards = heldEvent.ctrlKey || heldEvent.metaKey; };
   window.addEventListener('pointerdown', readHeld, true);
