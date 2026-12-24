@@ -15,6 +15,8 @@ import './lab-bench.css';
 const HOST = 'http://127.0.0.1:8791/api/lab';
 const POLL_MILLISECONDS = 3000;
 const REPOSITORY = 'https://github.com/WardBeckSystems/Testing-and-Measurement-Equipment';
+/** A link of the face that opens in its own tab. */
+const link = (address: string, words: string): string => `<a class="bench-label bench-get" href="${address}" target="_blank" rel="noopener">${words}</a>`;
 
 interface Lab { docker: { available: boolean; error: string }; modules: { id: string; state: string }[] }
 interface Usb { devices: { port: string; vendor: string; product: string; maker: string; name: string; instrument: boolean }[] }
@@ -38,11 +40,12 @@ function html(): string {
       ${key('START', 'data-lab-verb="start"', `START the ${bucket.name} container`)}${key('STOP', 'data-lab-verb="stop"', `STOP the ${bucket.name} container`)}</div>`).join('');
   return `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(4, 'DOCKER', `<div class="bench-host" role="status">LOOKING FOR THE LAB HOST</div><div class="bench-containers">${instruments}</div>
       <div class="bench-all" data-lab="all">${key('START ALL', 'data-lab-verb="start"', 'START every instrument\'s container')}${key('STOP ALL', 'data-lab-verb="stop"', 'STOP every instrument\'s container')}</div>
-      <a class="bench-label bench-get" href="${REPOSITORY}" target="_blank" rel="noopener">GET TESTING AND MEASUREMENT EQUIPMENT · DOWNLOAD AT YOUR OWN RISK</a>`)}
+      <div class="bench-links">${link(`${REPOSITORY}/archive/refs/heads/main.zip`, 'DOWNLOAD THE INSTALLER')}${link(`${REPOSITORY}#install`, 'INSTALL')}${link(`${REPOSITORY}#update`, 'UPDATE')}</div>
+      <div class="bench-label bench-risk">TESTING AND MEASUREMENT EQUIPMENT · DOWNLOAD AT YOUR OWN RISK</div>`)}
     ${moduleHtml(2, 'USB', '<ul class="bench-list" data-lab-list="usb"></ul>')}
     ${moduleHtml(1, 'ETHERNET', '<ul class="bench-list" data-lab-list="ethernet"></ul>')}
     ${moduleHtml(2, 'STACKS', '<div class="bench-list bench-stacks" data-lab-stacks></div>')}
-    ${moduleHtml(1, 'GPIB', '<ul class="bench-list" data-lab-list="gpib"></ul>')}</div>`;
+    ${moduleHtml(1, 'GPIB', `<ul class="bench-list" data-lab-list="gpib"></ul>${link(`${REPOSITORY}#gpib-driver`, 'GET THE DRIVER')}${link(`${REPOSITORY}#update`, 'UPDATE THE DRIVER')}`)}</div>`;
 }
 
 /** Draws the manager on `stage` and reads the host while the stage shows. */
