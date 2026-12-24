@@ -44,3 +44,6 @@ body.theme-blueprint .wbs-mod :is(div, section, fieldset, figure, canvas) { outl
 }
 /* the lit phase lamp is filled white, or none can be told from the others (user, 2026-12-23: "dont see phse in wire and blue print") */
 body.theme-blueprint svg circle[id^="xphase_led_"][data-lit] { fill: #fff !important; }
+
+/* SETTINGS wink keys (css/components/settings-modules.css): a drawing has no smoked glass */
+body.theme-blueprint:not(#wf):not(#wf) .set-mod .wbs-key::before, body.theme-blueprint:not(#wf):not(#wf) .set-mod .wbs-key::after { display: none; }

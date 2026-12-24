@@ -171,3 +171,6 @@ body.theme-wireframe:not(#wf):not(#wf) svg circle[id^="xphase_led_"][data-lit] {
 
 /* the silkscreen lines of a module face (the elbows from knob to knob) are drawn as backgrounds: keep them */
 body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .ir-wire.ir-wire { background-color: #fff !important; }
+
+/* SETTINGS wink keys (css/components/settings-modules.css): a drawing has no smoked glass */
+body.theme-wireframe:not(#wf):not(#wf) .set-mod .wbs-key::before, body.theme-wireframe:not(#wf):not(#wf) .set-mod .wbs-key::after { display: none; }

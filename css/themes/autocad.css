@@ -28,3 +28,6 @@ body.theme-autocad svg :is([fill*="glare" i], [fill*="sheen" i]) { display: none
 body.theme-autocad .xt-bloom { display: none !important; }
 /* the eye and the 3D pictures lie on the sheet itself: no frame and no tint round them (user, 2026-12-23: "no bornder no shading") */
 html body.theme-autocad :is(.rc-eye-canvas-container, .rc-eye-canvas, .viz-screen, .viz-screen canvas, .wbs-mod .wbs-mod-meter.viz-screen) { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; }
+
+/* SETTINGS wink keys (css/components/settings-modules.css): a drawing has no smoked glass */
+body.theme-autocad:not(#wf):not(#wf) .set-mod .wbs-key::before, body.theme-autocad:not(#wf):not(#wf) .set-mod .wbs-key::after { display: none; }
