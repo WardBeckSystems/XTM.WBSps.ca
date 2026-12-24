@@ -28,6 +28,7 @@ import { tapBase } from '../../../core/tap-base';
 import { idOf } from './flow-list';
 import { blockDiagramSvg, DIAGRAM_WIDTH, SYSTEM_BLOCKS } from './flow-blocks';
 import { drawMachines, readMachines, type Machine } from './network-streams';
+import { performerFlows } from '../../../../Performers/web/store';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 /** The radius of a flow's dot and of a derived flow's dot, in canvas units. */
@@ -518,6 +519,8 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
   /** Gives the group a flow takes in place of its name family: by intercom part, venue, MXL domain or processed source. */
   const groupByKind = (camera: DotChoice): string | undefined => {
     const id = idOf(camera.value), kind = kindOf(camera);
+    // a performer's microphone or in-ear AUX (auxiliary) send stands in the PERFORMERS bubble
+    if (performerFlows().has(id)) return 'PERFORMERS';
     if (kind === 'INTERCOM') return intercomPart(id);
     // PLACES: one group for each venue (XTM #222)
     if (kind === 'PLACES') return /^wbs-([a-z]+)-/.exec(id)?.[1]!.toUpperCase();

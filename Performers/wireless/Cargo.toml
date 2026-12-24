@@ -1,0 +1,33 @@
+# The performers' IMPORT modules: the APK.softapp.DATATYPE.wireless parsers, built for the browser.
+# The parsers are not copied here: each one is its own repository, taken by git revision.
+# Build: sh Performers/wireless/build.sh (the result in ../web/wireless is committed: the site build has no Rust step).
+[package]
+name = "performers-wireless"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+apkaudio-wireless-csv = { git = "https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.CSV", rev = "235ab6df3eaf8cad3d8b5a01bbc01cb9aa0806bb" }
+apkaudio-wireless-ias = { git = "https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.IAS", rev = "efbc74f" }
+apkaudio-wireless-soundbase = { git = "https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.SOUNDbase", rev = "4a7125d6f1a3b85ceb99484e81aed6f06d6d1083" }
+apkaudio-wireless-soundbase-pdf = { git = "https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.PDF", rev = "dfecac3" }
+# the fork's revision until LikeDotAudio/APK.softapp.DATATYPE.wireless.SHUREwirelessWorkbench#1 is merged
+apkaudio-wireless-wwb = { git = "https://github.com/WardBeckSystems/APK.softapp.DATATYPE.wireless.SHUREwirelessWorkbench", rev = "280f4e67d75fbd0d989de8c07d98f6bcd0d4c22b" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+
+[workspace]
+
+# the bundled wasm-opt is older than the compiler: name the features that the compiler uses
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Os", "--all-features"]
