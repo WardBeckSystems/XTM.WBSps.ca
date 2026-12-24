@@ -69,6 +69,7 @@ sys.path.insert(0, str(HERE))
 from deploylib.chunks import Chunk, Pool, threads_default  # noqa: E402  (the threaded parts: deploylib/)
 from deploylib.local_ci import source_chunks, build_chunks, alone_chunks  # noqa: E402
 from deploylib.upload import upload_lanes  # noqa: E402
+from deploylib import changed_views  # noqa: E402
 
 # File / folder ignore list for public web deployment
 IGNORE_ITEMS = {
@@ -448,8 +449,8 @@ def read_build_stamp(repository_folder: Path) -> str | None:
     return stamp_match.group(1) if stamp_match else None
 
 
-def golden_gate(build: Path, scratch: Path, golden_ok: str | None, say=print) -> str:
-    """Tests every module on this build (links, headless view, golden snapshot) and stops the deploy on a FAIL.
+def golden_gate(build: Path, scratch: Path, golden_ok: str | None, say=print, repositories: list[str] | None = None) -> str:
+    """Tests every module (or only `repositories`) on this build (links, headless view, golden snapshot) and stops the deploy on a FAIL.
 
     Why: 17 builds of one day went out with 34 modules' tests red, seen only by CI afterwards (XTM (Ward-Beck XTM console) #149).
     --golden-ok passes faces that differ from their stored snapshot (a change on purpose). It does not pass
@@ -457,8 +458,8 @@ def golden_gate(build: Path, scratch: Path, golden_ok: str | None, say=print) ->
     Returns the lines for the build's commit message ('' when every face is as stored).
     """
     verdict = scratch / "verdict.json"
-    say("\nModule tests: every face on this build against its golden snapshot (Tap blocked)...", flush=True)
-    module_test_run = subprocess.run(["node", str(HERE / "tools" / "module-test.mjs"), "--all", "--no-rust", "--no-api", "--golden",
+    say(f"\nModule tests: {'every face' if repositories is None else 'the changed faces'} on this build against its golden snapshot (Tap blocked)...", flush=True)
+    module_test_run = subprocess.run(["node", str(HERE / "tools" / "module-test.mjs"), *(["--all"] if repositories is None else repositories), "--no-rust", "--no-api", "--golden",
                           "--jobs", "4", "--build", str(build), "--scratch", str(scratch), "--json", str(verdict)],
                          cwd=str(HERE), capture_output=True, text=True)
     (scratch / "module-test.log").write_text(f"{module_test_run.stdout}\n{module_test_run.stderr}", encoding="utf-8")
@@ -655,8 +656,8 @@ def main():
 
     parser.add_argument("--minor", metavar="WHY", default=None,
                         help="A minor revision (user, 2026-12-19: \"so many rebuilds for such a small change\", \"minor revision "
-                             "deployment\"): skip the heavy screenshot checks (module faces, looks, boards, set-labels) and the "
-                             "launch timings; the build, the source checks, the cards, the unit tests and the quick page checks "
+                             "deployment\"): skip the whole screenshot checks (module faces, looks, boards, set-labels) and the "
+                             "launch timings, and check the changed views only (deploylib/changed_views.py); the build, the source checks, the cards, the unit tests and the quick page checks "
                              "still run. WHY goes in the build's commit message")
     parser.add_argument("--full", action="store_true",
                         help="A full deploy, every check, even when the change is small (by default a small change is a minor "
@@ -779,7 +780,8 @@ def deploy(options, live):
         lines: list[str] = []
         say = lambda *words, **_print_options: lines.append(' '.join(str(word) for word in words))
         try:
-            golden['message'] = golden_gate(stage, scratch, options.golden_ok, say=say)
+            golden['message'] = golden_gate(stage, scratch, options.golden_ok, say=say,
+                                            repositories=short.repositories if short else None)
             return True
         except SystemExit as exit_request:
             golden['stop'] = str(exit_request.code)
@@ -796,9 +798,15 @@ def deploy(options, live):
         return True
     # a minor revision skips the heavy screenshot checks and the launch timings (--minor)
     HEAVY = {'looks', 'boards', 'set-labels'}
+    # a minor revision looks at the views it changed instead (deploylib/changed_views.py, XTM#262)
+    short = changed_views.plan(HERE) if options.minor and not options.no_local_ci else None
     if options.minor:
-        print(f"Minor revision ({options.minor}): skipping module faces, {', '.join(sorted(HEAVY))}, perf", flush=True)
-    else:
+        print(f"Minor revision ({options.minor}): skipping the whole of module faces, {', '.join(sorted(HEAVY))}, perf", flush=True)
+        if short:
+            print(f"Short check of the change: {changed_views.describe(short)}", flush=True)
+            for chunk in changed_views.view_chunks(HERE, stage, short):
+                pool.submit(chunk)
+    if not options.minor or (short and short.repositories):
         pool.submit(Chunk('module faces', check=faces))
     if not options.no_local_ci:
         for chunk in build_chunks(HERE, stage):
@@ -825,7 +833,8 @@ def deploy(options, live):
                  + ('' if options.ignore_ci else '\n   --ignore-ci "why" uploads anyway (not the module faces: see --golden-ok).'))
     message = golden['message']
     if options.minor:
-        message += f"Minor revision: module faces, looks, boards, set-labels and perf not run: {options.minor}\n"
+        message += (f"Minor revision: the whole module faces, looks, boards, set-labels and perf not run: {options.minor}\n"
+                    f"Short check: {changed_views.describe(short) if short else 'none (--no-local-ci)'}\n")
     if others:
         message += f"Local checks failed, uploaded anyway: {options.ignore_ci}\nChecks: {', '.join(result.name for result in others)}\n"
     if not options.dry_run and not ci_message and options.remote_ci:

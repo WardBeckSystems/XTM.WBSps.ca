@@ -2,7 +2,8 @@
 """Decides by itself whether a deploy is a minor revision (user, 2026-12-19: "so many rebuilds for such a small change",
 "minor revision deployment..", "yeah automagically minor changes...").
 
-A minor revision skips the heavy screenshot checks (deploy.py --minor). It is minor when, since the last FULL deploy
+A minor revision skips the whole screenshot checks and looks at the changed views only (deploy.py --minor,
+changed_views.py). It is minor when, since the last FULL deploy
 (the last "Build … (deployed)" commit without "Minor revision" in its message):
 - at most MAXIMUM_FILES files changed, and MAXIMUM_LINES lines, counting each submodule's own files (dist/ not counted);
 - nothing of the build itself changed (package*.json, vite / tsconfig, deploy.py, deploylib/, the check tools);

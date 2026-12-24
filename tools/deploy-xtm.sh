@@ -2,7 +2,8 @@
 # Deploys the XTM (Ward-Beck XTM console: xtm.wbsps.ca + ward-beck.ca) under a lock, commits the build and the WBSps.ca pointer, pushes all.
 # Usage: tools/deploy-xtm.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"] [--minor "<why>"]
 # --no-local-ci: with --minor, no checks at all: build and upload.
-# --minor "<why>": a minor revision: no module faces, looks, boards, set-labels or performance check (minutes, not a quarter hour).
+# --minor "<why>": a minor revision: faces and looks of the changed views only (deploylib/changed_views.py), no boards,
+# set-labels or performance check (minutes, not a quarter hour).
 # A small change is a minor revision by itself (deploylib/minor.py: up to 12 files / 400 lines since the last full
 # deploy, nothing of the build changed, a full one at least daily); --full runs every check anyway.   (commit your own source changes and submodule pointers in XTM first)
 # deploy.py tests every module's face on the build first and stops when one differs from its golden snapshot (#149);
