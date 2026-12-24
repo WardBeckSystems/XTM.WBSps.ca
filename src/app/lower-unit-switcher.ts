@@ -599,7 +599,10 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // Renamed from CONTROL, the STREAM DECK and REMOTE moved to LOGIC (user, 2026-12-24: "the remote the stream deck the
   // touch panel designer and midi should all go to the logic section THEN control sholdl be renamed Protocols")
   // VLC (VideoLAN Client) REMOTE here, not under VIDEO (user, 2026-12-24: "that should be under control"; CONTROL is PROTOCOLS now)
-  ['PROTOCOLS', ['nmosexplorer', 'rpc', 'scte', ...PROTOCOL_BUCKETS.map(videoMode)]],
+  ['PROTOCOLS', ['nmosexplorer', 'rpc', ...PROTOCOL_BUCKETS.map(videoMode)]],
+  // the caption and cue encoders: the ANC (ancillary data) rack, with its closed captioner, and the SCTE triggers (user,
+  // 2026-12-24: "SCTE and closed captioning encoders should be ina group called CAPTIONING")
+  ['CAPTIONING', ['anc', 'scte']],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
@@ -617,7 +620,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // DMF and DISCOVERY, the media-over-IP (Internet Protocol) views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
   // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); WEB RTC last (XTM #91). SIGNAL MAP
   // (XTM #107) shut off here for now: only the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
-  ['MOIP', ['discovery', 'anc', 'ndi', 'webrtc', 'codec']],
+  ['MOIP', ['discovery', 'ndi', 'webrtc', 'codec']],
   // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
   ['MONITORING', ['monitoring', 'cinema', 'ifb', 'loudspeakers', 'crossover']],
   // MXL EXPLORER and DMF together, a drop-up of their own (user, 2026-12-13)
