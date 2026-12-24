@@ -24,7 +24,8 @@ const PORTS: Record<string, string[]> = {
   'NETWORK ANALYZER': ['PORT 1', 'PORT 2'],
   'GPIB GATEWAY': [],
 };
-export const portsOf = (device: BenchDevice): string[] => PORTS[deviceKind(device)] ?? ['INPUT', 'OUTPUT'];
+/** A supply module of the 66000A mainframe has one output. */
+export const portsOf = (device: BenchDevice): string[] => /^661[0-9]{2}/.test(device.model) ? ['OUTPUT'] : PORTS[deviceKind(device)] ?? ['INPUT', 'OUTPUT'];
 
 /** One end of a cable: the instrument and its port, or the device under test. */
 const end = (device: BenchDevice, port: string): string => `${device.id}|${port}`;

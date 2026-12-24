@@ -13,7 +13,7 @@ export interface BenchDevice {
   host: string; link: string; device: string; through: string;
 }
 
-export const DEVICE_SLOTS = 24;
+export const DEVICE_SLOTS = 32;
 /** Sent on `window` after the list changes: the device faces draw again. */
 export const DEVICES_CHANGED = 'xtm-bench-devices';
 const STORE = 'xtm.bench.devices';
@@ -50,7 +50,7 @@ export const slotOf = (id: string): number => places.findIndex((placed) => place
 
 /** The key's words: the model, and where it is (the GPIB address, or the last part of the network address). */
 export const deviceName = (device: BenchDevice): string => {
-  const where = device.through === 'GPIB' ? `GPIB ${device.device.split(',')[1]}` : device.through === 'LAN' ? `.${device.host.split('.')[3]}` : device.through;
+  const where = device.through === 'GPIB' ? `GPIB ${device.device.split(',').slice(1).join('.')}` : device.through === 'LAN' ? `.${device.host.split('.')[3]}` : device.through;
   return `${deviceKind(device)} · ${device.model} · ${where}`;
 };
 
