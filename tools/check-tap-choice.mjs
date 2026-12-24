@@ -1,0 +1,38 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * Tests src/app/tap-choice.ts: the rules of the module checklist (Ward-Beck-Audio-Tap#84).
+ *
+ * Why: what the checklist saves decides which processes the Tap starts.
+ *
+ * Usage: node tools/check-tap-choice.mjs (Node 22.6+ strips the TypeScript types).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { bucketsOf, costOf, namesIn, namesToSave, neededBy, pickedFrom } from '../src/app/tap-choice.ts';
+
+const row = (process, bucket, needs = []) => ({ process, bucket, views: [], needs });
+const catalogue = [row('engine', 'CORE'), row('engine', 'INPUTS'), row('router', 'INPUTS'), row('coms', 'INTERCOM', ['filters']),
+  row('filters', 'PROCESSING'), row('-', 'DOCUMENTATION')];
+
+test('the buckets and what can be ticked in them', () => {
+  assert.deepEqual(bucketsOf(catalogue), ['INPUTS', 'INTERCOM', 'PROCESSING', 'DOCUMENTATION']);
+  assert.deepEqual(namesIn(catalogue, 'INPUTS'), ['engine', 'router']);
+  assert.deepEqual(namesIn(catalogue, 'DOCUMENTATION'), ['DOCUMENTATION']);
+});
+
+test('no saved choice is everything, and everything is saved as none', () => {
+  assert.deepEqual(namesToSave(catalogue, pickedFrom(catalogue, [])), []);
+  assert.deepEqual(namesToSave(catalogue, pickedFrom(catalogue, ['all'])), []);
+});
+
+test('a bucket goes back as its name, a part of one as its modules', () => {
+  assert.deepEqual(namesToSave(catalogue, pickedFrom(catalogue, ['inputs'])), ['INPUTS']);
+  assert.deepEqual(namesToSave(catalogue, pickedFrom(catalogue, ['ROUTER'])), ['router']);
+});
+
+test('needs are followed and counted', () => {
+  const picked = pickedFrom(catalogue, ['coms']);
+  assert.deepEqual([...neededBy(catalogue, picked)], [['filters', 'coms']]);
+  const one = { awake_percent: 1, asleep_percent: 0.5, megabytes: 10 };
+  assert.deepEqual(costOf(catalogue, { engine: one, coms: one, filters: one }, picked), { processes: 3, awake_percent: 3, asleep_percent: 1.5, megabytes: 30 });
+});

@@ -101,6 +101,14 @@ async function read(): Promise<void> {
 }
 
 /**
+ * Reads the version now, outside the 5-minute timer. Why: after the install choice was changed (tap-choice-face.ts) the
+ * footer's keys follow at once.
+ */
+export function readTapVersion(): Promise<void> {
+  return read();
+}
+
+/**
  * Starts the reads: now, each 5 minutes, when the tab shows again and when the Tap link comes back. A second call does
  * nothing.
  *

@@ -700,6 +700,13 @@ function definitions(): Definition[] {
         body.append(row);
         return true;
       } },
+    // What the Tap carries, changed after the install (Ward-Beck-Audio-Tap#84; tap-choice-face.ts). Its code loads
+    // when the module is made, not at launch.
+    { no: 'M8468', name: 'MODULES', foot: 'TAP MODULES', units: 2, find: 'audio tap modules buckets install choice carry processes memory processor cost', page: 'CONSOLE',
+      fill: (body) => {
+        void import('./tap-choice-face').then(({ tapChoiceFace }) => tapChoiceFace(body));
+        return true;
+      } },
     // ── METERS: one module per meter type, 2 wide, its own live sample on top and every setting of its type a red
     // selector under it; stepping one changes the sample (user, 2026-12-13: "these should be 2 module wide", "the lists
     // should turn into red selectors", "pushing it changes the sample", "each 2 wide needs their respective VU meter
