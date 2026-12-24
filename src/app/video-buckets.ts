@@ -61,7 +61,7 @@ export function initialiseVideoBuckets(): void {
       key.dataset.view = videoMode(bucket.id);
       key.setAttribute('role', 'menuitemradio');
       key.setAttribute('aria-checked', 'false');
-      key.title = `${bucket.name}: ${bucket.does} (MXL VIDEO)`;
+      key.title = `${bucket.name}: ${bucket.does}${bucket.id === 'vlc' ? '' : ' (MXL VIDEO)'}`;
       key.hidden = !load;
       key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
       key.querySelector('.footer-view-name')!.textContent = bucket.name.toLowerCase();

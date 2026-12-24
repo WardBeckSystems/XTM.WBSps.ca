@@ -597,7 +597,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // should be inside the control group")
   // Renamed from CONTROL, the STREAM DECK and REMOTE moved to LOGIC (user, 2026-12-24: "the remote the stream deck the
   // touch panel designer and midi should all go to the logic section THEN control sholdl be renamed Protocols")
-  ['PROTOCOLS', ['nmosexplorer', 'rpc', 'scte']],
+  // VLC (VideoLAN Client) REMOTE here, not under VIDEO (user, 2026-12-24: "that should be under control"; CONTROL is PROTOCOLS now)
+  ['PROTOCOLS', ['nmosexplorer', 'rpc', 'scte', videoMode('vlc')]],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
@@ -642,7 +643,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
   ['TURRETS', ['speaker']],
   // the MXL VIDEO buckets (XTM #185), PTZ (Pan-Tilt-Zoom) first; shown in every look; OBS (Open Broadcaster Software) with them (user, 2026-12-24: "all the OSB buckets should be under video")
-  ['VIDEO', ['obs', ...VIDEO_BUCKETS.map((bucket) => videoMode(bucket.id))]],
+  ['VIDEO', ['obs', ...VIDEO_BUCKETS.filter((bucket) => bucket.id !== 'vlc').map((bucket) => videoMode(bucket.id))]],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
   ['DOCUMENTATION', ['schematic']],
