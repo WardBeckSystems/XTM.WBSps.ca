@@ -37,7 +37,7 @@ export function mount(stage: HTMLElement, slot: number): void {
     }
     const facts: [string, string][] = [['KIND', deviceKind(device)], ['MAKER', device.maker], ['MODEL', device.model], ['SERIAL', device.serial], ['FIRMWARE', device.firmware],
       ['THROUGH', device.through], ['ADDRESS', [device.host, device.device].filter(Boolean).join(' · ')]];
-    const queries = device.link === 'scpi' || device.link === 'vxi11';
+    const queries = ['scpi', 'vxi11', 'serial'].includes(device.link);
     stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>
         <dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeText(value)}</dd>`).join('')}</dl>`)}
       ${moduleHtml(3, 'CONNECTIONS', `<div class="bench-host">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeText(device.device.toUpperCase())}` : escapeText(device.through)}</div>

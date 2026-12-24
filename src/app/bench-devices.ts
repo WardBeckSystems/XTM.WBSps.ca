@@ -11,6 +11,8 @@
 export interface BenchDevice {
   id: string; maker: string; model: string; serial: string; firmware: string;
   host: string; link: string; device: string; through: string;
+  /** The number of a serial port, and the person's own name for its adapter. */
+  port?: number; alias?: string;
 }
 
 export const DEVICE_SLOTS = 32;
@@ -50,7 +52,7 @@ export const slotOf = (id: string): number => places.findIndex((placed) => place
 
 /** The key's words: the model, and where it is (the GPIB address, or the last part of the network address). */
 export const deviceName = (device: BenchDevice): string => {
-  const where = device.through === 'GPIB' ? `GPIB ${device.device.split(',').slice(1).join('.')}` : device.through === 'LAN' ? `.${device.host.split('.')[3]}` : device.through;
+  const where = device.alias ? device.alias : device.through === 'SERIAL' ? `SERIAL ${device.port}` : device.through === 'GPIB' ? `GPIB ${device.device.split(',').slice(1).join('.')}` : device.through === 'LAN' ? `.${device.host.split('.')[3]}` : device.through;
   return `${deviceKind(device)} · ${device.model} · ${where}`;
 };
 
