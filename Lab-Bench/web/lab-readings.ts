@@ -16,7 +16,7 @@ interface Snapshot { running: boolean; done: number; total: number; readings: Re
 /** One headline: its legend, the question whose answer it shows, and its unit. */
 type Headline = [string, RegExp, string];
 
-/** The question each value answers ("MEAS:VOLT?") is matched, in its short or long spelling. */
+/** The question each value answers is matched, in its short or long spelling. */
 const HEADLINES: Record<string, Headline[]> = {
   'DC POWER SUPPLY': [['VOLTS', /^:?MEAS[A-Z]*:VOLT/, 'V'], ['AMPS', /^:?MEAS[A-Z]*:CURR/, 'A'], ['SET VOLTS', /^:?(SOUR[A-Z]*:)?VOLT[A-Z]*\?/, 'V'], ['SET AMPS', /^:?(SOUR[A-Z]*:)?CURR[A-Z]*\?/, 'A'], ['OUTPUT', /^:?OUTP[A-Z]*\?/, '']],
   'ELECTRONIC LOAD': [['VOLTS', /^:?MEAS[A-Z]*:VOLT/, 'V'], ['AMPS', /^:?MEAS[A-Z]*:CURR/, 'A'], ['WATTS', /^:?MEAS[A-Z]*:POW/, 'W'], ['MODE', /^:?MODE\?/, ''], ['INPUT', /^:?INP[A-Z]*\?/, '']],
