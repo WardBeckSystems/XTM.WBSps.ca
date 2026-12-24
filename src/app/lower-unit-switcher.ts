@@ -641,7 +641,10 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // TIMING is SYNCHRONIZATION now, with the NTP (Network Time Protocol) and PTP (Precision Time Protocol) pages; the
   // clock faces are a group of their own (user, 2026-12-24: "this should be a while group called CLOCKS", "the timming
   // should be renamed to synchronization and have all the ntp and PTP stuff")
-  ['SYNCHRONIZATION', ['ltc', 'timer', 'timeframe', 'timing']],
+  ['SYNCHRONIZATION', ['ltc', 'timeframe', 'timing']],
+  // what starts, stops and counts, up or down, and metric time (user, 2026-12-24: "anything that is up down start stop
+  // count up and count down and metric time should be in timing"): the TIMER rack and the timers among the clocks
+  ['TIMING', ['timer']],
   ['TONES', ['reftones', 'generators', 'arpeggio']],
   // SPEAKER TIMING is the first turret (user, 2026-12-22: "put speaker timer as the first turret"), then the INTERCOM's announcers
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
@@ -764,6 +767,14 @@ const sidePanelSizes = typeof ResizeObserver === 'undefined' ? null : new Resize
 const shapeStyle = (name: string) => `background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(domainSvg(name))}&quot;)`;
 const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false">${domainSvg(name) ? `<span class="fv-shape" aria-hidden="true" style="${shapeStyle(name)}"></span>` : '<span class="footer-view-led"></span>'}<span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
 
+/** The clocks that count: the up/down timer and the two parliamentary (metric day) clocks. */
+const TIMER_CLOCKS = ['m752c-t', 'm752c-p', 'm752c-pd'];
+/** Gives the clocks' listing of TIMING (`timers`) or of CLOCKS (all the others). */
+function clocksOf(timers: boolean) {
+  const listing = clockListing();
+  return { ...listing, fields: listing.fields.filter((field) => TIMER_CLOCKS.includes(field.key) === timers) };
+}
+
 function groupMenu(menu: HTMLElement): HTMLElement[] {
   const before = menu.querySelector('.footer-view-sep');
   return GROUPS.map(([name, views]) => {
@@ -798,7 +809,9 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     }
     // every LEITCH clock a key of its own in CLOCKS (user, 2026-12-17: "all the Leitch clocks should be pickable from
     // the buttons"): a click opens the bucket that holds it (ClocksView, the xtm-pick event)
-    if (name === 'CLOCKS' && list.querySelector('[data-view="clocks"]')) pickList(list as HTMLElement, 'clocks', clockListing(), [], false);
+    if (name === 'CLOCKS' && list.querySelector('[data-view="clocks"]')) pickList(list as HTMLElement, 'clocks', clocksOf(false), [], false);
+    // the timers are clocks of the same rack: their keys open it with the clocks' own key, which stands in CLOCKS
+    if (name === 'TIMING') pickList(list as HTMLElement, 'clocks', clocksOf(true), [], false, menu.querySelector<HTMLElement>('[data-view="clocks"]:not([data-page])'));
     return group;
   });
 }

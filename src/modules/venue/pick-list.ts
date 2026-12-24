@@ -42,11 +42,11 @@ export function pickedKey(view: string, list: { fields: { key: string }[] }): st
 /**
  * Fills the drop-up of the footer for a picked place, with its fields in columns. One click picks the field and opens
  * the rack. `base` is the key of the view (kept but hidden: the key of the group goes to it and shows the name of the
- * field, unless `rename` is false). `more` are keys of other views to put in a column (TENNIS in OUTDOOR …).
+ * field, unless `rename` is false). `opener` opens the rack when the view's key stands in another group's list. `more` are keys of other views to put in a column (TENNIS in OUTDOOR …).
  *
  * Why: the user asked for it (user, 2026-12-09: "very very fast to choose from").
  */
-export function pickList(list: HTMLElement, view: string, cat: Listing, more: [HTMLElement, string][] = [], rename = true): void {
+export function pickList(list: HTMLElement, view: string, cat: Listing, more: [HTMLElement, string][] = [], rename = true, opener: HTMLElement | null = null): void {
   const base = list.querySelector<HTMLElement>(`[data-view="${view}"]:not([data-page])`);
   const columns = document.createElement('div');
   columns.className = 'fv-cols';
@@ -94,7 +94,7 @@ export function pickList(list: HTMLElement, view: string, cat: Listing, more: [H
     window.dispatchEvent(new CustomEvent('xtm-pick', { detail: { view, field: button.dataset.pick } }));
     light();
     // The rack opens (the click of the menu on the key of the view: Shift for the right-hand rack, Control to pop it out).
-    base?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (clickEvent as MouseEvent).shiftKey, ctrlKey: (clickEvent as MouseEvent).ctrlKey, metaKey: (clickEvent as MouseEvent).metaKey }));
+    (base ?? opener)?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (clickEvent as MouseEvent).shiftKey, ctrlKey: (clickEvent as MouseEvent).ctrlKey, metaKey: (clickEvent as MouseEvent).metaKey }));
     button.closest('.fv-group')?.classList.remove('open');
   });
 }
