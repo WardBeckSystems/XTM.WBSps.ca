@@ -5,7 +5,7 @@
  */
 import { allDevices, deviceAt, deviceKind, DEVICES_CHANGED } from '../../src/app/bench-devices';
 import { connect, farChoices, farEnd, portsOf } from './lab-connections';
-import { knownQueries } from './lab-commands';
+import { commandsHtml, wireCommands } from './lab-commands';
 import './lab-bench.css';
 
 /** The host's API (Application Programming Interface), on the loopback only. */
@@ -43,8 +43,7 @@ export function mount(stage: HTMLElement, slot: number): void {
       ${moduleHtml(3, 'CONNECTIONS', `<div class="bench-host">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeText(device.device.toUpperCase())}` : escapeText(device.through)}</div>
         <div class="bench-ports">${portsOf(device).map((port) => `<label><span>${port}</span><select data-port="${port}"><option value="">NOT CONNECTED</option>${farChoices(device)
           .map((choice) => `<option value="${escapeText(choice.value)}">${escapeText(choice.words)}</option>`).join('')}</select></label>`).join('') || '<span>NO SIGNAL PORTS</span>'}</div>`)}
-      ${moduleHtml(3, 'COMMANDS', queries ? `<button type="button" class="wbs-key bench-key" data-test>TEST ${knownQueries(device.model).length} KNOWN COMMANDS</button>
-        <ul class="bench-list bench-answers bench-tests" aria-live="polite"></ul>` : '<div class="bench-host">NO COMMANDS OVER THIS LINK</div>')}
+      ${moduleHtml(3, 'COMMANDS', queries ? commandsHtml(device.model) : '<div class="bench-host">NO COMMANDS OVER THIS LINK</div>')}
       ${moduleHtml(2, 'QUERY', queries ? `<div class="bench-queries">${COMMON_QUERIES.map((query) => `<button type="button" class="wbs-key bench-key" data-query="${query}">${query}</button>`).join('')}</div>
         <form class="bench-ask"><input name="query" autocomplete="off" spellcheck="false" placeholder="A QUERY, ENDING IN ?" aria-label="A query for the instrument" /><button type="submit" class="wbs-key bench-key">ASK</button></form>
         <ul class="bench-list bench-answers" aria-live="polite"></ul>` : '<div class="bench-host">QUERIES OVER THIS LINK ARE NOT WRITTEN YET</div>')}</div>`;
@@ -62,14 +61,7 @@ export function mount(stage: HTMLElement, slot: number): void {
       row.textContent = `${list === answers ? '' : answeredWell ? '✓ ' : '✗ '}${query}  →  ${words}`;
       if (atEnd) list?.append(row); else list?.prepend(row);
     };
-    stage.querySelector<HTMLButtonElement>('[data-test]')?.addEventListener('click', async (clickEvent) => {
-      const button = clickEvent.currentTarget as HTMLButtonElement, tests = stage.querySelector('.bench-tests')!;
-      button.disabled = true;
-      tests.replaceChildren();
-      // one after another: a GPIB (General Purpose Interface Bus) instrument answers one question at a time
-      for (const query of knownQueries(device.model)) await ask(query, tests, true);
-      button.disabled = false;
-    });
+    if (queries) wireCommands(stage, device, ask);
     const showCables = (): void => stage.querySelectorAll<HTMLSelectElement>('[data-port]').forEach((select) => { select.value = farEnd(device, select.dataset.port!); });
     stage.querySelectorAll<HTMLSelectElement>('[data-port]').forEach((select) => select.addEventListener('change', () => {
       connect(device, select.dataset.port!, select.value);
