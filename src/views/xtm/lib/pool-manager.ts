@@ -383,6 +383,24 @@ const INTERCOM_PARTS: [RegExp, string][] = [
   [/^wbs-coms-zone/, 'INTERCOM ZONES'], [/^wbs-coms-ifb/, 'IFB (Interruptible Fold Back)'], [/^wbs-coms-tb/, 'TALKBACK'],
   [/^wbs-coms-aux/, 'INTERCOM AUX'], [/^wbs-coms-party/, 'PARTY LINE'],
 ];
+/**
+ * Gives the lines (1-8) of the users of the two M7888 SUPER PANELS. A super panel talks and listens on its user's line and
+ * has no flow identifier of its own. The line is kept in this browser by the COMS module, under the same keys and with the
+ * same defaults: line 1, and line 2 or the next one when both say the same line (XTM #211).
+ */
+const superPanelLines = (): number[] => {
+  const stored = (key: string, fallback: number): number => {
+    try { const line = Number(localStorage.getItem(key) ?? fallback); return Number.isInteger(line) && line >= 1 && line <= 8 ? line : fallback; } catch { return fallback; }
+  };
+  const first = stored('xtm.coms.super', 1), second = stored('xtm.coms.super2', 2);
+  return [first, second === first ? second % 8 + 1 : second];
+};
+/** Gives the part of the intercom a flow belongs to: the line of a super panel's user stands with the SUPER PANELS. */
+const intercomPart = (id: string): string | undefined => {
+  const line = /^wbs-coms-line(\d)(rx)?$/.exec(id)?.[1];
+  if (line && superPanelLines().includes(Number(line))) return 'SUPER PANELS';
+  return INTERCOM_PARTS.find(([pattern]) => pattern.test(id))?.[1];
+};
 /** Gives the group of an insert by what it processes: the channel, the SUB GROUP, else the source's name (XTM #215). */
 const sourceName = (label: string): string => {
   const name = bare(label).split('.')[0]!.toUpperCase();
@@ -499,7 +517,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
   /** Gives the group a flow takes in place of its name family: by intercom part, venue, MXL domain or processed source. */
   const groupByKind = (camera: DotChoice): string | undefined => {
     const id = idOf(camera.value), kind = kindOf(camera);
-    if (kind === 'INTERCOM') return INTERCOM_PARTS.find(([pattern]) => pattern.test(id))?.[1];
+    if (kind === 'INTERCOM') return intercomPart(id);
     // PLACES: one group for each venue (XTM #222)
     if (kind === 'PLACES') return /^wbs-([a-z]+)-/.exec(id)?.[1]!.toUpperCase();
     // PLUGINS + MXL: each domain its own group, by the domain's label, not the flows' UUIDs (XTM #223)
