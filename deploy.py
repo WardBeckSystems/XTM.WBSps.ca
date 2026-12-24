@@ -620,6 +620,29 @@ def connect(host, port, user, password, plain=False, quiet=False):
         raise
 
 
+def refresh_local_tap(distribution: Path) -> None:
+    """Puts the site just deployed into the Audio Tap of this computer (user, 2026-12-24: "why is the local copy not
+    updated with each deploy?"): the Tap serves its own copy, which otherwise changes only with a Tap release. The copy
+    it had stays beside it as site.prev. No Tap site folder: nothing to do. A fault here does not fail the deploy."""
+    site = Path.home() / '.local/share/ward-beck-audio-tap/site'
+    if not site.is_dir():
+        return
+    fresh, previous = site.with_name('site.new'), site.with_name('site.prev')
+    try:
+        shutil.rmtree(fresh, ignore_errors=True)
+        shutil.copytree(distribution, fresh)
+        stamp = json.loads((distribution / 'version.json').read_text(encoding='utf-8'))
+        commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=HERE, capture_output=True, text=True).stdout.strip()
+        (fresh / 'site-version.json').write_text(json.dumps(
+            {'xtm_version': stamp['version'], 'xtm_commit': commit, 'built': stamp['buildTime']}), encoding='utf-8')
+        shutil.rmtree(previous, ignore_errors=True)
+        site.rename(previous)
+        fresh.rename(site)
+        print(f"✔ Audio Tap on this computer: now serves {stamp['version']} (the one before: {previous})")
+    except (OSError, KeyError, ValueError) as fault:
+        print(f"⚠ Audio Tap on this computer not updated: {fault}", file=sys.stderr)
+
+
 def main():
     credentials = load_environment_credentials()
 
@@ -960,6 +983,8 @@ def deploy(options, live):
             print("\nCycling test URLs...")
             for url, expected in test_urls:
                 verify_site(url, expected)
+
+    refresh_local_tap(HERE / "dist")
 
     print("\n" + "=" * 68)
     print(" Hosted Deployment Complete!")
