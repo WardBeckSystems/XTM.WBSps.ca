@@ -43,7 +43,7 @@ const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** The views every member page keeps: built at launch, or the switcher's fallback (lower-unit-switcher.ts). */
 export const ALWAYS = ['loudness', 'data', 'routing', 'mxl', 'settings', 'members'];
 /** Buckets whose keys are tabs of another view: that view comes with them. */
-const NEEDS = { TURRETS: ['coms'], PANELS: ['coms'], NMOS: ['discovery'], PROTOCOLS: ['discovery'] };
+const NEEDS = { TURRETS: ['coms'], 'KEY PANELS': ['coms'], NMOS: ['discovery'], PROTOCOLS: ['discovery'] };
 /** Views that come with another view (the second `LEITCH` rack on the clocks' landing). */
 const WITH = { clocks: ['clocks2'] };
 /** The Tap plugin of a view whose modules' own crates are libraries in it (the racks of PROCESSING and EFFECTS run in

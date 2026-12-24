@@ -638,7 +638,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['OUTPUTS', ['distribution', 'mxl']],
   // the electronics bench's test gear, in the APK.audio look only (bench-buckets.ts)
   [BENCH_GROUP, BENCH_BUCKETS.map((bucket) => benchMode(bucket.id))],
-  ['PANELS', []],
+  ['KEY PANELS', []],
   // IMPORT, then a bucket for each group of performers, in the APK.audio look only (performer-buckets.ts)
   [PERFORMER_GROUP, PERFORMER_MODES],
   // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
@@ -714,7 +714,7 @@ function discoveryTabGroup(tab: string): string {
   return '';
 }
 /** the first group on the footer's second row */
-const ROW2 = 'PANELS';
+const ROW2 = 'PLACEMENT';
 
 /**
  * The side panels' group keys are one width (85 pixels); a longer name (another language, or PROCESSORS) is set smaller
@@ -900,7 +900,7 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
   wrap.innerHTML = '<input type="search" class="fv-find-box" placeholder="view · model · AES67" aria-label="Find a view by name, tooltip or model number" spellcheck="false" autocomplete="off"><div class="fv-find-hits" role="listbox"></div>';
   const box = wrap.querySelector<HTMLInputElement>('.fv-find-box')!, hits = wrap.querySelector<HTMLElement>('.fv-find-hits')!;
   const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  /** every view's own key (its first tab), the NMOS keys and the groups made only of tabs (TURRETS, PANELS:
+  /** every view's own key (its first tab), the NMOS keys and the groups made only of tabs (TURRETS, KEY PANELS:
    *  their key opens them), what each says and where it lives */
   const index = () => [...menu.querySelectorAll<HTMLElement>('.fv-group:not(.fv-find) [data-view]:not([data-page]), .fv-group [data-nmos], [data-view="settings"], .fv-group:not(.fv-find):not(:has([data-view]:not([data-page]), [data-nmos])) > .fv-group-btn')].filter((key) => !key.closest('[data-left-out]')).map((key) => {
     const lone = key.classList.contains('fv-group-btn');
@@ -1355,6 +1355,29 @@ export function initialiseLowerUnitSwitcher(): void {
     groupButton?.setAttribute('aria-expanded', 'false');
     groupButton?.focus();
   };
+  /** A stand-in announcer key picked: notes the announcer wanted and gives the INTERCOM's first tab, so the rack lays
+   *  out as from its own key; any other key keeps its page. */
+  const pageFor = (view: string, page: number): number => {
+    if (view !== 'coms' || !menu?.querySelector(`[data-announcer="${page}"]`)) return page;
+    tabWanted = `ANNOUNCER ${page}`;
+    return 0;
+  };
+  // TURRETS lists its announcers from the start (user, 2026-12-24: "this one sometimes is empty"): the INTERCOM rack
+  // names its tabs only once it is laid out, so until then each announcer has a stand-in key, its page number the
+  // announcer's number (pageFor). The first 'rack-pages' of the INTERCOM with its turrets mounted takes them out and puts the real tabs in.
+  const intercomKey = menu?.querySelector<HTMLElement>('[data-view="coms"]:not([data-page])');
+  const turretList = menu?.querySelector<HTMLElement>('.fv-group[data-group="TURRETS"] .fv-group-list');
+  for (let announcer = 1; intercomKey && turretList && announcer <= 8; announcer++) {
+    const standIn = intercomKey.cloneNode(true) as HTMLElement;
+    standIn.removeAttribute('id');
+    standIn.classList.remove('active', 'active-b', 'on');
+    standIn.dataset.page = String(announcer);
+    standIn.dataset.announcer = String(announcer);
+    standIn.title = `ANNOUNCER ${announcer}: the M7886 announcer turret`;
+    const name = standIn.querySelector('.footer-view-name');
+    if (name) name.textContent = `ANNOUNCER ${announcer}`;
+    turretList.append(standIn);
+  }
   menu?.querySelectorAll<HTMLElement>('[data-nmos]').forEach((nmosKey) => nmosKey.addEventListener('click', (clickEvent) => {
     clickEvent.preventDefault(); clickEvent.stopPropagation();
     focusGroupKey(clickEvent as MouseEvent, nmosKey);
@@ -1367,12 +1390,12 @@ export function initialiseLowerUnitSwitcher(): void {
     // skips all the nmos")
     const keys = Array.from(group.querySelectorAll<HTMLElement>('.fv-group-list :is([data-view], [data-nmos]):not([data-left-out])'));
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
-    // (and PANELS: its tab of M7880 line panels)
-    if (!keys.length && (group.dataset.group === 'TURRETS' || group.dataset.group === 'PANELS')) { tabWanted = group.dataset.group; switchSoon('view', () => setMode('coms', 0)); return; }
+    // (and KEY PANELS: its tab of M7880 line panels)
+    if (!keys.length && (group.dataset.group === 'TURRETS' || group.dataset.group === 'KEY PANELS')) { tabWanted = group.dataset.group; switchSoon('view', () => setMode('coms', 0)); return; }
     // NMOS before the DISCOVERY bay was laid out: open it, at its first NMOS tab once it has them (rack-pages)
     // (and CONTROL: its EMBER+, SNMP, SMPTE ST 2138 tabs)
     if (!keys.some((key) => key.dataset.view) && DISCOVERY_TAB_GROUPS.has(group.dataset.group ?? '')) { tabWanted = group.dataset.group!; switchSoon('view', () => setMode('discovery', 0)); return; }
-    if (!keys.length) { openGroup(group); return; } // PANELS: windows, not views: the key opens its list
+    if (!keys.length) { openGroup(group); return; } // KEY PANELS: windows, not views: the key opens its list
     // DOCUMENTATION: the schematic's sheets are its pages. Pushed while it shows: the next sheet, round; from another
     // view: the schematic at the sheet last shown (user, 2026-12-13: "each push of the DOCUMENTATION button goes to the
     // next page"). Before the APK pair: the schematic is a window over both racks, not a rack's view.
@@ -2033,7 +2056,7 @@ export function initialiseLowerUnitSwitcher(): void {
       const item = target.closest<HTMLElement>('.apk-side-list [data-view]');
       if (item) {
         panel.querySelectorAll('.apk-side-group.open').forEach((group) => group.classList.remove('open'));
-        const view = item.dataset.view as LowerUnitMode, page = +(item.dataset.page || 0);
+        const view = item.dataset.view as LowerUnitMode, page = pageFor(view, +(item.dataset.page || 0));
         // the item lit at once (#75); the panel is painted again after the switch
         item.closest('.apk-side-list')?.querySelectorAll<HTMLElement>('.apk-side-item').forEach((sideItem) => { const on = sideItem === item; sideItem.classList.toggle('on', on); sideItem.querySelector('.footer-view-led')?.classList.toggle('lit-green', on); });
         pickSoon(segment, row, view, page, () => { if (row === 'l') putTopRight(view, page); else if (segment) { place(segment, row, [view, page]); leadIf(view, page); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(view, page); else putSecond(view, page); });
@@ -2204,7 +2227,7 @@ export function initialiseLowerUnitSwitcher(): void {
     // the key lit at once, the switch after that paint (#75)
     if (mouseEvent.shiftKey && twoRacks() && view !== 'loudness') { lightNow(key, true); const page = pageOf(key); switchSoon('view', () => putSecond(view, page)); return; }
     lightNow(key, false);
-    const page = pageOf(key);
+    const page = pageFor(view, pageOf(key));
     focusGroupKey(mouseEvent, key);
     switchSoon('view', () => setMode(view, page));
   };
@@ -2328,12 +2351,16 @@ export function initialiseLowerUnitSwitcher(): void {
     const signature = [pages, stage.dataset.rackPageNames ?? '', mode === 'coms'
       ? [...stage.querySelectorAll<HTMLElement>('[data-rack-page] [data-coms^="M7886."], [data-rack-page] .coms-wide[data-coms^="M494."]')]
         .map((panelElement) => `${panelElement.closest<HTMLElement>('[data-rack-page]')!.dataset.rackPage}${panelElement.dataset.coms}`).join(',') : ''].join('|');
-    if (!tabWanted && pagesSignature.get(stage) === signature && menu!.querySelectorAll(`[data-view="${mode}"][data-page]`).length === pages - 1) return;
+    if (!tabWanted && pagesSignature.get(stage) === signature && menu!.querySelectorAll(`[data-view="${mode}"][data-page]:not([data-announcer])`).length === pages - 1) return;
     pagesSignature.set(stage, signature);
+    // the turrets are mounted: the stand-in keys go
+    if (mode === 'coms' && stage.querySelector('[data-rack-page] [data-coms^="M7886."]')) {
+      menu!.querySelectorAll('[data-announcer]').forEach((key) => key.remove());
+    }
     // the tab on screen, by name: a tab ahead of it filling in later (RAV2SAP's streams) moves it to another page
     // number, and the view goes with it, not to whatever took its number
     const shownAs = mode === currentMode ? menu!.querySelector(`[data-view="${mode}"][data-page].active .footer-view-name`)?.textContent ?? '' : '';
-    menu!.querySelectorAll(`[data-view="${mode}"][data-page]`).forEach((key) => key.remove());
+    menu!.querySelectorAll(`[data-view="${mode}"][data-page]:not([data-announcer])`).forEach((key) => key.remove());
     base.classList.remove('fv-has-nums');
     // a stage that numbers its tabs by range names its first one too while it has more (RECEIVERS 1-2, then 3-4 … on
     // the bar, the side panels and the drop-up); one tab: the view's own name again
@@ -2361,12 +2388,12 @@ export function initialiseLowerUnitSwitcher(): void {
       if (name) name.textContent = named || carried || `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${tabIndex + 1}`;
       // DATA 2 last in ANALYZERS, after MUSIC and SPECTRUM (user, 2026-12-05: "Data 2 should be the last in the analyzers")
       // an INTERCOM tab of announcer turrets: in TURRETS, named by the announcers on it
-      // a tab of M7880 line panels: in PANELS, named by the lines on it
+      // a tab of M7880 line panels: in KEY PANELS, named by the lines on it
       const on = (selector: string) => (mode === 'coms' ? [...stage.querySelectorAll<HTMLElement>(`[data-rack-page="${tabIndex}"] ${selector}`)].map((panelElement) => (panelElement.dataset.coms ?? '').replace(/^[^.]*\./, '')) : []);
       const stations = on('[data-coms^="M7886."]'), lines = on('.coms-wide[data-coms^="M494."]');
-      const [group, ids, word] = stations.length ? ['TURRETS', stations, 'ANNOUNCER'] : lines.length ? ['PANELS', lines, 'LINE'] : ['', [], ''];
+      const [group, ids, word] = stations.length ? ['TURRETS', stations, 'ANNOUNCER'] : lines.length ? ['KEY PANELS', lines, 'LINE'] : ['', [], ''];
       if (group) {
-        if (tabWanted === group) { tabWanted = ''; wantPage = tabIndex; }
+        if (tabWanted === group || (group === 'TURRETS' && ids.some((id) => tabWanted === `ANNOUNCER ${id}`))) { tabWanted = ''; wantPage = tabIndex; }
         // short, as every other tab (user, 2026-12-07: "weird this happens on the announcers only"): runs as ranges,
         // ANNOUNCER 3 · ANNOUNCERS 1-8 · ANNOUNCERS 1-4 · 7 (LINES 1 · 2 …)
         if (name) name.textContent = `${word}${ids.length > 1 ? 'S' : ''} ${runs(ids)}`;

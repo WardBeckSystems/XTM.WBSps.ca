@@ -27,7 +27,7 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
   MONITORING: [3, 'half', '#3fb6c8'],
   INTERCOM: [6, 'half', '#4fbf4a'],
   TURRETS: [5, 'half', '#7bc043'],
-  PANELS: [4, 'diamond', '#8d9095'],
+  'KEY PANELS': [4, 'diamond', '#8d9095'],
   TIMING: [12, 'bar', '#d62c2c'],
   CLOCKS: [12, 'wedge', '#2b8a8a'],
   SYNCHRONIZATION: [10, 'bar', '#3949ab'],
