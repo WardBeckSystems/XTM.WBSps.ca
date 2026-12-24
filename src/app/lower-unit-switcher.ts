@@ -629,7 +629,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
   // PAGING and the cart wall beside CAPTURE, a group of their own (user, 2026-12-13: "paging and the cart wall should be
   // beside the capture with a group called playout")
-  ['PLAYOUT', ['paging', 'carts', 'crowd', 'laff', 'carousel']],
+  ['PLAYOUT', ['carousel', 'paging', 'carts', 'crowd', 'laff']],
   ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
