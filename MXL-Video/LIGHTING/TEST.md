@@ -42,3 +42,7 @@ face: write the snapshot again with `--bless` and commit it with the change.
 5. Switch to another look (for example Ward-Beck.ca): VIDEO goes, and the address steps back to ROUTER.
 
 Last test by hand: not recorded. Not yet tried against real gear.
+
+Last end-to-end test: 2026-12-23, on a sealed test host (its own network, no sound devices): the face in headless Chrome
+on a test Tap, a sACN receiver reading the wire. CUE GO / BACK, the faders, the colour temperature knob, the SCENE, FADE,
+UNIVERSE, SLOTS and PRIORITY rings and SACN DMX OUTPUT all reached the wire or the Tap. No lighting node or desk was used.

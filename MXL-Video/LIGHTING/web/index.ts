@@ -16,7 +16,7 @@
  */
 import './lighting.css';
 import { tapBase } from '../../../src/core/tap-base';
-import { dotNameSvg, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
+import { dotNameSvg, fitDots, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { PG_CAP, installPgDefs } from '../../../src/modules/pg-fader';
@@ -44,9 +44,10 @@ const kelvinKnob = (floor: number, channel: number, name: string): string =>
 
 const escapeText = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 const CHANNEL_NAMES = ['KEY', 'FILL', 'BACK', 'SET'];
-const FADES: StepOpt[] = [0, 1, 2, 3, 5, 10].map((seconds) => [String(seconds), `FADE ${seconds} s`, seconds ? `GO and BACK fade in ${seconds} s` : 'GO and BACK cut', ['FADE', seconds ? `${seconds} S` : 'CUT']] as const);
-const SLOTS: StepOpt[] = [['DIM', 'DIM', '1 slot a channel: intensity', ['SLOTS', 'DIM']], ['DIM+CCT', 'DIM+CCT', '2 slots: intensity, colour temperature', ['SLOTS', 'DIM+CCT']]];
-const PRIOS: StepOpt[] = [50, 100, 150, 200].map((priority) => [String(priority), `PRIORITY ${priority}`, 'sACN priority (the highest source wins a universe)', ['PRIORITY', String(priority)]] as const);
+// SCENE, FADE, SLOTS and PRIORITY have one-row screens: the row is the value (the group's title says what it is)
+const FADES: StepOpt[] = [0, 1, 2, 3, 5, 10].map((seconds) => [String(seconds), `FADE ${seconds} s`, seconds ? `GO and BACK fade in ${seconds} s` : 'GO and BACK cut', [seconds ? `${seconds} S` : 'CUT']] as const);
+const SLOTS: StepOpt[] = [['DIM', 'DIM', '1 slot a channel: intensity', ['DIM']], ['DIM+CCT', 'DIM+CCT', '2 slots: intensity, colour temperature', ['DIM+CCT']]];
+const PRIOS: StepOpt[] = [50, 100, 150, 200].map((priority) => [String(priority), `PRIORITY ${priority}`, 'sACN priority (the highest source wins a universe)', [String(priority)]] as const);
 const unis = (current: number): StepOpt[] => {
   const count = Array.from({ length: 64 }, (_, index) => 100 + index + 1);
   if (!count.includes(current)) count.unshift(current);
@@ -132,7 +133,7 @@ class LightingBucket {
 
   private optionsOf(key: string): readonly StepOpt[] {
     const state = this.st;
-    if (key === 'armed') return (state?.scenes ?? []).map((floor, index) => [String(index), floor.name, `cue ${index + 1}: ${floor.name}`, ['NEXT', floor.name.slice(0, 8)]] as const);
+    if (key === 'armed') return (state?.scenes ?? []).map((floor, index) => [String(index), floor.name, `cue ${index + 1}: ${floor.name}`, [fitDots(floor.name.toUpperCase(), 8)]] as const);
     if (key === 'fade') return FADES;
     if (key === 'universe') return unis(state?.universe ?? 101);
     if (key === 'footprint') return SLOTS;
