@@ -9,7 +9,8 @@
  * - `X721 RGB GAIN`: red, green and blue gain (Elma double wing) and `AUTO WB` (white balance).
  * - `X722 RGB BLACK`: red, green and blue black.
  * - X723 CCU FUNCTIONS: BARS, GAMUT CLIP, SATURATION (double wing), SCENE 1-4 with STORE; the bottom screw brings out
- *   the camera's links (VISCA (Video System Control Architecture) address, colour-corrector address and channel).
+ *   the camera's links (VISCA (Video System Control Architecture) address, camera model, colour-corrector address and
+ *   channel).
  *
  * Control only: no picture. The Tap (`Ward-Beck-Audio-Tap apps/x-ccu`, GET / POST /api/ccu) sends each value to the
  * camera's head over VISCA where it has the control, else onto its flow through the `mxl-color-corrector`; a control
@@ -52,6 +53,9 @@ const CONTROLS: Record<string, KnobControl> = {
 };
 /** What each path is called in a tooltip. */
 const VIA = { visca: 'at the camera (VISCA)', cc: 'on the flow (colour corrector)', held: 'HELD: no link takes it yet (bottom screw of FUNCTIONS)' } as const;
+
+/** The camera models the CAMERA MODEL ring steps through: the Tap's name, then the ring's words. Why: the model decides what goes over VISCA. */
+const MODELS: [string, string][] = [['standard', 'STANDARD'], ['sony-brc-x400', 'BRC-X400'], ['sony-brc-x1000', 'BRC-X1000'], ['sony-ilme-fr7', 'ILME-FR7']];
 
 /** The CCU BUCKET's view. */
 class CcuView {
@@ -121,6 +125,8 @@ class CcuView {
       if (cameraStep) paintStep(cameraStep, this.cameraOptions(), String(camera?.n ?? (rcp === 'A' ? 1 : 2)), (pick) => ({ 'ccu-rcp': rcp, 'ccu-pick': pick }), !!camera && (!!camera.link.visca || !!camera.link.cc));
       const channelStep = this.stage.querySelector(`.dm-step[data-step="ch-${rcp}"]`);
       if (channelStep && camera) paintStep(channelStep, this.channelOptions(), String(camera.link.cc_channel), (channel) => ({ 'ccu-ch': channel, 'ccu-cam': String(camera.n) }), !!camera.link.cc);
+      const modelStep = this.stage.querySelector(`.dm-step[data-step="model-${rcp}"]`);
+      if (modelStep && camera) paintStep(modelStep, this.modelOptions(), camera.link.model || 'standard', (model) => ({ 'ccu-model': model, 'ccu-cam': String(camera.n) }), !!camera.link.visca);
       if (camera?.fault) setDotAlarm(this.stage.querySelector(`[data-ccu-name="${camera.n}"][data-rcp="${rcp}"]`), camera.fault);
     }
   }
@@ -135,6 +141,17 @@ class CcuView {
   /** The colour corrector's channels 1-16. */
   private channelOptions(): StepOpt[] {
     return Array.from({ length: 16 }, (_, channelIndex): StepOpt => [String(channelIndex + 1), `CH ${channelIndex + 1}`, `the colour corrector's channel ${channelIndex + 1}`, [`CH ${channelIndex + 1}`]]);
+  }
+
+  /** The camera models. */
+  private modelOptions(): StepOpt[] {
+    return MODELS.map(([model, words]): StepOpt => [model, words, model === 'standard' ? 'no model named: the common VISCA exposure and colour commands' : `Sony ${words}: its own VISCA commands`, [words]]);
+  }
+
+  /** The states of the ring `step`: cameras, corrector channels or camera models. */
+  private stepOptions(step: HTMLElement): StepOpt[] {
+    const name = step.dataset.step!;
+    return name.startsWith('ch-') ? this.channelOptions() : name.startsWith('model-') ? this.modelOptions() : this.cameraOptions();
   }
 
   /** A knob of camera `camera`. */
@@ -189,6 +206,7 @@ class CcuView {
         <div class="xv-cfg">
           <div class="wbs-mod-grp" data-title="VISCA"><span class="xv-scr" data-ccu-link="visca" data-cam="${cameraNumber}" role="button" tabindex="0" title="the camera's VISCA host:port (52381: VISCA over IP); click to type">${dotName(camera?.link.visca || 'NONE', 10)}</span></div>
           <div class="wbs-mod-grp" data-title="COLOUR CORRECTOR"><span class="xv-scr" data-ccu-link="cc" data-cam="${cameraNumber}" role="button" tabindex="0" title="the mxl-color-corrector's address (host:8140); click to type">${dotName((camera?.link.cc || 'NONE').replace(/^https?:\/\//, ''), 10)}</span></div>
+          ${stepHtml('CAMERA MODEL', `model-${rcp}`, `CAM ${cameraNumber} model`, true)}
           ${stepHtml('CC CHANNEL', `ch-${rcp}`, `CAM ${cameraNumber} colour corrector channel`, true)}
           <div class="xv-keys">${this.key(`data-ccu-resend="${cameraNumber}"`, 'RESEND', false, 'send the whole paint again (after the camera or the corrector restarted)')}</div>
         </div>
@@ -212,10 +230,12 @@ class CcuView {
 
   /** A click (or Enter / Space). */
   private click(clickEvent: Event): void {
-    const stepAttributes = (step: HTMLElement, pick: string): Record<string, string> => (step.dataset.step?.startsWith('ch-')
-      ? { 'ccu-ch': pick, 'ccu-cam': String(this.camOf(step.dataset.step.slice(3))?.n ?? 1) }
-      : { 'ccu-rcp': step.dataset.step!.slice(4), 'ccu-pick': pick });
-    if (stepScreenClick(clickEvent, (step) => (step.dataset.step?.startsWith('ch-') ? this.channelOptions() : this.cameraOptions()), stepAttributes)) return;
+    const stepAttributes = (step: HTMLElement, pick: string): Record<string, string> => {
+      const [kind, rcp] = step.dataset.step!.split('-') as [string, string];
+      if (kind === 'cam') return { 'ccu-rcp': rcp, 'ccu-pick': pick };
+      return { [kind === 'ch' ? 'ccu-ch' : 'ccu-model']: pick, 'ccu-cam': String(this.camOf(rcp)?.n ?? 1) };
+    };
+    if (stepScreenClick(clickEvent, (step) => this.stepOptions(step), stepAttributes)) return;
     const target = clickEvent.target as HTMLElement;
     const at = (selector: string) => target.closest<HTMLElement>(selector);
     const screw = at('[data-ccu-cfg]');
@@ -225,6 +245,8 @@ class CcuView {
     if (pick) { this.post({ rcp: pick.dataset.ccuRcp!, pick: +pick.dataset.ccuPick! }); return; }
     const channelKey = at('[data-ccu-ch]');
     if (channelKey) { this.post({ cam: +channelKey.dataset.ccuCam!, link: { cc_channel: +channelKey.dataset.ccuCh! } }); return; }
+    const modelKey = at('[data-ccu-model]');
+    if (modelKey) { this.post({ cam: +modelKey.dataset.ccuCam!, link: { model: modelKey.dataset.ccuModel! } }); return; }
     const switchKey = at('[data-ccu-sw]');
     if (switchKey) { const cam = +switchKey.dataset.cam!, paintKey = switchKey.dataset.ccuSw as 'bars' | 'gamut_clip'; this.post({ cam, set: { [paintKey]: !this.state?.cams[cam - 1]?.paint[paintKey] } }); return; }
     const autoWhiteBalance = at('[data-ccu-awb]');

@@ -39,7 +39,9 @@ face: write the snapshot again with `--bless` and commit it with the change.
 2. Each module above shows, nothing reaches past its edges, and the screens say what the Tap says (no NO TAP).
 3. The Tap answers:
    - `GET /api/ccu`: the keys `rcps`, `cams`
-4. Stop the Tap: within a few seconds the face's screens say NO TAP and its keys do nothing.
-5. Switch to another look (for example Ward-Beck.ca): VIDEO goes, and the address steps back to ROUTER.
+4. FUNCTIONS, bottom screw: CAMERA MODEL steps STANDARD, BRC-X400, BRC-X1000, ILME-FR7; with a VISCA address, BARS and
+   GAMMA are lit (not dimmed) on a BRC-X400.
+5. Stop the Tap: within a few seconds the face's screens say NO TAP and its keys do nothing.
+6. Switch to another look (for example Ward-Beck.ca): VIDEO goes, and the address steps back to ROUTER.
 
 Last test by hand: not recorded. Not yet tried against real gear.

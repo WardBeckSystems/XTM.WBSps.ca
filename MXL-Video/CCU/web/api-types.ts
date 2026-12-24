@@ -64,6 +64,8 @@ export interface Paint {
 export interface Link {
   /** `host:port` of the camera's VISCA: port 52381 = VISCA over IP (Internet Protocol) (Sony framing), any other port = raw VISCA on UDP (User Datagram Protocol). */
   visca: string;
+  /** the camera's model (head.rs): "" or `standard`, `sony-brc-x400`, `sony-brc-x1000`, `sony-ilme-fr7` */
+  model: string;
   /** the base address of the mxl-color-corrector on this camera's flow (`http://127.0.0.1:8140`) */
   cc: string;
   /** the corrector's channel that reads this camera's flow (1-16) */
@@ -116,6 +118,8 @@ export interface PaintSet {
 /** A new link for a camera (each optional). */
 export interface LinkSet {
   visca?: string;
+  /** `standard`, `sony-brc-x400`, `sony-brc-x1000` or `sony-ilme-fr7` */
+  model?: string;
   cc?: string;
   cc_channel?: number;
 }

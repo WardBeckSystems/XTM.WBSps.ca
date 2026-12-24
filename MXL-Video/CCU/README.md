@@ -12,7 +12,7 @@ Two RCPs, A and B, five units each; each paints the camera its CAM ring picks.
 | X720 | CCU MASTER (2 units) | CAM ring, the camera's yellow label, IRIS, SHUTTER (orange: a time), GAMMA, M.BLACK, M.GAIN (Elma double wing) |
 | X721 | RGB GAIN | R, G, B gain (Elma double wing), AUTO WB |
 | X722 | RGB BLACK | R, G, B black |
-| X723 | CCU FUNCTIONS | BARS, GAMUT CLIP, SAT (double wing), SCENE 1-4 + STORE; the bottom screw: VISCA address, colour-corrector address and channel, RESEND |
+| X723 | CCU FUNCTIONS | BARS, GAMUT CLIP, SAT (double wing), SCENE 1-4 + STORE; the bottom screw: VISCA address, camera model, colour-corrector address and channel, RESEND |
 
 ## Where a control goes
 
@@ -34,11 +34,25 @@ head over VISCA where the camera has that control, else onto the camera's MXL fl
 | GAMMA, BARS | held | held |
 | AUTO WB | one-push WB | — |
 
+## Camera models
+
+The bottom screw of FUNCTIONS names each camera's model. With `STANDARD` the table above holds. A named model sends the
+commands of its maker's command list (`apps/x-ccu/src/head.rs`):
+
+| Model | At the camera (VISCA) | Not in its command list (colour corrector, else held) |
+|---|---|---|
+| BRC-X400 | IRIS, SHUTTER, M.GAIN, M.BLACK, GAMMA, R / B GAIN, SAT, BARS, AUTO WB | G GAIN, R / G / B BLACK, GAMUT CLIP |
+| BRC-X1000 | as BRC-X400 without BARS | BARS, G GAIN, R / G / B BLACK, GAMUT CLIP |
+| ILME-FR7 | M.BLACK, R / B BLACK, R / B GAIN, BARS, AUTO WB (WB SET into Memory A) | IRIS, SHUTTER, M.GAIN, GAMMA, SAT, G GAIN, G BLACK, GAMUT CLIP |
+
+On a BRC model M.GAIN 0 is 0 dB. SHUTTER uses the 59.94 Hz positions of the lists. No model was tried on a camera.
+
 ## API
 
 - `GET /api/ccu` → `{rcps: [{id, cam}], cams: [{n, name, paint, link, scenes, via, fault}]}`
 - `POST /api/ccu` → `{"cam": 1, "set": {"iris": 60}}`, `{"cam": 1, "auto_wb": true}`, `{"cam": 1, "scene": 2, "store": true}`,
   `{"cam": 1, "name": "WIDE"}`, `{"cam": 1, "link": {"visca": "10.0.0.20:52381", "cc": "http://127.0.0.1:8140", "cc_channel": 1}}`,
+  `{"cam": 1, "link": {"model": "sony-brc-x400"}}`,
   `{"rcp": "A", "pick": 3}`, `{"cam": 1, "resend": true}`
 - Parameters (IS-12, IS-07, LOGIC): `ccu/<cam>/<control>`, `ccu/<cam>/auto_wb`, `ccu/<cam>/scene/<s>/recall|store`,
   `ccu/<cam>/name`, `ccu/rcp/<a|b>/cam` (194 in all).
@@ -52,7 +66,7 @@ head over VISCA where the camera has that control, else onto the camera's MXL fl
 ## Test
 
 ```sh
-cd Ward-Beck-Audio-Tap && cargo test -p wbs-x-ccu        # 21 tests: VISCA bytes, routes, a mock corrector, schemas
+cd Ward-Beck-Audio-Tap && cargo test -p wbs-x-ccu        # 26 tests: VISCA bytes, routes, a mock corrector, schemas
 ```
 
 Licences: the XTM and the Tap are Apache-2.0; the mxl-color-corrector is MIT and is only driven over HTTP (never
