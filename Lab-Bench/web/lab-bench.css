@@ -4,7 +4,9 @@
 .bench-mod .wbs-mod-does { margin-top: auto; }
 .bench-label, .bench-legend, .bench-nothing { font: 800 0.55rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; text-align: center; }
 .bench-screen { position: relative; flex: 1 1 0; min-height: 0; margin: 0 4px; background: #06140c; border: 2px solid #05070a; border-radius: 6px; }
-.bench-graticule { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+/* the screen clips and sizes its drawing: `.meter-unit svg { height: auto }` would let it spill */
+.bench-screen { overflow: hidden; }
+.bench-screen svg.bench-graticule { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
 .bench-graticule path { fill: none; stroke: #1f6b45; stroke-width: 1; }
 .bench-graticule path.bench-axis { stroke: #3fae74; stroke-width: 1.6; }
 .bench-screen .bench-nothing { position: absolute; left: 0; right: 0; top: 8px; color: #7de0a8; }
@@ -39,3 +41,18 @@
 .bench-stack i { width: 8px; height: 8px; border-radius: 50%; background: #2a2e33; }
 .bench-stack.lit i { background: var(--ir-led, #4ade80); box-shadow: 0 0 6px var(--ir-led, #4ade80); }
 .bench-stack .bench-key { min-height: 14px; height: auto; padding: 0; font-size: 0.5rem; }
+/* the link strip and the presets module (instrument-link.ts, presets.ts) */
+.bench-link, .bench-presets { display: flex; flex-direction: column; gap: 3px; padding: 0 6px; min-height: 0; }
+.bench-presets { flex: 1 1 0; }
+.bench-link-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.bench-link select, .bench-link input, .bench-presets input { flex: 1 1 0; min-width: 0; font: 700 0.6rem/1.3 ui-monospace, monospace; background: #06140c; color: #7de0a8; border: 1px solid #05070a; border-radius: 3px; }
+.bench-presets input { flex: none; }
+.bench-link .bench-key, .bench-presets .bench-key { min-height: 16px; height: auto; padding: 1px 4px; font-size: 0.55rem; }
+.bench-link i { width: 8px; height: 8px; border-radius: 50%; background: #2a2e33; }
+.bench-link.lit i { background: var(--ir-led, #4ade80); box-shadow: 0 0 6px var(--ir-led, #4ade80); }
+.bench-answer { font: 700 0.6rem/1.3 ui-monospace, monospace; text-align: center; overflow-wrap: anywhere; max-height: 3.9em; overflow: auto; }
+.bench-presets .bench-list li, .bench-repositories li { display: block; }
+.bench-presets .bench-list li .bench-key { width: 100%; }
+.bench-presets .bench-list li.bench-preset { display: grid; grid-template-columns: minmax(0, 1fr) 18px; gap: 2px; }
+.bench-memory { display: flex; gap: 2px; justify-content: space-between; }
+.bench-repositories a { color: inherit; }

@@ -27,6 +27,9 @@ export const BENCH_BUCKETS = [
   { id: 'counter', name: 'FREQUENCY COUNTER', does: 'frequency, period, ratio, time interval' },
   { id: 'audio', name: 'AUDIO ANALYZER', does: 'distortion, noise and response of audio gear' },
   { id: 'network', name: 'NETWORK ANALYZER', does: 'vector network analyzer: reflection and transmission of two ports' },
+  { id: 'daq', name: 'DATA ACQUISITION', does: 'many channels read in turn' },
+  { id: 'router', name: 'SWITCH ROUTER', does: 'a switch matrix between instruments and the parts under test' },
+  { id: 'serial', name: 'SERIAL INSTRUMENTS', does: 'the instruments on serial lines, and the ports that did not answer' },
 ] as const;
 export type BenchBucketId = (typeof BENCH_BUCKETS)[number]['id'];
 /** The lower unit's mode of a bench bucket. */
@@ -46,6 +49,8 @@ function followLook(): void {
 
 /** Puts each bench bucket's stage and footer key in the page, and mounts the face the first time it shows. */
 export function initialiseBenchBuckets(): void {
+  // the lab is in no installer (user, 2026-12-24): vite.tap.config.ts sets this for the page the Audio Tap embeds
+  if (import.meta.env.VITE_WITHOUT_LAB) return;
   followLook();
   const stageAfter = document.getElementById('cbcStage');
   const keyAfter = document.getElementById('btnViewCbc');

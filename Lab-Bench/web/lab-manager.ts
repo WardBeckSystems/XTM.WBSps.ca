@@ -3,18 +3,31 @@
  * LAB TEST BENCH ▸ LAB MANAGER: the bench's host (user, 2026-12-24: "there needs to be a lab manager bucket", "a module
  * for USB ethernet and GPIB", "a docker manager that runs all these lab modules").
  *
- * Four modules: DOCKER (each instrument's container: a lamp, START and STOP), USB (Universal Serial Bus), ETHERNET and
- * GPIB (General Purpose Interface Bus). The host is `apk-lab-manager` of the repository
- * github.com/WardBeckSystems/APK.audio (LAB/manager), on this computer. With no host the face says so and its keys are
+ * Modules: DOCKER (each instrument's container: a lamp, START and STOP; DISCOVER), USB (Universal Serial Bus),
+ * ETHERNET, `APK STACKS`, GPIB (General Purpose Interface Bus) and REPOSITORIES (every repository the lab builds from).
+ * The host is `apk-lab-manager` of the repository
+ * `github.com/WardBeckSystems/APK.audio` (LAB/manager), on this computer. With no host the face says so and its keys are
  * off.
  */
 import { BENCH_BUCKETS } from '../../src/app/bench-buckets';
+import { discover, readInstruments } from './host';
 import './lab-bench.css';
 
 /** The host's API (Application Programming Interface): LAB/manager listens on the loopback only. */
 const HOST = 'http://127.0.0.1:8791/api/lab';
 const POLL_MILLISECONDS = 3000;
 const REPOSITORY = 'https://github.com/WardBeckSystems/APK.audio';
+const LIKE_AUDIO = 'https://github.com/LikeDotAudio';
+const VISA = 'APK.plugin.instruments.VISA';
+const FAMILIES = ['Counter', 'DAQ', 'Distortion', 'DMM', 'Generator', 'LCR', 'Load', 'Oscilloscope', 'Power', 'Router', 'SMU', 'Spectrum', 'TestSet', 'VNA'];
+/** Every repository the lab is built from (user, 2026-12-24: "the link to all the repositories for the build"). */
+const REPOSITORIES: [string, string][] = [
+  ['LAB HOST · APK.audio', REPOSITORY],
+  ['PLUGIN SDK', `${LIKE_AUDIO}/APK.plugin.SDK`],
+  ['BENCH LIBRARY', `${LIKE_AUDIO}/APK.lib.BENCH`],
+  ['VISA INSTRUMENTS', `${LIKE_AUDIO}/${VISA}`],
+  ...FAMILIES.map((family): [string, string] => [family, `${LIKE_AUDIO}/${VISA}.${family}`]),
+];
 
 interface Lab { docker: { available: boolean; error: string }; modules: { id: string; state: string }[] }
 interface Usb { devices: { port: string; vendor: string; product: string; maker: string; name: string; instrument: boolean }[] }
@@ -38,11 +51,13 @@ function html(): string {
       ${key('START', 'data-lab-verb="start"', `START the ${bucket.name} container`)}${key('STOP', 'data-lab-verb="stop"', `STOP the ${bucket.name} container`)}</div>`).join('');
   return `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(4, 'DOCKER', `<div class="bench-host" role="status">LOOKING FOR THE LAB HOST</div><div class="bench-containers">${instruments}</div>
       <div class="bench-all" data-lab="all">${key('START ALL', 'data-lab-verb="start"', 'START every instrument\'s container')}${key('STOP ALL', 'data-lab-verb="stop"', 'STOP every instrument\'s container')}</div>
+      <div class="bench-all">${key('DISCOVER INSTRUMENTS', 'data-lab-discover', 'discover instruments now; a pass also runs every hour')}<output class="bench-label" data-lab-scan></output></div>
       <a class="bench-label bench-get" href="${REPOSITORY}" target="_blank" rel="noopener">GET THE HOST · DOWNLOAD AT YOUR OWN RISK</a>`)}
-    ${moduleHtml(2, 'USB', '<ul class="bench-list" data-lab-list="usb"></ul>')}
+    ${moduleHtml(1, 'USB', '<ul class="bench-list" data-lab-list="usb"></ul>')}
     ${moduleHtml(1, 'ETHERNET', '<ul class="bench-list" data-lab-list="ethernet"></ul>')}
     ${moduleHtml(2, 'APK STACKS', '<div class="bench-list bench-stacks" data-lab-stacks></div>')}
-    ${moduleHtml(1, 'GPIB', '<ul class="bench-list" data-lab-list="gpib"></ul>')}</div>`;
+    ${moduleHtml(1, 'GPIB', '<ul class="bench-list" data-lab-list="gpib"></ul>')}
+    ${moduleHtml(1, 'REPOSITORIES', `<ul class="bench-list bench-repositories">${REPOSITORIES.map(([name, address]) => `<li><a href="${address}" target="_blank" rel="noopener">${escapeText(name)}</a></li>`).join('')}</ul>`)}</div>`;
 }
 
 /** Draws the manager on `stage` and reads the host while the stage shows. */
@@ -54,7 +69,15 @@ export function mount(stage: HTMLElement): void {
   };
   const read = async <Answer>(path: string): Promise<Answer> => (await fetch(`${HOST}${path}`, { cache: 'no-store' })).json() as Promise<Answer>;
 
+  const scan = stage.querySelector<HTMLOutputElement>('[data-lab-scan]')!, discoverKey = stage.querySelector<HTMLButtonElement>('[data-lab-discover]')!;
+  discoverKey.addEventListener('click', () => void discover().then(() => { scan.textContent = 'ASKED'; }));
   const poll = async (): Promise<void> => {
+    try {
+      const instruments = await readInstruments();
+      discoverKey.disabled = !instruments.broker;
+      const found = new Set(instruments.modules.flatMap((one) => one.devices.filter((device) => device.connected).map((device) => device.device)));
+      scan.textContent = instruments.broker ? `${instruments.scan === 'scanning' ? 'SEARCHING' : 'IDLE'} · ${found.size} CONNECTED` : 'BROKER OFF';
+    } catch { discoverKey.disabled = true; scan.textContent = ''; }
     try {
       const [lab, usb, ethernet, gpib, repository] = await Promise.all([read<Lab>(''), read<Usb>('/usb'), read<Ethernet>('/ethernet'), read<Gpib>('/gpib'), read<Stacks>('/stacks')]);
       status.textContent = lab.docker.available ? 'LAB HOST · DOCKER READY' : 'LAB HOST · NO DOCKER';

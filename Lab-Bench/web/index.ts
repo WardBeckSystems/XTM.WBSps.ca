@@ -1,13 +1,15 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The faces of the LAB TEST BENCH: the usual front panel of each bench instrument, ten units wide. They are blank
- * structure: no instrument is connected and nothing is measured. A mode key lights and names what the screen would
- * show; a knob turns.
+ * The faces of the LAB TEST BENCH: the usual front panel of each bench instrument, ten units wide. The panel's keys and
+ * knobs are blank structure: a mode key lights and names what the screen would show; a knob turns. The instrument itself
+ * is read and set through the link strip of the big module (instrument-link.ts).
  *
  * Why one file of tables: the instruments differ only in their groups of keys, knobs and jacks.
  */
 import { elmaKnobSvg, installKnobDefs } from '../../src/modules/insert-rack';
 import type { BenchBucketId } from '../../src/app/bench-buckets';
+import { LINK_HTML, mountLink } from './instrument-link';
+import { PRESETS_HTML, mountPresets } from './presets';
 import './lab-bench.css';
 
 /** The bench buckets this file draws: the instruments (LAB MANAGER is lab-manager.ts). */
@@ -33,7 +35,7 @@ const INSTRUMENTS: Record<InstrumentId, Instrument> = {
     { name: 'ACQUIRE', groups: [{ title: 'RUN', keys: ['RUN', 'STOP'] }, { title: 'MEASURE', keys: ['V PP', 'V RMS', 'FREQ', 'RISE'] }, { title: 'CURSORS', keys: ['OFF', 'VOLTS', 'TIME'] }] },
     { name: 'INPUTS', groups: [{ title: 'PROBES', jacks: ['CH 1', 'CH 2', 'CH 3', 'CH 4'] }, { title: 'AUX', jacks: ['EXT TRIG', 'PROBE COMP'] }] },
   ] },
-  spectrum: { title: 'SPECTRUM ANALYZER', units: 5, screen: { graticule: [10, 10], legend: 'dBm · CENTER · SPAN' }, modules: [
+  spectrum: { title: 'SPECTRUM ANALYZER', units: 4, screen: { graticule: [10, 10], legend: 'dBm · CENTER · SPAN' }, modules: [
     { name: 'FREQUENCY', groups: [{ title: 'TUNE', knobs: ['CENTER', 'SPAN'] }, { title: 'SET', keys: ['CENTER', 'SPAN', 'START', 'STOP'] }] },
     { name: 'AMPLITUDE', groups: [{ title: 'LEVEL', knobs: ['REFERENCE', 'ATTEN'] }, { title: 'SCALE', keys: ['10 dB', '5 dB', '2 dB', '1 dB'] }] },
     { name: 'BANDWIDTH', groups: [{ title: 'FILTERS', knobs: ['RBW', 'VBW'] }, { title: 'TRACE', keys: ['CLEAR', 'MAX HOLD', 'MIN HOLD', 'AVERAGE'] }] },
@@ -111,6 +113,9 @@ const INSTRUMENTS: Record<InstrumentId, Instrument> = {
     { name: 'CALIBRATE', groups: [{ title: 'STANDARD', keys: ['OPEN', 'SHORT', 'LOAD', 'THRU'] }] },
     { name: 'PORTS', groups: [{ title: 'TEST', jacks: ['PORT 1', 'PORT 2'] }] },
   ] },
+  daq: { title: 'DATA ACQUISITION', units: 10, screen: { readouts: [['CHANNEL', 'V']] }, modules: [] },
+  router: { title: 'SWITCH ROUTER', units: 10, screen: { readouts: [['CLOSED', 'CH']] }, modules: [] },
+  serial: { title: 'SERIAL INSTRUMENTS', units: 10, screen: { readouts: [['READING', '']] }, modules: [] },
 };
 
 const escapeText = (value: string): string => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
@@ -151,11 +156,13 @@ export function mount(stage: HTMLElement, id: InstrumentId): void {
   installKnobDefs();
   const instrument = INSTRUMENTS[id], screen = instrument.screen;
   const shown = 'graticule' in screen
-    ? `<div class="bench-screen">${graticuleSvg(...screen.graticule)}<span class="bench-nothing">NOT CONNECTED</span></div><div class="bench-legend">${escapeText(screen.legend)}</div>`
+    ? `<div class="bench-screen">${graticuleSvg(...screen.graticule)}<span class="bench-nothing">NOT CONNECTED</span></div><div class="bench-legend">${escapeText(screen.legend)}</div>${LINK_HTML}`
     : `<div class="bench-readouts">${screen.readouts.map(([label, unit]) => `<div class="bench-readout"><span class="bench-label">${escapeText(label)}</span><output>- - . - - -</output><b>${escapeText(unit)}</b></div>`).join('')}</div>
-      <span class="bench-nothing">NOT CONNECTED</span>`;
+      <span class="bench-nothing">NOT CONNECTED</span>${LINK_HTML}`;
   stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(instrument.title, instrument.units, instrument.title, shown)}${
-    instrument.modules.map((module) => moduleHtml(instrument.title, module.units ?? 1, module.name, module.groups.map(groupHtml).join(''))).join('')}</div>`;
+    instrument.modules.map((module) => moduleHtml(instrument.title, module.units ?? 1, module.name, module.groups.map(groupHtml).join(''))).join('')}${
+    id === 'spectrum' ? moduleHtml(instrument.title, 1, 'PRESETS', PRESETS_HTML) : ''}</div>`;
+  mountLink(stage, id, id === 'spectrum' ? mountPresets(stage) : undefined);
   stage.addEventListener('click', (clickEvent) => {
     const key = (clickEvent.target as Element).closest<HTMLElement>('.bench-key');
     if (!key) return;

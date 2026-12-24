@@ -56,6 +56,8 @@ const inlineTapPage = (): Plugin => ({
 export default defineConfig({
   base: './',
   define: {
+    // the LAB TEST BENCH is in no installer (user, 2026-12-24): the Tap page is built without it
+    'import.meta.env.VITE_WITHOUT_LAB': 'true',
     __APP_VERSION__: JSON.stringify(APP_VERSION),
     __BUILD_STAMP__: JSON.stringify(APP_VERSION),
   },
