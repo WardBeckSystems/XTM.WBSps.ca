@@ -1127,7 +1127,7 @@ function measureBridge(): void {
 
 /**
  * The meter's MODE key (every face; the vintage face's AC lamp too) steps the racks (user, 2026-12-06: "mode should
- * change the racks"): the next view in the footer's order (GROUPS), round to the first; `dir` -1 the one before.
+ * change the racks"): the first page of the next bucket in the footer's order (GROUPS), round to the first; `direction` -1 the one before.
  */
 let stepRack: (direction: 1 | -1) => void = () => {};
 export const nextRack = (direction: 1 | -1 = 1): void => stepRack(direction);
@@ -2541,20 +2541,15 @@ export function initialiseLowerUnitSwitcher(): void {
   });
   (window as any).setLowerUnitMode = (mode: LowerUnitMode) => { if (MODES.includes(mode)) setMode(mode); };
   stepRack = (direction) => {
-    // the placement maps count as one: the one showing, else the one last shown
+    // MODE and the AC lamp jump from bucket to bucket, to the first page of each (user, 2026-12-23: "should jump only
+    // the first page of the groups of buckets"); the placement maps count as one: the one showing, else the one last shown
     const one = PLACE_VIEWS.includes(currentMode) ? currentMode : placeNow();
-    const order = GROUPS.flatMap(([, views]) => views).filter((view) => document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out])`) && (!PLACE_VIEWS.includes(view) || view === one));
-    if (!order.length) return;
-    // every bucket page of a view before the next view (user, 2026-12-18: "pushing the AC light of the mode should not
-    // just go through the topics but the individual sub buckets"); a view not yet built counts its pages when shown
-    const pagesOf = (view: LowerUnitMode) => Math.max(1, +(document.getElementById(STAGES[view]?.ids[0] ?? '')?.dataset.rackPages || 1));
-    const orderIndex = order.indexOf(currentMode);
-    if (orderIndex >= 0) {
-      const next = currentPage + direction;
-      if (next >= 0 && next < pagesOf(currentMode)) { setMode(currentMode, next); return; }
-    }
-    const view = order[orderIndex < 0 ? 0 : (orderIndex + direction + order.length) % order.length]!;
-    setMode(view, direction < 0 ? pagesOf(view) - 1 : 0);
+    const shown = (view: LowerUnitMode) => !!document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out])`) && (!PLACE_VIEWS.includes(view) || view === one);
+    const buckets = GROUPS.map(([, views]) => ({ views, first: views.find(shown) })).filter((bucket) => bucket.first);
+    if (!buckets.length) return;
+    const place = buckets.findIndex((bucket) => bucket.views.includes(currentMode));
+    const next = place < 0 ? 0 : (place + direction + buckets.length) % buckets.length;
+    setMode(buckets[next]!.first!, 0);
   };
   // a view opened in the other rack, beside the one showing `beside` (the FADERS ROUTE rack over or under the faders);
   // false when there are not two racks or `beside` is not in either
