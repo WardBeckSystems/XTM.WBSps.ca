@@ -1,13 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The faces of the LAB TEST BENCH: the usual front panel of each bench instrument, ten units wide. They are blank
- * structure: no instrument is connected and nothing is measured. A mode key lights and names what the screen would
- * show; a knob turns.
+ * The faces of the LAB TEST BENCH: the usual front panel of each bench instrument, ten units wide. Drawn here as blank
+ * structure: nothing is measured, a mode key lights and names what the screen would show, a knob turns. instrument.ts
+ * then binds the face to the instrument of the lab host, when there is one.
  *
  * Why one file of tables: the instruments differ only in their groups of keys, knobs and jacks.
  */
 import { elmaKnobSvg, installKnobDefs } from '../../src/modules/insert-rack';
 import type { BenchBucketId } from '../../src/app/bench-buckets';
+import { addressHtml, bind } from './instrument';
 import './lab-bench.css';
 
 /** The bench buckets this file draws: the instruments (LAB MANAGER is lab-manager.ts). */
@@ -154,10 +155,10 @@ export function mount(stage: HTMLElement, id: InstrumentId): void {
     ? `<div class="bench-screen">${graticuleSvg(...screen.graticule)}<span class="bench-nothing">NOT CONNECTED</span></div><div class="bench-legend">${escapeText(screen.legend)}</div>`
     : `<div class="bench-readouts">${screen.readouts.map(([label, unit]) => `<div class="bench-readout"><span class="bench-label">${escapeText(label)}</span><output>- - . - - -</output><b>${escapeText(unit)}</b></div>`).join('')}</div>
       <span class="bench-nothing">NOT CONNECTED</span>`;
-  stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(instrument.title, instrument.units, instrument.title, shown)}${
+  stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(instrument.title, instrument.units, instrument.title, addressHtml(instrument.title) + shown)}${
     instrument.modules.map((module) => moduleHtml(instrument.title, module.units ?? 1, module.name, module.groups.map(groupHtml).join(''))).join('')}</div>`;
   stage.addEventListener('click', (clickEvent) => {
-    const key = (clickEvent.target as Element).closest<HTMLElement>('.bench-key');
+    const key = (clickEvent.target as Element).closest<HTMLElement>('.bench-key:not(.bench-live)');
     if (!key) return;
     key.parentElement!.querySelectorAll('.bench-key').forEach((other) => { other.classList.toggle('active', other === key); other.setAttribute('aria-pressed', String(other === key)); });
     const unit = key.dataset.benchUnit, readout = stage.querySelector('.bench-readout b');
@@ -167,7 +168,8 @@ export function mount(stage: HTMLElement, id: InstrumentId): void {
     readout.textContent = unit;
   });
   stage.addEventListener('input', (inputEvent) => {
-    const range = (inputEvent.target as Element).closest<HTMLInputElement>('input[type="range"]');
+    const range = (inputEvent.target as Element).closest<HTMLInputElement>('input[type="range"]:not(.bench-live)');
     range?.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${+range.value * 135}deg`);
   });
+  bind(stage, id, (body) => moduleHtml(instrument.title, 10 - instrument.units, 'CONTROLS', body));
 }

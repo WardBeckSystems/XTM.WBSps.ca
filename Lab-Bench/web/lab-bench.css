@@ -4,7 +4,8 @@
 .bench-mod .wbs-mod-does { margin-top: auto; }
 .bench-label, .bench-legend, .bench-nothing { font: 800 0.55rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; text-align: center; }
 .bench-screen { position: relative; flex: 1 1 0; min-height: 0; margin: 0 4px; background: #06140c; border: 2px solid #05070a; border-radius: 6px; }
-.bench-graticule { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+/* two classes: a rack's own rule for an svg gives it its height from its width, past the screen */
+.bench-screen .bench-graticule { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
 .bench-graticule path { fill: none; stroke: #1f6b45; stroke-width: 1; }
 .bench-graticule path.bench-axis { stroke: #3fae74; stroke-width: 1.6; }
 .bench-screen .bench-nothing { position: absolute; left: 0; right: 0; top: 8px; color: #7de0a8; }
@@ -20,6 +21,19 @@
 .bench-jacks { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 8px; }
 .bench-jack { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bench-jack i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #05070a 0 32%, #c9cfd6 34% 62%, #6b7280 64%); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+/* A face bound to its instrument (instrument.ts) */
+.bench-address { display: flex; gap: 4px; margin: 0 4px; }
+.bench-address input { flex: 1 1 0; min-width: 0; padding: 2px 4px; background: #06140c; border: 2px solid #05070a; border-radius: 4px; color: #7de0a8; font: 700 0.6rem/1.2 ui-monospace, monospace; }
+.bench-address .bench-connect { min-height: 18px; height: auto; padding: 1px 6px; font-size: 0.55rem; }
+.bench-identity, .bench-error { margin: 0 6px; font: 700 0.55rem/1.2 ui-monospace, monospace; text-align: center; overflow-wrap: anywhere; }
+.bench-error { color: var(--wbs-ink, #e6eaee); font-weight: 900; }
+.bench-error:not(:empty)::before { content: '▲ '; }
+.bench-readouts.bench-live-readouts { overflow: auto; justify-content: safe center; }
+.bench-readouts.bench-under-screen { flex: 0 1 auto; max-height: 40%; }
+.bench-controls { flex: 1 1 0; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); align-content: start; gap: 6px; padding: 0 4px; }
+.bench-set { display: flex; align-items: center; gap: 2px; font: 700 0.55rem/1 ui-monospace, monospace; }
+.bench-set input { width: 62px; padding: 1px 2px; background: #06140c; border: 1px solid #05070a; border-radius: 3px; color: #7de0a8; font: inherit; text-align: right; }
+.bench-controls :disabled { opacity: 0.55; }
 /* LAB MANAGER (lab-manager.ts) */
 .bench-host { margin: 0 6px; padding: 3px 6px; background: #06140c; border: 2px solid #05070a; border-radius: 4px; color: #7de0a8; font: 800 12px/1.2 ui-monospace, monospace; text-align: center; }
 .bench-containers { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 6px; }
