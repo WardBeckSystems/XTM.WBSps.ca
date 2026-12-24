@@ -64,7 +64,7 @@ fourteen video buckets (MXL-Video/) is one SPOG module's controls, rebuilt as Wa
 | LIGHTING | the lighting editor (scenes, cues) and the floors of its WYSIWYG |
 
 Before video, SPOG had already given the XTM its UP/DOWN TIMER (after SPOG's dual timer), and the Like.audio look
-(three APK knobs, two buckets, the micro POD-22) is where the video buckets open first. The rule kept throughout:
+(three knobs, two buckets, the micro POD-22) is where the video buckets open first. The rule kept throughout:
 **SPOG gave the elements of control, never its graphics.** Every face is drawn in the Ward-Beck module language
 (docs/DESIGN.md); SPOG's pictures, layouts and artwork were not taken.
 
@@ -76,41 +76,41 @@ Under the meter bridge and the POD-22 is **The Bucket**: frames of ten 3U Ward-B
 work is done by the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) (`localhost:8467`);
 without it the buckets are drawn but nothing is lit.
 
-The footer has 24 groups and 107 views (settings are on the cog):
+The footer's groups and their views (settings are on the cog):
 
 ```
 XTM
-├── ANALYZERS (6)      Loudness, Data, Scanalyzers, Nielsen, Norcy, Presence
-├── CONSOLE (6)        Faders Route, EQ, Faders, CH Path, Snapshots, Preservationalists*
-├── CONTROL (6)        NMOS Explorer, Stream Deck, RPC, OBS, SCTE, Remote
-│   └── protocol tabs  NMOS IS-12, IS-07, BCP-008, Ember+, SNMP, SMPTE ST 2138,
-│                      MIDI, OSC, AES70, MOS, MIDI 2.0
-├── EFFECTS (3)        Reverb, Long Delay, CLD
-├── GAMES (2)          Sports Controller, Game
-├── INPUTS (3)         Browser, Routing, Receivers
-├── INTERCOM (2)       Intercom, Crew
-├── LOGIC (2)          Logic, Touch Panel Builder
-├── MIXERS (6)         AutoFader, Radio Mixer, Pre-Mix, M460, A566, Matrix
-├── MOIP (5)           Discovery, ANC, NDI, WebRTC†, Codec†
-├── MONITORING (5)     Monitoring, Cinema, IFB, Loudspeakers, Crossover
-├── MXL (3)            MXL Explorer, DMF, CBC
-├── OUTPUTS (2)        Distribution, Transmitters
-├── PANELS (0)         filled at run time
-├── PLACEMENT (16)
-│   ├── venues         Stage, Arena, Stadium, Studio, Gathering, Audience, Concert Hall, Open Field
-│   ├── sports         Ping Pong, Hockey, Boxing, Tennis, Swimming, Bobsleigh
-│   └── catalogues     Sports, Places
-├── PLAYOUT (4)        Paging, Carts, Audience, Laff Box
-├── PROCESSING (6)     Filters, Compressor, Echo, Level, Trim, Shuffler
-├── RECORDING (3)      Sprockets, State-a-Base, Logging
-├── SUMMING (3)        Summing, Summing EQ · Comp, GCA
-├── TIMING (5)         LTC, Timer, Leitch Clocks, Time Frame, Timing (PTP / NTP)
-├── TONES (3)          Ref Tones, Spitters, Arpeggio
-├── TURRETS (1)        Speaker Timing, plus announcer turret tabs
-├── VIDEO (14)         PTZ, CCU, Vision Mixer, Video Router, Multiviewer, Replay / ISO,
-│                      Conditioning, Gateways, Test Signals, Graphics, Tally, Encode,
-│                      Video Measure, Lighting          (MXL and Like.audio looks only)
-└── DOCUMENTATION (1)  Schematic
+├── ANALYZERS        Meters, Bunch of Meters, Loudness, Data, Scanalyzers, Nielsen, Norcy, TC Readers, Presence
+├── CAPTIONING       ANC, SCTE, CC Panels, CC Lines
+├── CLOCKS           Leitch Clocks
+├── CONSOLE          Faders Route, EQ, Faders, CH Path, Snapshots, Preservationalists*
+├── EFFECTS          Reverb, Long Delay, CLD
+├── GAMES            Sports Controller, Game
+├── INPUTS           Browser, Routing, Receivers
+├── INTERCOM         Intercom, Crew
+├── KEY PANELS       line panel tabs
+├── LOGIC            Logic, Touch Panel Builder, Remote, Stream Deck, MIDI, MIDI 2.0
+├── MIXERS           AutoFader, Radio Mixer, Pre-Mix, M460, A566, Matrix
+├── MOIP             Discovery, NDI, WebRTC†, Codec†
+├── MONITORING       Monitoring, Cinema, IFB, Loudspeakers, Crossover
+├── MXL              MXL Explorer, DMF, CBC
+├── OUTPUTS          Distribution, Transmitters
+├── PLACEMENT
+│   ├── venues       Stage, Arena, Stadium, Studio, Gathering, Audience, Concert Hall, Open Field
+│   ├── sports       Ping Pong, Hockey, Boxing, Tennis, Swimming, Bobsleigh
+│   └── catalogues   Sports, Places
+├── PLAYOUT          Carousel, Paging, Carts, Audience, Laff Box
+├── PROCESSING       Filters, Compressor, Echo, Level, Trim, Shuffler
+├── PROTOCOLS        NMOS Explorer, RPC, NMOS IS-12, IS-07, BCP-008, Ember+, SNMP, SMPTE ST 2138, OSC, AES70, MOS
+├── RECORDING        Sprockets, State-a-Base, Logging
+├── SUMMING          Summing, Summing EQ · Comp (M462B, M466, M466M and M473 for each sub-group), GCA
+├── SYNCHRONIZATION  LTC, Time Frame, Timing (PTP / NTP)
+├── TIMING           Timer
+├── TONES            Ref Tones, Spitters, Arpeggio
+├── TURRETS          Speaker Timing, Announcer 1-8
+├── VIDEO            OBS, PTZ, CCU, Vision Mixer, Video Router, Multiviewer, Replay / ISO, Conditioning,
+│                    Gateways, Test Signals, Graphics, Tally, Encode, Video Measure, Lighting
+└── DOCUMENTATION    Schematic, Reference
 
 * members only    † only when its module repository is in the build
 ```
