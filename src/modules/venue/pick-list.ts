@@ -14,7 +14,7 @@
 import LISTING from 'virtual:placement-listing';
 
 /** One field in the drop-up: the values that its key shows. */
-export interface ListedField { key: string; name: string; col: string; what: string }
+export interface ListedField { key: string; name: string; 'col': string; what: string }
 /** The drop-up of one rack: its columns and its fields, in the order of index.json. */
 export interface Listing { columns: string[]; fields: ListedField[] }
 
