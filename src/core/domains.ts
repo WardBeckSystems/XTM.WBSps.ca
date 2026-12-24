@@ -29,6 +29,7 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
   TURRETS: [5, 'half', '#7bc043'],
   PANELS: [4, 'diamond', '#8d9095'],
   TIMING: [12, 'bar', '#d62c2c'],
+  CLOCKS: [12, 'wedge', '#2b8a8a'],
   RECORDING: [3, 'wedge', '#b5472b'],
   PLAYOUT: [5, 'wedge', '#e07a1f'],
   MOIP: [8, 'dot', '#2f7fd0'],
@@ -54,7 +55,9 @@ const PART: Record<Petal, string> = {
 /** Gives the SVG of domain `name`'s shape (as shape.rs Domain::svg), or '' for a name that is no domain. */
 export function domainSvg(name: string): string {
   // The PROTOCOLS bucket keeps the shape of the CONTROL domain: the Tap's SDP (Session Description Protocol) names it so.
-  const shape = DOMAIN_SHAPES[name.toUpperCase() === 'PROTOCOLS' ? 'CONTROL' : name.toUpperCase()];
+  // SYNCHRONIZATION keeps the TIMING domain's shape the same way.
+  const domain = ({ PROTOCOLS: 'CONTROL', SYNCHRONIZATION: 'TIMING' } as Record<string, string>)[name.toUpperCase()] ?? name.toUpperCase();
+  const shape = DOMAIN_SHAPES[domain];
   if (!shape) return '';
   const [petalCount, petal, colour] = shape;
   const parts = Array.from({ length: petalCount }, (_, petalIndex) => `<g transform="rotate(${(360 * petalIndex / petalCount).toFixed(1)})">${PART[petal]}</g>`).join('');

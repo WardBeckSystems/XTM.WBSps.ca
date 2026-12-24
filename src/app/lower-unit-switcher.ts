@@ -572,6 +572,7 @@ export function viewGroups(): readonly [string, readonly string[]][] { return GR
  *  the second row. The history of each group is in git (was INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT ·
  *  PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS …). */
 const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
+  ['CLOCKS', ['clocks']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
   // `NORCY`: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
@@ -637,7 +638,10 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['SUMMING', ['summing', 'summingfx', 'gca']],
   // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
   // LTC first (user, 2026-12-09: "LTC should be first in the timing list")
-  ['TIMING', ['ltc', 'timer', 'clocks', 'timeframe', 'timing']],
+  // TIMING is SYNCHRONIZATION now, with the NTP (Network Time Protocol) and PTP (Precision Time Protocol) pages; the
+  // clock faces are a group of their own (user, 2026-12-24: "this should be a while group called CLOCKS", "the timming
+  // should be renamed to synchronization and have all the ntp and PTP stuff")
+  ['SYNCHRONIZATION', ['ltc', 'timer', 'timeframe', 'timing']],
   ['TONES', ['reftones', 'generators', 'arpeggio']],
   // SPEAKER TIMING is the first turret (user, 2026-12-22: "put speaker timer as the first turret"), then the INTERCOM's announcers
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
@@ -792,9 +796,9 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
       pickList(list as HTMLElement, 'places', listing('places'), VENUES.map((view) => [at(view)!, 'VENUES'] as [HTMLElement, string]).filter(([key]) => key));
       pickList(list as HTMLElement, 'sports', listing('sports'), SPORT_COLUMNS.map(([view, column]) => [at(view)!, column] as [HTMLElement, string]).filter(([key]) => key));
     }
-    // every LEITCH clock a key of its own in TIMING (user, 2026-12-17: "all the Leitch clocks should be pickable from
+    // every LEITCH clock a key of its own in CLOCKS (user, 2026-12-17: "all the Leitch clocks should be pickable from
     // the buttons"): a click opens the bucket that holds it (ClocksView, the xtm-pick event)
-    if (name === 'TIMING' && list.querySelector('[data-view="clocks"]')) pickList(list as HTMLElement, 'clocks', clockListing(), [], false);
+    if (name === 'CLOCKS' && list.querySelector('[data-view="clocks"]')) pickList(list as HTMLElement, 'clocks', clockListing(), [], false);
     return group;
   });
 }
