@@ -74,6 +74,7 @@ Written by `tools/build-reference.mjs`; do not edit (the hand-written rules are 
 | MXL | mxlexplorer, pipeline, cbc |
 | OUTPUTS | distribution, mxl |
 | PANELS |  |
+| PERFORMERS | performerimport, performereditor, performer0, performer1, performer2, performer3, performer4, performer5, performer6, performer7, performer8, performer9, performer10, performer11, performer12, performer13, performer14, performer15, performer16, performer17, performer18, performer19, performer20, performer21, performer22, performer23, performer24, performer25, performer26, performer27, performer28, performer29, performer30, performer31, performer32, performer33, performer34, performer35, performer36, performer37, performer38, performer39 |
 | PLACEMENT | sports, places, stage, arena, stadium, studio, gathering, audience, concerthall, openfield, pingpong, hockey, boxing, tennis, swimming, bobsleigh |
 | PLAYOUT | carousel, paging, carts, crowd, laff |
 | PROCESSING | filters, compressor, echo, level, trim, shuffler |
@@ -2339,6 +2340,142 @@ LAB MANAGER: the docker containers of the instruments; what is on USB, Ethernet 
 | BENCH · DOCKER |  | button | STOP | STOP the NETWORK ANALYZER container | 1 |
 | BENCH · DOCKER |  | button | START ALL | START every instrument's container | 1 |
 | BENCH · DOCKER |  | button | STOP ALL | STOP every instrument's container | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START AUDIO.Singer | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP AUDIO.Singer | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START AUDIO.VoiceSynth | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP AUDIO.VoiceSynth | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START CAPTURE.Recorder | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP CAPTURE.Recorder | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START CAPTURE.crawler | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP CAPTURE.crawler | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START CLOCK.Heartbeat | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP CLOCK.Heartbeat | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START CONTROL.YoControl | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP CONTROL.YoControl | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABASE.server.BIM | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABASE.server.BIM | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABASE.server.NETBOX | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABASE.server.NETBOX | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABASE.server.SQL | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABASE.server.SQL | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABASE.volume.Log-STORAGE | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABASE.volume.Log-STORAGE | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABUS.Broker.MQTT | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABUS.Broker.MQTT | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.CSV | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.CSV | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.IAS | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.IAS | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.PDF | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.PDF | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.SHUREwirelessWorkbench | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.SHUREwirelessWorkbench | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.SOUNDbase | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.SOUNDbase | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DISCOVERY.Engine | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DISCOVERY.Engine | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START EDITORS.Video | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP EDITORS.Video | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START MANAGER.Docktor | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP MANAGER.Docktor | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START NODE.BareMetal | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP NODE.BareMetal | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.AES67 | 2 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.AES67 | 2 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.APPLETV | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.APPLETV | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.BLUETOOTH | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.BLUETOOTH | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.CHROMECAST | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.CHROMECAST | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.DANTE | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.DANTE | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.DESKTOP_MONITOR | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.DESKTOP_MONITOR | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.DNSSD | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.DNSSD | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.MACHINE | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.MACHINE | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.MIDI | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.MIDI | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.MILAN | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.MILAN | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NDI | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NDI | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NETBOX | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NETBOX | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NETGEAR | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NETGEAR | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NIC | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NIC | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NMOS | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NMOS | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NMOS_CONTROL | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NMOS_CONTROL | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.OSC | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.OSC | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.PING | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.PING | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.PLAYSTATION | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.PLAYSTATION | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.PRINTERS | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.PRINTERS | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.PTP | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.PTP | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.RAVENNA | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.RAVENNA | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SAP | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SAP | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SERIAL_COM | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SERIAL_COM | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SNMP | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SNMP | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SOUNDCARD_IN | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SOUNDCARD_IN | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SOUNDCARD_OUT | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SOUNDCARD_OUT | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SPACENAVIGATOR | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SPACENAVIGATOR | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.TRENDNET | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.TRENDNET | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.TRUNK_CASTER | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.TRUNK_CASTER | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.TRUNK_SIM | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.TRUNK_SIM | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.VISA | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.VISA | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.WIFI | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.WIFI | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START POD.protocols | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP POD.protocols | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START POD.workers | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP POD.workers | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROCESSOR.SampleAnalyzer | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROCESSOR.SampleAnalyzer | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROCESSOR.SampleConversion | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROCESSOR.SampleConversion | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROTOCOL.DEV.AES70 | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROTOCOL.DEV.AES70 | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROTOCOL.DEV.EMBER | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROTOCOL.DEV.EMBER | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROTOCOL.discovery.NMOS | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROTOCOL.discovery.NMOS | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START SCANALYZER.Like.audio | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP SCANALYZER.Like.audio | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START WEB.Frontend-Assets | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP WEB.Frontend-Assets | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START WEB.OsApi | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP WEB.OsApi | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START WEB.Traffic-Router | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP WEB.Traffic-Router | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START _template | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP _template | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START graphics_suite_rs | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP graphics_suite_rs | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START python | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP python | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START youtube_audio | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP youtube_audio | 1 |
 
 ### oscilloscope
 
@@ -3049,24 +3186,13 @@ NDI: four NDI audio transmitters (an MXL flow out as an NDI source) and four rec
 
 WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-<peer>, the intercom's backup leg) and out to WHEP players
 
-| Module | Group | Kind | Name | What it does | Count |
-|---|---|---|---|---|---|
-| M775 · WEB RTC IN |  | button | CLOSE | No session to end | 1 |
+No controls.
 
 ### CODEC
 
 CODEC: ten M429 Codec Link modules: MP3, AAC or Opus to and from one far address over RTP or HTTP (a remote commentary, a return feed, a web stream)
 
-| Module | Group | Kind | Name | What it does | Count |
-|---|---|---|---|---|---|
-| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
-| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
-| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
-| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
-| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
-| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
-| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
-| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+No controls.
 
 ### MONITORING
 
@@ -3179,62 +3305,6 @@ IFB: the eight headphone interrupts (program in the ear, a producer's talk cutti
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
-| M7889 · HeadphoneIFB 1 |  | list | IFB 1 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 1 |  | list | IFB 1 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 1 |  | list | IFB 1 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 1 |  | list | IFB 1 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 1 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 1 |  | button | 1 | 1: TB 1 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 1 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 2 |  | list | IFB 2 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 2 |  | list | IFB 2 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 2 |  | list | IFB 2 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 2 |  | list | IFB 2 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 2 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 2 |  | button | 1 | 1: TB 2 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 2 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 3 |  | list | IFB 3 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 3 |  | list | IFB 3 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 3 |  | list | IFB 3 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 3 |  | list | IFB 3 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 3 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 3 |  | button | 1 | 1: TB 3 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 3 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 4 |  | list | IFB 4 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 4 |  | list | IFB 4 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 4 |  | list | IFB 4 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 4 |  | list | IFB 4 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 4 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 4 |  | button | 1 | 1: TB 4 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 4 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 5 |  | list | IFB 5 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 5 |  | list | IFB 5 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 5 |  | list | IFB 5 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 5 |  | list | IFB 5 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 5 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 5 |  | button | 1 | 1: TB 1 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 5 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 6 |  | list | IFB 6 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 6 |  | list | IFB 6 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 6 |  | list | IFB 6 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 6 |  | list | IFB 6 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 6 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 6 |  | button | 1 | 1: TB 2 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 6 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 7 |  | list | IFB 7 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 7 |  | list | IFB 7 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 7 |  | list | IFB 7 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 7 |  | list | IFB 7 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 7 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 7 |  | button | 1 | 1: TB 3 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 7 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 8 |  | list | IFB 8 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 8 |  | list | IFB 8 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 8 |  | list | IFB 8 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 8 |  | list | IFB 8 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 8 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 8 |  | button | 1 | 1: TB 4 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 8 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
 
 ### LOUDSPEAKERS
 
@@ -3483,6 +3553,647 @@ DISTRIBUTION: DAs for streams: one AES67 / RAVENNA / SAP stream of any width in,
 ### transmitters
 
 Transmitters: X67-1 …, one MXL flow each, sent out as AES67
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### import
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| WWB · WWB IMPORT |  | button | IMPORT |  | 1 |
+| WWB · WWB IMPORT |  | text box | data-source |  | 1 |
+| IAS · IAS IMPORT |  | button | IMPORT |  | 1 |
+| IAS · IAS IMPORT |  | text box | data-source |  | 1 |
+| SOUNDBASE · SOUNDBASE IMPORT |  | button | IMPORT |  | 1 |
+| SOUNDBASE · SOUNDBASE IMPORT |  | text box | data-source |  | 1 |
+| PDF · PDF IMPORT |  | button | IMPORT |  | 1 |
+| PDF · PDF IMPORT |  | text box | data-source |  | 1 |
+| CSV · CSV IMPORT |  | button | IMPORT |  | 1 |
+| CSV · CSV IMPORT |  | text box | data-source |  | 1 |
+
+### editor
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| EDITOR · PERFORMERS AND GROUPS |  | text box | New group |  | 1 |
+
+### performer0
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer1
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer2
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer3
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer4
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer5
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer6
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer7
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer8
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer9
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer10
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer11
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer12
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer13
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer14
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer15
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer16
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer17
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer18
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer19
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer20
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer21
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer22
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer23
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer24
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer25
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer26
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer27
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer28
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer29
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer30
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer31
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer32
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer33
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer34
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer35
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer36
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer37
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer38
+
+
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
+| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
+| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
+| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
+| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
+| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
+| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
+| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+
+### performer39
+
+
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
@@ -6638,6 +7349,7 @@ Pages: CONSOLE 2, METERS.
 | M5218 · FOOTER BUCKETS |  | button | MXL on the footer | MXL on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | OUTPUTS on the footer | OUTPUTS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | PANELS on the footer | PANELS on the footer: lit = shown | 1 |
+| M5218 · FOOTER BUCKETS |  | button | PERFORMERS on the footer | PERFORMERS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | PLACEMENT on the footer | PLACEMENT on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | PLAYOUT on the footer | PLAYOUT on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | PROCESSING on the footer | PROCESSING on the footer: lit = shown | 1 |
@@ -6840,6 +7552,10 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 |  |  | button | transmitters | Transmitters: X67-1 …, one MXL flow each, sent out as AES67 | 1 |
 |  |  | button | PANELS |  | 1 |
 |  |  | button | LINES 1 · 2 | INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets | 4 |
+|  |  | button | PERFORMERS |  | 1 |
+|  |  | button | import |  | 1 |
+|  |  | button | editor |  | 1 |
+|  |  | button | data-view |  | 40 |
 |  |  | button | PLACEMENT |  | 1 |
 |  |  | button | BADMINTON | SPORTS: every Olympic field of play, picked from the columns; the angle is where it is heard from, how far away how late, how tall how loud | 1 |
 |  |  | button | BLANK | PLACES: everywhere else microphones are, picked from the columns; the angle is where it is heard from, how tall how loud | 1 |
@@ -7215,6 +7931,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | xtm.params | `xtm.params.tap` | src/core/tap-base.ts |
 | xtm.peppermint | `xtm.peppermint` | Peppermint.WBSps.ca/web/index.ts |
 | xtm.peppermint | `xtm.peppermint.cane` | Peppermint.WBSps.ca/web/index.ts |
+| xtm.performers | `xtm.performers.v1` | Performers/web/store.ts |
 | xtm.place | `xtm.place.bank` | src/modules/venue/layers.ts |
 | xtm.place | `xtm.place.layers` | src/modules/venue/layers.ts |
 | xtm.placement | `xtm.placement.inputs` | src/modules/venue/inputs.ts |
@@ -7371,7 +8088,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | `/api/mos/monitor` | MOS.WBSps.ca/web/index.ts |
 | `/api/mos/timeline` | Loudness.WBSps.ca/web/dbfs/mos-marks.ts, MOS.WBSps.ca/web/index.ts, src/app/mos-feed.ts |
 | `/api/mv` | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mxl` | M460-Router.WBSps.ca/web/tap-bridge.ts, MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, WebRouter/src/web-router.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/mxl` | M460-Router.WBSps.ca/web/tap-bridge.ts, MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, Performers/web/index.ts, WebRouter/src/web-router.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/mxl/explorer` | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts |
 | `/api/mxl/explorer/flow` | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts, src/modules/board-meters.ts |
 | `/api/mxl/flow` | Ward-Beck-OBS-Plugin/web/meters.ts, src/audio/engine/sources/mxl-flow.ts, src/audio/engine/sources/xmxl-live.ts, src/modules/flow-listen.ts, src/views/data-stream-view.ts |
@@ -13613,6 +14330,30 @@ both hands from its bottom edge, swinging, the meter gone peppermint, until a cl
   xtm.peppermint.cane  '1': candy cane mode stays on
 ```
 
+### Performers/web/import.ts
+
+```text
+Reads a list of performers from a coordination report, with the APK.softapp.DATATYPE.wireless parsers
+(../wireless, built for the browser), or from a plain text table: CSV (Comma-Separated Values).
+Why: user, 2026-12-24: "each should have an import button that loads a list of performers".
+A program's export has its own words for the columns, so each column has a list of names that it can have.
+```
+
+### Performers/web/index.ts
+
+```text
+The faces of the PERFORMERS buckets. IMPORT: one module for each source of a list. A group: its performers, each
+with a microphone and an in-ear, and the M495 monitor module (no engine yet: it shows what it would play).
+```
+
+### Performers/web/store.ts
+
+```text
+The performers and their groups, kept in this browser.
+A group is one bucket. A performer has a microphone (an input flow) and an in-ear (an auxiliary send of the console).
+The auxiliary is a label here: it makes no audio route (the Audio Tap cannot yet send one to an in-ear).
+```
+
 ### Phase.WBSps.ca/assembly/constants.ts
 
 ```text
@@ -17307,6 +18048,15 @@ Each parameter that a Tap module declares has:
 Lazy: the file reads a module's list only when a part asks for it (a hover, the palette). It reads it again after
 2 s at the earliest. An older TAP without /api/params gives 404. Then the result is `null`, and the callers do what
 they did before the registry.
+```
+
+### src/app/performer-buckets.ts
+
+```text
+The PERFORMERS buckets, in the APK (APK.audio (the two-rack APK.audio layout and site)) look: IMPORT, EDITOR, then one bucket for each group of performers.
+Why: user, 2026-12-24: "in the APK mode, I would like to add group called Performers inside is ONE bucket per group
+of performers" and "the performers needs a new bucket called IMPORT".
+The footer keys and stages are made for all the slots at start; a slot with no group hides its keys.
 ```
 
 ### src/app/pod22-options.ts
