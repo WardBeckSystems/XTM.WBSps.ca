@@ -10,6 +10,8 @@ import { elmaKnobSvg, installKnobDefs } from '../../src/modules/insert-rack';
 import type { BenchBucketId } from '../../src/app/bench-buckets';
 import './lab-bench.css';
 
+/** The bench buckets this file draws: the instruments (LAB MANAGER is lab-manager.ts). */
+type InstrumentId = Exclude<BenchBucketId, 'manager'>;
 /** One group on a control module. `keys`: one of them is lit; a key is its legend, or legend|unit for the readout. */
 type Group =
   | { title: string; keys: string[]; lit?: number }
@@ -22,7 +24,7 @@ type Screen =
 /** One instrument: its screen (`units` wide) and its control modules; the units add to ten. */
 interface Instrument { title: string; units: number; screen: Screen; modules: { name: string; units?: number; groups: Group[] }[] }
 
-const INSTRUMENTS: Record<BenchBucketId, Instrument> = {
+const INSTRUMENTS: Record<InstrumentId, Instrument> = {
   scope: { title: 'OSCILLOSCOPE', units: 4, screen: { graticule: [10, 8], legend: 'CH1 · CH2 · CH3 · CH4' }, modules: [
     { name: 'VERTICAL 1-2', groups: [{ title: 'CH 1', knobs: ['VOLTS / DIV', 'POSITION'] }, { title: 'CH 2', knobs: ['VOLTS / DIV', 'POSITION'] }, { title: 'COUPLING', keys: ['DC', 'AC', 'GND'] }] },
     { name: 'VERTICAL 3-4', groups: [{ title: 'CH 3', knobs: ['VOLTS / DIV', 'POSITION'] }, { title: 'CH 4', knobs: ['VOLTS / DIV', 'POSITION'] }, { title: 'MATH', keys: ['OFF', 'A+B', 'A−B', 'FFT'] }] },
@@ -145,7 +147,7 @@ const moduleHtml = (title: string, units: number, name: string, body: string): s
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>BENCH</span></div>${body}<div class="wbs-mod-does">${escapeText(name)}</div></section>`;
 
 /** Draws the instrument `id` on `stage`. Its keys light one at a time in their group. */
-export function mount(stage: HTMLElement, id: BenchBucketId): void {
+export function mount(stage: HTMLElement, id: InstrumentId): void {
   installKnobDefs();
   const instrument = INSTRUMENTS[id], screen = instrument.screen;
   const shown = 'graticule' in screen

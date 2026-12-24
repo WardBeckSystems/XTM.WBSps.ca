@@ -13,6 +13,8 @@ export const BENCH_GROUP = 'LAB TEST BENCH';
 
 /** One bench bucket: its mode id, its key's name, what the instrument does. */
 export const BENCH_BUCKETS = [
+  // the bench's host first (user, 2026-12-24: "there needs to be a lab manager bucket"): Lab-Bench/web/lab-manager.ts
+  { id: 'manager', name: 'LAB MANAGER', does: 'the docker containers of the instruments; what is on USB, Ethernet and GPIB (General Purpose Interface Bus)' },
   { id: 'scope', name: 'OSCILLOSCOPE', does: 'voltage against time: four channels, time base, trigger, measure' },
   { id: 'spectrum', name: 'SPECTRUM ANALYZER', does: 'level against frequency: span, bandwidth, markers, tracking generator' },
   { id: 'multimeter', name: 'MULTIMETER', does: 'bench DMM: volts, amps, ohms, continuity, diode, capacitance and more' },
@@ -48,6 +50,7 @@ export function initialiseBenchBuckets(): void {
   const stageAfter = document.getElementById('cbcStage');
   const keyAfter = document.getElementById('btnViewCbc');
   const load = () => import('../../Lab-Bench/web');
+  const manager = () => import('../../Lab-Bench/web/lab-manager');
   for (const bucket of BENCH_BUCKETS) {
     if (keyAfter && !document.getElementById(`btnView${benchMode(bucket.id)}`)) {
       const key = document.createElement('button');
@@ -68,7 +71,8 @@ export function initialiseBenchBuckets(): void {
       stage.id = benchStageId(bucket.id);
       stage.style.display = 'none';
       stageAfter.parentElement!.appendChild(stage);
-      mountLater(stage, () => load().then((faces) => faces.mount(stage, bucket.id)), load);
+      if (bucket.id === 'manager') mountLater(stage, () => manager().then((face) => face.mount(stage)), manager);
+      else { const id = bucket.id; mountLater(stage, () => load().then((faces) => faces.mount(stage, id)), load); }
     }
   }
 }
