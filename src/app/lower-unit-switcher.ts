@@ -2387,10 +2387,14 @@ export function initialiseLowerUnitSwitcher(): void {
       // the INTERCOM's tab of M7887 line modules (the M7888 super panel took their place): MODULAR PANEL (user,
       // 2026-12-13: "put the M7887 as a side thing called Modular panel")
       if (name && on('[data-coms^="M494."]:not(.coms-wide)').length) name.textContent = 'MODULAR PANEL';
-      // the C303 captioners of the panels and of the lines (a turret's own is in its announcer's bucket)
-      if (name && !stations.length) {
-        if (on('[data-c303^="pnl"]').length) name.textContent = 'CC PANELS';
-        else if (on('[data-c303^="line"]').length) name.textContent = 'CC LINES';
+      // the C303 captioners of the panels and of the lines (a turret's own is in its announcer's bucket) are encoders:
+      // their tabs are in CAPTIONING (user, 2026-12-24: "should be in the captioning they are encoders")
+      const captioned = stations.length ? '' : on('[data-c303^="pnl"]').length ? 'CC PANELS' : on('[data-c303^="line"]').length ? 'CC LINES' : '';
+      if (name && captioned) {
+        name.textContent = captioned;
+        if (tabWanted === 'CAPTIONING' || tabWanted === captioned) { tabWanted = ''; wantPage = tabIndex; }
+        menu!.querySelector('.fv-group[data-group="CAPTIONING"] .fv-group-list')?.append(tabButton);
+        continue;
       }
       // the tab after the MATRIX holds the Test Meters and the MICROCOM III: its own name, not MATRIX 2
       if (name && carried && on('[data-coms="MC3"]').length) name.textContent = 'MICROCOM';
