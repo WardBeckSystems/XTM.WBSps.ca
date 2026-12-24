@@ -102,7 +102,7 @@ import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
 import { showRackPage, REFERENCE_WIDTH, REFERENCE_HEIGHT, PER_RACK, ONLY } from './rack-ratio';
-import { isPending, mountNow, warm } from './lazy-mount';
+import { isPending, mountNow, warm , mountLater } from './lazy-mount';
 // the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
 import { pickList, listing } from '../modules/venue/pick-list';
 import { clockAt, clockListing } from '../../Studio-Clock.WBSps.ca/web/clock-list';
@@ -264,7 +264,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode;
+export type LowerUnitMode = 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -327,6 +327,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // MEMBERS (the cup filled): the named console's modules in a Eurorack builder (src/views/members)
   members: { ids: ['membersStage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
+  reference: { ids: ['referenceStage'], display: 'flex' },
   // `CH PATH`: one channel's signal path (user, 2026-12-20: "clicking a single digit should bring up that channel in a bucket by itself")
   channelpath: { ids: ['channelPathStage'], display: 'block' },
   // SNAPSHOTS: store, recall, recall safes and the cue list (user, 2026-12-20: "there needs to be a snapshot a cue mode"; XTM #253)
@@ -661,7 +662,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['VIDEO', ['obs', ...VIDEO_BUCKETS.filter((bucket) => !PROTOCOL_BUCKETS.includes(bucket.id)).map((bucket) => videoMode(bucket.id))]],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
-  ['DOCUMENTATION', ['schematic']],
+  ['DOCUMENTATION', ['schematic', 'reference']],
 ];
 /** The buckets as the menus show them: in alphabetical order, DOCUMENTATION last (user, 2026-12-23: "alpha betical
  *  always", "Documentation last"). Sorted here, so that a renamed or new bucket cannot stand out of order. */
@@ -1168,6 +1169,9 @@ export function initialiseLowerUnitSwitcher(): void {
   // the video buckets' keys and stages first: the menus are built from the keys below
   initialiseVideoBuckets();
   initialiseBenchBuckets();
+  const referenceStage = document.getElementById('referenceStage');
+  if (referenceStage) document.body.append(referenceStage); // over the racks, not inside one (their zoom)
+  mountLater(referenceStage, () => import('../views/reference-view').then((view) => view.mount(referenceStage!)), () => import('../views/reference-view'));
   warmOnIntent(); // a view's code fetched when the pointer is on its key (#100)
   const menu = document.getElementById('footerViewMenu');
   const trigger = document.getElementById('btnOpenSettings');

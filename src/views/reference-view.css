@@ -1,0 +1,13 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* DOCUMENTATION ▸ REFERENCE (src/views/reference-view.ts): a sheet over the racks, the footer left free. */
+#referenceStage { position: fixed; inset: 0 0 70px 0; z-index: 900; flex-direction: column; background: #f4f1e8; color: #1c1c1c; font: 13px/1.35 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.ref-bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid #b9b3a4; }
+.ref-find { flex: 1; max-width: 520px; padding: 5px 8px; font: inherit; }
+.ref-close { margin-left: auto; min-width: 80px; }
+.ref-body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 8px 14px 30px; user-select: text; }
+.ref-body summary { cursor: pointer; font-weight: 700; padding: 3px 0; }
+.ref-body summary i { font-weight: 400; color: #6b6558; }
+.ref-body table { border-collapse: collapse; margin: 4px 0 12px; max-width: 100%; }
+.ref-body th, .ref-body td { border: 1px solid #c9c3b4; padding: 2px 7px; text-align: left; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* a view that another has taken the place of (the switcher parks it): not shown */
+#referenceStage.xtm-parked { display: none !important; }

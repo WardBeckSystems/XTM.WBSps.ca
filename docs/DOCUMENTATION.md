@@ -1,5 +1,7 @@
 # Documentation and modularity standard
 
+The whole console, control by control: [REFERENCE.md](REFERENCE.md) (in the app: DOCUMENTATION ▸ REFERENCE). After a change to a face, a key or a storage name, run `npx vite build && node tools/build-reference.mjs`; `npm run check:reference` tells when a storage key or a Tap address is missing.
+
 This standard applies to every Ward-Beck repository: the XTM, the Tap, Plugin-Core and each module repository
 (`<Name>.WBSps.ca`). Write all comments and documents in ASD-STE100 Simplified Technical English (STE).
 

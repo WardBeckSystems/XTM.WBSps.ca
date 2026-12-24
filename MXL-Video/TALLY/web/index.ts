@@ -39,6 +39,12 @@ const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i clas
 const key = (label: string, attributes: string, title: string) =>
   `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
 
+/** A wink switch (the console's, faders.css .mf-wink): open while its choice is on. */
+const wink = (name: string, attributes: string, title: string) =>
+  `<button type="button" class="mf-wink mf-wink-key mf-wink-amber tl-wink" aria-pressed="false" aria-label="${esc(name)}" ${attributes} title="${esc(title)}"><span class="mf-lens"></span></button>`;
+/** A silkscreen legend with its line to the switch beside it. */
+const silk = (words: string, side: 'left' | 'right') => `<span class="tl-silk tl-silk-${side}" aria-hidden="true">${esc(words)}</span>`;
+
 function html(): string {
   const lamps = Array.from({ length: LAMPS }, (_, lampIndex) => `<button type="button" class="tl-cell" data-tl-lamp="${lampIndex + 1}" aria-pressed="false" aria-label="LAMP ${lampIndex + 1}">
       <span class="tl-lamp" data-tl-led="${lampIndex + 1}"></span><span class="tl-no">${lampIndex + 1}</span><span class="dm-name tl-name" data-tl-name="${lampIndex + 1}"></span></button>`).join('');
@@ -56,9 +62,9 @@ function html(): string {
   const destinationHtml = (destination: number) => `<section class="wbs-mod tl-mod tl-dest" data-tl-dest="${destination}" aria-label="X739 TSL OUT ${destination}">
     ${top('X739')}
     <span class="dm-name tl-dname" data-tl-dname="${destination}" role="button" tabindex="0" title="the destination's name: click to type it"></span>
-    <div class="tl-on">${key('ON', `data-tl-on="${destination}"`, 'ON: send TSL to this destination')}<span class="ir-lamp ir-lamp-green" data-tl-ok="${destination}"><i></i>SEND</span></div>
-    <div class="wbs-mod-grp" data-title="TSL"><div class="wbs-keys" style="--wbs-keys:2">${key('3.1', `data-tl-ver="${destination}" data-v="3.1"`, 'TSL UMD v3.1: 18 bytes per lamp, tally 1 red, tally 2 green')}${key('5', `data-tl-ver="${destination}" data-v="5"`, 'TSL UMD v5.0: every lamp in one packet, colours')}</div></div>
-    <div class="wbs-mod-grp" data-title="PROTOCOL"><div class="wbs-keys" style="--wbs-keys:2">${key('UDP', `data-tl-proto="${destination}" data-v="udp"`, 'UDP datagrams')}${key('TCP', `data-tl-proto="${destination}" data-v="tcp"`, 'TCP (v5: DLE / STX framed)')}</div></div>
+    <div class="tl-toggle tl-on">${silk('ON', 'left')}${wink('ON', `data-tl-on="${destination}"`, 'ON: send TSL to this destination')}<span class="ir-lamp ir-lamp-green" data-tl-ok="${destination}"><i></i>SEND</span></div>
+    <div class="wbs-mod-grp" data-title="TSL"><div class="tl-toggle">${silk('3.1', 'left')}${wink('TSL 3.1', `data-tl-ver="${destination}" data-v="3.1"`, 'TSL UMD v3.1: 18 bytes per lamp, tally 1 red, tally 2 green')}${wink('TSL 5', `data-tl-ver="${destination}" data-v="5"`, 'TSL UMD v5.0: every lamp in one packet, colours')}${silk('5', 'right')}</div></div>
+    <div class="wbs-mod-grp" data-title="PROTOCOL"><div class="tl-toggle">${silk('UDP', 'left')}${wink('UDP', `data-tl-proto="${destination}" data-v="udp"`, 'UDP datagrams')}${wink('TCP', `data-tl-proto="${destination}" data-v="tcp"`, 'TCP (v5: DLE / STX framed)')}${silk('TCP', 'right')}</div></div>
     ${stepHtml('ADDRESS', `addr${destination}`, `TSL OUT ${destination} FIRST ADDRESS`, true)}
     <div class="wbs-mod-grp" data-title="HOST"><span class="dm-name tl-host" data-tl-host="${destination}" role="button" tabindex="0" title="the destination's address: click to type it"></span></div>
     <div class="wbs-mod-grp" data-title="PORT"><span class="dm-name tl-host" data-tl-port="${destination}" role="button" tabindex="0" title="the port: click to type it"></span></div>
@@ -70,6 +76,7 @@ function html(): string {
 function lit(element: Element | null, on: boolean): void {
   if (!element) return;
   if (element.classList.contains('active') !== on) element.classList.toggle('active', on);
+  element.classList.toggle('lit', on); // a wink switch opens (faders.css .mf-wink.lit)
   const pressed = String(on);
   if (element.getAttribute('aria-pressed') !== pressed) element.setAttribute('aria-pressed', pressed);
 }

@@ -24,5 +24,16 @@
 .tl-big .wbs-key { height: var(--wbs-key, 17px); }
 
 /* X739 */
-.tl-on { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; }
-.tl-on .wbs-key { height: calc(var(--wbs-key, 17px) * 1.6); }
+/* ON, TSL and PROTOCOL: wink switches with their silkscreen legends and a silk line to each (user, 2026-12-24: "wink
+   toggles with better silk screen") */
+.tl-toggle { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); align-items: center; gap: 4px 5px; padding: 1px 4px 3px; }
+.tl-toggle .tl-wink { width: 28px; height: 26px; }
+.tl-silk { display: flex; align-items: center; gap: 3px; font: 800 0.66rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
+.tl-silk::before, .tl-silk::after { content: ''; flex: 1 1 0; border-top: 1.5px solid currentColor; opacity: 0.8; }
+.tl-silk-left { justify-content: flex-end; }
+.tl-silk-left::before { display: none; }
+.tl-silk-right::after { display: none; }
+.tl-on .tl-silk { grid-column: 1; }
+.tl-on .tl-wink { grid-column: 2; }
+.tl-on .ir-lamp { grid-column: 3 / -1; justify-self: start; }
+.tl-off .tl-wink { opacity: 0.6; }
