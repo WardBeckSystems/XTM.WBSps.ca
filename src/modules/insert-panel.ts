@@ -13,7 +13,7 @@
 import { squareVuSvg, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
-import type { At, Cap, Ctl, InsertFace, KnobCtl, KnobLook, Panel, PanelKnob, PanelVu, PanelWire, Setting } from './insert-face';
+import type { At, Cap, Control, InsertFace, KnobControl, KnobLook, Panel, PanelKnob, PanelVu, PanelWire, Setting } from './insert-face';
 
 /**
  * Gives the size [width, height] in millimetres of the vertical VU on a panel that is `moduleWidth` millimetres wide for one module.
@@ -70,15 +70,15 @@ export const esc = (value: unknown): string =>
 /** Gives a frequency as text: 1k, 12k, 250. */
 const frequencyText = (frequency: number) => (frequency >= 1000 ? `${+(frequency / 1000).toFixed(frequency >= 10000 ? 0 : 1)}k` : `${Math.round(frequency)}`);
 /** Gives the formatter of a knob value: its own `fmt`, or one from its unit. Why: the value under the knob and its tooltip use it. */
-export const fmtOf = (control: KnobCtl) => control.fmt ?? ((value: number) => (control.unit === 'Hz' ? frequencyText(value) : `${+value.toFixed(Math.abs(value) < 10 ? 1 : 0)}${control.unit === 'dB' ? '' : control.unit === 's' ? 's' : control.unit ?? ''}`));
+export const fmtOf = (control: KnobControl) => control.fmt ?? ((value: number) => (control.unit === 'Hz' ? frequencyText(value) : `${+value.toFixed(Math.abs(value) < 10 ? 1 : 0)}${control.unit === 'dB' ? '' : control.unit === 's' ? 's' : control.unit ?? ''}`));
 
 /** Gives the position 0 … 1 along the travel of the knob for value `value`. Why: the knobs, the drag and the deep view use it. */
-export const toT = (control: KnobCtl, value: number) => {
+export const toT = (control: KnobControl, value: number) => {
   const travel = control.log ? Math.log(value / control.min) / Math.log(control.max / control.min) : (value - control.min) / (control.max - control.min);
   return control.reverse ? 1 - travel : travel;
 };
 /** Gives the value for position `travel` (0 … 1) along the travel of the knob, rounded to its step. Why: the inverse of toT, for a drag. */
-export const fromT = (control: KnobCtl, travel: number) => {
+export const fromT = (control: KnobControl, travel: number) => {
   if (control.reverse) travel = 1 - travel;
   const value = control.log ? control.min * Math.pow(control.max / control.min, travel) : control.min + travel * (control.max - control.min);
   return control.step ? Math.round(value / control.step) * control.step : value;
@@ -394,7 +394,7 @@ function mcCurdyKnobsWanted(faceId: string): void {
 }
 
 /** Gives the HTML of one group control (knob, steps, key or choice) with its value. Why: the faces without a panel and the deep view draw their controls with it. */
-export function ctlHtml(face: InsertFace, control: Ctl, settings: Record<string, Setting>): string {
+export function ctlHtml(face: InsertFace, control: Control, settings: Record<string, Setting>): string {
   const setting = settings[control.key];
   const data = `data-ir-mod="${face.id}" data-ir-key="${control.key}"`;
   switch (control.kind) {
@@ -414,7 +414,7 @@ export function ctlHtml(face: InsertFace, control: Ctl, settings: Record<string,
 }
 
 /** Gives one step of a stepped knob as a fraction of its travel (a switch moves one position for each notch). Why: the wheel and the arrow keys move by one step. */
-export const oneStep = (control: Ctl | undefined) => (control?.kind === 'knob' && control.step && !control.log ? control.step / (control.max - control.min) : 0);
+export const oneStep = (control: Control | undefined) => (control?.kind === 'knob' && control.step && !control.log ? control.step / (control.max - control.min) : 0);
 
 /** The travel of a panel knob, in degrees (the M466 / M467 drawings). */
 const PANEL_TRAVEL = 300;
@@ -426,7 +426,7 @@ export const panelAngle = (travel: number, knob?: Pick<PanelKnob, 'arc'>) => {
 /** Changes a leading hyphen into a true minus sign (the style guide). */
 const minus = (text: string) => text.replace(/^-/, '−');
 /** Gives the space of a knob on the panel (with its legends), in millimetres from its centre. */
-const knobReach = (knob: PanelKnob) => Math.max(knob.d / 2 + 5.2, (knob.scaleR ?? 0) + 2.6);
+const knobReach = (knob: PanelKnob) => Math.max(knob.d / 2 + 5.2, (knob.scaleRadius ?? 0) + 2.6);
 
 /**
  * Gives the path of the ribbed edge of an Elma skirt: `ribCount` small round ribs around a circle of radius `radius`, with grooves
@@ -528,10 +528,10 @@ function faderSvg(knob: PanelKnob, travel: number): string {
 
 function panelKnobSvg(knob: PanelKnob, travel: number): string {
   if (knob.fader) return faderSvg(knob, travel);
-  const radius = knob.d / 2, reach = knobReach(knob), legendRadius = knob.scaleR ?? radius + 3.5;
+  const radius = knob.d / 2, reach = knobReach(knob), legendRadius = knob.scaleRadius ?? radius + 3.5;
   const at = (angle: number, ringRadius: number) => { const radians = (angle * Math.PI) / 180; return [ringRadius * Math.sin(radians), -ringRadius * Math.cos(radians)].map((coordinate) => coordinate.toFixed(2)); };
   const tickCount = knob.ticks ?? 11;
-  const tickInner = knob.scaleR ? legendRadius - 2.4 : radius + 0.6, tickOuter = knob.scaleR ? legendRadius - 1.2 : radius + 1.7;
+  const tickInner = knob.scaleRadius ? legendRadius - 2.4 : radius + 0.6, tickOuter = knob.scaleRadius ? legendRadius - 1.2 : radius + 1.7;
   // One path for the ticks (#65), not one <line> for each tick.
   const ticks = tickCount > 1 ? `<path d="${Array.from({ length: tickCount }, (_, tickIndex) => { const angle = panelAngle(tickIndex / (tickCount - 1), knob), [innerHorizontal, innerVertical] = at(angle, tickInner), [outerHorizontal, outerVertical] = at(angle, tickOuter); return `M${innerHorizontal} ${innerVertical}L${outerHorizontal} ${outerVertical}`; }).join('')}"/>` : '';
   const legends = knob.scale.map(([value, legend]) => { const [horizontal, vertical] = at(panelAngle(toT(knob, value), knob), legendRadius); return `<text x="${horizontal}" y="${vertical}">${esc(minus(legend))}</text>`; }).join('');

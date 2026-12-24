@@ -183,17 +183,17 @@ const INK_VIEW = 'viewBox="0 0 100 30" preserveAspectRatio="none"';
  *
  * Why: each rack that shows labels draws them with this function.
  */
-export function maskingTape(store: TapeStore | null, id: string, fallback: string, options: { cls?: string; attrs?: string; seed?: string; col?: string } = {}): string {
+export function maskingTape(store: TapeStore | null, id: string, fallback: string, options: { cls?: string; attributes?: string; seed?: string; colour?: string } = {}): string {
   // A blank piece shows dashes (user, 2026-12-10: "if the label is blank of the masking tape is blank put ------").
   const text = (id && store?.text[id]) || fallback || '------';
   // `o.col`: the colour of a tape that this one inherits (a turret's tape carried down its rack), unless it has its own.
-  const colour = (id ? store?.col[id] : undefined) || options.col;
+  const colour = (id ? store?.col[id] : undefined) || options.colour;
   const ink = id ? store?.ink[id] : undefined;
   const style = `${tornStyle(options.seed ?? (id || fallback))}${colour ? `;--tape:${colour}` : ''}`;
   const own = id && store?.text[id] ? ' mtape-own' : '';
   const edit = id ? ` data-mtape="${escapeHtml(id)}" data-num="${escapeHtml(fallback)}" role="button" tabindex="0" title="Click: write on it, colour it or draw on it"` : '';
   const tc = colourName(colour);
-  return `<span class="mtape${own}${options.cls ? ` ${options.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(colour) ? ' data-dark=""' : ''}${options.attrs ?? ''} style="${style}"><span class="mtape-text">${letters(text)}</span>${
+  return `<span class="mtape${own}${options.cls ? ` ${options.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(colour) ? ' data-dark=""' : ''}${options.attributes ?? ''} style="${style}"><span class="mtape-text">${letters(text)}</span>${
     ink ? `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d="${escapeHtml(ink)}"/></svg>` : ''}</span>`;
 }
 

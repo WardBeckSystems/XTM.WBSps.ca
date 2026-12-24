@@ -52,14 +52,14 @@ const three = (key: 'pan' | 'push' | 'pull', across: number, label: string): Pan
   arc: key === 'pan' ? [-135, 135] : [pushRot(-1), pushRot(1)],
 });
 /** The PAN / PUSH / PICK knobs of the position panel. */
-export const PPP = {
+export const PAN_PUSH_PICK = {
   pan: three('pan', STRIP / 2 - 12, 'PAN: left … right'),
   push: three('push', STRIP / 2, 'PUSH: F front, closer … B back, away'),
   pull: three('pull', STRIP / 2 + 12, 'PICK: C ceiling … F floor'),
 };
-/** Gives the PUSH of a position from its depth y (the [far, near] of the place). yOfPush is the inverse (as pushOf / depthOf on the M470F). */
-export const pushOfY = (depth: number, [far, near]: [number, number]) => Math.max(-1, Math.min(1, 1 - (2 * (depth - far)) / (near - far)));
-export const yOfPush = (push: number, [far, near]: [number, number]) => far + ((1 - push) / 2) * (near - far);
+/** Gives the PUSH of a position from its depth y (the [far, near] of the place). depthOfPush is the inverse (as pushOf / depthOf on the M470F). */
+export const pushOfDepth = (depth: number, [far, near]: [number, number]) => Math.max(-1, Math.min(1, 1 - (2 * (depth - far)) / (near - far)));
+export const depthOfPush = (push: number, [far, near]: [number, number]) => far + ((1 - push) / 2) * (near - far);
 
 /** The centre of the panel. */
 const cx = STRIP / 2;
@@ -75,7 +75,7 @@ const positionPanel: Panel = {
     { kind: 'text', at: [cx + 9, 82.5], s: 'NEXT', size: 2.1 },
     { ...levelKnob(), at: [cx, 67] }, { kind: 'text', at: [cx, 52.5], s: 'LEVEL', size: 2.1 },
     { kind: 'html', key: 'panlaw', at: [cx - 12, 41], w: 9 }, { kind: 'html', key: 'pushlaw', at: [cx, 41], w: 9 }, { kind: 'html', key: 'picklaw', at: [cx + 12, 41], w: 9 },
-    PPP.pan, PPP.push, PPP.pull,
+    PAN_PUSH_PICK.pan, PAN_PUSH_PICK.push, PAN_PUSH_PICK.pull,
     { kind: 'text', at: [cx - 12, 31.5], s: 'PAN', size: 1.9 }, { kind: 'text', at: [cx, 31.5], s: 'PUSH', size: 1.9 }, { kind: 'text', at: [cx + 12, 31.5], s: 'PICK', size: 1.9 },
     { kind: 'led', label: 'the position has signal', at: [cx - 11, 24], colour: 'green', meter: 'sig' },
     { kind: 'push', key: 'on', label: 'the position ON (off: it stands but is not heard)', at: [cx, 24], d: 8, colour: 'white' },
@@ -123,7 +123,7 @@ const what = (placeProperties: PlaceProperties, position: number): string => {
 /** Gives the M456B POSITION module for position n. Why: view.ts draws it for the picked position. */
 export function positionHtml(client: PlaceClient, placeProperties: PlaceProperties, position: number, depth: [number, number] = [1, -1]): string {
   const positionState = client.position(position);
-  const state = { lv: positionState.level_db, on: positionState.on, prev: false, next: false, pan: positionState.x, push: pushOfY(positionState.y, depth), pull: -(positionState.z ?? 0) };
+  const state = { lv: positionState.level_db, on: positionState.on, prev: false, next: false, pan: positionState.x, push: pushOfDepth(positionState.y, depth), pull: -(positionState.z ?? 0) };
   const html = {
     name: `<span class="vn-name" data-vn-name="${position}" role="button" tabindex="0" title="Name position ${position}"></span>`,
     in: pick(client, position, positionState.flow, positionState.label),

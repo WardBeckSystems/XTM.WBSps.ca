@@ -19,7 +19,7 @@ import { openDotKeyboard, type DotKeyboard } from '../../views/xtm/lib/dot-keybo
 import { PlaceClient, PlaceNames, PlaceProperties, POSITIONS, FORMATS } from './client';
 import type { Property } from './props';
 import { demoOn, demoDecibels, demoOutputDecibels, installDemo } from './meter-column';
-import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob, PPP, pushOfY, yOfPush } from './faces';
+import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob, PAN_PUSH_PICK, pushOfDepth, depthOfPush } from './faces';
 import { PlaceSet, type Place } from './set';
 import { sayPlace, placementPicked } from './current';
 import { onState } from '../../state/statebase';
@@ -164,9 +164,9 @@ export class PlaceView {
     const position = this.set.picked;
     const state = this.client.position(position);
     // PAN / PUSH / PICK: the x, depth and height of the position (the three knobs of the M470F).
-    if (key === 'pan') return { knob: PPP.pan, now: state.x, send: (value) => { const [across, depth] = this.place.clamp(value, state.y); this.client.setPosition(position, { x: across, y: depth }); } };
-    if (key === 'push') return { knob: PPP.push, now: pushOfY(state.y, this.depth()), send: (value) => { const [across, depth] = this.place.clamp(state.x, yOfPush(value, this.depth())); this.client.setPosition(position, { x: across, y: depth }); } };
-    if (key === 'pull') return { knob: PPP.pull, now: -(state.z ?? 0), send: (value) => this.client.setPosition(position, { z: Math.max(-1, Math.min(1, -value)) }) };
+    if (key === 'pan') return { knob: PAN_PUSH_PICK.pan, now: state.x, send: (value) => { const [across, depth] = this.place.clamp(value, state.y); this.client.setPosition(position, { x: across, y: depth }); } };
+    if (key === 'push') return { knob: PAN_PUSH_PICK.push, now: pushOfDepth(state.y, this.depth()), send: (value) => { const [across, depth] = this.place.clamp(state.x, depthOfPush(value, this.depth())); this.client.setPosition(position, { x: across, y: depth }); } };
+    if (key === 'pull') return { knob: PAN_PUSH_PICK.pull, now: -(state.z ?? 0), send: (value) => this.client.setPosition(position, { z: Math.max(-1, Math.min(1, -value)) }) };
     if (key === 'lv') return { knob: levelKnob(), now: this.client.position(position).level_db, send: (value) => this.client.setPosition(position, { level_db: value }) };
     if (key === 'mlv' && moduleName === 'MASTER') return { knob: masterKnob(), now: this.client.state.master.master_db, send: (value) => this.client.setMix({ master_db: value }) };
     return null;

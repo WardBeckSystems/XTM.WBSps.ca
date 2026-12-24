@@ -17,13 +17,13 @@
  */
 
 /** A 2D context of a picture: of an OffscreenCanvas, or of a canvas where there is none. */
-export type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
+export type DrawingContext = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
 /**
  * Gives a w × h surface to draw a picture on, and its context.
  * Why: an OffscreenCanvas becomes an ImageBitmap (frozen), which the GPU keeps as one texture and only copies.
  */
-export function surface(width: number, height: number): [OffscreenCanvas | HTMLCanvasElement, Ctx | null] {
+export function surface(width: number, height: number): [OffscreenCanvas | HTMLCanvasElement, DrawingContext | null] {
   if (typeof OffscreenCanvas !== 'undefined') { const canvas = new OffscreenCanvas(width, height); return [canvas, canvas.getContext('2d')]; }
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
   return [canvas, canvas.getContext('2d')];
@@ -50,7 +50,7 @@ const pictures = new Map<string, CanvasImageSource>();
  * Why: the shape and its shadow are drawn one time; each frame copies them. The only shadowBlur of the sets is here,
  * on the picture's own canvas, never on a set's canvas.
  */
-export function glowPic(key: string, width: number, height: number, pad: number, glow: string, blur: number, paint: (context: Ctx) => void): CanvasImageSource {
+export function glowPicture(key: string, width: number, height: number, pad: number, glow: string, blur: number, paint: (context: DrawingContext) => void): CanvasImageSource {
   const hit = pictures.get(key);
   if (hit) { pictures.delete(key); pictures.set(key, hit); return hit; }
   const [canvas, context] = surface(Math.max(1, Math.ceil(width + 2 * pad)), Math.max(1, Math.ceil(height + 2 * pad)));
@@ -75,7 +75,7 @@ export function glowBox(context: CanvasRenderingContext2D, leftEdge: number, top
   context.fillStyle = fill; context.strokeStyle = stroke; context.lineWidth = lineWidth;
   if (roundedBlur < 1) { context.fillRect(leftEdge, topEdge, width, height); context.strokeRect(leftEdge, topEdge, width, height); return; }
   const roundedWidth = Math.round(width), roundedHeight = Math.round(height), pad = reach(roundedBlur) + Math.ceil(lineWidth);
-  const picture = glowPic(`box|${roundedWidth}|${roundedHeight}|${roundedBlur}|${glow}|${fill}|${stroke}|${lineWidth}`, roundedWidth, roundedHeight, pad, glow, roundedBlur, (pictureContext) => {
+  const picture = glowPicture(`box|${roundedWidth}|${roundedHeight}|${roundedBlur}|${glow}|${fill}|${stroke}|${lineWidth}`, roundedWidth, roundedHeight, pad, glow, roundedBlur, (pictureContext) => {
     pictureContext.fillStyle = fill; pictureContext.strokeStyle = stroke; pictureContext.lineWidth = lineWidth;
     pictureContext.fillRect(0, 0, roundedWidth, roundedHeight); pictureContext.strokeRect(0, 0, roundedWidth, roundedHeight);
   });
@@ -84,7 +84,7 @@ export function glowBox(context: CanvasRenderingContext2D, leftEdge: number, top
 }
 
 /** The context that measures text: of a canvas outside the page, made on first use. */
-let ruler: Ctx | null = null;
+let ruler: DrawingContext | null = null;
 /**
  * Measures `s` in `font` (centred, on `baseline`), on a canvas that is not in the page.
  *
@@ -103,11 +103,11 @@ export function measure(text: string, font: string, baseline: CanvasTextBaseline
 /** A label picture: the canvas, where its anchor (the x, y of fillText) is in it, and how far its letters reach from the anchor. */
 interface TextPicture { canvas: CanvasImageSource; anchorLeft: number; anchorTop: number; at: [number, number, number, number] }
 /** A text on a canvas and the box of its letters, in canvas pixels. */
-export interface TextBox { s: string; x0: number; y0: number; x1: number; y1: number }
+export interface TextBox { text: string; left: number; top: number; right: number; bottom: number }
 /** The list that takes the texts now, or null. */
 let log: TextBox[] | null = null;
 /**
- * Runs `draw` and gives the texts that it wrote with textPic.
+ * Runs `draw` and gives the texts that it wrote with textPicture.
  * Why: a set keeps its other names off them (set-labels.ts), and Placements.WBSps.ca/tools/check-set-labels.mjs reads them.
  */
 export function written(draw: () => void): TextBox[] {
@@ -116,7 +116,7 @@ export function written(draw: () => void): TextBox[] {
   try { draw(); } finally { log = was; }
   return mine;
 }
-/** A text that waits to be written: what textPic got, and the box of its letters. */
+/** A text that waits to be written: what textPicture got, and the box of its letters. */
 export interface HeldText extends TextBox { x: number; y: number; font: string; fill: string; baseline: CanvasTextBaseline; blur: number }
 /** The list that holds the texts back now, or null. */
 let hold: HeldText[] | null = null;
@@ -137,7 +137,7 @@ const texts = new Map<string, TextPicture>();
  * Why: the names over the speakers, the zones and the intercom gear are the same in each frame; a picture is copied by
  * the GPU, where fillText lays out the text again. The picture sits on a whole pixel, so the text stays sharp.
  */
-export function textPic(context: CanvasRenderingContext2D, text: string, horizontal: number, vertical: number, font: string, fill: string, baseline: CanvasTextBaseline, blur = 0): void {
+export function textPicture(context: CanvasRenderingContext2D, text: string, horizontal: number, vertical: number, font: string, fill: string, baseline: CanvasTextBaseline, blur = 0): void {
   if (!text) return;
   const key = `${font}|${fill}|${baseline}|${blur}|${text}`;
   let picture = texts.get(key);
@@ -159,7 +159,7 @@ export function textPic(context: CanvasRenderingContext2D, text: string, horizon
     if (texts.size > MOST_PICTURES) drop(texts, texts.keys().next().value!);
   }
   const roundedHorizontal = Math.round(horizontal), roundedVertical = Math.round(vertical);
-  const box = { s: text, x0: roundedHorizontal + picture.at[0], y0: roundedVertical + picture.at[1], x1: roundedHorizontal + picture.at[2], y1: roundedVertical + picture.at[3] };
+  const box = { text, left: roundedHorizontal + picture.at[0], top: roundedVertical + picture.at[1], right: roundedHorizontal + picture.at[2], bottom: roundedVertical + picture.at[3] };
   if (hold) { hold.push({ ...box, x: horizontal, y: vertical, font, fill, baseline, blur }); return; }
   log?.push(box);
   context.drawImage(picture.canvas, roundedHorizontal - picture.anchorLeft, roundedVertical - picture.anchorTop);

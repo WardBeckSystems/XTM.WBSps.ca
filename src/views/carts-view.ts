@@ -17,7 +17,7 @@ import { patchRack } from '../modules/rack-patch';
 import { carts, MODS } from '../../PL400.WBSps.ca/web/carts';
 import { pl400Html, paintPl400 } from '../../PL400.WBSps.ca/web/PL400';
 import { libraryHtml, paintLibrary, libraryClick } from '../../Cart-Library.WBSps.ca/web/LIBRARY';
-import { loops, folders, MODS as LOOP_MODS } from '../../Loop-Player.WBSps.ca/web/loops';
+import { loops, folders, MODULE_COUNT as LOOP_MODS } from '../../Loop-Player.WBSps.ca/web/loops';
 import { pl800Html, paintPl800 } from '../../Loop-Player.WBSps.ca/web/PL800';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './xtm/lib/dot-select';
 import { shownFrames } from '../modules/visible-loop';
@@ -92,11 +92,11 @@ export class CartsView {
       return pixels > 0;
     };
     this.element.querySelectorAll<HTMLCanvasElement>('canvas[data-pl-eye]').forEach((canvas) => {
-      const player = carts.s.modules[+canvas.dataset.plEye!];
+      const player = carts.state.modules[+canvas.dataset.plEye!];
       if (player && fit(canvas)) this.eyes!.stereo(canvas, player.flow);
     });
     this.element.querySelectorAll<HTMLCanvasElement>('canvas[data-pl8-eye]').forEach((canvas) => {
-      const player = loops.s.modules[+canvas.dataset.pl8Eye!];
+      const player = loops.state.modules[+canvas.dataset.pl8Eye!];
       if (player && fit(canvas)) this.eyes!.quad(canvas, player.flow);
     });
   }
@@ -111,8 +111,8 @@ export class CartsView {
       if (dotMenuOpenFrom(pick)) { closeDotMenu(); return; }
       if (!carts.online) return;
       const [moduleIndex, cartIndex] = pick.dataset.plPick!.split(':').map(Number) as [number, number];
-      const current = carts.s.modules[moduleIndex]!.carts[cartIndex]!.track;
-      const choices = [{ value: '', label: '— EMPTY —' }, ...carts.s.library.map((track) => ({ value: track.path, label: track.name.toUpperCase().slice(0, 24), title: track.path }))];
+      const current = carts.state.modules[moduleIndex]!.carts[cartIndex]!.track;
+      const choices = [{ value: '', label: '— EMPTY —' }, ...carts.state.library.map((track) => ({ value: track.path, label: track.name.toUpperCase().slice(0, 24), title: track.path }))];
       openDotMenu(pick, choices, current, (picked) => { if (picked !== current) void carts.send({ assign: [moduleIndex, cartIndex], track: picked }); }, pick, `PL400 #${moduleIndex + 1} cart ${cartIndex + 1}`);
       return;
     }
@@ -122,11 +122,11 @@ export class CartsView {
       if (dotMenuOpenFrom(pick8)) { closeDotMenu(); return; }
       if (!loops.online) return;
       const [moduleIndex, fileIndex] = pick8.dataset.pl8Pick!.split(':').map(Number) as [number, number];
-      const current = loops.s.modules[moduleIndex]!.files[fileIndex]!.track;
+      const current = loops.state.modules[moduleIndex]!.files[fileIndex]!.track;
       // the folders first: one pick fills the rows from this one (a stem set of 8 tracks or more); then each file (a
       // multichannel file lays its channels on the next lanes)
-      const folderChoices = folders(loops.s.library).map((folder) => ({ value: `dir:${folder.path}`, label: `▸ ${folder.path.toUpperCase().slice(-17)} ${folder.n}`, title: `${folder.path}: ${folder.n} files on the rows from row ${fileIndex + 1}` }));
-      const choices = [{ value: '', label: '— EMPTY —' }, ...folderChoices, ...loops.s.library.map((track) => ({ value: track.path, label: `${track.name.toUpperCase().slice(0, 20)} ${track.ch}CH`, title: track.path }))];
+      const folderChoices = folders(loops.state.library).map((folder) => ({ value: `dir:${folder.path}`, label: `▸ ${folder.path.toUpperCase().slice(-17)} ${folder.n}`, title: `${folder.path}: ${folder.n} files on the rows from row ${fileIndex + 1}` }));
+      const choices = [{ value: '', label: '— EMPTY —' }, ...folderChoices, ...loops.state.library.map((track) => ({ value: track.path, label: `${track.name.toUpperCase().slice(0, 20)} ${track.ch}CH`, title: track.path }))];
       openDotMenu(pick8, choices, current, (picked) => {
         if (picked.startsWith('dir:')) void loops.send({ assign_folder: [moduleIndex, fileIndex], folder: picked.slice(4) });
         else if (picked !== current) void loops.send({ assign: [moduleIndex, fileIndex], track: picked });

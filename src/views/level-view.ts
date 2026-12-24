@@ -25,8 +25,8 @@ import { tapeStore } from '../modules/masking-tape';
 import { setDotName } from './xtm/lib/dot-name';
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
 import { M466L } from '../../Compressor.WBSps.ca/web/M466parts';
-import { m406l } from '../../Leveler.WBSps.ca/web/M406L';
-import { m467e } from '../../Expander.WBSps.ca/web/M467E';
+import { makeLevelerFace } from '../../Leveler.WBSps.ca/web/M406L';
+import { makeExpanderFace } from '../../Expander.WBSps.ca/web/M467E';
 import { m466r } from '../../RMS-Limiter.WBSps.ca/web/M466R';
 
 /** The yellow labels of the LEVEL rack. Why: one store, the same in every window (the statebase). */
@@ -43,9 +43,9 @@ const FIVE = [1, 2, 3, 4, 5];
 export const LEVEL_FACES: InsertFace[] = [
   // M466L.11 … .20 (the COMPRESSOR rack's are M466L … M466L.3), starting in TRUE PEAK (InsertFace.init); no KEY
   // picker: TRUE PEAK hears its own programme
-  ...TEN.map((copy): InsertFace => ({ ...M466L, id: `M466L.${10 + copy}`, init: { tp: true }, keyed: false })),
-  ...TEN.map((copy) => m406l(at('M406L', copy), LABELS, copy === 1)),
-  ...FIVE.map((copy) => m467e(at('M467E', copy), LABELS, copy === 1)),
+  ...TEN.map((copy): InsertFace => ({ ...M466L, id: `M466L.${10 + copy}`, initial: { tp: true }, keyed: false })),
+  ...TEN.map((copy) => makeLevelerFace(at('M406L', copy), LABELS, copy === 1)),
+  ...FIVE.map((copy) => makeExpanderFace(at('M467E', copy), LABELS, copy === 1)),
   ...FIVE.map((copy) => m466r(at('M466R', copy), LABELS)),
 ];
 

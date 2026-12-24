@@ -34,7 +34,7 @@ import { faders } from '../../../Faders.WBSps.ca/web/faders';
 import type { GearStore } from './editor';
 import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
 import { floorNames, labelsNear, labelsOut, type Box, type Label } from './set-labels';
-import { glowBox, held, textPic, written, type TextBox } from './glow-pics';
+import { glowBox, held, textPicture, written, type TextBox } from './glow-pics';
 import { drawWallOnSet } from './wall-clock';
 
 /** A point in metres: [X across, Y up, Z ahead]. */
@@ -391,8 +391,8 @@ export class PlaceSet {
       if (floorHeight !== startVertical) { context.save(); context.setLineDash([3 * pixelRatio, 3 * pixelRatio]); context.lineWidth = pixelRatio; context.beginPath(); context.moveTo(footHorizontal, footVertical); context.lineTo(bx, by); context.stroke(); context.restore(); }
       // The column is a floating AMS-81 (meter-column.ts), as tall as its level, lit by what it plays.
       if (hgt > 0) {
-        const { vu, pk: peak } = vuOf(`${this.place.key}.${position.n}`, (demo || this.client.online) && has && position.on ? signature : -120);
-        drawColumn({ g: context, dpr: pixelRatio, bx, by, tx: topHorizontal, ty, rx: radiusHorizontal, ry: radiusVertical, vu, pk: peak, off: colours.off, cap: position.n === this.picked ? colours.pick : body, dim: !has, tint });
+        const { vu, peak } = vuOf(`${this.place.key}.${position.n}`, (demo || this.client.online) && has && position.on ? signature : -120);
+        drawColumn({ context: context, pixelRatio: pixelRatio, footHorizontal: bx, footVertical: by, topHorizontal: topHorizontal, topVertical: ty, radiusAcross: radiusHorizontal, ringDepth: radiusVertical, vu, peak: peak, off: colours.off, cap: position.n === this.picked ? colours.pick : body, dim: !has, tint });
         if (ink) inkOn(context, ink, topHorizontal, ty, radiusHorizontal, radiusVertical, pixelRatio);
       }
       drawProperty(draw, what, worldHorizontal, startVertical, worldDepth);
@@ -401,7 +401,7 @@ export class PlaceSet {
         font: font(ringRadius * metres * 0.85), fill: position.n === this.picked ? colours.pick : has ? colours.ink : colours.off, first: position.n === this.picked });
     }
     // All names, none over another: what the floor says stays, then the gear, the speakers, the columns, and the rest.
-    const boxes: Box[] = floorTexts.map((box) => [box.x0, box.y0, box.x1, box.y1]);
+    const boxes: Box[] = floorTexts.map((box) => [box.left, box.top, box.right, box.bottom]);
     if (wallBox) boxes.push(wallBox);
     // LABELS off (layers.ts): no names on the set, only the words of the floor
     const texts = !shows('lbl') ? [] : written(() => {
@@ -417,7 +417,7 @@ export class PlaceSet {
     if (this.drag?.moved) {
       const hit = this.hits.find((horizontal) => horizontal.number === this.drag!.number), dragged = this.client.position(this.drag.number);
       const say = this.drag.mode === 'lift' ? formatDecibels(dragged.level_db) : this.place.moving?.(dragged) ?? '';
-      if (hit && say) textPic(context, say, hit.bx, hit.by + hit.radiusVertical + 3 * pixelRatio, font(hit.radiusHorizontal * 0.8), colours.pick, 'top');
+      if (hit && say) textPicture(context, say, hit.bx, hit.by + hit.radiusVertical + 3 * pixelRatio, font(hit.radiusHorizontal * 0.8), colours.pick, 'top');
     }
     this.place.drawOver?.(draw, canvasWidth, canvasHeight);
   }

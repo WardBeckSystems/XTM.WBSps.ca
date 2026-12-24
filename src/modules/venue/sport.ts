@@ -17,7 +17,7 @@
 
 import type { Place, V3, Draw } from './set';
 import type { Format } from './client';
-import { textPic } from './glow-pics';
+import { textPicture } from './glow-pics';
 
 /** The speed of sound, in m/s. */
 export const SOUND = 343;
@@ -33,17 +33,17 @@ export const AZ: Record<Format, [string, number, number][]> = {
  * venue (the Sport of the TAP: half across and half into it, in metres). `near`: the distance of the level reference
  * (0: never quieter).
  */
-export interface Size { A: number; B: number; ZC: number; real: [number, number]; near?: number }
+export interface Size { halfAcross: number; halfAhead: number; centreAhead: number; real: [number, number]; near?: number }
 
 /** Gives the point of the pan (x, y) on the floor of a sport. */
-export const at = (size: Size, across: number, depth: number): V3 => [across * size.A, 0, size.ZC + depth * size.B];
+export const at = (size: Size, across: number, depth: number): V3 => [across * size.halfAcross, 0, size.centreAhead + depth * size.halfAhead];
 /** Gives an oval of k times the size of the floor, at height y. */
 export const oval = (size: Size, scale: number, height: number, count = 90): V3[] => Array.from({ length: count }, (_, index) => {
   const angle = (index / count) * Math.PI * 2;
-  return [Math.sin(angle) * size.A * scale, height, size.ZC + Math.cos(angle) * size.B * scale];
+  return [Math.sin(angle) * size.halfAcross * scale, height, size.centreAhead + Math.cos(angle) * size.halfAhead * scale];
 });
 /** Gives a rectangle on the floor (or at height y), centred at (X, Z), w across, d into the screen. */
-export const rect = (across: number, ahead: number, width: number, aheadLength: number, height = 0): V3[] =>
+export const rectangle = (across: number, ahead: number, width: number, aheadLength: number, height = 0): V3[] =>
   [[across - width / 2, height, ahead - aheadLength / 2], [across + width / 2, height, ahead - aheadLength / 2], [across + width / 2, height, ahead + aheadLength / 2], [across - width / 2, height, ahead + aheadLength / 2]];
 
 /** Draws a line through points on the floor. Why: the sports draw their marks with it. */
@@ -69,7 +69,7 @@ export function listener(draw: Draw, across: number, ahead: number, frontAhead: 
   context.beginPath(); context.moveTo(noseHorizontal, noseVertical); context.lineTo(headHorizontal - headRadius * 0.5, headVertical - headRadius * 0.1); context.lineTo(headHorizontal + headRadius * 0.5, headVertical - headRadius * 0.1); context.closePath(); context.fill();
   const [frontHorizontal, frontVertical] = project([0, 0.4, frontAhead]);
   // A picture (#106): while the camera moves the floor is drawn on the set's canvas, where a text restyles the page.
-  textPic(context, 'FRONT', frontHorizontal, frontVertical, font(0.7 * pixelsPerMetre(frontAhead)), colours.ink, 'bottom');
+  textPicture(context, 'FRONT', frontHorizontal, frontVertical, font(0.7 * pixelsPerMetre(frontAhead)), colours.ink, 'bottom');
 }
 
 /** Draws tiers of seats around the floor, from k0 to k1 of its size, going up (the top tier first, so the far side is behind). */
@@ -87,9 +87,9 @@ export function sport(size: Size, place: Pick<Place, 'key' | 'name' | 'cameraHei
   return {
     format0: '5.1',
     clamp: (across, depth) => { const reach = Math.hypot(across, depth); return reach > 1 ? [across / reach, depth / reach] : [across, depth]; },
-    toWorld: (across, depth) => [across * size.A, size.ZC + depth * size.B],
-    fromWorld: (across, ahead) => [across / size.A, (ahead - size.ZC) / size.B],
-    speakers: (format) => AZ[format].map(([speakerName, azimuth, channel]) => { const angle = (azimuth * Math.PI) / 180; return [speakerName, Math.sin(angle) * size.A * speakerScale, speakerHeight, size.ZC + Math.cos(angle) * size.B * speakerScale, channel]; }),
+    toWorld: (across, depth) => [across * size.halfAcross, size.centreAhead + depth * size.halfAhead],
+    fromWorld: (across, ahead) => [across / size.halfAcross, (ahead - size.centreAhead) / size.halfAhead],
+    speakers: (format) => AZ[format].map(([speakerName, azimuth, channel]) => { const angle = (azimuth * Math.PI) / 180; return [speakerName, Math.sin(angle) * size.halfAcross * speakerScale, speakerHeight, size.centreAhead + Math.cos(angle) * size.halfAhead * speakerScale, channel]; }),
     moving: (position) => (size.near ? `${Math.round(lateMilliseconds(size, position.x, position.y))} ms −${downDecibels(size, position.x, position.y).toFixed(0)} dB` : `${Math.round(lateMilliseconds(size, position.x, position.y))} ms`),
     ...place,
   };
@@ -99,7 +99,7 @@ export function sport(size: Size, place: Pick<Place, 'key' | 'name' | 'cameraHei
 export function boxStands(draw: Draw, size: Size, fromScale: number, toScale: number, tiers: number, rise: number): void {
   for (let index = tiers; index >= 1; index--) {
     const scale = fromScale + ((toScale - fromScale) * index) / tiers;
-    draw.polygon(rect(0, size.ZC, 2 * size.A * scale, 2 * size.B * scale, rise * index), index % 2 ? draw.colours.seat : draw.colours.edge);
+    draw.polygon(rectangle(0, size.centreAhead, 2 * size.halfAcross * scale, 2 * size.halfAhead * scale, rise * index), index % 2 ? draw.colours.seat : draw.colours.edge);
   }
 }
 

@@ -10,7 +10,7 @@
  * Why a separate file: it is a layout of text on a canvas, not part of the camera or the hand of the set.
  * Used by: set.ts.
  */
-import { measure, textPic, type HeldText } from './glow-pics';
+import { measure, textPicture, type HeldText } from './glow-pics';
 import { shows } from './layers';
 
 /** The name of a column to write: its usual location (centred, its foot at y) and the top of the column that it names. */
@@ -81,13 +81,13 @@ function nearest(horizontal: number, vertical: number, width: number, height: nu
 export function floorNames(context: CanvasRenderingContext2D, texts: HeldText[], canvasWidth: number, canvasHeight: number): void {
   const taken: Box[] = [];
   for (const heldText of texts) {
-    if (heldText.x1 <= 0 || heldText.y1 <= 0 || heldText.x0 >= canvasWidth || heldText.y0 >= canvasHeight) continue;
-    const width = heldText.x1 - heldText.x0, height = heldText.y1 - heldText.y0, leftEdge = Math.max(0, Math.min(canvasWidth - width, heldText.x0)), topEdge = Math.max(0, Math.min(canvasHeight - height, heldText.y0));
+    if (heldText.right <= 0 || heldText.bottom <= 0 || heldText.left >= canvasWidth || heldText.top >= canvasHeight) continue;
+    const width = heldText.right - heldText.left, height = heldText.bottom - heldText.top, leftEdge = Math.max(0, Math.min(canvasWidth - width, heldText.left)), topEdge = Math.max(0, Math.min(canvasHeight - height, heldText.top));
     const free = (box: Box) => box[0] >= 0 && box[1] >= 0 && box[2] <= canvasWidth && box[3] <= canvasHeight && !taken.some((other) => over(box, other));
     let box: Box = [leftEdge, topEdge, leftEdge + width, topEdge + height];
     if (!free(box)) box = nearest(leftEdge + width / 2, topEdge + height / 2, width + 2, height + 2, free, Math.max(canvasWidth, canvasHeight)) ?? box;
     taken.push(box);
-    textPic(context, heldText.s, heldText.x + (box[0] + box[2]) / 2 - (heldText.x0 + heldText.x1) / 2, heldText.y + (box[1] + box[3]) / 2 - (heldText.y0 + heldText.y1) / 2, heldText.font, heldText.fill, heldText.baseline, heldText.blur);
+    textPicture(context, heldText.text, heldText.x + (box[0] + box[2]) / 2 - (heldText.left + heldText.right) / 2, heldText.y + (box[1] + box[3]) / 2 - (heldText.top + heldText.bottom) / 2, heldText.font, heldText.fill, heldText.baseline, heldText.blur);
   }
 }
 
@@ -132,7 +132,7 @@ export function labelsNear(context: CanvasRenderingContext2D, list: string, allL
   was.at.forEach(({ box: box, text: text, moved }, index) => {
     const label = labels[index]!;
     if (moved) arrow(context, box, label, pixelRatio);
-    textPic(context, text, (box[0] + box[2]) / 2, box[3], label.font, label.fill, 'bottom');
+    textPicture(context, text, (box[0] + box[2]) / 2, box[3], label.font, label.fill, 'bottom');
     boxes.push(box);
   });
 }
@@ -179,6 +179,6 @@ export function labelsOut(context: CanvasRenderingContext2D, allLabels: Label[],
     }
     boxes.push(at(horizontal, vertical));
     if (moved) arrow(context, at(horizontal, vertical), label, pixelRatio);
-    textPic(context, label.text, horizontal, vertical, label.font, label.fill, 'bottom');
+    textPicture(context, label.text, horizontal, vertical, label.font, label.fill, 'bottom');
   }
 }

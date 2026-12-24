@@ -9,7 +9,7 @@
  * comes up on the MICROCOM III screen (COMS.WBSps.ca/web/mc3.ts showVenue). Nothing is written. The venue of MASTER
  * CONTROL is the pick of the operator (the MASTER CONTROL screen of the module).
  *
- * Why a separate file: it joins the placement and the intercom. Used by: src/app.ts (initIntercomShows).
+ * Why a separate file: it joins the placement and the intercom. Used by: src/app.ts (initialiseIntercomShows).
  */
 
 import { onPlacement } from './current';
@@ -43,7 +43,7 @@ function check(): void {
 }
 
 /** Starts to follow the place on the map. Why: src/app.ts calls it one time at start. */
-export function initIntercomShows(): void {
+export function initialiseIntercomShows(): void {
   onPlacement(check);
   // A field picked from the drop-up: check after the rack keeps it.
   window.addEventListener('xtm-pick', () => setTimeout(check, 0));

@@ -237,7 +237,7 @@ const GROUPS: [string, Row[]][] = [
     { name: 'Robertson screw', demo: plate('<i class="wbs-screw cl-screw"></i>', 60),
       css: 'wbs-modules.css (--wbs-screw)', builder: 'module() wbs-module.ts', states: '—' },
     { name: 'Screw as a key', demo: plate('<button class="wbs-screw pl-screw cl-screw"></button>', 60),
-      css: 'PL400.WBSps.ca/web/pl400.css (.pl-screw); .ir-rx-screw, .lb-screw', builder: 'pl400Html() PL400.ts; rxScrew() insert-rack.ts', states: 'hover · open (orange / green ring) · error' },
+      css: 'PL400.WBSps.ca/web/pl400.css (.pl-screw); .ir-rx-screw, .lb-screw', builder: 'pl400Html() PL400.ts; receiverScrew() insert-rack.ts', states: 'hover · open (orange / green ring) · error' },
     { name: 'M405 slotted screw', demo: fit(renderWbsSlottedScrew(0, 0, 15) + `<g transform="translate(30 0)">${renderWbsSlottedScrew(0, 0, 75)}</g>`, 30),
       css: 'inline SVG', builder: 'renderWbsSlottedScrew() wbs-m405-filter.ts', states: 'slot angle' },
     { name: 'Jack socket', demo: fit(renderJackSocket(0, 0, 'MON'), 60),

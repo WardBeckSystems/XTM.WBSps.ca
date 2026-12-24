@@ -24,15 +24,15 @@ export type Cap = 'green' | 'yellow' | 'amber' | 'orange' | 'red' | 'black' | 'w
 /** The look of a knob. `cap`: the colour of the cap (default black). `ticks`: the number of ticks on the scale, as on the face of the plugin (default 11; 0 = none). */
 export interface KnobLook { cap?: Cap; ticks?: number }
 /** A knob over a number setting. `reverse`: the scale goes from high to low, clockwise (ATTENUATION on the M467, SLOPE on the M466). */
-export interface KnobCtl extends KnobLook { kind: 'knob'; key: string; label: string; min: number; max: number; log?: boolean; step?: number; unit?: string; reverse?: boolean; fmt?: (value: number) => string }
+export interface KnobControl extends KnobLook { kind: 'knob'; key: string; label: string; min: number; max: number; log?: boolean; step?: number; unit?: string; reverse?: boolean; fmt?: (value: number) => string }
 /** A switch with positions 0 … n-1, each with its legend (the cut selectors of the M464 / M404). It has one tick for each position. */
-export interface StepsCtl extends KnobLook { kind: 'steps'; key: string; label: string; legends: string[] }
+export interface StepsControl extends KnobLook { kind: 'steps'; key: string; label: string; legends: string[] }
 /** A latching key over a flag setting. */
-export interface KeyCtl { kind: 'key'; key: string; label: string; title?: string }
+export interface KeyControl { kind: 'key'; key: string; label: string; title?: string }
 /** Interlocked keys over one setting (HIGH / BOTH / LOW on the M404). */
-export interface ChoiceCtl { kind: 'choice'; key: string; label: string; choices: [string, string][] }
+export interface ChoiceControl { kind: 'choice'; key: string; label: string; choices: [string, string][] }
 /** One control of a group. */
-export type Ctl = KnobCtl | StepsCtl | KeyCtl | ChoiceCtl;
+export type Control = KnobControl | StepsControl | KeyControl | ChoiceControl;
 
 /** One insert module face, as data. Why: each rack folder describes its modules with it. */
 export interface InsertFace {
@@ -49,7 +49,7 @@ export interface InsertFace {
   /** The IN switch of the module (a flag in its settings). */
   inKey?: string;
   /** The groups of controls, each one below its engraved legend. */
-  groups: { title: string; ctls: Ctl[] }[];
+  groups: { title: string; controls: Control[] }[];
   /** The lamps that the meters light: [meter key, legend, colour]. */
   lamps?: [string, string, 'green' | 'amber' | 'red'][];
   /** The module starts a new rack (rack-ratio.ts data-rack-break="rack"). 'page': a tab of its own, where a tab holds more racks than one. */
@@ -65,7 +65,7 @@ export interface InsertFace {
    * rack's M466Ls start in TRUE PEAK, as the M466Ps they replace (2026-12-13), while an M466L elsewhere starts as it
    * always did.
    */
-  init?: Record<string, Setting>;
+  initial?: Record<string, Setting>;
   /** The module has a KEY input (the M467): a second receiver, the flow that opens it (default: itself). */
   keyed?: boolean;
   /**
@@ -102,11 +102,11 @@ export interface InsertFace {
   draw?: (moduleElement: HTMLElement, meters: Record<string, unknown> | null) => void;
   /**
    * The store of the masking tapes of the face (html parts drawn with maskingTape). A click on a tape opens its editor
-   * (user, 2026-12-10: tapes on the EQs of the console, of the sub-groups and of each M466M). `tapeMax`: the maximum
+   * (user, 2026-12-10: tapes on the EQs of the console, of the sub-groups and of each M466M). `tapeMaximum`: the maximum
    * number of letters.
    */
   tapes?: TapeStore;
-  tapeMax?: number;
+  tapeMaximum?: number;
   /**
    * Gives the markup of a module of a different kind after this one in the rack (the CHANNELS module of the CONSOLE EQUALISER,
    * after the eighth EQUALISER of each bank, Faders.WBSps.ca console-inserts.ts). The host of the rack handles its clicks.
@@ -120,7 +120,7 @@ export type At = [number, number];
  * A knob on a panel. `d`: the diameter of the skirt. `scale`: the engraved legends at their values. `values` makes it
  * a switch over a word setting (position i = values[i], HIGH / BOTH / LOW on the M404).
  */
-export interface PanelKnob extends KnobCtl {
+export interface PanelKnob extends KnobControl {
   at: At; d: number; scale: [number, string][]; values?: string[];
   /**
    * The travel: the degrees from 12 o'clock at the two ends of the scale (default −150 … +150). Example: the gain of the
@@ -154,7 +154,7 @@ export interface PanelKnob extends KnobCtl {
   /** The small knob on a winged ring, at the same `at`: only its cap, with the collar of the ring around it. */
   onRing?: boolean;
   /** The radius of the legends in millimetres (default: skirt + 3.5). The scale of an `onRing` knob is outside its ring. */
-  scaleR?: number;
+  scaleRadius?: number;
   /** The legends are one size smaller (the frequency sub-legends). */
   small?: boolean;
   /**

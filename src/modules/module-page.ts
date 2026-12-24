@@ -14,7 +14,7 @@
  *
  * Why a separate file: this is all that loads at launch. The panel (module-board.ts), its CSS (Cascading Style Sheets), the cards and the meters
  * load on the first hold.
- * Used by: src/app.ts (initModulePage).
+ * Used by: src/app.ts (initialiseModulePage).
  */
 import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
 import { showRackPage } from '../app/rack-ratio';
@@ -116,7 +116,7 @@ function fromAddress(): void {
  *
  * Why: src/app.ts calls it one time. Then each module has its board without code of its own.
  */
-export function initModulePage(): void {
+export function initialiseModulePage(): void {
   board.open = (moduleElement) => void panel().then((loaded) => loaded.toggleBoard(moduleElement));
   document.addEventListener('pointerdown', (pointerEvent) => {
     if (pointerEvent.button !== 0 || !(pointerEvent.target instanceof Element)) return;

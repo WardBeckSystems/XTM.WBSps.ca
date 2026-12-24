@@ -19,7 +19,7 @@ import { InsertRack, type InsertFace } from '../modules/insert-rack';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { m464v } from '../../Variable-Filter.WBSps.ca/web';
 import { m462p } from '../../Parametric-EQ.WBSps.ca/web';
-import { m404f, wireImport } from '../../FIR-Filter.WBSps.ca/web';
+import { makeFirFilterFace, wireImport } from '../../FIR-Filter.WBSps.ca/web';
 import { MCCURDY_FACES } from '../../Filters.WBSps.ca/web/McCurdy';
 
 /** Gives the id of copy `k` of model `m` (M464V, M464V.2 …). */
@@ -32,7 +32,7 @@ const RACK4: InsertFace[] = [
 ];
 
 /** Rack 5: the M404F FIR Filter (its id kept, so the Tap's saved settings stay with it). */
-const RACK5: InsertFace[] = [{ ...m404f('M404F'), rackBreak: true }];
+const RACK5: InsertFace[] = [{ ...makeFirFilterFace('M404F'), rackBreak: true }];
 
 /** All the faces of the FILTERS view, in rack order. */
 export const FILTERS_VIEW_FACES: InsertFace[] = [...FILTER_FACES, ...RACK4, ...RACK5, ...MCCURDY_FACES];

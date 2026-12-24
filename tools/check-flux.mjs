@@ -18,7 +18,7 @@ import { build } from 'rolldown';
 
 const out = join(mkdtempSync(join(tmpdir(), 'eyes-')), 'e.mjs');
 await build({ input: new URL('../Audio-Flux-Capacitor.WBSps.ca/web/flux-history.ts', import.meta.url).pathname, output: { file: out }, logLevel: 'silent' });
-const { FluxTrack, fluxAngle, fluxLanes, fitText, FLUX_TURN_S: FLUX_TURN_SECONDS, QUAD_TURN_S: QUAD_TURN_SECONDS } = await import(out);
+const { FluxTrack, fluxAngle, fluxLanes, fitText, FLUX_TURN_SECONDS, QUAD_TURN_SECONDS } = await import(out);
 const TOP = -Math.PI / 2, near = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} is not ${expected}`);
 
 test('clock: the hands are at the top at the top of the hour', () => {

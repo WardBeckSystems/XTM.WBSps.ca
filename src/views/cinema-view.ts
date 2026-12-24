@@ -12,7 +12,7 @@
  */
 
 import { CinemaView, cinema, plays, BANDS, type RackPart } from '../../Cinema-Processor.WBSps.ca/web';
-import { GROUPS, m419bHtml, fader } from '../../B-Chain-EQ.WBSps.ca/web/M419B';
+import { GROUPS, cinemaChainModuleHtml, fader } from '../../B-Chain-EQ.WBSps.ca/web/M419B';
 import { knobDragT, wheelT } from '../modules/knob-drag';
 import { toT, fromT } from '../modules/insert-rack';
 import { knobXf } from '../modules/insert-panel';
@@ -20,7 +20,7 @@ import { knobXf } from '../modules/insert-panel';
 /** The output each M419B shows (one of its group's), kept while the page is open. Why: the keys pick it. */
 const pickedChannel: Record<string, string> = Object.fromEntries(GROUPS.map((group) => [group.id, group.channels[0]!]));
 /** The 31 gains of output `ch`. */
-const gains = (channel: string): number[] => cinema.m.eq[channel] ?? Array(BANDS).fill(0);
+const gains = (channel: string): number[] => cinema.state.eq[channel] ?? Array(BANDS).fill(0);
 /** When each fader last sent. Why: about 15 a second while dragged. */
 const last = new Map<string, number>();
 
@@ -38,7 +38,7 @@ function turn(knob: HTMLElement, place: number, done: boolean): void {
   knob.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', knobXf(toT(bandFader, value), bandFader)));
   knob.title = `${at.channel} ${bandFader.label} ${value.toFixed(1)} dB`;
   knob.setAttribute('aria-valuenow', String(value));
-  (cinema.m.eq[at.channel] ??= Array(BANDS).fill(0))[at.band] = value;
+  (cinema.state.eq[at.channel] ??= Array(BANDS).fill(0))[at.band] = value;
   const id = `${at.channel}.${at.band}`, now = performance.now();
   if (!done && now - (last.get(id) ?? 0) < 66) return;
   last.set(id, now);
@@ -50,7 +50,7 @@ const faderAt = (pointerEvent: Event) => (pointerEvent.target as HTMLElement).cl
 
 /** The three M419Bs as a part of the CINEMA view. */
 const bchain: RackPart = {
-  html: () => GROUPS.map((group, groupIndex) => m419bHtml(group, { sel: pickedChannel[group.id]!, gains: gains(pickedChannel[group.id]!), played: (channelCount) => plays(cinema.m.format, channelCount), online: cinema.online }, groupIndex === 0)).join(''),
+  html: () => GROUPS.map((group, groupIndex) => cinemaChainModuleHtml(group, { selected: pickedChannel[group.id]!, gains: gains(pickedChannel[group.id]!), played: (channelCount) => plays(cinema.state.format, channelCount), online: cinema.online }, groupIndex === 0)).join(''),
   click(clickEvent) {
     const target = clickEvent.target as HTMLElement;
     const selectorKey = target.closest<HTMLElement>('[data-bce-sel]');
@@ -58,7 +58,7 @@ const bchain: RackPart = {
     const flat = target.closest<HTMLElement>('.ir-push[data-ir-key="flat"][data-ir-mod^="M419B."]');
     if (flat) {
       const channel = pickedChannel[flat.dataset.irMod!.slice(6)]!;
-      cinema.m.eq[channel] = Array(BANDS).fill(0);
+      cinema.state.eq[channel] = Array(BANDS).fill(0);
       cinema.set({ flat: channel });
       return true;
     }

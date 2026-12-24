@@ -13,8 +13,8 @@
  * Used by: the venue kit (set.ts, view.ts, faces.ts) and the STAGE (PLACE.STAGE.WBSps.ca/web).
  */
 
-import { segColor } from '../../../POD22.WBSps.ca/web/pod22/colors';
-import { glowPic, reach, surface, frozen, drop, type Ctx } from './glow-pics';
+import { segmentColor } from '../../../POD22.WBSps.ca/web/pod22/colors';
+import { glowPicture, reach, surface, frozen, drop, type DrawingContext } from './glow-pics';
 
 /** The sixteen segments of the AMS-81, bottom first: [label, lit from (VU decibels, 0 VU = −18 dBFS), POD-22 segment p (its colour)]. */
 const SEGMENTS: [string, number, number][] = [
@@ -34,22 +34,22 @@ interface Ballistic { level: number; time: number; peak: number; peakTime: numbe
 const ballistics = new Map<string, Ballistic>();
 
 /** Gives the level of a meter in VU decibels: it rises and falls as a VU (300 milliseconds), and the peak stays 1.5 s. Why: each column and speaker uses it each frame. */
-export function vuOf(key: string, dbfs: number): { vu: number; pk: number } {
+export function vuOf(key: string, dbfs: number): { vu: number; peak: number } {
   const now = performance.now(), want = Math.max(-60, dbfs + VU_REFERENCE_DECIBELS);
   const state = ballistics.get(key) ?? { level: -60, time: now, peak: -60, peakTime: now };
   state.level += (want - state.level) * (1 - Math.exp(-(now - state.time) / 300)); state.time = now;
   if (want >= state.peak || now - state.peakTime > 1500) { state.peak = want; state.peakTime = now; }
   ballistics.set(key, state);
-  return { vu: state.level, pk: state.peak };
+  return { vu: state.level, peak: state.peak };
 }
 
 /** Where and how to draw one column. */
 export interface ColumnAt {
-  g: CanvasRenderingContext2D; dpr: number;
+  context: CanvasRenderingContext2D; pixelRatio: number;
   /** Its foot and its top on the screen, its radius across and the depth of the rings. */
-  bx: number; by: number; tx: number; ty: number; rx: number; ry: number;
+  footHorizontal: number; footVertical: number; topHorizontal: number; topVertical: number; radiusAcross: number; ringDepth: number;
   /** The VU decibels now and the held peak (vuOf). −60: nothing. */
-  vu: number; pk: number;
+  vu: number; peak: number;
   /** The rim of an unlit ring (the off colour of the theme), and the colour of the top (picked, live, legend). */
   off: string; cap: string;
   /** The colour of its channel in the console (the tape of the fader strip, #rrggbb). The unlit rings are in this colour, not grey. */
@@ -65,7 +65,7 @@ const rgba = (colour: string, alpha: number): string => {
 };
 
 /** Makes the path of one ring: from its foot (x0, y0) to its top (x1, y1), r across and e deep. */
-function ringPath(context: Ctx, footHorizontal: number, footVertical: number, topHorizontal: number, topVertical: number, radius: number, depth: number): void {
+function ringPath(context: DrawingContext, footHorizontal: number, footVertical: number, topHorizontal: number, topVertical: number, radius: number, depth: number): void {
   context.beginPath(); context.moveTo(footHorizontal - radius, footVertical); context.lineTo(topHorizontal - radius, topVertical); context.ellipse(topHorizontal, topVertical, radius, depth, 0, Math.PI, 0, true); context.lineTo(footHorizontal + radius, footVertical); context.ellipse(footHorizontal, footVertical, radius, depth, 0, 0, Math.PI); context.closePath();
 }
 
@@ -74,7 +74,7 @@ function ringPath(context: Ctx, footHorizontal: number, footVertical: number, to
  * Why: drawColumn makes the column's picture from them.
  */
 function ringPictures(column: ColumnAt, mask: number): { picture: CanvasImageSource; horizontal: number; vertical: number; width: number; height: number }[] {
-  const { dpr: pixelRatio, bx: footHorizontal, by: footVertical, tx: topHorizontal, ty: topVertical, rx: radiusAcross, ry: ringDepth } = column, count = SEGMENTS.length;
+  const { pixelRatio: pixelRatio, footHorizontal: footHorizontal, footVertical: footVertical, topHorizontal: topHorizontal, topVertical: topVertical, radiusAcross: radiusAcross, ringDepth: ringDepth } = column, count = SEGMENTS.length;
   const slot = 1 / count, fill = 0.62;
   const out: { picture: CanvasImageSource; horizontal: number; vertical: number; width: number; height: number }[] = [];
   for (let index = 0; index < count; index++) {
@@ -92,12 +92,12 @@ function ringPictures(column: ColumnAt, mask: number): { picture: CanvasImageSou
     const roundedRadius = Math.max(0.5, toHalfPixel(radius)), roundedDepth = Math.max(0.5, toHalfPixel(depth)), riseHorizontal = toHalfPixel(ringTopHorizontal - ringFootHorizontal), riseVertical = toHalfPixel(ringTopVertical - ringFootVertical);
     const minimumHorizontal = Math.floor(Math.min(0, riseHorizontal) - roundedRadius + fractionHorizontal), minimumVertical = Math.floor(Math.min(0, riseVertical) - roundedDepth + fractionVertical);
     const pictureWidth = Math.ceil(Math.max(0, riseHorizontal) + roundedRadius + fractionHorizontal) - minimumHorizontal + 1, pictureHeight = Math.ceil(Math.max(0, riseVertical) + roundedDepth + fractionVertical) - minimumVertical + 1;
-    const originHorizontal = fractionHorizontal - minimumHorizontal, originVertical = fractionVertical - minimumVertical, shape = (pictureContext: Ctx) => ringPath(pictureContext, originHorizontal, originVertical, originHorizontal + riseHorizontal, originVertical + riseVertical, roundedRadius, roundedDepth);
+    const originHorizontal = fractionHorizontal - minimumHorizontal, originVertical = fractionVertical - minimumVertical, shape = (pictureContext: DrawingContext) => ringPath(pictureContext, originHorizontal, originVertical, originHorizontal + riseHorizontal, originVertical + riseVertical, roundedRadius, roundedDepth);
     let picture: CanvasImageSource, pad: number;
     if (lit) {
-      const colour = segColor(segment, 40), blurPixels = Math.round(14 * pixelRatio);
+      const colour = segmentColor(segment, 40), blurPixels = Math.round(14 * pixelRatio);
       pad = reach(blurPixels);
-      picture = glowPic(`ring|${roundedRadius}|${roundedDepth}|${riseHorizontal}|${riseVertical}|${fractionHorizontal}|${fractionVertical}|${blurPixels}|${colour}`, pictureWidth, pictureHeight, pad, colour, blurPixels, (pictureContext) => {
+      picture = glowPicture(`ring|${roundedRadius}|${roundedDepth}|${riseHorizontal}|${riseVertical}|${fractionHorizontal}|${fractionVertical}|${blurPixels}|${colour}`, pictureWidth, pictureHeight, pad, colour, blurPixels, (pictureContext) => {
         shape(pictureContext); pictureContext.fillStyle = colour; pictureContext.fill();
         pictureContext.shadowBlur = 0; pictureContext.shadowColor = 'transparent';
         const side = pictureContext.createLinearGradient(originHorizontal - roundedRadius, 0, originHorizontal + roundedRadius, 0);
@@ -109,7 +109,7 @@ function ringPictures(column: ColumnAt, mask: number): { picture: CanvasImageSou
       const fillColour = column.tint ? rgba(column.tint, column.dim ? 0.14 : 0.3) : column.dim ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)';
       const rim = column.tint ?? column.off, alpha = column.dim ? 0.3 : column.tint ? 0.75 : 0.5, lineWidth = 0.8 * pixelRatio;
       pad = Math.ceil(lineWidth) + 1;
-      picture = glowPic(`ring0|${roundedRadius}|${roundedDepth}|${riseHorizontal}|${riseVertical}|${fractionHorizontal}|${fractionVertical}|${fillColour}|${rim}|${alpha}|${lineWidth}`, pictureWidth, pictureHeight, pad, 'transparent', 0, (pictureContext) => {
+      picture = glowPicture(`ring0|${roundedRadius}|${roundedDepth}|${riseHorizontal}|${riseVertical}|${fractionHorizontal}|${fractionVertical}|${fillColour}|${rim}|${alpha}|${lineWidth}`, pictureWidth, pictureHeight, pad, 'transparent', 0, (pictureContext) => {
         shape(pictureContext); pictureContext.fillStyle = fillColour; pictureContext.fill();
         pictureContext.strokeStyle = rim; pictureContext.globalAlpha = alpha; pictureContext.lineWidth = lineWidth; pictureContext.stroke();
       });
@@ -148,8 +148,8 @@ const MOST_COLUMNS = 600;
  * column is made again only when its lit rings, its place or its colours change.
  */
 export function drawColumn(column: ColumnAt): void {
-  const { g: context, dpr: pixelRatio, bx: footHorizontal, by: footVertical, tx: topHorizontal, ty: topVertical, rx: radiusAcross, ry: ringDepth } = column;
-  const lit = litMask(column.vu, column.pk);
+  const { context: context, pixelRatio: pixelRatio, footHorizontal: footHorizontal, footVertical: footVertical, topHorizontal: topHorizontal, topVertical: topVertical, radiusAcross: radiusAcross, ringDepth: ringDepth } = column;
+  const lit = litMask(column.vu, column.peak);
   const key = `${footHorizontal}|${footVertical}|${topHorizontal}|${topVertical}|${radiusAcross}|${ringDepth}|${pixelRatio}|${lit}|${column.off}|${column.tint ?? ''}|${column.dim ? 1 : 0}`;
   let picture = columns.get(key);
   if (picture) { columns.delete(key); columns.set(key, picture); }

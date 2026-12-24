@@ -10,10 +10,10 @@
  */
 
 import { InsertRack, type InsertFace } from '../modules/insert-rack';
-import { m418 } from '../../Crossover.WBSps.ca/web';
+import { makeCrossoverFace } from '../../Crossover.WBSps.ca/web';
 
 /** The CROSSOVER rack: M418, M418.2, M418.3. */
-export const CROSSOVER_FACES: InsertFace[] = [...[1, 2, 3].map((copy) => m418(copy === 1 ? 'M418' : `M418.${copy}`))];
+export const CROSSOVER_FACES: InsertFace[] = [...[1, 2, 3].map((copy) => makeCrossoverFace(copy === 1 ? 'M418' : `M418.${copy}`))];
 
 /** The CROSSOVER view. Why: src/app.ts builds each footer view through one class with `build()`. */
 export class CrossoverView {

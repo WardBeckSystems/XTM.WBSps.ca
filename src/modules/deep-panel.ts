@@ -20,7 +20,7 @@
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
 import { boardChanged, type Extra } from './board-parts';
-import type { Ctl, InsertFace, KnobCtl, PanelItem, Setting } from './insert-face';
+import type { Control, InsertFace, KnobControl, PanelItem, Setting } from './insert-face';
 import { DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 
@@ -31,12 +31,12 @@ const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>
 export const yearMark = (year: number): string => `${year}|${year - 1967}`;
 
 /** The knobs of the preamp IN (before the module). */
-const IN_CONTROLS: KnobCtl[] = [
+const IN_CONTROLS: KnobControl[] = [
   { kind: 'knob', key: 'pre_gain_db', label: 'GAIN', min: -20, max: 40, step: 0.5, unit: 'dB', cap: 'red', fmt: (value) => `${value > 0 ? '+' : ''}${value.toFixed(1)}` },
   { kind: 'knob', key: 'pre_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (value) => `${Math.round(value)}%` },
 ];
 /** The knobs of the preamp OUT (after the module). */
-const OUT_CONTROLS: KnobCtl[] = [
+const OUT_CONTROLS: KnobControl[] = [
   { kind: 'knob', key: 'out_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (value) => `${Math.round(value)}%` },
   { kind: 'knob', key: 'out_db', label: 'OUTPUT', min: -20, max: 20, step: 0.5, unit: 'dB', cap: 'white', fmt: (value) => `${value > 0 ? '+' : ''}${value.toFixed(1)}` },
 ];
@@ -51,16 +51,16 @@ const curveOf = (model: string): 'response' | 'transfer' | null => {
   return (category === 'FILTERS' && model !== 'M466S') || model === 'M418' || model === 'M401F' ? 'response' : null; // not the noise reduction; the crossover, the notches of the feedback suppressor
 };
 /** All knobs of the preamp. Why: the SETTINGS list leaves them out, and insert-rack.ts reads them. */
-export const PREAMPLIFIER_CONTROLS: KnobCtl[] = [...IN_CONTROLS, ...OUT_CONTROLS];
+export const PREAMPLIFIER_CONTROLS: KnobControl[] = [...IN_CONTROLS, ...OUT_CONTROLS];
 
 /** Gives each control of a face, by its key (the knobs and keys of the panel, or its groups). Why: a SETTINGS row shows the range and label of its control. */
-function controls(face: InsertFace): Map<string, { label: string; control?: Ctl; values?: string[] }> {
-  const byKey = new Map<string, { label: string; control?: Ctl; values?: string[] }>();
+function controls(face: InsertFace): Map<string, { label: string; control?: Control; values?: string[] }> {
+  const byKey = new Map<string, { label: string; control?: Control; values?: string[] }>();
   for (const item of face.panel?.items ?? [] as PanelItem[]) {
     if (item.kind === 'knob' && !byKey.has(item.key)) byKey.set(item.key, { label: item.label, control: item, values: item.values });
     if (item.kind === 'push' && !byKey.has(item.key)) byKey.set(item.key, { label: item.value === undefined ? item.label : item.label.replace(/\s*\S+$/, '') });
   }
-  for (const group of face.groups) for (const control of group.ctls) if (!byKey.has(control.key)) byKey.set(control.key, { label: control.label, control: control });
+  for (const group of face.groups) for (const control of group.controls) if (!byKey.has(control.key)) byKey.set(control.key, { label: control.label, control: control });
   return byKey;
 }
 
@@ -101,7 +101,7 @@ export const screen = (text: string, field: string, editable: boolean) => {
 };
 
 /** Gives one setting as a table row: its name, its exact value (the user can type it) and its range. */
-function row(id: string, key: string, setting: Setting | undefined, known: { label: string; control?: Ctl; values?: string[] } | undefined, live: boolean): string {
+function row(id: string, key: string, setting: Setting | undefined, known: { label: string; control?: Control; values?: string[] } | undefined, live: boolean): string {
   const name = escapeHtml(nameOf(key));
   const dis = live ? '' : ' disabled';
   const data = `data-deep-mod="${id}" data-deep-key="${key}"`;
@@ -130,7 +130,7 @@ function row(id: string, key: string, setting: Setting | undefined, known: { lab
  *
  * Why: insert-rack.ts calls it when the user holds the model number of a module.
  */
-export function insertExtra(face: InsertFace, knob: (knobControl: KnobCtl, value: number) => string, receiverHtml: () => string, wire: (root: HTMLElement) => void, closed: () => void): Extra {
+export function insertExtra(face: InsertFace, knob: (knobControl: KnobControl, value: number) => string, receiverHtml: () => string, wire: (root: HTMLElement) => void, closed: () => void): Extra {
   const id = face.id, model = modelOf(id);
   const off = racks.onChange(boardChanged);
   return {
@@ -138,7 +138,7 @@ export function insertExtra(face: InsertFace, knob: (knobControl: KnobCtl, value
     parts() {
       const settings = racks.settingsOf(id), live = !!racks.live(id), controlsByKey = controls(face), what = curveOf(model), isTransfer = what === 'transfer';
       const moduleInformation = inserts.modules.find((candidate) => candidate.id === model);
-      const knobs = (knobControls: KnobCtl[]) => `<div class="ir-knobs ir-deep-pre${live ? '' : ' ir-idle'}">${knobControls.map((knobControl) => knob(knobControl, typeof settings[knobControl.key] === 'number' ? (settings[knobControl.key] as number) : 0)).join('')}</div>`;
+      const knobs = (knobControls: KnobControl[]) => `<div class="ir-knobs ir-deep-pre${live ? '' : ' ir-idle'}">${knobControls.map((knobControl) => knob(knobControl, typeof settings[knobControl.key] === 'number' ? (settings[knobControl.key] as number) : 0)).join('')}</div>`;
       const keys = Object.keys(settings).filter((key) => !PREAMPLIFIER_CONTROLS.some((control) => control.key === key) && !Array.isArray(settings[key])); // (a list for each channel: the face sets it)
       return {
         in: `${knobs(IN_CONTROLS)}<div class="ir-deep-rx">${receiverHtml()}</div>`,

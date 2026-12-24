@@ -156,7 +156,7 @@ past 1.5 MB, or the page asks another origin. The Tap's self-test checks the emb
    SPEED, ACROSS / UP / DEPTH) are put away and the screen fills the face; the screw under the module's name is a
    button (`.viz-cfg-screw`, Visualizers.WBSps.ca/web/index.ts) that brings them out and puts them away, lit while
    they are out (user, 2026-12-06: "all this shows up when you press the bottom screw"). The buckets hide their
-   RECEIVER the same way (`rxScrew`).
+   RECEIVER the same way (`receiverScrew`).
 14. **Every lamp and key is an IS-07 tally** (NMOS-IS-07.WBSps.ca/web/tally.ts; user, 2026-12-09: "all channel on
    lights … and selection switches to become IS-07 tally events"). So the reporter sees them: a lamp carries a
    `data-…-lamp` attribute or a `…lamp` / `…led` class and lights with `lit` (`lit-green`, `on`, `active`, `live`); a

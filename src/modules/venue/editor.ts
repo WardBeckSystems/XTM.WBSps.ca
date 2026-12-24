@@ -17,7 +17,7 @@
  * coms-gear.ts.
  */
 
-import { loadMics, micCatalogue, chosenOf, setMic, patName, type Chosen } from '../../../Faders.WBSps.ca/web/mic-panel';
+import { loadMicrophones, microphoneCatalogue, chosenOf, setMicrophone, patternName, type Chosen } from '../../../Faders.WBSps.ca/web/mic-panel';
 import { PROPERTIES, type Property } from './props';
 import { escapeHtml } from './faces';
 
@@ -67,7 +67,7 @@ export function openEditor(target: EditTarget): void {
   const selectHtml = (key: string, label: string, options: [string, string][], current: string) =>
     `<label><span>${label}</span><select data-ed="${key}">${options.map(([value, text]) => `<option value="${escapeHtml(value)}"${value === current ? ' selected' : ''}>${escapeHtml(text)}</option>`).join('')}</select></label>`;
   const draw = () => {
-    const cat = micCatalogue();
+    const cat = microphoneCatalogue();
     const heads = cat.filter((model) => model.body === 'headset');
     const pool = target.headset && heads.length ? [...heads, ...cat.filter((model) => model.body !== 'headset')] : cat;
     const makers = [...new Set(pool.map((model) => model.maker))];
@@ -76,7 +76,7 @@ export function openEditor(target: EditTarget): void {
     const microphoneRows = !hasMicrophone ? '' : !cat.length ? '<p class="vn-edit-wait">Loading the microphones…</p>'
       : selectHtml('maker', 'MAKER', [['', target.headset ? 'HEADSET (none chosen)' : 'NONE'], ...makers.map((maker): [string, string] => [maker, maker])], microphone?.maker ?? '')
         + (microphone?.maker ? selectHtml('model', 'MODEL', models.map((candidate): [string, string] => [candidate.model, `${candidate.model} · ${candidate.body === 'headset' ? 'HEADSET' : candidate.type.toUpperCase()}`]), microphone.model) : '')
-        + (chosenModel && chosenModel.patterns.length ? selectHtml('pattern', 'PATTERN', chosenModel.patterns.map((pattern): [string, string] => [pattern, patName(pattern)]), microphone?.pattern ?? (chosenModel.patterns.includes('cardioid') ? 'cardioid' : chosenModel.patterns[0]!)) : '');
+        + (chosenModel && chosenModel.patterns.length ? selectHtml('pattern', 'PATTERN', chosenModel.patterns.map((pattern): [string, string] => [pattern, patternName(pattern)]), microphone?.pattern ?? (chosenModel.patterns.includes('cardioid') ? 'cardioid' : chosenModel.patterns[0]!)) : '');
     backdrop.innerHTML = `<form class="vn-edit" role="dialog" aria-modal="true" aria-labelledby="vnEditTitle">
       <div class="vn-edit-kicker">CHANNEL EDITOR</div>
       <h3 id="vnEditTitle">${escapeHtml(target.title)}</h3>
@@ -92,7 +92,7 @@ export function openEditor(target: EditTarget): void {
     if (!select || select.dataset.ed === 'what') return;
     const name = keepName(), what = backdrop.querySelector<HTMLSelectElement>('[data-ed="what"]')?.value;
     if (select.dataset.ed === 'maker') {
-      const first = micCatalogue().filter((model) => model.maker === select.value).sort((left, right) => Number(right.body === 'headset') - Number(left.body === 'headset'))[0];
+      const first = microphoneCatalogue().filter((model) => model.maker === select.value).sort((left, right) => Number(right.body === 'headset') - Number(left.body === 'headset'))[0];
       microphone = select.value ? { maker: select.value, model: first?.model ?? '' } : null;
     } else if (select.dataset.ed === 'model' && microphone) microphone = { maker: microphone.maker, model: select.value };
     else if (select.dataset.ed === 'pattern' && microphone) microphone = { ...microphone, pattern: select.value };
@@ -115,10 +115,10 @@ export function openEditor(target: EditTarget): void {
   document.body.appendChild(backdrop);
   open = backdrop;
   backdrop.querySelector<HTMLInputElement>('[data-ed="name"]')?.select();
-  if (hasMicrophone) loadMics(() => { if (open === backdrop) { const keptName = keepName(); draw(); backdrop.querySelector<HTMLInputElement>('[data-ed="name"]')!.value = keptName; } });
+  if (hasMicrophone) loadMicrophones(() => { if (open === backdrop) { const keptName = keepName(); draw(); backdrop.querySelector<HTMLInputElement>('[data-ed="name"]')!.value = keptName; } });
 }
 
 /** Gives the microphone of the fader channel of a position. Why: the editor of a position shows the same microphone as the faders. */
 export const chosenMicrophone = chosenOf;
 /** Sets the microphone of the fader channel of a position. */
-export const saveMicrophone = setMic;
+export const saveMicrophone = setMicrophone;

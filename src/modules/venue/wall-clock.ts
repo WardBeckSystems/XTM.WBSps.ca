@@ -58,7 +58,7 @@ function paint(root: Element): void {
   const timeOfDayElement = wall.querySelector('.vn-ck-tod');
   if (timeOfDayElement && timeOfDayElement.textContent !== timeOfDay) timeOfDayElement.textContent = timeOfDay;
   wall.querySelectorAll<HTMLElement>('[data-udt]').forEach((element) => {
-    const index = +element.dataset.udt!, channel = timer.s.chans[index];
+    const index = +element.dataset.udt!, channel = timer.reply.chans[index];
     const text = timer.online && channel ? timer.display(index) : '--:--:--';
     if (element.textContent !== text) element.textContent = text;
     element.classList.toggle('vn-udt-run', !!(timer.online && channel?.running));
@@ -128,7 +128,7 @@ export function drawWallOnSet(context: CanvasRenderingContext2D, themed: Element
   const twoDigits = (value: number) => String(value).padStart(2, '0');
   const rows: [string, string, boolean, boolean][] = [['', `${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}:${twoDigits(now.getSeconds())}`, true, false]];
   for (const index of [0, 1]) {
-    const channel = timer.s.chans[index], online = timer.online && !!channel;
+    const channel = timer.reply.chans[index], online = timer.online && !!channel;
     rows.push([index ? 'UDT-B' : 'UDT-A', online ? timer.display(index) : '--:--:--', online && !!channel?.running, online && timer.remaining(index) <= 10]);
   }
   const digitSize = Math.max(6, diameter * 0.17), rowHeight = digitSize * 1.5, labelWidth = digitSize * 3.2;

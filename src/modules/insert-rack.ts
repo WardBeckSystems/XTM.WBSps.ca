@@ -34,11 +34,11 @@ import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { boardChanged, boardSource, type Extra } from './board-parts';
 import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
-import type { Ctl, InsertFace, PanelKnob, Setting } from './insert-face';
+import type { Control, InsertFace, PanelKnob, Setting } from './insert-face';
 import { knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
 import { esc, fmtOf, toT, fromT, knobSvg, ctlHtml, oneStep, knobXf, moveVane, moveRt, panelHtml, installKnobDefs } from './insert-panel';
 
-export type { Setting, Cap, KnobCtl, StepsCtl, KeyCtl, ChoiceCtl, Ctl, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
+export type { Setting, Cap, KnobControl, StepsControl, KeyControl, ChoiceControl, Control, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
 export { vuSize, fitVus, toT, fromT, vuMeterSvg, ribbedEdge, elmaKnobSvg, moveVane, FACE_BUMP, panelHtml, installKnobDefs } from './insert-panel';
 
 /** The localStorage key prefix of the keys of a meter module (xtm.ir.local.<id>). */
@@ -79,12 +79,12 @@ const receiverOpen = new Set<string>();
  *
  * Why: other racks whose slots have a receiver (TURRET, INTERCOM) use the same screw.
  */
-export const rxScrew = (id: string, said: string, failed = false): string =>
+export const receiverScrew = (id: string, said: string, failed = false): string =>
   `<button type="button" class="ir-rx-screw${failed ? ' ir-rx-err' : ''}" data-ir-rx-screw="${esc(id)}" aria-expanded="${receiverOpen.has(id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${id} receiver: ${said}`)}"></button>`;
 /** Gives ' ir-rx-open' for a slot whose receiver is open. Why: the other racks with a screw draw their slots with it. */
-export const rxSlotOpen = (id: string): string => (receiverOpen.has(id) ? ' ir-rx-open' : '');
+export const receiverSlotOpen = (id: string): string => (receiverOpen.has(id) ? ' ir-rx-open' : '');
 /** Handles a click on the screw of a receiver: it opens or closes the receiver. Returns true when the click was on a screw. Why: each rack with screws calls it first. */
-export function rxScrewClick(e: Event): boolean {
+export function receiverScrewClick(e: Event): boolean {
   const screw = (e.target as HTMLElement).closest<HTMLElement>('[data-ir-rx-screw]');
   if (!screw) return false;
   const id = screw.dataset.irRxScrew!;
@@ -163,13 +163,13 @@ function receiverParts(face: InsertFace): { receiver: string; screw: string } {
 function faceHtml(face: InsertFace): string {
   if (face.follows) return meterFaceHtml(face);
   const liveModule = racks.live(face.id);
-  const settings = racks.settingsOf(face.id, face.init); // When it receives nothing: the defaults of the panel (and its face's initialise).
+  const settings = racks.settingsOf(face.id, face.initial); // When it receives nothing: the defaults of the panel (and its face's initialise).
   const moduleInformation = inserts.modules.find((candidate) => candidate.id === modelOf(face.id));
   const row = liveModule ? 0 : -1;
   const { receiver, screw } = receiverParts(face);
   const groups = face.groups.map((group) => {
-    const knobs = group.ctls.filter((control) => control.kind === 'knob' || control.kind === 'steps');
-    const keys = group.ctls.filter((control) => control.kind === 'key' || control.kind === 'choice');
+    const knobs = group.controls.filter((control) => control.kind === 'knob' || control.kind === 'steps');
+    const keys = group.controls.filter((control) => control.kind === 'key' || control.kind === 'choice');
     return `<div class="wbs-mod-grp${row < 0 ? ' ir-idle' : ''}" data-title="${esc(group.title)}">
       ${keys.length ? `<div class="wbs-keys" style="--wbs-keys:${Math.min(3, keys.reduce((columns, control) => columns + (control.kind === 'choice' ? control.choices.length : 1), 0))}">${keys.map((control) => ctlHtml(face, control, settings)).join('')}</div>` : ''}
       ${knobs.length ? `<div class="ir-knobs">${knobs.map((control) => ctlHtml(face, control, settings)).join('')}</div>` : ''}
@@ -284,7 +284,7 @@ export class InsertRack {
     root.addEventListener('click', (clickEvent) => this.click(clickEvent));
     root.addEventListener('change', (changeEvent) => {
       const receiverSelect = (changeEvent.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-rx]');
-      if (receiverSelect) racks.receive(receiverSelect.dataset.irRx!, receiverSelect.value, this.faces.find((candidate) => candidate.id === receiverSelect.dataset.irRx)?.init);
+      if (receiverSelect) racks.receive(receiverSelect.dataset.irRx!, receiverSelect.value, this.faces.find((candidate) => candidate.id === receiverSelect.dataset.irRx)?.initial);
       const keySelect = (changeEvent.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-key-rx]');
       if (keySelect) racks.key(keySelect.dataset.irKeyRx!, keySelect.value);
     });
@@ -375,18 +375,18 @@ export class InsertRack {
   }
 
   /** Finds the control of `key` on module `id`: in its groups, on its panel, or in the preamp. */
-  private controlOf(id: string, key: string): Ctl | undefined {
+  private controlOf(id: string, key: string): Control | undefined {
     const candidate = this.faces.find((found) => found.id === id);
-    return [...(candidate?.groups.flatMap((group) => group.ctls) ?? []), ...(candidate?.panel?.items.filter((item): item is PanelKnob => item.kind === 'knob') ?? []), ...(this.boards?.panel.PREAMPLIFIER_CONTROLS ?? [])].find((control) => control.key === key);
+    return [...(candidate?.groups.flatMap((group) => group.controls) ?? []), ...(candidate?.panel?.items.filter((item): item is PanelKnob => item.kind === 'knob') ?? []), ...(this.boards?.panel.PREAMPLIFIER_CONTROLS ?? [])].find((control) => control.key === key);
   }
 
   /** Handles a click in the rack: screws, tapes, the deep view and the keys. */
   private click(clickEvent: Event): void {
-    if (rxScrewClick(clickEvent)) return;
+    if (receiverScrewClick(clickEvent)) return;
     // The masking tape of a module: open its editor (the store of its face).
     const tape = (clickEvent.target as HTMLElement).closest<HTMLElement>('.mtape[data-mtape]');
     const tapeFace = tape && this.faces.find((candidate) => candidate.id === tape.closest<HTMLElement>('[data-ir-face]')?.dataset.irFace);
-    if (tape && tapeFace?.tapes) { clickEvent.stopPropagation(); editTape(tape, tapeFace.tapes, () => this.render(), tapeFace.tapeMax ?? 12); return; }
+    if (tape && tapeFace?.tapes) { clickEvent.stopPropagation(); editTape(tape, tapeFace.tapes, () => this.render(), tapeFace.tapeMaximum ?? 12); return; }
     const button = (clickEvent.target as HTMLElement).closest<HTMLElement>('button[data-ir-mod]');
     if (!button) return;
     const id = button.dataset.irMod!;

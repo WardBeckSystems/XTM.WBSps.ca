@@ -37,9 +37,9 @@ const CORE_FACES = {
   M466C: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466C'], M466L: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466L'],
   M466D: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466D'], M466S: ['Filters.WBSps.ca/web/M466S.ts', 'M466S'],
   M464V: ['Variable-Filter.WBSps.ca/web/M464V.ts', 'm464v'], M462P: ['Parametric-EQ.WBSps.ca/web/M462P.ts', 'm462p'],
-  M402G: ['Graphic-EQ.WBSps.ca/web/M402G.ts', 'm402g'], M404F: ['FIR-Filter.WBSps.ca/web/M404F.ts', 'm404f'],
-  M467E: ['Expander.WBSps.ca/web/M467E.ts', 'm467e'], M466R: ['RMS-Limiter.WBSps.ca/web/M466R.ts', 'm466r'],
-  M406L: ['Leveler.WBSps.ca/web/M406L.ts', 'm406l'],
+  M402G: ['Graphic-EQ.WBSps.ca/web/M402G.ts', 'm402g'], M404F: ['FIR-Filter.WBSps.ca/web/M404F.ts', 'makeFirFilterFace'],
+  M467E: ['Expander.WBSps.ca/web/M467E.ts', 'makeExpanderFace'], M466R: ['RMS-Limiter.WBSps.ca/web/M466R.ts', 'm466r'],
+  M406L: ['Leveler.WBSps.ca/web/M406L.ts', 'makeLevelerFace'],
 };
 const CORE_DIRECTORY = resolve('../Ward-Beck-Plugin-Core/modules/faces');
 /** a tape store that holds nothing (the factories that name their tapes take one) */

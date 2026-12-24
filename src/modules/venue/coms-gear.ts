@@ -34,7 +34,7 @@
 
 import type { Draw, Place, V3 } from './set';
 import { box } from './props';
-import { glowPic, reach } from './glow-pics';
+import { glowPicture, reach } from './glow-pics';
 import type { Label } from './set-labels';
 import { patchOf } from './pick';
 import { coms, LINES } from '../../../COMS.WBSps.ca/web/coms';
@@ -170,7 +170,7 @@ function glowGearBox(draw: Draw, worldHorizontal: number, worldDepth: number, wi
   const eye = draw.eye, seen = [eye[2] > depthValues[1]!, eye[2] < depthValues[0]!, eye[0] < acrossValues[0]!, eye[0] > acrossValues[1]!, eye[1] > heightValues[1]!].map(Number).join('');
   const key = `gear|${roundedBlur}|${glow}|${top}|${side}|${edge}|${draw.pixelRatio}|${seen}|${points.map((point) => `${point[0]! - ax},${point[1]! - ay}`).join(';')}`;
   const pad = reach(roundedBlur) + 2;
-  const picture = glowPic(key, totalWidth, totalHeight, pad, glow, roundedBlur, (shadowContext) => {
+  const picture = glowPicture(key, totalWidth, totalHeight, pad, glow, roundedBlur, (shadowContext) => {
     const project = (point: V3): [number, number] => { const [horizontal, vertical] = draw.project(point); return [Math.round(horizontal) - ax, Math.round(vertical) - ay]; };
     box({ ...draw, context: shadowContext as CanvasRenderingContext2D, project: project, polygon: (ps, fill, stroke) => {
       shadowContext.beginPath(); ps.forEach((point, index) => { const [screenHorizontal, screenVertical] = project(point); if (index) shadowContext.lineTo(screenHorizontal, screenVertical); else shadowContext.moveTo(screenHorizontal, screenVertical); }); shadowContext.closePath();

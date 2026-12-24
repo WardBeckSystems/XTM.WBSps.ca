@@ -11,7 +11,7 @@
 import type { Place, Draw, V3, Colours } from './set';
 import { sport, line, listener, smooth, stands, boxStands, type Size } from './sport';
 import type { Field, Paint, Shape, FloorPoint } from './pick-field';
-import { textPic } from './glow-pics';
+import { textPicture } from './glow-pics';
 
 /** The size of the drawing: each field fits a floor of approximately this many metres across. */
 const SPAN = 12;
@@ -33,8 +33,8 @@ export function placeOf(key: 'sports' | 'places', field: Field): Place {
   const near = Math.min(...points.map((point) => point[1])), far = Math.max(...points.map((point) => point[1]));
   // A floor much bigger than the field (a map around its microphones) is limited to three times the field.
   const cap = (value: number, limit: number) => Math.max(-3 * limit, Math.min(3 * limit, value));
-  const size: Size = { A: field.half[0] * scale, B: field.half[1] * scale, ZC: 14 + Math.max(0, -cap(near, field.half[1]) * scale - 13), real: [field.half[0], field.half[1]], near: field.near || undefined };
-  const toWorld = (across: number, ahead: number, base = 0): V3 => [across * scale, base * scale, size.ZC + ahead * scale];
+  const size: Size = { halfAcross: field.half[0] * scale, halfAhead: field.half[1] * scale, centreAhead: 14 + Math.max(0, -cap(near, field.half[1]) * scale - 13), real: [field.half[0], field.half[1]], near: field.near || undefined };
+  const toWorld = (across: number, ahead: number, base = 0): V3 => [across * scale, base * scale, size.centreAhead + ahead * scale];
   const tall = Math.max(...field.floor.map((floorShape) => ('h' in floorShape ? floorShape.h + (floorShape.y ?? 0) : 0)), 0) * scale;
   return sport(size, {
     key, name: field.name, store: `${key}.${field.key}`,
@@ -42,11 +42,11 @@ export function placeOf(key: 'sports' | 'places', field: Field): Place {
     // A field that is two times longer than its width (a course, a range, a nave) is seen from its side. Its length
     // goes across the screen (FRONT to the right), so it is not a thin line in the distance.
     yaw0: field.half[1] >= 2 * field.half[0] ? -Math.PI / 2 : 0,
-    fit: [toWorld(cap(left, field.half[0]), 0), toWorld(cap(right, field.half[0]), 0), [0, Math.min(tall, 8), size.ZC + cap(far, field.half[1]) * scale], toWorld(0, cap(near, field.half[1]))],
+    fit: [toWorld(cap(left, field.half[0]), 0), toWorld(cap(right, field.half[0]), 0), [0, Math.min(tall, 8), size.centreAhead + cap(far, field.half[1]) * scale], toWorld(0, cap(near, field.half[1]))],
     home: (position) => { const mark = field.home[position % 16]; return mark ? [mark[0], mark[1]] : [0, 0]; },
     who: (position) => field.home[(position - 1) % 16]?.[2] ?? '',
     spot: (channel) => { const row = field.patch?.find((patchRow) => patchRow.ch === channel); return row ? [row.x, row.y] : null; },
-    drawFloor: (draw) => { for (const floorShape of field.floor) shape(draw, floorShape, size, toWorld, scale); listener(draw, 0, size.ZC, size.ZC + size.B * 1.06); },
+    drawFloor: (draw) => { for (const floorShape of field.floor) shape(draw, floorShape, size, toWorld, scale); listener(draw, 0, size.centreAhead, size.centreAhead + size.halfAhead * 1.06); },
   });
 }
 
@@ -156,7 +156,7 @@ function shape(draw: Draw, floorShape: Shape, size: Size, toWorld: (across: numb
     case 'text': {
       const [textHorizontal, textVertical] = draw.project(toWorld(floorShape.at[0], floorShape.at[1], base));
       // A picture (#106): while the camera moves the floor is drawn on the set's canvas, where a text restyles the page.
-      textPic(draw.context, floorShape.s, textHorizontal, textVertical, draw.font(Math.min(22 * draw.pixelRatio, floorShape.size * scale * draw.ppm(toWorld(floorShape.at[0], floorShape.at[1])))), paint(colours, floorShape.fill ?? '@ink'), 'middle');
+      textPicture(draw.context, floorShape.s, textHorizontal, textVertical, draw.font(Math.min(22 * draw.pixelRatio, floorShape.size * scale * draw.ppm(toWorld(floorShape.at[0], floorShape.at[1])))), paint(colours, floorShape.fill ?? '@ink'), 'middle');
       break;
     }
   }

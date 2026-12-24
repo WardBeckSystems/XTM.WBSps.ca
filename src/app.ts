@@ -6,7 +6,7 @@
  * Each feature lives in src/app/; this file only wires them up in order.
  */
 
-import { initPeppermint } from '../Peppermint.WBSps.ca/web';
+import { initialisePeppermint } from '../Peppermint.WBSps.ca/web';
 import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
 import { audio } from './audio/audio-engine';
@@ -27,7 +27,7 @@ import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
 import { initialiseSettingsDrawer } from './app/settings-drawer';
 import { initialiseTestimonials } from './app/testimonials';
-import { initRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
+import { initialiseRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
 import { initialiseVfdMetric } from './app/vfd-metric';
 import { initialiseLikeDials } from './app/like-dials';
 import { initialisePodExtendedRange, initialisePodScaleAndHold, initialisePodDecay, initialisePodColors, initialiseRelativeNeedle } from './app/pod22-options';
@@ -66,7 +66,7 @@ import { initialiseRackPan } from './app/rack-pan';
 import { initialiseGestureHints } from './app/gesture-hints';
 import { initialiseNoTapLinks } from './app/no-tap';
 import { initialiseNewerTapNotices } from './app/newer-tap';
-import { initModulePage } from './modules/module-page';
+import { initialiseModulePage } from './modules/module-page';
 import { initialiseModulePop } from './app/module-pop';
 import { initialiseDotSelects } from './views/xtm/lib/dot-select';
 import { initialiseNoSound } from './app/no-sound';
@@ -82,7 +82,7 @@ import { registerXtmFaceApi } from './app/xtm-face-api';
 import { inserts } from './audio/engine/inserts';
 import { initialiseMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
-import { initIntercomShows } from './modules/venue/intercom-show';
+import { initialiseIntercomShows } from './modules/venue/intercom-show';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
@@ -287,7 +287,7 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(compressorStageElement, () => import('../Compressor.WBSps.ca/web'), (loaded, element) => new loaded.CompressorView(element).build());
   const echoStageElement = document.getElementById('echoStage');
   // The ECHO tab: M705E and M705C, then rack 2, the M401F feedback suppressors (their own repository: handed in here, XTM#120).
-  mountLazy(echoStageElement, () => Promise.all([import('../Echo.WBSps.ca/web'), import('../Feedback-Suppressor.WBSps.ca/web/M401F')]), ([loaded, faces], element) => new loaded.EchoView(element, faces.m401fFaces(10)).build());
+  mountLazy(echoStageElement, () => Promise.all([import('../Echo.WBSps.ca/web'), import('../Feedback-Suppressor.WBSps.ca/web/M401F')]), ([loaded, faces], element) => new loaded.EchoView(element, faces.makeFeedbackSuppressorFaces(10)).build());
   const trimStageElement = document.getElementById('trimStage');
   mountLazy(trimStageElement, () => import('../Trim.WBSps.ca/web'), (loaded, element) => new loaded.TrimView(element).build());
   const shufflerStageElement = document.getElementById('shufflerStage');
@@ -302,7 +302,7 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(radioFadersStageElement, () => import('../P160.WBSps.ca/web'), (loaded, element) => new loaded.P160View(element).build());
   mountLazy(document.getElementById('radiomixStage'), () => import('../PreMix.WBSps.ca/web/radiomix'), (loaded, element) => new loaded.RadioMixView(element).build());
   const premixStageElement = document.getElementById('premixStage');
-  mountLazy(premixStageElement, () => import('../PreMix.WBSps.ca/web'), (loaded, element) => new loaded.PreMixView(element).build());
+  mountLazy(premixStageElement, () => import('../PreMix.WBSps.ca/web'), (loaded, element) => new loaded.PremixView(element).build());
   // The M460 rack: its strips, matrix and master as rack modules, with the Tap's audio only (user, 2026-12-20)
   mountLazy(document.getElementById('m460Stage'), () => import('../M460-Router.WBSps.ca/web'), (router, stage) => router.mountM460Router(stage, { rack: { tapBase: tapBase() } }));
   const stageStageElement = document.getElementById('stageStage');
@@ -347,10 +347,10 @@ export async function initialiseApplication(): Promise<void> {
   const summingStageElement = document.getElementById('summingStage');
   mountLazy(summingStageElement, () => import('../Faders.WBSps.ca/web/summing'), (loaded, element) => new loaded.SummingView(element).build());
   const consoleEqualiserElement = document.getElementById('consoleEqStage');
-  mountLazy(consoleEqualiserElement, () => import('../Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.ConsoleEqView(element).build());
+  mountLazy(consoleEqualiserElement, () => import('../Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.ConsoleEqualiserView(element).build());
   mountLazy(document.getElementById('gcaStage'), () => import('../Faders.WBSps.ca/web/gca'), (loaded, element) => new loaded.GcaView(element).build());
   const summingEffectsElement = document.getElementById('summingFxStage');
-  mountLazy(summingEffectsElement, () => import('../Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.SummingFxView(element).build());
+  mountLazy(summingEffectsElement, () => import('../Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.SummingEffectsView(element).build());
   const a566StageElement = document.getElementById('a566Stage');
   mountLazy(a566StageElement, () => import('../A566.WBSps.ca/web'), (loaded, element) => new loaded.A566View(element).build());
   // MATRIX (MIXERS, XTM #131): the M826 Matrix Mixer, 16 flows in × 16 out (Matrix-Mixer.WBSps.ca)
@@ -463,7 +463,7 @@ export async function initialiseApplication(): Promise<void> {
     zones.style.display = equalizers.style.display = 'contents';
     element.append(zones, equalizers);
     new loaded.LoudspeakersView(zones).build();
-    new graphic.GeqRackView(equalizers, ambient.m417Faces(1)).build();
+    new graphic.GraphicEqualiserRackView(equalizers, ambient.modelM417Faces(1)).build();
   });
   const crossoverStageElement = document.getElementById('crossoverStage');
   mountLazy(crossoverStageElement, () => import('./views/crossover-view'), (loaded, element) => new loaded.CrossoverView(element).build());
@@ -515,7 +515,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
   initialiseNewerTapNotices(); // a view whose endpoint this Tap lacks says so (XTM issue 263)
   initialiseTestimonials();
-  initRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
+  initialiseRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
 
   initialiseVfdMetric(context);
   initialiseLikeDials();
@@ -588,9 +588,9 @@ export async function initialiseApplication(): Promise<void> {
   initialiseSkinny(); // the three rows of a tall, narrow window
   initialiseRackRatio();
   initialiseRackPan();
-  initIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
+  initialiseIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
   initialiseModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
-  initModulePage(); // hold any module's model number: its back end, repository, series and consoles
+  initialiseModulePage(); // hold any module's model number: its back end, repository, series and consoles
   initialiseGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initialiseDotSelects();
   initialiseNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
@@ -600,7 +600,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initialiseMetersPreview();
-  initPeppermint(); // PEPPERMINT: the Christmas gremlin (Peppermint.WBSps.ca): screen-only tricks, 1 December - 6 January
+  initialisePeppermint(); // PEPPERMINT: the Christmas gremlin (Peppermint.WBSps.ca): screen-only tricks, 1 December - 6 January
 
   // Auto-detect local XMXL (cross-machine Media eXchange Layer; EBU (European Broadcasting Union) DMF (Dynamic Media Facility (EBU)) shared-memory) instances across loopback
   startXmxlDiscoveryLoop(4000);
