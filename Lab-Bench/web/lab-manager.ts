@@ -9,7 +9,7 @@
  * off.
  */
 import { BENCH_BUCKETS } from '../../src/app/bench-buckets';
-import { takeDevices, deviceName, type BenchDevice } from '../../src/app/bench-devices';
+import { takeDevices, deviceName, slotOf, type BenchDevice } from '../../src/app/bench-devices';
 import './lab-bench.css';
 
 /** The host's API (Application Programming Interface): LAB/manager listens on the loopback only. */
@@ -68,7 +68,11 @@ export function mount(stage: HTMLElement): void {
     scanButton.disabled = !!answered.scanning;
     if (!answered.scanned && !answered.scanning) void scan();
     if (answered.scanned) takeDevices(answered.instruments);
-    list('instruments', answered.instruments.map((device) => ({ words: deviceName(device), lit: true })), answered.scanning || !answered.scanned ? 'SCANNING…' : 'NO INSTRUMENT FOUND');
+    // each row is the way to its bucket; drawn again only on a change, so a click is not lost to the next reading
+    const rows = answered.instruments.map((device) => `<li class="lit"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}" title="OPEN the bucket of this instrument">${escapeText(deviceName(device))} ▸</button></li>`).join('')
+      || `<li class="bench-none">${answered.scanning || !answered.scanned ? 'SCANNING…' : 'NO INSTRUMENT FOUND'}</li>`;
+    const instrumentList = stage.querySelector<HTMLElement>('[data-lab-list="instruments"]')!;
+    if (instrumentList.dataset.drawn !== rows) { instrumentList.innerHTML = rows; instrumentList.dataset.drawn = rows; }
   };
   const scan = (): Promise<Response> => fetch(`${HOST}/instruments/scan`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } });
 
@@ -97,10 +101,13 @@ export function mount(stage: HTMLElement): void {
       for (const name of ['usb', 'ethernet', 'gpib']) list(name, [], 'NO LAB HOST');
       stage.querySelector('[data-lab-stacks]')!.textContent = 'NO LAB HOST';
       list('instruments', [], 'NO LAB HOST');
+      delete stage.querySelector<HTMLElement>('[data-lab-list="instruments"]')!.dataset.drawn;
     }
   };
 
   stage.addEventListener('click', (clickEvent) => {
+    const open = (clickEvent.target as Element).closest<HTMLElement>('[data-open-slot]');
+    if (open) { document.getElementById(`btnViewbenchdevice${open.dataset.openSlot}`)?.click(); return; }
     const button = (clickEvent.target as Element).closest<HTMLButtonElement>('[data-lab-verb]');
     const row = button?.closest<HTMLElement>('[data-lab]'), id = row?.dataset.lab;
     if (!button || !row || !id) return;

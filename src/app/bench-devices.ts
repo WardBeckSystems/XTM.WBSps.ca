@@ -29,10 +29,28 @@ function read(): (BenchDevice | null)[] {
 
 export const deviceAt = (slot: number): BenchDevice | null => places[slot] ?? null;
 
+/** What a model is. The names are the bench's own buckets' (bench-buckets.ts), so an instrument reads as one of them. */
+const KINDS: [RegExp, string][] = [
+  [/^(DSO|MSO|TDS|DPO|DS[0-9]|546[0-9]{2}|548[0-9]{2})/, 'OSCILLOSCOPE'],
+  [/^(33[0-9]{3}|AFG|DG[0-9])/, 'FUNCTION GENERATOR'],
+  [/^(E44[0-9]{2}[BC]|N90|FSV|DSA[0-9]|RSA)/, 'SPECTRUM ANALYZER'],
+  [/^(3440|3441|3446|DMM|2000|2100)/, 'MULTIMETER'],
+  [/^(E36|E364|N57|N67|66[0-9]{2}|DP[0-9])/, 'DC POWER SUPPLY'],
+  [/^(N33|6060|6063|DL[0-9])/, 'ELECTRONIC LOAD'],
+  [/^(4263|4284|4285|E498)/, 'LCR METER'],
+  [/^(532[0-9]{2}|531[0-9]{2})/, 'FREQUENCY COUNTER'],
+  [/^(E44[0-9]{2}A$|E82|N51|SMB|SMA)/, 'RF SIGNAL GENERATOR'],
+  [/^(E50[0-9]{2}|8753|N52)/, 'NETWORK ANALYZER'],
+  [/^(E5810)/, 'GPIB GATEWAY'],
+];
+export const deviceKind = (device: BenchDevice): string => KINDS.find(([model]) => model.test(device.model.toUpperCase()))?.[1] ?? 'INSTRUMENT';
+/** The place an instrument holds: -1 when it has none. */
+export const slotOf = (id: string): number => places.findIndex((placed) => placed?.id === id);
+
 /** The key's words: the model, and where it is (the GPIB address, or the last part of the network address). */
 export const deviceName = (device: BenchDevice): string => {
   const where = device.through === 'GPIB' ? `GPIB ${device.device.split(',')[1]}` : device.through === 'LAN' ? `.${device.host.split('.')[3]}` : device.through;
-  return `${device.model} · ${where}`;
+  return `${deviceKind(device)} · ${device.model} · ${where}`;
 };
 
 /** Takes the host's list: an instrument keeps its place, a new one takes a free place. */

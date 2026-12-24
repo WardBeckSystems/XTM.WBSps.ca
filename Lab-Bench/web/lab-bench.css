@@ -49,3 +49,4 @@
 .bench-ask { display: flex; gap: 4px; margin: 0 4px 8px; }
 .bench-ask input { flex: 1; min-width: 0; font: 700 0.65rem ui-monospace, monospace; background: #07140c; color: #7ee2a8; border: 1px solid #333; padding: 4px; }
 .bench-list.bench-answers li { display: block; }
+.bench-open { border: 0; padding: 2px 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
