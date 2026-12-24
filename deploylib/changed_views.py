@@ -60,6 +60,10 @@ def module_repositories(repository: Path) -> dict[str, list[str]]:
     return out
 
 
+# a theme file whose name is not its look's name (src/core/looks.ts LOOK_ALIASES)
+LOOK_OF_THEME_FILE = {'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light'}
+
+
 def plan_for(paths: list[str], modules: dict[str, list[str]], views: list[str]) -> Plan:
     """What to check for these changed files."""
     repositories: list[str] = []
@@ -77,7 +81,7 @@ def plan_for(paths: list[str], modules: dict[str, list[str]], views: list[str]) 
         every_view = True
         theme = re.fullmatch(r'css/themes/([\w-]+)\.css', path)
         if theme:
-            looks.append(theme.group(1))
+            looks.append(LOOK_OF_THEME_FILE.get(theme.group(1), theme.group(1)))
     return Plan(sorted(set(repositories)), sorted(set(module_views)), every_view, sorted(set(looks)))
 
 
@@ -126,6 +130,7 @@ def self_test() -> None:
     assert plan_for(['Trim.WBSps.ca/src/face.ts'], modules, views) == Plan(['Trim.WBSps.ca'], ['trim'], False, ['wbs-ca'])
     assert plan_for(['Placements.WBSps.ca/Places/Arena/a.ts'], modules, views).module_views == ['arena']
     assert plan_for(['src/app/main.ts', 'css/themes/wbs-uk.css'], modules, views) == Plan([], [], True, ['wbs-ca', 'wbs-uk'])
+    assert plan_for(['css/themes/mccurdy-ca.css'], modules, views).looks == ['mccurdy-dark', 'wbs-ca']
     assert plan_for(['Quiet.WBSps.ca/src/a.ts'], modules, views).every_view
     assert plan_for(['README.md', 'tools/x.mjs', 'Trim.WBSps.ca/README.md'], modules, views) == Plan([], [], False, ['wbs-ca'])
     repository = Path(__file__).resolve().parent.parent
