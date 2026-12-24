@@ -26,15 +26,15 @@ Front-end inspiration came from SPOG's `stagebox-input`, `intercom` and `ifb` ed
 
 ```sh
 cd Ward-Beck-Audio-Tap && cargo test -p wbs-x-gateways     # 9 tests against mock functions (tiny_http); no container, no live Tap
-cargo test -p wbs-x-gateways real -- --ignored --test-threads 1   # running mxl-srt-gateway and mxl-st2110-gateway (mock NIC); see apps/x-gateways/src/real.rs
+cargo test -p wbs-x-gateways real -- --ignored --test-threads 1   # the running functions (mock NIC, mock card); see apps/x-gateways/src/real.rs
 ```
 
 ## What has been run
 
 - X761 against mxl-srt-gateway 1.5.6: a caller reached a listener with a passphrase (about 18 Mbit/s).
 - X760 against mxl-st2110-gateway 1.1.4 with its test-only mock NIC: ENABLE, 2022-7 RED, both SOURCE picks. No real network card, no PTP (Precision Time Protocol).
-- X762: field names compared with the mxl-decklink source; not run (needs a DeckLink card).
-- X763: field names compared with the mxl-talktome-bridge source; not run (needs a TalkToMe server). Not known: whether a port's label is the TalkToMe login name that TALLY OUT needs.
+- X762 against mxl-decklink 1.0.8 with its own mock card: IN/OUT on a fresh channel, FORMAT, ENABLE, SOURCE and SIGNAL. No DeckLink card, no SDI (Serial Digital Interface) cable.
+- X763 against mxl-talktome-bridge 1.1.0 and a TalkToMe 1.6.9 server: TALK, LISTEN, TALLY OUT and its programme lamp; a port's label is the TalkToMe login name. No audio was listened to.
 
 ## Licences
 
