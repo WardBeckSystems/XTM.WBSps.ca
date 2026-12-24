@@ -686,7 +686,7 @@ function discoveryTabGroup(tab: string): string {
   return '';
 }
 /** the first group on the footer's second row */
-const ROW2 = 'OUTPUTS';
+const ROW2 = 'PANELS';
 
 /**
  * The side panels' group keys are one width (85 pixels); a longer name (another language, or PROCESSORS) is set smaller
