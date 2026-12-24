@@ -211,8 +211,8 @@ export function wheelT(wheelEvent: WheelEvent, range: KnobRange): number {
  * The detents of a range with `data-detents` (its reference values, spaces between them): a drag that reaches one
  * stops there and the knob or fader lets go; the next drag goes on past it.
  *
- * Why: user, 2026-12-24: "knob detentes so when you move to a reff it lets go", "aux pan lelve snap to the ref and need
- * two fader knob moves". One hook for the Elma knobs and the native faders: both send `input`, and this hears it first.
+ * Why: user, 2026-12-24: a knob snaps to its reference and lets go, and needs two moves to pass it. One hook for the Elma
+ * knobs and the native faders: both send `input`, and this hears it first.
  * The wheel and the keys are not held (no drag).
  */
 function installDetents(): void {

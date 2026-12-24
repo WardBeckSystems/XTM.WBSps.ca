@@ -17,7 +17,7 @@ import { knobDrag, wheelNotches } from '../../../modules/knob-drag';
 const DR_DETENTS = [-10, 0, 10];
 /** Gives the sensitivity that DR sets now, in decibels (undefined: none, as in the POD-33 mode). */
 function sensitivityDecibels(): number | undefined {
-  const model = (window as unknown as { xtmCtx?: { model?: XtmModel } }).xtmCtx?.model;
+  const model = (window as unknown as { 'xtmCtx'?: { model?: XtmModel } }).xtmCtx?.model;
   if (!model || model.mode === 'S') return undefined;
   if (/\btheme-mccurdy/.test(document.body.className)) return model.getMcCurdySensitivityDb();
   return model.lvlDb(model.mode === 'D' ? model.d.lvl : model.a.lvl);
