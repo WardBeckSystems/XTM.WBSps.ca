@@ -54,6 +54,7 @@ import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
 import { OscView } from '../../OSC.WBSps.ca/web';
 import { Aes70View } from '../../AES70.WBSps.ca/web';
 import { Midi2View } from '../../MIDI.WBSps.ca/web/midi2';
+import { watchNewerTap } from '../app/newer-tap';
 import { MosView } from '../../MOS.WBSps.ca/web';
 
 /** The address of the TAP. */
@@ -258,6 +259,8 @@ export class DiscoveryView {
     new OscView(this.element.querySelector<HTMLElement>('#dvOsc')!).build();
     new Aes70View(this.element.querySelector<HTMLElement>('#dvAes70')!).build();
     new Midi2View(this.element.querySelector<HTMLElement>('#dvMidi2')!).build();
+    watchNewerTap('#dvAes70 > :first-child');
+    watchNewerTap('#dvMidi2 > :first-child');
     new MosView(this.element.querySelector<HTMLElement>('#dvMos')!).build();
     return this;
   }

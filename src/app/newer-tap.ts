@@ -1,0 +1,62 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * NEEDS A NEWER AUDIO TAP: a view whose endpoint the running Tap does not have says so (XTM (Ward-Beck XTM console)
+ * issue 263). The page is deployed ahead of the Tap releases, and such a view would else look empty or say NO TAP.
+ *
+ * - While the view shows, it asks its endpoint. Only the answer 404 writes the words: no answer is NO TAP, which the
+ *   view says itself.
+ * - The words are an attribute of the view's element, drawn by css/components/newer-tap.css over its top edge. Thus a
+ *   view that draws itself again keeps them, and no module repository needs code for this.
+ * - The answer is not kept: after the Tap is replaced, the words go away without a reload.
+ *
+ * A view that calls a new endpoint needs one line in NEEDS.
+ *
+ * Names in the words: SCTE (Society of Cable Telecommunications Engineers), OBS (Open Broadcaster Software), AES70
+ * (Audio Engineering Society standard 70), MIDI (Musical Instrument Digital Interface).
+ *
+ * Used by: src/app.ts (the views of the page), src/views/discovery-view.ts (the tabs of the DISCOVERY bay).
+ */
+import { tapBase } from '../core/tap-base';
+import { ShownTimer } from '../modules/visible-loop';
+import '../../css/components/newer-tap.css';
+
+/** The time between two questions while a view shows, in milliseconds. */
+const AGAIN_MILLISECONDS = 5000;
+
+/** Each element with an endpoint that Audio Tap release v26.12.22 does not have: what needs it, and the endpoint. */
+const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>> = {
+  '#snapshotsStage': ['SNAPSHOTS', '/api/snapshot'],
+  '#radiomixStage': ['THE M450 RADIO MIXER', '/api/radiomix'],
+  '#scteStage': ['SCTE TRIGGERS', '/api/scte'],
+  '#crowdStage': ['THE AUDIENCE RACK', '/api/crowd'],
+  '#laffStage': ['THE LAFF BOX', '/api/laff'],
+  '#timerStage': ['THE SCOREBOARD', '/api/scoreboard'],
+  '#obsStage': ['THE OBS SCOREBOARD', '/api/scoreboard'],
+  '#sportsControlStage': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
+  '#sportsGameStage': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
+  // the first module of each tab: the bay itself has no box (display: contents)
+  '#dvAes70 > :first-child': ['AES70', '/api/aes70'],
+  '#dvMidi2 > :first-child': ['MIDI 2.0', '/api/midi2'],
+};
+
+/** Asks the endpoint once, then writes the words on the element or takes them away. */
+async function ask(element: HTMLElement, what: string, endpoint: string): Promise<void> {
+  let missing = false;
+  try {
+    missing = (await fetch(`${tapBase()}${endpoint}`, { cache: 'no-store' })).status === 404;
+  } catch { /* no Tap: the view says NO TAP */ }
+  if (!missing) delete element.dataset.newerTap;
+  else element.dataset.newerTap = `${what}: NEEDS A NEWER AUDIO TAP. The Tap that runs has no ${endpoint}.`;
+}
+
+/** Watches the element that a selector of NEEDS finds; does nothing when the page does not have it. */
+export function watchNewerTap(selector: string): void {
+  const element = document.querySelector<HTMLElement>(selector);
+  const need = NEEDS[selector];
+  if (element && need) new ShownTimer(AGAIN_MILLISECONDS, () => void ask(element, ...need)).watch(element);
+}
+
+/** Watches each element of NEEDS that the page has at start. */
+export function initialiseNewerTapNotices(): void {
+  Object.keys(NEEDS).forEach(watchNewerTap);
+}

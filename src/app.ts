@@ -65,6 +65,7 @@ import { initialiseRackRatio } from './app/rack-ratio';
 import { initialiseRackPan } from './app/rack-pan';
 import { initialiseGestureHints } from './app/gesture-hints';
 import { initialiseNoTapLinks } from './app/no-tap';
+import { initialiseNewerTapNotices } from './app/newer-tap';
 import { initModulePage } from './modules/module-page';
 import { initialiseModulePop } from './app/module-pop';
 import { initialiseDotSelects } from './views/xtm/lib/dot-select';
@@ -512,6 +513,7 @@ export async function initialiseApplication(): Promise<void> {
 
   initialiseSettingsDrawer();
   initialiseNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
+  initialiseNewerTapNotices(); // a view whose endpoint this Tap lacks says so (XTM issue 263)
   initialiseTestimonials();
   initRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
 

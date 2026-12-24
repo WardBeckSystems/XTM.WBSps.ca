@@ -1,0 +1,9 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* NEEDS A NEWER AUDIO TAP (src/app/newer-tap.ts): a strip over the top edge of a view; presses pass through it */
+[data-newer-tap] { position: relative; }
+[data-newer-tap]::before {
+  content: attr(data-newer-tap);
+  position: absolute; inset: 0 0 auto 0; z-index: 30; pointer-events: none;
+  padding: 4px 8px; text-align: center;
+  font: 800 0.75rem ui-monospace, monospace; color: #101214; background: #f59e0b;
+}
