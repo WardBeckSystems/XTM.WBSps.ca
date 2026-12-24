@@ -66,7 +66,7 @@ Written by `tools/build-reference.mjs`; do not edit (the hand-written rules are 
 | GAMES | sportscontrol, sportsgame |
 | INPUTS | browser, routing, receivers |
 | INTERCOM | coms, crew |
-| LAB TEST BENCH | benchscope, benchspectrum, benchmultimeter, benchfunction, benchsignal, benchsupply, benchload, benchimpedance, benchlogic, benchcounter, benchaudio, benchnetwork |
+| LAB TEST BENCH | benchmanager, benchscope, benchspectrum, benchmultimeter, benchfunction, benchsignal, benchsupply, benchload, benchimpedance, benchlogic, benchcounter, benchaudio, benchnetwork |
 | LOGIC | logic, touchpanel, remote, streamdeck |
 | MIXERS | p160, radiomix, premix, a566, matrix |
 | MOIP | discovery, ndi, webrtc, codec |
@@ -2306,6 +2306,39 @@ Pages: CREW 2.
 | S755 · ACQUISITIONS · ARENA |  | text box | Spare back 3 | ARENA · ACQUISITIONS · BACK 3 | 2 |
 | S755 · ACQUISITIONS · ARENA |  | text box | PRODUCER back 1 | ARENA · ACQUISITIONS · BACK 1 | 1 |
 | S755 · ACQUISITIONS · ARENA |  | text box | ENGINEER back 2 | ARENA · ACQUISITIONS · BACK 2 | 1 |
+
+### lab manager
+
+LAB MANAGER: the docker containers of the instruments; what is on USB, Ethernet and GPIB (General Purpose Interface Bus) (LAB TEST BENCH)
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| BENCH · DOCKER |  | button | START | START the OSCILLOSCOPE container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the OSCILLOSCOPE container | 1 |
+| BENCH · DOCKER |  | button | START | START the SPECTRUM ANALYZER container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the SPECTRUM ANALYZER container | 1 |
+| BENCH · DOCKER |  | button | START | START the MULTIMETER container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the MULTIMETER container | 1 |
+| BENCH · DOCKER |  | button | START | START the FUNCTION GENERATOR container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the FUNCTION GENERATOR container | 1 |
+| BENCH · DOCKER |  | button | START | START the RF SIGNAL GENERATOR container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the RF SIGNAL GENERATOR container | 1 |
+| BENCH · DOCKER |  | button | START | START the DC POWER SUPPLY container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the DC POWER SUPPLY container | 1 |
+| BENCH · DOCKER |  | button | START | START the ELECTRONIC LOAD container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the ELECTRONIC LOAD container | 1 |
+| BENCH · DOCKER |  | button | START | START the LCR METER container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the LCR METER container | 1 |
+| BENCH · DOCKER |  | button | START | START the LOGIC ANALYZER container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the LOGIC ANALYZER container | 1 |
+| BENCH · DOCKER |  | button | START | START the FREQUENCY COUNTER container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the FREQUENCY COUNTER container | 1 |
+| BENCH · DOCKER |  | button | START | START the AUDIO ANALYZER container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the AUDIO ANALYZER container | 1 |
+| BENCH · DOCKER |  | button | START | START the NETWORK ANALYZER container | 1 |
+| BENCH · DOCKER |  | button | STOP | STOP the NETWORK ANALYZER container | 1 |
+| BENCH · DOCKER |  | button | START ALL | START every instrument's container | 1 |
+| BENCH · DOCKER |  | button | STOP ALL | STOP every instrument's container | 1 |
 
 ### oscilloscope
 
@@ -6757,6 +6790,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 |  |  | button | CREW | CREW: who sits where in the control, replay and acquisitions rooms | 1 |
 |  |  | button | CREW 2 | CREW 2 | 1 |
 |  |  | button | LAB TEST BENCH |  | 1 |
+|  |  | button | lab manager | LAB MANAGER: the docker containers of the instruments; what is on USB, Ethernet and GPIB (General Purpose Interface Bus) (LAB TEST BENCH) | 1 |
 |  |  | button | oscilloscope | OSCILLOSCOPE: voltage against time: four channels, time base, trigger, measure (LAB TEST BENCH) | 1 |
 |  |  | button | spectrum analyzer | SPECTRUM ANALYZER: level against frequency: span, bandwidth, markers, tracking generator (LAB TEST BENCH) | 1 |
 |  |  | button | multimeter | MULTIMETER: bench DMM: volts, amps, ohms, continuity, diode, capacitance and more (LAB TEST BENCH) | 1 |
@@ -7316,6 +7350,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | `/api/is05` | NMOS-IS-05.WBSps.ca/web/index.ts |
 | `/api/is07` | NMOS-IS-07.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/speaker.ts, src/core/tap-flow.ts, src/modules/logic/inventory.ts, src/views/schematic-lists.ts |
 | `/api/is12` | NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
+| `/api/lab` | Lab-Bench/web/lab-manager.ts |
 | `/api/laff` | src/app/newer-tap.ts, src/views/laff-box-view.ts |
 | `/api/lighting` | MXL-Video/LIGHTING-PLACEMENT/web/index.ts, MXL-Video/LIGHTING/web/index.ts, src/app/newer-tap.ts |
 | `/api/log` | src/tap/cbc-sheet.ts, src/views/logging-view.ts |
@@ -10860,6 +10895,18 @@ structure: no instrument is connected and nothing is measured. A mode key lights
 show; a knob turns.
 
 Why one file of tables: the instruments differ only in their groups of keys, knobs and jacks.
+```
+
+### Lab-Bench/web/lab-manager.ts
+
+```text
+LAB TEST BENCH ▸ LAB MANAGER: the bench's host (user, 2026-12-24: "there needs to be a lab manager bucket", "a module
+for USB ethernet and GPIB", "a docker manager that runs all these lab modules").
+
+Four modules: DOCKER (each instrument's container: a lamp, START and STOP), USB (Universal Serial Bus), ETHERNET and
+GPIB (General Purpose Interface Bus). The host is `apk-lab-manager` of the repository
+github.com/WardBeckSystems/APK.audio (LAB/manager), on this computer. With no host the face says so and its keys are
+off.
 ```
 
 ### Leveler.WBSps.ca/web/M406L.ts
