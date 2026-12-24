@@ -3,7 +3,7 @@
  * The bucket of one connected instrument: what it is, and a place to ask it questions. Queries only (ending in `?`):
  * nothing here changes a setting of the instrument.
  */
-import { allDevices, deviceAt, deviceKind, DEVICES_CHANGED } from '../../src/app/bench-devices';
+import { allDevices, deviceAt, deviceKind, deviceName, slotOf, DEVICES_CHANGED, type BenchDevice } from '../../src/app/bench-devices';
 import { connect, farChoices, farEnd, portsOf } from './lab-connections';
 import { commandsHtml, wireCommands } from './lab-commands';
 import { puckHtml, wirePuck } from './lab-puck';
@@ -18,6 +18,13 @@ const escapeText = (value: string): string => value.replace(/[&<>"]/g, (characte
 const moduleHtml = (units: number, name: string, body: string): string =>
   `<section class="wbs-mod ir-mod bench-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeText(name)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>BENCH</span></div>${body}<div class="wbs-mod-does">${escapeText(name)}</div></section>`;
+
+/** The first module of every instrument's bucket (user, 2026-12-24: "the first one always a list of all the lab bench
+ *  devices"): each opens its own bucket, the one shown is marked. */
+const devicesHtml = (shown: BenchDevice): string => moduleHtml(2, 'BENCH DEVICES', `<ul class="bench-list">${allDevices().map((device) =>
+  `<li class="${device.id === shown.id ? 'lit' : ''}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}"${device.id === shown.id ? ' aria-current="true"' : ''}>${escapeText(deviceName(device))}</button></li>`).join('')}</ul>`);
+const wireDevices = (stage: HTMLElement): void => stage.querySelectorAll<HTMLElement>('[data-open-slot]').forEach((button) =>
+  button.addEventListener('click', () => document.getElementById(`btnViewbenchdevice${button.dataset.openSlot}`)?.click()));
 
 /** Sent on `window` after a cable is moved. */
 const CABLES_CHANGED = 'xtm-bench-cables';
@@ -37,23 +44,25 @@ export function mount(stage: HTMLElement, slot: number): void {
       return;
     }
     if (device.link === 'puck') {
-      stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>`)}${puckHtml(moduleHtml)}</div>`;
+      stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>`)}${puckHtml(moduleHtml)}</div>`;
+      wireDevices(stage);
       wirePuck(stage);
       return;
     }
     const facts: [string, string][] = [['KIND', deviceKind(device)], ['MAKER', device.maker], ['MODEL', device.model], ['SERIAL', device.serial], ['FIRMWARE', device.firmware],
       ['THROUGH', device.through], ['ADDRESS', [device.host, device.device].filter(Boolean).join(' · ')]];
     const queries = ['scpi', 'vxi11', 'serial'].includes(device.link);
-    stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>
+    stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>
         <dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeText(value)}</dd>`).join('')}</dl>`)}
-      ${moduleHtml(3, 'CONNECTIONS', `<div class="bench-host">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeText(device.device.toUpperCase())}` : escapeText(device.through)}</div>
-        <div class="bench-ports">${portsOf(device).map((port) => `<label><span>${port}</span><select data-port="${port}"><option value="">NOT CONNECTED</option>${farChoices(device)
+      ${moduleHtml(2, 'CONNECTIONS', `<div class="bench-host">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeText(device.device.toUpperCase())}` : escapeText(device.through)}</div>
+        <div class="bench-ports">${portsOf(device).map((port) => `<label><span>${port}</span><select data-port="${port}" data-dm-up="1"><option value="">NOT CONNECTED</option>${farChoices(device)
           .map((choice) => `<option value="${escapeText(choice.value)}">${escapeText(choice.words)}</option>`).join('')}</select></label>`).join('') || '<span>NO SIGNAL PORTS</span>'}</div>`)}
-      ${moduleHtml(3, 'COMMANDS', queries ? commandsHtml(device.model) : '<div class="bench-host">NO COMMANDS OVER THIS LINK</div>')}
+      ${moduleHtml(2, 'COMMANDS', queries ? commandsHtml(device.model) : '<div class="bench-host">NO COMMANDS OVER THIS LINK</div>')}
       ${moduleHtml(2, 'QUERY', queries ? `<div class="bench-queries">${COMMON_QUERIES.map((query) => `<button type="button" class="wbs-key bench-key" data-query="${query}">${query}</button>`).join('')}</div>
         <form class="bench-ask"><input name="query" autocomplete="off" spellcheck="false" placeholder="A QUERY, ENDING IN ?" aria-label="A query for the instrument" /><button type="submit" class="wbs-key bench-key">ASK</button></form>
         <ul class="bench-list bench-answers" aria-live="polite"></ul>` : '<div class="bench-host">QUERIES OVER THIS LINK ARE NOT WRITTEN YET</div>')}</div>`;
-    const answers = stage.querySelector('.bench-answers:not(.bench-tests)');
+    wireDevices(stage);
+    const answers = stage.querySelector('.bench-ask + .bench-answers');
     /** Asks one query and writes it and its answer in `list`, at the top or the bottom. */
     const ask = async (query: string, list: Element | null = answers, atEnd = false): Promise<void> => {
       let words: string, answeredWell = false;
