@@ -27,8 +27,11 @@ export const VIDEO_BUCKETS = [
   { id: 'vmeasure', folder: 'VIDEO-MEASURE', name: 'VIDEO MEASURE', does: 'video input meter and scope setup, as numbers' },
   { id: 'lighting', folder: 'LIGHTING', name: 'LIGHTING', does: 'sACN scenes, cues and channels' },
   { id: 'vlc', folder: 'VLC-REMOTE', name: 'VLC REMOTE', does: 'the keys and playlist of a VLC media player' },
+  { id: 'companions', folder: 'COMPANIONS', name: 'COMPANIONS', does: 'plugins of Bitfocus Companion, run by the Tap' },
 ] as const;
 export type VideoBucketId = (typeof VIDEO_BUCKETS)[number]['id'];
+/** The buckets that are mounted as these are, but stand under PROTOCOLS, not VIDEO. */
+export const PROTOCOL_BUCKETS: readonly VideoBucketId[] = ['vlc', 'companions'];
 /** The lower unit's mode of a video bucket. Why a prefix: no clash with an audio mode of the same word (TALLY, MV). */
 export type VideoMode = `vb${VideoBucketId}`;
 export const videoMode = (id: VideoBucketId): VideoMode => `vb${id}`;
@@ -61,7 +64,7 @@ export function initialiseVideoBuckets(): void {
       key.dataset.view = videoMode(bucket.id);
       key.setAttribute('role', 'menuitemradio');
       key.setAttribute('aria-checked', 'false');
-      key.title = `${bucket.name}: ${bucket.does}${bucket.id === 'vlc' ? '' : ' (MXL VIDEO)'}`;
+      key.title = `${bucket.name}: ${bucket.does}${PROTOCOL_BUCKETS.includes(bucket.id) ? '' : ' (MXL VIDEO)'}`;
       key.hidden = !load;
       key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
       key.querySelector('.footer-view-name')!.textContent = bucket.name.toLowerCase();

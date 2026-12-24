@@ -59,7 +59,7 @@ const VIEW_CRATES = {
   vbptz: ['wbs-ptz'], vbccu: ['wbs-x-ccu'], vbvmix: ['wbs-x-vmix'], vbvrouter: ['wbs-x-vrouter'], vbmv: ['wbs-x-mv'],
   vbreplay: ['wbs-x-replay'], vbconditioning: ['wbs-x-conditioning'], vbgateways: ['wbs-x-gateways'],
   vbtsig: ['wbs-x-tsig'], vbgfx: ['wbs-x-gfx'], vbtally: ['wbs-x-tally'], vbencode: ['wbs-x-encode'],
-  vbvmeasure: ['wbs-x-vmeasure'], vblighting: ['wbs-x-lighting', 'wbs-x-meter-sacn'], vbvlc: ['wbs-x-vlc'],
+  vbvmeasure: ['wbs-x-vmeasure'], vblighting: ['wbs-x-lighting', 'wbs-x-meter-sacn'], vbvlc: ['wbs-x-vlc'], vbcompanions: ['wbs-x-companions'],
 };
 
 const read = (relativePath) => readFileSync(resolve(HERE, relativePath), 'utf8');

@@ -1,0 +1,104 @@
+{
+  "modules": [
+    {
+      "model": "X790",
+      "name": "Companion Library",
+      "does": "FINDS AND CAPTURES COMPANION PLUGINS",
+      "view": "companions",
+      "archive": null,
+      "from": {
+        "repo": "bitfocus/companion",
+        "path": ""
+      },
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-companions",
+        "crate": "wbs-x-companions"
+      },
+      "engine": {
+        "plugin": "xcompanions",
+        "device": "companions"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "outs": [
+          "the device of the plugin"
+        ]
+      },
+      "guide": [
+        "PUSH SEARCH and type a device.",
+        "PUSH a plugin to pick it.",
+        "PUSH BACK or NEXT to turn pages.",
+        "PUSH CAPTURE ALL to download every one.",
+        "WATCH the screen count the LIBRARY."
+      ]
+    },
+    {
+      "model": "X791",
+      "name": "Companion",
+      "does": "IMPORTS AND RUNS ONE PLUGIN",
+      "view": "companions",
+      "archive": null,
+      "from": {
+        "repo": "bitfocus/companion",
+        "path": ""
+      },
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-companions",
+        "crate": "wbs-x-companions"
+      },
+      "engine": {
+        "plugin": "xcompanions",
+        "device": "companions"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "outs": [
+          "the device of the plugin"
+        ]
+      },
+      "guide": [
+        "PUSH IMPORT, then START.",
+        "PUSH a line of SETTINGS to change it.",
+        "PUSH STOP to end it.",
+        "WATCH the screen say OK."
+      ]
+    },
+    {
+      "model": "X792",
+      "name": "Companion Actions",
+      "does": "RUNS THE ACTIONS OF THE PLUGIN",
+      "view": "companions",
+      "archive": null,
+      "from": {
+        "repo": "bitfocus/companion",
+        "path": ""
+      },
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-companions",
+        "crate": "wbs-x-companions"
+      },
+      "engine": {
+        "plugin": "xcompanions",
+        "device": "companions"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "outs": [
+          "the device of the plugin"
+        ]
+      },
+      "guide": [
+        "PUSH one of the ACTIONS to pick it.",
+        "PUSH its OPTIONS to set them.",
+        "PUSH RUN to do it.",
+        "WATCH the VALUES the device reports."
+      ]
+    }
+  ]
+}

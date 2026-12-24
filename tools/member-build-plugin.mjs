@@ -35,7 +35,7 @@ const GLOBS = [['/WebRTC.WBSps.ca/web/', 'webrtc'], ['/Codec-Link.WBSps.ca/web/'
 const VIDEO_FOLDER = {
   vbptz: 'PTZ', vbccu: 'CCU', vbvmix: 'VISION-MIXER', vbvrouter: 'VIDEO-ROUTER', vbmv: 'MULTIVIEWER', vbreplay: 'REPLAY',
   vbconditioning: 'CONDITIONING', vbgateways: 'GATEWAYS', vbtsig: 'TEST-SIGNALS', vbgfx: 'GRAPHICS', vbtally: 'TALLY',
-  vbencode: 'ENCODE', vbvmeasure: 'VIDEO-MEASURE', vblighting: 'LIGHTING', vbvlc: 'VLC-REMOTE',
+  vbencode: 'ENCODE', vbvmeasure: 'VIDEO-MEASURE', vblighting: 'LIGHTING', vbvlc: 'VLC-REMOTE', vbcompanions: 'COMPANIONS',
 };
 const LANG_ANCHOR = 'export const LANGUAGES: Language[] = [';
 const CYCLE_ANCHOR = "export const CYCLE = ['en', 'fr', 'de', 'nl', 'uk']";

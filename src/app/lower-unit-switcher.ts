@@ -124,7 +124,7 @@ import MIDI_CARD from '../../MIDI.WBSps.ca/module.json';
 import OSC_CARD from '../../OSC.WBSps.ca/module.json';
 import AES70_CARD from '../../AES70.WBSps.ca/module.json';
 import MOS_CARD from '../../MOS.WBSps.ca/module.json';
-import { VIDEO_BUCKETS, videoMode, videoStageId, initialiseVideoBuckets, type VideoMode } from './video-buckets';
+import { VIDEO_BUCKETS, PROTOCOL_BUCKETS, videoMode, videoStageId, initialiseVideoBuckets, type VideoMode } from './video-buckets';
 
 /** A popped-out window (?popout, a URL (Uniform Resource Locator) query): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 /**
@@ -598,7 +598,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // Renamed from CONTROL, the STREAM DECK and REMOTE moved to LOGIC (user, 2026-12-24: "the remote the stream deck the
   // touch panel designer and midi should all go to the logic section THEN control sholdl be renamed Protocols")
   // VLC (VideoLAN Client) REMOTE here, not under VIDEO (user, 2026-12-24: "that should be under control"; CONTROL is PROTOCOLS now)
-  ['PROTOCOLS', ['nmosexplorer', 'rpc', 'scte', videoMode('vlc')]],
+  ['PROTOCOLS', ['nmosexplorer', 'rpc', 'scte', ...PROTOCOL_BUCKETS.map(videoMode)]],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
@@ -643,7 +643,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
   ['TURRETS', ['speaker']],
   // the MXL VIDEO buckets (XTM #185), PTZ (Pan-Tilt-Zoom) first; shown in every look; OBS (Open Broadcaster Software) with them (user, 2026-12-24: "all the OSB buckets should be under video")
-  ['VIDEO', ['obs', ...VIDEO_BUCKETS.filter((bucket) => bucket.id !== 'vlc').map((bucket) => videoMode(bucket.id))]],
+  ['VIDEO', ['obs', ...VIDEO_BUCKETS.filter((bucket) => !PROTOCOL_BUCKETS.includes(bucket.id)).map((bucket) => videoMode(bucket.id))]],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
   ['DOCUMENTATION', ['schematic']],
