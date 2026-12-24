@@ -64,6 +64,6 @@ test('the page load does not set the sensitivity (the knobs only draw)', () => {
   // Before #77 the first knob rotation in index.html set the McCurdy attenuator on every theme (-20 decibels): the VU pinned.
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const first = html.match(/setTimeout\(function\(\) \{\s*if \(window\.xtmModel\) return;[\s\S]*?\}, 120\);/);
-  assert.ok(first, 'the first rotation returns when the model is there');
-  assert.doesNotMatch(first[0], /updateMcCurdyKnob|updateVintageKnob|setSensitivityDb|setMccurdyAttenuatorStep/);
+  // The script itself is gone since the knobs' detents (commit 7f561536); one that comes back must still only draw.
+  if (first) assert.doesNotMatch(first[0], /updateMcCurdyKnob|updateVintageKnob|setSensitivityDb|setMccurdyAttenuatorStep/);
 });

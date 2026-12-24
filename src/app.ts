@@ -366,6 +366,8 @@ export async function initialiseApplication(): Promise<void> {
   const presenceStageElement = document.getElementById('presenceStage');
   mountLazy(presenceStageElement, () => import('../Signal-Presence.WBSps.ca/web'), (loaded, element) => new loaded.PresenceView(element).build());
   // `NORCY`: the M439 audio analyzer (`NORCY`'s 1120 AUDIO ANALYZER), measured in the browser (Norcy-Analyzer)
+  mountLazy(document.getElementById('meterPanelStage'), () => import('./views/meter-panel'), (loaded, element) => loaded.installMeterPanel(element));
+  mountLazy(document.getElementById('meterBunchStage'), () => import('./views/meter-bunch'), (loaded, element) => loaded.installMeterBunch(element));
   mountLazy(document.getElementById('analyzerStage'), () => import('../Norcy-Analyzer/web'), (analyzerModule, stage) => new analyzerModule.NorcyView(stage).build());
   const timerStageElement = document.getElementById('timerStage');
   mountLazy(timerStageElement, () => import('../Timer.WBSps.ca/web'), (loaded, element) => new loaded.TimerView(element).build());

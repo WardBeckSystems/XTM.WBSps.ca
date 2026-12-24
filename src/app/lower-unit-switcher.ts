@@ -265,7 +265,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode | PerformerMode;
+export type LowerUnitMode = 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'meterpanel' | 'meterbunch' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode | PerformerMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -275,6 +275,8 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the PERFORMERS buckets (performer-buckets.ts): one stage each
   ...(Object.fromEntries(PERFORMER_MODES.map((mode) => [mode, { ids: [performerStageId(mode)], display: 'block' }])) as Record<PerformerMode, { ids: string[]; display: string }>),
   loudness: { ids: ['dbfsStage'], display: 'flex' },
+  meterpanel: { ids: ['meterPanelStage'], display: 'block' },
+  meterbunch: { ids: ['meterBunchStage'], display: 'block' },
   monitoring: { ids: ['monitorStage'], display: 'block' },
   ifb: { ids: ['ifbStage'], display: 'block' },
   loudspeakers: { ids: ['loudspeakersStage'], display: 'block' },
@@ -584,7 +586,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
   // `NORCY`: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
   // 'analyzer', not 'norcy': #norcy names the Norcy look
-  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'tcreaders', 'presence']],
+  ['ANALYZERS', ['meterpanel', 'meterbunch', 'loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'tcreaders', 'presence']],
   // the recorder's two tabs, SPROCKETS and `MAG` WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
   // (the bucket was CAPTURE; user, 2026-12-23: "Capture becomes Recording")

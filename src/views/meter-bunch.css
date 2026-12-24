@@ -1,0 +1,9 @@
+/* BUNCH OF METERS (src/views/meter-bunch.ts): a row of ten modules of square VU meters; METERS: the top panel in a bucket. */
+.mb-bay { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); height: 100%; }
+.mb-mod { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-inline: 4px; }
+.mb-vu { display: flex; flex-direction: column; align-items: center; }
+.mb-vu svg { width: 100%; }
+.mb-mod select { width: 100%; min-width: 0; margin-top: auto; }
+.mb-mod select + select { margin-top: 0; }
+/* the whole of the room above the footer, so the side bar keeps its height */
+#meterPanelStage { flex: 1 1 auto; min-height: calc(100vh - 80px); }
