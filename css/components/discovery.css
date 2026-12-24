@@ -32,18 +32,22 @@
 /* Wrapped: SAP / RAV keys glow while announced */
 .dv-row:has(.dv-keys) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .dv-keys { display: inline-flex; gap: 3px; align-items: center; }
-.dv-key { font: 800 0.55rem monospace; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--pg-lane-line); background: transparent; color: var(--pg-sub); cursor: pointer; }
-.dv-key.dv-held { border-style: dashed; color: #d97706; border-color: #d97706; }
+/* The keys of the protocol faces (.dv-key latches or acts, .dv-btn acts) are the kit's caps: each is a .wbs-key
+   (wbs-modules.css) too, so it is lit by aria-pressed and every look draws it as every other key. Only what differs from
+   the cap is here. */
+.wbs-key:is(.dv-key, .dv-btn) { flex-shrink: 0; padding: 0 5px; }
+.wbs-key:is(.dv-key, .dv-btn):disabled { opacity: 0.55; cursor: default; }
+.wbs-key.dv-key.dv-held { border-style: dashed; color: #d97706; border-color: #d97706; }
+/* a lamp is no key: it keeps the flat outline */
+.dv-lamp { font: 800 0.55rem monospace; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--pg-lane-line); color: var(--pg-sub); }
 .dv-dup { color: #d97706; font-weight: 600; }
-.dv-key.dv-on { color: #052e16; background: #22c55e; border-color: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.7); }
+.dv-lamp.dv-on { color: #052e16; background: #22c55e; border-color: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.7); }
 .dv-go, .dv-x { font: 800 0.7rem monospace; padding: 0 5px; border: 1px solid var(--pg-lane-line); border-radius: 3px; background: transparent; color: var(--pg-text); cursor: pointer; }
 .dv-go:hover { border-color: var(--pg-flow); color: var(--pg-flow); }
 .dv-x:hover { border-color: #ef4444; color: #ef4444; }
 .dv-add { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
 .dv-add textarea { width: 100%; box-sizing: border-box; font: 500 0.6rem/1.3 monospace; padding: 3px 5px; background: var(--pg-lane); color: var(--pg-text); border: 1px solid var(--pg-lane-line); border-radius: 3px; resize: vertical; }
 .dv-add-row { display: flex; gap: 4px; }
-.dv-btn { font: 700 0.6rem monospace; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--pg-lane-line); background: transparent; color: var(--pg-text); cursor: pointer; }
-.dv-btn:hover { border-color: var(--pg-flow); }
 .dv-sdp { margin: 8px 0 0; padding: 4px 6px; background: var(--pg-lane); border: 1px solid var(--pg-lane-line); border-radius: 3px; font: 500 0.6rem/1.35 monospace; white-space: pre-wrap; }
 .dv-sdp[hidden] { display: none; }
 .dv-events { margin-top: 8px; max-height: 120px; overflow-y: auto; font-weight: 500; }
@@ -236,7 +240,7 @@
 .dv-dup, .dv-gst { flex: none; font: 800 0.55rem ui-monospace, monospace; padding: 0 3px; margin-left: 3px; border-radius: 2px; border: 1px solid currentColor; opacity: 0.6; }
 .dv-dup { color: #b45309; opacity: 0.9; }
 .dv-gst.dv-on { color: #16a34a; opacity: 1; }
-.dv-key.dv-lamp { cursor: default; }
+.dv-lamp { cursor: default; }
 /* in the Rack each M498 is a module of its own (the columns only hold them in order): a tab can start at one
    (RAV2SAP, user 2026-12-08) and a column spills over racks module by module */
 .routing-unit .dv-rack { display: contents; }

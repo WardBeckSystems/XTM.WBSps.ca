@@ -168,16 +168,16 @@ export class DiscoveryView {
             <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">M9875</a></div><div class="wbs-mod-does">SAP WRAP</div>
             <div class="dv-auto" role="group" aria-label="Automatic translation">
               <span class="dv-auto-tag">AUTO</span>
-              <button type="button" class="dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
-              <button type="button" class="dv-key" data-auto="ravenna" title="Every SAP session also on RAVENNA (never doubled)">SAP→RAV</button>
-              <button type="button" class="dv-key" data-auto="local" title="A new wrapped stream goes on both">NEW→BOTH</button>
+              <button type="button" class="wbs-key dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
+              <button type="button" class="wbs-key dv-key" data-auto="ravenna" title="Every SAP session also on RAVENNA (never doubled)">SAP→RAV</button>
+              <button type="button" class="wbs-key dv-key" data-auto="local" title="A new wrapped stream goes on both">NEW→BOTH</button>
             </div>
             <div class="dv-add">
               <textarea id="dvAddText" rows="3" spellcheck="false" placeholder="Paste an SDP, or rtsp://host:port/by-name/…" aria-label="SDP or RTSP URL to wrap"></textarea>
               <div class="dv-add-row">
-                <button type="button" class="dv-btn" data-act="add">Wrap</button>
-                <button type="button" class="dv-btn" data-act="import" title="Load an .r2s list (SDPs between ### ### ### lines)">Import</button>
-                <button type="button" class="dv-btn" data-act="export" title="Save the wrapped SDPs as an .r2s list">Export</button>
+                <button type="button" class="wbs-key dv-btn" data-act="add">Wrap</button>
+                <button type="button" class="wbs-key dv-btn" data-act="import" title="Load an .r2s list (SDPs between ### ### ### lines)">Import</button>
+                <button type="button" class="wbs-key dv-btn" data-act="export" title="Save the wrapped SDPs as an .r2s list">Export</button>
                 <input type="file" id="dvFile" accept=".r2s,.sdp,.txt" hidden>
               </div>
             </div>
@@ -530,7 +530,7 @@ export class DiscoveryView {
       const key = (side: string, label: string) => {
         const live = side === 'sap' ? wrappedStream.on_sap : side === 'ravenna' ? wrappedStream.on_ravenna : wrappedStream.on_nmos;
         const held = wrappedStream[side] && !live;
-        return `<button type="button" class="dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}" data-ann="${escapeText(wrappedStream.id)}|${side}" aria-pressed="${wrappedStream[side]}"${held && wrappedStream.double ? ` title="${escapeText(wrappedStream.double)}"` : ''}>${label}</button>`;
+        return `<button type="button" class="wbs-key dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}" data-ann="${escapeText(wrappedStream.id)}|${side}" aria-pressed="${wrappedStream[side]}"${held && wrappedStream.double ? ` title="${escapeText(wrappedStream.double)}"` : ''}>${label}</button>`;
       };
       return `<div class="dv-row${openClass(rowKey)}${wrappedStream.on_sap || wrappedStream.on_ravenna || wrappedStream.on_nmos ? ' dv-live' : ''}" data-row="${escapeText(rowKey)}"><span class="dv-strip"${tint(wrappedStream)}>
         <span class="dv-name" title="${escapeText(wrappedStream.name)}">${escapeText(wrappedStream.name)}</span>${wrappedStream.auto ? '<span class="dv-gst">auto</span>' : ''}
