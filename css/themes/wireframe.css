@@ -180,3 +180,19 @@ body.theme-wireframe .sg-mod .sg-fm > .strip-vu { translate: 0 16%; }
 
 /* member mode: the side bars and the footer lie over the drawings, so they are solid black (user, 2026-12-24: "weird wireframe overlay") */
 body.theme-wireframe.xtm-member:not(#wf):not(#wf) :is(#auxDrawer, #xtmSidebar, .apk-side, .apk-side-list) { background-color: #000 !important; }
+
+/* the clean screen (member mode, the menus gone): the module lines, the borders, the screws, the labels and the silk
+   screen fade away and the instruments stay (user, 2026-12-24) */
+body.theme-wireframe:not(#wf):not(#wf) *, body.theme-wireframe:not(#wf):not(#wf) *::before, body.theme-wireframe:not(#wf):not(#wf) *::after { transition: border-color 1.2s ease, outline-color 1.2s ease, opacity 1.2s ease, color 1.2s ease; }
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :not(.pgf-slot), html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :not(.pgf-slot)::before, html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :not(.pgf-slot)::after { border-color: transparent !important; outline-color: transparent !important; }
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :is([class*="screw"], [class*="legend"], [class*="silk"], [class*="placard"], [class*="caption"], [class*="-lbl"], [class*="-label"], .wbs-mod-top, .wbs-mod-does, .dv-m498-top, small, .stc-status, .u57-above, .sg-aux-hd, .pgf-scale) { opacity: 0 !important; }
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod :is(button, button *, b, span:not([class])) { color: transparent !important; }
+/* ghosts: the module under the mouse shows its lines and words again, faint and glowing (user, 2026-12-24: "like a screen
+   saver then when the usre mouses over they glow like ghosts") */
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .meter-unit, .routing-unit, .ir-mod):hover:not(.pgf-slot),
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .meter-unit, .routing-unit, .ir-mod):hover :not(.pgf-slot) { border-color: rgba(190, 225, 255, 0.3) !important; outline-color: rgba(190, 225, 255, 0.3) !important; }
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .meter-unit, .routing-unit, .ir-mod):hover :is([class*="screw"], [class*="legend"], [class*="silk"], [class*="placard"], [class*="caption"], [class*="-lbl"], [class*="-label"], .wbs-mod-top, .wbs-mod-does, .dv-m498-top, small, .stc-status, .u57-above, .sg-aux-hd, .pgf-scale) { opacity: 0.4 !important; filter: drop-shadow(0 0 5px #bfe1ff) !important; }
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:hover :is(button, button *, b, span:not([class])) { color: rgba(190, 225, 255, 0.45) !important; text-shadow: 0 0 6px #bfe1ff !important; }
+/* the foot screw is a background: it goes too, and comes back as a ghost */
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod) { background-image: none !important; }
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod):hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23bfe1ff' stroke-opacity='0.4'/%3E%3C/svg%3E") !important; }
