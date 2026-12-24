@@ -6,6 +6,7 @@
  *
  * The list here makes the footer keys and the stages; the faces (Lab-Bench/web) load the first time one shows.
  */
+import { deviceAt, deviceName, DEVICE_SLOTS, DEVICES_CHANGED } from './bench-devices';
 import { mountLater } from './lazy-mount';
 
 /** The name of the footer group. css: Lab-Bench/web/lab-bench-group.css hides it outside APK.audio. */
@@ -30,9 +31,46 @@ export const BENCH_BUCKETS = [
 ] as const;
 export type BenchBucketId = (typeof BENCH_BUCKETS)[number]['id'];
 /** The lower unit's mode of a bench bucket. */
-export type BenchMode = `bench${BenchBucketId}`;
+export type BenchMode = `bench${BenchBucketId}` | `benchdevice${number}`;
 export const benchMode = (id: BenchBucketId): BenchMode => `bench${id}`;
 export const benchStageId = (id: BenchBucketId): string => `bench${id}Stage`;
+/** The places of the connected instruments (bench-devices.ts). */
+const DEVICE_PLACES = Array.from({ length: DEVICE_SLOTS }, (_, slot) => ({ slot, mode: `benchdevice${slot}` as BenchMode, stageId: `benchdevice${slot}Stage` }));
+/** Every mode of the group, with its stage: the bench's own buckets, then the instruments. */
+export const BENCH_STAGES: { mode: BenchMode; stageId: string }[] = [
+  ...BENCH_BUCKETS.map((bucket) => ({ mode: benchMode(bucket.id), stageId: benchStageId(bucket.id) })), ...DEVICE_PLACES,
+];
+
+/** A place's key and stage, put in the page as a bench bucket's are; the key shows while an instrument holds the place. */
+function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | null): void {
+  const load = () => import('../../Lab-Bench/web/lab-device');
+  for (const place of DEVICE_PLACES) {
+    if (!keys || !stages || document.getElementById(place.stageId)) continue;
+    const key = document.createElement('button');
+    key.type = 'button';
+    key.className = 'footer-view-btn bench-view-btn';
+    key.id = `btnView${place.mode}`;
+    key.dataset.view = place.mode;
+    key.setAttribute('role', 'menuitemradio');
+    key.setAttribute('aria-checked', 'false');
+    key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
+    keys.appendChild(key);
+    const stage = document.createElement('div');
+    stage.className = 'meter-unit routing-unit video-unit bench-unit';
+    stage.id = place.stageId;
+    stage.style.display = 'none';
+    stages.appendChild(stage);
+    mountLater(stage, () => load().then((face) => face.mount(stage, place.slot)), load);
+    const show = (): void => {
+      const device = deviceAt(place.slot);
+      key.hidden = !device;
+      key.title = device ? `${device.maker} ${device.model} (LAB TEST BENCH)` : '';
+      key.querySelector('.footer-view-name')!.textContent = device ? deviceName(device).toLowerCase() : '';
+    };
+    window.addEventListener(DEVICES_CHANGED, show);
+    show();
+  }
+}
 
 /** Tells if the look shows the bench: APK.audio only. */
 export const benchShown = (): boolean => document.body.classList.contains('theme-apk');
@@ -75,4 +113,5 @@ export function initialiseBenchBuckets(): void {
       else { const id = bucket.id; mountLater(stage, () => load().then((faces) => faces.mount(stage, id)), load); }
     }
   }
+  initialiseDevicePlaces(keyAfter?.parentElement ?? null, stageAfter?.parentElement ?? null);
 }

@@ -125,7 +125,7 @@ import OSC_CARD from '../../OSC.WBSps.ca/module.json';
 import AES70_CARD from '../../AES70.WBSps.ca/module.json';
 import MOS_CARD from '../../MOS.WBSps.ca/module.json';
 import { VIDEO_BUCKETS, PROTOCOL_BUCKETS, videoMode, videoStageId, initialiseVideoBuckets, type VideoMode } from './video-buckets';
-import { BENCH_BUCKETS, BENCH_GROUP, benchMode, benchStageId, initialiseBenchBuckets, benchShown, type BenchMode } from './bench-buckets';
+import { BENCH_STAGES, BENCH_GROUP, initialiseBenchBuckets, benchShown, type BenchMode } from './bench-buckets';
 import { PERFORMER_GROUP, PERFORMER_MODES, performerStageId, initialisePerformerBuckets, type PerformerMode } from './performer-buckets';
 
 /** A popped-out window (?popout, a URL (Uniform Resource Locator) query): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
@@ -271,7 +271,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
   ...(Object.fromEntries(VIDEO_BUCKETS.map((bucket) => [videoMode(bucket.id), { ids: [videoStageId(bucket.id)], display: 'block' }])) as Record<VideoMode, { ids: string[]; display: string }>),
   // the LAB TEST BENCH buckets (bench-buckets.ts): one stage each
-  ...(Object.fromEntries(BENCH_BUCKETS.map((bucket) => [benchMode(bucket.id), { ids: [benchStageId(bucket.id)], display: 'block' }])) as Record<BenchMode, { ids: string[]; display: string }>),
+  ...(Object.fromEntries(BENCH_STAGES.map((place) => [place.mode, { ids: [place.stageId], display: 'block' }])) as Record<BenchMode, { ids: string[]; display: string }>),
   // the PERFORMERS buckets (performer-buckets.ts): one stage each
   ...(Object.fromEntries(PERFORMER_MODES.map((mode) => [mode, { ids: [performerStageId(mode)], display: 'block' }])) as Record<PerformerMode, { ids: string[]; display: string }>),
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -639,7 +639,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the DAs and the transmitters (MONITORING its own drop-up now)
   ['OUTPUTS', ['distribution', 'mxl']],
   // the electronics bench's test gear, in the APK.audio look only (bench-buckets.ts)
-  [BENCH_GROUP, BENCH_BUCKETS.map((bucket) => benchMode(bucket.id))],
+  [BENCH_GROUP, BENCH_STAGES.map((place) => place.mode)],
   ['KEY PANELS', []],
   // IMPORT, then a bucket for each group of performers, in the APK.audio look only (performer-buckets.ts)
   [PERFORMER_GROUP, PERFORMER_MODES],

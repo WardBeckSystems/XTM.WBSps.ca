@@ -41,3 +41,11 @@
 .bench-stack i { width: 8px; height: 8px; border-radius: 50%; background: #2a2e33; }
 .bench-stack.lit i { background: var(--ir-led, #4ade80); box-shadow: 0 0 6px var(--ir-led, #4ade80); }
 .bench-stack .bench-key { min-height: 14px; height: auto; padding: 0; font-size: 0.5rem; }
+.bench-view-btn[hidden] { display: none !important; }
+.bench-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 8px; margin: 8px; font: 700 0.6rem/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
+.bench-facts dt { opacity: 0.7; }
+.bench-facts dd { margin: 0; }
+.bench-queries { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 4px; }
+.bench-ask { display: flex; gap: 4px; margin: 0 4px 8px; }
+.bench-ask input { flex: 1; min-width: 0; font: 700 0.65rem ui-monospace, monospace; background: #07140c; color: #7ee2a8; border: 1px solid #333; padding: 4px; }
+.bench-list.bench-answers li { display: block; }

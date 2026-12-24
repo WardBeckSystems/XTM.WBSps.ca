@@ -9,6 +9,7 @@
  * off.
  */
 import { BENCH_BUCKETS } from '../../src/app/bench-buckets';
+import { takeDevices, deviceName, type BenchDevice } from '../../src/app/bench-devices';
 import './lab-bench.css';
 
 /** The host's API (Application Programming Interface): LAB/manager listens on the loopback only. */
@@ -23,6 +24,7 @@ interface Usb { devices: { port: string; vendor: string; product: string; maker:
 interface Ethernet { ports: { name: string; state: string; address: string; megabits: string }[] }
 interface Stacks { stacks: { id: string; state: string; error: string | null }[] }
 interface Gpib { driver: boolean; boards: { board: string }[] }
+interface Instruments { scanning: boolean; scanned: boolean; instruments: BenchDevice[] }
 
 const escapeText = (value: string): string => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 const key = (words: string, attributes: string, title: string): string =>
@@ -42,6 +44,7 @@ function html(): string {
       <div class="bench-all" data-lab="all">${key('START ALL', 'data-lab-verb="start"', 'START every instrument\'s container')}${key('STOP ALL', 'data-lab-verb="stop"', 'STOP every instrument\'s container')}</div>
       <div class="bench-links">${link(`${REPOSITORY}/archive/refs/heads/main.zip`, 'DOWNLOAD THE INSTALLER')}${link(`${REPOSITORY}#install`, 'INSTALL')}${link(`${REPOSITORY}#update`, 'UPDATE')}</div>
       <div class="bench-label bench-risk">TESTING AND MEASUREMENT EQUIPMENT · DOWNLOAD AT YOUR OWN RISK</div>`)}
+    ${moduleHtml(3, 'INSTRUMENTS', `<ul class="bench-list" data-lab-list="instruments"></ul><div class="bench-all" data-lab="instruments">${key('SCAN', 'data-lab-verb="scan"', 'SCAN the network, the GPIB gateway and USB for instruments')}</div>`)}
     ${moduleHtml(2, 'USB', '<ul class="bench-list" data-lab-list="usb"></ul>')}
     ${moduleHtml(1, 'ETHERNET', '<ul class="bench-list" data-lab-list="ethernet"></ul>')}
     ${moduleHtml(2, 'STACKS', '<div class="bench-list bench-stacks" data-lab-stacks></div>')}
@@ -57,6 +60,18 @@ export function mount(stage: HTMLElement): void {
   };
   const read = async <Answer>(path: string): Promise<Answer> => (await fetch(`${HOST}${path}`, { cache: 'no-store' })).json() as Promise<Answer>;
 
+  /** The host's instruments: listed here, and a bucket for each (bench-devices.ts). A host never scanned scans now. */
+  const readInstruments = async (): Promise<void> => {
+    const answered = await read<Partial<Instruments>>('/instruments');
+    const scanButton = stage.querySelector<HTMLButtonElement>('[data-lab-verb="scan"]')!;
+    if (!answered.instruments) { list('instruments', [], 'UPDATE THE HOST TO FIND INSTRUMENTS'); scanButton.disabled = true; return; }
+    scanButton.disabled = !!answered.scanning;
+    if (!answered.scanned && !answered.scanning) void scan();
+    if (answered.scanned) takeDevices(answered.instruments);
+    list('instruments', answered.instruments.map((device) => ({ words: deviceName(device), lit: true })), answered.scanning || !answered.scanned ? 'SCANNING…' : 'NO INSTRUMENT FOUND');
+  };
+  const scan = (): Promise<Response> => fetch(`${HOST}/instruments/scan`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } });
+
   const poll = async (): Promise<void> => {
     try {
       const [lab, usb, ethernet, gpib, repository] = await Promise.all([read<Lab>(''), read<Usb>('/usb'), read<Ethernet>('/ethernet'), read<Gpib>('/gpib'), read<Stacks>('/stacks')]);
@@ -71,15 +86,17 @@ export function mount(stage: HTMLElement): void {
       stage.querySelector('[data-lab-stacks]')!.innerHTML = repository.stacks.map((stack) => `<div class="bench-stack${stack.state === 'running' ? ' lit' : ''}" data-lab="${escapeText(stack.id)}" data-lab-kind="stacks" title="${escapeText(stack.error ?? `${stack.id}: ${stack.state}`)}">
           <i></i><span>${escapeText(stack.id.replace(/^(PLUGIN|DATATYPE|PROCESSOR|MANAGER)\./, ''))}${stack.state === 'failed' ? ' · FAILED' : ''}</span>
           ${key('▶', 'data-lab-verb="start"', `START ${stack.id}`)}${key('■', 'data-lab-verb="stop"', `STOP ${stack.id}`)}</div>`).join('');
-      stage.querySelectorAll<HTMLButtonElement>('[data-lab-verb]').forEach((button) => { button.disabled = !lab.docker.available; });
+      stage.querySelectorAll<HTMLButtonElement>('[data-lab-verb]:not([data-lab-verb="scan"])').forEach((button) => { button.disabled = !lab.docker.available; });
       list('usb', usb.devices.map((device) => ({ words: `${[device.maker, device.name].filter(Boolean).join(' ') || `${device.vendor}:${device.product}`}${device.instrument ? ' · INSTRUMENT' : ''}`, lit: device.instrument })), 'NOTHING ON USB');
       list('ethernet', ethernet.ports.map((port) => ({ words: `${port.name} · ${port.state.toUpperCase()} · ${port.address}`, lit: port.state === 'up' })), 'NO ETHERNET PORT');
+      await readInstruments();
       list('gpib', gpib.boards.map((board) => ({ words: board.board.toUpperCase(), lit: true })), gpib.driver ? 'NO GPIB BOARD' : 'NO GPIB DRIVER (linux-gpib)');
     } catch {
       status.textContent = 'NO LAB HOST ON THIS COMPUTER';
       stage.querySelectorAll<HTMLButtonElement>('[data-lab-verb]').forEach((button) => { button.disabled = true; });
       for (const name of ['usb', 'ethernet', 'gpib']) list(name, [], 'NO LAB HOST');
       stage.querySelector('[data-lab-stacks]')!.textContent = 'NO LAB HOST';
+      list('instruments', [], 'NO LAB HOST');
     }
   };
 
@@ -87,6 +104,7 @@ export function mount(stage: HTMLElement): void {
     const button = (clickEvent.target as Element).closest<HTMLButtonElement>('[data-lab-verb]');
     const row = button?.closest<HTMLElement>('[data-lab]'), id = row?.dataset.lab;
     if (!button || !row || !id) return;
+    if (button.dataset.labVerb === 'scan') { button.disabled = true; void scan().then(poll, poll); return; }
     void fetch(`${HOST}/${row.dataset.labKind ?? 'modules'}/${encodeURIComponent(id)}/${button.dataset.labVerb}`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } }).then(poll, poll);
   });
   const shown = (): boolean => stage.offsetParent !== null && !document.hidden;

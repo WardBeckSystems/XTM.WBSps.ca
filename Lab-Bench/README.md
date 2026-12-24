@@ -15,3 +15,6 @@ instrument. The faces are structure only; no instrument is connected and nothing
 Ethernet and GPIB (General Purpose Interface Bus). The host program is `LAB/manager` of
 [WardBeckSystems/Testing-and-Measurement-Equipment](https://github.com/WardBeckSystems/Testing-and-Measurement-Equipment) (download at your own risk); it runs on your
 computer at `http://127.0.0.1:8791`.
+
+`SCAN` in LAB MANAGER finds the connected instruments; each gets its own bucket in the group (identity, and queries
+only, ending in `?`).
