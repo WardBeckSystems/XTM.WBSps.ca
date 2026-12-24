@@ -38,8 +38,9 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
   container.addEventListener('pointerdown', (pointerEvent: PointerEvent) => {
     const target = pointerEvent.target as Element | null;
 
-    // Follow the drag of a rotary knob (the DR knob and the McCurdy attenuator).
-    const knob = target?.closest('#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob');
+    // Follow the drag of a rotary knob (the DR knob and the McCurdy attenuator). A press on its middle is MODE, not the
+    // knob: no drag starts, and Control with it steps back, not to 0.
+    const knob = target?.closest('.xtm-knob-mode') ? null : target?.closest('#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob');
     // Ctrl-click (⌘ on macOS) on a knob sets 0 (see docs/CTRL-CLICK.md).
     if (knob && (pointerEvent.ctrlKey || pointerEvent.metaKey) && !pointerEvent.altKey) {
       pointerEvent.preventDefault();

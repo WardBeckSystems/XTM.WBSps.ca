@@ -158,6 +158,8 @@ export function renderVintageWbsCenter(isPowered = true): string {
           <!-- White Triangular Pointer on Skirt -->
           <polygon points="0,-74 -8.5,-54 8.5,-54" fill="#eceae2" stroke="#18191b" stroke-width="0.6" />
         </g>
+        <!-- the middle of the knob is the MODE switch (user, 2026-12-24); the rest of the knob turns -->
+        <circle class="xtm-btn xtm-knob-mode" data-btn="MODE" cx="0" cy="0" r="30" fill="transparent" style="cursor:pointer"><title>MODE: the next bucket (Control: the one before)</title></circle>
       </g>
     </g>
 
