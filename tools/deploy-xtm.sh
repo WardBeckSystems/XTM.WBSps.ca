@@ -1,6 +1,6 @@
 #!/bin/bash
 # Deploys the XTM (Ward-Beck XTM console: xtm.wbsps.ca + ward-beck.ca) under a lock, commits the build and the WBSps.ca pointer, pushes all.
-# Usage: tools/deploy-xtm.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"] [--minor "<why>"]
+# Usage: tools/deploy-xtm.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"] [--minor "<why>"] [--threads <checks at once>]
 # --no-local-ci: with --minor, no checks at all: build and upload.
 # --minor "<why>": a minor revision: faces and looks of the changed views only (deploylib/changed_views.py), no boards,
 # set-labels or performance check (minutes, not a quarter hour).
@@ -21,7 +21,7 @@ gate=()
 shift $(( $# > 0 ? 1 : 0 ))
 while [ $# -gt 0 ]; do
   case "$1" in
-    --golden-ok|--ignore-ci|--minor)
+    --golden-ok|--ignore-ci|--minor|--threads)
       [ -n "${2:-}" ] || { echo "$1 wants the reason: tools/deploy-xtm.sh \"<short what>\" $1 \"<why>\""; exit 2; }
       gate+=("$1" "$2"); shift 2 ;;
     --full|--no-local-ci) gate+=("$1"); shift ;;
