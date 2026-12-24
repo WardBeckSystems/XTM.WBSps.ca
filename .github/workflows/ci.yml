@@ -51,20 +51,9 @@ jobs:
         run: npx tsc --noEmit
       # The REALISTIC look's style sheet is written from its guide in the site repository (tools/build-realistic-tokens.mjs);
       # check:themes compares the two, so the guide is fetched beside this checkout.
-      - name: Checkout the style guide of the REALISTIC look
-        uses: actions/checkout@v7
-        with:
-          repository: WardBeckSystems/WBSps.ca
-          path: _site
-          sparse-checkout: |
-            WBSps.ca/styleguide-realistic.html
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-      - name: Place the style guide in ../WBSps.ca
-        run: |
-          mkdir -p ../WBSps.ca
-          mv _site/WBSps.ca/styleguide-realistic.html ../WBSps.ca/
-          rm -rf _site
+      # A plain download of the public file: a second checkout asks the GitHub API, whose limit the runs share (#261).
+      - name: Fetch the style guide of the REALISTIC look into ../WBSps.ca
+        run: curl --fail --silent --show-error --location --retry 3 --create-dirs -o ../WBSps.ca/styleguide-realistic.html https://raw.githubusercontent.com/WardBeckSystems/WBSps.ca/main/WBSps.ca/styleguide-realistic.html
       - name: Themes
         run: npm run check:themes
       - name: Languages
@@ -196,11 +185,6 @@ jobs:
           path: /tmp/build
       - name: Module cards (the self-test, the cards, the guides; no network)
         run: npm run test:module-cards
-      - name: Module cards (each link on GitHub is public and has its path)
-        if: ${{ !cancelled() }}
-        run: node tools/check-module-cards.mjs --external
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - name: Module cards (every face has a card, the words of each guide are on its face; Tap blocked)
         if: ${{ !cancelled() }}
         run: node tools/check-module-cards.mjs --dir /tmp/build

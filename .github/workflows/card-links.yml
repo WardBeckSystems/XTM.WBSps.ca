@@ -1,0 +1,27 @@
+# Each link of each module card is public on GitHub and has its path. It asks the GitHub API twice for each link, so it
+# runs one time a day and not on each push: on each push it used up the limit that every run shares (#261).
+name: Module card links
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24   # npm 11, which wrote package-lock.json
+          cache: npm
+      - run: npm ci
+      - name: Module cards (each link on GitHub is public and has its path)
+        run: node tools/check-module-cards.mjs --external
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
