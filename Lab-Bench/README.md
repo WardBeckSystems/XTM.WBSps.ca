@@ -13,5 +13,5 @@ instrument. The faces are structure only; no instrument is connected and nothing
 
 `LAB MANAGER` (`web/lab-manager.ts`) is the bench's host: each instrument's docker container, and what is on USB,
 Ethernet and GPIB (General Purpose Interface Bus). The host program is `LAB/manager` of
-[WardBeckSystems/APK.audio.Lab-Manager](https://github.com/WardBeckSystems/APK.audio.Lab-Manager) (download at your own risk); it runs on your
+[WardBeckSystems/Testing-and-Measurement-Equipment](https://github.com/WardBeckSystems/Testing-and-Measurement-Equipment) (download at your own risk); it runs on your
 computer at `http://127.0.0.1:8791`.

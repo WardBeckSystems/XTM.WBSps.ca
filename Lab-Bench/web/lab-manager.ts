@@ -4,8 +4,8 @@
  * for USB ethernet and GPIB", "a docker manager that runs all these lab modules").
  *
  * Four modules: DOCKER (each instrument's container: a lamp, START and STOP), USB (Universal Serial Bus), ETHERNET and
- * GPIB (General Purpose Interface Bus). The host is `apk-lab-manager` of the repository
- * github.com/WardBeckSystems/APK.audio.Lab-Manager (LAB/manager), on this computer. With no host the face says so and its keys are
+ * GPIB (General Purpose Interface Bus). The host is `test-equipment-host` of the repository
+ * github.com/WardBeckSystems/Testing-and-Measurement-Equipment (LAB/manager), on this computer. With no host the face says so and its keys are
  * off.
  */
 import { BENCH_BUCKETS } from '../../src/app/bench-buckets';
@@ -14,7 +14,7 @@ import './lab-bench.css';
 /** The host's API (Application Programming Interface): LAB/manager listens on the loopback only. */
 const HOST = 'http://127.0.0.1:8791/api/lab';
 const POLL_MILLISECONDS = 3000;
-const REPOSITORY = 'https://github.com/WardBeckSystems/APK.audio.Lab-Manager';
+const REPOSITORY = 'https://github.com/WardBeckSystems/Testing-and-Measurement-Equipment';
 
 interface Lab { docker: { available: boolean; error: string }; modules: { id: string; state: string }[] }
 interface Usb { devices: { port: string; vendor: string; product: string; maker: string; name: string; instrument: boolean }[] }
@@ -38,10 +38,10 @@ function html(): string {
       ${key('START', 'data-lab-verb="start"', `START the ${bucket.name} container`)}${key('STOP', 'data-lab-verb="stop"', `STOP the ${bucket.name} container`)}</div>`).join('');
   return `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(4, 'DOCKER', `<div class="bench-host" role="status">LOOKING FOR THE LAB HOST</div><div class="bench-containers">${instruments}</div>
       <div class="bench-all" data-lab="all">${key('START ALL', 'data-lab-verb="start"', 'START every instrument\'s container')}${key('STOP ALL', 'data-lab-verb="stop"', 'STOP every instrument\'s container')}</div>
-      <a class="bench-label bench-get" href="${REPOSITORY}" target="_blank" rel="noopener">GET THE HOST · DOWNLOAD AT YOUR OWN RISK</a>`)}
+      <a class="bench-label bench-get" href="${REPOSITORY}" target="_blank" rel="noopener">GET TESTING AND MEASUREMENT EQUIPMENT · DOWNLOAD AT YOUR OWN RISK</a>`)}
     ${moduleHtml(2, 'USB', '<ul class="bench-list" data-lab-list="usb"></ul>')}
     ${moduleHtml(1, 'ETHERNET', '<ul class="bench-list" data-lab-list="ethernet"></ul>')}
-    ${moduleHtml(2, 'APK STACKS', '<div class="bench-list bench-stacks" data-lab-stacks></div>')}
+    ${moduleHtml(2, 'STACKS', '<div class="bench-list bench-stacks" data-lab-stacks></div>')}
     ${moduleHtml(1, 'GPIB', '<ul class="bench-list" data-lab-list="gpib"></ul>')}</div>`;
 }
 
