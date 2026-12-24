@@ -664,8 +664,8 @@ Pages: FADER ROUTE 2, FADER ROUTE 3, FADER ROUTE 4, FADER ROUTE 5, FADER ROUTE 6
 | M470R · ASSIGNMENT |  | button | MASTER 1 | MASTER 1 (left) | 8 |
 | M470R · ASSIGNMENT |  | button | MASTER 2 | MASTER 2 (right) | 8 |
 | M470R · ASSIGNMENT |  | button | SUB 7 | SUB 7 | 64 |
-| M470R · ASSIGNMENT |  | list | CH 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 8 |
-| M470R · ASSIGNMENT |  | list | CH 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 8 |
+| M470R · ASSIGNMENT |  | list | POS 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 8 |
+| M470R · ASSIGNMENT |  | list | POS 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 8 |
 | M470R · ASSIGNMENT |  | knob | 1 sensitivity | SENS 0.0 dB (double-click: 0) | 8 |
 | M470R · ASSIGNMENT |  | button | INS | INSERT (after EQ and COMPRESSOR, before the fader): sends · returns from the INPUTS router's INS CH 1 | 8 |
 | M470R · ASSIGNMENT |  | button | MIC | TRANSDUCER: pick this channel's microphone (maker, model, type, pattern) from the microphone list | 8 |
@@ -676,7 +676,7 @@ Pages: FADER ROUTE 2, FADER ROUTE 3, FADER ROUTE 4, FADER ROUTE 5, FADER ROUTE 6
 | M470R · ASSIGNMENT |  | button | EQ | EQ: this channel's equalizer (CONSOLE EQ) | 8 |
 | M470R · ASSIGNMENT |  | button | GCA – | GCA: push to put this strip on GCA 1, again for the next | 8 |
 | M470R · ASSIGNMENT |  | button | GCAS | GCAS: the eight M470G GCA masters (SUMMING ▸ GCA) | 8 |
-| M470R · ASSIGNMENT |  | button | CH 1 | Click: write on it, colour it or draw on it | 8 |
+| M470R · ASSIGNMENT |  | button | POS 1 | Click: write on it, colour it or draw on it | 8 |
 | M470R · ASSIGNMENT | INSERT RETURN | list | INS CH 1: the INSERT return | INS CH 1: routed here, it comes back into the INSERT Choices: no TAP. | 8 |
 | M470R · ASSIGNMENT | INSERT RETURN | list | INS CH 1: the INSERT return, NO TAP: get the Ward-Beck Audio | no TAP | 8 |
 | M470R · ASSIGNMENT |  | button | faders.ch.1 receiver: INSERT RETURN needs the Ward-Beck Audi | RECEIVER: INSERT RETURN needs the Ward-Beck Audio Tap | 8 |
@@ -2340,6 +2340,142 @@ LAB MANAGER: the docker containers of the instruments; what is on USB, Ethernet 
 | BENCH · DOCKER |  | button | STOP | STOP the NETWORK ANALYZER container | 1 |
 | BENCH · DOCKER |  | button | START ALL | START every instrument's container | 1 |
 | BENCH · DOCKER |  | button | STOP ALL | STOP every instrument's container | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START AUDIO.Singer | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP AUDIO.Singer | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START AUDIO.VoiceSynth | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP AUDIO.VoiceSynth | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START CAPTURE.Recorder | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP CAPTURE.Recorder | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START CAPTURE.crawler | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP CAPTURE.crawler | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START CLOCK.Heartbeat | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP CLOCK.Heartbeat | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START CONTROL.YoControl | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP CONTROL.YoControl | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABASE.server.BIM | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABASE.server.BIM | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABASE.server.NETBOX | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABASE.server.NETBOX | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABASE.server.SQL | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABASE.server.SQL | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABASE.volume.Log-STORAGE | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABASE.volume.Log-STORAGE | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATABUS.Broker.MQTT | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATABUS.Broker.MQTT | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.CSV | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.CSV | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.IAS | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.IAS | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.PDF | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.PDF | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.SHUREwirelessWorkbench | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.SHUREwirelessWorkbench | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DATATYPE.wireless.SOUNDbase | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DATATYPE.wireless.SOUNDbase | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START DISCOVERY.Engine | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP DISCOVERY.Engine | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START EDITORS.Video | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP EDITORS.Video | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START MANAGER.Docktor | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP MANAGER.Docktor | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START NODE.BareMetal | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP NODE.BareMetal | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.AES67 | 2 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.AES67 | 2 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.APPLETV | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.APPLETV | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.BLUETOOTH | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.BLUETOOTH | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.CHROMECAST | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.CHROMECAST | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.DANTE | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.DANTE | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.DESKTOP_MONITOR | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.DESKTOP_MONITOR | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.DNSSD | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.DNSSD | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.MACHINE | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.MACHINE | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.MIDI | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.MIDI | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.MILAN | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.MILAN | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NDI | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NDI | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NETBOX | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NETBOX | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NETGEAR | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NETGEAR | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NIC | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NIC | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NMOS | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NMOS | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.NMOS_CONTROL | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.NMOS_CONTROL | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.OSC | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.OSC | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.PING | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.PING | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.PLAYSTATION | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.PLAYSTATION | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.PRINTERS | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.PRINTERS | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.PTP | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.PTP | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.RAVENNA | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.RAVENNA | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SAP | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SAP | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SERIAL_COM | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SERIAL_COM | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SNMP | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SNMP | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SOUNDCARD_IN | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SOUNDCARD_IN | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SOUNDCARD_OUT | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SOUNDCARD_OUT | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.SPACENAVIGATOR | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.SPACENAVIGATOR | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.TRENDNET | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.TRENDNET | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.TRUNK_CASTER | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.TRUNK_CASTER | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.TRUNK_SIM | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.TRUNK_SIM | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.VISA | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.VISA | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PLUGIN.WIFI | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PLUGIN.WIFI | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START POD.protocols | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP POD.protocols | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START POD.workers | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP POD.workers | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROCESSOR.SampleAnalyzer | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROCESSOR.SampleAnalyzer | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROCESSOR.SampleConversion | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROCESSOR.SampleConversion | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROTOCOL.DEV.AES70 | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROTOCOL.DEV.AES70 | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROTOCOL.DEV.EMBER | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROTOCOL.DEV.EMBER | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START PROTOCOL.discovery.NMOS | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP PROTOCOL.discovery.NMOS | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START SCANALYZER.Like.audio | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP SCANALYZER.Like.audio | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START WEB.Frontend-Assets | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP WEB.Frontend-Assets | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START WEB.OsApi | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP WEB.OsApi | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START WEB.Traffic-Router | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP WEB.Traffic-Router | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START _template | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP _template | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START graphics_suite_rs | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP graphics_suite_rs | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START python | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP python | 1 |
+| BENCH · APK STACKS |  | button | ▶ | START youtube_audio | 1 |
+| BENCH · APK STACKS |  | button | ■ | STOP youtube_audio | 1 |
 
 ### oscilloscope
 
@@ -2594,19 +2730,69 @@ LCR METER: inductance, capacitance and resistance at a test frequency (LAB TEST 
 
 LOGIC ANALYZER: digital lines against time, with protocol decode (LAB TEST BENCH)
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| BENCH · CAPTURE | RUN | button | RUN |  | 1 |
+| BENCH · CAPTURE | RUN | button | STOP |  | 1 |
+| BENCH · CAPTURE | RATE | knob | SAMPLES | SAMPLES: no instrument connected | 1 |
+| BENCH · TRIGGER | ON | button | RISE |  | 1 |
+| BENCH · TRIGGER | ON | button | FALL |  | 1 |
+| BENCH · TRIGGER | ON | button | PATTERN |  | 1 |
+| BENCH · TRIGGER | ON | button | PROTOCOL |  | 1 |
+| BENCH · DECODE | BUS | button | UART |  | 1 |
+| BENCH · DECODE | BUS | button | I²C |  | 1 |
+| BENCH · DECODE | BUS | button | SPI |  | 1 |
+| BENCH · DECODE | BUS | button | CAN |  | 1 |
+| BENCH · DECODE | BUS | button | I²S |  | 1 |
+| BENCH · PODS | THRESHOLD | button | 1.8 V |  | 2 |
+| BENCH · PODS | THRESHOLD | button | 5 V |  | 1 |
 
 ### frequency counter
 
 FREQUENCY COUNTER: frequency, period, ratio, time interval (LAB TEST BENCH)
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| BENCH · FUNCTION | MEASURE | button | FREQUENCY |  | 1 |
+| BENCH · FUNCTION | MEASURE | button | PERIOD |  | 1 |
+| BENCH · FUNCTION | MEASURE | button | RATIO |  | 1 |
+| BENCH · FUNCTION | MEASURE | button | INTERVAL |  | 1 |
+| BENCH · FUNCTION | MEASURE | button | TOTAL |  | 1 |
+| BENCH · GATE | TIME | button | 10 ms |  | 2 |
+| BENCH · GATE | TIME | button | 1 s |  | 2 |
+| BENCH · INPUT | CONDITION | button | DC |  | 1 |
+| BENCH · INPUT | CONDITION | button | AC |  | 1 |
+| BENCH · INPUT | CONDITION | button | 50 Ω |  | 1 |
+| BENCH · INPUT | CONDITION | button | 1 MΩ |  | 1 |
+| BENCH · INPUT | LEVEL | knob | TRIGGER | TRIGGER: no instrument connected | 1 |
 
 ### audio analyzer
 
 AUDIO ANALYZER: distortion, noise and response of audio gear (LAB TEST BENCH)
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| BENCH · GENERATOR | TONE | knob | FREQUENCY | FREQUENCY: no instrument connected | 1 |
+| BENCH · GENERATOR | TONE | knob | LEVEL | LEVEL: no instrument connected | 1 |
+| BENCH · GENERATOR | SIGNAL | button | SINE |  | 1 |
+| BENCH · GENERATOR | SIGNAL | button | TWIN |  | 1 |
+| BENCH · GENERATOR | SIGNAL | button | SWEEP |  | 1 |
+| BENCH · GENERATOR | SIGNAL | button | PINK |  | 1 |
+| BENCH · MEASURE | READ | button | LEVEL |  | 1 |
+| BENCH · MEASURE | READ | button | THD+N |  | 1 |
+| BENCH · MEASURE | READ | button | SINAD |  | 1 |
+| BENCH · MEASURE | READ | button | SNR |  | 1 |
+| BENCH · MEASURE | READ | button | CROSSTALK |  | 1 |
+| BENCH · MEASURE | READ | button | IMD |  | 1 |
+| BENCH · WEIGHTING | FILTER | button | FLAT |  | 1 |
+| BENCH · WEIGHTING | FILTER | button | A |  | 1 |
+| BENCH · WEIGHTING | FILTER | button | C |  | 1 |
+| BENCH · WEIGHTING | FILTER | button | CCIR |  | 1 |
+| BENCH · WEIGHTING | FILTER | button | AES17 |  | 1 |
+| BENCH · VIEW | PLOT | button | RESPONSE |  | 1 |
+| BENCH · VIEW | PLOT | button | FFT |  | 1 |
+| BENCH · VIEW | PLOT | button | SCOPE |  | 1 |
+| BENCH · VIEW | PLOT | button | METERS |  | 1 |
 
 ### network analyzer
 
@@ -2632,13 +2818,47 @@ NETWORK ANALYZER: vector network analyzer: reflection and transmission of two po
 
 LOGIC: see and change the logic behind the keys, lamps and API as Scratch-style blocks: flip, latch, loop, wait; every tally, every IS-07 and IS-12 parameter, and MIDI in and out
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M5200 · COMPUTER |  | button | PROGRAM 1 | PROGRAM 1 · OFF | 1 |
+| M5200 · COMPUTER |  | button |  |  | 4 |
+| M5200 · COMPUTER |  | knob | Programs: a page of five a detent |  | 1 |
+| M5205 · LOGICCONTROL | PROGRAM | button | NEW | A new, empty program | 1 |
+| M5205 · LOGICCONTROL | PROGRAM | button | NAME | Name this program | 1 |
+| M5205 · LOGICCONTROL | PROGRAM | button | GENERATE | Make the example programs from the tallies the TAP holds now: ON AIR, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a group | 1 |
+| M5205 · LOGICCONTROL | PROGRAM | button | DELETE | Delete this program (asks first) | 1 |
+| M5205 · LOGICCONTROL | MODE | button | OFF | OFF: the program does nothing | 1 |
+| M5205 · LOGICCONTROL | MODE | button | SIMULATE | SIMULATE: it runs on the live values but writes nothing; each write is logged as “would …” and its block glows | 1 |
+| M5205 · LOGICCONTROL | MODE | button | ARMED | ARMED: its writes are real (IS-07 tallies out, POSTs to the TAP, IS-12 sets, MIDI out) | 1 |
+| M5205 · LOGICCONTROL | ALL | button | PANIC | PANIC: every program OFF | 1 |
+| M5205 · LOGICCONTROL | MIDI | button | LEARN | MIDI LEARN: move a control on a MIDI surface (any input of the TAP's computer) and its block lands on the canvas | 1 |
+| M5205 · LOGICCONTROL |  | list | Tally group for MIDI out | A program that sends a MIDI note for every tally of this group (note n = the group's n-th tally) Choices: group…. | 1 |
+| M5205 · LOGICCONTROL |  | list | Tally group for MIDI out | group… | 1 |
+| M5205 · LOGIC BLOCKS |  | button | Trash, currently empty |  | 1 |
+| M5205 · LOGIC BLOCKS |  | button | Zoom out |  | 1 |
+| M5205 · LOGIC BLOCKS |  | button | Zoom in |  | 1 |
+| M5205 · LOGIC BLOCKS |  | button | Reset zoom |  | 1 |
 
 ### touchpanel
 
 TOUCH PANEL BUILDER: draw pages of buttons, faders, knobs, meters and lamps; each one is a block of LOGIC, and can drive any control
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M5204 · PAGES | PAGES | button | MAIN | MAIN | 1 |
+| M5204 · PAGES |  | knob | Pages |  | 1 |
+| M5204 · PAGES | PANEL | button | EDIT | Edit the panel | 1 |
+| M5204 · PAGES | PANEL | button | NEW | A new page | 1 |
+| M5204 · PAGES | PANEL | button | DEL | Delete this page (asks first) | 1 |
+| M5204 · PAGES | PANEL | button | FULL | The glass on the whole screen (Esc ends it) | 1 |
+| M5204 · ADD | ADD | button | BUTTON | Add a button to the page | 1 |
+| M5204 · ADD | ADD | button | FADER | Add a fader to the page | 1 |
+| M5204 · ADD | ADD | button | KNOB | Add a knob to the page | 1 |
+| M5204 · ADD | ADD | button | METER | Add a meter to the page | 1 |
+| M5204 · ADD | ADD | button | LAMP | Add a lamp to the page | 1 |
+| M5204 · ADD | ADD | button | SELECTOR | Add a selector to the page | 1 |
+| M5204 · ADD | PICKED | button | COPY | Copy the picked control | 1 |
+| M5204 · ADD | PICKED | button | DEL | Delete the picked control | 1 |
 
 ### TOUCH PANEL BUILDER
 
@@ -2650,7 +2870,25 @@ No controls.
 
 STREAM DECK: pages of keys and knobs bound to any control, on screen and pushed to an Elgato Stream Deck + XL
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M5203 · PAGES | PAGES | button | PAGE 1 | 1: PAGE 1 | 1 |
+| M5203 · PAGES |  | knob | Pages: a page a detent |  | 1 |
+| M5203 · PAGES |  | button | EDIT | Edit the page: bind its keys and knobs to any control | 1 |
+| M5203 · PAGES |  | button | NEW | A blank page after this one | 1 |
+| M5203 · PAGES |  | button | DEL | Delete this page (asks first) | 1 |
+| M5203 · PAGES | DEVICE | button | PUSH TO STREAM DECK | Push the pages onto the Stream Deck plugged into this computer | 1 |
+| M5203 · PAGE 1 |  | button | Empty | Empty | 8 |
+| M5203 · PAGE 1 | KNOB 1 | knob | knob 1 | Empty | 1 |
+| M5203 · 3·4 |  | button | Empty | Empty | 8 |
+| M5203 · 3·4 | KNOB 2 | knob | knob 2 | Empty | 1 |
+| M5203 · 5·6 |  | button | Empty | Empty | 8 |
+| M5203 · 5·6 | KNOB 3 | knob | knob 3 | Empty | 1 |
+| M5203 · 7·8 |  | button | Empty | Empty | 8 |
+| M5203 · 7·8 | KNOB 4 | knob | knob 4 | Empty | 1 |
+| M5203 · 9 |  | button | Empty | Empty | 4 |
+| M5203 · 9 | KNOB 5 | knob | knob 5 | Empty | 1 |
+| M5203 · 9 | KNOB 6 | knob | knob 6 | Empty | 1 |
 
 ### AUTOFADER
 
@@ -2685,37 +2923,264 @@ AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK
 
 RADIO MIXER: the M450, an early radio console's channel: two inputs A and B, one big knob, M1 and M2 switches and a PHONE key
 
-No controls.
+Pages: RADIO MIXER 2.
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M450 · RADIO MIXER |  | list | INPUT A source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 10 |
+| M450 · RADIO MIXER |  | list | INPUT A source, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 5 |
+| M450 · RADIO MIXER |  | list | INPUT B source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 10 |
+| M450 · RADIO MIXER |  | list | INPUT B source, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 5 |
+| M450 · RADIO MIXER |  | button | INPUT A: the knob works input A | INPUT A: the knob works input A | 10 |
+| M450 · RADIO MIXER |  | button | INPUT B: the knob works input B | INPUT B: the knob works input B | 10 |
+| M450 · RADIO MIXER |  | knob | LEVEL | LEVEL 0.0 dB | 10 |
+| M450 · RADIO MIXER |  | button | M1: feed output M1 | M1: feed output M1 | 20 |
+| M450 · RADIO MIXER |  | button | PHONE: hear this input in the headphones, before the knob | PHONE: hear this input in the headphones, before the knob | 10 |
+| M450 · RADIO MIXER |  | list | INPUT A source, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 5 |
+| M450 · RADIO MIXER |  | list | INPUT B source, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 5 |
 
 ### PRE-MIX
 
 PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M457 · PRE-MIXER |  | button | WBSM457 |  | 2 |
+| M457 · PRE-MIXER |  | knob | SENSITIVITY 4 | SENSITIVITY 4 0.0 dB | 8 |
+| M457 · PRE-MIXER |  | knob | MIXER LEVEL 4 | MIXER LEVEL 4 0.0 dB | 8 |
+| M457 · PRE-MIXER |  | button | INPUT 4 to bus B | INPUT 4 to bus B | 8 |
+| M457 · PRE-MIXER |  | button | INPUT 4 to bus A | INPUT 4 to bus A | 8 |
+| M457A · MASTER |  | button | A | A | 1 |
+| M457A · MASTER |  | button | CHANNEL A: the M457s' bus A | CHANNEL A: the M457s' bus A | 1 |
+| M457A · MASTER |  | button | CHANNEL A: the EXTERNAL input | CHANNEL A: the EXTERNAL input | 1 |
+| M457A · MASTER |  | list | EXTERNAL A source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M457A · MASTER |  | list | EXTERNAL A source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M457A · MASTER |  | knob | MASTER LEVEL A | MASTER LEVEL A 0.0 dB | 1 |
+| M457A · MASTER |  | button | B | B | 1 |
+| M457A · MASTER |  | button | CHANNEL B: the M457s' bus B | CHANNEL B: the M457s' bus B | 1 |
+| M457A · MASTER |  | button | CHANNEL B: the EXTERNAL input | CHANNEL B: the EXTERNAL input | 1 |
+| M457A · MASTER |  | list | EXTERNAL B source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M457A · MASTER |  | list | EXTERNAL B source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M457A · MASTER |  | knob | MASTER LEVEL B | MASTER LEVEL B 0.0 dB | 1 |
 
 ### AUTOMATIC GAIN REDUCTION
 
 D4N: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto D4N MIX
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| D4N · AUTOMIX |  | list | HOST source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| D4N · AUTOMIX |  | list | HOST source, NO TAP: get the Ward-Beck Audio Tap for Linux | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| D4N · AUTOMIX |  | button | GATE | GATE out: group A shares the gain (one mic's worth among the talkers). Press: GATED, mics open and close clearly, last mic left on | 8 |
+| D4N · AUTOMIX |  | knob | WEIGHT | WEIGHT 0.0 dB: how hard it pulls the mix to itself (double-click: 0) | 8 |
+| D4N · AUTOMIX |  | knob | FOCUS | FOCUS 50 %: what the automixer listens to, the whole band (0) … only the voice band (100) (double-click: 50) | 8 |
+| D4N · AUTOMIX |  | button | BUS 1 | BUS 1 | 32 |
+| D4N · AUTOMIX |  | button | CH ON | CH ON lit: the channel is on. Out: off the mix | 8 |
+| D4N · AUTOMIX |  | button | AUTO | AUTO in: in the automix. Out: removed from the automix, straight through at unity | 8 |
+| D4N · AUTOMIX |  | button | HOST | Click: write on it, colour it or draw on it | 1 |
+| D4N · AUTOMIX |  | list | SIDEKICK source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| D4N · AUTOMIX |  | list | SIDEKICK source, NO TAP: get the Ward-Beck Audio Tap for Lin | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| D4N · AUTOMIX |  | button | SIDEKICK | Click: write on it, colour it or draw on it | 1 |
+| D4N · AUTOMIX |  | list | GUEST 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 4 |
+| D4N · AUTOMIX |  | list | GUEST 1 source, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 4 |
+| D4N · AUTOMIX |  | button | GUEST 1 | Click: write on it, colour it or draw on it | 4 |
+| D4N · AUTOMIX |  | list | REMOTE 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 2 |
+| D4N · AUTOMIX |  | list | REMOTE 1 source, NO TAP: get the Ward-Beck Audio Tap for Lin | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 2 |
+| D4N · AUTOMIX |  | button | REMOTE 1 | Click: write on it, colour it or draw on it | 2 |
 
 ### MATRIX
 
 MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL and DELAY; MIX-MINUS feeds for remotes, press feeds
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M826 · IN 1-8 | INPUTS | button | IN 1: click to pick a flow, NO TAP: get the Ward-Beck Audio  | IN 1: click to pick a flow | 8 |
+| M826 · IN 9-16 | INPUTS | button | IN 9: click to pick a flow, NO TAP: get the Ward-Beck Audio  | IN 9: click to pick a flow | 1 |
+| M826 · IN 9-16 | INPUTS | button | IN 10: click to pick a flow, NO TAP: get the Ward-Beck Audio | IN 10: click to pick a flow | 7 |
+| M826 · MATRIX MIXER |  | button | IN 1 › OUT 1 | IN 1 › OUT 1: off, 0.0 DB | 256 |
+| M826 · MATRIX MIXER | CROSSPOINT | button | ON | ON: the input in the output | 1 |
+| M826 · MATRIX MIXER | LEVEL | button | 0.0 DB | click to type the level, dB | 1 |
+| M826 · MATRIX MIXER | LEVEL | knob | LEVEL | LEVEL (double-click: 0 dB) | 1 |
+| M826 · MATRIX MIXER | DELAY | button | 0.0 MS | click to type the delay, ms | 1 |
+| M826 · MATRIX MIXER | DELAY | knob | DELAY | DELAY (double-click: 0 ms) | 1 |
+| M826 · MATRIX MIXER | PRESET | button | MIX-MINUS | MIX-MINUS: each output gets every input but its own (the delays stay) | 1 |
+| M826 · MATRIX MIXER | PRESET | button | 1:1 | 1:1: each output gets its own input | 1 |
+| M826 · MATRIX MIXER | PRESET | button | CLEAR | CLEAR: every crosspoint off | 1 |
+| M826 · OUT 1-4 | OUT 1 | button | MTX 1 | MTX 1: the flow wbs-matrix-out1; click to type a name | 1 |
+| M826 · OUT 1-4 | OUT 1 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 1-4 | OUT 2 | button | MTX 2 | MTX 2: the flow wbs-matrix-out2; click to type a name | 1 |
+| M826 · OUT 1-4 | OUT 2 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 1-4 | OUT 3 | button | MTX 3 | MTX 3: the flow wbs-matrix-out3; click to type a name | 1 |
+| M826 · OUT 1-4 | OUT 3 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 1-4 | OUT 4 | button | MTX 4 | MTX 4: the flow wbs-matrix-out4; click to type a name | 1 |
+| M826 · OUT 1-4 | OUT 4 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 5-8 | OUT 5 | button | MTX 5 | MTX 5: the flow wbs-matrix-out5; click to type a name | 1 |
+| M826 · OUT 5-8 | OUT 5 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 5-8 | OUT 6 | button | MTX 6 | MTX 6: the flow wbs-matrix-out6; click to type a name | 1 |
+| M826 · OUT 5-8 | OUT 6 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 5-8 | OUT 7 | button | MTX 7 | MTX 7: the flow wbs-matrix-out7; click to type a name | 1 |
+| M826 · OUT 5-8 | OUT 7 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 5-8 | OUT 8 | button | MTX 8 | MTX 8: the flow wbs-matrix-out8; click to type a name | 1 |
+| M826 · OUT 5-8 | OUT 8 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 9-12 | OUT 9 | button | MTX 9 | MTX 9: the flow wbs-matrix-out9; click to type a name | 1 |
+| M826 · OUT 9-12 | OUT 9 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 9-12 | OUT 10 | button | MTX 10 | MTX 10: the flow wbs-matrix-out10; click to type a name | 1 |
+| M826 · OUT 9-12 | OUT 10 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 9-12 | OUT 11 | button | MTX 11 | MTX 11: the flow wbs-matrix-out11; click to type a name | 1 |
+| M826 · OUT 9-12 | OUT 11 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 9-12 | OUT 12 | button | MTX 12 | MTX 12: the flow wbs-matrix-out12; click to type a name | 1 |
+| M826 · OUT 9-12 | OUT 12 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 13-16 | OUT 13 | button | MTX 13 | MTX 13: the flow wbs-matrix-out13; click to type a name | 1 |
+| M826 · OUT 13-16 | OUT 13 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 13-16 | OUT 14 | button | MTX 14 | MTX 14: the flow wbs-matrix-out14; click to type a name | 1 |
+| M826 · OUT 13-16 | OUT 14 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 13-16 | OUT 15 | button | MTX 15 | MTX 15: the flow wbs-matrix-out15; click to type a name | 1 |
+| M826 · OUT 13-16 | OUT 15 | button | 2 CH | 2 channels: click to pick | 1 |
+| M826 · OUT 13-16 | OUT 16 | button | MTX 16 | MTX 16: the flow wbs-matrix-out16; click to type a name | 1 |
+| M826 · OUT 13-16 | OUT 16 | button | 2 CH | 2 channels: click to pick | 1 |
 
 ### discovery
 
 Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps
 
-No controls.
+Pages: MIDI, MIDI 2.0, MIDI 2.0 2, NMOS IS-12, NMOS IS-07, NMOS BCP-008, EMBER+, SNMP, SMPTE ST 2138, OSC, AES70, MOS, NMOS IS-04, NMOS IS-05, MOS 2.
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+|  |  | button | RAV→SAP | Every RAVENNA session also on SAP (after 35 s, never doubled) | 1 |
+|  |  | button | SAP→RAV | Every SAP session also on RAVENNA (never doubled) | 1 |
+|  |  | button | NEW→BOTH | A new wrapped stream goes on both | 1 |
+|  |  | text box | SDP or RTSP URL to wrap |  | 1 |
+|  |  | button | Wrap |  | 1 |
+|  |  | button | Import | Load an .r2s list (SDPs between ### ### ### lines) | 1 |
+|  |  | button | Export | Save the wrapped SDPs as an .r2s list | 1 |
+|  |  | text box | dvFile |  | 1 |
+|  |  | button | TOOLKIT | NMOS toolkit: the TAP is not running | 2 |
+|  |  | button | REGISTRY |  | 2 |
+|  |  | button | TESTING |  | 2 |
+|  |  | text box | Find in every list |  | 1 |
+|  |  | text box | NMOS node or registry to add |  | 1 |
+|  |  | button | Add |  | 4 |
+|  |  | button | ADVERTISE | Every TAP module on NMOS as an IS-12 device | 1 |
+|  |  | button | CONTROL | Controllers may POST to the TAP's API (off: read only) | 1 |
+|  |  | text box | IS-12 device or NMOS node to add |  | 1 |
+|  |  | button | CONTROL | Consumers may set, connect and invoke (off: read only) | 1 |
+|  |  | button | ADVERTISE | The WBS Ember tree on Bonjour (_ember._tcp) | 1 |
+|  |  | button | TEST | Walk the open provider whole and check it | 1 |
+|  |  | text box | Ember+ provider to add |  | 1 |
+|  |  | button | TRANSMIT | The TAP's agent: the IS-12 tree, the IS-07 tallies and the re-transmitted MIBs | 1 |
+|  |  | button | TREE | What the agent sends, as a tree | 1 |
+|  |  | text box | The agent's link |  | 1 |
+|  |  | text box | Community, or the SNMPv3 user |  | 1 |
+|  |  | text box | SNMPv3 password |  | 1 |
+|  |  | button | ADVERTISE | This TAP's ST 2138 provider on Bonjour (_st2138._tcp) | 1 |
+|  |  | button | CONTROL | Consumers may set values and run commands (off: read only) | 1 |
+|  |  | button | TEST TOOL | The TAP's ST 2138 test tool (/ST2138) | 1 |
+|  |  | button | RUN |  | 1 |
+|  |  | button | ON | The MIDI layer in the TAP, and its own ports WBS XTM MIDI | 1 |
+|  | INPUT | button | INPUT: the list |  | 1 |
+|  | INPUT | button | BACK |  | 1 |
+|  | INPUT | button | NEXT |  | 1 |
+|  | INPUT | list | midiIn |  | 1 |
+|  | OUTPUT | button | OUTPUT: the list |  | 1 |
+|  | OUTPUT | button | BACK |  | 1 |
+|  | OUTPUT | button | NEXT |  | 1 |
+|  | OUTPUT | list | midiOut |  | 1 |
+|  | MAP | button | MAP: the list |  | 1 |
+|  | MAP | button | BACK |  | 1 |
+|  | MAP | button | NEXT |  | 1 |
+|  | MAP | list | WBS CC (channel = channel)Mackie HUI |  Choices: WBS CC (channel = channel), Mackie HUI. | 1 |
+|  | BANK | button | BANK: the list |  | 1 |
+|  | BANK | button | BACK |  | 1 |
+|  | BANK | button | NEXT |  | 1 |
+|  | BANK | list | midiBank |  | 1 |
+|  |  | button | 1 | Channel 1: click for it alone | 16 |
+|  | PORT | button | PORT: the list |  | 1 |
+|  | PORT | button | BACK |  | 1 |
+|  | PORT | button | NEXT |  | 1 |
+|  | PORT | list | midiAnPort |  | 1 |
+|  |  | button | NOTE |  | 1 |
+|  |  | button | CC |  | 1 |
+|  |  | button | PB |  | 1 |
+|  |  | button | PC |  | 1 |
+|  |  | button | SYSEX |  | 1 |
+|  |  | button | CLOCK |  | 1 |
+|  |  | button | PAUSE |  | 3 |
+|  |  | button | CLEAR |  | 4 |
+|  |  | button | CONTROL | Clients may set and fire while it is lit; off, OSC is read only | 1 |
+|  |  | text box | oscAddr |  | 1 |
+|  |  | text box | oscVal |  | 1 |
+|  |  | button | TRY | Run it on this console's tree, as a client would | 1 |
+|  |  | button | LIST | Every address that ADDRESS matches (a pattern: * ? [1-4] {a,b} //) | 1 |
+|  |  | text box | oscHost |  | 1 |
+|  |  | text box | oscPort |  | 1 |
+|  |  | button | SEND | Send ADDRESS and VALUE from the TAP's OSC port to the device | 1 |
+|  |  | button | CONTROL | Controllers may set while it is lit; off, AES70 is read only | 1 |
+|  |  | text box | data-aes70-filter |  | 1 |
+|  |  | button | DISCOVER |  | 1 |
+|  |  | button | CONTROL |  | 1 |
+|  |  | text box | data-midi2-find |  | 1 |
+|  |  | text box | data-midi2-to |  | 1 |
+|  |  | button | DISCOVERY |  | 1 |
+|  |  | button | PROFILES |  | 1 |
+|  |  | button | GET STATE |  | 1 |
+|  |  | text box | data-midi2-bytes |  | 1 |
+|  |  | button | SEND |  | 1 |
+|  |  | text box | mosOwnMos |  | 1 |
+|  |  | text box | mosOwnNcs |  | 1 |
+|  |  | button | KEEP IDS | Keep these IDs: the TAP's MOS ID as a MOS device, its NCS ID as a newsroom system | 1 |
+|  |  | text box | mosPeerHost |  | 1 |
+|  |  | text box | mosPeerId |  | 1 |
+|  |  | list | A MOS DEVICEA NEWSROOM (NCS) |  Choices: A MOS DEVICE, A NEWSROOM (NCS). | 1 |
+|  |  | list | assign | A MOS DEVICE | 1 |
+|  |  | text box | mosPeerWebsocket |  | 1 |
+|  |  | button | ADD |  | 1 |
+|  |  | text box | mosNewOrder |  | 1 |
+|  |  | list | mosOrderPeer |  | 1 |
+|  |  | list | assign | - | 2 |
+|  |  | button | MAKE | A new running order with one story | 1 |
+|  |  | button | SEND | Send the picked order to the MOS device (roCreate) | 1 |
+|  |  | button | READY | roReadyToAir READY | 1 |
+|  |  | button | CUE | roItemCue | 1 |
+|  |  | button | READY | roCtrl READY | 1 |
+|  |  | button | PLAY | roCtrl EXECUTE | 1 |
+|  |  | button | STOP | roCtrl STOP | 1 |
+|  |  | text box | mosObjectSlug |  | 1 |
+|  |  | list | AUDIOVIDEOSTILLOTHER |  Choices: AUDIO, VIDEO, STILL, OTHER. | 1 |
+|  |  | list | assign | AUDIO | 1 |
+|  |  | button | MAKE | A new object: each newsroom system is told (mosObj) | 1 |
+|  |  | list | mosAskPeer |  | 1 |
+|  |  | text box | mosSearch |  | 1 |
+|  |  | button | ALL | mosReqAll: every object of the device | 1 |
+|  |  | button | FIND | mosReqObjList: the device's search | 1 |
+|  |  | button | INFO | reqMachInfo | 1 |
 
 ### NDI
 
 NDI: four NDI audio transmitters (an MXL flow out as an NDI source) and four receivers (an NDI source into the MXL pool)
 
-No controls.
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M776 · NDI OUT 1 | NAME | button | WBS NDI1 | WBS NDI 1: its name on the network, click to type | 1 |
+| M776 · NDI OUT 1 | INPUT | button | Pick the MXL flow to send, NO TAP: get the Ward-Beck Audio T | Pick the MXL flow to send | 1 |
+| M776 · NDI OUT 1 |  | button | SEND | Send the input as an NDI audio source | 1 |
+| M776 · NDI OUT 2 | NAME | button | WBS NDI2 | WBS NDI 2: its name on the network, click to type | 1 |
+| M776 · NDI OUT 2 | INPUT | button | Pick the MXL flow to send, NO TAP: get the Ward-Beck Audio T | Pick the MXL flow to send | 1 |
+| M776 · NDI OUT 2 |  | button | SEND | Send the input as an NDI audio source | 1 |
+| M776 · NDI OUT 3 | NAME | button | WBS NDI3 | WBS NDI 3: its name on the network, click to type | 1 |
+| M776 · NDI OUT 3 | INPUT | button | Pick the MXL flow to send, NO TAP: get the Ward-Beck Audio T | Pick the MXL flow to send | 1 |
+| M776 · NDI OUT 3 |  | button | SEND | Send the input as an NDI audio source | 1 |
+| M776 · NDI OUT 4 | NAME | button | WBS NDI4 | WBS NDI 4: its name on the network, click to type | 1 |
+| M776 · NDI OUT 4 | INPUT | button | Pick the MXL flow to send, NO TAP: get the Ward-Beck Audio T | Pick the MXL flow to send | 1 |
+| M776 · NDI OUT 4 |  | button | SEND | Send the input as an NDI audio source | 1 |
+| M776 · NDI IN 1 | SOURCE | button | NO TAP: get the Ward-Beck Audio Tap for Linux | NO TAP: click to pick an NDI source | 1 |
+| M776 · NDI IN 1 |  | button | RECEIVE | Join the source (audio only) | 1 |
+| M776 · NDI IN 2 | SOURCE | button | NO TAP: get the Ward-Beck Audio Tap for Linux | NO TAP: click to pick an NDI source | 1 |
+| M776 · NDI IN 2 |  | button | RECEIVE | Join the source (audio only) | 1 |
+| M776 · NDI IN 3 | SOURCE | button | NO TAP: get the Ward-Beck Audio Tap for Linux | NO TAP: click to pick an NDI source | 1 |
+| M776 · NDI IN 3 |  | button | RECEIVE | Join the source (audio only) | 1 |
+| M776 · NDI IN 4 | SOURCE | button | NO TAP: get the Ward-Beck Audio Tap for Linux | NO TAP: click to pick an NDI source | 1 |
+| M776 · NDI IN 4 |  | button | RECEIVE | Join the source (audio only) | 1 |
 
 ### WEB RTC
 
@@ -2727,16 +3192,7 @@ No controls.
 
 CODEC: ten M429 Codec Link modules: MP3, AAC or Opus to and from one far address over RTP or HTTP (a remote commentary, a return feed, a web stream)
 
-| Module | Group | Kind | Name | What it does | Count |
-|---|---|---|---|---|---|
-| M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
-| M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
-| M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
-| M429 · CODEC LINK | SEND | button | OPUS 128 | OPUS 128 kb/s over RTP: click to pick | 10 |
-| M429 · CODEC LINK | SEND | button | SEND | Send the input to the far end | 10 |
-| M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
-| M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
-| M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+No controls.
 
 ### MONITORING
 
@@ -2849,66 +3305,12 @@ IFB: the eight headphone interrupts (program in the ear, a producer's talk cutti
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
-| M7889 · HeadphoneIFB 1 |  | list | IFB 1 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 1 |  | list | IFB 1 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 1 |  | list | IFB 1 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 1 |  | list | IFB 1 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 1 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 1 |  | button | 1 | 1: TB 1 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 1 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 2 |  | list | IFB 2 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 2 |  | list | IFB 2 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 2 |  | list | IFB 2 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 2 |  | list | IFB 2 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 2 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 2 |  | button | 1 | 1: TB 2 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 2 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 3 |  | list | IFB 3 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 3 |  | list | IFB 3 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 3 |  | list | IFB 3 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 3 |  | list | IFB 3 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 3 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 3 |  | button | 1 | 1: TB 3 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 3 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 4 |  | list | IFB 4 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 4 |  | list | IFB 4 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 4 |  | list | IFB 4 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 4 |  | list | IFB 4 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 4 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 4 |  | button | 1 | 1: TB 4 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 4 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 5 |  | list | IFB 5 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 5 |  | list | IFB 5 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 5 |  | list | IFB 5 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 5 |  | list | IFB 5 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 5 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 5 |  | button | 1 | 1: TB 1 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 5 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 6 |  | list | IFB 6 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 6 |  | list | IFB 6 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 6 |  | list | IFB 6 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 6 |  | list | IFB 6 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 6 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 6 |  | button | 1 | 1: TB 2 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 6 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 7 |  | list | IFB 7 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 7 |  | list | IFB 7 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 7 |  | list | IFB 7 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 7 |  | list | IFB 7 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 7 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 7 |  | button | 1 | 1: TB 3 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 7 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
-| M7889 · HeadphoneIFB 8 |  | list | IFB 8 PROGRAM receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 8 |  | list | IFB 8 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap  | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 8 |  | list | IFB 8 RETURN receives | Start the Ward-Beck Audio Tap: it runs the INTERCOM Choices: no TAP. | 1 |
-| M7889 · HeadphoneIFB 8 |  | list | IFB 8 RETURN receives, NO TAP: get the Ward-Beck Audio Tap f | no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM | 1 |
-| M7889 · HeadphoneIFB 8 |  | knob | DOWN | DOWN −24 dB | 1 |
-| M7889 · HeadphoneIFB 8 |  | button | 1 | 1: TB 4 (click or right click: assign) | 4 |
-| M7889 · HeadphoneIFB 8 |  | button | 5 | 5: PARTY (click or right click: assign) | 1 |
 
 ### LOUDSPEAKERS
 
 LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M1, M2, a sub group), LEVEL, MUTE, DIM, MONO and TALK; each zone a key on the intercom
+
+Pages: LOUDSPEAKERS 2.
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
@@ -2920,6 +3322,32 @@ LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+|  | RECEIVER | list | M417 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M417 receives, NO TAP: get the Ward-Beck Audio Tap for Linux | no TAP | 1 |
+|  | RECEIVER | list | M417 KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 1 |
+|  | RECEIVER | list | M417 KEY: what its detector hears | KEY: itself | 1 |
+|  |  | button | M417 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M417 · Ambient Compensator |  | button | CONT (follows the crowd all the time) | CONT (follows the crowd all the time) | 1 |
+| M417 · Ambient Compensator |  | button | GATED (the crowd sampled in the programme's pauses) | GATED (the crowd sampled in the programme's pauses) | 1 |
+| M417 · Ambient Compensator |  | knob | RATIO | RATIO 0.5dB/dB | 1 |
+| M417 · Ambient Compensator |  | knob | MAX GAIN | MAX GAIN 10 | 1 |
+| M417 · Ambient Compensator |  | knob | RESPONSE | RESPONSE 10s | 1 |
+| M417 · Ambient Compensator |  | knob | REF | REF -50dBFS | 1 |
+| M417 · Ambient Compensator |  | knob | LEAK | LEAK none | 1 |
+| M417 · Ambient Compensator |  | button | SET (the crowd now becomes REF) | SET (the crowd now becomes REF) | 1 |
+| M417 · Ambient Compensator |  | button | IN (lit: compensating) | IN (lit: compensating) | 1 |
+|  | RECEIVER | list | M402G receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M402G receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M402G receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M402G · GRAPHIC EQUALIZER |  | knob | 20 Hz | 20 Hz 0 | 48 |
+| M402G · GRAPHIC EQUALIZER |  | knob | 31.5 Hz | 31.5 Hz 0 | 3 |
+| M402G · GRAPHIC EQUALIZER |  | knob | 1k Hz | 1k Hz 0 | 24 |
+| M402G · GRAPHIC EQUALIZER |  | knob | 1.25k Hz | 1.25k Hz 0 | 18 |
+| M402G · GRAPHIC EQUALIZER |  | button | FLAT (every fader to 0) | FLAT (every fader to 0) | 3 |
+| M402G · GRAPHIC EQUALIZER |  | button | IN (lit: equalising) | IN (lit: equalising) | 3 |
+|  | RECEIVER | list | M402G.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M402G.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 2 |
+|  |  | button | M402G.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
 
 ### CROSSOVER
 
@@ -2935,6 +3363,21 @@ CROSSOVER: three M418 Crossovers: one feed split into 2 … 6 ways (LR / BW, 12 
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+|  | RECEIVER | list | M418 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M418 receives, NO TAP: get the Ward-Beck Audio Tap for Linux | no TAP | 1 |
+|  |  | button | M418 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M418 · CROSSOVER |  | knob | WAYS | WAYS 2 | 3 |
+| M418 · CROSSOVER |  | knob | ALIGN | ALIGN LINKWITZ-RILEY | 3 |
+| M418 · CROSSOVER |  | knob | SLOPE | SLOPE 24dB/oct | 3 |
+| M418 · CROSSOVER |  | knob | WAY 1 GAIN | WAY 1 GAIN 0 | 18 |
+| M418 · CROSSOVER |  | knob | WAY 1 DELAY | WAY 1 DELAY 0ms | 18 |
+| M418 · CROSSOVER |  | button | WAY 1 INV (polarity) | WAY 1 INV (polarity) | 18 |
+| M418 · CROSSOVER |  | knob | F1 (way 1 \| way 2) | F1 (way 1 \| way 2) 1.2k | 3 |
+| M418 · CROSSOVER |  | knob | F2 (way 2 \| way 3) | F2 (way 2 \| way 3) 4k | 12 |
+| M418 · CROSSOVER |  | button | IN (out: every way silent) | IN (out: every way silent) | 3 |
+|  | RECEIVER | list | M418.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M418.2 receives, NO TAP: get the Ward-Beck Audio Tap for Lin | no TAP | 2 |
+|  |  | button | M418.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
 
 ### MXL EXPLORER
 
@@ -3787,7 +4230,7 @@ SPORTS: every Olympic field of play, picked from the columns; the angle is where
 | M456 · BADMINTON |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
 | M456B · POSITION |  | button | FAR | FAR | 1 |
 | M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
-| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
 | M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
 | M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
 | M456B · POSITION |  | button | the position before | the position before | 1 |
@@ -3856,7 +4299,7 @@ Pages: STAGE 2.
 | M456 · STAGE |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
 | M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
 | M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
-| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
 | M456B · POSITION |  | button | the position before | the position before | 1 |
 | M456B · POSITION |  | button | the next position | the next position | 1 |
 | M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
@@ -3959,6 +4402,28 @@ STUDIO: the live room through the glass; across is left … right, how far from 
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M456 · STUDIO |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
+| M456 · STUDIO |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
+| M456 · STUDIO |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
+| M456 · STUDIO |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
+| M456 · STUDIO |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
+| M456 · STUDIO |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
+| M456 · STUDIO |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
+| M456 · STUDIO |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
+| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
+| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
+| M456B · POSITION |  | button | the position before | the position before | 1 |
+| M456B · POSITION |  | button | the next position | the next position | 1 |
+| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
+| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right -0.75 | 1 |
+| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away -0.60 | 1 |
+| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
+| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
+| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
+| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 
 ### GATHERING
 
@@ -4122,6 +4587,28 @@ PING PONG: the table in its hall, the listener in the umpire's chair; the angle 
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M456 · PING PONG |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
+| M456 · PING PONG |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
+| M456 · PING PONG |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
+| M456 · PING PONG |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
+| M456 · PING PONG |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
+| M456 · PING PONG |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
+| M456 · PING PONG |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
+| M456 · PING PONG |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
+| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
+| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
+| M456B · POSITION |  | button | the position before | the position before | 1 |
+| M456B · POSITION |  | button | the next position | the next position | 1 |
+| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
+| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right -0.30 | 1 |
+| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away 0.17 | 1 |
+| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
+| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
+| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
+| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 
 ### HOCKEY
 
@@ -4137,6 +4624,28 @@ HOCKEY: the rink in its barn, the listener at centre ice; the angle is where it 
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
+| M456 · HOCKEY |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
+| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
+| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
+| M456B · POSITION |  | button | the position before | the position before | 1 |
+| M456B · POSITION |  | button | the next position | the next position | 1 |
+| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
+| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right 0.00 | 1 |
+| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away 0.00 | 1 |
+| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
+| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
+| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
+| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 
 ### BOXING
 
@@ -4152,6 +4661,28 @@ BOXING: the ring in the arena, the listener in the middle of the ring; the angle
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M456 · BOXING |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
+| M456 · BOXING |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
+| M456 · BOXING |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
+| M456 · BOXING |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
+| M456 · BOXING |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
+| M456 · BOXING |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
+| M456 · BOXING |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
+| M456 · BOXING |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
+| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
+| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
+| M456B · POSITION |  | button | the position before | the position before | 1 |
+| M456B · POSITION |  | button | the next position | the next position | 1 |
+| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
+| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right 0.08 | 1 |
+| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away 0.00 | 1 |
+| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
+| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
+| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
+| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 
 ### TENNIS
 
@@ -4167,6 +4698,28 @@ TENNIS: centre court, the listener at the net; the angle is where it is heard fr
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M456 · TENNIS |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
+| M456 · TENNIS |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
+| M456 · TENNIS |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
+| M456 · TENNIS |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
+| M456 · TENNIS |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
+| M456 · TENNIS |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
+| M456 · TENNIS |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
+| M456 · TENNIS |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
+| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
+| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
+| M456B · POSITION |  | button | the position before | the position before | 1 |
+| M456B · POSITION |  | button | the next position | the next position | 1 |
+| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
+| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right 0.00 | 1 |
+| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away 0.62 | 1 |
+| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
+| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
+| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
+| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 
 ### SWIMMING
 
@@ -4182,6 +4735,28 @@ SWIMMING: the 50 m pool, the listener over its middle; the angle is where it is 
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M456 · SWIMMING |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
+| M456 · SWIMMING |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
+| M456 · SWIMMING |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
+| M456 · SWIMMING |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
+| M456 · SWIMMING |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
+| M456 · SWIMMING |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
+| M456 · SWIMMING |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
+| M456 · SWIMMING |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
+| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
+| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
+| M456B · POSITION |  | button | the position before | the position before | 1 |
+| M456B · POSITION |  | button | the next position | the next position | 1 |
+| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
+| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right 0.10 | 1 |
+| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away -0.55 | 1 |
+| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
+| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
+| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
+| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 
 ### BOBSLEIGH
 
@@ -4197,6 +4772,28 @@ BOBSLEIGH: the run down the hill, the listener at the big curve; the angle is wh
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M456 · BOBSLEIGH |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
+| M456 · BOBSLEIGH |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
+| M456 · BOBSLEIGH |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
+| M456 · BOBSLEIGH |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
+| M456 · BOBSLEIGH |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
+| M456 · BOBSLEIGH |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
+| M456 · BOBSLEIGH |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
+| M456 · BOBSLEIGH |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
+| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
+| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
+| M456B · POSITION |  | button | the position before | the position before | 1 |
+| M456B · POSITION |  | button | the next position | the next position | 1 |
+| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
+| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right -0.50 | 1 |
+| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away 0.82 | 1 |
+| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
+| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
+| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
+| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 
 ### CAROUSEL
 
@@ -4212,6 +4809,54 @@ CAROUSEL: the overnight cart player, two decks with cross fades
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M749 · CAROUSEL 1 |  | button | LOAD A |  | 1 |
+| M749 · CAROUSEL 1 |  | button | START A |  | 1 |
+| M749 · CAROUSEL 1 |  | button | UNLOAD A |  | 1 |
+| M749 · CAROUSEL 1 |  | button | LOAD B |  | 1 |
+| M749 · CAROUSEL 1 |  | button | START B |  | 1 |
+| M749 · CAROUSEL 1 |  | button | UNLOAD B |  | 1 |
+| M749 · CAROUSEL 1 |  | text box | data-cr-files |  | 1 |
+| M749 · CAROUSEL 1 |  | button | START |  | 1 |
+| M749 · CAROUSEL 1 |  | button | STOP |  | 1 |
+| M749 · CAROUSEL 1 |  | button | ADVANCE |  | 1 |
+| M749 · CAROUSEL 1 |  | button | NEXT |  | 1 |
+| M749 · CAROUSEL 1 |  | button | PLAYLIST |  | 1 |
+| M749 · CAROUSEL 2 |  | button | LOAD A |  | 1 |
+| M749 · CAROUSEL 2 |  | button | START A |  | 1 |
+| M749 · CAROUSEL 2 |  | button | UNLOAD A |  | 1 |
+| M749 · CAROUSEL 2 |  | button | LOAD B |  | 1 |
+| M749 · CAROUSEL 2 |  | button | START B |  | 1 |
+| M749 · CAROUSEL 2 |  | button | UNLOAD B |  | 1 |
+| M749 · CAROUSEL 2 |  | text box | data-cr-files |  | 1 |
+| M749 · CAROUSEL 2 |  | button | START |  | 1 |
+| M749 · CAROUSEL 2 |  | button | STOP |  | 1 |
+| M749 · CAROUSEL 2 |  | button | ADVANCE |  | 1 |
+| M749 · CAROUSEL 2 |  | button | NEXT |  | 1 |
+| M749 · CAROUSEL 2 |  | button | PLAYLIST |  | 1 |
+| M749 · CAROUSEL 3 |  | button | LOAD A |  | 1 |
+| M749 · CAROUSEL 3 |  | button | START A |  | 1 |
+| M749 · CAROUSEL 3 |  | button | UNLOAD A |  | 1 |
+| M749 · CAROUSEL 3 |  | button | LOAD B |  | 1 |
+| M749 · CAROUSEL 3 |  | button | START B |  | 1 |
+| M749 · CAROUSEL 3 |  | button | UNLOAD B |  | 1 |
+| M749 · CAROUSEL 3 |  | text box | data-cr-files |  | 1 |
+| M749 · CAROUSEL 3 |  | button | START |  | 1 |
+| M749 · CAROUSEL 3 |  | button | STOP |  | 1 |
+| M749 · CAROUSEL 3 |  | button | ADVANCE |  | 1 |
+| M749 · CAROUSEL 3 |  | button | NEXT |  | 1 |
+| M749 · CAROUSEL 3 |  | button | PLAYLIST |  | 1 |
+| M749 · CAROUSEL 4 |  | button | LOAD A |  | 1 |
+| M749 · CAROUSEL 4 |  | button | START A |  | 1 |
+| M749 · CAROUSEL 4 |  | button | UNLOAD A |  | 1 |
+| M749 · CAROUSEL 4 |  | button | LOAD B |  | 1 |
+| M749 · CAROUSEL 4 |  | button | START B |  | 1 |
+| M749 · CAROUSEL 4 |  | button | UNLOAD B |  | 1 |
+| M749 · CAROUSEL 4 |  | text box | data-cr-files |  | 1 |
+| M749 · CAROUSEL 4 |  | button | START |  | 1 |
+| M749 · CAROUSEL 4 |  | button | STOP |  | 1 |
+| M749 · CAROUSEL 4 |  | button | ADVANCE |  | 1 |
+| M749 · CAROUSEL 4 |  | button | NEXT |  | 1 |
+| M749 · CAROUSEL 4 |  | button | PLAYLIST |  | 1 |
 
 ### PAGING
 
@@ -4227,13 +4872,102 @@ PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by 
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M718P · PAGESTATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
+| M718P · PAGESTATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
+| M718P · PAGESTATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
+| M718P · PAGESTATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
+| M718P · PAGESTATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
+| M718P · PAGESTATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
+| M718P · PAGESTATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
+| M718P · PAGESTATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
+| M718P · PAGESTATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
+| M718P · PAGINGZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
+| M718P · STOREDMESSAGES |  | button | BACK | BACK: the message before | 1 |
+| M718P · STOREDMESSAGES |  | button | NEXT | NEXT: the next message | 1 |
+| M718P · STOREDMESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · STOREDMESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · STOREDMESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · STOREDMESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
 
 ### carts
 
 CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each
 
+Pages: carts 2.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| M748L · CART LIBRARY | PLAYLIST | button | Playlist : the list, NO TAP: get the Ward-Beck Audio Tap for | NO TAP | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | BACK | The playlist before | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | NEXT | The next playlist | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | SAVE | SAVE: every playlist kept | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | SAVE AS | SAVE AS: a copy under a new name | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | DELETE | DELETE: press twice | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | NO TAP | Start the Ward-Beck Audio Tap: it holds the library | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | ◀ | The page before | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | ▶ | The next page | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | ADD | ADD the picked file at the end of the playlist | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | RESCAN | Read the library folder again () | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | ◀ | The page before | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | ▶ | The next page | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | UP | Move the picked track up | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | DOWN | Move the picked track down | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | REMOVE | Take the picked track out of the playlist | 1 |
+| PL400 · CARTPLAYER |  | button | PL400 #1: the next four tracks | The next four tracks (now 1-4 of 0) | 4 |
+| PL400 · CARTPLAYER |  | button | PL400 #1 cart 1: empty: click to pick a track |  | 16 |
+| PL400 · CARTPLAYER |  | button | 1 | an empty cart | 16 |
+| PL400 · CARTPLAYER |  | button | LOOP | LOOP: at its end the cart starts again | 16 |
+| PL800 · LOOP PLAYER |  | button | RESCAN the loop library | RESCAN the loop library (the TAP's ~/Music/Loops) | 5 |
+| PL800 · LOOP PLAYER |  | button | PL800 #1 row 1: empty: click to pick a file |  | 40 |
+| PL800 · LOOP PLAYER |  | button | PLAY | PLAY: every file from its first sample, together; again to stop | 5 |
+| PL800 · LOOP PLAYER |  | button | LOOP | LOOP: the group starts again without a seam; off while playing: it ends this pass | 5 |
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
 | M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
 | M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
@@ -4249,6 +4983,18 @@ AUDIENCE: the audience and its size, loop players, laughs, hoots and hollers
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| AU100 · AUDIENCE | AUDIENCE | button | Pick the audience |  | 1 |
+| AU100 · AUDIENCE | SIZE | button | SMALL |  | 1 |
+| AU100 · AUDIENCE | SIZE | button | MEDIUM |  | 1 |
+| AU100 · AUDIENCE | SIZE | button | LARGE |  | 1 |
+| AU100 · AUDIENCE | SIZE | button | ARENA |  | 1 |
+| AU100 · AUDIENCE |  | button | RESCAN | Read the audience folders and .sweet.wbs.json again | 1 |
+| AU200 · LOOPPLAYER |  | button | empty: click to pick a file |  | 5 |
+| AU200 · LOOPPLAYER |  | button | PLAY | PLAY: loops until pushed again | 5 |
+| AU300 · LAUGHS |  | button | empty: click to pick a file |  | 8 |
+| AU300 · LAUGHS |  | button | PLAY | PLAY once; again to stop | 8 |
+| AU400 · HOOTS ANDHOLLERS |  | button | empty: click to pick a file |  | 8 |
+| AU400 · HOOTS ANDHOLLERS |  | button | PLAY | PLAY once; again to stop | 8 |
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
 | M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
 | M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
@@ -4264,6 +5010,11 @@ LAFF BOX: eight modules of four keys, SPEED and CLUTCH
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| LB100 · LAFF KEYS |  | button | Key 1: empty: click to pick a file |  | 32 |
+| LB100 · LAFF KEYS |  | button | Play key 1, empty |  | 32 |
+| LB200 · SPEED | SPEED | knob | Speed, per cent |  | 1 |
+| LB200 · SPEED |  | button | RESCAN | Read the folder and .sweet.wbs.json again | 1 |
+| LB300 · CLUTCH |  | button | Clutch |  | 1 |
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
 | M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
 | M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
@@ -4277,6 +5028,8 @@ LAFF BOX: eight modules of four keys, SPEED and CLUTCH
 
 Filters (M464, M404, M462, M462A, M462B on any router input)
 
+Pages: filters 2, filters 3, filters 4, filters 5, filters 6.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
@@ -4287,11 +5040,168 @@ Filters (M464, M404, M462, M462A, M462B on any router input)
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+|  | RECEIVER | list | M464 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 4 |
+|  | RECEIVER | list | M464 receives, NO TAP: get the Ward-Beck Audio Tap for Linux | no TAP | 4 |
+|  |  | button | M464 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 4 |
+| M464 · HPLP Filter |  | knob | HF CUT | HF CUT 10k | 4 |
+| M464 · HPLP Filter |  | button | HF CUT in | HF CUT in | 4 |
+| M464 · HPLP Filter |  | knob | LF CUT | LF CUT 100 | 4 |
+| M464 · HPLP Filter |  | button | LF CUT in | LF CUT in | 4 |
+| M462 · Equalizer |  | button | HF BELL | HF BELL | 4 |
+| M462 · Equalizer |  | knob | dB | dB 0 | 12 |
+| M462 · Equalizer |  | knob | Hz | Hz 8k | 4 |
+| M462 · Equalizer |  | button | MF HI Q | MF HI Q | 4 |
+| M462 · Equalizer |  | knob | Hz | Hz 1.2k | 4 |
+| M462 · Equalizer |  | button | LF BELL | LF BELL | 4 |
+| M462 · Equalizer |  | knob | Hz | Hz 100 | 4 |
+| M462 · Equalizer |  | button | EQ IN | EQ IN | 4 |
+|  | RECEIVER | list | M464.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 16 |
+|  | RECEIVER | list | M464.2 receives, NO TAP: get the Ward-Beck Audio Tap for Lin | no TAP | 16 |
+|  |  | button | M464.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 16 |
+| M401 · NoiseSuppressor |  | knob | REDUCTION | REDUCTION 12 | 2 |
+| M401 · NoiseSuppressor |  | button | NR (noise reduction in / out) | NR (noise reduction in / out) | 2 |
+| M401 · NoiseSuppressor |  | knob | RLS | RLS 100ms | 2 |
+| M401 · NoiseSuppressor |  | knob | THLD | THLD 6 | 2 |
+| M401 · NoiseSuppressor |  | button | LEARN (in: learn the noise, play only the noise; out: use it | LEARN (in: learn the noise, play only the noise; out: use it) | 2 |
+| M401 · NoiseSuppressor |  | button | ADAPT (follow the noise all the time) | ADAPT (follow the noise all the time) | 2 |
+| M401 · NoiseSuppressor |  | knob | SMOOTH | SMOOTH 60% | 2 |
+| M401 · NoiseSuppressor |  | button | HUM (notch the mains and four harmonics) | HUM (notch the mains and four harmonics) | 2 |
+| M401 · NoiseSuppressor |  | button | 60 Hz mains (out: 50 Hz) | 60 Hz mains (out: 50 Hz) | 2 |
+| M404 · Hi-Lo Pass EQ |  | knob | HF CUT | HF CUT OFF | 8 |
+| M404 · Hi-Lo Pass EQ |  | knob | SECTION | SECTION BOTH | 8 |
+| M404 · Hi-Lo Pass EQ |  | knob | LF CUT | LF CUT OFF | 8 |
+| M404 · Hi-Lo Pass EQ |  | button | EQUALIZER ON | EQUALIZER ON | 8 |
+|  | RECEIVER | list | M462A receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M462A receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M462A receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M462A · Equalizer |  | knob | dB | dB 0 | 12 |
+| M462A · Equalizer |  | button | HF 10k (out: 3k) | HF 10k (out: 3k) | 4 |
+| M462A · Equalizer |  | knob | Hz | Hz 1.2k | 4 |
+| M462A · Equalizer |  | knob | Q | Q 1.2 | 4 |
+| M462A · Equalizer |  | button | LF 150 (out: 50) | LF 150 (out: 50) | 4 |
+| M462A · Equalizer |  | button | LF SHELF | LF SHELF | 4 |
+| M462A · Equalizer |  | knob | OPAMP SAT | OPAMP SAT 20% | 4 |
+| M462A · Equalizer |  | button | EQ IN | EQ IN | 4 |
+|  | RECEIVER | list | M462A.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 3 |
+|  | RECEIVER | list | M462A.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 3 |
+|  |  | button | M462A.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 3 |
+|  | RECEIVER | list | M462B receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M462B receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 2 |
+|  |  | button | M462B receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
+| M462B · Parametric EQ |  | knob | Hz | Hz 10k | 4 |
+| M462B · Parametric EQ |  | knob | dB | dB 0 | 8 |
+| M462B · Parametric EQ |  | knob | Q | Q 1.2 | 4 |
+| M462B · Parametric EQ |  | knob | Hz | Hz 500 | 4 |
+| M462B · Parametric EQ |  | button | EQ IN | EQ IN | 2 |
+|  | RECEIVER | list | M462B.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 4 |
+|  | RECEIVER | list | M462B.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 4 |
+|  |  | button | M462B.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 4 |
+| M402B · Effects EQ |  | knob | dB | dB 0 | 12 |
+| M402B · Effects EQ |  | knob | kHz | kHz 2.5 | 4 |
+| M402B · Effects EQ |  | knob | Hz | Hz 100 | 4 |
+| M402B · Effects EQ |  | button | LF CUT | LF CUT | 4 |
+| M401 · Noise Suppressor |  | knob | REDUCTION | REDUCTION 12 | 2 |
+| M401 · Noise Suppressor |  | button | NR (noise reduction in / out) | NR (noise reduction in / out) | 2 |
+| M401 · Noise Suppressor |  | knob | RLS | RLS 100ms | 2 |
+| M401 · Noise Suppressor |  | knob | THLD | THLD 6 | 2 |
+| M401 · Noise Suppressor |  | button | LEARN (in: learn the noise, play only the noise; out: use it | LEARN (in: learn the noise, play only the noise; out: use it) | 2 |
+| M401 · Noise Suppressor |  | button | ADAPT (follow the noise all the time) | ADAPT (follow the noise all the time) | 2 |
+| M401 · Noise Suppressor |  | knob | SMOOTH | SMOOTH 60% | 2 |
+| M401 · Noise Suppressor |  | button | HUM (notch the mains and four harmonics) | HUM (notch the mains and four harmonics) | 2 |
+| M401 · Noise Suppressor |  | button | 60 Hz mains (out: 50 Hz) | 60 Hz mains (out: 50 Hz) | 2 |
+|  | RECEIVER | list | M464V receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M464V receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M464V receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M464V · VARIABLE FILTER |  | knob | TYPE | TYPE HP | 4 |
+| M464V · VARIABLE FILTER |  | knob | ALIGN | ALIGN BUTTERWORTH | 4 |
+| M464V · VARIABLE FILTER |  | knob | FREQ | FREQ 80 | 4 |
+| M464V · VARIABLE FILTER |  | knob | SLOPE | SLOPE 24dB/oct | 4 |
+| M464V · VARIABLE FILTER |  | knob | WIDTH | WIDTH 1oct | 4 |
+| M464V · VARIABLE FILTER |  | button | IN (lit: filtering) | IN (lit: filtering) | 4 |
+|  | RECEIVER | list | M462P receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M462P receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M462P receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M462P · PARAMETRIC EQUALIZER |  | button | previous band | previous band | 3 |
+| M462P · PARAMETRIC EQUALIZER |  | button | next band | next band | 3 |
+| M462P · PARAMETRIC EQUALIZER |  | knob | SHAPE | SHAPE BELL | 3 |
+| M462P · PARAMETRIC EQUALIZER |  | knob | FREQ | FREQ 20 | 3 |
+| M462P · PARAMETRIC EQUALIZER |  | knob | GAIN | GAIN 0 | 3 |
+| M462P · PARAMETRIC EQUALIZER |  | knob | Q | Q 1.4 | 3 |
+| M462P · PARAMETRIC EQUALIZER |  | button | BAND (this band on / off) | BAND (this band on / off) | 3 |
+| M462P · PARAMETRIC EQUALIZER |  | button | IN (lit: equalising) | IN (lit: equalising) | 3 |
+|  | RECEIVER | list | M464V.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 3 |
+|  | RECEIVER | list | M464V.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 3 |
+|  |  | button | M464V.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 3 |
+|  | RECEIVER | list | M462P.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M462P.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 2 |
+|  |  | button | M462P.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
+|  | RECEIVER | list | M404F receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M404F receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M404F receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M404F · FIR FILTER |  | knob | TYPE | TYPE LOW PASS | 1 |
+| M404F · FIR FILTER |  | knob | β (Kaiser window) | β (Kaiser window) 8 | 1 |
+| M404F · FIR FILTER |  | knob | FREQ | FREQ 20k | 1 |
+| M404F · FIR FILTER |  | knob | TAPS | TAPS 255 | 1 |
+| M404F · FIR FILTER |  | knob | GAIN | GAIN 0 | 1 |
+| M404F · FIR FILTER |  | button | IMPORT | IMPORT: coefficients from a file (text or WAV, at most 16384) | 1 |
+| M404F · FIR FILTER |  | button | FIR (in / out; lit: filtering) | FIR (in / out; lit: filtering) | 1 |
+|  | RECEIVER | list | M462D receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M462D receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M462D receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M462D · McCURDY FILTER EQ155D |  | knob | HF | HF HF 0 | 3 |
+| M462D · McCURDY FILTER EQ155D |  | knob | LF | LF LF 0 | 3 |
+| M462D · McCURDY FILTER EQ155D |  | knob | PRESENCE f | PRESENCE f 2k | 3 |
+| M462D · McCURDY FILTER EQ155D |  | knob | PRESENCE Q | PRESENCE Q 50 % | 3 |
+| M462D · McCURDY FILTER EQ155D |  | knob | LEVEL | LEVEL 0 | 3 |
+| M462D · McCURDY FILTER EQ155D |  | button | LEVEL + (boost) / − (cut) | LEVEL + (boost) / − (cut) | 3 |
+| M462D · McCURDY FILTER EQ155D |  | button | IN / OUT | IN / OUT | 3 |
+| M462D · McCURDY FILTER EQ155D |  | button | 60 Hz REJ | 60 Hz REJ | 3 |
+|  | RECEIVER | list | M462D.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M462D.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 2 |
+|  |  | button | M462D.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
+|  | RECEIVER | list | M462N receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M462N receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M462N receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M462N · McCURDY FILTER EQ155A |  | knob | HF | HF HF 0 | 3 |
+| M462N · McCURDY FILTER EQ155A |  | knob | LF | LF LF 0 | 3 |
+| M462N · McCURDY FILTER EQ155A |  | knob | PRESENCE f | PRESENCE f 2k | 3 |
+| M462N · McCURDY FILTER EQ155A |  | knob | PRESENCE Q | PRESENCE Q 50 % | 3 |
+| M462N · McCURDY FILTER EQ155A |  | knob | LEVEL | LEVEL 0 | 3 |
+| M462N · McCURDY FILTER EQ155A |  | button | LEVEL + (boost) / − (cut) | LEVEL + (boost) / − (cut) | 3 |
+| M462N · McCURDY FILTER EQ155A |  | button | IN / OUT | IN / OUT | 3 |
+| M462N · McCURDY FILTER EQ155A |  | button | 60 Hz REJ | 60 Hz REJ | 3 |
+|  | RECEIVER | list | M462N.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M462N.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 2 |
+|  |  | button | M462N.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
+|  | RECEIVER | list | M462S receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M462S receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M462S receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M462S · McCURDY FILTER EQ150 |  | knob | HF | HF HF 0 | 2 |
+| M462S · McCURDY FILTER EQ150 |  | knob | PRES | PRES 0 | 2 |
+| M462S · McCURDY FILTER EQ150 |  | button | PRES 3K Hz / 6K Hz | PRES 3K Hz / 6K Hz | 2 |
+| M462S · McCURDY FILTER EQ150 |  | knob | LF | LF LF 0 | 2 |
+| M462S · McCURDY FILTER EQ150 |  | button | IN / OUT | IN / OUT | 2 |
+|  | RECEIVER | list | M462S.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M462S.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 1 |
+|  |  | button | M462S.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+|  | RECEIVER | list | M462T receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M462T receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M462T receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M462T · McCURDY FILTER EQ8991 |  | knob | HF | HF HF OFF | 2 |
+| M462T · McCURDY FILTER EQ8991 |  | knob | MID | MID MID OFF | 2 |
+| M462T · McCURDY FILTER EQ8991 |  | button | MID 6 KHz / 3 KHz (latched) | MID 6 KHz / 3 KHz (latched) | 2 |
+| M462T · McCURDY FILTER EQ8991 |  | knob | LF | LF LF OFF | 2 |
+| M462T · McCURDY FILTER EQ8991 |  | button | OUT / IN (latched) | OUT / IN (latched) | 2 |
+|  | RECEIVER | list | M462T.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M462T.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 1 |
+|  |  | button | M462T.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
 
 ### compressor
 
 Compressor (M466 Compressor - Limiter, M467 Noise Gate on any router input)
 
+Pages: compressor 2, compressor 3, compressor 4.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
@@ -4302,11 +5212,144 @@ Compressor (M466 Compressor - Limiter, M467 Noise Gate on any router input)
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+|  | RECEIVER | list | M466 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M466 receives, NO TAP: get the Ward-Beck Audio Tap for Linux | no TAP | 1 |
+|  | RECEIVER | list | M466 KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 1 |
+|  | RECEIVER | list | M466 KEY: what its detector hears | KEY: itself | 1 |
+|  |  | button | M466 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M466 · CompLimiter |  | knob | LIMIT THLD | LIMIT THLD 12 | 4 |
+| M466 · CompLimiter |  | button | LIM | LIM | 4 |
+| M466 · CompLimiter |  | knob | RLS | RLS 0.5s | 8 |
+| M466 · CompLimiter |  | knob | SENS | SENS 0 | 4 |
+| M466 · CompLimiter |  | button | DS (de-esser) | DS (de-esser) | 4 |
+| M466 · CompLimiter |  | button | GR / VU (the M466M meter) | GR / VU (the M466M meter) | 4 |
+| M466 · CompLimiter |  | knob | DS-NG | DS-NG 4k | 4 |
+| M466 · CompLimiter |  | knob | COMP THLD | COMP THLD -10 | 4 |
+| M466 · CompLimiter |  | knob | SLOPE | SLOPE 2.0:1 | 4 |
+| M466 · CompLimiter |  | button | COMP | COMP | 4 |
+| M466 · CompLimiter |  | button | INS (in / out) | INS (in / out) | 4 |
+| M466M · Meter |  | button | BUS: the output (0 VU = −20 dBFS) | BUS: the output (0 VU = −20 dBFS) | 4 |
+| M466M · Meter |  | button | BUS: the input | BUS: the input | 4 |
+| M466M · Meter |  | button | BUS: gain reduction (compressor + limiter) | BUS: gain reduction (compressor + limiter) | 4 |
+| M466M · Meter |  | button | BUS: as the M466's own GR / VU key says | BUS: as the M466's own GR / VU key says | 4 |
+| M466M · Meter |  | button | BUS: the gate in: what the dynamics hear, after GAIN and SEN | BUS: the gate in: what the dynamics hear, after GAIN and SENS | 4 |
+| M466M · Meter |  | button | BUS: the key in: the KEY flow (rests when the module has non | BUS: the key in: the KEY flow (rests when the module has none) | 4 |
+| M466M · Meter |  | button | ------ | Click: write on it, colour it or draw on it | 4 |
+|  | RECEIVER | list | M466.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 11 |
+|  | RECEIVER | list | M466.2 receives, NO TAP: get the Ward-Beck Audio Tap for Lin | no TAP | 11 |
+|  | RECEIVER | list | M466.2 KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 7 |
+|  | RECEIVER | list | M466.2 KEY: what its detector hears | KEY: itself | 7 |
+|  |  | button | M466.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 11 |
+|  | RECEIVER | list | M406B receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M406B receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M406B receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M406B · CompDe-ess |  | knob | THRESHOLD dBm | THRESHOLD dBm 0 dBm | 1 |
+| M406B · CompDe-ess |  | knob | COMPRESSION | COMPRESSION 2:1 | 1 |
+| M406B · CompDe-ess |  | knob | RECOVERY | RECOVERY ½ s | 1 |
+| M406B · CompDe-ess |  | knob | DE-ESS dB | DE-ESS dB 0 dB | 1 |
+| M406B · CompDe-ess |  | button | INSERT | INSERT | 1 |
+| M406M · CP ON |  | button | CP ON (in: gain reduction, out: the output) | CP ON (in: gain reduction, out: the output) | 2 |
+| M406M · CP ON |  | knob | VU CAL (0 VU at dBFS) | VU CAL (0 VU at dBFS) 0 VU = -20.0 dBFS | 2 |
+| M406M · CP ON |  | knob | GR SCALE | GR SCALE ×1.00 | 2 |
+| M406M · CP ON |  | button | ------ | Click: write on it, colour it or draw on it | 2 |
+| M466 · Comp / Limiter |  | knob | LIMIT THLD | LIMIT THLD 12 | 4 |
+| M466 · Comp / Limiter |  | button | LIM | LIM | 4 |
+| M466 · Comp / Limiter |  | knob | RLS | RLS 0.5s | 8 |
+| M466 · Comp / Limiter |  | knob | SENS | SENS 0 | 4 |
+| M466 · Comp / Limiter |  | button | DS (de-esser) | DS (de-esser) | 4 |
+| M466 · Comp / Limiter |  | button | GR / VU (the M466M meter) | GR / VU (the M466M meter) | 4 |
+| M466 · Comp / Limiter |  | knob | DS-NG | DS-NG 4k | 4 |
+| M466 · Comp / Limiter |  | knob | COMP THLD | COMP THLD -10 | 4 |
+| M466 · Comp / Limiter |  | knob | SLOPE | SLOPE 2.0:1 | 4 |
+| M466 · Comp / Limiter |  | button | COMP | COMP | 4 |
+| M466 · Comp / Limiter |  | button | INS (in / out) | INS (in / out) | 4 |
+|  | RECEIVER | list | M467.5 KEY: what opens the gate | KEY: what opens the gate Choices: KEY: itself. | 4 |
+|  | RECEIVER | list | M467.5 KEY: what opens the gate | KEY: itself | 4 |
+| M467 · Noise Gate |  | button | COMP TIE 2 | COMP TIE 2 | 8 |
+| M467 · Noise Gate |  | button | COMP TIE OFF | COMP TIE OFF | 4 |
+| M467 · Noise Gate |  | knob | KEY | KEY -20 | 4 |
+| M467 · Noise Gate |  | knob | ATTEN | ATTEN 40 | 4 |
+| M467 · Noise Gate |  | knob | THLD | THLD -10 | 4 |
+| M467 · Noise Gate |  | knob | RLS | RLS 0.5s | 4 |
+| M467 · Noise Gate |  | button | NG (in / out) | NG (in / out) | 4 |
+|  | RECEIVER | list | M406B.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M406B.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 1 |
+|  |  | button | M406B.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M406B · Comp / De-ess |  | knob | THRESHOLD dBm | THRESHOLD dBm 0 dBm | 1 |
+| M406B · Comp / De-ess |  | knob | COMPRESSION | COMPRESSION 2:1 | 1 |
+| M406B · Comp / De-ess |  | knob | RECOVERY | RECOVERY ½ s | 1 |
+| M406B · Comp / De-ess |  | knob | DE-ESS dB | DE-ESS dB 0 dB | 1 |
+| M406B · Comp / De-ess |  | button | INSERT | INSERT | 1 |
+|  | RECEIVER | list | M466C receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M466C receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  | RECEIVER | list | M466C KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 1 |
+|  | RECEIVER | list | M466C KEY: what its detector hears | KEY: itself | 1 |
+|  |  | button | M466C receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M466C · COMP |  | knob | SENS | SENS 0 | 4 |
+| M466C · COMP |  | button | GR / VU (out: gain reduction, in: the output) | GR / VU (out: gain reduction, in: the output) | 4 |
+| M466C · COMP |  | knob | MAKEUP | MAKEUP 0 | 4 |
+| M466C · COMP |  | knob | COMP THLD | COMP THLD -10 | 4 |
+| M466C · COMP |  | knob | SLOPE | SLOPE 2.0:1 | 4 |
+| M466C · COMP |  | knob | RLS | RLS 0.5s | 4 |
+| M466C · COMP |  | button | COMP (in / out) | COMP (in / out) | 4 |
+|  | RECEIVER | list | M466C.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 3 |
+|  | RECEIVER | list | M466C.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 3 |
+|  | RECEIVER | list | M466C.2 KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 3 |
+|  | RECEIVER | list | M466C.2 KEY: what its detector hears | KEY: itself | 3 |
+|  |  | button | M466C.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 3 |
+|  | RECEIVER | list | M466L receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M466L receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  | RECEIVER | list | M466L KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 1 |
+|  | RECEIVER | list | M466L KEY: what its detector hears | KEY: itself | 1 |
+|  |  | button | M466L receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M466L · LIMITER |  | knob | SENS | SENS 0 | 3 |
+| M466L · LIMITER |  | knob | MAKEUP | MAKEUP 0 | 3 |
+| M466L · LIMITER |  | knob | LIMIT THLD | LIMIT THLD 12 | 3 |
+| M466L · LIMITER |  | knob | RLS | RLS 0.5s | 3 |
+| M466L · LIMITER |  | button | TRUE PEAK (lit: the look-ahead limiter on the true peak) | TRUE PEAK (lit: the look-ahead limiter on the true peak) | 3 |
+| M466L · LIMITER |  | knob | CEILING | CEILING -1dBTP | 3 |
+| M466L · LIMITER |  | knob | LOOK-AHEAD | LOOK-AHEAD 1.5ms | 3 |
+| M466L · LIMITER |  | button | LINK (lit: the channels limited together) | LINK (lit: the channels limited together) | 3 |
+| M466L · LIMITER |  | knob | DRIVE | DRIVE 0 | 3 |
+| M466L · LIMITER |  | knob | RELEASE | RELEASE 100ms | 3 |
+| M466L · LIMITER |  | button | LIM (in / out) | LIM (in / out) | 3 |
+|  | RECEIVER | list | M466L.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M466L.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 2 |
+|  | RECEIVER | list | M466L.2 KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 2 |
+|  | RECEIVER | list | M466L.2 KEY: what its detector hears | KEY: itself | 2 |
+|  |  | button | M466L.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
+|  | RECEIVER | list | M466D receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M466D receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M466D receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M466D · DE-ESSER |  | knob | SENS | SENS 0 | 3 |
+| M466D · DE-ESSER |  | knob | MAKEUP | MAKEUP 0 | 3 |
+| M466D · DE-ESSER |  | knob | DS-NG | DS-NG 4k | 3 |
+| M466D · DE-ESSER |  | knob | THLD | THLD -12 | 3 |
+| M466D · DE-ESSER |  | knob | RANGE | RANGE 5.0:1 | 3 |
+| M466D · DE-ESSER |  | knob | RLS | RLS 0.5s | 3 |
+| M466D · DE-ESSER |  | button | DEESS (in / out) | DEESS (in / out) | 3 |
+|  | RECEIVER | list | M466D.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M466D.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 2 |
+|  |  | button | M466D.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
+|  | RECEIVER | list | M406K receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M406K receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M406K receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M406K · McCURDY COMPRESSOR |  | knob | INPUT SENS. | INPUT SENS. 12 | 4 |
+| M406K · McCURDY COMPRESSOR |  | knob | COMP/L | COMP/L 4:1 | 4 |
+| M406K · McCURDY COMPRESSOR |  | knob | ATTACK | ATTACK 5ms | 4 |
+| M406K · McCURDY COMPRESSOR |  | knob | RELEASE | RELEASE 300ms | 4 |
+| M406K · McCURDY COMPRESSOR |  | knob | OUTPUT | OUTPUT 0 | 4 |
+| M406K · McCURDY COMPRESSOR |  | button | IN / OUT (lit: in) | IN / OUT (lit: in) | 4 |
+|  | RECEIVER | list | M406K.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 3 |
+|  | RECEIVER | list | M406K.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 3 |
+|  |  | button | M406K.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 3 |
 
 ### ECHO
 
 ECHO: M705E echo cancellers (a microphone in, its KEY the far end) and M705C crosstalk cancellers (speakers played as headphones), as inserts on any flow
 
+Pages: ECHO 2.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
@@ -4317,11 +5360,55 @@ ECHO: M705E echo cancellers (a microphone in, its KEY the far end) and M705C cro
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+|  | RECEIVER | list | M705E receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M705E receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  | RECEIVER | list | M705E KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 1 |
+|  | RECEIVER | list | M705E KEY: what its detector hears | KEY: itself | 1 |
+|  |  | button | M705E receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M705E · EchoCanceller |  | knob | ADAPT | ADAPT 70% | 6 |
+| M705E · EchoCanceller |  | knob | TAIL | TAIL 200ms | 6 |
+| M705E · EchoCanceller |  | knob | SUPPRESS | SUPPRESS 12 | 6 |
+| M705E · EchoCanceller |  | knob | KEY DLY | KEY DLY 0ms | 6 |
+| M705E · EchoCanceller |  | button | RESET (forget the room) | RESET (forget the room) | 6 |
+| M705E · EchoCanceller |  | button | IN (lit: cancelling) | IN (lit: cancelling) | 6 |
+|  | RECEIVER | list | M705E.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 5 |
+|  | RECEIVER | list | M705E.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 5 |
+|  | RECEIVER | list | M705E.2 KEY: what its detector hears | KEY: what its detector hears Choices: KEY: itself. | 5 |
+|  | RECEIVER | list | M705E.2 KEY: what its detector hears | KEY: itself | 5 |
+|  |  | button | M705E.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 5 |
+|  | RECEIVER | list | M705C receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M705C receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M705C receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M705C · CrosstalkCanceller |  | knob | SPKR | SPKR 0.3m | 4 |
+| M705C · CrosstalkCanceller |  | knob | DIST | DIST 0.6m | 4 |
+| M705C · CrosstalkCanceller |  | knob | HEAD | HEAD 21.5 cm | 4 |
+| M705C · CrosstalkCanceller |  | knob | DEPTH | DEPTH 70% | 4 |
+| M705C · CrosstalkCanceller |  | knob | ROOM | ROOM 0 | 4 |
+| M705C · CrosstalkCanceller |  | knob | LOW CUT | LOW CUT 200 | 4 |
+| M705C · CrosstalkCanceller |  | button | IN (lit: cancelling) | IN (lit: cancelling) | 4 |
+|  | RECEIVER | list | M705C.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 3 |
+|  | RECEIVER | list | M705C.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 3 |
+|  |  | button | M705C.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 3 |
+|  | RECEIVER | list | M401F receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M401F receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M401F receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M401F · Feedback Suppressor |  | knob | DEPTH | DEPTH 12 | 10 |
+| M401F · Feedback Suppressor |  | knob | WIDTH | WIDTH 1/20 oct | 10 |
+| M401F · Feedback Suppressor |  | knob | SENS | SENS 12 | 10 |
+| M401F · Feedback Suppressor |  | button | SETUP (sound check: howls go to the static notches) | SETUP (sound check: howls go to the static notches) | 10 |
+| M401F · Feedback Suppressor |  | button | CLEAR (forget the dynamic notches; with SETUP: all) | CLEAR (forget the dynamic notches; with SETUP: all) | 10 |
+| M401F · Feedback Suppressor |  | button | IN (lit: suppressing) | IN (lit: suppressing) | 10 |
+|  | RECEIVER | list | M401F.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 9 |
+|  | RECEIVER | list | M401F.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 8 |
+|  |  | button | M401F.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 9 |
+|  | RECEIVER | list | M401F.10 receives, NO TAP: get the Ward-Beck Audio Tap for L | no TAP | 1 |
 
 ### LEVEL
 
 LEVEL: M466L Limiters in TRUE PEAK, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source
 
+Pages: LEVEL 2, LEVEL 3.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
@@ -4332,6 +5419,59 @@ LEVEL: M466L Limiters in TRUE PEAK, look-ahead limiters on the true peak (CEILIN
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+|  | RECEIVER | list | M466L.11 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 19 |
+|  | RECEIVER | list | M466L.11 receives, NO TAP: get the Ward-Beck Audio Tap for L | no TAP | 11 |
+|  |  | button | M466L.11 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 19 |
+| M466L · LIMITER |  | knob | SENS | SENS 0 | 10 |
+| M466L · LIMITER |  | knob | MAKEUP | MAKEUP 0 | 10 |
+| M466L · LIMITER |  | knob | LIMIT THLD | LIMIT THLD 12 | 10 |
+| M466L · LIMITER |  | knob | RLS | RLS 0.5s | 10 |
+| M466L · LIMITER |  | button | TRUE PEAK (lit: the look-ahead limiter on the true peak) | TRUE PEAK (lit: the look-ahead limiter on the true peak) | 10 |
+| M466L · LIMITER |  | knob | CEILING | CEILING -1dBTP | 10 |
+| M466L · LIMITER |  | knob | LOOK-AHEAD | LOOK-AHEAD 1.5ms | 10 |
+| M466L · LIMITER |  | button | LINK (lit: the channels limited together) | LINK (lit: the channels limited together) | 10 |
+| M466L · LIMITER |  | knob | DRIVE | DRIVE 0 | 10 |
+| M466L · LIMITER |  | knob | RELEASE | RELEASE 100ms | 10 |
+| M466L · LIMITER |  | button | LIM (in / out) | LIM (in / out) | 10 |
+|  | RECEIVER | list | M406L receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M406L receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M406L receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M406L · LEVELER |  | button | M406L | Click: name it (8 letters) | 1 |
+| M406L · LEVELER |  | knob | TARGET | TARGET -23LUFS | 10 |
+| M406L · LEVELER |  | knob | MAX GAIN | MAX GAIN 15 | 10 |
+| M406L · LEVELER |  | knob | GATE | GATE -50LUFS | 10 |
+| M406L · LEVELER |  | knob | RISE | RISE 3s | 10 |
+| M406L · LEVELER |  | knob | FALL | FALL 3s | 10 |
+| M406L · LEVELER |  | button | IN (lit: leveling) | IN (lit: leveling) | 10 |
+|  | RECEIVER | list | M406L.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 8 |
+| M406L · LEVELER |  | button | M406L.2 | Click: name it (8 letters) | 9 |
+|  | RECEIVER | list | M467E receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M467E receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M467E receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M467E · EXPANDER |  | button | M467E | Click: name it (8 letters) | 1 |
+| M467E · EXPANDER |  | knob | THRESHOLD | THRESHOLD -45dBFS | 5 |
+| M467E · EXPANDER |  | knob | RATIO | RATIO 2:1 | 5 |
+| M467E · EXPANDER |  | knob | RANGE | RANGE 30 | 5 |
+| M467E · EXPANDER |  | knob | ATTACK | ATTACK 1ms | 5 |
+| M467E · EXPANDER |  | knob | RELEASE | RELEASE 150ms | 5 |
+| M467E · EXPANDER |  | button | LINK (lit: the channels together) | LINK (lit: the channels together) | 5 |
+| M467E · EXPANDER |  | button | IN (lit: expanding) | IN (lit: expanding) | 5 |
+|  | RECEIVER | list | M467E.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 4 |
+|  | RECEIVER | list | M467E.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 4 |
+|  |  | button | M467E.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 4 |
+| M467E · EXPANDER |  | button | M467E.2 | Click: name it (8 letters) | 4 |
+|  | RECEIVER | list | M466R receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M466R receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M466R receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M466R · RMS LIMITER |  | button | M466R | Click: name it (8 letters) | 1 |
+| M466R · RMS LIMITER |  | knob | THRESHOLD | THRESHOLD -10dBFS RMS | 5 |
+| M466R · RMS LIMITER |  | knob | WINDOW | WINDOW 1s | 5 |
+| M466R · RMS LIMITER |  | knob | RELEASE | RELEASE 3s | 5 |
+| M466R · RMS LIMITER |  | button | IN (lit: limiting) | IN (lit: limiting) | 5 |
+|  | RECEIVER | list | M466R.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 4 |
+|  | RECEIVER | list | M466R.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 4 |
+|  |  | button | M466R.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 4 |
+| M466R · RMS LIMITER |  | button | M466R.2 | Click: name it (8 letters) | 4 |
 
 ### TRIM
 
@@ -4400,6 +5540,22 @@ NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, s
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| N700 · IS-04 NODES |  | button | BACK | The page before | 1 |
+| N700 · IS-04 NODES |  | button | NEXT | The next page | 1 |
+| N700 · IS-04 RESOURCES |  | button | DEVICES-- | The devices of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | SOURCES-- | The sources of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | FLOWS-- | The flows of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | SENDERS-- | The senders of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | RECEIVERS-- | The receivers of the open node | 1 |
+| N700 · IS-04 RESOURCES | FIND | button | FIND | FIND | 1 |
+| N700 · IS-04 RESOURCES |  | button | BACK | The page before | 1 |
+| N700 · IS-04 RESOURCES |  | button | NEXT | The next page | 1 |
+| N700 · IS-04 RESOURCE |  | button | NODE | It names no node | 1 |
+| N700 · IS-04 RESOURCE |  | button | DEVICE | It names no device | 1 |
+| N700 · IS-04 RESOURCE |  | button | SOURCE | It names no source | 1 |
+| N700 · IS-04 RESOURCE |  | button | FLOW | It names no flow | 1 |
+| N700 · IS-04 RESOURCE |  | button | SENDER | It names no sender | 1 |
+| N700 · IS-04 RESOURCE |  | button | BACK | The resource before | 1 |
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
 | M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
 | M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
@@ -4423,6 +5579,11 @@ RPC: XML-RPC and JSON-RPC gets and sets of every IS-12 parameter (:9016), its cl
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M9016 · RPC SERVER |  | button | CONTROL | CONTROL off: read only. Press to let clients Set and Fire | 1 |
+| M9016 · MODULES |  | button | UP | Up a screen | 1 |
+| M9016 · MODULES |  | button | DOWN | Down a screen | 1 |
+| M9016 · OBJECTS |  | button | UP | Up a screen | 1 |
+| M9016 · OBJECTS |  | button | DOWN | Down a screen | 1 |
 
 ### vlc remote
 
@@ -4501,6 +5662,8 @@ COMPANIONS: plugins of Bitfocus Companion, run by the Tap
 
 SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over
 
+Pages: MAG WRITER.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
@@ -4511,6 +5674,69 @@ SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record 
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+| M411 · SPROCKETS Recorder · Player |  | button | INPUT | INPUT: each M411 its own (click to choose one flow for all) | 1 |
+| M411 · SPROCKETS Recorder · Player |  | button | one track fewer | tracks: an M411 each; the film as wide as they need (16 mm: 1, 35 mm: 6, 70 mm: 24, wide: 64) | 1 |
+| M411 · SPROCKETS Recorder · Player |  | button | one track more | tracks: an M411 each; the film as wide as they need (16 mm: 1, 35 mm: 6, 70 mm: 24, wide: 64) | 1 |
+| M411 · SPROCKETS Recorder · Player |  | button | OUTPUT | OUTPUT: the PLAY head, (8 channels) | 1 |
+| M411 · Timecode · Capture |  | button | 24 fps | 24 fps | 4 |
+| M411 · Timecode · Capture |  | button | 29.97 fps | 29.97 fps | 1 |
+| M411 · Timecode · Capture |  | button | IN: mark the timecode now (again: clear) | IN: mark the timecode now (again: clear) | 1 |
+| M411 · Timecode · Capture |  | button | OUT: mark the timecode now (again: clear) | OUT: mark the timecode now (again: clear) | 1 |
+| M411 · Timecode · Capture |  | button | ENABLE CAPTURE | ENABLE CAPTURE | 1 |
+| M411 · Timecode · Capture |  | text box | IN timecode |  | 1 |
+| M411 · Timecode · Capture |  | text box | OUT timecode |  | 1 |
+| M411 · Timecode · Capture |  | list | BIN: the folder the files go to, a folder per day in it |  Choices: OTHER FOLDER…. | 1 |
+| M411 · Timecode · Capture |  | list | BIN: the folder the files go to, a folder per day in it | OTHER FOLDER… | 1 |
+| M411 · Timecode · Capture |  | button | OUTPUT | OUTPUT: the files, into the BIN (click to see) | 1 |
+| M411 · Record· Play |  | button | OUTPUT | OUTPUT: the PLAY head, | 1 |
+| M411 · Recorder · TRK 1 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 1 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 1 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 1 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 1 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 1 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 1 (click to see) | 1 |
+| M411 · Recorder · TRK 2 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 2 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 2 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 2 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 2 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 2 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 2 (click to see) | 1 |
+| M411 · Recorder · TRK 3 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 3 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 3 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 3 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 3 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 3 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 3 (click to see) | 1 |
+| M411 · Recorder · TRK 4 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 4 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 4 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 4 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 4 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 4 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 4 (click to see) | 1 |
+| M411 · Recorder · TRK 5 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 5 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 5 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 5 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 5 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 5 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 5 (click to see) | 1 |
+| M411 · Recorder · TRK 6 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 6 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 6 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 6 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 6 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 6 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 6 (click to see) | 1 |
+| M411 · Recorder · TRK 7 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 7 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 7 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 7 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 7 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 7 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 7 (click to see) | 1 |
+| M411 · Recorder · TRK 8 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 8 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 8 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 8 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 8 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 8 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 8 (click to see) | 1 |
 
 ### STATE-A-BASE
 
@@ -4924,6 +6150,10 @@ Ref Tones (the POD-33: four reference tones to align to loudness standards, and 
 | POD-33A · ASCENDING |  | knob | LEVEL of the loudest voice (dBFS), OFF stops the tone | LEVEL of the loudest voice (dBFS), OFF stops the tone OFF | 1 |
 | POD-33D · DESCENDING |  | knob | SPEED (seconds for one octave) | SPEED (seconds for one octave) 60 | 1 |
 | POD-33D · DESCENDING |  | knob | LEVEL of the loudest voice (dBFS), OFF stops the tone | LEVEL of the loudest voice (dBFS), OFF stops the tone OFF | 1 |
+| M446 · OSCILLATOR |  | knob | RANGE | RANGE: ×100 | 1 |
+| M446 · OSCILLATOR |  | knob | FREQUENCY | FREQUENCY: 10.00 (1000 Hz) | 1 |
+| M446 · OSCILLATOR |  | knob | OUTPUT LEVEL | OUTPUT LEVEL: 0 dBu | 1 |
+| M446 · OSCILLATOR |  | knob | TRIM | TRIM: +0.00 dB | 1 |
 | M429 · CODEC LINK | NAME | button | no label | no label: click to type a label | 10 |
 | M429 · CODEC LINK | SEND | button | Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap f | Pick the flow to send | 10 |
 | M429 · CODEC LINK | SEND | button | NOT SET | TO NOT SET: HOST:PORT (RTP) or HTTP://HOST:PORT/MOUNT (a streaming server); click to type | 10 |
@@ -6150,6 +7380,8 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | M429 · CODEC LINK | RECEIVE | button | 5200 | FROM 5200: PORT, GROUP:PORT, or an HTTP stream URL; click to type | 10 |
 | M429 · CODEC LINK | RECEIVE | button | OPUS | OPUS: the codec it expects; JITTER 60 ms (the buffer against the network's jitter, above one frame: more is safer and later). Click to pick either | 10 |
 | M429 · CODEC LINK | RECEIVE | button | RECEIVE | Receive from the far end | 10 |
+|  |  | button | DOWNLOAD SCHEMATIC AS PDF | Every sheet, one PDF | 1 |
+|  |  | button | Close | Close (Esc) | 1 |
 
 ### reference
 
@@ -6290,9 +7522,11 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 |  |  | button | STREAM DECK | STREAM DECK: pages of keys and knobs bound to any control, on screen and pushed to an Elgato Stream Deck + XL | 1 |
 |  |  | button | MIDI | MIDI: MIDI MOVES THE CONSOLE, BOTH WAYS | 1 |
 |  |  | button | MIDI 2.0 | MIDI: MIDI MOVES THE CONSOLE, BOTH WAYS | 1 |
+|  |  | button | MIDI 2.0 2 | MIDI: MIDI MOVES THE CONSOLE, BOTH WAYS | 1 |
 |  |  | button | MIXERS |  | 1 |
 |  |  | button | AUTOFADER | AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders | 1 |
 |  |  | button | RADIO MIXER | RADIO MIXER: the M450, an early radio console's channel: two inputs A and B, one big knob, M1 and M2 switches and a PHONE key | 1 |
+|  |  | button | RADIO MIXER 2 | RADIO MIXER 2 | 1 |
 |  |  | button | PRE-MIX | PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them | 1 |
 |  |  | button | AUTOMATIC GAIN REDUCTION | D4N: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto D4N MIX | 1 |
 |  |  | button | MATRIX | MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL and DELAY; MIX-MINUS feeds for remotes, press feeds | 1 |
@@ -6307,6 +7541,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 |  |  | button | CINEMA 2 | CINEMA 2 | 1 |
 |  |  | button | IFB | IFB: the eight headphone interrupts (program in the ear, a producer's talk cutting in), a bucket of their own | 1 |
 |  |  | button | LOUDSPEAKERS | LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M1, M2, a sub group), LEVEL, MUTE, DIM, MONO and TALK; each zone a key on the intercom | 1 |
+|  |  | button | LOUDSPEAKERS 2 | LOUDSPEAKERS 2 | 1 |
 |  |  | button | CROSSOVER | CROSSOVER: three M418 Crossovers: one feed split into 2 … 6 ways (LR / BW, 12 … 96 dB/oct, each way's gain, polarity and delay), each way its own flow wbs-xov-n-way | 1 |
 |  |  | button | MXL |  | 1 |
 |  |  | button | MXL EXPLORER | MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes) | 1 |
@@ -6484,13 +7719,18 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 |  |  | button | CAROUSEL | CAROUSEL: the overnight cart player, two decks with cross fades | 1 |
 |  |  | button | PAGING | PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by priority (1 = life safety), a queue, a chime and stored messages | 1 |
 |  |  | button | carts | CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each | 1 |
+|  |  | button | carts 2 | carts 2 | 1 |
 |  |  | button | audience | AUDIENCE: the audience and its size, loop players, laughs, hoots and hollers | 1 |
 |  |  | button | laff box | LAFF BOX: eight modules of four keys, SPEED and CLUTCH | 1 |
 |  |  | button | PROCESSING |  | 1 |
 |  |  | button | filters | Filters (M464, M404, M462, M462A, M462B on any router input) | 1 |
+|  |  | button | filters 2 | filters 2 | 5 |
 |  |  | button | compressor | Compressor (M466 Compressor - Limiter, M467 Noise Gate on any router input) | 1 |
+|  |  | button | compressor 2 | compressor 2 | 3 |
 |  |  | button | ECHO | ECHO: M705E echo cancellers (a microphone in, its KEY the far end) and M705C crosstalk cancellers (speakers played as headphones), as inserts on any flow | 1 |
+|  |  | button | ECHO 2 | ECHO 2 | 1 |
 |  |  | button | LEVEL | LEVEL: M466L Limiters in TRUE PEAK, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source | 1 |
+|  |  | button | LEVEL 2 | LEVEL 2 | 2 |
 |  |  | button | TRIM | TRIM: M425 Trim Modules, gain, MUTE and polarity on each channel of a flow (1 … 64) and on ALL, as inserts on any flow | 1 |
 |  |  | button | SHUFFLER | SHUFFLER: M468S Channel Shufflers, each output of a flow (1 … 16 channels) any of its inputs on a crosspoint matrix: 1:1, one to many, swaps, silence, sums; presets THRU, SWAP L/R, MONO, L>BOTH, R>BOTH, FILM>SMPTE, SMPTE>FILM | 1 |
 |  |  | button | PROTOCOLS |  | 1 |
@@ -6507,8 +7747,12 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 |  |  | button | OSC | OSC Server: EVERY PARAMETER AN OSC ADDRESS | 1 |
 |  |  | button | AES70 | AES70 Device: EVERY PARAMETER AN AES70 OBJECT | 1 |
 |  |  | button | MOS | MOS Link: THE TAP A MOS DEVICE AND A NEWSROOM SYSTEM | 1 |
+|  |  | button | NMOS IS-04 | NMOS IS-04 Discovery: FINDS EVERY NMOS RESOURCE ON THE NETWORK | 1 |
+|  |  | button | NMOS IS-05 | NMOS IS-05 APIs: THE CONNECTION APIS OF THE LINES SHOWN | 1 |
+|  |  | button | MOS 2 | MOS Link: THE TAP A MOS DEVICE AND A NEWSROOM SYSTEM | 1 |
 |  |  | button | RECORDING |  | 1 |
 |  |  | button | SPROCKETS | SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over | 1 |
+|  |  | button | MAG WRITER | SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over | 1 |
 |  |  | button | STATE-A-BASE | STATE-A-BASE: the console's one copy of names and picks in the TAP (want / get), the pipe of changes growing | 1 |
 |  |  | button | logging | Logging (telemetry export and the TAP's log) | 1 |
 |  |  | button | SUMMING |  | 1 |
@@ -6618,7 +7862,6 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | xtm.coms | `xtm.coms.testvu` | COMS.WBSps.ca/web/test-points.ts |
 | xtm.coms | `xtm.coms.zones` | COMS.WBSps.ca/web/names.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers.ts |
 | xtm.console | `xtm.console.name` | src/config/consoles.ts, src/views/members/console-page.ts, src/views/members/members-view.ts |
-| xtm.console | `xtm.console.published` | src/views/members/console-page.ts |
 | xtm.cup | `xtm.cup.full` | src/views/donate-cup.ts |
 | xtm.cupHours | `xtm.cupHours.sec` | src/app/cup-hours.ts |
 | xtm.dial | `xtm.dial.bg` | src/app/lamp-memory.ts |
@@ -6663,6 +7906,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | xtm.mccurdy | `xtm.mccurdy.m446` | Generators.WBSps.ca/web/views/ot157-panel.ts |
 | xtm.mccurdy | `xtm.mccurdy.m488` | WebRouter/src/sa141.ts |
 | xtm.member | `xtm.member.build` | src/views/members/member-build.ts |
+| xtm.console | `xtm.console.published` | src/views/members/console-page.ts |
 | xtm.members | `xtm.members.screens` | src/views/members/console-page.ts, src/views/members/members-view.ts |
 | xtm.meter | `xtm.meter.v2.apk` | VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.leitch` | VU.WBSps.ca/web/settings/meter-style.ts |
@@ -19923,10 +21167,8 @@ monitor it needs, or, when the visitor has fewer monitors, all of it in the one 
 Why: the user asked for it (user, 2026-12-22: "with the member consoles... I want to be able to go
 https://ward-beck.ca/Pauline/ and there it is   there is pauline across all the n monitors needed for it", "if the
 monitors are not all there, it should load the window to one window").
-How: the member presses PUBLISH in the editor (members-view.ts), which gives a link, `ward-beck.ca/<Name>#console=<layout>`:
-the layout (monitors, rows, slots) is packed into the link itself, so it works at once with nothing put on the site
-(user, 2026-12-24: "publish should make a pauline url to use"). The short `ward-beck.ca/<Name>` works once `<Name>.json`
-(PUBLISH gives it too) stands in the site's consoles folder. The page reads either, keeps it as this browser's layout
+How: the member presses PUBLISH in the editor (members-view.ts), which gives `<Name>.json` (the layout: monitors, rows,
+slots); that file stands in the site's consoles folder. The page reads it, keeps it as this browser's layout
 (xtm.members.screens, the key that the editor and its monitor windows share) and opens the members view as a launcher.
 Used by: src/app.ts (the start), members-view.ts (the launcher and the one window).
 ```
@@ -19957,7 +21199,7 @@ PRESERVATIONALISTS: the named console laid out on the monitors of the person who
 scans the monitors (the Window Management API (Application Programming Interface); one monitor without it), draws each in its own shape with its own name,
 and cuts each into two rows of module slots at full monitor height. A rack is loaded into each row, and every slot
 can be assigned: any module of the catalogue (public/module-cards.json) can be dropped anywhere, dragged from slot to
-slot, or taken out. SHOW opens a monitor's two rows on that monitor with their live modules. The whole console, the layout with
+slot, or taken out. SHOW opens a monitor's two rows on that monitor, full screen. The whole console, the layout with
 it, is saved under its name in the TAP (src/config/consoles.ts).
 
 Why: the user asked for it (user, 2026-12-17: the EuroConsole builder as "a members section", "showcase all the
