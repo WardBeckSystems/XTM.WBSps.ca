@@ -126,7 +126,7 @@ export function podsMixer(answer: JsonObject): Mixer {
 export function a566Mixer(answer: JsonObject): Mixer {
   const channels: JsonObject[] = answer.channels ?? [];
   return {
-    api: '/api/a566', head: `A566 AUTOMATIC MIXER · gᵢ = wᵢLᵢ / ΣwL · GROUPS A B C · HOLD ${answer.hold ? 'ON' : 'OFF'} (POST {hold})`,
+    api: '/api/a566', head: `D4N AUTOMATIC MIXER · gᵢ = wᵢLᵢ / ΣwL · GROUPS A B C · HOLD ${answer.hold ? 'ON' : 'OFF'} (POST {hold})`,
     strips: channels.map((channel) => ({
       title: `${channel.ch} ${channel.name}`, ...taped('xtm.a566', String(channel.ch), channel.label), flow: channel.flow ?? '', body: `{ch: ${channel.ch}}`,
       controls: [pot('sens_db', channel.sens_db, -15, 15), pot('weight_db', channel.weight_db, -15, 15), pot('focus', channel.focus, 0, 1, ''), keySwitch('mute', channel.mute), keySwitch('auto', channel.auto), selector('group', channel.group), pot('duck_db', channel.duck_db, -40, 0), readBack('gain', decibelText(channel.gain_db))],
