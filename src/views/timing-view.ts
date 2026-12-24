@@ -429,10 +429,12 @@ export class TimingView {
     if (!face.isConnected || !face.clientHeight) return;
     const rows = [...face.querySelectorAll<HTMLElement>('[data-drop]')].sort((first, second) => +first.dataset.drop! - +second.dataset.drop!);
     rows.forEach((row) => { row.hidden = false; });
-    for (const row of rows) {
-      if (face.scrollHeight <= face.clientHeight + 1) break;
-      row.hidden = true;
-    }
+    // Read all heights once, then write: a read after each hidden row was one layout per row.
+    let overflow = face.scrollHeight - face.clientHeight - 1;
+    if (overflow <= 0) return;
+    const gap = parseFloat(getComputedStyle(face).rowGap) || 0;
+    const heights = rows.map((row) => row.offsetHeight);
+    rows.forEach((row, position) => { if (overflow > 0) { row.hidden = true; overflow -= heights[position]! + gap; } });
   }
 
   /** Draws the PTP status and the PTP-RX modules. Why: the poll calls it. */

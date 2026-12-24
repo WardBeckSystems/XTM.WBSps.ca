@@ -181,7 +181,7 @@ body.from-site .cog-lamp { fill: #e5322d; }
   gap: 7px;
   /* colours only: a size or width that animated was measured mid-way by the bar's fit (lower-unit-switcher.ts), which
      then dropped the keys into the drop-up */
-  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition: opacity 0.15s ease; /* colours do not composite: eased, they ran on the main thread */
 }
 
 .footer-view-btn:hover {
@@ -473,6 +473,8 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
   padding: 0 4px;
   transform: translate(calc(-50% + var(--loop-x, 0px)), -50%) scale(var(--loop-s, 1));
   will-change: transform, opacity;
+  /* logo-loop.ts writes the place and opacity each frame: a transition restarted on each one */
+  transition: none;
 }
 .drawer-toggle-right.logo-loop > .footer-style-btn:hover { transform: translate(calc(-50% + var(--loop-x, 0px)), calc(-50% - 1px)) scale(var(--loop-s, 1)); }
 .drawer-toggle-right.logo-loop > .footer-style-btn svg { pointer-events: none; }
@@ -495,7 +497,7 @@ html:not(.xtm-apk-layout.xtm-apk-pod):not(.xtm-video-look) :is([data-group="VIDE
 html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 
 /* each bucket key wears its domain's shape (src/core/domains.ts) in place of its lamp: dim, lit when its view is open */
-.fv-group-btn .fv-shape { display: inline-flex; width: 15px; height: 15px; flex: none; margin-right: 4px; opacity: 0.75; filter: saturate(0.8); transition: opacity 0.2s, filter 0.2s; }
+.fv-group-btn .fv-shape { display: inline-flex; width: 15px; height: 15px; flex: none; margin-right: 4px; opacity: 0.75; filter: saturate(0.8); transition: opacity 0.2s; }
 .fv-group-btn .fv-shape { background-position: center; background-size: contain; background-repeat: no-repeat; }
 .fv-group.on > .fv-group-btn .fv-shape, .fv-group.on-b > .fv-group-btn .fv-shape { opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35)); }
 .fv-group-btn:hover .fv-shape { opacity: 0.9; filter: none; }

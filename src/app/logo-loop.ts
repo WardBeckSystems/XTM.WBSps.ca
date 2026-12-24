@@ -187,7 +187,9 @@ export function initialiseLogoLoop(): void {
   lay();
   box.classList.add('loop-laid');
   light();
-  requestAnimationFrame(tick);
+  // the drum turns after the page has loaded: no frame work during the load
+  const start = () => { last = performance.now(); requestAnimationFrame(tick); };
+  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
   new MutationObserver(light).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(light).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 }
