@@ -1,0 +1,30 @@
+{
+  "look": "mxl",
+  "address": "vblightplace/mxl",
+  "views": [
+    {
+      "view": "vblightplace",
+      "stage": "vblightplaceStage",
+      "minModules": 2,
+      "models": [
+        "X783",
+        "X784"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-lighting"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/lighting",
+      "keys": [
+        "floors",
+        "patch",
+        "master"
+      ]
+    }
+  ]
+}

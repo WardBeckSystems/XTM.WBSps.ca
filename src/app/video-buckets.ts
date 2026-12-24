@@ -26,6 +26,7 @@ export const VIDEO_BUCKETS = [
   { id: 'encode', folder: 'ENCODE', name: 'ENCODE', does: 'encoder, monitor out, record destination' },
   { id: 'vmeasure', folder: 'VIDEO-MEASURE', name: 'VIDEO MEASURE', does: 'video input meter and scope setup, as numbers' },
   { id: 'lighting', folder: 'LIGHTING', name: 'LIGHTING', does: 'sACN scenes, cues and channels' },
+  { id: 'lightplace', folder: 'LIGHTING-PLACEMENT', name: 'LIGHTING PLACEMENT', does: 'the rig in a studio in three dimensions, lit at its levels' },
   { id: 'vlc', folder: 'VLC-REMOTE', name: 'VLC REMOTE', does: 'the keys and playlist of a VLC media player' },
   { id: 'companions', folder: 'COMPANIONS', name: 'COMPANIONS', does: 'plugins of Bitfocus Companion, run by the Tap' },
 ] as const;

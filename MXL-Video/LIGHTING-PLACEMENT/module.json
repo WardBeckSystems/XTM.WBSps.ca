@@ -1,0 +1,65 @@
+{
+  "modules": [
+    {
+      "model": "X783",
+      "name": "Light Studio",
+      "foot": "LIGHT STUDIO",
+      "does": "THE RIG IN A STUDIO, LIT",
+      "view": "lightplace",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-lighting",
+        "crate": "wbs-x-lighting"
+      },
+      "engine": {
+        "plugin": "lighting",
+        "device": "lighting"
+      },
+      "io": {
+        "in": "none",
+        "out": "data",
+        "outs": [
+          "sACN"
+        ]
+      },
+      "guide": [
+        "DRAG a fixture to move it.",
+        "DRAG its ring to aim it.",
+        "DRAG the room to look round it.",
+        "PUSH STUDIO for the next studio."
+      ]
+    },
+    {
+      "model": "X784",
+      "name": "Light Fixture",
+      "foot": "LIGHT FIXTURE",
+      "does": "ONE FIXTURE: LEVEL AND BUMP",
+      "view": "lightplace",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-lighting",
+        "crate": "wbs-x-lighting"
+      },
+      "engine": {
+        "plugin": "lighting",
+        "device": "lighting"
+      },
+      "io": {
+        "in": "none",
+        "out": "data",
+        "outs": [
+          "sACN"
+        ]
+      },
+      "guide": [
+        "PICK a fixture in the studio.",
+        "MOVE its fader.",
+        "HOLD BUMP for full."
+      ]
+    }
+  ]
+}

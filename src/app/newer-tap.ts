@@ -32,6 +32,7 @@ const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>>
   '#laffStage': ['THE LAFF BOX', '/api/laff'],
   '#timerStage': ['THE SCOREBOARD', '/api/scoreboard'],
   '#vbvlcStage': ['THE VLC REMOTE', '/api/vlc'],
+  '#vblightplaceStage': ['LIGHTING PLACEMENT', '/api/lighting'],
   '#vbcompanionsStage': ['COMPANIONS', '/api/companions'],
   '#obsStage': ['THE OBS SCOREBOARD', '/api/scoreboard'],
   '#sportsControlStage': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],

@@ -1,0 +1,12 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The LIGHTING PLACEMENT bucket: X783 LIGHT STUDIO (the studio in three dimensions) and X784 LIGHT FIXTURE. */
+.lp-screen { flex: 1 1 auto; position: relative; min-height: 160px; width: 98%; align-self: center; border: 1px solid #000; border-radius: 3px; overflow: hidden; }
+.lp-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.lp-keys { display: flex; justify-content: center; gap: 28px; }
+.lp-key { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lp-key .mf-wink.mf-wink-key { width: 46px; height: 18px; }
+.lp-patch { display: block; text-align: center; font: 700 16px/1.3 ui-monospace, monospace; color: var(--wbs-legend, var(--wbs-ink)); }
+.lp-fixture { align-items: center; }
+.lp-fixture .lx-floor { align-self: stretch; }
+.lp-fader { flex: 1 1 auto; width: 100%; }
+.lp-fixture .lx-fdr-name, .lp-studio .lx-fdr-name { font-size: 14px; }
