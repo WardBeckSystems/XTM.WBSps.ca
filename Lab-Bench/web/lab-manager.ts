@@ -5,7 +5,7 @@
  *
  * Four modules: DOCKER (each instrument's container: a lamp, START and STOP), USB (Universal Serial Bus), ETHERNET and
  * GPIB (General Purpose Interface Bus). The host is `apk-lab-manager` of the repository
- * github.com/WardBeckSystems/APK.audio (LAB/manager), on this computer. With no host the face says so and its keys are
+ * github.com/WardBeckSystems/APK.audio.Lab-Manager (LAB/manager), on this computer. With no host the face says so and its keys are
  * off.
  */
 import { BENCH_BUCKETS } from '../../src/app/bench-buckets';
@@ -14,7 +14,7 @@ import './lab-bench.css';
 /** The host's API (Application Programming Interface): LAB/manager listens on the loopback only. */
 const HOST = 'http://127.0.0.1:8791/api/lab';
 const POLL_MILLISECONDS = 3000;
-const REPOSITORY = 'https://github.com/WardBeckSystems/APK.audio';
+const REPOSITORY = 'https://github.com/WardBeckSystems/APK.audio.Lab-Manager';
 
 interface Lab { docker: { available: boolean; error: string }; modules: { id: string; state: string }[] }
 interface Usb { devices: { port: string; vendor: string; product: string; maker: string; name: string; instrument: boolean }[] }
