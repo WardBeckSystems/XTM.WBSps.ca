@@ -1,0 +1,52 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+import{r as e,t}from"./flow-player-Crdo95Q-.js";import{at as n}from"./ams81-BT6CBdCT.js";import{i as r,n as i,t as a}from"./dot-select-jl5AkyeE.js";import{l as o}from"./visible-loop-BxwTT-uT.js";import{a as s,c,d as l,f as u,l as d,n as f,p,r as m,t as h,u as g}from"./mccurdy-panel-parts-DgFfaCi5.js";var _=`wbs-flow-master-stereo`,v=-18,y=[3,2,1,0,-1,-3,-5,-7,-10,-20],b=10,x=.1,S=1e-7,C=e=>(n.flows.find(t=>t.id===e)?.label||e.replace(/^wbs-flow-/,``)||`NO FLOW`).toUpperCase();function w(e,t,o,s){if(i(e)){a();return}let c=n.flows,l=c.map(e=>({value:e.id,label:`${(e.label||e.id).toUpperCase()}${e.channels?` (${e.channels})`:``}`,title:`${e.id} · ${e.rate/1e3} kHz`}));c.some(e=>e.id===_)||l.unshift({value:_,label:`MASTER`,title:_}),t&&!l.some(e=>e.value===t)&&l.push({value:t,label:`${t.toUpperCase()} (NOT HEARD)`}),r(e,l,t,o,void 0,s)}var T=e=>(e- -60)/66,E=e=>-60+e*66,D=e=>e<=-60?`OFF`:`${e>0?`+`:``}${Math.round(e)} dB`,O=e=>{try{return localStorage.getItem(e)===`1`}catch{return!1}},k=(e,t)=>{try{localStorage.setItem(e,t?`1`:`0`)}catch{}},A=4,j=330,M=520,N=class{number;monitor;phones;constructor(e){this.number=e,this.monitor=new t(`xtm.mccurdy.m431.${e}`,{flow:_,level:-60}),this.phones=O(`xtm.mccurdy.m431.${e}.phones`)}turn(t){let n=E(t);this.monitor.setLevel(n),this.monitor.saved.level<=-60?this.monitor.set(!1):this.monitor.on||(this.monitor.setSink(this.phones?e():``),this.monitor.set(!0))}plug(t){this.phones=t,k(`xtm.mccurdy.m431.${this.number}.phones`,t),this.monitor.setSink(t?e():``)}};function P(){let e=Array.from({length:A},(e,t)=>{let n=54+t*112,r=t+1,i=126.5;return`<g class="mc-amp-channel" data-mc-channel="${r}">
+      <rect x="8" y="${n}" width="314" height="108" rx="7" fill="url(#mc431-recess)" stroke="#8f8d86" stroke-width="1.4"/>
+      <g class="mc-flow-pick" data-mc-flow="${r}" role="button" tabindex="0" aria-label="CHANNEL ${r}: pick its flow" style="cursor:pointer">
+        <rect x="22" y="${n+4}" width="209" height="30" fill="transparent"/>
+        <text x="${i}" y="${n+18}" text-anchor="middle" class="mc-legend" font-size="14" letter-spacing="0.6">CHANNEL ${r}</text>
+        <text x="${i}" y="${n+30}" text-anchor="middle" class="mc-flow-name" font-size="7.5" data-mc-flow-name="${r}"></text>
+      </g>
+      ${m(`mc431-holes-${r}`,22,n+36,209,66,11,3.5,`mc431-glow-${r}`)}
+      ${u(276,n+37,22,30,11)}
+      ${c(`mc431`,`level${r}`,`CHANNEL ${r} LEVEL`,276,n+37,18)}
+      ${d(`mc431`,`phones${r}`,`CHANNEL ${r} HEADPHONES: plug in or out`,276,n+85,14)}
+    </g>`}).join(``);return`<svg class="mc-amp-face" viewBox="0 0 ${j} ${M}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="McCurdy AMP-400 front">
+    ${s(`mc431`)}
+    <defs><linearGradient id="mc431-recess" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfcdc6"/><stop offset="1" stop-color="#dbd9d2"/></linearGradient></defs>
+    ${p(j/2,4,`AMP-400`,1.35)}
+    ${e}
+    <circle cx="140" cy="510" r="6" fill="#ff2e22" stroke="#6b241f" stroke-width="1.5"/>
+    <text x="152" y="514" class="mc-legend" font-size="12" letter-spacing="0.6">POWER</text>
+  </svg>`}function F(e){let t=Array.from({length:A},(e,t)=>new N(t+1)),n=e=>t[e.replace(/\D/g,``)-1],r=()=>{t.forEach(t=>{l(e,`level${t.number}`,T(t.monitor.saved.level),`${D(t.monitor.saved.level)}${t.monitor.on?``:` (silent)`}`),g(e,`phones${t.number}`,t.phones);let n=e.querySelector(`[data-mc-flow-name="${t.number}"]`),r=C(t.monitor.saved.flow);n&&n.textContent!==r&&(n.textContent=r)})};h(e,e=>{let t=n(e);return t&&{now:()=>T(t.monitor.saved.level),turn:e=>{t.turn(e),r()}}}),e.addEventListener(`click`,e=>{let i=e.target,a=i.closest(`[data-mc-jack]`);if(a){let e=n(a.dataset.mcJack);e?.plug(!e.phones),r();return}let o=i.closest(`[data-mc-flow]`);if(o){let e=t[o.dataset.mcFlow-1];w(o,e.monitor.saved.flow,t=>{e.monitor.setFlow(t),r()},`AMP-400 CHANNEL ${e.number}`)}}),e.addEventListener(`keydown`,e=>{if(e.key!==`Enter`&&e.key!==` `)return;let t=e.target;t.closest(`[data-mc-jack], [data-mc-flow]`)&&(e.preventDefault(),t.dispatchEvent(new MouseEvent(`click`,{bubbles:!0})))}),t.forEach(e=>e.monitor.onChange(r)),r();let i=t.map(t=>e.querySelector(`[data-mc-glow="mc431-glow-${t.number}"]`));o(e,()=>{t.forEach((e,t)=>{let n=i[t];if(!n)return;let r=(Math.max(0,Math.min(1,(e.monitor.peakDecibels()+60)/60))*.6).toFixed(2);n.getAttribute(`opacity`)!==r&&n.setAttribute(`opacity`,r)})})}var I=160,L=150,R=13.5,z=10.5;function B(){let e=(e,t)=>y.map((n,r)=>`<rect class="mc-led ${n>0?`mc-led-red`:`mc-led-green`}" data-mc-bar="${e}" data-mark="${n}" x="${t}" y="${L+r*R}" width="20" height="${z}" rx="1"/>`).join(``),t=y.map((e,t)=>`<text x="80" y="${L+t*R+8.5}" text-anchor="middle" font-size="8.5" class="mc-legend">${e>0?`+${e}`:e<0?`\u2212${-e}`:`0`}</text>`).join(``),n=Array.from({length:b},(e,t)=>`<rect class="mc-led mc-led-red" data-mc-phase="${t}" x="${27+t*10.8}" y="364" width="9.4" height="10" rx="0.8"/>`).join(``);return`<svg class="mc-amp-face" viewBox="0 0 ${I} ${M}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="McCurdy AMP-100M front">
+    ${s(`mc432`)}
+    <g class="mc-flow-pick" data-mc-flow="1" role="button" tabindex="0" aria-label="AMP-100M: pick its flow" style="cursor:pointer">
+      <rect x="20" y="4" width="120" height="52" fill="transparent"/>
+      ${p(80,8,`AMP-100M`,1.15)}
+      <text x="80" y="54" text-anchor="middle" class="mc-flow-name" font-size="7" data-mc-flow-name="1"></text>
+    </g>
+    ${m(`mc432-holes-top`,12,62,136,62,9.5,3)}
+    <text x="34" y="144" text-anchor="middle" font-size="10" class="mc-legend">LEFT</text>
+    <text x="126" y="144" text-anchor="middle" font-size="10" class="mc-legend">RIGHT</text>
+    ${e(`left`,44)}${t}${e(`right`,96)}
+    ${m(`mc432-holes-middle`,12,292,136,44,9.5,3)}
+    <text x="80" y="356" text-anchor="middle" font-size="10" class="mc-legend">PHASE</text>
+    <text x="22" y="372" text-anchor="end" font-size="6.5" class="mc-legend">0\u00b0</text>
+    <text x="137" y="372" font-size="6.5" class="mc-legend">180\u00b0</text>
+    ${n}
+    ${u(80,414,26,33,11)}
+    ${c(`mc432`,`volume`,`AMP-100M VOLUME`,80,414,20)}
+    <text x="62" y="463" text-anchor="middle" font-size="8" class="mc-legend">L</text>
+    <circle cx="80" cy="460" r="5" fill="none" stroke="#1b1b1b" stroke-width="1.2"/><circle cx="80" cy="460" r="1.6" fill="#1b1b1b"/>
+    <path d="M85 460H93" stroke="#1b1b1b" stroke-width="1"/>
+    <text x="99" y="463" text-anchor="middle" font-size="8" font-style="italic" class="mc-legend">R</text>
+    ${m(`mc432-holes-bottom`,12,476,92,36,9.5,3)}
+    <g class="mc-power" data-mc-power role="switch" tabindex="0" aria-label="AMP-100M POWER" aria-checked="false" style="cursor:pointer">
+      <rect x="112" y="470" width="44" height="44" fill="transparent"/>
+      <circle cx="134" cy="486" r="7" fill="#7a1410" stroke="#3a0a08" stroke-width="1.4" class="mc-power-lamp"/>
+      <text x="134" y="507" text-anchor="middle" font-size="8.5" class="mc-legend">POWER</text>
+    </g>
+  </svg>`}var V=class{leftSquare=0;rightSquare=0;leftPower=0;rightPower=0;crossPower=0;rate=48e3;take(e){let t=1-Math.exp(-1/(x*this.rate)),n=1-Math.exp(-1/(.3*this.rate));for(let r=0;r+1<e.length;r+=2){let i=e[r],a=e[r+1];this.leftSquare+=t*(i*i-this.leftSquare),this.rightSquare+=t*(a*a-this.rightSquare),this.leftPower+=n*(i*i-this.leftPower),this.rightPower+=n*(a*a-this.rightPower),this.crossPower+=n*(i*a-this.crossPower)}}clear(){this.leftSquare=this.rightSquare=this.leftPower=this.rightPower=this.crossPower=0}correlation(e){return e?Math.max(-1,Math.min(1,this.crossPower/(Math.sqrt(this.leftPower*this.rightPower)+1e-9))):1}static reading(e){return e>S?10*Math.log10(2*e)-v:-99}};function H(e){let n=new t(`xtm.mccurdy.m432`,{flow:_,level:-12}),r=new V,i=!1;n.onSamples=e=>{r.rate=n.hello?.rate??48e3,r.take(e)};let a=()=>{l(e,`volume`,T(n.saved.level),D(n.saved.level));let t=e.querySelector(`[data-mc-flow-name="1"]`),r=C(n.saved.flow);t&&t.textContent!==r&&(t.textContent=r);let a=e.querySelector(`[data-mc-power]`);a?.setAttribute(`aria-checked`,String(i)),a?.classList.toggle(`mc-lit`,i)},s=e=>{i=e,r.clear(),n.set(e),a()};h(e,e=>e===`volume`?{now:()=>T(n.saved.level),turn:e=>{n.setLevel(E(e)),a()}}:void 0),e.addEventListener(`click`,e=>{let t=e.target;if(t.closest(`[data-mc-power]`)){s(!i);return}let o=t.closest(`[data-mc-flow]`);o&&w(o,n.saved.flow,e=>{r.clear(),n.setFlow(e),a()},`AMP-100M`)}),e.addEventListener(`keydown`,e=>{if(e.key!==`Enter`&&e.key!==` `)return;let t=e.target;t.closest(`[data-mc-power], [data-mc-flow]`)&&(e.preventDefault(),t.dispatchEvent(new MouseEvent(`click`,{bubbles:!0})))}),n.onChange(a),a();let c={left:[...e.querySelectorAll(`[data-mc-bar="left"]`)],right:[...e.querySelectorAll(`[data-mc-bar="right"]`)]},u=[...e.querySelectorAll(`[data-mc-phase]`)],d=(e,t)=>{e.classList.contains(`mc-lit`)!==t&&e.classList.toggle(`mc-lit`,t)};o(e,()=>{let e=i&&n.linked,t=e?V.reading(r.leftSquare):-99,a=e?V.reading(r.rightSquare):-99;c.left.forEach(e=>d(e,t>=+e.dataset.mark)),c.right.forEach(e=>d(e,a>=+e.dataset.mark));let o=e&&(r.leftSquare>S||r.rightSquare>S),s=r.correlation(o),l=o?Math.round(Math.acos(Math.max(-1,Math.min(1,s)))/Math.PI*9):-1;u.forEach((e,t)=>d(e,t===l))})}var U=(e,t,n,r,i,a)=>`<section class="wbs-mod mc-amp mc-${e.toLowerCase()}" data-rack-units="${n}" style="--rack-units:${n}" data-mc-model="${e}" aria-label="${e} McCURDY ${t}" title="${f(i)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="${t}">${e}</span></div>
+    <div class="mc-amp-well">${r}</div>
+    <div class="wbs-mod-does">${a}</div>
+  </section>`;function W(e){e.insertAdjacentHTML(`beforeend`,U(`M431`,`AMP-400`,2,P(),`M431 McCURDY AMP-400: four monitor channels; CHANNEL n picks its flow, the knob is its level (fully left: off), the jack sends it to the headphones`,`McCURDY AMP-400`)+U(`M432`,`AMP-100M`,1,B(),`M432 McCURDY AMP-100M: a stereo monitor; the wordmark picks its flow, POWER plays it, the knob is the volume; the bars show its level (0 = −18 dBFS), PHASE its correlation`,`McCURDY AMP-100M`));let t=e.querySelectorAll(`section[data-mc-model]`);n.watch(t[0]),F(t[0]),H(t[1])}export{W as mountMcCurdyAmplifiers};
