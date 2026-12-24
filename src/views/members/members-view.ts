@@ -4,7 +4,7 @@
  * scans the monitors (the Window Management API (Application Programming Interface); one monitor without it), draws each in its own shape with its own name,
  * and cuts each into two rows of module slots at full monitor height. A rack is loaded into each row, and every slot
  * can be assigned: any module of the catalogue (public/module-cards.json) can be dropped anywhere, dragged from slot to
- * slot, or taken out. SHOW opens a monitor's two rows on that monitor, full screen. The whole console, the layout with
+ * slot, or taken out. SHOW opens a monitor's two rows on that monitor with their live modules. The whole console, the layout with
  * it, is saved under its name in the TAP (src/config/consoles.ts).
  *
  * Why: the user asked for it (user, 2026-12-17: the EuroConsole builder as "a members section", "showcase all the
@@ -24,7 +24,7 @@ import { openDotKeyboard } from '../xtm/lib/dot-keyboard';
 import { consoleName, listConsoles, openConsole, saveConsole, NAME_MAX, type ConsoleRow } from '../../config/consoles';
 import { isMember } from '../donate-cup';
 import { openMemberBuild } from './member-build';
-import { consoleSlug, publishedConsoleName } from './console-page';
+import { consoleLink, consoleSlug, publishedConsoleName } from './console-page';
 
 /** One module of the catalogue (public/module-cards.json). */
 interface Card { model: string; name: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
@@ -274,16 +274,26 @@ export class MembersView {
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
   }
 
-  /** PUBLISH: the layout as `<Name>.json`, for the site's consoles folder, where ward-beck.ca/<Name> reads it. */
-  private publish(): void {
+  /**
+   * PUBLISH: the console's link, copied and shown (console-page.ts), and `<Name>.json` for the site's consoles folder,
+   * where the short ward-beck.ca/<Name> reads it.
+   */
+  private async publish(): Promise<void> {
     const name = consoleName(), slug = consoleSlug(name);
-    if (slug.length < 2) { this.status('NAME THE CONSOLE FIRST (LETTERS AND DIGITS)'); return; }
+    if (!/^[A-Za-z][A-Za-z0-9_-]+$/.test(slug)) { this.status('NAME THE CONSOLE FIRST (A LETTER, THEN LETTERS OR DIGITS)'); return; }
+    const address = await consoleLink(name, this.screens);
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([JSON.stringify({ name, screens: this.screens }, null, 1)], { type: 'application/json' }));
     link.download = `${slug}.json`;
     link.click();
     URL.revokeObjectURL(link.href);
-    this.status(`${slug}.json: PUT IT IN consoles/ ON THE SITE, THEN ward-beck.ca/${slug}`);
+    const copied = await navigator.clipboard.writeText(address).then(() => true, () => false);
+    this.status(`${copied ? 'LINK COPIED' : 'COPY THE LINK'} · ward-beck.ca/${slug} ALONE NEEDS ${slug}.json IN consoles/`);
+    const statusElement = this.root.querySelector('.mb-status');
+    if (!statusElement) return;
+    const shown = document.createElement('a');
+    Object.assign(shown, { href: address, textContent: `OPEN ${slug}`, target: '_blank', rel: 'noopener', title: address });
+    statusElement.append(document.createElement('br'), shown);
   }
 
   private savedHtml(): string {
@@ -327,7 +337,7 @@ export class MembersView {
         <button type="button" class="wbs-key" data-save title="${escapeText(`SAVE: the whole console, its monitors with it, under ${name} in the TAP`)}">SAVE</button>
         <button type="button" class="wbs-key" data-saveas title="SAVE AS: a new name">SAVE AS</button>
         <button type="button" class="wbs-key mb-activekey" data-active title="ACTIVE: closes the editing windows, opens every monitor with its live modules, full screen">ACTIVE</button>
-        <button type="button" class="wbs-key" data-publish title="PUBLISH: this console as a file for ward-beck.ca/<its name>">PUBLISH</button>
+        <button type="button" class="wbs-key" data-publish title="PUBLISH: a link to this console at ward-beck.ca/<its name>">PUBLISH</button>
         <button type="button" class="wbs-key" data-scan title="SCAN: find the monitors again (names and modules stay where they were)">SCAN</button>
         <button type="button" class="wbs-key${this.armed === 'reset' ? ' armed' : ''}" data-reset title="RESET: every row loaded again with the console's racks (press twice)">${this.armed === 'reset' ? 'RESET?' : 'RESET'}</button>
         <button type="button" class="wbs-key" data-build title="BUILD: your own build's recipe (buckets, looks, languages), SAVE and DOWNLOAD (XTM#184)">BUILD</button>
@@ -396,7 +406,7 @@ export class MembersView {
       if (clicked.closest('[data-full]')) { void document.documentElement.requestFullscreen?.().then(() => { if (ACTIVE) this.render(); }).catch(() => undefined); return; }
       if (clicked.closest('[data-active]')) { this.active(); return; }
       if (clicked.closest('[data-launch]')) { void this.launch(); return; }
-      if (clicked.closest('[data-publish]')) { this.publish(); return; }
+      if (clicked.closest('[data-publish]')) { void this.publish(); return; }
       const at = this.slotOf(clicked);
       if (clicked.closest('[data-x]') && at) { this.slots(at)[at[2]] = null; this.change(); return; }
       if (clicked.closest('[data-assign]') && at) { this.target = { monitorIndex: at[0], rowIndex: at[1], slotIndex: at[2] }; this.find = ''; this.render(); return; }
@@ -484,11 +494,14 @@ export class MembersView {
     this.status(`ACTIVE: ${this.screens.length} MONITOR${this.screens.length === 1 ? '' : 'S'}`);
   }
 
-  /** Opens monitor `i`'s two rows in a window of its own, on that monitor, as large as it is; FULL SCREEN there. */
+  /**
+   * SHOW: monitor `i`'s two rows of live modules in a window of its own, on that monitor, as large as it is; FULL SCREEN
+   * there (user, 2026-12-24: "render the real deal modules when i press show"). The editing stays in the builder.
+   */
   private show(monitorIndex: number): void {
     const monitor = this.screens[monitorIndex];
     if (!monitor) return;
-    const url = `${location.pathname}?popout&screen=${monitorIndex}&name=${encodeURIComponent(monitor.name)}#members`;
+    const url = `${location.pathname}?popout&screen=${monitorIndex}&active&name=${encodeURIComponent(monitor.name)}#members`;
     window.open(url, `xtm-screen-${monitorIndex}`, `popup,left=${monitor.x},top=${monitor.y},width=${monitor.w},height=${monitor.h}`)?.focus();
   }
 
