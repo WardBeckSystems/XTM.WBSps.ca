@@ -53,3 +53,10 @@
 .bench-ports { display: grid; gap: 6px; margin: 8px 6px; font: 700 0.55rem/1.4 ui-monospace, monospace; }
 .bench-ports label { display: grid; gap: 2px; }
 .bench-ports select { min-width: 0; width: 100%; font: inherit; background: #07140c; color: #7ee2a8; border: 1px solid #333; padding: 3px; }
+.bench-axes { display: grid; gap: 8px; margin: 10px 6px; font: 700 0.6rem ui-monospace, monospace; }
+.bench-axes label { display: grid; grid-template-columns: 3.5em minmax(0, 1fr) 3.5em; align-items: center; gap: 4px; }
+.bench-axes meter { width: 100%; }
+.bench-axes output { text-align: right; }
+.bench-puck-buttons { display: flex; justify-content: center; align-items: center; gap: 6px; font: 700 0.6rem ui-monospace, monospace; }
+.bench-puck-buttons i { width: 10px; height: 10px; border-radius: 50%; background: #222; border: 1px solid #555; }
+.bench-puck-buttons i.lit { background: #4ade80; }

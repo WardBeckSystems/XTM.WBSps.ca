@@ -45,6 +45,7 @@ const KINDS: [RegExp, string][] = [
   [/^(E44[0-9]{2}A$|E82|N51|SMB|SMA)/, 'RF SIGNAL GENERATOR'],
   [/^(E50[0-9]{2}|8753|N52)/, 'NETWORK ANALYZER'],
   [/^(E5810)/, 'GPIB GATEWAY'],
+  [/^SPACENAVIGATOR/, '3D MOUSE'],
 ];
 export const deviceKind = (device: BenchDevice): string => KINDS.find(([model]) => model.test(device.model.toUpperCase()))?.[1] ?? 'INSTRUMENT';
 /** The place an instrument holds: -1 when it has none. */

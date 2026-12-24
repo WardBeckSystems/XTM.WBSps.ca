@@ -6,6 +6,7 @@
 import { allDevices, deviceAt, deviceKind, DEVICES_CHANGED } from '../../src/app/bench-devices';
 import { connect, farChoices, farEnd, portsOf } from './lab-connections';
 import { commandsHtml, wireCommands } from './lab-commands';
+import { puckHtml, wirePuck } from './lab-puck';
 import './lab-bench.css';
 
 /** The host's API (Application Programming Interface), on the loopback only. */
@@ -33,6 +34,11 @@ export function mount(stage: HTMLElement, slot: number): void {
     drawn = listed;
     if (!device) {
       stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(4, 'INSTRUMENT', '<div class="bench-host">NO INSTRUMENT HERE: SCAN IN LAB MANAGER</div>')}</div>`;
+      return;
+    }
+    if (device.link === 'puck') {
+      stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>`)}${puckHtml(moduleHtml)}</div>`;
+      wirePuck(stage);
       return;
     }
     const facts: [string, string][] = [['KIND', deviceKind(device)], ['MAKER', device.maker], ['MODEL', device.model], ['SERIAL', device.serial], ['FIRMWARE', device.firmware],
