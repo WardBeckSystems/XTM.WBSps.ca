@@ -50,7 +50,9 @@ const PG_CAP_ART = (() => {
   return `<clipPath id="pgfCapClip"><path d="${body}"/></clipPath><symbol id="pgfCap" viewBox="0 0 80.5 126">`
     + `<path class="pgf-body" d="${body}" style="fill: var(--cap-fill, url(#pgfCapBody))"/>`
     + `<g clip-path="url(#pgfCapClip)"><g style="display: var(--cap-shade, inline)">${bevel}</g>${ribs}`
-    + `<rect y="60" width="80.5" height="6" style="fill: var(--cap-line, #e8e5de)" opacity=".92"/><rect y="66" width="80.5" height="1.5" style="fill: var(--cap-line-edge, #0f0f0f)" opacity=".65"/></g>`
+    + `<rect y="60" width="80.5" height="6" style="fill: var(--cap-line, #e8e5de); opacity: var(--cap-middle, .92)"/><rect y="66" width="80.5" height="1.5" style="fill: var(--cap-line-edge, #0f0f0f)" opacity=".65"/>`
+    // the highlight moved up onto the upper ridge: the cap is held by its top half, the detent let go (.pgf-free)
+    + `<rect y="31" width="80.5" height="6" style="fill: var(--cap-line, #e8e5de); display: var(--cap-grab, none)"/></g>`
     + `<g class="pgf-grime" fill="#4a3f2c" style="display: var(--cap-grime, none)">${grime}</g>`
     + `<path class="pgf-shade" d="${body}" fill="url(#pgfCapShade)" style="display: var(--cap-shade, inline)"/>`
     + `<path d="${body}" fill="none" style="stroke: var(--cap-edge, #121212)" stroke-width="1"/></symbol>`;

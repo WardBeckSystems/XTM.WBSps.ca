@@ -215,13 +215,31 @@ export function wheelT(wheelEvent: WheelEvent, range: KnobRange): number {
  * knobs and the native faders: both send `input`, and this hears it first.
  * The wheel and the keys are not held (no drag).
  */
+/** The part of a fader cap's height, each side of its middle, that holds the middle line and the first ridge. */
+const CAP_MIDDLE_PART = 17 / 126;
+
+/**
+ * Tells if a fader was taken by the top half of its cap, above the middle line and its first ridge; marks the fader
+ * then (.pgf-free: the highlight moves up), and its detent does not stop it for that drag.
+ */
+function grabbedByTopHalf(range: HTMLInputElement, pointerDown: number): boolean {
+  const cap = range.parentElement?.querySelector('.pgf-cap')?.getBoundingClientRect();
+  if (!cap?.height) return false;
+  const above = pointerDown >= cap.top && pointerDown < cap.top + cap.height * (0.5 - CAP_MIDDLE_PART);
+  if (above) range.parentElement!.classList.add('pgf-free');
+  return above;
+}
+
 function installDetents(): void {
   let held: { range: HTMLInputElement; last: number; stopped: string | null } | null = null;
   addEventListener('pointerdown', (pointerEvent) => {
     const range = (pointerEvent.target as Element | null)?.closest?.<HTMLInputElement>('input[type="range"][data-detents]');
-    held = range ? { range, last: +range.value, stopped: null } : null;
+    held = range && !grabbedByTopHalf(range, pointerEvent.clientY) ? { range, last: +range.value, stopped: null } : null;
   }, true);
-  for (const eventType of ['pointerup', 'pointercancel'] as const) addEventListener(eventType, () => setTimeout(() => { held = null; }), true);
+  for (const eventType of ['pointerup', 'pointercancel'] as const) addEventListener(eventType, () => {
+    setTimeout(() => { held = null; });
+    for (const fader of document.querySelectorAll('.pgf-free')) fader.classList.remove('pgf-free');
+  }, true);
   addEventListener('input', (inputEvent) => {
     if (!held || inputEvent.target !== held.range) return;
     const value = +held.range.value, last = held.last;

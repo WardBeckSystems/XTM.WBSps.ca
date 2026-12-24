@@ -40,3 +40,7 @@
 
 /* a finger on a fader moves the fader, never the page (touch audit, 2026-12-12) */
 .pgf-range { touch-action: none; }
+
+/* held by the top half: the highlight moves up, and the fader passes its detent (src/modules/knob-drag.ts; user,
+   2026-12-24: "if the user grabs the top half they can overide the detented fader stop") */
+.pgf.pgf-free { --cap-middle: 0.3; --cap-grab: inline; }
