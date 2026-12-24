@@ -41,6 +41,22 @@ export const BENCH_STAGES: { mode: BenchMode; stageId: string }[] = [
   ...BENCH_BUCKETS.map((bucket) => ({ mode: benchMode(bucket.id), stageId: benchStageId(bucket.id) })), ...DEVICE_PLACES,
 ];
 
+/** A category's bucket: its blank front panel until an instrument of the kind is listed, then their data screens. */
+function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number], faces: typeof import('../../Lab-Bench/web')): void {
+  let drawn: string | null = null;
+  const draw = (): void => {
+    void import('../../Lab-Bench/web/lab-readings').then((readings) => {
+      const listed = readings.devicesOfKind(bucket.name).map((device) => device.id).join();
+      if (listed === drawn) return;
+      drawn = listed;
+      if (listed) readings.mountReadings(stage, bucket.name);
+      else if (bucket.id !== 'manager') faces.mount(stage, bucket.id);
+    });
+  };
+  window.addEventListener(DEVICES_CHANGED, draw);
+  draw();
+}
+
 /** A place's key and stage, put in the page as a bench bucket's are; the key shows while an instrument holds the place. */
 function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | null): void {
   const load = () => import('../../Lab-Bench/web/lab-device');
@@ -110,7 +126,7 @@ export function initialiseBenchBuckets(): void {
       stage.style.display = 'none';
       stageAfter.parentElement!.appendChild(stage);
       if (bucket.id === 'manager') mountLater(stage, () => manager().then((face) => face.mount(stage)), manager);
-      else { const id = bucket.id; mountLater(stage, () => load().then((faces) => faces.mount(stage, id)), load); }
+      else mountLater(stage, () => load().then((faces) => mountCategory(stage, bucket, faces)), load);
     }
   }
   initialiseDevicePlaces(keyAfter?.parentElement ?? null, stageAfter?.parentElement ?? null);

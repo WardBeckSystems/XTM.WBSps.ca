@@ -60,3 +60,16 @@
 .bench-puck-buttons { display: flex; justify-content: center; align-items: center; gap: 6px; font: 700 0.6rem ui-monospace, monospace; }
 .bench-puck-buttons i { width: 10px; height: 10px; border-radius: 50%; background: #222; border: 1px solid #555; }
 .bench-puck-buttons i.lit { background: #4ade80; }
+.bench-data { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-content: start; gap: 8px; width: 100%; height: 100%; overflow: auto; padding: 8px; box-sizing: border-box; font: 700 0.6rem ui-monospace, monospace; }
+.bench-data-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+.bench-card { display: flex; flex-direction: column; gap: 6px; min-height: 0; height: 340px; padding: 6px; border: 1px solid #444; background: #15181b; }
+.bench-heads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.bench-heads div { background: #07140c; color: #7ee2a8; padding: 3px 5px; overflow: hidden; }
+.bench-heads span { display: block; opacity: 0.6; font-size: 0.5rem; }
+.bench-heads output { display: block; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bench-values { flex: 1 1 0; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.bench-values li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; border-bottom: 1px solid #2a2a2a; overflow-wrap: anywhere; }
+.bench-values b { text-align: right; }
+/* the screens scroll inside the bay, so that the first row and READ ALL are never cut off */
+.bench-bay:has(> .bench-data) { position: relative; }
+.bench-data { position: absolute; inset: 0; height: auto; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); grid-auto-rows: max-content; }
