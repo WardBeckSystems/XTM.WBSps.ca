@@ -7906,6 +7906,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | xtm.mccurdy | `xtm.mccurdy.m446` | Generators.WBSps.ca/web/views/ot157-panel.ts |
 | xtm.mccurdy | `xtm.mccurdy.m488` | WebRouter/src/sa141.ts |
 | xtm.member | `xtm.member.build` | src/views/members/member-build.ts |
+| xtm.console | `xtm.console.published` | src/views/members/console-page.ts |
 | xtm.members | `xtm.members.screens` | src/views/members/console-page.ts, src/views/members/members-view.ts |
 | xtm.meter | `xtm.meter.v2.apk` | VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.leitch` | VU.WBSps.ca/web/settings/meter-style.ts |
