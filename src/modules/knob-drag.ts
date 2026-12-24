@@ -207,6 +207,35 @@ export function wheelT(wheelEvent: WheelEvent, range: KnobRange): number {
   return wheelTurn(wheelEvent, range.step && !range.log && range.max > range.min ? range.step / (range.max - range.min) : 0);
 }
 
+/**
+ * The detents of a range with `data-detents` (its reference values, spaces between them): a drag that reaches one
+ * stops there and the knob or fader lets go; the next drag goes on past it.
+ *
+ * Why: user, 2026-12-24: "knob detentes so when you move to a reff it lets go", "aux pan lelve snap to the ref and need
+ * two fader knob moves". One hook for the Elma knobs and the native faders: both send `input`, and this hears it first.
+ * The wheel and the keys are not held (no drag).
+ */
+function installDetents(): void {
+  let held: { range: HTMLInputElement; last: number; stopped: string | null } | null = null;
+  addEventListener('pointerdown', (pointerEvent) => {
+    const range = (pointerEvent.target as Element | null)?.closest?.<HTMLInputElement>('input[type="range"][data-detents]');
+    held = range ? { range, last: +range.value, stopped: null } : null;
+  }, true);
+  for (const eventType of ['pointerup', 'pointercancel'] as const) addEventListener(eventType, () => setTimeout(() => { held = null; }), true);
+  addEventListener('input', (inputEvent) => {
+    if (!held || inputEvent.target !== held.range) return;
+    const value = +held.range.value, last = held.last;
+    if (held.stopped === null) {
+      const reached = held.range.dataset.detents!.split(' ').map(Number)
+        .filter((detent) => (last < detent && value >= detent) || (last > detent && value <= detent))
+        .sort((first, second) => Math.abs(first - last) - Math.abs(second - last))[0];
+      if (reached === undefined) { held.last = value; return; }
+      held.stopped = String(reached);
+    }
+    held.range.value = held.stopped;
+  }, true);
+}
+
 /** Gives the range under a knob element for the double tap's double-click (as ctrl-reset.ts does). */
 const resetTarget = (knob: Element): Element => knob.querySelector('input[type="range"]') ?? knob;
 
@@ -232,6 +261,7 @@ const rangeTravel = (rangeInput: HTMLInputElement): number => { const minimum = 
 export function installKnobLaw(): void {
   if (typeof window === 'undefined' || (window as any).__wbsKnobLaw) return;
   (window as any).__wbsKnobLaw = true;
+  installDetents();
   // touch-action none on the knobs only, so the page still scrolls under a finger elsewhere.
   const css = document.createElement('style');
   css.id = 'wbs-knob-law';

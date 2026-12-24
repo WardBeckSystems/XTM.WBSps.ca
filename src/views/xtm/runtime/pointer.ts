@@ -10,7 +10,18 @@
  * Used by: views/xtm-view.ts.
  */
 
+import type { XtmModel } from '../../../models/xtm-model';
 import { knobDrag, wheelNotches } from '../../../modules/knob-drag';
+
+/** The reference settings of DR, in decibels. */
+const DR_DETENTS = [-10, 0, 10];
+/** Gives the sensitivity that DR sets now, in decibels (undefined: none, as in the POD-33 mode). */
+function sensitivityDecibels(): number | undefined {
+  const model = (window as unknown as { xtmCtx?: { model?: XtmModel } }).xtmCtx?.model;
+  if (!model || model.mode === 'S') return undefined;
+  if (/\btheme-mccurdy/.test(document.body.className)) return model.getMcCurdySensitivityDb();
+  return model.lvlDb(model.mode === 'D' ? model.d.lvl : model.a.lvl);
+}
 
 /** The view state that the handlers read and write (read at each event). */
 export interface ButtonHost {
@@ -50,7 +61,17 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
     // The drag law (src/modules/knob-drag.ts): a step (UP / DOWN) for each 24 pixels up / down, 4× finer with Shift / a
     // second finger; a tap does not step.
     if (knob && pointerEvent.button <= 0) {
-      knobDrag(pointerEvent, knob, { steps: Infinity, from: 0, to: (_stepIndex, steps) => { for (let remaining = Math.abs(steps); remaining > 0; remaining--) host.onButtonPressed?.(steps > 0 ? 'UP' : 'DOWN'); } });
+      // DR has detents at -10, 0 and +10 decibels: a drag that reaches one lets go, and the next drag goes on (user,
+      // 2026-12-24: "ditto DR for 0 and -10 and +10")
+      let stopped = false;
+      knobDrag(pointerEvent, knob, { steps: Infinity, from: 0, to: (_stepIndex, steps) => {
+        for (let remaining = Math.abs(steps); remaining > 0 && !stopped; remaining--) {
+          const before = sensitivityDecibels();
+          host.onButtonPressed?.(steps > 0 ? 'UP' : 'DOWN');
+          const after = sensitivityDecibels();
+          stopped = after !== before && DR_DETENTS.includes(after!);
+        }
+      } });
     }
 
     const button = target?.closest('.xtm-btn');
