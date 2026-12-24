@@ -54,6 +54,7 @@ import { renderMcCurdyRangeSwitch } from '../views/xtm/controls/mccurdy-range-sw
 import { renderJackSocket } from '../views/xtm/controls/jack-socket';
 import { renderPhaseLedRow } from '../../Phase.WBSps.ca/web/skins/wbs/phase-leds';
 import { installFormNames } from '../core/form-names';
+import { panelHtml, installKnobDefs } from '../modules/insert-panel';
 installFormNames();
 import { MC_PHASE_WINDOW } from '../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
 import { lookOf } from '../core/looks';
@@ -146,6 +147,13 @@ const GROUPS: [string, Row[]][] = [
       css: 'web-router.css (.wr-panlaw)', builder: 'PAN_LAW, PUSH_LAW, PICK_LAW, pushRot() WebRouter/src/ams81.ts', states: 'L 0 R · F 0 B (front, back) · C 0 F (ceiling, floor)' },
     { name: 'Elma knob (pan / aux / sens)', demo: `<div class="cl-row"><div class="wr-pan" style="--rot:-90deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="-0.67"></div><div class="wr-pan" style="--rot:0deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="0"></div><div class="wr-pan" style="--rot:120deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="0.9"></div></div>`,
       css: 'web-router.css (.wr-pan)', builder: 'ELMA_KNOB WebRouter/src/ams81.ts', states: '--rot angle' },
+    { name: 'Dual concentric knob (M457)', demo: (cell) => {
+        installKnobDefs();
+        const knob = { kind: 'knob' as const, at: [17, 15] as [number, number], min: -15, max: 15 };
+        cell.innerHTML = `<div class="ir-mod" style="width:130px;height:120px;container-type:size;display:flex">${panelHtml({ id: 'M457' }, { w: 34, top: 32, bottom: 0, items: [
+          { ...knob, key: 'outer', label: 'outer ring', d: 22, scale: [[-15, '-15'], [0, '0'], [15, '+15']] }, { ...knob, key: 'inner', label: 'inner cap', d: 11, onRing: true, scale: [] }] }, { outer: 0, inner: 6 })}</div>`;
+      },
+      css: 'css/components/insert-rack.css (.ir-pknob, .ir-on-ring)', builder: "panelHtml() kind:'knob', the inner one onRing, src/modules/insert-panel.ts; PreMix web/M457.ts", states: 'outer ring (SENSITIVITY, −15 … +15) · inner cap (MIXER LEVEL), each turns by itself' },
     { name: 'P&G fader', demo: (cell) => {
         installPgDefs();
         cell.innerHTML = `<div class="pgf cl-pgf" style="--pos:.72"><span class="pgf-scale">${[[1, '+10'], [0.72, '0'], [0.4, '−20'], [0, '∞']].map(([position, label]) => `<b style="--at:${position}">${label}</b>`).join('')}</span><i class="pgf-slot"></i>${PG_CAP}<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0.72"></div>`;
