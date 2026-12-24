@@ -27,6 +27,7 @@ function read(): (BenchDevice | null)[] {
   } catch { return Array.from({ length: DEVICE_SLOTS }, () => null); }
 }
 
+export const allDevices = (): BenchDevice[] => places.filter((placed): placed is BenchDevice => !!placed);
 export const deviceAt = (slot: number): BenchDevice | null => places[slot] ?? null;
 
 /** What a model is. The names are the bench's own buckets' (bench-buckets.ts), so an instrument reads as one of them. */
