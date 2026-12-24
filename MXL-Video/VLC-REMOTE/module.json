@@ -1,0 +1,95 @@
+{
+  "modules": [
+    {
+      "model": "X785",
+      "name": "VLC Link",
+      "does": "CONNECTS TO A VLC PLAYER",
+      "view": "vlc",
+      "archive": null,
+      "from": "new",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vlc/src",
+        "crate": "wbs-x-vlc"
+      },
+      "engine": {
+        "plugin": "xvlc",
+        "device": "vlc"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "outs": [
+          "VLC web interface"
+        ]
+      },
+      "guide": [
+        "TYPE the HOST and the PORT.",
+        "TYPE the PASSWORD set in VLC.",
+        "PUSH CONNECT to talk to VLC.",
+        "WATCH the screen: it says PLAYING."
+      ]
+    },
+    {
+      "model": "X786",
+      "name": "VLC Deck",
+      "does": "PLAYS, SEEKS AND MIXES THE VLC PLAYER",
+      "view": "vlc",
+      "archive": null,
+      "from": "new",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vlc/src",
+        "crate": "wbs-x-vlc"
+      },
+      "engine": {
+        "plugin": "xvlc",
+        "device": "vlc"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "outs": [
+          "transport",
+          "volume"
+        ]
+      },
+      "guide": [
+        "PUSH PLAY, PAUSE or STOP.",
+        "PUSH PREV or NEXT for another file.",
+        "PUSH the SEEK keys to move in time.",
+        "PUSH UP or DOWN for the VOLUME.",
+        "WATCH the screen for title and time."
+      ]
+    },
+    {
+      "model": "X787",
+      "name": "VLC Playlist",
+      "does": "SHOWS AND PICKS THE FILES OF VLC",
+      "view": "vlc",
+      "archive": null,
+      "from": "new",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vlc/src",
+        "crate": "wbs-x-vlc"
+      },
+      "engine": {
+        "plugin": "xvlc",
+        "device": "vlc"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "outs": [
+          "play a file"
+        ]
+      },
+      "guide": [
+        "PUSH a file name to play it.",
+        "PUSH BACK or NEXT to turn the PAGE.",
+        "WATCH the green name: it is playing."
+      ]
+    }
+  ]
+}

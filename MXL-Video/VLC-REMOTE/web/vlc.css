@@ -1,0 +1,13 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The VLC (VideoLAN Client) REMOTE bucket (MXL-Video/VLC-REMOTE/web/index.ts). The materials and the wink keys are the
+   console's (Faders.WBSps.ca/web/faders.css); here only the layout. */
+.vl-mod { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); }
+.vl-mod .wbs-mod-grp, .vl-screen { flex: 0 0 auto; }
+.vl-screen { display: block; cursor: default; }
+.vl-screen[role="button"] { cursor: pointer; }
+.vl-keys { display: grid; grid-template-columns: repeat(var(--vl-keys, 2), minmax(0, 1fr)); gap: 4px; padding: 0 2px 3px; }
+.vl-keys .mf-wink.mf-wink-key { width: 100%; height: 24px; }
+.vl-key { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vl-silk { font: 800 0.5rem/1 var(--wbs-font, sans-serif); text-align: center; white-space: nowrap; color: var(--wbs-legend, currentColor); }
+.vl-rows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+.vl-mod .vl-screen + .vl-keys { margin-top: 4px; }

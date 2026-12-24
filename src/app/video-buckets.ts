@@ -26,6 +26,7 @@ export const VIDEO_BUCKETS = [
   { id: 'encode', folder: 'ENCODE', name: 'ENCODE', does: 'encoder, monitor out, record destination' },
   { id: 'vmeasure', folder: 'VIDEO-MEASURE', name: 'VIDEO MEASURE', does: 'video input meter and scope setup, as numbers' },
   { id: 'lighting', folder: 'LIGHTING', name: 'LIGHTING', does: 'sACN scenes, cues and channels' },
+  { id: 'vlc', folder: 'VLC-REMOTE', name: 'VLC REMOTE', does: 'the keys and playlist of a VLC media player' },
 ] as const;
 export type VideoBucketId = (typeof VIDEO_BUCKETS)[number]['id'];
 /** The lower unit's mode of a video bucket. Why a prefix: no clash with an audio mode of the same word (TALLY, MV). */
