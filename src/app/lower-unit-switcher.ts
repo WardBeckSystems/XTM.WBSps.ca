@@ -1716,6 +1716,12 @@ export function initialiseLowerUnitSwitcher(): void {
     // right menu should show up", "it should be the same flow as everything else")
     const side1 = !two && !tiny && !small && !allOver && !POPOUT; // the loudness too (user, 2026-12-11: "the loudness needs the side right menu")
     document.documentElement.classList.toggle('xtm-side1', side1);
+    // a bucket already on another rack, picked for the first: the two racks trade places (user, 2026-12-23: "Swap the two
+    // racks"; before, the other rack fell back to the router). APK.audio's two tabs of one view running on stay as they are
+    if (asked && two && !allOver && mode !== 'loudness' && mode !== firstRack) {
+      if (mode === secondRack && !(apk && Math.abs(secondPage - page) === 1)) [secondRack, secondPage] = [firstRack, firstPage];
+      else if (quad && mode === topRightRack) setTopRight(firstRack, firstPage);
+    }
     if ((mode !== 'loudness' || apk) && !allOver) { if (mode !== firstRack) firstBefore = [firstRack, firstPage]; firstRack = mode; firstPage = page; }
     // quadrants: LOUDNESS asked for goes back to the top right; a view on a rack is not shown there as well
     if (quad && mode === 'loudness' && asked) setTopRight('loudness', 0);
@@ -1912,6 +1918,8 @@ export function initialiseLowerUnitSwitcher(): void {
     if (view === 'schematic' && secondRack !== 'schematic') { mountView(view); if (!keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: secondRack })); }
     if (view === 'schematic') keepSheet = false;
     if (view !== secondRack) secondBefore = [secondRack, secondPage];
+    // the first rack's bucket picked for the second: they trade places
+    if (view === firstRack && view !== secondRack) [firstRack, firstPage] = [secondRack, secondPage];
     secondRack = view; secondPage = page;
     if (firstRack === secondRack && firstPage === secondPage) { firstRack = currentMode === view ? 'routing' : firstRack; }
     try { localStorage.setItem(QUAD_SECOND_RACK_KEY, view); } catch {}
