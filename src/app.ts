@@ -359,6 +359,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(schematicStageElement, () => import('./views/schematic-view'), (loaded, element) => new loaded.SchematicView(element, webRouter).build());
   const ltcStageElement = document.getElementById('ltcStage');
   mountLazy(ltcStageElement, () => import('../LTC.WBSps.ca/web'), (loaded, element) => new loaded.LtcView(element).build());
+  // TIMECODE READERS (ANALYZERS): the M752R readers (LTC.WBSps.ca/web/readers.ts)
+  mountLazy(document.getElementById('tcReadersStage'), () => import('../LTC.WBSps.ca/web'), (loaded, element) => new loaded.ReadersView(element).build());
   const presenceStageElement = document.getElementById('presenceStage');
   mountLazy(presenceStageElement, () => import('../Signal-Presence.WBSps.ca/web'), (loaded, element) => new loaded.PresenceView(element).build());
   // `NORCY`: the M439 audio analyzer (`NORCY`'s 1120 AUDIO ANALYZER), measured in the browser (Norcy-Analyzer)
