@@ -154,3 +154,11 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg .ir-vu-needle :is(polygon, l
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg .ir-vu-needle polygon.ir-vu-glass { display: none !important; }
 /* LOSS OF SIGNAL on the black scope: the dark alarm red of the cream plate cannot be read on it (#155) */
 body.theme-wireframe:not(#wf):not(#wf) .meter-unit.dbfs-unit { --dbfs-warn: #ff5a4a !important; }
+/* the L and R under the VU meters of the loudness module are white (user, 2026-12-23: "the L and R need to be larger and white") */
+body.theme-wireframe:not(#wf):not(#wf) #dbfsStage .dbfs-vu-mod .ir-vu::after { color: #fff !important; opacity: 1 !important; }
+/* the circle that only takes the pointer round the MONITOR and HP knobs is not drawn (user, 2026-12-23: "in the mon and hp there is a circle all around that is not needed") */
+body.theme-wireframe:not(#wf):not(#wf) svg .xtm-monitor-knob circle.mk-hit.mk-hit { fill: transparent !important; stroke: none !important; }
+/* a Dymo tape draws each letter itself, over its typed letter: the typed one stays clear, or it shows as a shadow (user, 2026-12-23: "the tap shadow is weird") */
+html[data-tape-style="mydo"] body.theme-wireframe:not(#wf):not(#wf) .mtape .mtape-ch.mtape-dy { color: transparent !important; text-shadow: none !important; }
+/* the arrow of the big knob's pointer is solid white (user, 2026-12-23: "solid pointer in wireframe") */
+body.theme-wireframe:not(#wf):not(#wf) svg #wbs_vintage_knob_pointer polygon { fill: #fff !important; }
