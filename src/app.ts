@@ -359,6 +359,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(schematicStageElement, () => import('./views/schematic-view'), (loaded, element) => new loaded.SchematicView(element, webRouter).build());
   const ltcStageElement = document.getElementById('ltcStage');
   mountLazy(ltcStageElement, () => import('../LTC.WBSps.ca/web'), (loaded, element) => new loaded.LtcView(element).build());
+  // CAROUSEL: the overnight cart player (Carousel-Player.WBSps.ca)
+  mountLazy(document.getElementById('carouselStage'), () => import('../Carousel-Player.WBSps.ca/web'), (loaded, element) => new loaded.CarouselView(element).build());
   // TIMECODE READERS (ANALYZERS): the M752R readers (LTC.WBSps.ca/web/readers.ts)
   mountLazy(document.getElementById('tcReadersStage'), () => import('../LTC.WBSps.ca/web'), (loaded, element) => new loaded.ReadersView(element).build());
   const presenceStageElement = document.getElementById('presenceStage');

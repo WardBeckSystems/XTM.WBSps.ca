@@ -263,7 +263,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
+export type LowerUnitMode = 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -356,6 +356,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   nielsen: { ids: ['nielsenStage'], display: 'block' },
   presence: { ids: ['presenceStage'], display: 'block' },
   tcreaders: { ids: ['tcReadersStage'], display: 'block' },
+  carousel: { ids: ['carouselStage'], display: 'block' },
   analyzer: { ids: ['analyzerStage'], display: 'block' },
   browser: { ids: ['browserStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
@@ -575,6 +576,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
   // `NORCY`: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
   // 'analyzer', not 'norcy': #norcy names the Norcy look
+  // the overnight player (Carousel-Player.WBSps.ca)
+  ['CAROUSEL', ['carousel']],
   ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'tcreaders', 'presence']],
   // the recorder's two tabs, SPROCKETS and `MAG` WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
@@ -594,7 +597,9 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // under control"; it was its own drop-up between NMOS and CONTROL)
   // and REMOTE, the devices found on the network, each as a touch panel built from its tree (user, 2026-12-23: "remote
   // should be inside the control group")
-  ['CONTROL', ['nmosexplorer', 'streamdeck', 'rpc', 'obs', 'scte', 'remote']],
+  // Renamed from CONTROL, the STREAM DECK and REMOTE moved to LOGIC (user, 2026-12-24: "the remote the stream deck the
+  // touch panel designer and midi should all go to the logic section THEN control sholdl be renamed Protocols")
+  ['PROTOCOLS', ['nmosexplorer', 'rpc', 'obs', 'scte']],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
@@ -606,7 +611,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the second row
   ['INTERCOM', ['coms', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
-  ['LOGIC', ['logic', 'touchpanel']],
+  ['LOGIC', ['logic', 'touchpanel', 'remote', 'streamdeck']],
   // the stand-alone mixers (the `AUTOFADER`, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
   // DMF and DISCOVERY, the media-over-IP (Internet Protocol) views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
@@ -657,7 +662,8 @@ const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
   // in the nmos"; their copies in CONTROL, asked for on 2026-12-12, are gone)
   // OSC (Open Sound Control) after MIDI (Musical Instrument Digital Interface) (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
   // MOS (Media Object Server protocol) after OSC (user, 2026-12-20: "i would like to add a full MOS protocol in and out")
-  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC', 'AES70', 'MOS', 'MIDI 2.0']],
+  ['PROTOCOLS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'OSC', 'AES70', 'MOS']],
+  ['LOGIC', ['MIDI', 'MIDI 2.0']],
 ]);
 /**
  * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
@@ -683,7 +689,8 @@ function titleDiscoveryTab(key: HTMLElement, tab: string): void {
 }
 /** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
 function discoveryTabGroup(tab: string): string {
-  if (/^(NMOS|EMBER\+|SNMP|SMPTE ST 2138|MIDI|OSC|AES70|MOS)(\s|$)/.test(tab)) return 'CONTROL';
+  if (/^MIDI(\s|$)/.test(tab)) return 'LOGIC';
+  if (/^(NMOS|EMBER\+|SNMP|SMPTE ST 2138|OSC|AES70|MOS)(\s|$)/.test(tab)) return 'PROTOCOLS';
   return '';
 }
 /** the first group on the footer's second row */

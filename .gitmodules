@@ -262,3 +262,6 @@
 [submodule "AES70.WBSps.ca"]
 	path = AES70.WBSps.ca
 	url = https://github.com/WardBeckSystems/M9018-AES70.WBSps.ca.git
+[submodule "Carousel-Player.WBSps.ca"]
+	path = Carousel-Player.WBSps.ca
+	url = https://github.com/WardBeckSystems/Carousel-Player.WBSps.ca.git

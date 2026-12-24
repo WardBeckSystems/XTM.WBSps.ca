@@ -677,6 +677,8 @@
         <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
         <!-- PRESENCE (Signal-Presence.WBSps.ca): eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally -->
         <div class="meter-unit routing-unit" id="presenceStage" style="display: none;"></div>
+        <!-- CAROUSEL (Carousel-Player.WBSps.ca): the overnight cart player -->
+        <div class="meter-unit routing-unit" id="carouselStage" style="display: none;"></div>
         <!-- TIMECODE READERS (LTC.WBSps.ca): the M752R with its compare and four single-input M752R -->
         <div class="meter-unit routing-unit" id="tcReadersStage" style="display: none;"></div>
         <!-- NORCY (Norcy-Analyzer): the M439 audio analyzer, NORCY's 1120 AUDIO ANALYZER, one wide module -->
@@ -1031,6 +1033,10 @@
           <button type="button" class="footer-view-btn" id="btnViewTcreaders" data-view="tcreaders" role="menuitemradio" aria-checked="false" title="TIMECODE READERS: the M752R with two receivers and their offset, and four single-input M752R">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TIMECODE READERS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCarousel" data-view="carousel" role="menuitemradio" aria-checked="false" title="CAROUSEL: the overnight cart player, two decks with cross fades">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CAROUSEL</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewPresence" data-view="presence" role="menuitemradio" aria-checked="false" title="PRESENCE: eight M458S Signal Presence Indicators: a flow silent for HOLD lights its lamp red, raises DEAD AIR and sets its IS-07 tally">
             <span class="footer-view-led"></span>
@@ -1688,7 +1694,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.23-9</span>
+            <span class="build-stamp">v26.12.24</span>
           </div>
         </div>
       </div>
