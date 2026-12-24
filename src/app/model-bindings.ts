@@ -63,11 +63,17 @@ export function bindModelChange(context: AppContext, controls: DrawerControls, s
 export function bindFrontPanel(context: AppContext, sync: AudioSync): void {
   const { model, view, audio } = context;
   bindInputPicker(context, sync);
+  // Control (or Command) held as MODE is pressed steps the racks back (user, 2026-12-24: "holding ctrl and pressing mode
+  // should go back 1 mode"). The views send key names only, so the held key is read from the last press on the page.
+  let backwards = false;
+  const readHeld = (heldEvent: MouseEvent | KeyboardEvent): void => { backwards = heldEvent.ctrlKey || heldEvent.metaKey; };
+  window.addEventListener('pointerdown', readHeld, true);
+  window.addEventListener('keydown', readHeld, true);
   view.onButtonPressed = async (buttonName) => {
     if (buttonName === 'MODE' || buttonName === 'RACKS') {
       // MODE (on the vintage face: its AC lamp) steps the racks below the meters (user, 2026-12-06: "mode should change
       // the racks"). The meter's own mode follows the selected INPUT (input-assign.ts).
-      nextRack(1);
+      nextRack(backwards ? -1 : 1);
     } else if (buttonName === 'SOURCE') {
       // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's `MTR 1-4`). It skips the empty
       // inputs, and does the same as a press of that INPUT key.
