@@ -93,6 +93,9 @@ body.theme-wireframe:not(#wf):not(#wf) :is(.mtape, .dm-name, [role="button"]):no
 body.theme-wireframe:not(#wf):not(#wf) .wbs-mod :is(button.wbs-key, button.coms-key, button.ir-push):not(.active, [aria-pressed="true"]) { background-color: #2b2b2b !important; }
 body.theme-wireframe:not(#wf):not(#wf) .wbs-mod :is(button.wbs-key, button.coms-key, button.ir-push) { outline: none !important; border: 1px solid #fff !important; border-bottom-width: 4px !important; border-radius: 5px !important; }
 body.theme-wireframe:not(#wf):not(#wf) .wbs-mod button:is(.wbs-key, .coms-key, .ir-push):active { border-bottom-width: 1px !important; }
+/* the TAPE keys of SETTINGS are as tall as their words: the thick edge comes out of the padding, or the three keys grow
+   and the keys under them move (#150) */
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .set-tape button.wbs-key { padding-bottom: 2px !important; }
 /* the monitor's keys are a legend over a cap: the cap alone is the key, with no box round both (user, 2026-12-23: "so
    many borders") */
 body.theme-wireframe:not(#wf):not(#wf) button.wr-ams-btn { outline: none !important; border-color: transparent !important; }
@@ -109,9 +112,12 @@ body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip::before, body.theme-wi
 body.theme-wireframe:not(#wf):not(#wf) svg rect.dm-east { display: none !important; }
 
 /* the Laff Box: its keys are round, and its SPEED knob, all paint, is a ring with a skirt and a pointer (user,
-   2026-12-23: "should be circles here... and the speed needs to be a themed knob") */
-body.theme-wireframe:not(#wf):not(#wf) .lb-cap { aspect-ratio: 1 !important; background-color: #2b2b2b !important; border: 1px solid #fff !important; border-bottom-width: 4px !important; }
-body.theme-wireframe:not(#wf):not(#wf) .lb-cap.active { background-color: #fff !important; border-bottom-width: 1px !important; }
+   2026-12-23: "should be circles here... and the speed needs to be a themed knob"). The key keeps its size and place
+   (#150): the round cap is drawn inside it, as tall as the key */
+body.theme-wireframe:not(#wf):not(#wf) .lb-cap { position: relative; background-color: transparent !important; border-color: transparent !important; outline: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) .lb-cap::before { content: ''; position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); box-sizing: border-box; border-radius: 50%; border: 1px solid #fff; border-bottom-width: 4px; background-color: #2b2b2b !important; }
+body.theme-wireframe:not(#wf):not(#wf) .lb-cap.active::before { background-color: #fff !important; border-bottom-width: 1px; }
+body.theme-wireframe:not(#wf):not(#wf) .lb-cap:focus-visible::before { outline: 2px solid #fff; outline-offset: 2px; }
 body.theme-wireframe:not(#wf):not(#wf) .lb-knob { border: 2px solid #fff !important; outline: 1px dashed #fff !important; outline-offset: 4px !important; }
 body.theme-wireframe:not(#wf):not(#wf) .lb-knob::after { left: calc(50% - 2px); top: 2px; width: 4px; height: 38%; border-radius: 2px; background-color: #fff !important; }
 /* pictures and canvases draw as they are: no contrast or grey filter, the fastest way (user, 2026-12-23: "in the wire
