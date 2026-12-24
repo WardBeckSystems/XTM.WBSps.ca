@@ -246,6 +246,7 @@ export function swapPiece(old: Element, nu: Element): void {
     const fresh = freshParts[index] as HTMLElement, oh = oldPart as HTMLElement;
     for (const name of ['rack-spill', 'rack-grown', 'rack-mask']) fresh.classList.toggle(name, oh.classList.contains(name));
     if (oh.dataset.rackPage !== undefined) fresh.dataset.rackPage = oh.dataset.rackPage;
+    if (oh.dataset.rackSeen !== undefined) fresh.dataset.rackSeen = oh.dataset.rackSeen; // (no fit follows a swap to mark it again)
     if (oh.dataset.rackAt !== undefined) fresh.dataset.rackAt = oh.dataset.rackAt;
     if (oh.style.width && !fresh.style.width) { fresh.style.width = oh.style.width; fresh.style.minWidth = oh.style.minWidth; }
   });

@@ -117,9 +117,12 @@ html.xtm-apk.xtm-apk-meters-on .meter-stack::after { grid-row: 4; }
 html.xtm-apk.xtm-apk-pod-on .meter-stack {
   --like-sw: max(var(--apk-side-w, 96px), 96px);
   --like-pod: max(0px, min(calc(100% - var(--like-sw) - clamp(180px, 22vw, 440px)), calc(20vh * 3200 / 430)));
-  --like-wing: max(0px, calc((100% - var(--like-sw) - var(--like-pod)) / 2));
+  /* each side's meters no wider than about the POD-22's height asks for; on a window over more monitors the whole
+     cluster stands in the middle (user, 2026-12-24: "this gets weird when it get this big... I cant scale the meters back") */
+  --like-wing: max(0px, min(calc((100% - var(--like-sw) - var(--like-pod)) / 2), 80vh));
+  --like-gap: max(0px, calc((100% - var(--like-sw) - var(--like-pod)) / 2 - var(--like-wing)));
 }
-html.xtm-apk.xtm-apk-pod-on #pod22Wrap { display: block !important; grid-area: pod; width: var(--like-pod); justify-self: start; margin-left: var(--like-wing); }
+html.xtm-apk.xtm-apk-pod-on #pod22Wrap { display: block !important; grid-area: pod; width: var(--like-pod); justify-self: start; margin-left: calc(var(--like-gap) + var(--like-wing)); }
 html.xtm-apk.xtm-apk-pod-on .meter-stack::before { grid-row: 2; }
 html.xtm-apk.xtm-apk-pod-on .meter-stack::after { grid-row: 3; }
 /* a side panel shorter than its keys (lower-unit-switcher.ts fitSideRows): the rows closer, then two columns of keys
@@ -154,8 +157,8 @@ html.xtm-apk.xtm-apk-pod-on .like-dials {
   width: var(--like-wing); min-width: 0; padding: 4px 6px; box-sizing: border-box;
   pointer-events: none;
 }
-html.xtm-apk.xtm-apk-pod-on .like-dials-l { justify-self: start; }
-html.xtm-apk.xtm-apk-pod-on .like-dials-r { justify-self: end; margin-right: var(--like-sw); }
+html.xtm-apk.xtm-apk-pod-on .like-dials-l { justify-self: start; margin-left: var(--like-gap); }
+html.xtm-apk.xtm-apk-pod-on .like-dials-r { justify-self: end; margin-right: calc(var(--like-sw) + var(--like-gap)); }
 .like-dials .like-dial { flex: 1 1 0; min-width: 0; max-height: 100%; height: auto; display: block; }
 /* The POD-22 bar of each side between its VU and its PPM: L on the left, R on the right (user, 2026-12-19: "the L pod
    22 vertical meter and the R one between the VU and PPM"); the 5.1 strip's L / R pair moved here, so the strip hides it */
