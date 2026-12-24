@@ -32,7 +32,8 @@
  * xtm.schematic.sheet). Only the sheet on the paper is polled.
  *
  * The desk: each sheet has its own place (DESK_COLUMNS in a row). When zoomed out, the other sheets show around it (and are
- * polled only then). The wheel into a sheet turns to it. A click on a sheet goes onto it.
+ * polled only then; only the sheets on the screen are in the page). A view that does not show keeps no sheet in the page: it
+ * draws them again, from what it last read, when it shows (XTM (Ward-Beck XTM console) #264). The wheel into a sheet turns to it. A click on a sheet goes onto it.
  * `DOWNLOAD SCHEMATIC AS PDF` writes the full set, fresh from the TAP, one sheet on each page (pdf-pages.ts).
  *
  * Pinned (SchematicPin): another view shows the desk on one sheet only, with the same pan, zoom, double-click fit and
@@ -152,8 +153,10 @@ export class SchematicView {
   private cache = new Map<number, { width: number; height: number; svg: string }>();
   private others!: SVGGElement;
   private othersAt = 0;
-  /** The markup of the other sheets as drawn now. */
-  private othersMarkup = '';
+  /** The markup that each other sheet on the desk was drawn from. */
+  private othersDrawn = new WeakMap<Element, string>();
+  /** True while the view does not show: its sheets are then not in the page. */
+  private emptied = false;
   /** Fit the sheet after it is drawn (turned to from the strip or the desk). */
   private look = false;
 
@@ -236,8 +239,31 @@ export class SchematicView {
     // Only while it shows. When hidden, it measured the footer on each resize of a view switch (XTM#66). shownEvery runs foot on show.
     // A ResizeObserver runs after the layout, so fit() reads the sizes without forcing one. The window's resize event ran
     // before the layout, and each view switch sends it: fit() then cost a layout of the full page.
-    new ResizeObserver(() => { if (this.host.clientWidth) { foot(); this.fit(); } else this.fitted = false; }).observe(this.host);
+    // A view that does not show has no width or no height (a closed desk keeps its width at height 0: it then drew each
+    // sheet of the desk at zoom 0). Its sheets leave the page, and come back before the next paint when it shows.
+    new ResizeObserver(() => { if (this.host.clientWidth && this.host.clientHeight) { foot(); this.restore(); this.fit(); } else { this.fitted = false; this.empty(); } }).observe(this.host);
     return this;
+  }
+
+  /** Takes the sheets out of the page. Why: a hidden desk was tens of thousands of elements (XTM (Ward-Beck XTM console) #264). */
+  private empty(): void {
+    this.emptied = true;
+    this.sheet.replaceChildren();
+    this.others.replaceChildren();
+  }
+
+  /** Puts the sheets back from what the view holds, without a new read of the TAP. */
+  private restore(): void {
+    if (!this.emptied) return;
+    this.emptied = false;
+    // Drawn since the last turn: draw it again. Turned and not read yet: show it as last seen.
+    if (this.key) this.render();
+    else {
+      const [left, top] = slot(this.sheetIndex);
+      this.sheet.setAttribute('transform', `translate(${left} ${top})`);
+      this.sheet.innerHTML = this.cache.get(this.sheetIndex)?.svg ?? '';
+    }
+    this.drawOthers();
   }
 
   // ───────────────────────── data ─────────────────────────
@@ -303,10 +329,11 @@ export class SchematicView {
     if (cached) { this.sheetWidth = cached.width; this.sheetHeight = cached.height; }
     // Show it as last seen until the fetch is done.
     this.sheet.setAttribute('transform', `translate(${sheetLeft} ${sheetTop})`);
-    this.sheet.innerHTML = cached?.svg ?? '';
+    if (!this.emptied) this.sheet.innerHTML = cached?.svg ?? '';
     this.drawOthers();
     this.look = look;
-    if (look) this.fit();
+    // Hidden: the ResizeObserver fits it when it shows. A measurement now would force a layout of the full page.
+    if (look && !this.emptied) this.fit();
     void this.poll();
   }
 
@@ -344,19 +371,45 @@ export class SchematicView {
     } finally { Object.assign(this, keep); }
   }
 
-  /** Draws the desk around the sheet on the paper (only when zoomed out). */
+  /** Draws the desk around the sheet on the paper: only when zoomed out, and only the sheets that are on the screen. */
   private drawOthers(): void {
-    if (this.view.zoom >= OVERVIEW) { if (this.others.firstChild) this.others.innerHTML = ''; return; }
-    const markup = SHEETS.map((sheetEntry, sheetIndex) => {
-      if (sheetIndex === this.sheetIndex) return '';
-      const [left, top] = slot(sheetIndex), cached = this.cache.get(sheetIndex);
-      return `<g class="sc-other" data-goto="${sheetIndex}" transform="translate(${left} ${top})">`
-        + (cached ? cached.svg : `<rect class="sc-paper" width="2560" height="1400"/>` + svgText(1280, 700, `${sheetIndex + 1}  ${escapeText(sheetEntry.name)}`, 'sc-head', 'middle'))
-        + `</g>`;
-    }).join('');
-    // The same sheets as drawn now: do not parse them again (each poll rebuilt all of them).
-    if (markup === this.othersMarkup && this.others.firstChild) return;
-    this.others.innerHTML = this.othersMarkup = markup;
+    if (this.emptied) return;
+    const wanted = this.view.zoom < OVERVIEW ? this.sheetsOnScreen() : [];
+    const kept = new Map<number, Element>();
+    for (const group of Array.from(this.others.children)) {
+      const sheetIndex = Number(group.getAttribute('data-goto'));
+      if (wanted.includes(sheetIndex)) kept.set(sheetIndex, group); else group.remove();
+    }
+    for (const sheetIndex of wanted) {
+      let group = kept.get(sheetIndex);
+      if (!group) {
+        const [left, top] = slot(sheetIndex);
+        group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.setAttribute('class', 'sc-other');
+        group.setAttribute('data-goto', String(sheetIndex));
+        group.setAttribute('transform', `translate(${left} ${top})`);
+        this.others.appendChild(group);
+      }
+      const markup = this.cache.get(sheetIndex)?.svg
+        ?? `<rect class="sc-paper" width="2560" height="1400"/>` + svgText(1280, 700, `${sheetIndex + 1}  ${escapeText(SHEETS[sheetIndex].name)}`, 'sc-head', 'middle');
+      // The same sheet as drawn now: do not parse it again (each poll rebuilt all of them).
+      if (this.othersDrawn.get(group) !== markup) { this.othersDrawn.set(group, markup); group.innerHTML = markup; }
+    }
+  }
+
+  /**
+   * Gives the other sheets that are on the screen, with half a place around it.
+   *
+   * Why: the desk has tens of sheets. Those off the screen need no elements (XTM (Ward-Beck XTM console) #264).
+   */
+  private sheetsOnScreen(): number[] {
+    const { left, top, zoom } = this.view, viewHeight = this.svg.viewBox.baseVal.height;
+    const screenLeft = -left / zoom - PLACE_WIDTH / 2, screenRight = (VIEW_WIDTH - left) / zoom + PLACE_WIDTH / 2;
+    const screenTop = -top / zoom - PLACE_HEIGHT / 2, screenBottom = (viewHeight - top) / zoom + PLACE_HEIGHT / 2;
+    return SHEETS.map((_, sheetIndex) => sheetIndex).filter((sheetIndex) => {
+      const [sheetLeft, sheetTop] = slot(sheetIndex), size = this.cache.get(sheetIndex) ?? { width: 2560, height: 1400 };
+      return sheetIndex !== this.sheetIndex && sheetLeft < screenRight && sheetLeft + size.width > screenLeft && sheetTop < screenBottom && sheetTop + size.height > screenTop;
+    });
   }
 
   /** Gets the data of the signal flow sheet from the TAP. */
@@ -801,6 +854,7 @@ export class SchematicView {
 
   /** Draws the sheet on the paper, in its place on the desk. */
   private render(): void {
+    if (this.emptied) return; // restore() draws it when the view shows.
     const [left, top] = slot(this.sheetIndex);
     this.sheet.setAttribute('transform', `translate(${left} ${top})`);
     this.sheet.innerHTML = this.inner(true);
@@ -873,7 +927,7 @@ export class SchematicView {
   /** Fits the sheet on the paper to the screen. */
   private fit(): void {
     const box = this.svg.getBoundingClientRect();
-    if (!box.width) return;
+    if (!box.width || !box.height) return;
     // The window's shape, not a fixed 2600 × 1500: the sheet as big as the window allows, the whole page showing
     // (user, 2026-12-13: "the documentation page opens full screen, so the whole page shows")
     const viewHeight = VIEW_WIDTH * box.height / box.width;
@@ -885,9 +939,11 @@ export class SchematicView {
   /** Applies the view transform. Why: each zoom and pan calls it. */
   private apply(): void {
     this.host.querySelector<SVGGElement>('.sc-view')!.setAttribute('transform', `translate(${this.view.left} ${this.view.top}) scale(${this.view.zoom})`);
-    // The desk shows (and polls) the other sheets only when zoomed out.
-    const out = !this.pin && this.view.zoom < OVERVIEW;
-    if (out !== !!this.others.firstChild) { this.drawOthers(); if (out) void this.pollOthers(); }
+    // The desk shows (and polls) the other sheets only when zoomed out. A zoom or a pan changes which are on the screen.
+    if (this.pin) return;
+    const had = !!this.others.firstChild;
+    this.drawOthers();
+    if (!had && this.view.zoom < OVERVIEW) void this.pollOthers();
   }
   /** Gives the pointer position on the sheet on the paper (in its own units). */
   private pointerOnSheet(pointerEvent: PointerEvent | WheelEvent): [number, number] {
