@@ -11,7 +11,7 @@ The XTM's needles, bars and dials, and the rules they are built by. Read this be
    around the same needle law. A new housing turns or widens the law; it never brings its own ballistics.
 3. **True standards, not smoothing.** VU is a second-order moving coil, PPM a quasi-peak integrator with an
    exponential release, both to their published time constants (below).
-4. **0 VU = −18 dBFS** everywhere (`VU_K_AVG` in `ballistics/vu.ts`, POD-33 tones, the micro POD-22 scale).
+4. **0 VU = −18 dBFS** everywhere (`VU_AVERAGE_SCALE` in `ballistics/vu.ts`, POD-33 tones, the micro POD-22 scale).
 5. **The theme picks the face.** Each theme wears its own meters (Ward-Beck M405, McCurdy, Simpson, Sifam, MXL); a
    theme's meter rules live only in its file in `css/themes/`. In MXL the theme wins over a face saved in a console
    (EEPROM or a loaded profile): MXL always shows its own meters, and the saved face stays saved for the other themes.

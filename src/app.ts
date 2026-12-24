@@ -39,12 +39,12 @@ import { initialiseAudioNotice } from './app/audio-notice';
 import { isPopOut } from './audio/engine/sources/system-audio';
 import { bindAudioCallbacks, initialiseDeviceScan, initialiseDeviceSelector } from './app/device-selector';
 import { initialiseInputMonitor } from './app/input-monitor';
-import { initMeterStyle, applyModeMeter, getMeterForMode } from '../VU.WBSps.ca/web/settings/meter-style';
+import { initialiseMeterStyle, applyModeMeter, getMeterForMode } from '../VU.WBSps.ca/web/settings/meter-style';
 import { initialiseLampMemory } from './app/lamp-memory';
 import { applyModeLamp, applyModePpmLamp } from './app/lamp-mode';
 import { initialiseNeedleOptions } from './app/needle-options';
 import { initialiseFilterTerm } from './app/filter-term';
-import { initPpmStandard } from '../PPM.WBSps.ca/web/settings/ppm-standard';
+import { initialisePpmStandard } from '../PPM.WBSps.ca/web/settings/ppm-standard';
 import { initialiseScopeOptions } from '../Loudness.WBSps.ca/web/settings/scope-options';
 import { initialiseConsentBanner } from './app/consent-banner';
 import { restoreSavedConfiguration, initialiseWbsProfileFiles, initialiseAutoSave } from './app/wbs-profile';
@@ -105,7 +105,7 @@ export async function initialiseApplication(): Promise<void> {
   const podStageElement = document.getElementById('pod22Stage');
   const dbfsStageElement = document.getElementById('dbfsStage');
   const view = new XtmView(stageElement);
-  // the look's meter before the first face (XTM#237): else the face is drawn again when initMeterStyle sets it
+  // the look's meter before the first face (XTM#237): else the face is drawn again when initialiseMeterStyle sets it
   model.meterStyle = getMeterForMode();
   view.ppmStandard = audio.ppmBallisticPreset || 'type2';
   applyModeLamp({ model, view });
@@ -554,12 +554,12 @@ export async function initialiseApplication(): Promise<void> {
   initialiseDeviceSelector(context, references, sync);
 
   initialiseInputMonitor(context, references);
-  initMeterStyle(context, references);
+  initialiseMeterStyle(context, references);
   initialiseLampMemory(context, references);
   initialiseNeedleOptions(context);
   initialiseFilterTerm(context, references);
   initialisePodScaleAndHold(context, references);
-  initPpmStandard(context, references);
+  initialisePpmStandard(context, references);
   initialisePodDecay(context, references);
   initialisePodColors();
   initialiseScopeOptions(context);

@@ -9,7 +9,7 @@
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
-import { vuDbOf } from '../../../VU.WBSps.ca/web/ballistics/vu';
+import { vuDecibelsOf } from '../../../VU.WBSps.ca/web/ballistics/vu';
 import { blockRmsDecibels } from './block-rms';
 import { phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
 import {
@@ -29,8 +29,8 @@ export function processWasmBlock(engine: XtmAudioEngine, inputLeft: Float32Array
   const levels = engine.currentLevels;
   levels.vu[0] = result.vuLeft;
   levels.vu[1] = result.vuRight;
-  levels.vuDb[0] = vuDbOf(result.vuLeft);
-  levels.vuDb[1] = vuDbOf(result.vuRight);
+  levels.vuDb[0] = vuDecibelsOf(result.vuLeft);
+  levels.vuDb[1] = vuDecibelsOf(result.vuRight);
   levels.ppm[0] = result.ppmFractionLeft;
   levels.ppm[1] = result.ppmFractionRight;
   levels.ppmDb[0] = result.ppmDecibelsLeft;

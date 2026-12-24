@@ -11,24 +11,24 @@
 
 import type { WasmDspResult } from '../../dsp/wasm-dsp';
 
-/** The VU movement: natural frequency `f0` (hertz) and damping `zeta`. */
-export interface VuCoeffConfig {
-  f0: number;
+/** The VU movement: `naturalFrequency` (hertz) and damping `zeta`. */
+export interface VuMovementConfiguration {
+  naturalFrequency: number;
   zeta: number;
 }
 
-/** The state of one VU channel: the biquad's last inputs and outputs, and the needle position `p`. */
+/** The state of one VU channel: the biquad's last inputs and outputs, and the needle position `needlePosition`. */
 export interface VuStateChannel {
-  x1: number;
-  x2: number;
-  y1: number;
-  y2: number;
-  p: number;
+  input1: number;
+  input2: number;
+  output1: number;
+  output2: number;
+  needlePosition: number;
 }
 
-/** The state of one PPM channel: the envelope, the needle position `q` and its speed `qv`. */
+/** The state of one PPM channel: the envelope, the needle position `needlePosition` and its speed `needleSpeed`. */
 export interface PpmStateChannel {
-  env: number;
+  envelope: number;
   needlePosition: number;
   needleSpeed: number;
 }
@@ -116,29 +116,29 @@ export interface CurrentLevelsState {
 export type SourceType = 'none' | 'mic' | 'system' | 'test' | 'mxl';
 
 /** Gives the default VU movements by name (ANSI (American National Standards Institute) C16.5-1942: an electromechanical second-order ordinary differential equation). Why: each meter face has its movement. */
-export function createVuMovements(): Record<string, VuCoeffConfig> {
+export function createVuMovements(): Record<string, VuMovementConfiguration> {
   return {
-    pimson: { f0: 2.16, zeta: 0.815 },
-    pimsom: { f0: 2.16, zeta: 0.815 },
-    simpson: { f0: 2.16, zeta: 0.815 },
-    fisam: { f0: 2.40, zeta: 0.850 },
-    sifam: { f0: 2.40, zeta: 0.850 }
+    pimson: { naturalFrequency: 2.16, zeta: 0.815 },
+    pimsom: { naturalFrequency: 2.16, zeta: 0.815 },
+    simpson: { naturalFrequency: 2.16, zeta: 0.815 },
+    fisam: { naturalFrequency: 2.40, zeta: 0.850 },
+    sifam: { naturalFrequency: 2.40, zeta: 0.850 }
   };
 }
 
 /** Gives the start state of the two VU channels. */
 export function createVuState(): [VuStateChannel, VuStateChannel] {
   return [
-    { x1: 0, x2: 0, y1: 0, y2: 0, p: 0 }, // channel A (left)
-    { x1: 0, x2: 0, y1: 0, y2: 0, p: 0 }  // channel B (right)
+    { input1: 0, input2: 0, output1: 0, output2: 0, needlePosition: 0 }, // channel A (left)
+    { input1: 0, input2: 0, output1: 0, output2: 0, needlePosition: 0 }  // channel B (right)
   ];
 }
 
 /** Gives the start state of the two PPM channels (needle at -0.12, below the scale). */
 export function createPpmState(): [PpmStateChannel, PpmStateChannel] {
   return [
-    { env: 0, needlePosition: -0.12, needleSpeed: 0 },
-    { env: 0, needlePosition: -0.12, needleSpeed: 0 }
+    { envelope: 0, needlePosition: -0.12, needleSpeed: 0 },
+    { envelope: 0, needlePosition: -0.12, needleSpeed: 0 }
   ];
 }
 

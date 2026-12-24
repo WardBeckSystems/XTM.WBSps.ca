@@ -23,7 +23,7 @@ import * as scale from './xtm/lib/scale-math';
 import type { PolarFn, ArcFn } from './xtm/lib/svg';
 import { renderDotMatrix } from './xtm/lib/dot-matrix';
 import { renderSevenSegment } from './xtm/lib/seven-seg';
-import { renderAltPpmFace, altPpmFace } from '../../PPM.WBSps.ca/web/faces/index';
+import { renderAlternatePpmFace, alternatePpmFace } from '../../PPM.WBSps.ca/web/faces/index';
 import { renderMeterShell } from './xtm/meter/meter-shell';
 import { updateRandomShatter } from './xtm/meter/shatter';
 import { getCenterPlatePath } from './xtm/skins/wbs/center-plate';
@@ -163,7 +163,7 @@ export class XtmView {
 
   /** Gives the SVG of the PPM face of the current standard. */
   renderAltPpmFace(polar: PolarFn, arc: ArcFn, ink: string, isFisam: boolean): string {
-    return renderAltPpmFace(altPpmFace(this.ppmStandard), polar, arc, ink, isFisam);
+    return renderAlternatePpmFace(alternatePpmFace(this.ppmStandard), polar, arc, ink, isFisam);
   }
 
   /** Gives the SVG of one meter shell, with the current PPM standard. */

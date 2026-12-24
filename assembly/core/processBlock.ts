@@ -4,7 +4,7 @@ import { inputBufferL, inputBufferR, outputTelemetry } from "./buffers";
 import { sampleRate, calGain } from "./state";
 import { peakToDbfs } from "./peakToDbfs";
 import { truePeakLeft, truePeakRight } from "./truePeak";
-import { vu_p_L, vu_p_R } from "../../VU.WBSps.ca/assembly/state";
+import { vuNeedleLeft, vuNeedleRight } from "../../VU.WBSps.ca/assembly/state";
 import { processVuSample } from "../../VU.WBSps.ca/assembly/processVuSample";
 import { kShelfL } from "../../Loudness.WBSps.ca/assembly/kweighting/kShelfL";
 import { kShelfR } from "../../Loudness.WBSps.ca/assembly/kweighting/kShelfR";
@@ -13,11 +13,11 @@ import { kHighPassR } from "../../Loudness.WBSps.ca/assembly/kweighting/kHighPas
 import { integrateLoudness } from "../../Loudness.WBSps.ca/assembly/integrateLoudness";
 import { powerToLufs } from "../../Loudness.WBSps.ca/assembly/powerToLufs";
 import { msM_L, msM_R, msS_L, msS_R } from "../../Loudness.WBSps.ca/assembly/state";
-import { ppm_env_L, ppm_env_R } from "../../PPM.WBSps.ca/assembly/state";
+import { ppmEnvelopeLeft, ppmEnvelopeRight } from "../../PPM.WBSps.ca/assembly/state";
 import { processPpmSample } from "../../PPM.WBSps.ca/assembly/processPpmSample";
-import { ppmEnvToDb } from "../../PPM.WBSps.ca/assembly/ppmEnvToDb";
-import { ppmDbToFrac } from "../../PPM.WBSps.ca/assembly/ppmDbToFrac";
-import { phase_corr } from "../../Phase.WBSps.ca/assembly/state";
+import { ppmEnvelopeToDecibels } from "../../PPM.WBSps.ca/assembly/ppmEnvelopeToDecibels";
+import { ppmDecibelsToFraction } from "../../PPM.WBSps.ca/assembly/ppmDecibelsToFraction";
+import { phaseCorrelation } from "../../Phase.WBSps.ca/assembly/state";
 import { processPhaseSample } from "../../Phase.WBSps.ca/assembly/processPhaseSample";
 import { updatePhaseCorrelation } from "../../Phase.WBSps.ca/assembly/updatePhaseCorrelation";
 
@@ -96,10 +96,10 @@ export function processBlock(requestedSampleCount: i32): void {
   updatePhaseCorrelation(hasSignal);
 
   // PPM decibels and needle fractions (Broadcast alignment: 0 decibels PPM = -18 dBFS (decibels relative to full scale) reference level)
-  const ppmDecibelsLeft: f64 = ppmEnvToDb(ppm_env_L);
-  const ppmDecibelsRight: f64 = ppmEnvToDb(ppm_env_R);
-  const ppmFractionLeft: f64 = ppmDbToFrac(ppmDecibelsLeft);
-  const ppmFractionRight: f64 = ppmDbToFrac(ppmDecibelsRight);
+  const ppmDecibelsLeft: f64 = ppmEnvelopeToDecibels(ppmEnvelopeLeft);
+  const ppmDecibelsRight: f64 = ppmEnvelopeToDecibels(ppmEnvelopeRight);
+  const ppmFractionLeft: f64 = ppmDecibelsToFraction(ppmDecibelsLeft);
+  const ppmFractionRight: f64 = ppmDecibelsToFraction(ppmDecibelsRight);
 
   // Digital Peak Full Scale (decibels relative to full scale)
   const dbfsLeft: f64 = peakToDbfs(peakLeft);
@@ -122,8 +122,8 @@ export function processBlock(requestedSampleCount: i32): void {
   const loudnessMomentaryRight: f64 = powerToLufs(msM_R);
 
   // Write out 22 telemetry floats directly into the WASM output array
-  unchecked(outputTelemetry[0] = <f32>vu_p_L);
-  unchecked(outputTelemetry[1] = <f32>vu_p_R);
+  unchecked(outputTelemetry[0] = <f32>vuNeedleLeft);
+  unchecked(outputTelemetry[1] = <f32>vuNeedleRight);
   unchecked(outputTelemetry[2] = <f32>ppmDecibelsLeft);
   unchecked(outputTelemetry[3] = <f32>ppmDecibelsRight);
   unchecked(outputTelemetry[4] = <f32>ppmFractionLeft);
@@ -134,7 +134,7 @@ export function processBlock(requestedSampleCount: i32): void {
   unchecked(outputTelemetry[9] = <f32>dbfsDifference);
   unchecked(outputTelemetry[10] = <f32>loudnessMomentary);
   unchecked(outputTelemetry[11] = <f32>loudnessShortTerm);
-  unchecked(outputTelemetry[12] = <f32>phase_corr);
+  unchecked(outputTelemetry[12] = <f32>phaseCorrelation);
   unchecked(outputTelemetry[13] = hasSignal ? 1.0 : 0.0);
   unchecked(outputTelemetry[14] = peakLeft >= 1.0 ? 1.0 : 0.0);
   unchecked(outputTelemetry[15] = peakRight >= 1.0 ? 1.0 : 0.0);

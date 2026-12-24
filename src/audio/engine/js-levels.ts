@@ -8,8 +8,8 @@
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
-import { VU_K_AVG, vuDbOf, vuStep } from '../../../VU.WBSps.ca/web/ballistics/vu';
-import { ppmDbToFrac, ppmEnvToDb, ppmStep } from '../../../PPM.WBSps.ca/web/ballistics/ppm';
+import { VU_AVERAGE_SCALE, vuDecibelsOf, vuStep } from '../../../VU.WBSps.ca/web/ballistics/vu';
+import { ppmDecibelsToFraction, ppmEnvelopeToDecibels, ppmStep } from '../../../PPM.WBSps.ca/web/ballistics/ppm';
 import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
 import { highPassFilterStep, shelfFilterStep } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
 import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
@@ -24,7 +24,7 @@ const peakDbfs = (magnitude: number): number => magnitude > 1e-6 ? 20 * Math.log
 export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float32Array, inputRight: Float32Array): void {
   const sampleCount = inputLeft.length;
   const calibrationGain = referenceCalibrationGain(engine);
-  const vuAverageFactor = VU_K_AVG;
+  const vuAverageFactor = VU_AVERAGE_SCALE;
 
   const vuLeft = engine.vuState[0], vuRight = engine.vuState[1];
   const ppmLeft = engine.ppmState[0], ppmRight = engine.ppmState[1];
@@ -91,8 +91,8 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
 
   // Change the PPM envelopes to decibels and to the fraction of the -12 to +12 scale.
   const trim = engine.peakSensTrim || 0;
-  const ppmDecibelsLeft = ppmEnvToDb(ppmLeft.env, trim);
-  const ppmDecibelsRight = ppmEnvToDb(ppmRight.env, trim);
+  const ppmDecibelsLeft = ppmEnvelopeToDecibels(ppmLeft.envelope, trim);
+  const ppmDecibelsRight = ppmEnvelopeToDecibels(ppmRight.envelope, trim);
 
   const correlation = phaseCorrelationOf(engine.phaseState, hasSignal);
   engine.phaseState.correlation = correlation;
@@ -115,9 +115,9 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
 
   // Write the meter values.
   engine.currentLevels = {
-    vu: [vuLeft.p, vuRight.p],
-    ppm: [ppmDbToFrac(ppmDecibelsLeft), ppmDbToFrac(ppmDecibelsRight)],
-    vuDb: [vuDbOf(vuLeft.p), vuDbOf(vuRight.p)],
+    vu: [vuLeft.needlePosition, vuRight.needlePosition],
+    ppm: [ppmDecibelsToFraction(ppmDecibelsLeft), ppmDecibelsToFraction(ppmDecibelsRight)],
+    vuDb: [vuDecibelsOf(vuLeft.needlePosition), vuDecibelsOf(vuRight.needlePosition)],
     ppmDb: [ppmDecibelsLeft, ppmDecibelsRight],
     dbfs: [peakDbfs(largestLeft), peakDbfs(largestRight), peakDbfs(largestSum), peakDbfs(largestDifference)],
     tp: [peakDbfs(largestTruePeakLeft), peakDbfs(largestTruePeakRight)],

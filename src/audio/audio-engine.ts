@@ -27,7 +27,7 @@ import {
   type PhaseCorrelationState,
   type PpmStateChannel,
   type SourceType,
-  type VuCoeffConfig,
+  type VuMovementConfiguration,
   type VuStateChannel
 } from './engine/types';
 import * as context from './engine/context';
@@ -57,7 +57,7 @@ import { processJavaScriptBlock } from './engine/js-levels';
 import { createTruePeakState, type TruePeakState } from './engine/true-peak';
 
 export type {
-  VuCoeffConfig,
+  VuMovementConfiguration,
   VuStateChannel,
   PpmStateChannel,
   PhaseCorrelationState,
@@ -117,7 +117,7 @@ export class XtmAudioEngine {
   // 300 milliseconds attack / 300 milliseconds release, 1.0 % to 1.5 % overshoot.
   vuStyle: 'pimson' | 'pimsom' | 'simpson' | 'fisam' | 'sifam' = 'pimson';
   vuBallisticPreset: string = 'standard_vu';
-  vuCoeffs: Record<string, VuCoeffConfig> = createVuMovements();
+  vuCoeffs: Record<string, VuMovementConfiguration> = createVuMovements();
   vuState: [VuStateChannel, VuStateChannel] = createVuState();
 
   // The PPM physics (IEC (International Electrotechnical Commission) 60268-10 Type IIb Nordic / BBC).
@@ -205,7 +205,7 @@ export class XtmAudioEngine {
   setVuBallisticPreset(presetKey: string): void { vu.setVuBallisticPreset(this, presetKey); }
 
   /** Gives the VU reading in decibels of the needle position `needlePosition`. Why: the views label the needle. */
-  vuDecibelsOf(needlePosition: number): number { return vu.vuDbOf(needlePosition); }
+  vuDecibelsOf(needlePosition: number): number { return vu.vuDecibelsOf(needlePosition); }
 
   // --- Sources ---
 

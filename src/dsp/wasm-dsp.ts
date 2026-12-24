@@ -152,7 +152,7 @@ export class WasmDspEngine {
     }
   }
 
-  /** Sets the VU needle's natural frequency `f0` (hertz) and damping `zeta`. Why: the user selects the VU ballistics. */
+  /** Sets the VU needle's `naturalFrequency` (hertz) and damping `zeta`. Why: the user selects the VU ballistics. */
   public setVuBallistics(naturalFrequency: number, zeta: number): void {
     if (this.setVuBallisticsFunction) {
       this.setVuBallisticsFunction(naturalFrequency, zeta);
