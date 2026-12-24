@@ -19,6 +19,7 @@ const REPOSITORY = 'https://github.com/WardBeckSystems/APK.audio';
 interface Lab { docker: { available: boolean; error: string }; modules: { id: string; state: string }[] }
 interface Usb { devices: { port: string; vendor: string; product: string; maker: string; name: string; instrument: boolean }[] }
 interface Ethernet { ports: { name: string; state: string; address: string; megabits: string }[] }
+interface Stacks { stacks: { id: string; state: string; error: string | null }[] }
 interface Gpib { driver: boolean; boards: { board: string }[] }
 
 const escapeText = (value: string): string => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
@@ -39,8 +40,9 @@ function html(): string {
       <div class="bench-all" data-lab="all">${key('START ALL', 'data-lab-verb="start"', 'START every instrument\'s container')}${key('STOP ALL', 'data-lab-verb="stop"', 'STOP every instrument\'s container')}</div>
       <a class="bench-label bench-get" href="${REPOSITORY}" target="_blank" rel="noopener">GET THE HOST · DOWNLOAD AT YOUR OWN RISK</a>`)}
     ${moduleHtml(2, 'USB', '<ul class="bench-list" data-lab-list="usb"></ul>')}
-    ${moduleHtml(2, 'ETHERNET', '<ul class="bench-list" data-lab-list="ethernet"></ul>')}
-    ${moduleHtml(2, 'GPIB', '<ul class="bench-list" data-lab-list="gpib"></ul>')}</div>`;
+    ${moduleHtml(1, 'ETHERNET', '<ul class="bench-list" data-lab-list="ethernet"></ul>')}
+    ${moduleHtml(2, 'APK STACKS', '<div class="bench-list bench-stacks" data-lab-stacks></div>')}
+    ${moduleHtml(1, 'GPIB', '<ul class="bench-list" data-lab-list="gpib"></ul>')}</div>`;
 }
 
 /** Draws the manager on `stage` and reads the host while the stage shows. */
@@ -54,7 +56,7 @@ export function mount(stage: HTMLElement): void {
 
   const poll = async (): Promise<void> => {
     try {
-      const [lab, usb, ethernet, gpib] = await Promise.all([read<Lab>(''), read<Usb>('/usb'), read<Ethernet>('/ethernet'), read<Gpib>('/gpib')]);
+      const [lab, usb, ethernet, gpib, repository] = await Promise.all([read<Lab>(''), read<Usb>('/usb'), read<Ethernet>('/ethernet'), read<Gpib>('/gpib'), read<Stacks>('/stacks')]);
       status.textContent = lab.docker.available ? 'LAB HOST · DOCKER READY' : 'LAB HOST · NO DOCKER';
       status.title = lab.docker.error;
       for (const instrument of lab.modules) {
@@ -63,6 +65,9 @@ export function mount(stage: HTMLElement): void {
         row.classList.toggle('lit', instrument.state === 'running');
         row.querySelector('output')!.textContent = instrument.state.toUpperCase();
       }
+      stage.querySelector('[data-lab-stacks]')!.innerHTML = repository.stacks.map((stack) => `<div class="bench-stack${stack.state === 'running' ? ' lit' : ''}" data-lab="${escapeText(stack.id)}" data-lab-kind="stacks" title="${escapeText(stack.error ?? `${stack.id}: ${stack.state}`)}">
+          <i></i><span>${escapeText(stack.id.replace(/^(PLUGIN|DATATYPE|PROCESSOR|MANAGER)\./, ''))}${stack.state === 'failed' ? ' · FAILED' : ''}</span>
+          ${key('▶', 'data-lab-verb="start"', `START ${stack.id}`)}${key('■', 'data-lab-verb="stop"', `STOP ${stack.id}`)}</div>`).join('');
       stage.querySelectorAll<HTMLButtonElement>('[data-lab-verb]').forEach((button) => { button.disabled = !lab.docker.available; });
       list('usb', usb.devices.map((device) => ({ words: `${[device.maker, device.name].filter(Boolean).join(' ') || `${device.vendor}:${device.product}`}${device.instrument ? ' · INSTRUMENT' : ''}`, lit: device.instrument })), 'NOTHING ON USB');
       list('ethernet', ethernet.ports.map((port) => ({ words: `${port.name} · ${port.state.toUpperCase()} · ${port.address}`, lit: port.state === 'up' })), 'NO ETHERNET PORT');
@@ -71,14 +76,15 @@ export function mount(stage: HTMLElement): void {
       status.textContent = 'NO LAB HOST ON THIS COMPUTER';
       stage.querySelectorAll<HTMLButtonElement>('[data-lab-verb]').forEach((button) => { button.disabled = true; });
       for (const name of ['usb', 'ethernet', 'gpib']) list(name, [], 'NO LAB HOST');
+      stage.querySelector('[data-lab-stacks]')!.textContent = 'NO LAB HOST';
     }
   };
 
   stage.addEventListener('click', (clickEvent) => {
     const button = (clickEvent.target as Element).closest<HTMLButtonElement>('[data-lab-verb]');
-    const id = button?.closest<HTMLElement>('[data-lab]')?.dataset.lab;
-    if (!button || !id) return;
-    void fetch(`${HOST}/modules/${id}/${button.dataset.labVerb}`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } }).then(poll, poll);
+    const row = button?.closest<HTMLElement>('[data-lab]'), id = row?.dataset.lab;
+    if (!button || !row || !id) return;
+    void fetch(`${HOST}/${row.dataset.labKind ?? 'modules'}/${encodeURIComponent(id)}/${button.dataset.labVerb}`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } }).then(poll, poll);
   });
   const shown = (): boolean => stage.offsetParent !== null && !document.hidden;
   void poll();

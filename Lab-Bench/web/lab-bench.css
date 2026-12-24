@@ -34,3 +34,8 @@
 .bench-list { flex: 1 1 0; min-height: 0; overflow: auto; margin: 0 4px; padding: 0; list-style: none; font: 700 0.55rem/1.5 ui-monospace, monospace; }
 .bench-list li { display: grid; grid-template-columns: 8px minmax(0, 1fr); align-items: baseline; gap: 4px; overflow-wrap: anywhere; }
 .bench-list li.bench-none { display: block; text-align: center; opacity: 0.75; }
+.bench-stack { display: grid; grid-template-columns: 8px minmax(0, 1fr) 18px 18px; align-items: center; gap: 3px; margin-bottom: 2px; }
+.bench-stack span { overflow-wrap: anywhere; }
+.bench-stack i { width: 8px; height: 8px; border-radius: 50%; background: #2a2e33; }
+.bench-stack.lit i { background: var(--ir-led, #4ade80); box-shadow: 0 0 6px var(--ir-led, #4ade80); }
+.bench-stack .bench-key { min-height: 14px; height: auto; padding: 0; font-size: 0.5rem; }
