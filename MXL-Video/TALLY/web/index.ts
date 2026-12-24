@@ -46,7 +46,7 @@ function html(): string {
     ${top('X738')}
     <span class="dm-name tl-state" data-tl-state></span>
     <div class="tl-grid">${lamps}</div>
-    ${stepHtml('SOURCE', 'map', 'LAMP SOURCE')}
+    ${stepHtml('SOURCE', 'map', 'LAMP SOURCE', true)}
     ${stepHtml('CAMERA', 'cam', 'LAMP PTZ CAMERA', true)}
     <div class="wbs-mod-grp" data-title="MODE"><div class="wbs-keys tl-big" style="--wbs-keys:3">
       ${key('LIVE', 'data-tl-mode="live"', 'LIVE: programme red, preset green')}${key('REH', 'data-tl-mode="reh"', 'REHEARSAL: programme amber, nothing red goes out')}${key('TEST ALL', 'data-tl-test', 'TEST ALL: every lamp lit while latched')}
@@ -157,7 +157,7 @@ class Tally {
       lit(cell, ui.lamp === lamp.n);
       if (cell) cell.title = `LAMP ${lamp.n}: ${lamp.source ? `${lamp.source} ${lamp.name}` : 'nothing'} (${lamp.colour.toUpperCase()})`;
       const nameScreen = this.find(`[data-tl-name="${lamp.n}"]`);
-      setDotName(nameScreen, lamp.name, 4, 'yellow', 2, 'left', 'chars');
+      setDotName(nameScreen, lamp.name, 6, 'yellow');
     }
     const map = this.find('[data-step="map"]');
     if (map) { map.setAttribute('data-title', `LAMP ${ui.lamp} SOURCE`); paintStep(map, this.optionsOf('map', state), String(state.map[ui.lamp - 1] ?? 0), (pick) => ({ 'tl-step': pick }), true); }
