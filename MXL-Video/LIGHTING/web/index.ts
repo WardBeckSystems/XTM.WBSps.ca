@@ -8,12 +8,15 @@
  *
  *   X780 LIGHT SCENES   the SCENE ring (the armed cue), CUE GO / CUE BACK, the FADE ring, the LIVE screen, MASTER fader
  *   X781 LIGHT CHANNELS one per floor (2 wide): the floor's name on a yellow screen (click: rename), KEY FILL BACK SET faders,
+ *     The wink key over a zone opens its 24 fixtures on a rack of their own, each with its DMX (Digital Multiplex lighting
+ *     control) channel and universe; the key under any fader is its bump: full while held.
  *                       each with its colour temperature knob (3200 to 5600 K, sent when SLOTS is DIM+`CCT`)
  *   X782 sACN OUT       SACN (Streaming Architecture for Control Networks) DMX (Digital Multiplex lighting control) OUTPUT (the lighting's own), UNIVERSE, SLOTS (DIM / DIM+`CCT`), PRIORITY rings
  *
  * Every control is an IS-12 parameter of the plugin (lighting/…); GO and BACK are actions. Nothing is sent until
  * SACN DMX OUTPUT is lit. Without the Tap the controls are disabled and the LIVE screen says NO TAP.
  */
+import { showRackPage } from '../../../src/app/rack-ratio';
 import './lighting.css';
 import { tapBase } from '../../../src/core/tap-base';
 import { dotNameSvg, fitDots, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
@@ -28,11 +31,12 @@ import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 export const bucket = { id: 'lighting', title: 'LIGHTING', order: 140 };
 
 /** GET /api/lighting (apps/x-lighting/src/lib.rs). */
-interface Channel { name: string; level: number; 'cct': number; kelvin: number; out: number }
+interface Channel { name: string; level: number; 'cct': number; kelvin: number; out: number; fixtures?: number[] }
 interface LightState {
   enabled: boolean; universe: number; address: number; footprint: string; priority: number; 'dest': string;
   running: boolean; sent: number; 'packets_per_s': number; error: string;
   floors: { name: string; channels: Channel[] }[]; scenes: { name: string; levels: number[] }[];
+  patch?: { floor: string; universe: number; channels: { name: string; addresses?: number[] }[] }[];
   live: number | null; armed: number; armed_name: string | null; live_name: string | null; 'fade_s': number; master: number; fading: boolean;
 }
 
@@ -57,9 +61,22 @@ const unis = (current: number): StepOpt[] => {
 /** The top of a module: brand by theme, model no. */
 const top = (model: string): string => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A P&G fader: its label above, the slot, the cap and the range. */
-const fader = (label: string, attributes: string, aria: string, below = ''): string =>
-  `<div class="lx-fdr"><span class="lx-fdr-name">${label}</span><div class="pgf lx-pgf" style="--pos:0"><i class="pgf-slot" aria-hidden="true"></i>${PG_CAP}`
+const fader = (label: string, attributes: string, aria: string, below = '', head = `<span class="lx-fdr-name">${label}</span>`): string =>
+  `<div class="lx-fdr">${head}<div class="pgf lx-pgf" style="--pos:0"><i class="pgf-slot" aria-hidden="true"></i>${PG_CAP}`
   + `<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0" ${attributes} aria-label="${escapeText(aria)}" disabled></div>${below}</div>`;
+/** The key under a fader: full while it is held (user, 2026-12-24: "buttons below the faders are the bump to full"). */
+const bumpKey = (target: string, name: string): string =>
+  `<button type="button" class="mf-wink mf-wink-key mf-wink-red lx-bump" data-lx-bump="${target}" aria-label="${name} bump to full" title="${name}: full while held" disabled><span class="mf-lens"></span></button>`;
+/** A zone's wink key, its name printed above: a press opens the zone's 24 faders (user, 2026-12-24: "open up and break out 24 faders perzone"). */
+const zoneKey = (floor: number, channel: number, name: string): string =>
+  `<span class="lx-zone"><span class="lx-fdr-name">${name}</span><button type="button" class="mf-wink mf-wink-key mf-wink-amber" data-lx-zone="${floor}/${channel}" aria-label="floor ${floor + 1} ${name}: 24 faders" aria-pressed="false" title="${name}: open its 24 faders"><span class="mf-lens"></span></button></span>`;
+/** The 24 faders of one zone, each with its DMX (Digital Multiplex lighting control) channel and universe under it. */
+const breakout = (floor: number, channel: number, name: string): string => `<section class="wbs-mod lx-mod lx-break" data-rack-units="10" style="--rack-units:10" data-lx-break="${floor}/${channel}" aria-label="X781 ${name} FIXTURES">
+  ${top('X781')}
+  <div class="lx-break-head"><span class="lx-floor" data-lx-break-name></span><button type="button" class="mf-wink mf-wink-key mf-wink-amber lit lx-close" data-lx-zone="${floor}/${channel}" aria-label="close the 24 faders" aria-pressed="true" title="close"><span class="mf-lens"></span></button></div>
+  <div class="wbs-mod-grp lx-fdrs" data-title="${name}">${Array.from({ length: 24 }, (_, fixture) => fader(String(fixture + 1), `data-lx-fixture="${fixture}" data-lx-floor="${floor}" data-lx-ch="${channel}"`, `floor ${floor + 1} ${name} fixture ${fixture + 1}`,
+    bumpKey(`${floor}/${channel}/${fixture}`, `${name} ${fixture + 1}`) + '<span class="lx-patch" data-lx-patch></span>')).join('')}</div>
+  <div class="wbs-mod-does">${name} · 24 FIXTURES</div></section>`;
 /** A square LED push button (DESIGN.md §10), legend above. */
 const ledKey = (legend: string, attributes: string, title: string, preset = false): string =>
   `<button type="button" class="wr-ams-btn${preset ? ' wr-ams-preset' : ''} lx-key" ${attributes} aria-pressed="false" title="${escapeText(title)}" disabled><span>${legend}</span></button>`;
@@ -67,6 +84,8 @@ const ledKey = (legend: string, attributes: string, title: string, preset = fals
 /** The bucket's view. */
 class LightingBucket {
   private st: LightState | null = null;
+  /** the zones whose 24 faders are open: `floor/channel` */
+  private open = new Set<string>();
   private floors = -1;
   /** the time of the last fader move (the poll does not move a fader under a finger) */
   private touched = 0;
@@ -79,6 +98,8 @@ class LightingBucket {
     element.addEventListener('pointerdown', (pointerEvent) => this.turnKelvin(pointerEvent));
     element.addEventListener('wheel', (wheelEvent) => this.wheelKelvin(wheelEvent), { passive: false });
     element.addEventListener('keydown', (keyEvent) => this.keyKelvin(keyEvent));
+    element.addEventListener('pointerdown', (pointerEvent) => this.bump(pointerEvent));
+    element.addEventListener('keydown', (keyEvent) => this.bump(keyEvent));
     element.addEventListener('click', (domEvent) => this.click(domEvent));
     element.addEventListener('input', (domEvent) => this.input(domEvent));
     element.addEventListener('dblclick', (domEvent) => this.rename(domEvent));
@@ -108,7 +129,7 @@ class LightingBucket {
     const floorMods = Array.from({ length: count }, (_, floor) => `<section class="wbs-mod lx-mod lx-chan" data-rack-units="2" style="--rack-units:2" data-floor="${floor}" aria-label="X781 LIGHT CHANNELS ${floor + 1}" title="X781: KEY, FILL, BACK and SET of one floor">
       ${top('X781')}
       <span class="lx-floor" role="button" tabindex="0" data-lx-rename="${floor}" title="the floor (double-click: rename)"></span>
-      <div class="wbs-mod-grp lx-fdrs" data-title="CHANNELS">${CHANNEL_NAMES.map((channelName, index) => fader(channelName, `data-lx-floor="${floor}" data-lx-ch="${index}"`, `floor ${floor + 1} ${channelName}`, kelvinKnob(floor, index, channelName))).join('')}</div>
+      <div class="wbs-mod-grp lx-fdrs" data-title="CHANNELS">${CHANNEL_NAMES.map((channelName, index) => fader(channelName, `data-lx-floor="${floor}" data-lx-ch="${index}"`, `floor ${floor + 1} ${channelName}`, bumpKey(`${floor}/${index}`, channelName) + kelvinKnob(floor, index, channelName), zoneKey(floor, index, channelName))).join('')}</div>
       <div class="wbs-mod-does">LIGHT CHANNELS</div></section>`).join('');
     this.element.innerHTML = `<div class="wbs-bay lx-bay">
       <section class="wbs-mod lx-mod lx-scenes" data-rack-units="2" style="--rack-units:2" aria-label="X780 LIGHT SCENES" title="X780: the scenes and the cue stack of the rig">
@@ -180,6 +201,25 @@ class LightingBucket {
         floor.channels.forEach((channel, channelIndex) => this.drawKelvin(fl?.querySelector<HTMLElement>(`[data-lx-kelvin="${index}/${channelIndex}"]`), channel.kelvin));
         floor.channels.forEach((channelName, index) => this.setFader(fl?.querySelector<HTMLInputElement>(`[data-lx-ch="${index}"]`), channelName.level, `${floor.name} ${channelName.name} ${Math.round(channelName.level * 100)} % · ${channelName.kelvin} K`));
       });
+      this.element.querySelectorAll<HTMLElement>('[data-lx-break]').forEach((module) => {
+        const [floor, channel] = module.dataset.lxBreak!.split('/').map(Number) as [number, number];
+        const zone = seconds.floors[floor]?.channels[channel];
+        const patch = seconds.patch?.[floor];
+        const nameElement = module.querySelector<HTMLElement>('[data-lx-break-name]')!;
+        const heading = `${seconds.floors[floor]?.name ?? ''} ${CHANNEL_NAMES[channel]}`;
+        if (nameElement.dataset.dm !== heading) { nameElement.dataset.dm = heading; nameElement.innerHTML = dotNameSvg(heading, 16, 'yellow'); }
+        module.querySelectorAll<HTMLInputElement>('[data-lx-fixture]').forEach((range) => {
+          const fixture = Number(range.dataset.lxFixture);
+          const address = patch?.channels[channel]?.addresses?.[fixture];
+          const level = zone?.fixtures?.[fixture];
+          const patchElement = range.closest('.lx-fdr')!.querySelector<HTMLElement>('[data-lx-patch]')!;
+          const words = address === undefined ? 'NEW TAP' : `CH ${address}<br>U ${patch!.universe}`;
+          if (patchElement.innerHTML !== words) patchElement.innerHTML = words;
+          // an Audio Tap without fixtures: the faders stay off
+          range.disabled = level === undefined;
+          if (level !== undefined) this.setFader(range, level, `${heading} fixture ${fixture + 1}: channel ${address}, universe ${patch?.universe}, ${Math.round(level * 100)} %`);
+        });
+      });
       this.setFader(this.element.querySelector<HTMLInputElement>('[data-lx-master]'), seconds.master, `MASTER ${Math.round(seconds.master * 100)} %`);
     }
     // the keys: GO lit while a fade runs; SACN DMX OUTPUT lit while on, blinking while it sends
@@ -206,6 +246,52 @@ class LightingBucket {
     }
   }
 
+  /** Puts the open zones' 24 faders beside their floor, and takes the closed ones away. */
+  private breakOut(): void {
+    this.element.querySelectorAll<HTMLElement>('[data-lx-break]').forEach((module) => { if (!this.open.has(module.dataset.lxBreak!)) module.remove(); });
+    for (const zone of [...this.open].sort().reverse()) {
+      const [floor, channel] = zone.split('/').map(Number) as [number, number];
+      const home = this.element.querySelector(`.lx-chan[data-floor="${floor}"]`);
+      if (home && !this.element.querySelector(`[data-lx-break="${zone}"]`)) home.insertAdjacentHTML('afterend', breakout(floor, channel, CHANNEL_NAMES[channel]!));
+    }
+    this.element.querySelectorAll<HTMLElement>('[data-lx-zone]').forEach((button) => {
+      const lit = this.open.has(button.dataset.lxZone!);
+      button.classList.toggle('lit', lit);
+      button.setAttribute('aria-pressed', String(lit));
+    });
+  }
+
+  /** Bumps the fader of a key to full while the pointer, the space bar or Enter holds it; renewed so that the Tap keeps it. */
+  private bump(domEvent: PointerEvent | KeyboardEvent): void {
+    const button = (domEvent.target as Element).closest<HTMLButtonElement>('[data-lx-bump]');
+    if (!button || button.disabled) return;
+    if (domEvent instanceof KeyboardEvent && (domEvent.repeat || (domEvent.key !== ' ' && domEvent.key !== 'Enter'))) return;
+    domEvent.preventDefault();
+    const [floor, channel, fixture] = button.dataset.lxBump!.split('/').map(Number) as [number, number, number?];
+    const send = (held: boolean) => void this.post({ floor, ch: channel, ...(fixture === undefined ? {} : { fixture }), bump: held });
+    const lamp = (held: boolean) => { button.classList.toggle('lit', held); button.setAttribute('aria-pressed', String(held)); };
+    lamp(true);
+    send(true);
+    const renew = window.setInterval(() => send(true), 500);
+    const release = () => {
+      window.clearInterval(renew);
+      for (const name of ['pointerup', 'pointercancel', 'keyup', 'blur']) window.removeEventListener(name, release, true);
+      lamp(false);
+      send(false);
+    };
+    for (const name of ['pointerup', 'pointercancel', 'keyup', 'blur']) window.addEventListener(name, release, true);
+  }
+
+  /** Turns the rack to the tab of an opened zone, or back to its floor's tab when it closed: after the rack's fit. */
+  private showBreak(zone: string): void {
+    const target = this.open.has(zone) ? `[data-lx-break="${zone}"]` : `.lx-chan[data-floor="${zone.split('/')[0]}"]`;
+    window.setTimeout(() => {
+      const module = this.element.querySelector<HTMLElement>(target);
+      const stage = module?.closest<HTMLElement>('.meter-unit.routing-unit');
+      if (module && stage) showRackPage(stage, Number(module.dataset.rackPage || 0));
+    }, 300);
+  }
+
   private setFader(range: HTMLInputElement | null | undefined, value: number, title: string): void {
     if (!range) return;
     const seconds = value.toFixed(3);
@@ -217,6 +303,14 @@ class LightingBucket {
   private click(domEvent: Event): void {
     if (stepScreenClick(domEvent, (group) => this.optionsOf(group.dataset.step ?? ''), (_group, value) => ({ 'lx-val': value }))) return;
     const text = domEvent.target as Element;
+    const zone = text.closest<HTMLElement>('[data-lx-zone]')?.dataset.lxZone;
+    if (zone) {
+      if (!this.open.delete(zone)) this.open.add(zone);
+      this.breakOut();
+      this.paint();
+      this.showBreak(zone);
+      return;
+    }
     const actionKey = text.closest<HTMLButtonElement>('[data-lx-act]');
     if (actionKey && !actionKey.disabled) {
       const channel = actionKey.dataset.lxAct;

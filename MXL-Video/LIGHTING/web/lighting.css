@@ -30,3 +30,17 @@
 .lx-kelvin svg { display: block; width: 100%; height: 100%; }
 .lx-kelvin-screen { display: block; width: 84%; height: 22px; flex: 0 0 auto; }
 .lx-kelvin-screen svg { display: block; width: 100%; height: 100%; }
+/* X781: a zone's wink key over its fader, and the zone's 24 faders */
+.lx-zone { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+.lx-zone .mf-wink.mf-wink-key { width: 70%; height: 16px; }
+.lx-break .lx-fdrs { gap: 0; }
+.lx-break .lx-pgf { --cap-w: 18px; min-height: 90px; }
+.lx-patch { display: block; flex: 0 0 auto; text-align: center; font: 700 9px/1.25 ui-monospace, monospace; color: var(--wbs-legend, var(--wbs-ink)); }
+.lx-fdr .mf-wink.mf-wink-key.lx-bump { flex: 0 0 auto; width: 70%; max-width: 46px; height: 16px; margin-top: 4px; }
+.lx-break-head { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.lx-break-head .lx-floor { flex: 0 1 40%; margin: 0; }
+.lx-break-head .mf-wink.mf-wink-key { width: 46px; height: 18px; }
+/* the breakout is a 10 wide rack drawn small: its lettering is sized for that, and its bump keys clear the channel */
+.lx-break .lx-fdr .mf-wink.mf-wink-key.lx-bump { height: 30px; margin: 8px 0 12px; }
+.lx-break .lx-fdr-name { font-size: 24px; }
+.lx-break .lx-patch { font-size: 20px; line-height: 1.2; white-space: nowrap; }
