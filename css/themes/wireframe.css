@@ -177,3 +177,6 @@ body.theme-wireframe:not(#wf):not(#wf) .set-mod .wbs-key::before, body.theme-wir
 
 /* M473: the meter has no frame and the tape no strip here: the drawing comes down to the lettering (user, 2026-12-24) */
 body.theme-wireframe .sg-mod .sg-fm > .strip-vu { translate: 0 16%; }
+
+/* member mode: the side bars and the footer lie over the drawings, so they are solid black (user, 2026-12-24: "weird wireframe overlay") */
+body.theme-wireframe.xtm-member:not(#wf):not(#wf) :is(#auxDrawer, #xtmSidebar, .apk-side, .apk-side-list) { background-color: #000 !important; }
