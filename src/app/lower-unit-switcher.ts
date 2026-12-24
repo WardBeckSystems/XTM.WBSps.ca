@@ -2155,7 +2155,13 @@ export function initialiseLowerUnitSwitcher(): void {
       const key = menu.querySelector<HTMLElement>(`[data-view="${view}"]${page ? `[data-page="${page}"]` : ':not([data-page])'}`);
       const groupName = key?.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
       const name = (key?.querySelector('.footer-view-name')?.textContent ?? (view === 'clocks2' ? 'LEITCH CLOCKS AND TECHNOLOGIES' : view)).toUpperCase();
-      panel.querySelector('.apk-side-now')!.textContent = name;
+      // a long name wraps between its words; a word wider than the panel (SYNCHRONIZATION) is set smaller, never broken
+      const title = panel.querySelector<HTMLElement>('.apk-side-now')!;
+      if (title.textContent !== name) {
+        title.textContent = name;
+        title.style.fontSize = '';
+        if (title.clientWidth && title.scrollWidth > title.clientWidth) title.style.fontSize = `${Math.floor(100 * parseFloat(getComputedStyle(title).fontSize) * (title.clientWidth - 8) / (title.scrollWidth - 8)) / 100}px`;
+      }
       panel.querySelectorAll<HTMLElement>('.apk-side-group').forEach((group) => {
         const on = group.dataset.group === groupName;
         group.classList.toggle('on', on);
