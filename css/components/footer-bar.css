@@ -489,11 +489,7 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
   background: #22c55e; box-shadow: 0 0 5px #22c55e;
 }
 
-/* the MXL VIDEO buckets (XTM #185): only under the MXL look (html.xtm-video-look, video-buckets.ts), and in Like.audio
-   (XTM #186); every other look stays audio */
-/* (xtm-apk-pod stays set after leaving APK.audio for another look: Like.audio is the pod in the APK layout) */
-html:not(.xtm-apk-layout.xtm-apk-pod):not(.xtm-video-look) :is([data-group="VIDEO"], .video-view-btn) { display: none !important; }
-/* and nowhere while no bucket is built (video-buckets.ts sets the count): no empty drop-up */
+/* the MXL VIDEO buckets (XTM #185) show in every look; no drop-up while no bucket is built (video-buckets.ts sets the count) */
 html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 
 /* each bucket key wears its domain's shape (src/core/domains.ts) in place of its lamp: dim, lit when its view is open */
