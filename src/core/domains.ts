@@ -32,6 +32,7 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
   CLOCKS: [12, 'wedge', '#2b8a8a'],
   SYNCHRONIZATION: [10, 'bar', '#3949ab'],
   CAPTIONING: [9, 'quarter', '#d97706'],
+  'LAB TEST BENCH': [12, 'diamond', '#64748b'],
   RECORDING: [3, 'wedge', '#b5472b'],
   PLAYOUT: [5, 'wedge', '#e07a1f'],
   MOIP: [8, 'dot', '#2f7fd0'],

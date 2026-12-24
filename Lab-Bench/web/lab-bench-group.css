@@ -1,0 +1,4 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* LAB TEST BENCH is a group of the APK.audio look only (user, 2026-12-24: "in the APK.audio mode"). Loaded with the app:
+   its group key and side panel key stay out of the other looks. */
+html:not([data-bench="shown"]) :is(.fv-group, .apk-side-group)[data-group="LAB TEST BENCH"], html:not([data-bench="shown"]) .bench-view-btn { display: none !important; }

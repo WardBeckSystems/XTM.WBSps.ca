@@ -1,0 +1,22 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The LAB TEST BENCH faces (Lab-Bench/web/index.ts). Theme tokens only. */
+.bench-mod { display: flex; flex-direction: column; gap: 6px; color: var(--wbs-ink, #e6eaee); overflow: hidden; }
+.bench-mod .wbs-mod-does { margin-top: auto; }
+.bench-label, .bench-legend, .bench-nothing { font: 800 0.55rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; text-align: center; }
+.bench-screen { position: relative; flex: 1 1 0; min-height: 0; margin: 0 4px; background: #06140c; border: 2px solid #05070a; border-radius: 6px; }
+.bench-graticule { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+.bench-graticule path { fill: none; stroke: #1f6b45; stroke-width: 1; }
+.bench-graticule path.bench-axis { stroke: #3fae74; stroke-width: 1.6; }
+.bench-screen .bench-nothing { position: absolute; left: 0; right: 0; top: 8px; color: #7de0a8; }
+.bench-readouts { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 6px; }
+.bench-readout { display: grid; grid-template-columns: 90px 1fr 70px; align-items: center; gap: 6px; padding: 2px 6px; background: #06140c; border: 2px solid #05070a; border-radius: 4px; color: #7de0a8; }
+.bench-readout output { font: 700 22px/1.1 ui-monospace, monospace; text-align: right; white-space: nowrap; }
+.bench-readout b { font: 800 12px/1 ui-monospace, monospace; white-space: nowrap; }
+.bench-keys { display: flex; flex-direction: column; gap: 3px; padding: 0 6px; }
+.bench-keys .bench-key { min-height: 18px; height: auto; padding: 1px 4px; font-size: 0.6rem; }
+.bench-knobs { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 2px; }
+.bench-knob { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.bench-knob .wr-pan, .bench-knob .wr-pan .wr-elma { position: relative; width: 30px; height: 30px; }
+.bench-jacks { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 8px; }
+.bench-jack { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.bench-jack i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #05070a 0 32%, #c9cfd6 34% 62%, #6b7280 64%); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }

@@ -125,6 +125,7 @@ import OSC_CARD from '../../OSC.WBSps.ca/module.json';
 import AES70_CARD from '../../AES70.WBSps.ca/module.json';
 import MOS_CARD from '../../MOS.WBSps.ca/module.json';
 import { VIDEO_BUCKETS, PROTOCOL_BUCKETS, videoMode, videoStageId, initialiseVideoBuckets, type VideoMode } from './video-buckets';
+import { BENCH_BUCKETS, BENCH_GROUP, benchMode, benchStageId, initialiseBenchBuckets, benchShown, type BenchMode } from './bench-buckets';
 
 /** A popped-out window (?popout, a URL (Uniform Resource Locator) query): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 /**
@@ -263,11 +264,13 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
+export type LowerUnitMode = 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
   ...(Object.fromEntries(VIDEO_BUCKETS.map((bucket) => [videoMode(bucket.id), { ids: [videoStageId(bucket.id)], display: 'block' }])) as Record<VideoMode, { ids: string[]; display: string }>),
+  // the LAB TEST BENCH buckets (bench-buckets.ts): one stage each
+  ...(Object.fromEntries(BENCH_BUCKETS.map((bucket) => [benchMode(bucket.id), { ids: [benchStageId(bucket.id)], display: 'block' }])) as Record<BenchMode, { ids: string[]; display: string }>),
   loudness: { ids: ['dbfsStage'], display: 'flex' },
   monitoring: { ids: ['monitorStage'], display: 'block' },
   ifb: { ids: ['ifbStage'], display: 'block' },
@@ -629,6 +632,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['MXL', ['mxlexplorer', 'pipeline', 'cbc']],
   // the DAs and the transmitters (MONITORING its own drop-up now)
   ['OUTPUTS', ['distribution', 'mxl']],
+  // the electronics bench's test gear, in the APK.audio look only (bench-buckets.ts)
+  [BENCH_GROUP, BENCH_BUCKETS.map((bucket) => benchMode(bucket.id))],
   ['PANELS', []],
   // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
@@ -1162,6 +1167,7 @@ export const nextRack = (direction: 1 | -1 = 1): void => stepRack(direction);
 export function initialiseLowerUnitSwitcher(): void {
   // the video buckets' keys and stages first: the menus are built from the keys below
   initialiseVideoBuckets();
+  initialiseBenchBuckets();
   warmOnIntent(); // a view's code fetched when the pointer is on its key (#100)
   const menu = document.getElementById('footerViewMenu');
   const trigger = document.getElementById('btnOpenSettings');
@@ -2586,7 +2592,8 @@ export function initialiseLowerUnitSwitcher(): void {
     // MODE and the AC lamp jump from bucket to bucket, to the first page of each (user, 2026-12-23: "should jump only
     // the first page of the groups of buckets"); the placement maps count as one: the one showing, else the one last shown
     const one = PLACE_VIEWS.includes(currentMode) ? currentMode : placeNow();
-    const shown = (view: LowerUnitMode) => !!document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out])`) && (!PLACE_VIEWS.includes(view) || view === one);
+    const shown = (view: LowerUnitMode) => !!document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out])`) && (!PLACE_VIEWS.includes(view) || view === one)
+      && (!view.startsWith('bench') || benchShown());
     const buckets = GROUPS.map(([, views]) => ({ views, first: views.find(shown) })).filter((bucket) => bucket.first);
     if (!buckets.length) return;
     const place = buckets.findIndex((bucket) => bucket.views.includes(currentMode));

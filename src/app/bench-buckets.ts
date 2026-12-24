@@ -1,0 +1,74 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The LAB TEST BENCH buckets: one for each usual instrument of an electronics work bench, shown only in the APK.audio
+ * look (user, 2026-12-24: "in the APK.audio mode I would like a blank group called LAB TEST BENCH in this group I would
+ * like buckets for all the average electronics work bench test gear").
+ *
+ * The list here makes the footer keys and the stages; the faces (Lab-Bench/web) load the first time one shows.
+ */
+import { mountLater } from './lazy-mount';
+
+/** The name of the footer group. css: Lab-Bench/web/lab-bench-group.css hides it outside APK.audio. */
+export const BENCH_GROUP = 'LAB TEST BENCH';
+
+/** One bench bucket: its mode id, its key's name, what the instrument does. */
+export const BENCH_BUCKETS = [
+  { id: 'scope', name: 'OSCILLOSCOPE', does: 'voltage against time: four channels, time base, trigger, measure' },
+  { id: 'spectrum', name: 'SPECTRUM ANALYZER', does: 'level against frequency: span, bandwidth, markers, tracking generator' },
+  { id: 'multimeter', name: 'MULTIMETER', does: 'bench DMM: volts, amps, ohms, continuity, diode, capacitance and more' },
+  { id: 'function', name: 'FUNCTION GENERATOR', does: 'waveforms: sine, square, ramp, pulse, noise, arbitrary; sweep, burst, modulation' },
+  { id: 'signal', name: 'RF SIGNAL GENERATOR', does: 'a carrier with modulation and sweep' },
+  { id: 'supply', name: 'DC POWER SUPPLY', does: 'three outputs, constant voltage or current, protection, tracking' },
+  { id: 'load', name: 'ELECTRONIC LOAD', does: 'a load at constant current, voltage, resistance or power' },
+  { id: 'impedance', name: 'LCR METER', does: 'inductance, capacitance and resistance at a test frequency' },
+  { id: 'logic', name: 'LOGIC ANALYZER', does: 'digital lines against time, with protocol decode' },
+  { id: 'counter', name: 'FREQUENCY COUNTER', does: 'frequency, period, ratio, time interval' },
+  { id: 'audio', name: 'AUDIO ANALYZER', does: 'distortion, noise and response of audio gear' },
+  { id: 'network', name: 'NETWORK ANALYZER', does: 'vector network analyzer: reflection and transmission of two ports' },
+] as const;
+export type BenchBucketId = (typeof BENCH_BUCKETS)[number]['id'];
+/** The lower unit's mode of a bench bucket. */
+export type BenchMode = `bench${BenchBucketId}`;
+export const benchMode = (id: BenchBucketId): BenchMode => `bench${id}`;
+export const benchStageId = (id: BenchBucketId): string => `bench${id}Stage`;
+
+/** Tells if the look shows the bench: APK.audio only. */
+export const benchShown = (): boolean => document.body.classList.contains('theme-apk');
+
+/** Marks the page while the bench shows (lab-bench-group.css reads it), now and at each change of look. */
+function followLook(): void {
+  const mark = (): void => { document.documentElement.dataset.bench = benchShown() ? 'shown' : 'hidden'; };
+  new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  mark();
+}
+
+/** Puts each bench bucket's stage and footer key in the page, and mounts the face the first time it shows. */
+export function initialiseBenchBuckets(): void {
+  followLook();
+  const stageAfter = document.getElementById('cbcStage');
+  const keyAfter = document.getElementById('btnViewCbc');
+  const load = () => import('../../Lab-Bench/web');
+  for (const bucket of BENCH_BUCKETS) {
+    if (keyAfter && !document.getElementById(`btnView${benchMode(bucket.id)}`)) {
+      const key = document.createElement('button');
+      key.type = 'button';
+      key.className = 'footer-view-btn bench-view-btn';
+      key.id = `btnView${benchMode(bucket.id)}`;
+      key.dataset.view = benchMode(bucket.id);
+      key.setAttribute('role', 'menuitemradio');
+      key.setAttribute('aria-checked', 'false');
+      key.title = `${bucket.name}: ${bucket.does} (LAB TEST BENCH)`;
+      key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
+      key.querySelector('.footer-view-name')!.textContent = bucket.name.toLowerCase();
+      keyAfter.parentElement!.appendChild(key);
+    }
+    if (stageAfter && !document.getElementById(benchStageId(bucket.id))) {
+      const stage = document.createElement('div');
+      stage.className = 'meter-unit routing-unit video-unit bench-unit';
+      stage.id = benchStageId(bucket.id);
+      stage.style.display = 'none';
+      stageAfter.parentElement!.appendChild(stage);
+      mountLater(stage, () => load().then((faces) => faces.mount(stage, bucket.id)), load);
+    }
+  }
+}
