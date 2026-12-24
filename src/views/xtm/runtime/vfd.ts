@@ -80,8 +80,8 @@ export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: numb
 export function renderVfd(frame: VfdFrame): string {
   const pitch = VFD_PITCH;
   const eightCellWidth = (8 * 6.2 - 1.2) * pitch;
-  const windowLeft = DISPLAY_WINDOW.x + (DISPLAY_WINDOW.w - eightCellWidth) / 2;
-  const windowTop = DISPLAY_WINDOW.y + (DISPLAY_WINDOW.h - 6 * pitch) / 2;
+  const windowLeft = DISPLAY_WINDOW.left + (DISPLAY_WINDOW.width - eightCellWidth) / 2;
+  const windowTop = DISPLAY_WINDOW.top + (DISPLAY_WINDOW.height - 6 * pitch) / 2;
   return renderDotMatrix(frame.text, windowLeft, windowTop, pitch, frame.on, frame.off);
 }
 

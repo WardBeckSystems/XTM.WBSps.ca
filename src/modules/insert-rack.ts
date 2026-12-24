@@ -134,7 +134,7 @@ function receiverParts(face: InsertFace): { receiver: string; screw: string } {
   // The options of the flows are built one time and shared by the pickers of all modules. A picker holds only its
   // picked flow until it opens (#65).
   const rateTitle = { title: (flow: RackFlow) => `${flow.domain} · ${flow.channels} ch · ${flow.rate / 1000} kHz` };
-  const { attr: optionsAttribute, opts: optionsHtml } = flowOptions('ir-rx', () => false, liveModule?.source, rateTitle, own);
+  const { attribute: optionsAttribute, options: optionsHtml } = flowOptions('ir-rx', () => false, liveModule?.source, rateTitle, own);
   const lost = liveModule && !racks.flows.some((flow) => flow.id === liveModule.source) ? `<option value="${esc(liveModule.source)}" selected>${esc(liveModule.source_label || liveModule.source)}</option>` : '';
   const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: liveModule?.channels || 6 }, (_, channelIndex) => `<i title="${esc(channelName(channelIndex, liveModule?.channels || 6))}"></i>`).join('')}</div>`;
   // The receiver is above the module, not on its face (user, 2026-12-03: "this should be above the module").
@@ -143,7 +143,7 @@ function receiverParts(face: InsertFace): { receiver: string; screw: string } {
   const keyed = face.keyed || !!liveModule?.keyed;
   const key = liveModule?.key ?? '';
   const keyLost = key && !racks.flows.some((flow) => flow.id === key) ? `<option value="${esc(key)}" selected>${esc(liveModule?.key_label || key)}</option>` : '';
-  const { attr: keyAttribute, opts: keyOptionsHtml } = flowOptions('ir-key', () => false, key, { ...rateTitle, prefix: 'KEY ' }, own);
+  const { attribute: keyAttribute, options: keyOptionsHtml } = flowOptions('ir-key', () => false, key, { ...rateTitle, prefix: 'KEY ' }, own);
   // What the KEY does: it opens the gate (M467), or its detector hears it (the M466 and its parts, XTM (Ward-Beck XTM console)#133).
   const keyDoes = face.keyDoes ?? (face.id.startsWith('M467') ? 'what opens the gate' : 'what its detector hears');
   const keyPick = keyed

@@ -6,7 +6,7 @@
  * Why: the McCurdy theme needs its own faceplate below the same meters.
  * Used by: views/xtm/shell/build-shell.ts, views/xtm-view.ts.
  */
-import { VIEW_WIDTH, VIEW_HEIGHT, MW, MH, MX, MYc } from '../../layout/wbs-layout';
+import { VIEW_WIDTH, VIEW_HEIGHT, METER_WIDTH, METER_HEIGHT, METER_CENTRES_LEFT, METER_CENTRE_TOP } from '../../layout/wbs-layout';
 import { MC_BEZEL, MC_LEGENDS } from '../../layout/mccurdy-layout';
 
 /** The gradients and the shadow filter of the panel. */
@@ -35,15 +35,15 @@ const PANEL_DEFINITIONS = `<defs>
 /** Gives the black stepped bezel behind one meter window (only in the ATS-100 console mode). */
 function bezel(centreLeft: number, meterIndex: number): string {
   const { bx, by } = MC_BEZEL;
-  const left = centreLeft - MW / 2 - bx, top = MYc - MH / 2 - by;
-  const width = MW + 2 * bx, height = MH + 2 * by;
+  const left = centreLeft - METER_WIDTH / 2 - bx, top = METER_CENTRE_TOP - METER_HEIGHT / 2 - by;
+  const width = METER_WIDTH + 2 * bx, height = METER_HEIGHT + 2 * by;
   return `<g id="mc_bezel_${meterIndex}" class="mc-com-only" filter="url(#mc_shadow)">
         <rect x="${left}" y="${top}" width="${width}" height="${height}" rx="4" fill="url(#mc_bezel)" stroke="#0d0d0e" stroke-width="2"/>
         <polygon points="${left},${top} ${left + width},${top} ${left + width - bx},${top + by} ${left + bx},${top + by}" fill="#36373a"/>
         <polygon points="${left},${top + height} ${left + width},${top + height} ${left + width - bx},${top + height - by} ${left + bx},${top + height - by}" fill="#111113"/>
         <polygon points="${left},${top} ${left + bx},${top + by} ${left + bx},${top + height - by} ${left},${top + height}" fill="#232426"/>
         <polygon points="${left + width},${top} ${left + width - bx},${top + by} ${left + width - bx},${top + height - by} ${left + width},${top + height}" fill="#191a1c"/>
-        <rect x="${left + bx}" y="${top + by}" width="${MW}" height="${MH}" fill="#0e0e10"/>
+        <rect x="${left + bx}" y="${top + by}" width="${METER_WIDTH}" height="${METER_HEIGHT}" fill="#0e0e10"/>
       </g>`;
 }
 
@@ -65,7 +65,7 @@ export function renderMcCurdyPanel(): string {
       <rect class="mc-panel-bg" x="1" y="1" width="${viewWidth - 2}" height="${viewHeight - 2}" rx="6" fill="url(#mc_panel)" stroke="#b5b1a6" stroke-width="2"/>
       <line x1="4" y1="3" x2="${viewWidth - 4}" y2="3" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"/>`;
 
-  MX.forEach((centreLeft, meterIndex) => { markup += bezel(centreLeft, meterIndex); });
+  METER_CENTRES_LEFT.forEach((centreLeft, meterIndex) => { markup += bezel(centreLeft, meterIndex); });
 
   markup += legend(MC_LEGENDS.input1X, 'INPUT 1', null) + legend(MC_LEGENDS.input2X, 'INPUT 2', MC_LEGENDS.input2LineX0);
 

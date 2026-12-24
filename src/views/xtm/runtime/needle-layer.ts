@@ -24,8 +24,8 @@
  * either).
  * Used by: views/xtm-view.ts.
  */
-import { VIEW_WIDTH, VIEW_HEIGHT, MX, MW, MH, MYc } from '../layout/wbs-layout';
-import { mxlSquareGeom } from '../meter/mxl-square';
+import { VIEW_WIDTH, VIEW_HEIGHT, METER_CENTRES_LEFT, METER_WIDTH, METER_HEIGHT, METER_CENTRE_TOP } from '../layout/wbs-layout';
+import { mxlSquareGeometry } from '../meter/mxl-square';
 
 /** The window a needle is seen through, in panel units; `round` for a round dial. */
 interface NeedleWindow { left: number; top: number; width: number; height: number; radius: number; round: boolean }
@@ -33,19 +33,19 @@ interface NeedleWindow { left: number; top: number; width: number; height: numbe
  *  (meter-shell.ts / mxl-square.ts xmcN: the MXL housings, whose windows are round, square or quad). */
 const WINDOW: Record<string, (centreLeft: number) => [number, number, number, number] | null> = {
   // Ward-Beck.ca: the window of the half-thickness Bakelite bezel (meter/chamber.ts bezelRim, .bezel-wbs).
-  'theme-wbs-ca': (centreLeft) => [centreLeft - 288, MYc - MH / 2, 576, 211],
+  'theme-wbs-ca': (centreLeft) => [centreLeft - 288, METER_CENTRE_TOP - METER_HEIGHT / 2, 576, 211],
   // British Ward Beck: the same Bakelite bezel (css/themes/wbs-uk.css is a copy of Ward-Beck.ca).
-  'theme-wbs-uk': (centreLeft) => [centreLeft - 288, MYc - MH / 2, 576, 211],
+  'theme-wbs-uk': (centreLeft) => [centreLeft - 288, METER_CENTRE_TOP - METER_HEIGHT / 2, 576, 211],
   // NORCY: the same Bakelite bezel (css/themes/norcy.css is a copy of Ward-Beck.ca).
-  'theme-norcy': (centreLeft) => [centreLeft - 288, MYc - MH / 2, 576, 211],
+  'theme-norcy': (centreLeft) => [centreLeft - 288, METER_CENTRE_TOP - METER_HEIGHT / 2, 576, 211],
   // Ward-Beck.com: the thin modern rim (.modern-bezel): the whole window of the meter (its clip, meter-shell.ts xmcN).
-  'theme-wbs-dark': (centreLeft) => [centreLeft - MW / 2, MYc - MH / 2, MW, MH],
+  'theme-wbs-dark': (centreLeft) => [centreLeft - METER_WIDTH / 2, METER_CENTRE_TOP - METER_HEIGHT / 2, METER_WIDTH, METER_HEIGHT],
   // LEITCHclocks.com: a copy of Ward-Beck.com, the same thin rim.
-  'theme-leitch': (centreLeft) => [centreLeft - MW / 2, MYc - MH / 2, MW, MH],
+  'theme-leitch': (centreLeft) => [centreLeft - METER_WIDTH / 2, METER_CENTRE_TOP - METER_HEIGHT / 2, METER_WIDTH, METER_HEIGHT],
   // McCurdyRadio.com: the same thin modern rim.
-  'theme-mccurdy': (centreLeft) => [centreLeft - MW / 2, MYc - MH / 2, MW, MH],
+  'theme-mccurdy': (centreLeft) => [centreLeft - METER_WIDTH / 2, METER_CENTRE_TOP - METER_HEIGHT / 2, METER_WIDTH, METER_HEIGHT],
   // McCurdyRadio.ca: the window of the full-thickness Bakelite bezel (chamber.ts bezelRim, .bezel-mc).
-  'theme-mccurdy-dark': (centreLeft) => [centreLeft - 274, MYc - MH / 2, 548, 212],
+  'theme-mccurdy-dark': (centreLeft) => [centreLeft - 274, METER_CENTRE_TOP - METER_HEIGHT / 2, 548, 212],
   // MXL: each housing's own face window (round, DIN square, quad, bend), moved by the theme's shift (frames.ts MXL_SHIFT).
   'theme-mxl': () => null,
 };
@@ -148,7 +148,7 @@ export class NeedleLayer {
     top.setAttribute('aria-hidden', 'true');
 
     for (let meterIndex = 0; meterIndex < 4; meterIndex++) {
-      const group = groups[meterIndex]!, meterShift = shift[meterIndex]!, centreLeft = MX[meterIndex] ?? 0;
+      const group = groups[meterIndex]!, meterShift = shift[meterIndex]!, centreLeft = METER_CENTRES_LEFT[meterIndex] ?? 0;
       const windowBox = WINDOW[theme]!(centreLeft);
       let meterWindow: NeedleWindow | null = windowBox ? { left: windowBox[0] + meterShift, top: windowBox[1], width: windowBox[2], height: windowBox[3], radius: 0, round: false } : null;
       if (!meterWindow) {
@@ -158,9 +158,9 @@ export class NeedleLayer {
         else if (clip?.localName === 'rect') meterWindow = { left: attributeNumber('x') + meterShift, top: attributeNumber('y'), width: attributeNumber('width'), height: attributeNumber('height'), radius: attributeNumber('rx'), round: false };
         else { this.teardown(); return false; }
       }
-      // The movement: the round shell turns about (`centreLeft`, `PY`) as drawn; the MXL square one is moved onto its pivot,
+      // The movement: the round shell turns about (`centreLeft`, `PIVOT_TOP`) as drawn; the MXL square one is moved onto its pivot,
       // scaled and turned (mxl-square.ts movement).
-      const squareGeometry = group.classList.contains('meter-style-mxl_square') ? mxlSquareGeom(centreLeft, MYc) : null;
+      const squareGeometry = group.classList.contains('meter-style-mxl_square') ? mxlSquareGeometry(centreLeft, METER_CENTRE_TOP) : null;
       const move = (pivotLeft: number, pivotTop: number) => squareGeometry ? { left: squareGeometry.pivot[0] + meterShift, top: squareGeometry.pivot[1], scale: squareGeometry.k, turn: squareGeometry.turn } : { left: pivotLeft + meterShift, top: pivotTop, scale: 1, turn: 0 };
       const main = group.querySelector<SVGGElement>(`#xtm_needle_${meterIndex}`);
       const green = group.querySelector<SVGGElement>(`#xtm_phase_needle_${meterIndex}`);

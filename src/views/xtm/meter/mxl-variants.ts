@@ -113,14 +113,14 @@ export function nextMxlSweep(): number {
 }
 
 /** The COS φ range: full (−1 … 1 … −1, the stereo correlation) or the power factor of the sheet (.5 LEAD … 1 … .5 LAG). */
-export type MxlCosScale = 'full' | 'pf';
+export type MxlCosineScale = 'full' | 'pf';
 /** The localStorage key of the COS φ range. */
 const COSINE_KEY = 'xtm.mxl.cos.v1';
 /** Gives the COS φ range that the browser keeps. Why: the COS φ meter draws its scale with it. */
-export function mxlCosScale(): MxlCosScale { return ls(COSINE_KEY) === 'pf' ? 'pf' : 'full'; }
+export function mxlCosineScale(): MxlCosineScale { return ls(COSINE_KEY) === 'pf' ? 'pf' : 'full'; }
 /** Selects and gives the other COS φ range. Why: a click on the caption of the COS φ meter. */
-export function nextMxlCosineScale(): MxlCosScale {
-  const nextScale: MxlCosScale = mxlCosScale() === 'pf' ? 'full' : 'pf';
+export function nextMxlCosineScale(): MxlCosineScale {
+  const nextScale: MxlCosineScale = mxlCosineScale() === 'pf' ? 'full' : 'pf';
   lsSet(COSINE_KEY, nextScale);
   return nextScale;
 }

@@ -17,12 +17,12 @@ import { DbfsView } from '../Loudness.WBSps.ca/web/dbfs-view';
 import { DataStreamView } from './views/data-stream-view';
 import { WebRouter, type MeterArt } from '../WebRouter/src';
 import { MC_BEZEL } from './views/xtm/layout/mccurdy-layout';
-import { MX, MYc, PY, R } from './views/xtm/layout/wbs-layout';
-import { mxlSquareGeom } from './views/xtm/meter/mxl-square';
+import { METER_CENTRES_LEFT, METER_CENTRE_TOP, PIVOT_TOP, SCALE_RADIUS } from './views/xtm/layout/wbs-layout';
+import { mxlSquareGeometry } from './views/xtm/meter/mxl-square';
 import { bindMonitorKnob, HP_KNOB } from './views/xtm/controls/monitor-knob';
 import { runDeskClock } from './views/xtm/controls/desk-clock';
 import { onShown, shownEvery } from './modules/visible-loop';
-import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
+import { restAngle, vuAngle, vuFraction } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
 import { initialiseSettingsDrawer } from './app/settings-drawer';
@@ -67,7 +67,7 @@ import { initialiseGestureHints } from './app/gesture-hints';
 import { initialiseNoTapLinks } from './app/no-tap';
 import { initModulePage } from './modules/module-page';
 import { initialiseModulePop } from './app/module-pop';
-import { initDotSelects } from './views/xtm/lib/dot-select';
+import { initialiseDotSelects } from './views/xtm/lib/dot-select';
 import { initialiseNoSound } from './app/no-sound';
 import { initialiseSiteUpdate } from './app/site-update';
 import { initialiseReplaceTapPrompt, initialiseRestartPrompt } from './app/version-prompt';
@@ -133,12 +133,12 @@ export async function initialiseApplication(): Promise<void> {
   // The XTM's own VU (Volume Unit) meter (meter 0) in miniature: every router strip and transmitter card shows it
   // The square MXL meter (theme MXL) is read at the time of use: copies made once still follow a theme change
   const isSquare = () => !!document.getElementById('xtm_meter_group_0')?.classList.contains('meter-style-mxl_square');
-  const vuLaw = (decibels: number) => (decibels <= -55 || !isFinite(decibels) ? restAngle(false) : vuAngle(vuFrac(decibels), false));
+  const vuLaw = (decibels: number) => (decibels <= -55 || !isFinite(decibels) ? restAngle(false) : vuAngle(vuFraction(decibels), false));
   const meterArt = (): MeterArt | null => (document.getElementById('xtm_meter_group_0') ? {
     href: 'xtm_meter_group_0',
     needle: 'xtm_needle_0',
     get box(): [number, number, number, number] {
-      const geometry = mxlSquareGeom(MX[0]!, MYc);
+      const geometry = mxlSquareGeometry(METER_CENTRES_LEFT[0]!, METER_CENTRE_TOP);
       if (isSquare()) return [geometry.ox, geometry.oy, geometry.side, geometry.side];
       // McCurdy's stepped bezel whole (user, 2026-12-06: "mccurdy mode looses the bottom of the meter")
       // …in both McCurdy themes (user, 2026-12-09: "this big phase meter needs the full bezel as well")
@@ -151,16 +151,16 @@ export async function initialiseApplication(): Promise<void> {
           const leftEdge = Math.min(firstMeter.x, lastMeter.x) - 4, topEdge = Math.min(firstMeter.y, lastMeter.y) - 4;
           return [leftEdge, topEdge, Math.max(firstMeter.x + firstMeter.width, lastMeter.x + lastMeter.width) + 4 - leftEdge, Math.max(firstMeter.y + firstMeter.height, lastMeter.y + lastMeter.height) + 6 - topEdge];
         }
-        return [MX[0]! - 290 - bx - 4, MYc - 145 - by - 4, 580 + 2 * bx + 8, 290 + 2 * by + 10];
+        return [METER_CENTRES_LEFT[0]! - 290 - bx - 4, METER_CENTRE_TOP - 145 - by - 4, 580 + 2 * bx + 8, 290 + 2 * by + 10];
       }
-      return [MX[0]! - 312, 42, 624, 252]; // cropped just below the glass: the housing's lower lip goes first
+      return [METER_CENTRES_LEFT[0]! - 312, 42, 624, 252]; // cropped just below the glass: the housing's lower lip goes first
     },
-    get pivot(): [number, number] { return isSquare() ? mxlSquareGeom(MX[0]!, MYc).pivot : [MX[0]!, PY]; },
-    get length() { return isSquare() ? (R + 8) * mxlSquareGeom(MX[0]!, MYc).k : R + 8; },
+    get pivot(): [number, number] { return isSquare() ? mxlSquareGeometry(METER_CENTRES_LEFT[0]!, METER_CENTRE_TOP).pivot : [METER_CENTRES_LEFT[0]!, PIVOT_TOP]; },
+    get length() { return isSquare() ? (SCALE_RADIUS + 8) * mxlSquareGeometry(METER_CENTRES_LEFT[0]!, METER_CENTRE_TOP).k : SCALE_RADIUS + 8; },
     get window(): [number, number, number, number, number] {
-      return isSquare() ? mxlSquareGeom(MX[0]!, MYc).face : [MX[0]! - 288, 65, 576, 211, 7];
+      return isSquare() ? mxlSquareGeometry(METER_CENTRES_LEFT[0]!, METER_CENTRE_TOP).face : [METER_CENTRES_LEFT[0]! - 288, 65, 576, 211, 7];
     },
-    angle: (decibels: number) => { if (!isSquare()) return vuLaw(decibels); const geometry = mxlSquareGeom(MX[0]!, MYc); return vuLaw(decibels) * geometry.gain + geometry.turn; },
+    angle: (decibels: number) => { if (!isSquare()) return vuLaw(decibels); const geometry = mxlSquareGeometry(METER_CENTRES_LEFT[0]!, METER_CENTRE_TOP); return vuLaw(decibels) * geometry.gain + geometry.turn; },
     under: 'mc_bezel_0', // the McCurdy console's black stepped bezel (hidden under other skins)
   } : null);
   if (dataView) dataView.meterArt = meterArt;
@@ -590,7 +590,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
   initModulePage(); // hold any module's model number: its back end, repository, series and consoles
   initialiseGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
-  initDotSelects();
+  initialiseDotSelects();
   initialiseNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
   initialiseCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here; Peppermint brings it (cup-hours.ts)
   initialiseReplaceTapPrompt(); // a Tap too old for this page: REPLACE THE TAP (version-prompt.ts)

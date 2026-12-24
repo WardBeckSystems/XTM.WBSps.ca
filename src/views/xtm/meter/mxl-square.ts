@@ -7,7 +7,7 @@
  *
  * - The movement and the law are those of the centred ±45° meters, turned by 45° (user, 2026-12-04:
  *   "same ballistics just rotated 45 degrees").
- * - runtime/needles.ts still writes `rotate(angle MX PY)` to the needle group. The group around it moves that pivot
+ * - runtime/needles.ts still writes `rotate(angle centreLeft PIVOT_TOP)` to the needle group. The group around it moves that pivot
  *   onto the corner and turns it by TURN.
  * - The engravings (the VU (Volume Unit) scale, each PPM (Peak Programme Meter) standard) are the shared ones. They are printed around the corner pivot
  *   with the same turn, upright, and scaled into the face by K.
@@ -18,13 +18,13 @@
  * the COS φ and Lissajous meters of the Phase repository use the same housing.
  * Used by: views/xtm/meter/meter-shell.ts, app.ts, and the faces of Phase (mxl-phase.ts, mxl-lissajous.ts).
  */
-import { R, PY } from '../layout/wbs-layout';
+import { SCALE_RADIUS, PIVOT_TOP } from '../layout/wbs-layout';
 import { makePolar } from '../lib/svg';
 import type { NeedleParts } from '../lib/needle';
 import { restAngle } from '../lib/scale-math';
-import type { PolarFn, ArcFn } from '../lib/svg';
+import type { PolarFunction, ArcFunction } from '../lib/svg';
 import { mxlVariant, mxlGain, type MxlVariant } from './mxl-variants';
-import type { FaceCtx } from '../faces/face-types';
+import type { FaceContext } from '../faces/face-types';
 import { pickNeedle, squareNeedle } from './needle-pick';
 import { zeroScrewAttributes, zeroScrewTitle, zeroSlotOpen } from './zero-adjust';
 import { renderVuScale } from '../../../../VU.WBSps.ca/web/faces/vu-scale';
@@ -104,7 +104,7 @@ export interface MxlSquareGeometry {
 }
 
 /** Gives where the MXL meter centred on (`centreLeft`, `centreTop`) puts its housing, face and pivot, in the current housing. */
-export function mxlSquareGeom(centreLeft: number, centreTop: number, variant: MxlVariant = mxlVariant(), full = SIDE * UNITS_PER_HOUSING_UNIT): MxlSquareGeometry {
+export function mxlSquareGeometry(centreLeft: number, centreTop: number, variant: MxlVariant = mxlVariant(), full = SIDE * UNITS_PER_HOUSING_UNIT): MxlSquareGeometry {
   const side = full * variant.size;
   const housingLeft = centreLeft - side / 2, housingTop = centreTop - side / 2;
   const gain = mxlGain(variant);
@@ -120,12 +120,12 @@ export function mxlSquareGeom(centreLeft: number, centreTop: number, variant: Mx
     // A round dial, with its pivot low on one side and the scale a quarter circle above it.
     const dialWidth = side * 0.79;
     const face: [number, number, number, number, number] = [centreLeft - dialWidth / 2, centreTop - dialWidth / 2, dialWidth, dialWidth, dialWidth / 2];
-    return { ox: housingLeft, oy: housingTop, side, pivot: [centreLeft + (variant.right ? -1 : 1) * BEND * side, centreTop + BEND * side], face, k: (0.4 * side) / R, turn, gain, variant: variant };
+    return { ox: housingLeft, oy: housingTop, side, pivot: [centreLeft + (variant.right ? -1 : 1) * BEND * side, centreTop + BEND * side], face, k: (0.4 * side) / SCALE_RADIUS, turn, gain, variant: variant };
   }
   // Round: a dial of 0.79 of the side in a black square bezel. DIN: a square face of 0.787 of it. The pivot is in the middle.
   const faceSide = side * (variant.housing === 'round' ? 0.79 : DIN_FACE / SIDE);
   const face: [number, number, number, number, number] = [centreLeft - faceSide / 2, centreTop - faceSide / 2, faceSide, faceSide, variant.housing === 'round' ? faceSide / 2 : 2];
-  return { ox: housingLeft, oy: housingTop, side, pivot: [centreLeft, centreTop], face, k: (CENTRE_SCALE * side) / R, turn: 0, gain, variant: variant };
+  return { ox: housingLeft, oy: housingTop, side, pivot: [centreLeft, centreTop], face, k: (CENTRE_SCALE * side) / SCALE_RADIUS, turn: 0, gain, variant: variant };
 }
 
 /**
@@ -333,17 +333,17 @@ export function mxlHousingTransform(geometry: MxlSquareGeometry): string {
 
 /**
  * Gives the polar and arc helpers of an engraving: the angles of the ±45° law, made wider by the gain and turned.
- * The arcs can go past 180°. Why: the shared scales draw with P and arc; this makes them draw a wide sweep.
+ * The arcs can go past 180°. Why: the shared scales draw with polar and arc; this makes them draw a wide sweep.
  */
-export function widePolar(pivotLeft: number, pivotTop: number, turn: number, gain: number): { P: PolarFn; arc: ArcFn } {
+export function widePolar(pivotLeft: number, pivotTop: number, turn: number, gain: number): { polar: PolarFunction; arc: ArcFunction } {
   const base = makePolar(pivotLeft, pivotTop, turn);
-  const polar: PolarFn = (angle, radius) => base(angle * gain, radius);
-  const arc: ArcFn = (startAngle, endAngle, radius, strokeWidth, colour) => {
+  const polar: PolarFunction = (angle, radius) => base(angle * gain, radius);
+  const arc: ArcFunction = (startAngle, endAngle, radius, strokeWidth, colour) => {
     const [startLeft, startTop] = polar(startAngle, radius), [endLeft, endTop] = polar(endAngle, radius);
     const span = (endAngle - startAngle) * gain;
     return `<path d="M${startLeft.toFixed(1)} ${startTop.toFixed(1)} A${radius} ${radius} 0 ${Math.abs(span) > 180 ? 1 : 0} ${span >= 0 ? 1 : 0} ${endLeft.toFixed(1)} ${endTop.toFixed(1)}" fill="none" stroke="${colour}" stroke-width="${strokeWidth}"/>`;
   };
-  return { P: polar, arc };
+  return { polar: polar, arc };
 }
 
 /**
@@ -353,19 +353,19 @@ export function widePolar(pivotLeft: number, pivotTop: number, turn: number, gai
 export function renderMxlSquareMeter(id: number, centreLeft: number, centreTop: number, kind: 'vu' | 'ppm', isPowered: boolean,
                                      isBlackPpm: boolean, ppmStandard: string, look: FaceLook | null = null): string {
   const ink = look?.ink ?? WHITE;
-  const geometry = mxlSquareGeom(centreLeft, centreTop);
+  const geometry = mxlSquareGeometry(centreLeft, centreTop);
   const variant = geometry.variant;
   const [pivotLeft, pivotTop] = geometry.pivot;
   const [faceLeft, faceTop, faceWidth, faceHeight, faceRadius] = geometry.face;
   const isPpm = kind === 'ppm' || isBlackPpm;
-  const { P: polar, arc } = widePolar(pivotLeft, pivotTop, geometry.turn, geometry.gain);
-  const context: FaceCtx = { P: polar, arc, ink, isFisam: false, isSifam: false, x0: faceLeft, y0: faceTop };
+  const { polar: polar, arc } = widePolar(pivotLeft, pivotTop, geometry.turn, geometry.gain);
+  const context: FaceContext = { polar: polar, arc, ink, isFisam: false, isSifam: false, left: faceLeft, top: faceTop };
   const quad = variant.housing === 'quad';
   const housing = mxlHousingTransform(geometry);
   const engraving = `translate(${pivotLeft.toFixed(1)} ${pivotTop.toFixed(1)}) scale(${geometry.k.toFixed(4)}) translate(${(-pivotLeft).toFixed(1)} ${(-pivotTop).toFixed(1)})`;
-  // The own frame of the needle: its runtime pivot (`centreLeft`, `PY`) goes onto the pivot of the meter, scaled with the
+  // The own frame of the needle: its runtime pivot (`centreLeft`, `PIVOT_TOP`) goes onto the pivot of the meter, scaled with the
   // engraving, and turned. The runtime multiplies its angle by data-gain (runtime/needles.ts).
-  const movement = `translate(${pivotLeft.toFixed(1)} ${pivotTop.toFixed(1)}) scale(${geometry.k.toFixed(4)}) rotate(${geometry.turn}) translate(${-centreLeft} ${-PY})`;
+  const movement = `translate(${pivotLeft.toFixed(1)} ${pivotTop.toFixed(1)}) scale(${geometry.k.toFixed(4)}) rotate(${geometry.turn}) translate(${-centreLeft} ${-PIVOT_TOP})`;
   const rest = restAngle(false) * geometry.gain;
   const [faceCentreLeft, faceCentreTop] = faceCentre(geometry);
   const clip = variant.housing === 'round' || variant.housing === 'bend' ? `<circle cx="${faceCentreLeft}" cy="${faceCentreTop}" r="${(faceWidth / 2).toFixed(1)}"/>`
@@ -384,14 +384,14 @@ export function renderMxlSquareMeter(id: number, centreLeft: number, centreTop: 
   markup += isPpm ? renderPpmFace(context, ppmStandard, isBlackPpm) : renderVuScale(context);
   markup += `</g>`;
 
-  const needle = pickNeedle(isPpm, centreLeft, PY, R, isPpm ? squareNeedle(centreLeft, PY, R + 22, '#ffd600', '#fffbe6') : squareNeedle(centreLeft, PY, R + 22, '#f4f7ff', '#9fb6e6'));
+  const needle = pickNeedle(isPpm, centreLeft, PIVOT_TOP, SCALE_RADIUS, isPpm ? squareNeedle(centreLeft, PIVOT_TOP, SCALE_RADIUS + 22, '#ffd600', '#fffbe6') : squareNeedle(centreLeft, PIVOT_TOP, SCALE_RADIUS + 22, '#f4f7ff', '#9fb6e6'));
   markup += `<g clip-path="url(#xmc${id})" pointer-events="none"><g transform="${movement}">
-      <g id="xtm_needle_${id}" transform="rotate(${rest} ${centreLeft} ${PY})">${needle.shadow}${needle.body}</g>`;
+      <g id="xtm_needle_${id}" transform="rotate(${rest} ${centreLeft} ${PIVOT_TOP})">${needle.shadow}${needle.body}</g>`;
   // The green needle on the VU meters: this channel as a percentage of the stronger channel (runtime/needles.ts).
   if (kind === 'vu' && !isBlackPpm) {
-    markup += `<g id="xtm_phase_needle_${id}" class="xtm-phase-needle" transform="rotate(${rest} ${centreLeft} ${PY})">
+    markup += `<g id="xtm_phase_needle_${id}" class="xtm-phase-needle" transform="rotate(${rest} ${centreLeft} ${PIVOT_TOP})">
         <title>This channel as a percentage of the stronger one (the stronger reads 100)</title>
-        <line x1="${centreLeft}" y1="${PY}" x2="${centreLeft}" y2="${PY - (R - 46)}" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="${centreLeft}" y1="${PIVOT_TOP}" x2="${centreLeft}" y2="${PIVOT_TOP - (SCALE_RADIUS - 46)}" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round"/>
       </g>`;
   }
   markup += `</g></g>`;

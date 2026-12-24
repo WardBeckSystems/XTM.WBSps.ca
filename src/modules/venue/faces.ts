@@ -99,7 +99,7 @@ const masterPanel: Panel = {
 
 /** Gives a red input selector: any MXL (Media eXchange Layer) flow except the mix of a place. */
 function pick(client: PlaceClient, position: number, current: string, label: string): string {
-  const { attr: attributes, opts: options } = flowOptions('venue', (flow) => OWN_MIXES.test(flow.id), current);
+  const { attribute: attributes, options: options } = flowOptions('venue', (flow) => OWN_MIXES.test(flow.id), current);
   const lost = current && !racks.flows.some((flow) => flow.id === current) ? `<option value="${escapeHtml(current)}" selected>${escapeHtml(label || current)}</option>` : '';
   return `<select class="ir-rx-pick"${attributes} data-vn-input="${position}" data-dm-cols="8" data-dm-rows="2" aria-label="${escapeHtml(`POSITION ${position} source`)}"${client.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${client.online ? `POS ${position} —` : 'no TAP'}</option>${lost}${options}</select>`;
 }
@@ -116,7 +116,7 @@ export const setHtml = (place: Place, title: string): string => `<section class=
  * Why: the list of PROPERTIES is shared (lazy-options.ts, #38). A closed picker holds only its picked thing, not ~60 options.
  */
 const what = (placeProperties: PlaceProperties, position: number): string => {
-  const { attr: attributes, opts: options } = sharedOptions('vn-what', () => PROPERTIES.map((property) => ({ value: property, html: `<option value="${property}">${property}</option>` })), 'props', placeProperties.of(position));
+  const { attribute: attributes, options: options } = sharedOptions('vn-what', () => PROPERTIES.map((property) => ({ value: property, html: `<option value="${property}">${property}</option>` })), 'props', placeProperties.of(position));
   return `<select class="ir-rx-pick" data-vn-what="${position}" data-dm-cols="8"${attributes} aria-label="${escapeHtml(`POSITION ${position}: what stands there`)}">${options}</select>`;
 };
 

@@ -44,7 +44,7 @@ The XTM's needles, bars and dials, and the rules they are built by. Read this be
 
 ## A face
 
-A face is SVG engraved about the pivot with the `FaceCtx` it is given (`faces/face-types.ts`): `P(angle, radius)` and
+A face is SVG engraved about the pivot with the `FaceContext` it is given (`faces/face-types.ts`): `polar(angle, radius)` and
 `arc(...)` place every tick and number, and `ink` colours them. Because a face only ever asks `P` and `arc`, the same
 engraving prints on the round window, a quadrant or a 270° dial: the housing hands it a polar function that is
 already turned, widened and scaled. Add a face by adding a file to `faces/vu/` or `faces/ppm/` and registering it in

@@ -20,7 +20,7 @@ import type { XtmModel } from '../models/xtm-model';
 import * as layout from './xtm/layout/wbs-layout';
 import { MCCURDY_WINDOW } from './xtm/layout/mccurdy-layout';
 import * as scale from './xtm/lib/scale-math';
-import type { PolarFn, ArcFn } from './xtm/lib/svg';
+import type { PolarFunction, ArcFunction } from './xtm/lib/svg';
 import { renderDotMatrix } from './xtm/lib/dot-matrix';
 import { renderSevenSegment } from './xtm/lib/seven-seg';
 import { renderAlternatePpmFace, alternatePpmFace } from '../../PPM.WBSps.ca/web/faces/index';
@@ -70,13 +70,13 @@ export class XtmView {
   // The geometry of the face: the canvas, the meter windows, the pivots and the centre console (see xtm/layout).
   readonly VW: number = layout.VIEW_WIDTH;
   readonly VH: number = layout.VIEW_HEIGHT;
-  readonly MW: number = layout.MW;
-  readonly MH: number = layout.MH;
-  readonly MX: readonly number[] = layout.MX;
-  readonly MYc: number = layout.MYc;
-  readonly py: number = layout.PY;
-  readonly R: number = layout.R;
-  readonly DISP: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } = layout.DISPLAY_WINDOW;
+  readonly MW: number = layout.METER_WIDTH;
+  readonly MH: number = layout.METER_HEIGHT;
+  readonly MX: readonly number[] = layout.METER_CENTRES_LEFT;
+  readonly MYc: number = layout.METER_CENTRE_TOP;
+  readonly py: number = layout.PIVOT_TOP;
+  readonly R: number = layout.SCALE_RADIUS;
+  readonly DISP: { readonly left: number; readonly top: number; readonly width: number; readonly height: number } = layout.DISPLAY_WINDOW;
   readonly BX: Record<string, number> = layout.BUTTON_LEFT;
   readonly BW: number = layout.BUTTON_WIDTH;
   readonly BH: number = layout.BUTTON_HEIGHT;
@@ -148,7 +148,7 @@ export class XtmView {
   /** Gives the path of the centre plate. Why: callers of the class use these helpers; the work is in xtm/. */
   getCenterPlatePath(): string { return getCenterPlatePath(); }
   /** Gives the VU scale fraction of a decibels value. */
-  vuFrac(decibels: number): number { return scale.vuFrac(decibels); }
+  vuFrac(decibels: number): number { return scale.vuFraction(decibels); }
   /** Gives the VU needle angle of a scale fraction. */
   vuAngle(fraction: number, isFisam = false): number { return scale.vuAngle(fraction, isFisam); }
   /** Gives the PPM scale fraction of a decibels value. */
@@ -162,7 +162,7 @@ export class XtmView {
   }
 
   /** Gives the SVG of the PPM face of the current standard. */
-  renderAltPpmFace(polar: PolarFn, arc: ArcFn, ink: string, isFisam: boolean): string {
+  renderAltPpmFace(polar: PolarFunction, arc: ArcFunction, ink: string, isFisam: boolean): string {
     return renderAlternatePpmFace(alternatePpmFace(this.ppmStandard), polar, arc, ink, isFisam);
   }
 

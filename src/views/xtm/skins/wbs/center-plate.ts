@@ -22,7 +22,7 @@ export function getCenterPlatePath(): string {
     'Z'
   ].join(' ');
 
-  const vfd = `M ${DISPLAY_WINDOW.x} ${DISPLAY_WINDOW.y + 6} a 6 6 0 0 1 6 -6 h ${DISPLAY_WINDOW.w - 12} a 6 6 0 0 1 6 6 v ${DISPLAY_WINDOW.h - 12} a 6 6 0 0 1 -6 6 h -${DISPLAY_WINDOW.w - 12} a 6 6 0 0 1 -6 -6 Z`;
+  const vfd = `M ${DISPLAY_WINDOW.left} ${DISPLAY_WINDOW.top + 6} a 6 6 0 0 1 6 -6 h ${DISPLAY_WINDOW.width - 12} a 6 6 0 0 1 6 6 v ${DISPLAY_WINDOW.height - 12} a 6 6 0 0 1 -6 6 h -${DISPLAY_WINDOW.width - 12} a 6 6 0 0 1 -6 -6 Z`;
 
   const buttons = Object.keys(BUTTON_LEFT).map(buttonName => {
     const left = (BUTTON_LEFT[buttonName] ?? 1385) - 2;

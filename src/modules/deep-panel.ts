@@ -21,7 +21,7 @@ import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
 import { boardChanged, type Extra } from './board-parts';
 import type { Ctl, InsertFace, KnobCtl, PanelItem, Setting } from './insert-face';
-import { DM_GREEN, DM_GREEN_OFF, DM_RED, DM_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
+import { DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 
 /** Escapes text for HTML (HyperText Markup Language). Why: names and values go into the markup. */
@@ -88,7 +88,7 @@ const WIDE_COLUMNS = 20;
  */
 export const screen = (text: string, field: string, editable: boolean) => {
   const upperText = text.toUpperCase();
-  const [on, off] = editable ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
+  const [on, off] = editable ? [DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF] : [DOT_MATRIX_RED, DOT_MATRIX_RED_OFF];
   const className = `ir-deep-scr${editable ? ' ir-deep-edit' : ''}`;
   // A longer text has the whole width of its row, on as many lines as it needs: it is never cut.
   if (upperText.length > SCREEN_COLUMNS) {

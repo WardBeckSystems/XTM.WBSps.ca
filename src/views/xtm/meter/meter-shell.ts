@@ -7,11 +7,11 @@
  * faces come from the VU and PPM repositories. The masking tape is in meter-chin.ts.
  * Used by: views/xtm/shell/build-shell.ts, views/xtm-view.ts.
  */
-import { MW, MH, PY, R } from '../layout/wbs-layout';
+import { METER_WIDTH, METER_HEIGHT, PIVOT_TOP, SCALE_RADIUS } from '../layout/wbs-layout';
 import { makePolar, makeArc } from '../lib/svg';
 import { renderNeedleGroup } from '../lib/needle';
 import { restAngle } from '../lib/scale-math';
-import type { FaceCtx } from '../faces/face-types';
+import type { FaceContext } from '../faces/face-types';
 import { vuFaceStyle, renderVuScale } from '../../../../VU.WBSps.ca/web/faces/index';
 import { renderPpmFace } from '../../../../PPM.WBSps.ca/web/faces/index';
 import { dialPalette } from '../skins/dial-palette';
@@ -69,8 +69,8 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
     const look = blue ? null : { ...pal, bloom: isPowered && lampHasBloom(dialLamp) && pal.ink !== '#f8fafc' };
     return renderMxlSquareMeter(id, centreLeft, centreTop, kind, isPowered, isBlackPpm, ppmStandard, look);
   }
-  const left = centreLeft - MW / 2, top = centreTop - MH / 2;
-  const pivotLeft = centreLeft, pivotTop = PY;
+  const left = centreLeft - METER_WIDTH / 2, top = centreTop - METER_HEIGHT / 2;
+  const pivotLeft = centreLeft, pivotTop = PIVOT_TOP;
   const style = vuFaceStyle(meterStyle);
   const isFisam = (meterStyle === 'fisam' || meterStyle === 'sifam');
   const isPpm = (kind === 'ppm' || isBlackPpm);
@@ -80,7 +80,7 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
   const isWbsCa = typeof document !== 'undefined' && (document.body?.classList.contains('theme-wbs-ca') || document.body?.classList.contains('theme-wbs-uk'));
   const activeLamp = (isWbsCa && dialLamp === 'amber') ? 'amber_bottom' : dialLamp;
   const { fill: fillGrad, ink } = dialPalette(isPpm, isPowered, activeLamp, dialBackground);
-  const context: FaceCtx = { P: polar, arc, ink, isFisam, isSifam: isFisam, x0: left, y0: top };
+  const context: FaceContext = { polar: polar, arc, ink, isFisam, isSifam: isFisam, left: left, top: top };
   // The vertical VUs of the panel kit use this face (user, 2026-12-07: "the vertical meter … should match the creme"):
   // its fill, and if a lamp glows, for the card of insert-rack.ts (css/components/insert-rack.css).
   if (!isPpm && typeof document !== 'undefined') {
@@ -90,23 +90,23 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
   }
 
   let markup = `<g id="xtm_meter_group_${id}" class="xtm-meter-group xtm-meter-${id} meter-style-${meterStyle}">
-    <clipPath id="xmc${id}"><rect x="${left}" y="${top}" width="${MW}" height="${MH}" rx="5"/></clipPath>
+    <clipPath id="xmc${id}"><rect x="${left}" y="${top}" width="${METER_WIDTH}" height="${METER_HEIGHT}" rx="5"/></clipPath>
     <!-- Strict glass-only aperture clip ensuring fractures never spill onto metal chassis or bezel -->
-    <clipPath id="xshatter_clip_${id}"><rect x="${left + 6}" y="${top + 6}" width="${MW - 12}" height="${MH - 12}" rx="18"/></clipPath>
+    <clipPath id="xshatter_clip_${id}"><rect x="${left + 6}" y="${top + 6}" width="${METER_WIDTH - 12}" height="${METER_HEIGHT - 12}" rx="18"/></clipPath>
     <g clip-path="url(#xmc${id})">
       <!-- Base Dial Plate Background with Rich Radiance Gradient -->
-      <rect class="xt-face xt-lamp-${activeLamp}" x="${left}" y="${top}" width="${MW}" height="${MH}" rx="5" fill="${fillGrad}"/>`;
+      <rect class="xt-face xt-lamp-${activeLamp}" x="${left}" y="${top}" width="${METER_WIDTH}" height="${METER_HEIGHT}" rx="5" fill="${fillGrad}"/>`;
 
   // The warm filament glow behind the dial scales (two bottom lamps for Ward-Beck.ca, else a bloom at the top).
   if (isPowered && lampHasBloom(activeLamp)) {
     const isBottom = lampBloomPosition(activeLamp) === 'bottom' || isWbsCa;
     if (isBottom) {
       // Two bottom lamps: full-width rects with the left and right radial lamp gradients (smooth, no seam).
-      markup += `<rect class="xt-bloom xt-lamp-left" x="${left}" y="${top}" width="${MW}" height="${MH}" fill="url(#xamber_lamp_left)" pointer-events="none"/>`;
-      markup += `<rect class="xt-bloom xt-lamp-right" x="${left}" y="${top}" width="${MW}" height="${MH}" fill="url(#xamber_lamp_right)" pointer-events="none"/>`;
+      markup += `<rect class="xt-bloom xt-lamp-left" x="${left}" y="${top}" width="${METER_WIDTH}" height="${METER_HEIGHT}" fill="url(#xamber_lamp_left)" pointer-events="none"/>`;
+      markup += `<rect class="xt-bloom xt-lamp-right" x="${left}" y="${top}" width="${METER_WIDTH}" height="${METER_HEIGHT}" fill="url(#xamber_lamp_right)" pointer-events="none"/>`;
     } else {
       const bloomCentreTop = top + 115;
-      const bloomRadiusHorizontal = (MW * 0.42).toFixed(1);
+      const bloomRadiusHorizontal = (METER_WIDTH * 0.42).toFixed(1);
       const bloomRadiusVertical = 82;
       const bloomGrad = 'xincand_bloom';
       markup += `<ellipse class="xt-bloom xt-lamp-${activeLamp}" cx="${centreLeft}" cy="${bloomCentreTop}" rx="${bloomRadiusHorizontal}" ry="${bloomRadiusVertical}" fill="url(#${bloomGrad})"/>`;
@@ -135,14 +135,14 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
         </g>`;
 
   // The turning needle group (the runtime sets its transform).
-  const needle = pickNeedle(isPpm, pivotLeft, pivotTop, R, isPpm ? style.ppmNeedle(pivotLeft, pivotTop, R) : style.vuNeedle(pivotLeft, pivotTop, R));
+  const needle = pickNeedle(isPpm, pivotLeft, pivotTop, SCALE_RADIUS, isPpm ? style.ppmNeedle(pivotLeft, pivotTop, SCALE_RADIUS) : style.vuNeedle(pivotLeft, pivotTop, SCALE_RADIUS));
   markup += renderNeedleGroup(id, restAngle(isFisam), pivotLeft, pivotTop, needle);
   // The green needle on the VU meters (each VU face has the 0-100 % modulation scale): short, its tip at those
   // numbers. It shows this channel as a percentage of the stronger channel (runtime/needles.ts).
   if (kind === 'vu' && !isBlackPpm) {
     markup += `<g id="xtm_phase_needle_${id}" class="xtm-phase-needle" transform="rotate(${restAngle(isFisam)} ${pivotLeft} ${pivotTop})" pointer-events="none">
         <title>This channel as a percentage of the stronger one (the stronger reads 100)</title>
-        <line x1="${pivotLeft}" y1="${pivotTop}" x2="${pivotLeft}" y2="${pivotTop - (R - 46)}" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="${pivotLeft}" y1="${pivotTop}" x2="${pivotLeft}" y2="${pivotTop - (SCALE_RADIUS - 46)}" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
       </g>`;
   }
 

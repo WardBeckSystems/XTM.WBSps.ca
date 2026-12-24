@@ -7,7 +7,7 @@
  *
  * Why: the red screens replace the native pickers on all modules. This file also gives openDotMenu, the red list
  * that faces open from their own screens.
- * Used by: app.ts (`initDotSelects`), dot-step.ts, stream-manager.ts (type), many views in `src` and many module faces.
+ * Used by: app.ts (`initialiseDotSelects`), dot-step.ts, stream-manager.ts (type), many views in `src` and many module faces.
  *
  * Lazy (#81): only the screens on screen are drawn again. A trace showed the old 300 milliseconds poll over every picker of
  * the page (hundreds, almost all in hidden views) at 6-8 milliseconds each time.
@@ -295,7 +295,7 @@ function forget(node: Element): void {
  * Starts the red pickers: it upgrades each <select> in SCOPE now and when it comes. The screens on screen sync each 300 milliseconds.
  * Why: app.ts calls it one time at the start. The listeners close the list on Escape, a click elsewhere, a scroll or a resize.
  */
-export function initDotSelects(): void {
+export function initialiseDotSelects(): void {
   initialiseLazyOptions();
   const scan = (root: ParentNode) => root.querySelectorAll<HTMLSelectElement>(SCOPE).forEach(upgrade);
   scan(document);

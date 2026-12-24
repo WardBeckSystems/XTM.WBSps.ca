@@ -18,7 +18,7 @@
  * Shown only in Like.audio (html.xtm-apk-pod-on, css/components/apk-layout.css .like-dials, .like-inputs).
  * Used by: src/app.ts (initialiseLikeDials), src/views/xtm-view.ts (renderLikeBars).
  */
-import { MX, MW, MH, MYc } from '../views/xtm/layout/wbs-layout';
+import { METER_CENTRES_LEFT, METER_WIDTH, METER_HEIGHT, METER_CENTRE_TOP } from '../views/xtm/layout/wbs-layout';
 import { Pod22Micro, pairFrame, type ChannelLevels } from '../../POD22.WBSps.ca/web/pod22-micro';
 import type { XtmModel } from '../models/xtm-model';
 import { inputAssignment, inputCaption } from './input-assign';
@@ -56,9 +56,9 @@ interface ConsoleGlobals {
 
 /** Gives one mini dial: a window on meter `id` of the bridge, its face and bezel only. */
 function dial(id: number, name: string): SVGSVGElement {
-  const pad = 6, left = MX[id]! - MW / 2 - pad, top = MYc - MH / 2 - pad;
+  const pad = 6, left = METER_CENTRES_LEFT[id]! - METER_WIDTH / 2 - pad, top = METER_CENTRE_TOP - METER_HEIGHT / 2 - pad;
   const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', `${left} ${top} ${MW + 2 * pad} ${MH + 2 * pad}`);
+  svg.setAttribute('viewBox', `${left} ${top} ${METER_WIDTH + 2 * pad} ${METER_HEIGHT + 2 * pad}`);
   svg.setAttribute('class', 'like-dial');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', name);

@@ -29,7 +29,7 @@
  * The look is in css/components/dot-name.css (.dm-kbd).
  */
 import { renderDotMatrix } from './dot-matrix';
-import { DM_RED, DM_RED_OFF } from './dot-name';
+import { DOT_MATRIX_RED, DOT_MATRIX_RED_OFF } from './dot-name';
 import { FONT_5X7 } from './font-5x7';
 
 /** The letter rows of the QWERTY. */
@@ -160,7 +160,7 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
     const at = Math.min(cursor, keyboard.max - 1);
     const shown = [...typedValue.padEnd(keyboard.max)].map((character, index) => (index === at ? ' ' : character)).join('');
     const blink = ' '.repeat(at) + (typedValue[at] && typedValue[at] !== ' ' ? typedValue[at] : '_');
-    screen.innerHTML = `<svg viewBox="-0.8 -0.8 ${(keyboard.max * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMidYMid meet">${renderDotMatrix(shown, 0, 0, 1, DM_RED, DM_RED_OFF)}<g class="dm-kbd-cur">${renderDotMatrix(blink, 0, 0, 1, DM_RED, 'transparent')}</g></svg>`;
+    screen.innerHTML = `<svg viewBox="-0.8 -0.8 ${(keyboard.max * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMidYMid meet">${renderDotMatrix(shown, 0, 0, 1, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF)}<g class="dm-kbd-cur">${renderDotMatrix(blink, 0, 0, 1, DOT_MATRIX_RED, 'transparent')}</g></svg>`;
     const list = keyboardElement.querySelector<HTMLElement>('.dm-kbd-names');
     if (list) {
       const candidates = matches();

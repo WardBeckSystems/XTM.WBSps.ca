@@ -28,8 +28,8 @@ export function renderDotMatrix(text: string, left: number, top: number, pitch: 
  * 1.25 pitches apart, dots of radius 0.3 pitch (not 0.38), so a shrunk screen still shows dots with dark between them.
  * A screen drawn with them is 9.1 tall (not 7.6) for its 7 rows. Why: dot-name.ts and the COMS faces draw with them.
  */
-export const DM_TALL = 1.25;
-export const DM_R = 0.3;
+export const DOT_MATRIX_TALL = 1.25;
+export const DOT_MATRIX_RADIUS = 0.3;
 
 /**
  * The cache of drawn lines of dots. The key is the text as it shows (after the language), so a language change

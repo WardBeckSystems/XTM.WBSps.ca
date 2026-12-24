@@ -13,7 +13,7 @@
  * Used by: most module faces (through src/views/xtm/lib/dot-name), dot-step.ts, dot-select.ts, dot-keyboard.ts,
  * styleguide/controls.ts and many views in `src`.
  */
-import { renderDotMatrix, DM_TALL, DM_R } from './dot-matrix';
+import { renderDotMatrix, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './dot-matrix';
 import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
 import { DOMAIN_SHAPES } from '../../../core/domains';
 
@@ -43,14 +43,14 @@ function putDots(host: HTMLElement, key: string, html: () => string): void {
 }
 
 /** Red, lit dots: the default colour of a name. */
-export const DM_RED = '#ff3b2f';
+export const DOT_MATRIX_RED = '#ff3b2f';
 /** Red, unlit dots: neutral, not red (user, 2026-12-12: `remove the red bg from the red dots`), so a small screen is
  *  black with red dots, not a red haze. */
-export const DM_RED_OFF = 'rgba(255, 255, 255, 0.055)';
+export const DOT_MATRIX_RED_OFF = 'rgba(255, 255, 255, 0.055)';
 /** Green: a screen with a live setting (user, 2026-12-04: "it should go from red to green"; if it glows it goes). */
-export const DM_GREEN = '#39ff6e';
+export const DOT_MATRIX_GREEN = '#39ff6e';
 /** Green, unlit dots. */
-export const DM_GREEN_OFF = 'rgba(57, 255, 110, 0.08)';
+export const DOT_MATRIX_GREEN_OFF = 'rgba(57, 255, 110, 0.08)';
 /** Blue: the Bluetooth screens (user, 2026-12-04: "these should be blue dot matrix"). */
 export const DOT_MATRIX_BLUE = '#3aa8ff';
 /** Blue, unlit dots. */
@@ -59,7 +59,7 @@ export const DOT_MATRIX_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
  * Yellow: a label of the user (user, 2026-12-05: "IF IT's YELLOW dot matrix it is a user label"). Two big blinking
  * lines of yellow are a fault that needs help (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING").
  */
-export const DM_YELLOW = '#ffd21f';
+export const DOT_MATRIX_YELLOW = '#ffd21f';
 /** Yellow, unlit dots. */
 export const DOT_MATRIX_YELLOW_OFF = 'rgba(255, 210, 31, 0.09)';
 /**
@@ -86,7 +86,7 @@ export type DotColour = 'red' | 'green' | 'blue' | 'yellow' | 'black' | `domain:
 /** Where a short name is on its screen: from the left, or at the right (the second screen of a pair). */
 export type DotAlign = 'left' | 'right';
 /** The lit and unlit dot colours of each DotColour. */
-const INK: Record<'red' | 'green' | 'blue' | 'yellow' | 'black', [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DOT_MATRIX_BLUE, DOT_MATRIX_BLUE_OFF], yellow: [DM_YELLOW, DOT_MATRIX_YELLOW_OFF], black: [DOT_MATRIX_BLACK, DOT_MATRIX_BLACK_OFF] };
+const INK: Record<'red' | 'green' | 'blue' | 'yellow' | 'black', [string, string]> = { red: [DOT_MATRIX_RED, DOT_MATRIX_RED_OFF], green: [DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF], blue: [DOT_MATRIX_BLUE, DOT_MATRIX_BLUE_OFF], yellow: [DOT_MATRIX_YELLOW, DOT_MATRIX_YELLOW_OFF], black: [DOT_MATRIX_BLACK, DOT_MATRIX_BLACK_OFF] };
 
 /**
  * Gives the lit and unlit dots of `colour`: a named ink, or a domain's colour lit and the same colour faint unlit.
@@ -159,7 +159,7 @@ function tailPattern(off: string): string {
   }
   // one cell: 5 × 7 dots, the cell pitch PITCH wide and 9.1 tall, from x −0.8 (the left edge of the view box)
   definitions.insertAdjacentHTML('beforeend', `<pattern id="${id}" patternUnits="userSpaceOnUse" x="-0.8" y="-0.8" width="${PITCH}" height="9.1">`
-    + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DM_TALL, DM_R)}</g></pattern>`);
+    + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}</g></pattern>`);
   return id;
 }
 /** Gives the rectangle of unlit cells east of `columns` cells. Why: the view box ends there; a wider screen shows this rectangle. */
@@ -189,29 +189,29 @@ export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour =
   const columns = screenColumns;
   const fit = 'xMinYMid meet';
   const width = columns * PITCH - 1.2 + 1.6;
-  // taller, the dots smaller and spaced (DM_TALL, DM_R): 7 rows at 1.25 make 9.1 (user, 2026-12-12)
+  // taller, the dots smaller and spaced (DOT_MATRIX_TALL, DOT_MATRIX_RADIUS): 7 rows at 1.25 make 9.1 (user, 2026-12-12)
   const viewBox = `-0.8 -0.8 ${width.toFixed(1)} 9.1`;
   if (shownText.length <= columns) {
-    return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(columns, off)}</svg>`;
+    return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off)}</svg>`;
   }
   // The unlit dots stay (the screen). The lit dots move: name, gap, name again, so the loop has no jump.
   const run = shownText + ' '.repeat(GAP) + shownText;
   const shift = (shownText.length + GAP) * PITCH;
   const duration = (shownText.length + GAP) * 0.28;
   return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">`
-    + renderDotMatrix(' '.repeat(columns), 0, 0, 1, on, off, DM_TALL, DM_R) + east(columns, off)
+    + renderDotMatrix(' '.repeat(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS) + east(columns, off)
     // The phase comes from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"). A screen that is
     // drawn again (at the next poll of a view) continues from where it was. It does not start again.
     // The inner <svg> clips the run to the `cols` cells: a wider screen does not show the name twice east of them.
     + `<svg x="-0.8" y="-0.8" width="${width.toFixed(1)}" height="9.1" viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" overflow="hidden">`
-    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${duration.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % duration)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent', DM_TALL, DM_R)}</g></svg></svg>`;
+    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${duration.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % duration)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent', DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}</g></svg></svg>`;
 }
 
 /** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII (American Standard Code for Information Interchange) art (the ART of the M5040G, ANC.WBSps.ca). */
 export function dotRow(text: string, columns = 16, colour: DotColour = 'red'): string {
   const [on, off] = inkOf(colour);
   const width = columns * PITCH - 1.2 + 1.6;
-  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeText(text)}"><span class="dm-sr">${escapeText(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(columns, off)}</svg></span>`;
+  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeText(text)}"><span class="dm-sr">${escapeText(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off)}</svg></span>`;
 }
 
 /** Gives a dot-matrix name as an element. Why: the text stays readable for screen readers and as the tooltip. */

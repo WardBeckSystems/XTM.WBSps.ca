@@ -6,7 +6,7 @@
  * bezel of each theme.
  * Used by: views/xtm/meter/meter-shell.ts, views/xtm/shell/defs.ts.
  */
-import { MW, MH } from '../layout/wbs-layout';
+import { METER_WIDTH, METER_HEIGHT } from '../layout/wbs-layout';
 import { zeroScrewAttributes, zeroScrewTitle, zeroSlotOpen } from './zero-adjust';
 
 /** The gradients and filters of the chamber and the bezels. Why: the shell `<defs>` holds them one time. */
@@ -184,13 +184,13 @@ export const CHAMBER_GRADIENTS = `<linearGradient id="xch_top" x1="0" y1="0" x2=
 export function chamberShadows(left: number, top: number): string {
   return `
       <!-- Recessed Chamber Inner Glass Shadows (Standard Modern XTM Lighting) -->
-      <rect class="xt-glass" x="${left}" y="${top}" width="${MW}" height="28" fill="url(#xch_top)" pointer-events="none"/>
-      <rect class="xt-glass" x="${left}" y="${top + MH - 28}" width="${MW}" height="28" fill="url(#xch_bot)" pointer-events="none"/>
-      <rect class="xt-glass" x="${left}" y="${top}" width="20" height="${MH}" fill="url(#xch_left)" pointer-events="none"/>
-      <rect class="xt-glass" x="${left + MW - 20}" y="${top}" width="20" height="${MH}" fill="url(#xch_right)" pointer-events="none"/>
-      <rect class="xt-glass" x="${left + 1}" y="${top + 1}" width="${MW - 2}" height="${MH - 2}" rx="5" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="2" pointer-events="none"/>
+      <rect class="xt-glass" x="${left}" y="${top}" width="${METER_WIDTH}" height="28" fill="url(#xch_top)" pointer-events="none"/>
+      <rect class="xt-glass" x="${left}" y="${top + METER_HEIGHT - 28}" width="${METER_WIDTH}" height="28" fill="url(#xch_bot)" pointer-events="none"/>
+      <rect class="xt-glass" x="${left}" y="${top}" width="20" height="${METER_HEIGHT}" fill="url(#xch_left)" pointer-events="none"/>
+      <rect class="xt-glass" x="${left + METER_WIDTH - 20}" y="${top}" width="20" height="${METER_HEIGHT}" fill="url(#xch_right)" pointer-events="none"/>
+      <rect class="xt-glass" x="${left + 1}" y="${top + 1}" width="${METER_WIDTH - 2}" height="${METER_HEIGHT - 2}" rx="5" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="2" pointer-events="none"/>
       <!-- Diagonal Specular Glass Reflection Sheen -->
-      <path class="xt-glass" d="M ${left + 6} ${top + 6} L ${left + MW * 0.72} ${top + 6} L ${left + 6} ${top + MH * 0.82} Z" fill="url(#meterGlassSheenGrad)" pointer-events="none"/>
+      <path class="xt-glass" d="M ${left + 6} ${top + 6} L ${left + METER_WIDTH * 0.72} ${top + 6} L ${left + 6} ${top + METER_HEIGHT * 0.82} Z" fill="url(#meterGlassSheenGrad)" pointer-events="none"/>
     </g>`;
 }
 
@@ -205,7 +205,7 @@ export function chamberShadows(left: number, top: number): string {
  * meter it is drawn still.
  * Why: meter-shell.ts draws it as the top layer of each meter.
  */
-export function bezelRim(left: number, top: number, centreLeft: number = left + MW / 2, meter?: number): string {
+export function bezelRim(left: number, top: number, centreLeft: number = left + METER_WIDTH / 2, meter?: number): string {
   // The zero-adjust screw's head group and its turning part (the head with its slot), or a still head with no meter.
   const trimmerScrew = (restingSlotDegrees: number): { open: string; slot: string } => meter === undefined
     ? { open: ' class="trim-screw-interactive">', slot: `<g transform="rotate(${restingSlotDegrees})">` }
@@ -213,7 +213,7 @@ export function bezelRim(left: number, top: number, centreLeft: number = left + 
   // 1. McCurdyRadio.ca: the Bakelite bezel of a broadcast console (broadcast aspect ratio, as in uploaded_media_0 and PE1000-A).
   const bezelWidthMcCurdy = 608;
   const bezelHeightMcCurdy = 360; // Ends at y = 407.
-  const bezelLeftMcCurdy = centreLeft - 304; // 14 pixels outside the `MW` = 580 window on each side (no yellow ears show).
+  const bezelLeftMcCurdy = centreLeft - 304; // 14 pixels outside the `METER_WIDTH` = 580 window on each side (no yellow ears show).
   const bezelTopMcCurdy = 47;
   const bezelRadiusMcCurdy = 14;
 
@@ -252,9 +252,9 @@ export function bezelRim(left: number, top: number, centreLeft: number = left + 
   return `
     <!-- Modern Sleek Bezel (Ward-Beck.com / McCurdyRadio.com) -->
     <g class="modern-bezel">
-      <path d="M${left - 4} ${top + MH - 24} L${left - 4} ${top + MH - 18} A24 24 0 0 0 ${left + 18} ${top + MH + 4} L${left + MW - 18} ${top + MH + 4} A24 24 0 0 0 ${left + MW + 4} ${top + MH - 18} L${left + MW + 4} ${top + MH - 24}" stroke="rgba(0,0,0,0.85)" stroke-width="3" fill="none"/>
-      <rect x="${left - 2}" y="${top - 2}" width="${MW + 4}" height="${MH + 4}" rx="29" fill="none" stroke="#14181f" stroke-width="3"/>
-      <rect x="${left}" y="${top}" width="${MW}" height="${MH}" rx="28" fill="none" stroke="#0a0c0f" stroke-width="2.5"/>
+      <path d="M${left - 4} ${top + METER_HEIGHT - 24} L${left - 4} ${top + METER_HEIGHT - 18} A24 24 0 0 0 ${left + 18} ${top + METER_HEIGHT + 4} L${left + METER_WIDTH - 18} ${top + METER_HEIGHT + 4} A24 24 0 0 0 ${left + METER_WIDTH + 4} ${top + METER_HEIGHT - 18} L${left + METER_WIDTH + 4} ${top + METER_HEIGHT - 24}" stroke="rgba(0,0,0,0.85)" stroke-width="3" fill="none"/>
+      <rect x="${left - 2}" y="${top - 2}" width="${METER_WIDTH + 4}" height="${METER_HEIGHT + 4}" rx="29" fill="none" stroke="#14181f" stroke-width="3"/>
+      <rect x="${left}" y="${top}" width="${METER_WIDTH}" height="${METER_HEIGHT}" rx="28" fill="none" stroke="#0a0c0f" stroke-width="2.5"/>
     </g>
 
     <!-- McCurdyRadio.ca Vintage 3D Molded Bakelite Bezel Housing (Authentic Broadcast Console, uploaded_media_0) -->

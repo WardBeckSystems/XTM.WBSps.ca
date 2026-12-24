@@ -113,7 +113,7 @@ export class Tris {
   }
 
   /** Adds a filled circle, radius `radius`, as a fan. Why: a round body behind a face (the body of the sphere). */
-  disc(centreLeft: number, centreTop: number, radius: number): this {
+  filledCircle(centreLeft: number, centreTop: number, radius: number): this {
     const segmentCount = Math.max(24, Math.min(180, Math.round(radius / 2)));
     for (let segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
       const a0 = (segmentIndex / segmentCount) * 2 * Math.PI, a1 = ((segmentIndex + 1) / segmentCount) * 2 * Math.PI;

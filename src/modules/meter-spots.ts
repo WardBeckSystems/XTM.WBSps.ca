@@ -17,8 +17,8 @@
  */
 import { audio } from '../audio/audio-engine';
 import { channels51 } from '../audio/engine/surround';
-import { MH, MW, MX, MYc } from '../views/xtm/layout/wbs-layout';
-import { mxlSquareGeom } from '../views/xtm/meter/mxl-square';
+import { METER_HEIGHT, METER_WIDTH, METER_CENTRES_LEFT, METER_CENTRE_TOP } from '../views/xtm/layout/wbs-layout';
+import { mxlSquareGeometry } from '../views/xtm/meter/mxl-square';
 import { boardSource, type Extra } from './board-parts';
 import { pageHeard } from './board-meters';
 
@@ -34,10 +34,10 @@ function caseOf(meterIndex: number): DOMRect | null {
   const group = panel?.querySelector<SVGGElement>(`#xtm_meter_group_${meterIndex}`), screenMatrix = group?.getScreenCTM();
   // (APK.audio keeps them unseen behind its buckets)
   if (!group || !screenMatrix || !panel!.checkVisibility({ checkOpacity: true }) || (meterIndex % 2 && panel!.classList.contains('xtm-expanded-meters'))) return null;
-  const cx = MX[meterIndex]!;
-  let left = cx - MW / 2, top = SEAM, width = MW, height = MYc + MH / 2 - SEAM;
+  const cx = METER_CENTRES_LEFT[meterIndex]!;
+  let left = cx - METER_WIDTH / 2, top = SEAM, width = METER_WIDTH, height = METER_CENTRE_TOP + METER_HEIGHT / 2 - SEAM;
   if (group.classList.contains('meter-style-mxl_square')) {
-    const square = mxlSquareGeom(cx, MYc);
+    const square = mxlSquareGeometry(cx, METER_CENTRE_TOP);
     [left, top, width, height] = [square.ox, square.oy + square.side * 0.75, square.side, square.side * 0.25];
   } else {
     const bezel = [...group.querySelectorAll<SVGGElement>('.bezel-wbs, .bezel-mc')].find((candidate) => candidate.getClientRects().length)?.getBBox();

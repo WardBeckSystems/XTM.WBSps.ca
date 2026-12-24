@@ -6,7 +6,7 @@
  * parts (definitions, canvas, frames, meters, centre console) in their order.
  * Used by: views/xtm-view.ts.
  */
-import { VIEW_WIDTH, VIEW_HEIGHT, MX, MYc } from '../layout/wbs-layout';
+import { VIEW_WIDTH, VIEW_HEIGHT, METER_CENTRES_LEFT, METER_CENTRE_TOP } from '../layout/wbs-layout';
 import { SHELL_DEFINITIONS } from './defs';
 import { renderCenterConsole } from './center-console';
 import { renderMeterShell } from '../meter/meter-shell';
@@ -37,12 +37,12 @@ export function buildShellSvg(options: ShellOptions): string {
   // "VU VU PPM PPM"): meter 1 (PPM A) and meter 2 (VU B) trade places, by the same wrapper group as MXL's move.
   // The four stand with the same 50 between each and at the ends, the centre unit (580) between the pairs (user,
   // 2026-12-13: "the meters all 4 should be centered equal space between them"): centres 340, 970, 2230, 2860.
-  const ukShift = document.body.classList.contains('theme-wbs-uk') ? [340 - MX[0]!, 2230 - MX[1]!, 970 - MX[2]!, 2860 - MX[3]!] : null;
+  const ukShift = document.body.classList.contains('theme-wbs-uk') ? [340 - METER_CENTRES_LEFT[0]!, 2230 - METER_CENTRES_LEFT[1]!, 970 - METER_CENTRES_LEFT[2]!, 2860 - METER_CENTRES_LEFT[3]!] : null;
   /** Gives one meter shell (VU or PPM), in the shift group when the theme moves the meters (MXL, British Ward Beck). */
   const meter = (id: number, fallbackLeft: number, kind: 'vu' | 'ppm') => {
     const lamp = kind === 'ppm' ? ppmLamp : options.dialLamp;
     const background = kind === 'ppm' ? ppmDialBackground : dialBackground;
-    const meterMarkup = renderMeterShell(id, MX[id] ?? fallbackLeft, MYc, kind, on, lamp, kind === 'ppm', options.meterStyle, options.ppmStandard, background);
+    const meterMarkup = renderMeterShell(id, METER_CENTRES_LEFT[id] ?? fallbackLeft, METER_CENTRE_TOP, kind, on, lamp, kind === 'ppm', options.meterStyle, options.ppmStandard, background);
     const shift = mxl ? MXL_SHIFT[id] ?? 0 : ukShift ? ukShift[id] ?? 0 : null;
     return shift === null ? meterMarkup : `<g class="xtm-mxl-shift" transform="translate(${shift} 0)">${meterMarkup}</g>`;
   };

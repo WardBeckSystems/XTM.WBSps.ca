@@ -48,7 +48,7 @@ const poll = () => timers.forEach((callback) => callback());
 // stylesheet (src/app/view-wait.ts imports one; jsdom has no layout, and rolldown bundles no CSS (Cascading Style Sheets)). One file: no chunks to import.
 const noCss = { name: 'no-css', load: (id) => (id.endsWith('.css') ? { code: '', moduleType: 'js' } : null) };
 const out = await build({ input: 'src/views/xtm/lib/dot-select.ts', plugins: [placementListing(process.cwd()), noCss], write: false, output: { format: 'esm', codeSplitting: false }, logLevel: 'silent' });
-const { initDotSelects: initialiseDotSelects, setSelect } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
+const { initialiseDotSelects, setSelect } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;
 /** Prints a fault and counts it. */

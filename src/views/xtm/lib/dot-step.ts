@@ -15,8 +15,8 @@
  * Used by: the spitters (Generators: SOURCE, LINE FAULT), the M475As (Monitor: INPUT), the Faders microphone panel and
  * styleguide/controls.ts. The look is in css/components/dot-name.css (.dm-step).
  */
-import { renderDotMatrix, DM_TALL, DM_R } from './dot-matrix';
-import { DM_GREEN, DM_GREEN_OFF, DM_RED, DM_RED_OFF } from './dot-name';
+import { renderDotMatrix, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './dot-matrix';
+import { DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF } from './dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './dot-select';
 
 /** One state: its value, its name in the list, what it does (title), its two screen rows. Why: the ring and the list use it. */
@@ -30,14 +30,14 @@ export function ringStep(options: readonly StepOpt[], current: string, direction
 }
 
 /**
- * The screen: 8 characters, the dot pitch, the Y of the second row. The rows are drawn DM_TALL apart with DM_R dots
+ * The screen: 8 characters, the dot pitch, the Y of the second row. The rows are drawn DOT_MATRIX_TALL apart with DOT_MATRIX_RADIUS dots
  * (the small-screen cheat of dot-matrix.ts): every dot screen as tall as the yellow label screens (user, 2026-12-13:
  * "make all the dot matrix this tall", "8 wide all over"). SCR_H: the height of the viewBox (two rows and the margins).
  */
 const COLUMNS = 8, PITCH = 6.2, ROW = 11;
-export const SCREEN_HEIGHT = ROW + 6 * DM_TALL + 1.6;
+export const SCREEN_HEIGHT = ROW + 6 * DOT_MATRIX_TALL + 1.6;
 /** The height of the viewBox of a screen of one row (.dm-step-one; css/components/dot-name.css has the same ratio). */
-const ONE_ROW_HEIGHT = 6 * DM_TALL + 1.6;
+const ONE_ROW_HEIGHT = 6 * DOT_MATRIX_TALL + 1.6;
 /** Puts a label on two rows of eight, whole words where they fit (`POD-33 REF 1` → `POD-33` / `REF 1`). Why: a state without screen rows. */
 function pack(label: string): [string, string] {
   const words = label.replace(/\s+/g, ' ').trim().split(' ');
@@ -57,10 +57,10 @@ const centre = (text: string) => text.padStart(Math.floor((COLUMNS + text.length
 /** Gives the inside of the screen: two rows of eight (one when `one`), green when `lit`, else red. */
 function screenSvg(option: StepOpt | undefined, lit = false, one = false): string {
   const [firstRow, secondRow] = rows(option);
-  const [on, off] = lit ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
+  const [on, off] = lit ? [DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF] : [DOT_MATRIX_RED, DOT_MATRIX_RED_OFF];
   const width = COLUMNS * PITCH - 1.2 + 1.6;
   return `<svg viewBox="-0.8 -0.8 ${width.toFixed(1)} ${(one ? ONE_ROW_HEIGHT : SCREEN_HEIGHT).toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
-    + renderDotMatrix(centre(firstRow), 0, 0, 1, on, off, DM_TALL, DM_R) + (one ? '' : renderDotMatrix(centre(secondRow), 0, ROW, 1, on, off, DM_TALL, DM_R)) + '</svg>';
+    + renderDotMatrix(centre(firstRow), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS) + (one ? '' : renderDotMatrix(centre(secondRow), 0, ROW, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)) + '</svg>';
 }
 
 /** Gives the HTML (HyperText Markup Language) of a group: its title, the screen, BACK and NEXT. `id` names it in its panel (data-step). `one`: a screen of one row of 8 characters, for short states. Why: the panel draws the group one time; paintStep fills it. */

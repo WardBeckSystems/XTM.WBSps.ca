@@ -7,18 +7,18 @@
  * Used by: views/xtm-view.ts.
  */
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
-import { MX, PY } from '../layout/wbs-layout';
-import { vuAngle, ppmAngle, restAngle, vuFrac } from '../lib/scale-math';
+import { METER_CENTRES_LEFT, PIVOT_TOP } from '../layout/wbs-layout';
+import { vuAngle, ppmAngle, restAngle, vuFraction } from '../lib/scale-math';
 import { isLayerNeedle, turnLayer } from './needle-layer';
 import { zeroOffset } from '../meter/zero-adjust';
 
 /**
  * Turns one needle: a needle layer by CSS (Cascading Style Sheets) rotate (the compositor turns it, needle-layer.ts), an SVG (Scalable Vector Graphics) needle group by
- * its transform attribute about the pivot (`pivotLeft`, `PY`). Why: the themes not yet on layers keep the SVG needles.
+ * its transform attribute about the pivot (`pivotLeft`, `PIVOT_TOP`). Why: the themes not yet on layers keep the SVG needles.
  */
 function turn(element: SVGElement | HTMLElement, angle: number, pivotLeft: number): void {
-  if (isLayerNeedle(element)) turnLayer(element, angle, PY);
-  else element.setAttribute('transform', `rotate(${angle.toFixed(2)} ${pivotLeft} ${PY})`);
+  if (isLayerNeedle(element)) turnLayer(element, angle, PIVOT_TOP);
+  else element.setAttribute('transform', `rotate(${angle.toFixed(2)} ${pivotLeft} ${PIVOT_TOP})`);
 }
 
 /** Gives the target angles of meters 0..3 (VU A, PPM (Peak Programme Meter) A, VU B, PPM B); the rest angle when off. Why: the view calls it at each frame. */
@@ -64,11 +64,11 @@ export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisa
     const position = relative[index]!;
     // On the percentage scale of the face: 100 % = 0 VU, p % = 20·log10(p) VU.
     // The meter's zero-adjust screw moves its whole movement, the green needle too (meter/zero-adjust.ts).
-    const angle = ((position > 0.01 ? vuAngle(vuFrac(20 * Math.log10(position)), fisam) : restAngle(fisam)) + zeroOffset(id)) * (gains[id] ?? 1);
+    const angle = ((position > 0.01 ? vuAngle(vuFraction(20 * Math.log10(position)), fisam) : restAngle(fisam)) + zeroOffset(id)) * (gains[id] ?? 1);
     if (Math.abs(angle - (last[index] ?? 999)) < 0.01) return;
     last[index] = angle;
     const element = elements[index];
-    if (element) turn(element, angle, MX[id] ?? 0);
+    if (element) turn(element, angle, METER_CENTRES_LEFT[id] ?? 0);
   });
 }
 
@@ -85,7 +85,7 @@ export function applyNeedleAngles(angles: readonly number[], lastAngles: number[
     if (Math.abs(angle - lastAngle) > 0.005) {
       lastAngles[needleIndex] = angle;
       const element = needleElements[needleIndex];
-      const pivotLeft = MX[needleIndex] ?? 0;
+      const pivotLeft = METER_CENTRES_LEFT[needleIndex] ?? 0;
       if (element) turn(element, angle, pivotLeft);
     }
   }

@@ -24,12 +24,12 @@ export interface FlowPickLook {
 }
 
 /**
- * Gives `{ attr, opts }` for a picker of the flows of the TAP. It removes the flows that `skip` matches and marks `cur`
+ * Gives `{ attribute, options }` for a picker of the flows of the TAP. It removes the flows that `skip` matches and marks `current`
  * as picked (see sharedOptions).
  *
  * Why: each rack face calls it to draw its flow pickers. The list is built again only when the flows change.
  */
-export function flowOptions(key: string, skip: (flow: RackFlow) => boolean, current: string | undefined, look: FlowPickLook = {}, not = ''): { attr: string; opts: string } {
+export function flowOptions(key: string, skip: (flow: RackFlow) => boolean, current: string | undefined, look: FlowPickLook = {}, not = ''): { attribute: string; options: string } {
   const all = racks.flows;
   const title = look.title ?? ((flow: RackFlow) => `${flow.domain} · ${flow.channels} ch`);
   const signature = all.map((flow) => `${flow.id}\u0001${flow.label}\u0001${flow.channels}\u0001${flow.domain}\u0001${flow.rate}`).join('\u0002');

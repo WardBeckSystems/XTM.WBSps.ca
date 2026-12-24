@@ -264,7 +264,7 @@ const LIVE_ONLY: [string, string][] = [
   ['Sprockets EQ trim', 'trimHtml() Sprockets.WBSps.ca/web/M411.ts'],
   ['XTM VFD', 'renderVfd() src/views/xtm/runtime/vfd.ts'],
   ['Timecode split screen', 'tcSplitHtml() LTC.WBSps.ca/web/ltc.ts'],
-  ['Dot select / stream manager', 'initDotSelects() dot-select.ts, buildStreamManager() stream-manager.ts'],
+  ['Dot select / stream manager', 'initialiseDotSelects() dot-select.ts, buildStreamManager() stream-manager.ts'],
   ['MICROCOM CRT', 'mountMc3() COMS.WBSps.ca/web/mc3.ts'],
   ['PL400 cart', 'pl400Html() PL400.WBSps.ca/web/PL400.ts'],
   ['LUFS ambient glow', '.lufs-glow-* Loudness.WBSps.ca/web/lufs-glow.css'],

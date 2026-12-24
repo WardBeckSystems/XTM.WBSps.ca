@@ -32,7 +32,7 @@ export const PPM_REFERENCE_OFFSET_DECIBELS = 18.465;
  * ============================================================================ */
 
 /** The centre reference of the dial: -8 decibels is the reference 'R' (0°, vertical). */
-export const WBS_M433_REF_DB = -8.0;
+export const WBS_M433_REFERENCE_DECIBELS = -8.0;
 
 /** The lowest calibrated scale mark (-20 decibels). */
 export const WBS_M433_MINIMUM_DECIBELS = -20.0;
@@ -41,10 +41,10 @@ export const WBS_M433_MINIMUM_DECIBELS = -20.0;
 export const WBS_M433_MAXIMUM_SCALE_DECIBELS = 4.0;
 
 /** The start of the yellow overload marker (0 decibels). */
-export const WBS_M433_WARN_START_DB = 0.0;
+export const WBS_M433_WARNING_START_DECIBELS = 0.0;
 
 /** The end of the yellow overload marker (+6 decibels). */
-export const WBS_M433_WARN_END_DB = 6.0;
+export const WBS_M433_WARNING_END_DECIBELS = 6.0;
 
 /** The calibrated linear span from -20 decibels to +4 decibels. */
 export const WBS_M433_DECIBELS_SPAN = 24.0;
@@ -60,11 +60,11 @@ export const WBS_M433_MINOR_TICKS: readonly number[] = [-18, -14, -10, -6, -2, 2
  * (0 at -20 decibels, 0.5 at the -8 decibels reference, 1.0 at +4 decibels, 1.0833 at +6 decibels).
  * Why: ppmAngle takes a fraction.
  */
-export function wbsPpmDialDbToFrac(dialDecibels: number): number {
+export function wbsPpmDialDecibelsToFraction(dialDecibels: number): number {
   return (dialDecibels - WBS_M433_MINIMUM_DECIBELS) / WBS_M433_DECIBELS_SPAN;
 }
 
-/** Converts a scale fraction q into the dial reading of the Ward-Beck M433/M434. Why: the inverse of wbsPpmDialDbToFrac. */
+/** Converts a scale fraction q into the dial reading of the Ward-Beck M433/M434. Why: the inverse of wbsPpmDialDecibelsToFraction. */
 export function wbsPpmFractionToDialDecibels(scaleFraction: number): number {
   return WBS_M433_MINIMUM_DECIBELS + scaleFraction * WBS_M433_DECIBELS_SPAN;
 }
@@ -75,7 +75,7 @@ export function wbsPpmFractionToDialDecibels(scaleFraction: number): number {
  * Why: the engine gives relative levels; the dial shows its own numbers.
  */
 export function wbsPpmRelativeDecibelsToDialDecibels(relativeDecibels: number): number {
-  return relativeDecibels + WBS_M433_REF_DB;
+  return relativeDecibels + WBS_M433_REFERENCE_DECIBELS;
 }
 
 /**
@@ -83,7 +83,7 @@ export function wbsPpmRelativeDecibelsToDialDecibels(relativeDecibels: number): 
  * Example: -8 decibels on the dial = 0 decibels relative. Why: the inverse of wbsPpmRelativeDbToDialDb.
  */
 export function wbsPpmDialDecibelsToRelativeDecibels(dialDecibels: number): number {
-  return dialDecibels - WBS_M433_REF_DB;
+  return dialDecibels - WBS_M433_REFERENCE_DECIBELS;
 }
 
 /**
@@ -91,7 +91,7 @@ export function wbsPpmDialDecibelsToRelativeDecibels(dialDecibels: number): numb
  * Why: the WBS PPM face puts its marks at the angles of its dial numbers.
  */
 export function wbsPpmDialAngle(dialDecibels: number, isFisam = false): number {
-  return ppmAngle(wbsPpmDialDbToFrac(dialDecibels), isFisam);
+  return ppmAngle(wbsPpmDialDecibelsToFraction(dialDecibels), isFisam);
 }
 
 /* ============================================================================
@@ -103,7 +103,7 @@ export function wbsPpmDialAngle(dialDecibels: number, isFisam = false): number {
  * ANSI C16.5: 0 VU = 10^(-3/20) ≈ 0.707 of the full movement.
  * Why: the VU needles and the VU scales use this law.
  */
-export function vuFrac(decibels: number): number {
+export function vuFraction(decibels: number): number {
   return Math.pow(10, (decibels - 3) / 20);
 }
 

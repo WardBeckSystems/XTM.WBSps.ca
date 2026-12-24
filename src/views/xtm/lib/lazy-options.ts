@@ -34,7 +34,7 @@ const attributeEscape = (value: string) => value.replace(/[&<>"]/g, (character) 
  *
  * Why: a rack draws many pickers of the same list. Each picker gets only one option until it opens.
  */
-export function sharedOptions(key: string, items: () => SharedItem[], signatureOfItems: string, current: string | undefined, not = ''): { attr: string; opts: string } {
+export function sharedOptions(key: string, items: () => SharedItem[], signatureOfItems: string, current: string | undefined, not = ''): { attribute: string; options: string } {
   let list = lists.get(key);
   if (!list || list.signature !== signatureOfItems) {
     const its = items();
@@ -43,7 +43,7 @@ export function sharedOptions(key: string, items: () => SharedItem[], signatureO
   }
   const one = current && current !== not ? list.html.get(current) : undefined;
   // `not` is one value that this picker leaves out (the own output of an insert module).
-  return { attr: ` data-opts="${attributeEscape(key)}"${not ? ` data-opts-not="${attributeEscape(not)}"` : ''}`, opts: one ? one.replace('<option ', '<option selected ') : '' };
+  return { attribute: ` data-opts="${attributeEscape(key)}"${not ? ` data-opts-not="${attributeEscape(not)}"` : ''}`, options: one ? one.replace('<option ', '<option selected ') : '' };
 }
 
 /** Copies the whole shared list into `sel` (one time for each list content) and keeps its choice. Why: the picker opens. */

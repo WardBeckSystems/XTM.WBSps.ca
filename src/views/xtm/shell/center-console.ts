@@ -76,7 +76,7 @@ export function renderCenterConsole(on: boolean): string {
 
             <!-- Center VFD Dot-Matrix Display Cutout Window -->
             <g${mxl ? ` transform="${MXL_VFD}"` : ''}>
-            <rect class="wbs-only" x="${DISPLAY_WINDOW.x}" y="${DISPLAY_WINDOW.y}" width="${DISPLAY_WINDOW.w}" height="${DISPLAY_WINDOW.h}" rx="6" fill="#040605" stroke="#052e16" stroke-width="2.5"/>
+            <rect class="wbs-only" x="${DISPLAY_WINDOW.left}" y="${DISPLAY_WINDOW.top}" width="${DISPLAY_WINDOW.width}" height="${DISPLAY_WINDOW.height}" rx="6" fill="#040605" stroke="#052e16" stroke-width="2.5"/>
             <g class="wbs-only" id="xvfd_group" ${on ? 'filter="url(#xglow)"' : ''}></g>
             </g>
           </g>

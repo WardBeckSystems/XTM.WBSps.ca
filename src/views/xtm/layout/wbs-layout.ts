@@ -15,25 +15,25 @@ export const VIEW_WIDTH = 3200;
 export const VIEW_HEIGHT = 430;
 
 /** The width of a meter window (broadcast aspect ratio, window mask). Why: the faces and the masks use it. */
-export const MW = 580;
+export const METER_WIDTH = 580;
 /** The height of a meter window. Why: the faces and the masks use it. */
-export const MH = 290;
+export const METER_HEIGHT = 290;
 
 /** The centre X of each of the 4 meters. Why: the shell puts one meter at each position. */
-export const MX: readonly number[] = [373, 1002, 2198, 2827];
+export const METER_CENTRES_LEFT: readonly number[] = [373, 1002, 2198, 2827];
 /** The centre Y of the meter windows. */
-export const MYc = 210;
+export const METER_CENTRE_TOP = 210;
 /** The Y of the needle pivot. Why: the needles turn around this point. */
-export const PY = 410;
+export const PIVOT_TOP = 410;
 /** The radius of the scale arc. Why: the faces draw the scale and the needles on this radius. */
-export const R = 265;
+export const SCALE_RADIUS = 265;
 
 /** The VFD (Vacuum Fluorescent Display) window of the centre console. Why: the VFD and its dot matrix go into this box. */
-export const DISPLAY_WINDOW: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } = {
-  x: 1380,
-  y: 80,
-  w: 440,
-  h: 98
+export const DISPLAY_WINDOW: { readonly left: number; readonly top: number; readonly width: number; readonly height: number } = {
+  left: 1380,
+  top: 80,
+  width: 440,
+  height: 98
 };
 
 /** The X of each button of the centre console (the key order is the draw order). Why: the skins and the runtime find the buttons by name. */
