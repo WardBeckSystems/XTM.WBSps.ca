@@ -90,9 +90,9 @@ body.theme-wireframe:not(#wf):not(#wf) .pgf-slot { outline: 1px solid #fff !impo
 body.theme-wireframe:not(#wf):not(#wf) :is(.mtape, .dm-name, [role="button"]):not(button, svg *, :hover, :focus-visible) { outline: none !important; border-color: transparent !important; }
 /* a key looks like a key: a grey cap with a thick lower edge, solid colours only (user, 2026-12-23: "buttons need to
    look butttony") */
-body.theme-wireframe:not(#wf):not(#wf) .wbs-mod :is(button.wbs-key, button.coms-key, button.ir-push):not(.active, [aria-pressed="true"]) { background-color: #2b2b2b !important; }
-body.theme-wireframe:not(#wf):not(#wf) .wbs-mod :is(button.wbs-key, button.coms-key, button.ir-push) { outline: none !important; border: 1px solid #fff !important; border-bottom-width: 4px !important; border-radius: 5px !important; }
-body.theme-wireframe:not(#wf):not(#wf) .wbs-mod button:is(.wbs-key, .coms-key, .ir-push):active { border-bottom-width: 1px !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) :is(button.wbs-key, button.coms-key, button.ir-push):not(.active, [aria-pressed="true"]) { background-color: #2b2b2b !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) :is(button.wbs-key, button.coms-key, button.ir-push) { outline: none !important; border: 1px solid #fff !important; border-bottom-width: 4px !important; border-radius: 5px !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) button:is(.wbs-key, .coms-key, .ir-push):active { border-bottom-width: 1px !important; }
 /* the TAPE keys of SETTINGS are as tall as their words: the thick edge comes out of the padding, or the three keys grow
    and the keys under them move (#150) */
 body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .set-tape button.wbs-key { padding-bottom: 2px !important; }
