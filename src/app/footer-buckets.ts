@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * M499 FOOTER BUCKETS: a wink key for each of the footer's buckets (INPUTS … DOCUMENTATION), lit while the bucket shows on
+ * M5218 FOOTER BUCKETS: a wink key for each of the footer's buckets (INPUTS … DOCUMENTATION), lit while the bucket shows on
  * the footer; a click winks it off and the bucket leaves the footer, a click again brings it back (user, 2026-12-19: "the
  * module next to the meter `config` should have click wink button m499 to enable buckets and disable them on the footer").
  *
@@ -11,7 +11,7 @@
  *   whole console) in the named console in the TAP (config/consoles.ts). The hiding is one <style> of
  *   data-group rules, so a footer drawn again stays as picked.
  *
- * Used by: settings-modules.ts (the M499 face, on the METERS tab after M5217). Keys: Faders.WBSps.ca/web/faders.css (.mf-wink).
+ * Used by: settings-modules.ts (the M5218 face, on the METERS tab after M5217). Keys: Faders.WBSps.ca/web/faders.css (.mf-wink).
  */
 import { viewGroups } from './lower-unit-switcher';
 import { consoleName, saveConsole } from '../config/consoles';
@@ -41,7 +41,7 @@ function set(groups: string | string[], on: boolean): void {
   applyFooterBuckets();
 }
 
-/** Fills the M499's body: a silk name and a wink key per bucket, two columns. */
+/** Fills the M5218's body: a silk name and a wink key per bucket, two columns. */
 export function footerBucketsFace(body: HTMLElement): boolean {
   const groups = viewGroups().map(([name]) => name);
   if (!groups.length) return false;
@@ -89,5 +89,5 @@ export function footerBucketsFace(body: HTMLElement): boolean {
 }
 
 applyFooterBuckets();
-// the cup filled (or emptied) while the page is open: the METERS rack lays out again with M499 in it or out of it
+// the cup filled (or emptied) while the page is open: the METERS rack lays out again with M5218 in it or out of it
 addEventListener('xtm-member', () => dispatchEvent(new Event('resize')));

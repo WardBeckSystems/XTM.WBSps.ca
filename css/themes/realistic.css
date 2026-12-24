@@ -10,7 +10,7 @@ body.theme-realistic {
   background: radial-gradient(circle at 50% 25%, #2b2e35 0%, #15171b 48%, #0a0b0d 100%) fixed !important; color: var(--rl-ink);
   }
 /* the look's own lettering is on the titles only: other lettering changes how wide a control is, and a look never moves one (#150, #178) */
-body.theme-realistic :is(h1, h2, h3, h4, .wbs-mod-top, .wbs-mod-does) { font-family: var(--rl-font); }
+body.theme-realistic :is(h1, h2, h3, h4) { font-family: var(--rl-font); }
 body.theme-realistic :is(.meter-unit, .routing-unit, .wbs-bay, .drawer-card, footer, .footer-bar) {
   background: linear-gradient(180deg, var(--rl-panel), var(--rl-chassis)) !important; border-color: var(--rl-dim) !important; outline: 1px solid var(--rl-dim) !important; outline-offset: -1px !important; border-radius: var(--rl-radius-rack) !important; color: var(--rl-ink) !important; }
 body.theme-realistic :is(.wbs-mod, .ir-mod) { background: linear-gradient(180deg, #1d1f23, #121316) !important; border-color: #111214 !important; outline: 1px solid #090a0c !important; outline-offset: -1px !important;

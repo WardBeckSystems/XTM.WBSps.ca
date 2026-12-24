@@ -5,7 +5,7 @@
 body.theme-blueprint { --bp-blue: #0f4c9c; --bp-line: #fff; --bp-dim: #a9c4ea;
   background-color: #0f4c9c !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cpath d='M100 0H0V100' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='1'/%3E%3C/svg%3E") !important; background-size: 100px 100px !important; color: #fff; }
 /* the look's own lettering is on the titles only: other lettering changes how wide a control is, and a look never moves one (#150, #178) */
-body.theme-blueprint :is(h1, h2, h3, h4, .wbs-mod-top, .wbs-mod-does) { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: 0.04em; }
+body.theme-blueprint :is(h1, h2, h3, h4) { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: 0.04em; }
 body.theme-blueprint *:not(svg, svg *, canvas, option), body.theme-blueprint *::before, body.theme-blueprint *::after { background-image: none !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
 body.theme-blueprint :is(.meter-unit, .routing-unit, .wbs-mod, .wbs-bay, .wbs-rack, .drawer-card, .ir-mod, .wbs-key, .wbs-mod-grp, .ctrl-select, .ctrl-btn, footer, .footer-bar) { background-color: #0f4c9c !important; border-color: #fff !important; outline: 1px solid #fff !important; outline-offset: -1px !important; border-radius: 0 !important; color: #fff !important; }
 body.theme-blueprint :is(.wbs-key, .ctrl-btn).active, body.theme-blueprint .wbs-key[aria-pressed="true"] { background-color: #fff !important; color: #0f4c9c !important; }
@@ -38,3 +38,9 @@ html body.theme-blueprint :is(.rc-eye-canvas-container, .rc-eye-canvas, .viz-scr
 /* no dashed lines: a group is told by its title and its space (user, 2026-12-23: "no dotted borders") */
 body.theme-blueprint :is(.wbs-mod-grp, .wbs-mod-meter, .viz-screen, .an-screen) { border-color: transparent !important; outline: 0 !important; }
 body.theme-blueprint .wbs-mod :is(div, section, fieldset, figure, canvas) { outline-style: none; }
+/* the screw at the foot of a module is drawn as a circle, as the one at its top: it was a picture, and this look takes the pictures away (user, 2026-12-23: "no bottom scews") */
+@media not all and (pointer: coarse) and (max-height: 500px) {
+  body.theme-blueprint .wbs-mod.wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E") !important; background-position: center bottom 6px !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; }
+}
+/* the lit phase lamp is filled white, or none can be told from the others (user, 2026-12-23: "dont see phse in wire and blue print") */
+body.theme-blueprint svg circle[id^="xphase_led_"][data-lit] { fill: #fff !important; }

@@ -374,9 +374,6 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
   background: var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%)); }
 .routing-unit .rack-filler-r { order: 101; }
 .routing-unit .rack-filler-l { order: -101; }
-/* sticky east (data-rack-align="east": the Monitoring rack): the modules at the right-hand end, the blanks before them,
-   the first blank growing by the part-module left over (src/app/rack-ratio.ts blanks) */
-.routing-unit[data-rack-align="east"]:not(.rack-cascade) .wbs-bay { justify-content: flex-end !important; }
 
 
 /* ───── Module face lettering (user, 2026-12-03) ─────
@@ -427,6 +424,10 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
 #mxlRingsStage .rc-tx-empty { cursor: default; }
 #mxlRingsStage .rc-tx-half .rc-tx-meter[aria-expanded="true"] { box-shadow: 0 0 0 2px #22c55e; }
 #mxlRingsStage .rc-tx-mod .rc-flow-ring-name { flex: none; width: 90%; cursor: text; }
+/* each transmitter's name and its send key on one line, in its group's module (data-stream-view.ts) */
+#mxlRingsStage .rc-tx-line { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 96%; }
+#mxlRingsStage .rc-tx-mod .rc-tx-line .rc-flow-ring-name { flex: 1 1 0; width: auto; }
+#mxlRingsStage .rc-tx-line .rc-tx-on { flex: none; width: 28px; height: 24px; margin: 0; padding: 0; }
 /* by group: the group's yellow name over its first module's transmitters (a later module of the group keeps the
    place, dark); each transmitter's origin in silkscreen under its own yellow name */
 #mxlRingsStage .rc-tx-mod .rc-tx-group { flex: none; width: 90%; margin: 2px auto 4px; cursor: text; }
@@ -487,3 +488,15 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
 }
 button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk] { touch-action: none; }
+
+/* One silkscreen lettering for every look: one font and one size for the module's top row, its foot and its group titles
+   (user, 2026-12-23: "One font across all the sil screens.... one size for all sil screen in the themes for now") */
+:root { --silk-font: 'Helvetica Neue', Helvetica, Arial, sans-serif; --silk-size: 0.62rem; }
+html body :is(.wbs-mod-top, .dv-m498-top, .wbs-mod-does),
+html body :is(.wbs-mod-top, .dv-m498-top) > span,
+html body :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before,
+html body .wbs-mod-grp[data-title]::before { font-family: var(--silk-font) !important; }
+html body .wbs-mod-does,
+html body :is(.wbs-mod-top, .dv-m498-top) > span:last-child,
+html body :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before,
+html body .wbs-mod-grp[data-title]::before { font-size: var(--silk-size) !important; }

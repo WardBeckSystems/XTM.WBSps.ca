@@ -1,8 +1,20 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* MEMBER MODE's clean screen (src/app/member-mode.ts): 10 s with no mouse, and the footer, its drop-ups, the GUIDES
-   side bar and the buckets' side menus go; the console fills the screen (user, 2026-12-19: "leaving a clean screen with
-   no footer or side bars to console real estate"). The same parts a popped-out window leaves out (popout.css). */
-html.xtm-clean :is(#auxDrawer, #xtmSidebar, #pwaInstallBanner, .apk-side, .footer-view-menu) { display: none !important; }
-html.xtm-clean .meter-stack { --apk-side-w: 0px !important; }
+/* MEMBER MODE (src/app/member-mode.ts): the console always has the whole screen, and the footer and the side bars lie over it
+   (user, 2026-12-23: "this side bar and the footer shoudl both be on top when in the member mode ... they should not bump the
+   buckets. I want the access to the be smooth"). After 10 s with no mouse they slide away; a click on empty space slides them
+   back. Nothing under them is laid out again (user, 2026-12-19: "leaving a clean screen with no footer or side bars"). */
+body.xtm-member .meter-stack { --apk-side-w: 0px !important; }
+body.xtm-member #auxDrawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; }
+body.xtm-member .apk-side { z-index: 800; width: max-content; min-width: 112px; justify-self: unsafe end; box-shadow: -8px 0 18px rgba(0, 0, 0, 0.45); }
+/* the lower side bar ends above the footer that lies over it (the footer's height: member-mode.ts) */
+body.xtm-member .apk-side-b { box-sizing: border-box; padding-bottom: calc(var(--member-footer-height, 0px) + 6px); }
+/* quadrants and one rack place a side bar at its rack's right edge (lower-unit-switcher.ts readQuadSides): it lies inside that edge */
+html:is(.xtm-quad, .xtm-side1) body.xtm-member .apk-side { translate: -100% 0; }
+body.xtm-member :is(#auxDrawer, #xtmSidebar, #pwaInstallBanner, .apk-side) { transition: transform 0.28s ease, opacity 0.28s ease, visibility 0s; }
+/* away: each slides past its own edge, then takes no clicks */
+html.xtm-clean body.xtm-member :is(#auxDrawer, #xtmSidebar, #pwaInstallBanner, .apk-side) { opacity: 0; visibility: hidden; pointer-events: none; transition: transform 0.28s ease, opacity 0.28s ease, visibility 0s 0.28s; }
+html.xtm-clean body.xtm-member #auxDrawer { transform: translateY(100%); }
+html.xtm-clean body.xtm-member :is(#xtmSidebar, .apk-side) { transform: translateX(100%); }
+html.xtm-clean body.xtm-member .footer-view-menu:not(.inline) { display: none !important; }
 /* the pointer always shows, also on the clean screen (user, 2026-12-19: "sometimes my mouse goes away between the
    modules on the background", "the mouse shall always be on top"): no cursor: none here */

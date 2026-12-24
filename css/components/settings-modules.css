@@ -169,10 +169,18 @@
    silkscreen orange? should be them white"); APK.audio's ink is its own orange */
 .set-mod .wbs-mod-grp[data-title]::before { color: var(--wbs-ink, #e6eaee); }
 
-/* M499 FOOTER BUCKETS (src/app/footer-buckets.ts): a silk name and a wink key per bucket, two columns; a member's only */
+/* M5218 FOOTER BUCKETS (src/app/footer-buckets.ts): a silk name and a wink key per bucket, two columns; a member's only */
 body:not(.xtm-member) .set-mod.fb-mod { display: none !important; }
 .set-mod.fb-mod .fb-grid { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 6px 8px; align-items: center; padding: 4px 2px; }
 .set-mod.fb-mod .fb-grid .mf-silk { text-align: right; font-size: 0.62rem; letter-spacing: 0.06em; }
+/* its keys are small push buttons, ALL beside NONE, and the whole face stays above the screw at the foot (user, 2026-12-23: "the all and none are push buttons not covering the bottom screw") */
+.set-mod.fb-mod .set-body { gap: 4px; padding-top: 6px; overflow: hidden; }
+.set-mod.fb-mod .fb-grid { flex: 0 1 auto; min-height: 0; gap: 2px 8px; grid-auto-rows: minmax(0, 24px); }
+.set-mod.fb-mod .fb-grid .mf-wink { height: 100%; }
+.set-mod.fb-mod .set-keys { --set-cols: 2; flex: none; justify-self: center; width: min(100%, 200px); align-self: center; gap: 4px 16px; }
+.set-mod.fb-mod .set-keys .wbs-key { height: 22px; min-height: 22px; }
+.set-mod.fb-mod .set-keys .wbs-key:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.set-mod.fb-mod .set-says { flex: none; }
 
 /* M5212: the installers, or what is installed (settings-modules.ts installed) */
 .set-mod .set-dl-box { display: flex; flex-direction: column; gap: 6px; }

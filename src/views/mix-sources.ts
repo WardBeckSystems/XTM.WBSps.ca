@@ -1,12 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * MIX SOURCES: every channel that sums into a master, listed beside the Audio Flux Capacitor, so a user can pick a
- * track and jump back to its source.
+ * MIX SOURCES: every channel that sums into a master, drawn in the eye of the Audio Flux Capacitor, so a user can pick a
+ * track.
  *
  * Why: the user asked for it (user, 2026-12-22: "I want to be able to see in the audio flux capacitor all the channels
  * that make up the master m1 m2", "so a user can pick a track and jump back to the source", "i can see the mix, but not
- * all the flux of what summed together to make the mixes"). This is the first step: the list, its levels, the pick
- * (the eye shows that source) and the jump (the module that owns it). Where each source stands in space and time, the
+ * all the flux of what summed together to make the mixes"). This is the first step: the dots and the pick
+ * (the eye shows that source). Where each source stands in space and time, the
  * full SDP (Session Description Protocol) and ANC (ancillary) data, and the sidecar of a recording are the next steps.
  * Reads: the Tap's /api/premix (the two M457 mixers, their inputs, and the two masters) and /api/radiomix (the M450).
  * Used by: data-stream-view.ts (the CM-511 module).
@@ -41,13 +41,13 @@ export interface MixSource {
 /** The sources of each master, by the master's name (M1, M2, PREMIX A, PREMIX B ...), in the Tap's order. */
 export type MixSourceMap = Record<string, MixSource[]>;
 
-interface PremixInput { flow?: string; label?: string; level_db?: number; a?: boolean; b?: boolean; dbfs?: number[] }
-interface PremixAnswer { mixers?: Record<string, { id?: string; inputs?: PremixInput[] }>; master?: Record<'a' | 'b', { source?: string; ext?: string; ext_label?: string; level_db?: number; dbfs?: number[] }> }
-interface RadiomixAnswer { input?: 'a' | 'b'; level_db?: number; m1?: boolean; m2?: boolean; flow_a?: string; flow_b?: string }
+interface PremixInput { flow?: string; label?: string; 'level_db'?: number; 'a'?: boolean; 'b'?: boolean; dbfs?: number[] }
+interface PremixAnswer { mixers?: Record<string, { id?: string; inputs?: PremixInput[] }>; master?: Record<'a' | 'b', { source?: string; 'ext'?: string; 'ext_label'?: string; 'level_db'?: number; dbfs?: number[] }> }
+interface RadiomixAnswer { input?: 'a' | 'b'; 'level_db'?: number; 'm1'?: boolean; 'm2'?: boolean; flow_a?: string; 'flow_b'?: string }
 
 const peakOf = (levels: number[] | undefined): number => (levels && levels.length ? Math.max(...levels) : -120);
 
-interface ManifestAnswer { masters?: { master: string; sources: { flow: string; label: string; owner: string; view: string; level_db: number; pan?: number | null; delay_samples?: number | null; sdp?: string }[] }[] }
+interface ManifestAnswer { masters?: { master: string; sources: { flow: string; label: string; owner: string; view: string; 'level_db': number; pan?: number | null; delay_samples?: number | null; sdp?: string }[] }[] }
 
 /** Reads the Tap's mix manifest (/api/mixmanifest, SPROCKETS): every source of M1 and M2 with its SDP, place and time. Gives null when the Tap has none. */
 async function readManifest(): Promise<MixSourceMap | null> {
@@ -95,17 +95,4 @@ export async function readMixSources(): Promise<MixSourceMap> {
     }
   } catch { /* no radio mixers */ }
   return sources;
-}
-
-const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
-
-/** The list of the sources of one master, as HTML (HyperText Markup Language): a row each, its meter, a pick and a jump. */
-export function mixSourcesHtml(sources: MixSource[], master: string): string {
-  if (!sources.length) return `<p class="ms-none">NOTHING IS SUMMED INTO ${master}</p>`;
-  return sources.map((source) => {
-    const fill = Math.max(0, Math.min(100, ((source.peakDecibels + 60) / 60) * 100));
-    return `<div class="ms-row" data-ms-flow="${escapeText(source.flow)}"><button type="button" class="ms-pick" data-ms-pick="${escapeText(source.flow)}" title="${escapeText(`Show ${source.label} in the flux capacitor${source.pan == null ? '' : ` · pan ${source.pan > 0 ? 'R' : source.pan < 0 ? 'L' : 'C'}${Math.round(Math.abs(source.pan) * 100)}`}${source.delaySamples == null ? '' : ` · ${source.delaySamples} samples late`}${source.sdp ? `\n\n${source.sdp}` : ''}`)}">
-        <span class="ms-name">${escapeText(source.label)}</span><span class="ms-meter"><i style="width:${fill.toFixed(0)}%"></i></span><span class="ms-level">${source.levelDecibels.toFixed(1)} dB</span></button>
-      <button type="button" class="ms-jump" data-ms-jump="${escapeText(source.view)}" title="${escapeText(`Jump to ${source.owner}, the source`)}">${escapeText(source.owner)} ↗</button></div>`;
-  }).join('');
 }

@@ -11,14 +11,22 @@ DirectoryIndex index.html
   # /meinberg2: the hidden phone GNSS clock, #meinberg2 (the same repo)
   RewriteRule ^meinberg2/?$ /#meinberg2 [R=302,NE,L,NC]
   # /DTD-5200, /M752C-V …: one clock alone, its own address (Studio-Clock.WBSps.ca/web/clock-list.ts); a trailing / goes
-  RewriteRule ^((?:M752[A-Z0-9-]*|5300(?:CD|RI-[12])|[ADU][ADT]?[CD]-5[0-9A-Z]+|CSD-5300N?|SPG-120N|APK-4483))/$ $1 [R=301,L,NC]
-  RewriteRule ^(M752[A-Z0-9-]*|5300(?:CD|RI-[12])|[ADU][ADT]?[CD]-5[0-9A-Z]+|CSD-5300N?|SPG-120N|APK-4483)$ index.html [L,NC]
+  RewriteRule ^((?:M752[A-Z0-9-]*|5300(?:CD|RI-[12])|[ADU][ADT]?[CD]-5[0-9A-Z]+|CSD-5300N?|SPG-120N|APK-4483|CLK-1))/$ $1 [R=301,L,NC]
+  RewriteRule ^(M752[A-Z0-9-]*|5300(?:CD|RI-[12])|[ADU][ADT]?[CD]-5[0-9A-Z]+|CSD-5300N?|SPG-120N|APK-4483|CLK-1)$ index.html [L,NC]
   # /M494.3 …: one intercom panel alone, its own address (src/app/lower-unit-switcher.ts PANEL)
   RewriteRule ^(M494|M7880|M7886)\.[1-8]/?$ index.html [L,NC]
   # /fr-CA, /de-CH, /ar-EG …: the console in that language (Rosetta.WBSps.ca/web/locales.ts); /fr-CA/ → /fr-CA so its files
   # are found beside it
   RewriteRule ^([a-z]{2,3}-[A-Za-z]{2})/$ $1 [R=301,L]
   RewriteRule ^[a-z]{2,3}-[A-Za-z]{2}$ index.html [L]
+  # /Pauline, /Pauline/: a member's published console (consoles/Pauline.json), across the monitors it needs, or in one window
+  # (src/views/members/console-page.ts); a name that is no file or folder, a trailing / goes
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([A-Za-z][A-Za-z0-9_-]{1,15})/$ $1 [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^[A-Za-z][A-Za-z0-9_-]{1,15}$ index.html [L]
 </IfModule>
 
 <IfModule mod_mime.c>

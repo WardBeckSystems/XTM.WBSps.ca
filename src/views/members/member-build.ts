@@ -34,7 +34,7 @@ const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => `&#$
 const looks = (): [string, string][] =>
   [...document.querySelectorAll<HTMLOptionElement>('#selectConsoleBackground option')].map((option) => [option.value, option.textContent?.trim() || option.value]);
 
-/** A new recipe's buckets: this page's own when it is a member build, else those on the footer now (M499's picks). */
+/** A new recipe's buckets: this page's own when it is a member build, else those on the footer now (M5218's picks). */
 function startBuckets(): string[] {
   const built = (window as unknown as { XTM_MEMBER_BUILD?: { buckets?: string[] } }).XTM_MEMBER_BUILD;
   if (built?.buckets?.length) return [...built.buckets];

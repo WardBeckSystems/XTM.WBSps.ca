@@ -1992,7 +1992,6 @@ export function initialiseLowerUnitSwitcher(): void {
       if (item) {
         panel.querySelectorAll('.apk-side-group.open').forEach((group) => group.classList.remove('open'));
         const view = item.dataset.view as LowerUnitMode, page = +(item.dataset.page || 0);
-        if (elsewhere(segment, row).has(view)) return; // on another rack: that rack's, not this menu's
         // the item lit at once (#75); the panel is painted again after the switch
         item.closest('.apk-side-list')?.querySelectorAll<HTMLElement>('.apk-side-item').forEach((sideItem) => { const on = sideItem === item; sideItem.classList.toggle('on', on); sideItem.querySelector('.footer-view-led')?.classList.toggle('lit-green', on); });
         pickSoon(segment, row, view, page, () => { if (row === 'l') putTopRight(view, page); else if (segment) { place(segment, row, [view, page]); leadIf(view, page); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(view, page); else putSecond(view, page); });
@@ -2014,18 +2013,20 @@ export function initialiseLowerUnitSwitcher(): void {
         return;
       }
       const taken = elsewhere(segment, row);
-      const keys = (menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${group.dataset.group}"] .fv-group-list [data-view]:not([data-left-out])`)) : [])
-        .filter((key) => !taken.has(key.dataset.view as LowerUnitMode));
-      if (!keys.length) return;
+      // the list is the same in every side menu: all of the bucket's pages, one on another rack too (user, 2026-12-23:
+      // "the menues should be the smae eact same"); picked there, the two racks trade places. The push goes round the free ones
+      const listed = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${group.dataset.group}"] .fv-group-list [data-view]:not([data-left-out])`)) : [];
+      if (!listed.length) return;
+      const keys = listed.filter((key) => !taken.has(key.dataset.view as LowerUnitMode));
       const [shownView, shownPage] = slotNow(segment, row);
       const at = keys.findIndex((key) => key.dataset.view === shownView && pageOf(key) === shownPage);
       const next = keys[at < 0 ? 0 : (at + 1) % keys.length];
-      const nextView = next.dataset.view as LowerUnitMode, nextPage = pageOf(next);
-      pickSoon(segment, row, nextView, nextPage, () => { if (row === 'l') putTopRight(nextView, nextPage); else if (segment) { place(segment, row, [nextView, nextPage]); leadIf(nextView, nextPage); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nextView, nextPage); else putSecond(nextView, nextPage); });
+      const nextView = next ? next.dataset.view as LowerUnitMode : shownView, nextPage = next ? pageOf(next) : shownPage;
+      if (next) pickSoon(segment, row, nextView, nextPage, () => { if (row === 'l') putTopRight(nextView, nextPage); else if (segment) { place(segment, row, [nextView, nextPage]); leadIf(nextView, nextPage); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nextView, nextPage); else putSecond(nextView, nextPage); });
       const list = group.querySelector('.apk-side-list')!;
       list.innerHTML = '';
       const [litView, litPage] = [nextView, nextPage];
-      for (const key of keys) {
+      for (const key of listed) {
         const listItem = document.createElement('button');
         listItem.type = 'button';
         listItem.className = 'apk-side-item';

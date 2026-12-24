@@ -40,7 +40,7 @@ import { BpmModule } from './bpm-module';
 import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
 import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
-import { mixSourcesHtml, readMixSources, type MixSourceMap } from './mix-sources';
+import { readMixSources, type MixSourceMap } from './mix-sources';
 import { tapBase } from '../core/tap-base';
 import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
@@ -48,7 +48,7 @@ import { MeterRing } from './meter-ring';
 import { flashCopyResult } from './copy-flash';
 import { FluxCapacitor } from '../../Audio-Flux-Capacitor.WBSps.ca/web/flux-capacitor';
 import { drawQuadFlux } from '../../Audio-Flux-Capacitor.WBSps.ca/web/quad-flux';
-import { type MeterArt, Tx8 } from '../../WebRouter/src';
+import { type MeterArt } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
 import { TRIM_FACES } from '../../Trim.WBSps.ca/web';
@@ -87,7 +87,7 @@ export class DataStreamView {
   eyeCanvas: HTMLCanvasElement | null = null;
   cachedWaveform: any = null;
   // The real MXL ring state, polled from /api/mxl/rings (no data is made up).
-  mxlRings: { flows: any[]; ntp_sec?: number } | null = null;
+  mxlRings: { flows: any[]; 'ntp_sec'?: number } | null = null;
   mxlRingsAt: number = 0;
   /** The number of polls in a row with no answer. Why: NO TAP shows only after a few, never before the first answer can come. */
   ringsDown = 0;
@@ -125,8 +125,6 @@ export class DataStreamView {
   /** The VU (Volume Unit) meter of the console (set by the host). Why: the phase meters use its art. */
   meterArt: (() => MeterArt | null) | null = null;
   ringsHost: HTMLElement | null = null;
-  /** The TX-8 modules (WebRouter/src/tx8.ts): a box-less holder put first in the transmitters' bay after each redraw of it. */
-  private transmitterEightSet: HTMLElement | null = null;
 
   /** Finds an element in the data tab, then in the MXL ring card that moved into the Transmitters tab. */
   private $(selector: string): HTMLElement | null {
@@ -158,16 +156,6 @@ export class DataStreamView {
     const ringsHost = document.getElementById('mxlRingsStage');
     const buffer = this.container.querySelector('.rc-data-buffer');
     if (ringsHost && buffer) { ringsHost.appendChild(buffer); this.ringsHost = ringsHost; }
-    // The TX-8s first in the transmitters' rack (XTM.WBSps.ca#49): each transmitter's on / off key and lamp. The holder
-    // has no box (display: contents), so its modules are pieces of the bay; the poll runs while the bay shows.
-    const transmitterBay = this.$('#rcFlowRings');
-    if (transmitterBay && !this.transmitterEightSet) {
-      this.transmitterEightSet = document.createElement('div');
-      this.transmitterEightSet.className = 'wr-tx8-set';
-      this.transmitterEightSet.style.display = 'contents';
-      transmitterBay.prepend(this.transmitterEightSet);
-      new Tx8(this.transmitterEightSet, { shownBy: transmitterBay });
-    }
     this.cacheNeedles();
     const wm = this.container.querySelector('#rcWatermarkBox') as HTMLElement | null;
     if (wm) new WatermarkBox(wm, () => (this.mxlRings?.flows ?? []).filter((flow: any) => !flow.idle));
@@ -312,7 +300,7 @@ export class DataStreamView {
         readingsModule.innerHTML = '<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-511</span></div><div class="wbs-mod-does">FLUX READINGS</div>';
         readingsModule.querySelector('.wbs-mod-top')!.after(readings);
         faceBall.after(readingsModule);
-        this.mountMixSources(readingsModule);
+        this.mountMixSources();
       }
     }
     const clockModule = model(moduleSection('CLOCK', ...boxes), 'M319');
@@ -327,23 +315,17 @@ export class DataStreamView {
   }
 
   /**
-   * MIX SOURCES under the readings of CM-511: the channels that sum into master A or B (user, 2026-12-22: "I want to be able
-   * to see in the audio flux capacitor all the channels that make up the master m1 m2 … so a user can pick a track and jump
-   * back to the source"). A pick shows that flow in the eye; the jump key opens the module that owns it.
+   * The mix in the eye of CM-511: the channels that sum into the first master, each a dot; a click on a dot shows that flow.
+   * There is no list under the readings (user, 2026-12-23: the MIX SOURCES section is not needed).
    */
-  private mountMixSources(host: HTMLElement): void {
-    const section = document.createElement('div');
-    section.className = 'ms-section';
-    section.innerHTML = '<div class="ms-head"><span>MIX SOURCES</span><button type="button" class="ms-tab" data-ms-follow title="SPROCKETS records the masters and everything that sums into them (a sidecar per file lists their SDP, place and time, and the ANC data)">TO SPROCKETS</button></div><div class="ms-tabs"></div><div class="ms-list"></div>';
-    host.querySelector('.wbs-mod-does')!.before(section);
+  private mountMixSources(): void {
     let master = 'M1', sources: MixSourceMap = {};
-    const tabs = section.querySelector<HTMLElement>('.ms-tabs')!, list = section.querySelector<HTMLElement>('.ms-list')!;
     // the whole mix in the eye: each source a dot at its pan, big with its level, later on a ring with its delay (a click picks it)
     const container = this.eyeCanvas?.parentElement ?? null;
     const overlay = document.createElement('canvas');
     overlay.className = 'ms-constellation';
     container?.append(overlay);
-    const places = new Map<string, { x: number; y: number; flow: string }>();
+    const places = new Map<string, { horizontal: number; vertical: number; flow: string }>();
     const colours = ['#7dd3fc', '#fca5a5', '#86efac', '#fde68a', '#c4b5fd', '#fdba74'];
     const paint = () => {
       // a hidden eye has no width: a picture drawn small then stretched would show the names huge and blurred
@@ -360,42 +342,28 @@ export class DataStreamView {
         // pan across, -1 ... +1 as an angle of up to 80 degrees from straight up; the radius is the delay (the later, the farther out) or, with none, spread by number
         const angle = ((source.pan ?? ((index / Math.max(1, list_.length - 1)) * 2 - 1)) * 80 * Math.PI) / 180;
         const radius = (0.35 + Math.min(0.55, (source.delaySamples ?? 0) / 48_000 / 0.3 + (source.delaySamples == null ? 0.08 * (index % 5) : 0))) * centre;
-        const x = centre + Math.sin(angle) * radius, y = centre - Math.cos(angle) * radius;
-        places.set(source.flow, { x, y, flow: source.flow });
+        const horizontal = centre + Math.sin(angle) * radius, vertical = centre - Math.cos(angle) * radius;
+        places.set(source.flow, { horizontal, vertical, flow: source.flow });
         const grown = 3 + Math.max(0, (source.levelDecibels + 60) / 12);
         context.fillStyle = colours[owners.indexOf(source.owner) % colours.length]!;
         context.globalAlpha = 0.85;
-        context.beginPath(); context.arc(x, y, grown, 0, Math.PI * 2); context.fill();
+        context.beginPath(); context.arc(horizontal, vertical, grown, 0, Math.PI * 2); context.fill();
         context.globalAlpha = 1;
         context.fillStyle = 'rgba(255,255,255,0.9)';
         context.font = `${Math.max(9, size / 40)}px ui-monospace, monospace`;
-        context.fillText(source.label.slice(0, 12), x + grown + 2, y + 3);
+        context.fillText(source.label.slice(0, 12), horizontal + grown + 2, vertical + 3);
       });
     };
     // drawn again when the eye gets its size, or a new one
     if (container) new ResizeObserver(paint).observe(container);
-    const drawTabs = () => {
-      tabs.innerHTML = Object.keys(sources).map((name) => `<button type="button" class="ms-tab${name === master ? ' ms-on' : ''}" data-ms-master="${name.replace(/"/g, '')}">${name} · ${sources[name]!.length}</button>`).join('');
-    };
-    const draw = () => { drawTabs(); list.innerHTML = mixSourcesHtml(sources[master] ?? [], master); paint(); };
     container?.addEventListener('click', (clickEvent) => {
-      const rect = overlay.getBoundingClientRect(), scale = overlay.width / rect.width;
-      const x = (clickEvent.clientX - rect.left) * scale, y = (clickEvent.clientY - rect.top) * scale;
+      const rectangle = overlay.getBoundingClientRect(), scale = overlay.width / rectangle.width;
+      const horizontal = (clickEvent.clientX - rectangle.left) * scale, vertical = (clickEvent.clientY - rectangle.top) * scale;
       let nearest: { flow: string; distance: number } | null = null;
-      for (const place of places.values()) { const distance = Math.hypot(place.x - x, place.y - y); if (distance < 18 && (!nearest || distance < nearest.distance)) nearest = { flow: place.flow, distance }; }
+      for (const place of places.values()) { const distance = Math.hypot(place.horizontal - horizontal, place.vertical - vertical); if (distance < 18 && (!nearest || distance < nearest.distance)) nearest = { flow: place.flow, distance }; }
       if (nearest) this.setFlow(nearest.flow);
     });
-    section.addEventListener('click', (clickEvent) => {
-      const clicked = clickEvent.target as HTMLElement;
-      const tab = clicked.closest<HTMLElement>('[data-ms-master]');
-      if (tab) { master = tab.dataset.msMaster!; draw(); return; }
-      if (clicked.closest('[data-ms-follow]')) { void fetch(`${tapBase()}/api/sprockets`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ follow_mix: true }) }).catch(() => undefined); return; }
-      const pick = clicked.closest<HTMLElement>('[data-ms-pick]');
-      if (pick) { this.setFlow(pick.dataset.msPick!); return; }
-      const jump = clicked.closest<HTMLElement>('[data-ms-jump]');
-      if (jump) document.querySelector<HTMLElement>(`.footer-view-btn[data-view="${jump.dataset.msJump}"]`)?.click();
-    });
-    const refresh = async () => { if (this.eyeCanvas && isShown(this.eyeCanvas) || isShown(section)) { sources = await readMixSources(); if (!(master in sources)) master = Object.keys(sources)[0] ?? 'M1'; draw(); } };
+    const refresh = async () => { if (this.eyeCanvas && isShown(this.eyeCanvas)) { sources = await readMixSources(); if (!(master in sources)) master = Object.keys(sources)[0] ?? 'M1'; paint(); } };
     void refresh();
     window.setInterval(() => { void refresh(); }, 1000);
   }
@@ -950,9 +918,14 @@ export class DataStreamView {
       return [flowId, out ? `${id} ${out.split('.').pop()}` : id];
     }));
     for (const [id, name] of extra) TRANSMITTERS.push([id, `X67-${TRANSMITTERS.length + 1} · ${name}`]);
+    // Every other AES67 transmitter of the Tap has its place too, so that each has its key in its own group (user,
+    // 2026-12-23: "the transmitter name and enamble sahould live with it;s respective group"; there is no TX-8 here).
+    const placed = new Set(TRANSMITTERS.map(([id]) => id));
+    const others = Object.values<any>(this.aes67).filter((transmitter) => !placed.has(transmitter.flow_id));
+    for (const transmitter of others) TRANSMITTERS.push([transmitter.flow_id, `X67-${TRANSMITTERS.length + 1} · ${transmitter.label || transmitter.name || transmitter.flow_id}`]);
     const flows: any[] = live.length ? TRANSMITTERS.map(([id, name]) => {
       const flow = byId.get(id);
-      return flow ? { ...flow, label: name } : { flow_id: id, label: name, idle: true,
+      return flow ? { ...flow, label: name } : { flow_id: id, label: name, idle: !this.aes67For(id),
         channel_count: 2, sample_rate: 48000, write_head: 0, buffer_length: this.RING_CAPACITY, channels: [] };
     }) : [];
     this.flowCards = flows;
@@ -974,7 +947,8 @@ export class DataStreamView {
               <!-- the name on yellow dot matrix, the user's to give (user, 2026-12-05: "the label of the transmitter
                    should be yellow dot so it can be edited"); where it comes from in silkscreen under it (user,
                    2026-12-06: "their origin comes from a silkscreened output") -->
-              <span class="rc-flow-ring-name" id="rcFlowName${flowIndex}" data-tx-name="${escapeText(flow.flow_id)}" role="button" tabindex="0" title="Name this transmitter"></span>
+              <div class="rc-tx-line"><span class="rc-flow-ring-name" id="rcFlowName${flowIndex}" data-tx-name="${escapeText(flow.flow_id)}" role="button" tabindex="0" title="Name this transmitter"></span>${this.aes67For(flow.flow_id)
+                ? `<button type="button" class="wbs-key rc-tx-on" data-aes67-tx="${escapeText(flow.flow_id)}" aria-pressed="false" aria-label="Send ${escapeText(flow.label)}">ON</button>` : ''}</div>
               <span class="rc-tx-silk" id="rcFlowSilk${flowIndex}"></span>
               <!-- the transmitter's details pop out over its half (from its meter) -->
               <div class="rc-tx-pop" id="rcTxPop${flowIndex}" hidden>
@@ -1018,7 +992,6 @@ export class DataStreamView {
           }
           return out.join('');
         })();
-      if (this.transmitterEightSet) grid.prepend(this.transmitterEightSet); // The TX-8s stay first (the innerHTML above took them out).
       grid.querySelectorAll<HTMLElement>('[data-tx-group]').forEach((groupKey) => {
         const group = groupKey.dataset.txGroup!;
         setDotName(groupKey, (TRANSMITTER_GROUPS[group] ?? group).toUpperCase(), 8, 'yellow');
@@ -1095,8 +1068,8 @@ export class DataStreamView {
       // The transmitter of a rack module: its module and what it does ("M462A Equalized"), with the source in the title.
       const rack = this.rackNames.get(flow.flow_id);
       const shown = rack ?? transmitterName ?? String(flow.label).split(' · ').slice(1).join(' · '); // The model is on the top of the module.
-      // Yellow: the user's name for it (8 on a line, two lines), dark until named. Its origin is in silkscreen.
-      setDotName(nameElement, (TRANSMITTER_NAMES[flow.flow_id] ?? '').toUpperCase(), 8, 'yellow', 2);
+      // Yellow: the user's name for it, else the name of the transmitter (8 on a line, two lines). Its origin is in silkscreen.
+      setDotName(nameElement, (TRANSMITTER_NAMES[flow.flow_id] ?? transmitterName ?? '').toUpperCase(), 8, 'yellow', 2);
       const silk = grid.querySelector<HTMLElement>(`#rcFlowSilk${flowIndex}`);
       if (silk) putText(silk, shown.toUpperCase());
       grid.querySelector(`[data-flow-ring="${CSS.escape(flow.flow_id)}"]`)?.classList.toggle('active', flow.flow_id === eyeId);
@@ -1104,6 +1077,14 @@ export class DataStreamView {
         : { peak: flow.channels.map((channel: any) => channel?.peak_db ?? -120), rms: flow.channels.map((channel: any) => channel?.rms_db ?? -120) });
       this.paintBrands(grid, flow);
       const transmitter = this.aes67For(flow.flow_id);
+      // Its key beside its name: lit while it sends.
+      const sendKey = grid.querySelector<HTMLElement>(`.rc-tx-on[data-aes67-tx="${CSS.escape(flow.flow_id)}"]`);
+      if (sendKey && transmitter) {
+        sendKey.classList.toggle('active', !!transmitter.running);
+        sendKey.setAttribute('aria-pressed', String(!!transmitter.running));
+        const tip = transmitter.error ? `Error: ${transmitter.error}` : transmitter.running ? 'Sends: push to stop' : 'Off: push to send';
+        if (sendKey.title !== tip) sendKey.title = tip;
+      }
       const strip = transmitter ? grid.querySelector(`[data-aes67="${CSS.escape(flow.flow_id)}"]`) as HTMLElement | null : null;
       if (transmitter && strip) {
         strip.classList.toggle('on', !!transmitter.running);

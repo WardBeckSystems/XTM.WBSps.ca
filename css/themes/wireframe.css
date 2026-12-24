@@ -159,6 +159,12 @@ body.theme-wireframe:not(#wf):not(#wf) #dbfsStage .dbfs-vu-mod .ir-vu::after { c
 /* the circle that only takes the pointer round the MONITOR and HP knobs is not drawn (user, 2026-12-23: "in the mon and hp there is a circle all around that is not needed") */
 body.theme-wireframe:not(#wf):not(#wf) svg .xtm-monitor-knob circle.mk-hit.mk-hit { fill: transparent !important; stroke: none !important; }
 /* a Dymo tape draws each letter itself, over its typed letter: the typed one stays clear, or it shows as a shadow (user, 2026-12-23: "the tap shadow is weird") */
-html[data-tape-style="mydo"] body.theme-wireframe:not(#wf):not(#wf) .mtape .mtape-ch.mtape-dy { color: transparent !important; text-shadow: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) .mtape .mtape-ch.mtape-dy:is([data-tape-style="mydo"] *):not([data-tape-style="mydo"] [data-tape-style]:not([data-tape-style="mydo"]) *) { color: transparent !important; text-shadow: none !important; }
 /* the arrow of the big knob's pointer is solid white (user, 2026-12-23: "solid pointer in wireframe") */
 body.theme-wireframe:not(#wf):not(#wf) svg #wbs_vintage_knob_pointer polygon { fill: #fff !important; }
+/* the lit phase lamp is filled white, or none can be told from the others (user, 2026-12-23: "dont see phse in wire and blue print") */
+body.theme-wireframe:not(#wf):not(#wf) svg circle[id^="xphase_led_"][data-lit] { fill: #fff !important; }
+/* the screw at the foot of a module is drawn as a circle, as the one at its top (user, 2026-12-23: "no bottom scews") */
+@media not all and (pointer: coarse) and (max-height: 500px) {
+  body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E") !important; background-position: center bottom 6px !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; }
+}

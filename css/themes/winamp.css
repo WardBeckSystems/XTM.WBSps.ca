@@ -5,7 +5,7 @@
 body.theme-winamp { --wa-metal: #3a3b4c; --wa-metal-hi: #6b6d86; --wa-metal-lo: #14141c; --wa-lcd: #00e000; --wa-lcd-bg: #000; --wa-ink: #c8c9d8; --wa-key-top: #5a5c74; --wa-key-bottom: #2a2b3a;
   background: #14141c !important; color: var(--wa-ink); }
 /* the look's own lettering is on the titles only: other lettering changes how wide a control is, and a look never moves one (#150, #178) */
-body.theme-winamp :is(h1, h2, h3, h4, .wbs-mod-top, .wbs-mod-does) { font-family: 'Arial', 'Helvetica Neue', sans-serif; }
+body.theme-winamp :is(h1, h2, h3, h4) { font-family: 'Arial', 'Helvetica Neue', sans-serif; }
 html[data-winamp-skin="amber"] body.theme-winamp { --wa-metal: #3a2c1c; --wa-metal-hi: #8a6a3a; --wa-metal-lo: #140e06; --wa-lcd: #ffb000; --wa-ink: #e6d2a8; --wa-key-top: #7a5a30; --wa-key-bottom: #3a2a14; }
 html[data-winamp-skin="ice"] body.theme-winamp { --wa-metal: #2c3f55; --wa-metal-hi: #8fb4d6; --wa-metal-lo: #0c1622; --wa-lcd: #7ff0ff; --wa-ink: #d6ecff; --wa-key-top: #6d95b8; --wa-key-bottom: #2a4560; }
 body.theme-winamp *, body.theme-winamp *::before, body.theme-winamp *::after { text-shadow: none !important; }
