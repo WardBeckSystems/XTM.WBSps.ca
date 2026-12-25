@@ -3,7 +3,8 @@
  * The pointer input of the panel. The view attaches it one time:
  * - A press on each .xtm-btn (the WBS (Ward-Beck Systems) buttons and the McCurdy jacks).
  * - Auto-repeat while UP or DOWN is held.
- * - Enter, Space and a click with no pointer on the keys with role="button" (runtime/face-keys.ts).
+ * - Enter, Space and a click with no pointer on the keys with role="button", and the arrow keys on the knobs with
+ *   role="slider" (runtime/face-keys.ts).
  * - The release on pointerup or pointercancel of the window.
  * - Drag and wheel on the knobs send UP and DOWN, by the drag law (src/modules/knob-drag.ts).
  *

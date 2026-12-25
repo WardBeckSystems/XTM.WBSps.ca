@@ -80,14 +80,14 @@ export function renderMcCurdyDualChannelCenter(options: DualChannelCenterOptions
         <text x="105" y="16" font-size="9.5" font-weight="700" fill="#091624" text-anchor="middle">2</text>
 
         <!-- Jack 1 -->
-        <g class="xtm-btn mc-jack" data-btn="MODE" style="cursor:pointer" transform="translate(35, 42)">
+        <g class="xtm-btn mc-jack" data-btn="MODE" style="cursor:pointer" role="button" tabindex="0" aria-label="MODE" transform="translate(35, 42)">
           <circle cx="0" cy="0" r="17" fill="url(#chromeMetalGrad)" stroke="#152636" stroke-width="1.1" />
           <circle cx="0" cy="0" r="11" fill="#1b242e" stroke="#0a121a" stroke-width="0.9" />
           <circle cx="0" cy="0" r="6" fill="#06090c" />
         </g>
 
         <!-- Jack 2 -->
-        <g class="xtm-btn mc-jack" data-btn="SOURCE" style="cursor:pointer" transform="translate(105, 42)">
+        <g class="xtm-btn mc-jack" data-btn="SOURCE" style="cursor:pointer" role="button" tabindex="0" aria-label="SOURCE" transform="translate(105, 42)">
           <circle cx="0" cy="0" r="17" fill="url(#chromeMetalGrad)" stroke="#152636" stroke-width="1.1" />
           <circle cx="0" cy="0" r="11" fill="#1b242e" stroke="#0a121a" stroke-width="0.9" />
           <circle cx="0" cy="0" r="6" fill="#06090c" />

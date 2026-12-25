@@ -47,6 +47,7 @@ import { hasSignal, SIGNAL_LOSS_MILLISECONDS } from './xtm/runtime/signal';
 import { vfdFrame, renderVfd, modeTitle } from './xtm/runtime/vfd';
 import type { ButtonElementBundle } from './xtm/runtime/buttons';
 import { queryButtonElements, paintButtons } from './xtm/runtime/buttons';
+import { describeSlider } from './xtm/runtime/face-keys';
 import { attachPointerEvents } from './xtm/runtime/pointer';
 import { attachZeroAdjust } from './xtm/meter/zero-adjust';
 
@@ -109,6 +110,7 @@ export class XtmView {
   drAutoBadgeEl: SVGElement | null = null;
   drPointerEl: SVGElement | null = null;
   drRotorEl: SVGElement | null = null;
+  knobSliders: Element[] = [];
 
   // The state of the VU glass shatter on overload.
   isGlassShattered: boolean = false;
@@ -207,6 +209,7 @@ export class XtmView {
     this.lastActiveInput = -999;
     this.lastMcRangeMode = '';
     this.lastMcAttenuatorStep = -999;
+    this.lastDrKnobDb = -999;
     this.isBuilt = true;
   }
 
@@ -249,6 +252,7 @@ export class XtmView {
     this.drAutoBadgeEl = this.container.querySelector<SVGElement>('#dr_auto_badge');
     this.drPointerEl = this.container.querySelector<SVGElement>('#wbs_vintage_knob_pointer');
     this.drRotorEl = this.container.querySelector<SVGElement>('#wbs_vintage_knob_rotor');
+    this.knobSliders = [...this.container.querySelectorAll('.xtm-knob-slider')];
 
     this.relayer();
     this.attachEvents();
@@ -566,6 +570,13 @@ export class XtmView {
         this.processAutoRange(model, levels);
       }
     }
+
+    // A screen reader hears the level that UP and DOWN change: the attenuator's in the McCurdy themes, else the meter's
+    // reference level. In POD-33 (tone generator) mode they change the tone's level, so the words come from the display.
+    const attenuated = /\btheme-mccurdy/.test(document.body.className);
+    const heardDecibels = attenuated ? model.getMcCurdySensitivityDb() : model.lvlDb(model.mode === 'D' ? model.d.lvl : model.a.lvl);
+    const heardWords = model.mode === 'S' ? model.getInputSensText().trim() : `${heardDecibels} dB${attenuated ? `, ${mcMode} range` : ''}`;
+    for (const slider of this.knobSliders) describeSlider(slider, heardDecibels, heardWords);
 
     // 11. Turn the pointer and the rotor of the Ward-Beck DR vernier knob (-50 to +30 decibels).
     const currentSensitivityDecibels = model.mode === 'A' ? model.lvlDb(model.a.lvl) : (model.mode === 'D' ? model.lvlDb(model.d.lvl) : model.getMcCurdySensitivityDb());

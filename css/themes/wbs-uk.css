@@ -1495,7 +1495,7 @@ body.theme-wbs-uk #mc_scale_outer_group { transform-box: view-box; transform-ori
 body.theme-wbs-uk #mc_scale_rays line { display: inline; stroke: #efe6cc; stroke-width: 3.6; stroke-linecap: round; stroke-dasharray: none; }
 /* the knob itself: the red Marconi knob with two wings on a clear skirt (user, 2026-12-17: "the knob should be a marconi
    red knob with wings"); drawn in src/views/xtm/skins/mccurdy/center.ts, hidden in the other themes */
-body.theme-wbs-uk :is(#mccurdy-vintage-knob-assembly > circle, #mccurdy_vintage_knob_rotor > :not(.mc-uk-wing)) { display: none; }
+body.theme-wbs-uk :is(#mccurdy-vintage-knob-assembly > circle, #mccurdy-vintage-knob-assembly > .xtm-knob-slider > circle, #mccurdy_vintage_knob_rotor > :not(.mc-uk-wing)) { display: none; }
 body.theme-wbs-uk #mccurdy_vintage_knob_rotor > .mc-uk-wing { display: inline; }
 body.theme-wbs-uk #mc_input_btn_1 { transform: translate(1840px, 80px) scale(1.45); }
 body.theme-wbs-uk #mc_input_btn_2 { transform: translate(1840px, 160px) scale(1.45); }

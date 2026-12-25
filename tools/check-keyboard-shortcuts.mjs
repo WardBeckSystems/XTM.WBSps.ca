@@ -93,7 +93,7 @@ async function startFace(name) {
   globalThis.window = { addEventListener: listen };
   const { attachFaceKeys } = await import('../src/views/xtm/runtime/face-keys.ts');
   attachFaceKeys({ addEventListener: listen }, (sent) => pressed.push(sent));
-  const faceKey = { getAttribute: () => name, closest: () => faceKey };
+  const faceKey = { getAttribute: () => name, closest: (selector) => (selector.includes('slider') ? null : faceKey) };
   const send = (type, more = {}) => {
     let prevented = false;
     for (const handler of listeners[type] ?? []) handler({ target: faceKey, preventDefault: () => { prevented = true; }, ...more });
@@ -131,4 +131,57 @@ test('a click with no pointer presses the key; the click after a pointer press d
   await new Promise((wake) => setTimeout(wake, 5));
   send('click');
   assert.deepEqual(pressed, ['INPUT_3', 'INPUT_3']);
+});
+
+/** Connects the face keys to a pretend knob. Gives the event sender and the names pressed. */
+async function startKnob() {
+  const listeners = [];
+  const pressed = [];
+  globalThis.window = { addEventListener: () => {} };
+  const { attachFaceKeys } = await import('../src/views/xtm/runtime/face-keys.ts');
+  attachFaceKeys({ addEventListener: (type, handler) => { if (type === 'keydown') listeners.push(handler); } }, (sent) => pressed.push(sent));
+  const knob = { closest: (selector) => (selector.includes('role="slider"') ? knob : null) };
+  const send = (key, more = {}) => {
+    let prevented = false;
+    for (const handler of listeners) handler({ target: knob, key, preventDefault: () => { prevented = true; }, ...more });
+    return prevented;
+  };
+  return { send, pressed };
+}
+
+test('the arrows turn a knob, and Control with Enter sets 0 (#317)', async () => {
+  const { send, pressed } = await startKnob();
+  for (const key of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']) assert.equal(send(key), true);
+  assert.equal(send('Enter', { ctrlKey: true }), true);
+  assert.equal(send('ArrowUp', { ctrlKey: true }), false);
+  assert.equal(send('ArrowUp', { altKey: true }), false);
+  assert.equal(send('Tab'), false);
+  assert.deepEqual(pressed, ['UP', 'UP', 'DOWN', 'DOWN', 'SENS_ZERO']);
+});
+
+test('UP and DOWN repeat while Enter is held; MODE and SOURCE do not (#317)', async () => {
+  for (const [name, times] of [['UP', 2], ['DOWN', 2], ['MODE', 1], ['SOURCE', 1]]) {
+    const { send, pressed } = await startFace(name);
+    send('keydown', { key: 'Enter' });
+    send('keydown', { key: 'Enter', repeat: true });
+    assert.equal(pressed.length, times, name);
+  }
+});
+
+test('each control of the face in #317 has a role, a name and a tab stop', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (path) => readFileSync(new URL(`../src/views/xtm/${path}`, import.meta.url), 'utf8');
+  const tags = [
+    ['skins/wbs/buttons.ts', 'data-btn="${buttonName}"', 'button'],
+    ['skins/wbs/vintage-center.ts', 'data-btn="MODE"', 'button'],
+    ['skins/mccurdy/center.ts', 'data-btn="MODE"', 'button'],
+    ['controls/mccurdy-dual-channel-center.ts', 'data-btn="MODE"', 'button'],
+    ['controls/mccurdy-dual-channel-center.ts', 'data-btn="SOURCE"', 'button'],
+    ['skins/wbs/vintage-center.ts', 'class="xtm-knob-slider"', 'slider'],
+    ['skins/mccurdy/center.ts', 'class="xtm-knob-slider"', 'slider'],
+  ];
+  for (const [path, mark, role] of tags) {
+    const line = read(path).split('\n').find((text) => text.includes(mark));
+    for (const part of [`role="${role}"`, 'tabindex="0"', 'aria-label=']) assert.ok(line.includes(part), `${path} ${mark}: ${part}`);
+  }
 });

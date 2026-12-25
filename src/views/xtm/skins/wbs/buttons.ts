@@ -22,7 +22,7 @@ export function renderButtons(place?: (buttonName: string, buttonIndex: number) 
     const topHeight = Math.round(buttonHeight * 0.44);
     const bottomHeight = buttonHeight - topHeight - 5;
     return `
-          <g class="xtm-btn" id="xtm_btn_${buttonName}" data-btn="${buttonName}" style="cursor:pointer"${place ? ` transform="${place(buttonName, buttonIndex)}"` : ''}>
+          <g class="xtm-btn" id="xtm_btn_${buttonName}" data-btn="${buttonName}" style="cursor:pointer" role="button" tabindex="0" aria-label="${buttonName}"${place ? ` transform="${place(buttonName, buttonIndex)}"` : ''}>
             <text class="xt-btn-lbl" id="xtm_btn_lbl_${buttonName}" x="${left + BUTTON_WIDTH / 2}" y="${big ? 219 : 206}" font-size="${big ? 23 : 14}" font-weight="900" text-anchor="middle"
                   fill="#ffffff" letter-spacing="${big ? 0.5 : 1.5}">${buttonName}</text>
             <rect id="xtm_btn_border_${buttonName}" x="${left}" y="${top}" width="${BUTTON_WIDTH}" height="${buttonHeight}" rx="2"

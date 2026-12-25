@@ -187,6 +187,8 @@ export function renderMcCurdyCaCenter(): string {
           <g id="mc_scale_outer_group">${scaleOuterNumbers}</g>
         </g>
 
+        <!-- the part that turns is the slider for the keyboard and a screen reader; the MODE switch stays outside it -->
+        <g class="xtm-knob-slider" role="slider" tabindex="0" aria-label="Attenuator" aria-valuemin="-60" aria-valuemax="30">
         <!-- Silver Skirt Base Disc (r=92, 30% larger) with Inner Bevel Line -->
         <circle cx="${knobLeft}" cy="${knobTop}" r="92" fill="url(#mc_skirt_silver)" stroke="#555a64" stroke-width="1.6"/>
         <circle cx="${knobLeft}" cy="${knobTop}" r="72" fill="none" stroke="#8a909c" stroke-width="1.1"/>
@@ -228,8 +230,9 @@ export function renderMcCurdyCaCenter(): string {
             <path d="M-87-2.6L-47-2.2L-47 2.2L-87 2.6Z" fill="#f8fafc"/>
           </g>
         </g>
+        </g>
         <!-- the middle of the knob is the MODE switch (user, 2026-12-24); the rest of the knob turns -->
-        <circle class="xtm-btn xtm-knob-mode" data-btn="MODE" cx="${knobLeft}" cy="${knobTop}" r="36" fill="transparent" style="cursor:pointer"><title>MODE: the next bucket (Control: the one before)</title></circle>
+        <circle class="xtm-btn xtm-knob-mode" data-btn="MODE" cx="${knobLeft}" cy="${knobTop}" r="36" fill="transparent" style="cursor:pointer" role="button" tabindex="0" aria-label="MODE (middle of the knob)"><title>MODE: the next bucket (Control: the one before)</title></circle>
       </g>
 
       <!-- ================================================================= -->
