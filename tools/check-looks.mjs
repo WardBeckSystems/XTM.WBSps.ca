@@ -106,7 +106,9 @@ const LOOKS_PAGE = `window.LOOKS_PAGE??={
       // a carousel turns for ever (the footer's logo drum, logo-loop.ts): its keys are measured where the drum is, so the
       // layout can rest and every look compares the same place (2026-12-18, XTM#178: the drum kept every view from resting)
       const drum=e.closest('[aria-roledescription=carousel]');
-      const k=where+' | '+e.tagName.toLowerCase()+' '+name.replace(/^(BACK|NEXT): .*/,'$1'),n=seen[k]=(seen[k]||0)+1,r=this.shown(drum||e);
+      // names that say a state are one control: a placed strip is CH 3 until the placement has loaded and POS 3 after
+      // (Faders web/placed.ts); a bank key says whether its bank is on screen, which is painted late
+      const k=where+' | '+e.tagName.toLowerCase()+' '+name.replace(/^(BACK|NEXT): .*/,'$1').replace(/^POS # source/,'CH # source').replace(/^(CHANNELS #-#): (not )?on screen.*/,'$1'),n=seen[k]=(seen[k]||0)+1,r=this.shown(drum||e);
       if(r)out.push([k+(n>1?' ('+n+')':''),Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]);
     }
     return out},

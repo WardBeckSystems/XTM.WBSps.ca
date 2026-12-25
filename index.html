@@ -290,7 +290,11 @@
       var host = location.hostname;
       var linkSkin = xtmLinkSkin();
       var saved = null;
-      try { saved = localStorage.getItem("xtm.mode"); } catch (e) {}
+      try {
+        saved = localStorage.getItem("xtm.mode");
+        // a kept look that was taken away is forgotten: the default look opens, and no address carries the old name
+        if (saved && !xtmLookOf(saved)) { localStorage.removeItem("xtm.mode"); saved = null; }
+      } catch (e) {}
       if (linkSkin) return linkSkin;
       if (/\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname)) return 'mxl';
       if (/(^|\.)wbsps\.ca$/i.test(host) && xtmLookOf(saved)) return xtmLookOf(saved);
@@ -301,7 +305,7 @@
       if (/(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host)) return 'mccurdy-light';
       if (/(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host)) return 'mccurdy-dark';
       try {
-        return xtmLookOf(saved) || (localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca");
+        return saved || (localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca");
       } catch (e) {
         return "wbs-ca";
       }
