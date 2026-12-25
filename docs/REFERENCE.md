@@ -7913,6 +7913,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | xtm.member | `xtm.member.build` | src/views/members/member-build.ts |
 | xtm.console | `xtm.console.published` | src/views/members/console-page.ts |
 | xtm.members | `xtm.members.screens` | src/views/members/console-page.ts, src/views/members/members-view.ts |
+| xtm.members | `xtm.members.screens.published` | src/views/members/console-page.ts |
 | xtm.meter | `xtm.meter.v2.apk` | VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.leitch` | VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.mccurdyDark` | VU.WBSps.ca/web/settings/meter-style.ts |

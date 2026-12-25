@@ -24,7 +24,7 @@ import { openDotKeyboard } from '../xtm/lib/dot-keyboard';
 import { consoleName, listConsoles, openConsole, saveConsole, NAME_MAXIMUM, type ConsoleRow } from '../../config/consoles';
 import { isMember } from '../donate-cup';
 import { openMemberBuild } from './member-build';
-import { consoleLink, consoleSlug, publishedConsoleName } from './console-page';
+import { consoleLink, consoleSlug, publishedConsoleName, readLayout, writeLayout } from './console-page';
 
 /** One module of the catalogue (public/module-cards.json). */
 interface Card { model: string; name: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
@@ -32,10 +32,13 @@ interface Card { model: string; name: string; does?: string; view: string; meter
 interface Rack { name: string; modules: string[] }
 /** One row of a monitor: the rack loaded into it and its slots (a model number, or null: empty). */
 interface Row { rack: string; slots: (string | null)[] }
-/** One monitor: its name, its size and place on the desktop (CSS (Cascading Style Sheets) pixels), and its two rows. The size and place keep their one-letter names: they are stored in xtm.members.screens. */
+/** One monitor: its name, its size and place on the desktop (CSS (Cascading Style Sheets) pixels), and its two rows. The size and place keep their one-letter names: they are stored in the layout (console-page.ts). */
 interface Monitor { name: string; w: number; h: number; x: number; y: number; rows: Row[] }
 
-/** Where the layout is kept: in the browser's storage, so a named console (consoles.ts: every page setting) holds it. */
+/**
+ * Where the visitor's own layout is kept (console-page.ts writes it): in the browser's storage, so a named console
+ * (consoles.ts: every page setting) holds it.
+ */
 const KEY = 'xtm.members.screens';
 /** The width / height of a module (a 3U panel 1.6 × 5.25: src/app/rack-ratio.ts). */
 const RATIO = 1.6 / 5.25;
@@ -93,10 +96,10 @@ function fitScreens(kept: Monitor[], seen: { w: number; h: number; x: number; y:
   });
 }
 
-/** The layout kept in this browser ([] before the first). */
-function loadScreens(): Monitor[] {
+/** The layout as kept ([] before the first): the published console's on its page, else (or with `own`) the visitor's. */
+function loadScreens(own = false): Monitor[] {
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? '') as Monitor[];
+    const stored = JSON.parse(readLayout(own) ?? '') as Monitor[];
     if (Array.isArray(stored)) return stored.filter((monitor) => monitor && Array.isArray(monitor.rows)).map((monitor) => ({
       name: String(monitor.name ?? ''), w: +monitor.w || 1920, h: +monitor.h || 1080, x: +monitor.x || 0, y: +monitor.y || 0,
       rows: monitor.rows.slice(0, ROWS).map((row) => ({ rack: String(row.rack ?? ''), slots: (row.slots ?? []).map((slot) => (typeof slot === 'string' ? slot : null)) })),
@@ -105,8 +108,8 @@ function loadScreens(): Monitor[] {
   return [];
 }
 
-function keepScreens(monitors: Monitor[]): void {
-  try { localStorage.setItem(KEY, JSON.stringify(monitors)); } catch { /* storage blocked: for this page only */ }
+function keepScreens(monitors: Monitor[], own = false): void {
+  writeLayout(JSON.stringify(monitors), own);
 }
 
 /** The catalogue, once. */
@@ -133,7 +136,7 @@ export async function addToConsole(model: string, say: (text: string) => void): 
   }
   let cards = new Map<string, Card>();
   try { cards = await loadCards(); } catch { /* no catalogue: any empty slot */ }
-  let screens = loadScreens();
+  let screens = loadScreens(true);
   if (!screens.length) screens = fitScreens([], await scanScreens(), racksOf(cards));
   const rows = screens.flatMap((monitor) => monitor.rows);
   if (rows.some((candidateRow) => candidateRow.slots.includes(model))) { say(`${model} IS IN ${name}`); return; }
@@ -142,7 +145,7 @@ export async function addToConsole(model: string, say: (text: string) => void): 
   const row = rows.find((candidateRow) => candidateRow.rack === group && candidateRow.slots.includes(null)) ?? rows.find((candidateRow) => candidateRow.slots.includes(null));
   if (!row) { say(`NO EMPTY SLOT IN ${name}: TAKE A MODULE OUT FIRST`); return; }
   row.slots[row.slots.indexOf(null)] = model;
-  keepScreens(screens);
+  keepScreens(screens, true);
   window.dispatchEvent(new Event(BUILD_EVENT));
   say(`ADDING ${model} TO ${name}…`);
   const saveError = await saveConsole(name);
@@ -185,7 +188,7 @@ export class MembersView {
     window.addEventListener('xtm-member', () => this.render());
     window.addEventListener(BUILD_EVENT, () => { if (this.cards.size) { this.screens = loadScreens(); this.render(); } });
     // a window on another monitor (SHOW) follows the edits made in the editor
-    window.addEventListener('storage', (storageEvent) => { if (storageEvent.key === KEY && this.cards.size) { this.screens = loadScreens(); this.render(); } });
+    window.addEventListener('storage', (storageEvent) => { if (storageEvent.key === KEY && !publishedConsoleName() && this.cards.size) { this.screens = loadScreens(); this.render(); } });
     return this;
   }
 
