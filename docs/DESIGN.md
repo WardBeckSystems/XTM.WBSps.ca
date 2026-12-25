@@ -78,14 +78,14 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    too quick with the mouse; drag up and down with a finger, more movement for a change). Every knob turns through
    `src/modules/knob-drag.ts` (`knobDrag`, `knobDragT`, `wheelNotches` / `wheelTurn` / `wheelT`, `installKnobLaw`);
    no bucket keeps its own copy. It changes only how the hand maps to the value, never the value or what is stored.
-   - **Vertical drag**, mouse, pen and finger alike: up turns clockwise, down anticlockwise; sideways is ignored.
+   - **Drag**, mouse, pen and finger alike: up or right turns clockwise, down or left anticlockwise.
    - **200 px for the whole sweep** (it was 160 px in the buckets, 14 px a step on the DR, 3 px a dB on the browser
      monitor). A **stepped knob** (a selector like the DR, a word knob, any linear knob of 12 positions or fewer, an
      endless encoder) moves **one step for each 24 px**, counted from where it last stepped, so a hand resting on the
      edge never chatters.
    - **Fine:** Shift or Ctrl held, or a second finger resting anywhere: 4× finer (800 px a sweep, 96 px a step).
      CTRL + click on the press is still the reset (`ctrl-reset.ts`); Ctrl pressed during a drag is fine.
-   - **No jump:** a press turns nothing until it has moved 4 px up or down, and the turn counts from there. A tap
+   - **No jump:** a press turns nothing until it has moved 4 px, and the turn counts from there. A tap
      changes nothing; nothing jumps to the finger. A drag is not a click (the click after it is eaten).
    - **Wheel:** one notch is 1 % of the range (at least the knob's own step; a quarter with Shift / Ctrl), or one
      step of a stepped knob. A touch pad's small deltas add up to notches.
@@ -96,7 +96,7 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    - **Elma knobs** (AMS-81, M470F pans and sends, A566, matrix, cinema processor, loudspeakers) are an invisible
      range over the art: `installKnobLaw` drives them by the law (no native sideways slide, no jump to the finger)
      and gives them the wheel. The endless wheels (headphone level, M475A and deck pages, deck knobs) take the same
-     up / down drag.
+     drag.
 
 ## 3. The Bucket
 

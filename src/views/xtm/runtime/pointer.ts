@@ -55,16 +55,19 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
   container.addEventListener('pointerdown', (pointerEvent: PointerEvent) => {
     const target = pointerEvent.target as Element | null;
 
-    // Follow the drag of a rotary knob (the DR knob and the McCurdy attenuator). A press on its middle is MODE, not the
-    // knob: no drag starts, and Control with it steps back, not to 0.
-    const knob = target?.closest('.xtm-knob-mode') ? null : target?.closest('#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob');
+    // Follow the drag of a rotary knob (the DR knob and the McCurdy attenuator). Its middle is MODE on a click and the
+    // knob on a drag (user, 2026-12-25: "this knob is not moving with a mouse": the middle is most of the cap, and a
+    // drag from it did nothing). Control on the middle steps MODE back, not to 0.
+    const middle = target?.closest('.xtm-knob-mode');
+    const modeHeld = pointerEvent.ctrlKey || pointerEvent.metaKey;
+    const knob = middle && modeHeld ? null : target?.closest('#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob');
     // Ctrl-click (⌘ on macOS) on a knob sets 0 (see docs/CTRL-CLICK.md).
     if (knob && (pointerEvent.ctrlKey || pointerEvent.metaKey) && !pointerEvent.altKey) {
       pointerEvent.preventDefault();
       host.onButtonPressed?.('SENS_ZERO');
       return;
     }
-    // The drag law (src/modules/knob-drag.ts): a step (UP / DOWN) for each 24 pixels up / down, 4× finer with Shift / a
+    // The drag law (src/modules/knob-drag.ts): a step (UP / DOWN) for each 24 pixels up / down or right / left, 4× finer with Shift / a
     // second finger; a tap does not step.
     if (knob && pointerEvent.button <= 0) {
       // DR has detents at -10, 0 and +10 decibels: a drag that reaches one lets go, and the next drag goes on (user,
@@ -77,7 +80,8 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
           const after = sensitivityDecibels();
           stopped = after !== before && DR_DETENTS.includes(after!);
         }
-      } });
+      }, end: (moved) => { if (middle && !moved) host.onButtonPressed?.(pressedName('MODE', pointerEvent)); } });
+      if (middle) return; // MODE waits for the release: a drag turns the knob instead
     }
 
     const button = target?.closest('.xtm-btn');

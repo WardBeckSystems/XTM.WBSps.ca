@@ -7,11 +7,13 @@
  * native sliders that jumped to the finger), and every knob was poor on a touch screen and too quick with the mouse
  * (user, 2026-12-13, with a picture of the DR knob: drag the knob up and down with a finger, more movement for a
  * change, finer). The law (docs/DESIGN.md "Knobs: one drag law"):
- * - Vertical drag: up turns clockwise, down anticlockwise, for mouse, pen and touch. Sideways movement is ignored.
+ * - Drag up or right turns clockwise, down or left anticlockwise, for mouse, pen and touch; the two ways add up
+ *   (user, 2026-12-25: "when I click and drpo right it should go up drap up and it should go up in volume... this is
+ *   the same for all knobs").
  * - The full sweep is KNOB_SWEEP_PIXELS (200 pixels); a stepped knob (a selector, a detented switch) moves one step for each
  *   KNOB_STEP_PIXELS (24 pixels), counted from where it last stepped, so it never chatters on the edge.
  * - Fine: Shift or Control held, or a second finger resting anywhere: KNOB_FINE (4×) finer.
- * - A press does not turn it: the turn counts only after KNOB_SLOP_PIXELS of vertical movement, from where it is then.
+ * - A press does not turn it: the turn counts only after KNOB_SLOP_PIXELS of movement, from where it is then.
  *   A tap changes nothing, and nothing jumps to the finger.
  * - The wheel: one notch is 1 % of the range (a quarter of that fine), or one step of a stepped knob.
  * - Touch: touch-action none on the knobs only (the page still scrolls elsewhere), pointer capture, pointercancel ends
@@ -89,20 +91,22 @@ export function knobDrag(pointerEvent: PointerEvent, knobElement: Element, turn:
   const stepped = turn.steps !== undefined;
   const lowest = turn.endless || turn.steps === Infinity ? -Infinity : 0;
   const highest = turn.endless || turn.steps === Infinity ? Infinity : stepped ? Math.max(0, turn.steps! - 1) : 1;
-  let lastPointerTop = pointerEvent.clientY, moved = false;
+  let lastPointerTop = pointerEvent.clientY, lastPointerLeft = pointerEvent.clientX, moved = false;
   let at = turn.from; // the value last sent (index or place)
   let place = Math.min(highest, Math.max(lowest, turn.from)); // where the hand has it, in steps or places
   const move = (moveEvent: PointerEvent) => {
     if (moveEvent.pointerId !== pointerId) return;
     if (!moved) {
-      if (Math.abs(moveEvent.clientY - lastPointerTop) < KNOB_SLOP_PIXELS) return;
+      if (Math.max(Math.abs(moveEvent.clientY - lastPointerTop), Math.abs(moveEvent.clientX - lastPointerLeft)) < KNOB_SLOP_PIXELS) return;
       moved = true;
       lastPointerTop = moveEvent.clientY; // the turn counts from here: nothing jumps
+      lastPointerLeft = moveEvent.clientX;
       turn.start?.();
       return;
     }
-    const rise = lastPointerTop - moveEvent.clientY; // up = clockwise
+    const rise = lastPointerTop - moveEvent.clientY + (moveEvent.clientX - lastPointerLeft); // up and right = clockwise
     lastPointerTop = moveEvent.clientY;
+    lastPointerLeft = moveEvent.clientX;
     if (!rise) return;
     const pixelsPerUnit = (stepped ? KNOB_STEP_PIXELS : KNOB_SWEEP_PIXELS * (turn.turns ?? 1)) * (knobFine(moveEvent) ? KNOB_FINE : 1);
     place = Math.min(highest, Math.max(lowest, place + rise / pixelsPerUnit));
