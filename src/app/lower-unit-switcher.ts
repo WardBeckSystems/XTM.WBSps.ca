@@ -886,7 +886,8 @@ function findOnRightClick(menu: HTMLElement): void {
     // made by the page itself (the gesture hints), or member mode
     if (!menuEvent.isTrusted || (menuEvent.ctrlKey && menuEvent.altKey)) return;
     menuEvent.preventDefault();
-    if (menuEvent.ctrlKey) return;
+    // an INPUT key or SOURCE has its own list: no FIND box over it
+    if (menuEvent.ctrlKey || (menuEvent.target as Element).closest?.('[data-btn^="INPUT_"], [data-btn="SOURCE"]')) return;
     menuEvent.stopImmediatePropagation();
     const pointerType = (menuEvent as PointerEvent).pointerType;
     if (pointerType !== 'touch' && pointerType !== 'pen') open(menuEvent.clientX, menuEvent.clientY);

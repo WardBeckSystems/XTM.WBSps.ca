@@ -93,7 +93,7 @@ function refreshInputCaptions(): void {
     if (captionElement) captionElement.textContent = caption;
     button.classList.toggle('empty', empty);
     button.setAttribute('aria-label', `Input ${inputNumber} (${caption})`);
-    button.title = `Input ${inputNumber}: ${caption} — click to select, right-click or hold to assign`;
+    button.title = `Input ${inputNumber}: ${caption} — click to select, right-click or hold to assign, control-click for the POOL MANAGER`;
   });
 }
 
@@ -142,7 +142,7 @@ function buildInputSelector(): HTMLElement {
     if (!button) return;
     const inputNumber = Number(button.dataset.input);
     if (inputNumber >= 1 && inputNumber <= 4) {
-      triggerInput(inputNumber, clickEvent.ctrlKey);
+      triggerInput(inputNumber, clickEvent.ctrlKey || clickEvent.metaKey);
       lastCaptionCheck = 0;
     }
   });

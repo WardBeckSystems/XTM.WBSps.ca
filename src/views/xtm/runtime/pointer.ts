@@ -93,8 +93,8 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
           return;
         }
 
-        // Ctrl-click (⌘) on an INPUT button: a new pick for it (for the tab input: share another tab).
-        if (name.startsWith('INPUT_') && (pointerEvent.ctrlKey || pointerEvent.metaKey) && !pointerEvent.altKey) {
+        // Ctrl-click (⌘) on an INPUT button or SOURCE: the sources and the POOL MANAGER.
+        if ((name.startsWith('INPUT_') || name === 'SOURCE') && (pointerEvent.ctrlKey || pointerEvent.metaKey) && !pointerEvent.altKey) {
           host.onButtonPressed?.('NEW_' + name);
           return;
         }

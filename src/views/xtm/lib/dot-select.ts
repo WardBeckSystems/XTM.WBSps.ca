@@ -63,7 +63,7 @@ export interface DotChoice { value: string; label: string; group?: string; disab
  * Why: the pickers and the screens of the module faces need the same list. A long list without groups opens as
  * the STREAM MANAGER.
  */
-export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: string, pick: (value: string) => void, owner?: Element, label = 'assign'): void {
+export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: string, pick: (value: string) => void, owner?: Element, label = 'assign', pool = false): void {
   close();
   owner?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
   ownerElement = owner ?? null;
@@ -75,7 +75,7 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   const streamManager = choices.length >= STREAM_MANAGER_MINIMUM && !choices.some((choice) => choice.group);
   // A long list of flows: the POOL MANAGER window (user, 2026-12-14), with the STREAM MANAGER list at its side.
   // Grouped lists of flows too (the RX-8: "these should use the pool manager as well"); not carts, keys or places.
-  if (choices.length >= STREAM_MANAGER_MINIMUM && isFlowList(choices)) {
+  if (pool || (choices.length >= STREAM_MANAGER_MINIMUM && isFlowList(choices))) {
     const own = owner instanceof HTMLElement ? owner : anchor;
     const destination = { ch: own.dataset.mfCh ? +own.dataset.mfCh : undefined, group: own.dataset.sgGroup ? +own.dataset.sgGroup : undefined, cascade: cascadeOf(own) };
     document.body.appendChild(menuElement);
