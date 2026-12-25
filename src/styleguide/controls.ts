@@ -33,7 +33,6 @@ import '../../css/themes/wireframe.css';
 import '../../css/themes/blueprint.css';
 import '../../css/themes/autocad.css';
 import '../../css/themes/winamp.css';
-import '../../css/themes/realistic.css';
 import { key, group, module, SPACER, esc } from '../modules/wbs-module';
 import { dotName, setDotAlarm } from '../views/xtm/lib/dot-name';
 import { keyRefused } from '../views/xtm/lib/refused-key';
@@ -76,7 +75,6 @@ const THEMES: [string, string, string[]][] = [
   ['blueprint', 'BLUEPRINT', ['theme-blueprint']],
   ['autocad', 'GENERIC BLAND', ['theme-autocad']],
   ['winamp', 'WINAMP', ['theme-winamp']],
-  ['realistic', 'REALISTIC', ['theme-realistic']],
 ];
 /** All the theme classes. Why: a theme change removes each of them first. */
 const ALL_THEME_CLASSES = THEMES.flatMap(([, , themeClasses]) => themeClasses);

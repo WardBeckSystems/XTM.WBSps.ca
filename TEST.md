@@ -3,7 +3,6 @@
 ## Before you start
 
 - Install Node.js 24 and clone with `--recurse-submodules`. Then run `npm ci`.
-- `check:themes` reads `../WBSps.ca/styleguide-realistic.html`.
 - The module tests use `qc_links.py` and `screenshot.mjs` from `../tools/` (a private repository) and Google Chrome or
   Chromium.
 

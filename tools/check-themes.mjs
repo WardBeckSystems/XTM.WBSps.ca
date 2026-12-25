@@ -46,7 +46,6 @@ const THEMES = {
   'blueprint.css': ['theme-blueprint', 'theme-wbs-dark'],
   'autocad.css': ['theme-autocad', 'theme-wbs-dark'],
   'winamp.css': ['theme-winamp', 'theme-wbs-dark'],
-  'realistic.css': ['theme-realistic', 'theme-wbs-dark'],
   'mccurdy-ca.css': ['theme-mccurdy-dark'],
   'mccurdy-com.css': ['theme-mccurdy', 'theme-mccurdy-light'],
 };

@@ -49,11 +49,6 @@ jobs:
         run: node tools/gen-types.mjs --check
       - name: Types
         run: npx tsc --noEmit
-      # The REALISTIC look's style sheet is written from its guide in the site repository (tools/build-realistic-tokens.mjs);
-      # check:themes compares the two, so the guide is fetched beside this checkout.
-      # A plain download of the public file: a second checkout asks the GitHub API, whose limit the runs share (#261).
-      - name: Fetch the style guide of the REALISTIC look into ../WBSps.ca
-        run: curl --fail --silent --show-error --location --retry 3 --create-dirs -o ../WBSps.ca/styleguide-realistic.html https://raw.githubusercontent.com/WardBeckSystems/WBSps.ca/main/WBSps.ca/styleguide-realistic.html
       - name: Themes
         run: npm run check:themes
       - name: Languages

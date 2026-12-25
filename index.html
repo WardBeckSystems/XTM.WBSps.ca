@@ -32,7 +32,7 @@
        src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
   <script>
     (function () {
-      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy', 'wireframe', 'blueprint', 'autocad', 'winamp', 'realistic'];
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy', 'wireframe', 'blueprint', 'autocad', 'winamp'];
       var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
       var PARAMS = ['mode', 'console', 'theme'];
       /** The address name of a look, from that name or its file's name; null when it names no look. */
@@ -390,7 +390,7 @@
       // applyMode's rule: a mode it does not know is Ward-Beck.com
       var want = map[mode] ? mode : 'wbs-dark';
       // an overlay look (wireframe, blueprint, autocad, winamp) draws over its base look's file
-      var BASE = { wireframe: 'wbs-ca', blueprint: 'wbs-dark', autocad: 'wbs-dark', winamp: 'wbs-dark', realistic: 'wbs-dark' };
+      var BASE = { wireframe: 'wbs-ca', blueprint: 'wbs-dark', autocad: 'wbs-dark', winamp: 'wbs-dark' };
       var wanted = [want]; if (BASE[want]) wanted.unshift(BASE[want]);
       Object.keys(map).forEach(function (k) {
         var l = document.getElementById('xtmTheme-' + k);
@@ -1341,7 +1341,6 @@
               <option value="wireframe">WIREFRAME (Ward-Beck.ca as lines)</option>
               <option value="blueprint">BLUEPRINT</option>
               <option value="autocad">Generic Bland</option>
-              <option value="realistic">REALISTIC (radio shop console)</option>
               <option value="winamp">WINAMP (classic skin)</option>
               <option value="winamp-amber">WINAMP (amber skin)</option>
               <option value="winamp-ice">WINAMP (ice skin)</option>
@@ -1942,7 +1941,7 @@
     var isNorcy = mode === "norcy"; // NORCY: the audio analyzer, brushed aluminium, smoked glass, red digits (css/themes/norcy.css)
     // the OVERLAY looks wear a base look and draw over it (user, 2026-12-22): WIREFRAME is Ward-Beck.ca as lines; BLUEPRINT, CAD and WINAMP
     // sit on Ward-Beck.com. Each has its own class and file (css/themes/<look>.css); xtmThemeCss loads the base file beside it.
-    var isWireframe = mode === "wireframe", isBlueprint = mode === "blueprint", isAutocad = mode === "autocad", isWinamp = mode === "winamp", isRealistic = mode === "realistic";
+    var isWireframe = mode === "wireframe", isBlueprint = mode === "blueprint", isAutocad = mode === "autocad", isWinamp = mode === "winamp";
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
     var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && !isNorcy && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
 
@@ -1959,9 +1958,8 @@
     document.body.classList.toggle("theme-blueprint", isBlueprint);
     document.body.classList.toggle("theme-autocad", isAutocad);
     document.body.classList.toggle("theme-winamp", isWinamp);
-    document.body.classList.toggle("theme-realistic", isRealistic);
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
-    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWireframe ? "wireframe" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isNorcy ? "norcy" : isWireframe ? "wireframe" : isBlueprint ? "blueprint" : isAutocad ? "autocad" : isWinamp ? "winamp" : isRealistic ? "realistic" : "wbs-dark");
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWireframe ? "wireframe" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isNorcy ? "norcy" : isWireframe ? "wireframe" : isBlueprint ? "blueprint" : isAutocad ? "autocad" : isWinamp ? "winamp" : "wbs-dark");
 
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
@@ -2038,7 +2036,7 @@
 
   // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
   // the racks through these themes
-  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "norcy", "wireframe", "blueprint", "autocad", "winamp", "realistic"];
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "norcy", "wireframe", "blueprint", "autocad", "winamp"];
   function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);

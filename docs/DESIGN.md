@@ -515,7 +515,6 @@ APK.audio keeps its own buckets.
    | WIREFRAME | `wireframe` | | `wireframe.css` (over `wbs-ca.css`) | `theme-wireframe theme-wbs-ca` |
    | BLUEPRINT | `blueprint` | | `blueprint.css` (over `wbs-com.css`) | `theme-blueprint theme-wbs-dark` |
    | CAD | `autocad` | | `autocad.css` (over `wbs-com.css`) | `theme-autocad theme-wbs-dark` |
-   | REALISTIC | `realistic` | | `realistic.css` (over `wbs-com.css`) | `theme-realistic theme-wbs-dark` (tokens from `WBSps.ca/styleguide-realistic.html`) |
    | WINAMP | `winamp` | | `winamp.css` (over `wbs-com.css`) | `theme-winamp theme-wbs-dark` (skins: classic, amber, ice: `data-winamp-skin`) |
 
    **Overlay looks** (2026-12-22): WIREFRAME, BLUEPRINT, CAD, WINAMP and REALISTIC draw over a base look. `applyMode` gives the base's class and

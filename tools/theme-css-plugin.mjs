@@ -51,7 +51,6 @@ export const THEMES = {
   blueprint: 'blueprint.css',
   autocad: 'autocad.css',
   winamp: 'winamp.css',
-  realistic: 'realistic.css',
   'mccurdy-dark': 'mccurdy-ca.css',
   'mccurdy-light': 'mccurdy-com.css',
 };

@@ -7,7 +7,7 @@
   "scripts": {
     "build:wasm": "asc assembly/index.ts --config asconfig.json && node tools/stamp-copyright.mjs",
     "check:reference": "node tools/build-reference.mjs --check",
-    "check:themes": "node tools/check-themes.mjs && node tools/build-realistic-tokens.mjs --check",
+    "check:themes": "node tools/check-themes.mjs",
     "build:tap": "vite build --config vite.tap.config.ts",
     "build": "node tools/check-themes.mjs && node Rosetta.WBSps.ca/tools/check-rosetta.mjs && npm run build:wasm && vite build",
     "dev": "vite",
