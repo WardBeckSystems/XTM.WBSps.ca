@@ -10,6 +10,7 @@
  * - a level knob (`aux`, `sens`): lit from the start of its sweep up to the value;
  * - a centred knob (PAN, PUSH, PICK): lit from its centre to the value, either way. PUSH and PICK sweep about 3
  *   o'clock (their silk screens), so their ring is turned with them.
+ * Another look takes the rings off again: its stylesheet does not draw them.
  * The angle comes from the knob's own --rot (every .wr-pan sets it as it turns), so no module knows about the ring.
  *
  * Used by: src/app.ts (initLedRings). Style: css/themes/wbs-com.css (.wbs-led-ring, only in that look).
@@ -60,7 +61,13 @@ function paint(knob: HTMLElement): void {
 let queued = new Set<HTMLElement>(), frame = 0, all = false;
 function flush(): void {
   frame = 0;
-  if (!document.body.classList.contains(LOOK)) { queued.clear(); all = false; return; }
+  if (!document.body.classList.contains(LOOK)) {
+    // the look changed: the rings go, or they would stand unstyled over the silk screens of the other looks
+    if (all) document.querySelectorAll('.wbs-led-ring').forEach((ring) => ring.remove());
+    queued.clear();
+    all = false;
+    return;
+  }
   const list = all ? document.querySelectorAll<HTMLElement>('.wr-pan') : queued;
   list.forEach((knob) => { if (knob.isConnected) paint(knob); });
   queued = new Set();

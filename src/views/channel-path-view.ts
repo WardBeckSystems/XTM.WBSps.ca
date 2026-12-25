@@ -8,7 +8,7 @@
  * CHANNEL STATUS glass (Status.WBSps.ca/web/m526.ts) opens it; BACK on its first plate, Escape or any footer key goes
  * back (src/app/lower-unit-switcher.ts keeps the bucket that showed before).
  *
- * - The faces are the modules' own renderers: the M470F of the channel (m470fHtml), the M473 sub-groups (m473Html) and
+ * - The faces are the modules' own renderers: the M470F of the channel (faderModuleHtml), the M473 sub-groups (m473Html) and
  *   the M479 `AUX` masters (m479Html) that the hops name, the console equaliser that an insert hop names (its InsertRack
  *   face). They show live (the strip's meters, its fader, the groups' meters), but they are read only here: a click on
  *   one opens the bucket where it is worked (its FADERS bank, SUMMING, its `EQ` bank).
@@ -31,7 +31,7 @@ import { DOMAIN_SHAPES, domainSvg } from '../core/domains';
 import { dotName, twoLines, type DotColour } from './xtm/lib/dot-name';
 import { viewOfName } from '../app/lower-unit-switcher';
 import { faders, CHANNELS } from '../../Faders.WBSps.ca/web/faders';
-import { m470fHtml, chName } from '../../Faders.WBSps.ca/web/M470F';
+import { faderModuleHtml, chName } from '../../Faders.WBSps.ca/web/M470F';
 import { m473Html, m479Html } from '../../Faders.WBSps.ca/web/summing';
 import { StripMeters } from '../../Faders.WBSps.ca/web/strip-meter';
 import { CONSOLE_EQUALISER_FACES } from '../../Faders.WBSps.ca/web/console-inserts';
@@ -179,7 +179,7 @@ export class ChannelPathView {
     const bankOf = (channel: number) => Math.floor((channel - 1) / BANK_WIDTH);
     switch (hop.kind) {
       case 'fader':
-        return `<div class="cp-piece cp-face" data-cp-go="faders" data-cp-bank="${bankOf(hop.channel)}" title="M470F CH ${hop.channel}: click to work it in its FADERS bank">${readOnly(m470fHtml(hop.channel, false))}</div>`;
+        return `<div class="cp-piece cp-face" data-cp-go="faders" data-cp-bank="${bankOf(hop.channel)}" title="M470F CH ${hop.channel}: click to work it in its FADERS bank">${readOnly(faderModuleHtml(hop.channel, false))}</div>`;
       case 'group':
         return `<div class="cp-piece cp-face" data-cp-go="summing" title="${esc(`M473 SUB-GROUP ${hop.group}, named by the hop: ${hop.line}. Click to work it in SUMMING`)}">${readOnly(m473Html(hop.group))}</div>`;
       case 'auxiliary':

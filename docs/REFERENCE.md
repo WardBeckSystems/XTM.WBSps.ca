@@ -20917,7 +20917,7 @@ Why: user, 2026-12-20: "clicking a single digit should bring up that channel in 
 CHANNEL STATUS glass (Status.WBSps.ca/web/m526.ts) opens it; BACK on its first plate, Escape or any footer key goes
 back (src/app/lower-unit-switcher.ts keeps the bucket that showed before).
 
-- The faces are the modules' own renderers: the M470F of the channel (m470fHtml), the M473 sub-groups (m473Html) and
+- The faces are the modules' own renderers: the M470F of the channel (faderModuleHtml), the M473 sub-groups (m473Html) and
   the M479 `AUX` masters (m479Html) that the hops name, the console equaliser that an insert hop names (its InsertRack
   face). They show live (the strip's meters, its fader, the groups' meters), but they are read only here: a click on
   one opens the bucket where it is worked (its FADERS bank, SUMMING, its `EQ` bank).
