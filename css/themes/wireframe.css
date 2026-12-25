@@ -209,7 +209,7 @@ body.theme-wireframe:not(#wf):not(#wf) :is(.pod-section-silence, .pod-section-vu
 
 /* the centre controls fade away and a Lissajous fades in where they were; under the pointer the controls come back
    (user, 2026-12-25: "this should fade away and a lisajous should fade in to replace it") */
-body.theme-wireframe:not(#wf) .wf-lissajous-unit { display: inline; }
+body.theme-wireframe:not(#wf) :is(.wf-lissajous-unit, .wf-hover) { display: inline; }
 body.theme-wireframe:not(#wf) .wf-lissajous { opacity: 1; transition: opacity 0.9s ease; }
 body.theme-wireframe:not(#wf) #xtm_center_controls_group { opacity: 0 !important; transition: opacity 0.9s ease !important; }
 body.theme-wireframe:not(#wf) #xtm_center_console:is(:hover, :focus-within) #xtm_center_controls_group { opacity: 1 !important; }
@@ -228,3 +228,9 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) #auxDrawer :is(.wbsps-btn, .draw
 /* the small VU meters draw their face from a shared symbol: a selector does not reach into it, the variables do */
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) .ir-vu.ir-vu.ir-vu { --vu-logo-wbs: none; --vu-logo-mc: none; --vu-logo-mxl: none; }
 body.theme-wireframe:not(#wf) .wf-lissajous g[opacity="0.45"] { opacity: 1; }
+
+/* the Lissajous without borders and without its circle: the axes, the letters and the trace only (user, 2026-12-25:
+   "it can be bvorderless and no circle either"); the hover pad is never painted */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg :is(.wf-hover, .wf-lissajous :is(rect, circle, polygon), .wf-lissajous path:not(#xtm_lissajous_trace path)) { stroke: transparent !important; fill: transparent !important; }
+/* nor its name: it floats */
+body.theme-wireframe:not(#wf) .wf-lissajous #xtm_lissajous > text { display: none; }

@@ -56,6 +56,8 @@ export function renderCenterConsole(on: boolean): string {
   if (!hovering) { hovering = true; registerApiHover(consoleApi); }
   const mxl = document.body.classList.contains('theme-mxl');
   return `<g id="xtm_center_console" class="xtm-center-console">
+        <!-- wireframe: what the pointer is over while the Lissajous stands in; under the controls, so that they take the clicks -->
+        <rect class="wf-hover" x="1240" y="4" width="720" height="412" fill="transparent"/>
         <!-- Correlation Phase Row Assembly (translates down when meters expand) -->
         <g id="xtm_phase_row_assembly" class="xtm-phase-row-assembly" style="transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);">
           ${MC_PHASE_WINDOW}
@@ -111,8 +113,7 @@ export function renderCenterConsole(on: boolean): string {
         </g>
 
         <!-- Wireframe: a Lissajous meter stands over the controls, which come back under the pointer (user, 2026-12-25:
-             "this should fade away and a lisajous should fade in to replace it"). css/themes/wireframe.css shows it; the
-             clear rectangle is what the pointer is over, so that the two never flicker. -->
-        ${mxl ? '' : `<g class="wf-lissajous-unit"><rect class="wf-hover" x="1240" y="4" width="720" height="412" fill="transparent"/><g class="wf-lissajous" pointer-events="none">${renderMxlLissajous(on)}</g></g>`}
+             "this should fade away and a lisajous should fade in to replace it"). css/themes/wireframe.css shows it. -->
+        ${mxl ? '' : `<g class="wf-lissajous-unit"><g class="wf-lissajous" pointer-events="none">${renderMxlLissajous(on)}</g></g>`}
       </g>`;
 }

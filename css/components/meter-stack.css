@@ -238,4 +238,4 @@ html.xtm-apk-layout:not(.xtm-apk-pod-on) .footer-cup:not(.cup-gone) { display: b
 @media (prefers-reduced-motion: reduce) { .cup-hours .ch-new { animation: none; } }
 
 /* the wireframe look's Lissajous over the centre controls (center-console.ts): every other look has none of it */
-.wf-lissajous-unit { display: none; }
+.wf-lissajous-unit, .wf-hover { display: none; }
