@@ -10,7 +10,26 @@ body.theme-autocad { --generic-page: #121214; --generic-panel: #1c1c1f; --generi
   background: var(--generic-page) !important; color: var(--generic-ink); }
 /* the look's own lettering is on the titles only: other lettering changes how wide a control is, and a look never moves one (#150, #178) */
 body.theme-autocad :is(h1, h2, h3, h4) { font-family: var(--generic-type); }
-body.theme-autocad *, body.theme-autocad *::before, body.theme-autocad *::after { box-shadow: none !important; text-shadow: none !important; }
+/* FLAT (user, 2026-12-25: "all the styling shading and layering should be removed from all the controls and meters"): no shadow,
+   glow, filter or CSS gradient anywhere. src/app/flat-look.ts does the SVG gradients and the canvas glow. The footer's maker
+   marks and group shapes are pictures, not shading, and stay. */
+body.theme-autocad *, body.theme-autocad *::before, body.theme-autocad *::after { box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
+body.theme-autocad :not(.fv-shape, .footer-logo-badge, .footer-logo-badge *, .footer-style-btn *),
+body.theme-autocad :not(.fv-shape, .footer-logo-badge)::before, body.theme-autocad :not(.fv-shape, .footer-logo-badge)::after { filter: none !important; background-image: none !important; }
+/* a module sheet with more weight still paints its bay: two ids of weight here, as WIREFRAME does */
+body.theme-autocad :not(#flat):not(#flat):not(.fv-shape, .footer-logo-badge, .footer-logo-badge *, .footer-style-btn *, .wbs-mod-top),
+body.theme-autocad :not(#flat):not(#flat):not(.fv-shape, .footer-logo-badge)::before, body.theme-autocad :not(#flat):not(#flat):not(.fv-shape, .footer-logo-badge)::after { background-image: none !important; box-shadow: none !important; }
+/* the parts that are only shading */
+body.theme-autocad svg :is([class*="shadow"], [class*="-shade"], [class*="gloss"], [class*="highlight"]) { display: none !important; }
+/* what a gradient painted gets one flat colour */
+body.theme-autocad :is(.mtape) { background-color: var(--tape, #d9cf9f) !important; border-radius: 0 !important; }
+/* MYDO and SISTER keep their own tape colour, and MYDO's drawn letters are one ink: no rim light, no shadow under */
+body.theme-autocad [data-tape-style="mydo"] .mtape { background-color: var(--mydo) !important; --dy-rim: #fbfaf6 !important; --dy-core: #fbfaf6 !important; --dy-shade: transparent !important; --dy-hi: transparent !important; }
+body.theme-autocad [data-tape-style="sister"] .mtape { background-color: var(--sister) !important; }
+body.theme-autocad :is(.wr-chon) { background-color: #45454d !important; border-color: transparent !important; border-radius: 4px !important; color: var(--generic-ink) !important; }
+body.theme-autocad .wr-chon:is(.mf-on, .lit) { background-color: var(--generic-red) !important; color: #16161a !important; }
+body.theme-autocad :is(.mf-turn, .ir-rx-screw) { background-color: #2b2b30 !important; border-color: var(--generic-edge) !important; color: var(--generic-ink) !important; }
+body.theme-autocad :is(.meter-unit, .mf-bay, .m526-glass)::before { background-color: transparent !important; }
 
 /* panels: one flat colour, a hairline round each */
 body.theme-autocad :is(.meter-unit, .routing-unit, .wbs-bay, .wbs-rack) { background: var(--generic-page) !important; }
@@ -53,3 +72,10 @@ body.theme-autocad .dm-dots:is([fill="rgba(57, 255, 110, 0.08)"], [fill="rgba(25
 /* no glass, sheen or bloom on the meters */
 body.theme-autocad :is(.xt-glass, .xt-bloom) { display: none !important; }
 body.theme-autocad svg :is([fill*="glare" i], [fill*="sheen" i]) { display: none !important; }
+/* the lettering of the channel keys was part of their shaded picture: written here as plain type */
+body.theme-autocad .wr-chon:not(.am-auto) > span { position: static !important; width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important;
+  clip: auto !important; clip-path: none !important; color: inherit !important; font: 700 11px/1.1 var(--generic-type) !important; }
+/* the taper of a long fader and its REF line are a scale, not shading: one flat green */
+body.theme-autocad .pgf::before { background-color: var(--r2k) !important; }
+/* a centre key is one flat shape: its stacked plates take one colour */
+body.theme-autocad .xtm-btn rect { fill: #2b2b30 !important; stroke: none !important; }

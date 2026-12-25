@@ -71,7 +71,7 @@ const html = `<!doctype html>
 </style></head><body><main>
 <h1>XTM style guide: Settings and knobs</h1>
 <p>Made by <code>tools/knob-style-guide.mjs</code> (pictures of the app itself, no Audio Tap) and <code>tools/build-style-guide.mjs</code> (this page). The other controls (keys, lamps, screens), each live in a theme you pick, are in the control library, <code>controls.html</code> (section 06 of <code>styleguide.html</code>).</p>
-<p><a href="#settings">Settings page</a> · <a href="#controls">Controls</a> · <a href="#adding">Adding a setting</a> · <a href="#law">How knobs behave</a> · <a href="#rules">Which knob to use</a> · <a href="#overlays">Wireframe, blueprint, Winamp</a> · <a href="#catalogue">All ${knobs.length} knobs</a> · <a href="#looks">The ${looks.length} looks</a></p>
+<p><a href="#settings">Settings page</a> · <a href="#controls">Controls</a> · <a href="#adding">Adding a setting</a> · <a href="#law">How knobs behave</a> · <a href="#rules">Which knob to use</a> · <a href="#overlays">Wireframe, blueprint, Generic Bland, Winamp</a> · <a href="#catalogue">All ${knobs.length} knobs</a> · <a href="#looks">The ${looks.length} looks</a></p>
 
 <h2 id="settings">The Settings page</h2>
 <ul>
@@ -132,13 +132,27 @@ ${table(['For', 'Use'], [
 ])}
 <p>Caps: green, yellow, amber, orange, red, black, white, blue.</p>
 
-<h2 id="overlays">Wireframe, blueprint and Winamp: how they work</h2>
-<p>All three are <b>overlay looks</b>. Each loads a base look and one more file on top of it (<code>xtmThemeCss</code> in <code>index.html</code>). The page is not redrawn differently: the overlay restyles the same elements, so an element is ready only if the overlay can find it and repaint it.</p>
+<h2 id="overlays">Wireframe, blueprint, Generic Bland and Winamp: how they work</h2>
+<p>All four are <b>overlay looks</b>. Each loads a base look and one more file on top of it (<code>xtmThemeCss</code> in <code>index.html</code>). The page is not redrawn differently: the overlay restyles the same elements, so an element is ready only if the overlay can find it and repaint it.</p>
 ${table(['Look', 'Base', 'File', 'Body class', 'What it does'], [
   ['Wireframe', 'Ward-Beck.ca', '<code>css/themes/wireframe.css</code>', '<code>theme-wireframe</code>', 'White lines on black. No gradients, shadows, filters or logos.'],
   ['Blueprint', 'Ward-Beck.com', '<code>css/themes/blueprint.css</code>', '<code>theme-blueprint</code>', 'White lines on one blue, with a drawn grid.'],
+  ['Generic Bland', 'Ward-Beck.com', '<code>css/themes/autocad.css</code>', '<code>theme-autocad</code>', 'Flat: one colour for each part.'],
   ['Winamp', 'Ward-Beck.com', '<code>css/themes/winamp.css</code>', '<code>theme-winamp</code>', 'Bevelled metal and an LCD. Three skins: classic, amber, ice.'],
 ])}
+
+<h3 id="bland">Generic Bland: flat</h3>
+<p><code>autocad</code> is flat: every control and meter is one colour for each part, with a hairline where a part needs an edge.</p>
+${table(['Removed', 'How'], [
+  ['Shadows, glows, backdrop blur', '<code>css/themes/autocad.css</code>'],
+  ['Filters and CSS gradients', '<code>css/themes/autocad.css</code>, with two ids of weight so a module sheet cannot paint over it.'],
+  ['SVG gradients (dials, caps, meter faces)', '<code>src/app/flat-look.ts</code>: each takes its middle colour; one that fades to nothing (a reflection) goes.'],
+  ['Canvas glow', '<code>src/app/flat-look.ts</code>: the shadow blur stays 0.'],
+  ['Glass, sheen, bloom, gloss, shade parts', 'Not shown.'],
+])}
+<p><b>Stays:</b> colour that carries meaning (lit keys, the VU red zone, the green FULL wedge), tape colours, the maker marks and group shapes in the footer.</p>
+<p><b>A new control</b> needs no rule of its own. Name a shading part with <code>shadow</code>, <code>-shade</code>, <code>gloss</code> or <code>highlight</code> and the look drops it. Do not carry lettering in a picture that is shaded: it goes with the shade.</p>
+<div class="pages"><figure>${picture('settings/autocad.webp', 'Settings, Generic Bland')}<figcaption>Generic Bland</figcaption></figure></div>
 
 <h3>Wireframe and blueprint</h3>
 ${table(['What', 'Wireframe', 'Blueprint'], [

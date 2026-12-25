@@ -84,6 +84,7 @@ import { inserts } from './audio/engine/inserts';
 import { initialiseMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
 import { initialiseIntercomShows } from './modules/venue/intercom-show';
+import { initialiseFlatLook } from './app/flat-look';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
@@ -600,6 +601,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseRackRatio();
   initialiseRackPan();
   initialiseIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
+  initialiseFlatLook(); // GENERIC BLAND: one colour for each gradient, no canvas glow
   initialiseModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
   initialiseModulePage(); // hold any module's model number: its back end, repository, series and consoles
   initialiseGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
