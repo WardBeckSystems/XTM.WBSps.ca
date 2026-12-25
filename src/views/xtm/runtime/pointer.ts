@@ -3,6 +3,7 @@
  * The pointer input of the panel. The view attaches it one time:
  * - A press on each .xtm-btn (the WBS (Ward-Beck Systems) buttons and the McCurdy jacks).
  * - Auto-repeat while UP or DOWN is held.
+ * - Enter, Space and a click with no pointer on the keys with role="button" (runtime/face-keys.ts).
  * - The release on pointerup or pointercancel of the window.
  * - Drag and wheel on the knobs send UP and DOWN, by the drag law (src/modules/knob-drag.ts).
  *
@@ -12,6 +13,7 @@
 
 import type { XtmModel } from '../../../models/xtm-model';
 import { knobDrag, wheelNotches } from '../../../modules/knob-drag';
+import { attachFaceKeys, pressedName } from './face-keys';
 
 /** The reference settings of DR, in decibels. */
 const DR_DETENTS = [-10, 0, 10];
@@ -45,6 +47,9 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
     if (repeatTimer) { clearTimeout(repeatTimer); repeatTimer = null; }
     if (repeatInterval) { clearInterval(repeatInterval); repeatInterval = null; }
   };
+
+  // Enter, Space and a screen reader's click press the keys that say they are buttons.
+  attachFaceKeys(container, (name) => host.onButtonPressed?.(name));
 
   container.addEventListener('pointerdown', (pointerEvent: PointerEvent) => {
     const target = pointerEvent.target as Element | null;
@@ -81,24 +86,13 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
       if (name) {
         host.heldButton = name;
 
-        // The logos of the dial faces: a click selects the next meter style. Control+Alternate+click toggles the dual-meter mode (no centre).
-        if (name === 'CYCLE_STYLE') {
-          stopRepeat();
-          const isDualMeterShortcut = (pointerEvent.ctrlKey || pointerEvent.metaKey) && pointerEvent.altKey;
-          if (isDualMeterShortcut) {
-            if (host.onButtonPressed) host.onButtonPressed('TOGGLE_LOCKED_EXPANDED');
-            return;
-          }
-          if (host.onButtonPressed) host.onButtonPressed('CYCLE_STYLE');
-          return;
-        }
+        // The logos of the dial faces select the next meter style, and repeat nothing.
+        if (name === 'CYCLE_STYLE') stopRepeat();
 
-        // Ctrl-click (⌘) on an INPUT button or SOURCE: the sources and the POOL MANAGER.
-        if ((name.startsWith('INPUT_') || name === 'SOURCE') && (pointerEvent.ctrlKey || pointerEvent.metaKey) && !pointerEvent.altKey) {
-          host.onButtonPressed?.('NEW_' + name);
-          return;
-        }
-        if (host.onButtonPressed) host.onButtonPressed(name);
+        // The modifier keys change what a press sends (runtime/face-keys.ts).
+        const sent = pressedName(name, pointerEvent);
+        host.onButtonPressed?.(sent);
+        if (sent !== name) return;
 
         // Auto-repeat UP and DOWN while the button is held.
         if (name === 'UP' || name === 'DOWN') {
