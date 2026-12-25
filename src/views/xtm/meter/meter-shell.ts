@@ -156,8 +156,6 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
   markup += bezelRim(left, top, centreLeft, id);
   markup += meterChin(id, centreLeft);
   markup += `</g>`; // close clip-path="url(#xmc${id})"
-  // The needle's pivot, under the face's window: drawn in the wireframe look only (css/themes/wireframe.css)
-  markup += `<g class="wf-pivot" pointer-events="none"><circle class="wf-pivot-ring" cx="${pivotLeft}" cy="${pivotTop}" r="11" fill="none"/><circle class="wf-pivot-pin" cx="${pivotLeft}" cy="${pivotTop}" r="3" fill="none"/></g>`;
   markup += `</g>`; // close xtm_meter_group_${id}
   return markup;
 }

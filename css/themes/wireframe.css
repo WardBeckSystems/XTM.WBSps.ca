@@ -237,17 +237,8 @@ body.theme-wireframe:not(#wf) .wf-lissajous #xtm_lissajous > text { display: non
 /* and no grid: no axes and no letters, the trace alone (user, 2026-12-25: "in the wireframe the grid can go as well") */
 body.theme-wireframe:not(#wf) .wf-lissajous #xtm_lissajous g:not(#xtm_lissajous_trace) { display: none; }
 
-/* the needle's pivot is seen: the needle runs out of the face's window down to it (user, 2026-12-25: "I want to see the vu
-   meter needle pivot point") */
-body.theme-wireframe:not(#wf) .wf-pivot { display: inline; }
-body.theme-wireframe:not(#wf) .xtm-ndl-clip { overflow: visible; }
-body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg circle.wf-pivot-pin { fill: #fff !important; }
-
 /* the loudness scope's card lies over the chart, so it is solid (user, 2026-12-25: "the over lay needs a solid bg here") */
 body.theme-wireframe:not(#wf):not(#wf) .dbfs-hover-hud.dbfs-hover-hud { background-color: #000 !important; border: 1px solid #fff !important; }
-
-/* no black box under the meter's face: the masking tape's place was painted over the needle and its pivot */
-body.theme-wireframe:not(#wf):not(#wf):not(#wf) .xt-chinbox { background-color: transparent !important; }
 
 /* the Lissajous twice the size and lower, its dots as fine as before (user, 2026-12-25: "the lisajous can be lower and 2x
    in size") */
