@@ -447,6 +447,12 @@ function pageScript(plan, golden = false, look = '') {
   const golden = ${golden ? 'true' : 'false'};
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const errors = [], logged = [], blocked = [], skipped = [];
+  // a PLACEMENT map is offered only when no show is declared, or for the declared show's place (HOCKEY at the start;
+  // src/core/shows.ts): a test that opens a map declares none, and says so to the menu
+  if (plan.some((entry) => /^(stage|arena|stadium|studio|gathering|audience|concerthall|openfield|bobsleigh|tennis|pingpong|boxing|swimming|sports|places)$/.test(entry.view))) {
+    localStorage.setItem('xtm.sports.v1', '{"games":{}}');
+    dispatchEvent(new Event('xtm-shows'));
+  }
   // never a write from this page (house rule): every POST / PUT / DELETE answered here with {} and not sent; the
   // statebase's pipe stopped, so a pick in another window (or this one) never moves the shared state or this page
   const ok = () => Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
