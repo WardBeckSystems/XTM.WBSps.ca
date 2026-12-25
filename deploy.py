@@ -16,6 +16,8 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   the module faces, the performance budget and every other check of ci.yml (looks, boards, pages, cards, each unit test) start when it is done.
   One line per chunk as it ends; each its own log in the scratch folder. A chunk that fails stops the upload.
   The upload goes in --lanes FTPS connections at once, the Drive copy beside them; the root entry files last.
+  Each file goes up under a temporary name and is renamed onto the live name once it is whole, so a cut or
+  failed transfer never leaves a half-written file where the site serves it.
 - Verifies remote deployment over HTTPS (HyperText Transfer Protocol Secure).
 - FTPS (File Transfer Protocol over TLS (Transport Layer Security)) checks the server's certificate (system CA (certificate authority) store, host name) before the password is sent (XTM#177).
   The host is the name on the certificate: diggory.varialhosting.com (wbsps.ca's server; its certificate is
@@ -60,6 +62,7 @@ import json
 import re
 import subprocess
 import shutil
+import secrets
 import signal
 import tempfile
 from pathlib import Path
@@ -192,38 +195,72 @@ def _change_to_remote_folder(ftp, remote_folder):
         ftp.cwd(part)
 
 
+def _discard_temporary_file(ftp, reconnect, remote_folder, temporary_name):
+    """Removes what a failed upload left under its temporary name, as far as the server lets it. Never raises:
+    the upload's own error is the one that must reach the caller. A fresh connection is used when there is a
+    reconnect(), since the failed one may be dead or still waiting for the reply to the cut transfer.
+    """
+    try:
+        if reconnect is None:
+            ftp.delete(temporary_name)
+            return
+        fresh_ftp = reconnect()
+        try:
+            _change_to_remote_folder(fresh_ftp, remote_folder)
+            fresh_ftp.delete(temporary_name)
+        finally:
+            fresh_ftp.close()
+    except Exception as cleanup_error:
+        print(f" [{remote_folder.rstrip('/')}/{temporary_name} may be left on the server: {cleanup_error}]",
+              end="", flush=True)
+
+
 def _store_with_retry(ftp, reconnect, remote_folder, file_name, local_path):
-    """Sends one file (the FTP `STOR` command), up to STORE_ATTEMPTS tries. Returns the (possibly new) ftp connection.
+    """Sends one file, up to STORE_ATTEMPTS tries. Returns the (possibly new) ftp connection.
+
+    The bytes are stored (the FTP `STOR` command) under a temporary name beside the live file, then renamed
+    (`RNFR` / `RNTO`) onto file_name: the server swaps them in one step, so the live file is always either the
+    old one or the whole new one.
 
     On a timeout, TLS error, temporary FTP error (4xx) or socket error the connection is dropped,
     reconnect() opens and logs in a fresh one (same FTPS / plain mode as the first), and the file
-    is sent again from the start. Permanent errors (5xx) are raised at once.
+    is sent again from the start. Permanent errors (5xx) are raised at once. When the upload is given up,
+    the temporary file is removed and the live file is left as it was.
     """
     size = os.path.getsize(local_path)
     timeout = BIG_FILE_TIMEOUT if size > BIG_FILE_BYTES else FTP_TIMEOUT
+    # random, so two deploys at once never write into each other's temporary file
+    temporary_name = f"{file_name}.upload-{secrets.token_hex(8)}"
     broken = False
-    for attempt in range(1, STORE_ATTEMPTS + 1):
-        try:
-            if broken:
-                ftp = reconnect()
-                _change_to_remote_folder(ftp, remote_folder)
-                broken = False
-            if ftp.sock is not None:
-                ftp.sock.settimeout(timeout)
-            ftp.timeout = timeout  # storbinary's data socket uses ftp.timeout
-            with open(local_path, 'rb') as local_file:
-                ftp.storbinary(f"STOR {file_name}", local_file)
-            return ftp
-        except (ftplib.error_temp, ssl.SSLError, TimeoutError, OSError, EOFError) as transfer_error:
-            if attempt == STORE_ATTEMPTS or reconnect is None:
-                raise
-            print(f" [retry {attempt}/{STORE_ATTEMPTS - 1}: {transfer_error}]", end="", flush=True)
+    renamed = False
+    try:
+        for attempt in range(1, STORE_ATTEMPTS + 1):
             try:
-                ftp.close()
-            except Exception:
-                pass
-            broken = True
-            time.sleep(2 * attempt)
+                if broken:
+                    ftp = reconnect()
+                    _change_to_remote_folder(ftp, remote_folder)
+                    broken = False
+                if ftp.sock is not None:
+                    ftp.sock.settimeout(timeout)
+                ftp.timeout = timeout  # storbinary's data socket uses ftp.timeout
+                with open(local_path, 'rb') as local_file:
+                    ftp.storbinary(f"STOR {temporary_name}", local_file)
+                ftp.rename(temporary_name, file_name)
+                renamed = True
+                break
+            except (ftplib.error_temp, ssl.SSLError, TimeoutError, OSError, EOFError) as transfer_error:
+                if attempt == STORE_ATTEMPTS or reconnect is None:
+                    raise
+                print(f" [retry {attempt}/{STORE_ATTEMPTS - 1}: {transfer_error}]", end="", flush=True)
+                try:
+                    ftp.close()
+                except Exception:
+                    pass
+                broken = True
+                time.sleep(2 * attempt)
+    finally:
+        if not renamed:
+            _discard_temporary_file(ftp, reconnect, remote_folder, temporary_name)
     return ftp
 
 
@@ -957,8 +994,7 @@ def deploy(options, live):
         # wbsps.ca itself serves XTM/ through the account root's .htaccess (wbsps-root.htaccess)
         if remote_target.rstrip('/') == '/XTM' and (HERE / 'wbsps-root.htaccess').is_file():
             ftp.cwd('/')
-            with open(HERE / 'wbsps-root.htaccess', 'rb') as htaccess_file:
-                ftp.storbinary('STOR .htaccess', htaccess_file)
+            ftp = _store_with_retry(ftp, reconnect, '/', '.htaccess', str(HERE / 'wbsps-root.htaccess'))
             print("✔ Root .htaccess: wbsps.ca → XTM/")
 
         ftp.quit()
