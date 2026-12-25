@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 # Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 """
-Checks that a deploy with a failed check, pull or push ends with a failure, never with DEPLOYED (security M12).
+Checks that a deploy with a failed check, pull or push ends with a failure, never with DEPLOYED (security M12), and
+that deploy.py takes no password on the command line and never falls back to plain FTP (File Transfer Protocol)
+(security L1).
 
 tools/deploy-xtm.sh runs in throwaway git repositories with a stand-in deploy.py: nothing is built, uploaded or pushed
-outside a temporary folder. deploy.py's check of the live sites runs with stand-in smoke tests: no network.
+outside a temporary folder. deploy.py's check of the live sites runs with stand-in smoke tests, and its connection with
+a stand-in FTPS (FTP over Transport Layer Security) session: no network.
 
 Reads:   tools/deploy-xtm.sh, deploy.py
 Writes:  nothing outside a temporary folder
@@ -12,12 +15,15 @@ Needs:   bash, git, flock, timeout, python3
 Usage:   python3 tools/check_deploy_failures.py
 """
 
+import ftplib
 import os
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -136,7 +142,25 @@ def check_live_sites():
         deploy.verify_site = original
 
 
+def check_no_password_option_and_no_plain_ftp():
+    shown = subprocess.run([sys.executable, '-B', str(ROOT / 'deploy.py'), '--help'], capture_output=True, text=True,
+                           timeout=60, check=True).stdout
+    assert '--host' in shown and '--password' not in shown and '--insecure-ftp' not in shown, shown
+    refused = ssl.SSLCertVerificationError('stand-in: bad certificate')
+    with mock.patch.object(ftplib.FTP_TLS, 'connect'), mock.patch.object(ftplib.FTP_TLS, 'getwelcome', return_value=''), \
+            mock.patch.object(ftplib.FTP_TLS, 'auth', side_effect=refused), \
+            mock.patch.object(ftplib.FTP_TLS, 'login') as encrypted_login, mock.patch.object(ftplib.FTP, 'login') as plain_login:
+        try:
+            deploy.connect('host.invalid', 21, 'user', 'secret', quiet=True)
+        except ssl.SSLCertVerificationError:
+            pass
+        else:
+            raise AssertionError('a bad certificate did not stop the connection')
+        assert not encrypted_login.called and not plain_login.called, 'the password was sent'
+
+
 if __name__ == '__main__':
     check_script()
     check_live_sites()
+    check_no_password_option_and_no_plain_ftp()
     print('deploy failures: all checks pass')

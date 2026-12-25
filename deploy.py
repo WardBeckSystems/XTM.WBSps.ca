@@ -23,6 +23,9 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
 - FTPS (File Transfer Protocol over TLS (Transport Layer Security)) checks the server's certificate (system CA (certificate authority) store, host name) before the password is sent (XTM#177).
   The host is the name on the certificate: diggory.varialhosting.com (wbsps.ca's server; its certificate is
   *.varialhosting.com, so FTP_HOST=wbsps.ca fails the name check and stops before login).
+  There is no plain FTP (File Transfer Protocol): when FTPS fails, the deploy stops and the password is not sent.
+  The password comes only from FTP_USER_PASS (environment or .env file). No option takes it: a command line is
+  visible to every user of the computer in the process list.
 - GitHub's CI (continuous integration, XTM (Ward-Beck XTM console) #181) is only reported now: the same checks run here (above). --remote-ci waits for it as before:
   before anything is built or uploaded, GitHub is asked for the latest ci.yml run of HEAD
   (gh run list --commit <sha> --workflow ci.yml). Upload only when it is success. Red, cancelled, or no run
@@ -224,7 +227,7 @@ def _store_with_retry(ftp, reconnect, remote_folder, file_name, local_path):
     old one or the whole new one.
 
     On a timeout, TLS error, temporary FTP error (4xx) or socket error the connection is dropped,
-    reconnect() opens and logs in a fresh one (same FTPS / plain mode as the first), and the file
+    reconnect() opens and logs in a fresh one (FTPS, like the first), and the file
     is sent again from the start. Permanent errors (5xx) are raised at once. When the upload is given up,
     the temporary file is removed and the live file is left as it was.
     """
@@ -645,30 +648,25 @@ def ftps_context() -> ssl.SSLContext:
     return tls_context
 
 
-def connect(host, port, user, password, plain=False, quiet=False):
-    """Open and log in an FTP session: FTPS with a TLS data channel (prot_p), or plain FTP when
-    plain=True (only ever after --insecure-ftp). Used by main() and by the upload retry path.
+def connect(host, port, user, password, quiet=False):
+    """Open and log in an FTPS session with a TLS data channel (prot_p). Used by main() and by the upload retry path.
 
     FTPS: the TLS handshake (`AUTH TLS`, certificate and host name checked) comes before USER/PASS, so a wrong or
     self-signed certificate stops here and the password is never sent."""
-    ftp = ftplib.FTP() if plain else ftplib.FTP_TLS(context=ftps_context())
+    ftp = ftplib.FTP_TLS(context=ftps_context())
     try:
         ftp.connect(host, port, timeout=FTP_TIMEOUT)
         banner = ftp.getwelcome()
         if not quiet:
             print(f"Connected: {banner.splitlines()[0] if banner else 'OK'}")
-        if not plain:
-            ftp.auth()   # raises ssl.SSLCertVerificationError on a bad certificate, before login
-            if not quiet:
-                print(f"TLS: certificate of {host} verified ({ftp.sock.version()}).")
+        ftp.auth()   # raises ssl.SSLCertVerificationError on a bad certificate, before login
         if not quiet:
-            print(f"Authenticating as {user}{' (in the clear)' if plain else ''}...")
+            print(f"TLS: certificate of {host} verified ({ftp.sock.version()}).")
+            print(f"Authenticating as {user}...")
         ftp.login(user, password)
-        if not plain:
-            ftp.prot_p()
+        ftp.prot_p()
         if not quiet:
-            print("Authentication successful (unencrypted)." if plain
-                  else "FTPS authentication successful (TLS data channel secured)!")
+            print("FTPS authentication successful (TLS data channel secured)!")
         return ftp
     except Exception:
         try:
@@ -704,11 +702,11 @@ def refresh_local_tap(distribution: Path) -> None:
 def main():
     credentials = load_environment_credentials()
 
-    parser = argparse.ArgumentParser(description="Deploy XTM.WBSps.ca to WBSps.ca via FTP")
+    parser = argparse.ArgumentParser(description="Deploy XTM.WBSps.ca to WBSps.ca via FTPS")
     parser.add_argument("--host", default=credentials['host'], help=f"FTP host (default: {credentials['host']})")
     parser.add_argument("--port", type=int, default=credentials['port'], help=f"FTP port (default: {credentials['port']})")
     parser.add_argument("--user", default=credentials['user'], help=f"FTP username (default: {credentials['user']})")
-    parser.add_argument("--password", default=credentials['pass'], help="FTP password")
+    parser.set_defaults(password=credentials['pass'])   # never an option: the process list would show it
     parser.add_argument("--remote-dir", default=None,
                         help="Target remote directory (auto-detects 'XTM/' vs root)")
     parser.add_argument("--no-verify", action="store_true", help="Skip post-deployment HTTP verification")
@@ -718,8 +716,6 @@ def main():
                         help="Skip version increment for this deploy")
     parser.add_argument("--set-version", default=None,
                         help="Explicitly set a version (e.g. 1.2.0) instead of auto-incrementing")
-    parser.add_argument("--insecure-ftp", action="store_true",
-                        help="if FTPS fails, fall back to PLAIN FTP (password sent unencrypted; prints a warning)")
     parser.add_argument("--dry-run", action="store_true",
                         help="Bump version and build dist/ without connecting to FTP")
     parser.add_argument("--no-perf", action="store_true",
@@ -942,30 +938,21 @@ def deploy(options, live):
     upload_started_at = time.time()
 
     if not options.password:
-        print("❌ Error: No FTP password provided. Set FTP_USER_PASS in docker/.env or pass --password.", file=sys.stderr)
+        print("❌ Error: No FTP password provided. Set FTP_USER_PASS in the environment or in docker/.env.", file=sys.stderr)
         sys.exit(1)
 
     print(f"\nConnecting to {options.host}:{options.port} via FTPS (TLS)...")
-    plain = False
     try:
         ftp = connect(options.host, options.port, options.user, options.password)
     except Exception as tls_error:
-        # No silent fallback: plain FTP sends the password in the clear. Only --insecure-ftp allows it.
-        if not options.insecure_ftp:
-            hint = (f"\n   The certificate does not match {options.host!r}: connect by the name on the certificate "
-                    "(FTP_HOST / --host, e.g. diggory.varialhosting.com)."
-                    if isinstance(tls_error, ssl.SSLCertVerificationError) and 'mismatch' in str(tls_error).lower() else "")
-            print(f"❌ FTPS failed: {tls_error}{hint}\n   Nothing uploaded; the password was not sent. "
-                  "(--insecure-ftp would send it unencrypted.)", file=sys.stderr)
-            sys.exit(2)
-        print(f"⚠ WARNING: FTPS failed ({tls_error}). --insecure-ftp: connecting via PLAIN FTP — "
-              "the password and every file travel UNENCRYPTED.", file=sys.stderr)
-        plain = True
-        ftp = connect(options.host, options.port, options.user, options.password, plain=True)
+        hint = (f"\n   The certificate does not match {options.host!r}: connect by the name on the certificate "
+                "(FTP_HOST / --host, e.g. diggory.varialhosting.com)."
+                if isinstance(tls_error, ssl.SSLCertVerificationError) and 'mismatch' in str(tls_error).lower() else "")
+        print(f"❌ FTPS failed: {tls_error}{hint}\n   Nothing uploaded; the password was not sent.", file=sys.stderr)
+        sys.exit(2)
 
     def reconnect():
-        # Same mode as the first connection: FTPS + prot_p, or plain only if --insecure-ftp chose it.
-        return connect(options.host, options.port, options.user, options.password, plain=plain, quiet=True)
+        return connect(options.host, options.port, options.user, options.password, quiet=True)
 
     try:
 
