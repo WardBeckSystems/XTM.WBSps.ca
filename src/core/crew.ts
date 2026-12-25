@@ -11,6 +11,8 @@
  * a label: the name on its tape. A position with no title is a spare seat and has no port.
  */
 
+import { placeNow } from '../modules/venue/intercom-show';
+
 /** One position: its seat ("main.front.1"), its mnemonic, and its title. */
 export interface CrewPosition { seat: string; mnemonic: string; title: string }
 /** One row of one room: the intercom group. */
@@ -40,21 +42,45 @@ export const CREW_PORTS: CrewPosition[] = CREW_GROUPS.flatMap((row) => row.posit
 export const CREW_PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'],
   ['gathering', 'GATHERING'], ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD']];
 
-/** The names written on the tapes of a place, by seat, as the CREW rack keeps them in this browser. */
-export function crewNames(place: string): Record<string, string> {
-  try { return JSON.parse(localStorage.getItem('xtm.sports.v1') ?? 'null')?.rooms?.[place]?.seats ?? {}; } catch { return {}; }
-}
+/** Where the one crew's names are kept in this browser. */
+const CREW_KEY = 'xtm.crew.v1';
 
 /**
- * The crews as entries of the pool manager, under INTERCOM: each place that has a name on a tape (with none, the
- * ARENA), a circle for each row. A position has no audio flow yet, so it can be looked at and not picked.
+ * The names on the tapes, by seat. There is one crew, the same at every venue (user, 2026-12-25: "always the same crew
+ * different venue"). Names that were written for one place before are gathered up the first time.
+ */
+export function crewNames(): Record<string, string> {
+  try {
+    const kept = localStorage.getItem(CREW_KEY);
+    if (kept) return JSON.parse(kept) ?? {};
+    const rooms: Record<string, { seats?: Record<string, string> }> = JSON.parse(localStorage.getItem('xtm.sports.v1') ?? 'null')?.rooms ?? {};
+    return Object.assign({}, ...Object.values(rooms).map((room) => room.seats ?? {}));
+  } catch { return {}; }
+}
+
+/** Writes (or, empty, takes off) the name on a seat's tape. */
+export function setCrewName(seat: string, name: string): void {
+  const names = crewNames();
+  if (name) names[seat] = name; else delete names[seat];
+  try { localStorage.setItem(CREW_KEY, JSON.stringify(names)); } catch { /* a private window */ }
+}
+
+/** A production: the venue that is chosen in PLACEMENT. Its key is the venue's, its name is what the screens say. */
+export interface Production { key: string; name: string }
+
+/** Gives the production of a venue's key. */
+export const productionNamed = (key: string): Production => ({ key, name: CREW_PLACES.find(([place]) => place === key)?.[1] ?? key.toUpperCase() });
+
+/** Gives the production now: the place on the PLACEMENT map (a venue, or the field picked in SPORTS or PLACES). */
+export const productionNow = (): Production => productionNamed(placeNow()[1]);
+
+/**
+ * The crew as entries of the pool manager, under INTERCOM: a circle for each row, in the production that is chosen.
+ * A position has no audio flow yet, so it can be looked at and not picked.
  */
 export function crewChoices(): { value: string; label: string; group: string; disabled: boolean; title: string }[] {
-  const named = CREW_PLACES.filter(([place]) => Object.keys(crewNames(place)).length);
-  return (named.length ? named : CREW_PLACES.filter(([place]) => place === 'arena')).flatMap(([place, placeName]) => {
-    const names = crewNames(place);
-    return CREW_GROUPS.flatMap((row) => row.positions.filter((position) => position.title).map((position) => ({
-      value: `wbs-crew-${place}-${position.seat}`, label: `${position.mnemonic} ${names[position.seat] ?? position.title}`,
-      group: `CREW ${placeName} ${row.name}`, disabled: true, title: `${placeName} · ${row.name} · ${position.title}: a crew position, with no audio flow` })));
-  });
+  const production = productionNow(), names = crewNames();
+  return CREW_GROUPS.flatMap((row) => row.positions.filter((position) => position.title).map((position) => ({
+    value: `wbs-crew-${production.key}-${position.seat}`, label: `${position.mnemonic} ${names[position.seat] ?? position.title}`,
+    group: `${production.name} CREW ${row.name}`, disabled: true, title: `${production.name} · ${row.name} · ${position.title}: a crew position, with no audio flow` })));
 }

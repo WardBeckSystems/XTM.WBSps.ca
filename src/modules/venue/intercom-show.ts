@@ -21,7 +21,7 @@ const PLACE_KEY = 'xtm.placement.v1';
 const LOADED_KEY = 'xtm.intercom.show';
 
 /** Gives the place on the map now: its rack and key. */
-function placeNow(): [string, string] {
+export function placeNow(): [string, string] {
   let view = 'stage';
   try { view = localStorage.getItem(PLACE_KEY) || view; } catch { /* A private window. */ }
   if (view === 'sports' || view === 'places') return [view, pickedKey(view, listing(view))];
