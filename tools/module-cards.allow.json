@@ -1,4 +1,5 @@
 [
+  { "card": "TX-8", "view": "mxl", "why": "the TRANSMITTERS view draws each transmitter in the module of its group (data-stream-view.ts); the TX-8 face is on the Tap page" },
   { "card": "M498", "view": "monitoring", "words": ["RADIO"], "why": "the BLUETOOTH power key says RADIO only with a Tap (else NO TAP): the page of this check has none" },
   { "card": "M9017", "view": "discovery", "words": ["IN", "OUT"], "why": "the OSC counts and the MONITOR lines are drawn only with a Tap: the page of this check has none" },
   { "card": "M752C-T", "view": "clocks", "words": ["STOP"], "why": "START reads STOP while the timer runs: this check presses nothing" },
@@ -31,7 +32,6 @@
   { "card": "M123", "view": "timing", "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "M123R", "view": "timing", "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "M319R", "view": "timing", "why": "drawn only with a Tap: the page of this check has none" },
-  { "card": "M405", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
   { "card": "M433", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
   { "card": "X706", "view": "pipeline", "why": "MXL SHARED MEMORY: the columns after the domains, drawn only when the Tap reports flows" },
   { "card": "AMS-81", "view": "loudness", "why": "the 5.1 strip: a meter, its face is the instrument itself, with no number plate" },

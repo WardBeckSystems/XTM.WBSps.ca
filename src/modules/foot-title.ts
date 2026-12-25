@@ -107,9 +107,10 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
   titles.forEach((title, titleIndex) => {
     const fitted = fit[titleIndex];
     if (!fitted) return;
-    if (fitted.close) title.style.letterSpacing = '0';
+    // `important`: the one lettering size of css/components/wbs-modules.css is `!important`; only the fit goes over it.
+    if (fitted.close) title.style.setProperty('letter-spacing', '0', 'important');
     // Rounded down, so that the text never grows past its room.
-    title.style.fontSize = `${Math.floor(fitted.size * 100) / 100}px`;
+    title.style.setProperty('font-size', `${Math.floor(fitted.size * 100) / 100}px`, 'important');
   });
 }
 
@@ -127,8 +128,8 @@ export function keepFootTitles(old: Element, nu: Element): boolean {
     const oldPart = was[partIndex]!;
     part.dataset.does = oldPart.dataset.does;
     part.classList.toggle('does-split', oldPart.classList.contains('does-split'));
-    part.style.fontSize = oldPart.style.fontSize;
-    part.style.letterSpacing = oldPart.style.letterSpacing;
+    part.style.setProperty('font-size', oldPart.style.fontSize, oldPart.style.getPropertyPriority('font-size'));
+    part.style.setProperty('letter-spacing', oldPart.style.letterSpacing, oldPart.style.getPropertyPriority('letter-spacing'));
     part.replaceChildren(...Array.from(oldPart.childNodes)); // The nodes, not their text: Rosetta knows their English by node.
   });
   return true;
