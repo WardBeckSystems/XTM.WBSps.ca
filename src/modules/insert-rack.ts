@@ -84,8 +84,8 @@ export const receiverScrew = (id: string, said: string, failed = false): string 
 /** Gives ' ir-rx-open' for a slot whose receiver is open. Why: the other racks with a screw draw their slots with it. */
 export const receiverSlotOpen = (id: string): string => (receiverOpen.has(id) ? ' ir-rx-open' : '');
 /** Handles a click on the screw of a receiver: it opens or closes the receiver. Returns true when the click was on a screw. Why: each rack with screws calls it first. */
-export function receiverScrewClick(e: Event): boolean {
-  const screw = (e.target as HTMLElement).closest<HTMLElement>('[data-ir-rx-screw]');
+export function receiverScrewClick(event: Event): boolean {
+  const screw = (event.target as HTMLElement).closest<HTMLElement>('[data-ir-rx-screw]');
   if (!screw) return false;
   const id = screw.dataset.irRxScrew!;
   const open = !receiverOpen.delete(id);
@@ -162,10 +162,12 @@ function receiverParts(face: InsertFace): { receiver: string; screw: string } {
 /** Gives the HTML of the slot of one module: the receiver, the screw and the face. Why: the rack and the deep view draw each face with it. */
 function faceHtml(face: InsertFace): string {
   if (face.follows) return meterFaceHtml(face);
+  if (face.own?.standalone) return standaloneFaceHtml(face);
   const liveModule = racks.live(face.id);
-  const settings = racks.settingsOf(face.id, face.initial); // When it receives nothing: the defaults of the panel (and its face's initialise).
+  // When it receives nothing: the defaults of the panel (and its face's initialise). A face with its own settings: those over them.
+  const settings = { ...racks.settingsOf(face.id, face.initial), ...face.own?.settings() };
   const moduleInformation = inserts.modules.find((candidate) => candidate.id === modelOf(face.id));
-  const row = liveModule ? 0 : -1;
+  const row = liveModule || face.own ? 0 : -1;
   const { receiver, screw } = receiverParts(face);
   const groups = face.groups.map((group) => {
     const knobs = group.controls.filter((control) => control.kind === 'knob' || control.kind === 'steps');
@@ -187,6 +189,16 @@ function faceHtml(face: InsertFace): string {
     <div class="wbs-mod-does">${esc(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
     ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(face, face.panel, settings, face.html?.(settings))}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
+  </section></div>`;
+}
+
+/** Gives the HTML of a module with no DSP: only its panel, with its own settings (InsertFace.own.standalone). */
+function standaloneFaceHtml(face: InsertFace): string {
+  const units = face.units ?? 1;
+  return `<div class="ir-slot" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${esc(face.label)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(face.model ?? modelOf(face.id))}</span></div>
+    <div class="wbs-mod-does">${esc(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
+    <div class="wbs-mod-grp ir-panel-grp">${panelHtml(face, face.panel!, face.own!.settings(), face.html?.(face.own!.settings()))}</div>
   </section></div>`;
 }
 
@@ -257,7 +269,7 @@ export class InsertRack {
       root: this.rackElement,
       of: (moduleElement) => {
         const found = face(moduleElement.dataset.irFace);
-        return found ? { id: address(found), model: found.model ?? modelOf(found.id), copy: +(/\.(\d+)$/.exec(found.id)?.[1] ?? 1), open: found.follows ? undefined : () => this.extra(found) } : null;
+        return found && !found.own?.standalone ? { id: address(found), model: found.model ?? modelOf(found.id), copy: +(/\.(\d+)$/.exec(found.id)?.[1] ?? 1), open: found.follows ? undefined : () => this.extra(found) } : null;
       },
       // (the id of the DSP opens it too: a link from before the face had its own number)
       find: (id) => this.rackElement.querySelector<HTMLElement>(`[data-ir-face="${CSS.escape((this.faces.find((candidate) => address(candidate) === id) ?? this.faces.find((candidate) => candidate.id.toLowerCase() === id))?.id ?? '')}"]`),
@@ -363,11 +375,15 @@ export class InsertRack {
 
   /** Gives the settings of a module: for a meter module, its own (kept in this browser); for others, from the TAP. Null when it receives nothing. */
   private settingsOf(id: string): Record<string, Setting> | null {
+    const ownFace = this.faces.find((candidate) => candidate.id === id && candidate.own);
+    if (ownFace) return ownFace.own!.settings();
     const followingFace = this.faces.find((candidate) => candidate.id === id && candidate.follows);
     return followingFace ? localOf(followingFace) : racks.live(id)?.settings ?? null;
   }
   /** Writes a setting: for a meter module, here (returns false: nothing drawn again); for others, to the TAP (racks.set). */
   private write(id: string, key: string, setting: Setting): boolean {
+    const ownFace = this.faces.find((candidate) => candidate.id === id && candidate.own);
+    if (ownFace) { ownFace.own!.set(key, setting); return false; }
     const followingFace = this.faces.find((candidate) => candidate.id === id && candidate.follows);
     if (!followingFace) return !!racks.set(id, { [key]: setting });
     setLocal(followingFace, key, setting);
@@ -395,6 +411,15 @@ export class InsertRack {
     if (followingFace) {
       const key = button.dataset.irKey!;
       setLocal(followingFace, key, button.dataset.irKind === 'radio' ? +button.dataset.irVal! : !localOf(followingFace)[key]);
+      this.render();
+      return;
+    }
+    const ownFace = this.faces.find((candidate) => candidate.id === id && candidate.own);
+    if (ownFace) {
+      const key = button.dataset.irKey!, current = ownFace.own!.settings()[key];
+      ownFace.own!.set(key, button.dataset.irKind === 'step'
+        ? Math.max(+(button.dataset.irMin ?? -Infinity), Math.min(+(button.dataset.irMax ?? Infinity), +(current ?? 0) + +button.dataset.irStep!))
+        : !current);
       this.render();
       return;
     }
@@ -507,7 +532,7 @@ export class InsertRack {
     if (!knob) return;
     const id = knob.dataset.irMod!, key = knob.dataset.irKey!;
     const followingFace = this.faces.find((candidate) => candidate.id === id && candidate.follows);
-    const defaultValue = followingFace ? followingFace.local?.[key] : inserts.defaultsOf(id)[key];
+    const defaultValue = this.faces.find((candidate) => candidate.id === id)?.own?.defaults?.[key] ?? (followingFace ? followingFace.local?.[key] : inserts.defaultsOf(id)[key]);
     if (typeof defaultValue === 'number' && this.settingsOf(id)) { this.write(id, key, defaultValue); this.render(); }
   }
 

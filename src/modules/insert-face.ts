@@ -40,8 +40,8 @@ export interface InsertFace {
   /** The model number on the face, when it is not the id of its DSP (Digital Signal Processing): the M466S DSP on the M401 face. */
   model?: string;
   /**
-   * The model of the original that the face is an homage to (the McCurdy CP159): the LEITCH theme shows it in place of the
-   * WBS number (data-homage, css/themes/leitch.css). Why: the user, 2026-12-19: "use these model numbers as an homage".
+   * The model of the original that the face is an homage to (the McCurdy CP159): the LEITCH (Leitch Technology) theme shows it in place of the
+   * WBS (Ward-Beck Systems) number (data-homage, css/themes/leitch.css). Why: the user, 2026-12-19: "use these model numbers as an homage".
    */
   homage?: string;
   /** The designation strip. */
@@ -106,6 +106,12 @@ export interface InsertFace {
    * number of letters.
    */
   tapes?: TapeStore;
+  /**
+   * A module that keeps its own settings, over those of its DSP (Digital Signal Processing) on the Audio Tap: its knobs
+   * and keys work with no source and no Tap (the GANGED DELAY rack, Long-Delay.WBSps.ca). `standalone`: it has no DSP at
+   * all, so it has no receiver.
+   */
+  own?: { settings(): Record<string, Setting>; set(key: string, value: Setting): void; defaults?: Record<string, Setting>; standalone?: boolean };
   tapeMaximum?: number;
   /**
    * Gives the markup of a module of a different kind after this one in the rack (the CHANNELS module of the CONSOLE EQUALISER,

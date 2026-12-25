@@ -299,6 +299,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(reverbStageElement, () => import('./views/reverb-view'), (loaded, element) => new loaded.ReverbRackView(element).build());
   const longdelayStageElement = document.getElementById('longdelayStage');
   mountLazy(longdelayStageElement, () => import('../Long-Delay.WBSps.ca/web'), (loaded, element) => new loaded.LongDelayView(element).build());
+  const gangdelayStageElement = document.getElementById('gangdelayStage');
+  mountLazy(gangdelayStageElement, () => import('../Long-Delay.WBSps.ca/web/gang-delay'), (loaded, element) => new loaded.GangDelayView(element).build());
   const radioFadersStageElement = document.getElementById('p160Stage');
   mountLazy(radioFadersStageElement, () => import('../P160.WBSps.ca/web'), (loaded, element) => new loaded.P160View(element).build());
   mountLazy(document.getElementById('radiomixStage'), () => import('../PreMix.WBSps.ca/web/radiomix'), (loaded, element) => new loaded.RadioMixView(element).build());

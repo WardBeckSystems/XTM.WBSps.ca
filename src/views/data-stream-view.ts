@@ -54,6 +54,7 @@ import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
 import { TRIM_FACES } from '../../Trim.WBSps.ca/web';
 import { SHUFFLER_FACES } from '../../Channel-Shuffler.WBSps.ca/web';
 import { LONG_DELAY_FACES } from '../../Long-Delay.WBSps.ca/web';
+import { GANG_DELAY_FACES } from '../../Long-Delay.WBSps.ca/web/gang-delay';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
@@ -918,7 +919,7 @@ export class DataStreamView {
     const order = new Map<string, number>();
     for (const group of groupOf.values()) if (!order.has(group)) order.set(group, order.size);
     const gens = gensAll.sort((first, second) => order.get(groupOf.get(first)!)! - order.get(groupOf.get(second)!)!).map((flow) => flow.flow_id);
-    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES, ...ECHO_FACES, ...TRIM_FACES, ...SHUFFLER_FACES, ...LONG_DELAY_FACES].filter((face) => !face.follows).map((face) => face.id); // Meter modules have no DSP (Digital Signal Processing) and no flow.
+    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES, ...ECHO_FACES, ...TRIM_FACES, ...SHUFFLER_FACES, ...LONG_DELAY_FACES, ...GANG_DELAY_FACES].filter((face) => !face.follows && !face.own?.standalone).map((face) => face.id); // Meter modules have no DSP (Digital Signal Processing) and no flow.
     // Find each flow by id one time in each frame, not again for each transmitter (2026-12-10: per frame).
     const byId = new Map<string, any>(live.map((flow) => [flow.flow_id, flow]));
     const extra: [string, string][] = [

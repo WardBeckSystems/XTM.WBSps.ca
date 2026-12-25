@@ -603,6 +603,7 @@
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
       <!-- LONG DELAY (Long-Delay.WBSps.ca): ten M423 Long Delays, four fractional taps up to 60 s, DUMP -->
       <div class="meter-unit routing-unit" id="longdelayStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="gangdelayStage" style="display: none;"></div>
       <!-- CLD (CLD.WBSps.ca): the Crazy Long Delay, one input, outputs 15, 30, 60, 120 minutes late -->
       <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
@@ -827,6 +828,9 @@
           <button type="button" class="footer-view-btn" id="btnViewLongDelay" data-view="longdelay" role="menuitemradio" aria-checked="false" title="LONG DELAY: M423 Long Delays, up to four taps of 0 … 60 s read between the samples, the distance at a temperature, DUMP for a call-in show">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LONG DELAY</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewGangDelay" data-view="gangdelay" role="menuitemradio" aria-checked="false" title="GANGED DELAY: eight delays on one controller: a master delay, an offset on each, five named delays"><span class="footer-view-led"></span>
+            <span class="footer-view-name">GANGED DELAY</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewCld" data-view="cld" role="menuitemradio" aria-checked="false" title="CLD: the M423C Crazy Long Delay: one input, four outputs 15, 30, 60 and 120 minutes late, with an ENABLE">
             <span class="footer-view-led"></span>
