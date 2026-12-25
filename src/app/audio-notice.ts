@@ -89,7 +89,7 @@ export function initialiseAudioNotice(connect: () => void, popOut: boolean): voi
   // a member's monitor (?popout&screen=) keeps its opening screen until it is drawn (index.html); any other pop-out has none
   if (popOut) { state = 'go'; closeOpeningScreen(false); return; }
   // A headless test browser (the looks, the module faces, the launch performance …) clicks and photographs the page as it
-  // was: no notice over it. A test of the notice asks for it (window.__wantAudioNotice, tools/check-no-input.mjs).
+  // was: no notice over it. A test of the notice asks for it (window.__wantAudioNotice).
   if (/HeadlessChrome/.test(navigator.userAgent) && !(window as any).__wantAudioNotice) { state = 'go'; closeOpeningScreen(true); return; }
   if (kept === 'go' || kept === 'later') { state = kept; closeOpeningScreen(false); return; }
   const notice = document.createElement('div');

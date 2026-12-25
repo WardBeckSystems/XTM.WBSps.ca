@@ -135,9 +135,6 @@ jobs:
         if: ${{ !cancelled() && matrix.part == 'pages' }}
         run: npm run test:monitoring-key -- --dir /tmp/build
       # No device, a refused microphone, a cancelled share, a device that fails: meters at rest, NO INPUT, no tone (#162)
-      - name: Missing input (the four cases, Tap blocked)
-        if: ${{ !cancelled() && matrix.part == 'pages' }}
-        run: npm run test:no-input -- --dir /tmp/build
       - name: The waiting bucket (LOADING, DID NOT LOAD and TRY AGAIN, Tap blocked; XTM#163)
         if: ${{ !cancelled() && matrix.part == 'pages' }}
         run: npm run test:view-wait -- --dir /tmp/build

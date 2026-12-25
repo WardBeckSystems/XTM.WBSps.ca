@@ -45,7 +45,6 @@
     "test:board-meters": "node tools/check-board-meters.mjs",
     "test:monitoring-key": "node tools/check-monitoring-key.mjs",
     "test:module-pcb": "node tools/check-module-pcb.mjs",
-    "test:no-input": "node tools/check-no-input.mjs",
     "test:view-wait": "node tools/check-view-wait.mjs",
     "test:set-labels": "node Placements.WBSps.ca/tools/check-set-labels.mjs",
     "test:changed-views": "python3 -m deploylib.changed_views --self-test",

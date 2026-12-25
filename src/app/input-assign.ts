@@ -236,21 +236,6 @@ export function selectAssignedInput(context: AppContext, sync: AudioSync, inputN
 }
 
 /**
- * Starts the tone from the TONE key beside NO INPUT (src/views/no-input.ts): the INPUT key that plays the POD-33
- * (TEST `GEN`), else the tone on no key. Why: the same tone and the same lit key as when the user presses TEST `GEN`.
- */
-export function startTone(context: AppContext, sync: AudioSync): void {
-  const { model } = context;
-  window.audioReady = true;
-  void window.audioContext?.resume();
-  const inputNumber = [1, 2, 3, 4].find((candidate) => inputAssignment(candidate).startsWith('pod33'));
-  if (inputNumber) { selectAssignedInput(context, sync, inputNumber); return; }
-  model.clearInput();
-  model.mode = 'S';
-  void sync.syncAudioWithHardwareMode(model);
-}
-
-/**
  * Stops all sound for an empty input (nothing routed to its `MTR` column). The generators stop and the needles fall.
  *
  * Why: an empty input plays nothing. The key stays on, because it is the selected input.

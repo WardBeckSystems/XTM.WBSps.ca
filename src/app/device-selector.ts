@@ -20,8 +20,6 @@ import {
 } from '../audio/engine/sources/xmxl-discovery';
 import { microphoneWatchdog } from './mic-watchdog';
 import { tapAt } from '../core/tap-base';
-import { dotName } from '../views/xtm/lib/dot-name';
-import { startTone } from './input-assign';
 import { isPopOut } from '../audio/engine/sources/system-audio';
 
 /** True when the last probe found the Linux host (the TAP on port 8467). */
@@ -177,12 +175,11 @@ export function bindAudioCallbacks(context: AppContext, controls: DrawerControls
     // The name of what the meters read: the loudness chart's PROGRAMME label follows it (user, 2026-12-17).
     if (status.type === 'disconnected') audio.meterLabel = '';
     else if (status.type !== 'error' && status.label) audio.meterLabel = status.label;
-    // No source: the meters stay at rest, and the screen says why, with a key that starts the tone (#162). A pop-out
+    // No source: the meters stay at rest, and the screen says why (#162). A pop-out
     // shows one module and follows the main window, so it says nothing. The share window that opens at the same press
     // as a refused microphone does not change `MIC BLOCKED`.
     if (status.type === 'error' && audio.sourceType === 'none' && !audio.mxlFeed && !isPopOut()) {
       if (status.denied || model.mode !== 'A' || !model.noInput) model.noInput = status.denied ? 'MIC BLOCKED' : 'NO INPUT';
-      void import('../views/no-input').then((noInputModule) => noInputModule.showNoInput(context, { dotName, startTone: () => startTone(context, sync) }));
     }
     if (!drawerSourceBadge) return;
     if (status.type === 'soundcard') {

@@ -3,7 +3,7 @@
  * The bucket of one connected instrument: what it is, and a place to ask it questions. Queries only (ending in `?`):
  * nothing here changes a setting of the instrument.
  */
-import { allDevices, deviceAt, deviceKind, deviceName, slotOf, DEVICES_CHANGED, type BenchDevice } from '../../src/app/bench-devices';
+import { allDevices, deviceAt, deviceKind, deviceName, lampOf, slotOf, DEVICES_CHANGED, type BenchDevice } from '../../src/app/bench-devices';
 import { connect, farChoices, farEnd, portsOf } from './lab-connections';
 import { commandsHtml, wireCommands } from './lab-commands';
 import { puckHtml, wirePuck } from './lab-puck';
@@ -22,7 +22,7 @@ const moduleHtml = (units: number, name: string, body: string): string =>
 /** The first module of every instrument's bucket (user, 2026-12-24: "the first one always a list of all the lab bench
  *  devices"): each opens its own bucket, the one shown is marked. */
 const devicesHtml = (shown: BenchDevice): string => moduleHtml(2, 'BENCH DEVICES', `<ul class="bench-list">${allDevices().map((device) =>
-  `<li class="${device.id === shown.id ? 'lit' : ''}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}"${device.id === shown.id ? ' aria-current="true"' : ''}>${escapeText(deviceName(device))}</button></li>`).join('')}</ul>`);
+  `<li class="bench-${lampOf(device)}${device.id === shown.id ? ' lit' : ''}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}"${device.id === shown.id ? ' aria-current="true"' : ''}>${escapeText(deviceName(device))}</button></li>`).join('')}</ul>`);
 const wireDevices = (stage: HTMLElement): void => stage.querySelectorAll<HTMLElement>('[data-open-slot]').forEach((button) =>
   button.addEventListener('click', () => document.getElementById(`btnViewbenchdevice${button.dataset.openSlot}`)?.click()));
 

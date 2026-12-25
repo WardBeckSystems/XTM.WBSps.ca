@@ -3,13 +3,12 @@
  * LAB TEST BENCH ▸ LAB MANAGER: the bench's host (user, 2026-12-24: "there needs to be a lab manager bucket", "a module
  * for USB ethernet and GPIB", "a docker manager that runs all these lab modules").
  *
- * Four modules: DOCKER (each instrument's container: a lamp, START and STOP), USB (Universal Serial Bus), ETHERNET and
+ * Modules: HOST (its state and installer), INSTRUMENTS, USB (Universal Serial Bus), ETHERNET, STACKS and
  * GPIB (General Purpose Interface Bus). The host is `test-equipment-host` of the repository
  * github.com/WardBeckSystems/Testing-and-Measurement-Equipment (LAB/manager), on this computer. With no host the face says so and its keys are
  * off.
  */
-import { BENCH_BUCKETS } from '../../src/app/bench-buckets';
-import { takeDevices, deviceName, slotOf, type BenchDevice } from '../../src/app/bench-devices';
+import { takeDevices, deviceName, lampOf, slotOf, type BenchDevice } from '../../src/app/bench-devices';
 import './lab-bench.css';
 
 /** The host's API (Application Programming Interface): LAB/manager listens on the loopback only. */
@@ -19,7 +18,7 @@ const REPOSITORY = 'https://github.com/WardBeckSystems/Testing-and-Measurement-E
 /** A link of the face that opens in its own tab. */
 const link = (address: string, words: string): string => `<a class="bench-label bench-get" href="${address}" target="_blank" rel="noopener">${words}</a>`;
 
-interface Lab { docker: { available: boolean; error: string }; modules: { id: string; state: string }[] }
+interface Lab { docker: { available: boolean; error: string } }
 interface Usb { devices: { port: string; vendor: string; product: string; maker: string; name: string; instrument: boolean }[] }
 interface Ethernet { ports: { name: string; state: string; address: string; megabits: string }[] }
 interface Stacks { stacks: { id: string; state: string; error: string | null }[] }
@@ -37,11 +36,7 @@ const listHtml = (rows: { words: string; lit: boolean }[], none: string): string
   rows.length ? rows.map((row) => `<li class="${row.lit ? 'lit' : ''}"><i></i>${escapeText(row.words)}</li>`).join('') : `<li class="bench-none">${escapeText(none)}</li>`;
 
 function html(): string {
-  const instruments = BENCH_BUCKETS.filter((bucket) => bucket.id !== 'manager').map((bucket) => `<div class="bench-container" data-lab="${bucket.id}">
-      <i></i><span class="bench-label">${escapeText(bucket.name)}</span><output>—</output>
-      ${key('START', 'data-lab-verb="start"', `START the ${bucket.name} container`)}${key('STOP', 'data-lab-verb="stop"', `STOP the ${bucket.name} container`)}</div>`).join('');
-  return `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(4, 'DOCKER', `<div class="bench-host" role="status">LOOKING FOR THE LAB HOST</div><div class="bench-containers">${instruments}</div>
-      <div class="bench-all" data-lab="all">${key('START ALL', 'data-lab-verb="start"', 'START every instrument\'s container')}${key('STOP ALL', 'data-lab-verb="stop"', 'STOP every instrument\'s container')}</div>
+  return `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(2, 'HOST', `<div class="bench-host" role="status">LOOKING FOR THE LAB HOST</div>
       <div class="bench-links">${link(`${REPOSITORY}/archive/refs/heads/main.zip`, 'DOWNLOAD THE INSTALLER')}${link(`${REPOSITORY}#install`, 'INSTALL')}${link(`${REPOSITORY}#update`, 'UPDATE')}</div>
       <div class="bench-label bench-risk">TESTING AND MEASUREMENT EQUIPMENT · DOWNLOAD AT YOUR OWN RISK</div>`)}
     ${moduleHtml(3, 'INSTRUMENTS', `<ul class="bench-list" data-lab-list="instruments"></ul><div class="bench-all" data-lab="instruments">${key('SCAN', 'data-lab-verb="scan"', 'SCAN the network, the GPIB gateway and USB for instruments')}</div>`)}
@@ -69,7 +64,7 @@ export function mount(stage: HTMLElement): void {
     if (!answered.scanned && !answered.scanning) void scan();
     if (answered.scanned) takeDevices(answered.instruments);
     // each row is the way to its bucket; drawn again only on a change, so a click is not lost to the next reading
-    const rows = answered.instruments.map((device) => `<li class="lit"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}" title="OPEN the bucket of this instrument">${escapeText(deviceName(device))} ▸</button></li>`).join('')
+    const rows = answered.instruments.map((device) => `<li class="bench-${lampOf(device)}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}" title="OPEN the bucket of this instrument">${escapeText(deviceName(device))} ▸</button></li>`).join('')
       || `<li class="bench-none">${answered.scanning || !answered.scanned ? 'SCANNING…' : 'NO INSTRUMENT FOUND'}</li>`;
     const instrumentList = stage.querySelector<HTMLElement>('[data-lab-list="instruments"]')!;
     if (instrumentList.dataset.drawn !== rows) { instrumentList.innerHTML = rows; instrumentList.dataset.drawn = rows; }
@@ -81,12 +76,6 @@ export function mount(stage: HTMLElement): void {
       const [lab, usb, ethernet, gpib, repository] = await Promise.all([read<Lab>(''), read<Usb>('/usb'), read<Ethernet>('/ethernet'), read<Gpib>('/gpib'), read<Stacks>('/stacks')]);
       status.textContent = lab.docker.available ? 'LAB HOST · DOCKER READY' : 'LAB HOST · NO DOCKER';
       status.title = lab.docker.error;
-      for (const instrument of lab.modules) {
-        const row = stage.querySelector<HTMLElement>(`[data-lab="${instrument.id}"]`);
-        if (!row) continue;
-        row.classList.toggle('lit', instrument.state === 'running');
-        row.querySelector('output')!.textContent = instrument.state.toUpperCase();
-      }
       stage.querySelector('[data-lab-stacks]')!.innerHTML = repository.stacks.map((stack) => `<div class="bench-stack${stack.state === 'running' ? ' lit' : ''}" data-lab="${escapeText(stack.id)}" data-lab-kind="stacks" title="${escapeText(stack.error ?? `${stack.id}: ${stack.state}`)}">
           <i></i><span>${escapeText(stack.id.replace(/^(PLUGIN|DATATYPE|PROCESSOR|MANAGER)\./, ''))}${stack.state === 'failed' ? ' · FAILED' : ''}</span>
           ${key('▶', 'data-lab-verb="start"', `START ${stack.id}`)}${key('■', 'data-lab-verb="stop"', `STOP ${stack.id}`)}</div>`).join('');
@@ -112,7 +101,7 @@ export function mount(stage: HTMLElement): void {
     const row = button?.closest<HTMLElement>('[data-lab]'), id = row?.dataset.lab;
     if (!button || !row || !id) return;
     if (button.dataset.labVerb === 'scan') { button.disabled = true; void scan().then(poll, poll); return; }
-    void fetch(`${HOST}/${row.dataset.labKind ?? 'modules'}/${encodeURIComponent(id)}/${button.dataset.labVerb}`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } }).then(poll, poll);
+    void fetch(`${HOST}/${row.dataset.labKind}/${encodeURIComponent(id)}/${button.dataset.labVerb}`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } }).then(poll, poll);
   });
   const shown = (): boolean => stage.offsetParent !== null && !document.hidden;
   void poll();

@@ -15,7 +15,7 @@ to the WBSPS", "and to the donations coffee cup".
       · open ITEM            an item starts
       · step ITEM TEXT       the step an item is on
       · done N/TOTAL ITEM ok|fail …   an item ends
-  tools/check-module-cards.mjs (the views) and tools/check-no-input.mjs (the cases) print them.
+  tools/check-module-cards.mjs (the views) prints them.
 - Keys: S restart the sound card (PipeWire, its Pulse layer, WirePlumber, the XTM (Ward-Beck XTM console) bridge, the Tap; asks
   first), Control+click opens a link (no key does: a stray key must open nothing, least of all paypal.me), F show the log of the last failed task, Q quit (asks first while the deploy runs).
 - Links: Control+click works too (terminal operating system command 8 hyperlinks).

@@ -104,14 +104,13 @@ function linkAt(event: Event): HTMLElement | null {
 }
 
 /**
- * Tells if a press or a key is on the way to the download: on a NO TAP screen, or in the DOWNLOADS module. The TONE key
- * beside NO INPUT (src/views/no-input.ts) counts too: it has its own answer to a missing source (#162).
+ * Tells if a press or a key is on the way to the download: on a NO TAP screen, or in the DOWNLOADS module.
  *
  * Why: the first gesture on the page can open the browser's share window or ask for the microphone, and that takes the
  * press. The listeners of the first gesture ignore this press and wait for the next one.
  */
 export function onTapDownload(event: Event): boolean {
-  return !!linkAt(event) || (event.target instanceof Element && !!event.target.closest('.set-mod[data-find="DOWNLOADS"], .no-input-key'));
+  return !!linkAt(event) || (event.target instanceof Element && !!event.target.closest('.set-mod[data-find="DOWNLOADS"]'));
 }
 
 /** Starts the watch and the press. Why: src/app.ts calls it one time, before the views are drawn. */

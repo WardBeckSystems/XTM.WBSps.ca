@@ -13,7 +13,12 @@ export interface BenchDevice {
   host: string; link: string; device: string; through: string;
   /** The number of a serial port, and the person's own name for its adapter. */
   port?: number; alias?: string;
+  /** The scans since it last answered: 0 or nothing is found. */
+  missed?: number;
 }
+
+/** The lamp of an instrument in a list: green while found, yellow after one scan missed it, red after more. */
+export const lampOf = (device: BenchDevice): string => !device.missed ? 'found' : device.missed === 1 ? 'missed' : 'gone';
 
 export const DEVICE_SLOTS = 32;
 /** Sent on `window` after the list changes: the device faces draw again. */
