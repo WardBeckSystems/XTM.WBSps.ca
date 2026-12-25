@@ -408,7 +408,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-cNEzYLW3.js"></script>
+  <script type="module" crossorigin src="./assets/main-Dzsew1GK.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/looks-BQohjF-M.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-flow-DxRu21FN.js">
@@ -420,20 +420,20 @@
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-By6UCKQZ.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-DyPAYnK7.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-list-DAElZNHG.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-ieWLislZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-DzkztsvS.js">
   <link rel="modulepreload" crossorigin href="./assets/current-Cq8QS3dn.js">
   <link rel="modulepreload" crossorigin href="./assets/foot-title-C0jDFAL5.js">
   <link rel="modulepreload" crossorigin href="./assets/rack-ratio-CHAgdWit.js">
   <link rel="modulepreload" crossorigin href="./assets/faders-CTeouuRB.js">
   <link rel="modulepreload" crossorigin href="./assets/console-size-CWpBKg_0.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-DlZiVmif.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-BrV8uvBx.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-B3FZoOdS.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-CE4q04X5.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-DW2Uu_jg.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-CnmekEME.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-CYSXqsXs.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C0XU5_Kk.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-  <link rel="modulepreload" crossorigin href="./assets/intercom-show-CpIjHHMa.js">
+  <link rel="modulepreload" crossorigin href="./assets/intercom-show-0HbrIbmW.js">
   <link rel="stylesheet" crossorigin href="./assets/ams81-B5qt8kqK.css">
     <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-9e5Swww_.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-Z8s6hxhi.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-DldBByna.css","leitch":"./assets/theme-leitch-iVGX6NlR.css","norcy":"./assets/theme-norcy-aGS_WfNq.css","wireframe":"./assets/theme-wireframe-k-XZqV4F.css","blueprint":"./assets/theme-blueprint-hsdh-SMr.css","autocad":"./assets/theme-autocad-ysG7zq6N.css","winamp":"./assets/theme-winamp-iI7LtFNl.css","mccurdy-dark":"./assets/theme-mccurdy-dark-m-umVJzf.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-xO_FoCpp.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-wmyXSbQE.css";window.XTM_MAIN_CSS="./assets/main-Dx-wjp7J.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
@@ -837,6 +837,8 @@
       <div class="meter-unit routing-unit" id="distributionStage" style="display: none;"></div>
       <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
       <div class="meter-unit routing-unit" id="sprocketsStage" data-rack-page-names="SPROCKETS|MAG WRITER" style="display: none;"></div>
+      <!-- AUTOMATION (AudioAutomation.WBSps.ca): the automation editor in a bucket, with a key for its own window -->
+      <div class="meter-unit routing-unit" id="automationStage" style="display: none;"></div>
         <!-- SCANALYZERS' two racks are MUSIC (chords, notes, rhythm, guitar) and SPECTRUM (spectrum, waterfall, assay) (user, 2026-12-05) -->
         <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
         <!-- PRESENCE (Signal-Presence.WBSps.ca): eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally -->
@@ -1154,9 +1156,9 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">SCTE</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS AND TECHNOLOGIES: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
+          <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="CLOCK: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">LEITCH CLOCKS AND TECHNOLOGIES</span>
+            <span class="footer-view-name">CLOCK</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewTimeframe" data-view="timeframe" role="menuitemradio" aria-checked="false" title="TIME FRAME: the M752F TIME CODE FRAME (PTP readers, the NRC's NTP servers, two LTC readers compared, eight LTC generators) and the M752N GNSS / NTP COMPARE (the phone's satellite time and 1PPS against NTP)">
             <span class="footer-view-led"></span>
@@ -1195,6 +1197,10 @@
           <button type="button" class="footer-view-btn" id="btnViewSprockets" data-view="sprockets" role="menuitemradio" aria-checked="false" title="SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">SPROCKETS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewAutomation" data-view="automation" role="menuitemradio" aria-checked="false" title="AUTOMATION: the console, routing, intercom and module moves recorded against time code, played back and edited; POP OUT gives it a window of its own">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">AUTOMATION</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewScanalyzers" data-view="scanalyzers" role="menuitemradio" aria-checked="false" title="SCANALYZERS: the Scanalyzer's song analyzer, live on what is metered: chords and key, the notes, the rhythm and tempo, a guitar tuner; each with its history">
             <span class="footer-view-led"></span>
@@ -1878,7 +1884,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.25-16</span>
+            <span class="build-stamp">v26.12.25-17</span>
           </div>
         </div>
       </div>
