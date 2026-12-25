@@ -57,8 +57,8 @@ export default defineConfig({
     sourcemap: process.env.XTM_SOURCEMAP === '1',
     target: 'es2022',
     rollupOptions: {
-      // the app, and the control library shown in styleguide.html § 06 (src/styleguide/controls.ts)
-      input: { main: resolve(__dirname, 'index.html'), controls: resolve(__dirname, 'controls.html') },
+      // the app, the control library shown in styleguide.html § 06 (src/styleguide/controls.ts), and the automation editor (AudioAutomation.WBSps.ca)
+      input: { main: resolve(__dirname, 'index.html'), controls: resolve(__dirname, 'controls.html'), automation: resolve(__dirname, 'automation.html') },
       output: {
         postBanner: '/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */'
       }

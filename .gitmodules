@@ -269,3 +269,6 @@
 	path = DTMFtones.WBSps.ca
 	url = https://github.com/WardBeckSystems/DTMFtones.WBSps.ca.git
 	branch = main
+[submodule "AudioAutomation.WBSps.ca"]
+	path = AudioAutomation.WBSps.ca
+	url = https://github.com/WardBeckSystems/AudioAutomation.WBSps.ca.git
