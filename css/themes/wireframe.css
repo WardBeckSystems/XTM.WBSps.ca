@@ -203,3 +203,6 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(#wbs-ca-broadcast-chassis, .
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg rect.xt-face { stroke: transparent !important; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(#visualizerStage, #pod22Wrap, #pod22Stage) { outline: none !important; border-color: transparent !important; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) #pod22Stage svg rect.p22-bg { stroke: transparent !important; }
+
+/* the POD-22 without its range headers, lines and words (user, 2026-12-25: "these horizontal lines to be gone and the text hidden") */
+body.theme-wireframe:not(#wf):not(#wf) :is(.pod-section-silence, .pod-section-vu, .pod-section-peak, .pod-section-distortion) { display: none !important; }
