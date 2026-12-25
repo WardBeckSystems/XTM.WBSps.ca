@@ -14,22 +14,25 @@ on:
 concurrency:
   group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: recursive
           fetch-depth: 1
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24   # npm 11, which wrote package-lock.json
           cache: npm
       # the site tools are private now (WardBeckSystems/WBSps.ca-Site-building-tools, user 2026-12-19): read via read-only deploy key TOOLS_DEPLOY_KEY
       - name: Checkout site tools (qc_links.py, screenshot.mjs)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: WardBeckSystems/WBSps.ca-Site-building-tools
           ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
@@ -57,7 +60,7 @@ jobs:
         id: build
         run: npx vite build --outDir /tmp/build --emptyOutDir
       # hidden files too: the site's .htaccess is part of the build
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build
           path: /tmp/build
@@ -75,17 +78,18 @@ jobs:
         part: [modules, looks, boards, pages, units]
     name: ${{ matrix.part }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: recursive
           fetch-depth: 1
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24   # npm 11, which wrote package-lock.json
           cache: npm
       # the site tools are private now (WardBeckSystems/WBSps.ca-Site-building-tools, user 2026-12-19): read via read-only deploy key TOOLS_DEPLOY_KEY
       - name: Checkout site tools (qc_links.py, screenshot.mjs)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: WardBeckSystems/WBSps.ca-Site-building-tools
           ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
@@ -101,7 +105,7 @@ jobs:
           mv _site_tools/qc_links.py _site_tools/screenshot.mjs ../tools/
           rm -rf _site_tools
       - run: npm ci
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build
           path: /tmp/build
@@ -148,7 +152,7 @@ jobs:
           exit 1
       - name: Screenshots
         if: ${{ failure() && matrix.part == 'modules' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: module-test
           path: /tmp/module-test
@@ -162,16 +166,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45   # as long as the pages part it came from: the --dir check opens every view
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: recursive
           fetch-depth: 1
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24   # npm 11, which wrote package-lock.json
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build
           path: /tmp/build
