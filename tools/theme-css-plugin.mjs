@@ -24,7 +24,7 @@
  * Only a page that has xtmThemeCss in it gets the script (index.html). controls.html imports the tail and the seven
  * themes itself.
  *
- * Reads:   css/themes/*.css (the seven themes of THEMES), css/xtm-tail.css and its @imports, css/xtm.css's @imports,
+ * Reads:   css/themes/*.css (the themes of THEMES), css/xtm-tail.css and its @imports, css/xtm.css's @imports,
  *          css/critical.json
  * Writes:  assets/theme-<mode>-<hash>.css, assets/xtm-tail-<hash>.css and assets/xtm-critical-<hash>.css in the
  *          build; the script in index.html (and it takes the main stylesheet's <link> out of index.html)

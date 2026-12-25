@@ -491,8 +491,9 @@ APK.audio keeps its own buckets.
 
 ## 4. Themes
 
-1. **Seven themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
-   APK.audio (`apk`), McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`), British Ward Beck (`wbs-uk`). A theme rule lives only in its file, so one theme
+1. **Fourteen themes, one file each** in `css/themes/` (the table below lists them all): Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
+   APK.audio (`apk`), McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`), British Ward Beck (`wbs-uk`), LEITCHclocks.com (`leitch`), NORCY (`norcy`), and the overlay looks
+   WIREFRAME (`wireframe`), BLUEPRINT (`blueprint`), CAD (`autocad`), REALISTIC (`realistic`) and WINAMP (`winamp`). A theme rule lives only in its file, so one theme
    can change without touching another; no `body:not(...)`, no multi-theme `:is()`. `node tools/check-themes.mjs`
    enforces it before every build.
 
