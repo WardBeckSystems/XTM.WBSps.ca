@@ -18,7 +18,8 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   The upload goes in --lanes FTPS connections at once, the Drive copy beside them; the root entry files last.
   Each file goes up under a temporary name and is renamed onto the live name once it is whole, so a cut or
   failed transfer never leaves a half-written file where the site serves it.
-- Verifies remote deployment over HTTPS (HyperText Transfer Protocol Secure).
+- Verifies remote deployment over HTTPS (HyperText Transfer Protocol Secure). A check that fails ends the deploy with
+  exit status 3 (CHECK_AFTER_UPLOAD_FAILED): the new version is on the server, but it is not reported as deployed.
 - FTPS (File Transfer Protocol over TLS (Transport Layer Security)) checks the server's certificate (system CA (certificate authority) store, host name) before the password is sent (XTM#177).
   The host is the name on the certificate: diggory.varialhosting.com (wbsps.ca's server; its certificate is
   *.varialhosting.com, so FTP_HOST=wbsps.ca fails the name check and stops before login).
@@ -385,6 +386,26 @@ def verify_site(url, expected_text="Ward-Beck Systems"):
     except Exception as verification_error:
         print(f"  ⚠ Verification note: {verification_error}")
         return False
+
+# Exit status when the upload went out but the check of the live sites after it failed (tools/deploy-xtm.sh reads it:
+# the build is on the server, so it is committed, and the deploy is reported as failed)
+CHECK_AFTER_UPLOAD_FAILED = 3
+
+
+def check_live_sites(smoke_script: Path) -> bool:
+    """True when the live sites pass their check after the upload: the workspace's smoke test (exit status 0) when it
+    is there, else every address of this function."""
+    if smoke_script.is_file():
+        print("\nCoordinating ecosystem smoke test check-in...", flush=True)
+        return subprocess.run([sys.executable, str(smoke_script)], check=False).returncode == 0
+    print("\nCycling test URLs...")
+    test_addresses = [
+        ("https://xtm.wbsps.ca/", "Ward-Beck Systems"),
+        ("https://ward-beck.ca/", "Ward-Beck Systems")
+    ]
+    # a list, not a generator: every address is checked and printed, also after one has failed
+    return all([verify_site(url, expected) for url, expected in test_addresses])
+
 
 def get_current_version(repository_folder: Path) -> str:
     """Read current version from package.json."""
@@ -1006,21 +1027,14 @@ def deploy(options, live):
         sys.exit(1)
 
     # Verification cycle
-    if not options.no_verify:
-        smoke_script = HERE.parent / "tools" / "smoke_test.py"
-        if smoke_script.is_file():
-            print("\nCoordinating ecosystem smoke test check-in...")
-            subprocess.run([sys.executable, str(smoke_script)], check=False)
-        else:
-            test_urls = [
-                ("https://xtm.wbsps.ca/", "Ward-Beck Systems"),
-                ("https://ward-beck.ca/", "Ward-Beck Systems")
-            ]
-            print("\nCycling test URLs...")
-            for url, expected in test_urls:
-                verify_site(url, expected)
+    sites_pass = options.no_verify or check_live_sites(HERE.parent / "tools" / "smoke_test.py")
 
     refresh_local_tap(HERE / "dist")
+
+    if not sites_pass:
+        print(f"\n❌ Deployment check failed: v{active_version} is uploaded, but the live sites did not pass the check "
+              "(see the lines above).", file=sys.stderr)
+        sys.exit(CHECK_AFTER_UPLOAD_FAILED)
 
     print("\n" + "=" * 68)
     print(" Hosted Deployment Complete!")

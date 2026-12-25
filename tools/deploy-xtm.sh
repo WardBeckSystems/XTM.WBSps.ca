@@ -9,6 +9,8 @@
 # deploy.py tests every module's face on the build first and stops when one differs from its golden snapshot (#149);
 # --golden-ok "<why>" passes a change made on purpose, and the reason goes in the build's commit message.
 # deploy.py also stops unless CI (continuous integration, ci.yml) on HEAD is success (#181); --ignore-ci "<why>" uploads anyway, reason in the commit.
+# A git pull or push that fails before the deploy stops it: nothing is built or uploaded. After the upload, a failed check
+# of the live sites (deploy.py exit status 3) or a failed commit, pull or push ends in DEPLOY FAILED, exit status 1.
 set -uo pipefail
 # Lock and per-run logs live in a durable cache folder (they used to sit in a session scratchpad, #147)
 deploy_cache=${XTM_DEPLOY_LOGS:-${XDG_CACHE_HOME:-$HOME/.cache}/xtm-deploy}
@@ -28,27 +30,49 @@ while [ $# -gt 0 ]; do
     *) echo "not an option: $1"; exit 2 ;;
   esac
 done
-exec 9>$deploy_cache/deploy.lock
-flock 9
-cd $xtm_folder || exit 1
-git pull -q --rebase --autostash && git push -q origin HEAD && (git push -q local HEAD 2>/dev/null || true)
-log_file=$deploy_cache/deploy-$(date +%H%M%S)-$$.log
-message_file=${log_file%.log}.msg
-# 45 minutes: the module tests of 91 repositories come before the upload
-timeout 2700 python3 deploy.py "${gate[@]}" --message-file "$message_file" > $log_file 2>&1 || { echo "DEPLOY FAILED (log $log_file):"; grep -iE "error|✘|❌|failed" $log_file | cut -c1-400 | tail -15; exit 1; }
-grep -q "Deployment Complete" $log_file || { echo "DEPLOY DID NOT COMPLETE (log $log_file)"; grep -iE "error|✘|failed" $log_file | head -15; exit 1; }
-cp $log_file $deploy_cache/deploy-last.log
-version=$(python3 -c "import json;print(json.load(open('dist/version.json'))['version'])")
-why=$(cat "$message_file")
-git commit -q -m "Build $version (deployed)
+# pull with rebase in the current folder; conflicts left by --autostash do not fail git pull, so they are looked for here
+pull_rebase() {
+  git pull -q --rebase --autostash || { echo "git pull failed in $PWD"; return 1; }
+  [ -z "$(git diff --name-only --diff-filter=U)" ] || { echo "conflicts in $PWD after git pull (uncommitted changes are also kept in git stash)"; return 1; }
+}
+# records the uploaded build: commit and push in XTM, then the pointer in the workspace, only once XTM is pushed
+record_build() {
+  git commit -q -m "Build $version (deployed)
 
 ${why:+$why
 
-}" -- dist/assets dist/index.html dist/version.json index.html package.json package-lock.json
-git pull -q --rebase --autostash; git push -q origin HEAD; git push -q local HEAD 2>/dev/null || true
-cd "$workspace_folder"
-git commit -q -m "Submodule pointer: XTM $version deployed ($what)" -- XTM.WBSps.ca
-git pull -q --rebase --autostash && git push -q
+}" -- dist/assets dist/index.html dist/version.json index.html package.json package-lock.json || { echo "the build commit failed in $PWD"; return 1; }
+  pull_rebase || return 1
+  git push -q origin HEAD || { echo "git push failed in $PWD"; return 1; }
+  git push -q local HEAD 2>/dev/null || true
+  cd "$workspace_folder" || return 1
+  # nothing to commit when the pointer is recorded already
+  git diff --quiet --ignore-submodules=dirty HEAD -- XTM.WBSps.ca || git commit -q -m "Submodule pointer: XTM $version deployed ($what)" -- XTM.WBSps.ca || { echo "the pointer commit failed in $PWD"; return 1; }
+  pull_rebase || return 1
+  git push -q || { echo "git push failed in $PWD"; return 1; }
+}
+exec 9>$deploy_cache/deploy.lock
+flock 9
+cd $xtm_folder || exit 1
+pull_rebase && git push -q origin HEAD || { echo "DEPLOY FAILED: git pull or push in $xtm_folder; nothing built or uploaded"; exit 1; }
+git push -q local HEAD 2>/dev/null || true
+log_file=$deploy_cache/deploy-$(date +%H%M%S)-$$.log
+message_file=${log_file%.log}.msg
+# 45 minutes: the module tests of 91 repositories come before the upload
+timeout 2700 python3 deploy.py "${gate[@]}" --message-file "$message_file" > $log_file 2>&1
+deploy_status=$?
+# 3: uploaded, but the check of the live sites failed (CHECK_AFTER_UPLOAD_FAILED in deploy.py)
+if [ $deploy_status -ne 0 ] && [ $deploy_status -ne 3 ]; then
+  echo "DEPLOY FAILED (log $log_file):"; grep -iE "error|✘|❌|failed" $log_file | cut -c1-400 | tail -15; exit 1
+fi
+if [ $deploy_status -eq 0 ]; then
+  grep -q "Deployment Complete" $log_file || { echo "DEPLOY DID NOT COMPLETE (log $log_file)"; grep -iE "error|✘|failed" $log_file | head -15; exit 1; }
+fi
+cp $log_file $deploy_cache/deploy-last.log
+version=$(python3 -c "import json;print(json.load(open('dist/version.json'))['version'])")
+why=$(cat "$message_file")
+recorded=yes
+record_build || recorded=no
 # Local copy: the site the Tap serves at / (WBS_SITE), swapped in like linux/install.sh does (site.new → site, old kept as site.prev)
 local_site_folder=$HOME/.local/share/ward-beck-audio-tap
 if [ -d "$local_site_folder/site" ]; then
@@ -58,4 +82,14 @@ if [ -d "$local_site_folder/site" ]; then
   rm -rf "$local_site_folder/site.prev"; mv "$local_site_folder/site" "$local_site_folder/site.prev"; mv "$local_site_folder/site.new" "$local_site_folder/site"
   echo "LOCAL SITE $version ($local_site_folder/site)"
 fi
+# the lines below start with DEPLOY FAILED: the deploy window (tools/deploy-tui.py) takes its result line from them
+failed=no
+if [ $deploy_status -eq 3 ]; then
+  grep -E "✗|⚠|❌" $log_file | cut -c1-400 | tail -15
+  echo "DEPLOY FAILED the check after the upload: $version is on the server (log $log_file)"; failed=yes
+fi
+if [ $recorded = no ]; then
+  echo "DEPLOY FAILED to record the build: $version is on the server, but its commit, pull or push did not finish"; failed=yes
+fi
+[ $failed = no ] || exit 1
 echo "DEPLOYED $version"
