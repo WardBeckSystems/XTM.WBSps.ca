@@ -289,7 +289,7 @@ export class SchematicView {
       const all = await Promise.all(RACKS.map((rack) => this.get(rack.api!)));
       if (sheetIndex === this.sheetIndex) this.online = all.some(Boolean);
       // One rack for each URL. SUMMING and STATIONS use the URL of their rack, so their I/O is listed one time, under it.
-      const racks = RACKS.filter((rack) => !rack.more && rack.key !== 'summing' && rack.key !== 'coms-stations').map((rack) => rackIO(rack.key, rack.name.replace(/ \d+-\d+$/, ''), rack.api!, all[RACKS.indexOf(rack)], true));
+      const racks = RACKS.filter((rack) => !rack.more && rack.key !== 'summing' && rack.key !== 'coms-stations' && rack.key !== 'panels' && rack.key !== 'crew').map((rack) => rackIO(rack.key, rack.name.replace(/ \d+-\d+$/, ''), rack.api!, all[RACKS.indexOf(rack)], true));
       return (sheetEntry.key === 'inputlist' ? inputList : outputList)(racks, this.routerIO());
     }
     if (sheetEntry.key === 'logic') {

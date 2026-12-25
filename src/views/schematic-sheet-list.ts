@@ -9,6 +9,7 @@
 
 import { mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, signalMap, type Drawn } from './schematic-sheets';
 import { blockDiagramSvg, DIAGRAM_WIDTH, TITLE_BLOCK_ROOM, SYSTEM_BLOCKS, INTERCOM_BLOCKS, type BlockDiagram } from './xtm/lib/flow-blocks';
+import { panelSheet, crewSheet } from './schematic-crew';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
 import { CHANNELS } from '../../Faders.WBSps.ca/web/faders';
 
@@ -80,6 +81,9 @@ export const RACKS: SheetDefinition[] = [
   { key: 'a566', name: 'A566', api: '/api/a566', draw: (answer) => wide(a566Mixer(answer)) },
   { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (answer) => intercom(answer) },
   { key: 'coms-stations', name: 'STATIONS', api: '/api/coms', draw: (answer) => intercomStations(answer) },
+  // what each panel has, and the crew and its groups (user, 2026-12-25: "the crew and panel definitions shall be a part of the documentation")
+  { key: 'panels', name: 'PANELS', api: '/api/coms', always: true, kind: 'KEY ASSIGNMENTS', draw: () => panelSheet() },
+  { key: 'crew', name: 'CREW', api: '/api/coms', always: true, kind: 'GROUPS · POSITIONS', draw: () => crewSheet() },
   // The processing racks and the recorder (user, 2026-12-09: "there are no pages in the schematic of the dynamics and
   // filters and reverb", "the recorder is not on the schematic").
   ...sections('filters', 'FILTERS', '/api/racks', 48, (answer) => insertsMixer('FILTERS', 'FILTERS', answer), true),
@@ -122,7 +126,7 @@ export const RACKS: SheetDefinition[] = [
  */
 export const SHEET_OF: Record<string, string> = {
   faders: 'faders', fadersroute: 'faders', summing: 'summing', premix: 'premix', p160: 'pods', a566: 'a566',
-  coms: 'coms', ifb: 'coms', filters: 'filters', compressor: 'dynamics', echo: 'echo', reverb: 'reverb', sprockets: 'recorder',
+  coms: 'coms', ifb: 'coms', crew: 'crew', filters: 'filters', compressor: 'dynamics', echo: 'echo', reverb: 'reverb', sprockets: 'recorder',
   routing: 'routing', monitoring: 'outputs', distribution: 'outputs', signalmap: 'signalmap',
   stage: 'placement', sports: 'placement', places: 'placement', arena: 'placement', stadium: 'placement', studio: 'placement',
   gathering: 'placement', audience: 'placement', concerthall: 'placement', openfield: 'placement', bobsleigh: 'placement',
