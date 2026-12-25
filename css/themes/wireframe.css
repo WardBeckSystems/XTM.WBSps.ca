@@ -264,3 +264,7 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(
   .footer-view-menu.open:not(.inline), .footer-view-menu.inline .fv-group.open > .fv-group-list,
   dialog, [popover], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"]
 ):not(.footer-view-menu.inline) { background-color: #000 !important; border: 1px solid #fff !important; color: #fff !important; }
+
+/* the computer's bars (CPU, RAM, LOAD, SWAP) are not shown; L and R stay, and so do the 5.1 channels of a Tap that
+   sends no computer levels (user, 2026-12-25: "CPU and load should be hidden in wireframe mode") */
+body.theme-wireframe:not(#wf) .p22-51.p22-system .p22m-pair:nth-child(n + 2) { display: none !important; }
