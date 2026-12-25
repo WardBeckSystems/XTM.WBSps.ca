@@ -7812,6 +7812,9 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 |---|---|---|
 | wbs.m460Router | `wbs.m460Router.consoleState.v1` | M460-Router.WBSps.ca/web/state.ts |
 | wbs.skotel | `wbs.skotel` | LTC.WBSps.ca/web/SKOTEL.ts |
+| xtm.bench | `xtm.bench.cables` | Lab-Bench/web/lab-connections.ts |
+| xtm.bench | `xtm.bench.devices` | src/app/bench-devices.ts |
+| xtm.meterbunch | `xtm.meterbunch` | src/views/meter-bunch.ts |
 | xtm.extended | `xtm_extended_led22` | src/app/pod22-options.ts |
 | xtm.hp | `xtm_hp_knob` | src/views/xtm/controls/monitor-knob.ts |
 | xtm.hud | `xtm_hud_docked` | Loudness.WBSps.ca/web/dbfs/saved-options.ts, Loudness.WBSps.ca/web/dbfs/view-settings.ts |

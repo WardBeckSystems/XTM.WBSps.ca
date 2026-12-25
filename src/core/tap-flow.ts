@@ -22,7 +22,7 @@
  * Used by: src/core/local-network.ts (the fetch hook). WebRouter/src/web-router.ts imports onTapLink through
  * local-network.ts.
  */
-import { PAGE_ID } from './page-id';
+import { PAGE_ID } from './page-id.ts';
 
 /**
  * A want leaves the flow when nobody asked for it in three of its own gaps (at least 5 s).

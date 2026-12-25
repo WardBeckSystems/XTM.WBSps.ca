@@ -15,9 +15,9 @@ const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shapePath = join(here, '..', 'Ward-Beck-Audio-Tap', 'plugin', 'src', 'shape.rs');
 if (!existsSync(shapePath)) { console.log('check-domains: no Tap clone beside the XTM, skipped'); process.exit(0); }
 const domainsSource = readFileSync(join(here, 'src', 'core', 'domains.ts'), 'utf8');
-const xtm = Object.fromEntries([...domainsSource.matchAll(/^\s+([A-Z]+): \[(\d+), '(\w+)', '(#[0-9a-f]{6})'\]/gm)].map((match) => [match[1], `${match[2]} ${match[3]} ${match[4]}`]));
+const xtm = Object.fromEntries([...domainsSource.matchAll(/^\s+'?([A-Z]+(?: [A-Z]+)*)'?: \[(\d+), '(\w+)', '(#[0-9a-f]{6})'\]/gm)].map((match) => [match[1], `${match[2]} ${match[3]} ${match[4]}`]));
 const shapeSource = readFileSync(shapePath, 'utf8');
-const names = Object.fromEntries([...shapeSource.matchAll(/^\s+(\w+) => "([A-Z]+)",/gm)].map((match) => [match[1], match[2]]));
+const names = Object.fromEntries([...shapeSource.matchAll(/^\s+(\w+) => "([A-Z]+(?: [A-Z]+)*)",/gm)].map((match) => [match[1], match[2]]));
 const tap = Object.fromEntries([...shapeSource.matchAll(/^\s+(\w+) => \((\d+), (\w+), "(#[0-9a-f]{6})"\),/gm)].map((match) => [names[match[1]], `${match[2]} ${match[3].toLowerCase()} ${match[4]}`]));
 const bad = [...new Set([...Object.keys(xtm), ...Object.keys(tap)])].filter((domain) => xtm[domain] !== tap[domain]).map((domain) => `${domain}: XTM ${xtm[domain] ?? 'none'} · Tap ${tap[domain] ?? 'none'}`);
 if (Object.keys(xtm).length < 20) bad.push(`read only ${Object.keys(xtm).length} domains from domains.ts`);
