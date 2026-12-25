@@ -9,7 +9,7 @@
 | `<view>` | the view shown (the first rack in two racks) |
 | `-<page>` | its page, from 2: a view with more than ten units spills to further pages |
 | `+a=`, `+b=` | what the other racks show |
-| `<look>` | the look: `wbs-ca`, `wbs-dark`, `mxl`, `apk`, `mccurdy-dark`, `mccurdy-light`, `wbs-uk`, `leitch`, `norcy`, `wireframe`, `blueprint`, `autocad`, `winamp`, `realistic` |
+| `<look>` | the look: `wbs-ca`, `wbs-dark`, `mxl`, `apk`, `mccurdy-dark`, `mccurdy-light`, `wbs-uk`, `leitch`, `wireframe`, `autocad` |
 | `<module>` | a module whose board (model details) is open |
 
 ## Groups and views

@@ -42,7 +42,8 @@ def stage_views(repository: Path) -> list[str]:
     source = (repository / 'src/app/lower-unit-switcher.ts').read_text(encoding='utf-8')
     block = re.search(r'const STAGES[^=]*= \{([\s\S]*?)\n\};', source)
     views = re.findall(r"^\s+(\w+): \{ ids: \['\w+'", block.group(1) if block else '', re.MULTILINE)
-    return [view for view in views if view not in ('m4000', 'meinberg2')]
+    # the same views check-looks.mjs leaves out: the private ones, and meterpanel (not a view of a window of one rack)
+    return [view for view in views if view not in ('m4000', 'meinberg2', 'meterpanel')]
 
 
 def module_repositories(repository: Path) -> dict[str, list[str]]:
@@ -64,8 +65,8 @@ def module_repositories(repository: Path) -> dict[str, list[str]]:
 LOOK_OF_THEME_FILE = {'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light'}
 
 
-def plan_for(paths: list[str], modules: dict[str, list[str]], views: list[str]) -> Plan:
-    """What to check for these changed files."""
+def plan_for(paths: list[str], modules: dict[str, list[str]], views: list[str], removed: frozenset[str] = frozenset()) -> Plan:
+    """What to check for these changed files. `removed`: those of them that are no longer there."""
     repositories: list[str] = []
     module_views: list[str] = []
     every_view, looks = False, ['wbs-ca']
@@ -80,7 +81,7 @@ def plan_for(paths: list[str], modules: dict[str, list[str]], views: list[str]) 
             continue
         every_view = True
         theme = re.fullmatch(r'css/themes/([\w-]+)\.css', path)
-        if theme:
+        if theme and path not in removed:  # a look that was taken away cannot be opened
             looks.append(LOOK_OF_THEME_FILE.get(theme.group(1), theme.group(1)))
     return Plan(sorted(set(repositories)), sorted(set(module_views)), every_view, sorted(set(looks)))
 
@@ -93,7 +94,8 @@ def plan(repository: Path) -> Plan:
         if full:
             paths = [path for path, _ in changes(repository, full[0])]
             if paths:
-                return plan_for(paths, module_repositories(repository), views)
+                removed = frozenset(path for path in paths if not (repository / path).exists())
+                return plan_for(paths, module_repositories(repository), views, removed)
     except Exception as plan_error:  # noqa: BLE001 — a doubt opens every view
         print(f"Changed views: could not tell ({type(plan_error).__name__}: {plan_error}); every view opens", flush=True)
     return Plan([], [], True, ['wbs-ca'])
@@ -132,6 +134,7 @@ def self_test() -> None:
     assert plan_for(['src/app/main.ts', 'css/themes/wbs-uk.css'], modules, views) == Plan([], [], True, ['wbs-ca', 'wbs-uk'])
     assert plan_for(['css/themes/mccurdy-ca.css'], modules, views).looks == ['mccurdy-dark', 'wbs-ca']
     assert plan_for(['Quiet.WBSps.ca/src/a.ts'], modules, views).every_view
+    assert plan_for(['css/themes/gone.css'], modules, views, frozenset(['css/themes/gone.css'])) == Plan([], [], True, ['wbs-ca'])
     assert plan_for(['README.md', 'tools/x.mjs', 'Trim.WBSps.ca/README.md'], modules, views) == Plan([], [], False, ['wbs-ca'])
     repository = Path(__file__).resolve().parent.parent
     assert 'trim' in stage_views(repository)

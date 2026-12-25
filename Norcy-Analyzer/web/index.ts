@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The NORCY rack (ANALYZERS → NORCY, #analyzer; #norcy is the Norcy look): one wide module, the M439 audio analyzer, NORCY's "1120 AUDIO
- * ANALYZER" (the homage; the Norcy look shows 1120 in place of M439, css/themes/norcy.css [data-homage]).
+ * The NORCY rack (ANALYZERS → NORCY, #analyzer): one wide module, the M439 audio analyzer, NORCY's "1120 AUDIO
+ * ANALYZER" (the homage; the LEITCH (Leitch Technology) look shows 1120 in place of M439, css/themes/leitch.css [data-homage]).
  *
  *   face.ts        the face: the window, the readouts, the keys, the jacks, the X-Y recorder, LINE
  *   instrument.ts  what it holds and does: the sine source, the input, the keys, the sweep
@@ -20,7 +20,7 @@ import { onShown, ShownTimer } from '../../src/modules/visible-loop';
 import { faceSvg, paint } from './face';
 import { Instrument } from './instrument';
 
-/** The module: the WBS (Ward-Beck Systems) top with its model (M439, 1120 in the Norcy look), the face, the foot. */
+/** The module: the WBS (Ward-Beck Systems) top with its model (M439, 1120 in the LEITCH look), the face, the foot. */
 function moduleHtml(): string {
   return `<section class="wbs-mod norcy-mod" data-rack-units="10" style="--rack-units:10" aria-label="M439 Audio Analyzer">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="1120">M439</span></div>

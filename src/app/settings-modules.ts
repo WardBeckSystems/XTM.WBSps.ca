@@ -69,8 +69,8 @@ const ROWS: Record<string, Rows> = {
   selectSysAudioMode: { browser: ['TAB', 'AUDIO'], loopback: ['OS AUDIO', 'BRIDGE'], monitor: ['SCREEN', 'AUDIO'] },
   selectConsoleBackground: {
     'wbs-ca': ['WARDBECK', '.CA'], 'wbs-dark': ['WARDBECK', '.COM'], 'mccurdy-dark': ['MCCURDY', '.CA'], 'mccurdy-light': ['MCCURDY', '.COM'],
-    mxl: ['MXL'], apk: ['APK', 'AUDIO'], 'wbs-uk': ['BRITISH', 'WARDBECK'], leitch: ['LEITCH', 'CLOCKS'], norcy: ['NORCY'],
-    'leitch-cream': ['LEITCH', 'CREAM'], 'leitch-baby': ['LEITCH', 'BABY'], 'leitch-grey': ['LEITCH', 'GREY'], wireframe: ['WIRE', 'FRAME'], blueprint: ['BLUE', 'PRINT'], autocad: ['GENERIC', 'BLAND'], winamp: ['WINAMP'], 'winamp-amber': ['WINAMP', 'AMBER'], 'winamp-ice': ['WINAMP', 'ICE'],
+    mxl: ['MXL'], apk: ['APK', 'AUDIO'], 'wbs-uk': ['BRITISH', 'WARDBECK'], leitch: ['LEITCH', 'CLOCKS'],
+    'leitch-cream': ['LEITCH', 'CREAM'], 'leitch-baby': ['LEITCH', 'BABY'], 'leitch-grey': ['LEITCH', 'GREY'], wireframe: ['WIRE', 'FRAME'], autocad: ['GENERIC', 'BLAND'],
   },
   selectMeterStyle: { pimson: ['PIMSON', '42V400C'], fisam: ['FISAM', 'DIR 14'], wbs_m405: ['M405', 'S4 DIAL'], mccurdy_vu: ['MCCURDY', '0-100%'], mxl_square: ['MXL', 'SQUARE'] },
   selectVuBallistics: {

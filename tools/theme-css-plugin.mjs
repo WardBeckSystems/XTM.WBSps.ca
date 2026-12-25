@@ -48,11 +48,8 @@ export const THEMES = {
   apk: 'apk.css',
   'wbs-uk': 'wbs-uk.css',
   leitch: 'leitch.css',
-  norcy: 'norcy.css',
   wireframe: 'wireframe.css',
-  blueprint: 'blueprint.css',
   autocad: 'autocad.css',
-  winamp: 'winamp.css',
   'mccurdy-dark': 'mccurdy-ca.css',
   'mccurdy-light': 'mccurdy-com.css',
 };

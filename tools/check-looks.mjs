@@ -13,7 +13,8 @@
  *  - In each look it loads each view by its address (#view/look), a fresh page each time, and waits until the layout rests: the code and the
  *    fonts loaded, the page idle, the stage shown, and every control in one place for 500 milliseconds. There is no fixed wait.
  *  - Then it runs the CHECKS (below) that ask for that view and look. Each measures in the page and judges afterwards.
- *  - A finding that tools/check-looks.allow.json names (with its reason) is allowed. Any other finding fails the test.
+ *  - A finding that tools/check-looks.allow.json names (with its reason) is allowed. Any other finding is measured a
+ *    second time, one page at a time, and fails the test when it is found again.
  *
  * The check 'controls' compares every control (button, select, input, link, role=button / slider / switch, tab stop)
  * with the same control in wbs-ca: moved or resized more than 4 pixels, or shown in only one of the two. A control is known
@@ -325,45 +326,62 @@ async function main() {
   const server = await serve(buildDirectory);
   const base = `http://127.0.0.1:${server.address().port}/`;
   let chrome;
+  const judge = () => checks.flatMap((check) => check.judge((look, view) => check.got.get(`${look} ${view}`), check).map((finding) => ({ check: check.id, ...finding })));
   try {
     chrome = await startChrome();
     const todo = askedLooks.filter((look) => checks.some((check) => check.views.length && check.looks.includes(look)));
+    // opens one look and measures `views` in it, each with the checks that `wants` it
+    const measure = async (look, views, wants) => {
+      const page = await openLook(chrome, base, look, options['reduced-motion']), from = Date.now();
+      for (const view of views) {
+        try {
+          const milliseconds = await page.open(view);
+          for (const check of checks) {
+            if (!wants(check, view)) continue;
+            const once = () => page.run(`(async()=>{${LOOKS_PAGE}return (${check.measure})})()`);
+            let got = await once();
+            // Two equal results, 700 milliseconds apart: on a busy machine the pages of a bucket are hidden late, and one look
+            // in that moment counted the modules of all its pages.
+            if (check.id === 'controls') for (let attempt = 0; attempt < 8; attempt++) {
+              await sleep(700);
+              const again = await once();
+              if (JSON.stringify(again) === JSON.stringify(got)) break;
+              got = again;
+            }
+            check.got.set(`${look} ${view}`, got);
+            if (options.verbose && !Array.isArray(got)) console.log(`  ${look} ${view} ${check.id} ${JSON.stringify(got)}`);
+          }
+          if (options.shots) await page.shot(join(options.shots, `${view}-${look}.png`));
+          if (options.verbose) console.log(`  ${look} ${view} ${milliseconds} ms`);
+        } catch (viewError) { failed.push(`${look} ${view}: ${viewError.message}`); if (options.verbose) console.log(`  ${failed.at(-1)}`); }
+      }
+      for (const scriptError of new Set(page.errors)) failed.push(`${look}: script error: ${scriptError}`);
+      await page.close();
+      return Math.round((Date.now() - from) / 1000);
+    };
     const worker = async () => {
       for (let look; (look = todo.shift());) {
         const mine = checks.filter((check) => check.looks.includes(look));
         const views = askedViews.filter((view) => mine.some((check) => check.views.includes(view)));
-        const page = await openLook(chrome, base, look, options['reduced-motion']), from = Date.now();
-        for (const view of views) {
-          try {
-            const milliseconds = await page.open(view);
-            for (const check of mine) {
-              if (!check.views.includes(view)) continue;
-              const once = () => page.run(`(async()=>{${LOOKS_PAGE}return (${check.measure})})()`);
-              let got = await once();
-              // Two equal results, 700 milliseconds apart: on a busy machine the pages of a bucket are hidden late, and one look
-              // in that moment counted the modules of all its pages.
-              if (check.id === 'controls') for (let attempt = 0; attempt < 8; attempt++) {
-                await sleep(700);
-                const again = await once();
-                if (JSON.stringify(again) === JSON.stringify(got)) break;
-                got = again;
-              }
-              check.got.set(`${look} ${view}`, got);
-              if (options.verbose && !Array.isArray(got)) console.log(`  ${look} ${view} ${check.id} ${JSON.stringify(got)}`);
-            }
-            if (options.shots) await page.shot(join(options.shots, `${view}-${look}.png`));
-            if (options.verbose) console.log(`  ${look} ${view} ${milliseconds} ms`);
-          } catch (viewError) { failed.push(`${look} ${view}: ${viewError.message}`); if (options.verbose) console.log(`  ${failed.at(-1)}`); }
-        }
-        for (const scriptError of new Set(page.errors)) failed.push(`${look}: script error: ${scriptError}`);
-        await page.close();
-        console.log(`  ${look}: ${views.length} views in ${Math.round((Date.now() - from) / 1000)} s`);
+        const seconds = await measure(look, views, (check, view) => mine.includes(check) && check.views.includes(view));
+        console.log(`  ${look}: ${views.length} views in ${seconds} s`);
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, +options.jobs || 1) }, worker));
+    // A second look at what was found, one page at a time, before it fails. Why: on a busy machine a bucket is now and then
+    // measured before it has hidden its other pages (hundreds of 'extra' controls that are not there the next time). A
+    // control that a look really moves is found again.
+    const suspects = judge().filter((finding) => !allowedBy(allow, finding));
+    const again = new Map(); // look → the views to measure again; the reference too, as it is half of each comparison
+    for (const { look, view } of suspects) for (const name of [REFERENCE, look]) again.set(name, (again.get(name) ?? new Set()).add(view));
+    for (const [look, views] of again) {
+      const wants = (check, view) => check.looks.includes(look) && suspects.some((finding) => finding.check === check.id && finding.view === view && (look === REFERENCE || finding.look === look));
+      const seconds = await measure(look, [...views], wants);
+      console.log(`  ${look}: ${views.size} views measured again in ${seconds} s`);
+    }
   } finally { await chrome?.close(); server.close(); }
 
-  const found = checks.flatMap((check) => check.judge((look, view) => check.got.get(`${look} ${view}`), check).map((finding) => ({ check: check.id, ...finding })));
+  const found = judge();
   const used = new Set();
   for (const finding of found) { const entry = allowedBy(allow, finding); if (entry) { used.add(entry); finding.allowed = entry.reason; } }
   if (options.json) writeFileSync(options.json, JSON.stringify(found, null, 1));

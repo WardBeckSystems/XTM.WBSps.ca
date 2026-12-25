@@ -128,8 +128,8 @@ The footer lists the groups in alphabetical order, with `DOCUMENTATION` last. Se
 | VIDEO | OBS (Open Broadcaster Software) and the MXL video buckets |
 | DOCUMENTATION | Reference, schematic |
 
-The looks are `wbs-ca`, `wbs-dark`, `mxl`, `apk`, `wbs-uk`, `leitch`, `norcy`, `wireframe`, `blueprint`, `autocad`,
-`winamp`, `mccurdy-dark` and `mccurdy-light`. Each look has one file in `css/themes/`.
+The looks are `wbs-ca`, `wbs-dark`, `mxl`, `apk`, `wbs-uk`, `leitch`, `wireframe`, `autocad`,
+`mccurdy-dark` and `mccurdy-light`. Each look has one file in `css/themes/`.
 
 Many modules have their own repository, which is a submodule here. For the design rules, read:
 

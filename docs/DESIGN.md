@@ -493,9 +493,9 @@ APK.audio keeps its own buckets.
 
 ## 4. Themes
 
-1. **Fourteen themes, one file each** in `css/themes/` (the table below lists them all): Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
-   APK.audio (`apk`), McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`), British Ward Beck (`wbs-uk`), LEITCHclocks.com (`leitch`), NORCY (`norcy`), and the overlay looks
-   WIREFRAME (`wireframe`), BLUEPRINT (`blueprint`), CAD (`autocad`), REALISTIC (`realistic`) and WINAMP (`winamp`). A theme rule lives only in its file, so one theme
+1. **Ten themes, one file each** in `css/themes/` (the table below lists them all): Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
+   APK.audio (`apk`), McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`), British Ward Beck (`wbs-uk`), LEITCHclocks.com (`leitch`), and the overlay looks
+   WIREFRAME (`wireframe`) and CAD (`autocad`). A theme rule lives only in its file, so one theme
    can change without touching another; no `body:not(...)`, no multi-theme `:is()`. `node tools/check-themes.mjs`
    enforces it before every build.
 
@@ -513,19 +513,16 @@ APK.audio keeps its own buckets.
    | McCurdyRadio.com | `mccurdy-light` | `mccurdy-com` | `mccurdy-com.css` | `theme-mccurdy` (the clock window: `theme-mccurdy-light`) |
    | British Ward Beck | `wbs-uk` | | `wbs-uk.css` | `theme-wbs-uk` |
    | LEITCHclocks.com | `leitch` | | `leitch.css` | `theme-leitch` (plates: blue, `data-leitch-plate` baby, cream, grey; the selector has each) |
-   | NORCY | `norcy` | | `norcy.css` | `theme-norcy` |
    | WIREFRAME | `wireframe` | | `wireframe.css` (over `wbs-ca.css`) | `theme-wireframe theme-wbs-ca` |
-   | BLUEPRINT | `blueprint` | | `blueprint.css` (over `wbs-com.css`) | `theme-blueprint theme-wbs-dark` |
    | CAD | `autocad` | | `autocad.css` (over `wbs-com.css`) | `theme-autocad theme-wbs-dark` |
-   | WINAMP | `winamp` | | `winamp.css` (over `wbs-com.css`) | `theme-winamp theme-wbs-dark` (skins: classic, amber, ice: `data-winamp-skin`) |
 
    CAD is shown as GENERIC BLAND and is flat (2026-12-25): no shading, gradient, shadow or glow on a control or a meter
    (`autocad.css`, `src/app/flat-look.ts`).
 
-   **Overlay looks** (2026-12-22): WIREFRAME, BLUEPRINT, CAD and WINAMP draw over a base look. `applyMode` gives the base's class and
+   **Overlay looks** (2026-12-22): WIREFRAME and CAD draw over a base look. `applyMode` gives the base's class and
    their own; `xtmThemeCss` loads the base's file and then theirs (its `BASE` table). WIREFRAME is Ward-Beck.ca as white lines on black: monochrome, solid colours only, no gradients, shadows or convolution filter (2026-12-22: "ultra fast monochrome"); unlit dot-matrix dots are not drawn.
-   BLUEPRINT is white lines on one solid blueprint blue over a drawn grid, no gradients, unlit dots not drawn; CAD is a black board with cyan, green and yellow lines and a command
-   line; WINAMP is bevelled player-skin metal with a green LCD, in three skins; REALISTIC is the black radio-shop console (charcoal chassis, off-white silkscreen, cream and amber VU, red pilot lamp), its tokens the style guide's. The cream looks in the selector: Ward-Beck.ca,
+   CAD is a black board with cyan, green and yellow lines and a command
+   line. The cream looks in the selector: Ward-Beck.ca,
    McCurdyRadio.com and the LEITCH cream plate.
 
    `#mxl` alone is the transmitters view, not the look. A look the site already wears is left out of its address

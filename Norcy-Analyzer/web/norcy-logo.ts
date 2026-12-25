@@ -8,7 +8,7 @@
  * emblem, copied: change them there first, then here. Each letter is 80 wide and 60 tall, 90 apart; the emblem is 60
  * square, the letters start 76 after it.
  *
- * Why a separate file: the face (face.ts) and the favicon (public/favicon-norcy.svg) use the same drawing.
+ * Why a separate file: the drawing is apart from the face (face.ts) that uses it.
  */
 
 /** The five letters N O R C Y, each placed (their own fill is the caller's). */

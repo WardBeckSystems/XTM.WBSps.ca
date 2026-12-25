@@ -41,11 +41,8 @@ const THEMES = {
   'apk.css': ['theme-apk'],
   'wbs-uk.css': ['theme-wbs-uk'],
   'leitch.css': ['theme-leitch'],
-  'norcy.css': ['theme-norcy'],
   'wireframe.css': ['theme-wireframe', 'theme-wbs-ca'],
-  'blueprint.css': ['theme-blueprint', 'theme-wbs-dark'],
   'autocad.css': ['theme-autocad', 'theme-wbs-dark'],
-  'winamp.css': ['theme-winamp', 'theme-wbs-dark'],
   'mccurdy-ca.css': ['theme-mccurdy-dark'],
   'mccurdy-com.css': ['theme-mccurdy', 'theme-mccurdy-light'],
 };

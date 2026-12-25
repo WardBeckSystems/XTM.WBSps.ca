@@ -32,7 +32,7 @@
        src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
   <script>
     (function () {
-      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy', 'wireframe', 'blueprint', 'autocad', 'winamp'];
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'wireframe', 'autocad'];
       var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
       var PARAMS = ['mode', 'console', 'theme'];
       /** The address name of a look, from that name or its file's name; null when it names no look. */
@@ -301,7 +301,7 @@
       if (/(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host)) return 'mccurdy-light';
       if (/(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host)) return 'mccurdy-dark';
       try {
-        return saved || (localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca");
+        return xtmLookOf(saved) || (localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca");
       } catch (e) {
         return "wbs-ca";
       }
@@ -389,8 +389,8 @@
       }
       // applyMode's rule: a mode it does not know is Ward-Beck.com
       var want = map[mode] ? mode : 'wbs-dark';
-      // an overlay look (wireframe, blueprint, autocad, winamp) draws over its base look's file
-      var BASE = { wireframe: 'wbs-ca', blueprint: 'wbs-dark', autocad: 'wbs-dark', winamp: 'wbs-dark' };
+      // an overlay look (wireframe, autocad) draws over its base look's file
+      var BASE = { wireframe: 'wbs-ca', autocad: 'wbs-dark' };
       var wanted = [want]; if (BASE[want]) wanted.unshift(BASE[want]);
       Object.keys(map).forEach(function (k) {
         var l = document.getElementById('xtmTheme-' + k);
@@ -1360,16 +1360,11 @@
               <option value="apk">APK.audio</option>
               <option value="wbs-uk">British Ward Beck</option>
               <option value="leitch">LEITCHclocks.com</option>
-              <option value="norcy">NORCY</option>
               <option value="leitch-cream">LEITCHclocks.com (cream plate)</option>
               <option value="leitch-baby">LEITCHclocks.com (baby blue plate)</option>
               <option value="leitch-grey">LEITCHclocks.com (grey plate)</option>
               <option value="wireframe">WIREFRAME (Ward-Beck.ca as lines)</option>
-              <option value="blueprint">BLUEPRINT</option>
               <option value="autocad">Generic Bland</option>
-              <option value="winamp">WINAMP (classic skin)</option>
-              <option value="winamp-amber">WINAMP (amber skin)</option>
-              <option value="winamp-ice">WINAMP (ice skin)</option>
             </select>
           </div>
           <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
@@ -1964,12 +1959,11 @@
     var isApk = mode === "apk"; // APK.audio: orange, two racks, no meters
     var isWbsUk = mode === "wbs-uk"; // British Ward Beck: blue-grey desk, fluted Neve/Marconi knobs (css/themes/wbs-uk.css)
     var isLeitch = mode === "leitch"; // LEITCHclocks.com: the studio clock, charcoal panels and red LEDs (css/themes/leitch.css)
-    var isNorcy = mode === "norcy"; // NORCY: the audio analyzer, brushed aluminium, smoked glass, red digits (css/themes/norcy.css)
-    // the OVERLAY looks wear a base look and draw over it (user, 2026-12-22): WIREFRAME is Ward-Beck.ca as lines; BLUEPRINT, CAD and WINAMP
-    // sit on Ward-Beck.com. Each has its own class and file (css/themes/<look>.css); xtmThemeCss loads the base file beside it.
-    var isWireframe = mode === "wireframe", isBlueprint = mode === "blueprint", isAutocad = mode === "autocad", isWinamp = mode === "winamp";
+    // the OVERLAY looks wear a base look and draw over it (user, 2026-12-22): WIREFRAME is Ward-Beck.ca as lines; CAD
+    // sits on Ward-Beck.com. Each has its own class and file (css/themes/<look>.css); xtmThemeCss loads the base file beside it.
+    var isWireframe = mode === "wireframe", isAutocad = mode === "autocad";
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
-    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && !isNorcy && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
+    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
     // the look on screen, for the pages that open beside the console (the automation editor: AudioAutomation web/look.ts)
     try { localStorage.setItem("xtm.look.worn", mode); } catch (e) {}
 
@@ -1981,13 +1975,10 @@
     document.body.classList.toggle("theme-apk", isApk);
     document.body.classList.toggle("theme-wbs-uk", isWbsUk);
     document.body.classList.toggle("theme-leitch", isLeitch);
-    document.body.classList.toggle("theme-norcy", isNorcy);
     document.body.classList.toggle("theme-wireframe", isWireframe);
-    document.body.classList.toggle("theme-blueprint", isBlueprint);
     document.body.classList.toggle("theme-autocad", isAutocad);
-    document.body.classList.toggle("theme-winamp", isWinamp);
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
-    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWireframe ? "wireframe" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isNorcy ? "norcy" : isWireframe ? "wireframe" : isBlueprint ? "blueprint" : isAutocad ? "autocad" : isWinamp ? "winamp" : "wbs-dark");
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWireframe ? "wireframe" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isAutocad ? "autocad" : "wbs-dark");
 
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
@@ -1997,7 +1988,7 @@
     var houseIcons = [[/(^|\.)(mccurdyradio|mccurdy)\.com$/i, "favicon-mccurdy-light.svg"], [/(^|\.)(mccurdyradio|mccurdy)\.ca$/i, "favicon-mccurdy-dark.svg"],
       [/(^|\.)(ward-beck|wardbeck)\.ca$/i, "favicon-wbs-ca.svg"], [/(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i, "favicon-wbs-dark.svg"]];
     var houseIcon = (houseIcons.filter(function (house) { return house[0].test(location.hostname); })[0] || [])[1];
-    var favHref = isLeitch ? houseIcon || "favicon-leitch.svg" : isNorcy ? "favicon-norcy.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
+    var favHref = isLeitch ? houseIcon || "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
 
@@ -2025,7 +2016,7 @@
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : (isNorcy ? "#c9cdd2" : "#07080a"))))));
+      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : "#07080a")))));
       meta.setAttribute("content", themeColor);
     }
 
@@ -2069,7 +2060,7 @@
 
   // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
   // the racks through these themes
-  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "norcy", "wireframe", "blueprint", "autocad", "winamp"];
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "wireframe", "autocad"];
   function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
@@ -2156,7 +2147,6 @@
       (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
       (targetMode === 'wbs-uk' && document.body.classList.contains('theme-wbs-uk')) ||
       (targetMode === 'leitch' && document.body.classList.contains('theme-leitch')) ||
-      (targetMode === 'norcy' && document.body.classList.contains('theme-norcy')) ||
       (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
       (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
     // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time
@@ -2178,12 +2168,6 @@
     else document.documentElement.removeAttribute("data-leitch-plate");
   }
   try { setLeitchPlate(localStorage.getItem("xtm.leitch.plate")); } catch (e) {}
-  // the WINAMP skins (css/themes/winamp.css): classic, amber, ice; kept per browser
-  function setWinampSkin(skin) {
-    if (skin && skin !== "classic") document.documentElement.setAttribute("data-winamp-skin", skin);
-    else document.documentElement.removeAttribute("data-winamp-skin");
-  }
-  try { setWinampSkin(localStorage.getItem("xtm.winamp.skin")); } catch (e) {}
   function cycleLeitchPlate() {
     var now = document.documentElement.getAttribute("data-leitch-plate") || "blue";
     var next = LEITCH_PLATES[(LEITCH_PLATES.indexOf(now) + 1) % LEITCH_PLATES.length];

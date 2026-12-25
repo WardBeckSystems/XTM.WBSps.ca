@@ -28,11 +28,8 @@ import '../../css/themes/mccurdy-ca.css';
 import '../../css/themes/mccurdy-com.css';
 import '../../css/themes/wbs-uk.css';
 import '../../css/themes/leitch.css';
-import '../../css/themes/norcy.css';
 import '../../css/themes/wireframe.css';
-import '../../css/themes/blueprint.css';
 import '../../css/themes/autocad.css';
-import '../../css/themes/winamp.css';
 import { key, group, module, SPACER, esc } from '../modules/wbs-module';
 import { dotName, setDotAlarm } from '../views/xtm/lib/dot-name';
 import { keyRefused } from '../views/xtm/lib/refused-key';
@@ -70,11 +67,8 @@ const THEMES: [string, string, string[]][] = [
   ['mccurdy-light', 'McCurdyRadio.com', ['theme-mccurdy']],
   ['wbs-uk', 'British Ward Beck', ['theme-wbs-uk']],
   ['leitch', 'LEITCHclocks.com', ['theme-leitch']],
-  ['norcy', 'NORCY', ['theme-norcy']],
   ['wireframe', 'WIREFRAME', ['theme-wireframe']],
-  ['blueprint', 'BLUEPRINT', ['theme-blueprint']],
   ['autocad', 'GENERIC BLAND', ['theme-autocad']],
-  ['winamp', 'WINAMP', ['theme-winamp']],
 ];
 /** All the theme classes. Why: a theme change removes each of them first. */
 const ALL_THEME_CLASSES = THEMES.flatMap(([, , themeClasses]) => themeClasses);

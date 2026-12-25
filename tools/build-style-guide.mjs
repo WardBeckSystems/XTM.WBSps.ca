@@ -132,13 +132,11 @@ ${table(['For', 'Use'], [
 ])}
 <p>Caps: green, yellow, amber, orange, red, black, white, blue.</p>
 
-<h2 id="overlays">Wireframe, blueprint, Generic Bland and Winamp: how they work</h2>
-<p>All four are <b>overlay looks</b>. Each loads a base look and one more file on top of it (<code>xtmThemeCss</code> in <code>index.html</code>). The page is not redrawn differently: the overlay restyles the same elements, so an element is ready only if the overlay can find it and repaint it.</p>
+<h2 id="overlays">Wireframe and Generic Bland: how they work</h2>
+<p>Both are <b>overlay looks</b>. Each loads a base look and one more file on top of it (<code>xtmThemeCss</code> in <code>index.html</code>). The page is not redrawn differently: the overlay restyles the same elements, so an element is ready only if the overlay can find it and repaint it.</p>
 ${table(['Look', 'Base', 'File', 'Body class', 'What it does'], [
   ['Wireframe', 'Ward-Beck.ca', '<code>css/themes/wireframe.css</code>', '<code>theme-wireframe</code>', 'White lines on black. No gradients, shadows, filters or logos.'],
-  ['Blueprint', 'Ward-Beck.com', '<code>css/themes/blueprint.css</code>', '<code>theme-blueprint</code>', 'White lines on one blue, with a drawn grid.'],
   ['Generic Bland', 'Ward-Beck.com', '<code>css/themes/autocad.css</code>', '<code>theme-autocad</code>', 'Flat: one colour for each part.'],
-  ['Winamp', 'Ward-Beck.com', '<code>css/themes/winamp.css</code>', '<code>theme-winamp</code>', 'Bevelled metal and an LCD. Three skins: classic, amber, ice.'],
 ])}
 
 <h3 id="bland">Generic Bland: flat</h3>
@@ -154,28 +152,18 @@ ${table(['Removed', 'How'], [
 <p><b>A new control</b> needs no rule of its own. Name a shading part with <code>shadow</code>, <code>-shade</code>, <code>gloss</code> or <code>highlight</code> and the look drops it. Do not carry lettering in a picture that is shaded: it goes with the shade.</p>
 <div class="pages"><figure>${picture('settings/autocad.webp', 'Settings, Generic Bland')}<figcaption>Generic Bland</figcaption></figure></div>
 
-<h3>Wireframe and blueprint</h3>
-${table(['What', 'Wireframe', 'Blueprint'], [
-  ['HTML elements', 'Background images and colours, shadows and filters are removed.', 'Background images, shadows and filters are removed.'],
-  ['Module and key boxes (<code>.wbs-mod</code>, <code>.wbs-key</code>, <code>.meter-unit</code> …)', 'Black, with a white edge.', 'Blue, with a white edge.'],
-  ['SVG shapes', 'Every stroke is white. A plain fill is black. A gradient fill is none.', 'Every stroke is white. A plain fill is blue. A gradient fill is none.'],
-  ['SVG text', 'White, no stroke.', 'White, no stroke.'],
-  ['Selected key', 'White, with black words.', 'White, with blue words.'],
-  ['Lamps and segments', 'Only the lit ones are drawn.', 'Only the lit dots of a dot matrix are drawn. Other segments are not handled.'],
-  ['Canvas and pictures', 'No filter: they draw as they are.', 'Grey, high contrast, screened onto the blue. The loudness chart is excepted.'],
-  ['Colour that stays', 'Red needles and VU zone, yellow PPM zone.', 'None.'],
-  ['Wins over module sheets', '<code>:not(#wf):not(#wf)</code> on each selector (two ids of weight).', 'No added weight: a module rule with an id and <code>!important</code> beats it.'],
+<h3>Wireframe</h3>
+${table(['What', 'Wireframe'], [
+  ['HTML elements', 'Background images and colours, shadows and filters are removed.'],
+  ['Module and key boxes (<code>.wbs-mod</code>, <code>.wbs-key</code>, <code>.meter-unit</code> …)', 'Black, with a white edge.'],
+  ['SVG shapes', 'Every stroke is white. A plain fill is black. A gradient fill is none.'],
+  ['SVG text', 'White, no stroke.'],
+  ['Selected key', 'White, with black words.'],
+  ['Lamps and segments', 'Only the lit ones are drawn.'],
+  ['Canvas and pictures', 'No filter: they draw as they are.'],
+  ['Colour that stays', 'Red needles and VU zone, yellow PPM zone.'],
+  ['Wins over module sheets', '<code>:not(#wf):not(#wf)</code> on each selector (two ids of weight).'],
 ])}
-
-<h3>Winamp</h3>
-<ul>
-  <li><b>Skin.</b> <code>html[data-winamp-skin]</code> sets the colours: no value is classic, then <code>amber</code> and <code>ice</code>. The choice is kept in <code>xtm.winamp.skin</code>.</li>
-  <li><b>Colours are variables</b> on the body: <code>--wa-metal</code>, <code>--wa-metal-hi</code>, <code>--wa-metal-lo</code>, <code>--wa-lcd</code>, <code>--wa-lcd-bg</code>, <code>--wa-ink</code>, <code>--wa-key-top</code>, <code>--wa-key-bottom</code>.</li>
-  <li><b>Found by class.</b> Faces: <code>.wbs-mod</code>, <code>.meter-unit</code>, <code>.routing-unit</code>. Title bar: <code>.wbs-mod-top</code>. Keys: <code>.wbs-key</code>, <code>.ctrl-btn</code>, <code>.ctrl-select</code>. Groups: <code>.wbs-mod-grp</code>.</li>
-  <li><b>Readouts by name.</b> A class that <i>contains</i> <code>dot</code>, <code>led</code>, <code>screen</code>, <code>readout</code>, <code>lcd</code> or <code>display</code> takes the LCD colour. Do not put those letters in the class of anything else (<code>filled</code> contains <code>led</code>).</li>
-  <li><b>Drawings are tinted.</b> Every <code>canvas</code>, <code>img</code> and <code>svg</code> goes grey, then takes the skin's one hue. A colour that carries meaning is lost.</li>
-  <li><b>No Winamp artwork</b>: plain CSS only.</li>
-</ul>
 
 <h3>Make an element ready</h3>
 <ol>
@@ -187,9 +175,9 @@ ${table(['What', 'Wireframe', 'Blueprint'], [
   <li>A drawing copied with <code>&lt;use&gt;</code> takes CSS variables, not selectors: colour it through variables such as <code>--vu-ink</code>.</li>
   <li>In canvas code, choose colours through <code>wireframeInk()</code> or a palette for the look. CSS cannot reach inside a canvas.</li>
   <li>A look never moves a control: change paint, not size or lettering width.</li>
-  <li>Test in wireframe, blueprint and all three Winamp skins. In wireframe, click each control as well as looking at it.</li>
+  <li>Test in wireframe. Click each control as well as looking at it.</li>
 </ol>
-<div class="pages">${['wireframe', 'blueprint', 'winamp', 'winamp-amber', 'winamp-ice'].map((look) => `<figure>${picture(`settings/${look}.webp`, `Settings, ${look}`)}<figcaption>${look}</figcaption></figure>`).join('')}</div>
+<div class="pages">${['wireframe'].map((look) => `<figure>${picture(`settings/${look}.webp`, `Settings, ${look}`)}<figcaption>${look}</figcaption></figure>`).join('')}</div>
 
 <h2 id="catalogue">All ${knobs.length} knobs, in every look</h2>
 <p>A dash means that the view or the knob is not there in that look.</p>
