@@ -468,11 +468,12 @@ const HOW: Record<string, { command: string; information: string[] }> = {
   // the Tap and the XTM (Ward-Beck XTM console) in one container (user, 2026-12-18: "a download option that puts everything into a docker
   // container to run with the tap", "so windows linux docker"): the :site image, built for every release (docker.yml)
   DOCKER: {
-    command: 'mkdir -p /dev/shm/mxl\ndocker run -d --name wbs-tap --restart unless-stopped --network host \\\n  --user "$(id -u):$(id -g)" --group-add audio --device /dev/snd \\\n  --security-opt apparmor=unconfined \\\n  -e XDG_RUNTIME_DIR=/run/user/$(id -u) -e PULSE_SERVER=unix:/run/user/$(id -u)/pulse/native \\\n  -e DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket \\\n  -v /run/user/$(id -u)/pulse:/run/user/$(id -u)/pulse \\\n  -v /run/user/$(id -u)/pipewire-0:/run/user/$(id -u)/pipewire-0 \\\n  -v /dev/shm/mxl:/dev/shm/mxl -v /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \\\n  ghcr.io/wardbecksystems/ward-beck-audio-tap:site',
+    command: 'mkdir -p /dev/shm/mxl\ndocker run -d --name wbs-tap --restart unless-stopped --network host \\\n  --user "$(id -u):$(id -g)" --group-add audio --device /dev/snd \\\n  -e XDG_RUNTIME_DIR=/run/user/$(id -u) -e PULSE_SERVER=unix:/run/user/$(id -u)/pulse/native \\\n  -v /run/user/$(id -u)/pulse:/run/user/$(id -u)/pulse \\\n  -v /run/user/$(id -u)/pipewire-0:/run/user/$(id -u)/pipewire-0 \\\n  -v /dev/shm/mxl:/dev/shm/mxl \\\n  ghcr.io/wardbecksystems/ward-beck-audio-tap:site',
     information: [
       'Everything in one container: the Audio Tap and this console (the XTM), for Linux x86_64 and ARM64.',
       'In a terminal, as the user whose desktop plays the sound (the Tap drives that sound server).',
       'It shares the computer\'s network (multicast, :8467), its sound server, /dev/shm/mxl and /dev/snd.',
+      'Dante / RAVENNA / NMOS device names are off: the container gets no system D-Bus. docs/deploy/linux-docker.md (the Tap\'s repository) turns them on.',
       'Then open http://localhost:8467/ : the console, served by the container; the Tap\'s own page is /tap.',
       'To stop it: docker stop wbs-tap. To update: docker pull the image, docker rm -f wbs-tap, run it again.',
     ],
