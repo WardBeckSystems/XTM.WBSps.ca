@@ -214,8 +214,10 @@ export function toggle(cup: HTMLElement): void {
   card.innerHTML = `<div class="wbs-cup-title">${TITLE}</div>` + donateWays() + FAN_ART;
   document.body.appendChild(card);
   const box = cup.getBoundingClientRect();
-  card.style.top = `${Math.round(box.bottom + 6)}px`;
-  card.style.right = `${Math.max(6, Math.round(innerWidth - box.right))}px`;
+  // under the cup; over it when it would run off the bottom (the footer's cup); never off the left (a cup near that side)
+  const under = box.bottom + 6;
+  card.style.top = `${Math.round(under + card.offsetHeight <= innerHeight ? under : Math.max(6, box.top - card.offsetHeight - 6))}px`;
+  card.style.right = `${Math.max(6, Math.round(Math.min(innerWidth - box.right, innerWidth - card.offsetWidth - 6)))}px`;
   const close = (closeEvent: Event): void => {
     if (closeEvent instanceof KeyboardEvent && closeEvent.key !== 'Escape') return;
     if (closeEvent.type === 'pointerdown' && card.contains(closeEvent.target as Node)) return;

@@ -134,12 +134,16 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
    the vertical vu meters … the coffee cup from the preservation society", "that jiggles"): the WBSps.ca site's cup and
    shake; its card offers HARDWARE, SOFTWARE, DOCUMENTATION and PAYPAL. */
 .pod22-wrap { --cup-w: clamp(30px, 3.4%, 64px); }
-.pod22-wrap > .wbs-cup { position: absolute; top: 50%; right: 0.6%; width: var(--cup-w); aspect-ratio: 1; margin-top: calc(var(--cup-w) / -2);
+:is(.pod22-wrap, .footer-cup) > .wbs-cup { position: absolute; top: 50%; right: 0.6%; width: var(--cup-w); aspect-ratio: 1; margin-top: calc(var(--cup-w) / -2);
   padding: 3px; box-sizing: border-box; line-height: 0; cursor: pointer; pointer-events: auto; z-index: 2;
   background: #fbfaf4ee; border: 1px solid #cfcabc; border-radius: 50%; box-shadow: 0 2px 6px #0004; transition: transform .15s; }
-.pod22-wrap > .wbs-cup svg { width: 100%; height: 100%; }
-.pod22-wrap > .wbs-cup:hover { transform: scale(1.08); }
-.pod22-wrap > .wbs-cup.shake { animation: wbs-cup-shake .8s ease-in-out; }
+:is(.pod22-wrap, .footer-cup) > .wbs-cup svg { width: 100%; height: 100%; }
+:is(.pod22-wrap, .footer-cup) > .wbs-cup:hover { transform: scale(1.08); }
+:is(.pod22-wrap, .footer-cup) > .wbs-cup.shake { animation: wbs-cup-shake .8s ease-in-out; }
+/* APK shows no POD-22: the cup stands in the footer, before the logos; a filled one takes no room */
+.footer-cup { display: none; --cup-w: 40px; }
+html.xtm-apk-layout:not(.xtm-apk-pod-on) .footer-cup:not(.cup-gone) { display: block; position: relative; flex: 0 0 auto; align-self: center; width: var(--cup-w); height: var(--cup-w); margin: 0 12px; }
+.footer-cup > .wbs-cup { right: 0; }
 /* Ctrl + Alt and a 5 s hold fills the cup with coffee from the bottom up; full, it fades away and begs no more
    (src/views/donate-cup.ts; user, 2026-12-17). Let go before it is full and it drains. */
 .wbs-cup .cup-coffee { clip-path: inset(100% 0 0 0); transition: clip-path .4s ease-out; }

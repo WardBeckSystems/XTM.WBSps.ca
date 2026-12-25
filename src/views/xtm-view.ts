@@ -309,6 +309,7 @@ export class XtmView {
   surround: Surround51 | null = null;
   /** The preservation society's coffee cup, right of the 5.1 strip (donate-cup.ts). */
   cup: HTMLElement | null = null;
+  footerCup: HTMLElement | null = null;
   /** The coffee counter on top of the POD-22: a cup for each hour here (cup-hours.ts). */
   cupRow: HTMLElement | null = null;
   /** The install key under the cup: the Tap for this computer, the page as an app (install-key.ts). */
@@ -346,6 +347,8 @@ export class XtmView {
     // 2b. The 5.1 strip: the six meter-tap channels of the TAP. If not, the stereo source on L / R.
     if (!this.surround?.connected) { const wrap = document.getElementById('pod22Wrap'); this.surround = wrap ? new Surround51(wrap) : null; } // It is in the POD-22.
     if (!this.cup?.isConnected) { const wrap = document.getElementById('pod22Wrap'); this.cup = wrap ? donateCup(wrap) : null; } // and the cup at its right
+    // APK hides the POD-22, so its cup stands in the footer (user, 2026-12-25: "in the APK mode and Like.audio mode, there should be a coffee cup if in free mode")
+    if (!this.footerCup?.isConnected) { const logos = document.querySelector('#auxDrawer .drawer-toggle-right'); if (logos) { const host = document.createElement('span'); host.className = 'footer-cup'; logos.before(host); this.footerCup = donateCup(host); } }
     if (!this.cupRow?.isConnected) { const wrap = document.getElementById('pod22Wrap'); this.cupRow = wrap ? cupShelf(wrap) : null; } // a cup for each hour here, on top of it (cup-hours.ts)
     if (!this.install?.isConnected) { const wrap = document.getElementById('pod22Wrap'); this.install = wrap ? installKey(wrap) : null; } // the install key under it
     // The cup filled and gone: the strip's C LFE (Low-Frequency Effects) Ls Rs show the computer, and the cores stand in the cup's place.
