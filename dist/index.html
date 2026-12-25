@@ -408,7 +408,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-D6NhLqoi.js"></script>
+  <script type="module" crossorigin src="./assets/main-BYPGETvJ.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-flow-DxRu21FN.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-v5yWP55O.js">
@@ -422,23 +422,23 @@
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-By6UCKQZ.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-DyPAYnK7.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-list-DAElZNHG.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-Bm7VCDwB.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-kwM2HiL4.js">
   <link rel="modulepreload" crossorigin href="./assets/looks-CTFg3cjI.js">
   <link rel="modulepreload" crossorigin href="./assets/current-Cq8QS3dn.js">
   <link rel="modulepreload" crossorigin href="./assets/foot-title-D39gp7Q5.js">
   <link rel="modulepreload" crossorigin href="./assets/rack-ratio-D_GivoVI.js">
   <link rel="modulepreload" crossorigin href="./assets/faders-iRuFArrS.js">
   <link rel="modulepreload" crossorigin href="./assets/console-size-DX5fTSXE.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-bhxtqUW6.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-CTYIUUj9.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-B3FZoOdS.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-DoAnCuhK.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-CjKNKBq2.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-CWz7kny3.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-DLJfSUHT.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C0XU5_Kk.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-  <link rel="modulepreload" crossorigin href="./assets/intercom-show-BsyecwWV.js">
+  <link rel="modulepreload" crossorigin href="./assets/intercom-show-D5yj6M3t.js">
   <link rel="stylesheet" crossorigin href="./assets/ams81-B5qt8kqK.css">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-9e5Swww_.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-Z8s6hxhi.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-DldBByna.css","leitch":"./assets/theme-leitch-iVGX6NlR.css","norcy":"./assets/theme-norcy-aGS_WfNq.css","wireframe":"./assets/theme-wireframe-k-XZqV4F.css","blueprint":"./assets/theme-blueprint-hsdh-SMr.css","autocad":"./assets/theme-autocad-ysG7zq6N.css","winamp":"./assets/theme-winamp-iI7LtFNl.css","mccurdy-dark":"./assets/theme-mccurdy-dark-m-umVJzf.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-xO_FoCpp.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-wmyXSbQE.css";window.XTM_MAIN_CSS="./assets/main-DnuPVbqX.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-9e5Swww_.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-Z8s6hxhi.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-DldBByna.css","leitch":"./assets/theme-leitch-iVGX6NlR.css","norcy":"./assets/theme-norcy-aGS_WfNq.css","wireframe":"./assets/theme-wireframe-k-XZqV4F.css","blueprint":"./assets/theme-blueprint-hsdh-SMr.css","autocad":"./assets/theme-autocad-ysG7zq6N.css","winamp":"./assets/theme-winamp-iI7LtFNl.css","mccurdy-dark":"./assets/theme-mccurdy-dark-m-umVJzf.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-xO_FoCpp.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-wmyXSbQE.css";window.XTM_MAIN_CSS="./assets/main-Dx-wjp7J.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
 
@@ -787,7 +787,31 @@
       <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="sportsControlStage" style="display: none;"></div>
-      <div class="meter-unit routing-unit" id="sportsGameStage" style="display: none;"></div>
+      <!-- a bucket for each show declared (src/core/shows.ts) -->
+      <div class="meter-unit routing-unit" id="showStage1" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage2" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage3" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage4" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage5" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage6" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage7" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage8" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage9" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage10" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage11" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage12" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage13" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage14" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage15" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage16" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage17" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage18" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage19" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage20" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage21" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage22" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage23" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage24" style="display: none;"></div>
       <!-- LEITCH CLOCKS (Studio-Clock.WBSps.ca): readers either side of the LED, desk and analog clocks; the first view on leitchclocks.com -->
       <div class="meter-unit routing-unit" id="clocksStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="clocks2Stage" style="display: none;"></div>
@@ -952,10 +976,6 @@
           <button type="button" class="footer-view-btn" id="btnViewSportsControl" data-view="sportscontrol" role="menuitemradio" aria-checked="false" title="SPORTS CONTROLLER (S750): the venues and the sports assigned to them, one game each; PGM LOCK, COLLECTION ON, the event log">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">CONTROLLER</span>
-          </button>
-          <button type="button" class="footer-view-btn" id="btnViewSportsGame" data-view="sportsgame" role="menuitemradio" aria-checked="false" title="SHOW: the rack of the show or game picked: its board, its desk, its keys, the team sheet and player strips, the OBS triggers and the video writer">
-            <span class="footer-view-led"></span>
-            <span class="footer-view-name">SHOW</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
             <span class="footer-view-led"></span>
@@ -1861,7 +1881,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.25-13</span>
+            <span class="build-stamp">v26.12.25-14</span>
           </div>
         </div>
       </div>
@@ -2087,7 +2107,12 @@
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
     document.title = window.xtmSiteTitle();
-    var favHref = isLeitch ? "favicon-leitch.svg" : isNorcy ? "favicon-norcy.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
+    // on a Ward-Beck or McCurdy domain the LEITCH look keeps that domain's icon (user, 2026-12-25: "the fave icon for tward
+    // beck and mccurdy should not be the leitch logo")
+    var houseIcons = [[/(^|\.)(mccurdyradio|mccurdy)\.com$/i, "favicon-mccurdy-light.svg"], [/(^|\.)(mccurdyradio|mccurdy)\.ca$/i, "favicon-mccurdy-dark.svg"],
+      [/(^|\.)(ward-beck|wardbeck)\.ca$/i, "favicon-wbs-ca.svg"], [/(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i, "favicon-wbs-dark.svg"]];
+    var houseIcon = (houseIcons.filter(function (house) { return house[0].test(location.hostname); })[0] || [])[1];
+    var favHref = isLeitch ? houseIcon || "favicon-leitch.svg" : isNorcy ? "favicon-norcy.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
 
