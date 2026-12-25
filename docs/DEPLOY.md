@@ -197,6 +197,21 @@ Necessary:
   host name that is on the server's TLS (Transport Layer Security) certificate. Git ignores this file. Do not commit it.
 - Optional, for the Google Drive copy: `rclone`, and the variables `XTM_DRIVE_REMOTE` and `XTM_DRIVE_KEY`.
 
+A clone of the XTM alone lacks the files that the checks read from its parent folder. In a clean clone, run these
+commands in the folder that holds `XTM.WBSps.ca` (the same files that `.github/workflows/ci.yml` fetches):
+
+```sh
+# tools/qc_links.py and tools/screenshot.mjs: the module tests (private repository)
+git clone --depth 1 https://github.com/WardBeckSystems/WBSps.ca-Site-building-tools.git tools
+# WBSps.ca/styleguide-realistic.html: check:themes
+curl --fail --location --create-dirs -o WBSps.ca/styleguide-realistic.html \
+  https://raw.githubusercontent.com/WardBeckSystems/WBSps.ca/main/WBSps.ca/styleguide-realistic.html
+# optional: without it, test:domains skips its comparison with the Audio Tap
+git clone --depth 1 https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap.git
+```
+
+In the workspace these files are there already: do not run the commands in it.
+
 Procedure:
 
 1. Commit your source changes and submodule pointers.

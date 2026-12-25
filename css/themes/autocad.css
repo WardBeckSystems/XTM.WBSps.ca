@@ -16,22 +16,26 @@ body.theme-autocad *, body.theme-autocad *::before, body.theme-autocad *::after 
 body.theme-autocad :is(.meter-unit, .routing-unit, .wbs-bay, .wbs-rack) { background: var(--generic-page) !important; }
 body.theme-autocad :is(.wbs-mod, .drawer-card, .ir-mod, .rack-blank) { background: var(--generic-panel) !important; border-color: var(--generic-edge) !important; }
 body.theme-autocad .wbs-mod-grp { background: transparent !important; border-color: var(--generic-edge) !important; }
-body.theme-autocad .wbs-mod-top { border-bottom: 1px solid var(--generic-edge) !important; color: var(--generic-dim) !important; }
+/* a line or an edge here is drawn without a border: a border takes room, and a look never moves a control (#150, #292) */
+body.theme-autocad .wbs-mod-top { background: linear-gradient(var(--generic-edge), var(--generic-edge)) bottom / 100% 1px no-repeat !important; color: var(--generic-dim) !important; }
 body.theme-autocad :is(footer, .footer-bar) { background: var(--generic-panel) !important; border-color: var(--generic-edge) !important; }
-body.theme-autocad .wbs-screw { visibility: hidden; }
+/* no screws; a screw that is a key (the PL400 next four tracks, the SPROCKETS flows) stays, as a flat disc */
+body.theme-autocad .wbs-screw:not(button) { visibility: hidden; }
+body.theme-autocad button.wbs-screw { background: #45454d !important; border-color: transparent !important; border-radius: 50%; }
 body.theme-autocad :is(h1, h2, h3, h4, label, small) { color: var(--generic-ink); }
 
 /* keys: pastel, flat, rounded; lit: pastel green */
-body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel) { background: var(--generic-blue) !important; color: #16161a !important; border: 1px solid transparent !important; border-radius: 4px !important; }
+body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel) { background: var(--generic-blue) !important; color: #16161a !important; border-color: transparent !important; border-radius: 4px !important; }
 body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel) :is(span, b, small) { color: #16161a !important; }
 body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel):hover { filter: brightness(1.08); }
-body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel):is(.active, .lit, [aria-pressed="true"]) { background: var(--generic-green) !important; border-color: #5f9e6e !important; }
+body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel):is(.active, .lit, [aria-pressed="true"]) { background: var(--generic-green) !important; }
+body.theme-autocad :is(.wbs-key, .ctrl-btn, .mf-key, .wbs-sel):is(.active, .lit, [aria-pressed="true"]):not(:focus-visible) { outline: 1px solid #5f9e6e; outline-offset: -1px; }
 body.theme-autocad .wbs-key.set-select { background: var(--generic-red) !important; }
-body.theme-autocad .wbs-sel:is(.active, [aria-pressed="true"]) { border-color: #2f7d46 !important; }
-body.theme-autocad :is(select, input[type="text"], input[type="number"]) { background: var(--generic-panel) !important; color: var(--generic-ink) !important; border: 1px solid var(--generic-edge) !important; border-radius: 4px !important; }
+body.theme-autocad .wbs-sel:is(.active, [aria-pressed="true"]):not(:focus-visible) { outline-color: #2f7d46; }
+body.theme-autocad :is(select, input[type="text"], input[type="number"]) { background: var(--generic-panel) !important; color: var(--generic-ink) !important; border-color: var(--generic-edge) !important; border-radius: 4px !important; }
 
 /* the wink keys as flat pastel caps: no shutter, no glass */
-body.theme-autocad .mf-wink { background: #45454d !important; border: 1px solid transparent !important; border-radius: 4px !important; }
+body.theme-autocad .mf-wink { background: #45454d !important; border-color: transparent !important; border-radius: 4px !important; }
 body.theme-autocad .mf-wink::after, body.theme-autocad .mf-lens::before, body.theme-autocad .mf-lens::after { display: none !important; }
 body.theme-autocad .mf-lens { background: transparent !important; filter: none !important; }
 body.theme-autocad .mf-lens b { color: var(--generic-ink) !important; }
@@ -42,7 +46,7 @@ body.theme-autocad .mf-wink.lit .mf-lens b { color: #16161a !important; }
 body.theme-autocad .set-mod .wbs-key::before, body.theme-autocad .set-mod .wbs-key::after { display: none !important; }
 
 /* screens: plain light text on black, no coloured dots */
-body.theme-autocad .dm-name { background: #0d0d0f !important; border: 1px solid var(--generic-edge) !important; border-radius: 4px; }
+body.theme-autocad .dm-name { background: #0d0d0f !important; outline: 1px solid var(--generic-edge); outline-offset: -1px; border-radius: 4px; }
 body.theme-autocad .dm-dots:is([fill="#ff3b2f"], [fill="#39ff6e"]) { fill: var(--generic-ink); stroke: var(--generic-ink); }
 body.theme-autocad .dm-dots:is([fill="rgba(57, 255, 110, 0.08)"], [fill="rgba(255, 59, 47, 0.08)"]) { fill: transparent; stroke: transparent; }
 
