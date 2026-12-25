@@ -234,3 +234,5 @@ body.theme-wireframe:not(#wf) .wf-lissajous g[opacity="0.45"] { opacity: 1; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg :is(.wf-hover, .wf-lissajous :is(rect, circle, polygon), .wf-lissajous path:not(#xtm_lissajous_trace path)) { stroke: transparent !important; fill: transparent !important; }
 /* nor its name: it floats */
 body.theme-wireframe:not(#wf) .wf-lissajous #xtm_lissajous > text { display: none; }
+/* and no grid: no axes and no letters, the trace alone (user, 2026-12-25: "in the wireframe the grid can go as well") */
+body.theme-wireframe:not(#wf) .wf-lissajous #xtm_lissajous g:not(#xtm_lissajous_trace) { display: none; }
