@@ -2202,7 +2202,12 @@ export function initialiseLowerUnitSwitcher(): void {
   function apkGrid(starts: number[], three = false, meters = false, pod = false): void {
     const stack = document.querySelector<HTMLElement>('.meter-stack');
     if (!stack) return;
-    while (sides.length < starts.length * 2) { const segment = sides.length >> 1; makeSide('a', segment); makeSide('b', segment); }
+    /* Each monitor's two panels, made where one is missing. Counted by place, not by how many panels there are: the
+     * quadrants keep panels of their own in the same list, and the middle one of three monitors then got none
+     * (user, 2026-12-25: "sometimes when it span 3 monitors it does not make it 6 buckets"). */
+    for (let segment = 0; segment < starts.length; segment++) for (const row of ['a', 'b'] as const) {
+      if (!sides.some((panel) => panel.dataset.seg === String(segment) && panel.dataset.row === row)) makeSide(row, segment);
+    }
     document.documentElement.classList.toggle('xtm-apk-meters-on', meters);
     document.documentElement.classList.toggle('xtm-apk-pod-on', pod);
     requestAnimationFrame(fitSideKeys);
