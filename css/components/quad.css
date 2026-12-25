@@ -99,3 +99,5 @@ html.xtm-side1 .apk-side .footer-view-led.lit-green { background: var(--apk-side
   html.xtm-quad .meter-stack > .quad-sash-w { left: calc(var(--quad-mw, 50%) - 12px); width: 24px; }
   html.xtm-quad .meter-stack > .quad-sash-h { top: calc(var(--quad-top, 50%) - 12px); height: 24px; }
 }
+/* METERS only with two racks: with one, the panel it holds is already at the top (lower-unit-switcher.ts leftOut) */
+html:not(.xtm-quad):not(.xtm-apk) [data-view="meterpanel"] { display: none !important; }

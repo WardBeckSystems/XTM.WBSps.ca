@@ -1735,7 +1735,9 @@ export function initialiseLowerUnitSwitcher(): void {
   };
   // The install choice (Ward-Beck-Audio-Tap#84, tap-modules.ts marks the keys): no rack shows a view that the Tap does
   // not carry. LOUDNESS and SETTINGS are the page's own and always stay.
-  const leftOut = (view: LowerUnitMode) => view !== 'loudness' && view !== 'settings' && !!menu?.querySelector(`[data-view="${view}"][data-left-out]`);
+  // METERS only with two racks on screen (quadrants or a double rack): with one, the panel it holds is already at the top
+  // (user, 2026-12-25: "this meters bucket should only be usable when in double rack or qud mode")
+  const leftOut = (view: LowerUnitMode) => view !== 'loudness' && view !== 'settings' && ((view === 'meterpanel' && !apkTheme() && !quadFits()) || !!menu?.querySelector(`[data-view="${view}"][data-left-out]`));
   /** `view`, or when it is left out the first carried view that is not `taken`, or LOUDNESS with none. */
   const carried = (view: LowerUnitMode, taken?: LowerUnitMode): LowerUnitMode => (!leftOut(view) ? view
     : all().map((key) => key.dataset.view as LowerUnitMode).find((other) => other !== 'settings' && other !== taken) ?? 'loudness');
