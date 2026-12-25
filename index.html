@@ -701,6 +701,8 @@
       <div class="meter-unit routing-unit" id="distributionStage" style="display: none;"></div>
       <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
       <div class="meter-unit routing-unit" id="sprocketsStage" data-rack-page-names="SPROCKETS|MAG WRITER" style="display: none;"></div>
+      <!-- AUTOMATION (AudioAutomation.WBSps.ca): the automation editor in a bucket, with a key for its own window -->
+      <div class="meter-unit routing-unit" id="automationStage" style="display: none;"></div>
         <!-- SCANALYZERS' two racks are MUSIC (chords, notes, rhythm, guitar) and SPECTRUM (spectrum, waterfall, assay) (user, 2026-12-05) -->
         <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
         <!-- PRESENCE (Signal-Presence.WBSps.ca): eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally -->
@@ -1018,9 +1020,9 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">SCTE</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS AND TECHNOLOGIES: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
+          <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="CLOCK: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">LEITCH CLOCKS AND TECHNOLOGIES</span>
+            <span class="footer-view-name">CLOCK</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewTimeframe" data-view="timeframe" role="menuitemradio" aria-checked="false" title="TIME FRAME: the M752F TIME CODE FRAME (PTP readers, the NRC's NTP servers, two LTC readers compared, eight LTC generators) and the M752N GNSS / NTP COMPARE (the phone's satellite time and 1PPS against NTP)">
             <span class="footer-view-led"></span>
@@ -1059,6 +1061,10 @@
           <button type="button" class="footer-view-btn" id="btnViewSprockets" data-view="sprockets" role="menuitemradio" aria-checked="false" title="SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">SPROCKETS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewAutomation" data-view="automation" role="menuitemradio" aria-checked="false" title="AUTOMATION: the console, routing, intercom and module moves recorded against time code, played back and edited; POP OUT gives it a window of its own">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">AUTOMATION</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewScanalyzers" data-view="scanalyzers" role="menuitemradio" aria-checked="false" title="SCANALYZERS: the Scanalyzer's song analyzer, live on what is metered: chords and key, the notes, the rhythm and tempo, a guitar tuner; each with its history">
             <span class="footer-view-led"></span>

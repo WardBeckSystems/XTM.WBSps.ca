@@ -154,7 +154,7 @@ const HOMES: [RegExp, string, string][] = [
   [/^wbs-coms-/, 'coms', 'INTERCOM'], [/^wbs-paging-/, 'paging', 'PAGING'], [/^wbs-matrix-/, 'matrix', 'MATRIX'],
   [/^wbs-faders-/, 'faders', 'CONSOLE'], [/^wbs-premix-/, 'premix', 'PRE-MIX'], [/^wbs-a\d/, 'a566', 'A566'],
   [/^wbs-router-/, 'routing', 'ROUTER'], [/^wbs-flow-(bit-spitter|8ch|shepard)/, 'generators', 'SPITTERS'],
-  [/^wbs-flow-ref/, 'reftones', 'TONES'], [/^wbs-ltc-clock/, 'clocks', 'LEITCH CLOCKS AND TECHNOLOGIES'], [/^wbs-ltc-timer/, 'timer', 'TIMER'],
+  [/^wbs-flow-ref/, 'reftones', 'TONES'], [/^wbs-ltc-clock/, 'clocks', 'CLOCK'], [/^wbs-ltc-timer/, 'timer', 'TIMER'],
   [/^wbs-ltc/, 'ltc', 'LTC'], [/^wbs-(carts|loops)-/, 'carts', 'CARTS'], [/^wbs-crowd-/, 'crowd', 'AUDIENCE'], [/^wbs-laff/, 'laff', 'LAFF BOX'], [/^wbs-cld/, 'cld', 'CLD'],
   [/^wbs-sprockets/, 'sprockets', 'SPROCKETS'], [/^wbs-cinema/, 'cinema', 'CINEMA'], [/^wbs-(rx\d|network-)/, 'receivers', 'RECEIVERS'],
   [/^wbs-ndi/, 'ndi', 'NDI'], [/^wbs-pod-/, 'p160', 'AUTOFADER'],

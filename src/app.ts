@@ -460,6 +460,7 @@ export async function initialiseApplication(): Promise<void> {
   // the SPORTS racks (Timer.WBSps.ca/web/sports): the S750 SPORTS CONTROLLER and the GAME rack
   mountLazy(document.getElementById('sportsControlStage'), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.SportsControllerView(stage).build());
   for (let slot = 1; slot <= SHOW_SLOTS; slot++) mountLazy(document.getElementById(`showStage${slot}`), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.ShowView(stage, slot).build());
+  mountLazy(document.getElementById('automationStage'), () => import('../AudioAutomation.WBSps.ca/web/bucket'), (loaded, element) => loaded.buildAutomationBucket(element));
   const sprocketsStageElement = document.getElementById('sprocketsStage');
   mountLazy(sprocketsStageElement, () => import('../Sprockets.WBSps.ca/web'), (loaded, element) => new loaded.SprocketsView(element).build());
   const scanalyzersStageElement = document.getElementById('scanalyzersStage');

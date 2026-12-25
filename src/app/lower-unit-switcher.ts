@@ -268,7 +268,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = ShowView | 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'gangdelay' | 'dtmf' | 'loudness' | 'meterpanel' | 'meterbunch' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode | PerformerMode;
+export type LowerUnitMode = ShowView | 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'automation' | 'speaker' | 'gangdelay' | 'dtmf' | 'loudness' | 'meterpanel' | 'meterbunch' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode | PerformerMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -366,6 +366,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   coms: { ids: ['comsStage'], display: 'block' },
   distribution: { ids: ['distributionStage'], display: 'block' },
   sprockets: { ids: ['sprocketsStage'], display: 'block' },
+  automation: { ids: ['automationStage'], display: 'block' },
   scanalyzers: { ids: ['scanalyzersStage'], display: 'block' },
   nielsen: { ids: ['nielsenStage'], display: 'block' },
   presence: { ids: ['presenceStage'], display: 'block' },
@@ -600,7 +601,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the recorder's two tabs, SPROCKETS and `MAG` WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
   // (the bucket was CAPTURE; user, 2026-12-23: "Capture becomes Recording")
-  ['RECORDING', ['sprockets', 'statebase', 'logging']],
+  ['RECORDING', ['sprockets', 'automation', 'statebase', 'logging']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
   // `CH PATH` after FADERS: one channel's whole path (user, 2026-12-20: "so selecting 1. open up the WHOLE signal path based on the SDP")
@@ -2286,7 +2287,7 @@ export function initialiseLowerUnitSwitcher(): void {
       const [view, page] = document.documentElement.classList.contains('xtm-side1') ? [currentMode, currentPage] as Slot : slotOf(+panel.dataset.seg!, panel.dataset.row as Row);
       const key = menu.querySelector<HTMLElement>(`[data-view="${view}"]${page ? `[data-page="${page}"]` : ':not([data-page])'}`);
       const groupName = key?.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
-      const name = (key?.querySelector('.footer-view-name')?.textContent ?? (view === 'clocks2' ? 'LEITCH CLOCKS AND TECHNOLOGIES' : view)).toUpperCase();
+      const name = (key?.querySelector('.footer-view-name')?.textContent ?? (view === 'clocks2' ? 'CLOCK' : view)).toUpperCase();
       // a long name wraps between its words; a word wider than the panel (SYNCHRONIZATION) is set smaller, never broken
       const title = panel.querySelector<HTMLElement>('.apk-side-now')!;
       if (title.textContent !== name) {
