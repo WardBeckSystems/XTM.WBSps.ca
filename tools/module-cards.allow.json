@@ -49,5 +49,6 @@
   { "card": "S761", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
   { "card": "S762", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
   { "card": "S770", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
-  { "card": "S771", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" }
+  { "card": "S771", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "S772", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" }
 ]

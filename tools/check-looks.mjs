@@ -78,7 +78,17 @@ export const VIEWS = (() => {
   const block = switcherSource.match(/const STAGES[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? '';
   const stagePairs = [...block.matchAll(/^\s+(\w+): \{ ids: \['(\w+)'/gm)].map((stageMatch) => [stageMatch[1], stageMatch[2]]);
   if (!stagePairs.length) throw new Error('no STAGES in src/app/lower-unit-switcher.ts');
-  return Object.fromEntries(stagePairs.filter(([viewName]) => viewName !== 'm4000' && viewName !== 'meinberg2'));
+  // (meterpanel is left out of a window of one rack, as SIZE is: its panel is at the top already)
+  return Object.fromEntries(stagePairs.filter(([viewName]) => !['m4000', 'meinberg2', 'meterpanel'].includes(viewName)));
+})();
+
+/** The PLACEMENT maps. A declared show offers only its own map, and HOCKEY is declared at the start: these open with no show declared. */
+export const PLACEMENT_VIEWS = (() => {
+  const switcherSource = readFileSync(join(ROOT, 'src/app/lower-unit-switcher.ts'), 'utf8');
+  const quoted = (pattern) => [...(switcherSource.match(pattern)?.[1] ?? '').matchAll(/'(\w+)'/g)].map((quotedMatch) => quotedMatch[1]);
+  const venues = quoted(/const VENUES[^=]*= \[(.*)\];/), sports = quoted(/const SPORT_COLUMNS[^=]*= \[(.*)\];/).filter((word) => word in VIEWS);
+  if (!venues.length || !sports.length) throw new Error('no VENUES or SPORT_COLUMNS in src/app/lower-unit-switcher.ts');
+  return [...venues, ...sports, 'sports', 'places'];
 })();
 
 /** What a check's `measure` may call in the page. */
@@ -243,6 +253,8 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
   await send('Emulation.setDeviceMetricsOverride', { ...size, screenWidth: size.width, screenHeight: size.height, deviceScaleFactor: 1, mobile: false });
   if (reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{const no=()=>Promise.reject(new DOMException('the looks test captures nothing','NotAllowedError'));navigator.mediaDevices.getUserMedia=no;navigator.mediaDevices.getDisplayMedia=no}catch{}` });
+  // (localStorage lasts from view to view in one look: each load sets it for its own view)
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(${JSON.stringify(PLACEMENT_VIEWS)}.includes(location.hash.slice(1).split('/')[0]))localStorage.setItem('xtm.sports.v1','{"venue":"arena","games":{}}');else localStorage.removeItem('xtm.sports.v1')}catch{}` });
   const run = async (expression) => {
     const evaluation = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
     if (evaluation.exceptionDetails) throw new Error(evaluation.exceptionDetails.exception?.description ?? evaluation.exceptionDetails.text);
