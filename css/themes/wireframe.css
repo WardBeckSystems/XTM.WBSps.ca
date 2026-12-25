@@ -206,3 +206,25 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) #pod22Stage svg rect.p22-bg { st
 
 /* the POD-22 without its range headers, lines and words (user, 2026-12-25: "these horizontal lines to be gone and the text hidden") */
 body.theme-wireframe:not(#wf):not(#wf) :is(.pod-section-silence, .pod-section-vu, .pod-section-peak, .pod-section-distortion) { display: none !important; }
+
+/* the centre controls fade away and a Lissajous fades in where they were; under the pointer the controls come back
+   (user, 2026-12-25: "this should fade away and a lisajous should fade in to replace it") */
+body.theme-wireframe:not(#wf) .wf-lissajous-unit { display: inline; }
+body.theme-wireframe:not(#wf) .wf-lissajous { opacity: 1; transition: opacity 0.9s ease; }
+body.theme-wireframe:not(#wf) #xtm_center_controls_group { opacity: 0 !important; transition: opacity 0.9s ease !important; }
+body.theme-wireframe:not(#wf) #xtm_center_console:is(:hover, :focus-within) #xtm_center_controls_group { opacity: 1 !important; }
+body.theme-wireframe:not(#wf) #xtm_center_console:is(:hover, :focus-within) .wf-lissajous { opacity: 0; }
+@starting-style {
+  body.theme-wireframe:not(#wf) .wf-lissajous { opacity: 0; }
+  body.theme-wireframe:not(#wf) #xtm_center_controls_group { opacity: 1 !important; }
+}
+
+/* the Lissajous's glass is a gradient pane: painted black it would hide the circle and the axes under it */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg [fill*="mxsq_glass"] { display: none !important; }
+
+/* no logos (user, 2026-12-25: "NO LOGOS IN WIREFRAME MODE"): not on a meter face, not on a module, not on the footer */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.wbs-face-logo, .leitch-face-logo, .dial-logo-interactive, .ir-vu-logo, .stc-logos, .coms-badge, .m460-logo-badge) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) #auxDrawer :is(.wbsps-btn, .drawer-toggle-right) { visibility: hidden !important; }
+/* the small VU meters draw their face from a shared symbol: a selector does not reach into it, the variables do */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) .ir-vu.ir-vu.ir-vu { --vu-logo-wbs: none; --vu-logo-mc: none; --vu-logo-mxl: none; }
+body.theme-wireframe:not(#wf) .wf-lissajous g[opacity="0.45"] { opacity: 1; }

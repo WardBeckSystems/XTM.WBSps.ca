@@ -343,6 +343,8 @@ export class XtmView {
       this.cosPhi.update(this.container, levels.phaseCorrelation, levels.phaseSide ?? 1, on && levels.hasAudio);
       this.lissajous.update(this.container, levels.lissajous, on && levels.hasAudio);
     }
+    // Wireframe: the Lissajous meter that stands in the centre.
+    else if (document.body.classList.contains('theme-wireframe')) this.lissajous.update(this.container, levels.lissajous, on && levels.hasAudio);
 
     // 2b. The 5.1 strip: the six meter-tap channels of the TAP. If not, the stereo source on L / R.
     if (!this.surround?.connected) { const wrap = document.getElementById('pod22Wrap'); this.surround = wrap ? new Surround51(wrap) : null; } // It is in the POD-22.

@@ -109,5 +109,10 @@ export function renderCenterConsole(on: boolean): string {
             <text x="1606" y="25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#22c55e" text-anchor="middle" letter-spacing="1.5">LOCKED</text>
           </g>
         </g>
+
+        <!-- Wireframe: a Lissajous meter stands over the controls, which come back under the pointer (user, 2026-12-25:
+             "this should fade away and a lisajous should fade in to replace it"). css/themes/wireframe.css shows it; the
+             clear rectangle is what the pointer is over, so that the two never flicker. -->
+        ${mxl ? '' : `<g class="wf-lissajous-unit"><rect class="wf-hover" x="1240" y="4" width="720" height="412" fill="transparent"/><g class="wf-lissajous" pointer-events="none">${renderMxlLissajous(on)}</g></g>`}
       </g>`;
 }
