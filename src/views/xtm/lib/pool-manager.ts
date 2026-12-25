@@ -22,6 +22,7 @@
  *
  * Why a window: the red list was too small to show everything. Used by: dot-select.ts (a long list of flows).
  */
+import { crewChoices } from '../../../core/crew';
 import type { DotChoice } from './dot-select';
 import { buildStreamManager, streamFamilies, type Ticks } from './stream-manager';
 import { tapBase } from '../../../core/tap-base';
@@ -345,7 +346,7 @@ const KINDS: [string, RegExp][] = [
   // reverbs, long delays, the CLD (Crazy Long Delay (the M423C rack of the XTM, CLD.WBSps.ca)) and every module of the
   // TAP's reverb and delay families, with the ids that are not model numbers (XTM #208)
   ['EFFECTS', /^wbs-(cld|reverb|longdelay|rack-(m465[a-z]?|m423|rbx30|remt|dly-1k|rma-404|sonic|m426|m427|m428))(-|$)/],
-  ['INTERCOM', /^wbs-(coms|matrix|paging|microcom)-/],
+  ['INTERCOM', /^wbs-(coms|matrix|paging|microcom|crew)-/],
   ['FILTERS + COMPRESSORS', /^wbs-(rack-|faders-(g?filt|g?comp|g?ins)-)/],
   ['AUTOMIXER', /^wbs-a\d+-/], // the A566's buses, in their own A (XTM #214)
   ['AUTOFADER', /^wbs-pod-/], // the P160 `AUTOFADER`'s pods (POD-22)
@@ -487,6 +488,8 @@ function svgElement<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attributes
 
 /** Fills `win` with the POOL MANAGER. `choose` takes the flow picked with SELECT; `done` closes the window. */
 export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[], current: string, take: (value: string) => void, done: () => void, destination: PoolDestination = {}): void {
+  // the crews of the productions stand under INTERCOM (user, 2026-12-25: "these crews should also appear in the pool manager under the intercom tab")
+  choices = [...choices, ...crewChoices()];
   // a flow picked here is touched now (RECENTLY TOUCHED)
   const choose = (value: string) => { if (value) writeTimes(TOUCHED_KEY, { ...readTimes(TOUCHED_KEY), [idOf(value)]: Math.round(Date.now() / 1000) }); take(value); };
   windowElement.className = 'pool-win';
@@ -521,7 +524,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     const id = idOf(camera.value), kind = kindOf(camera);
     // a performer's microphone or in-ear AUX (auxiliary) send stands in the PERFORMERS bubble
     if (performerFlows().has(id)) return 'PERFORMERS';
-    if (kind === 'INTERCOM') return intercomPart(id);
+    if (kind === 'INTERCOM') return id.startsWith('wbs-crew-') ? camera.group : intercomPart(id);
     // PLACES: one group for each venue (XTM #222)
     if (kind === 'PLACES') return /^wbs-([a-z]+)-/.exec(id)?.[1]!.toUpperCase();
     // PLUGINS + MXL: each domain its own group, by the domain's label, not the flows' UUIDs (XTM #223)
