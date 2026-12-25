@@ -92,6 +92,8 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    - **Touch:** `touch-action: none` on the knobs only (the page still scrolls elsewhere), pointer capture,
      `pointercancel` ends the drag like `pointerup`. A **double tap** is the knob's double-click: its reset to its
      default where it has one.
+   - **Touch screen (finger or pen):** a touch on a fader or a smooth knob opens a full-screen bar graph
+     (`src/modules/touch-bar.ts`): the top of the screen is 100 %, the bottom 0 %. The opening touch changes nothing.
    - **Keys** stay each knob's own (the arrows a step).
    - **Elma knobs** (AMS-81, M470F pans and sends, A566, matrix, cinema processor, loudspeakers) are an invisible
      range over the art: `installKnobLaw` drives them by the law (no native sideways slide, no jump to the finger)

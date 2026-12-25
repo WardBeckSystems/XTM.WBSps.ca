@@ -26,6 +26,8 @@
  * Elma range knobs of the AMS-81, M470F, A566, matrix, cinema processor and loudspeakers; ctrl-reset.ts starts it).
  */
 
+import { installTouchBar, openTouchBar } from './touch-bar';
+
 /** The drag in CSS (Cascading Style Sheets) pixels for the whole sweep of a knob. Why: the law (user, 2026-12-13: finer, more movement). */
 export const KNOB_SWEEP_PIXELS = 200;
 /** The drag in CSS pixels for one step of a stepped knob. Why: the law. */
@@ -86,6 +88,17 @@ export const knobFine = (mouseEvent: MouseEvent): boolean =>
 export function knobDrag(pointerEvent: PointerEvent, knobElement: Element, turn: KnobTurn): void {
   installKnobLaw();
   pointerEvent.preventDefault(); // no text selection, no compatibility mouse events (a native range does not move)
+  // A finger on a smooth knob opens the full-screen graph (src/modules/touch-bar.ts); a range is taken there already.
+  if ((pointerEvent.pointerType === 'touch' || pointerEvent.pointerType === 'pen') && turn.steps === undefined && !turn.endless) {
+    let held = turn.from;
+    openTouchBar({
+      name: knobElement.getAttribute('aria-label') ?? knobElement.querySelector('title')?.textContent ?? 'LEVEL',
+      read: () => held,
+      write: (place) => { const change = place - held; held = place; turn.start?.(); turn.to(place, change); },
+      settle: () => turn.end?.(true),
+    }, pointerEvent);
+    return;
+  }
   const pointerId = pointerEvent.pointerId;
   try { knobElement.setPointerCapture(pointerId); } catch { /* the window listeners carry the drag */ }
   const stepped = turn.steps !== undefined;
@@ -283,6 +296,7 @@ const rangeTravel = (rangeInput: HTMLInputElement): number => { const minimum = 
 export function installKnobLaw(): void {
   if (typeof window === 'undefined' || (window as any).__wbsKnobLaw) return;
   (window as any).__wbsKnobLaw = true;
+  installTouchBar(); // first: it takes a finger on a range before the hooks below
   installDetents();
   // touch-action none on the knobs only, so the page still scrolls under a finger elsewhere.
   const css = document.createElement('style');
