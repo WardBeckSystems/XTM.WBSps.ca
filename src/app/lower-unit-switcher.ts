@@ -680,8 +680,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
 ];
 /** The buckets as the menus show them: in alphabetical order, DOCUMENTATION last (user, 2026-12-23: "alpha betical
  *  always", "Documentation last"). Sorted here, so that a renamed or new bucket cannot stand out of order. */
-/** SHOWS stands before the alphabet, DOCUMENTATION after it. */
-const groupRank = (name: string): number => (name === 'SHOWS' ? 0 : name === 'DOCUMENTATION' ? 2 : 1);
+/** SHOWS takes its place in the alphabet too (user, 2026-12-25: "alpha betical sorting always"); DOCUMENTATION after it. */
+const groupRank = (name: string): number => (name === 'DOCUMENTATION' ? 1 : 0);
 const GROUPS = [...GROUP_LIST].sort(([first], [second]) => groupRank(first) - groupRank(second) || first.localeCompare(second, 'en'));
 /** DOCUMENTATION's key opened the schematic: it opens at the sheet last shown, not at the leaving rack's sheet (user,
  *  2026-12-13: "each push of the documentation button goes to the next page"); setMode / putB use it up */
