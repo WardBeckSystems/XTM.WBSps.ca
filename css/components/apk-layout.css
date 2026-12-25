@@ -84,6 +84,8 @@ html.xtm-apk .meter-stack > .quad-all { grid-row: 1 / -1; grid-column: 1 / -1; m
 html.xtm-apk .meter-stack > .apk-x-b { min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
 html.xtm-apk .meter-stack > [style*="grid-area"] { min-height: 0; min-width: 0; }
 html:is(.xtm-apk, .xtm-quad) .apk-side[hidden] { display: none; }
+/* SETTINGS over both racks: a row starts under each rail (12 px: --apk-band-h; rack-ratio.ts takes it from the rows) */
+html.xtm-apk #settingsStage.apk-span .set-bay { box-sizing: border-box; padding-top: var(--apk-band-h); row-gap: var(--apk-band-h); align-content: flex-start; }
 /* one view over both racks (SPROCKETS over MAG WRITER, the ROUTER's parts): its second bay keeps the band's room */
 html.xtm-apk .rack-span-bays > .wbs-bay:not(.rack-spill) ~ .wbs-bay:not(.rack-spill) {
   box-sizing: border-box; border-top: var(--apk-band-h) solid transparent;

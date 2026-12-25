@@ -1915,6 +1915,9 @@ export function initialiseLowerUnitSwitcher(): void {
     document.body.classList.toggle('xtm-settings-page', mode === 'settings');
     // the Settings page opened: its FIND takes the typing (not on a touch screen: no keyboard popping up)
     if (mode === 'settings' && !coarse()) requestAnimationFrame(() => document.querySelector<HTMLInputElement>('#settingsStage .settings-find .fv-find-box')?.focus());
+    // APK.audio and Like.audio: Settings takes the upper and the lower bucket, a tab each, the side menus kept (user,
+    // 2026-12-25: "it should take over the top and bottom buckets accordingly")
+    const settingsBoth = apk && two && allOver && !apkQuad && !three;
     for (const stageMode of MODES) {
       for (const id of STAGES[stageMode].ids) {
         const stage = document.getElementById(id);
@@ -1922,19 +1925,20 @@ export function initialiseLowerUnitSwitcher(): void {
         // quadrants: loudness always, rack A on the left, rack B on the right
         // a monitor after the first: its pair in its own grid areas (a1 / b1 …)
         // (three racks high: the second pair's bottom rack is not on screen)
-        const on = allOver ? -1 : extra.findIndex((pair, pairIndex) => pair.a[0] === stageMode || (pair.b[0] === stageMode && !(three && pairIndex === 0)));
+        const on = allOver && !settingsBoth ? -1 : extra.findIndex((pair, pairIndex) => pair.a[0] === stageMode || (pair.b[0] === stageMode && !(three && pairIndex === 0)));
         const pairRow = on >= 0 ? (extra[on]!.a[0] === stageMode ? 'a' : 'b') : '';
         stage.style.gridArea = on >= 0 ? `${pairRow}${on + 1}` : '';
         stage.classList.toggle('apk-x-b', pairRow === 'b');
         stage.classList.toggle('apk-x-a', pairRow === 'a'); // its top rack: modules on the band (css/components/apk-layout.css)
         if (on >= 0) { mountNow(stage); delete stage.dataset.rackSlot; stage.classList.remove('quad-a', 'quad-b', 'quad-all'); showStage(stage, true, STAGES[stageMode].display); showRackPage(stage, extra[on]![pairRow as 'a' | 'b'][1]); continue; }
         const onFirst = two ? (allOver ? stageMode === mode : stageMode === firstRack) : stageMode === mode, onSecond = two && !allOver && stageMode === secondRack && !(spanned && stageMode === firstRack);
-        stage.classList.toggle('apk-span', !!(spanned && stageMode === firstRack));
-        if (spanned && stageMode === firstRack) stage.dataset.rackSpan = '2'; else delete stage.dataset.rackSpan;
-        stage.classList.toggle('quad-a', two && onFirst && !allOver);
+        const bothRacks = (spanned && stageMode === firstRack) || (settingsBoth && stageMode === mode);
+        stage.classList.toggle('apk-span', !!bothRacks);
+        if (bothRacks) stage.dataset.rackSpan = '2'; else delete stage.dataset.rackSpan;
+        stage.classList.toggle('quad-a', two && onFirst && (!allOver || settingsBoth));
         stage.classList.toggle('side-a', side1 && onFirst);
         stage.classList.toggle('quad-b', onSecond);
-        stage.classList.toggle('quad-all', two && onFirst && allOver);
+        stage.classList.toggle('quad-all', two && onFirst && allOver && !settingsBoth);
         const onTopRight = quad && !allOver && !onFirst && !onSecond && stageMode === topRightRack;
         stage.classList.toggle('quad-l', onTopRight);
         const shown = onFirst || onSecond || onTopRight;

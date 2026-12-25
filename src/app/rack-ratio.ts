@@ -435,7 +435,9 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   const unitHeight = REFERENCE_HEIGHT * (+(stage.dataset.rackH || 1) || 1) + (stage.querySelector('.ir-slot') ? HAT : 0);
   // A stage over two racks (data-rack-span="2", the two tabs of one view in APK.audio): lay it out for the height of
   // one rack, and show that many tabs one above the other.
-  const span = Math.max(1, +(stage.dataset.rackSpan || 1) || 1), Hr = height / span;
+  const span = Math.max(1, +(stage.dataset.rackSpan || 1) || 1);
+  // Settings over both racks is one bay of rows: each row also gives up the metal rail over it (css/components/apk-layout.css)
+  const Hr = height / span - (span > 1 && stage.id === 'settingsStage' ? 12 : 0);
   // Ten modules across (a very small amount less, so that ten always fit in one line). As many racks down as fit at
   // that size, and never higher than the stage.
   const across = (across: number) => {
