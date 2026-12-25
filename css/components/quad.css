@@ -50,12 +50,17 @@ html.xtm-quad .meter-stack > .quad-all { grid-row: 1 / -1; grid-column: 1 / -1; 
 /* the side selectors at the right end of each rack, as on APK.audio's racks (lower-unit-switcher.ts placeQuadSides;
    user, 2026-12-06: "we should have the side selectors like the apk audio racks"): the rack gives up their width, the
    panel sits there as tall as the rack, in the theme's own colours */
-html.xtm-quad .meter-stack > :is(.quad-a, .quad-b, .quad-l) { margin-right: var(--apk-side-w, 96px); width: auto; min-width: 0; overflow: hidden; }
+html.xtm-quad .meter-stack > :is(.quad-a, .quad-b, .quad-l, .quad-m, #visualizerStage, #pod22Wrap) { margin-right: var(--apk-side-w, 96px); width: auto; min-width: 0; overflow: hidden; }
 /* the top right: the loudness, or the view picked at its own side panel (user, 2026-12-07: "this quad view... needs the
    selector on the loudness"), in the loudness's place and height */
 html.xtm-quad .meter-stack > .quad-l { grid-area: loud; min-height: 0; height: var(--quad-top, auto); border-left: 1px solid #161c28; }
 html:not(.xtm-quad) .apk-side-l { display: none !important; }
 html.xtm-quad .meter-stack > .quad-all { margin-right: 0; }
+/* the top left bucket (user, 2026-12-25: "the meters in this quad big screen mode should be a bucket"): a view picked
+   there takes the meters' and the POD-22's rows; with METERS they are the bucket's own and stay in their places */
+html.xtm-quad .meter-stack > .quad-m, html.xtm-quad #dbfsStage.quad-m { grid-row: vis-start / pod-end; grid-column: vis-start / vis-end; min-height: 0; height: var(--quad-top, auto); border-left: none; }
+html.xtm-quad.xtm-quad-m .meter-stack > :is(#visualizerStage, #pod22Wrap) { display: none !important; }
+html:not(.xtm-quad) .apk-side-m { display: none !important; }
 html.xtm-quad .meter-stack > .apk-side {
   position: absolute; width: var(--apk-side-w, 96px); box-sizing: border-box; overflow: visible;
   background: var(--wbs-plate, #16181c); color: var(--wbs-ink, #cbd5e1); border-left: 1px solid var(--wbs-edge, #2a2d33);

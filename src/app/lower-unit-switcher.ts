@@ -1065,6 +1065,8 @@ const QUAD_SHORT_MINIMUM_WIDTH = 1600;
 const QUAD_SECOND_RACK_KEY = 'xtm.quad.b.v1';
 /** quadrants: what the top right shows (LOUDNESS unless another view is picked at its side panel) */
 const QUAD_TOP_RIGHT_KEY = 'xtm.quad.l.v1';
+/** quadrants: what the top left shows (METERS unless another view is picked at its side panel) */
+const QUAD_TOP_LEFT_KEY = 'xtm.quad.m.v1';
 let bridgeAspect = 0; // (bridge + POD-22 height) / width, measured at full width
 function quadFits(): boolean {
   if (POPOUT) return false;
@@ -1217,6 +1219,10 @@ export function initialiseLowerUnitSwitcher(): void {
   // the selector on the loudness"): LOUDNESS, or any view picked there
   let topRightRack: LowerUnitMode = (() => { try { const saved = localStorage.getItem(QUAD_TOP_RIGHT_KEY) as LowerUnitMode | null; return saved && MODES.includes(saved) && saved !== 'settings' ? saved : 'loudness'; } catch { return 'loudness'; } })();
   let topRightPage = 0;
+  // the top left is a bucket too (user, 2026-12-25: "the meters in this quad big screen mode should be a bucket"): METERS,
+  // whose panel then stays where it is, or any view picked there
+  let topLeftRack: LowerUnitMode = (() => { try { const saved = localStorage.getItem(QUAD_TOP_LEFT_KEY) as LowerUnitMode | null; return saved && MODES.includes(saved) && saved !== 'settings' ? saved : 'meterpanel'; } catch { return 'meterpanel'; } })();
+  let topLeftPage = 0;
   /**
    * APK.audio over more than one monitor (user, 2026-12-06: "this should repeat every monitor width", "every monitor
    * width should detect a start so there are no half modules"): each monitor its own pair of racks and side panels,
@@ -1228,8 +1234,8 @@ export function initialiseLowerUnitSwitcher(): void {
   const FILL: [LowerUnitMode, LowerUnitMode][] = [['faders', 'fadersroute'], ['filters', 'compressor'], ['coms', 'monitoring']];
   const extra: Record<'a' | 'b', Slot>[] = [];
   let segmentCount = 1;
-  type Row = 'a' | 'b' | 'l';
-  const slotOf = (segment: number, row: Row): Slot => segment === 0 ? (row === 'a' ? [firstRack, firstPage] : row === 'b' ? [secondRack, secondPage] : [topRightRack, topRightPage]) : extra[segment - 1]![row === 'l' ? 'a' : row];
+  type Row = 'a' | 'b' | 'l' | 'm';
+  const slotOf = (segment: number, row: Row): Slot => segment === 0 ? (row === 'a' ? [firstRack, firstPage] : row === 'b' ? [secondRack, secondPage] : row === 'l' ? [topRightRack, topRightPage] : [topLeftRack, topLeftPage]) : extra[segment - 1]![row === 'l' || row === 'm' ? 'a' : row];
   const setSlot = (segment: number, row: 'a' | 'b', slot: Slot) => {
     if (segment === 0) { if (row === 'a') [firstRack, firstPage] = slot; else [secondRack, secondPage] = slot; } else extra[segment - 1]![row] = slot;
   };
@@ -1275,7 +1281,7 @@ export function initialiseLowerUnitSwitcher(): void {
     return key ? pageOf(key) : null;
   };
   /** tabs the address names that have no key yet (the view lays its tabs out once shown): found in rack-pages */
-  const tabPending: Partial<Record<'main' | 'a' | 'b' | 'l', [string, string]>> = {};
+  const tabPending: Partial<Record<'main' | 'a' | 'b' | 'l' | 'm', [string, string]>> = {};
   // FADER ROUTE and FADERS stacked: the channel banks as keys on the bar, beside the view's name (user, 2026-12-10: "when
   // this pair of modules are stacked, the footer should show the channel banks 1-8 as buttons"), the bank on screen lit
   const banksElement = document.createElement('div');
@@ -1802,6 +1808,7 @@ export function initialiseLowerUnitSwitcher(): void {
     if (asked && two && !allOver && mode !== 'loudness' && mode !== firstRack) {
       if (mode === secondRack && !(apk && Math.abs(secondPage - page) === 1)) [secondRack, secondPage] = [firstRack, firstPage];
       else if (quad && mode === topRightRack) setTopRight(firstRack, firstPage);
+      else if (quad && mode === topLeftRack) setTopLeft(firstRack, firstPage);
     }
     if ((mode !== 'loudness' || apk) && !allOver) { if (mode !== firstRack) firstBefore = [firstRack, firstPage]; firstRack = mode; firstPage = page; }
     // quadrants: LOUDNESS asked for goes back to the top right; a view on a rack is not shown there as well
@@ -1826,6 +1833,12 @@ export function initialiseLowerUnitSwitcher(): void {
     if (leftOut(topRightRack)) setTopRight('loudness', 0);
     for (const pair of extra) for (const row of ['a', 'b'] as const) if (leftOut(pair[row][0])) pair[row] = [carried(pair[row][0], firstRack), 0];
     if (quad && (topRightRack === firstRack || topRightRack === secondRack) && !allOver) setTopRight('loudness', 0);
+    if (quad && !allOver) {
+      const used: LowerUnitMode[] = [firstRack, secondRack, topRightRack];
+      if (used.includes(topLeftRack) || leftOut(topLeftRack)) {
+        setTopLeft((['meterpanel', 'loudness', ...FILLABLE] as LowerUnitMode[]).find((view) => view !== 'settings' && !used.includes(view) && !leftOut(view))!, 0);
+      }
+    }
     // a view picked on the first monitor that another monitor showed: that monitor takes one nobody shows
     if (apk) for (const pair of extra) for (const row of ['a', 'b'] as const) {
       const used = new Set<LowerUnitMode>([firstRack, secondRack, ...extra.flatMap((otherPair) => [otherPair.a, otherPair.b].filter((slot) => slot !== pair[row]).map((slot) => slot[0]))]);
@@ -1895,7 +1908,7 @@ export function initialiseLowerUnitSwitcher(): void {
     // …and, over two racks, what each shows (user, 2026-12-08: "this URL does not describe this view or bring me back
     // to it"): #loudness+b=data-3/wbs-ca; a= the first rack when the view asked is not it, l= the quadrants' top right
     const at = (slotView: LowerUnitMode, slotPage: number) => `${slotView}${slotPage ? `-${tabId(slotView, slotPage)}` : ''}`;
-    const slots = two ? [...(firstRack !== mode ? [`a=${at(firstRack, firstPage)}`] : []), `b=${at(secondRack, secondPage)}`, ...(quad && topRightRack !== 'loudness' ? [`l=${at(topRightRack, topRightPage)}`] : [])] : [];
+    const slots = two ? [...(firstRack !== mode ? [`a=${at(firstRack, firstPage)}`] : []), `b=${at(secondRack, secondPage)}`, ...(quad && topRightRack !== 'loudness' ? [`l=${at(topRightRack, topRightPage)}`] : []), ...(quad && topLeftRack !== 'meterpanel' ? [`m=${at(topLeftRack, topLeftPage)}`] : [])] : [];
     const view = [at(mode, page), ...slots].join('+');
     // (the same tab by its number or by its name: #data-5/…/cm444 keeps the module)
     const [wasView, wasTab = ''] = was.split('+')[0]!.split(/-(.*)/s);
@@ -1950,7 +1963,10 @@ export function initialiseLowerUnitSwitcher(): void {
         stage.classList.toggle('quad-all', two && onFirst && allOver && !settingsBoth);
         const onTopRight = quad && !allOver && !onFirst && !onSecond && stageMode === topRightRack;
         stage.classList.toggle('quad-l', onTopRight);
-        const shown = onFirst || onSecond || onTopRight;
+        // (METERS at the top left is the panel where it already is: its bucket is not shown)
+        const onTopLeft = quad && !allOver && !onFirst && !onSecond && !onTopRight && stageMode === topLeftRack && stageMode !== 'meterpanel';
+        stage.classList.toggle('quad-m', onTopLeft);
+        const shown = onFirst || onSecond || onTopRight || onTopLeft;
         if (shown) mountNow(stage); // built before its first frame (lazy-mount.ts)
         showStage(stage, shown, STAGES[stageMode].display);
         // the slot of the rack on screen (A, B in quadrants): the rack report of the TAP counts only in it (#87)
@@ -1959,9 +1975,12 @@ export function initialiseLowerUnitSwitcher(): void {
         if (onFirst) showRackPage(stage, two && !allOver ? firstPage : page);
         else if (onSecond) showRackPage(stage, secondPage);
         else if (onTopRight) showRackPage(stage, topRightPage);
+        else if (onTopLeft) showRackPage(stage, topLeftPage);
       }
     }
     markBothFaders();
+    // another view at the top left, or the meters moved to a rack: the panel's place is that view's
+    document.documentElement.classList.toggle('xtm-quad-m', quad && !allOver && topLeftRack !== 'meterpanel');
 
     // Routing and generators drive audio: make sure the context is running (only after the user has clicked or
     // pressed a key on the page: before that Chrome refuses and says so in the console).
@@ -1984,12 +2003,21 @@ export function initialiseLowerUnitSwitcher(): void {
     topRightRack = view; topRightPage = page;
     try { localStorage.setItem(QUAD_TOP_RIGHT_KEY, view); } catch {}
   }
-  const putTopRight = (view: LowerUnitMode, page: number) => {
-    const [oldView, oldPage] = [topRightRack, topRightPage];
-    const swap = (): Slot => (oldView !== 'loudness' ? [oldView, oldPage] : [([...FILL.flat(), ...FILLABLE] as LowerUnitMode[]).find((mode) => mode !== 'loudness' && mode !== 'settings' && mode !== view && mode !== firstRack && mode !== secondRack)!, 0]);
-    setTopRight(view, page);
-    if (view === secondRack) { [secondRack, secondPage] = swap(); try { localStorage.setItem(QUAD_SECOND_RACK_KEY, secondRack); } catch {} }
-    if (view === firstRack) { [firstRack, firstPage] = swap(); setMode(firstRack, firstPage); return; }
+  /** quadrants: the top left gets a view */
+  function setTopLeft(view: LowerUnitMode, page: number): void {
+    topLeftRack = view; topLeftPage = page;
+    try { localStorage.setItem(QUAD_TOP_LEFT_KEY, view); } catch {}
+  }
+  /** a view picked at a top side panel: whatever showed it takes what this corner showed (one view shows once) */
+  const putCorner = (corner: 'l' | 'm', view: LowerUnitMode, page: number) => {
+    const old: Slot = corner === 'l' ? [topRightRack, topRightPage] : [topLeftRack, topLeftPage];
+    const [set, setOther, other] = corner === 'l' ? [setTopRight, setTopLeft, topLeftRack] : [setTopLeft, setTopRight, topRightRack];
+    // a rack never takes the loudness: a free view instead
+    const forRack = (): Slot => (old[0] !== 'loudness' ? old : [([...FILL.flat(), ...FILLABLE] as LowerUnitMode[]).find((mode) => mode !== 'loudness' && mode !== 'settings' && mode !== view && mode !== firstRack && mode !== secondRack && mode !== other)!, 0]);
+    if (view === other) setOther(...old);
+    if (view === secondRack) { [secondRack, secondPage] = forRack(); try { localStorage.setItem(QUAD_SECOND_RACK_KEY, secondRack); } catch {} }
+    set(view, page);
+    if (view === firstRack) { [firstRack, firstPage] = forRack(); setMode(firstRack, firstPage); return; }
     setMode(currentMode === view ? firstRack : currentMode, currentMode === view ? firstPage : currentPage, false);
   };
 
@@ -2028,9 +2056,9 @@ export function initialiseLowerUnitSwitcher(): void {
     // one rack on screen (the side panel beside it): no other rack holds a view, the hidden second rack's last view is
     // not taken (user, 2026-12-12: "pushing analyserz does not rotate the racks … only some get previewed")
     if (!twoRacks()) return out;
-    for (let otherSegment = 0; otherSegment < segmentCount; otherSegment++) for (const otherRow of ['a', 'b', 'l'] as Row[]) {
+    for (let otherSegment = 0; otherSegment < segmentCount; otherSegment++) for (const otherRow of ['a', 'b', 'l', 'm'] as Row[]) {
       if (otherSegment === segment && otherRow === row) continue;
-      if (otherRow === 'l' && (otherSegment !== 0 || !document.documentElement.classList.contains('xtm-quad'))) continue;
+      if ((otherRow === 'l' || otherRow === 'm') && (otherSegment !== 0 || !document.documentElement.classList.contains('xtm-quad'))) continue;
       out.add(slotOf(otherSegment, otherRow)[0]);
     }
     return out;
@@ -2078,7 +2106,7 @@ export function initialiseLowerUnitSwitcher(): void {
         const view = item.dataset.view as LowerUnitMode, page = pageFor(view, +(item.dataset.page || 0));
         // the item lit at once (#75); the panel is painted again after the switch
         item.closest('.apk-side-list')?.querySelectorAll<HTMLElement>('.apk-side-item').forEach((sideItem) => { const on = sideItem === item; sideItem.classList.toggle('on', on); sideItem.querySelector('.footer-view-led')?.classList.toggle('lit-green', on); });
-        pickSoon(segment, row, view, page, () => { if (row === 'l') putTopRight(view, page); else if (segment) { place(segment, row, [view, page]); leadIf(view, page); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(view, page); else putSecond(view, page); });
+        pickSoon(segment, row, view, page, () => { if (row === 'l' || row === 'm') putCorner(row, view, page); else if (segment) { place(segment, row, [view, page]); leadIf(view, page); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(view, page); else putSecond(view, page); });
         return;
       }
       const group = target.closest<HTMLElement>('.apk-side-group');
@@ -2093,7 +2121,7 @@ export function initialiseLowerUnitSwitcher(): void {
         let view = placeNext(slotNow(segment, row)[0]);
         for (let attempt = 0; attempt < PLACE_VIEWS.length && taken.has(view); attempt++) view = placeNext(view);
         if (taken.has(view)) return;
-        pickSoon(segment, row, view, 0, () => { if (row === 'l') putTopRight(view, 0); else if (segment) { place(segment, row, [view, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(view, 0); else putSecond(view, 0); });
+        pickSoon(segment, row, view, 0, () => { if (row === 'l' || row === 'm') putCorner(row, view, 0); else if (segment) { place(segment, row, [view, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(view, 0); else putSecond(view, 0); });
         return;
       }
       const taken = elsewhere(segment, row);
@@ -2106,7 +2134,7 @@ export function initialiseLowerUnitSwitcher(): void {
       const at = keys.findIndex((key) => key.dataset.view === shownView && pageOf(key) === shownPage);
       const next = keys[at < 0 ? 0 : (at + 1) % keys.length];
       const nextView = next ? next.dataset.view as LowerUnitMode : shownView, nextPage = next ? pageOf(next) : shownPage;
-      if (next) pickSoon(segment, row, nextView, nextPage, () => { if (row === 'l') putTopRight(nextView, nextPage); else if (segment) { place(segment, row, [nextView, nextPage]); leadIf(nextView, nextPage); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nextView, nextPage); else putSecond(nextView, nextPage); });
+      if (next) pickSoon(segment, row, nextView, nextPage, () => { if (row === 'l' || row === 'm') putCorner(row, nextView, nextPage); else if (segment) { place(segment, row, [nextView, nextPage]); leadIf(nextView, nextPage); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nextView, nextPage); else putSecond(nextView, nextPage); });
       const list = group.querySelector('.apk-side-list')!;
       list.innerHTML = '';
       const [litView, litPage] = [nextView, nextPage];
@@ -2127,7 +2155,7 @@ export function initialiseLowerUnitSwitcher(): void {
     sides.push(panel);
     return panel;
   };
-  makeSide('a', 0); makeSide('b', 0); makeSide('l', 0); requestAnimationFrame(fitSideKeys); document.fonts?.ready.then(() => { sideKeysSignature = ''; fitSideKeys(); }).catch(() => {});
+  makeSide('a', 0); makeSide('b', 0); makeSide('l', 0); makeSide('m', 0); requestAnimationFrame(fitSideKeys); document.fonts?.ready.then(() => { sideKeysSignature = ''; fitSideKeys(); }).catch(() => {});
     // the same when the main stylesheet is in (index.html xtmCssSplit): the rows' heights measured before it kept a side
     // menu that runs over from closing its rows until something else changed (XTM#178)
     (window as { xtmCssReady?: Promise<void> }).xtmCssReady?.then(() => { sideKeysSignature = ''; requestAnimationFrame(fitSideKeys); });
@@ -2180,15 +2208,20 @@ export function initialiseLowerUnitSwitcher(): void {
     const one = document.documentElement.classList.contains('xtm-side1');
     if (!stack || !(one || document.documentElement.classList.contains('xtm-quad'))) return null;
     const box = stack.getBoundingClientRect();
-    const racks = one ? { a: stack.querySelector<HTMLElement>(':scope > .side-a'), b: null, l: null }
-      : { a: stack.querySelector<HTMLElement>(':scope > .quad-a'), b: stack.querySelector<HTMLElement>(':scope > .quad-b'), l: stack.querySelector<HTMLElement>(':scope > .quad-l') };
+    const racks = one ? { a: stack.querySelector<HTMLElement>(':scope > .side-a'), b: null, l: null, m: null }
+      : { a: stack.querySelector<HTMLElement>(':scope > .quad-a'), b: stack.querySelector<HTMLElement>(':scope > .quad-b'), l: stack.querySelector<HTMLElement>(':scope > .quad-l'), m: stack.querySelector<HTMLElement>(':scope > .quad-m') };
     // Read every rack's box first, then write the panels: a write between two reads lays out the page again (#40).
     const scrollLeft = stack.scrollLeft, scrollTop = stack.scrollTop;
     const place = sides.filter((panel) => panel.dataset.seg === '0').map((panel) => {
       const rack = racks[panel.dataset.row as Row];
+      // the top left with METERS: the meter panel where it is (the VU meters down to the POD-22), not a bucket of its own
+      if (!rack && !one && panel.dataset.row === 'm' && topLeftRack === 'meterpanel') {
+        const upper = document.querySelector('.meter-stack > #visualizerStage')?.getBoundingClientRect(), lower = document.querySelector('.meter-stack > #pod22Wrap')?.getBoundingClientRect();
+        return { panel, rackBox: upper && lower ? new DOMRect(upper.x, upper.y, upper.width, lower.bottom - upper.y) : null };
+      }
       return { panel, rackBox: rack ? rack.getBoundingClientRect() : null };
     });
-    const now = [stack, racks.a, racks.b, racks.l].filter(Boolean) as Element[];
+    const now = [stack, racks.a, racks.b, racks.l, racks.m].filter(Boolean) as Element[];
     return () => {
       // the layout changed between the read and this write (into APK.audio): the panels are grid cells there
       if (!document.documentElement.classList.contains(one ? 'xtm-side1' : 'xtm-quad')) return;
@@ -2308,6 +2341,7 @@ export function initialiseLowerUnitSwitcher(): void {
           if ((otherSegment !== segment || otherRow !== row) && slotOf(otherSegment, otherRow)[0] === to) setSlot(otherSegment, otherRow, [from as LowerUnitMode, slotOf(segment, row)[1]]);
         }
         if (topRightRack === to && document.documentElement.classList.contains('xtm-quad')) setTopRight(from as LowerUnitMode, slotOf(segment, row)[1]);
+        if (topLeftRack === to && document.documentElement.classList.contains('xtm-quad')) setTopLeft(from as LowerUnitMode, slotOf(segment, row)[1]);
         if (segment === 0 && row === 'a') setMode(to as LowerUnitMode, page);
         else { setSlot(segment, row, [to as LowerUnitMode, page]); setMode(currentMode, currentPage, false); }
         return;
@@ -2482,14 +2516,14 @@ export function initialiseLowerUnitSwitcher(): void {
     }
     // a tab the address named before its key was made: now it is
     let slotMoved = false;
-    for (const slot of ['main', 'a', 'b', 'l'] as const) {
+    for (const slot of ['main', 'a', 'b', 'l', 'm'] as const) {
       const [view, id] = tabPending[slot] ?? [];
       if (view !== mode) continue;
       const tabNumber = tabPage(mode, id!);
       if (tabNumber === null) continue;
       delete tabPending[slot];
       if (slot === 'main') wantPage = tabNumber;
-      else { slotMoved = true; if (slot === 'a') firstPage = tabNumber; else if (slot === 'b') secondPage = tabNumber; else topRightPage = tabNumber; }
+      else { slotMoved = true; if (slot === 'a') firstPage = tabNumber; else if (slot === 'b') secondPage = tabNumber; else if (slot === 'l') topRightPage = tabNumber; else topLeftPage = tabNumber; }
     }
     if (slotMoved && mode !== currentMode) { setMode(currentMode, currentPage, false); if (bar) fitSoon(); return; }
     const page = Math.min(wantPage, pages - 1);
@@ -2527,7 +2561,7 @@ export function initialiseLowerUnitSwitcher(): void {
   } catch {}
   const head = () => location.hash.slice(1).split('/')[0].split('+');
   /** a view's tab in the address (view-3, view-ST2138): its page; a name not laid out yet waits in tabPending */
-  const addressTab = (slot: 'main' | 'a' | 'b' | 'l', part: string): [string, number] => {
+  const addressTab = (slot: 'main' | 'a' | 'b' | 'l' | 'm', part: string): [string, number] => {
     const dash = part.indexOf('-'), view = dash < 0 ? part : part.slice(0, dash), id = dash < 0 ? '' : part.slice(dash + 1);
     const page = tabPage(view, id);
     if (page === null) tabPending[slot] = [view, id]; else delete tabPending[slot];
@@ -2539,12 +2573,13 @@ export function initialiseLowerUnitSwitcher(): void {
     let changed = false;
     for (const pair of head().slice(1)) {
       const [slotName, value = ''] = pair.split('=');
-      if (slotName !== 'a' && slotName !== 'b' && slotName !== 'l') continue;
+      if (slotName !== 'a' && slotName !== 'b' && slotName !== 'l' && slotName !== 'm') continue;
       const [viewName, page] = addressTab(slotName, value), view = viewName as LowerUnitMode;
       if (!MODES.includes(view) || view === 'settings') continue;
       if (slotName === 'a' && (firstRack !== view || firstPage !== page)) { firstRack = view; firstPage = page; changed = true; }
       if (slotName === 'b' && (secondRack !== view || secondPage !== page)) { secondRack = view; secondPage = page; changed = secondFromAddress = true; try { localStorage.setItem(QUAD_SECOND_RACK_KEY, view); } catch {} }
       if (slotName === 'l' && (topRightRack !== view || topRightPage !== page)) { setTopRight(view, page); changed = true; }
+      if (slotName === 'm' && (topLeftRack !== view || topLeftPage !== page)) { setTopLeft(view, page); changed = true; }
     }
     return changed;
   };
