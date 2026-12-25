@@ -131,8 +131,8 @@ To run the last deployed build with no Node.js:
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Do not use `./run.sh` or `server.py` for this. They serve the source folder, and a browser cannot run the TypeScript
-source.
+Or run `./run.sh` (it starts `server.py`): it serves the same `dist/` folder to this computer only, and opens your
+browser.
 
 ## 8. Developer: build the Audio Tap (Linux)
 
@@ -247,13 +247,12 @@ No script was changed. Each line gives a proposed fix.
 | 2 | The installer selects `chrony` by default. `linux/README.md` says that it is off. | Make `chrony` not selected, as SNMP (Simple Network Management Protocol) is. |
 | 3 | A new user must select a package, unpack it and run a script. | Publish `.deb`, `.rpm`, `.pkg` and `.msi` packages, or one `get.sh` that selects, verifies and installs. |
 | 4 | macOS and Windows packages are not signed unless the certificate secrets exist. Their computer audio is not tested. | Add the secrets. Test on real computers. Then remove "preview". |
-| 5 | `./run.sh` and `server.py` in the XTM serve source that a browser cannot run. `README.md` tells users to use them. | Make `server.py` serve `dist/`. Correct the Quick Start. |
-| 6 | `git submodule update` lines in the Tap's `README.md`, `linux/run.sh`, `linux/install.sh` and the Docker guide do not include `MXL-SDK`. A build from a clone without `--recursive` fails. | Add `MXL-SDK` to each line. |
-| 7 | `linux/build-deps.sh` installs only `libudev-dev` and `pkg-config`. The build also needs the other packages in §8. | Add all the packages to `build-deps.sh`. |
-| 8 | The Docker guide says `docker compose up -d` in the root folder. The file is `linux/docker-compose.yml`. | Correct the guide, or put a `compose.yaml` in the root. |
-| 9 | The image with the XTM needs a manual edit of the compose file. | Add a variable for the tag: `image: ...:${WBS_TAG:-latest}`. |
-| 10 | `deploy.py` needs tools from a private repository. A contributor cannot run the module tests. | Publish `qc_links.py` and `screenshot.mjs`, or move them into the XTM. |
-| 11 | `tools/deploy-xtm.sh` has a fixed Node.js path and version. | Read the version from an `.nvmrc` file, or use `node` from `PATH`. |
-| 12 | `deploy.py` finds a missing FTP password only after the build and all checks. | Examine the settings first. Add a `.env.example` file. |
-| 13 | `README.md` says that `deploy.py` uploads only when CI is green. The code only reports CI, unless you give `--remote-ci`. | Correct the README. |
-| 14 | `XTM_REF` changes by hand, so `-site` packages can have an old XTM. | Let the XTM deploy open a pull request that changes `XTM_REF`. |
+| 5 | `git submodule update` lines in the Tap's `README.md`, `linux/run.sh`, `linux/install.sh` and the Docker guide do not include `MXL-SDK`. A build from a clone without `--recursive` fails. | Add `MXL-SDK` to each line. |
+| 6 | `linux/build-deps.sh` installs only `libudev-dev` and `pkg-config`. The build also needs the other packages in §8. | Add all the packages to `build-deps.sh`. |
+| 7 | The Docker guide says `docker compose up -d` in the root folder. The file is `linux/docker-compose.yml`. | Correct the guide, or put a `compose.yaml` in the root. |
+| 8 | The image with the XTM needs a manual edit of the compose file. | Add a variable for the tag: `image: ...:${WBS_TAG:-latest}`. |
+| 9 | `deploy.py` needs tools from a private repository. A contributor cannot run the module tests. | Publish `qc_links.py` and `screenshot.mjs`, or move them into the XTM. |
+| 10 | `tools/deploy-xtm.sh` has a fixed Node.js path and version. | Read the version from an `.nvmrc` file, or use `node` from `PATH`. |
+| 11 | `deploy.py` finds a missing FTP password only after the build and all checks. | Examine the settings first. Add a `.env.example` file. |
+| 12 | `README.md` says that `deploy.py` uploads only when CI is green. The code only reports CI, unless you give `--remote-ci`. | Correct the README. |
+| 13 | `XTM_REF` changes by hand, so `-site` packages can have an old XTM. | Let the XTM deploy open a pull request that changes `XTM_REF`. |

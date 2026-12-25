@@ -167,8 +167,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Then open <http://localhost:8080>.
 
-`run.sh` and `server.py` serve the source folder. A browser cannot run the TypeScript source, so do not use them to
-run the application.
+Or run `./run.sh` (it starts `server.py`): it serves the same `dist/` folder to this computer only, and opens your
+browser.
 
 **Develop** (Node.js 24, and a clone with `--recurse-submodules`):
 
@@ -265,7 +265,7 @@ The tests are in [TEST.md](TEST.md).
 | `Lab-Bench/`, `Performers/`, `Meter-sACN/`, `Norcy-Analyzer/`, `MXL-Video/` | Modules kept in this repository. Some have their own README. |
 | `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-looks.mjs` (each control in the same place in each look), `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
 | `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or bucket (see `.gitmodules`). |
-| `server.py`, `run.sh` | A local server for the source folder (see Quick Start). |
+| `server.py`, `run.sh` | A local server for `dist/`, for this computer only (see Quick Start). |
 | `deploy.py`, `deploy.sh` | Increment the version, build, run the checks and upload. |
 | `dist/` | The build output. |
 
