@@ -23,7 +23,7 @@ const group = (name: string, room: CrewGroup['room'], row: CrewGroup['row'], pos
 /** A spare seat. */
 const SPARE: [string, string] = ['', ''];
 
-export const CREW_GROUPS: CrewGroup[] = [
+const BUILT_IN_GROUPS: CrewGroup[] = [
   group('CONTROL FRONT', 'main', 'front', [['CDIR', 'DIRECTOR'], ['SWIT', 'SWITCHER'], ['CGFX', 'GRAPHICS'], ['SHAD', 'CAMERA SHADING']]),
   group('CONTROL MIDDLE', 'main', 'middle', [['CPRD', 'PRODUCER'], ['MGFX', 'GRAPHICS'], SPARE, SPARE]),
   group('CONTROL BACK', 'main', 'back', [['SPRD', 'PRODUCER'], ['EXEC', 'EXECUTIVE'], ['SDIR', 'DIRECTOR'], SPARE]),
@@ -35,8 +35,78 @@ export const CREW_GROUPS: CrewGroup[] = [
   group('ACQUISITIONS BACK', 'acquisitions', 'back', [['APRD', 'PRODUCER'], ['AENG', 'ENGINEER'], SPARE, SPARE]),
 ];
 
-/** The named positions, in the order of their intercom ports (port 35 and on). */
-export const CREW_PORTS: CrewPosition[] = CREW_GROUPS.flatMap((row) => row.positions.filter((position) => position.title));
+/** Where the edited rows are kept in this browser. */
+const GROUPS_KEY = 'xtm.crew.groups.v1';
+
+/**
+ * The crew rows: as edited in the CREW EDITOR, else the built-in ones. The intercom matrix (COMS.WBSps.ca) has its own
+ * built-in list and does not read the edits.
+ */
+export function crewGroups(): CrewGroup[] {
+  try {
+    const kept = JSON.parse(localStorage.getItem(GROUPS_KEY) ?? 'null');
+    if (Array.isArray(kept)) return kept;
+  } catch { /* unreadable: the built-in rows */ }
+  return structuredClone(BUILT_IN_GROUPS);
+}
+
+/** Says whether the rows differ from the built-in ones. */
+export const crewEdited = (): boolean => JSON.stringify(crewGroups()) !== JSON.stringify(BUILT_IN_GROUPS);
+
+/** Keeps edited rows. */
+function keepGroups(groups: CrewGroup[]): void {
+  try { localStorage.setItem(GROUPS_KEY, JSON.stringify(groups)); } catch { /* a private window */ }
+}
+
+/** Renames a row or moves it to another room. */
+export function setCrewGroup(groupNumber: number, field: 'name' | 'room', value: string): void {
+  const groups = crewGroups(), edited = groups[groupNumber];
+  if (!edited) return;
+  if (field === 'name') edited.name = value.toUpperCase().trim() || edited.name;
+  else edited.room = value as CrewGroup['room'];
+  keepGroups(groups);
+}
+
+/** Writes the mnemonic (four characters, as the intercom's) or the title of one seat. No title: the seat is spare. */
+export function setCrewPosition(groupNumber: number, place: number, field: 'mnemonic' | 'title', value: string): void {
+  const groups = crewGroups(), position = groups[groupNumber]?.positions[place];
+  if (!position) return;
+  position[field] = value.toUpperCase().trim().slice(0, field === 'mnemonic' ? 4 : 24);
+  keepGroups(groups);
+}
+
+/** Swaps a seat with its neighbour in the row: mnemonic, title and tape name move together. */
+export function moveCrewPosition(groupNumber: number, place: number, step: number): void {
+  const groups = crewGroups(), positions = groups[groupNumber]?.positions;
+  const from = positions?.[place], to = positions?.[place + step];
+  if (!from || !to) return;
+  [from.mnemonic, to.mnemonic] = [to.mnemonic, from.mnemonic];
+  [from.title, to.title] = [to.title, from.title];
+  const names = crewNames(), fromName = names[from.seat] ?? '', toName = names[to.seat] ?? '';
+  setCrewName(from.seat, toName);
+  setCrewName(to.seat, fromName);
+  keepGroups(groups);
+}
+
+/** Adds an empty row of four seats at the end. */
+export function addCrewGroup(): void {
+  const groups = crewGroups(), stamp = Date.now().toString(36);
+  groups.push(group(`NEW ROW ${groups.length + 1}`, 'main', 'back', [SPARE, SPARE, SPARE, SPARE]));
+  groups[groups.length - 1]!.positions.forEach((position, place) => { position.seat = `added.${stamp}.${place + 1}`; });
+  keepGroups(groups);
+}
+
+/** Takes a row away, with the names on its tapes. */
+export function removeCrewGroup(groupNumber: number): void {
+  const groups = crewGroups();
+  groups.splice(groupNumber, 1)[0]?.positions.forEach((position) => setCrewName(position.seat, ''));
+  keepGroups(groups);
+}
+
+/** Puts the built-in rows back; the names on the tapes stay. */
+export function resetCrewGroups(): void {
+  try { localStorage.removeItem(GROUPS_KEY); } catch { /* a private window */ }
+}
 
 /** The places that have crew rooms (the productions of the venues' matrix whose names are written in the CREW rack). */
 export const CREW_PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'],
@@ -80,7 +150,7 @@ export const productionNow = (): Production => productionNamed(placeNow()[1]);
  */
 export function crewChoices(): { value: string; label: string; group: string; disabled: boolean; title: string }[] {
   const production = productionNow(), names = crewNames();
-  return CREW_GROUPS.flatMap((row) => row.positions.filter((position) => position.title).map((position) => ({
+  return crewGroups().flatMap((row) => row.positions.filter((position) => position.title).map((position) => ({
     value: `wbs-crew-${production.key}-${position.seat}`, label: `${position.mnemonic} ${names[position.seat] ?? position.title}`,
     group: `${production.name} CREW ${row.name}`, disabled: true, title: `${production.name} · ${row.name} · ${position.title}: a crew position, with no audio flow` })));
 }

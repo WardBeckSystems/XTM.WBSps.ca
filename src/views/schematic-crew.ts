@@ -12,7 +12,7 @@
 
 import { escapeText, cut, svgText, inkLine } from './schematic-ink';
 import type { Drawn } from './schematic-mixer';
-import { CREW_GROUPS, crewNames, productionNow } from '../core/crew';
+import { crewEdited, crewGroups, crewNames, productionNow } from '../core/crew';
 import { placeNow } from '../modules/venue/intercom-show';
 import { buildVenues } from '../../COMS.WBSps.ca/Microcom-Simulator/src/local/demo';
 import { Profile } from '../../COMS.WBSps.ca/Microcom-Simulator/src/local/profile';
@@ -85,7 +85,7 @@ export function crewSheet(): Drawn {
   const width = 770, gap = 30, left = 90, rowHeight = 20, height = 34 + 4 * rowHeight;
   let markup = svgText(left, 74, `CREW AND GROUPS · PRODUCTION ${number + 1} · ${crewProduction}`, 'sc-head');
   let port = CREW_PORT;
-  CREW_GROUPS.forEach((group, groupIndex) => {
+  crewGroups().forEach((group, groupIndex) => {
     const groupLeft = left + (groupIndex % 3) * (width + gap), groupTop = 100 + Math.floor(groupIndex / 3) * (height + gap);
     markup += box(groupLeft, groupTop, width, height, `${crewProduction} · ${group.name}`);
     group.positions.filter((position) => position.title).forEach((position, index) => {
@@ -97,7 +97,7 @@ export function crewSheet(): Drawn {
     });
   });
   return { width: 2560, height: 1400, body: markup, notes: [
-    `ONE CREW FOR EVERY VENUE; THE PRODUCTION IS THE VENUE CHOSEN IN PLACEMENT (${name}). PANEL GROUPS = THE CONTROL ROOM FRONT ROW, PORTS ${FRONT_ROW.map((index) => CREW_PORT + index).join(', ')}.`,
+    `${crewEdited() ? 'ROWS AS EDITED (THE INTERCOM MATRIX KEEPS THE BUILT-IN CREW). ' : ''}ONE CREW FOR EVERY VENUE; THE PRODUCTION IS THE VENUE CHOSEN IN PLACEMENT (${name}). PANEL GROUPS = THE CONTROL ROOM FRONT ROW, PORTS ${FRONT_ROW.map((index) => CREW_PORT + index).join(', ')}.`,
     'NAMES ARE THE TAPES OF INTERCOM → CREW. A CREW POSITION HAS NO AUDIO FLOW YET.',
   ] };
 }
