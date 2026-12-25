@@ -7,7 +7,7 @@
  * - The region is off screen (not display:none: a hidden region is not read), made on the first call.
  * - The same sentence twice is still said: the text is emptied, then written a moment later.
  *
- * Used by: WebRouter (crosspoints, OFF, `Ctrl+Z`), Faders.WBSps.ca (`CH ON`).
+ * Used by: foot-line.ts (crosspoints, OFF, `Ctrl+Z`), Faders.WBSps.ca (`CH ON`).
  */
 
 let region: HTMLElement | null = null;

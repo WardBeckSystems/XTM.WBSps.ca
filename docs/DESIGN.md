@@ -632,6 +632,9 @@ APK.audio keeps its own buckets.
    three changes (`src/app/rewindle.ts`). Each press also says on screen what was set back, or why not, because the
    control can be in a view that does not show. An on-air parameter is named first and needs a second press within
    5 seconds (that press sends ARM; a held key does not count); a script must send ARM itself.
+   The routes of the router have their own steps: the same line names each change and has an UNDO key; the key or
+   Ctrl+Z (while the router or the monitors show) takes back the last 20, one at a time. An output whose source
+   something else changed since is not set back.
 
 ## 6. Performance
 

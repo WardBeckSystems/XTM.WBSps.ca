@@ -19,8 +19,7 @@
  */
 
 import { tapBase } from '../core/tap-base';
-import { announce } from './announce';
-import '../../css/components/rewindle.css';
+import { footLine } from './foot-line';
 
 /** The address of the Tap. */
 const TAP = tapBase();
@@ -28,8 +27,6 @@ const TAP = tapBase();
 const NAME_KEY = 'xtm.rewindle.client';
 /** The time for the second press of an on-air undo, in milliseconds. Why: an old first press must not arm a later one. */
 const CONFIRM_MILLISECONDS = 5000;
-/** The time that a result stays on screen, in milliseconds. */
-const SHOWN_MILLISECONDS = 6000;
 
 /**
  * Gives this window's name: "xtm#" and 4 hexadecimal digits, kept for the life of the window.
@@ -129,30 +126,13 @@ export function changeLine(change: Change, unit = ''): string {
   return `${formatValue(change.old)} → ${formatValue(change.new)}${unit ? ` ${unit}` : ''}  ${time}  ${who}${change.undone ? '  (undone)' : ''}`;
 }
 
-/** The line on screen that says what an undo did (made on the first use). */
-let line: HTMLElement | null = null;
-/** The timer that takes the line away. */
-let lineTimer: ReturnType<typeof setTimeout> | undefined;
-
 /**
  * Shows `text` at the foot of the window and says it to a screen reader. `onAir` gives it the warning colour.
  *
  * Why: the value that an undo sets can be in a view that does not show, so the control alone is no answer.
  */
 function say(text: string, onAir = false): void {
-  if (!line?.isConnected) {
-    line = document.createElement('div');
-    line.className = 'rewindle-line';
-    // announce() says the words: the line is for the eyes only, so that a screen reader says them once.
-    line.setAttribute('aria-hidden', 'true');
-    document.body.append(line);
-  }
-  line.textContent = text;
-  line.classList.toggle('on-air', onAir);
-  line.hidden = false;
-  clearTimeout(lineTimer);
-  lineTimer = setTimeout(() => { if (line) line.hidden = true; }, onAir ? CONFIRM_MILLISECONDS : SHOWN_MILLISECONDS);
-  announce(text);
+  footLine(text, { onAir, milliseconds: onAir ? CONFIRM_MILLISECONDS : undefined });
 }
 
 /**

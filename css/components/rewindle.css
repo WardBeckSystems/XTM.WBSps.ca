@@ -1,5 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* What Control+Z did (src/app/rewindle.ts): a line at the foot of the window, over every view; presses pass through it */
+/* What a change or an undo did (src/app/foot-line.ts): a line at the foot of the window, over every view; presses pass
+   through it, but not through its UNDO key */
 .rewindle-line {
   position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 100000; pointer-events: none;
   box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); padding: 8px 14px; border-radius: 4px;
@@ -7,3 +8,7 @@
 }
 .rewindle-line.on-air { color: #101214; background: #f59e0b; border-color: #101214; }
 .rewindle-line[hidden] { display: none; }
+.rewindle-key {
+  pointer-events: auto; margin-left: 12px; min-width: 64px; min-height: 32px; padding: 4px 12px; cursor: pointer;
+  font: inherit; color: #101214; background: #f4f4f5; border: 2px solid #71717a; border-radius: 4px;
+}
