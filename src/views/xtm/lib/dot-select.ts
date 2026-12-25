@@ -12,7 +12,7 @@
  * Lazy (#81): only the screens on screen are drawn again. A trace showed the old 300 milliseconds poll over every picker of
  * the page (hundreds, almost all in hidden views) at 6-8 milliseconds each time.
  */
-import { setDotName } from './dot-name';
+import { setDotName, type DotColour } from './dot-name';
 import { buildStreamManager, STREAM_MANAGER_MINIMUM } from './stream-manager';
 import { isFlowList } from './flow-list';
 import type { Cascade } from './pool-manager';
@@ -231,6 +231,9 @@ const columnsOf = (select: HTMLSelectElement): number => +(select.dataset.dmCols
 /** Gives how a two-row picker cuts its text: data-dm-split="chars" cuts straight (the M470R's 2 × 4), else at words. */
 const splitOf = (select: HTMLSelectElement): 'words' | 'chars' => (select.dataset.dmSplit === 'chars' ? 'chars' : 'words');
 
+/** The ink of a picker's screen: red, or what its view sets in data-dm-ink (a fader's source turns green while it sounds). */
+const inkOfSelect = (select: HTMLSelectElement): DotColour => (select.dataset.dmInk as DotColour | undefined) ?? 'red';
+
 /** Hides a <select> and puts a red screen after it. Why: each picker in SCOPE becomes a red screen one time. */
 function upgrade(select: HTMLSelectElement): void {
   if (select.dataset.dmUp) return;
@@ -248,7 +251,7 @@ function upgrade(select: HTMLSelectElement): void {
   screen.addEventListener('contextmenu', (domEvent) => { domEvent.preventDefault(); domEvent.stopPropagation(); if (dotMenuOpenFrom(screen)) close(); else open(select, screen); });
   screen.addEventListener('keydown', (domEvent) => { if (domEvent.key === 'Enter' || domEvent.key === ' ' || domEvent.key === 'ArrowDown') go(domEvent); });
   select.after(screen);
-  setDotName(screen, label(select), columnsOf(select), 'red', rowsOf(select), 'left', splitOf(select));
+  setDotName(screen, label(select), columnsOf(select), inkOfSelect(select), rowsOf(select), 'left', splitOf(select));
   unwatch.set(screen, onShown(screen, (on) => showChange(select, on)));
 }
 
@@ -271,7 +274,7 @@ function draw(select: HTMLSelectElement): void {
   if (!screen?.classList.contains('dm-select')) return;
   const text = label(select);
   // setDotName does nothing when the text and the size are the same.
-  setDotName(screen, text, columnsOf(select), 'red', rowsOf(select), 'left', splitOf(select));
+  setDotName(screen, text, columnsOf(select), inkOfSelect(select), rowsOf(select), 'left', splitOf(select));
   screen.classList.toggle('dm-disabled', select.disabled);
   // Write only on a change: compare with the text to write, not with the title of the select.
   const title = `${text} · ${select.title}`;
