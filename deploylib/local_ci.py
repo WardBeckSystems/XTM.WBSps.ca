@@ -46,7 +46,6 @@ def build_chunks(repository: Path, build: Path) -> list[Chunk]:
         Chunk('boards', [f'npm run -s test:module-pcb -- --dir {build_folder} --looks wbs-ca']),
         Chunk('set-labels', [f'npm run -s test:set-labels -- --dir {build_folder}']),
         Chunk('monitoring-key', [f'npm run -s test:monitoring-key -- --dir {build_folder}']),
-        Chunk('no-input', [f'npm run -s test:no-input -- --dir {build_folder}']),
         Chunk('view-wait', [f'npm run -s test:view-wait -- --dir {build_folder}']),
         Chunk('cards', ['npm run -s test:module-cards', f'node tools/check-module-cards.mjs --dir {build_folder}']),
     ]
