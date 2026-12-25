@@ -252,7 +252,6 @@ export function bezelRim(left: number, top: number, centreLeft: number = left + 
   return `
     <!-- Modern Sleek Bezel (Ward-Beck.com / McCurdyRadio.com) -->
     <g class="modern-bezel">
-      <path d="M${left - 4} ${top + METER_HEIGHT - 24} L${left - 4} ${top + METER_HEIGHT - 18} A24 24 0 0 0 ${left + 18} ${top + METER_HEIGHT + 4} L${left + METER_WIDTH - 18} ${top + METER_HEIGHT + 4} A24 24 0 0 0 ${left + METER_WIDTH + 4} ${top + METER_HEIGHT - 18} L${left + METER_WIDTH + 4} ${top + METER_HEIGHT - 24}" stroke="rgba(0,0,0,0.85)" stroke-width="3" fill="none"/>
       <rect x="${left - 2}" y="${top - 2}" width="${METER_WIDTH + 4}" height="${METER_HEIGHT + 4}" rx="29" fill="none" stroke="#14181f" stroke-width="3"/>
       <rect x="${left}" y="${top}" width="${METER_WIDTH}" height="${METER_HEIGHT}" rx="28" fill="none" stroke="#0a0c0f" stroke-width="2.5"/>
     </g>

@@ -1412,3 +1412,6 @@ body.theme-norcy :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before {
    in place of its WBS number. The WBS number stays in the page: holding it and the addresses still work. */
 body.theme-norcy [data-homage] { position: relative; visibility: hidden; }
 body.theme-norcy [data-homage]::after { content: attr(data-homage); visibility: visible; position: absolute; right: 0; top: 0; white-space: nowrap; }
+
+/* the moulded bezel has a window with small corners: the dial keeps its own */
+body.theme-norcy clipPath[id^="xmc"] > rect, body.theme-norcy .xtm-meter-group rect.xt-face, body.theme-norcy .xtm-meter-group rect.xt-glass[rx] { rx: 5px; ry: 5px; }

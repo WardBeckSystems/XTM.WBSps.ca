@@ -743,10 +743,10 @@ function definitions(): Definition[] {
       column(body, 'SACN DMX', (column) => { const box = document.createElement('div'); column.append(box); mountSacnKey(box); return true; });
       return ok;
     } },
-    // M499 FOOTER BUCKETS beside the meters: a wink key a bucket, lit = on the footer; for a member only (the cup filled)
+    // M5218 FOOTER BUCKETS beside the meters: a wink key a bucket, lit = on the footer; for a member only (the cup filled)
     // (user, 2026-12-19: "click wink button m499 to enable buckets and disable them on the footer", "this is then enabled
     // only by filling the cup"; footer-buckets.ts)
-    { no: 'M499', name: 'FOOTER', foot: 'FOOTER BUCKETS', units: 2, find: 'footer buckets show hide enable disable drop-up keys member', page: 'METERS', fill: (body, moduleElement) => {
+    { no: 'M5218', name: 'FOOTER', foot: 'FOOTER BUCKETS', units: 2, find: 'footer buckets show hide enable disable drop-up keys member', page: 'METERS', fill: (body, moduleElement) => {
       moduleElement.classList.add('fb-mod');
       return footerBucketsFace(body);
     } },

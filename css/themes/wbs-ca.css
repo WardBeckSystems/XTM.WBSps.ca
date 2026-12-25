@@ -1323,3 +1323,6 @@ body.theme-wbs-ca {
   --tf-membrane: linear-gradient(170deg, #4a4d50 0%, #34373a 55%, #2a2c2e 100%);
   --tf-dome: linear-gradient(175deg, #f4f2ea 0%, #dcd9cc 50%, #b4b0a0 100%);
 }
+
+/* the moulded bezel has a window with small corners: the dial keeps its own */
+body.theme-wbs-ca clipPath[id^="xmc"] > rect, body.theme-wbs-ca .xtm-meter-group rect.xt-face, body.theme-wbs-ca .xtm-meter-group rect.xt-glass[rx] { rx: 5px; ry: 5px; }

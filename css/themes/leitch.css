@@ -811,10 +811,8 @@ body.theme-leitch.theme-leitch #xtm_master_panel text.wbs-frame-green { fill: va
 /* The dial's corners round as its bezel's (user, 2026-12-21: "corners on the meters on the blue not sitting well
    pointy"): the face, its clip and its glass rim were drawn rx 5 inside the modern bezel's rx 28 (meter-shell.ts,
    chamber.ts), so the square corners stood out past the bezel; on the dark canvas they hid, on the blue they show. */
-body.theme-leitch clipPath[id^="xmc"] > rect, body.theme-leitch .xtm-meter-group rect.xt-face, body.theme-leitch .xtm-meter-group rect.xt-glass[rx] { rx: 28px; ry: 28px; }
 /* and the bezel's dark shadow under the face (its first path, chamber.ts) off: on the blue its ends stood out past the
    bottom corners as two spurs */
-body.theme-leitch .modern-bezel > path:first-child { display: none; }
 
 /* MODE / SOURCE / DOWN / UP (views/xtm/skins/wbs/buttons.ts): one whole key, not a cap over a black lower half, and
    the legends above them in Leitch blue (user, 2026-12-19: "this should be whole with bluer text"). The top rect runs

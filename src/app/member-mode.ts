@@ -1,8 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * MEMBER MODE: the coffee cup was filled (body.xtm-member, src/views/donate-cup.ts). After 10 s with no mouse, touch or
- * key, the footer, its drop-ups and every side bar go (html.xtm-clean, css/components/member-mode.css) and the console
- * takes the whole screen; a click on a blank module or empty space (or Escape) brings them back.
+ * key, the footer, its drop-ups and every side bar slide away (html.xtm-clean, css/components/member-mode.css) from
+ * over the console, which always has the whole screen; a click on a blank module or empty space (or Escape) brings them back. Escape also
+ * clears the screen at once.
  *
  * Why: the user asked for it (user, 2026-12-19: "when the coffee cup is filled, call it member mode", "I would like the
  * footer and all menus to hide after 10 seconds of no mouse activity leaving a clean screen with no footer or side bars
@@ -19,13 +20,14 @@ export function initialiseMemberMode(): void {
   const root = document.documentElement;
   let timer = 0;
   const member = () => document.body.classList.contains('xtm-member');
-  /** The racks fit the screen again: the switcher and the rack scaler listen for resize. */
-  const refit = () => window.dispatchEvent(new Event('resize'));
-  const clean = (on: boolean) => {
-    if (root.classList.contains(CLEAN) === on) return;
-    root.classList.toggle(CLEAN, on);
-    refit();
+  /** The racks fit the whole screen, once, when member mode begins: the switcher and the rack scaler listen for resize. */
+  const refit = () => {
+    const footerHeight = document.querySelector<HTMLElement>('#auxDrawer .drawer-toggle')?.offsetHeight ?? 0;
+    root.style.setProperty('--member-footer-height', `${footerHeight}px`); // the lower side bar ends above it
+    window.dispatchEvent(new Event('resize'));
   };
+  // no refit here: the footer and the side bars lie over the console, so their coming and going moves no rack
+  const clean = (on: boolean) => { root.classList.toggle(CLEAN, on); };
   const wake = () => {
     clearTimeout(timer);
     clean(false);
@@ -41,14 +43,22 @@ export function initialiseMemberMode(): void {
     return !element.closest('.wbs-mod, [data-rack-units], button, a, input, select, textarea, label, canvas, svg, [role], [tabindex], [contenteditable]');
   };
   const stir = (activityEvent: Event) => {
-    if (!root.classList.contains(CLEAN)) { wake(); return; }
+    const escape = activityEvent.type === 'keydown' && (activityEvent as KeyboardEvent).key === 'Escape';
+    if (!root.classList.contains(CLEAN)) {
+      // Escape clears the screen at once, so that the screws under the bars can be reached (user, 2026-12-23: "i want to
+      // be able to hide them with an escape command as well"). In a text box, Escape stays the box's own.
+      const typing = activityEvent.target instanceof Element && !!activityEvent.target.closest('input, textarea, select, [contenteditable]');
+      if (escape && member() && !typing && !(activityEvent as KeyboardEvent).repeat) { clearTimeout(timer); clean(true); }
+      else wake();
+      return;
+    }
     if (activityEvent.type === 'pointerdown' && blank(activityEvent.target)) wake();
-    else if (activityEvent.type === 'keydown' && (activityEvent as KeyboardEvent).key === 'Escape') wake();
+    else if (escape && !(activityEvent as KeyboardEvent).repeat) wake();
   };
   for (const eventName of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const) {
     window.addEventListener(eventName, stir, { passive: true, capture: true });
   }
   // the cup filled (or a console opened as a member): start the watch; not a member any more: never clear
-  window.addEventListener('xtm-member', wake);
+  window.addEventListener('xtm-member', () => { wake(); refit(); });
   wake();
 }

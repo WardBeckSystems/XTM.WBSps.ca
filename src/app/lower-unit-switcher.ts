@@ -593,7 +593,9 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // under control"; it was its own drop-up between NMOS and CONTROL)
   // and REMOTE, the devices found on the network, each as a touch panel built from its tree (user, 2026-12-23: "remote
   // should be inside the control group")
-  ['CONTROL', ['nmosexplorer', 'streamdeck', 'rpc', 'obs', 'scte', 'remote']],
+  // Renamed from CONTROL, the STREAM DECK and REMOTE moved to LOGIC (user, 2026-12-24: "the remote the stream deck the
+  // touch panel designer and midi should all go to the logic section THEN control sholdl be renamed Protocols")
+  ['PROTOCOLS', ['nmosexplorer', 'rpc', 'obs', 'scte']],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
@@ -605,7 +607,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the second row
   ['INTERCOM', ['coms', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
-  ['LOGIC', ['logic', 'touchpanel']],
+  ['LOGIC', ['logic', 'touchpanel', 'remote', 'streamdeck']],
   // the stand-alone mixers (the `AUTOFADER`, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
   // DMF and DISCOVERY, the media-over-IP (Internet Protocol) views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
@@ -656,7 +658,8 @@ const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
   // in the nmos"; their copies in CONTROL, asked for on 2026-12-12, are gone)
   // OSC (Open Sound Control) after MIDI (Musical Instrument Digital Interface) (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
   // MOS (Media Object Server protocol) after OSC (user, 2026-12-20: "i would like to add a full MOS protocol in and out")
-  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC', 'AES70', 'MOS', 'MIDI 2.0']],
+  ['PROTOCOLS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'OSC', 'AES70', 'MOS']],
+  ['LOGIC', ['MIDI', 'MIDI 2.0']],
 ]);
 /**
  * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
@@ -682,7 +685,8 @@ function titleDiscoveryTab(key: HTMLElement, tab: string): void {
 }
 /** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
 function discoveryTabGroup(tab: string): string {
-  if (/^(NMOS|EMBER\+|SNMP|SMPTE ST 2138|MIDI|OSC|AES70|MOS)(\s|$)/.test(tab)) return 'CONTROL';
+  if (/^MIDI(\s|$)/.test(tab)) return 'LOGIC';
+  if (/^(NMOS|EMBER\+|SNMP|SMPTE ST 2138|OSC|AES70|MOS)(\s|$)/.test(tab)) return 'PROTOCOLS';
   return '';
 }
 /** the first group on the footer's second row */
@@ -1127,7 +1131,7 @@ function measureBridge(): void {
 
 /**
  * The meter's MODE key (every face; the vintage face's AC lamp too) steps the racks (user, 2026-12-06: "mode should
- * change the racks"): the next view in the footer's order (GROUPS), round to the first; `dir` -1 the one before.
+ * change the racks"): the first page of the next bucket in the footer's order (GROUPS), round to the first; `direction` -1 the one before.
  */
 let stepRack: (direction: 1 | -1) => void = () => {};
 export const nextRack = (direction: 1 | -1 = 1): void => stepRack(direction);
@@ -1546,7 +1550,9 @@ export function initialiseLowerUnitSwitcher(): void {
     closeKey.addEventListener('click', shut);
     document.addEventListener('keydown', (keyEvent) => {
       if (keyEvent.key !== 'Escape' || currentMode !== 'settings' || keyEvent.defaultPrevented) return;
-      if ((keyEvent.target as HTMLElement).closest?.('input, textarea, select')) return;
+      // only a box that is typed in keeps Escape: a tick box, a slider or a list with focus still closes the settings
+      // (user, 2026-12-24: Escape in the settings closes them)
+      if ((keyEvent.target as HTMLElement).closest?.('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="color"], [type="file"])')) return;
       shut();
     });
   }
@@ -1716,6 +1722,12 @@ export function initialiseLowerUnitSwitcher(): void {
     // right menu should show up", "it should be the same flow as everything else")
     const side1 = !two && !tiny && !small && !allOver && !POPOUT; // the loudness too (user, 2026-12-11: "the loudness needs the side right menu")
     document.documentElement.classList.toggle('xtm-side1', side1);
+    // a bucket already on another rack, picked for the first: the two racks trade places (user, 2026-12-23: "Swap the two
+    // racks"; before, the other rack fell back to the router). APK.audio's two tabs of one view running on stay as they are
+    if (asked && two && !allOver && mode !== 'loudness' && mode !== firstRack) {
+      if (mode === secondRack && !(apk && Math.abs(secondPage - page) === 1)) [secondRack, secondPage] = [firstRack, firstPage];
+      else if (quad && mode === topRightRack) setTopRight(firstRack, firstPage);
+    }
     if ((mode !== 'loudness' || apk) && !allOver) { if (mode !== firstRack) firstBefore = [firstRack, firstPage]; firstRack = mode; firstPage = page; }
     // quadrants: LOUDNESS asked for goes back to the top right; a view on a rack is not shown there as well
     if (quad && mode === 'loudness' && asked) setTopRight('loudness', 0);
@@ -1912,6 +1924,8 @@ export function initialiseLowerUnitSwitcher(): void {
     if (view === 'schematic' && secondRack !== 'schematic') { mountView(view); if (!keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: secondRack })); }
     if (view === 'schematic') keepSheet = false;
     if (view !== secondRack) secondBefore = [secondRack, secondPage];
+    // the first rack's bucket picked for the second: they trade places
+    if (view === firstRack && view !== secondRack) [firstRack, firstPage] = [secondRack, secondPage];
     secondRack = view; secondPage = page;
     if (firstRack === secondRack && firstPage === secondPage) { firstRack = currentMode === view ? 'routing' : firstRack; }
     try { localStorage.setItem(QUAD_SECOND_RACK_KEY, view); } catch {}
@@ -1983,7 +1997,6 @@ export function initialiseLowerUnitSwitcher(): void {
       if (item) {
         panel.querySelectorAll('.apk-side-group.open').forEach((group) => group.classList.remove('open'));
         const view = item.dataset.view as LowerUnitMode, page = +(item.dataset.page || 0);
-        if (elsewhere(segment, row).has(view)) return; // on another rack: that rack's, not this menu's
         // the item lit at once (#75); the panel is painted again after the switch
         item.closest('.apk-side-list')?.querySelectorAll<HTMLElement>('.apk-side-item').forEach((sideItem) => { const on = sideItem === item; sideItem.classList.toggle('on', on); sideItem.querySelector('.footer-view-led')?.classList.toggle('lit-green', on); });
         pickSoon(segment, row, view, page, () => { if (row === 'l') putTopRight(view, page); else if (segment) { place(segment, row, [view, page]); leadIf(view, page); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(view, page); else putSecond(view, page); });
@@ -2005,18 +2018,20 @@ export function initialiseLowerUnitSwitcher(): void {
         return;
       }
       const taken = elsewhere(segment, row);
-      const keys = (menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${group.dataset.group}"] .fv-group-list [data-view]:not([data-left-out])`)) : [])
-        .filter((key) => !taken.has(key.dataset.view as LowerUnitMode));
-      if (!keys.length) return;
+      // the list is the same in every side menu: all of the bucket's pages, one on another rack too (user, 2026-12-23:
+      // "the menues should be the smae eact same"); picked there, the two racks trade places. The push goes round the free ones
+      const listed = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${group.dataset.group}"] .fv-group-list [data-view]:not([data-left-out])`)) : [];
+      if (!listed.length) return;
+      const keys = listed.filter((key) => !taken.has(key.dataset.view as LowerUnitMode));
       const [shownView, shownPage] = slotNow(segment, row);
       const at = keys.findIndex((key) => key.dataset.view === shownView && pageOf(key) === shownPage);
       const next = keys[at < 0 ? 0 : (at + 1) % keys.length];
-      const nextView = next.dataset.view as LowerUnitMode, nextPage = pageOf(next);
-      pickSoon(segment, row, nextView, nextPage, () => { if (row === 'l') putTopRight(nextView, nextPage); else if (segment) { place(segment, row, [nextView, nextPage]); leadIf(nextView, nextPage); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nextView, nextPage); else putSecond(nextView, nextPage); });
+      const nextView = next ? next.dataset.view as LowerUnitMode : shownView, nextPage = next ? pageOf(next) : shownPage;
+      if (next) pickSoon(segment, row, nextView, nextPage, () => { if (row === 'l') putTopRight(nextView, nextPage); else if (segment) { place(segment, row, [nextView, nextPage]); leadIf(nextView, nextPage); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nextView, nextPage); else putSecond(nextView, nextPage); });
       const list = group.querySelector('.apk-side-list')!;
       list.innerHTML = '';
       const [litView, litPage] = [nextView, nextPage];
-      for (const key of keys) {
+      for (const key of listed) {
         const listItem = document.createElement('button');
         listItem.type = 'button';
         listItem.className = 'apk-side-item';
@@ -2541,20 +2556,15 @@ export function initialiseLowerUnitSwitcher(): void {
   });
   (window as any).setLowerUnitMode = (mode: LowerUnitMode) => { if (MODES.includes(mode)) setMode(mode); };
   stepRack = (direction) => {
-    // the placement maps count as one: the one showing, else the one last shown
+    // MODE and the AC lamp jump from bucket to bucket, to the first page of each (user, 2026-12-23: "should jump only
+    // the first page of the groups of buckets"); the placement maps count as one: the one showing, else the one last shown
     const one = PLACE_VIEWS.includes(currentMode) ? currentMode : placeNow();
-    const order = GROUPS.flatMap(([, views]) => views).filter((view) => document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out])`) && (!PLACE_VIEWS.includes(view) || view === one));
-    if (!order.length) return;
-    // every bucket page of a view before the next view (user, 2026-12-18: "pushing the AC light of the mode should not
-    // just go through the topics but the individual sub buckets"); a view not yet built counts its pages when shown
-    const pagesOf = (view: LowerUnitMode) => Math.max(1, +(document.getElementById(STAGES[view]?.ids[0] ?? '')?.dataset.rackPages || 1));
-    const orderIndex = order.indexOf(currentMode);
-    if (orderIndex >= 0) {
-      const next = currentPage + direction;
-      if (next >= 0 && next < pagesOf(currentMode)) { setMode(currentMode, next); return; }
-    }
-    const view = order[orderIndex < 0 ? 0 : (orderIndex + direction + order.length) % order.length]!;
-    setMode(view, direction < 0 ? pagesOf(view) - 1 : 0);
+    const shown = (view: LowerUnitMode) => !!document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out])`) && (!PLACE_VIEWS.includes(view) || view === one);
+    const buckets = GROUPS.map(([, views]) => ({ views, first: views.find(shown) })).filter((bucket) => bucket.first);
+    if (!buckets.length) return;
+    const place = buckets.findIndex((bucket) => bucket.views.includes(currentMode));
+    const next = place < 0 ? 0 : (place + direction + buckets.length) % buckets.length;
+    setMode(buckets[next]!.first!, 0);
   };
   // a view opened in the other rack, beside the one showing `beside` (the FADERS ROUTE rack over or under the faders);
   // false when there are not two racks or `beside` is not in either

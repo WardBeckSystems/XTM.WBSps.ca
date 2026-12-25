@@ -23,12 +23,12 @@ const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wb
  * 3. Put the remaining space (less than one module) into one filler at the end of the row: a plain plate, no screws.
  * 4. Fill the rows of a tab under its last piece with whole rows of blanks, each with its filler.
  *
- * The blanks go after the modules (left anchor). A rack with data-rack-align="east" (Monitoring) has them before.
- * A rack with data-rack-align="centre" (the TIMER) has half on each side, with a filler at each end.
+ * The blanks always go after the modules: every bucket starts at the left (user, 2026-12-23: "all the buckets should
+ * never cecentered ... buckets are alwast left justified"). A stage's data-rack-align moves nothing.
  * `cap` is the number of modules across; `rowsOf` gives the rows of each bay.
  */
-export function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[], align = ''): void {
-  blanksAll([{ bays, pieces, cap, rowsOf, align }]);
+export function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[]): void {
+  blanksAll([{ bays, pieces, cap, rowsOf }]);
 }
 
 /** The blanks of one stage: the arguments of blanks(). */
@@ -102,15 +102,13 @@ export function blanksAll(jobs: BlankJob[]): void {
   // 3. Writes: the blanks.
   sized.forEach((size, stageIndex) => {
     if (!size || !size.blankWidth) return;
-    const { blankWidth, blankHeight, plans } = size, align = jobs[stageIndex].align ?? '', east = align === 'east';
+    const { blankWidth, blankHeight, plans } = size;
     for (const { bay, rows, bayWidth, rowEnds } of plans) {
       if (!bayWidth || rowEnds.length > rows || rowEnds.some((rowEnd) => rowEnd.usedWidth > bayWidth + 1)) continue; // Too wide: the bay scrolls and gets no blanks.
       const fit = (used: number) => Math.max(0, Math.floor((bayWidth - used) / blankWidth + 0.001));
       rowEnds.forEach((rowEnd, rowIndex) => {
         const count = fit(rowEnd.usedWidth);
         if (rowEnd.next) { rowEnd.next.parentElement?.insertBefore(make(count, 'b'), rowEnd.next); return; } // A row that breaks early.
-        if (east && rows === 1) { bay.prepend(make(count, 'l')); return; }
-        if (align === 'centre' && rows === 1) { const half = Math.floor(count / 2); bay.prepend(make(half, 'l')); bay.append(make(half, 'r')); return; }
         bay.append(make(count, 'r'));
         // Whole rows of blanks under the last piece, each with its filler.
         for (let moreRow = rowIndex + 1; moreRow < rows; moreRow++) bay.append(make(fit(0), 'r'));

@@ -154,3 +154,27 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg .ir-vu-needle :is(polygon, l
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg .ir-vu-needle polygon.ir-vu-glass { display: none !important; }
 /* LOSS OF SIGNAL on the black scope: the dark alarm red of the cream plate cannot be read on it (#155) */
 body.theme-wireframe:not(#wf):not(#wf) .meter-unit.dbfs-unit { --dbfs-warn: #ff5a4a !important; }
+/* the L and R under the VU meters of the loudness module are white (user, 2026-12-23: "the L and R need to be larger and white") */
+body.theme-wireframe:not(#wf):not(#wf) #dbfsStage .dbfs-vu-mod .ir-vu::after { color: #fff !important; opacity: 1 !important; }
+/* the circle that only takes the pointer round the MONITOR and HP knobs is not drawn (user, 2026-12-23: "in the mon and hp there is a circle all around that is not needed") */
+body.theme-wireframe:not(#wf):not(#wf) svg .xtm-monitor-knob circle.mk-hit.mk-hit { fill: transparent !important; stroke: none !important; }
+/* a Dymo tape draws each letter itself, over its typed letter: the typed one stays clear, or it shows as a shadow (user, 2026-12-23: "the tap shadow is weird") */
+body.theme-wireframe:not(#wf):not(#wf) .mtape .mtape-ch.mtape-dy:is([data-tape-style="mydo"] *):not([data-tape-style="mydo"] [data-tape-style]:not([data-tape-style="mydo"]) *) { color: transparent !important; text-shadow: none !important; }
+/* the arrow of the big knob's pointer is solid white (user, 2026-12-23: "solid pointer in wireframe") */
+body.theme-wireframe:not(#wf):not(#wf) svg #wbs_vintage_knob_pointer polygon { fill: #fff !important; }
+/* the lit phase lamp is filled white, or none can be told from the others (user, 2026-12-23: "dont see phse in wire and blue print") */
+body.theme-wireframe:not(#wf):not(#wf) svg circle[id^="xphase_led_"][data-lit] { fill: #fff !important; }
+/* the screw at the foot of a module is drawn as a circle, as the one at its top (user, 2026-12-23: "no bottom scews") */
+@media not all and (pointer: coarse) and (max-height: 500px) {
+  body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E") !important; background-position: center bottom 6px !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; }
+}
+
+/* the silkscreen lines of a module face (the elbows from knob to knob) are drawn as backgrounds: keep them */
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .ir-wire.ir-wire { background-color: #fff !important; }
+
+/* no metal round the meters and the POD-22: not the chassis, not the bezels, not the face windows, not the frame lines of
+   the two units (user, 2026-12-24: "in wirefgrame the metal around the meters and the pod 22 shoul dbe gone") */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(#wbs-ca-broadcast-chassis, .vintage-bezel-3d, .modern-bezel) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg rect.xt-face { stroke: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(#visualizerStage, #pod22Wrap, #pod22Stage) { outline: none !important; border-color: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) #pod22Stage svg rect.p22-bg { stroke: transparent !important; }

@@ -8,7 +8,7 @@
  * answers `modules: null`, and nothing here runs.
  *
  * A hidden key carries `data-left-out`; the switcher's own walks over the keys pass those over, and its racks show
- * no such view (lower-unit-switcher.ts). `tab:NAME` is a tab of the DISCOVERY bay that has its key in CONTROL.
+ * no such view (lower-unit-switcher.ts). `tab:NAME` is a tab of the DISCOVERY bay that has its key in PROTOCOLS or LOGIC.
  *
  * Used by: core/tap-version.ts (each read of /api/version).
  */
@@ -25,7 +25,7 @@ let watcher: MutationObserver | null = null;
 function leftOut(key: HTMLElement): boolean {
   const view = key.dataset.view;
   const tab = key.dataset.nmos ?? (view === 'discovery' && key.dataset.page !== undefined
-    && key.closest<HTMLElement>('[data-group]')?.dataset.group === 'CONTROL'
+    && key.closest<HTMLElement>('[data-group]')?.dataset.group?.match(/^(PROTOCOLS|LOGIC)$/)
     ? key.querySelector('.footer-view-name, span:last-child')?.textContent ?? '' : undefined);
   if (tab !== undefined) return [...hidden].some((entry) => entry.startsWith('tab:') && tab.startsWith(entry.slice(4)));
   return !!view && hidden.has(view);

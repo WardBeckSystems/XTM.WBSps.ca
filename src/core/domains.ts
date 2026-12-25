@@ -53,7 +53,8 @@ const PART: Record<Petal, string> = {
 
 /** Gives the SVG of domain `name`'s shape (as shape.rs Domain::svg), or '' for a name that is no domain. */
 export function domainSvg(name: string): string {
-  const shape = DOMAIN_SHAPES[name.toUpperCase()];
+  // The PROTOCOLS bucket keeps the shape of the CONTROL domain: the Tap's SDP (Session Description Protocol) names it so.
+  const shape = DOMAIN_SHAPES[name.toUpperCase() === 'PROTOCOLS' ? 'CONTROL' : name.toUpperCase()];
   if (!shape) return '';
   const [petalCount, petal, colour] = shape;
   const parts = Array.from({ length: petalCount }, (_, petalIndex) => `<g transform="rotate(${(360 * petalIndex / petalCount).toFixed(1)})">${PART[petal]}</g>`).join('');

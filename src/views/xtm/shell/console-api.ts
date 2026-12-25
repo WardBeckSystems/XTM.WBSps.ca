@@ -63,7 +63,7 @@ export function consoleApi(element: Element): ApiTarget | null {
   if (knob) return step(1, 'SENSITIVITY', '; drag or scroll to turn, Ctrl-click: 0 dB');
   if (buttonName === 'UP') return step(1, '▲ UP', '; held: repeats');
   if (buttonName === 'DOWN') return step(-1, '▼ DOWN', '; held: repeats');
-  if (buttonName === 'MODE' || buttonName === 'RACKS') return local(buttonName === 'MODE' ? 'MODE' : 'AC', 'the next bucket', 'every bucket of each footer view in order, round to the first', 'steps the buckets below the meters');
+  if (buttonName === 'MODE' || buttonName === 'RACKS') return local(buttonName === 'MODE' ? 'MODE' : 'AC', 'the next bucket', 'the first page of each footer bucket in order, round to the first', 'steps the buckets below the meters');
   if (buttonName === 'SOURCE') {
     const input = on ? model.getSelectedInput() : 0;
     return local('SOURCE', input ? `INPUT ${input}` : 'none', 'INPUT 1 → 2 → 3 → 4, the empty ones skipped', 'steps the INPUT keys (the router\'s MTR 1-4)');

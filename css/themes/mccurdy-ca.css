@@ -908,3 +908,6 @@ body.theme-mccurdy-dark {
   --tf-dome: linear-gradient(175deg, #f6efdf 0%, #e3d8bf 50%, #bfb193 100%);
   --tf-dome-ink: #1e3a5f;
 }
+
+/* the moulded bezel has a window with small corners: the dial keeps its own */
+body.theme-mccurdy-dark clipPath[id^="xmc"] > rect, body.theme-mccurdy-dark .xtm-meter-group rect.xt-face, body.theme-mccurdy-dark .xtm-meter-group rect.xt-glass[rx] { rx: 5px; ry: 5px; }
