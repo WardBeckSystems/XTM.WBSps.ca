@@ -10,6 +10,8 @@
  *   allow the header, and its CORS (Cross-Origin Resource Sharing) check would refuse every POST.
  * - Control+Z undoes this window's last change. Control+Shift+Z (or Control+Y) takes the last undo back. A text field keeps
  *   its own undo.
+ * - Each press says on screen what was undone, or why not (XTM issue 322): the change can be in a view that does not
+ *   show. A value that can take signal off air is named first, and a second press sets it back.
  * - recentOf(path) gives the last changes of one parameter for the API (Application Programming Interface) card (params-api-card.ts). No new page and no
  *   second readout (less is more): the control itself shows the value that comes back.
  *
@@ -17,11 +19,17 @@
  */
 
 import { tapBase } from '../core/tap-base';
+import { announce } from './announce';
+import '../../css/components/rewindle.css';
 
 /** The address of the Tap. */
 const TAP = tapBase();
 /** The sessionStorage key of this window's name. Why: a reload keeps the name, a new window gets its own. */
 const NAME_KEY = 'xtm.rewindle.client';
+/** The time for the second press of an on-air undo, in milliseconds. Why: an old first press must not arm a later one. */
+const CONFIRM_MILLISECONDS = 5000;
+/** The time that a result stays on screen, in milliseconds. */
+const SHOWN_MILLISECONDS = 6000;
 
 /**
  * Gives this window's name: "xtm#" and 4 hexadecimal digits, kept for the life of the window.
@@ -105,30 +113,103 @@ export function recentOf(path: string): Change[] {
   return change?.list ?? [];
 }
 
+/** Gives a value in the words of the console: ON, OFF, "—" for no value. */
+function formatValue(value: unknown): string {
+  return value === null || value === undefined ? '—' : typeof value === 'boolean' ? (value ? 'ON' : 'OFF') : typeof value === 'object' ? '{…}' : String(value);
+}
+
 /**
  * Gives one line for a change: "-12 → -6 decibels  14:02:11  xtm#3f2c" (an undo: "UNDO …").
  *
  * Why: the API card lists the last changes in the words of the console.
  */
 export function changeLine(change: Change, unit = ''): string {
-  const formatValue = (value: unknown) => (value === null || value === undefined ? '—' : typeof value === 'boolean' ? (value ? 'ON' : 'OFF') : typeof value === 'object' ? '{…}' : String(value));
   const time = new Date(change.at).toTimeString().slice(0, 8);
   const who = change.who === 'undo' ? `UNDO by ${change.by ?? '?'}` : change.who;
   return `${formatValue(change.old)} → ${formatValue(change.new)}${unit ? ` ${unit}` : ''}  ${time}  ${who}${change.undone ? '  (undone)' : ''}`;
 }
 
+/** The line on screen that says what an undo did (made on the first use). */
+let line: HTMLElement | null = null;
+/** The timer that takes the line away. */
+let lineTimer: ReturnType<typeof setTimeout> | undefined;
+
 /**
- * Sends POST /api/params/undo: the last change of this window ({n: 1}), or the last undo back ({redo: true}).
+ * Shows `text` at the foot of the window and says it to a screen reader. `onAir` gives it the warning colour.
  *
- * The keys send ARM: the operator's own key press is the arm, as when she moves the control (an on-air fader too).
+ * Why: the value that an undo sets can be in a view that does not show, so the control alone is no answer.
+ */
+function say(text: string, onAir = false): void {
+  if (!line?.isConnected) {
+    line = document.createElement('div');
+    line.className = 'rewindle-line';
+    // announce() says the words: the line is for the eyes only, so that a screen reader says them once.
+    line.setAttribute('aria-hidden', 'true');
+    document.body.append(line);
+  }
+  line.textContent = text;
+  line.classList.toggle('on-air', onAir);
+  line.hidden = false;
+  clearTimeout(lineTimer);
+  lineTimer = setTimeout(() => { if (line) line.hidden = true; }, onAir ? CONFIRM_MILLISECONDS : SHOWN_MILLISECONDS);
+  announce(text);
+}
+
+/**
+ * Picks the change that the key means, as the Tap does: the newest one, not undone, that this window made (redo: that
+ * this window undid). `changes` is oldest first.
  *
- * Why: Control+Z and Control+Shift+Z. A refusal (the value changed again, an on-air parameter) goes to the console: the
- * control did not move, and that is the answer on the face.
+ * Why: the page must name the change before the Tap sets it back, and then send its rev.
+ */
+function pickChange(changes: Change[], redo: boolean): Change | undefined {
+  const name = clientName();
+  return [...changes].reverse().find((change) => !change.undone && (redo ? change.who === 'undo' && change.by === name : change.who === name && change.undoes === undefined));
+}
+
+/** Gives "FADERS 3 · LEVEL: -6 → -12": what the press sets back (from the value now to the value before). */
+function whatChanges(change: Change): string {
+  // A statebase value can be a whole object: then its name alone says more than "{…} → {…}".
+  if (typeof change.old === 'object' && typeof change.new === 'object') return change.label;
+  return `${change.label}: ${formatValue(change.new)} → ${formatValue(change.old)}`;
+}
+
+/** The on-air change that was named and waits for the second press. */
+let waiting: { rev: number; redo: boolean; until: number } | null = null;
+/** True while a press is answered. Why: a second press counts only after the first one was named on screen. */
+let busy = false;
+
+/**
+ * Undoes (redo: takes back the undo of) this window's last change with POST /api/params/undo, and says the result.
+ *
+ * The first press sends no ARM. The Tap then refuses a value that can take signal off air; the line names it, and a second
+ * press within 5 seconds for the same change sends ARM.
+ *
+ * Why: Control+Z and Control+Shift+Z. A change in a view that does not show must not move an on-air value unseen.
  */
 async function undoLast(redo: boolean): Promise<void> {
-  const response = await fetch(`${TAP}/api/params/undo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(redo ? { redo: true } : { n: 1 }), arm: true }) });
-  if (!response.ok) console.info(`[rewindle] ${redo ? 'redo' : 'undo'}: ${(await response.json().catch(() => ({})))?.error ?? response.status}`);
-  recent.clear();
+  const word = redo ? 'REDO' : 'UNDO';
+  const confirmed = waiting && waiting.redo === redo && Date.now() <= waiting.until ? waiting.rev : null;
+  waiting = null;
+  try {
+    const history = await fetch(`${TAP}/api/params/history`, { cache: 'no-store' });
+    if (!history.ok) { say(`NOT ${word}NE: the Tap did not give its change log (${history.status})`); return; }
+    const change = pickChange(((await history.json()) as { changes: Change[] }).changes, redo);
+    if (!change) { say(`NOTHING TO ${word}: the Tap keeps no such change of this window (5 minutes at most)`); return; }
+    const arm = confirmed === change.rev;
+    const response = await fetch(`${TAP}/api/params/undo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(arm ? { rev: change.rev, arm: true } : { rev: change.rev }) });
+    recent.clear();
+    if (response.ok) { say(`${word}NE · ${whatChanges(change)}`); return; }
+    const reason = String((await response.json().catch(() => ({})))?.error ?? response.status);
+    // The Tap asks for ARM only for an on-air value (and only after its other checks passed).
+    if (!arm && reason.includes('"arm": true')) {
+      waiting = { rev: change.rev, redo, until: Date.now() + CONFIRM_MILLISECONDS };
+      say(`ON AIR · ${whatChanges(change)} · press Control+${redo ? 'Shift+Z' : 'Z'} again to ${word.toLowerCase()}`, true);
+      return;
+    }
+    say(`NOT ${word}NE · ${change.label}: ${reason}`);
+  } catch {
+    say(`NOT ${word}NE: the Tap does not answer`);
+  }
 }
 
 /** Tells if the key goes to a text field (it keeps its own undo). Why: Control+Z in a name field undoes the typing. */
@@ -149,7 +230,10 @@ function wireKeys(): void {
     const keyName = keyboardEvent.key.toLowerCase();
     if (keyName !== 'z' && keyName !== 'y') return;
     keyboardEvent.preventDefault();
-    void undoLast(keyName === 'y' || keyboardEvent.shiftKey);
+    // A held key repeats: it must not count as the second press of an on-air undo.
+    if (keyboardEvent.repeat || busy) return;
+    busy = true;
+    void undoLast(keyName === 'y' || keyboardEvent.shiftKey).finally(() => { busy = false; });
   });
 }
 

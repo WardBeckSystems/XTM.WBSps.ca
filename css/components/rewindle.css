@@ -1,0 +1,9 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* What Control+Z did (src/app/rewindle.ts): a line at the foot of the window, over every view; presses pass through it */
+.rewindle-line {
+  position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 100000; pointer-events: none;
+  box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); padding: 8px 14px; border-radius: 4px;
+  text-align: center; font: 800 0.85rem ui-monospace, monospace; color: #f4f4f5; background: #101214; border: 2px solid #71717a;
+}
+.rewindle-line.on-air { color: #101214; background: #f59e0b; border-color: #101214; }
+.rewindle-line[hidden] { display: none; }
