@@ -552,8 +552,8 @@ const bankPage = (view: LowerUnitMode, bank: number): number => {
 };
 /** Views whose two tabs pair with each other in APK's two racks, the first up top, the second below (user, 2026-12-06:
  *  "bottom button in APK mode loads sprockets up top and `MAG` writer below") */
-// the ROUTER's part 1 over its part 2 (user, 2026-12-06: "a part 1 and part 2", "top and bottom")
-const SELF_PAIR: readonly LowerUnitMode[] = ['sprockets', 'routing'];
+// (the ROUTER's two parts no longer pair: user, 2026-12-25: "router 2 should be its own bucket")
+const SELF_PAIR: readonly LowerUnitMode[] = ['sprockets'];
 const transmitterSource = (page: number): LowerUnitMode | null =>
   TRANSMITTER_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
@@ -1864,7 +1864,7 @@ export function initialiseLowerUnitSwitcher(): void {
     // one view on both racks: two tabs of it running on, the stage over both racks (user, 2026-12-06: SPROCKETS and `MAG`
     // WRITER "both load when dropped up"); any other pairing of a view with itself gives the bottom another view
     if (apk && firstRack === secondRack && secondPage === firstPage - 1) [firstPage, secondPage] = [secondPage, firstPage];
-    const spanned = apk && !allOver && firstRack === secondRack && secondPage === firstPage + 1;
+    const spanned = apk && !allOver && firstRack === secondRack && firstRack !== 'routing' && secondPage === firstPage + 1;
     if (firstRack === secondRack && !spanned) { secondRack = firstRack === 'routing' ? 'monitoring' : 'routing'; secondPage = 0; }
     if (leftOut(firstRack)) { firstRack = carried(firstRack, secondRack); firstPage = 0; }
     if (leftOut(secondRack)) { secondRack = carried(secondRack, firstRack); secondPage = 0; }
