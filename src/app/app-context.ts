@@ -14,7 +14,7 @@ import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
 import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
 import type { DataStreamView } from '../views/data-stream-view';
 import type { WebRouter } from '../../WebRouter/src';
-import { configManager } from '../config/config-manager';
+import { configurationManager } from '../config/config-manager';
 
 /** The type of the XTM (Ward-Beck XTM console) model. Why: the feature files type their `model` argument without the import of the instance. */
 export type AppModel = typeof xtmModel;
@@ -42,5 +42,5 @@ export interface AppContext {
  * Why: the configuration manager needs the scope view. A page without the scope view has nothing to save.
  */
 export function saveApplicationConfiguration(context: AppContext, model: AppModel = context.model): void {
-  if (context.dbfsView) configManager.saveConfig(model, context.audio, context.podView, context.dbfsView);
+  if (context.dbfsView) configurationManager.saveConfiguration(model, context.audio, context.podView, context.dbfsView);
 }

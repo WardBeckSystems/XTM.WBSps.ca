@@ -90,7 +90,7 @@ export function crewSheet(): Drawn {
     markup += box(groupLeft, groupTop, width, height, `${crewProduction} · ${group.name}`);
     group.positions.filter((position) => position.title).forEach((position, index) => {
       const textTop = groupTop + 42 + index * rowHeight;
-      markup += svgText(groupLeft + 8, textTop, `PORT ${port}`, 'sc-tiny sc-mono') + svgText(groupLeft + 90, textTop, position.mnemonic, 'sc-tiny sc-bold')
+      markup += svgText(groupLeft + 8, textTop, `PORT ${port}`, 'sc-tiny sc-mono') + svgText(groupLeft + 90, textTop, escapeText(position.mnemonic), 'sc-tiny sc-bold')
         + svgText(groupLeft + 170, textTop, escapeText(position.title), 'sc-tiny') + svgText(groupLeft + 380, textTop, escapeText(names[position.seat] ?? '—'), 'sc-tiny sc-bold')
         + svgText(groupLeft + width - 8, textTop, FRONT_ROW.includes(port - CREW_PORT) ? 'ON EVERY PANEL' : '', 'sc-tiny', 'end');
       port++;

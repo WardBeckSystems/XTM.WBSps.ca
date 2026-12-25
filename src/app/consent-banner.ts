@@ -12,7 +12,7 @@
  * Why it is a separate file: the consent is one job, and src/app.ts starts it. Used by: src/app.ts.
  */
 
-import { configManager } from '../config/config-manager';
+import { configurationManager } from '../config/config-manager';
 import { type AppContext, saveApplicationConfiguration } from './app-context';
 import { keepAboveFooter } from './banner-place';
 
@@ -31,10 +31,10 @@ let appContext: AppContext | null = null;
 /** The listeners of a change of the consent (the key under the cup shows or hides its line). */
 const consentListeners = new Set<() => void>();
 /** True while nobody chose: the key under the cup offers ALLOW MEMORY. */
-export const memoryUnasked = (): boolean => configManager.getConsent() === 'prompt';
+export const memoryUnasked = (): boolean => configurationManager.getConsent() === 'prompt';
 /** Allows the memory and saves the settings now. Why: the line in the card under the cup. */
 export function allowMemory(): void {
-  configManager.setConsent('allowed');
+  configurationManager.setConsent('allowed');
   if (appContext) saveApplicationConfiguration(appContext);
   consentListeners.forEach((listener) => listener());
 }
@@ -62,7 +62,7 @@ export function initialiseConsentBanner(context: AppContext): void {
   if (consentBanner) keepAboveFooter(consentBanner);
 
   function updateConsentUi() {
-    const state = configManager.getConsent();
+    const state = configurationManager.getConsent();
     if (consentStatusText) {
       if (state === 'allowed') {
         consentStatusText.textContent = 'ALLOWED (Persistent Memory)';
@@ -81,7 +81,7 @@ export function initialiseConsentBanner(context: AppContext): void {
 
   if (consentAllowButton) {
     consentAllowButton.addEventListener('click', () => {
-      configManager.setConsent('allowed');
+      configurationManager.setConsent('allowed');
       updateConsentUi();
       saveApplicationConfiguration(context);
     });
@@ -89,14 +89,14 @@ export function initialiseConsentBanner(context: AppContext): void {
 
   if (consentSessionButton) {
     consentSessionButton.addEventListener('click', () => {
-      configManager.setConsent('session_only');
+      configurationManager.setConsent('session_only');
       updateConsentUi();
     });
   }
 
   if (resetConsentButton) {
     resetConsentButton.addEventListener('click', () => {
-      configManager.resetConsent();
+      configurationManager.resetConsent();
       updateConsentUi();
     });
   }

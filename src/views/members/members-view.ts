@@ -21,7 +21,7 @@ import './members.css';
 import { viewGroups } from '../../app/lower-unit-switcher';
 import { dotName } from '../xtm/lib/dot-name';
 import { openDotKeyboard } from '../xtm/lib/dot-keyboard';
-import { consoleName, listConsoles, openConsole, saveConsole, NAME_MAX, type ConsoleRow } from '../../config/consoles';
+import { consoleName, listConsoles, openConsole, saveConsole, NAME_MAXIMUM, type ConsoleRow } from '../../config/consoles';
 import { isMember } from '../donate-cup';
 import { openMemberBuild } from './member-build';
 import { consoleLink, consoleSlug, publishedConsoleName } from './console-page';
@@ -128,7 +128,7 @@ const BUILD_EVENT = 'xtm-members-build';
 export async function addToConsole(model: string, say: (text: string) => void): Promise<void> {
   const name = consoleName();
   if (!name) {
-    openDotKeyboard({ title: 'ENTER CONSOLE NAME', value: '', max: NAME_MAX, done: (typed) => { if (typed.trim()) { try { localStorage.setItem('xtm.console.name', typed.trim()); } catch { /* none */ } void addToConsole(model, say); } } });
+    openDotKeyboard({ title: 'ENTER CONSOLE NAME', value: '', max: NAME_MAXIMUM, done: (typed) => { if (typed.trim()) { try { localStorage.setItem('xtm.console.name', typed.trim()); } catch { /* none */ } void addToConsole(model, say); } } });
     return;
   }
   let cards = new Map<string, Card>();
@@ -506,7 +506,7 @@ export class MembersView {
   }
 
   private nameIt(): void {
-    openDotKeyboard({ title: 'CONSOLE NAME', value: consoleName(), max: NAME_MAX, words: this.saved.map((saved) => saved.name), done: (typed) => { if (typed.trim()) void this.save(typed.trim()); } });
+    openDotKeyboard({ title: 'CONSOLE NAME', value: consoleName(), max: NAME_MAXIMUM, words: this.saved.map((saved) => saved.name), done: (typed) => { if (typed.trim()) void this.save(typed.trim()); } });
   }
 
   private async save(name: string): Promise<void> {

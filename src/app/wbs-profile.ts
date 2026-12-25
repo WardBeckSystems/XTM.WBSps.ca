@@ -6,7 +6,7 @@
  * (src/config/config-manager.ts) does the work. Used by: src/app.ts.
  */
 
-import { configManager } from '../config/config-manager';
+import { configurationManager } from '../config/config-manager';
 import { type AppContext, saveApplicationConfiguration } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
@@ -15,7 +15,7 @@ import type { AudioSync } from './audio-sync';
 export function restoreSavedConfiguration(context: AppContext): void {
   const { model, audio, podView, dbfsView } = context;
   if (dbfsView) {
-    configManager.loadSavedConfig(model, audio, podView, dbfsView);
+    configurationManager.loadSavedConfiguration(model, audio, podView, dbfsView);
   }
 }
 
@@ -32,7 +32,7 @@ export function initialiseWbsProfileFiles(context: AppContext, sync: AudioSync):
   const exportWbsButton = document.getElementById('btnExportWbs');
   if (exportWbsButton && dbfsView) {
     exportWbsButton.addEventListener('click', async () => {
-      await configManager.downloadWbsFile(model, audio, podView, dbfsView);
+      await configurationManager.downloadWbsFile(model, audio, podView, dbfsView);
       model.flash('SAVED.WBS', 1400);
     });
   }
@@ -50,11 +50,11 @@ export function initialiseWbsProfileFiles(context: AppContext, sync: AudioSync):
       if (!file) return;
       try {
         const text = await file.text();
-        const configuration = await configManager.parseWbs(text);
-        configManager.applyConfig(configuration, model, audio, podView, dbfsView);
+        const configuration = await configurationManager.parseWbs(text);
+        configurationManager.applyConfiguration(configuration, model, audio, podView, dbfsView);
         await sync.syncAudioWithHardwareMode(model);
         // Apply the whole console: racks, routes, selectors, tape … Then load the page again when the TAP is up again.
-        const { error, reload } = await configManager.applyWhole(configuration);
+        const { error, reload } = await configurationManager.applyWhole(configuration);
         if (error) alert('.WBS import: ' + error);
         if (reload) setTimeout(() => location.reload(), configuration.tap ? 4000 : 300);
       } catch (failure: any) {

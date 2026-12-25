@@ -114,7 +114,7 @@ export class ConfigurationManager {
     dbfsView: DbfsView,
     customFilename?: string
   ): Promise<void> {
-    this.saveConfig(model, audio, podView, dbfsView);
+    this.saveConfiguration(model, audio, podView, dbfsView);
     const configuration = this.buildConfiguration(model, audio, podView, dbfsView);
     configuration.tap = await tapSettings();
     configuration.browser = browserSettings(configuration.tap);
@@ -130,8 +130,10 @@ export class ConfigurationManager {
   public async applyWhole(configuration: WbsConsoleConfiguration): Promise<{ error: string; reload: boolean }> {
     // The TAP first: the page drops its copy of a TAP-owned key only when the TAP took the file.
     const error = configuration.tap ? await restoreTap(configuration.tap) : '';
-    const restoredCount = restoreBrowser(configuration.browser, (key, value) => this.storageSet(key, value), error ? null : configuration.tap, (key) => this.storageRemove(key));
-    return { error, reload: restoredCount > 0 || !!configuration.tap };
+    const refused: string[] = [];
+    const restoredCount = restoreBrowser(configuration.browser, (key, value) => this.storageSet(key, value), error ? null : configuration.tap, (key) => this.storageRemove(key), (key) => this.storageGet(key), refused);
+    const held = refused.length ? `not restored, they hold HTML markup: ${refused.join(', ')}` : '';
+    return { error: [error, held].filter(Boolean).join('; '), reload: restoredCount > 0 || !!configuration.tap };
   }
 
   /** Reads .WBS text (JSON, or older YAML) into a profile. Throws when the text is not a profile. Why: the import starts from it. */
@@ -144,7 +146,7 @@ export class ConfigurationManager {
    *
    * Why: the import and the restore at start use it. The VFD message tells the user that the profile loaded.
    */
-  public applyConfig(
+  public applyConfiguration(
     configuration: WbsConsoleConfiguration,
     model: XtmModel,
     audio: XtmAudioEngine,
@@ -167,7 +169,7 @@ export class ConfigurationManager {
     dbfsView.graphDirty = true;
 
     // Save the profile in the store that the consent allows.
-    this.saveConfig(model, audio, podView, dbfsView);
+    this.saveConfiguration(model, audio, podView, dbfsView);
 
     // Show 'CONFIGOK' on the XTM (Ward-Beck XTM console) VFD.
     model.flash('CONFIGOK', 1600);
@@ -180,7 +182,7 @@ export class ConfigurationManager {
   }
 
   /** Saves the meter's profile in the store that the consent allows. Errors are ignored. Why: the next session restores it. */
-  public saveConfig(
+  public saveConfiguration(
     model: XtmModel,
     audio: XtmAudioEngine,
     podView: Pod22View,
@@ -194,7 +196,7 @@ export class ConfigurationManager {
   }
 
   /** Restores the saved profile, if there is one. Gives true when it applied one. Why: the page starts as the user left it. */
-  public loadSavedConfig(
+  public loadSavedConfiguration(
     model: XtmModel,
     audio: XtmAudioEngine,
     podView: Pod22View,
@@ -204,7 +206,7 @@ export class ConfigurationManager {
       const raw = this.storageGet(CONFIGURATION_STORAGE_KEY);
       if (!raw) return false;
       const parsed = JSON.parse(raw) as WbsConsoleConfiguration;
-      this.applyConfig(parsed, model, audio, podView, dbfsView);
+      this.applyConfiguration(parsed, model, audio, podView, dbfsView);
       return true;
     } catch (_) {
       return false;
@@ -213,4 +215,4 @@ export class ConfigurationManager {
 }
 
 /** The shared configuration manager. Why: the importers use this one object. */
-export const configManager = ConfigurationManager.getInstance();
+export const configurationManager = ConfigurationManager.getInstance();

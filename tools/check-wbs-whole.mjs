@@ -59,5 +59,27 @@ const back = new Map();
 wbsWhole.restoreBrowser(exported, (key, value) => back.set(key, value), tapFiles, () => {});
 for (const [key, value] of Object.entries(NAMES)) check(back.get(key) === JSON.stringify(JSON.parse(value)), `${key} did not come back from the file`);
 
+// a file that is shared (security, site-building-tools #41): no password goes out, no markup comes in
+localStorage.setItem('xtm.vlc', '{"host":"127.0.0.1","port":8080,"password":"s3cret","connected":true}');
+const shared = JSON.parse(JSON.stringify(wbsWhole.browserSettings(null)));
+check(!JSON.stringify(shared).includes('s3cret'), 'the VLC password is in the file');
+const written = new Map(), refused = [];
+const restore = (browser) => { written.clear(); refused.length = 0; wbsWhole.restoreBrowser(browser, (key, value) => written.set(key, value), null, () => {}, (key) => localStorage.getItem(key), refused); };
+restore(shared);
+check(written.get('xtm.vlc')?.includes('s3cret'), 'the import lost the VLC password of this browser');
+restore({ selectors: { 'xtm.vlc': { host: 'elsewhere', port: 8080 } } });
+check(!written.get('xtm.vlc')?.includes('s3cret'), 'the VLC password of this browser went to another address');
+for (const [key, value] of [
+  ['xtm.crew.groups.v1', [{ name: '<img src=x onerror=alert(1)>' }]],
+  ['xtm.crew.groups.v1', '[{"name":"\\u003cimg src=x onerror=alert(1)>"}]'],
+  ['xtm.sports.v1', { people: [{ id: 'a" autofocus onfocus="alert(1)' }] }],
+  ['xtm.<svg>', 1],
+]) {
+  restore({ selectors: { [key]: value } });
+  check(!written.size && refused.length === 1, `markup was written: ${key} ${JSON.stringify(value)}`);
+}
+restore({ selectors: { 'xtm.faders.names': { 1: 'HOST "A" <- on', 2: "TERRY'S ON=AIR" } } });
+check(written.size === 1, 'a name with quotes was refused');
+
 console.log(bad ? `${bad} fault(s)` : 'whole .WBS: one copy of the LOGIC programs; the PTZ and video router names go in and come back');
 process.exit(bad ? 1 : 0);

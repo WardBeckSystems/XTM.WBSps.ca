@@ -2,8 +2,8 @@
 /**
  * Reads and restores the whole console for the .WBS file: the page's settings and the TAP's saved state.
  *
- * Why: the user asked for the whole console in the file (user, 2026-12-07: "it needs rack settings... ins and
- * outs... the path, the story, the routes, the selectors, masking tape, scribble"). A separate file, because the
+ * Why: the user asked for the whole console in the file (user, 2026-12-07: "it needs rack settings... [inputs and
+ * outputs]... the path, the story, the routes, the selectors, masking tape, scribble"). A separate file, because the
  * meter's own sections (config-build.ts) do not hold these.
  *
  * Beside the meter's own sections, the file holds:
@@ -23,6 +23,7 @@
  */
 
 import { CONSENT_KEY, CONFIGURATION_STORAGE_KEY } from './config-types';
+import { holdsMarkup, withKeptSecret, withoutSecret } from './config-safety';
 import { tapBase } from '../core/tap-base';
 
 /** The local TAP's address. Why: the TAP's saved state comes from, and goes back to, its /api/settings. */
@@ -61,8 +62,8 @@ export function tapHolds(key: string, tap: WholeTap | null | undefined): boolean
 
 /** The page's settings, by group name. Why: the shape of the file's browser section. */
 export interface WholeBrowser { [group: string]: Record<string, unknown> }
-/** The TAP's saved files by name, and the folder that holds them. Why: the shape of the file's tap section. */
-export interface WholeTap { dir?: string; files: Record<string, unknown> }
+/** The TAP's saved files by name. Why: the shape of the file's tap section. */
+export interface WholeTap { files: Record<string, unknown> }
 
 /**
  * Reads each setting from sessionStorage, then from localStorage (a localStorage value wins).
@@ -89,6 +90,7 @@ function readAll(): Map<string, string> {
  * A key that is only a copy of a file in `tap` stays out. When the TAP is off (`tap` null), the copy goes in,
  * because it is then the only copy.
  *
+ * A password stays out (config-safety.ts).
  * Why: the export writes the browser section from it. JSON values as JSON keep the file easy to read.
  */
 export function browserSettings(tap?: WholeTap | null): WholeBrowser {
@@ -96,9 +98,10 @@ export function browserSettings(tap?: WholeTap | null): WholeBrowser {
   for (const [group] of GROUPS) groups[group] = {};
   for (const [key, value] of [...readAll()].sort(([first], [second]) => first.localeCompare(second))) {
     if (tapHolds(key, tap)) continue;
+    const exported = withoutSecret(key, value);
     const group = GROUPS.find(([, re]) => re.test(key))![0];
-    let parsed: unknown = value;
-    try { parsed = JSON.parse(value); } catch { /* a plain string */ }
+    let parsed: unknown = exported;
+    try { parsed = JSON.parse(exported); } catch { /* a plain string */ }
     groups[group][key] = parsed;
   }
   for (const [group] of GROUPS) if (!Object.keys(groups[group]).length) delete groups[group];
@@ -121,6 +124,9 @@ export async function tapSettings(): Promise<WholeTap | null> {
  * Writes the page's settings back with `set`, and gives their count. Strings stay strings. When `tap` holds the
  * master of a page key, the key is not written, and `remove` removes the old copy of this browser.
  *
+ * A setting that holds HTML (HyperText Markup Language) markup is not written; its key goes into `refused`. A password that the file does not
+ * have comes from `get` (config-safety.ts).
+ *
  * Why: the import restores the browser section. The page gets a TAP-owned key from the TAP after the restart; an
  * old copy in this browser would send its programs back to the TAP (logic/engine.ts).
  */
@@ -129,13 +135,20 @@ export function restoreBrowser(
   set: (key: string, value: string) => void,
   tap?: WholeTap | null,
   remove?: (key: string) => void,
+  get?: (key: string) => string | null,
+  refused?: string[],
 ): number {
   let restoredCount = 0;
   for (const key of Object.keys(TAP_OWNED)) if (tapHolds(key, tap)) remove?.(key);
   for (const group of Object.values(browser ?? {})) {
     for (const [key, value] of Object.entries(group ?? {})) {
       if (SKIP(key) || tapHolds(key, tap)) continue;
-      set(key, typeof value === 'string' ? value : JSON.stringify(value));
+      if (holdsMarkup(key) || holdsMarkup(value)) {
+        refused?.push(key);
+        continue;
+      }
+      const text = typeof value === 'string' ? value : JSON.stringify(value);
+      set(key, withKeptSecret(key, text, get?.(key) ?? null));
       restoredCount++;
     }
   }

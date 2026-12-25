@@ -11,13 +11,13 @@
 
 import { tapBase } from '../core/tap-base';
 import { browserSettings, tapSettings, type WholeBrowser, type WholeTap } from './config-whole';
-import { configManager } from './config-manager';
+import { configurationManager } from './config-manager';
 
 const TAP = tapBase();
 /** The name of the console this browser works on. */
 export const NAME_KEY = 'xtm.console.name';
 /** The longest name (the TAP keeps 24). */
-export const NAME_MAX = 16;
+export const NAME_MAXIMUM = 16;
 
 /** One console of the list. */
 export interface ConsoleRow { name: string; saved: number }
@@ -59,7 +59,7 @@ export async function openConsole(name: string): Promise<string> {
     const answer = await response.json();
     if (!response.ok || answer.error) return String(answer.error || response.status);
     const saved = answer.console as { tap?: WholeTap; browser?: WholeBrowser };
-    const { error, reload } = await configManager.applyWhole({ tap: saved.tap, browser: saved.browser } as never);
+    const { error, reload } = await configurationManager.applyWhole({ tap: saved.tap, browser: saved.browser } as never);
     try { localStorage.setItem(NAME_KEY, answer.name ?? name); } catch { /* none */ }
     if (reload) setTimeout(() => location.reload(), 1500);
     return error;

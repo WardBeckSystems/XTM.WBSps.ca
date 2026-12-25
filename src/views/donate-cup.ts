@@ -12,7 +12,7 @@
  * Used by: src/views/xtm-view.ts (beside the Surround51 strip). Style: css/components/meter-stack.css (.wbs-cup).
  */
 
-import { configManager } from '../config/config-manager';
+import { configurationManager } from '../config/config-manager';
 
 /** Where an offer of hardware, software or documentation goes: a new issue on the society's repository, its kind filled in. */
 const offer = (kind: string): string =>
@@ -102,7 +102,7 @@ function watchMuggle(): void {
 }
 function keepFull(): void {
   try {
-    if (configManager.hasPersistentConsent()) localStorage.setItem(FULL_KEY, '1');
+    if (configurationManager.hasPersistentConsent()) localStorage.setItem(FULL_KEY, '1');
     else sessionStorage.setItem(FULL_KEY, '1');
   } catch { /* storage blocked: it goes away until the page loads again */ }
 }
@@ -196,7 +196,7 @@ function thanks(): void {
   setTimeout(() => {
     tip.remove();
     void Promise.all([import('./xtm/lib/dot-keyboard'), import('../config/consoles')]).then(([keyboard, consoles]) => keyboard.openDotKeyboard({
-      title: 'ENTER CONSOLE NAME', value: consoles.consoleName(), max: consoles.NAME_MAX,
+      title: 'ENTER CONSOLE NAME', value: consoles.consoleName(), max: consoles.NAME_MAXIMUM,
       done: (name) => { if (name.trim()) void consoles.saveConsole(name.trim()).then((failure) => { if (failure) console.warn('console', failure); }); wall(); },
     }));
   }, 2600);
