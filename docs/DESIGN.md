@@ -628,9 +628,10 @@ APK.audio keeps its own buckets.
 6. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
 7. **Rewindle: Ctrl+Z undoes.** The Tap keeps 5 minutes or 1,000 parameter changes (who, old, new, when;
    docs/LOGIC.md §5). Ctrl+Z undoes this window's last change, Ctrl+Shift+Z (or Ctrl+Y) takes the undo back. A text
-   field keeps its own undo. No new page and no second readout: the control moves back, and the API card of a
-   parameter lists its last three changes (`src/app/rewindle.ts`). The keys send ARM: the operator's own key press
-   arms an on-air parameter, as when she moves it; a script must send ARM itself.
+   field keeps its own undo. No new page: the control moves back, and the API card of a parameter lists its last
+   three changes (`src/app/rewindle.ts`). Each press also says on screen what was set back, or why not, because the
+   control can be in a view that does not show. An on-air parameter is named first and needs a second press within
+   5 seconds (that press sends ARM; a held key does not count); a script must send ARM itself.
 
 ## 6. Performance
 
