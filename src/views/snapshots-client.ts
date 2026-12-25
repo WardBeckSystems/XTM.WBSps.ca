@@ -16,7 +16,7 @@ export interface SnapshotLine { number: number; name: string; saved_at: number; 
 /** One step of the cue list. */
 export interface CueLine { snapshot: number; fade_seconds: number; name?: string }
 /** What the last recall did; `page` is what this page kept in the snapshot. */
-export interface Recall { sequence: number; number: number; parts: string[]; changed: number; missing: number; failures: string[]; page: PageState | null }
+export interface Recall { sequence: number; number: number; parts: string[]; changed: number; missing: number; failures: string[]; page: PageState | null; undone?: boolean }
 /** The answer of GET and POST /api/snapshot. */
 export interface SnapshotStatus {
   snapshots: SnapshotLine[];
@@ -24,6 +24,8 @@ export interface SnapshotStatus {
   cues: CueLine[];
   cue: number;
   recall: Recall | null;
+  /** the number of the snapshot whose recall UNDO RECALL undoes; null or absent: none */
+  undo?: number | null;
 }
 
 /** The page's own routes: for each output column of the router view, the input row on it, or -1. */

@@ -1,18 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The SNAPSHOTS rack (XTM (Ward-Beck XTM console) issue 253; user, 2026-12-20: "there needs to be a snapshot a cue mode"): STORE, the snapshots
- * with one press to RECALL, the recall scope and recall safes, and the cue list with GO and BACK. The Audio Tap keeps
+ * with two presses to RECALL and one to UNDO RECALL (XTM (Ward-Beck XTM console) issue 319), the recall scope and recall safes, and the cue list with GO and BACK. The Audio Tap keeps
  * them (apps/snapshot, /api/snapshot); the rack asks it each second while it shows.
  */
 import { patchRack } from '../modules/rack-patch';
 import { tapBase } from '../core/tap-base';
 import { ShownTimer } from '../modules/visible-loop';
-import { PARTS, bucketsOf, freeNumber, moved, pageRoutes, restorePageRoutes, withBuckets, type Crosspoints, type CueLine, type SnapshotStatus } from './snapshots-client';
+import { PARTS, bucketsOf, freeNumber, moved, pageRoutes, restorePageRoutes, withBuckets, type Crosspoints, type CueLine, type PageState, type SnapshotStatus } from './snapshots-client';
 import '../../css/components/snapshots.css';
 
 /** The time between two questions to the Tap, in milliseconds. */
 const ASK_MILLISECONDS = 1000;
-/** The time in which a second press confirms DELETE or a store over a snapshot, in milliseconds. */
+/** The time in which a second press confirms RECALL, DELETE or a store over a snapshot, in milliseconds. */
 const CONFIRM_MILLISECONDS = 3000;
 
 /** Escapes text for HTML (HyperText Markup Language). */
@@ -80,13 +80,13 @@ export class SnapshotsView {
         if (wanted !== location.hash) location.hash = wanted;
       }
       const trouble = recall.failures.length ? `, ${recall.failures.length} refused: ${recall.failures[0]}` : recall.missing ? `, ${recall.missing} settings not in this Tap` : '';
-      this.said = `snapshot ${recall.number} recalled: ${recall.changed} changes${trouble}`;
+      this.said = `${recall.undone ? `recall of snapshot ${recall.number} undone` : `snapshot ${recall.number} recalled`}: ${recall.changed} changes${trouble}`;
     } else if (this.sequence === null) this.said = 'ready';
     this.sequence = sequence;
     this.status = answer;
   }
 
-  /** True on the second press of `what` in time. Why: DELETE and a store over a snapshot take two presses. */
+  /** True on the second press of `what` in time. Why: RECALL, DELETE and a store over a snapshot take two presses. */
   private confirmed(what: string): boolean {
     const again = this.armed === what && Date.now() - this.armedAt < CONFIRM_MILLISECONDS;
     this.armed = again ? '' : what;
@@ -95,10 +95,15 @@ export class SnapshotsView {
     return again;
   }
 
+  /** Gives the page's own routes and buckets now. Why: a store keeps them, and a recall keeps them for its undo. */
+  private pageNow(): PageState {
+    const router = this.routes.router();
+    return { ...(router ? pageRoutes(router, this.routes.skip) : { outputs: [] }), layout: bucketsOf(location.hash) };
+  }
+
   /** Stores the console under `number`, with the page's own routes and buckets. */
   private store(number: number, name: string): void {
-    const router = this.routes.router();
-    void this.ask({ action: 'store', number, name, page: { ...(router ? pageRoutes(router, this.routes.skip) : { outputs: [] }), layout: bucketsOf(location.hash) } });
+    void this.ask({ action: 'store', number, name, page: this.pageNow() });
   }
 
   /** A key of the rack. */
@@ -115,15 +120,18 @@ export class SnapshotsView {
       if (input) input.value = '';
     } else if (action === 'over') { if (this.confirmed(`over:${number}`)) this.store(number, ''); }
     else if (action === 'recall') {
-      const parts = this.scope.size === PARTS.length ? undefined : [...this.scope];
-      void this.ask({ action: 'recall', number, parts, fade_seconds: this.fadeSeconds });
-    } else if (action === 'keep') void this.ask({ action: 'scope', number, parts: this.scope.size === PARTS.length ? [] : [...this.scope] });
+      if (this.confirmed(`recall:${number}`)) {
+        const parts = this.scope.size === PARTS.length ? undefined : [...this.scope];
+        void this.ask({ action: 'recall', number, parts, fade_seconds: this.fadeSeconds, page: this.pageNow() });
+      }
+    } else if (action === 'undo') void this.ask({ action: 'undo_recall' });
+    else if (action === 'keep') void this.ask({ action: 'scope', number, parts: this.scope.size === PARTS.length ? [] : [...this.scope] });
     else if (action === 'delete') { if (this.confirmed(`delete:${number}`)) void this.ask({ action: 'delete', number }); }
     else if (action === 'add') sendCues([...cues, { snapshot: number, fade_seconds: this.fadeSeconds }]);
     else if (action === 'remove') sendCues(cues.filter((_, index) => index !== number));
     else if (action === 'up') sendCues(moved(cues, number, -1));
-    else if (action === 'go' || action === 'back') void this.ask({ action });
-    else if (action === 'fire') void this.ask({ action: 'cue', cue: number + 1 });
+    else if (action === 'go' || action === 'back') void this.ask({ action, page: this.pageNow() });
+    else if (action === 'fire') void this.ask({ action: 'cue', cue: number + 1, page: this.pageNow() });
     else if (action === 'scope') { if (!this.scope.delete(value)) this.scope.add(value); if (!this.scope.size) this.scope.add(value); }
     else if (action === 'safe') {
       const parts = new Set(this.status.safe.parts);
@@ -146,8 +154,8 @@ export class SnapshotsView {
   }
 
   /** One key of the rack. */
-  private key(action: string, label: string, title: string, lit = false): string {
-    return `<button type="button" class="wbs-key${lit ? ' active' : ''}" data-snap="${action}" title="${escapeHtml(title)}"${this.online ? '' : ' disabled'}>${label}</button>`;
+  private key(action: string, label: string, title: string, lit = false, off = false): string {
+    return `<button type="button" class="wbs-key${lit ? ' active' : ''}" data-snap="${action}" title="${escapeHtml(title)}"${this.online && !off ? '' : ' disabled'}>${label}</button>`;
   }
 
   /** Draws the modules that changed. */
@@ -156,7 +164,7 @@ export class SnapshotsView {
     const snapshots = this.status.snapshots.map((snapshot) => `<li class="snap-line">
       <span class="snap-number">${snapshot.number}</span>
       <input class="snap-name" data-snap-rename="${snapshot.number}" value="${escapeHtml(snapshot.name)}" maxlength="48" aria-label="Name of snapshot ${snapshot.number}" title="${snapshot.settings} settings${snapshot.parts.length ? `; recalls only ${snapshot.parts.join(', ')}` : ''}"${off}>
-      ${this.key(`recall:${snapshot.number}`, 'RECALL', 'Set the console to this snapshot, with the scope and the fade time', this.status.recall?.number === snapshot.number)}
+      ${this.key(`recall:${snapshot.number}`, 'RECALL', 'Set the console to this snapshot, with the scope and the fade time (two presses)', this.status.recall?.number === snapshot.number)}
       ${this.key(`over:${snapshot.number}`, 'STORE', 'Store the console now over this snapshot (two presses)')}
       ${this.key(`keep:${snapshot.number}`, snapshot.parts.length ? 'PART' : 'ALL', 'Keep the lit RECALL SCOPE keys as this snapshot’s own scope', snapshot.parts.length > 0)}
       ${this.key(`add:${snapshot.number}`, 'CUE +', 'Add to the end of the cue list, with the fade time')}
@@ -174,7 +182,7 @@ export class SnapshotsView {
     patchRack(this.element, `<div class="wbs-bay snap-bay">
       <section class="wbs-mod snap-mod snap-list" data-rack-units="4" style="--rack-units:4" aria-label="Snapshots">
         <div class="wbs-mod-top"><span>WBS</span><span class="wbs-screw"></span><span>SNAPSHOTS</span></div>
-        <div class="snap-store"><input class="snap-name" data-snap-name maxlength="48" placeholder="NAME" aria-label="Name of the new snapshot"${off}>${this.key('new', 'STORE NEW', 'Store the console now under the next free number')}</div>
+        <div class="snap-store"><input class="snap-name" data-snap-name maxlength="48" placeholder="NAME" aria-label="Name of the new snapshot"${off}>${this.key('new', 'STORE NEW', 'Store the console now under the next free number')}${this.key('undo', 'UNDO RECALL', 'Set back what the last recall changed (one press)', false, this.status.undo == null)}</div>
         <ol class="snap-lines">${snapshots || '<li class="snap-empty">no snapshot stored</li>'}</ol>
         <div class="wbs-mod-does" role="status">${escapeHtml(this.said)}</div>
       </section>

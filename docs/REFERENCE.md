@@ -821,12 +821,13 @@ CH PATH: one channel's whole signal path, its real modules in signal order, read
 
 ### SNAPSHOTS
 
-SNAPSHOTS: store the console under a number and a name, recall it in one press, keep parts safe, and step a cue list with GO and BACK
+SNAPSHOTS: store the console under a number and a name, recall it with two presses, undo a recall with one, keep parts safe, and step a cue list with GO and BACK
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
 | SNAPSHOTS · no Audio Tap |  | text box | Name of the new snapshot |  | 1 |
 | SNAPSHOTS · no Audio Tap |  | button | STORE NEW | Store the console now under the next free number | 1 |
+| SNAPSHOTS · no Audio Tap |  | button | UNDO RECALL | Set back what the last recall changed (one press) | 1 |
 | RECALL · Recall scope and recall safe | SCOPE | button | FADERS | RECALL writes: faders | 1 |
 | RECALL · Recall scope and recall safe | SCOPE | button | MUTES | RECALL writes: mutes | 1 |
 | RECALL · Recall scope and recall safe | SCOPE | button | ROUTES | RECALL writes: routes | 1 |
@@ -7470,7 +7471,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 |  |  | button | EQ | EQ: each channel's equaliser between its router and its fader, three buckets of eight: M462B CH 1-8, M462A CH 9-16, M462 CH 17-24 | 1 |
 |  |  | button | EQ 2 | EQ 2 | 15 |
 |  |  | button | CH PATH | CH PATH: one channel's whole signal path, its real modules in signal order, read hop by hop from the Tap's SDPs; a channel number on the M526 CHANNEL STATUS glass opens it, BACK or Escape goes back | 1 |
-|  |  | button | SNAPSHOTS | SNAPSHOTS: store the console under a number and a name, recall it in one press, keep parts safe, and step a cue list with GO and BACK | 1 |
+|  |  | button | SNAPSHOTS | SNAPSHOTS: store the console under a number and a name, recall it with two presses, undo a recall with one, keep parts safe, and step a cue list with GO and BACK | 1 |
 |  |  | button | PRESERVATIONALISTS | PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a rack into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name | 1 |
 |  |  | button | FADER ROUTE | FADERS ROUTE: the ten M470R route modules (MASTER 1 · 2, SUB 1-6, AUX 1-4); in two buckets it opens over or under the faders | 1 |
 |  |  | button | FADERS | FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post) | 1 |
