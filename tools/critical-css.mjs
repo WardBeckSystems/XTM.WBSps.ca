@@ -49,7 +49,7 @@ import { NO_TAP, tied } from './check-looks.mjs';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { cssParts, styleRules, CRITICAL, CRITICAL_STAGES, THEMES } from './theme-css-plugin.mjs';
@@ -138,7 +138,8 @@ function serve(directory, parts) {
     const part = path.match(/^\/__critical\/(\d+)\.css$/);
     if (part) { response.writeHead(200, { 'content-type': 'text/css' }); response.end(parts[Number(part[1])].code); return; }
     const file = join(directory, path === '/' ? 'index.html' : path);
-    if (!file.startsWith(directory) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404); response.end(); return; }
+    // the separator: a sibling folder whose name only starts with the build folder's name is outside it
+    if (!file.startsWith(directory + sep) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404); response.end(); return; }
     response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     response.end(readFileSync(file));
   });
