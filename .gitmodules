@@ -265,3 +265,7 @@
 [submodule "Carousel-Player.WBSps.ca"]
 	path = Carousel-Player.WBSps.ca
 	url = https://github.com/WardBeckSystems/Carousel-Player.WBSps.ca.git
+[submodule "DTMFtones.WBSps.ca"]
+	path = DTMFtones.WBSps.ca
+	url = https://github.com/WardBeckSystems/DTMFtones.WBSps.ca.git
+	branch = main

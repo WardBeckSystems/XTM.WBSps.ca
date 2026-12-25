@@ -604,6 +604,7 @@
       <!-- LONG DELAY (Long-Delay.WBSps.ca): ten M423 Long Delays, four fractional taps up to 60 s, DUMP -->
       <div class="meter-unit routing-unit" id="longdelayStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="gangdelayStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="dtmfStage" style="display: none;"></div>
       <!-- CLD (CLD.WBSps.ca): the Crazy Long Delay, one input, outputs 15, 30, 60, 120 minutes late -->
       <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
@@ -1078,6 +1079,10 @@
           <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards, and the phase meter)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ref tones</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewDtmf" data-view="dtmf" role="menuitemradio" aria-checked="false" title="DTMF: the dial pad of sixteen tones, the call progress and trunk tones out of an output; a decoder and a tone detector beside them">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">DTMF</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewGenerators" data-view="generators" role="menuitemradio" aria-checked="false" title="Spitters (M452S Bit Spitter and its set)">
             <span class="footer-view-led"></span>
