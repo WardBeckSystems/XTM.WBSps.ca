@@ -22,6 +22,7 @@
  */
 import '../../css/components/audio-notice.css';
 import { brandBadgeOfLook } from '../views/xtm/lib/brand-badges';
+import { afterPaint } from './after-paint';
 
 /** The kept choice. */
 const KEY = 'xtm.audio.notice';
@@ -147,5 +148,6 @@ export function initialiseAudioNotice(connect: () => void, popOut: boolean): voi
     if (key) answer(key.dataset.an as 'go' | 'later');
   });
   notice.addEventListener('keydown', (event) => { if (event.key === 'Escape') answer('later'); });
-  (notice.querySelector('.audio-notice-go') as HTMLElement).focus({ preventScroll: true });
+  // after the next paint: focus() forces the style and layout of the whole page, in the middle of its first build
+  afterPaint(() => { if (shown === notice) (notice.querySelector('.audio-notice-go') as HTMLElement).focus({ preventScroll: true }); });
 }

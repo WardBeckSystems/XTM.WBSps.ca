@@ -139,6 +139,17 @@ raw): 3,228 → 1,068 kB (main-*.js 2,948 → 816 kB). `perf-launch --scenario t
 (45 kB) is 137-568 ms; the rest is the COMS build itself (18.5k elements). Still in the launch JS, because launch uses
 them: the FILTER / ECHO / COMPRESSOR faces (the data tab's insert meters), the generators (the audio engine), the router.
 
+First paint asked one round trip sooner (26.12.25): the script at the end of `<head>` writes the critical sheet and the
+theme, but as an inline script after the launch code's stylesheet it ran only when that stylesheet had arrived. A script
+before that `<link>` (`tools/theme-css-plugin.mjs` `preloadEarly`) now preloads both. Headless Chrome, 300 milliseconds
+latency, 7 runs each, interleaved: first contentful paint 1,704 → 1,072 milliseconds (median). A repeat visit answered by
+the service worker has no network round trip to save.
+
+Reading the launch numbers: on a returning visit the largest contentful paint is a letter of an opening-screen logo, which
+fades in from opacity 0; Chrome times it at a later repaint of that text, not at the first paint that shows the logos
+(with the fade starting at opacity 0.01 it equals the first contentful paint). And a DevTools trace of the user's own
+browser holds the time of its extensions' content scripts: measure in a window without them.
+
 ## Rules for new code
 
 - A view builds when it is first shown, never at launch; off screen it does no work (`visible-loop.ts`).

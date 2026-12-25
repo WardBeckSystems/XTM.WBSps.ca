@@ -12,6 +12,8 @@
  *    gives the page the address of each theme file (window.XTM_THEME_CSS) and of the tail (window.XTM_TAIL_CSS), and
  *    calls xtmThemeCss(xtmBootSkin(), true). Those two functions are in index.html: they pick the theme and write the
  *    tail's <link> and the theme's <link> before the first paint.
+ *  - Build: a small script before the first stylesheet <link> preloads the critical sheet and the theme (preloadEarly),
+ *    so they do not wait for that stylesheet to arrive.
  *  - In the development server the addresses are the source files (/css/themes/<theme>.css, /css/xtm-tail.css).
  *  - Build: the critical sheet (#45). From each part of css/xtm.css and css/xtm-tail.css it keeps the rules that
  *    css/critical.json names (the rules of the meter bridge, the footer, the drawer: tools/critical-css.mjs finds
@@ -163,6 +165,23 @@ function buildThemes(root, assetsDirectory, only) {
 }
 
 /**
+ * Puts a script before the first stylesheet <link> of the built page: it preloads the critical sheet and the theme of
+ * the opening look.
+ * Why: the script at the end of <head> that writes those two <link>s is an inline script after the stylesheet of the
+ * launch code, so it runs only when that stylesheet has arrived: the two were asked one network round trip later,
+ * and the first paint waited for it. A preload does not block the paint and changes no cascade order: the <link>s
+ * written later take the answers already on their way.
+ */
+export function preloadEarly(html, criticalAddress, themeAddresses) {
+  // the tag Vite wrote (an address under ./), at the start of its line: a comment of index.html names the tag too
+  const found = /^[ \t]*<link rel="stylesheet"[^>]*href="\.\//m.exec(html);
+  if (!found) return html;
+  const firstStylesheet = found.index;
+  const script = `<script>(function(){var themes=${JSON.stringify(themeAddresses)};[${JSON.stringify(criticalAddress)},themes[xtmBootSkin()]||themes['wbs-dark']].forEach(function(address){var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=address;preload.setAttribute('fetchpriority','high');document.head.appendChild(preload);});})();</script>\n  `;
+  return html.slice(0, firstStylesheet) + script + html.slice(firstStylesheet);
+}
+
+/**
  * The plugin. Why: vite.config.ts adds it to the build of the app.
  * Takes `root`, the XTM folder (css/themes/ is in it), and `only`, the looks to build (a member build's recipe, XTM#184); all when not given
  */
@@ -210,6 +229,8 @@ export function themeCss(root, only) {
           html = html.replace(links[0][0], '');
         }
         const more = main ? `window.XTM_CRITICAL_CSS=${JSON.stringify(`./${critical.fileName}`)};window.XTM_MAIN_CSS=${JSON.stringify(main)};` : '';
+        // before the first stylesheet <link> still in <head>: fetch the critical sheet and the theme beside it
+        if (main) html = preloadEarly(html, `./${critical.fileName}`, map);
         return { html, tags: [{ tag: 'script', injectTo: 'head', children: `window.XTM_THEME_CSS=${JSON.stringify(map)};window.XTM_TAIL_CSS=${JSON.stringify(tailUrl)};${more}xtmThemeCss(xtmBootSkin(),true);` }] };
       },
     },
