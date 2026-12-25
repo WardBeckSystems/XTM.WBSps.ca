@@ -428,8 +428,8 @@ body.theme-wbs-ca .wr-rx-pair .wr-rx-card {
 body.theme-wbs-ca #routerStage .wr-grid > * > tr > *,
 body.theme-wbs-ca #hardwareStage .wr-grid > * > tr > * {
   background:
-    var(--m498-trim) left top / 4px 100% no-repeat,
-    var(--m498-trim) right top / 4px 100% no-repeat,
+    var(--m498-trim) left top / 2.5px 100% no-repeat,
+    var(--m498-trim) right top / 2.5px 100% no-repeat,
     var(--rack-grey, linear-gradient(180deg, #e3e0d4 0%, #d6d3c6 100%)) !important;
   color: #e6eaee;
   border-bottom-color: rgba(255, 255, 255, 0.05);

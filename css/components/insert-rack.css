@@ -181,8 +181,8 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] {
   --wbs-legend: #1e2414;
   background:
     var(--wbs-screw) center bottom 8px / 12px 12px no-repeat,
-    var(--wbs-trim) left top / 4px 100% no-repeat,
-    var(--wbs-trim) right top / 4px 100% no-repeat,
+    var(--wbs-trim) left top / 2.5px 100% no-repeat,
+    var(--wbs-trim) right top / 2.5px 100% no-repeat,
     var(--wbs-plate) !important;
   color: #1e2414 !important;
 }
@@ -257,8 +257,8 @@ html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [
   --mc-plate: linear-gradient(90deg, #1b2336 0%, #232d44 45%, #1d2539 100%);
   background:
     var(--wbs-screw) center bottom 8px / 12px 12px no-repeat,
-    var(--wbs-trim) left top / 4px 100% no-repeat,
-    var(--wbs-trim) right top / 4px 100% no-repeat,
+    var(--wbs-trim) left top / 2.5px 100% no-repeat,
+    var(--wbs-trim) right top / 2.5px 100% no-repeat,
     var(--mc-plate) !important;
   color: var(--wbs-ink) !important;
 }

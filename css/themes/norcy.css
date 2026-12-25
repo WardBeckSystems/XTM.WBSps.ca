@@ -434,8 +434,8 @@ body.theme-norcy .wr-rx-pair .wr-rx-card {
 body.theme-norcy #routerStage .wr-grid > * > tr > *,
 body.theme-norcy #hardwareStage .wr-grid > * > tr > * {
   background:
-    var(--m498-trim) left top / 4px 100% no-repeat,
-    var(--m498-trim) right top / 4px 100% no-repeat,
+    var(--m498-trim) left top / 2.5px 100% no-repeat,
+    var(--m498-trim) right top / 2.5px 100% no-repeat,
     var(--rack-grey, linear-gradient(180deg, #e2e5e8 0%, #d2d6da 100%)) !important;
   color: #e6eaee;
   border-bottom-color: rgba(255, 255, 255, 0.05);

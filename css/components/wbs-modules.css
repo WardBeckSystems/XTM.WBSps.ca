@@ -32,12 +32,12 @@
   --wbs-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
   --wbs-trim: var(--wbs-ext-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%));
   flex: 1 1 var(--wbs-mod-w, 150px); max-width: var(--wbs-mod-max, 240px); min-width: 0; min-height: 0; box-sizing: border-box;
-  display: flex; flex-direction: column; gap: 4px; position: relative; padding: 6px 9px 26px; overflow: hidden;
+  display: flex; flex-direction: column; gap: 4px; position: relative; padding: 6px 7.5px 26px; overflow: hidden;
   color: var(--wbs-ink, #e6eaee); font: 700 calc(0.6rem + 2pt)/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --wbs-face:
     var(--wbs-screw-b, var(--wbs-screw)) center bottom 8px / 12px 12px no-repeat, /* centred 14 px up, as the top screw is down */
-    var(--wbs-trim) left top / 4px 100% no-repeat,
-    var(--wbs-trim) right top / 4px 100% no-repeat,
+    var(--wbs-trim) left top / 2.5px 100% no-repeat,
+    var(--wbs-trim) right top / 2.5px 100% no-repeat,
     var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%));
   background: var(--wbs-face);
   /* a change in one module is laid out in that module only, not in its rack (#76). Every menu or popup of a module is
@@ -108,8 +108,8 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
   background:
     var(--wbs-screw) center top 7px / 12px 12px no-repeat,
     var(--wbs-screw) center bottom 7px / 12px 12px no-repeat,
-    var(--wbs-trim) left top / 4px 100% no-repeat,
-    var(--wbs-trim) right top / 4px 100% no-repeat,
+    var(--wbs-trim) left top / 2.5px 100% no-repeat,
+    var(--wbs-trim) right top / 2.5px 100% no-repeat,
     var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%));
 }
 .wbs-spacer, .wbs-mod { --wbs-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E"); --wbs-trim: var(--wbs-ext-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)); }
@@ -292,8 +292,8 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
     var(--wbs-fill-screw) right 7px top 7px / 12px 12px no-repeat,
     var(--wbs-fill-screw) left 7px bottom 7px / 12px 12px no-repeat,
     var(--wbs-fill-screw) right 7px bottom 7px / 12px 12px no-repeat,
-    var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) left top / 4px 100% no-repeat,
-    var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) right top / 4px 100% no-repeat,
+    var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) left top / 2.5px 100% no-repeat,
+    var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) right top / 2.5px 100% no-repeat,
     var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%));
 }
 
@@ -479,7 +479,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
   .dbfs-frame > :is(.wbs-mod-top, .dbfs-foot),
   .wbs-mod-does, .mod-id, .dv-screw-bottom { display: none !important; }
   html body :is(.wbs-mod, .dv-m498) { --wbs-screw-b: none; padding-top: 2px !important; padding-bottom: 2px !important; }
-  html body .wbs-spacer { background: var(--wbs-trim) left top / 4px 100% no-repeat, var(--wbs-trim) right top / 4px 100% no-repeat, var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)); }
+  html body .wbs-spacer { background: var(--wbs-trim) left top / 2.5px 100% no-repeat, var(--wbs-trim) right top / 2.5px 100% no-repeat, var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)); }
 }
 
 /* Touch (audit, 2026-12-12): holding a model number (deep settings, module page) or a momentary key never brings up
