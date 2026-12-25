@@ -81,7 +81,10 @@
 .pcb-host :is(.pcb-in, .pcb-out) .ir-deep-pre { display: flex; justify-content: space-around; align-items: center; margin: 0; }
 .pcb-host :is(.pcb-in, .pcb-out) .ir-deep-pre .ir-knob svg { width: 60px; height: 60px; }
 .pcb-host .ir-pcb .ir-knob :is(.ir-legend, .ir-val) { font: 800 13px/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; color: inherit; }
-.pcb-host .ir-pcb .wbs-mod-top > span:last-child { font-size: 13px; }
+/* A board's top row keeps the board's size, not the one size of the module faces (css/components/wbs-modules.css --silk-size,
+   !important): a board in a zoomed bucket made that 8.5 pixels on the screen, under the 9 pixel floor (XTM#164, XTM#292). */
+html body .pcb-host .ir-pcb .wbs-mod-top > span:last-child,
+html body .pcb-host .ir-pcb .wbs-mod-top > span:first-child::before { font-size: 13px !important; }
 .pcb-host .ir-deep-rx > .ir-rx { display: block; position: static; margin: 4px 0 0; box-shadow: none; }
 
 /* GUIDE: the steps, large enough to read from the chair */
