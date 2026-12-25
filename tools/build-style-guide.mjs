@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 /**
- * build-style-guide.mjs: writes docs/style-guide/index.html, the style guide of the Settings page and of every knob.
+ * build-style-guide.mjs: writes docs/style-guide/index.html, the style guide of the Settings page, of every knob and of the overlay looks.
  *
  * Purpose: one page that shows how the Settings page and the knobs look and behave.
  * Function: the written rules are here; the pictures and the knob list come from tools/knob-style-guide.mjs.
@@ -71,7 +71,7 @@ const html = `<!doctype html>
 </style></head><body><main>
 <h1>XTM style guide: Settings and knobs</h1>
 <p>Made by <code>tools/knob-style-guide.mjs</code> (pictures of the app itself, no Audio Tap) and <code>tools/build-style-guide.mjs</code> (this page). The other controls (keys, lamps, screens), each live in a theme you pick, are in the control library, <code>controls.html</code> (section 06 of <code>styleguide.html</code>).</p>
-<p><a href="#settings">Settings page</a> · <a href="#controls">Controls</a> · <a href="#adding">Adding a setting</a> · <a href="#law">How knobs behave</a> · <a href="#rules">Which knob to use</a> · <a href="#catalogue">All ${knobs.length} knobs</a> · <a href="#looks">The ${looks.length} looks</a></p>
+<p><a href="#settings">Settings page</a> · <a href="#controls">Controls</a> · <a href="#adding">Adding a setting</a> · <a href="#law">How knobs behave</a> · <a href="#rules">Which knob to use</a> · <a href="#overlays">Wireframe, blueprint, Winamp</a> · <a href="#catalogue">All ${knobs.length} knobs</a> · <a href="#looks">The ${looks.length} looks</a></p>
 
 <h2 id="settings">The Settings page</h2>
 <ul>
@@ -131,6 +131,51 @@ ${table(['For', 'Use'], [
   ['A new panel knob', '<code>{ kind: \'knob\', key, label, at, d, min, max, step, unit, scale }</code>; do not draw a new one.'],
 ])}
 <p>Caps: green, yellow, amber, orange, red, black, white, blue.</p>
+
+<h2 id="overlays">Wireframe, blueprint and Winamp: how they work</h2>
+<p>All three are <b>overlay looks</b>. Each loads a base look and one more file on top of it (<code>xtmThemeCss</code> in <code>index.html</code>). The page is not redrawn differently: the overlay restyles the same elements, so an element is ready only if the overlay can find it and repaint it.</p>
+${table(['Look', 'Base', 'File', 'Body class', 'What it does'], [
+  ['Wireframe', 'Ward-Beck.ca', '<code>css/themes/wireframe.css</code>', '<code>theme-wireframe</code>', 'White lines on black. No gradients, shadows, filters or logos.'],
+  ['Blueprint', 'Ward-Beck.com', '<code>css/themes/blueprint.css</code>', '<code>theme-blueprint</code>', 'White lines on one blue, with a drawn grid.'],
+  ['Winamp', 'Ward-Beck.com', '<code>css/themes/winamp.css</code>', '<code>theme-winamp</code>', 'Bevelled metal and an LCD. Three skins: classic, amber, ice.'],
+])}
+
+<h3>Wireframe and blueprint</h3>
+${table(['What', 'Wireframe', 'Blueprint'], [
+  ['HTML elements', 'Background images and colours, shadows and filters are removed.', 'Background images, shadows and filters are removed.'],
+  ['Module and key boxes (<code>.wbs-mod</code>, <code>.wbs-key</code>, <code>.meter-unit</code> …)', 'Black, with a white edge.', 'Blue, with a white edge.'],
+  ['SVG shapes', 'Every stroke is white. A plain fill is black. A gradient fill is none.', 'Every stroke is white. A plain fill is blue. A gradient fill is none.'],
+  ['SVG text', 'White, no stroke.', 'White, no stroke.'],
+  ['Selected key', 'White, with black words.', 'White, with blue words.'],
+  ['Lamps and segments', 'Only the lit ones are drawn.', 'Only the lit dots of a dot matrix are drawn. Other segments are not handled.'],
+  ['Canvas and pictures', 'No filter: they draw as they are.', 'Grey, high contrast, screened onto the blue. The loudness chart is excepted.'],
+  ['Colour that stays', 'Red needles and VU zone, yellow PPM zone.', 'None.'],
+  ['Wins over module sheets', '<code>:not(#wf):not(#wf)</code> on each selector (two ids of weight).', 'No added weight: a module rule with an id and <code>!important</code> beats it.'],
+])}
+
+<h3>Winamp</h3>
+<ul>
+  <li><b>Skin.</b> <code>html[data-winamp-skin]</code> sets the colours: no value is classic, then <code>amber</code> and <code>ice</code>. The choice is kept in <code>xtm.winamp.skin</code>.</li>
+  <li><b>Colours are variables</b> on the body: <code>--wa-metal</code>, <code>--wa-metal-hi</code>, <code>--wa-metal-lo</code>, <code>--wa-lcd</code>, <code>--wa-lcd-bg</code>, <code>--wa-ink</code>, <code>--wa-key-top</code>, <code>--wa-key-bottom</code>.</li>
+  <li><b>Found by class.</b> Faces: <code>.wbs-mod</code>, <code>.meter-unit</code>, <code>.routing-unit</code>. Title bar: <code>.wbs-mod-top</code>. Keys: <code>.wbs-key</code>, <code>.ctrl-btn</code>, <code>.ctrl-select</code>. Groups: <code>.wbs-mod-grp</code>.</li>
+  <li><b>Readouts by name.</b> A class that <i>contains</i> <code>dot</code>, <code>led</code>, <code>screen</code>, <code>readout</code>, <code>lcd</code> or <code>display</code> takes the LCD colour. Do not put those letters in the class of anything else (<code>filled</code> contains <code>led</code>).</li>
+  <li><b>Drawings are tinted.</b> Every <code>canvas</code>, <code>img</code> and <code>svg</code> goes grey, then takes the skin's one hue. A colour that carries meaning is lost.</li>
+  <li><b>No Winamp artwork</b>: plain CSS only.</li>
+</ul>
+
+<h3>Make an element ready</h3>
+<ol>
+  <li>Use the shared classes (<code>.wbs-mod</code>, <code>.wbs-mod-top</code>, <code>.wbs-mod-grp</code>, <code>.wbs-key</code>, <code>.wbs-screw</code>). An element with its own class needs its own rule in each overlay.</li>
+  <li>Draw in SVG or CSS, with strokes and plain fills. A shape that is only paint (a gradient) disappears in the line looks: give it an outline.</li>
+  <li><b>An unpainted SVG shape must say <code>fill="none"</code></b>. <code>fill="transparent"</code>, a glass pane or a hit area is painted solid and covers what is under it. Keep hit areas under the controls, and give them a class that the overlay sets to transparent.</li>
+  <li>Name reflections <code>glare</code> or <code>sheen</code> in their gradient id: the line looks then drop them.</li>
+  <li>Mark lamps and segments so that "lit" can be told: <code>[data-seg]</code> with <code>.on</code>, <code>.dm-lit</code>, <code>aria-pressed</code>. Show the state by shape or fill, not by colour alone.</li>
+  <li>A drawing copied with <code>&lt;use&gt;</code> takes CSS variables, not selectors: colour it through variables such as <code>--vu-ink</code>.</li>
+  <li>In canvas code, choose colours through <code>wireframeInk()</code> or a palette for the look. CSS cannot reach inside a canvas.</li>
+  <li>A look never moves a control: change paint, not size or lettering width.</li>
+  <li>Test in wireframe, blueprint and all three Winamp skins. In wireframe, click each control as well as looking at it.</li>
+</ol>
+<div class="pages">${['wireframe', 'blueprint', 'winamp', 'winamp-amber', 'winamp-ice'].map((look) => `<figure>${picture(`settings/${look}.webp`, `Settings, ${look}`)}<figcaption>${look}</figcaption></figure>`).join('')}</div>
 
 <h2 id="catalogue">All ${knobs.length} knobs, in every look</h2>
 <p>A dash means that the view or the knob is not there in that look.</p>
