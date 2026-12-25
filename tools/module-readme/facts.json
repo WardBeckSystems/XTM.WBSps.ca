@@ -3070,14 +3070,6 @@
       {
        "body": {
         "chan": "A",
-        "set": "00:10:00"
-       },
-       "status": 200,
-       "same": true
-      },
-      {
-       "body": {
-        "chan": "A",
         "run": false
        },
        "status": 200,

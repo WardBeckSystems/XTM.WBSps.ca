@@ -2,9 +2,19 @@
 
 [![CI](https://github.com/WardBeckSystems/XTM.WBSps.ca/actions/workflows/ci.yml/badge.svg)](https://github.com/WardBeckSystems/XTM.WBSps.ca/actions/workflows/ci.yml)
 
-A standalone, broadcast-accurate implementation of the **Ward-Beck Systems XTM-4 Extended Range Test Meter** paired with the **POD-22 Stereo Loudness Meter** in a unified equipment rack.
+This is the XTM console: the **Ward-Beck Systems XTM-4 Extended Range Test Meter** and the **POD-22 Stereo Loudness
+Meter** in one equipment rack, with a set of 3U module racks below them. The page runs in your browser.
 
-Both units share the exact same live audio input stream captured from your computer's sound cards (inputs, line-ins, microphones, USB audio interfaces) or system audio outputs ("listen to whatever is playing").
+The two meters read the same audio input. The input can be a sound card, a microphone, a browser tab, a generator or a
+flow from the Audio Tap.
+
+| Read this | For |
+|---|---|
+| [docs/DEPLOY.md](docs/DEPLOY.md) | How to install, build, release and deploy. |
+| [docs/SDK.md](docs/SDK.md) | The SDK (software development kit): how to use the application from your own program. |
+| [docs/REFERENCE.md](docs/REFERENCE.md) | Every view, module, control, address and storage key. |
+| [TEST.md](TEST.md) | How to test. |
+| [SBOM.md](SBOM.md) | The SBOM (software bill of materials). |
 
 ```
 =================================================================================================
@@ -26,27 +36,35 @@ Both units share the exact same live audio input stream captured from your compu
 
 ## What makes it different
 
-### 1. Obsessive hardware and ballistics authenticity
-Most browser audio meters draw a generic needle or bargraph. Here, both the physical dial geometry and the underlying mathematical ballistics are modelled after specific broadcast standards.
+### 1. Hardware and ballistics that agree with the originals
+Each dial shape and each ballistic curve follows a specified broadcast instrument or standard.
 
-- **Era-specific movements and faceplates.** Switches between distinct hardware movements: the Ward-Beck M405 (S4 vintage dial), McCurdy SA14023 (red 0–100 % modulation scale), Simpson 42V400C (Ampex teardrop) and Sifam Director 14 (AL29 tapered wand). The MXL theme wears its own panel meters in sixteen housings (round, bent, DIN and quadrant), with a PHASE (COS φ) meter and a Lissajous phase meter in the centre. Alongside them, authentic chassis finishes (vintage champagne anodized, McCurdy studio slate, ATS-100 cream enamel) and filament / halogen backlight colour temperatures.
-- **True IEC and ANSI ballistics curves.** Models mechanical overshoot and asymmetric decay curves rather than simple RMS smoothing: ANSI C16.5-1942 300 ms VU with 1–1.5 % overshoot, BBC BS 4297 PPM Type II, DIN 45406 Type I, Nordic N9, and the Ward-Beck M433 / M434 scales.
-- **Built-in industrial design styleguides.** Interactive vector blueprints and hardware styleguides (XTM-4, the M600 modular bucket grid, the DR fluted Bakelite vernier attenuator physics, and the faceted 6-point McCurdy cartouche) document the industrial design rules behind the instruments.
+- **Movements and faceplates of each period.** You can select the Ward-Beck M405 (S4 vintage dial), McCurdy SA14023
+  (red 0–100 % modulation scale), Simpson 42V400C (Ampex teardrop) and Sifam Director 14 (AL29 tapered wand). The MXL
+  (Media eXchange Layer) look has its own panel meters in sixteen housings, with a PHASE (COS φ) meter and a Lissajous
+  phase meter in the centre. Chassis finishes and lamp colours also change.
+- **IEC (International Electrotechnical Commission) and ANSI (American National Standards Institute) ballistics.** The
+  meters model overshoot and unequal attack and release: ANSI C16.5-1942 VU (Volume Unit), BBC BS 4297 PPM (Peak
+  Programme Meter) Type II, DIN 45406 Type I, Nordic N9, and the Ward-Beck M433 / M434 scales.
+- **Design style guides.** Vector drawings give the industrial design rules of the instruments.
 
-### 2. Broadcast-grade DSP and loudness telemetry in a zero-install PWA
-- **Simultaneous analog and digital compliance.** An ITU-R BS.1770-4 / EBU R128 K-weighted loudness engine (Momentary, Short-Term and Integrated LUFS, LRA, and L+R / L−R phase telemetry) runs directly alongside the vintage VU / PPM needles and a POD-22 extended mastering bargraph (−100 dBFS to +22 dB).
-- **Super-transient scope warping.** A configurable logarithmic time-warp axis (β = 8 up to β = 120 for ultra-high transient focus) running at up to 240 FPS, plus `.WBS` YAML profile portability and automated `.CSV` telemetry logging.
-- **Crosspoint routing and OS audio bridging.** A 9 × 10 web crosspoint matrix (the WBS Web Router, with virtual test-point insertion and generators such as the POD-33 tone generator and the M452S Bit Spitter) and an OS audio bridge (the Ward-Beck Audio Tap) meter system audio cleanly, without browser tab-capture banners.
+### 2. Broadcast loudness measurement in the browser
+- **Analog and digital measurement together.** A K-weighted loudness engine (ITU-R BS.1770-4 / EBU R128) shows
+  momentary, short-term and integrated LUFS (Loudness Units relative to Full Scale), LRA (loudness range) and phase.
+- **Scope and logs.** The loudness scope has an adjustable logarithmic time axis. You can save a `.WBS` profile and
+  export telemetry to a CSV (Comma-Separated Values) file.
+- **Routing.** The WBS Web Router is a crosspoint matrix with test generators (POD-33, M452S Bit Spitter). The
+  Ward-Beck Audio Tap brings the computer audio to the meters with no tab-share banner.
 
-### 3. A living tribute to Toronto's broadcast engineering heritage
-Rather than letting the Ward-Beck Systems and McCurdy Radio Industries legacies disappear after manufacturing ceased, the site repurposes their domain names into an open, interactive instrument and living archive, bridging Toronto's classic analog broadcast console era with modern IP / digital loudness workflows.
+### 3. A tribute to the broadcast engineering history of Toronto
+The project keeps the Ward-Beck Systems and McCurdy Radio Industries designs alive as an open instrument and archive.
 
 ### 4. Shaped by the Like.audio SPOG (Single Pane of Glass)
 [SPOG](https://github.com/LikeDotAudio/APK.softapp.SPOG) is Like.audio's own Single Pane of Glass: one screen from which
 a whole broadcast plant is run (cameras, switcher, routing, replay, graphics, tally, lighting, intercom). It has shaped
 this project more than any other single source. Its *idea* is the XTM's idea: every control a facility needs, on one
 pane, in one language of keys, lamps and knobs. Its *catalogue* is the XTM's checklist for MXL VIDEO: each of the
-fourteen video buckets (MXL-Video/) is one SPOG module's controls, rebuilt as Ward-Beck modules over the MXL functions:
+fourteen video buckets in the table (MXL-Video/) has the controls of SPOG modules, rebuilt as Ward-Beck modules over the MXL functions:
 
 | Bucket | From SPOG |
 |---|---|
@@ -72,144 +90,133 @@ Before video, SPOG had already given the XTM its UP/DOWN TIMER (after SPOG's dua
 
 ## The console
 
-Under the meter bridge and the POD-22 is **The Bucket**: frames of ten 3U Ward-Beck modules, one bucket per view. The
-work is done by the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) (`localhost:8467`);
-without it the buckets are drawn but nothing is lit.
+Below the meters is **The Bucket**: racks of 3U Ward-Beck modules, ten units wide. The
+[Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) does the audio work and answers on
+`http://localhost:8467`. Without the Tap, a module that needs it shows `NO TAP`.
 
-The footer's groups and their views (settings are on the cog):
+The footer lists the groups in alphabetical order, with `DOCUMENTATION` last. Settings are on the gear.
 
-```
-XTM
-├── ANALYZERS        Meters, Bunch of Meters, Loudness, Data, Scanalyzers, Nielsen, Norcy, TC Readers, Presence
-├── CAPTIONING       ANC, SCTE, CC Panels, CC Lines
-├── CLOCKS           Leitch Clocks
-├── CONSOLE          Faders Route, EQ, Faders, CH Path, Snapshots, Preservationalists*
-├── EFFECTS          Reverb, Long Delay, CLD
-├── GAMES            Sports Controller, Game
-├── INPUTS           Browser, Routing, Receivers
-├── INTERCOM         Intercom, Crew
-├── KEY PANELS       line panel tabs
-├── LOGIC            Logic, Touch Panel Builder, Remote, Stream Deck, MIDI, MIDI 2.0
-├── MIXERS           AutoFader, Radio Mixer, Pre-Mix, M460, A566, Matrix
-├── MOIP             Discovery, NDI, WebRTC†, Codec†
-├── MONITORING       Monitoring, Cinema, IFB, Loudspeakers, Crossover
-├── MXL              MXL Explorer, DMF, CBC
-├── OUTPUTS          Distribution, Transmitters
-├── PLACEMENT
-│   ├── venues       Stage, Arena, Stadium, Studio, Gathering, Audience, Concert Hall, Open Field
-│   ├── sports       Ping Pong, Hockey, Boxing, Tennis, Swimming, Bobsleigh
-│   └── catalogues   Sports, Places
-├── PLAYOUT          Carousel, Paging, Carts, Audience, Laff Box
-├── PROCESSING       Filters, Compressor, Echo, Level, Trim, Shuffler
-├── PROTOCOLS        NMOS Explorer, RPC, NMOS IS-12, IS-07, BCP-008, Ember+, SNMP, SMPTE ST 2138, OSC, AES70, MOS
-├── RECORDING        Sprockets, State-a-Base, Logging
-├── SUMMING          Summing, Summing EQ · Comp (M462B, M466, M466M and M473 for each sub-group), GCA
-├── SYNCHRONIZATION  LTC, Time Frame, Timing (PTP / NTP)
-├── TIMING           Timer
-├── TONES            Ref Tones, Spitters, Arpeggio
-├── TURRETS          Speaker Timing, Announcer 1-8
-├── VIDEO            OBS, PTZ, CCU, Vision Mixer, Video Router, Multiviewer, Replay / ISO, Conditioning,
-│                    Gateways, Test Signals, Graphics, Tally, Encode, Video Measure, Lighting
-└── DOCUMENTATION    Schematic, Reference
+| Group | Contents |
+|---|---|
+| ANALYZERS | Loudness, data, scanalyzers, Nielsen, Norcy, time code readers, presence |
+| CAPTIONING | ANC (ancillary data), SCTE (Society of Cable Telecommunications Engineers) cues |
+| CLOCKS | Leitch clocks |
+| CONSOLE | Fader route, EQ (equalizer), faders, channel path, snapshots, preservationalists (members only) |
+| EFFECTS | Reverb, long delay, CLD |
+| GAMES | Sports controller, game |
+| INPUTS | Browser, routing, receivers |
+| INTERCOM | Intercom, crew |
+| KEY PANELS | Line panel tabs |
+| LAB TEST BENCH | Bench instruments and the lab manager (APK.audio look only) |
+| LOGIC | Logic, Touch Panel Builder, remote, Stream Deck, MIDI (Musical Instrument Digital Interface), MIDI 2.0 |
+| MIXERS | AutoFader, radio mixer, pre-mix, A566, matrix |
+| MOIP (media over IP) | Discovery, NDI, WebRTC, codec |
+| MONITORING | Monitoring, cinema, IFB (interruptible foldback), loudspeakers, crossover |
+| MXL | MXL explorer, DMF, CBC |
+| OUTPUTS | Distribution, transmitters |
+| PERFORMERS | Import, editor and performer groups (APK.audio look only) |
+| PLACEMENT | Venues, sports, places |
+| PLAYOUT | Carousel, paging, carts, audience, laugh box |
+| PROCESSING | Filters, compressor, echo, level, trim, shuffler |
+| PROTOCOLS | NMOS (Networked Media Open Specifications), RPC (remote procedure call), Ember+, SNMP (Simple Network Management Protocol), SMPTE ST 2138, OSC (Open Sound Control), AES70, MOS (Media Object Server), VLC remote, companions |
+| RECORDING | Sprockets, State-a-Base, logging |
+| SUMMING | Summing, summing EQ and compressor, GCA |
+| SYNCHRONIZATION | LTC (linear time code), Time Frame, timing (PTP, Precision Time Protocol; NTP, Network Time Protocol) |
+| TIMING | Timer |
+| TONES | Reference tones, spitters, arpeggio |
+| TURRETS | Speaker timing, announcers |
+| VIDEO | OBS (Open Broadcaster Software) and the MXL video buckets |
+| DOCUMENTATION | Reference, schematic |
 
-* members only    † only when its module repository is in the build
-```
+The looks are `wbs-ca`, `wbs-dark`, `mxl`, `apk`, `wbs-uk`, `leitch`, `norcy`, `wireframe`, `blueprint`, `autocad`,
+`winamp`, `realistic`, `mccurdy-dark` and `mccurdy-light`. Each look has one file in `css/themes/`.
 
-Many modules have their own public repo, a submodule here. How it is built:
+Many modules have their own repository, which is a submodule here. For the design rules, read:
 
-- [docs/DESIGN.md](docs/DESIGN.md): the design rules and why (show don't tell, if it glows it goes, buckets of ten,
-  themes, N channels, be lazy).
-- [docs/MODULE-CONTRACT.md](docs/MODULE-CONTRACT.md): the markup every module is made of.
-- [docs/METERS.md](docs/METERS.md): how the meters are built (ballistics, faces, the sixteen MXL housings, the micro
-  POD-22).
+- [docs/DESIGN.md](docs/DESIGN.md): the design rules and their reasons.
+- [docs/MODULE-CONTRACT.md](docs/MODULE-CONTRACT.md): the markup of each module.
+- [docs/METERS.md](docs/METERS.md): the meters.
 - [docs/CTRL-CLICK.md](docs/CTRL-CLICK.md): Ctrl / ⌘ + click.
 
-Five themes, one file each in `css/themes/`: Ward-Beck.ca, Ward-Beck.com, MXL, McCurdyRadio.ca, McCurdyRadio.com.
+---
+
+## MIDI 2.0
+
+- The **MIDI 2.0** view (group LOGIC) is the M5202 module:
+  [MIDI.WBSps.ca/README.md](MIDI.WBSps.ca/README.md).
+- A module repository keeps its MIDI 2.0 profile in `midi/profile.json` and `midi/README.md`
+  (example: [Trim](Trim.WBSps.ca/midi/README.md)).
+- The profiles are **drafts**. They use the development manufacturer identifier `7D`. Nothing is registered with the
+  MIDI Association.
+- `tools/midi2_profiles.py` in the WBSps.ca workspace writes these files. Do not edit them by hand.
+- Three submodules have no profile: `Carousel-Player.WBSps.ca`, `Rosetta.WBSps.ca` and `Microphones.Like.audio`.
 
 ---
 
 ## 1. Quick Start
 
-Run the included local server launcher from the terminal:
+**Use it with no installation:** open <https://xtm.wbsps.ca>.
 
-```bash
-cd XTM.WBSps.ca
-./run.sh
+**Install the Audio Tap and the XTM on your computer:** follow [docs/DEPLOY.md](docs/DEPLOY.md).
+
+**Run the last deployed build from a clone**, with no Node.js:
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Or using Python directly:
+Then open <http://localhost:8080>.
 
-```bash
-python3 server.py
+`run.sh` and `server.py` serve the source folder. A browser cannot run the TypeScript source, so do not use them to
+run the application.
+
+**Develop** (Node.js 24, and a clone with `--recurse-submodules`):
+
+```sh
+npm ci
+npm run dev       # development server (Vite)
+npm run build     # theme and language checks, WebAssembly, bundle into dist/
 ```
 
-For development, `npm run dev` (Vite); `npm run build` checks the themes, builds the WebAssembly and bundles to
-`dist/`; `python3 deploy.py` bumps the version, builds, tests every module's face against its golden snapshot
-(a face that differs stops the deploy; `--golden-ok "why"` passes a change made on purpose) and uploads over FTPS with the
-server's certificate checked (`FTP_HOST` is the name on the certificate). It uploads only when CI (`ci.yml`) on HEAD is
-green: red or not pushed stops it with the run's link, a run still going is waited for (`--ci-wait`, 30 min), and
-`--ignore-ci "why"` uploads anyway with the reason in the build's commit message. Each release is also kept on
-Google Drive in its own folder, `releases/<date> <time> v<version>/`, never overwritten (`--drive-only` sends `dist/` again).
-
-The server binds to `http://localhost:8080` and opens your default web browser automatically. Running over `http://localhost` ensures full access to audio devices and system audio capture without browser permission restrictions.
+**Deploy** (maintainers only): the procedure is in [docs/DEPLOY.md](docs/DEPLOY.md). `deploy.py` runs the checks on
+this computer and stops the upload when one fails. It reports the GitHub CI (continuous integration) result but does
+not wait for it, unless you give `--remote-ci`.
 
 ---
 
-## 2. Audio Capture & Soundcard Features
+## 2. Audio inputs
 
-### A. Listen to Sound Card (Input / Line-In / Microphone)
-- Click **`🎤 Listen to Soundcard`** in the top bar or initial prompt banner.
-- The browser prompts for permission to use your sound card / audio input.
-- Once granted, the **Soundcard Input** dropdown dynamically lists all available audio hardware devices on your system (e.g. built-in analog stereo line-in, USB audio interfaces, audio loopback sinks).
-- Selecting any device immediately switches the active audio feed without reloading.
-
-### B. Listen to Computer Output (System Audio / "Listen to whatever...")
-- Click **`🔊 Listen to Computer Output`**.
-- The browser displays the sharing dialog. Select **Entire Screen**, **Window**, or **Tab**, and ensure **"Share audio" / "System audio"** is checked.
-- Whatever audio is playing on your computer (media player, DAW, YouTube, browser, etc.) is captured and metered directly by the XTM needles.
-
-### C. Input Gain / Trim & Safe Monitoring
-- **Input Gain / Trim:** $-24\text{ dB}$ to $+24\text{ dB}$ slider with fine precision calibration.
-- **Listen Through (Monitor):** Allows you to hear the input signal through your headphones or monitor speakers. Muted by default to prevent acoustic feedback when a microphone is selected.
-- **Signal Generator:** Built-in test generator supporting $1\text{ kHz}$ reference sine tone, $400\text{ Hz}$ sine tone, pink noise, and $20\text{ Hz}\text{–}20\text{ kHz}$ logarithmic sweep.
+- The meters have four **INPUT** keys. Hold a key, or right-click it, to select its input.
+- The list has sound cards, the buses of the Audio Tap, MXL flows, NMOS nodes, a browser tab, the generators (POD-33,
+  Bit Buddy) and a network receiver.
+- Before the browser asks for a microphone or a shared tab, the page tells you why.
+- To measure the computer audio, use the Audio Tap. A shared browser tab or screen also works.
+- **Settings** (the gear) has the audio input device, the system audio mode, the high-pass filter, the termination
+  load and the monitor overload protection.
 
 ---
 
-## 3. Physical Hardware Emulation & Controls
+## 3. Front panel and keyboard
 
-The visualizer renders the authentic CorelDRAW silkscreen artwork and PIC16F874 firmware state:
-
-```
-+-----------------------------------------------------------------------------------------------+
-| [Ch A VU]   [Ch A PPM]       [Phase LEDs]        [Dot-Matrix Display]     [Ch B VU]   [Ch B PPM] |
-|                              [-1 ... +1]         [   A1 +04   ]                               |
-|                                                  [MODE][SRC][DN][UP]                          |
-|                                                  (CHA) (CHB) (AES) (HDST)                     |
-+-----------------------------------------------------------------------------------------------+
-```
-
-### Front Panel Buttons & Shortcuts
-- **`MODE` (Key `M`):** Cycles input domain between **Analog (`A`)**, **Digital AES (`D`)**, and **SDI (`S`)**.
-  - **Hold `MODE` for 3s (Key `H`):** Enters the **`SETUP`** menu to toggle High-Pass Filtering and Termination.
-- **`SOURCE` (Key `S`):**
-  - In Analog mode: toggles between Front TRS jacks (`A0`) and Rear XLR-3F inputs (`A1`).
-  - In AES mode: toggles between Front AES jack (`D0`) and Rear XLR/BNC (`D1`).
-  - In SDI mode: cycles embedded audio channel pairs $1\text{ through }8$.
-  - In SETUP mode: toggles between `HP` and `TERM` configuration menus.
-- **`DOWN` / `UP` (Keys `D` / `U`):** Steps the calibration reference level down or up in $1\text{ dB}$ increments (from $-60\text{ dBu}$ to $+30\text{ dBu}$). In SETUP mode, switches HP filter out/in or termination HZ/LZ.
-- **Power (Key `P` or Space):** Switches mains power on/off. When powered off, needles fall to rest, display and lamps extinguish.
-- **Flip View (Key `R`):** Flips between the Front Panel bucket view and Rear Panel connector layout (rear XLRs, BNCs, and IEC inlet).
+| Panel key | Keyboard | Function |
+|---|---|---|
+| `MODE` | `M` | Shows the next rack below the meters. With Ctrl or ⌘, the previous rack. |
+| Hold `MODE` | `H` | Enters or leaves `SETUP` (high-pass filter, termination). |
+| `SOURCE` | `S` | Selects the next INPUT. |
+| `UP` / `DOWN` | `U` / `D`, arrow keys | Changes the sensitivity (reference level) in 1 dB steps. In `SETUP`, sets the filter or the termination. |
+| Power | `P` | Sets the meter power on or off. |
+|  | `T` | Opens the clock. |
 
 ---
 
-## 4. DSP & Electromechanical Ballistics Specification
+## 4. Meter ballistics
 
-### 1. Moving-Coil VU Meter (ANSI C16.5 / IEC 60268-17)
-Simulated via a continuous 2nd-order electromechanical mass-spring-damper differential equation transformed via bilinear transform:
+### 1. Moving-coil VU meter (ANSI C16.5 / IEC 60268-17)
+The needle is a second-order mass, spring and damper system:
 $$H_{needle}(s) = \frac{\omega_0^2}{s^2 + 2\zeta \omega_0 s + \omega_0^2}$$
-- **Simpson:** $f_0 = 2.16\text{ Hz}$, $\zeta = 0.815$ (about $300\text{ ms}$ to 99 %, 1–1.5 % overshoot).
+- **Simpson:** $f_0 = 2.16\text{ Hz}$, $\zeta = 0.815$ (approximately $300\text{ ms}$ to 99 %, 1–1.5 % overshoot).
 - **Sifam:** $f_0 = 2.40\text{ Hz}$, $\zeta = 0.85$ (taut band, a little quicker).
-- $0\text{ VU} = -18\text{ dBFS}$.
+- The default reference is $0\text{ VU} = -18\text{ dBFS}$.
 
 ### 2. Peak Program Meter (quasi-peak)
 | Standard | Attack | Release |
@@ -220,10 +227,10 @@ $$H_{needle}(s) = \frac{\omega_0^2}{s^2 + 2\zeta \omega_0 s + \omega_0^2}$$
 | Fast digital quasi-peak | 1 ms | −20 dB in 1.0 s |
 
 ### 3. Normalized Pearson Phase Correlation Engine
-Calculates the real-time normalized cross-correlation between Left (Channel A) and Right (Channel B):
+The meter calculates the normalized correlation of the left (A) and right (B) channels:
 $$r = \frac{\sum (L \cdot R)}{\sqrt{\sum L^2 \cdot \sum R^2} + \epsilon}$$
-- Integrated with a $300\text{ ms}$ exponential moving average.
-- Drives the 8 discrete glowing phase LEDs from $-1.0$ (anti-phase / amber-red) to $+1.0$ (pure mono in-phase / bright green).
+- A $300\text{ ms}$ exponential average smooths the value.
+- Eight LEDs show the value from $-1.0$ (opposite phase, amber-red) to $+1.0$ (mono, green).
 
 ---
 
@@ -246,17 +253,20 @@ The tests are in [TEST.md](TEST.md).
 | `src/modules/` | The shell library of the WBS modules: the module renderer, insert buckets, deep settings, the visible-only loop. |
 | `src/state/` | The shell's door to the STATEBASE client (names and selections kept in the Tap). |
 | `src/styleguide/` | The control library (`controls.html`). |
+| `src/tap/` | The page that the Audio Tap serves at `/tap`. |
 | `src/time/` | The clock and NTP time. |
 | `src/types/` | The global types (`globals.d.ts`) and the telemetry types of the meters (`telemetry.ts`). |
 | `src/views/` | The views: POD-22, loudness scope, data eye, discovery, timing, logging, and `xtm/` (the XTM-4 faces, meters, dot-matrix screens). |
 | `css/` | `components/` (parts with no theme) and `themes/` (one file for each theme). |
 | `assembly/` | The AssemblyScript meter engine (WebAssembly). |
 | `public/` | Static files served beside `index.html`: icons, the WebAssembly builds, guides, `testimonials.json`, `microphones.json`. |
-| `docs/` | DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, CTRL-CLICK, PERFORMANCE. |
+| `docs/` | DEPLOY, SDK, REFERENCE, DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, MODULE-PCB, CTRL-CLICK, PERFORMANCE, SPORTS-PLAN and `companions/`. |
+| `deploylib/` | The parts of `deploy.py`: parallel checks, changed views, upload. |
+| `Lab-Bench/`, `Performers/`, `Meter-sACN/`, `Norcy-Analyzer/`, `MXL-Video/` | Modules kept in this repository. Some have their own README. |
 | `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-looks.mjs` (each control in the same place in each look), `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
 | `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or bucket (see `.gitmodules`). |
-| `server.py`, `run.sh` | The local server. |
-| `deploy.py`, `deploy.sh` | Increment the version, build, test the modules' faces (golden snapshots) and upload. |
+| `server.py`, `run.sh` | A local server for the source folder (see Quick Start). |
+| `deploy.py`, `deploy.sh` | Increment the version, build, run the checks and upload. |
 | `dist/` | The build output. |
 
 The files of `src/app/`:
@@ -294,6 +304,33 @@ The files of `src/app/`:
 | `watermark-feed.ts` | The Nielsen watermark feed from the Tap (`/api/watermark`). |
 | `wbs-profile.ts` | The saved configuration and the `.WBS` file. |
 | `xtm-face-api.ts` | The API cards of the XTM-4 style logo and the McCurdy range switch. |
+| `after-paint.ts` | Runs a task after the browser paints the next frame. |
+| `announce.ts` | The spoken messages for a screen reader. |
+| `audio-notice.ts` | The notice before the browser asks for audio capture. |
+| `bench-buckets.ts`, `bench-devices.ts` | The LAB TEST BENCH buckets, and one bucket for each connected instrument. |
+| `captioner-feed.ts`, `captions-feed.ts` | The shell access to the captioning modules. |
+| `cup-hours.ts` | The coffee cup counter: one cup for each hour of use. |
+| `footer-buckets.ts` | The keys that show or hide each footer group. |
+| `frame-batch.ts` | One layout read phase and one write phase for each frame. |
+| `google-link.ts` | The gear lamp that shows the source of the page files. |
+| `lazy-mount.ts`, `view-wait.ts` | Builds a view when it first shows, with its wait message. |
+| `led-ring.ts` | The LED rings of the Ward-Beck.com knobs. |
+| `like-dials.ts` | The Like.audio meter bar and input selector. |
+| `logo-loop.ts` | The loop of look logos in the footer. |
+| `member-mode.ts`, `member-touch.ts` | Member mode, also on touch screens. |
+| `module-pop.ts` | Opens a module or its rack in its own window. |
+| `mos-feed.ts`, `timer-feed.ts` | The MOS events and the timer counts from other modules. |
+| `needle-options.ts` | The needle type and colour settings. |
+| `newer-tap.ts`, `no-tap.ts` | The messages NEEDS A NEWER AUDIO TAP and NO TAP. |
+| `performer-buckets.ts` | The PERFORMERS buckets. |
+| `rewindle.ts` | Undo and redo of parameter changes in the Tap. |
+| `settings-modules.ts` | The settings, shown as racks of modules. |
+| `site-update.ts`, `version-prompt.ts` | The prompts for a new XTM and a Tap restart. |
+| `skinny.ts` | The layout of a tall, narrow window. |
+| `stream-levels.ts` | Writes a level stream into the meter levels. |
+| `tap-choice.ts`, `tap-choice-face.ts`, `tap-modules.ts` | The selection of Tap modules, and the hidden views. |
+| `tap-faces.ts`, `test-mode-key.ts` | The sound server, profile and TEST MODE controls in settings. |
+| `video-buckets.ts` | The MXL video buckets. |
 
 The folders of `src/views/xtm/` (the XTM-4 panel). Each file starts with a comment that gives its job and its users.
 

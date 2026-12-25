@@ -5,6 +5,9 @@ The whole console, control by control: [REFERENCE.md](REFERENCE.md) (in the app:
 This standard applies to every Ward-Beck repository: the XTM, the Tap, Plugin-Core and each module repository
 (`<Name>.WBSps.ca`). Write all comments and documents in ASD-STE100 Simplified Technical English (STE).
 
+To use the application from other software, or to make a module: [SDK.md](SDK.md) (software development kit).
+The module rules: [MODULE-CONTRACT.md](MODULE-CONTRACT.md).
+
 ## 1. Write in STE
 
 | Rule | Do | Do not |
@@ -75,6 +78,8 @@ the code.
 | `TEST.md` | The automated test command, what it checks, a short procedure for a test by hand, and a "Last test by hand" line (date, what was checked, result) |
 | `test/module-test.json` | The view, the selectors, the crates and the API keys that `tools/module-test.mjs` checks |
 | `test/golden/<view>.json` | The snapshot of each view's modules that `tools/module-test.mjs --golden` compares (`--bless` writes it) |
+| `module.json` | The card of each face ([SDK.md](SDK.md) §2.2) |
+| `midi/profile.json`, `midi/README.md` | The MIDI (Musical Instrument Digital Interface) 2.0 profile. Generated: do not edit by hand |
 | `LICENSE`, `NOTICE` | Apache 2.0, © 2016 Tony Kuzub, contributor and maintainer |
 
 The README has a **Files** table: each source file and its one job.

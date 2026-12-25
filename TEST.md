@@ -1,36 +1,56 @@
 # Test: XTM
 
+## Before you start
+
+- Install Node.js 24 and clone with `--recurse-submodules`. Then run `npm ci`.
+- `check:themes` reads `../WBSps.ca/styleguide-realistic.html`.
+- The module tests use `qc_links.py` and `screenshot.mjs` from `../tools/` (a private repository) and Google Chrome or
+  Chromium.
+
 ## Automated test
 
 Run these commands in this folder:
 
 ```sh
-npm test                                   # node tools/modular-check.mjs
-npx tsc --noEmit -p .                      # the types
+npm test                                   # test:units, then test:module-cards
+node tools/gen-types.mjs --check           # the API types
+npx tsc --noEmit -p .                      # the TypeScript types
 npm run check:themes                       # the themes
 node Rosetta.WBSps.ca/tools/check-rosetta.mjs   # the languages
+npm run check:reference                    # storage keys and Tap addresses in docs/REFERENCE.md
 npx vite build --outDir /tmp/build --emptyOutDir
-node tools/module-test.mjs --all --no-rust --no-api --build /tmp/build --scratch /tmp/module-test
-node tools/check-looks.mjs --dir /tmp/build   # the looks
+node tools/module-test.mjs --all --no-rust --no-api --golden --build /tmp/build --scratch /tmp/module-test
+node tools/check-looks.mjs --dir /tmp/build
+npm run test:module-pcb -- --dir /tmp/build --looks wbs-ca
 ```
-
-The CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same checks on each push to `main`, except
-`npm test`.
 
 | Check | What it checks |
 |---|---|
-| `npm test` (`tools/modular-check.mjs`) | No module repository imports another module repository. A module face imports only the shell (`src/`). See [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) §4. |
-| `npx tsc --noEmit -p .` | The types of `src/` and of each module face. |
-| `npm run check:themes` | Each theme stays in its own file (`tools/check-themes.mjs`). |
+| `npm run test:units` | The list of unit checks in [package.json](package.json), for example the module imports, meter maths and layout. |
+| `npm run test:module-cards` | Each module face has a card, and each guide obeys its rule. |
+| `gen-types.mjs --check` | The TypeScript API types agree with the Rust JSON (JavaScript Object Notation) schemas. |
+| `tsc --noEmit` | The types of `src/` and of each module face. |
+| `check:themes` | Each theme stays in its own file. |
 | `check-rosetta.mjs` | The languages of the Rosetta Stone. |
+| `check:reference` | No storage key or Tap address is missing from the reference. CI does not run it. |
 | `vite build` | The page builds. |
-| `tools/module-test.mjs --all` | For each module repository: its links, and its view in a headless browser (from its `test/module-test.json`). With the Tap, without `--no-rust --no-api`, it also runs the crates' `cargo test` and reads the API keys. |
-| `tools/check-looks.mjs` | In a headless browser with no Tap: each control of each view is in the same place in each look as in wbs-ca (moved or resized at most 4 px). `tools/check-looks.allow.json` lists the meant differences, each with its reason. Also: LOSS OF SIGNAL is at least 4.5 : 1 in each look, and the side menus fit the same each time (`--check refit --reduced-motion`). |
+| `module-test.mjs` | For each module repository: its links, and its views in a headless browser. `--golden` compares the faces with their snapshots. Without `--no-rust --no-api`, it also runs `cargo test` in the Audio Tap checkout and reads the API of a running Tap. |
+| `check-looks.mjs` | Each control is in the same place in each look. [tools/check-looks.allow.json](tools/check-looks.allow.json) lists the permitted differences. |
+| `test:module-pcb` | The circuit board of each module. |
+
+The CI (continuous integration) file [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on each push to
+`main` and on each pull request. It also checks the set labels, the MONITORING key, missing input, the waiting bucket
+and the launch performance. `deploy.py` runs these checks on the deploy computer
+([docs/DEPLOY.md](docs/DEPLOY.md)).
+
+No test in this repository checks the MIDI 2.0 profiles against the code. The Rust engines have their tests in the
+[Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap). To test a program that uses the API, read
+[docs/SDK.md](docs/SDK.md).
 
 ## Test by hand
 
-1. Run `npm run dev` and open the page. Make sure that the meter bridge and The Bucket show, with no error in the console.
-2. Open each footer drop-up. Make sure that each bucket fits the window: ten modules across, with whole blank panels
+1. Run `npm run dev` and open the address that it prints. Make sure that the meter bridge and The Bucket show, with no error in the console.
+2. Open each footer drop-up. Make sure that each bucket fits the window: ten units across, with whole blank panels
    and no half modules.
 3. Make the window narrow and high. Make sure that a bucket of ten shows as two rows of five.
 4. Keep the pointer on a bucket key. Make sure that the key glows, the text card comes, and then the API card with a
