@@ -792,6 +792,13 @@ body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leit
   --leitch-top-screw: none; }
 body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-spacer { width: 24px; }
 
+/* GREY has no metal: a solid grey module with a thin dark edge (user, 2026-12-25: "leitch grey should not have the silver
+   module border    solid grey"). Only the paint: the paddings stay, so nothing moves. */
+html[data-leitch-plate="grey"] body.theme-leitch { --wbs-plate: #3c3f42; --wbs-plate-v: #3c3f42; --wbs-ext-trim: #3c3f42;
+  --leitch-chrome-h: linear-gradient(#3c3f42, #3c3f42); --leitch-chrome-v: linear-gradient(#3c3f42, #3c3f42); }
+html[data-leitch-plate="grey"] body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch :is(.wbs-mod, .wbs-spacer) {
+  box-shadow: inset 0 0 0 1px var(--leitch-line); }
+
 /* The dial faces say LEITCH CLOCKS, not WBS (user, 2026-12-19: "the WBS logo should not be there", "it should be
    LEITCH", "LEITCH CLOCKS"): the WBS cartouche off, the LEITCH wordmark and CLOCKS on (skins/wbs/face-logo.ts) */
 body.theme-leitch .wbs-face-logo { display: none; }
