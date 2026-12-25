@@ -41,16 +41,17 @@
       "model": "X782",
       "name": "sACN Out",
       "foot": "sACN OUT",
-      "does": "THE RIG SENT AS sACN, ONE UNIVERSE A FLOOR",
+      "does": "THE RIG SENT AS sACN OR Art-Net, ONE UNIVERSE A FLOOR",
       "view": "lighting",
       "archive": null,
       "from": null,
       "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/x-lighting", "crate": "wbs-x-lighting" },
       "engine": { "plugin": "lighting", "device": "lighting" },
-      "io": { "in": "none", "out": "data", "outs": ["sACN"] },
+      "io": { "in": "none", "out": "data", "outs": ["sACN", "Art-Net"] },
       "guide": [
         "PUSH SACN DMX OUTPUT. It lights.",
         "PICK the first UNIVERSE: one a floor.",
+        "For ART-NET, turn PROTOCOL and type the NODE address.",
         "PICK SLOTS: DIM, or DIM+CCT.",
         "WATCH the packets a second."
       ]

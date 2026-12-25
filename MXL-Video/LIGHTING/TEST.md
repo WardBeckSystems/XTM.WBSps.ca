@@ -7,7 +7,7 @@ The LIGHTING bucket of the MXL VIDEO set ([XTM#206](https://github.com/WardBeckS
 |---|---|---|
 | X780 | Light Scenes | THE RIG BY SCENE AND CUE |
 | X781 | Light Channels | KEY, FILL, BACK AND SET OF ONE FLOOR |
-| X782 | sACN Out | THE RIG SENT AS sACN, ONE UNIVERSE A FLOOR |
+| X782 | sACN Out | THE RIG SENT AS sACN OR Art-Net, ONE UNIVERSE A FLOOR |
 
 ## Automated test
 
@@ -43,6 +43,10 @@ face: write the snapshot again with `--bless` and commit it with the change.
 
 Last test by hand: not recorded. Not yet tried against real gear.
 
-Last end-to-end test: 2026-12-23, on a sealed test host (its own network, no sound devices): the face in headless Chrome
+Last end-to-end test: 2026-12-24, on the same kind of sealed test host: the NODE address typed on the face, PROTOCOL to
+ART-NET and back with ArtDmx read on the wire, the MASTER fader, a bump key, and one fader of the 24 (it moved only its
+fixture).
+
+Before that: 2026-12-23, on a sealed test host (its own network, no sound devices): the face in headless Chrome
 on a test Tap, a sACN receiver reading the wire. CUE GO / BACK, the faders, the colour temperature knob, the SCENE, FADE,
 UNIVERSE, SLOTS and PRIORITY rings and SACN DMX OUTPUT all reached the wire or the Tap. No lighting node or desk was used.

@@ -4,17 +4,19 @@
  *
  * Why: XTM#206 ("The studio rig, by scene and cue"), from SPOG (Like.audio SPOG)'s lighting editor, control only (no picture, no rig
  * plan): keys, rings, faders, lamps and dot-matrix screens. The Tap plugin is Ward-Beck-Audio-Tap/apps/x-lighting
- * (/api/lighting), sent as sACN through the same sender as the meters (utils/sacn).
+ * (/api/lighting), sent as sACN through the same sender as the meters (utils/sacn), or as Art-Net to one node.
  *
  *   X780 LIGHT SCENES   the SCENE ring (the armed cue), CUE GO / CUE BACK, the FADE ring, the LIVE screen, MASTER fader
  *   X781 LIGHT CHANNELS one per floor (2 wide): the floor's name on a yellow screen (click: rename), KEY FILL BACK SET faders,
  *     The wink key over a zone opens its 24 fixtures on a rack of their own, each with its DMX (Digital Multiplex lighting
  *     control) channel and universe; the key under any fader is its bump: full while held.
  *                       each with its colour temperature knob (3200 to 5600 K, sent when SLOTS is DIM+`CCT`)
- *   X782 sACN OUT       SACN (Streaming Architecture for Control Networks) DMX (Digital Multiplex lighting control) OUTPUT (the lighting's own), UNIVERSE, SLOTS (DIM / DIM+`CCT`), PRIORITY rings
+ *   X782 sACN OUT       (2 wide) DMX (Digital Multiplex lighting control) OUTPUT (the lighting's own), PROTOCOL (SACN (Streaming Architecture
+ *                       for Control Networks) or Art-Net), UNIVERSE, SLOTS (DIM / DIM+`CCT`), PRIORITY (sACN only) rings, and the
+ *                       NODE screen (click: type the address that is sent to; Art-Net needs one)
  *
  * Every control is an IS-12 parameter of the plugin (lighting/…); GO and BACK are actions. Nothing is sent until
- * SACN DMX OUTPUT is lit. Without the Tap the controls are disabled and the LIVE screen says NO TAP.
+ * DMX OUTPUT is lit. Without the Tap the controls are disabled and the LIVE screen says NO TAP.
  */
 import { showRackPage } from '../../../src/app/rack-ratio';
 import './lighting.css';
@@ -33,7 +35,7 @@ export const bucket = { id: 'lighting', title: 'LIGHTING', order: 140 };
 /** GET /api/lighting (apps/x-lighting/src/lib.rs). */
 interface Channel { name: string; level: number; 'cct': number; kelvin: number; out: number; fixtures?: number[] }
 interface LightState {
-  enabled: boolean; universe: number; address: number; footprint: string; priority: number; 'dest': string;
+  enabled: boolean; protocol?: string; universe: number; address: number; footprint: string; priority: number; 'dest': string;
   running: boolean; sent: number; 'packets_per_s': number; error: string;
   floors: { name: string; channels: Channel[] }[]; scenes: { name: string; levels: number[] }[];
   patch?: { floor: string; universe: number; channels: { name: string; addresses?: number[] }[] }[];
@@ -51,6 +53,7 @@ const CHANNEL_NAMES = ['KEY', 'FILL', 'BACK', 'SET'];
 // SCENE, FADE, SLOTS and PRIORITY have one-row screens: the row is the value (the group's title says what it is)
 const FADES: StepOpt[] = [0, 1, 2, 3, 5, 10].map((seconds) => [String(seconds), `FADE ${seconds} s`, seconds ? `GO and BACK fade in ${seconds} s` : 'GO and BACK cut', [seconds ? `${seconds} S` : 'CUT']] as const);
 const SLOTS: StepOpt[] = [['DIM', 'DIM', '1 slot a channel: intensity', ['DIM']], ['DIM+CCT', 'DIM+CCT', '2 slots: intensity, colour temperature', ['DIM+CCT']]];
+const PROTOCOLS: StepOpt[] = [['SACN', 'SACN', 'ANSI E1.31: multicast, or to the NODE', ['SACN']], ['ART-NET', 'ART-NET', 'ArtDmx to the NODE only', ['ART-NET']]];
 const PRIOS: StepOpt[] = [50, 100, 150, 200].map((priority) => [String(priority), `PRIORITY ${priority}`, 'sACN priority (the highest source wins a universe)', [String(priority)]] as const);
 const unis = (current: number): StepOpt[] => {
   const count = Array.from({ length: 64 }, (_, index) => 100 + index + 1);
@@ -141,13 +144,15 @@ class LightingBucket {
         <div class="wbs-mod-grp lx-fdrs" data-title="MASTER">${fader('MASTER', 'data-lx-master="1"', 'lighting master')}</div>
         <div class="wbs-mod-does">LIGHT SCENES</div></section>
       ${floorMods}
-      <section class="wbs-mod lx-mod lx-out" aria-label="X782 sACN OUT" title="X782: the lighting's sACN output (ANSI E1.31, UDP 5568)">
+      <section class="wbs-mod lx-mod lx-out" data-rack-units="2" style="--rack-units:2" aria-label="X782 sACN OUT" title="X782: the lighting's output, sACN (ANSI E1.31, UDP 5568) or Art-Net (UDP 6454)">
         ${top('X782')}
         <span class="lx-unis" title="the universes in use"></span>
         <div class="wbs-mod-grp" data-title="OUTPUT"><div class="wr-ams-btns">${ledKey('SACN DMX OUTPUT', 'data-lx-act="enable"', 'SACN DMX OUTPUT: send the rig as sACN (off: nothing is sent)')}</div><span class="lx-rate"></span></div>
+        ${stepHtml('PROTOCOL', 'protocol', 'PROTOCOL of the output', true)}
         ${stepHtml('UNIVERSE', 'universe', 'UNIVERSE of the first floor')}
         ${stepHtml('SLOTS', 'footprint', 'SLOTS a channel', true)}
         ${stepHtml('PRIORITY', 'priority', 'sACN PRIORITY', true)}
+        <div class="wbs-mod-grp" data-title="NODE"><span class="lx-node" role="button" tabindex="0" data-lx-node title="the address that is sent to (click: type it)"></span></div>
         <div class="wbs-mod-does">sACN OUT</div></section>
     </div>`;
   }
@@ -156,6 +161,7 @@ class LightingBucket {
     const state = this.st;
     if (key === 'armed') return (state?.scenes ?? []).map((floor, index) => [String(index), floor.name, `cue ${index + 1}: ${floor.name}`, [fitDots(floor.name.toUpperCase(), 8)]] as const);
     if (key === 'fade') return FADES;
+    if (key === 'protocol') return PROTOCOLS;
     if (key === 'universe') return unis(state?.universe ?? 101);
     if (key === 'footprint') return SLOTS;
     if (key === 'priority') return PRIOS;
@@ -165,6 +171,7 @@ class LightingBucket {
   private valueOf(key: string): string {
     const state = this.st;
     if (!state) return '';
+    if (key === 'protocol') return state.protocol ?? 'SACN';
     return key === 'armed' ? String(state.armed) : key === 'fade' ? String(state.fade_s) : key === 'universe' ? String(state.universe) : key === 'footprint' ? state.footprint : String(state.priority);
   }
 
@@ -230,9 +237,20 @@ class LightingBucket {
     const enableKey = act('enable');
     lamp(enableKey, !!seconds?.enabled);
     enableKey?.classList.toggle('lx-blink', !!seconds?.enabled && (seconds?.packets_per_s ?? 0) > 0);
+    // the output key names the protocol that it sends
+    const artNet = seconds?.protocol === 'ART-NET';
+    const legend = enableKey?.querySelector('span');
+    const legendText = `${artNet ? 'ART-NET' : 'SACN'} DMX OUTPUT`;
+    if (legend && legend.textContent !== legendText) legend.textContent = legendText;
+    const node = this.element.querySelector<HTMLElement>('.lx-node');
+    if (node) {
+      // an Audio Tap without Art-Net has no protocol: its destination can still be typed
+      const text = !seconds ? '-' : seconds.dest || (artNet ? 'SET NODE' : 'MULTICAST');
+      if (node.dataset.dm !== text) { node.dataset.dm = text; node.innerHTML = dotNameSvg(text, 15, 'yellow'); }
+    }
     const rate = this.element.querySelector<HTMLElement>('.lx-rate');
     if (rate) {
-      if (seconds?.error) setDotAlarm(rate, `SACN FAULT: ${seconds.error}`, 8);
+      if (seconds?.error) setDotAlarm(rate, `${artNet ? 'ART-NET' : 'SACN'} FAULT: ${seconds.error}`, 8);
       else {
         clearDotAlarm(rate);
         const text = seconds?.enabled ? `${seconds.packets_per_s}/S` : 'OFF';
@@ -303,6 +321,10 @@ class LightingBucket {
   private click(domEvent: Event): void {
     if (stepScreenClick(domEvent, (group) => this.optionsOf(group.dataset.step ?? ''), (_group, value) => ({ 'lx-val': value }))) return;
     const text = domEvent.target as Element;
+    if (text.closest('[data-lx-node]')) {
+      this.typeNode();
+      return;
+    }
     const zone = text.closest<HTMLElement>('[data-lx-zone]')?.dataset.lxZone;
     if (zone) {
       if (!this.open.delete(zone)) this.open.add(zone);
@@ -326,6 +348,7 @@ class LightingBucket {
     const channel = group.dataset.step ?? '';
     if (channel === 'armed') void this.post({ armed: Number(value) });
     else if (channel === 'fade') void this.post({ fade_s: Number(value) });
+    else if (channel === 'protocol') void this.post({ protocol: value });
     else if (channel === 'universe') void this.post({ universe: Number(value) });
     else if (channel === 'footprint') void this.post({ footprint: value });
     else if (channel === 'priority') void this.post({ priority: Number(value) });
@@ -345,7 +368,9 @@ class LightingBucket {
     if (!response.classList.contains('pgf-range')) return;
     this.touched = performance.now();
     (response.closest('.pgf') as HTMLElement | null)?.style.setProperty('--pos', response.value);
-    const key = response.dataset.lxMaster ? 'm' : `${response.dataset.lxFloor}/${response.dataset.lxCh}`;
+    // a fader of the 24 carries its fixture, so that it does not move the whole zone
+    const data = response.dataset;
+    const key = data.lxMaster ? 'm' : [data.lxFloor, data.lxCh, data.lxFixture].filter((part) => part !== undefined).join('/');
     this.pending.set(key, Number(response.value));
     if (this.sendTimer) return;
     this.sendTimer = window.setTimeout(() => {
@@ -354,7 +379,10 @@ class LightingBucket {
       this.pending.clear();
       for (const [channel, value] of all) {
         if (channel === 'm') void this.post({ master: value });
-        else { const [floor, character] = channel.split('/'); void this.post({ floor: Number(floor), ch: Number(character), level: value }); }
+        else {
+          const [floor, character, fixture] = channel.split('/').map(Number) as [number, number, number?];
+          void this.post({ floor, ch: character, ...(fixture === undefined ? {} : { fixture }), level: value });
+        }
       }
     }, 50);
   }
@@ -410,6 +438,15 @@ class LightingBucket {
     if (!knob || !direction) return;
     keyEvent.preventDefault();
     this.setKelvin(knob, Number(knob.dataset.drawn) + direction * KELVIN.step!);
+  }
+
+  /** Types the address that is sent to on the dot keyboard (the NODE screen of X782); empty: sACN multicast. */
+  private typeNode(): void {
+    if (!this.st) return;
+    openDotKeyboard({
+      title: 'NODE ADDRESS', value: this.st.dest, max: 15,
+      done: (value) => void this.post({ dest: value.trim() }),
+    });
   }
 
   /** Renames a floor on the dot keyboard (the yellow screen of X781). */
