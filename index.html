@@ -1964,7 +1964,12 @@
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
     document.title = window.xtmSiteTitle();
-    var favHref = isLeitch ? "favicon-leitch.svg" : isNorcy ? "favicon-norcy.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
+    // on a Ward-Beck or McCurdy domain the LEITCH look keeps that domain's icon (user, 2026-12-25: "the fave icon for tward
+    // beck and mccurdy should not be the leitch logo")
+    var houseIcons = [[/(^|\.)(mccurdyradio|mccurdy)\.com$/i, "favicon-mccurdy-light.svg"], [/(^|\.)(mccurdyradio|mccurdy)\.ca$/i, "favicon-mccurdy-dark.svg"],
+      [/(^|\.)(ward-beck|wardbeck)\.ca$/i, "favicon-wbs-ca.svg"], [/(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i, "favicon-wbs-dark.svg"]];
+    var houseIcon = (houseIcons.filter(function (house) { return house[0].test(location.hostname); })[0] || [])[1];
+    var favHref = isLeitch ? houseIcon || "favicon-leitch.svg" : isNorcy ? "favicon-norcy.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
 
