@@ -502,3 +502,6 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 .fv-find-float { position: fixed; z-index: 100000; width: 22rem; max-width: calc(100vw - 8px); padding: 6px; box-sizing: border-box; background: #14171b; color: #fff; border: 1px solid #fff; border-radius: 6px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
 .fv-find-float .fv-find-box { width: 100%; box-sizing: border-box; }
 .fv-find-float .fv-find-hits { max-height: 55vh; }
+
+/* browser zoom grows the faces, never the footer or a menu (src/app/browser-unzoom.ts; user, 2026-12-25) */
+#auxDrawer > .drawer-toggle, #footerViewMenu, .apk-side { zoom: var(--browser-unzoom, 1); }
