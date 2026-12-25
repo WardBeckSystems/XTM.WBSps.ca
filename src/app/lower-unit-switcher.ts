@@ -582,11 +582,12 @@ export function viewGroups(): readonly [string, readonly string[]][] { return GR
  *  PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS …). */
 const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['CLOCKS', ['clocks']],
+  // METERS and BUNCH OF METERS last (user, 2026-12-25: "meters and much of meters should be last")
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
   // `NORCY`: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
   // 'analyzer', not 'norcy': #norcy names the Norcy look
-  ['ANALYZERS', ['meterpanel', 'meterbunch', 'loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'tcreaders', 'presence']],
+  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'tcreaders', 'presence', 'meterpanel', 'meterbunch']],
   // the recorder's two tabs, SPROCKETS and `MAG` WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
   // (the bucket was CAPTURE; user, 2026-12-23: "Capture becomes Recording")
