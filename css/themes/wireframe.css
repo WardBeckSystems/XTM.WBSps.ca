@@ -196,3 +196,10 @@ html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:hover :is(button,
 /* the foot screw is a background: it goes too, and comes back as a ghost */
 html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod) { background-image: none !important; }
 html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod):hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23bfe1ff' stroke-opacity='0.4'/%3E%3C/svg%3E") !important; }
+
+/* no metal round the meters and the POD-22: not the chassis, not the bezels, not the face windows, not the frame lines of
+   the two units (user, 2026-12-24: "in wirefgrame the metal around the meters and the pod 22 shoul dbe gone") */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(#wbs-ca-broadcast-chassis, .vintage-bezel-3d, .modern-bezel) { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg rect.xt-face { stroke: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(#visualizerStage, #pod22Wrap, #pod22Stage) { outline: none !important; border-color: transparent !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) #pod22Stage svg rect.p22-bg { stroke: transparent !important; }

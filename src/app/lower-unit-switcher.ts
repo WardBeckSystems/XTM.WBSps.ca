@@ -1615,7 +1615,9 @@ export function initialiseLowerUnitSwitcher(): void {
     closeKey.addEventListener('click', shut);
     document.addEventListener('keydown', (keyEvent) => {
       if (keyEvent.key !== 'Escape' || currentMode !== 'settings' || keyEvent.defaultPrevented) return;
-      if ((keyEvent.target as HTMLElement).closest?.('input, textarea, select')) return;
+      // only a box that is typed in keeps Escape: a tick box, a slider or a list with focus still closes the settings
+      // (user, 2026-12-24: Escape in the settings closes them)
+      if ((keyEvent.target as HTMLElement).closest?.('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="color"], [type="file"])')) return;
       shut();
     });
   }
