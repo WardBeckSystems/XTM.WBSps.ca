@@ -97,7 +97,7 @@ export function crewSheet(): Drawn {
     });
   });
   return { width: 2560, height: 1400, body: markup, notes: [
-    `${crewEdited() ? 'ROWS AS EDITED (THE INTERCOM MATRIX KEEPS THE BUILT-IN CREW). ' : ''}ONE CREW FOR EVERY VENUE; THE PRODUCTION IS THE VENUE CHOSEN IN PLACEMENT (${name}). PANEL GROUPS = THE CONTROL ROOM FRONT ROW, PORTS ${FRONT_ROW.map((index) => CREW_PORT + index).join(', ')}.`,
+    `${crewEdited() ? 'ROWS AS EDITED (THE AUDIO TAP\'S MATRIX KEEPS THE BUILT-IN CREW). ' : ''}ONE CREW FOR EVERY VENUE; THE PRODUCTION IS THE VENUE CHOSEN IN PLACEMENT (${name}). PANEL GROUPS = THE CONTROL ROOM FRONT ROW, PORTS ${FRONT_ROW.map((index) => CREW_PORT + index).join(', ')}.`,
     'NAMES ARE THE TAPES OF INTERCOM → CREW. A CREW POSITION HAS NO AUDIO FLOW YET.',
   ] };
 }

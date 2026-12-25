@@ -39,8 +39,8 @@ const BUILT_IN_GROUPS: CrewGroup[] = [
 const GROUPS_KEY = 'xtm.crew.groups.v1';
 
 /**
- * The crew rows: as edited in the CREW EDITOR, else the built-in ones. The intercom matrix (COMS.WBSps.ca) has its own
- * built-in list and does not read the edits.
+ * The crew rows: as edited in the CREW EDITOR, else the built-in ones. The intercom matrix (COMS.WBSps.ca) that runs in the page takes the edits
+ * on its ports 35 to 64 (30 positions); the Audio Tap's matrix keeps its built-in list.
  */
 export function crewGroups(): CrewGroup[] {
   try {
@@ -56,6 +56,7 @@ export const crewEdited = (): boolean => JSON.stringify(crewGroups()) !== JSON.s
 /** Keeps edited rows. */
 function keepGroups(groups: CrewGroup[]): void {
   try { localStorage.setItem(GROUPS_KEY, JSON.stringify(groups)); } catch { /* a private window */ }
+  window.dispatchEvent(new Event('xtm-crew')); // the intercom matrix of this page takes the new rows
 }
 
 /** Renames a row or moves it to another room. */
@@ -106,6 +107,7 @@ export function removeCrewGroup(groupNumber: number): void {
 /** Puts the built-in rows back; the names on the tapes stay. */
 export function resetCrewGroups(): void {
   try { localStorage.removeItem(GROUPS_KEY); } catch { /* a private window */ }
+  window.dispatchEvent(new Event('xtm-crew'));
 }
 
 /** The places that have crew rooms (the productions of the venues' matrix whose names are written in the CREW rack). */
