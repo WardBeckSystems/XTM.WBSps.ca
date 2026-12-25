@@ -585,6 +585,10 @@ export function viewGroups(): readonly [string, readonly string[]][] { return GR
  *  the second row. The history of each group is in git (was INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT ·
  *  PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS …). */
 const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
+  // SHOWS (was GAMES) first of all the groups (user, 2026-12-25: "the games should be renamed SHOWS and SHOWS should be the first")
+  // GAMES (was SPORTS; user, 2026-12-22: "new GAME instead of sport", "all the game show and scores can live with games"): the S750
+  // GAMES CONTROLLER, then the GAME rack of the game picked (one game a sport a venue; user, 2026-12-21: "it needs a sports controller")
+  ['SHOWS', ['sportscontrol', 'sportsgame']],
   ['CLOCKS', ['clocks']],
   // METERS and BUNCH OF METERS last (user, 2026-12-25: "meters and much of meters should be last")
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
@@ -621,9 +625,6 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['EFFECTS', ['reverb', 'longdelay', 'gangdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
   // reciever"), then the router, then the receivers
-  // GAMES (was SPORTS; user, 2026-12-22: "new GAME instead of sport", "all the game show and scores can live with games"): the S750
-  // GAMES CONTROLLER, then the GAME rack of the game picked (one game a sport a venue; user, 2026-12-21: "it needs a sports controller")
-  ['GAMES', ['sportscontrol', 'sportsgame']],
   ['INPUTS', ['browser', 'routing', 'receivers']],
   // the second row
   ['INTERCOM', ['coms', 'crew']],
@@ -679,7 +680,9 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
 ];
 /** The buckets as the menus show them: in alphabetical order, DOCUMENTATION last (user, 2026-12-23: "alpha betical
  *  always", "Documentation last"). Sorted here, so that a renamed or new bucket cannot stand out of order. */
-const GROUPS = [...GROUP_LIST].sort(([first], [second]) => Number(first === 'DOCUMENTATION') - Number(second === 'DOCUMENTATION') || first.localeCompare(second, 'en'));
+/** SHOWS stands before the alphabet, DOCUMENTATION after it. */
+const groupRank = (name: string): number => (name === 'SHOWS' ? 0 : name === 'DOCUMENTATION' ? 2 : 1);
+const GROUPS = [...GROUP_LIST].sort(([first], [second]) => groupRank(first) - groupRank(second) || first.localeCompare(second, 'en'));
 /** DOCUMENTATION's key opened the schematic: it opens at the sheet last shown, not at the leaving rack's sheet (user,
  *  2026-12-13: "each push of the documentation button goes to the next page"); setMode / putB use it up */
 let keepSheet = false;

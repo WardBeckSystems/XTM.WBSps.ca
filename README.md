@@ -103,7 +103,7 @@ The footer lists the groups in alphabetical order, with `DOCUMENTATION` last. Se
 | CLOCKS | Leitch clocks |
 | CONSOLE | Fader route, EQ (equalizer), faders, channel path, snapshots, preservationalists (members only) |
 | EFFECTS | Reverb, long delay, CLD |
-| GAMES | Sports controller, game |
+| SHOWS | Sports controller, game |
 | INPUTS | Browser, routing, receivers |
 | INTERCOM | Intercom, crew |
 | KEY PANELS | Line panel tabs |
