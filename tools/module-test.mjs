@@ -67,13 +67,16 @@
  *             the view; `store` { key: value } goes into localStorage first; then, within 12 s, each selector in `says`
  *             { selector: text } must show the text on its dot matrix, and `never` (a regular expression) must match no
  *             text of the modules. Put such a view after the others, with "golden": false (it leaves its state behind)
+ *             mockStays true: for a face that only a Tap's answer draws: the mock answers from before the view's
+ *             models and selectors are asserted until the view's last press
  *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
  *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
  *             not aria-pressed; `live`: the key is only enabled by a Tap's answer (a TX-8 transmitter), so it is not
  *             pressed (the page has no Tap), a warning instead; `lit`: still lit after the click (.connected or aria-pressed="true": a lit router
  *             crosspoint pressed again stays, XTM#51; writes answered in the page); `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`; `alert`:
  *             exactly one [role="alert"] node in that module reading this text, inserted once (still once 3 s later,
- *             while the polls keep failing and the alarm blinks: announced once per alarm)
+ *             while the polls keep failing and the alarm blinks: announced once per alarm); `writeFails`: each write to
+ *             the Tap fails in the page (not sent) while the GETs answer as before (with `mockStays`, the keys stay)
  *
  * Reads:   .gitmodules; each repository's test/module-test.json, *.md, *.html; src/app/lower-unit-switcher.ts (STAGES);
  *          the Tap's checkout (cargo); http://localhost:8467 (GET); the network only with --external
@@ -449,13 +452,14 @@ function pageScript(plan, golden = false, look = '') {
   const ok = () => Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
   const f0 = window.fetch.bind(window);
   // a press test shuts the Tap out: every request to it fails in the page, as a stopped Tap's would
-  let tapDown = false, mock = null;
+  let tapDown = false, writeFails = false, mock = null;
   const isTap = (u) => /^https?:\\/\\/(localhost|127\\.0\\.0\\.1):8467\\//.test(u);
   window.fetch = (input, init) => {
     const url = String(typeof input === 'string' || input instanceof URL ? input : input.url);
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     if (tapDown && isTap(url)) return Promise.reject(new TypeError('Failed to fetch (the Tap shut out by the test)'));
     if (mock && isTap(url) && method === 'GET' && mock[new URL(url).pathname]) return Promise.resolve(new Response(JSON.stringify(mock[new URL(url).pathname]), { headers: { 'Content-Type': 'application/json' } }));
+    if (writeFails && isTap(url) && method !== 'GET' && method !== 'HEAD') return Promise.reject(new TypeError('Failed to fetch (the write failed by the test)'));
     if (method !== 'GET' && method !== 'HEAD') { blocked.push(method + ' ' + url.replace(/^https?:\\/\\/[^/]+/, '')); return ok(); }
     if (/\\/api\\/statebase/.test(url)) return new Promise(() => {});
     return f0(input, init);
@@ -502,6 +506,12 @@ function pageScript(plan, golden = false, look = '') {
       await sleep(2500);
     }
     if (!shows(st)) { views.push({ view: p.view, n: 0, fails: ['stage #' + p.stage + ' not showing'] }); continue; }
+    // what each \`says\` selector does not show yet on its dot matrix
+    const wrong = () => Object.entries(p.says || {}).flatMap(([sel, want]) => { const el = st.querySelector(sel), dm = el && (el.dataset.dm ?? el.dataset.dmAlarm ?? ''); return dm === want ? [] : ['mock: ' + sel + (el ? ' says "' + dm + '"' : ' is not there') + ', want "' + want + '"']; });
+    if (p.mockStays) {
+      mock = p.mock;
+      for (let t = 0; t < 24 && wrong().length; t++) await sleep(500);
+    }
     const mods = [...st.querySelectorAll(MODS)].filter(shows);
     if (p.minModules && mods.length < p.minModules) fails.push(mods.length + ' modules showing, want ' + p.minModules);
     const have = new Set((p.tab ? mods : [...st.querySelectorAll(MODS)]).map(model));
@@ -556,7 +566,6 @@ function pageScript(plan, golden = false, look = '') {
     if (p.mock) {
       for (const [k, v] of Object.entries(p.store || {})) localStorage.setItem(k, JSON.stringify(v));
       mock = p.mock;
-      const wrong = () => Object.entries(p.says || {}).flatMap(([sel, want]) => { const el = st.querySelector(sel), dm = el && (el.dataset.dm ?? el.dataset.dmAlarm ?? ''); return dm === want ? [] : ['mock: ' + sel + (el ? ' says "' + dm + '"' : ' is not there') + ', want "' + want + '"']; });
       for (let t = 0; t < 24 && wrong().length; t++) await sleep(500);
       fails.push(...wrong());
       if (p.never) for (const m of [...st.querySelectorAll(MODS)].filter(shows)) {
@@ -564,13 +573,14 @@ function pageScript(plan, golden = false, look = '') {
         if (hit) fails.push('mock: ' + model(m) + ' shows "' + hit[0] + '"');
       }
       if (golden && named) await shoot();
-      mock = null;
+      if (!p.mockStays) mock = null;
     }
     for (const k of p.press || []) {
       if (k.live) { skipped.push(p.view + ': ' + k.click + ' not pressed (it wants a Tap, and the page has none)'); continue; }
       const key = st.querySelector(k.click);
       if (!key) { fails.push('press: no ' + k.click); continue; }
       tapDown = !!k.tapDown;
+      writeFails = !!k.writeFails;
       if (tapDown) await sleep(2500); // the module's own polls fail first, as with a stopped Tap
       // alert: count the [role=alert] nodes put into the key's module from the click on
       const mod = key.closest('.wbs-mod, .dv-m498') || st;
@@ -595,7 +605,9 @@ function pageScript(plan, golden = false, look = '') {
         else if (k.text && !String(a.title || a.textContent).includes(k.text)) fails.push('press ' + k.click + ': alarm "' + (a.title || a.textContent) + '", want "' + k.text + '"');
       }
       tapDown = false;
+      writeFails = false;
     }
+    mock = null;
     views.push({ view: named ? p.golden : p.tab ? p.view + '-' + String(p.tab).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') : p.view, n: mods.length, fails, snap });
   }
   return JSON.stringify({ views, errors, logged: [...new Set(logged)].slice(0, 8), blocked: [...new Set(blocked)].slice(0, 8), skipped });

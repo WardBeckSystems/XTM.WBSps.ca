@@ -11,7 +11,7 @@
  *   generators-view.ts (tab "generators").
  */
 
-import { setDotName, setDotAlarm } from './xtm/lib/dot-name';
+import { setDotName, setDotAlarm, clearDotAlarm } from './xtm/lib/dot-name';
 
 /** The widths of the HUD screens, in characters: a value, and the detail under it. */
 const HUD_VALUE_DOTS = 13, HUD_SUB = 20;
@@ -107,6 +107,8 @@ export class DataStreamView {
   private flowStamp = '';
   // The AES67 transmitter of each MXL flow (GET/POST /api/aes67 on the TAP).
   aes67: Record<string, any> = {};
+  /** The alarm of a send that failed (refused or no answer), by flow. Cleared by the next accepted send of that flow. */
+  private pushAlarm = new Map<string, string>();
   /**
    * The keys of each transmitter that the cards, lamps and titles read (`?fields=`; the SDP (Session Description Protocol) is asked alone on a copy).
    *
@@ -768,7 +770,13 @@ export class DataStreamView {
     return this.aes67Down < 3 ? this.aes67[flowId] ?? null : null;
   }
 
-  /** Starts or stops the AES67 transmitter of the flow (multicast RTP (Real-time Transport Protocol) + SAP (Session Announcement Protocol) on the network). Why: the `TX` key. */
+  /**
+   * Starts or stops the AES67 transmitter of the flow (multicast RTP (Real-time Transport Protocol) + SAP (Session Announcement Protocol) on the network).
+   * A send that the TAP refuses (409, by its install profile) or does not take shows the yellow alarm on the name screen
+   * of the transmitter; the key stays as it was.
+   *
+   * Why: the `ON` and `TX` keys. A key that fails must say so, as the TX-8 did (XTM (Ward-Beck XTM console)#292).
+   */
   private toggleAes67(button: HTMLButtonElement): void {
     const id = button.dataset.aes67Tx || '';
     const transmitter = this.aes67For(id);
@@ -779,9 +787,14 @@ export class DataStreamView {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ flow_id: id, enabled: !transmitter.running, fields: DataStreamView.AES67_FIELDS }),
     })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((reply) => { if (reply && Array.isArray(reply.transmitters)) this.setAes67(reply); })
-      .catch(() => {})
+      .then(async (response) => {
+        const reply = await response.json().catch(() => null);
+        if (response.status === 409) { this.pushAlarm.set(id, `REFUSED: ${reply?.refused || 'the install profile'}`); return; }
+        if (!response.ok) { this.pushAlarm.set(id, `NOT SENT: the TAP answered ${response.status}`); return; }
+        this.pushAlarm.delete(id);
+        if (reply && Array.isArray(reply.transmitters)) this.setAes67(reply);
+      })
+      .catch(() => { this.pushAlarm.set(id, 'NOT SENT: TAP did not answer'); })
       .finally(() => { button.disabled = false; });
   }
 
@@ -1069,7 +1082,13 @@ export class DataStreamView {
       const rack = this.rackNames.get(flow.flow_id);
       const shown = rack ?? transmitterName ?? String(flow.label).split(' · ').slice(1).join(' · '); // The model is on the top of the module.
       // Yellow: the user's name for it, else the name of the transmitter (8 on a line, two lines). Its origin is in silkscreen.
-      setDotName(nameElement, (TRANSMITTER_NAMES[flow.flow_id] ?? transmitterName ?? '').toUpperCase(), 8, 'yellow', 2);
+      // A send that failed takes the place of the name until a send of this transmitter is accepted.
+      const alarm = this.pushAlarm.get(flow.flow_id);
+      if (alarm) setDotAlarm(nameElement, alarm, 8);
+      else {
+        clearDotAlarm(nameElement);
+        setDotName(nameElement, (TRANSMITTER_NAMES[flow.flow_id] ?? transmitterName ?? '').toUpperCase(), 8, 'yellow', 2);
+      }
       const silk = grid.querySelector<HTMLElement>(`#rcFlowSilk${flowIndex}`);
       if (silk) putText(silk, shown.toUpperCase());
       grid.querySelector(`[data-flow-ring="${CSS.escape(flow.flow_id)}"]`)?.classList.toggle('active', flow.flow_id === eyeId);
