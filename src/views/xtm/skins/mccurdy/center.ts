@@ -16,6 +16,7 @@
  * Used by: views/xtm/shell/center-console.ts, views/xtm-view.ts.
  */
 import { inputCaption } from '../../../../app/input-assign';
+import { escapeMarkup } from '../../controls/mccurdy-panel-parts';
 import { MCCURDY_WINDOW } from '../../layout/mccurdy-layout';
 
 /** Gives the outline of a fluted barrel (count flutes of fluteDepth on radius baseR), centred on 0, 0. */
@@ -65,7 +66,7 @@ export function renderMcCurdyComCenter(): string {
         return `
       <text class="mc-input-text" x="${jackLeft}" y="386" text-anchor="middle" ${font} font-size="15" fill="#181b1e">${jackIndex}</text>
       <g class="xtm-btn mc-jack" id="mc_jack_${jackIndex}" data-btn="INPUT_${jackIndex}" data-input="${jackIndex}" style="cursor:pointer" role="button" tabindex="0" aria-label="Input ${jackIndex}">
-        <title>Input ${jackIndex}: ${inputCaption(jackIndex)}</title>
+        <title>Input ${jackIndex}: ${escapeMarkup(inputCaption(jackIndex))}</title>
         <circle cx="${jackLeft}" cy="340" r="23" fill="url(#mc_jack)" stroke="#1b1c1e" stroke-width="2"/>
       </g>`;
       }).join('')}
@@ -252,7 +253,7 @@ export function renderMcCurdyCaCenter(): string {
           <circle class="mc-btn-cap" cx="0" cy="0" r="10.5" fill="#1e293b" stroke="#475569" stroke-width="1"/>
           <text class="mc-btn-label" x="0" y="4" font-size="11.5" font-weight="900" fill="#f8fafc" text-anchor="middle">${stepIndex}</text>
           <!-- Input Label Below Switch -->
-          <text x="0" y="27" font-size="9.5" font-weight="700" fill="#cbd5e1" text-anchor="middle" letter-spacing="0.5">${inputCaption(stepIndex)}</text>
+          <text x="0" y="27" font-size="9.5" font-weight="700" fill="#cbd5e1" text-anchor="middle" letter-spacing="0.5">${escapeMarkup(inputCaption(stepIndex))}</text>
         </g>`;
         }).join('')}
       </g>

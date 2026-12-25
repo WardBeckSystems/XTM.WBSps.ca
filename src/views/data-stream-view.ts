@@ -18,6 +18,7 @@ const HUD_VALUE_DOTS = 13, HUD_SUB = 20;
 /** The HUD readings of the eye change at most this often, in milliseconds (#76). Why: a dot screen drawn at each frame is a style recalc at each frame. */
 const HUD_MILLISECONDS = 250;
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
+import { escapeMarkup } from './xtm/controls/mccurdy-panel-parts';
 import { TRANSMITTER_NAMES_KEY, TRANSMITTER_GROUPS_KEY, TRANSMITTER_GROUPS, TRANSMITTER_NAMES, transmitterGroup } from './tx-names';
 
 /** The group of a transmitter, re-exported. Why: callers import it from this file. */
@@ -92,7 +93,6 @@ export class DataStreamView {
   mxlRingsAt: number = 0;
   /** The number of polls in a row with no answer. Why: NO TAP shows only after a few, never before the first answer can come. */
   ringsDown = 0;
-  generatorGridKey: string = '';
 
   // The XMXL (cross-machine Media eXchange Layer) instances and the flow discovery.
   detectedInstances: XmxlInstance[] = [];
@@ -441,8 +441,6 @@ export class DataStreamView {
     `;
   }
 
-  /** Presses the INPUT key of a small ring. Why: app.ts connects it, so that a click on a ring selects that input. */
-  onSelectInput: ((inputNumber: number) => void) | null = null;
   /** The model of the last frame. */
   private model: XtmModel | null = null;
 
@@ -947,32 +945,31 @@ export class DataStreamView {
     const key = (noTap ? 'down|' : '') + flows.map((flow) => `${flow.flow_id}:${flow.channel_count}:${flow.idle ? 'idle' : ''}:${this.aes67For(flow.flow_id) ? 'aes67' : ''}`).join('|');
     if (key !== this.flowRingsKey) {
       this.flowRingsKey = key;
-      const escapeText = (value: unknown) => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
       grid.innerHTML = flows.length === 0
         ? (noTap ? '<div class="rc-gen-empty rc-no-tap"></div>' : '') // The yellow alarm (filled below) when the TAP has not answered.
         : (() => {
           // Four transmitters in a module, one above the other, full height (user, 2026-12-06: "rebuild the
           // transmitters page … remove all Audio flux capacitors from the transmitter modules … put 4 `tx` per module now").
           // Each has its micro POD-22 bars (pairs as a set, any channel count) and its yellow name.
-          const half = (flow: any, flowIndex: number) => `<div class="rc-tx-half${flow.idle ? ' idle' : ''}" data-flow-ring="${escapeText(flow.flow_id)}" title="${escapeText(`${flow.label}\n${flow.idle ? (flow.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GENERATOR_PANELS[flow.flow_id] ? 'Click to open its generator' : 'Click to show in the Audio Flux Capacitor'}\nThe meter: its details (TX, SDP, ID, the standards)`)}">
+          const half = (flow: any, flowIndex: number) => `<div class="rc-tx-half${flow.idle ? ' idle' : ''}" data-flow-ring="${escapeMarkup(flow.flow_id)}" title="${escapeMarkup(`${flow.label}\n${flow.idle ? (flow.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GENERATOR_PANELS[flow.flow_id] ? 'Click to open its generator' : 'Click to show in the Audio Flux Capacitor'}\nThe meter: its details (TX, SDP, ID, the standards)`)}">
               <div class="wbs-mod-meter rc-tx-meter" data-tx-pop="${flowIndex}" aria-expanded="false">${
               // One bar for each channel, for each count (also mono and stereo; no VU, because four in a module leave no space).
-              `<div class="rc-tx-bars" data-tx-bars="${escapeText(flow.flow_id)}">${Array.from({ length: Math.ceil((flow.channel_count || 2) / 2) }, (_, pairIndex) => `<span class="rc-tx-pair">${[2 * pairIndex, 2 * pairIndex + 1].filter((channelIndex) => channelIndex < (flow.channel_count || 2)).map((channelIndex) => `<div class="rc-tx-bar" data-meter-ch="${channelIndex}"></div>`).join('')}</span>`).join('')}</div>`}</div>
+              `<div class="rc-tx-bars" data-tx-bars="${escapeMarkup(flow.flow_id)}">${Array.from({ length: Math.ceil((flow.channel_count || 2) / 2) }, (_, pairIndex) => `<span class="rc-tx-pair">${[2 * pairIndex, 2 * pairIndex + 1].filter((channelIndex) => channelIndex < (flow.channel_count || 2)).map((channelIndex) => `<div class="rc-tx-bar" data-meter-ch="${channelIndex}"></div>`).join('')}</span>`).join('')}</div>`}</div>
               <!-- the name on yellow dot matrix, the user's to give (user, 2026-12-05: "the label of the transmitter
                    should be yellow dot so it can be edited"); where it comes from in silkscreen under it (user,
                    2026-12-06: "their origin comes from a silkscreened output") -->
-              <div class="rc-tx-line"><span class="rc-flow-ring-name" id="rcFlowName${flowIndex}" data-tx-name="${escapeText(flow.flow_id)}" role="button" tabindex="0" title="Name this transmitter"></span>${this.aes67For(flow.flow_id)
-                ? `<button type="button" class="wbs-key rc-tx-on" data-aes67-tx="${escapeText(flow.flow_id)}" aria-pressed="false" aria-label="Send ${escapeText(flow.label)}">ON</button>` : ''}</div>
+              <div class="rc-tx-line"><span class="rc-flow-ring-name" id="rcFlowName${flowIndex}" data-tx-name="${escapeMarkup(flow.flow_id)}" role="button" tabindex="0" title="Name this transmitter"></span>${this.aes67For(flow.flow_id)
+                ? `<button type="button" class="wbs-key rc-tx-on" data-aes67-tx="${escapeMarkup(flow.flow_id)}" aria-pressed="false" aria-label="Send ${escapeMarkup(flow.label)}">ON</button>` : ''}</div>
               <span class="rc-tx-silk" id="rcFlowSilk${flowIndex}"></span>
               <!-- the transmitter's details pop out over its half (from its meter) -->
               <div class="rc-tx-pop" id="rcTxPop${flowIndex}" hidden>
-              <div class="wbs-keys rc-flow-ring-head${this.aes67For(flow.flow_id) ? ' rc-aes67-tx' : ''}" style="--wbs-keys:${this.aes67For(flow.flow_id) ? 3 : 1}"${this.aes67For(flow.flow_id) ? ` data-aes67="${escapeText(flow.flow_id)}"` : ''}>
+              <div class="wbs-keys rc-flow-ring-head${this.aes67For(flow.flow_id) ? ' rc-aes67-tx' : ''}" style="--wbs-keys:${this.aes67For(flow.flow_id) ? 3 : 1}"${this.aes67For(flow.flow_id) ? ` data-aes67="${escapeMarkup(flow.flow_id)}"` : ''}>
                 ${this.aes67For(flow.flow_id) ? `
-                <button type="button" class="wbs-key rc-aes67-btn" data-aes67-tx="${escapeText(flow.flow_id)}" title="AES67 on the network (SAP + Bonjour)">TX</button>
-                <button type="button" class="wbs-key" data-aes67-sdp="${escapeText(flow.flow_id)}" title="Copy AES67 SDP (ts-refclk names the PTP leader)" aria-label="Copy AES67 SDP for ${escapeText(flow.label)}">SDP</button>` : ''}
-                <button type="button" class="wbs-key" data-flow-copy="${escapeText(flow.flow_id)}" title="Copy MXL flow ID ${escapeText(flow.flow_id)}\n\n${escapeText(this.connectionInformation(flow))}" aria-label="Copy MXL flow ID for ${escapeText(flow.label)}">ID</button>
+                <button type="button" class="wbs-key rc-aes67-btn" data-aes67-tx="${escapeMarkup(flow.flow_id)}" title="AES67 on the network (SAP + Bonjour)">TX</button>
+                <button type="button" class="wbs-key" data-aes67-sdp="${escapeMarkup(flow.flow_id)}" title="Copy AES67 SDP (ts-refclk names the PTP leader)" aria-label="Copy AES67 SDP for ${escapeMarkup(flow.label)}">SDP</button>` : ''}
+                <button type="button" class="wbs-key" data-flow-copy="${escapeMarkup(flow.flow_id)}" title="Copy MXL flow ID ${escapeMarkup(flow.flow_id)}\n\n${escapeMarkup(this.connectionInformation(flow))}" aria-label="Copy MXL flow ID for ${escapeMarkup(flow.label)}">ID</button>
               </div>
-              <div class="wbs-keys rc-brands" style="--wbs-keys:2" data-brands="${escapeText(flow.flow_id)}" aria-label="Standards ${escapeText(flow.label)} is on">${DataStreamView.BRANDS.map(([brand, letters]) =>
+              <div class="wbs-keys rc-brands" style="--wbs-keys:2" data-brands="${escapeMarkup(flow.flow_id)}" aria-label="Standards ${escapeMarkup(flow.label)} is on">${DataStreamView.BRANDS.map(([brand, letters]) =>
                 `<span class="wbs-key" data-brand="${brand}">${letters}</span>`).join('')}</div>
               </div></div>`;
           const out: string[] = [];
@@ -995,11 +992,11 @@ export class DataStreamView {
           for (const [group, flowIndexes] of groups) {
             for (let quadStart = 0; quadStart < flowIndexes.length; quadStart += 4) {
               const four = flowIndexes.slice(quadStart, quadStart + 4);
-              const tag = quadStart === 0 ? (html: string) => html.replace(/^(\s*<\w+)/, `$1 data-rack-group="${escapeText(group)}" data-rack-group-name="${escapeText((TRANSMITTER_GROUPS[group] ?? group).toUpperCase())}"`) : (html: string) => html;
+              const tag = quadStart === 0 ? (html: string) => html.replace(/^(\s*<\w+)/, `$1 data-rack-group="${escapeMarkup(group)}" data-rack-group-name="${escapeMarkup((TRANSMITTER_GROUPS[group] ?? group).toUpperCase())}"`) : (html: string) => html;
               out.push(tag(wbsModule({
                 model: String(flows[four[0]].label).split(' · ')[0], // The number of the first (the numbers of the others are in their titles).
                 cls: `rc-tx-mod rc-tx-quad${four.every((flowIndex) => flows[flowIndex].idle) ? ' idle' : ''}`,
-                body: `<span class="rc-tx-group${quadStart ? ' rc-tx-group-more' : ''}" data-tx-group="${escapeText(group)}" role="button" tabindex="0" title="${escapeText(`${group}: name this group`)}"></span>`
+                body: `<span class="rc-tx-group${quadStart ? ' rc-tx-group-more' : ''}" data-tx-group="${escapeMarkup(group)}" role="button" tabindex="0" title="${escapeMarkup(`${group}: name this group`)}"></span>`
                   + four.map((flowIndex) => half(flows[flowIndex], flowIndex)).join('') + empty.repeat(4 - four.length),
               })));
             }
@@ -1010,7 +1007,7 @@ export class DataStreamView {
         const group = groupKey.dataset.txGroup!;
         setDotName(groupKey, (TRANSMITTER_GROUPS[group] ?? group).toUpperCase(), 8, 'yellow');
         groupKey.addEventListener('click', () => openDotKeyboard({
-          title: `${group} GROUP NAME`, value: TRANSMITTER_GROUPS[group] ?? '', max: 8, words: Object.values(TRANSMITTER_GROUPS),
+          title: escapeMarkup(`${group} GROUP NAME`), value: TRANSMITTER_GROUPS[group] ?? '', max: 8, words: Object.values(TRANSMITTER_GROUPS),
           done: (value) => {
             if (value) TRANSMITTER_GROUPS[group] = value; else delete TRANSMITTER_GROUPS[group];
             try { localStorage.setItem(TRANSMITTER_GROUPS_KEY, JSON.stringify(TRANSMITTER_GROUPS)); } catch {}
@@ -1026,7 +1023,7 @@ export class DataStreamView {
           if (nameKey) {
             const id = nameKey.dataset.txName!;
             openDotKeyboard({
-              title: `${String(flows.find((flow) => flow.flow_id === id)?.label ?? id).split(' · ')[0]} NAME`, value: TRANSMITTER_NAMES[id] ?? '', max: 16,
+              title: escapeMarkup(`${String(flows.find((flow) => flow.flow_id === id)?.label ?? id).split(' · ')[0]} NAME`), value: TRANSMITTER_NAMES[id] ?? '', max: 16,
               words: Object.values(TRANSMITTER_NAMES),
               done: (value) => {
                 if (value) TRANSMITTER_NAMES[id] = value; else delete TRANSMITTER_NAMES[id];
@@ -1185,53 +1182,6 @@ export class DataStreamView {
     const text = flow.flow_id;
     const done = (ok: boolean) => flashCopyResult(button, ok);
     navigator.clipboard?.writeText(text).then(() => done(true), () => done(false)) ?? done(false);
-  }
-
-  /** Draws four small rings: the MXL buffers of INPUT 1-4 on the switcher, with the pressed one lit. */
-  private renderGeneratorGrid(isMcDark: boolean, isMcLight: boolean, isWbsCa: boolean): void {
-    const grid = this.container?.querySelector('#rcGenGrid') as HTMLElement | null;
-    if (!grid) return;
-    const all: any[] = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows : [];
-    // An input with no MXL ring (browser tab, a sound card, pink noise) keeps its place as an idle dial.
-    const inputs = [1, 2, 3, 4].map((inputNumber) => {
-      const id = inputFlowId(inputAssignment(inputNumber));
-      return { n: inputNumber, caption: inputCaption(inputNumber), flow: (id && all.find((flow) => flow.flow_id === id)) || null };
-    });
-    const flows = inputs.map((input) => input.flow ?? { flow_id: '', channel_count: 2, channels: [] });
-    const key = inputs.map((input) => `${input.caption}:${input.flow?.flow_id ?? '-'}:${input.flow?.channel_count ?? 0}`).join('|');
-    if (key !== this.generatorGridKey) {
-      this.generatorGridKey = key;
-      grid.innerHTML = inputs.map(({ n: inputNumber, caption, flow: inputFlow }, inputIndex) => `
-          <button type="button" class="rc-gen-card${inputFlow ? '' : ' idle'}" data-gen-input="${inputNumber}" title="INPUT ${inputNumber} · ${caption}${inputFlow ? `\n${inputFlow.label}` : '\nNo MXL ring for this input'}">
-            <canvas class="rc-gen-ring" id="rcGenRing${inputIndex}" width="132" height="132"></canvas>
-            <div class="rc-gen-meter" id="rcGenMeter${inputIndex}">
-              ${Array.from({ length: inputFlow?.channel_count ?? 0 }, (_, channelIndex) => `
-                <div class="rc-gen-ch"><span class="rc-gen-chl">${channelIndex + 1}</span><div class="rc-gen-bar"><div class="rc-gen-rms"></div><div class="rc-gen-pk"></div></div><span class="rc-gen-db">—</span></div>`).join('')}
-            </div>
-            <div class="rc-gen-name">${inputNumber} · ${caption}</div>
-          </button>`).join('');
-      grid.querySelectorAll('[data-gen-input]').forEach((card) => {
-        card.addEventListener('click', (clickEvent) => {
-          this.onSelectInput?.(Number((clickEvent.currentTarget as HTMLElement).dataset.genInput));
-        });
-      });
-    }
-    const lit = this.model?.power ? this.model.getSelectedInput() : 0;
-    const decibelsToPercent = (decibels: number) => Math.max(0, Math.min(100, ((decibels + 60) / 60) * 100));
-    flows.forEach((flow, flowIndex) => {
-      const canvas = grid.querySelector(`#rcGenRing${flowIndex}`) as HTMLCanvasElement | null;
-      if (canvas) this.drawScanalyzerEye(canvas, flow.flow_id ? flow : null, isMcDark, isMcLight, isWbsCa, true, '');
-      grid.querySelector(`[data-gen-input="${flowIndex + 1}"]`)?.classList.toggle('active', lit === flowIndex + 1);
-      const rows = grid.querySelectorAll(`#rcGenMeter${flowIndex} .rc-gen-ch`);
-      rows.forEach((row, channelIndex) => {
-        const channel = flow.channels[channelIndex];
-        if (!channel) return;
-        (row.querySelector('.rc-gen-rms') as HTMLElement).style.clipPath = `inset(0 ${100 - decibelsToPercent(channel.rms_db)}% 0 0)`;
-        (row.querySelector('.rc-gen-pk') as HTMLElement).style.left = `${decibelsToPercent(channel.peak_db)}%`;
-        (row.querySelector('.rc-gen-db') as HTMLElement).textContent = channel.peak_db <= -119 ? '-∞' : channel.peak_db.toFixed(1);
-        row.classList.toggle('over', channel.peak_db > -1);
-      });
-    });
   }
 
   /** Draws an eye with the FluxCapacitor of this view. Why: the eye keeps its PTP turn between frames. */

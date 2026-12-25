@@ -807,7 +807,7 @@ export class PipelineGraph {
         + (node.pick ? '\nClick to show in the ring buffer' : node.tap ? '\nClick to choose a receiver: METER' + (this.receiverSlots(node).length ? ' or a router receiver' : '') : '');
       return `
         <g class="pg-node pg-${node.kind}${node.live ? ' pg-on' : ''}${node.writing ? ' pg-writing' : ''}${node.hub ? ' pg-hub' : ''}${node.gone ? ' pg-gone' : ''}${node.tap ? ' pg-tappable' : ''}${node.pick ? ' pg-pickable' : ''}${clipped ? ' pg-tp' : ''}${routed.length ? ' pg-routed' : ''}${picked ? ' pg-pick' : ''}${focus ? ' pg-focus' : ''}" data-node="${escapeHtml(node.id)}"${tapAttribute} transform="translate(${position.left} ${position.top})">
-          <title>${escapeHtml(decodeServiceName(node.label))}${node.sub ?? node.detail ? ` — ${escapeHtml(node.sub ?? node.detail!)}` : ''}${node.title ? `\n${escapeHtml(node.title)}` : ''}${tapHint}</title>
+          <title>${escapeHtml(decodeServiceName(node.label))}${node.sub ?? node.detail ? ` — ${escapeHtml(node.sub ?? node.detail!)}` : ''}${node.title ? `\n${escapeHtml(node.title)}` : ''}${escapeHtml(tapHint)}</title>
           <rect width="${CARD_WIDTH}" height="${NODE_HEIGHT}" rx="4"/>
           <circle class="pg-dot" cx="8" cy="${NODE_HEIGHT / 2}" r="3.4"/>
           <text class="pg-label notranslate" x="15" y="14">${escapeHtml(truncate(rosetta(decodeServiceName(node.label)), node.badges?.length ? 34 : 40))}</text>

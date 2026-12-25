@@ -11,6 +11,7 @@
  */
 
 import { inputCaption } from '../../../../app/input-assign';
+import { escapeMarkup } from '../../controls/mccurdy-panel-parts';
 
 /** Gives the SVG (Scalable Vector Graphics) of the vintage centre. isPowered lights the pilot lamp. Why: center-console.ts draws it for the .ca theme. */
 export function renderVintageWbsCenter(isPowered = true): string {
@@ -193,7 +194,7 @@ export function renderVintageWbsCenter(isPowered = true): string {
 export function renderWinkSwitchCluster(isPowered = true): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
   // The captions show the input assigned to each button (hold or right-click a button to choose).
-  const switches = [1, 2, 3, 4].map((number) => ({ number: number, sub: inputCaption(number) }));
+  const switches = [1, 2, 3, 4].map((number) => ({ number: number, sub: escapeMarkup(inputCaption(number)) }));
 
   const top = 362;
   const buttonWidth = 78;

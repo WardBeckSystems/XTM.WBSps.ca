@@ -542,13 +542,6 @@ export async function initialiseApplication(): Promise<void> {
 
   const sync = createAudioSync(context, references);
   onMeterInput = (meter, input) => routerMeterInput(context, sync, meter, input);
-  // The data view's four small rings are INPUT 1-4: a click is a press of that front-panel
-  // button (same path: audio context resumed, then the input switched), with the meter
-  // switched on first if it is off.
-  if (dataView) dataView.onSelectInput = (inputNumber) => {
-    if (!model.power) model.togglePower();
-    void view.onButtonPressed?.(`INPUT_${inputNumber}`);
-  };
   bindRouterMeterInputs(context);
   huntInput(context, sync); // the lit input's source, hunted for while the tab is online (the Tap, or a tab share)
   bindModelChange(context, references, sync);
