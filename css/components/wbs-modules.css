@@ -36,7 +36,9 @@
   color: var(--wbs-ink, #e6eaee); font: 700 calc(0.6rem + 2pt)/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --wbs-face:
     var(--wbs-screw-b, var(--wbs-screw)) center bottom 8px / 12px 12px no-repeat, /* centred 14 px up, as the top screw is down */
+    var(--wbs-seam, linear-gradient(#000 0 0)) left top / var(--wbs-seam-width, 1px) 100% no-repeat,
     var(--wbs-trim) left top / 2.5px 100% no-repeat,
+    var(--wbs-seam, linear-gradient(#000 0 0)) right top / var(--wbs-seam-width, 1px) 100% no-repeat,
     var(--wbs-trim) right top / 2.5px 100% no-repeat,
     var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%));
   background: var(--wbs-face);
@@ -108,7 +110,9 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
   background:
     var(--wbs-screw) center top 7px / 12px 12px no-repeat,
     var(--wbs-screw) center bottom 7px / 12px 12px no-repeat,
+    var(--wbs-seam, linear-gradient(#000 0 0)) left top / var(--wbs-seam-width, 1px) 100% no-repeat,
     var(--wbs-trim) left top / 2.5px 100% no-repeat,
+    var(--wbs-seam, linear-gradient(#000 0 0)) right top / var(--wbs-seam-width, 1px) 100% no-repeat,
     var(--wbs-trim) right top / 2.5px 100% no-repeat,
     var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%));
 }
@@ -292,7 +296,9 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
     var(--wbs-fill-screw) right 7px top 7px / 12px 12px no-repeat,
     var(--wbs-fill-screw) left 7px bottom 7px / 12px 12px no-repeat,
     var(--wbs-fill-screw) right 7px bottom 7px / 12px 12px no-repeat,
+    var(--wbs-seam, linear-gradient(#000 0 0)) left top / var(--wbs-seam-width, 1px) 100% no-repeat,
     var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) left top / 2.5px 100% no-repeat,
+    var(--wbs-seam, linear-gradient(#000 0 0)) right top / var(--wbs-seam-width, 1px) 100% no-repeat,
     var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) right top / 2.5px 100% no-repeat,
     var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%));
 }
@@ -479,7 +485,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
   .dbfs-frame > :is(.wbs-mod-top, .dbfs-foot),
   .wbs-mod-does, .mod-id, .dv-screw-bottom { display: none !important; }
   html body :is(.wbs-mod, .dv-m498) { --wbs-screw-b: none; padding-top: 2px !important; padding-bottom: 2px !important; }
-  html body .wbs-spacer { background: var(--wbs-trim) left top / 2.5px 100% no-repeat, var(--wbs-trim) right top / 2.5px 100% no-repeat, var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)); }
+  html body .wbs-spacer { background: var(--wbs-seam, linear-gradient(#000 0 0)) left top / var(--wbs-seam-width, 1px) 100% no-repeat, var(--wbs-trim) left top / 2.5px 100% no-repeat, var(--wbs-seam, linear-gradient(#000 0 0)) right top / var(--wbs-seam-width, 1px) 100% no-repeat, var(--wbs-trim) right top / 2.5px 100% no-repeat, var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)); }
 }
 
 /* Touch (audit, 2026-12-12): holding a model number (deep settings, module page) or a momentary key never brings up

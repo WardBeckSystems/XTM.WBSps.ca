@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* The skinny window (html.xtm-skinny, src/app/skinny.ts): three rows, no aluminium (user, 2026-12-14) */
-html.xtm-skinny .meter-stack :is(.wbs-mod, .dbfs-frame, .wbs-spacer) { --wbs-ext-trim: linear-gradient(transparent 0 100%); --wbs-trim: linear-gradient(transparent 0 100%); }
+html.xtm-skinny .meter-stack :is(.wbs-mod, .dbfs-frame, .wbs-spacer) { --wbs-seam: linear-gradient(transparent 0 100%); --wbs-ext-trim: linear-gradient(transparent 0 100%); --wbs-trim: linear-gradient(transparent 0 100%); }
 html.xtm-skinny #dbfsStage { flex-direction: column;
   /* as tall as the two VUs, the LED pair and the cup are wide together */
   --sk-h: min(40vh, calc((100vw - var(--apk-side-w, 96px) - 56px) / 1.32)); }

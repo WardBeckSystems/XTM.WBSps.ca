@@ -474,7 +474,9 @@ body.theme-wbs-uk .wr-rx-pair .wr-rx-card {
 body.theme-wbs-uk #routerStage .wr-grid > * > tr > *,
 body.theme-wbs-uk #hardwareStage .wr-grid > * > tr > * {
   background:
+    var(--wbs-seam, linear-gradient(#000 0 0)) left top / var(--wbs-seam-width, 1px) 100% no-repeat,
     var(--m498-trim) left top / 2.5px 100% no-repeat,
+    var(--wbs-seam, linear-gradient(#000 0 0)) right top / var(--wbs-seam-width, 1px) 100% no-repeat,
     var(--m498-trim) right top / 2.5px 100% no-repeat,
     var(--rack-grey, linear-gradient(180deg, #e3e0d4 0%, #d6d3c6 100%)) !important;
   color: #e6eaee;

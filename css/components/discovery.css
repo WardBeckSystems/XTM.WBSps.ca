@@ -247,7 +247,7 @@
 /* in The Rack the M498s meet like every other module (user, 2026-12-09: "the space between modules here is non
    conforming"): the same 4 px trims, square corners, no edge line, the rack's own size (no flex growth) */
 .routing-unit .dv-m498 { border-radius: 0; box-shadow: none;
-  background: var(--m498-trim) left top / 2.5px 100% no-repeat, var(--m498-trim) right top / 2.5px 100% no-repeat,
+  background: var(--wbs-seam, linear-gradient(#000 0 0)) left top / var(--wbs-seam-width, 1px) 100% no-repeat, var(--m498-trim) left top / 2.5px 100% no-repeat, var(--wbs-seam, linear-gradient(#000 0 0)) right top / var(--wbs-seam-width, 1px) 100% no-repeat, var(--m498-trim) right top / 2.5px 100% no-repeat,
     var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%)); }
 .routing-unit .dv-rack { gap: 0 !important; margin: 0 !important; padding: 0 !important; }
 /* RAV2SAP's modules (user, 2026-12-12): RAVENNA's green plate (#7e9314) and its RAV-2-SAP mark in RAVENNA's lettering
