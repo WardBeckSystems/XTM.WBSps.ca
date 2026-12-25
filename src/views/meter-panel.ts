@@ -15,8 +15,17 @@ export function installMeterPanel(stage: HTMLElement): void {
   const home = parts[0]?.parentElement;
   if (!home) return;
   const marks = parts.map((part) => home.insertBefore(document.createComment(part.id), part));
-  onShown(stage, (shown) => {
-    parts.forEach((part, index) => (shown ? stage.append(part) : marks[index]!.after(part)));
+  let onScreen = false;
+  let inBucket = false;
+  /* A bucket that hides is parked at 0 × 0 (class xtm-parked), which still counts as on screen: the class is read too,
+   * or the panel stays in the parked bucket and is gone from its own place. */
+  const place = (): void => {
+    const wanted = onScreen && !stage.classList.contains('xtm-parked') && stage.style.display !== 'none';
+    if (wanted === inBucket) return;
+    inBucket = wanted;
+    parts.forEach((part, index) => (wanted ? stage.append(part) : marks[index]!.after(part)));
     window.dispatchEvent(new Event('resize')); // the meters fit their new room
-  });
+  };
+  onShown(stage, (shown) => { onScreen = shown; place(); });
+  new MutationObserver(place).observe(stage, { attributes: true, attributeFilter: ['class', 'style'] });
 }
