@@ -121,7 +121,9 @@ class Racks {
     const rackModule = this.modules[id];
     if (!rackModule) return initialSettings ? { ...inserts.defaultsOf(id), ...initialSettings } : inserts.defaultsOf(id);
     // The KEY level of a keyed module shows beside its settings on the panel.
-    return rackModule.keyed ? { ...rackModule.settings, key_db: rackModule.key_db ?? 0 } : rackModule.settings;
+    // The face's initial values fill a control that a Tap older than the face does not send.
+    const settings = { ...initialSettings, ...rackModule.settings };
+    return rackModule.keyed ? { ...settings, key_db: rackModule.key_db ?? 0 } : settings;
   }
 
   /** Gives the module's meters, or null when it receives nothing. Why: the faces draw their meters. */
