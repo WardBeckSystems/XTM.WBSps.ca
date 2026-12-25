@@ -22,7 +22,7 @@ const LOADED_KEY = 'xtm.intercom.show';
 
 /** Gives the place on the map now: its rack and key. */
 export function placeNow(): [string, string] {
-  let view = 'stage';
+  let view = 'hockey'; // the rink of the show there is to start with (user, 2026-12-25: "placement starts with Hockey")
   try { view = localStorage.getItem(PLACE_KEY) || view; } catch { /* A private window. */ }
   if (view === 'sports' || view === 'places') return [view, pickedKey(view, listing(view))];
   return ['venue', view];

@@ -36,7 +36,7 @@ const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>>
   '#vbcompanionsStage': ['COMPANIONS', '/api/companions'],
   '#obsStage': ['THE OBS SCOREBOARD', '/api/scoreboard'],
   '#sportsControlStage': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
-  '#sportsGameStage': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
+  '#showStage1': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
   // the first module of each tab: the bay itself has no box (display: contents)
   '#dvAes70 > :first-child': ['AES70', '/api/aes70'],
   '#dvMidi2 > :first-child': ['MIDI 2.0', '/api/midi2'],

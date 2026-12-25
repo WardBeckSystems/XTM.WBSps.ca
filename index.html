@@ -648,7 +648,31 @@
       <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="sportsControlStage" style="display: none;"></div>
-      <div class="meter-unit routing-unit" id="sportsGameStage" style="display: none;"></div>
+      <!-- a bucket for each show declared (src/core/shows.ts) -->
+      <div class="meter-unit routing-unit" id="showStage1" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage2" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage3" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage4" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage5" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage6" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage7" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage8" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage9" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage10" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage11" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage12" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage13" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage14" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage15" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage16" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage17" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage18" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage19" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage20" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage21" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage22" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage23" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="showStage24" style="display: none;"></div>
       <!-- LEITCH CLOCKS (Studio-Clock.WBSps.ca): readers either side of the LED, desk and analog clocks; the first view on leitchclocks.com -->
       <div class="meter-unit routing-unit" id="clocksStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="clocks2Stage" style="display: none;"></div>
@@ -813,10 +837,6 @@
           <button type="button" class="footer-view-btn" id="btnViewSportsControl" data-view="sportscontrol" role="menuitemradio" aria-checked="false" title="SPORTS CONTROLLER (S750): the venues and the sports assigned to them, one game each; PGM LOCK, COLLECTION ON, the event log">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">CONTROLLER</span>
-          </button>
-          <button type="button" class="footer-view-btn" id="btnViewSportsGame" data-view="sportsgame" role="menuitemradio" aria-checked="false" title="SHOW: the rack of the show or game picked: its board, its desk, its keys, the team sheet and player strips, the OBS triggers and the video writer">
-            <span class="footer-view-led"></span>
-            <span class="footer-view-name">SHOW</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
             <span class="footer-view-led"></span>

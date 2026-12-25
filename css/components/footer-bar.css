@@ -505,3 +505,5 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 
 /* browser zoom grows the faces, never the footer or a menu (src/app/browser-unzoom.ts; user, 2026-12-25) */
 #auxDrawer > .drawer-toggle, #footerViewMenu, .apk-side { zoom: var(--browser-unzoom, 1); }
+/* a show's menu item shows only while a show is declared in its bucket (lower-unit-switcher.ts) */
+#footerViewMenu [data-unused], .apk-side [data-unused] { display: none !important; }

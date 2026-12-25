@@ -105,6 +105,7 @@ import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
 import { showRackPage, REFERENCE_WIDTH, REFERENCE_HEIGHT, PER_RACK, ONLY } from './rack-ratio';
 import { isPending, mountNow, warm , mountLater } from './lazy-mount';
+import { SHOW_VIEWS, SHOWS_EVENT, showLabels, declaredPlaces, type ShowView } from '../core/shows';
 // the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
 import { pickList, listing } from '../modules/venue/pick-list';
 import { clockAt, clockListing } from '../../Studio-Clock.WBSps.ca/web/clock-list';
@@ -267,7 +268,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'gangdelay' | 'dtmf' | 'loudness' | 'meterpanel' | 'meterbunch' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'sportsgame' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode | PerformerMode;
+export type LowerUnitMode = ShowView | 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'speaker' | 'gangdelay' | 'dtmf' | 'loudness' | 'meterpanel' | 'meterbunch' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode | PerformerMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -354,7 +355,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   streamdeck: { ids: ['streamdeckStage'], display: 'block' },
   // the SPORTS racks (Timer.WBSps.ca/web/sports, docs/SPORTS-PLAN.md): the S750 controller, and the game picked
   sportscontrol: { ids: ['sportsControlStage'], display: 'block' },
-  sportsgame: { ids: ['sportsGameStage'], display: 'block' },
+  ...(Object.fromEntries(SHOW_VIEWS.map((view, index) => [view, { ids: [`showStage${index + 1}`], display: 'block' }])) as Record<ShowView, { ids: string[]; display: string }>),
   touchpanel: { ids: ['touchpanelStage'], display: 'block' },
   remote: { ids: ['remoteStage'], display: 'block' },
   crew: { ids: ['crewStage'], display: 'block' },
@@ -463,9 +464,9 @@ const HAS_WEBRTC = Object.keys(import.meta.glob('../../WebRTC.WBSps.ca/web/index
 const HAS_CODEC = Object.keys(import.meta.glob('../../Codec-Link.WBSps.ca/web/index.ts')).length > 0;
 /** The views of a member's own build (XTM #184; vite.config.ts defines it from the recipe). Not defined: every view. */
 declare const __WBS_VIEWS__: readonly string[] | undefined;
-const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((mode) => ((mode !== 'm4000' && mode !== 'meinberg2') || HIDDEN.includes(mode)) && (mode !== 'webrtc' || HAS_WEBRTC) && (mode !== 'codec' || HAS_CODEC) && (typeof __WBS_VIEWS__ === 'undefined' || __WBS_VIEWS__.includes(mode)));
+const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((mode) => ((mode !== 'm4000' && mode !== 'meinberg2') || HIDDEN.includes(mode)) && (mode !== 'webrtc' || HAS_WEBRTC) && (mode !== 'codec' || HAS_CODEC) && (typeof __WBS_VIEWS__ === 'undefined' || __WBS_VIEWS__.includes(mode) || (SHOW_VIEWS.includes(mode as ShowView) && __WBS_VIEWS__.includes('sportscontrol'))));
 /** the views a quadrant may be filled with (never a hidden one) */
-const FILLABLE = MODES.filter((mode) => !HIDDEN.includes(mode));
+const FILLABLE = MODES.filter((mode) => !HIDDEN.includes(mode) && !SHOW_VIEWS.includes(mode as ShowView));
 /** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
 const HOST_SKIN = ((hostName) => /(^|\.)mediaexchangelayer\.com$/i.test(hostName) ? 'mxl'
   : /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(hostName) ? 'leitch'
@@ -479,7 +480,7 @@ const HOST_SKIN = ((hostName) => /(^|\.)mediaexchangelayer\.com$/i.test(hostName
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are `AUTOFADER`) */
 const TRANSMITTER_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', CBC: 'cbc', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'SPEAKER TIMING': 'speaker', SCTE: 'scte', M450: 'radiomix', 'RADIO MIXER': 'radiomix', 'SCTE 104': 'scte', 'SCTE 35': 'scte', 'AD BREAKS': 'scte', 'SPEAKER TIMER': 'speaker', 'SPEAKER RUNDOWN': 'speaker', 'CUE LIGHT': 'speaker', PAGING: 'paging', M718P: 'paging', 'PAGING ROUTER': 'paging', 'UP/DOWN TIMER': 'timer', 'LEITCH CLOCKS': 'clocks', CLOCKS: 'clocks', CLOCK: 'clocks', M752C: 'clocks', 'STUDIO CLOCK': 'clocks', 'TIME FRAME': 'timeframe', TIMEFRAME: 'timeframe', M752F: 'timeframe', M752N: 'timeframe', 'TIME CODE FRAME': 'timeframe', 'GNSS / NTP COMPARE': 'timeframe', GNSS: 'timeframe', UDT: 'timer', FILTERS: 'filters', M464V: 'filters', 'VARIABLE FILTER': 'filters',
-  'TOUCH PANEL': 'touchpanel', D4N: 'a566', 'GANGED DELAY': 'gangdelay', DTMF: 'dtmf', 'DIAL PAD': 'dtmf', 'TIME SOUP': 'gangdelay', 'AUTOMATIC GAIN REDUCTION': 'a566', 'TOUCH PANEL BUILDER': 'touchpanel', S482: 'receivers', 'AUDIO MONITOR': 'receivers', DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', M705E: 'echo', M705C: 'echo', TRIM: 'trim', M425: 'trim', SHUFFLER: 'shuffler', M468S: 'shuffler', 'CHANNEL SHUFFLER': 'shuffler', CROSSOVER: 'crossover', CINEMA: 'cinema', M419: 'cinema', M419B: 'cinema', 'B-CHAIN': 'cinema', 'B-CHAIN EQ': 'cinema', 'CINEMA PROCESSOR': 'cinema', M418: 'crossover', 'FIR FILTER': 'filters', FIR: 'filters', M404F: 'filters', M402G: 'loudspeakers', 'GRAPHIC EQUALIZER': 'loudspeakers', M417: 'loudspeakers', 'AMBIENT COMPENSATOR': 'loudspeakers', M462P: 'filters', 'PARAMETRIC EQUALIZER': 'filters', LEVEL: 'level', 'PEAK LIMITER': 'level', 'TRUE PEAK LIMITER': 'level', M406L: 'level', LEVELER: 'level', AGC: 'level', M467E: 'level', EXPANDER: 'level', M466R: 'level', 'RMS LIMITER': 'level', FADES: 'p160', FADE: 'p160', 'LONG DELAY': 'longdelay', M423: 'longdelay', M423C: 'cld', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', M426: 'reverb', PITCH: 'reverb', 'PITCH SHIFTER': 'reverb', M465E: 'reverb', 'MULTI-TAP ECHO': 'reverb', M427: 'reverb', FLANGER: 'reverb', M428: 'reverb', 'FREQUENCY SHIFTER': 'reverb', 'FREQ SHIFTER': 'reverb', PL800: 'carts', 'LOOP PLAYER': 'carts', 'CM-14': 'scanalyzers', RTA: 'scanalyzers', 'REAL-TIME ANALYSER': 'scanalyzers', 'CM-15': 'scanalyzers', 'TRANSFER FUNCTION': 'scanalyzers', 'RMA-404': 'reverb', SONIC: 'reverb', M459S: 'reverb', M465S: 'reverb', M465P: 'reverb', M423K: 'reverb', M400F: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', M460: 'm460', 'M460 ROUTER': 'm460', M460A: 'm460', M460M: 'm460', 'M460-MX': 'm460', 'M460-BUS': 'm460', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', SNAPSHOT: 'snapshots', CUES: 'snapshots', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', MATRIX: 'matrix', M826: 'matrix', 'MIX-MINUS': 'matrix', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', 'ADC-40': 'anc', M5040G: 'anc', M5040R: 'anc', M5040T: 'anc', M5040C: 'anc', 'ANC CHAT': 'anc', 'CHAT ROOM': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'NMOS EXPLORER': 'nmosexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc', OBS: 'obs', 'OBS PLUGIN': 'obs', 'OBS LINK': 'obs', M830: 'obs', M830L: 'obs', 'SPORTS CONTROLLER': 'sportscontrol', S750: 'sportscontrol', GAME: 'sportsgame', 'GAME RACK': 'sportsgame', S751: 'timer', S760: 'sportsgame', S761: 'sportsgame', S770: 'sportsgame', S771: 'sportsgame',
+  'TOUCH PANEL': 'touchpanel', D4N: 'a566', 'GANGED DELAY': 'gangdelay', DTMF: 'dtmf', 'DIAL PAD': 'dtmf', 'TIME SOUP': 'gangdelay', 'AUTOMATIC GAIN REDUCTION': 'a566', 'TOUCH PANEL BUILDER': 'touchpanel', S482: 'receivers', 'AUDIO MONITOR': 'receivers', DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', M705E: 'echo', M705C: 'echo', TRIM: 'trim', M425: 'trim', SHUFFLER: 'shuffler', M468S: 'shuffler', 'CHANNEL SHUFFLER': 'shuffler', CROSSOVER: 'crossover', CINEMA: 'cinema', M419: 'cinema', M419B: 'cinema', 'B-CHAIN': 'cinema', 'B-CHAIN EQ': 'cinema', 'CINEMA PROCESSOR': 'cinema', M418: 'crossover', 'FIR FILTER': 'filters', FIR: 'filters', M404F: 'filters', M402G: 'loudspeakers', 'GRAPHIC EQUALIZER': 'loudspeakers', M417: 'loudspeakers', 'AMBIENT COMPENSATOR': 'loudspeakers', M462P: 'filters', 'PARAMETRIC EQUALIZER': 'filters', LEVEL: 'level', 'PEAK LIMITER': 'level', 'TRUE PEAK LIMITER': 'level', M406L: 'level', LEVELER: 'level', AGC: 'level', M467E: 'level', EXPANDER: 'level', M466R: 'level', 'RMS LIMITER': 'level', FADES: 'p160', FADE: 'p160', 'LONG DELAY': 'longdelay', M423: 'longdelay', M423C: 'cld', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', M426: 'reverb', PITCH: 'reverb', 'PITCH SHIFTER': 'reverb', M465E: 'reverb', 'MULTI-TAP ECHO': 'reverb', M427: 'reverb', FLANGER: 'reverb', M428: 'reverb', 'FREQUENCY SHIFTER': 'reverb', 'FREQ SHIFTER': 'reverb', PL800: 'carts', 'LOOP PLAYER': 'carts', 'CM-14': 'scanalyzers', RTA: 'scanalyzers', 'REAL-TIME ANALYSER': 'scanalyzers', 'CM-15': 'scanalyzers', 'TRANSFER FUNCTION': 'scanalyzers', 'RMA-404': 'reverb', SONIC: 'reverb', M459S: 'reverb', M465S: 'reverb', M465P: 'reverb', M423K: 'reverb', M400F: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', M460: 'm460', 'M460 ROUTER': 'm460', M460A: 'm460', M460M: 'm460', 'M460-MX': 'm460', 'M460-BUS': 'm460', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', SNAPSHOT: 'snapshots', CUES: 'snapshots', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', MATRIX: 'matrix', M826: 'matrix', 'MIX-MINUS': 'matrix', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', 'ADC-40': 'anc', M5040G: 'anc', M5040R: 'anc', M5040T: 'anc', M5040C: 'anc', 'ANC CHAT': 'anc', 'CHAT ROOM': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'NMOS EXPLORER': 'nmosexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc', OBS: 'obs', 'OBS PLUGIN': 'obs', 'OBS LINK': 'obs', M830: 'obs', M830L: 'obs', 'SPORTS CONTROLLER': 'sportscontrol', S750: 'sportscontrol', GAME: 'show1', 'GAME RACK': 'show1', S751: 'timer', S760: 'show1', S761: 'show1', S770: 'show1', S771: 'show1',
 };
 /** Gives the view of a bucket or module name (INTERCOM, M468S, CARTS …) or a view's own name, else undefined. Why: the
  *  POOL MANAGER opens the module of a stopped flow (user, 2026-12-17: "the devices that are off clicking should take
@@ -572,10 +573,10 @@ const PLACE_KEY = 'xtm.placement.v1';
  *  should cycle through the spaces"); else the one last shown */
 const placeNext = (showing: string): LowerUnitMode =>
   PLACE_VIEWS.includes(showing as LowerUnitMode) ? PLACE_VIEWS[(PLACE_VIEWS.indexOf(showing as LowerUnitMode) + 1) % PLACE_VIEWS.length] : placeNow();
-/** the placement map last shown (else the STAGE) */
+/** the placement map last shown (else HOCKEY's rink) */
 const placeNow = (): LowerUnitMode => {
   try { const saved = localStorage.getItem(PLACE_KEY) as LowerUnitMode | null; if (saved && PLACE_VIEWS.includes(saved)) return saved; } catch {}
-  return 'stage';
+  return 'hockey';
 };
 /** Gives the footer's groups and their views, in order. Why: the MEMBERS builder starts each group as one row. */
 export function viewGroups(): readonly [string, readonly string[]][] { return GROUPS; }
@@ -588,7 +589,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // SHOWS (was GAMES) first of all the groups (user, 2026-12-25: "the games should be renamed SHOWS and SHOWS should be the first")
   // GAMES (was SPORTS; user, 2026-12-22: "new GAME instead of sport", "all the game show and scores can live with games"): the S750
   // GAMES CONTROLLER, then the GAME rack of the game picked (one game a sport a venue; user, 2026-12-21: "it needs a sports controller")
-  ['SHOWS', ['sportscontrol', 'sportsgame']],
+  ['SHOWS', ['sportscontrol', ...SHOW_VIEWS]],
   ['CLOCKS', ['clocks']],
   // METERS and BUNCH OF METERS last (user, 2026-12-25: "meters and much of meters should be last")
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
@@ -1198,7 +1199,7 @@ export function initialiseLowerUnitSwitcher(): void {
   const currentName = document.getElementById('footerViewCurrentName');
   // the views' buttons, and a button per extra tab of a view's racks ("routing 2": ten modules to a
   // rack, the rest spill to another tab; rack-ratio.ts)
-  const all = () => Array.from(document.querySelectorAll<HTMLElement>('#footerViewMenu [data-view]:not([data-left-out])'));
+  const all = () => Array.from(document.querySelectorAll<HTMLElement>('#footerViewMenu [data-view]:not([data-left-out]):not([data-unused])'));
   let currentMode: LowerUnitMode = 'loudness';
   let currentPage = 0;
   // quadrants: the left rack (the last view that was not loudness) and the right one (kept per browser)
@@ -1327,7 +1328,44 @@ export function initialiseLowerUnitSwitcher(): void {
     showLit(show ? Array.from({ length: BANKS }, (_, bank) => bank).filter((bank) => bankPage(firstRack, bank) === firstPage) : [consoleBank]);
     if (was !== banksElement.hidden && bar) fitSoon(); // the bar's row changed width
   }
+  // a menu item for each show's bucket (shown while a show is declared there), named by its type and title
+  const showKeys = SHOW_VIEWS.map((view) => {
+    const key = document.createElement('button');
+    key.type = 'button';
+    key.className = 'footer-view-btn';
+    key.dataset.view = view;
+    key.setAttribute('role', 'menuitemradio');
+    key.setAttribute('aria-checked', 'false');
+    key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
+    menu?.insertBefore(key, menu.querySelector('.footer-view-sep'));
+    return key;
+  });
   const groups = menu ? groupMenu(menu) : [];
+  const nameShows = () => {
+    const labels = showLabels();
+    for (const key of showKeys) {
+      const label = labels.get(key.dataset.view as ShowView);
+      key.toggleAttribute('data-unused', !label);
+      const name = key.querySelector('.footer-view-name')!;
+      name.textContent = label ?? '';
+      key.title = label ? `${label}: the rack of this show` : '';
+    }
+    // alphabetical after the CONTROLLER (user, 2026-12-25: "alpha betical sorting always")
+    showKeys.filter((key) => labels.has(key.dataset.view as ShowView))
+      .sort((first, second) => first.textContent!.localeCompare(second.textContent!, 'en'))
+      .forEach((key) => key.parentElement?.append(key));
+  };
+  // a declared show drives the PLACEMENT (user, 2026-12-25: "so if there is a show declared, the palcement is there",
+  // "not all at once"): only the maps of the declared shows are offered; with no show declared, every map
+  const placeShows = () => {
+    const places = declaredPlaces();
+    menu?.querySelectorAll<HTMLElement>('.fv-group[data-group="PLACEMENT"] :is([data-view], .fv-pick)')
+      .forEach((key) => key.toggleAttribute('data-unused', !!places.length && !places.includes(key.dataset.view ?? '')));
+  };
+  nameShows();
+  placeShows();
+  window.addEventListener(SHOWS_EVENT, placeShows);
+  window.addEventListener(SHOWS_EVENT, nameShows);
   if (menu) groups.push(findGroup(menu));
   // NMOS's and CONTROL's keys there from the start (the DISCOVERY bay lays its tabs out only once shown): each as the
   // discovery key's look, opening the bay at its tab; the bay's own keys take their place (rack-pages)
@@ -1406,7 +1444,7 @@ export function initialiseLowerUnitSwitcher(): void {
     clickEvent.stopPropagation();
     // (the keys of DISCOVERY's tabs in NMOS and CONTROL, [data-nmos], are in its turn too: user, 2026-12-13: "when toggling this list it
     // skips all the nmos")
-    const keys = Array.from(group.querySelectorAll<HTMLElement>('.fv-group-list :is([data-view], [data-nmos]):not([data-left-out])'));
+    const keys = Array.from(group.querySelectorAll<HTMLElement>('.fv-group-list :is([data-view], [data-nmos]):not([data-left-out]):not([data-unused])'));
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
     // (and KEY PANELS: its tab of M7880 line panels)
     if (!keys.length && (group.dataset.group === 'TURRETS' || group.dataset.group === 'KEY PANELS')) { tabWanted = group.dataset.group; switchSoon('view', () => setMode('coms', 0)); return; }
@@ -1743,7 +1781,7 @@ export function initialiseLowerUnitSwitcher(): void {
   // not carry. LOUDNESS and SETTINGS are the page's own and always stay.
   // METERS only with two racks on screen (quadrants or a double rack): with one, the panel it holds is already at the top
   // (user, 2026-12-25: "this meters bucket should only be usable when in double rack or qud mode")
-  const leftOut = (view: LowerUnitMode) => view !== 'loudness' && view !== 'settings' && ((view === 'meterpanel' && !apkTheme() && !quadFits()) || !!menu?.querySelector(`[data-view="${view}"][data-left-out]`));
+  const leftOut = (view: LowerUnitMode) => view !== 'loudness' && view !== 'settings' && ((view === 'meterpanel' && !apkTheme() && !quadFits()) || !!menu?.querySelector(`[data-view="${view}"]:is([data-left-out], [data-unused])`));
   /** `view`, or when it is left out the first carried view that is not `taken`, or LOUDNESS with none. */
   const carried = (view: LowerUnitMode, taken?: LowerUnitMode): LowerUnitMode => (!leftOut(view) ? view
     : all().map((key) => key.dataset.view as LowerUnitMode).find((other) => other !== 'settings' && other !== taken) ?? 'loudness');
@@ -1756,7 +1794,7 @@ export function initialiseLowerUnitSwitcher(): void {
   const setModeIn = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (mode === 'settings' && currentMode !== 'settings') beforeSettings = [currentMode, currentPage];
     if (mode === 'settings') setTab = page;
-    if (leftOut(mode)) { mode = carried(mode); page = 0; }
+    if (leftOut(mode)) { mode = PLACE_VIEWS.includes(mode) && declaredPlaces().length ? declaredPlaces()[0] as LowerUnitMode : carried(mode); page = 0; }
     // SCHEMATIC pressed in a rack: the sheet of what that rack showed (schematic-view.ts SHEET_OF)
     mountView(mode);
     if (mode === 'schematic' && currentMode !== 'schematic' && !keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
@@ -2127,7 +2165,7 @@ export function initialiseLowerUnitSwitcher(): void {
       const taken = elsewhere(segment, row);
       // the list is the same in every side menu: all of the bucket's pages, one on another rack too (user, 2026-12-23:
       // "the menues should be the smae eact same"); picked there, the two racks trade places. The push goes round the free ones
-      const listed = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${group.dataset.group}"] .fv-group-list [data-view]:not([data-left-out])`)) : [];
+      const listed = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${group.dataset.group}"] .fv-group-list [data-view]:not([data-left-out]):not([data-unused])`)) : [];
       if (!listed.length) return;
       const keys = listed.filter((key) => !taken.has(key.dataset.view as LowerUnitMode));
       const [shownView, shownPage] = slotNow(segment, row);
@@ -2585,6 +2623,7 @@ export function initialiseLowerUnitSwitcher(): void {
   };
   const fromHash = (): LowerUnitMode => {
     let named = head()[0].split('-')[0] as LowerUnitMode;
+    if ((named as string) === 'show1') named = 'show1'; // old links: each show has a bucket of its own now
     if ((named as string) === 'hardware') named = 'routing'; // old links: the hardware grid lives in routing now
     if ((named as string) === 'phase') named = 'reftones'; // old links: the phase meter is in the `Ref Tones` rack now
     if ((named as string) === 'bluetooth') named = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now

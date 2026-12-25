@@ -56,6 +56,7 @@ import { registerServiceWorker } from './app/service-worker';
 import { initialiseProgressiveWebAppInstall, initialisePopApp } from './app/pwa-install';
 import { initialiseTimeModule } from './time';
 import { initialiseLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
+import { SHOW_SLOTS } from './core/shows';
 import { initialiseLogoLoop } from './app/logo-loop';
 import { initialiseMemberMode } from './app/member-mode';
 import { initialiseMemberTouch } from './app/member-touch';
@@ -458,7 +459,7 @@ export async function initialiseApplication(): Promise<void> {
     ([obs, bridge], stage) => new bridge.ObsGraphicBridge(new obs.ObsView(stage).build().graphicBay).build());
   // the SPORTS racks (Timer.WBSps.ca/web/sports): the S750 SPORTS CONTROLLER and the GAME rack
   mountLazy(document.getElementById('sportsControlStage'), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.SportsControllerView(stage).build());
-  mountLazy(document.getElementById('sportsGameStage'), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.SportsGameView(stage).build());
+  for (let slot = 1; slot <= SHOW_SLOTS; slot++) mountLazy(document.getElementById(`showStage${slot}`), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.ShowView(stage, slot).build());
   const sprocketsStageElement = document.getElementById('sprocketsStage');
   mountLazy(sprocketsStageElement, () => import('../Sprockets.WBSps.ca/web'), (loaded, element) => new loaded.SprocketsView(element).build());
   const scanalyzersStageElement = document.getElementById('scanalyzersStage');
