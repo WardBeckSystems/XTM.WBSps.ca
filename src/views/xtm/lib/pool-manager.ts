@@ -350,7 +350,7 @@ const KINDS: [string, RegExp][] = [
   ['AUTOMIXER', /^wbs-a\d+-/], // the A566's buses, in their own A (XTM #214)
   ['AUTOFADER', /^wbs-pod-/], // the P160 `AUTOFADER`'s pods (POD-22)
   ['CONSOLE', /^wbs-(faders|premix)/],
-  ['SYNCHRONIZATION', /^wbs-ltc/],
+  ['SYNCH', /^wbs-ltc/],
   ['PLAYBACK', /^wbs-(carts|loops|crowd|laff|sprockets|cinema)/],
   ['GENERATORS', /^wbs-flow-(ref-tone|bit-spitter|\d+ch|shepard)/], // the Shepard diagonals too (they stood in OTHERS); the G is GENERATORS (user, 2026-12-20: "GENERATORS", was TONES + TESTS)
   ['SOUND CARDS', /^(wbs-(tap-card|in-|out-)|wbs_out_)/], // wbs_out_: the virtual cards of the console's outputs (XTM #218)
@@ -752,7 +752,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     const kinds: Kind[] = [...byKind].map(([name, bs]) => {
       const box = by === 'name' && BOXES.includes(name);
       if (by === 'name' && GLYPHS[name]) return { name, bs, horizontal: 0, vertical: 0, ...glyph(bs, GLYPHS[name]!, 12), box: false, glyph: GLYPHS[name] };
-      if (by === 'name' && name === 'SYNCHRONIZATION') return { name, bs, horizontal: 0, vertical: 0, ...tee(bs, 22, 16), box: false };
+      if (by === 'name' && name === 'SYNCH') return { name, bs, horizontal: 0, vertical: 0, ...tee(bs, 22, 16), box: false };
       if (box) return { name, bs, horizontal: 0, vertical: 0, ...shelve(bs, 20), box };
       pack(bs, 0, 0, () => true, 16);
       const enclosure = enclose(bs, bs.length > 1 ? 18 : 0);

@@ -657,7 +657,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // TIMING is SYNCHRONIZATION now, with the NTP (Network Time Protocol) and PTP (Precision Time Protocol) pages; the
   // clock faces are a group of their own (user, 2026-12-24: "this should be a while group called CLOCKS", "the timming
   // should be renamed to synchronization and have all the ntp and PTP stuff")
-  ['SYNCHRONIZATION', ['ltc', 'timeframe', 'timing']],
+  ['SYNCH', ['ltc', 'timeframe', 'timing']],
   // what starts, stops and counts, up or down, and metric time (user, 2026-12-24: "anything that is up down start stop
   // count up and count down and metric time should be in timing"): the TIMER rack and the timers among the clocks
   ['TIMING', ['timer']],

@@ -24,7 +24,7 @@ export const SYSTEM_BLOCKS: BlockDiagram = {
     { name: 'SURFACES', lines: ['MIDI · Stream Deck · touch panel'] },
     { name: 'TAP API', lines: ['API (Application Programming Interface) calls'] },
     { name: 'LOGIC + TALLY', lines: ['rules, lamps, TSL (Television Systems Ltd) out'] },
-    { name: 'SYNCHRONIZATION', lines: ['PTP (Precision Time Protocol) · LTC (Linear Time Code)'] },
+    { name: 'SYNCH', lines: ['PTP (Precision Time Protocol) · LTC (Linear Time Code)'] },
   ],
   layers: [
     { name: 'RECEIVERS', colour: '#1f6f9f', blocks: [

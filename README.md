@@ -121,7 +121,7 @@ The footer lists the groups in alphabetical order, with `DOCUMENTATION` last. Se
 | PROTOCOLS | NMOS (Networked Media Open Specifications), RPC (remote procedure call), Ember+, SNMP (Simple Network Management Protocol), SMPTE ST 2138, OSC (Open Sound Control), AES70, MOS (Media Object Server), VLC remote, companions |
 | RECORDING | Sprockets, State-a-Base, logging |
 | SUMMING | Summing, summing EQ and compressor, GCA |
-| SYNCHRONIZATION | LTC (linear time code), Time Frame, timing (PTP, Precision Time Protocol; NTP, Network Time Protocol) |
+| SYNCH | LTC (linear time code), Time Frame, timing (PTP, Precision Time Protocol; NTP, Network Time Protocol) |
 | TIMING | Timer |
 | TONES | Reference tones, spitters, arpeggio |
 | TURRETS | Speaker timing, announcers |
