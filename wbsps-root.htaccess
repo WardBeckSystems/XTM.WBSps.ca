@@ -4,6 +4,12 @@
 DirectoryIndex index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # plain HTTP on a public name goes to HTTPS first (security M4; XTM/.htaccess says why, and holds the security headers)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} ^((www|xtm)\.)*(wbsps\.ca|ward-beck\.(ca|com))\.?(:80)?$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
   RewriteCond %{REQUEST_URI} !^/(XTM|\.well-known)(/|$)
   RewriteRule ^(.*)$ XTM/$1 [L]
 </IfModule>

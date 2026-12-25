@@ -1,6 +1,18 @@
 # Ward-Beck Systems XTM-4 Visualizer - Web Server Configuration
 DirectoryIndex index.html
 
+# Plain HTTP on a public name is sent to HTTPS (HyperText Transfer Protocol Secure), before any other rule (security M4).
+# Only the public names: a copy of this folder served on a local network or localhost stays on http. /.well-known stays
+# for certificate renewal. X-Forwarded-Proto: a proxy in front (Cloudflare) that already answered the browser on HTTPS.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} ^((www|xtm)\.)*(wbsps\.ca|ward-beck\.(ca|com))\.?(:80)?$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 # /tcr: the TC-R reader alone, a big dot-matrix screen; /tcrc: its two receivers compared (the app reads its own path; tcr-page.ts)
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -55,5 +67,22 @@ DirectoryIndex index.html
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires 0
+  </FilesMatch>
+</IfModule>
+
+# Security headers (security M4). CSP (Content Security Policy): code comes from this site only; 'unsafe-inline' for the
+# page's own inline scripts and handlers, 'wasm-unsafe-eval' for the WebAssembly DSP (Digital Signal Processing), blob:
+# for the audio worklets; static.cloudflareinsights.com is added to the page by Cloudflare (ward-beck.com). The console
+# talks to devices at addresses the user types, so connections, pictures, media and frames stay open. HSTS (HTTP Strict
+# Transport Security) covers this name only, not its subdomains. Only this site may put these pages in a frame.
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob: mediastream:; connect-src * http: https: ws: wss: data: blob:; frame-src 'self' http: https: data: blob:; worker-src 'self' blob:; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  # the McCurdy meters page takes its styles from the Tailwind script
+  <FilesMatch "^mccurdy_ats_dual_meters\.html$">
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://static.cloudflareinsights.com https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob: mediastream:; connect-src * http: https: ws: wss: data: blob:; frame-src 'self' http: https: data: blob:; worker-src 'self' blob:; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
   </FilesMatch>
 </IfModule>
