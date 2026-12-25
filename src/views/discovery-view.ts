@@ -61,12 +61,12 @@ import { MosView } from '../../MOS.WBSps.ca/web';
 const DAEMON = tapBase();
 
 /**
- * The receivers of the router, as the `RX` key on a WILD row needs them (WebRouter rxLineList / receiveFound).
+ * The receivers of the router, as the `RX` key on a WILD row needs them (WebRouter receiveLineList / receiveFound).
  *
  * Why: the view must not import the router. The router puts this object on window.xtmWebRouter.
  */
 interface ReceiverLines {
-  rxLineList(): { n: number; name: string; busy: boolean; ref: string }[];
+  receiveLineList(): { line: number; name: string; busy: boolean; reference: string }[];
   receiveFound(lineIndex: number, name: string, sdp: string): string | null;
 }
 /** Gives the router's receivers, or null when the router is not loaded. */
@@ -375,10 +375,10 @@ export class DiscoveryView {
       const heard = (this.reply?.wild ?? []).find((entry: any) => entry.key === receiveKey.dataset.rxTo);
       const host = receiverHost();
       if (!heard || !host) return;
-      const on = host.rxLineList().find((line) => line.ref && (line.ref === heard.name || line.ref === heard.sdp));
+      const on = host.receiveLineList().find((line) => line.reference && (line.reference === heard.name || line.reference === heard.sdp.trim()));
       // Show a plain list of the sixteen lines in two groups (not the families of the stream manager).
-      openDotMenu(receiveKey, host.rxLineList().map((line) => ({ value: String(line.n), group: line.n < 8 ? 'RX 1 – 8' : 'RX 9 – 16', label: `RX ${line.n + 1}${line.busy ? ` ${line.name}` : ''}`, title: line.busy ? `RX ${line.n + 1} receives ${line.name}: picked, it takes this one instead` : `RX ${line.n + 1}: free` })),
-        on ? String(on.n) : '', (value) => { host.receiveFound(+value, String(heard.name ?? ''), String(heard.sdp ?? '')); this.key = ''; this.render(); }, receiveKey, `Receive ${heard.name} on`);
+      openDotMenu(receiveKey, host.receiveLineList().map((line) => ({ value: String(line.line), group: line.line < 8 ? 'RX 1 – 8' : 'RX 9 – 16', label: `RX ${line.line + 1}${line.busy ? ` ${line.name}` : ''}`, title: line.busy ? `RX ${line.line + 1} receives ${line.name}: picked, it takes this one instead` : `RX ${line.line + 1}: free` })),
+        on ? String(on.line) : '', (value) => { host.receiveFound(+value, String(heard.name ?? ''), String(heard.sdp ?? '')); this.key = ''; this.render(); }, receiveKey, `Receive ${heard.name} on`);
       return;
     }
     const auto = target.closest<HTMLElement>('[data-auto]');
@@ -432,7 +432,7 @@ export class DiscoveryView {
     const reply = this.reply;
     if (!reply) return;
     const key = JSON.stringify([reply.wild?.map((heard: any) => [heard.key, heard.state, heard.multicast_ip, heard.channels, heard.error]), reply.mine?.map((sent: any) => [sent.key, sent.running, sent.name]),
-      reply.wrapped?.map((wrappedStream: any) => [wrappedStream.id, wrappedStream.name, wrappedStream.sap, wrappedStream.ravenna, wrappedStream.nmos, wrappedStream.on_sap, wrappedStream.on_ravenna, wrappedStream.on_nmos, wrappedStream.double, wrappedStream.error]), reply.auto, reply.events?.length, this.open, reply.refused]);
+      reply.wrapped?.map((wrappedStream: any) => [wrappedStream.id, wrappedStream.name, wrappedStream.sap, wrappedStream.ravenna, wrappedStream.nmos, wrappedStream.on_sap, wrappedStream.on_ravenna, wrappedStream.on_nmos, wrappedStream.double, wrappedStream.error]), reply.auto, reply.events?.length, this.open, reply.refused, receiverHost()?.receiveLineList().map((line) => line.reference)]);
     if (key === this.key) return;
     this.key = key;
     const wild: any[] = reply.wild ?? [];
@@ -461,11 +461,11 @@ export class DiscoveryView {
     };
     const KEY = '<span class="dv-sq" aria-hidden="true"></span>';
     // `RX`: the router lines. The key shows the line that receives this stream.
-    const receiverLines = receiverHost()?.rxLineList() ?? [];
+    const receiverLines = receiverHost()?.receiveLineList() ?? [];
     const receiveKeyOf = (heard: any) => {
       if (!receiverLines.length || !String(heard.sdp ?? '').trim().startsWith('v=')) return ''; // There is no router or no SDP to receive it with.
-      const on = receiverLines.find((line) => line.ref && (line.ref === heard.name || line.ref === heard.sdp));
-      return `<button type="button" class="dv-go dv-rx${on ? ' dv-on' : ''}" data-rx-to="${escapeText(heard.key)}" aria-haspopup="listbox" aria-label="Receive ${escapeText(heard.name)} on a receiver line" title="${on ? `RX ${on.n + 1} receives it` : 'Receive it on a receiver line (RX 1 … 16)'}">${on ? `RX ${on.n + 1}` : 'RX'}</button>`;
+      const on = receiverLines.find((line) => line.reference && (line.reference === heard.name || line.reference === String(heard.sdp).trim()));
+      return `<button type="button" class="dv-go dv-rx${on ? ' dv-on' : ''}" data-rx-to="${escapeText(heard.key)}" aria-haspopup="listbox" aria-label="Receive ${escapeText(heard.name)} on a receiver line" title="${on ? `RX ${on.line + 1} receives it` : 'Receive it on a receiver line (RX 1 … 16)'}">${on ? `RX ${on.line + 1}` : 'RX'}</button>`;
     };
 
     this.element.querySelector('#dvWild')!.innerHTML = rackModule('WILD', wild.map((heard) => {
