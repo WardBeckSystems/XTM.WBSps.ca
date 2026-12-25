@@ -86,7 +86,7 @@ export class ClockModalController {
   /**
    * Makes the window's HTML (HyperText Markup Language) once (#clockModalOverlay), and connects its keys once for each overlay.
    *
-   * Why: open() and initTimeModule() call it. A second set of listeners made SWEEP toggle twice (no change, #94).
+   * Why: open() and initialiseTimeModule() call it. A second set of listeners made SWEEP toggle twice (no change, #94).
    */
   public initialise(): void {
     let overlay = document.getElementById('clockModalOverlay') as HTMLElement | null;

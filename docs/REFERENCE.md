@@ -7814,6 +7814,7 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | wbs.skotel | `wbs.skotel` | LTC.WBSps.ca/web/SKOTEL.ts |
 | xtm.bench | `xtm.bench.cables` | Lab-Bench/web/lab-connections.ts |
 | xtm.bench | `xtm.bench.devices` | src/app/bench-devices.ts |
+| xtm.keyboard | `xtm.keyboard.shortcuts` | src/app/keyboard-shortcuts.ts |
 | xtm.meterbunch | `xtm.meterbunch` | src/views/meter-bunch.ts |
 | xtm.extended | `xtm_extended_led22` | src/app/pod22-options.ts |
 | xtm.hp | `xtm_hp_knob` | src/views/xtm/controls/monitor-knob.ts |
@@ -20777,7 +20778,7 @@ The public API (Application Programming Interface) of the TIME module: the studi
 
 Why: callers import the TIME module from one path ('./time'). Each file of the folder has one job.
 
-Used by: src/app.ts (initTimeModule).
+Used by: src/app.ts (initialiseTimeModule).
 ```
 
 ### src/time/ntp-receipts.ts
@@ -20839,7 +20840,7 @@ Starts the TIME module: the live time in the footer, the clicks that open the cl
 Why: the clock window must open from the footer time, the NOW time of the dBFS scope and its time axis. A separate
 file, because it connects the page to the clock and holds no drawing.
 
-Used by: src/app.ts (initTimeModule, through index.ts).
+Used by: src/app.ts (initialiseTimeModule, through index.ts).
 ```
 
 ### src/time/types.ts

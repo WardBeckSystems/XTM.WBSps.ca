@@ -54,7 +54,7 @@ import { initialiseGoogleLink } from './app/google-link';
 import { startTapVersionCheck } from './core/tap-version';
 import { registerServiceWorker } from './app/service-worker';
 import { initialiseProgressiveWebAppInstall, initialisePopApp } from './app/pwa-install';
-import { initTimeModule } from './time';
+import { initialiseTimeModule } from './time';
 import { initialiseLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
 import { initialiseLogoLoop } from './app/logo-loop';
 import { initialiseMemberMode } from './app/member-mode';
@@ -585,7 +585,7 @@ export async function initialiseApplication(): Promise<void> {
   registerServiceWorker();
   initialiseProgressiveWebAppInstall();
   initialisePopApp();
-  initTimeModule(context);
+  initialiseTimeModule(context);
   initialiseLogoLoop();
   initialiseMemberMode();
   initialiseMemberTouch();

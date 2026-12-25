@@ -4,7 +4,7 @@
  *
  * Why: callers import the TIME module from one path ('./time'). Each file of the folder has one job.
  *
- * Used by: src/app.ts (initTimeModule).
+ * Used by: src/app.ts (initialiseTimeModule).
  */
 
 export * from './types';

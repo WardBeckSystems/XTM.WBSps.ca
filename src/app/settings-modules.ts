@@ -608,14 +608,15 @@ function definitions(): Definition[] {
           column(body, 'PEPPERMINT', (column) => { const box = document.createElement('div'); column.append(box); mountPeppermintKeys(box); return true; }),
         ].some(Boolean);
       } },
-    { no: 'M5213', name: 'LINE', foot: 'LINE TEST MODE', find: 'line input output hardware test mode transmitters tones', page: 'CONSOLE',
+    { no: 'M5213', name: 'LINE', foot: 'LINE TEST MODE', find: 'line input output hardware test mode transmitters tones keyboard shortcuts keys', page: 'CONSOLE',
       // no 80 hertz / LOW-Z keys (user, 2026-12-18: "these two are stupid"): the HPF (High-Pass Filter) stays on the meter's own HP menu
-      also: [['SOFT START', 'monitor overload protection soft start fade up limiter'], ['TEST MODE', 'test mode transmitters tones']],
+      also: [['SOFT START', 'monitor overload protection soft start fade up limiter'], ['TEST MODE', 'test mode transmitters tones'], ['SHORTCUTS', 'single key keyboard shortcuts']],
       fill: (body) => {
         return column(body, 'LINE', (column) => {
           const softStart = toggle(column, $('chkSoftStart'), 'SOFT START', 'Soft start: every feed fades up over 3 s');
+          const shortcuts = toggle(column, $('chkShortcutKeys'), 'SHORTCUTS', 'Single-key shortcuts: M S D U H P T and the arrows');
           const test = keys(column, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big');
-          return softStart || test;
+          return softStart || shortcuts || test;
         });
       } },
     // ── INPUTS ▸ BROWSER, beside the WEB BROWSER RECEIVER (user, 2026-12-13): the page's own audio source and how it hears the system ──

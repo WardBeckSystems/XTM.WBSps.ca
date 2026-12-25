@@ -1,11 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Starts the TIME module: the live time in the footer, the clicks that open the clock window, and the key T.
+ * Starts the TIME module: the live time in the footer, the clicks that open the clock window, and Escape.
  *
  * Why: the clock window must open from the footer time, the NOW time of the dBFS scope and its time axis. A separate
  * file, because it connects the page to the clock and holds no drawing.
  *
- * Used by: src/app.ts (initTimeModule, through index.ts).
+ * Used by: src/app.ts (initialiseTimeModule, through index.ts).
  */
 
 import type { AppContext } from '../app/app-context';
@@ -46,7 +46,7 @@ export function closeClockModal(): void {
   clockModalController.close();
 }
 
-/** Opens or closes the clock window. Why: the key T toggles it. */
+/** Opens or closes the clock window. Why: the key T toggles it, through xtm:toggle-clock. */
 export function toggleClockModal(): void {
   clockModalController.toggle();
 }
@@ -56,7 +56,7 @@ export function toggleClockModal(): void {
  *
  * Why: the app calls it once at start. It also puts window.xtmClock and window.xtmNtp for the console.
  */
-export function initTimeModule(appContext?: AppContext): void {
+export function initialiseTimeModule(appContext?: AppContext): void {
   clockModalController.initialise();
   ntpService.startAutoSync(45000);
 
@@ -96,13 +96,16 @@ export function initTimeModule(appContext?: AppContext): void {
     openClockModal();
   });
 
-  // Escape closes the clock. T opens or closes it. Keys typed into a field are ignored.
+  // The window event xtm:toggle-clock opens or closes it: the key T (src/app/keyboard-shortcuts.ts).
+  window.addEventListener('xtm:toggle-clock', () => {
+    toggleClockModal();
+  });
+
+  // Escape closes the clock. Keys typed into a field are ignored.
   window.addEventListener('keydown', (clickEvent: KeyboardEvent) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes((clickEvent.target as HTMLElement)?.tagName)) return;
     if (clickEvent.key === 'Escape') {
       closeClockModal();
-    } else if (clickEvent.key.toUpperCase() === 'T' && !clickEvent.ctrlKey && !clickEvent.metaKey && !clickEvent.altKey) {
-      toggleClockModal();
     }
   });
 
