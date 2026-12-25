@@ -1970,6 +1970,8 @@
     var isWireframe = mode === "wireframe", isBlueprint = mode === "blueprint", isAutocad = mode === "autocad", isWinamp = mode === "winamp";
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
     var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && !isNorcy && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
+    // the look on screen, for the pages that open beside the console (the automation editor: AudioAutomation web/look.ts)
+    try { localStorage.setItem("xtm.look.worn", mode); } catch (e) {}
 
     document.body.classList.toggle("theme-mccurdy", isMcLight);
     document.body.classList.toggle("theme-mccurdy-dark", isMcDark);
