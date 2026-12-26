@@ -1,4 +1,5 @@
 [
+  { "card": "M5202", "view": "discovery", "why": "no Tap serves /api/midi2 yet, so the MIDI 2.0 tab is not shown (XTM (Ward-Beck XTM console) issue 263); take this entry out when the tab comes back" },
   { "card": "TX-8", "view": "mxl", "why": "the TRANSMITTERS view draws each transmitter in the module of its group (data-stream-view.ts); the TX-8 face is on the Tap page" },
   { "card": "M498", "view": "monitoring", "words": ["RADIO"], "why": "the BLUETOOTH power key says RADIO only with a Tap (else NO TAP): the page of this check has none" },
   { "card": "M9017", "view": "discovery", "words": ["IN", "OUT"], "why": "the OSC counts and the MONITOR lines are drawn only with a Tap: the page of this check has none" },
