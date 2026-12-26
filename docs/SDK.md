@@ -380,12 +380,12 @@ node test/run.mjs
 ```
 
 The command fetches the shell (this repository) at the commit in `module-interface.json`, one time, into
-`~/.cache/xtm-shell/` (about 500 MB (megabytes) and a few minutes). It puts your clone in the place of the module,
+`~/.cache/xtm-shell/` (about 800 MB (megabytes); the first run takes a few minutes, later runs under one). It puts your clone in the place of the module,
 builds, tests, and writes `test/results/` in your clone. Exit 0: no check failed. Read `test/results/RESULTS.md`:
 a check that did not run says SKIPPED, with the reason. SKIPPED is not a pass.
 
-- A Rust crate with `[workspace]` in its `rust/Cargo.toml` is tested from the clone. A crate that uses the Audio Tap
-  workspace (`.workspace = true`) is SKIPPED here: it is tested in the Audio Tap.
+- A Rust crate that Cargo can build by itself (no `workspace = true` key) is tested from the clone. A crate that uses
+  the Audio Tap workspace is SKIPPED here: it is tested in the Audio Tap.
 - The API (application programming interface) checks need a running Tap. They are SKIPPED.
 - The built-in link check reads relative paths only.
 - A meant change of a face: `node test/run.mjs --bless`, then commit `test/golden/`.

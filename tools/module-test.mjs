@@ -395,7 +395,8 @@ function rustTest(repository, specification, XTM, TAP, dry) {
   const rustPart = specification?.rust;
   if (!rustPart) return skip(existsSync(join(TAP, 'modules', repository.split('/').pop())) ? 'rust not listed in module-test.json' : 'no rust/');
   const ownManifest = join(XTM, repository, 'rust', 'Cargo.toml');
-  const alone = !existsSync(TAP) && existsSync(ownManifest) && /^\[workspace\]/m.test(readFileSync(ownManifest, 'utf8'));
+  // (a crate with no `workspace = true` key is one that Cargo builds by itself)
+  const alone = !existsSync(TAP) && existsSync(ownManifest) && !/workspace\s*=\s*true/.test(readFileSync(ownManifest, 'utf8'));
   if (!dry && !existsSync(TAP) && !alone) return skip('not run: the crate is built in the Audio Tap workspace, which is not here');
   const runs = alone ? [['--manifest-path', ownManifest]] : rustPart.manifest ? [['--manifest-path', join(TAP, rustPart.manifest)]] : crateArguments(repository, rustPart.crates, XTM, TAP);
   if (dry) return skip(`would run (in ${TAP}): ${runs.map((run) => `cargo test -q ${run.join(' ')}`).join(' ; ')}`);
