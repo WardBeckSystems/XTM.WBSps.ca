@@ -109,4 +109,10 @@ for (const file of [...typescriptFiles(join(ROOT, 'src')), ...mods.flatMap((modu
   });
 }
 console.log(`${literals} literal Tap addresses outside src/core/tap-base.ts`);
-process.exit(bad || literals ? 1 : 0);
+// Every footer view key written in index.html has its lettering and its end tag (user, 2026-12-25: a key of the LOGIC
+// drop-up showed as a bare bar: an inserted key had taken its end).
+const nameless = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<button type="button" class="footer-view-btn" id="(btnView\w+)"[\s\S]*?(?=<button|<\/button>)/g)]
+  .filter((found) => !/class="footer-view-name">[^<]+</.test(found[0]));
+for (const found of nameless) console.log(`NO LETTERING  index.html ${found[1]}: a footer view key needs its name`);
+console.log(`${nameless.length} footer view keys without lettering`);
+process.exit(bad || literals || nameless.length ? 1 : 0);

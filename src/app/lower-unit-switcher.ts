@@ -629,9 +629,9 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['CAPTIONING', ['anc', 'scte']],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
-  // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
-  // reciever"), then the router, then the receivers
-  ['INPUTS', ['browser', 'routing', 'receivers']],
+  // the router's two tabs first (user, 2026-12-25: "routing 1 then routing 2 then the rest for inputs and receivers"),
+  // then the browser's own audio, then the receivers
+  ['INPUTS', ['routing', 'browser', 'receivers']],
   // PROCESSING is two buckets (user, 2026-12-25: "split into Filters and Dynamics. The noise reduction should fall under
   // filters"): what shapes the sound (equalisers, filters, noise reduction, cancellers) and what acts on its level
   ['FILTERS', ['filters', 'echo', 'shuffler']],
@@ -639,7 +639,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the second row
   ['INTERCOM', ['coms', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
-  ['LOGIC', ['logic', 'touchpanel', 'remote', 'streamdeck']],
+  // STREAM DECK first (user, 2026-12-25: "stream deck should be the first in the logic")
+  ['LOGIC', ['streamdeck', 'logic', 'touchpanel', 'remote']],
   // the stand-alone mixers (the `AUTOFADER`, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
   // DMF and DISCOVERY, the media-over-IP (Internet Protocol) views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
@@ -647,7 +648,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // (XTM #107) shut off here for now: only the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
   ['MOIP', ['discovery', 'ndi', 'webrtc', 'codec']],
   // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
-  ['MONITORING', ['monitoring', 'cinema', 'ifb', 'loudspeakers', 'crossover']],
+  // CINEMA first (user, 2026-12-25: "cinema should be the first in the monitoring")
+  ['MONITORING', ['cinema', 'monitoring', 'ifb', 'loudspeakers', 'crossover']],
   // MXL EXPLORER and DMF together, a drop-up of their own (user, 2026-12-13)
   // CBC (Canadian Broadcasting Corporation): the CBC / Radio-Canada MXL test set, under MXL (user, 2026-12-19: "the CBC bucket should be under MXL"; it
   // was under TONES)
