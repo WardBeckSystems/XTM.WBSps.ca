@@ -58,6 +58,10 @@
           "kind": "bool"
         },
         {
+          "path": "meter-sacn/interface",
+          "kind": "text"
+        },
+        {
           "path": "meter-sacn/law",
           "kind": "enum",
           "options": [
