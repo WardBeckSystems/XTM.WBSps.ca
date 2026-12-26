@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "changeover", "stage": "changeoverStage", "minModules": 3, "models": ["M445"], "selectors": {".co-mod": 3, "[data-co-take]": 2, "[data-co-auto]": 1, "[data-co-lamp]": 12, "[data-co-meter]": 4, "[data-co-row]": 6}}
+  ],
+  "rust": {"crates": ["wbs-changeover"]},
+  "api": [
+    {"path": "/api/changeover", "keys": ["sources", "conditions", "active", "automatic"]}
+  ]
+}

@@ -1075,6 +1075,90 @@
         "PUSH it again to let go.",
         "WATCH the word under the key."
       ]
+    },
+    {
+      "model": "M445",
+      "name": "Changeover",
+      "does": "PRIMARY OR SECONDARY, BY HAND OR BY FAULT",
+      "view": "changeover",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/changeover/src",
+        "crate": "wbs-changeover"
+      },
+      "engine": {
+        "plugin": "changeover",
+        "device": "m445"
+      },
+      "io": {
+        "in": "audio",
+        "out": "audio"
+      },
+      "guide": [
+        "WATCH the two meter pairs move.",
+        "PUSH PRIMARY or SECONDARY to take it.",
+        "PUSH AUTO: a fault takes the source.",
+        "WATCH a lamp light for each fault."
+      ],
+      "foot": "CHANGEOVER"
+    },
+    {
+      "model": "M445",
+      "name": "Changeover Sources",
+      "does": "PICKS THE FLOWS AND HOW THEY SWITCH",
+      "view": "changeover",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/changeover/src",
+        "crate": "wbs-changeover"
+      },
+      "engine": {
+        "plugin": "changeover",
+        "device": "m445"
+      },
+      "io": {
+        "in": "audio",
+        "out": "audio"
+      },
+      "guide": [
+        "PICK a flow at each red screen.",
+        "PICK the receivers at FOLLOW TO.",
+        "SET TRANSITION and RETURN.",
+        "WATCH a green screen name its flow."
+      ],
+      "foot": "SOURCES"
+    },
+    {
+      "model": "M445",
+      "name": "Changeover Conditions",
+      "does": "WHAT COUNTS AS A FAULT, IN ORDER",
+      "view": "changeover",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/changeover/src",
+        "crate": "wbs-changeover"
+      },
+      "engine": {
+        "plugin": "changeover",
+        "device": "m445"
+      },
+      "io": {
+        "in": "audio",
+        "out": "audio"
+      },
+      "guide": [
+        "PUSH a name under PRIORITY to raise it.",
+        "PUSH ON to use or drop it.",
+        "SET HOLD and LIMIT.",
+        "WATCH the order of the rows change."
+      ],
+      "foot": "CONDITIONS"
     }
   ]
 }

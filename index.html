@@ -646,6 +646,8 @@
       <div class="meter-unit routing-unit" id="summingFxStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="gcaStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="a566Stage" style="display: none;"></div>
+      <!-- CHANGEOVER (Changeover/web): the M445 A/V automatic changeover, audio first (#269) -->
+      <div class="meter-unit routing-unit" id="changeoverStage" style="display: none;"></div>
       <!-- MATRIX (Matrix-Mixer.WBSps.ca): the M826 Matrix Mixer, 16 flows in × 16 out, mix-minus and press feeds (#131) -->
       <div class="meter-unit routing-unit" id="matrixStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
@@ -881,6 +883,10 @@
           <button type="button" class="footer-view-btn" id="btnViewTrim" data-view="trim" data-does="Gain, mute and polarity on each channel of a flow" role="menuitemradio" aria-checked="false" title="TRIM: M425 Trim Modules, gain, MUTE and polarity on each channel of a flow (1 … 64) and on ALL, as inserts on any flow">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TRIM</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewChangeover" data-view="changeover" data-does="Switches to the backup source when the one on air fails" role="menuitemradio" aria-checked="false" title="CHANGEOVER: the M445 A/V automatic changeover: PRIMARY and SECONDARY probed all the time (lost, silence, frozen, low level, clipping, phase), by hand or by itself; video and ancillary data follow">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CHANGEOVER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewShuffler" data-view="shuffler" data-does="Moves, swaps and sums the channels of a flow" role="menuitemradio" aria-checked="false" title="SHUFFLER: M468S Channel Shufflers, each output of a flow (1 … 16 channels) any of its inputs on a crosspoint matrix: 1:1, one to many, swaps, silence, sums; presets THRU, SWAP L/R, MONO, L>BOTH, R>BOTH, FILM>SMPTE, SMPTE>FILM">
             <span class="footer-view-led"></span>

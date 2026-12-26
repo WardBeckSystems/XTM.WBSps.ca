@@ -26,7 +26,7 @@ const VIEW_MODULES: Record<string, string[]> = {
   faders: ['faders'], fadersRoute: ['faders'], summing: ['faders'], consoleeq: ['racks'], summingfx: ['racks'],
   coms: ['coms'], ifb: ['coms'],
   monitor: ['headphones', 'bluetooth'],
-  p160: ['pods'], a566: ['a566'], matrix: ['matrix'], cinema: ['cinema'], premix: ['premix'], carts: ['carts'], distribution: ['dist'], cld: ['cld'], anc: ['anc'], ndi: ['ndi'], webrtc: ['webrtc'], mxlexplorer: ['mxl-explorer'], nmosexplorer: ['is04', 'mxl-explorer'], streamdeck: ['streamdeck'], touchpanel: ['touchpanel'], rpc: ['rpc'],
+  p160: ['pods'], a566: ['a566'], matrix: ['matrix'], changeover: ['changeover'], cinema: ['cinema'], premix: ['premix'], carts: ['carts'], distribution: ['dist'], cld: ['cld'], anc: ['anc'], ndi: ['ndi'], webrtc: ['webrtc'], mxlexplorer: ['mxl-explorer'], nmosexplorer: ['is04', 'mxl-explorer'], streamdeck: ['streamdeck'], touchpanel: ['touchpanel'], rpc: ['rpc'],
   stage: ['stage'], sprockets: ['sprockets'], ltc: ['ltc'], timing: ['ltc'], timer: ['timer'], updown: ['timer'], presence: ['signal-presence'], tcreaders: ['ltc'],
   filters: ['racks'], compressor: ['racks'], echo: ['racks'], trim: ['racks'], shuffler: ['racks'], level: ['racks'], longdelay: ['racks'], gangdelay: ['racks'], reverb: ['racks'],
   router: ['router'], routing: ['router'], receivers: ['receivers'], mxl: ['mxl'],
