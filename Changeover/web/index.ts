@@ -6,7 +6,7 @@
  * switching together on failure, by hand or by itself.
  *
  * M445 CHANGEOVER (two units), top to bottom: the alarm screen (yellow dot alarm), two meter pairs, a lamp per
- * condition per input, the two large latching keys PRIMARY and SECONDARY, the AUTO wink key, the screen of the output.
+ * condition per input (audio first, then video and ancillary data), the two large latching keys PRIMARY and SECONDARY, the AUTO wink key, the screen of the output.
  * M445 SOURCES (two units): the audio, video and ancillary data flow of each input, the two destinations of the VIDEO
  * ROUTER that follow, TRANSITION and RETURN.
  * M445 CONDITIONS (two units): one row a condition in priority order: its name (a click moves it up), ON, HOLD and
@@ -27,6 +27,7 @@ const TRANSITION_TIMES = [0.1, 0.2, 0.5, 1, 2, 3, 5];
 const THRESHOLDS: Record<string, number[]> = {
   silence: [-90, -80, -70, -60, -50, -40, -30, -20], low_level: [-60, -50, -40, -30, -24, -18, -12, -6],
   clipping: [-12, -6, -3, -2, -1, 0], phase: [-1, -0.9, -0.8, -0.6, -0.4, -0.2, 0],
+  black: [1, 2, 3, 5, 8, 10, 15, 20],
 };
 const SIDE_NAMES: Record<Side, string> = { primary: 'PRIMARY', secondary: 'SECONDARY' };
 
@@ -97,7 +98,7 @@ function choicesOf(pick: string, reply: ChangeoverReply, condition = ''): { choi
   if (pick === 'return_hold_s') return { choices: numbers(HOLD, 'S'), current: String(reply.return_hold_s), body: (value) => ({ return_hold_s: +value }) };
   const rule = reply.conditions[condition];
   if (pick === 'hold') return { choices: numbers(HOLD, 'S'), current: String(rule?.hold_s), body: (value) => ({ condition, hold_s: +value }) };
-  return { choices: numbers(THRESHOLDS[condition] ?? [], condition === 'phase' ? '' : 'DB'), current: String(rule?.threshold), body: (value) => ({ condition, threshold: +value }) };
+  return { choices: numbers(THRESHOLDS[condition] ?? [], condition === 'phase' ? '' : condition === 'black' ? '%' : 'DB'), current: String(rule?.threshold), body: (value) => ({ condition, threshold: +value }) };
 }
 
 /** The view. Why: the XTM (src/app.ts) mounts it on FILTERS ▸ CHANGEOVER. */
