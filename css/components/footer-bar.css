@@ -507,3 +507,6 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 #auxDrawer > .drawer-toggle, #footerViewMenu, .apk-side { zoom: var(--browser-unzoom, 1); }
 /* a show's menu item shows only while a show is declared in its bucket (lower-unit-switcher.ts) */
 #footerViewMenu [data-unused], .apk-side [data-unused] { display: none !important; }
+
+/* a show, or a placement, that is on the air */
+.footer-view-btn[data-on-air] .footer-view-name::after { content: ' ● ON AIR'; color: #dc2626; }

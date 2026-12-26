@@ -106,7 +106,7 @@ import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
 import { showRackPage, REFERENCE_WIDTH, REFERENCE_HEIGHT, PER_RACK, ONLY } from './rack-ratio';
 import { isPending, mountNow, warm , mountLater } from './lazy-mount';
-import { SHOW_VIEWS, SHOWS_EVENT, showLabels, declaredPlaces, type ShowView } from '../core/shows';
+import { SHOW_VIEWS, SHOWS_EVENT, showLabels, declaredPlaces, makeShowCurrent, showsOnAir, type ShowOnAir, type ShowView } from '../core/shows';
 // the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
 import { pickList, listing } from '../modules/venue/pick-list';
 import { clockAt, clockListing } from '../../Studio-Clock.WBSps.ca/web/clock-list';
@@ -1376,6 +1376,12 @@ export function initialiseLowerUnitSwitcher(): void {
     showKeys.filter((key) => labels.has(key.dataset.view as ShowView))
       .sort((first, second) => first.textContent!.localeCompare(second.textContent!, 'en'))
       .forEach((key) => key.parentElement?.append(key));
+    // on the air: marked, and at the top of its menu (user, 2026-12-25: "they should be at the TOP of every menu if they are on air")
+    const aired = showsOnAir();
+    const onTop = (key: HTMLElement, on: boolean) => { key.toggleAttribute('data-on-air', on); key.style.order = on ? '-1' : ''; };
+    for (const key of showKeys) onTop(key, aired.some((show) => show.view === key.dataset.view));
+    menu?.querySelectorAll<HTMLElement>('.fv-group[data-group="PLACEMENT"] :is([data-view], .fv-pick)')
+      .forEach((key) => onTop(key, aired.some((show) => show.place === key.dataset.view)));
   };
   // a declared show drives the PLACEMENT (user, 2026-12-25: "so if there is a show declared, the palcement is there",
   // "not all at once"): only the maps of the declared shows are offered; with no show declared, every map
@@ -2331,6 +2337,25 @@ export function initialiseLowerUnitSwitcher(): void {
     });
   };
 
+  // A show on the air is the whole console: each push of its menu key goes on to the next of its placement, its
+  // channels on the console, its crew, its intercom and its own desk, and round (user, 2026-12-25: "i want to cycle the
+  // Placement, the console, the crew, the intercom; everything should become the show that is declared ON AIR").
+  // Only what is shown changes; no level, route or talk key is written.
+  const SHOW_STEPS = ['placement', 'console', 'crew', 'intercom', 'desk'] as const;
+  let showStep = { id: '', step: -1 };
+  const cycleShow = (show: ShowOnAir) => {
+    showStep = { id: show.id, step: showStep.id === show.id ? (showStep.step + 1) % SHOW_STEPS.length : 0 };
+    const step = SHOW_STEPS[showStep.step]!;
+    makeShowCurrent(show.id);
+    try { localStorage.setItem(PLACE_KEY, show.place); } catch { /* a private window */ }
+    placementPicked();
+    if (step === 'placement') setMode(show.place as LowerUnitMode, 0);
+    // (banked again once the rack is laid out: a rack built by this push has no tabs to turn to yet)
+    else if (step === 'console') { setMode('faders', show.firstBank); bankTo(show.firstBank); window.setTimeout(() => bankTo(show.firstBank), 900); }
+    else if (step === 'crew') setMode('crew', 0);
+    else if (step === 'intercom') setMode('coms', 0);
+    else setMode(show.view, 0);
+  };
   const viewClick = (clickEvent: Event) => {
     const key = (clickEvent.target as Element).closest<HTMLElement>('[data-view]');
     if (!key) return;
@@ -2345,6 +2370,8 @@ export function initialiseLowerUnitSwitcher(): void {
     // quadrants: Shift + click puts the view in the right-hand rack
     // the key lit at once, the switch after that paint (#75)
     if (mouseEvent.shiftKey && twoRacks() && view !== 'loudness') { lightNow(key, true); const page = pageOf(key); switchSoon('view', () => putSecond(view, page)); return; }
+    const onAir = showsOnAir().find((show) => show.view === view);
+    if (onAir) { focusGroupKey(mouseEvent, key); switchSoon('view', () => cycleShow(onAir)); return; }
     lightNow(key, false);
     const page = pageFor(view, pageOf(key));
     focusGroupKey(mouseEvent, key);
