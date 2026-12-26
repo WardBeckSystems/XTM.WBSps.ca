@@ -365,6 +365,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(summingEffectsElement, () => import('../Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.SummingEffectsView(element).build());
   const a566StageElement = document.getElementById('a566Stage');
   mountLazy(a566StageElement, () => import('../A566.WBSps.ca/web'), (loaded, element) => new loaded.A566View(element).build());
+  // TELEPHONE (INTERCOM, XTM #266): the M447, four SIP (Session Initiation Protocol) telephone lines
+  mountLazy(document.getElementById('telephoneStage'), () => import('../Telephone/web'), (loaded, element) => new loaded.TelephoneView(element).build());
   // CHANGEOVER (FILTERS, XTM #269): the M445 A/V automatic changeover
   mountLazy(document.getElementById('changeoverStage'), () => import('../Changeover/web'), (loaded, element) => new loaded.ChangeoverView(element).build());
   // MATRIX (MIXERS, XTM #131): the M826 Matrix Mixer, 16 flows in × 16 out (Matrix-Mixer.WBSps.ca)

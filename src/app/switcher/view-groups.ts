@@ -88,7 +88,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['FILTERS', ['filters', 'echo', 'shuffler', 'changeover']],
   ['DYNAMICS', ['compressor', 'level', 'trim']],
   // the second row
-  ['INTERCOM', ['coms', 'crew']],
+  ['INTERCOM', ['coms', 'telephone', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
   // STREAM DECK first (user, 2026-12-25: "stream deck should be the first in the logic")
   ['LOGIC', ['streamdeck', 'logic', 'touchpanel', 'remote']],

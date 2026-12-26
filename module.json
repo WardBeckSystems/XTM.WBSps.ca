@@ -1205,6 +1205,34 @@
         "WATCH the order of the rows change."
       ],
       "foot": "CONDITIONS"
+    },
+    {
+      "model": "M447",
+      "name": "Telephone",
+      "does": "FOUR TELEPHONE LINES, MIX-MINUS",
+      "view": "telephone",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/telephone/src",
+        "crate": "wbs-phone"
+      },
+      "engine": {
+        "plugin": "telephone",
+        "device": "m446"
+      },
+      "io": {
+        "in": "audio",
+        "out": "audio"
+      },
+      "guide": [
+        "PUSH ACCOUNT, fill it, PUSH SAVE.",
+        "PUSH ANSWER when the lamp winks.",
+        "PUSH ON AIR to put them on.",
+        "WATCH the lamp as you PUSH DROP."
+      ],
+      "foot": "TELEPHONE"
     }
   ]
 }
