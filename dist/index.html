@@ -17,12 +17,12 @@
   <script>
     (function () {
       try {
-        var q = new URLSearchParams(location.search), gone = false;
-        Array.from(q.keys()).forEach(function (k) {
-          if (/^(utm_\w+|fbclid|gclid|gclsrc|gbraid|wbraid|dclid|msclkid|twclid|ttclid|li_fat_id|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsCtaTracking|mkt_tok|yclid|_ga|_gl|ref_src|s_cid|oly_anon_id|oly_enc_id|vero_id|wickedid|rb_clickid|srsltid|epik|sc_cid|ScCid|irclickid)$/i.test(k)) { q.delete(k); gone = true; }
+        var parameters = new URLSearchParams(location.search), gone = false;
+        Array.from(parameters.keys()).forEach(function (key) {
+          if (/^(utm_\w+|fbclid|gclid|gclsrc|gbraid|wbraid|dclid|msclkid|twclid|ttclid|li_fat_id|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsCtaTracking|mkt_tok|yclid|_ga|_gl|ref_src|s_cid|oly_anon_id|oly_enc_id|vero_id|wickedid|rb_clickid|srsltid|epik|sc_cid|ScCid|irclickid)$/i.test(key)) { parameters.delete(key); gone = true; }
         });
-        if (gone) { var s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
-      } catch (e) { /* file: or an old browser: leave the address */ }
+        if (gone) { var query = parameters.toString(); history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash); }
+      } catch (problem) { /* file: or an old browser: leave the address */ }
     })();
     if (location.protocol === 'http:' &&!/^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/i.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);
   </script>
@@ -31,10 +31,11 @@
        the one name before anything else reads it, so every reader below and in src/ meets one name. The same list is in
        src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
   <script>
+    // Acronyms: MXL (Media eXchange Layer)
     (function () {
       var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'wireframe', 'autocad'];
       var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
-      var PARAMS = ['mode', 'console', 'theme'];
+      var PARAMETERS = ['mode', 'console', 'theme'];
       /** The address name of a look, from that name or its file's name; null when it names no look. */
       /** A site's own name in the address is its look (user, 2026-12-17: "#clocks/leitchclocks-com should be the clocks
           page with the leitch theme"); the dot may be a dash. Same list in src/core/looks.ts SITE_LOOKS. */
@@ -49,24 +50,24 @@
           transmitters view, not the MXL look. Why: xtmBootSkin and the boot code at the end of <body> (it keeps a
           link's look for the next visit) read the same answer. */
       window.xtmLinkSkin = function () {
-        var q = new URLSearchParams(location.search), parts = location.hash.slice(1).split('/');
-        var asked = q.get('mode') || q.get('console') || q.get('theme') || (parts[0] === 'mxl' ? '' : parts[0]);
+        var parameters = new URLSearchParams(location.search), parts = location.hash.slice(1).split('/');
+        var asked = parameters.get('mode') || parameters.get('console') || parameters.get('theme') || (parts[0] === 'mxl' ? '' : parts[0]);
         var look = window.xtmLookOf(asked);
         // the address the views write (#data/mxl) carries the look after the view (user, 2026-12-06: "mxl theme not applying")
-        for (var i = 1; !look && i < parts.length; i++) look = window.xtmLookOf(parts[i].split(/[^\w.-]/)[0]);
+        for (var position = 1; !look && position < parts.length; position++) look = window.xtmLookOf(parts[position].split(/[^\w.-]/)[0]);
         return look;
       };
       /** Writes the one address name in place of a file's name, in the # and in ?mode= ?console= ?theme=. */
       function oneName() {
         try {
-          var hash = '#' + location.hash.slice(1).split('/').map(function (s) { return window.xtmLookOf(s) || s; }).join('/');
-          var q = new URLSearchParams(location.search), search = location.search;
-          PARAMS.forEach(function (k) {
-            var look = window.xtmLookOf(q.get(k));
-            if (look && look !== q.get(k)) { q.set(k, look); search = '?' + q.toString(); }
+          var hash = '#' + location.hash.slice(1).split('/').map(function (part) { return window.xtmLookOf(part) || part; }).join('/');
+          var parameters = new URLSearchParams(location.search), search = location.search;
+          PARAMETERS.forEach(function (parameter) {
+            var look = window.xtmLookOf(parameters.get(parameter));
+            if (look && look !== parameters.get(parameter)) { parameters.set(parameter, look); search = '?' + parameters.toString(); }
           });
           if (search !== location.search || (location.hash && hash !== location.hash)) history.replaceState(history.state, '', location.pathname + search + (location.hash ? hash : ''));
-        } catch (e) { /* file: or an old browser: xtmLinkSkin still knows the name */ }
+        } catch (problem) { /* file: or an old browser: xtmLinkSkin still knows the name */ }
       }
       oneName();
       window.addEventListener('hashchange', oneName); // the first listener: the views' own come after it
@@ -83,45 +84,45 @@
        window.wbsSessionOnly(on, keepDisk). -->
   <script>
     (function () {
-      var ls, ss, P = Storage.prototype, session = false;
-      try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) { return; }
+      var diskStore, sessionStore, prototype = Storage.prototype, session = false;
+      try { diskStore = window.localStorage; sessionStore = window.sessionStorage; } catch (problem) { return; }
       var CONSENT = 'wbs_storage_consent', LIST = 'wbs_guard_keys';
-      var keep = function (k) { k = String(k); return k === CONSENT || k === 'xtm.audio.notice' || k.indexOf('xtm.logic.') === 0; };
-      var raw = { get: P.getItem, set: P.setItem, remove: P.removeItem, key: P.key, clear: P.clear };
-      var len = Object.getOwnPropertyDescriptor(P, 'length').get;
+      var keep = function (key) { key = String(key); return key === CONSENT || key === 'xtm.audio.notice' || key.indexOf('xtm.logic.') === 0; };
+      var raw = { get: prototype.getItem, set: prototype.setItem, remove: prototype.removeItem, key: prototype.key, clear: prototype.clear };
+      var lengthGetter = Object.getOwnPropertyDescriptor(prototype, 'length').get;
       var moved = {};
-      try { (JSON.parse(raw.get.call(ss, LIST) || '[]') || []).forEach(function (k) { moved[k] = 1; }); } catch (e) {}
-      var note = function (k) {
-        k = String(k); if (moved[k]) return; moved[k] = 1;
-        try { raw.set.call(ss, LIST, JSON.stringify(Object.keys(moved))); } catch (e) {}
+      try { (JSON.parse(raw.get.call(sessionStore, LIST) || '[]') || []).forEach(function (key) { moved[key] = 1; }); } catch (problem) {}
+      var note = function (key) {
+        key = String(key); if (moved[key]) return; moved[key] = 1;
+        try { raw.set.call(sessionStore, LIST, JSON.stringify(Object.keys(moved))); } catch (problem) {}
       };
-      var away = function (st, k) { return session && st === ls && (k === undefined || !keep(k)); };
-      P.getItem = function (k) { return raw.get.call(away(this, k) ? ss : this, k); };
-      P.setItem = function (k, v) { if (away(this, k)) { note(k); raw.set.call(ss, k, v); } else raw.set.call(this, k, v); };
-      P.removeItem = function (k) { if (away(this, k)) { note(k); raw.remove.call(ss, k); } else raw.remove.call(this, k); };
-      P.key = function (i) { return raw.key.call(away(this) ? ss : this, i); };
-      P.clear = function () { raw.clear.call(away(this) ? ss : this); };
-      Object.defineProperty(P, 'length', { configurable: true, enumerable: true, get: function () { return len.call(away(this) ? ss : this); } });
-      var keys = function (st) { var out = [], n = len.call(st); for (var i = 0; i < n; i++) out.push(raw.key.call(st, i)); return out; };
+      var away = function (store, key) { return session && store === diskStore && (key === undefined || !keep(key)); };
+      prototype.getItem = function (key) { return raw.get.call(away(this, key) ? sessionStore : this, key); };
+      prototype.setItem = function (key, value) { if (away(this, key)) { note(key); raw.set.call(sessionStore, key, value); } else raw.set.call(this, key, value); };
+      prototype.removeItem = function (key) { if (away(this, key)) { note(key); raw.remove.call(sessionStore, key); } else raw.remove.call(this, key); };
+      prototype.key = function (position) { return raw.key.call(away(this) ? sessionStore : this, position); };
+      prototype.clear = function () { raw.clear.call(away(this) ? sessionStore : this); };
+      Object.defineProperty(prototype, 'length', { configurable: true, enumerable: true, get: function () { return lengthGetter.call(away(this) ? sessionStore : this); } });
+      var keys = function (store) { var out = [], count = lengthGetter.call(store); for (var position = 0; position < count; position++) out.push(raw.key.call(store, position)); return out; };
       window.wbsSessionOnly = function (on, keepDisk) {
         try {
-          if (on) keys(ls).forEach(function (k) {
-            if (keep(k)) return;
-            if (!moved[k]) { note(k); if (raw.get.call(ss, k) === null) raw.set.call(ss, k, raw.get.call(ls, k)); }
-            if (!keepDisk) raw.remove.call(ls, k);
+          if (on) keys(diskStore).forEach(function (key) {
+            if (keep(key)) return;
+            if (!moved[key]) { note(key); if (raw.get.call(sessionStore, key) === null) raw.set.call(sessionStore, key, raw.get.call(diskStore, key)); }
+            if (!keepDisk) raw.remove.call(diskStore, key);
           });
-          else if (session) Object.keys(moved).forEach(function (k) {
-            var v = raw.get.call(ss, k);
-            if (v === null) raw.remove.call(ls, k); else raw.set.call(ls, k, v);
+          else if (session) Object.keys(moved).forEach(function (key) {
+            var value = raw.get.call(sessionStore, key);
+            if (value === null) raw.remove.call(diskStore, key); else raw.set.call(diskStore, key, value);
           });
-          if (!on) { moved = {}; raw.remove.call(ss, LIST); }
-        } catch (e) {}
+          if (!on) { moved = {}; raw.remove.call(sessionStore, LIST); }
+        } catch (problem) {}
         session = !!on;
       };
       try {
-        var c = raw.get.call(ls, CONSENT);
-        if (c !== 'allowed') window.wbsSessionOnly(true, c !== 'session_only');
-      } catch (e) {}
+        var consent = raw.get.call(diskStore, CONSENT);
+        if (consent !== 'allowed') window.wbsSessionOnly(true, consent !== 'session_only');
+      } catch (problem) {}
     })();
   </script>
   <!-- The opening screen (user, 2026-12-20: "this should be the loading screen above the opening do you want to allow
@@ -133,48 +134,49 @@
   <style>.xtm-splash{z-index:10001;isolation:isolate;background:radial-gradient(at 50% 36%,#161c26 0%,#080a0e 60%,#030406 100%);transition:opacity .45s;display:flex;position:fixed;inset:0;overflow:auto}.xtm-splash[hidden]{display:none}.xtm-splash-stack{flex-direction:column;align-items:center;gap:6px;margin:auto;padding:24px 16px;display:flex}.xtm-splash-badge{width:min(600px,86vw);position:relative}.xtm-splash-badge svg{width:100%;height:auto;display:block}.xtm-splash-gleam{pointer-events:none;mix-blend-mode:screen;position:absolute;inset:0 0 9%;overflow:hidden;-webkit-mask-position:0 0;mask-position:0 0;-webkit-mask-size:100% 110%;mask-size:100% 110%}.xtm-splash-gleam:before{content:"";background:linear-gradient(90deg,#fff0 0%,#fff6 50%,#fff0 100%);width:34%;animation:5.2s ease-in-out .25s infinite xtmSplashGleam;position:absolute;top:0;bottom:0;left:0;transform:translate(-130%)skew(-14deg)}@keyframes xtmSplashGleam{0%{transform:translate(-130%)skew(-14deg)}50%,to{transform:translate(330%)skew(-14deg)}}.xtm-splash-leaving{opacity:0;pointer-events:none}.xtm-splash-logos{grid-template-columns:repeat(2,minmax(0,1fr));place-items:center;gap:10px 26px;width:min(760px,92vw);display:grid}.xtm-splash-logo{opacity:0;justify-content:center;align-items:center;gap:10px;width:100%;min-height:64px;animation:.9s ease-out both xtmSplashLogoFlash;display:flex}.xtm-splash-logo svg{width:100%;height:auto;display:block}.xtm-splash-logo:nth-child(2){animation-delay:.22s}.xtm-splash-logo:nth-child(3){animation-delay:.44s}.xtm-splash-logo:nth-child(4){animation-delay:.66s}.xtm-splash-cast{box-sizing:border-box;aspect-ratio:800/320;background:linear-gradient(180deg, var(--enamel-top), var(--enamel-bottom)) padding-box, linear-gradient(158deg, #fff 0%, #9aa1aa 22%, #eef1f4 42%, #5d636c 64%, #d7dbe0 82%, #7b828b 100%) border-box;border:10px solid #0000;border-radius:22px/26px;width:86%;margin-bottom:18px;padding:0 9%;box-shadow:0 18px 26px #0000009e,0 4px #23262a,0 5px 2px #00000080,inset 0 3px 4px #ffffff47,inset 0 -8px 14px #0009,inset 0 0 0 1px #0000008c}.xtm-splash-cast>*{filter:drop-shadow(0 2px #000000bf)drop-shadow(0 -1px #ffffff4d)drop-shadow(0 4px 4px #00000080)}.xtm-splash-leitch{width:82%}.xtm-splash-leitch>*{filter:drop-shadow(0 4px #23262a)drop-shadow(0 12px 14px #0009)}.xtm-splash-leitch svg{width:100%}.xtm-splash-apk{gap:4%}.xtm-splash-apk>*{filter:drop-shadow(0 2px #000000bf)drop-shadow(0 -1px #ffffff4d)drop-shadow(0 4px 4px #00000080)}.xtm-splash-apk svg{flex:none;width:18%}.xtm-splash-apk b{letter-spacing:.01em;background:linear-gradient(#fff 0%,#c4c9cf 45%,#7f868f 55%,#e6e9ec 100%);color:#0000;-webkit-background-clip:text;background-clip:text;font:800 clamp(15px,2.7vw,34px)/1 Helvetica Neue,Arial,sans-serif}@keyframes xtmSplashLogoFlash{0%{opacity:.01;filter:brightness(3.2);transform:scale(.92)}35%{opacity:1;filter:brightness(2.4)}to{opacity:1;filter:none;transform:none}}@media (prefers-reduced-motion:reduce){.xtm-splash-gleam{display:none}.xtm-splash{transition:none}.xtm-splash-logo{opacity:1;animation:none}}</style>
   <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the
        full console never flashes up first (user, 2026-12-07: "i see the vu meters then other things render then layers")
-       — src/app/rack-ratio.ts shows it; the same tests as src/app/lower-unit-switcher.ts PANEL -->
+       — src/app/rack-ratio.ts shows it; the same tests as src/app/switcher/panel-windows.ts PANEL -->
   <style>html.xtm-panel-boot body{visibility:hidden}</style>
   <script>
     (function() {
-      var p = +location.port;
-      if ((p > 7880 && p < 7889) || (p > 7890 && p < 7899) || /\/(M494|M7880|M7886)\.[1-8]\/?$/i.test(location.pathname) || /[?&]panel=/.test(location.search)) {
-        var h = document.documentElement;
-        h.classList.add('xtm-panel-boot');
-        setTimeout(function() { h.classList.remove('xtm-panel-boot'); }, 3000); // never hidden for good
+      var port = +location.port;
+      if ((port > 7880 && port < 7889) || (port > 7890 && port < 7899) || /\/(M494|M7880|M7886)\.[1-8]\/?$/i.test(location.pathname) || /[?&]panel=/.test(location.search)) {
+        var root = document.documentElement;
+        root.classList.add('xtm-panel-boot');
+        setTimeout(function() { root.classList.remove('xtm-panel-boot'); }, 3000); // never hidden for good
       }
     })();
   </script>
   <script>
+    // Acronyms: MXL (Media eXchange Layer), LEITCH (Leitch Technology)
     // a link to another view (#coms-ANNOUNCER2) never shows the loudness meter first (user, 2026-12-12: "i see the
     // loudness meter first"): the default stage stays hidden until the switcher shows the view asked for
     (function() {
-      var head = location.hash.slice(1).split('/')[0], v = head.split('+')[0].split('-')[0];
+      var head = location.hash.slice(1).split('/')[0], view = head.split('+')[0].split('-')[0];
       // (a look alone, #wbs-dark, is the loudness view in that look; #mxl is the transmitters view)
-      if (v && v !== 'loudness' && (head === 'mxl' || !xtmLookOf(head))) {
+      if (view && view !== 'loudness' && (head === 'mxl' || !xtmLookOf(head))) {
         document.documentElement.classList.add('xtm-boot-view');
-        var st = document.createElement('style');
-        st.textContent = 'html.xtm-boot-view #dbfsStage{display:none!important}';
-        document.head.appendChild(st);
+        var style = document.createElement('style');
+        style.textContent = 'html.xtm-boot-view #dbfsStage{display:none!important}';
+        document.head.appendChild(style);
         setTimeout(function() { document.documentElement.classList.remove('xtm-boot-view'); }, 8000);
       }
     })();
     // the title of the domain the page is on (user, 2026-12-19: "going to mccurdyradio.com and .ca should make the title
     // of the page mccurdy radio related, ditto the MXL and Leitch")
     window.xtmSiteTitle = function() {
-      var h = location.hostname;
-      if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(h)) return "LEITCHclocks.com";
-      if (/(^|\.)(mccurdyradio|mccurdy)\.(com|ca)$/i.test(h)) return "McCurdy Radio - XTM studio console, VU and PPM meters";
-      if (/(^|\.)mediaexchangelayer\.com$/i.test(h)) return "MediaExchangeLayer.com - MXL audio, meters and timing";
+      var hostName = location.hostname;
+      if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(hostName)) return "LEITCHclocks.com";
+      if (/(^|\.)(mccurdyradio|mccurdy)\.(com|ca)$/i.test(hostName)) return "McCurdy Radio - XTM studio console, VU and PPM meters";
+      if (/(^|\.)mediaexchangelayer\.com$/i.test(hostName)) return "MediaExchangeLayer.com - MXL audio, meters and timing";
       return "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
     };
     (function() {
       var host = location.hostname;
-      var m = xtmLinkSkin();
-      var isMcLight = m === 'mccurdy-light' || /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host);
-      var isMcDark = m === 'mccurdy-dark' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
-      var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
-      var isWbsPs = m === 'wbs-dark' || /(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i.test(host);
+      var skin = xtmLinkSkin();
+      var isMcLight = skin === 'mccurdy-light' || /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host);
+      var isMcDark = skin === 'mccurdy-dark' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
+      var isWbsCa = skin === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
+      var isWbsPs = skin === 'wbs-dark' || /(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i.test(host);
       // leitchclocks.com is its own app: LEITCHclocks.com (user, 2026-12-17: "the new app should be called LEITCH CLOCKS.COM")
       var isLeitchHost = /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(host);
 
@@ -209,11 +211,11 @@
             title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
             icon = "favicon-wbs-ca.svg";
           }
-        } catch (_) {}
+        } catch (problem) {}
       }
       document.title = window.xtmSiteTitle();
-      var fav = document.getElementById("appFavicon");
-      if (fav) fav.href = icon;
+      var favicon = document.getElementById("appFavicon");
+      if (favicon) favicon.href = icon;
     })();
   </script>
   <!-- The theme's stylesheet (#45): css/xtm.css carries no theme; the page loads only the theme it shows. The build
@@ -223,6 +225,7 @@
        The cascade, first to last: css/xtm.css, the views' CSS (each with its view, tools/view-css-plugin.mjs),
        css/xtm-tail.css, the theme. -->
   <script>
+    // Acronyms: MXL (Media eXchange Layer), CSS (Cascading Style Sheets)
     /** The skin the page opens in. Domain self-awareness:
           a link's skin wins; a language path (/fr-CA) is MXL (the Rosetta Stone speaks only in MXL);
           wbsps.ca opens in the viewer's last skin; mediaexchangelayer.com is MXL (user, 2026-12-05);
@@ -239,7 +242,7 @@
         saved = localStorage.getItem("xtm.mode");
         // a kept look that was taken away is forgotten: the default look opens, and no address carries the old name
         if (saved && !xtmLookOf(saved)) { localStorage.removeItem("xtm.mode"); saved = null; }
-      } catch (e) {}
+      } catch (problem) {}
       if (linkSkin) return linkSkin;
       if (/\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname)) return 'mxl';
       if (/(^|\.)wbsps\.ca$/i.test(host) && xtmLookOf(saved)) return xtmLookOf(saved);
@@ -251,7 +254,7 @@
       if (/(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host)) return 'mccurdy-dark';
       try {
         return saved || (localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca");
-      } catch (e) {
+      } catch (problem) {
         return "wbs-ca";
       }
     };
@@ -262,8 +265,8 @@
         Why: one theme is on at a time, so the other five cost nothing on the critical path (#45), and a theme switch
         later finds its stylesheet loaded: no frame shows the page without its theme. */
     /** Puts each stylesheet that Vite adds later (a view's CSS, with its code: tools/view-css-plugin.mjs) before
-        css/xtm-tail.css, not at the end of <head>. Only a <link rel="stylesheet"> with no id (the build) and a
-        <style data-vite-dev-id> (the dev server) move; the theme's <link>s (id xtmTheme-…) and any other element
+        css/xtm-tail.css, not at the end of <head>. Only a stylesheet <link> with no id (the build) and a
+        <style data-vite-dev-id> (the development server) move; the theme's <link>s (id xtmTheme-…) and any other element
         are added as before.
         Why: Vite adds a chunk's CSS with document.head.appendChild, so it would come after the tail and the theme.
         In css/xtm.css these parts were before them, and a theme or tail rule of the same weight must still win (#45). */
@@ -286,37 +289,37 @@
         nothing changes on screen), removes html.xtm-css-wait (the stages show) and resolves window.xtmCssReady
         (src/app/lazy-mount.ts builds a view only then: its fits measure the styled rack). A sheet that fails also
         ends the wait: the page shows what it has rather than nothing.
-        Why: the main sheet was 278 kB of render-blocking CSS, most of it for views not on screen (#45). The order
+        Why: the main sheet was 278 kilobytes of render-blocking CSS, most of it for views not on screen (#45). The order
         stays that of css/xtm.css: main, the views' CSS (xtmCssBeforeTail), tail, theme. */
     window.xtmCssSplit = function () {
       var html = document.documentElement;
       html.classList.add('xtm-css-wait');
       window.xtmCssIn = false;
       var done;
-      window.xtmCssReady = new Promise(function (r) { done = r; });
+      window.xtmCssReady = new Promise(function (resolve) { done = resolve; });
       document.write('<link rel="stylesheet" id="xtmCssCritical" href="' + window.XTM_CRITICAL_CSS + '">');
       var left = 2;
-      var links = [['xtmCssMain', window.XTM_MAIN_CSS], ['xtmCssTail', window.XTM_TAIL_CSS]].map(function (p) {
+      var links = [['xtmCssMain', window.XTM_MAIN_CSS], ['xtmCssTail', window.XTM_TAIL_CSS]].map(function (pair) {
         // a preload at high priority: a stylesheet whose media does not match is fetched last otherwise
-        var pre = document.createElement('link');
-        pre.rel = 'preload';
-        pre.as = 'style';
-        pre.href = p[1];
-        pre.setAttribute('fetchpriority', 'high');
-        document.head.appendChild(pre);
-        var l = document.createElement('link');
-        l.rel = 'stylesheet';
-        l.id = p[0];
-        l.media = 'not all';
-        l.href = p[1];
-        l.onload = l.onerror = function () { l.onload = l.onerror = null; if (--left === 0) on(); };
-        document.head.appendChild(l);
-        return l;
+        var preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'style';
+        preload.href = pair[1];
+        preload.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(preload);
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.id = pair[0];
+        link.media = 'not all';
+        link.href = pair[1];
+        link.onload = link.onerror = function () { link.onload = link.onerror = null; if (--left === 0) on(); };
+        document.head.appendChild(link);
+        return link;
       });
       function on() {
-        links.forEach(function (l) { l.media = 'all'; });
-        var c = document.getElementById('xtmCssCritical');
-        if (c) c.media = 'not all';
+        links.forEach(function (link) { link.media = 'all'; });
+        var critical = document.getElementById('xtmCssCritical');
+        if (critical) critical.media = 'not all';
         html.classList.remove('xtm-css-wait');
         window.xtmCssIn = true;
         done();
@@ -341,70 +344,72 @@
       // an overlay look (wireframe, autocad) draws over its base look's file
       var BASE = { wireframe: 'wbs-ca', autocad: 'wbs-dark' };
       var wanted = [want]; if (BASE[want]) wanted.unshift(BASE[want]);
-      Object.keys(map).forEach(function (k) {
-        var l = document.getElementById('xtmTheme-' + k);
-        if (wanted.indexOf(k) < 0) { if (l && l.media !== 'not all') l.media = 'not all'; return; }
-        if (!l && boot && document.readyState === 'loading') {
-          document.write('<link rel="stylesheet" id="xtmTheme-' + k + '" href="' + map[k] + '">');
+      Object.keys(map).forEach(function (theme) {
+        var link = document.getElementById('xtmTheme-' + theme);
+        if (wanted.indexOf(theme) < 0) { if (link && link.media !== 'not all') link.media = 'not all'; return; }
+        if (!link && boot && document.readyState === 'loading') {
+          document.write('<link rel="stylesheet" id="xtmTheme-' + theme + '" href="' + map[theme] + '">');
           return;
         }
-        if (!l) {
-          l = document.createElement('link');
-          l.rel = 'stylesheet';
-          l.id = 'xtmTheme-' + k;
-          l.href = map[k];
-          document.head.appendChild(l);
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.id = 'xtmTheme-' + theme;
+          link.href = map[theme];
+          document.head.appendChild(link);
         }
-        if (l.media !== 'all') l.media = 'all';
+        if (link.media !== 'all') link.media = 'all';
       });
       if (!boot) return;
       window.addEventListener('load', function () {
         setTimeout(function () {
-          Object.keys(map).forEach(function (k) {
-            if (document.getElementById('xtmTheme-' + k)) return;
-            var l = document.createElement('link');
-            l.rel = 'stylesheet';
-            l.id = 'xtmTheme-' + k;
-            l.media = 'not all';
-            l.setAttribute('fetchpriority', 'low');
-            l.href = map[k];
-            document.head.appendChild(l);
+          Object.keys(map).forEach(function (theme) {
+            if (document.getElementById('xtmTheme-' + theme)) return;
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.id = 'xtmTheme-' + theme;
+            link.media = 'not all';
+            link.setAttribute('fetchpriority', 'low');
+            link.href = map[theme];
+            document.head.appendChild(link);
           });
         }, 4000);
       });
     };
   </script>
-  <meta name="description" content="Precision broadcast mastering visualizers: Ward-Beck Systems Precision Mastering Visualizers and Loudness Metering.">
+  <meta name="description" content="Precision broadcast mastering visualizers: Ward-Beck Systems Precision Mastering Visualizers and Loudness Metering. With the Ward-Beck Systems archive of the Ward-Beck Systems Preservation Society (WBSps.ca).">
+  <link rel="canonical" href="https://wbsps.ca/">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" >
   <link rel="apple-touch-icon" href="icon-192.png" >
   <link rel="manifest" href="manifest.json" >
   <script>
+    // Acronyms: LEITCH (Leitch Technology)
     // leitchclocks.com installs as its own app, LEITCHclocks.com, with its own icon (manifest-leitch.json)
     if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname)) {
-      var lm = document.querySelector('link[rel="manifest"]'); if (lm) lm.href = "manifest-leitch.json";
-      var li = document.querySelectorAll('link[rel="icon"][type="image/png"], link[rel="apple-touch-icon"]'); for (var k = 0; k < li.length; k++) li[k].href = "icon-leitch-192.png";
+      var manifestLink = document.querySelector('link[rel="manifest"]'); if (manifestLink) manifestLink.href = "manifest-leitch.json";
+      var iconLinks = document.querySelectorAll('link[rel="icon"][type="image/png"], link[rel="apple-touch-icon"]'); for (var position = 0; position < iconLinks.length; position++) iconLinks[position].href = "icon-leitch-192.png";
     }
     // A pop-out is an app of its own (user, 2026-12-19: "each module COULD be an application", "POP OUT AS APP ON
     // PHONE"): its own manifest, named by the module or bucket, starting at this very address (the module or bucket
     // alone), with the site's icon. Installed, it opens on that module; on a phone it lands on the home screen.
     (function () {
-      var q = new URLSearchParams(location.search);
-      if (!q.has('popout')) return;
+      var parameters = new URLSearchParams(location.search);
+      if (!parameters.has('popout')) return;
       var leitch = /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname);
-      var name = (q.get('name') || 'XTM').toUpperCase();
-      q.delete('app');
-      var start = location.origin + location.pathname + '?' + q.toString() + location.hash;
-      var icon = function (n) { return new URL((leitch ? 'icon-leitch-' : 'icon-') + n + '.png', location.href).href; };
-      var m = { name: name, short_name: name.slice(0, 12), start_url: start, id: start, scope: location.origin + location.pathname,
+      var name = (parameters.get('name') || 'XTM').toUpperCase();
+      parameters.delete('app');
+      var start = location.origin + location.pathname + '?' + parameters.toString() + location.hash;
+      var icon = function (size) { return new URL((leitch ? 'icon-leitch-' : 'icon-') + size + '.png', location.href).href; };
+      var manifest = { name: name, short_name: name.slice(0, 12), start_url: start, id: start, scope: location.origin + location.pathname,
         display: 'standalone', background_color: '#050506', theme_color: leitch ? '#229ed9' : '#07080a',
         icons: [{ src: icon(192), sizes: '192x192', type: 'image/png' }, { src: icon(512), sizes: '512x512', type: 'image/png' }] };
-      var lm = document.querySelector('link[rel="manifest"]');
-      if (lm) lm.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m));
-      addEventListener('DOMContentLoaded', function () { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.content = name; });
+      var manifestLink = document.querySelector('link[rel="manifest"]');
+      if (manifestLink) manifestLink.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      addEventListener('DOMContentLoaded', function () { var titleTag = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (titleTag) titleTag.content = name; });
     })();
     // the LEITCH sites are the LEITCH app on an iPhone's home screen too
     if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname) && !/[?&]popout/.test(location.search)) {
-      addEventListener('DOMContentLoaded', function () { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.content = 'LEITCHclocks.com'; });
+      addEventListener('DOMContentLoaded', function () { var titleTag = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (titleTag) titleTag.content = 'LEITCHclocks.com'; });
     }
   </script>
   <meta name="theme-color" content="#07080a">
@@ -412,36 +417,36 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-DeckU48r.js"></script>
+  <script type="module" crossorigin src="./assets/main-DM9BwLOI.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
-  <link rel="modulepreload" crossorigin href="./assets/looks-C1m70QVR.js">
+  <link rel="modulepreload" crossorigin href="./assets/looks-C2SaGRoj.js">
   <link rel="modulepreload" crossorigin href="./assets/page-id-BtGAKr5d.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-flow-pu7gPAoa.js">
   <link rel="modulepreload" crossorigin href="./assets/knob-drag-DN7EMW3e.js">
-  <link rel="modulepreload" crossorigin href="./assets/statebase-B9Nx645R.js">
-  <link rel="modulepreload" crossorigin href="./assets/frame-batch-DbVKwUjp.js">
+  <link rel="modulepreload" crossorigin href="./assets/statebase-ClFeDe3q.js">
+  <link rel="modulepreload" crossorigin href="./assets/frame-batch-B2qCkYLx.js">
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-DGH-slqK.js">
   <link rel="modulepreload" crossorigin href="./assets/visible-loop-BxwTT-uT.js">
-  <link rel="modulepreload" crossorigin href="./assets/lazy-options-D0guXfVT.js">
+  <link rel="modulepreload" crossorigin href="./assets/lazy-options-DKopGfzl.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-list-DAElZNHG.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-ChN5j3gG.js">
-  <link rel="modulepreload" crossorigin href="./assets/foot-title-DzMDXKGj.js">
-  <link rel="modulepreload" crossorigin href="./assets/wbs-module-BUSQ9qZP.js">
-  <link rel="modulepreload" crossorigin href="./assets/faders-CX3OYX0a.js">
-  <link rel="modulepreload" crossorigin href="./assets/console-size-D_n_EucH.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-BQrHSJ7J.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-BNEMDG7w.js">
+  <link rel="modulepreload" crossorigin href="./assets/foot-title-BkLnKQ0Y.js">
+  <link rel="modulepreload" crossorigin href="./assets/wbs-module-D3gMMWUa.js">
+  <link rel="modulepreload" crossorigin href="./assets/faders-B6fs2pd1.js">
+  <link rel="modulepreload" crossorigin href="./assets/console-size-Bf_eL7g4.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-Cu_zWPPQ.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-B3FZoOdS.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-BmIqN7Ru.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-C5NPBHGW.js">
   <link rel="modulepreload" crossorigin href="./assets/ask-Cd2IbDWV.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-28EZdUWB.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-Cb7kP-3f.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C0XU5_Kk.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-  <link rel="modulepreload" crossorigin href="./assets/intercom-show-Bhlk7Vdg.js">
-<script>(function(){var themes={"wbs-ca":"./assets/theme-wbs-ca-h-9b3rdD.css","wbs-dark":"./assets/theme-wbs-dark-5AIHLDXk.css","mxl":"./assets/theme-mxl-H90I0I6U.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-JNjVuIuO.css","leitch":"./assets/theme-leitch-xxbIKiXK.css","wireframe":"./assets/theme-wireframe-cX2byBok.css","autocad":"./assets/theme-autocad-IPSF4tVX.css","mccurdy-dark":"./assets/theme-mccurdy-dark-m-umVJzf.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};["./assets/xtm-critical-iMN6Say-.css",themes[xtmBootSkin()]||themes['wbs-dark']].forEach(function(address){var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=address;preload.setAttribute('fetchpriority','high');document.head.appendChild(preload);});})();</script>
+  <link rel="modulepreload" crossorigin href="./assets/intercom-show-B7se55XC.js">
+<script>(function(){var themes={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-5AIHLDXk.css","mxl":"./assets/theme-mxl-H90I0I6U.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-8df8OEWS.css","leitch":"./assets/theme-leitch-mV4dN2xc.css","wireframe":"./assets/theme-wireframe-cX2byBok.css","autocad":"./assets/theme-autocad-JOs2fVTr.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};["./assets/xtm-critical-ZotfdR-g.css",themes[xtmBootSkin()]||themes['wbs-dark']].forEach(function(address){var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=address;preload.setAttribute('fetchpriority','high');document.head.appendChild(preload);});})();</script>
     <link rel="stylesheet" crossorigin href="./assets/ams81-DsD3HdIt.css">
     <meta name="wbs-web-dsp" content="./assets/wbs-web-dsp-ed82bca5.wasm">
-  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-h-9b3rdD.css","wbs-dark":"./assets/theme-wbs-dark-5AIHLDXk.css","mxl":"./assets/theme-mxl-H90I0I6U.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-JNjVuIuO.css","leitch":"./assets/theme-leitch-xxbIKiXK.css","wireframe":"./assets/theme-wireframe-cX2byBok.css","autocad":"./assets/theme-autocad-IPSF4tVX.css","mccurdy-dark":"./assets/theme-mccurdy-dark-m-umVJzf.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Cj7zJlUo.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-iMN6Say-.css";window.XTM_MAIN_CSS="./assets/main-owaXnH3u.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-5AIHLDXk.css","mxl":"./assets/theme-mxl-H90I0I6U.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-8df8OEWS.css","leitch":"./assets/theme-leitch-mV4dN2xc.css","wireframe":"./assets/theme-wireframe-cX2byBok.css","autocad":"./assets/theme-autocad-JOs2fVTr.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-xrlQO7sO.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-ZotfdR-g.css";window.XTM_MAIN_CSS="./assets/main-_ia3i0A3.css";xtmThemeCss(xtmBootSkin(),true);</script>
 </head>
 <body class="">
 
@@ -627,6 +632,7 @@
   </g>
 </svg></template>
   <script>
+    // Acronyms: LEITCH (Leitch Technology), WBS (Ward-Beck Systems)
     (function () {
       var splash = document.getElementById('xtmSplash');
       if (!splash) return;
@@ -652,7 +658,7 @@
   </script>
   <!-- The first Tab stop (#160): past the buckets' keys to the footer's view menu; the next Tab is its first group.
        Where the menu is a drop-up of the cog (a narrow bar), to the cog. A script and not the #: the # is the view. -->
-  <a class="skip-link" href="#footerViewMenu" onclick="event.preventDefault(); var m = document.getElementById('footerViewMenu'); (m.getClientRects().length ? m : document.getElementById('btnOpenSettings')).focus();">Skip to the view keys</a>
+  <a class="skip-link" href="#footerViewMenu" onclick="event.preventDefault(); var m = document.getElementById('footerViewMenu'); (m.getClientRects().length ? m : document.getElementById('btnOpenSettings')).focus();">Skip to the bucket keys</a>
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
     <button id="btnStartAudio" style="background:#22c55e; color:black; font-weight:bold; padding:20px 40px; border-radius:8px; border:none; font-size:20px; cursor:pointer;">START METERS</button>
   </div> -->
@@ -862,7 +868,7 @@
         <!-- NORCY (Norcy-Analyzer): the M439 audio analyzer, NORCY's 1120 AUDIO ANALYZER, one wide module -->
         <div class="meter-unit" id="meterPanelStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="meterBunchStage" style="display: none;"></div>
-      <div class="meter-unit routing-unit" id="analyzerStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="analyzerStage" data-rack-page-names="NORCY|PHASE" style="display: none;"></div>
         <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
@@ -888,7 +894,7 @@
 
     <!-- Minimalist Bottom Controls Drawer (Auxiliary Settings) -->
     <div class="aux-drawer" id="auxDrawer">
-      <h2 class="page-heading">Footer: views and settings</h2>
+      <h2 class="page-heading">Footer: buckets and settings</h2>
       <div class="drawer-toggle">
         <div class="drawer-toggle-left" id="drawerToggleLeft">
           <!-- WBSps.ca Link (placed to the left of the settings wheel) -->
@@ -899,7 +905,7 @@
             </svg>
             <span class="footer-btn-text wbsps-text">WBSps.ca</span>
           </a>
-          <button type="button" class="btn-settings-cog" id="btnOpenSettings" title="Views &amp; Settings" aria-label="Views and settings" aria-haspopup="menu" aria-expanded="false" aria-controls="footerViewMenu">
+          <button type="button" class="btn-settings-cog" id="btnOpenSettings" title="Buckets &amp; Settings" aria-label="Buckets and settings" aria-haspopup="menu" aria-expanded="false" aria-controls="footerViewMenu">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle class="cog-lamp" cx="12" cy="12" r="3"/>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -913,8 +919,8 @@
             <button type="button" class="not-kept-mark" id="btnSettingsNotKept" title="SETTINGS NOT KEPT: this browser forgets them when the page closes. Click to open SETTINGS, where memory is allowed" aria-label="Settings are not kept: open Settings" hidden>NOT KEPT</button>
           </span>
           <!-- Settings drop-up: The Rack's views (loudness is always the default on load) + Settings drawer -->
-          <nav class="views-nav" aria-label="Views">
-          <div class="footer-view-menu" id="footerViewMenu" role="menu" tabindex="-1" aria-label="The bucket view" onclick="event.stopPropagation();">
+          <nav class="views-nav" aria-label="Buckets">
+          <div class="footer-view-menu" id="footerViewMenu" role="menu" tabindex="-1" aria-label="The bucket" onclick="event.stopPropagation();">
           <button type="button" class="footer-view-btn" id="btnViewMeterPanel" data-view="meterpanel" data-does="VU meters, POD-22 and computer bars" role="menuitemradio" aria-checked="false" title="METERS: the VU meters, the POD-22 and the computer bars, as a bucket">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">METERS</span>
@@ -1146,7 +1152,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">EQ</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewMembers" data-view="members" data-does="Your own named console, laid out on your monitors" role="menuitemradio" aria-checked="false" title="PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a rack into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name"><span class="footer-view-led"></span><span class="footer-view-name">PRESERVATIONALISTS</span></button>
+          <button type="button" class="footer-view-btn" id="btnViewMembers" data-view="members" data-does="Your own named console, laid out on your monitors" role="menuitemradio" aria-checked="false" title="PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a bucket into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name"><span class="footer-view-led"></span><span class="footer-view-name">PRESERVATIONALISTS</span></button>
           <button type="button" class="footer-view-btn" id="btnViewSummingFx" data-view="summingfx" data-does="Equaliser, compressor, meter and bus for each sub-group" role="menuitemradio" aria-checked="false" title="SUMMING EQ · COMP: four modules for each sub-group, its M462B equaliser, M466 compressor, M466M meter and M473 bus">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">EQ · COMP</span>
@@ -1199,7 +1205,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">SCHEMATIC</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewReference" data-view="reference" data-does="Every control, storage key, Tap address and rule" role="menuitemradio" aria-checked="false" title="REFERENCE: every group, button, knob, list, storage key, Tap address and rule of the console"><span class="footer-view-led"></span><span class="footer-view-name">reference</span></button>
+          <button type="button" class="footer-view-btn" id="btnViewReference" data-view="reference" data-does="The API reference: every control, storage key, Tap address and rule" data-find-more="API reference CSV JSON export" role="menuitemradio" aria-checked="false" title="API REFERENCE: every group, button, knob, list, storage key, Tap address and rule of the console"><span class="footer-view-led"></span><span class="footer-view-name">reference</span></button>
           <button type="button" class="footer-view-btn" id="btnViewLogic" data-view="logic" data-does="The logic behind keys and lamps, as blocks you can change" role="menuitemradio" aria-checked="false" title="LOGIC: see and change the logic behind the keys, lamps and API as Scratch-style blocks: flip, latch, loop, wait; every tally, every IS-07 and IS-12 parameter, and MIDI in and out">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LOGIC</span>
@@ -1268,7 +1274,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">receivers</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" data-does="Reference tones for loudness alignment, and a phase meter" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards, and the phase meter)">
+          <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" data-does="Reference tones for loudness alignment" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ref tones</span>
           </button>
@@ -1909,7 +1915,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.26-2</span>
+            <span class="build-stamp">v26.12.26-3</span>
           </div>
         </div>
       </div>
@@ -1940,6 +1946,27 @@
           <div class="styleguide-link-info">
             <strong>MANUAL</strong>
             <span>Tap manual · kit first</span>
+          </div>
+        </a>
+
+        <!-- The Ward-Beck Systems archive, its pages and its repository, as plain links in the static page so that a search
+             crawler follows them from wbsps.ca (XTM#359) -->
+        <a class="styleguide-link-btn" href="https://wardbecksystems.github.io/WBSps.ca/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill">WBS</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>Ward-Beck Systems Archive</strong>
+            <span>Manuals, drawings &amp; history · Ward-Beck Systems Preservation Society</span>
+          </div>
+        </a>
+        <a class="styleguide-link-btn" href="https://github.com/WardBeckSystems/WBSps.ca" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill">GIT</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>Archive on GitHub</strong>
+            <span>github.com/WardBeckSystems/WBSps.ca</span>
           </div>
         </a>
 
@@ -2072,13 +2099,13 @@
     // A page left open across a deploy asks for a code file the deploy replaced (user, 2026-12-13: FADER ROUTE did not
     // open, "web-….js" failed to fetch): load the new build once instead of a view that never opens. Once a minute at
     // most, so a file really missing cannot loop.
-    window.addEventListener('vite:preloadError', function (e) {
+    window.addEventListener('vite:preloadError', function (event) {
       try {
         var last = +(sessionStorage.getItem('xtm.reloadedForBuild') || 0);
         if (Date.now() - last < 60000) return;
         sessionStorage.setItem('xtm.reloadedForBuild', String(Date.now()));
-      } catch (x) {}
-      e.preventDefault();
+      } catch (problem) {}
+      event.preventDefault();
       location.reload();
     });
     // The same for a plain import() whose file the deploy replaced (user, 2026-12-22: a pop-out left open across a deploy showed dark
@@ -2090,13 +2117,14 @@
         var last = +(sessionStorage.getItem('xtm.reloadedForBuild') || 0);
         if (Date.now() - last < 60000) return false;
         sessionStorage.setItem('xtm.reloadedForBuild', String(Date.now()));
-      } catch (x) {}
+      } catch (problem) {}
       location.reload();
       return true;
     };
-    window.addEventListener('unhandledrejection', function (e) { window.xtmReloadForStaleImport(e.reason); });
+    window.addEventListener('unhandledrejection', function (event) { window.xtmReloadForStaleImport(event.reason); });
   </script>
 <script>
+  // Acronyms: XTM (Ward-Beck XTM console), MXL (Media eXchange Layer), APK (APK.audio, the two-rack layout and site), LEITCH (Leitch Technology), PTZ (Pan-Tilt-Zoom), CCU (Camera Control Unit)
   // Modes: 'mccurdy-light' (ATS-100 cream faceplate) | 'mccurdy-dark' (Dark navy #0d172a) | 'wbs-dark' (Ward-Beck.com) | 'wbs-ca' (Vintage Ward-Beck.ca)
   function applyMode(mode) {
     if (typeof mode === "boolean") {
@@ -2115,7 +2143,7 @@
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
     var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
     // the look on screen, for the pages that open beside the console (the automation editor: AudioAutomation web/look.ts)
-    try { localStorage.setItem("xtm.look.worn", mode); } catch (e) {}
+    try { localStorage.setItem("xtm.look.worn", mode); } catch (problem) {}
 
     document.body.classList.toggle("theme-mccurdy", isMcLight);
     document.body.classList.toggle("theme-mccurdy-dark", isMcDark);
@@ -2138,31 +2166,31 @@
     var houseIcons = [[/(^|\.)(mccurdyradio|mccurdy)\.com$/i, "favicon-mccurdy-light.svg"], [/(^|\.)(mccurdyradio|mccurdy)\.ca$/i, "favicon-mccurdy-dark.svg"],
       [/(^|\.)(ward-beck|wardbeck)\.ca$/i, "favicon-wbs-ca.svg"], [/(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i, "favicon-wbs-dark.svg"]];
     var houseIcon = (houseIcons.filter(function (house) { return house[0].test(location.hostname); })[0] || [])[1];
-    var favHref = isLeitch ? houseIcon || "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
-    var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
-    if (appFav) appFav.href = favHref;
+    var faviconAddress = isLeitch ? houseIcon || "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
+    var appIcon = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
+    if (appIcon) appIcon.href = faviconAddress;
 
-    var btnWbsCa = document.getElementById("btnWardBeckCa");
-    var btnWbsCom = document.getElementById("btnWardBeckCom");
-    var btnMcCa = document.getElementById("btnMcCurdyCa");
-    var btnMcCom = document.getElementById("btnMcCurdyCom");
+    var buttonWardBeckCa = document.getElementById("btnWardBeckCa");
+    var buttonWardBeckCom = document.getElementById("btnWardBeckCom");
+    var buttonMcCurdyCa = document.getElementById("btnMcCurdyCa");
+    var buttonMcCurdyCom = document.getElementById("btnMcCurdyCom");
 
-    if (btnWbsCa) btnWbsCa.setAttribute("aria-pressed", isWbsCa ? "true" : "false");
-    if (btnWbsCom) btnWbsCom.setAttribute("aria-pressed", isWbsDark ? "true" : "false");
-    if (btnMcCa) btnMcCa.setAttribute("aria-pressed", isMcDark ? "true" : "false");
-    if (btnMcCom) btnMcCom.setAttribute("aria-pressed", isMcLight ? "true" : "false");
-    if (btnWbsCom) btnWbsCom.setAttribute("aria-pressed", isWbsDark && !isMxl ? "true" : "false");
-    document.querySelectorAll(".mxl-btn").forEach(function (b) { b.setAttribute("aria-pressed", isMxl ? "true" : "false"); });
-    var btnLeitch = document.getElementById("btnLeitch");
-    if (btnLeitch) btnLeitch.setAttribute("aria-pressed", isLeitch ? "true" : "false");
-    var btnLeitchTech = document.getElementById("btnLeitchTech");
-    if (btnLeitchTech) btnLeitchTech.setAttribute("aria-pressed", isLeitch ? "true" : "false");
-    var btnLeitchTechCa = document.getElementById("btnLeitchTechCa");
-    if (btnLeitchTechCa) btnLeitchTechCa.setAttribute("aria-pressed", isLeitch ? "true" : "false");
+    if (buttonWardBeckCa) buttonWardBeckCa.setAttribute("aria-pressed", isWbsCa ? "true" : "false");
+    if (buttonWardBeckCom) buttonWardBeckCom.setAttribute("aria-pressed", isWbsDark ? "true" : "false");
+    if (buttonMcCurdyCa) buttonMcCurdyCa.setAttribute("aria-pressed", isMcDark ? "true" : "false");
+    if (buttonMcCurdyCom) buttonMcCurdyCom.setAttribute("aria-pressed", isMcLight ? "true" : "false");
+    if (buttonWardBeckCom) buttonWardBeckCom.setAttribute("aria-pressed", isWbsDark && !isMxl ? "true" : "false");
+    document.querySelectorAll(".mxl-btn").forEach(function (button) { button.setAttribute("aria-pressed", isMxl ? "true" : "false"); });
+    var buttonLeitch = document.getElementById("btnLeitch");
+    if (buttonLeitch) buttonLeitch.setAttribute("aria-pressed", isLeitch ? "true" : "false");
+    var buttonLeitchTech = document.getElementById("btnLeitchTech");
+    if (buttonLeitchTech) buttonLeitchTech.setAttribute("aria-pressed", isLeitch ? "true" : "false");
+    var buttonLeitchTechCa = document.getElementById("btnLeitchTechCa");
+    if (buttonLeitchTechCa) buttonLeitchTechCa.setAttribute("aria-pressed", isLeitch ? "true" : "false");
     var apkOn = document.documentElement.classList.contains("xtm-apk-layout") ? "true" : "false";
     // (APK.audio lit in its own racks, Like.audio in its: html.xtm-apk-pod)
     var likeOn = apkOn === "true" && document.documentElement.classList.contains("xtm-apk-pod");
-    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.classList.contains("like-btn") ? likeOn : apkOn === "true" && !likeOn)); });
+    document.querySelectorAll(".apk-btn").forEach(function (button) { button.setAttribute("aria-pressed", String(button.classList.contains("like-btn") ? likeOn : apkOn === "true" && !likeOn)); });
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
@@ -2182,7 +2210,7 @@
     try {
       localStorage.setItem("xtm.mode", mode);
       localStorage.setItem("xtm.mccurdy", mode === "mccurdy-light" ? "1" : "0");
-    } catch (e) {}
+    } catch (problem) {}
     // The address carries the skin as well as the view: #routing/wbs-ca
     var view = location.hash.slice(1).split("/")[0] || "loudness";
     history.replaceState(null, "", location.pathname + location.search + "#" + view + "/" + mode);
@@ -2196,17 +2224,17 @@
   // Ward-Beck.ca → Ward-Beck.com → McCurdyRadio.ca → McCurdyRadio.com; the meters and the
   // layout stay as they are. Kept per browser (xtm.backdrop). See docs/CTRL-CLICK.md.
   var BACKDROPS = ["wbs-ca", "wbs-dark", "mccurdy-dark", "mccurdy-light"];
-  function applyBackdrop(b) {
-    if (b) document.body.setAttribute("data-backdrop", b);
+  function applyBackdrop(backdrop) {
+    if (backdrop) document.body.setAttribute("data-backdrop", backdrop);
     else document.body.removeAttribute("data-backdrop");
   }
   function cycleBackdrop() {
-    var cur = document.body.getAttribute("data-backdrop");
-    var next = BACKDROPS[(BACKDROPS.indexOf(cur) + 1) % BACKDROPS.length];
+    var current = document.body.getAttribute("data-backdrop");
+    var next = BACKDROPS[(BACKDROPS.indexOf(current) + 1) % BACKDROPS.length];
     applyBackdrop(next);
-    try { localStorage.setItem("xtm.backdrop", next); } catch (e) {}
+    try { localStorage.setItem("xtm.backdrop", next); } catch (problem) {}
   }
-  try { applyBackdrop(localStorage.getItem("xtm.backdrop")); } catch (e) {}
+  try { applyBackdrop(localStorage.getItem("xtm.backdrop")); } catch (problem) {}
 
   // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
   // the racks through these themes
@@ -2214,37 +2242,37 @@
   function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
-    try { localStorage.setItem("xtm.apk", on ? "1" : "0"); } catch (e) {}
+    try { localStorage.setItem("xtm.apk", on ? "1" : "0"); } catch (problem) {}
     var pod = document.documentElement.classList.contains("xtm-apk-pod");
-    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(on && (b.classList.contains("like-btn") ? pod : !pod))); });
-    // the switcher lays the racks out again (lower-unit-switcher.ts: leaving APK.audio gives the meters + LOUDNESS)
+    document.querySelectorAll(".apk-btn").forEach(function (button) { button.setAttribute("aria-pressed", String(on && (button.classList.contains("like-btn") ? pod : !pod))); });
+    // the switcher lays the racks out again (src/app/switcher/: leaving APK.audio gives the meters + LOUDNESS)
     window.dispatchEvent(new Event("xtm-apk-layout"));
   }
   // APK.audio's racks in the same space (user, 2026-12-14: "pushing the apk audio button turns it into a double rack,
-  // ctrl clicking it should make it a quad rack"; then: "ctrl clicking should cycle: first 3 racks; then three racks
+  // control clicking it should make it a quad rack"; then: "control clicking should cycle: first 3 racks; then three racks
   // with the XTM meter and the POD-22 shown; then quad"): 2 · 3 · 3 + meters · 4, round; kept per browser
   var APK_RACK_SETS = ["2", "3", "3m", "4"];
-  // Like.audio's set (its own logo, not in the CTRL round): "2p", the two racks with the POD-22 over them
+  // Like.audio's set (its own logo, not in the CONTROL round): "2p", the two racks with the POD-22 over them
   function apkRacks() {
-    var c = document.documentElement.classList;
-    return c.contains("xtm-apk-quad") ? "4" : c.contains("xtm-apk-meters") ? "3m" : c.contains("xtm-apk-three") ? "3" : c.contains("xtm-apk-pod") ? "2p" : "2";
+    var classes = document.documentElement.classList;
+    return classes.contains("xtm-apk-quad") ? "4" : classes.contains("xtm-apk-meters") ? "3m" : classes.contains("xtm-apk-three") ? "3" : classes.contains("xtm-apk-pod") ? "2p" : "2";
   }
-  function setApkRacks(n) {
-    var c = document.documentElement.classList;
-    c.toggle("xtm-apk-pod", n === "2p");
-    c.toggle("xtm-apk-quad", n === "4");
-    c.toggle("xtm-apk-three", n === "3" || n === "3m");
-    c.toggle("xtm-apk-meters", n === "3m");
-    try { localStorage.setItem("xtm.apk.racks", n); localStorage.removeItem("xtm.apk.quad"); } catch (e) {}
+  function setApkRacks(racks) {
+    var classes = document.documentElement.classList;
+    classes.toggle("xtm-apk-pod", racks === "2p");
+    classes.toggle("xtm-apk-quad", racks === "4");
+    classes.toggle("xtm-apk-three", racks === "3" || racks === "3m");
+    classes.toggle("xtm-apk-meters", racks === "3m");
+    try { localStorage.setItem("xtm.apk.racks", racks); localStorage.removeItem("xtm.apk.quad"); } catch (problem) {}
   }
   try {
     var apkSet = localStorage.getItem("xtm.apk.racks") || (localStorage.getItem("xtm.apk.quad") === "1" ? "4" : "2");
     if (APK_RACK_SETS.indexOf(apkSet) > 0 || apkSet === "2p") setApkRacks(apkSet);
-  } catch (e) {}
+  } catch (problem) {}
 
   // Like.audio's video pairs, top rack over bottom (video-buckets.ts modes: vb + the bucket's id)
   var LIKE_VIDEO_PAIRS = [["vbptz", "vbccu"], ["vbvmix", "vbtally"], ["vbreplay", "vbvrouter"]];
-  function switchOrCycleTab(targetMode, ev) {
+  function switchOrCycleTab(targetMode, event) {
     // Like.audio: APK.audio's orange, its two racks, the POD-22 over them, and the MXL VIDEO buckets in them (XTM #186:
     // "the Like.audio key opens the MXL VIDEO buckets, PTZ first"); pushed again, the next pair (the APK footer-pair
     // rule): PTZ over CCU → VISION MIXER over TALLY → REPLAY over VIDEO ROUTER → round
@@ -2252,36 +2280,36 @@
       var wasLike = isApkLayout() && apkRacks() === "2p";
       var topNow = location.hash.slice(1).split("/")[0].split("+")[0].split("-")[0];
       var at = -1;
-      if (wasLike) for (var li = 0; li < LIKE_VIDEO_PAIRS.length; li++) if (LIKE_VIDEO_PAIRS[li][0] === topNow) at = li;
+      if (wasLike) for (var position = 0; position < LIKE_VIDEO_PAIRS.length; position++) if (LIKE_VIDEO_PAIRS[position][0] === topNow) at = position;
       var pair = LIKE_VIDEO_PAIRS[(at + 1) % LIKE_VIDEO_PAIRS.length];
       setApkRacks("2p");
       setApkLayout(true);
       setMode("apk");
       if (typeof window.resetModeMeter === "function") window.resetModeMeter();
-      // the address names both racks (lower-unit-switcher.ts follows it: #vbptz+b=vbccu/apk)
-      var addr = "#" + pair[0] + "+b=" + pair[1] + "/apk";
-      if (location.hash === addr) window.dispatchEvent(new HashChangeEvent("hashchange"));
-      else location.hash = addr;
+      // the address names both racks (src/app/switcher/ follows it: #vbptz+b=vbccu/apk)
+      var address = "#" + pair[0] + "+b=" + pair[1] + "/apk";
+      if (location.hash === address) window.dispatchEvent(new HashChangeEvent("hashchange"));
+      else location.hash = address;
       return;
     }
-    if (targetMode === "apk" && ev && (ev.ctrlKey || ev.metaKey)) {
-      // CTRL + APK.audio: the next set of racks (from outside APK.audio: three)
+    if (targetMode === "apk" && event && (event.ctrlKey || event.metaKey)) {
+      // CONTROL + APK.audio: the next set of racks (from outside APK.audio: three)
       setApkRacks(isApkLayout() ? APK_RACK_SETS[(APK_RACK_SETS.indexOf(apkRacks()) + 1) % APK_RACK_SETS.length] : "3");
       if (!isApkLayout()) setMode("apk");
       setApkLayout(true);
       return;
     }
-    if (ev && (ev.ctrlKey || ev.metaKey)) { cycleBackdrop(); return; }
+    if (event && (event.ctrlKey || event.metaKey)) { cycleBackdrop(); return; }
     // A plain click is the whole house look again: the background follows the skin
     applyBackdrop(null);
-    try { localStorage.removeItem("xtm.backdrop"); } catch (e) {}
+    try { localStorage.removeItem("xtm.backdrop"); } catch (problem) {}
     // APK.audio: its first push is the two-rack layout in orange; each push after rotates the racks' theme, orange
     // among them (user, 2026-12-06: "pressing the APK audio should rotate the rack themes and add another orange one")
     if (targetMode === "apk") {
-      var cur = "apk";
-      try { cur = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
-      var next = isApkLayout() ? APK_RACKS[(APK_RACKS.indexOf(cur) + 1) % APK_RACKS.length] : "apk";
-      // a plain push is the two racks (CTRL + push: four); from Like.audio, APK.audio's own two racks again
+      var current = "apk";
+      try { current = localStorage.getItem("xtm.mode") || "apk"; } catch (problem) {}
+      var next = isApkLayout() ? APK_RACKS[(APK_RACKS.indexOf(current) + 1) % APK_RACKS.length] : "apk";
+      // a plain push is the two racks (CONTROL + push: four); from Like.audio, APK.audio's own two racks again
       if (!isApkLayout() || apkRacks() === "2p") { next = "apk"; setApkRacks("2"); }
       setApkLayout(true);
       setMode(next);
@@ -2313,11 +2341,11 @@
 
   // the LEITCH plates, round; the cerulean (LEITCHclocks.com) is the plain one; kept per browser
   var LEITCH_PLATES = ["blue", "baby", "cream", "grey"];
-  function setLeitchPlate(p) {
-    if (p && p !== "blue") document.documentElement.setAttribute("data-leitch-plate", p);
+  function setLeitchPlate(plate) {
+    if (plate && plate !== "blue") document.documentElement.setAttribute("data-leitch-plate", plate);
     else document.documentElement.removeAttribute("data-leitch-plate");
   }
-  try { setLeitchPlate(localStorage.getItem("xtm.leitch.plate")); } catch (e) {}
+  try { setLeitchPlate(localStorage.getItem("xtm.leitch.plate")); } catch (problem) {}
   // a placement view's own window (?popout&place-window, its POP OUT): its theme and LEITCH
   // plate change with the console's
   if (new URLSearchParams(location.search).has("place-window")) {
@@ -2330,15 +2358,15 @@
     var now = document.documentElement.getAttribute("data-leitch-plate") || "blue";
     var next = LEITCH_PLATES[(LEITCH_PLATES.indexOf(now) + 1) % LEITCH_PLATES.length];
     setLeitchPlate(next);
-    try { localStorage.setItem("xtm.leitch.plate", next); } catch (e) {}
+    try { localStorage.setItem("xtm.leitch.plate", next); } catch (problem) {}
   }
 
   function cycleWardBeckStyle() {
     var select = document.getElementById("selectMeterStyle");
     if (!select) return;
     var styles = ["fisam", "pimson", "wbs_m405", "mccurdy_vu", "standard_vu", "mxl_square"];
-    var currentIdx = styles.indexOf(select.value);
-    select.value = styles[(currentIdx + 1) % styles.length];
+    var currentIndex = styles.indexOf(select.value);
+    select.value = styles[(currentIndex + 1) % styles.length];
     select.dispatchEvent(new Event("change"));
   }
 
@@ -2362,18 +2390,18 @@
 
   // The DR knob and the McCurdy attenuator are turned by src/views/xtm/runtime/pointer.ts (the one drag law).
 
-  // McCurdy Toggle Switch Click Handler (MTR Outer / CAL / MON Inner)
-  document.addEventListener("click", function(e) {
-    var toggle = e.target.closest("#mc-toggle-assembly") || e.target.closest(".mc-toggle-pos");
+  // McCurdy Toggle Switch Click Handler (METER Outer / CAL / MON Inner)
+  document.addEventListener("click", function(event) {
+    var toggle = event.target.closest("#mc-toggle-assembly") || event.target.closest(".mc-toggle-pos");
     if (toggle && window.xtmModel) {
-      var outerBtn = e.target.closest("[data-btn='MC_RANGE_OUTER']");
-      var innerBtn = e.target.closest("[data-btn='MC_RANGE_INNER']");
-      var calBtn = e.target.closest("[data-btn='MC_RANGE_CAL']");
-      if (outerBtn) {
+      var outerButton = event.target.closest("[data-btn='MC_RANGE_OUTER']");
+      var innerButton = event.target.closest("[data-btn='MC_RANGE_INNER']");
+      var calButton = event.target.closest("[data-btn='MC_RANGE_CAL']");
+      if (outerButton) {
         window.xtmModel.setMccurdyRange('outer');
-      } else if (innerBtn) {
+      } else if (innerButton) {
         window.xtmModel.setMccurdyRange('inner');
-      } else if (calBtn) {
+      } else if (calButton) {
         window.xtmModel.setMccurdyRange('cal');
       } else {
         window.xtmModel.toggleMccurdyRange();
@@ -2428,17 +2456,17 @@
 <script>
   // In-App Guide Modal Controller
   var guideModal = document.getElementById("guideModal");
-  var btnCloseGuide = document.getElementById("btnCloseGuideModal");
+  var buttonCloseGuide = document.getElementById("btnCloseGuideModal");
   var guideIframe = document.getElementById("guideModalIframe");
   var guideTitle = document.getElementById("guideModalTitleText");
-  var guideExtLink = document.getElementById("guideModalExternalLink");
+  var guideExternalLink = document.getElementById("guideModalExternalLink");
   var guideTabs = document.querySelectorAll(".guide-tab-btn");
 
   function openGuideInModal(url, title) {
     if (!guideModal || !guideIframe) return;
     guideIframe.src = url;
     if (guideTitle && title) guideTitle.innerHTML = title;
-    if (guideExtLink) guideExtLink.href = url;
+    if (guideExternalLink) guideExternalLink.href = url;
 
     guideTabs.forEach(function(tab) {
       var isMatch = tab.getAttribute("data-url") === url;
@@ -2450,21 +2478,21 @@
   }
 
   guideTabs.forEach(function(tab) {
-    tab.addEventListener("click", function(e) {
-      e.stopPropagation();
+    tab.addEventListener("click", function(event) {
+      event.stopPropagation();
       var url = tab.getAttribute("data-url");
       var title = tab.getAttribute("data-title");
       openGuideInModal(url, title);
     });
   });
 
-  if (btnCloseGuide && guideModal) {
-    btnCloseGuide.addEventListener("click", function() {
+  if (buttonCloseGuide && guideModal) {
+    buttonCloseGuide.addEventListener("click", function() {
       guideModal.style.display = "none";
       guideIframe.src = "about:blank";
     });
-    guideModal.addEventListener("click", function(e) {
-      if (e.target === guideModal) {
+    guideModal.addEventListener("click", function(event) {
+      if (event.target === guideModal) {
         guideModal.style.display = "none";
         guideIframe.src = "about:blank";
       }
