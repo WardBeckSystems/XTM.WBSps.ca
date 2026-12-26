@@ -2180,6 +2180,14 @@
     else document.documentElement.removeAttribute("data-leitch-plate");
   }
   try { setLeitchPlate(localStorage.getItem("xtm.leitch.plate")); } catch (e) {}
+  // a placement view's own window (?popout&place-window, its POP OUT): its theme and LEITCH
+  // plate change with the console's
+  if (new URLSearchParams(location.search).has("place-window")) {
+    window.addEventListener("storage", function (storageEvent) {
+      if (storageEvent.key === "xtm.mode" && storageEvent.newValue) applyMode(storageEvent.newValue);
+      if (storageEvent.key === "xtm.leitch.plate") setLeitchPlate(storageEvent.newValue);
+    });
+  }
   function cycleLeitchPlate() {
     var now = document.documentElement.getAttribute("data-leitch-plate") || "blue";
     var next = LEITCH_PLATES[(LEITCH_PLATES.indexOf(now) + 1) % LEITCH_PLATES.length];

@@ -162,6 +162,9 @@ if (CLOCK_SOLO) {
   document.title = `${leitch ? CLOCK_SOLO.homage : CLOCK_SOLO.model} · ${CLOCK_SOLO.name} · ${(window as { xtmSiteTitle?: () => string }).xtmSiteTitle?.().split(' - ')[0] ?? 'XTM'}`;
 }
 if (POPOUT) document.documentElement.classList.add('xtm-popout');
+/** A placement view's own window (its POP OUT, ?popout&place-window): it keeps its map. It neither follows the
+ *  console's pick nor writes its own: the console, gone to another map, came straight back, and moved this window. */
+const PLACE_WINDOW = new URLSearchParams(location.search).has('place-window');
 // only one module or one rack in the window (rack-ratio.ts ONLY)
 if (ONLY) document.documentElement.classList.add('xtm-only', `xtm-only-${ONLY.stage}`);
 if (PANEL) {
@@ -253,25 +256,27 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
  */
 /** `app`: the window offers to install itself as an app of its own (index.html gives a pop-out its own manifest, named
  * by `name`; pwa-install.ts initPopApp shows the key). Why: user, 2026-12-19: "each module COULD be an application",
- * "POP OUT AS APP ON PHONE". */
-export function popOutRack(stage: HTMLElement, only: [number, number, number] | null, name: string, windowWidth: number, windowHeight: number, app = false): void {
-  const url = popOutUrl(stage, only, name, app);
-  if (!url) return;
+ * "POP OUT AS APP ON PHONE". `placeWindow`: a placement view's own window (PLACE_WINDOW above; index.html gives it the
+ * console's theme changes). Gives the window, or null when there is none. */
+export function popOutRack(stage: HTMLElement, only: [number, number, number] | null, name: string, windowWidth: number, windowHeight: number, app = false, placeWindow = false): Window | null {
+  const url = popOutUrl(stage, only, name, app, placeWindow);
+  if (!url) return null;
   const mode = url.split('#')[1]!.split('/')[0]!;
   const rackWindow = window.open(url, `xtm-${stage.id}-${only?.join('_') ?? 'all'}`,
     `popup,resizable=yes,width=${Math.round(Math.min(screen.availWidth, windowWidth))},height=${Math.round(Math.min(screen.availHeight, windowHeight))}`);
   rackWindow?.focus();
   rackWindow?.addEventListener('load', () => { rackWindow.document.title = `${name || mode.toUpperCase()} · XTM`; });
+  return rackWindow;
 }
 
 /** The address of a pop-out: the rack of `stage`, or only its modules `only` [from, to, part]. Why: popOutRack and
  * the floating window (module-pop.ts float) open the same page. */
-export function popOutUrl(stage: HTMLElement, only: [number, number, number] | null, name: string, app = false): string | null {
+export function popOutUrl(stage: HTMLElement, only: [number, number, number] | null, name: string, app = false, placeWindow = false): string | null {
   const mode = (Object.keys(STAGES) as LowerUnitMode[]).find((candidate) => STAGES[candidate].ids.includes(stage.id));
   if (!mode) return null;
   const skin = location.hash.slice(1).split('/')[1] || (() => { try { return localStorage.getItem('xtm.mode') || ''; } catch { return ''; } })();
   const part = only ? `&in=${stage.id}&only=${only[0]}-${only[1]}&across=${stage.dataset.rackAcross || 10}${only[2] < 0 ? '' : `&part=${only[2]}`}` : '';
-  const label = `&name=${encodeURIComponent(name || mode.toUpperCase())}${app ? '&app' : ''}`;
+  const label = `&name=${encodeURIComponent(name || mode.toUpperCase())}${app ? '&app' : ''}${placeWindow ? '&place-window' : ''}`;
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
@@ -1899,7 +1904,7 @@ export function initialiseLowerUnitSwitcher(): void {
     mountView(mode);
     if (mode === 'schematic' && currentMode !== 'schematic' && !keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
     if (mode === 'schematic') keepSheet = false;
-    if (PLACE_VIEWS.includes(mode)) { try { localStorage.setItem(PLACE_KEY, mode); } catch {} placementPicked(); }
+    if (PLACE_VIEWS.includes(mode)) { if (!PLACE_WINDOW) try { localStorage.setItem(PLACE_KEY, mode); } catch {} placementPicked(); }
     if (asked) wantPage = page;
     currentMode = mode;
     currentPage = page;
@@ -2919,7 +2924,7 @@ export function initialiseLowerUnitSwitcher(): void {
   // the picked place is built (hidden) in every window, so the faders here move the place the core is on, not the STAGE
   onPlaceNeeded((id) => { if (!PLACE_VIEWS.includes(id as LowerUnitMode)) return false; mountView(id as LowerUnitMode); return true; });
   const linked = PLACE_VIEWS.includes(fromHash()) ? fromHash() : null, loadedAt = performance.now();
-  onState((key) => key === PLACE_KEY, () => {
+  if (!PLACE_WINDOW) onState((key) => key === PLACE_KEY, () => {
     if (linked && performance.now() - loadedAt < 10000 && placeNow() !== linked) { try { localStorage.setItem(PLACE_KEY, linked); } catch {} return; }
     const view = placeNow();
     placementPicked();

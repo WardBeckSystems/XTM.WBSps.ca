@@ -17,6 +17,7 @@
  * Why a separate file: the set, the faces and the intercom gear all ask if a layer shows. Used by: view.ts, set.ts,
  * faces.ts and coms-gear.ts.
  */
+import { popOutKeyHtml } from './pop-out';
 
 /** One layer. */
 export type Layer = 'ch' | 'out' | 'ic' | 'tur' | 'lbl' | 'arr';
@@ -46,7 +47,7 @@ export function toggle(layer: Layer): void {
 }
 
 /** Gives the layer keys. Why: the M456 face puts them in its foot. */
-export const layersHtml = (): string => `<div class="vn-layers" role="group" aria-label="What the place shows">${LAYERS.map(([layer, name, meaning]) =>
+export const layersHtml = (): string => `<div class="vn-layers" role="group" aria-label="What the place shows">${popOutKeyHtml()}${LAYERS.map(([layer, name, meaning]) =>
   `<button type="button" class="vn-layer${shows(layer) ? ' lit' : ''}" data-vn-layer="${layer}" aria-pressed="${shows(layer)}" title="${name}: ${meaning}. Lit while shown"><i></i><b>${name}</b></button>`).join('')}</div>`;
 
 /**

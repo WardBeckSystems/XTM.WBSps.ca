@@ -61,6 +61,9 @@ html.xtm-place-demo .vn-demo { box-shadow: 0 0 0 2px #22c55e, 0 0 10px #22c55e; 
 /* The channel banks (layers.ts banksHtml; user, 2026-12-14: "channels in banks of 24 so 24 at a time can be isolated"):
    right of the screw, one lit at a time */
 .vn-banks { position: absolute; z-index: 5; left: calc(50% + 14px); bottom: 5px; height: 18px; display: flex; gap: 4px; }
+/* POP OUT (pop-out.ts) at the left end of the foot; a window that is popped out has no use for it */
+.vn-layers > .vn-pop-out { margin-right: auto; }
+html.xtm-popout .vn-pop-out { display: none; }
 /* the place's name to the right end of the foot, clear of the banks */
 .vn-set > .wbs-mod-does { text-align: right; padding-right: 3%; box-sizing: border-box; }
 
