@@ -71,7 +71,7 @@ try {
   await page.run(enter);
   const ownRow = await page.run(`(()=>{const row=document.querySelector('#dvMine .dv-row.dv-open');return {name:row?.querySelector('.dv-name')?.textContent??'',seen:!!row?.getClientRects().length}})()`);
   check('a stream of this TAP opens on RAV2SAP', own.hits[0] === 'Yak bus | STREAM · RAV2SAP' && ownRow.name === 'Yak bus' && ownRow.seen, { own, ownRow });
-  // an NMOS receiver is known once the IS-05 tab was read
+  // an NMOS (Networked Media Open Specifications) receiver is known once the IS-05 tab was read
   await page.run(`(async()=>{[...document.querySelectorAll('#footerViewMenu [data-view="discovery"][data-page], #footerViewMenu [data-nmos]')].find((key)=>key.querySelector('.footer-view-name')?.textContent.trim()==='NMOS IS-05').click();await ${wait(5000)}})()`);
   await page.run(`(async()=>{document.querySelector('.fv-group[data-group="CLOCKS"] .fv-group-btn').click();await ${wait(3000)}})()`);
   const walrus = await page.run(find('walr'));
