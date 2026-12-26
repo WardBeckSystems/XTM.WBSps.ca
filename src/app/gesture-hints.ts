@@ -21,6 +21,7 @@
  * Why: one list keeps all the hints the same. A line that is already in a tooltip is not added again.
  */
 const HINTS: [string, string | ((element: Element) => string)][] = [
+  ['.set-tap-number', 'CLICK: WHAT THE SOUND SERVER CLIENTS ARE · HOLD or ENTER: THE CIRCUIT BOARD'],
   [':is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:first-child)', 'HOLD or ENTER: THE CIRCUIT BOARD'],
   [':is(.wbs-mod-top, .dv-m498-top) > span:first-child', 'HOLD: POP OUT THE MODULE OR ITS BUCKET'],
   ['.wr-grid :is(.wr-matrix-btn, .wr-fb-btn, .dm-select, [data-mtape])', 'ARROWS: MOVE IN THE GRID (ONE TAB STOP)'],

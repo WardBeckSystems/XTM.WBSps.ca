@@ -30,6 +30,7 @@
     "test:meter-rms": "node tools/check-meter-rms.mjs",
     "test:no-made-up-levels": "node tools/check-no-made-up-levels.mjs",
     "test:clock-popup": "node tools/check-clock-popup.mjs",
+    "test:sound-clients": "node tools/check-sound-clients.mjs",
     "test:bay-fit": "node tools/check-bay-fit.mjs",
     "test:storage-guard": "node tools/check-storage-guard.mjs",
     "test:copy-flash": "node tools/check-copy-flash.mjs",

@@ -11,6 +11,7 @@
  *
  * Used by: src/app/no-sound.ts, WebRouter/src/sound-face.ts.
  */
+import { PAGE_ID } from './page-id';
 import { tapBase } from './tap-base';
 
 /** The time between two reads, in milliseconds. Why: the fault shows within 5 s (issue #50). */
@@ -28,7 +29,7 @@ export interface SoundStatus {
   /** The clients of the sound server now. */
   clients?: number | null;
   /** The greatest number of clients that the sound server accepts. */
-  max_clients?: number | null;
+  'max_clients'?: number | null;
   near_limit?: boolean;
   /** The other TAP processes that still run (each holds clients). */
   other_taps?: unknown[];
@@ -52,7 +53,8 @@ async function read(): Promise<void> {
   if (document.hidden || !listeners.size) return;
   let soundStatus: SoundStatus | null = null;
   try {
-    const response = await fetch(`${tapBase()}/api/sound`, { cache: 'no-store' });
+    // page=: the Tap counts this tab as one connected page (page-id.ts).
+    const response = await fetch(`${tapBase()}/api/sound?page=${PAGE_ID}`, { cache: 'no-store' });
     if (response.ok) {
       const answer = await response.json();
       if (answer && typeof answer.ok === 'boolean') soundStatus = answer as SoundStatus;

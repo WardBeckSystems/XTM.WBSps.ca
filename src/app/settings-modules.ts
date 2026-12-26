@@ -700,6 +700,18 @@ function definitions(): Definition[] {
         row.classList.add('set-tapfaces');
         row.removeAttribute('style');
         body.append(row);
+        // a click on M8467 says what the clients of the sound server are, the limit and the pages connected (a hold
+        // still opens the circuit board); the key with no face is the same for a screen reader and the Tab key
+        const explain = () => void import('./sound-clients').then(({ openSoundClients }) => openSoundClients());
+        const number = body.parentElement!.querySelector<HTMLElement>('.wbs-mod-top > span:last-child')!;
+        number.classList.add('set-tap-number');
+        number.addEventListener('click', explain);
+        const key = document.createElement('button');
+        key.type = 'button';
+        key.className = 'set-tap-why';
+        key.textContent = 'What the sound server clients are';
+        key.addEventListener('click', explain);
+        body.append(key);
         return true;
       } },
     // What the Tap carries, changed after the install (Ward-Beck-Audio-Tap#84; tap-choice-face.ts). Its code loads
