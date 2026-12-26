@@ -17,6 +17,7 @@
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, relative, sep } from 'node:path';
+import { readPage } from './page-parts.mjs';
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
@@ -111,12 +112,12 @@ for (const file of [...typescriptFiles(join(ROOT, 'src')), ...mods.flatMap((modu
 console.log(`${literals} literal Tap addresses outside src/core/tap-base.ts`);
 // Every footer view key written in index.html has its lettering and its end tag (user, 2026-12-25: a key of the LOGIC
 // drop-up showed as a bare bar: an inserted key had taken its end).
-const nameless = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<button type="button" class="footer-view-btn" id="(btnView\w+)"[\s\S]*?(?=<button|<\/button>)/g)]
+const nameless = [...readPage(ROOT).matchAll(/<button type="button" class="footer-view-btn" id="(btnView\w+)"[\s\S]*?(?=<button|<\/button>)/g)]
   .filter((found) => !/class="footer-view-name">[^<]+</.test(found[0]));
 for (const found of nameless) console.log(`NO LETTERING  index.html ${found[1]}: a footer view key needs its name`);
 console.log(`${nameless.length} footer view keys without lettering`);
 // Every one says in a line what it is (#332: the explanations were in tooltips only, which a finger never reaches).
-const unsaid = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<button type="button" class="footer-view-btn[^"]*" id="(btnView\w+)"[^>]*>/g)]
+const unsaid = [...readPage(ROOT).matchAll(/<button type="button" class="footer-view-btn[^"]*" id="(btnView\w+)"[^>]*>/g)]
   .filter((found) => !/ data-does="[^"]+"/.test(found[0]));
 for (const found of unsaid) console.log(`NO DESCRIPTION  index.html ${found[1]}: a footer view key needs data-does`);
 console.log(`${unsaid.length} footer view keys without a description`);

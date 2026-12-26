@@ -1,0 +1,54 @@
+    .xtm-splash { position: fixed; inset: 0; z-index: 10001; display: flex; overflow: auto; isolation: isolate;
+      background: radial-gradient(ellipse at 50% 36%, #161c26 0%, #080a0e 60%, #030406 100%); transition: opacity 0.45s ease; }
+    .xtm-splash[hidden] { display: none; }
+    .xtm-splash-stack { margin: auto; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .xtm-splash-badge { position: relative; width: min(600px, 86vw); }
+    .xtm-splash-badge svg { display: block; width: 100%; height: auto; }
+    .xtm-splash-gleam { position: absolute; inset: 0 0 9% 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen;
+      -webkit-mask-size: 100% 110%; mask-size: 100% 110%; -webkit-mask-position: 0 0; mask-position: 0 0; } /* not over the cast shadow under the badge */
+    .xtm-splash-gleam::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 34%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: translateX(-130%) skewX(-14deg); animation: xtmSplashGleam 5.2s ease-in-out 0.25s infinite; }
+    @keyframes xtmSplashGleam { 0% { transform: translateX(-130%) skewX(-14deg); } 50%, 100% { transform: translateX(330%) skewX(-14deg); } }
+    .xtm-splash-leaving { opacity: 0; pointer-events: none; }
+    /* the four logos, never one alone (user, 2026-12-20: "WBS McCurdy LEITCH APK all the logos flash in and then load"):
+       each flashes in after the one before it, then stays while the page loads */
+    .xtm-splash-logos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 26px; align-items: center;
+      justify-items: center; width: min(760px, 92vw); }
+    .xtm-splash-logo { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px;
+      opacity: 0; animation: xtmSplashLogoFlash 0.9s ease-out both; }
+    .xtm-splash-logo svg { display: block; width: 100%; height: auto; }
+    .xtm-splash-logo:nth-child(2) { animation-delay: 0.22s; }
+    .xtm-splash-logo:nth-child(3) { animation-delay: 0.44s; }
+    .xtm-splash-logo:nth-child(4) { animation-delay: 0.66s; }
+    /* The cast plate (user, 2026-12-20: "I want the 3d cast metal depth and shadow look"): the badges' shape
+       (800 × 320), a chrome bezel, the enamel sunk inside it, the mark raised, the cast shadow. APK.audio has no plate
+       (user, 2026-12-20: "remove the metal behind APK"): its knob and its chrome letters stand raised alone. LEITCH has
+       none either (user, 2026-12-21: "the LEITCH logo on the splash screen needs no badge, it is a badge"): its own grey
+       badge with its chrome frame, raised on the dark with the same shadow. */
+    .xtm-splash-cast { box-sizing: border-box; width: 86%; aspect-ratio: 800 / 320; padding: 0 9%; border-radius: 22px / 26px;
+      border: 10px solid transparent; margin-bottom: 18px;
+      background: linear-gradient(180deg, var(--enamel-top), var(--enamel-bottom)) padding-box,
+        linear-gradient(158deg, #ffffff 0%, #9aa1aa 22%, #eef1f4 42%, #5d636c 64%, #d7dbe0 82%, #7b828b 100%) border-box;
+      box-shadow: 0 18px 26px rgba(0, 0, 0, 0.62), 0 4px 0 #23262a, 0 5px 2px rgba(0, 0, 0, 0.5),
+        inset 0 3px 4px rgba(255, 255, 255, 0.28), inset 0 -8px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.55); }
+    .xtm-splash-cast > * { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.3)) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+    .xtm-splash-leitch { width: 82%; }
+    .xtm-splash-leitch > * { filter: drop-shadow(0 4px 0 #23262a) drop-shadow(0 12px 14px rgba(0, 0, 0, 0.6)); }
+    .xtm-splash-leitch svg { width: 100%; }
+    .xtm-splash-apk { gap: 4%; }
+    .xtm-splash-apk > * { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.3)) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+    .xtm-splash-apk svg { width: 18%; flex: none; }
+    .xtm-splash-apk b { font: 800 clamp(15px, 2.7vw, 34px)/1 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.01em;
+      background: linear-gradient(180deg, #ffffff 0%, #c4c9cf 45%, #7f868f 55%, #e6e9ec 100%); -webkit-background-clip: text;
+      background-clip: text; color: transparent; }
+    @keyframes xtmSplashLogoFlash {
+      0% { opacity: 0.01; transform: scale(0.92); filter: brightness(3.2); }
+      35% { opacity: 1; filter: brightness(2.4); }
+      100% { opacity: 1; transform: none; filter: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .xtm-splash-gleam { display: none; }
+      .xtm-splash { transition: none; }
+      .xtm-splash-logo { animation: none; opacity: 1; }
+    }

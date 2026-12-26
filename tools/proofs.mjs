@@ -24,6 +24,7 @@ import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, renameSync,
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { partFiles } from './page-parts.mjs';
 import { THEMES } from './theme-css-plugin.mjs';
 
 export const FORMAT = 1;
@@ -167,7 +168,7 @@ export function createProofs({ root = ROOT, build = null, reuse = true, writeRes
       // (a build's hash can hold a hyphen: the look is found by its whole name, not by where the last hyphen is)
       const theme = Object.keys(THEMES).find((mode) => name.startsWith(`assets/theme-${mode}-`) && /^[\w-]{8}\.css$/.test(name.slice(`assets/theme-${mode}-`.length)));
       let sources = null;
-      if (name === 'index.html') sources = ['index.html', 'public/mccurdy-badge.svg', 'public/wbs-ca-badge.svg'];
+      if (name === 'index.html') sources = ['index.html', ...partFiles(root), 'public/mccurdy-badge.svg', 'public/wbs-ca-badge.svg'];
       else if (files[name]) sources = files[name];
       else if (theme) sources = [`css/themes/${THEMES[theme]}`];
       else if (/^assets\/xtm-tail-/.test(name)) sources = ['css/xtm-tail.css'];

@@ -1,0 +1,140 @@
+        <!-- 3. DISPLAY FOR CHART -->
+        <div class="drawer-card chart-card">
+          <h4>Display for Chart</h4>
+          <div class="drawer-section-sub">TIME SCALE &amp; CAPTURE</div>
+          <div class="drawer-row">
+            <span class="drawer-label">Time Scale</span>
+            <div class="scope-tabs-group">
+              <button type="button" class="scope-tab-btn scope-tab-icon active" id="btnScopeLog" title="Log" aria-label="Log"><svg class="scope-tab-ico" viewBox="0 0 28 16" aria-hidden="true"><path d="M2 14 C12 14 20 12 26 2"/></svg></button>
+              <button type="button" class="scope-tab-btn scope-tab-icon" id="btnScopeSuperLog" title="Super transient log" aria-label="Super transient log"><svg class="scope-tab-ico" viewBox="0 0 28 16" aria-hidden="true"><path d="M2 14 C20 14 25 12 26 2"/><path d="M22 2h4v4"/></svg></button>
+              <button type="button" class="scope-tab-btn scope-tab-icon" id="btnScopeLin" title="Linear" aria-label="Linear"><svg class="scope-tab-ico" viewBox="0 0 28 16" aria-hidden="true"><path d="M2 14 L26 2"/></svg></button>
+              <button type="button" class="scope-tab-btn scope-tab-icon" id="btnScopeSamples" title="Samples" aria-label="Samples"><svg class="scope-tab-ico" viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h26" opacity=".4"/><path d="M4 8V3M10 8V5M16 8v5M22 8v3"/><circle cx="4" cy="3" r="1.6"/><circle cx="10" cy="5" r="1.6"/><circle cx="16" cy="13" r="1.6"/><circle cx="22" cy="11" r="1.6"/></svg></button>
+            </div>
+          </div>
+          <div class="drawer-row" id="scopeLogOptionsRow">
+            <label for="selectScopeLogWarp">Logarithmic Warp</label>
+            <select id="selectScopeLogWarp" class="ctrl-select">
+              <option value="15" selected>Standard Logarithmic (β = 15)</option>
+              <option value="30">High Transient Focus (β = 30)</option>
+              <option value="60">Super High Transient (β = 60)</option>
+              <option value="120">Ultra High Transient (β = 120)</option>
+              <option value="8">Gentle Logarithmic (β = 8)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="scopeLengthSlider">Capture Length</label>
+            <div class="slider-box" style="display:flex;align-items:center;gap:8px;">
+              <input type="range" id="scopeLengthSlider" min="0" max="11" step="1" value="5" style="width:110px;">
+              <span id="scopeLengthVal" class="scope-val-badge">1 min</span>
+              <button type="button" class="scope-clear-btn" id="btnScopeClear" title="Flush ring buffer memory">CLEAR</button>
+            </div>
+          </div>
+          <div class="drawer-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+            <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+              <label for="scopeSpeedSlider">Capture Speed</label>
+              <div class="slider-box" style="display:flex;align-items:center;gap:8px;">
+                <input type="range" id="scopeSpeedSlider" min="0" max="4" step="1" value="2" style="width:110px;">
+                <span id="scopeSpeedVal" class="scope-val-badge">60 FPS</span>
+              </div>
+            </div>
+            <div id="scopeSpeedWarning" style="display:none;width:100%;font-size:11px;color:#facc15;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.35);border-radius:4px;padding:6px 8px;line-height:1.4;">
+              <span id="scopeSpeedWarningText">⚠️ High frame rate warning</span>
+            </div>
+          </div>
+
+          <div class="drawer-section-sub">WAVEFORM FADE &amp; VISIBILITY</div>
+          <div class="drawer-row">
+            <label for="chkEnableFade">Waveform Fade</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkEnableFade">
+              <span id="chkEnableFadeLabel">Off (Full View)</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="hfFadeSlider">Fade Distance</label>
+            <div class="slider-box" style="display:flex;align-items:center;gap:8px;">
+              <input type="range" id="hfFadeSlider" min="10" max="100" step="5" value="100" style="width:105px;">
+              <span id="hfFadeVal" class="scope-val-badge">100% (Full View)</span>
+            </div>
+          </div>
+
+          <div class="drawer-section-sub">DISPLAY &amp; OVERLAYS</div>
+          <div class="drawer-row">
+            <label for="chkPhasePlot">Scope Phase Plot</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkPhasePlot" checked>
+              <span>Phase Across Time</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chk0DbfsLine">0 dBFS Red Ceiling Line</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chk0DbfsLine" checked>
+              <span>0 dBFS Ceiling</span>
+            </label>
+          </div>
+          <div class="drawer-row" title="What is said, in words over the trace: the M5040C (MOIP, ANC) writes it while its CAPTION key is on">
+            <label for="chkCaptions">Closed Captions (ANC)</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkCaptions" checked>
+              <span>Words Over Time</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkHoverTelemetry">Hover Telemetry HUD</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkHoverTelemetry" checked>
+              <span>Floating HUD</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkDockHud">Pin / Dock HUD</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkDockHud">
+              <span id="chkDockHudLabel">Pinned in Scope</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkCursorTrace">Cursor Trace Line</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkCursorTrace" checked>
+              <span>Crosshair Readout</span>
+            </label>
+          </div>
+
+          <div class="drawer-section-sub" data-logging-profile>CONSOLE PROFILE &amp; MEMORY (.WBS YAML)</div>
+          <div class="drawer-row lg-profile" data-logging-profile style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="wbs-key lg-wbs-key" id="btnExportWbs" title="Save the whole console (every page and the TAP's settings) to a .WBS file">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                EXPORT
+              </button>
+              <button type="button" class="wbs-key lg-wbs-key" id="btnImportWbs" title="Load a .WBS file: the whole console and the TAP's settings">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                IMPORT
+              </button>
+              <input type="file" id="inputImportWbs" accept=".WBS,.wbs,.yaml,.yml" style="display:none;">
+            </div>
+            <div style="font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;padding:4px 0;">
+              <span>Memory Storage: <strong id="consentStatusText" style="color:#22c55e;">Checking...</strong></span>
+              <button type="button" class="scope-clear-btn" id="btnResetConsent" style="background:#1e293b;border-color:#64748b;color:#cbd5e1;padding:2px 8px;font-size:10px;">CHANGE PERMISSION</button>
+            </div>
+          </div>
+
+          <div class="drawer-section-sub" data-logging-move>DATA EXPORT</div>
+          <div class="drawer-row" data-logging-move>
+            <span class="drawer-label">Telemetry Data Export</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="scope-clear-btn" id="btnExportCsvTest" style="background:#1e293b;border-color:#38bdf8;color:#38bdf8;padding:4px 10px;">EXPORT CSV (TEST)</button>
+              <button type="button" class="scope-clear-btn" id="btnExportTransientLog" style="background:#1e293b;border-color:#22c55e;color:#22c55e;padding:4px 10px;">SUPER TRANSIENT LOG</button>
+            </div>
+          </div>
+          <div class="drawer-row" data-logging-move>
+            <label for="chkAutoExportHourly">Hourly Telemetry Log</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkAutoExportHourly">
+              <span>Auto-export every 1 hr</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <span class="drawer-label">Version</span>

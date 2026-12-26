@@ -30,6 +30,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { THEMES as MODES, TAIL } from './theme-css-plugin.mjs';
 import { VIEW_CSS } from './view-css-plugin.mjs';
+import { readPage } from './page-parts.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const postcss = createRequire(path.join(root, 'package.json'))('postcss');
@@ -88,7 +89,7 @@ for (const themeFile of Object.keys(THEMES)) {
 const looksWant = Object.keys(MODES).sort().join(' ');
 const aliasWant = Object.entries(MODES).map(([mode, themeFile]) => [themeFile.replace('.css', ''), mode]).filter(([fileStem, mode]) => fileStem !== mode).map((pair) => pair.join('=')).sort().join(' ');
 for (const fileName of ['index.html', 'src/core/looks.ts']) {
-  const source = fileSystem.readFileSync(path.join(root, fileName), 'utf8');
+  const source = fileName === 'index.html' ? readPage(root) : fileSystem.readFileSync(path.join(root, fileName), 'utf8');
   const names = (text = '') => [...text.matchAll(/'([a-z-]+)'/g)].map((match) => match[1]);
   const looks = names(source.match(/\bLOOKS = \[([^\]]*)\]/)?.[1]).sort().join(' ');
   const pairs = names(source.match(/\bLOOK_ALIASES\b[^=]*= \{([^}]*)\}/)?.[1]);

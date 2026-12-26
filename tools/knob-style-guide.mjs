@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { readPage } from './page-parts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = join(ROOT, 'docs', 'style-guide');
@@ -28,7 +29,7 @@ if (!options.serve) { console.error('give --serve FOLDER (a vite build output)')
 
 const TAP_PORTS = [8467, 9000, 9012, 9013, 9014, 9015, 9016, 9017];
 const HOME_LOOK = 'wbs-dark';
-const LOOKS = [...readFileSync(join(ROOT, 'index.html'), 'utf-8').match(/id="selectConsoleBackground"[\s\S]*?<\/select>/)[0].matchAll(/value="([a-z-]+)"/g)].map((found) => found[1]);
+const LOOKS = [...readPage(ROOT).match(/id="selectConsoleBackground"[\s\S]*?<\/select>/)[0].matchAll(/value="([a-z-]+)"/g)].map((found) => found[1]);
 
 /** Every view that a module repository tests, and the Settings page. */
 function viewsToVisit() {

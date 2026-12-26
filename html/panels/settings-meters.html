@@ -1,0 +1,258 @@
+        <!-- 2. DISPLAY FOR METERS -->
+        <div class="drawer-card meters-card">
+          <h4>Display for Meters</h4>
+          <!-- the theme, as the footer logos switch it (audit 2.8: a Theme row in Settings; src/app/lamp-memory.ts) -->
+          <div class="drawer-row">
+            <label for="selectConsoleBackground">Theme</label>
+            <select id="selectConsoleBackground" class="ctrl-select">
+              <option value="wbs-ca">Ward-Beck.ca</option>
+              <option value="wbs-dark">Ward-Beck.com</option>
+              <option value="mccurdy-dark">McCurdyRadio.ca</option>
+              <option value="mccurdy-light">McCurdyRadio.com</option>
+              <option value="mxl">MXL</option>
+              <option value="apk">APK.audio</option>
+              <option value="wbs-uk">British Ward Beck</option>
+              <option value="leitch">LEITCHclocks.com</option>
+              <option value="leitch-cream">LEITCHclocks.com (cream plate)</option>
+              <option value="leitch-baby">LEITCHclocks.com (baby blue plate)</option>
+              <option value="leitch-grey">LEITCHclocks.com (grey plate)</option>
+              <option value="wireframe">WIREFRAME (Ward-Beck.ca as lines)</option>
+              <option value="autocad">Generic Bland</option>
+            </select>
+          </div>
+          <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
+          <div class="drawer-row">
+            <span class="drawer-label" id="tapeStyleLabel">Tape Style</span>
+            <div class="scope-tabs-group tape-style-keys" id="tapeStyleKeys" role="group" aria-labelledby="tapeStyleLabel">
+              <button type="button" class="scope-tab-btn active" data-tape-key="HANDWRITTEN" aria-pressed="true">HANDWRITTEN</button>
+              <button type="button" class="scope-tab-btn" data-tape-key="MYDO" aria-pressed="false">MYDO</button>
+              <button type="button" class="scope-tab-btn" data-tape-key="SISTER" aria-pressed="false">SISTER</button>
+            </div>
+          </div>
+
+          <!-- Live preview of the meters for the selected sub-tab (src/app/meters-preview.ts) -->
+          <div class="meters-preview" id="metersPreview" aria-hidden="true"></div>
+          <div class="meters-subtabs" role="tablist" aria-label="Meter type">
+            <button type="button" role="tab" class="meters-subtab active" data-mtab="vu" aria-selected="true">Analog VU</button>
+            <button type="button" role="tab" class="meters-subtab" data-mtab="ppm" aria-selected="false" tabindex="-1">PPM</button>
+            <button type="button" role="tab" class="meters-subtab" data-mtab="bar" aria-selected="false" tabindex="-1">Bargraph</button>
+          </div>
+
+          <div class="meters-pane" data-mpane="vu" role="tabpanel">
+          <div class="drawer-section-sub">ANALOG VU METERS</div>
+          <div class="drawer-row">
+            <label for="selectMeterStyle">VU Meter Movement</label>
+            <select id="selectMeterStyle" class="ctrl-select">
+              <option value="pimson">Pimson 42V400C (Ampex Vintage Teardrop)</option>
+              <option value="fisam" selected>Fisam Director 14 (AL29 Tapered Wand)</option>
+              <option value="wbs_m405">Ward-Beck M405 (S4 Vintage Dial)</option>
+              <option value="mccurdy_vu">McCurdy (Red 0-100% Modulation Scale)</option>
+              <option value="mxl_square">MXL Square (Corner Pivot, 90° Sweep)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectVuBallistics">VU Ballistics Standard</label>
+            <select id="selectVuBallistics" class="ctrl-select">
+              <option value="standard_vu" selected>Standard VU (ANSI C16.5-1942) · 300ms, 1-1.5% overshoot</option>
+              <option value="console_standard">Console Standard · 200ms attack, 800ms release</option>
+              <option value="fast_response">Fast Response · 50ms attack, 200ms release</option>
+              <option value="slow_response">Slow Response · 500ms attack, 2000ms release</option>
+              <option value="super_slow">Super Slow Vintage · 1000ms attack, 4000ms release</option>
+              <option value="master_console">Master Console Bank · 300ms attack, 1500ms release</option>
+              <option value="compressor_gr">Compressor Gain Reduction · 10ms attack, 100ms release</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="chkRelNeedle">Green Needle</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkRelNeedle">
+              <span>Each channel as a % of the stronger</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkHoverLens">Magnifier</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkHoverLens">
+              <span>Hover zooms controls and meters</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="selectLampColor">VU Meter Lighting</label>
+            <select id="selectLampColor" class="ctrl-select">
+              <option value="amber">Warm Amber Glow (Classic Top Filament)</option>
+              <option value="amber_bottom">Warm Amber Glow (Bottom Rim Bezel Uplight)</option>
+              <option value="tungsten">Warm Incandescent Tungsten (2700K)</option>
+              <option value="golden">Vintage Golden Honey (Aged Bulb)</option>
+              <option value="parchment">Vintage Aged Parchment</option>
+              <option value="white">Crisp Studio White (Daylight 5000K)</option>
+              <option value="warm_white">Warm Studio White (3200K Halogen)</option>
+              <option value="green_glow">Vintage Radio Soft Green Phosphor</option>
+              <option value="dark_night">Dark / Night Dial (High Contrast)</option>
+              <option value="unlit">Passive Studio Daylight (Unlit Dial)</option>
+              <option value="mxl_blue">MXL Blue Face</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectDialBackground">VU Meter Dial Face</label>
+            <select id="selectDialBackground" class="ctrl-select">
+              <option value="auto" selected>Automatic (Matched to Lighting Tone)</option>
+              <option value="classic_buff">Classic Analog Buff / Warm Cream</option>
+              <option value="parchment">Aged Vintage Parchment Paper</option>
+              <option value="champagne">Champagne Anodized Metallic</option>
+              <option value="slate_neutral">Studio Slate Neutral Gray</option>
+              <option value="dark_night">Dark High-Contrast Night Dial</option>
+              <option value="pure_white">Bright Studio Technical White</option>
+              <option value="mxl_blue">MXL Blue Face</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectVuNeedleType">VU Needle Type</label>
+            <select id="selectVuNeedleType" class="ctrl-select">
+              <option value="auto" selected>The Movement's Own</option>
+              <option value="lance">Lance (Teardrop)</option>
+              <option value="knife">Knife Edge</option>
+              <option value="blade">Blade (Flat Pointer)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectVuNeedleColor">VU Needle Colour</label>
+            <select id="selectVuNeedleColor" class="ctrl-select">
+              <option value="auto" selected>The Movement's Own</option>
+              <option value="black">Black</option>
+              <option value="white">White</option>
+              <option value="orange">Orange</option>
+              <option value="red">Red</option>
+            </select>
+          </div>
+          </div>
+
+          <div class="meters-pane" data-mpane="ppm" role="tabpanel" hidden>
+          <div class="drawer-section-sub">PPM METERS (QUASI-PEAK)</div>
+          <div class="drawer-row">
+            <label for="selectPpmLampColor">PPM Meter Lighting</label>
+            <select id="selectPpmLampColor" class="ctrl-select">
+              <option value="unlit" selected>Passive Studio Daylight (Unlit Dial - Default)</option>
+              <option value="dark_night">Dark / Night Dial (High Contrast)</option>
+              <option value="amber">Warm Amber Glow (Classic Top Filament)</option>
+              <option value="amber_bottom">Warm Amber Glow (Bottom Rim Bezel Uplight)</option>
+              <option value="tungsten">Warm Incandescent Tungsten (2700K)</option>
+              <option value="golden">Vintage Golden Honey (Aged Bulb)</option>
+              <option value="parchment">Vintage Aged Parchment</option>
+              <option value="white">Crisp Studio White (Daylight 5000K)</option>
+              <option value="warm_white">Warm Studio White (3200K Halogen)</option>
+              <option value="green_glow">Vintage Radio Soft Green Phosphor</option>
+              <option value="mxl_blue">MXL Blue Face</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPpmDialBackground">PPM Meter Dial Face</label>
+            <select id="selectPpmDialBackground" class="ctrl-select">
+              <option value="auto" selected>Automatic (Classic Broadcast Black PPM)</option>
+              <option value="mxl_blue">MXL Blue Face</option>
+              <option value="dark_night">Dark High-Contrast Night Dial</option>
+              <option value="classic_buff">Classic Analog Buff / Warm Cream</option>
+              <option value="parchment">Aged Vintage Parchment Paper</option>
+              <option value="champagne">Champagne Anodized Metallic</option>
+              <option value="slate_neutral">Studio Slate Neutral Gray</option>
+              <option value="pure_white">Bright Studio Technical White</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPpmNeedleType">PPM Needle Type</label>
+            <select id="selectPpmNeedleType" class="ctrl-select">
+              <option value="auto" selected>The Movement's Own</option>
+              <option value="lance">Lance (Teardrop)</option>
+              <option value="knife">Knife Edge</option>
+              <option value="blade">Blade (Flat Pointer)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPpmNeedleColor">PPM Needle Colour</label>
+            <select id="selectPpmNeedleColor" class="ctrl-select">
+              <option value="auto" selected>The Movement's Own</option>
+              <option value="black">Black</option>
+              <option value="white">White</option>
+              <option value="orange">Orange</option>
+              <option value="red">Red</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPpmBallistics">PPM Ballistics Standard / Scale</label>
+            <select id="selectPpmBallistics" class="ctrl-select">
+              <option value="type2" selected>Ward-Beck M433/M434 Scale 2 · Ref -8 with 0 to +6 Yellow Marker (Default)</option>
+              <option value="scale3">Ward-Beck M433/M434 Scale 3 · Ref -8 Clean Scale</option>
+              <option value="type1">PPM Type I (DIN 45406) · 10ms att, -20 dB / 1.5s decay</option>
+              <option value="nordic">Nordic N9 · 5ms att, -20 dB / 2.0s decay</option>
+              <option value="fast_peak">Fast Digital Quasi-Peak · 1ms att, -20 dB / 1.0s decay</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPeakSens">Peak Sensitivity Trim</label>
+            <select id="selectPeakSens" class="ctrl-select">
+              <option value="-6">-6 dB (Mastering Low Sensitivity)</option>
+              <option value="-3">-3 dB (Broadcasting -3 dB Lead)</option>
+              <option value="0" selected>0 dB (Calibrated Reference Alignment - Default)</option>
+              <option value="3">+3 dB (+3 dB High Sensitivity)</option>
+            </select>
+          </div>
+          </div>
+
+          <div class="meters-pane" data-mpane="bar" role="tabpanel" hidden>
+          <div class="drawer-section-sub">BARGRAPH (POD-22 MASTERING LED BAR)</div>
+          <div class="drawer-row">
+            <label for="selectPodScale">Scale Mode</label>
+            <select id="selectPodScale" class="ctrl-select">
+              <option value="log" selected>Logarithmic (ITU-R BS.1770 / EBU R128)</option>
+              <option value="vu">VU Scale (0 VU Reference)</option>
+              <option value="peak">Peak Range (dBFS Digital)</option>
+              <option value="tp">True Peak (dBTP, 4x oversampled)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPodDecay">Bargraph Ballistics / Decay</label>
+            <select id="selectPodDecay" class="ctrl-select">
+              <option value="type2" selected>POD-22 Type 2 (BS0 off) · -24 dB / 3.0s (Default)</option>
+              <option value="type1">POD-22 Type 1 (BS0 on) · -24 dB / 1.5s</option>
+              <option value="vu">VU Dynamic Smooth · 300ms Integration</option>
+              <option value="instant">Instant Peak · Fast Decay (45 dB/s)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPodColors">Bargraph Colours</label>
+            <select id="selectPodColors" class="ctrl-select">
+              <option value="auto" selected>Matched to the Theme</option>
+              <option value="classic">Broadcast Green</option>
+              <option value="mxl_blue">MXL Blue</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectVfdMetric">LED Display Metric</label>
+            <select id="selectVfdMetric" class="ctrl-select">
+              <option value="lufs" selected>LUFS (Integrated Loudness)</option>
+              <option value="lus">LU S (Short-Term 3.0s)</option>
+              <option value="lum">LU M (Momentary 400ms)</option>
+              <option value="lui">LU I (Integrated Target)</option>
+              <option value="lra">LRA (Loudness Range)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="chkExtendedLed22">Extended LED 22</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkExtendedLed22" checked>
+              <span>-100 dBFS to +22 dB</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkPodHold">Peak Hold Dot</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkPodHold" checked>
+              <span>Enabled (1.5s Hold)</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <span class="drawer-label">Front Key Reference</span>
+            <span class="ctrl-hint">Press <strong>MODE</strong> to cycle Analog/Digital/Test<br>Press <strong>SOURCE</strong> to toggle input source</span>
+          </div>
+          </div>
+        </div>
+

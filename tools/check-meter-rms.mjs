@@ -17,6 +17,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { blockRmsDecibels, rmsDecibelsOf, RMS_FLOOR_DECIBELS } from '../src/audio/engine/block-rms.ts';
+import { fileURLToPath } from 'node:url';
+import { readPage } from './page-parts.mjs';
 
 /** Gives one 1024-frame block of a 1 kHz sine at `peakDecibels` dBFS, 48 kHz. Why: the Self-Test signal. */
 const sine = (peakDecibels) => {
@@ -62,7 +64,7 @@ test('the coefficients follow the feed rate', () => {
 
 test('the page load does not set the sensitivity (the knobs only draw)', () => {
   // Before #77 the first knob rotation in index.html set the McCurdy attenuator on every theme (-20 decibels): the VU pinned.
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readPage(fileURLToPath(new URL('..', import.meta.url)));
   const first = html.match(/setTimeout\(function\(\) \{\s*if \(window\.xtmModel\) return;[\s\S]*?\}, 120\);/);
   // The script itself is gone since the knobs' detents (commit 7f561536); one that comes back must still only draw.
   if (first) assert.doesNotMatch(first[0], /updateMcCurdyKnob|updateVintageKnob|setSensitivityDb|setMccurdyAttenuatorStep/);

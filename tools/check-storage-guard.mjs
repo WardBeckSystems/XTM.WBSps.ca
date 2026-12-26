@@ -15,6 +15,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readPage } from './page-parts.mjs';
 
 /** Throws as a blocked browser storage does. Why: the guarded helpers must catch it. */
 const blocked = () => { throw new DOMException('The operation is insecure.', 'SecurityError'); };
@@ -47,8 +49,8 @@ test('bpm-feed.ts reads and writes its key only through lsGet and lsSet', () => 
  * Why (#172): with the consent unanswered nothing may be kept between visits but the consent and LOGIC's programs.
  */
 function guardTab(disk) {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const guardSource = html.match(/<script>\s*(\(function \(\) \{\s*var ls, ss, P = Storage\.prototype[\s\S]*?)<\/script>/)[1];
+  const html = readPage(fileURLToPath(new URL('..', import.meta.url)));
+  const guardSource = html.match(/<script>\s*(\(function \(\) \{\s*var diskStore, sessionStore, prototype = Storage\.prototype[\s\S]*?)<\/script>/)[1];
   class Storage {
     constructor(entries) { this.entries = entries; }
     getItem(key) { return this.entries.has(String(key)) ? this.entries.get(String(key)) : null; }

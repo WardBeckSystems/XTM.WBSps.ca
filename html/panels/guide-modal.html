@@ -1,0 +1,27 @@
+<!-- In-App Interactive Styleguide Modal -->
+<div id="guideModal" class="guide-modal-overlay">
+  <div class="guide-modal-container">
+    <div class="guide-modal-header" style="flex-wrap:wrap;gap:10px;">
+      <div class="guide-modal-title" style="display:flex;align-items:center;gap:10px;">
+        <span id="guideModalTitleText">Design &amp; Hardware Guides</span>
+      </div>
+
+      <!-- Quick Tab Switcher inside Settings Modal -->
+      <div class="guide-modal-tabs" style="display:flex;gap:4px;background:#090b0e;padding:3px;border-radius:6px;border:1px solid #252e3b;flex-wrap:wrap;">
+        <button type="button" class="guide-tab-btn active" data-url="styleguide.html" data-title="XTM-4 &amp; POD-22 Mastering Visualizer Styleguide" style="background:#22c55e;color:#000;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">XTM-4</button>
+        <button type="button" class="guide-tab-btn" data-url="styleguide-m600.html" data-title="WBS M600 Series Modular Frame &amp; Module Styleguide" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">M600</button>
+        <button type="button" class="guide-tab-btn" data-url="styleguide-dr-knob.html" data-title="WBS DR Rotary Control &amp; Vernier Attenuator Styleguide" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">DR Knob</button>
+        <button type="button" class="guide-tab-btn" data-url="styleguide-mccurdy-meter-logo.html" data-title="McCurdy Meter Dial Cartouche Logo Styleguide" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">McCurdy Logo</button>
+        <button type="button" class="guide-tab-btn" data-url="mccurdy_ats_dual_meters.html" data-title="McCurdy ATS-100 Dual Analog Meters Specification" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">ATS-100 Meters</button>
+        <button type="button" class="guide-tab-btn" data-url="os-audio-bridge.html" data-title="OS Audio Loopback &amp; System Bridge Setup" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">OS Audio Bridge</button>
+        <button type="button" class="guide-tab-btn" data-url="rosetta.html" data-title="Rosetta Stone: every word in English, French, German, Dutch and Ukrainian" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">Rosetta</button>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center;">
+        <a id="guideModalExternalLink" href="styleguide.html" target="_blank" style="color:#38bdf8;font-size:11px;font-weight:700;text-decoration:none;">OPEN IN NEW TAB ↗</a>
+        <button type="button" id="btnCloseGuideModal" class="guide-modal-close-btn">CLOSE ✕</button>
+      </div>
+    </div>
+    <iframe id="guideModalIframe" class="guide-modal-iframe" src="about:blank"></iframe>
+  </div>
+</div>

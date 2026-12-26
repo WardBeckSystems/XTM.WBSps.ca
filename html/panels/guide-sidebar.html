@@ -1,0 +1,150 @@
+    <!-- Side bar: reference material (design & hardware guides), kept out of the Settings menu -->
+    <aside class="xtm-sidebar" id="xtmSidebar" aria-label="Design &amp; hardware guides">
+      <button type="button" class="xtm-sidebar-tab" id="xtmSidebarTab" aria-expanded="false" aria-controls="xtmSidebarBody" title="Design &amp; hardware guides">GUIDES</button>
+      <div class="xtm-sidebar-body" id="xtmSidebarBody">
+    <div class="drawer-card guide-card">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        Design &amp; Hardware Guides
+      </h4>
+
+      <div class="drawer-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <!-- 0. The Tap's manual on GitHub Pages, the kit page first, in a new tab (product review S2, XTM#61; another
+             origin, so not in the guide's frame) -->
+        <!-- FIND lists the manual for "manual" and "help" (#249) -->
+        <a class="set-find-alias set-hidden" data-find="MANUAL" data-find-more="manual help guide" data-find-in="DOCUMENTATION" title="Tap manual" href="https://wardbecksystems.github.io/Ward-Beck-Audio-Tap/manual/" target="_blank" rel="noopener" tabindex="-1" hidden></a>
+        <a class="styleguide-link-btn" href="https://wardbecksystems.github.io/Ward-Beck-Audio-Tap/manual/kit.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill" style="border-color:#e8a33d;color:#e8a33d;">TAP</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>MANUAL</strong>
+            <span>Tap manual · kit first</span>
+          </div>
+        </a>
+
+        <!-- The Ward-Beck Systems archive, its pages and its repository, as plain links in the static page so that a search
+             crawler follows them from wbsps.ca (XTM#359) -->
+        <a class="styleguide-link-btn" href="https://wardbecksystems.github.io/WBSps.ca/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill">WBS</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>Ward-Beck Systems Archive</strong>
+            <span>Manuals, drawings &amp; history · Ward-Beck Systems Preservation Society</span>
+          </div>
+        </a>
+        <a class="styleguide-link-btn" href="https://github.com/WardBeckSystems/WBSps.ca" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill">GIT</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>Archive on GitHub</strong>
+            <span>github.com/WardBeckSystems/WBSps.ca</span>
+          </div>
+        </a>
+
+        <!-- 1. XTM-4 & POD-22 Styleguide -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('styleguide.html', 'XTM-4 &amp; POD-22 Mastering Visualizer Styleguide')">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill" style="border-color:#22c55e;color:#22c55e;">XTM-4</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>XTM-4 &amp; POD-22 Styleguide</strong>
+            <span>Open-aperture geometry, NO METER COVERS rule, ballistics &amp; CSS tokens</span>
+          </div>
+          <a href="styleguide.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+
+        <!-- 2. WBS M600 Series Styleguide (Local) -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('styleguide-m600.html', 'WBS M600 Series Modular Frame &amp; Module Styleguide')">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill">M600</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>WBS M600 Series Styleguide</strong>
+            <span>MF-6B modular bucket grid, anodized alloy faceplates &amp; calibration trims</span>
+          </div>
+          <a href="styleguide-m600.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+
+        <!-- 3. McCurdy Meter Dial Cartouche Logo Styleguide (Local) -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('styleguide-mccurdy-meter-logo.html', 'McCurdy Meter Dial Cartouche Logo Styleguide')">
+          <div class="styleguide-link-icon">
+            <span class="mc-mini-pill" style="border-color:#38bdf8;color:#38bdf8;">Logo</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>McCurdy Dial Cartouche Guide</strong>
+            <span>Faceted 6-point hex badge, McCURDY hybrid casing &amp; vector blueprint</span>
+          </div>
+          <a href="styleguide-mccurdy-meter-logo.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+
+        <!-- 4. McCurdy ATS-100 Dual Analog Meters Guide (Local) -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('mccurdy_ats_dual_meters.html', 'McCurdy ATS-100 Dual Analog Meters &amp; Test Set')">
+          <div class="styleguide-link-icon">
+            <span class="mc-mini-pill">ATS-100</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>McCurdy ATS-100 Meter Guide</strong>
+            <span>Dual cream/black movement, modulation &amp; 31-step attenuator</span>
+          </div>
+          <a href="mccurdy_ats_dual_meters.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+
+        <!-- 5. DR Rotary Control & Vernier Attenuator Styleguide (Local) -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('styleguide-dr-knob.html', 'WBS DR Rotary Control &amp; Vernier Attenuator Styleguide')">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill" style="border-color:#38bdf8;background:#151619;color:#38bdf8;">DR KNOB</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>DR Vernier Attenuator Guide</strong>
+            <span>Bakelite fluting, pointer, aluminum vernier disc &amp; precision click physics</span>
+          </div>
+          <a href="styleguide-dr-knob.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="drawer-section-sub">QUICK REFERENCE RULES</div>
+      <div class="drawer-row" style="flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;color:#94a3b8;line-height:1.45;">
+        <div>• <strong style="color:#f8fafc;">NO METER COVERS:</strong> Open viewports with flush hairline rims (<code style="color:#22c55e;">fill="none"</code>).</div>
+        <div>• <strong style="color:#f8fafc;">0 VU Reference:</strong> +4 dBu (1.228 Vrms) = –20 dBFS / –18 dBFS.</div>
+        <div>• <strong style="color:#f8fafc;">Ballistics:</strong> ANSI C16.5 (300ms VU) / IEC 60268-10 (BBC/DIN PPM).</div>
+      </div>
+
+      <!-- Data tab console guide -->
+      <div class="drawer-section-sub">DMF</div>
+      <div class="drawer-row" style="flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;color:#94a3b8;line-height:1.45;">
+        <div>Faced like an M460 module. Four strips: <strong style="color:#f8fafc;">ALSA → PipeWire → MXL → AoIP</strong>.</div>
+        <div>• <strong style="color:#f8fafc;">MXL:</strong> every flow in every domain, with its age (“8m old”). Hover for start time and path.</div>
+        <div>• <strong style="color:#f8fafc;">LEDs:</strong> <span style="color:#22c55e;">green</span> live / writing · <span style="color:#e5a91a;">amber</span> MXL flow · <span style="color:#ef4444;">red</span> test point / Dante · dark = not live · dashed = not seen now.</div>
+        <div>• <strong style="color:#ef4444;">● METER</strong> the card on the meters (test point).</div>
+        <div>• <strong style="color:#eab308;">⇄ ROUTED</strong> a RECEIVERS line has it.</div>
+        <div>• <strong style="color:#f8fafc;">Click a card</strong> to point a receiver at it.</div>
+      </div>
+    </div>
+      </div>
+    </aside>
+    <script>
+      (function () {
+        var bar = document.getElementById('xtmSidebar'), tab = document.getElementById('xtmSidebarTab');
+        if (!bar || !tab) return;
+        function set(open) { bar.classList.toggle('open', open); tab.setAttribute('aria-expanded', String(open)); }
+        tab.addEventListener('click', function (e) { e.stopPropagation(); set(!bar.classList.contains('open')); });
+        document.addEventListener('click', function (e) { if (!bar.contains(e.target)) set(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+      })();
+    </script>
