@@ -32,7 +32,7 @@
        src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
   <script>
     (function () {
-      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy', 'wireframe', 'blueprint', 'autocad', 'winamp'];
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'wireframe', 'autocad'];
       var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
       var PARAMS = ['mode', 'console', 'theme'];
       /** The address name of a look, from that name or its file's name; null when it names no look. */
@@ -130,7 +130,7 @@
        fades in under it (src/app/audio-notice.ts); with its answer kept, the badge shows while loading, then goes.
        Here in the head so it is styled on the first paint, before any stylesheet. The badges: <body>'s first lines.
        The pointer is never hidden; prefers-reduced-motion: no sweep, no fades. -->
-  <style>.xtm-splash{z-index:10001;isolation:isolate;background:radial-gradient(at 50% 36%,#161c26 0%,#080a0e 60%,#030406 100%);transition:opacity .45s;display:flex;position:fixed;inset:0;overflow:auto}.xtm-splash[hidden]{display:none}.xtm-splash-stack{flex-direction:column;align-items:center;gap:6px;margin:auto;padding:24px 16px;display:flex}.xtm-splash-badge{width:min(600px,86vw);position:relative}.xtm-splash-badge svg{width:100%;height:auto;display:block}.xtm-splash-gleam{pointer-events:none;mix-blend-mode:screen;position:absolute;inset:0 0 9%;overflow:hidden;-webkit-mask-position:0 0;mask-position:0 0;-webkit-mask-size:100% 110%;mask-size:100% 110%}.xtm-splash-gleam:before{content:"";background:linear-gradient(90deg,#fff0 0%,#fff6 50%,#fff0 100%);width:34%;animation:5.2s ease-in-out .25s infinite xtmSplashGleam;position:absolute;top:0;bottom:0;left:0;transform:translate(-130%)skew(-14deg)}@keyframes xtmSplashGleam{0%{transform:translate(-130%)skew(-14deg)}50%,to{transform:translate(330%)skew(-14deg)}}.xtm-splash-leaving{opacity:0;pointer-events:none}.xtm-splash-logos{grid-template-columns:repeat(2,minmax(0,1fr));place-items:center;gap:10px 26px;width:min(760px,92vw);display:grid}.xtm-splash-logo{opacity:0;justify-content:center;align-items:center;gap:10px;width:100%;min-height:64px;animation:.9s ease-out both xtmSplashLogoFlash;display:flex}.xtm-splash-logo svg{width:100%;height:auto;display:block}.xtm-splash-logo:nth-child(2){animation-delay:.22s}.xtm-splash-logo:nth-child(3){animation-delay:.44s}.xtm-splash-logo:nth-child(4){animation-delay:.66s}.xtm-splash-cast{box-sizing:border-box;aspect-ratio:800/320;background:linear-gradient(180deg, var(--enamel-top), var(--enamel-bottom)) padding-box, linear-gradient(158deg, #fff 0%, #9aa1aa 22%, #eef1f4 42%, #5d636c 64%, #d7dbe0 82%, #7b828b 100%) border-box;border:10px solid #0000;border-radius:22px/26px;width:86%;margin-bottom:18px;padding:0 9%;box-shadow:0 18px 26px #0000009e,0 4px #23262a,0 5px 2px #00000080,inset 0 3px 4px #ffffff47,inset 0 -8px 14px #0009,inset 0 0 0 1px #0000008c}.xtm-splash-cast>*{filter:drop-shadow(0 2px #000000bf)drop-shadow(0 -1px #ffffff4d)drop-shadow(0 4px 4px #00000080)}.xtm-splash-leitch{width:82%}.xtm-splash-leitch>*{filter:drop-shadow(0 4px #23262a)drop-shadow(0 12px 14px #0009)}.xtm-splash-leitch svg{width:100%}.xtm-splash-apk{gap:4%}.xtm-splash-apk>*{filter:drop-shadow(0 2px #000000bf)drop-shadow(0 -1px #ffffff4d)drop-shadow(0 4px 4px #00000080)}.xtm-splash-apk svg{flex:none;width:18%}.xtm-splash-apk b{letter-spacing:.01em;background:linear-gradient(#fff 0%,#c4c9cf 45%,#7f868f 55%,#e6e9ec 100%);color:#0000;-webkit-background-clip:text;background-clip:text;font:800 clamp(15px,2.7vw,34px)/1 Helvetica Neue,Arial,sans-serif}@keyframes xtmSplashLogoFlash{0%{opacity:0;filter:brightness(3.2);transform:scale(.92)}35%{opacity:1;filter:brightness(2.4)}to{opacity:1;filter:none;transform:none}}@media (prefers-reduced-motion:reduce){.xtm-splash-gleam{display:none}.xtm-splash{transition:none}.xtm-splash-logo{opacity:1;animation:none}}</style>
+  <style>.xtm-splash{z-index:10001;isolation:isolate;background:radial-gradient(at 50% 36%,#161c26 0%,#080a0e 60%,#030406 100%);transition:opacity .45s;display:flex;position:fixed;inset:0;overflow:auto}.xtm-splash[hidden]{display:none}.xtm-splash-stack{flex-direction:column;align-items:center;gap:6px;margin:auto;padding:24px 16px;display:flex}.xtm-splash-badge{width:min(600px,86vw);position:relative}.xtm-splash-badge svg{width:100%;height:auto;display:block}.xtm-splash-gleam{pointer-events:none;mix-blend-mode:screen;position:absolute;inset:0 0 9%;overflow:hidden;-webkit-mask-position:0 0;mask-position:0 0;-webkit-mask-size:100% 110%;mask-size:100% 110%}.xtm-splash-gleam:before{content:"";background:linear-gradient(90deg,#fff0 0%,#fff6 50%,#fff0 100%);width:34%;animation:5.2s ease-in-out .25s infinite xtmSplashGleam;position:absolute;top:0;bottom:0;left:0;transform:translate(-130%)skew(-14deg)}@keyframes xtmSplashGleam{0%{transform:translate(-130%)skew(-14deg)}50%,to{transform:translate(330%)skew(-14deg)}}.xtm-splash-leaving{opacity:0;pointer-events:none}.xtm-splash-logos{grid-template-columns:repeat(2,minmax(0,1fr));place-items:center;gap:10px 26px;width:min(760px,92vw);display:grid}.xtm-splash-logo{opacity:0;justify-content:center;align-items:center;gap:10px;width:100%;min-height:64px;animation:.9s ease-out both xtmSplashLogoFlash;display:flex}.xtm-splash-logo svg{width:100%;height:auto;display:block}.xtm-splash-logo:nth-child(2){animation-delay:.22s}.xtm-splash-logo:nth-child(3){animation-delay:.44s}.xtm-splash-logo:nth-child(4){animation-delay:.66s}.xtm-splash-cast{box-sizing:border-box;aspect-ratio:800/320;background:linear-gradient(180deg, var(--enamel-top), var(--enamel-bottom)) padding-box, linear-gradient(158deg, #fff 0%, #9aa1aa 22%, #eef1f4 42%, #5d636c 64%, #d7dbe0 82%, #7b828b 100%) border-box;border:10px solid #0000;border-radius:22px/26px;width:86%;margin-bottom:18px;padding:0 9%;box-shadow:0 18px 26px #0000009e,0 4px #23262a,0 5px 2px #00000080,inset 0 3px 4px #ffffff47,inset 0 -8px 14px #0009,inset 0 0 0 1px #0000008c}.xtm-splash-cast>*{filter:drop-shadow(0 2px #000000bf)drop-shadow(0 -1px #ffffff4d)drop-shadow(0 4px 4px #00000080)}.xtm-splash-leitch{width:82%}.xtm-splash-leitch>*{filter:drop-shadow(0 4px #23262a)drop-shadow(0 12px 14px #0009)}.xtm-splash-leitch svg{width:100%}.xtm-splash-apk{gap:4%}.xtm-splash-apk>*{filter:drop-shadow(0 2px #000000bf)drop-shadow(0 -1px #ffffff4d)drop-shadow(0 4px 4px #00000080)}.xtm-splash-apk svg{flex:none;width:18%}.xtm-splash-apk b{letter-spacing:.01em;background:linear-gradient(#fff 0%,#c4c9cf 45%,#7f868f 55%,#e6e9ec 100%);color:#0000;-webkit-background-clip:text;background-clip:text;font:800 clamp(15px,2.7vw,34px)/1 Helvetica Neue,Arial,sans-serif}@keyframes xtmSplashLogoFlash{0%{opacity:.01;filter:brightness(3.2);transform:scale(.92)}35%{opacity:1;filter:brightness(2.4)}to{opacity:1;filter:none;transform:none}}@media (prefers-reduced-motion:reduce){.xtm-splash-gleam{display:none}.xtm-splash{transition:none}.xtm-splash-logo{opacity:1;animation:none}}</style>
   <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the
        full console never flashes up first (user, 2026-12-07: "i see the vu meters then other things render then layers")
        — src/app/rack-ratio.ts shows it; the same tests as src/app/lower-unit-switcher.ts PANEL -->
@@ -235,7 +235,11 @@
       var host = location.hostname;
       var linkSkin = xtmLinkSkin();
       var saved = null;
-      try { saved = localStorage.getItem("xtm.mode"); } catch (e) {}
+      try {
+        saved = localStorage.getItem("xtm.mode");
+        // a kept look that was taken away is forgotten: the default look opens, and no address carries the old name
+        if (saved && !xtmLookOf(saved)) { localStorage.removeItem("xtm.mode"); saved = null; }
+      } catch (e) {}
       if (linkSkin) return linkSkin;
       if (/\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname)) return 'mxl';
       if (/(^|\.)wbsps\.ca$/i.test(host) && xtmLookOf(saved)) return xtmLookOf(saved);
@@ -334,8 +338,8 @@
       }
       // applyMode's rule: a mode it does not know is Ward-Beck.com
       var want = map[mode] ? mode : 'wbs-dark';
-      // an overlay look (wireframe, blueprint, autocad, winamp) draws over its base look's file
-      var BASE = { wireframe: 'wbs-ca', blueprint: 'wbs-dark', autocad: 'wbs-dark', winamp: 'wbs-dark' };
+      // an overlay look (wireframe, autocad) draws over its base look's file
+      var BASE = { wireframe: 'wbs-ca', autocad: 'wbs-dark' };
       var wanted = [want]; if (BASE[want]) wanted.unshift(BASE[want]);
       Object.keys(map).forEach(function (k) {
         var l = document.getElementById('xtmTheme-' + k);
@@ -408,34 +412,36 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-DxmaZH2N.js"></script>
+  <script type="module" crossorigin src="./assets/main-C9V1qPjk.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
-  <link rel="modulepreload" crossorigin href="./assets/looks-BQohjF-M.js">
-  <link rel="modulepreload" crossorigin href="./assets/tap-flow-DxRu21FN.js">
+  <link rel="modulepreload" crossorigin href="./assets/looks-Dh32_T2w.js">
+  <link rel="modulepreload" crossorigin href="./assets/page-id-BtGAKr5d.js">
+  <link rel="modulepreload" crossorigin href="./assets/tap-flow-Dc8vFBeF.js">
   <link rel="modulepreload" crossorigin href="./assets/knob-drag-Bi8HtxpQ.js">
-  <link rel="modulepreload" crossorigin href="./assets/statebase-BmyV-MDP.js">
-  <link rel="modulepreload" crossorigin href="./assets/frame-batch-D_rT-y0J.js">
+  <link rel="modulepreload" crossorigin href="./assets/statebase-C8QlJgFi.js">
+  <link rel="modulepreload" crossorigin href="./assets/frame-batch-ByyARI6Z.js">
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-DGH-slqK.js">
   <link rel="modulepreload" crossorigin href="./assets/visible-loop-BxwTT-uT.js">
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-By6UCKQZ.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-DyPAYnK7.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-list-DAElZNHG.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-BI15rHIc.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-D0MU5-Tw.js">
   <link rel="modulepreload" crossorigin href="./assets/current-Cq8QS3dn.js">
-  <link rel="modulepreload" crossorigin href="./assets/foot-title-C0jDFAL5.js">
-  <link rel="modulepreload" crossorigin href="./assets/rack-ratio-CHAgdWit.js">
-  <link rel="modulepreload" crossorigin href="./assets/faders-CTeouuRB.js">
-  <link rel="modulepreload" crossorigin href="./assets/console-size-CWpBKg_0.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-CP3kaZKH.js">
+  <link rel="modulepreload" crossorigin href="./assets/find-names-BPOxs7GL.js">
+  <link rel="modulepreload" crossorigin href="./assets/foot-title-DM7o8dSb.js">
+  <link rel="modulepreload" crossorigin href="./assets/faders-B5nYuOi4.js">
+  <link rel="modulepreload" crossorigin href="./assets/console-size-CFwoIqu0.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-cxU3iLEZ.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-B3FZoOdS.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-BodoBq5F.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-EaIoLNBy.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-Ba7NC1Nc.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-Beg-j0Rg.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C0XU5_Kk.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-  <link rel="modulepreload" crossorigin href="./assets/intercom-show-C1LBHLC6.js">
-  <link rel="stylesheet" crossorigin href="./assets/ams81-B5qt8kqK.css">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-eRRIIHYi.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-Z8s6hxhi.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-ZYXcVFec.css","leitch":"./assets/theme-leitch-iVGX6NlR.css","norcy":"./assets/theme-norcy-gCA9q9wY.css","wireframe":"./assets/theme-wireframe-k-XZqV4F.css","blueprint":"./assets/theme-blueprint-hsdh-SMr.css","autocad":"./assets/theme-autocad-ysG7zq6N.css","winamp":"./assets/theme-winamp-iI7LtFNl.css","mccurdy-dark":"./assets/theme-mccurdy-dark-m-umVJzf.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-slXIsqUS.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-pFSZoXkM.css";window.XTM_MAIN_CSS="./assets/main-Z19malu-.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  <link rel="modulepreload" crossorigin href="./assets/intercom-show-DDmsSzo4.js">
+<script>(function(){var themes={"wbs-ca":"./assets/theme-wbs-ca-h-9b3rdD.css","wbs-dark":"./assets/theme-wbs-dark-5AIHLDXk.css","mxl":"./assets/theme-mxl-H90I0I6U.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-l-PONa-6.css","leitch":"./assets/theme-leitch-I1c8c7HS.css","wireframe":"./assets/theme-wireframe-cX2byBok.css","autocad":"./assets/theme-autocad-IPSF4tVX.css","mccurdy-dark":"./assets/theme-mccurdy-dark-m-umVJzf.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};["./assets/xtm-critical-xLJD1gh_.css",themes[xtmBootSkin()]||themes['wbs-dark']].forEach(function(address){var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=address;preload.setAttribute('fetchpriority','high');document.head.appendChild(preload);});})();</script>
+    <link rel="stylesheet" crossorigin href="./assets/ams81-DsD3HdIt.css">
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-h-9b3rdD.css","wbs-dark":"./assets/theme-wbs-dark-5AIHLDXk.css","mxl":"./assets/theme-mxl-H90I0I6U.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-l-PONa-6.css","leitch":"./assets/theme-leitch-I1c8c7HS.css","wireframe":"./assets/theme-wireframe-cX2byBok.css","autocad":"./assets/theme-autocad-IPSF4tVX.css","mccurdy-dark":"./assets/theme-mccurdy-dark-m-umVJzf.css","mccurdy-light":"./assets/theme-mccurdy-light-QAe3fzJ_.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Q4Zy0v6V.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-xLJD1gh_.css";window.XTM_MAIN_CSS="./assets/main-ITucaeot.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
 
@@ -783,6 +789,7 @@
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="updownStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="sportsControlStage" style="display: none;"></div>
       <!-- a bucket for each show declared (src/core/shows.ts) -->
       <div class="meter-unit routing-unit" id="showStage1" style="display: none;"></div>
@@ -893,6 +900,8 @@
             </svg>
             <span class="drawer-gear-label" id="footerViewCurrentName">loudness</span>
           </button>
+          <!-- CHANGES: the last ten changes with their times (src/app/recent-changes.ts, #328) -->
+          <button type="button" class="recent-changes-key" id="btnRecentChanges" title="Recent changes: the last ten, with times" aria-label="Recent changes" aria-haspopup="dialog" aria-expanded="false">CHANGES</button>
           <!-- Settings drop-up: The Rack's views (loudness is always the default on load) + Settings drawer -->
           <nav class="views-nav" aria-label="Views">
           <div class="footer-view-menu" id="footerViewMenu" role="menu" tabindex="-1" aria-label="The bucket view" onclick="event.stopPropagation();">
@@ -976,7 +985,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">CONTROLLER</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
+          <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters and noise reduction (M464, M404, M462, M462A, M462B, M466S on any router input)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">filters</span>
           </button>
@@ -1148,6 +1157,10 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TIMER</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewUpDown" data-view="updown" role="menuitemradio" aria-checked="false" title="UP/DOWN TIMERS: the UDT-5701, the APK-4483 one-hour up/down timer and the M752C-P parliamentary prototype, nothing else">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">UP/DOWN TIMERS</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewSpeaker" data-view="speaker" role="menuitemradio" aria-checked="false" title="SPEAKER TIMING: the speaker rundown, the speaker timer and the cue lights (green, yellow, red); its countdown goes out as LTC and ANC">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">SPEAKER</span>
@@ -1178,13 +1191,16 @@
             <span class="footer-view-name">LOGIC</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewTouchPanel" data-view="touchpanel" role="menuitemradio" aria-checked="false" title="TOUCH PANEL BUILDER: draw pages of buttons, faders, knobs, meters and lamps; each one is a block of LOGIC, and can drive any control">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TOUCH PANEL BUILDER</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewCrew" data-view="crew" role="menuitemradio" aria-checked="false" title="CREW: who sits where in the control, replay and acquisitions rooms">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">CREW</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewRemote" data-view="remote" role="menuitemradio" aria-checked="false" title="REMOTE: a touch panel built from the tree of a device found on the network">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">TOUCH PANEL BUILDER</span>
+            <span class="footer-view-name">REMOTE</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets">
             <span class="footer-view-led"></span>
@@ -1496,16 +1512,11 @@
               <option value="apk">APK.audio</option>
               <option value="wbs-uk">British Ward Beck</option>
               <option value="leitch">LEITCHclocks.com</option>
-              <option value="norcy">NORCY</option>
               <option value="leitch-cream">LEITCHclocks.com (cream plate)</option>
               <option value="leitch-baby">LEITCHclocks.com (baby blue plate)</option>
               <option value="leitch-grey">LEITCHclocks.com (grey plate)</option>
               <option value="wireframe">WIREFRAME (Ward-Beck.ca as lines)</option>
-              <option value="blueprint">BLUEPRINT</option>
               <option value="autocad">Generic Bland</option>
-              <option value="winamp">WINAMP (classic skin)</option>
-              <option value="winamp-amber">WINAMP (amber skin)</option>
-              <option value="winamp-ice">WINAMP (ice skin)</option>
             </select>
           </div>
           <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
@@ -1884,7 +1895,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.25-26</span>
+            <span class="build-stamp">v26.12.25-27</span>
           </div>
         </div>
       </div>
@@ -2084,12 +2095,11 @@
     var isApk = mode === "apk"; // APK.audio: orange, two racks, no meters
     var isWbsUk = mode === "wbs-uk"; // British Ward Beck: blue-grey desk, fluted Neve/Marconi knobs (css/themes/wbs-uk.css)
     var isLeitch = mode === "leitch"; // LEITCHclocks.com: the studio clock, charcoal panels and red LEDs (css/themes/leitch.css)
-    var isNorcy = mode === "norcy"; // NORCY: the audio analyzer, brushed aluminium, smoked glass, red digits (css/themes/norcy.css)
-    // the OVERLAY looks wear a base look and draw over it (user, 2026-12-22): WIREFRAME is Ward-Beck.ca as lines; BLUEPRINT, CAD and WINAMP
-    // sit on Ward-Beck.com. Each has its own class and file (css/themes/<look>.css); xtmThemeCss loads the base file beside it.
-    var isWireframe = mode === "wireframe", isBlueprint = mode === "blueprint", isAutocad = mode === "autocad", isWinamp = mode === "winamp";
+    // the OVERLAY looks wear a base look and draw over it (user, 2026-12-22): WIREFRAME is Ward-Beck.ca as lines; CAD
+    // sits on Ward-Beck.com. Each has its own class and file (css/themes/<look>.css); xtmThemeCss loads the base file beside it.
+    var isWireframe = mode === "wireframe", isAutocad = mode === "autocad";
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
-    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && !isNorcy && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
+    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
     // the look on screen, for the pages that open beside the console (the automation editor: AudioAutomation web/look.ts)
     try { localStorage.setItem("xtm.look.worn", mode); } catch (e) {}
 
@@ -2101,13 +2111,10 @@
     document.body.classList.toggle("theme-apk", isApk);
     document.body.classList.toggle("theme-wbs-uk", isWbsUk);
     document.body.classList.toggle("theme-leitch", isLeitch);
-    document.body.classList.toggle("theme-norcy", isNorcy);
     document.body.classList.toggle("theme-wireframe", isWireframe);
-    document.body.classList.toggle("theme-blueprint", isBlueprint);
     document.body.classList.toggle("theme-autocad", isAutocad);
-    document.body.classList.toggle("theme-winamp", isWinamp);
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
-    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWireframe ? "wireframe" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isNorcy ? "norcy" : isWireframe ? "wireframe" : isBlueprint ? "blueprint" : isAutocad ? "autocad" : isWinamp ? "winamp" : "wbs-dark");
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWireframe ? "wireframe" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isAutocad ? "autocad" : "wbs-dark");
 
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
@@ -2117,7 +2124,7 @@
     var houseIcons = [[/(^|\.)(mccurdyradio|mccurdy)\.com$/i, "favicon-mccurdy-light.svg"], [/(^|\.)(mccurdyradio|mccurdy)\.ca$/i, "favicon-mccurdy-dark.svg"],
       [/(^|\.)(ward-beck|wardbeck)\.ca$/i, "favicon-wbs-ca.svg"], [/(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i, "favicon-wbs-dark.svg"]];
     var houseIcon = (houseIcons.filter(function (house) { return house[0].test(location.hostname); })[0] || [])[1];
-    var favHref = isLeitch ? houseIcon || "favicon-leitch.svg" : isNorcy ? "favicon-norcy.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
+    var favHref = isLeitch ? houseIcon || "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
 
@@ -2145,7 +2152,7 @@
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : (isNorcy ? "#c9cdd2" : "#07080a"))))));
+      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : "#07080a")))));
       meta.setAttribute("content", themeColor);
     }
 
@@ -2189,7 +2196,7 @@
 
   // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
   // the racks through these themes
-  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "norcy", "wireframe", "blueprint", "autocad", "winamp"];
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "wireframe", "autocad"];
   function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
@@ -2276,7 +2283,6 @@
       (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
       (targetMode === 'wbs-uk' && document.body.classList.contains('theme-wbs-uk')) ||
       (targetMode === 'leitch' && document.body.classList.contains('theme-leitch')) ||
-      (targetMode === 'norcy' && document.body.classList.contains('theme-norcy')) ||
       (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
       (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
     // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time
@@ -2298,12 +2304,14 @@
     else document.documentElement.removeAttribute("data-leitch-plate");
   }
   try { setLeitchPlate(localStorage.getItem("xtm.leitch.plate")); } catch (e) {}
-  // the WINAMP skins (css/themes/winamp.css): classic, amber, ice; kept per browser
-  function setWinampSkin(skin) {
-    if (skin && skin !== "classic") document.documentElement.setAttribute("data-winamp-skin", skin);
-    else document.documentElement.removeAttribute("data-winamp-skin");
+  // a placement view's own window (?popout&place-window, its POP OUT): its theme and LEITCH
+  // plate change with the console's
+  if (new URLSearchParams(location.search).has("place-window")) {
+    window.addEventListener("storage", function (storageEvent) {
+      if (storageEvent.key === "xtm.mode" && storageEvent.newValue) applyMode(storageEvent.newValue);
+      if (storageEvent.key === "xtm.leitch.plate") setLeitchPlate(storageEvent.newValue);
+    });
   }
-  try { setWinampSkin(localStorage.getItem("xtm.winamp.skin")); } catch (e) {}
   function cycleLeitchPlate() {
     var now = document.documentElement.getAttribute("data-leitch-plate") || "blue";
     var next = LEITCH_PLATES[(LEITCH_PLATES.indexOf(now) + 1) % LEITCH_PLATES.length];
