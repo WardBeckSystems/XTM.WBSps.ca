@@ -11,3 +11,4 @@
 .vl-silk { font: 800 0.5rem/1 var(--wbs-font, sans-serif); text-align: center; white-space: nowrap; color: var(--wbs-legend, currentColor); }
 .vl-rows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
 .vl-mod .vl-screen + .vl-keys { margin-top: 4px; }
+.vl-limits { margin-top: auto; font: 800 0.5rem/1.3 var(--wbs-font, sans-serif); text-align: center; color: var(--wbs-legend, currentColor); }

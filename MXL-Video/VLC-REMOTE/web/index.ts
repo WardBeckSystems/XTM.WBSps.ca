@@ -5,10 +5,15 @@
  * Why: the user asked for it (user, 2026-12-24: "under video I would like a rack called VLC remote ... connect to the VLC
  * api and allow the module to control it").
  *
- *   X785 VLC LINK      HOST, PORT and PASSWORD screens (click to type), CONNECT, the state screen
- *   X786 VLC DECK      the title and time screens, PREVIOUS PLAY PAUSE STOP NEXT, the seek keys, VOLUME, SHUFFLE LOOP
- *                      REPEAT FULL
- *   X787 VLC PLAYLIST  eight files of the playlist a page; a press plays one
+ *   X785 VLC LINK      HOST, PORT and PASSWORD screens (click to type), CONNECT, the state screen, the CUED screen and the
+ *                      limits of the rack
+ *   X786 VLC DECK      the title, time and countdown (red) screens, PREVIOUS PLAY PAUSE STOP NEXT, the seek keys,
+ *                      VOLUME, SHUFFLE LOOP REPEAT FULL
+ *   X787 VLC PLAYLIST  eight files of the playlist a page; a press plays one, or cues it while CUE is lit; TAKE plays the
+ *                      cued file
+ *
+ * The limits, printed on X785 (WardBeckSystems/XTM.WBSps.ca#284): VLC has no timed start and no loudness matching in
+ * its web interface, so this rack is not frame accurate and not loudness matched. A cued file is loaded by VLC at TAKE.
  *
  * Every key is a wink key. The Tap relays (apps/x-vlc, /api/vlc).
  */
@@ -46,6 +51,8 @@ function html(): string {
     <div class="wbs-mod-grp" data-title="PORT">${screen('data-vl-port', 'the port of the web interface of VLC (8080): click to type it')}</div>
     <div class="wbs-mod-grp" data-title="PASSWORD">${screen('data-vl-password', 'the Lua HTTP password set in VLC: click to type it')}</div>
     ${group('LINK', wink('CONNECT', 'data-vl-connect', 'CONNECT: talk to this VLC', 'green'), 1)}
+    <div class="wbs-mod-grp" data-title="CUED"><span class="dm-name vl-screen" data-vl-cued></span></div>
+    <div class="vl-limits" title="VLC has no timed start and no loudness matching: for matched sound, play it from CARTS">NOT FRAME ACCURATE<br>NOT LOUDNESS MATCHED</div>
     <div class="wbs-mod-does">VLC LINK</div>
   </section>`;
   const transport = (label: string, command: string, title: string, colour: 'amber' | 'green' | 'red' = 'amber') => wink(label, `data-vl-command="${command}"`, title, colour);
@@ -53,6 +60,7 @@ function html(): string {
     ${top('X786')}
     <span class="dm-name vl-screen" data-vl-title></span>
     <span class="dm-name vl-screen" data-vl-time></span>
+    <div class="wbs-mod-grp" data-title="REMAINING"><span class="dm-name vl-screen" data-vl-remaining></span></div>
     ${group('TRANSPORT', transport('PREV', 'pl_previous', 'PREVIOUS file') + transport('PLAY', 'pl_forceresume', 'PLAY', 'green') + transport('PAUSE', 'pl_pause', 'PAUSE and resume')
       + transport('STOP', 'pl_stop', 'STOP', 'red') + transport('NEXT', 'pl_next', 'NEXT file'), 5)}
     ${group('SEEK', ['-60', '-10', '+10', '+60'].map((seconds) => wink(`${seconds} S`, `data-vl-seek="${seconds}"`, `move ${seconds} seconds`)).join(''), 4)}
@@ -66,6 +74,7 @@ function html(): string {
     ${top('X787')}
     <div class="vl-rows">${Array.from({ length: ROWS }, (_, row) => screen(`data-vl-row="${row}"`, 'press to play this file')).join('')}</div>
     <span class="dm-name vl-screen" data-vl-page></span>
+    ${group('CUE', wink('CUE', 'data-vl-cue', 'CUE: while lit, a press on a file cues it and does not play it') + wink('TAKE', 'data-vl-take', 'TAKE: play the cued file', 'red'), 2)}
     ${group('PAGE', wink('BACK', 'data-vl-turn="-1"', 'the eight files before') + wink('NEXT', 'data-vl-turn="1"', 'the eight files after'), 2)}
     <div class="wbs-mod-does">VLC PLAYLIST</div>
   </section>`;
@@ -87,6 +96,9 @@ export function mount(stage: HTMLElement): void {
   let page = 0;
   let polls = 0;
   let volumeBeforeMute = 256;
+  let cueing = false;
+  /** The identifier of the cued file, or '' for none. */
+  let cued = '';
 
   const lit = (element: Element | null, on: boolean) => {
     element?.classList.toggle('lit', on);
@@ -116,12 +128,20 @@ export function mount(stage: HTMLElement): void {
     lit(find('[data-vl-command="pl_loop"]'), online && !!state.loop);
     lit(find('[data-vl-command="pl_repeat"]'), online && !!state.repeat);
     lit(find('[data-vl-command="fullscreen"]'), online && !!state.fullscreen);
+    const remaining = online && state.length ? `-${clock(state.length - (state.time ?? 0))}` : '--:--';
+    setDotName(find('[data-vl-remaining]'), remaining, 16, 'red');
+    // a file that left the playlist, or a lost VLC, is no longer cued
+    const cuedFile = vlc.files.find((file) => file.id === cued);
+    if (!cuedFile) cued = '';
+    setDotName(find('[data-vl-cued]'), cuedFile ? cuedFile.name.replace(/\.\w+$/, '') : '-', 16, 'yellow');
+    lit(find('[data-vl-cue]'), cueing);
+    lit(find('[data-vl-take]'), !!cuedFile);
     const pages = Math.max(1, Math.ceil(vlc.files.length / ROWS));
     page = Math.min(page, pages - 1);
     for (let row = 0; row < ROWS; row++) {
       const file = vlc.files[page * ROWS + row];
       const element = find(`[data-vl-row="${row}"]`)!;
-      setDotName(element, file ? file.name.replace(/\.\w+$/, '') : '', 16, file?.current ? 'green' : 'red');
+      setDotName(element, file ? file.name.replace(/\.\w+$/, '') : '', 16, file && file.id === cued ? 'yellow' : file?.current ? 'green' : 'red');
       element.dataset.vlFile = file?.id ?? '';
       element.title = file ? file.name : '';
     }
@@ -147,6 +167,12 @@ export function mount(stage: HTMLElement): void {
       if (now) volumeBeforeMute = now;
       send('volume', String(now ? 0 : volumeBeforeMute));
     } else if (data.vlTurn) { page = Math.max(0, page + +data.vlTurn); paint(); }
+    else if (data.vlCue !== undefined) { cueing = !cueing; paint(); }
+    else if (data.vlTake !== undefined) {
+      if (cued) send('pl_play', '', cued);
+      cued = '';
+      paint();
+    } else if (data.vlFile && cueing) { cued = data.vlFile; paint(); }
     else if (data.vlFile) send('pl_play', '', data.vlFile);
   });
 

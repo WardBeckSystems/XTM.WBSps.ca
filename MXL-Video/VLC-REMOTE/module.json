@@ -59,7 +59,7 @@
         "PUSH PREV or NEXT for another file.",
         "PUSH the SEEK keys to move in time.",
         "PUSH UP or DOWN for the VOLUME.",
-        "WATCH the screen for title and time."
+        "WATCH the red screen count down."
       ]
     },
     {
@@ -87,6 +87,8 @@
       },
       "guide": [
         "PUSH a file name to play it.",
+        "PUSH CUE, then a file, to wait.",
+        "PUSH TAKE to play the cued file.",
         "PUSH BACK or NEXT to turn the PAGE.",
         "WATCH the green name: it is playing."
       ]
