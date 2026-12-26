@@ -31,7 +31,7 @@ export interface PathNode extends MapNode {
 /** The reply of GET /api/graph, as the path reads it. */
 export interface PathGraph { nodes: PathNode[]; edges: MapEdge[] }
 /** One AES67 transmitter of GET /api/aes67: its flow, the flow it sends, its name, its state and its SDP text. */
-export interface Sender { flow_id: string; source_flow?: string | null; name: string; running?: boolean; sdp?: string | null; multicast_ip?: string; port?: number }
+export interface Sender { flow_id: string; source_flow?: string | null; name: string; running?: boolean; idle?: boolean; blocked?: boolean; sdp?: string | null; multicast_ip?: string; port?: number }
 /** The strip of the channel, as far as the path needs it. */
 export interface PathStrip { flow: string; on: boolean; 'm1': boolean; 'm2': boolean; subs: boolean[]; 'aux': { on?: boolean; 'level_db': number }[] }
 

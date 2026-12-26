@@ -39,6 +39,13 @@ import { PATH_CHANNEL_KEY } from './channel-path-key';
 import { channelPath, sdpAddress, type PathGraph, type PathHop, type Sender, type PathStrip } from './channel-path';
 import { escapeMarkup } from '../core/escape-markup';
 
+/** Gives the state words of a transmitter. Why: a transmitter that is on can send silence, or nothing at all (Ward-Beck-Audio-Tap#123). */
+function senderWords(sender: Sender): string {
+  if (!sender.running) return 'STOPPED';
+  if (sender.blocked) return 'ON · NOT SENDING';
+  return sender.idle ? 'SENDING SILENCE' : 'SENDING';
+}
+
 /** The words under each role, at the foot of a plate. */
 const ROLE_WORDS: Record<PathHop['role'], string> = { source: 'SOURCE', insert: 'INSERT', fader: 'FADER', bus: 'BUS', group: 'SUB GROUP', output: 'OUTPUT' };
 /** The columns of a plate's dot screen. */
@@ -213,7 +220,7 @@ export class ChannelPathView {
       const go = viewOfName('mxl') ? ' data-cp-go="mxl"' : '';
       return `<div class="cp-piece cp-plate cp-sender"${go} title="${escapeMarkup(`AES67 transmitter ${hop.sender.flow_id}: its SDP s=${session} c=${address}${hop.tags ? `, a=x-wbs-app ${hop.tags.model} ${hop.tags.name}, a=x-wbs-domain ${hop.tags.domain}` : ', no a=x-wbs-app in its SDP'}. Click: the transmitters`)}">${module({
         model, does: ROLE_WORDS.output, cls: 'cp-plate-mod',
-        body: `${domain ? `<i class="cp-gem" aria-hidden="true">${domainSvg(domain)}</i>` : ''}${plateName(session || hop.sender.name, domain ? `domain:${domain}` : hop.sender.running ? 'green' : 'red')}<p class="cp-words">SDP ${escapeMarkup(address || 'no address')}</p><p class="cp-words">${hop.sender.running ? 'SENDING' : 'STOPPED'}${hop.tags ? '' : ' · NO APP TAG'}</p>`,
+        body: `${domain ? `<i class="cp-gem" aria-hidden="true">${domainSvg(domain)}</i>` : ''}${plateName(session || hop.sender.name, domain ? `domain:${domain}` : hop.sender.running ? 'green' : 'red')}<p class="cp-words">SDP ${escapeMarkup(address || 'no address')}</p><p class="cp-words">${senderWords(hop.sender)}${hop.tags ? '' : ' · NO APP TAG'}</p>`,
       })}</div>`;
     }
     // a flow of the Tap and its hop
