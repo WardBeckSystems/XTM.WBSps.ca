@@ -22,7 +22,8 @@ const folder = resolve(options.serve), [width, height] = options.size.split('x')
 const server = createServer((request, answer) => {
   const path = resolve(folder, `.${decodeURIComponent(new URL(request.url, 'http://x').pathname)}`.replace(/\/$/, '/index.html'));
   const found = path.startsWith(folder + sep) && existsSync(path) && statSync(path).isFile();
-  answer.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
+  // the page and its workers may call this server only: never the Audio Tap, whatever port or address it has
+  answer.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'content-security-policy': "default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'" });
   answer.end(found ? readFileSync(path) : '');
 });
 await new Promise((listening) => server.listen(0, '127.0.0.1', listening));
