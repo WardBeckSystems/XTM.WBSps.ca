@@ -21,7 +21,7 @@ export interface Source { flow: string; domain: string; label: string; kind: str
 export interface MonitorState { link: Link; channel: number; channels: MonitorChannel[]; sources: Source[] }
 export interface Scene { name: string }
 /** GET /api/x-record: X757 RECORD DESTINATION. */
-export interface RecordState { link: Link; recording: boolean; paused: boolean; timecode: string; scenes: Scene[]; scene: number }
+export interface RecordState { link: Link; recording: boolean; paused: boolean; fault: string; timecode: string; scenes: Scene[]; scene: number }
 
 /** POST /api/x-encoder. */
 export interface EncoderPost { url?: string; 'dest'?: number; primary?: string; secondary?: string; leg?: 'primary' | 'secondary'; auto?: boolean; 'failover_s'?: number; drm?: boolean; passphrase?: string; on_air?: boolean }

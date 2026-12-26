@@ -100,10 +100,10 @@ const lit = (element: Element | null, on: boolean) => {
 
 /** A fault a press got, shown for a while. */
 const flash = new Map<string, { text: string; until: number }>();
-function alarm(module: Element, name: string, status: { link: { online: boolean; error: string } } | null, far: string): boolean {
+function alarm(module: Element, name: string, status: { link: { online: boolean; error: string }; fault?: string } | null, far: string): boolean {
   const alarmElement = module.querySelector('[data-xe-alarm]');
   const flashed = flash.get(name);
-  const [fault, why] = flashed && flashed.until > Date.now() ? [flashed.text, flashed.text] : !status ? ['NO TAP', 'Start the Ward-Beck Audio Tap: it runs the ENCODE bucket'] : !status.link.online ? [`NO ${far}`, status.link.error] : ['', ''];
+  const [fault, why] = flashed && flashed.until > Date.now() ? [flashed.text, flashed.text] : !status ? ['NO TAP', 'Start the Ward-Beck Audio Tap: it runs the ENCODE bucket'] : !status.link.online ? [`NO ${far}`, status.link.error] : status.fault ? [status.fault, status.fault] : ['', ''];
   if (alarmElement) { (alarmElement as HTMLElement).title = why; if (fault) setDotAlarm(alarmElement, fault, 10); else clearDotAlarm(alarmElement); }
   const on = !!status?.link.online;
   module.classList.toggle('xe-off', !on);

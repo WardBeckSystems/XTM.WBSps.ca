@@ -25,4 +25,10 @@ X758 is kept free for this bucket.
 
 ## Tests
 
-`cargo test -p wbs-x-encode` (mock gateway, monitor, NMOS node and OBS; 10 tests).
+`cargo test -p wbs-x-encode` (mock gateway, monitor, NMOS node and OBS).
+
+## PAUSE
+
+OBS cannot pause while its Recording Quality is "Same as stream" (its default): it answers the request and records on.
+The Tap reads the record state back after PAUSE; when OBS did not pause, X757 shows OBS DID NOT PAUSE (also
+`x-record/fault`) until a key that works, or until OBS is paused or stopped.
