@@ -13,3 +13,9 @@
 4. With FEC, add loss on the path: RECOVERED counts, LOST stays 0.
 5. Check the lip-sync against the picture from VIDEO OUT and set OFFSET.
 6. Compare the counters with an analyser on the same stream.
+
+## M449 output
+
+- Audio Tap: `cargo test -p wbs-transport-stream-sender -- --include-ignored` (needs `ffmpeg`)
+- By hand (not done on hardware): pick a flow in a row, type the decoder's address, push SEND: ON AIR lights and the
+  decoder plays every PID; check lip-sync with VIDEO IN fed by an outside encoder.

@@ -18,6 +18,7 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/vi
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { transportStream, type TransportStreamReply } from './transport-stream';
+import { mountOutput, outputModuleHtml } from './output';
 
 /** The streams shown at a time. */
 const ROWS = 8;
@@ -93,22 +94,24 @@ export class TransportStreamView {
   constructor(private element: HTMLElement) {}
 
   build(): this {
-    this.element.innerHTML = `<div class="wbs-bay ts-bay" data-rack-group="TRANSPORT STREAM">${moduleHtml()}</div>`;
+    this.element.innerHTML = `<div class="wbs-bay ts-bay" data-rack-group="TRANSPORT STREAM">${moduleHtml()}${outputModuleHtml()}</div>`;
     transportStream.onChange(() => this.paint());
     transportStream.watch(this.element);
     this.element.addEventListener('click', (event) => this.click(event));
     this.element.addEventListener('keydown', (event) => { if (event.key === 'Enter' && (event.target as HTMLElement).matches('[role="button"]')) this.click(event); });
     registerApiHover((element) => this.apiOf(element));
+    mountOutput(this.element);
     this.paint();
     return this;
   }
 
   private click(event: Event): void {
     const reply = transportStream.reply;
+    if ((event.target as HTMLElement).closest('.ts-out-mod')) return;
     if (stepScreenClick(event, () => programOptions(reply), (_group, value) => ({ 'ts-step': value }))) return;
     if (!transportStream.online) return;
     const target = (event.target as HTMLElement).closest<HTMLElement>('button, [data-ts-row], [data-ts-screen]');
-    if (!target) return;
+    if (!target || target.closest('.ts-out-mod')) return;
     const data = target.dataset;
     const settings = reply.settings;
     if (data.stepDir) {
@@ -136,7 +139,7 @@ export class TransportStreamView {
   private paint(): void {
     const reply = transportStream.reply, online = transportStream.online, settings = reply.settings;
     const query = <ElementType extends Element = HTMLElement>(selector: string) => this.element.querySelector<ElementType>(selector)!;
-    this.element.querySelectorAll<HTMLButtonElement>('.ts-mod button').forEach((button) => { button.disabled = !online; });
+    this.element.querySelectorAll<HTMLButtonElement>('.ts-mod:not(.ts-out-mod) button').forEach((button) => { button.disabled = !online; });
     const streams = listed(reply);
     if (this.page * ROWS >= streams.length) this.page = 0;
     for (let place = 0; place < ROWS; place++) {

@@ -1,9 +1,10 @@
 {
   "views": [
-    {"view": "transportstream", "stage": "transportStreamStage", "minModules": 1, "models": ["M448"], "selectors": {".ts-mod": 1, "[data-ts-row]": 8, "[data-ts-screen]": 5, "[data-ts]": 7}}
+    {"view": "transportstream", "stage": "transportStreamStage", "minModules": 1, "models": ["M448", "M449"], "selectors": {".ts-mod": 2, "[data-ts-row]": 8, "[data-ts-screen]": 5, "[data-ts]": 7, "[data-ts-out]": 3, "[data-ts-out-pick]": 22}}
   ],
-  "rust": {"crates": ["wbs-transport-stream", "wbs-transport-stream-receiver"]},
+  "rust": {"crates": ["wbs-transport-stream", "wbs-transport-stream-receiver", "wbs-transport-stream-sender"]},
   "api": [
-    {"path": "/api/transport-stream", "keys": ["online", "locked", "settings", "programs", "streams"]}
+    {"path": "/api/transport-stream", "keys": ["online", "locked", "settings", "programs", "streams"]},
+    {"path": "/api/transport-stream-output", "keys": ["on_air", "settings", "streams", "flows", "sdp"]}
   ]
 }

@@ -23,3 +23,7 @@
 .ts-counts b { color: var(--wbs-ink, #e6eaee); }
 .ts-description summary { font: 800 0.55rem ui-monospace, monospace; color: var(--wbs-legend, #ea580c); cursor: pointer; }
 .ts-description textarea { width: 100%; box-sizing: border-box; min-height: 60px; background: #05070a; color: #e6eaee; border: 1px solid #333; font: 0.55rem ui-monospace, monospace; }
+/* The output (M449, output.ts): one row for each stream of the programme. */
+.ts-out-row { display: grid; grid-template-columns: 2.4em minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 0.7fr); align-items: center; gap: 1px 3px; }
+.ts-out-row b { font: 800 0.55rem ui-monospace, monospace; }
+.ts-out-row .ts-meter { grid-column: 2 / -1; height: 6px; }

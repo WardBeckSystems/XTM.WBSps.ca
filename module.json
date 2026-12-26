@@ -1261,6 +1261,34 @@
         "WATCH the meters and the counts."
       ],
       "foot": "TRANSPORT STREAM"
+    },
+    {
+      "model": "M449",
+      "name": "Transport Stream Output",
+      "does": "SENDS CONSOLE SOUND AS A TRANSPORT STREAM",
+      "view": "transportstream",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/transport-stream-sender/src",
+        "crate": "wbs-transport-stream-sender"
+      },
+      "engine": {
+        "plugin": "transport-stream-output",
+        "device": "transport-stream-output"
+      },
+      "io": {
+        "in": "audio",
+        "out": "audio"
+      },
+      "guide": [
+        "PICK a flow in a row.",
+        "PUSH ADDRESS and type where to.",
+        "PUSH SEND, then SDP for them.",
+        "WATCH ON AIR light and the meters."
+      ],
+      "foot": "STREAM OUT"
     }
   ]
 }
