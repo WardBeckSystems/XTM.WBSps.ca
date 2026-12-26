@@ -17,6 +17,7 @@
     "test:modular": "node tools/modular-check.mjs",
     "test:wbs-whole": "node tools/check-wbs-whole.mjs",
     "test:ntp": "node tools/check-ntp-receipts.mjs",
+    "test:pool-kinds": "node tools/check-pool-kinds.mjs",
     "test:tap-base": "node tools/check-tap-base.mjs",
     "test:tap-choice": "node tools/check-tap-choice.mjs",
     "test:pipeline-domains": "node tools/check-pipeline-domains.mjs",
