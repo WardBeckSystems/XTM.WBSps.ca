@@ -434,6 +434,8 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
 #mxlRingsStage .rc-tx-line { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 96%; }
 #mxlRingsStage .rc-tx-mod .rc-tx-line .rc-flow-ring-name { flex: 1 1 0; width: auto; }
 #mxlRingsStage .rc-tx-line .rc-tx-on { flex: none; width: 28px; height: 24px; margin: 0; padding: 0; }
+/* On but idle (no audio from the source, no packets): an amber ring round the key. */
+#mxlRingsStage .rc-tx-line .rc-tx-on.idle { outline: 2px solid #f59e0b; outline-offset: 1px; }
 /* by group: the group's yellow name over its first module's transmitters (a later module of the group keeps the
    place, dark); each transmitter's origin in silkscreen under its own yellow name */
 #mxlRingsStage .rc-tx-mod .rc-tx-group { flex: none; width: 90%; margin: 2px auto 4px; cursor: text; }

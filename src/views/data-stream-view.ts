@@ -116,7 +116,7 @@ export class DataStreamView {
    *
    * Why: the whole answer is about 330 kilobytes, 70 % of it the SDPs and paths, and the cards ask each second (XTM (Ward-Beck XTM console)#42).
    */
-  static readonly AES67_FIELDS = 'flow_id,name,label,running,error,multicast_ip,port,ttl,source_ip,encoding,sample_rate,channels,ptime_ms,payload_type,packets,underruns,rate_ppm,engine,mirror_of';
+  static readonly AES67_FIELDS = 'flow_id,name,label,running,idle,error,multicast_ip,port,ttl,source_ip,encoding,sample_rate,channels,ptime_ms,payload_type,packets,underruns,rate_ppm,engine,mirror_of';
   aes67At = 0;
   /**
    * The AES67 polls in a row with no answer. Why (#43): the `TX` keys went away when the last answer was 3 s old, so a
@@ -1105,7 +1105,9 @@ export class DataStreamView {
       if (sendKey && transmitter) {
         sendKey.classList.toggle('active', !!transmitter.running);
         sendKey.setAttribute('aria-pressed', String(!!transmitter.running));
-        const tip = transmitter.error ? `Error: ${transmitter.error}` : transmitter.running ? 'Sends: push to stop' : 'Off: push to send';
+        // On, and no packets go out: the source gives no audio. Why: receivers hear nothing from an announced stream (Ward-Beck-Audio-Tap#123).
+        sendKey.classList.toggle('idle', !!transmitter.idle);
+        const tip = transmitter.error ? `Error: ${transmitter.error}` : transmitter.idle ? 'On, idle: no audio from the source, no packets sent. Push to stop' : transmitter.running ? 'Sends: push to stop' : 'Off: push to send';
         if (sendKey.title !== tip) sendKey.title = tip;
       }
       const strip = transmitter ? grid.querySelector(`[data-aes67="${CSS.escape(flow.flow_id)}"]`) as HTMLElement | null : null;
@@ -1120,6 +1122,7 @@ export class DataStreamView {
         strip.title = [
           `AES67 ${transmitter.label} → ${address} (TTL ${transmitter.ttl}, source ${transmitter.source_ip})`,
           `${transmitter.encoding} · ${transmitter.sample_rate} Hz · ${transmitter.channels} ch · ${transmitter.ptime_ms} ms · PT ${transmitter.payload_type} · SAP ${transmitter.running ? 'announced' : 'silent'}`,
+          transmitter.idle ? 'Idle: the source gives no audio, so no packets go out until it does' : '',
           transmitter.running ? `${Number(transmitter.packets).toLocaleString()} packets · ${transmitter.underruns} underruns · ${transmitter.rate_ppm >= 0 ? '+' : ''}${transmitter.rate_ppm} ppm` : 'Off: TX starts it (multicast on the network)',
           transmitter.error ? `Error: ${transmitter.error}` : '',
         ].filter(Boolean).join('\n');
