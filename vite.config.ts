@@ -10,6 +10,7 @@ import { loadRecipe, resolveRecipe } from './tools/member-recipe.mjs';
 import { memberBuild } from './tools/member-build-plugin.mjs';
 import { badgeSplash } from './tools/badge-splash-plugin.mjs';
 import { buildGraph } from './tools/build-graph-plugin.mjs';
+import { menuCard } from './tools/menu-card-plugin.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
