@@ -3,6 +3,12 @@
 .drawer-toggle { cursor: default; }
 .drawer-toggle:hover { background: #151922; border-top-color: #2a3447; }
 .btn-settings-cog { cursor: pointer; }
+/* CHANGES, beside the gear: the last ten changes (src/app/recent-changes.ts) */
+.recent-changes-key {
+  flex: none; cursor: pointer; padding: 3px 5px; border: 1px solid #52525b; border-radius: 4px; background: none;
+  font: 800 9.5px/1 ui-monospace, monospace; letter-spacing: 0.3px; color: #8b9096;
+}
+.recent-changes-key:is(:hover, [aria-expanded="true"]) { color: #ff7700; border-color: #ff7700; }
 /* The gear: 36 px, grey; orange while open or with an update. Its centre is a lamp (user, 2026-12-17; src/app/google-link.ts):
    green = the page's files come from Google Drive, red = the backup, from the site itself, in every look. No lamp on the
    Tap's own copy. The negative margin keeps the bar as high as before */

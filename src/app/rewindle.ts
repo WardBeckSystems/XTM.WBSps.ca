@@ -111,7 +111,7 @@ export function recentOf(path: string): Change[] {
 }
 
 /** Gives a value in the words of the console: ON, OFF, "—" for no value. */
-function formatValue(value: unknown): string {
+export function formatValue(value: unknown): string {
   return value === null || value === undefined ? '—' : typeof value === 'boolean' ? (value ? 'ON' : 'OFF') : typeof value === 'object' ? '{…}' : String(value);
 }
 

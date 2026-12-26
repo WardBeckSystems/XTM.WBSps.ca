@@ -54,6 +54,7 @@
     "test:keyboard-shortcuts": "node tools/check-keyboard-shortcuts.mjs",
     "test:snapshot-recall": "node tools/check-snapshot-recall.mjs",
     "test:rewindle-undo": "node tools/check-rewindle-undo.mjs",
+    "test:recent-changes": "node tools/check-recent-changes.mjs",
     "test:route-undo": "node tools/check-route-undo.mjs",
     "test:discovery-receive": "node tools/check-discovery-receive.mjs",
     "test:true-peak": "node tools/check-true-peak.mjs",
@@ -63,7 +64,7 @@
     "test:module-cards": "node tools/check-module-cards.mjs --self-test && node tools/check-module-cards.mjs",
     "test:find-names": "node tools/check-find-names.mjs",
     "test:find": "node tools/check-find.mjs",
-    "test:units": "npm run test:find-names && npm run test:deploy-failures && npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:tap-choice && npm run test:pipeline-domains && npm run test:graph-layout && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:flux && npm run test:sports-rules && npm run test:clock-popup && npm run test:meter-worklet && npm run test:meter-rms && npm run test:no-made-up-levels && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash && npm run test:tap-page && npm run test:rack-report && npm run test:version-match && npm run test:layout-reads && npm run test:frame-batch && npm run test:dot-select-lazy && npm run test:after-paint && npm run test:page-has && npm run test:nielsen-sources && npm run test:board-meters && npm run test:true-peak && npm run test:snapshot-recall && npm run test:keyboard-shortcuts && npm run test:rewindle-undo && npm run test:route-undo && npm run test:discovery-receive && npm run test:changed-views && npm run test:local-server && npm run test:page-messages && npm run test:published-console",
+    "test:units": "npm run test:find-names && npm run test:deploy-failures && npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:tap-choice && npm run test:pipeline-domains && npm run test:graph-layout && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:flux && npm run test:sports-rules && npm run test:clock-popup && npm run test:meter-worklet && npm run test:meter-rms && npm run test:no-made-up-levels && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash && npm run test:tap-page && npm run test:rack-report && npm run test:version-match && npm run test:layout-reads && npm run test:frame-batch && npm run test:dot-select-lazy && npm run test:after-paint && npm run test:page-has && npm run test:nielsen-sources && npm run test:board-meters && npm run test:true-peak && npm run test:snapshot-recall && npm run test:keyboard-shortcuts && npm run test:rewindle-undo && npm run test:route-undo && npm run test:recent-changes && npm run test:discovery-receive && npm run test:changed-views && npm run test:local-server && npm run test:page-messages && npm run test:published-console",
     "test": "npm run test:units && npm run test:module-cards"
   },
   "devDependencies": {

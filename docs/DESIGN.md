@@ -637,6 +637,9 @@ APK.audio keeps its own buckets.
    The routes of the router have their own steps: the same line names each change and has an UNDO key; the key or
    Ctrl+Z (while the router or the monitors show) takes back the last 20, one at a time. An output whose source
    something else changed since is not set back.
+8. **CHANGES: the last ten, one press away.** The CHANGES key beside the gear lists the last ten changes with their
+   times, newest first: the Tap's change log (read each minute, so a change stays listed after the Tap's 5 minutes) and
+   the routes made by hand in this window (`src/app/recent-changes.ts`).
 
 ## 6. Performance
 

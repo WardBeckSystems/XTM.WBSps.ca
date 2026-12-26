@@ -81,6 +81,7 @@ import { startRackReport } from '../NMOS-BCP-008.WBSps.ca/web/rack-report';
 import { bindSoftStart, hpStatus } from '../Monitor.WBSps.ca/web/headphones-module';
 import { TCR_PAGE, mountTcrPage, TCRC_PAGE, mountTcrcPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { registerXtmFaceApi } from './app/xtm-face-api';
+import { wireRecentChanges } from './app/recent-changes';
 import { inserts } from './audio/engine/inserts';
 import { initialiseMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
@@ -523,6 +524,7 @@ export async function initialiseApplication(): Promise<void> {
     };
   }
   registerXtmFaceApi(model);
+  wireRecentChanges();
   (window as any).xtmCtx = context;
 
   initialiseSettingsDrawer();

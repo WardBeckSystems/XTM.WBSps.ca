@@ -284,6 +284,8 @@
   "css/components/footer-bar.css": [
    ".drawer-toggle",
    ".drawer-toggle:hover",
+   ".recent-changes-key",
+   ".recent-changes-key:is(:hover,[aria-expanded=\"true\"])",
    ".btn-settings-cog",
    ".btn-settings-cog svg",
    ".btn-settings-cog:is(:hover,.menu-open,.settings-on,.has-update) svg",

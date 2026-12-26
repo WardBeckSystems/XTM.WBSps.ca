@@ -15159,6 +15159,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.quad | `xtm.quad.m.v1` | src/app/lower-unit-switcher.ts |
 | xtm.quad | `xtm.quad.sash-h.v1` | src/app/lower-unit-switcher.ts |
 | xtm.quad | `xtm.quad.sash.v1` | src/app/lower-unit-switcher.ts |
+| xtm.recent | `xtm.recent.changes` | src/app/recent-changes.ts |
 | xtm.restartTap | `xtm.restartTap` | src/app/version-prompt.ts |
 | xtm.reverb | `xtm.reverb` | Reverb.WBSps.ca/web/index.ts |
 | xtm.rewindle | `xtm.rewindle.client` | src/app/rewindle.ts |
@@ -15306,7 +15307,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/osc/monitor` | OSC.WBSps.ca/web/index.ts |
 | `/api/paging` | Paging-Router.WBSps.ca/web/index.ts |
 | `/api/params` | AudioAutomation.WBSps.ca/web/sources/statebase.ts, MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts, Stream-Deck.WBSps.ca/web/deck.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
-| `/api/params/history` | AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/rewindle.ts |
+| `/api/params/history` | AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/recent-changes.ts, src/app/rewindle.ts |
 | `/api/params/undo` | src/app/rewindle.ts |
 | `/api/pingpong` | Placements.WBSps.ca/Places/PLACE.PINGPONG.WBSps.ca/web/index.ts |
 | `/api/pipeline` | src/views/pipeline-graph.ts, src/views/schematic-view.ts |

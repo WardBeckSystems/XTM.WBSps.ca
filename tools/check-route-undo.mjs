@@ -95,5 +95,9 @@ route(SOUND_CARD, METER_1);
 press();
 check(fed(METER_1) === SOUND_CARD, `a lit crosspoint adds no step: ${routes()}`);
 
+// Each route by hand, and each undo of one, is in the list of recent changes (XTM (Ward-Beck XTM console) issue 328).
+const listed = JSON.parse(sessionStorage.getItem('xtm.recent.changes') ?? '[]');
+check(listed.length > 0 && listed.every((entry) => entry.label.startsWith('ROUTE · ') && entry.at > 0 && entry.from !== entry.to), `the routes are in the recent changes: ${JSON.stringify(listed[0])}`);
+
 console.log(bad ? `${bad} fault(s)` : 'check-route-undo: all passed');
 process.exit(bad ? 1 : 0);
