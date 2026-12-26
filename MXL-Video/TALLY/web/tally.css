@@ -39,7 +39,7 @@
 .tl-off .tl-wink { opacity: 0.6; }
 
 /* X748 TSL CONTROL */
-.tl-bay > .tsl-control { flex: 2 0 300px; width: 300px; max-width: 300px; }
+.tl-bay > .tsl-control { flex: 2 1 230px; min-width: 200px; max-width: 320px; }
 .tl-bay > .tsl-control[hidden] { display: none; }
 .tsl-body { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; gap: 4px; }
 .tsl-body ul { list-style: none; margin: 0; padding: 0; width: 100%; font: 700 0.6rem/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
@@ -61,3 +61,8 @@
 .tsl-source { flex: none; font-size: 0.5rem; opacity: 0.7; }
 .tsl-light { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #2a2e33; }
 .tsl-body .tsl-note { font-size: 0.6rem; }
+/* X750 BLACKMAGIC */
+.bm-keys { --wbs-keys: 4; }
+.blackmagic .tsl-body { overflow-y: auto; }
+.blackmagic .tsl-body > * { flex: 0 0 auto; }
+.blackmagic .tsl-inputs .wbs-key { max-width: 12em; overflow: hidden; }
