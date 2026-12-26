@@ -1,14 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The small SVG ink helpers of the SCHEMATIC sheets: text, lines, dots and value formats.
+ * The small SVG (Scalable Vector Graphics) ink helpers of the SCHEMATIC sheets: text, lines, dots and value formats.
  *
  * Why a separate file: each sheet file draws with the same pen. One copy of the helpers keeps the sheets the same.
  * Users: schematic-mixer.ts, schematic-racks.ts, schematic-intercom.ts, schematic-routing.ts, schematic-lists.ts.
  */
 
-/** Escapes text for SVG (Scalable Vector Graphics). */
 import { tapBase } from '../core/tap-base';
-export const escapeText = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** Cuts a text to n characters with an ellipsis. */
 export const cut = (text: string, maximumLength: number) => (text.length > maximumLength ? `${text.slice(0, maximumLength - 1)}…` : text);
 /** Gives an SVG text at (x, y). */

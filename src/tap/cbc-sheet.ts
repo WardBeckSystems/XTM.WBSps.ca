@@ -6,8 +6,9 @@
  * (docs/MODULE-CONTRACT.md rule 1), so the text opens on a sheet over it, and a second push of the key (or the Escape key)
  * closes it. Why a separate file: the sheet and its log poll are one job. Used by: src/tap/cbc-checks.ts.
  */
-import { escapeHtml, tapCall, copy } from './face-kit';
+import { tapCall, copy } from './face-kit';
 import { CHECKS, LOG_WORDS, SETUP, type CheckName } from './cbc-setup';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The PTP fix that the Tap gives (GET /api/aoip/multicast → ptp.fix). */
 export interface PtpFix { title: string; why: string; options?: { label: string; note?: string; command: string }[] }
@@ -42,22 +43,22 @@ function dialog(): HTMLDialogElement {
 
 /** Gives the HTML (HyperText Markup Language) of a command: its label and the command (click: copy). Why: SETUP and FIX list commands. */
 const commandHtml = (label: string, command: string, note = ''): string =>
-  `<h3>${escapeHtml(label)}${note ? ` · ${escapeHtml(note)}` : ''}</h3><pre class="tap-cmd" data-copy="${escapeHtml(command)}" title="Click: copy">${escapeHtml(command)}</pre>`;
+  `<h3>${escapeMarkup(label)}${note ? ` · ${escapeMarkup(note)}` : ''}</h3><pre class="tap-cmd" data-copy="${escapeMarkup(command)}" title="Click: copy">${escapeMarkup(command)}</pre>`;
 
 /** Draws the sheet for `open`. Why: each change of the sheet and each new log line. */
 function draw(): void {
   const sheet = dialog();
   let body = '';
   if (open === 'fix' && fix) {
-    body = `<h2>${escapeHtml(fix.title)}</h2><p>${escapeHtml(fix.why)}</p>${(fix.options ?? []).map((option) => commandHtml(option.label, option.command, option.note)).join('')}`;
+    body = `<h2>${escapeMarkup(fix.title)}</h2><p>${escapeMarkup(fix.why)}</p>${(fix.options ?? []).map((option) => commandHtml(option.label, option.command, option.note)).join('')}`;
   } else if (open.startsWith('setup:')) {
     const setup = SETUP[open.slice(6) as CheckName];
-    body = `<h2>${escapeHtml(setup.title)}</h2><p>${escapeHtml(setup.why)}</p>${setup.commands.map(([label, command]) => commandHtml(label, command)).join('')}`;
+    body = `<h2>${escapeMarkup(setup.title)}</h2><p>${escapeMarkup(setup.why)}</p>${setup.commands.map(([label, command]) => commandHtml(label, command)).join('')}`;
   } else if (open.startsWith('log:')) {
     const checkName = open.slice(4) as CheckName, pattern = LOG_WORDS[checkName], mine = pattern ? log.lines.filter((line) => pattern.test(line)) : log.lines;
     const label = CHECKS.find((check) => check.name === checkName)?.label ?? checkName;
-    body = `<h2>LOG · ${escapeHtml(label)}${pattern && !mine.length ? ' · NOTHING ABOUT IT YET, THE WHOLE LOG' : ''}</h2><p>${escapeHtml(log.file || '/api/log')}</p>`
-      + `<pre class="tap-log">${escapeHtml((mine.length ? mine : log.lines).slice(-200).join('\n'))}</pre>`;
+    body = `<h2>LOG · ${escapeMarkup(label)}${pattern && !mine.length ? ' · NOTHING ABOUT IT YET, THE WHOLE LOG' : ''}</h2><p>${escapeMarkup(log.file || '/api/log')}</p>`
+      + `<pre class="tap-log">${escapeMarkup((mine.length ? mine : log.lines).slice(-200).join('\n'))}</pre>`;
   }
   sheet.innerHTML = `<button type="button" class="wbs-key tap-sheet-close" data-sheet-close aria-label="Close">CLOSE</button>${body}`;
   const logElement = sheet.querySelector('pre.tap-log');

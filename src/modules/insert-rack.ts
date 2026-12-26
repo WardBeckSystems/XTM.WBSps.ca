@@ -36,7 +36,8 @@ import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
 import type { Control, InsertFace, PanelKnob, Setting } from './insert-face';
 import { knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
-import { esc, fmtOf, toT, fromT, knobSvg, ctlHtml, oneStep, knobXf, moveVane, moveRt, panelHtml, installKnobDefs } from './insert-panel';
+import { fmtOf, toT, fromT, knobSvg, ctlHtml, oneStep, knobXf, moveVane, moveRt, panelHtml, installKnobDefs } from './insert-panel';
+import { escapeMarkup } from '../core/escape-markup';
 
 export type { Setting, Cap, KnobControl, StepsControl, KeyControl, ChoiceControl, Control, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
 export { vuSize, fitVus, toT, fromT, vuMeterSvg, ribbedEdge, elmaKnobSvg, moveVane, FACE_BUMP, panelHtml, installKnobDefs } from './insert-panel';
@@ -80,7 +81,7 @@ const receiverOpen = new Set<string>();
  * Why: other racks whose slots have a receiver (TURRET, INTERCOM) use the same screw.
  */
 export const receiverScrew = (id: string, said: string, failed = false): string =>
-  `<button type="button" class="ir-rx-screw${failed ? ' ir-rx-err' : ''}" data-ir-rx-screw="${esc(id)}" aria-expanded="${receiverOpen.has(id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${id} receiver: ${said}`)}"></button>`;
+  `<button type="button" class="ir-rx-screw${failed ? ' ir-rx-err' : ''}" data-ir-rx-screw="${escapeMarkup(id)}" aria-expanded="${receiverOpen.has(id)}" title="${escapeMarkup(`RECEIVER: ${said}`)}" aria-label="${escapeMarkup(`${id} receiver: ${said}`)}"></button>`;
 /** Gives ' ir-rx-open' for a slot whose receiver is open. Why: the other racks with a screw draw their slots with it. */
 export const receiverSlotOpen = (id: string): string => (receiverOpen.has(id) ? ' ir-rx-open' : '');
 /** Handles a click on the screw of a receiver: it opens or closes the receiver. Returns true when the click was on a screw. Why: each rack with screws calls it first. */
@@ -135,25 +136,25 @@ function receiverParts(face: InsertFace): { receiver: string; screw: string } {
   // picked flow until it opens (#65).
   const rateTitle = { title: (flow: RackFlow) => `${flow.domain} · ${flow.channels} ch · ${flow.rate / 1000} kHz` };
   const { attribute: optionsAttribute, options: optionsHtml } = flowOptions('ir-rx', () => false, liveModule?.source, rateTitle, own);
-  const lost = liveModule && !racks.flows.some((flow) => flow.id === liveModule.source) ? `<option value="${esc(liveModule.source)}" selected>${esc(liveModule.source_label || liveModule.source)}</option>` : '';
-  const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: liveModule?.channels || 6 }, (_, channelIndex) => `<i title="${esc(channelName(channelIndex, liveModule?.channels || 6))}"></i>`).join('')}</div>`;
+  const lost = liveModule && !racks.flows.some((flow) => flow.id === liveModule.source) ? `<option value="${escapeMarkup(liveModule.source)}" selected>${escapeMarkup(liveModule.source_label || liveModule.source)}</option>` : '';
+  const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: liveModule?.channels || 6 }, (_, channelIndex) => `<i title="${escapeMarkup(channelName(channelIndex, liveModule?.channels || 6))}"></i>`).join('')}</div>`;
   // The receiver is above the module, not on its face (user, 2026-12-03: "this should be above the module").
   // A keyed module (the M467 gate) also has a KEY input: the flow that opens it. It is the module itself unless the
   // user picks a different flow (user, 2026-12-04: "the Gate needs a key input" … "default is itself").
   const keyed = face.keyed || !!liveModule?.keyed;
   const key = liveModule?.key ?? '';
-  const keyLost = key && !racks.flows.some((flow) => flow.id === key) ? `<option value="${esc(key)}" selected>${esc(liveModule?.key_label || key)}</option>` : '';
+  const keyLost = key && !racks.flows.some((flow) => flow.id === key) ? `<option value="${escapeMarkup(key)}" selected>${escapeMarkup(liveModule?.key_label || key)}</option>` : '';
   const { attribute: keyAttribute, options: keyOptionsHtml } = flowOptions('ir-key', () => false, key, { ...rateTitle, prefix: 'KEY ' }, own);
   // What the KEY does: it opens the gate (M467), or its detector hears it (the M466 and its parts, XTM (Ward-Beck XTM console)#133).
   const keyDoes = face.keyDoes ?? (face.id.startsWith('M467') ? 'what opens the gate' : 'what its detector hears');
   const keyPick = keyed
-    ? `<select class="ir-rx-pick ir-key-pick"${keyAttribute} data-ir-key-rx="${face.id}" aria-label="${esc(`${faceId(face.id)} KEY: ${keyDoes}`)}" title="${esc(`KEY: ${keyDoes}`)}"${liveModule ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOptionsHtml}</select>`
+    ? `<select class="ir-rx-pick ir-key-pick"${keyAttribute} data-ir-key-rx="${face.id}" aria-label="${escapeMarkup(`${faceId(face.id)} KEY: ${keyDoes}`)}" title="${escapeMarkup(`KEY: ${keyDoes}`)}"${liveModule ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOptionsHtml}</select>`
     : '';
   const said = liveModule?.error || (liveModule ? `${liveModule.source_label || liveModule.source || 'receiving'}${liveModule.out_label ? ` → ${liveModule.out_label}` : ''}` : racks.online ? 'receiving nothing' : 'needs the Ward-Beck Audio Tap');
-  const screw = `<button type="button" class="ir-rx-screw${liveModule ? ' ir-rx-live' : ''}${liveModule?.error ? ' ir-rx-err' : ''}" data-ir-rx-screw="${face.id}" aria-expanded="${receiverOpen.has(face.id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${faceId(face.id)} receiver: ${said}`)}"></button>`;
+  const screw = `<button type="button" class="ir-rx-screw${liveModule ? ' ir-rx-live' : ''}${liveModule?.error ? ' ir-rx-err' : ''}" data-ir-rx-screw="${face.id}" aria-expanded="${receiverOpen.has(face.id)}" title="${escapeMarkup(`RECEIVER: ${said}`)}" aria-label="${escapeMarkup(`${faceId(face.id)} receiver: ${said}`)}"></button>`;
   const receiver = `<div class="wbs-mod-grp ir-rx${keyed ? ' ir-rx-keyed' : ''}" data-title="RECEIVER">
-      <select class="ir-rx-pick"${optionsAttribute} data-ir-rx="${face.id}" aria-label="${esc(`${faceId(face.id)} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the buckets"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${optionsHtml}</select>${keyPick}
-      <div class="ir-tx${liveModule?.error ? ' ir-tx-err' : ''}${racks.online ? '' : ' ir-tx-note'}" title="${esc(liveModule?.error || (liveModule?.out_flow ? `transmits ${liveModule.out_flow}` : racks.online ? '' : 'The Ward-Beck Audio Tap runs the buckets: start it to put this module on a router input'))}">${esc(liveModule?.error || liveModule?.out_label || (racks.online ? '' : 'needs the Ward-Beck Audio Tap'))}</div>
+      <select class="ir-rx-pick"${optionsAttribute} data-ir-rx="${face.id}" aria-label="${escapeMarkup(`${faceId(face.id)} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the buckets"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${optionsHtml}</select>${keyPick}
+      <div class="ir-tx${liveModule?.error ? ' ir-tx-err' : ''}${racks.online ? '' : ' ir-tx-note'}" title="${escapeMarkup(liveModule?.error || (liveModule?.out_flow ? `transmits ${liveModule.out_flow}` : racks.online ? '' : 'The Ward-Beck Audio Tap runs the buckets: start it to put this module on a router input'))}">${escapeMarkup(liveModule?.error || liveModule?.out_label || (racks.online ? '' : 'needs the Ward-Beck Audio Tap'))}</div>
       <div class="ir-mon${liveModule ? '' : ' wbs-dim'}" data-ir-mon="${face.id}" title="IN above, OUT below: a bar per channel">${bars('in')}${bars('out')}</div>
     </div>`;
   return { receiver, screw };
@@ -172,21 +173,21 @@ function faceHtml(face: InsertFace): string {
   const groups = face.groups.map((group) => {
     const knobs = group.controls.filter((control) => control.kind === 'knob' || control.kind === 'steps');
     const keys = group.controls.filter((control) => control.kind === 'key' || control.kind === 'choice');
-    return `<div class="wbs-mod-grp${row < 0 ? ' ir-idle' : ''}" data-title="${esc(group.title)}">
+    return `<div class="wbs-mod-grp${row < 0 ? ' ir-idle' : ''}" data-title="${escapeMarkup(group.title)}">
       ${keys.length ? `<div class="wbs-keys" style="--wbs-keys:${Math.min(3, keys.reduce((columns, control) => columns + (control.kind === 'choice' ? control.choices.length : 1), 0))}">${keys.map((control) => ctlHtml(face, control, settings)).join('')}</div>` : ''}
       ${knobs.length ? `<div class="ir-knobs">${knobs.map((control) => ctlHtml(face, control, settings)).join('')}</div>` : ''}
     </div>`;
   }).join('');
   const lamps = face.lamps?.length
-    ? `<div class="wbs-mod-grp ir-lamps${row < 0 ? ' ir-idle' : ''}">${face.lamps.map(([lampKey, lampLabel, colour]) => `<span class="ir-lamp ir-lamp-${colour}" data-ir-lamp="${lampKey}"><i></i>${esc(lampLabel)}</span>`).join('')}</div>`
+    ? `<div class="wbs-mod-grp ir-lamps${row < 0 ? ' ir-idle' : ''}">${face.lamps.map(([lampKey, lampLabel, colour]) => `<span class="ir-lamp ir-lamp-${colour}" data-ir-lamp="${lampKey}"><i></i>${escapeMarkup(lampLabel)}</span>`).join('')}</div>`
     : '';
   const inKey = face.inKey
-    ? `<button type="button" class="wbs-key wbs-key-power${settings[face.inKey] ? ' active' : ''}" data-ir-mod="${face.id}" data-ir-key="${face.inKey}" data-ir-kind="key" aria-pressed="${!!settings[face.inKey]}" title="Switch the ${esc(faceId(face.id))} in / out">IN</button>`
+    ? `<button type="button" class="wbs-key wbs-key-power${settings[face.inKey] ? ' active' : ''}" data-ir-mod="${face.id}" data-ir-key="${face.inKey}" data-ir-kind="key" aria-pressed="${!!settings[face.inKey]}" title="Switch the ${escapeMarkup(faceId(face.id))} in / out">IN</button>`
     : '';
   const units = face.units ?? 1;
-  return `<div class="ir-slot${receiverOpen.has(face.id) ? ' ir-rx-open' : ''}" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}${face.rackBreak ? ` data-rack-break="${face.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${esc(`${faceId(face.id).replace('.', ' #')} ${moduleInformation?.name ?? face.label}`)}" title="${esc(`${moduleInformation?.name ?? face.label}${moduleInformation ? ` (${moduleInformation.year}|${moduleInformation.year - 1967})` : ''}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span${face.homage ? ` data-homage="${esc(face.homage)}"` : ''}>${esc(face.model ?? modelOf(face.id))}</span></div>
-    <div class="wbs-mod-does">${esc(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
+  return `<div class="ir-slot${receiverOpen.has(face.id) ? ' ir-rx-open' : ''}" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}${face.rackBreak ? ` data-rack-break="${face.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${escapeMarkup(`${faceId(face.id).replace('.', ' #')} ${moduleInformation?.name ?? face.label}`)}" title="${escapeMarkup(`${moduleInformation?.name ?? face.label}${moduleInformation ? ` (${moduleInformation.year}|${moduleInformation.year - 1967})` : ''}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span${face.homage ? ` data-homage="${escapeMarkup(face.homage)}"` : ''}>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
+    <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
     ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(face, face.panel, settings, face.html?.(settings))}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
   </section></div>`;
@@ -195,9 +196,9 @@ function faceHtml(face: InsertFace): string {
 /** Gives the HTML of a module with no DSP: only its panel, with its own settings (InsertFace.own.standalone). */
 function standaloneFaceHtml(face: InsertFace): string {
   const units = face.units ?? 1;
-  return `<div class="ir-slot" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${esc(face.label)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(face.model ?? modelOf(face.id))}</span></div>
-    <div class="wbs-mod-does">${esc(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
+  return `<div class="ir-slot" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${escapeMarkup(face.label)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
+    <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
     <div class="wbs-mod-grp ir-panel-grp">${panelHtml(face, face.panel!, face.own!.settings(), face.html?.(face.own!.settings()))}</div>
   </section></div>`;
 }
@@ -205,9 +206,9 @@ function standaloneFaceHtml(face: InsertFace): string {
 /** Gives the HTML of a meter module next to another module: only its panel, with its own keys. It is dim while the module that it follows receives nothing. */
 function meterFaceHtml(face: InsertFace): string {
   const idle = !racks.live(face.follows!);
-  return `<div class="ir-slot" data-rack-units="1"${face.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" data-ir-follows="${face.follows}" aria-label="${esc(`${faceId(face.id).replace('.', ' #')} ${face.label} of ${faceId(face.follows ?? '')}`)}" title="${esc(`${face.label}: ${faceId(face.follows ?? '')}'s meter`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(face.model ?? modelOf(face.id))}</span></div>
-    <div class="wbs-mod-does">${esc(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
+  return `<div class="ir-slot" data-rack-units="1"${face.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" data-ir-follows="${face.follows}" aria-label="${escapeMarkup(`${faceId(face.id).replace('.', ' #')} ${face.label} of ${faceId(face.follows ?? '')}`)}" title="${escapeMarkup(`${face.label}: ${faceId(face.follows ?? '')}'s meter`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
+    <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
     ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${(() => { const settings = { ...racks.settingsOf(face.follows!), ...localOf(face) }; return panelHtml(face, face.panel, settings, face.html?.(settings)); })()}</div>` : ''}
   </section></div>`;
 }

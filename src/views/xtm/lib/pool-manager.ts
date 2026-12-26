@@ -30,6 +30,7 @@ import { idOf } from './flow-list';
 import { blockDiagramSvg, DIAGRAM_WIDTH, SYSTEM_BLOCKS } from './flow-blocks';
 import { drawMachines, readMachines, type Machine } from './network-streams';
 import { performerFlows } from '../../../../Performers/web/store';
+import { escapeMarkup } from '../../../core/escape-markup';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 /** The radius of a flow's dot and of a derived flow's dot, in canvas units. */
@@ -986,7 +987,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     }
     writeTimes(TOUCHED_KEY, times);
     if (!failed.length) { done(); return; }
-    askElement.insertAdjacentHTML('beforeend', `<p class="pool-why">THE TAP DID NOT TAKE: ${escapeText(failed.join(', '))}</p>`);
+    askElement.insertAdjacentHTML('beforeend', `<p class="pool-why">THE TAP DID NOT TAKE: ${escapeMarkup(failed.join(', '))}</p>`);
   };
   const askElement = windowElement.querySelector<HTMLElement>('.pool-ask')!;
   /** Asks where the ticked flows go: user, 2026-12-14: "the system should ask if you would like to insert the selected as
@@ -1005,9 +1006,9 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
       return [was ? `REPLACES ${was}` : '', bars ? `${bars} BARRED` : '', ps.length < of ? `${of - ps.length} LEFT OUT` : ''].filter(Boolean).join(' · ');
     };
     const tip = (ps: Put[]) => ps.map((path) => `${path.to} ◀ ${byValue.get(path.value)!.label}${path.bar ? ` — BARRED: ${path.bar}` : path.was ? ` (replaces ${path.was})` : ''}`).join('\n');
-    const key = (className: string, head: string, ps: Put[], of: number) => `<button type="button" class="pool-put ${className}" title="${escapeText(tip(ps))}"${ps.some((path) => !path.bar) ? '' : ' disabled'}><b>${head}</b><span>${escapeText(span(ps))}</span><i>${escapeText(note(ps, of))}</i></button>`;
+    const key = (className: string, head: string, ps: Put[], of: number) => `<button type="button" class="pool-put ${className}" title="${escapeMarkup(tip(ps))}"${ps.some((path) => !path.bar) ? '' : ' disabled'}><b>${head}</b><span>${escapeMarkup(span(ps))}</span><i>${escapeMarkup(note(ps, of))}</i></button>`;
     askElement.innerHTML = `<h3>INSERT ${pickedCount} STREAM${pickedCount > 1 ? 'S' : ''} AS NEW CHANNELS?</h3>
-      <ol>${picked.map((unitVertical) => `<li><span>${escapeText(bare(byValue.get(unitVertical)!.label))}</span><button type="button" class="pool-x" data-drop="${escapeText(unitVertical)}" aria-label="take ${escapeText(byValue.get(unitVertical)!.label)} out">✕</button></li>`).join('')}</ol>
+      <ol>${picked.map((unitVertical) => `<li><span>${escapeMarkup(bare(byValue.get(unitVertical)!.label))}</span><button type="button" class="pool-x" data-drop="${escapeMarkup(unitVertical)}" aria-label="take ${escapeMarkup(byValue.get(unitVertical)!.label)} out">✕</button></li>`).join('')}</ol>
       <div class="pool-puts">${key('pool-new', 'NEW CHANNELS', fresh, pickedCount)}${own || destination.cascade ? key('pool-fall', 'CASCADE', fall, pickedCount) : ''}<button type="button" class="pool-put pool-clear"><b>CLEAR</b></button></div>
       <p class="pool-title">${what === 'ch' ? 'THE CHANNELS COME IN OFF' : 'NEW CHANNELS COME IN OFF'}</p>`;
     askElement.querySelector('.pool-new')!.addEventListener('click', () => void assign(fresh, 'ch'));
@@ -1028,8 +1029,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     });
   };
   // details and SELECT
-  const escapeText = (source: string) => source.replace(/[&<>"]/g, (camera) => `&#${camera.charCodeAt(0)};`);
-  const link = (unitVertical: string) => `<button type="button" class="pool-link" data-go="${escapeText(unitVertical)}">${escapeText(byValue.get(unitVertical)?.label ?? unitVertical)}</button>`;
+  const link = (unitVertical: string) => `<button type="button" class="pool-link" data-go="${escapeMarkup(unitVertical)}">${escapeMarkup(byValue.get(unitVertical)?.label ?? unitVertical)}</button>`;
   const show = (unitVertical: string) => {
     selected = unitVertical;
     svg?.querySelectorAll('.pool-sel').forEach((selected) => selected.classList.remove('pool-sel'));
@@ -1039,22 +1039,22 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     const match = camera.label.match(/\(([^()]*)\)\s*$/)?.[1];
     const made = routeTable.made.get(unitVertical);
     const rows: [string, string][] = [
-      ...(barred.has(unitVertical) ? [['BARRED', `<span class="pool-why">FEEDBACK: ${escapeText(barred.get(unitVertical)!)}</span>`] as [string, string]] : []),
+      ...(barred.has(unitVertical) ? [['BARRED', `<span class="pool-why">FEEDBACK: ${escapeMarkup(barred.get(unitVertical)!)}</span>`] as [string, string]] : []),
       ['PATH', pathHtml(unitVertical)],
-      ['KIND', escapeText(kindOf(camera))],
-      ['GROUP', escapeText(source.family)],
-      ...(by === 'rack' || by === 'tape' ? [[by === 'rack' ? 'BUCKETS' : 'TAPE', escapeText(groupOfSpot(unitVertical))] as [string, string]] : []),
-      ['ROUTE', escapeText(REGION_NAME[regionOf(unitVertical)])],
-      ...(routeTable.stopped?.has(idOf(unitVertical)) ? [['STOPPED', homeOf(idOf(unitVertical)) ? `<button type="button" class="pool-link pool-home">OPEN ${escapeText(homeOf(idOf(unitVertical))!.bucket)}</button>` : 'NO WRITER'] as [string, string]] : []),
-      ...(match ? [['CHANNELS', escapeText(match)] as [string, string]] : []),
+      ['KIND', escapeMarkup(kindOf(camera))],
+      ['GROUP', escapeMarkup(source.family)],
+      ...(by === 'rack' || by === 'tape' ? [[by === 'rack' ? 'BUCKETS' : 'TAPE', escapeMarkup(groupOfSpot(unitVertical))] as [string, string]] : []),
+      ['ROUTE', escapeMarkup(REGION_NAME[regionOf(unitVertical)])],
+      ...(routeTable.stopped?.has(idOf(unitVertical)) ? [['STOPPED', homeOf(idOf(unitVertical)) ? `<button type="button" class="pool-link pool-home">OPEN ${escapeMarkup(homeOf(idOf(unitVertical))!.bucket)}</button>` : 'NO WRITER'] as [string, string]] : []),
+      ...(match ? [['CHANNELS', escapeMarkup(match)] as [string, string]] : []),
       ...(source.kids.length ? [['MADE INTO', source.kids.map(link).join('')] as [string, string]] : []),
-      ...(routeTable.console.has(unitVertical) ? [['CONSOLE', escapeText(routeTable.console.get(unitVertical)!.map((number) => `CH ${number}`).join(' · '))] as [string, string]] : []),
-      ...(routeTable.racks.has(unitVertical) ? [['BUCKETS', escapeText(routeTable.racks.get(unitVertical)!.join(' · '))] as [string, string]] : []),
-      ...(seen[idOf(unitVertical)] ? [['DISCOVERED', escapeText(sayTime(seen[idOf(unitVertical)]!))] as [string, string]] : []),
-      ...(readTimes(TOUCHED_KEY)[idOf(unitVertical)] ? [['TOUCHED', escapeText(sayTime(readTimes(TOUCHED_KEY)[idOf(unitVertical)]!))] as [string, string]] : []),
-      ['ID', `<code>${escapeText(unitVertical)}</code>`],
+      ...(routeTable.console.has(unitVertical) ? [['CONSOLE', escapeMarkup(routeTable.console.get(unitVertical)!.map((number) => `CH ${number}`).join(' · '))] as [string, string]] : []),
+      ...(routeTable.racks.has(unitVertical) ? [['BUCKETS', escapeMarkup(routeTable.racks.get(unitVertical)!.join(' · '))] as [string, string]] : []),
+      ...(seen[idOf(unitVertical)] ? [['DISCOVERED', escapeMarkup(sayTime(seen[idOf(unitVertical)]!))] as [string, string]] : []),
+      ...(readTimes(TOUCHED_KEY)[idOf(unitVertical)] ? [['TOUCHED', escapeMarkup(sayTime(readTimes(TOUCHED_KEY)[idOf(unitVertical)]!))] as [string, string]] : []),
+      ['ID', `<code>${escapeMarkup(unitVertical)}</code>`],
     ];
-    detail.innerHTML = `<h3>${escapeText(nameOf(camera))}</h3>${camera.title ? `<p class="pool-title">${escapeText(camera.title)}</p>` : ''}<dl>${rows.map(([key, flow]) => `<dt>${key}</dt><dd>${flow}</dd>`).join('')}</dl>
+    detail.innerHTML = `<h3>${escapeMarkup(nameOf(camera))}</h3>${camera.title ? `<p class="pool-title">${escapeMarkup(camera.title)}</p>` : ''}<dl>${rows.map(([key, flow]) => `<dt>${key}</dt><dd>${flow}</dd>`).join('')}</dl>
       <button type="button" class="pool-select"${blocked(unitVertical) ? ' disabled' : ''}>${unitVertical === current ? 'SELECTED' : barred.has(unitVertical) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button><button type="button" class="pool-add"${camera.disabled ? ' disabled' : ''}>ADD / TAKE OUT</button>`;
     detail.querySelector('.pool-add')?.addEventListener('click', () => setPicked([unitVertical], !picked.includes(unitVertical)));
     detail.querySelector('.pool-select')?.addEventListener('click', () => choose(unitVertical));
@@ -1077,15 +1077,15 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     for (let flow: string | undefined = unitVertical, number = 0; flow && number < 20; flow = spots.get(flow)?.parent, number++) chain.unshift(flow);
     const steps: string[] = [];
     const first = routeTable.made.get(chain[0]);
-    if (first && !spots.has(first.from)) steps.push(`<span class="pool-step pool-origin">${escapeText(bare(first.fromLabel))}</span>`);
+    if (first && !spots.has(first.from)) steps.push(`<span class="pool-step pool-origin">${escapeMarkup(bare(first.fromLabel))}</span>`);
     chain.forEach((flow, index) => {
       const by = routeTable.made.get(flow)?.by;
       const full = bare(byValue.get(flow)?.label ?? flow);
       const origin = first && !spots.has(first.from) ? bare(first.fromLabel) : '';
       const name = index > 0 ? shortName(spots.get(flow)!)
         : origin && full.toUpperCase().startsWith(`${origin.toUpperCase()}.`) ? full.slice(origin.length + 1).replace(/\./g, ' › ') : full;
-      const inner = `${escapeText(name)}${by ? ` <i>${escapeText(by)}</i>` : ''}`;
-      steps.push(flow === unitVertical ? `<span class="pool-step pool-here">${inner}</span>` : `<button type="button" class="pool-step pool-link" data-go="${escapeText(flow)}">${inner}</button>`);
+      const inner = `${escapeMarkup(name)}${by ? ` <i>${escapeMarkup(by)}</i>` : ''}`;
+      steps.push(flow === unitVertical ? `<span class="pool-step pool-here">${inner}</span>` : `<button type="button" class="pool-step pool-link" data-go="${escapeMarkup(flow)}">${inner}</button>`);
     });
     return `<div class="pool-path">${steps.join('<b>↓</b>')}</div>`;
   };
@@ -1200,7 +1200,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
   const showNetworkStream = (dot: SVGElement) => {
     const machine = machines[Number(dot.dataset.machine)], stream = machine?.streams[Number(dot.dataset.stream)];
     if (!machine || !stream) return;
-    detail.innerHTML = `<h3>${escapeText(stream.name)}</h3><p>AES67 · ${machine.own ? 'ME' : 'THEM'} · ${escapeText(machine.name)} ${escapeText(machine.address)}</p><p>${escapeText(stream.address)}</p><p>${escapeText(stream.format)}</p>`;
+    detail.innerHTML = `<h3>${escapeMarkup(stream.name)}</h3><p>AES67 · ${machine.own ? 'ME' : 'THEM'} · ${escapeMarkup(machine.name)} ${escapeMarkup(machine.address)}</p><p>${escapeMarkup(stream.address)}</p><p>${escapeMarkup(stream.format)}</p>`;
   };
   /** Reads the network again while the window is open, so a stream shows as it is turned on. */
   const watchNetwork = async () => {
@@ -1229,7 +1229,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     const dead = device.dead ?? [];
     if (!dead.length) return;
     const names = dead.map((flow) => `${flow.label} · ${new Date(flow.at * 1000).toLocaleTimeString()}`).join('\n');
-    deadElement.innerHTML = `<button type="button" title="${escapeText(`${names}\nClick: RESET`)}"><i></i>${dead.length} DEAD: ${escapeText(dead[0]!.label)}${dead.length > 1 ? ' …' : ''}</button>`;
+    deadElement.innerHTML = `<button type="button" title="${escapeMarkup(`${names}\nClick: RESET`)}"><i></i>${dead.length} DEAD: ${escapeMarkup(dead[0]!.label)}${dead.length > 1 ? ' …' : ''}</button>`;
     deadElement.firstElementChild!.addEventListener('click', () => {
       void Promise.all(dead.map((flow) => fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reset: `tx:${flow.id}` }) })))
         .then(() => deadElement.replaceChildren()).catch(() => {});

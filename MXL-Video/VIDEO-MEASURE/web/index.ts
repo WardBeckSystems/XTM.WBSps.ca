@@ -18,9 +18,9 @@ import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { esc } from '../../../src/modules/wbs-module';
 import { vmeasure, type VmeasureState } from './vmeasure';
 import './video-measure.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (the address, #vmeasure), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'vmeasure', title: 'VIDEO MEASURE', order: 130 };
@@ -57,10 +57,10 @@ const STATE_WORDS: Record<string, string> = {
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
 const key = (label: string, attributes: string, title: string) =>
-  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
+  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}">${escapeMarkup(label)}</button>`;
 /** A dot-matrix screen; `click`: it opens the keyboard. */
 const screen = (attributes: string, title: string, click = false) =>
-  `<span class="dm-name vms-scr${click ? ' vms-click' : ''}" ${attributes}${click ? ' role="button" tabindex="0"' : ''} title="${esc(title)}"></span>`;
+  `<span class="dm-name vms-scr${click ? ' vms-click' : ''}" ${attributes}${click ? ' role="button" tabindex="0"' : ''} title="${escapeMarkup(title)}"></span>`;
 /** A readout group: its engraved title and its screen. */
 const readout = (title: string, attribute: string, tip: string) => `<div class="wbs-mod-grp" data-title="${title}">${screen(attribute, tip)}</div>`;
 /** The settings under the bottom screw: the address of the module's mxl-scopes. */

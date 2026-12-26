@@ -14,6 +14,7 @@
  * Used by: src/app.ts.
  */
 import { servedByTap, tapBase } from '../core/tap-base';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The answer of GET /api/site/update (apps/siteupdate status.rs json()). */
 interface SiteUpdate {
@@ -37,8 +38,6 @@ const STEP: Record<string, string> = {
   done: 'Done. Loading the new site…',
 };
 
-/** Escapes text for HTML (HyperText Markup Language). Why: the versions and the fault text go into innerHTML. */
-const escapeText = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The prompt on the page, or null. */
 let element: HTMLElement | null = null;
@@ -75,10 +74,10 @@ function close(): void {
 function show(update: SiteUpdate): void {
   const busy = update.state in STEP;
   const body = busy
-    ? `<p class="pg-fix-why">${escapeText(STEP[update.state])}</p>`
-    : `<p class="pg-fix-why">This XTM is ${escapeText(update.current)}. The Tap's release has ${escapeText(update.latest)}${update.notes_url ? ` (<a href="${escapeText(update.notes_url)}" target="_blank" rel="noopener">what is new</a>)` : ''}.
+    ? `<p class="pg-fix-why">${escapeMarkup(STEP[update.state])}</p>`
+    : `<p class="pg-fix-why">This XTM is ${escapeMarkup(update.current)}. The Tap's release has ${escapeMarkup(update.latest)}${update.notes_url ? ` (<a href="${escapeMarkup(update.notes_url)}" target="_blank" rel="noopener">what is new</a>)` : ''}.
         The Tap keeps this site, so it can go back.</p>
-       ${update.state === 'error' ? `<p class="pg-fix-how">The last try failed, and this site stays: ${escapeText(update.error)}</p>` : ''}
+       ${update.state === 'error' ? `<p class="pg-fix-how">The last try failed, and this site stays: ${escapeMarkup(update.error)}</p>` : ''}
        <div class="pg-fix-actions">
          <button type="button" data-su="now">Update now</button>
          <button type="button" data-su="later">Later</button>

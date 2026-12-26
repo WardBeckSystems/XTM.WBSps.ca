@@ -15,9 +15,9 @@
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName } from '../../../src/views/xtm/lib/dot-name';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { esc } from '../../../src/modules/wbs-module';
 import { companions, type Action, type Field, type Instance } from './companions';
 import './companions.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (#vbcompanions), its footer name and its place. */
 export const bucket = { id: 'companions', title: 'COMPANIONS', order: 160 };
@@ -31,8 +31,8 @@ const POLL_MILLISECONDS = 1500;
 
 const top = (model: string): string => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 const wink = (label: string, attributes: string, title: string, colour: 'amber' | 'green' | 'red' = 'amber'): string =>
-  `<span class="cp-key"><span class="cp-silk">${label}</span><button type="button" class="mf-wink mf-wink-key mf-wink-${colour}" aria-label="${label}" aria-pressed="false" ${attributes} title="${esc(title)}"><span class="mf-lens"></span></button></span>`;
-const screen = (attributes: string, title = ''): string => `<span class="dm-name cp-screen" role="button" tabindex="0" ${attributes} title="${esc(title)}"></span>`;
+  `<span class="cp-key"><span class="cp-silk">${label}</span><button type="button" class="mf-wink mf-wink-key mf-wink-${colour}" aria-label="${label}" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}"><span class="mf-lens"></span></button></span>`;
+const screen = (attributes: string, title = ''): string => `<span class="dm-name cp-screen" role="button" tabindex="0" ${attributes} title="${escapeMarkup(title)}"></span>`;
 const rows = (count: number, attribute: string, title: string): string => Array.from({ length: count }, (_, row) => screen(`${attribute}="${row}"`, title)).join('');
 const group = (title: string, inner: string): string => `<div class="wbs-mod-grp" data-title="${title}">${inner}</div>`;
 const keys = (inner: string, columns: number): string => `<div class="cp-keys" style="--cp-keys:${columns}">${inner}</div>`;

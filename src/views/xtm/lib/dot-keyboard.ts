@@ -31,6 +31,7 @@
 import { renderDotMatrix } from './dot-matrix';
 import { DOT_MATRIX_RED, DOT_MATRIX_RED_OFF } from './dot-name';
 import { FONT_5X7 } from './font-5x7';
+import { escapeMarkup } from '../../../core/escape-markup';
 
 /** The letter rows of the QWERTY. */
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL-', 'ZXCVBNM/.+'];
@@ -47,8 +48,6 @@ const PICTURE_NAME: Record<string, string> = { '⚲': 'MIC', '◙': 'CAM', '☼'
   '♙': 'PERSON', '♔': 'TALENT', '⌖': 'PLACE', '◫': 'THING', '☠': 'DANGER', '⚡': 'HIGH VOLTAGE', '◷': 'CLOCK', '⍾': 'ALERT', '⚿': 'LOCK', '⌂': 'HOME' };
 /** Gives the dots of a pictograph for its key, as the screen draws them. Why: the computer needs no font for them. */
 const glyph = (character: string) => `<svg class="dm-kbd-glyph" viewBox="-0.8 -0.8 5.6 7.6" aria-hidden="true">${renderDotMatrix(character, 0, 0, 1, 'currentColor', 'transparent')}</svg>`;
-/** Escapes text for an HTML (HyperText Markup Language) attribute. */
-const attributeText = (character: string) => character.replace(/[&<>"]/g, (special) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[special]!));
 /** The rows of the T9 keypad. */
 const PAD_ROWS = ['123', '456', '789', '*0#'];
 /** The usual names of a panel. T9 offers them after the names of the caller. */
@@ -129,10 +128,10 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
 
   const keyboardElement = document.createElement('div');
   keyboardElement.className = 'dm-kbd-back';
-  /** Gives the HTML of a pictograph key, of the pictograph rows, of the QWERTY and of the T9 keypad. */
-  const pictureKey = (character: string) => `<button type="button" class="dm-kbd-key dm-kbd-pic" data-k="${attributeText(character)}" aria-label="${PICTURE_NAME[character] ?? attributeText(character)}" title="${PICTURE_NAME[character] ?? attributeText(character)}">${glyph(character)}</button>`;
+  /** Gives the HTML (HyperText Markup Language) of a pictograph key, of the pictograph rows, of the QWERTY and of the T9 keypad. */
+  const pictureKey = (character: string) => `<button type="button" class="dm-kbd-key dm-kbd-pic" data-k="${escapeMarkup(character)}" aria-label="${PICTURE_NAME[character] ?? escapeMarkup(character)}" title="${PICTURE_NAME[character] ?? escapeMarkup(character)}">${glyph(character)}</button>`;
   const pictures = () => `<div class="dm-kbd-pics" role="group" aria-label="Pictographs">${PICTURE_ROWS.map((row) => `<div class="dm-kbd-row">${[...row].map(pictureKey).join('')}</div>`).join('')}</div>`;
-  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(symbolMode ? SYMBOL_ROWS : ROWS).map((row) => `<div class="dm-kbd-row">${[...row].map(shifted).map((character) => `<button type="button" class="dm-kbd-key" data-k="${attributeText(character)}">${attributeText(character)}</button>`).join('')}</div>`).join('')}
+  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(symbolMode ? SYMBOL_ROWS : ROWS).map((row) => `<div class="dm-kbd-row">${[...row].map(shifted).map((character) => `<button type="button" class="dm-kbd-key" data-k="${escapeMarkup(character)}">${escapeMarkup(character)}</button>`).join('')}</div>`).join('')}
     <div class="dm-kbd-row">${keyboard.anyCase ? `<button type="button" class="dm-kbd-key dm-kbd-wide" data-k="SHIFT" aria-pressed="${smallLetters}" title="SHIFT: capitals or small letters">${smallLetters ? '⇧ abc' : '⇧ ABC'}</button>` : ''}<button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-space" data-k=" ">SPACE</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button><button type="button" class="dm-kbd-key" data-k="LEFT" aria-label="Cursor left" title="Cursor left (Ctrl+←: the name before)">◀</button><button type="button" class="dm-kbd-key" data-k="RIGHT" aria-label="Cursor right" title="Cursor right (Ctrl+→: the next name)">▶</button></div></div>
     <div class="dm-kbd-num" role="group" aria-label="Numbers">${NUMBER_ROWS.join('').split('').map((character) => (character === ' ' ? '<i></i>' : `<button type="button" class="dm-kbd-key" data-k="${character}">${character}</button>`)).join('')}</div></div>${pictures()}`;
   const pad = () => `<div class="dm-kbd-pad">${PAD_ROWS.map((row) => [...row].map((character) => {

@@ -50,6 +50,7 @@ import { vuFace, routing, rackIO, inputList, outputList, logicSheet, type Drawn,
 import { RACKS, SHEET_OF, SHEETS, FLOW_SHEET_INDEX, type Json } from './schematic-sheet-list';
 import { CORE, describe } from '../modules/logic/core';
 import { tapBase } from '../core/tap-base';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
@@ -103,12 +104,10 @@ interface Block { id: string; left: number; top: number; width: number; height: 
  */
 interface Wire { from: [string, string]; to: [string, string] | 'rail'; arrow?: boolean; label?: string; jog?: number; around?: string }
 
-/** Escapes text for SVG. Why: names come from the network. */
-const escapeText = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** Decodes the decimal escapes of mDNS names. */
 const decodeServiceName = (serviceName: string) => serviceName.replace(/\\(\d{3})/g, (_, decimalCode) => String.fromCharCode(+decimalCode));
 /** Gives an escaped, upper-case name. Why: the drawings letter in capitals. */
-const upperName = (name: unknown) => escapeText(decodeServiceName(String(name ?? '')).toUpperCase());
+const upperName = (name: unknown) => escapeMarkup(decodeServiceName(String(name ?? '')).toUpperCase());
 /** Cuts a text to n characters with an ellipsis. */
 const cut = (text: string, characterCount: number) => (text.length > characterCount ? `${text.slice(0, characterCount - 1)}…` : text);
 /** Gives an SVG ink line. */
@@ -190,7 +189,7 @@ export class SchematicView {
         <marker id="sc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1.5 L9.5 5 L0 8.5" class="sc-arrowhead"/></marker>
       </defs>
       <g class="sc-view"><g class="sc-others"></g><g class="sc-sheet"></g></g></svg></div>
-      ${this.pin ? `<button type="button" class="sc-pdf" title="This sheet, one PDF">DOWNLOAD ${escapeText(SHEETS[this.sheetIndex].name)} AS PDF</button>`
+      ${this.pin ? `<button type="button" class="sc-pdf" title="This sheet, one PDF">DOWNLOAD ${escapeMarkup(SHEETS[this.sheetIndex].name)} AS PDF</button>`
         : '<button type="button" class="sc-pdf" title="Every sheet, one PDF">DOWNLOAD SCHEMATIC AS PDF</button>'}
       <button type="button" class="sc-close" title="Close (Esc)" aria-label="Close">✕</button>
       ${this.pin ? '' : '<button type="button" class="sc-reference" title="Open the REFERENCE, the first page of DOCUMENTATION">REFERENCE</button>'}`;
@@ -398,7 +397,7 @@ export class SchematicView {
         this.others.appendChild(group);
       }
       const markup = this.cache.get(sheetIndex)?.svg
-        ?? `<rect class="sc-paper" width="2560" height="1400"/>` + svgText(1280, 700, `${sheetIndex + 1}  ${escapeText(SHEETS[sheetIndex].name)}`, 'sc-head', 'middle');
+        ?? `<rect class="sc-paper" width="2560" height="1400"/>` + svgText(1280, 700, `${sheetIndex + 1}  ${escapeMarkup(SHEETS[sheetIndex].name)}`, 'sc-head', 'middle');
       // The same sheet as drawn now: do not parse it again (each poll rebuilt all of them).
       if (this.othersDrawn.get(group) !== markup) { this.othersDrawn.set(group, markup); group.innerHTML = markup; }
     }
@@ -588,16 +587,16 @@ export class SchematicView {
   /** Gives the SVG of a box: its title lines, the IP and the protocols, the listed lines, and its pins with their labels outside. */
   private boxSvg(block: Block, title: string[], ip: string, protocol: string, lines: string[] = []): string {
     let markup = `<rect x="${block.left}" y="${block.top}" width="${block.width}" height="${block.height}" class="sc-box"/>`;
-    title.forEach((titleLine, lineIndex) => { markup += svgText(block.left + block.width / 2, block.top + 22 + lineIndex * 17, escapeText(titleLine), lineIndex ? 'sc-sub' : 'sc-title', 'middle'); });
+    title.forEach((titleLine, lineIndex) => { markup += svgText(block.left + block.width / 2, block.top + 22 + lineIndex * 17, escapeMarkup(titleLine), lineIndex ? 'sc-sub' : 'sc-title', 'middle'); });
     const textTop = block.top + 22 + title.length * 17;
-    markup += svgText(block.left + 10, textTop + 2, escapeText(ip), 'sc-ip');
-    if (protocol) markup += svgText(block.left + block.width - 10, textTop + 2, escapeText(protocol), 'sc-proto', 'end');
-    lines.forEach((line, lineIndex) => { markup += svgText(block.left + 14, textTop + 22 + lineIndex * 18, escapeText(line), 'sc-line'); });
+    markup += svgText(block.left + 10, textTop + 2, escapeMarkup(ip), 'sc-ip');
+    if (protocol) markup += svgText(block.left + block.width - 10, textTop + 2, escapeMarkup(protocol), 'sc-proto', 'end');
+    lines.forEach((line, lineIndex) => { markup += svgText(block.left + 14, textTop + 22 + lineIndex * 18, escapeMarkup(line), 'sc-line'); });
     for (const pin of block.pins) {
       const pinLeft = pin.side === 'r' ? block.left + block.width : block.left, pinTop = block.top + pin.top;
       markup += `<line x1="${pinLeft}" y1="${pinTop}" x2="${pinLeft + (pin.side === 'r' ? 14 : -14)}" y2="${pinTop}" class="sc-ink"/>`;
       if (pin.label) markup += svgText(pin.side === 'r' ? pinLeft - 8 : pinLeft + 8, pinTop - 3, upperName(pin.label), 'sc-pin', pin.side === 'r' ? 'end' : 'start');
-      if (pin.sub) markup += svgText(pin.side === 'r' ? pinLeft - 8 : pinLeft + 8, pinTop + 11, escapeText(pin.sub), 'sc-pinsub', pin.side === 'r' ? 'end' : 'start');
+      if (pin.sub) markup += svgText(pin.side === 'r' ? pinLeft - 8 : pinLeft + 8, pinTop + 11, escapeMarkup(pin.sub), 'sc-pinsub', pin.side === 'r' ? 'end' : 'start');
     }
     return markup;
   }
@@ -775,7 +774,7 @@ export class SchematicView {
     const firstRule = top + 50, secondRule = top + 146, signatureRight = left + 170, titleCentre = (signatureRight + left + width) / 2;
     // The user writes the fields of the signal flow sheet. The other sheets show the name of their rack and their number.
     const sheetNumber = this.sheetIndex + 1, first = this.sheetIndex === FLOW_SHEET_INDEX, drawingNumberText = drawingNumber(sheetNumber);
-    const field = (fieldKey: string, fallback: string) => escapeText(first ? (this.title[fieldKey] ?? fallback) : fallback);
+    const field = (fieldKey: string, fallback: string) => escapeMarkup(first ? (this.title[fieldKey] ?? fallback) : fallback);
     const borderLine = (startLeft: number, startTop: number, endLeft: number, endTop: number) => `<line x1="${startLeft}" y1="${startTop}" x2="${endLeft}" y2="${endTop}" class="sc-ink sc-border"/>`;
     return `<g class="sc-tb">`
       + `<rect x="${left}" y="${top}" width="${width}" height="${height}" class="sc-ink sc-border"/>`
@@ -802,7 +801,7 @@ export class SchematicView {
     SHEETS.forEach((sheetEntry, sheetIndex) => {
       const left = stripLeft + sheetIndex * (width + gap), on = sheetIndex === this.sheetIndex;
       markup += `<g class="sc-tab${on ? ' sc-tab-on' : ''}" data-sheet="${sheetIndex}"><rect x="${left}" y="${top}" width="${width.toFixed(1)}" height="34" class="sc-box sc-tabbox"/>`
-        + svgText(left + width / 2, top + 14, String(sheetIndex + 1), 'sc-ref sc-tabt', 'middle') + svgText(left + width / 2, top + 27, escapeText(cut(sheetEntry.name, Math.max(4, Math.floor(width / 7)))), 'sc-tiny sc-tabt', 'middle') + `</g>`;
+        + svgText(left + width / 2, top + 14, String(sheetIndex + 1), 'sc-ref sc-tabt', 'middle') + svgText(left + width / 2, top + 27, escapeMarkup(cut(sheetEntry.name, Math.max(4, Math.floor(width / 7)))), 'sc-tiny sc-tabt', 'middle') + `</g>`;
     });
     return markup;
   }
@@ -819,7 +818,7 @@ export class SchematicView {
         return [...out, line.trimEnd()];
       });
       const notesTop = this.sheetHeight - 250 - lines.length * 19;
-      return svgText(left, notesTop, '<tspan text-decoration="underline">NOTES</tspan>:', 'sc-note') + lines.map((line, lineIndex) => svgText(left + (line.startsWith(' ') ? 26 : 0), notesTop + 22 + lineIndex * 19, escapeText(line.trim()), 'sc-note sc-note-s')).join('');
+      return svgText(left, notesTop, '<tspan text-decoration="underline">NOTES</tspan>:', 'sc-note') + lines.map((line, lineIndex) => svgText(left + (line.startsWith(' ') ? 26 : 0), notesTop + 22 + lineIndex * 19, escapeMarkup(line.trim()), 'sc-note sc-note-s')).join('');
     }
     return svgText(left, top, '<tspan text-decoration="underline">NOTES</tspan>:', 'sc-note')
       + svgText(left, top + 22, '1.  ALL STREAMS L24 / 48 kHz UNLESS OTHERWISE SPECIFIED.', 'sc-note')
@@ -853,7 +852,7 @@ export class SchematicView {
       // Round the block: along to its left, down under it, across, then up / down into the target.
       const gap = 26, detourLeft = aroundBlock.left - gap - 14, detourRight = aroundBlock.left + aroundBlock.width + gap, detourTop = aroundBlock.top + aroundBlock.height + gap;
       return `<path d="M${startLeft} ${startTop} H${detourLeft} V${detourTop} H${detourRight} V${endTop} H${endLeft}" class="sc-ink sc-live"${wire.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`
-        + (wire.label ? svgText(aroundBlock.left + aroundBlock.width / 2, detourTop + 16, escapeText(wire.label), 'sc-ref', 'middle') : '');
+        + (wire.label ? svgText(aroundBlock.left + aroundBlock.width / 2, detourTop + 16, escapeMarkup(wire.label), 'sc-ref', 'middle') : '');
     }
     const jogLeft = wire.jog !== undefined ? endLeft - wire.jog : Math.round((startLeft + endLeft) / 2);
     return `<path d="M${startLeft} ${startTop} H${jogLeft} V${endTop} H${endLeft}" class="sc-ink"${wire.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`;
@@ -888,7 +887,7 @@ export class SchematicView {
       + `<g class="sc-rail" data-block="rail"><line x1="${this.railLeft}" y1="${railStart}" x2="${this.railLeft}" y2="${railEnd}" class="sc-ink sc-railline"/>`
       + svgText(this.railLeft, railStart - 10, 'AoIP NETWORK', 'sc-sub', 'middle') + `</g>`
       + this.wires.map((wire) => this.wireSvg(wire)).join('')
-      + this.blocks.map((block) => `<g class="sc-block" data-block="${escapeText(block.id)}">${block.draw(block)}</g>`).join('')
+      + this.blocks.map((block) => `<g class="sc-block" data-block="${escapeMarkup(block.id)}">${block.draw(block)}</g>`).join('')
       + this.notes() + this.titleBlock() + this.sheetStrip()
       + `</g>`;
   }

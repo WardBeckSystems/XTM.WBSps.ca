@@ -18,6 +18,7 @@
  */
 
 import { onLanguage } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** One quote from testimonials.json. `in` holds translations by language code. Why: the card reads this shape. */
 interface Quote { quote: string; by: string; where?: string; date?: string; in?: Partial<Record<'fr' | 'de' | 'nl' | 'uk', string>> }
@@ -31,9 +32,6 @@ const FAME_SECONDS_PER_NAME = 2.5;
 
 /** The time between two quotes, in milliseconds. Why: the card changes the quote by itself. */
 const TURN_MILLISECONDS = 12000;
-/** Escapes text for HTML (HyperText Markup Language). Why: the quotes go into innerHTML. */
-const escapeText = (value: unknown): string =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * Fills the QUOTES module (#settingsStage .set-quote-home), loads testimonials.json and starts the turn timer.
@@ -58,11 +56,11 @@ export function initialiseTestimonials(): void {
   const show = () => {
     const quote = list[quoteIndex];
     if (!quote) return;
-    const who = [quote.by, quote.where].filter(Boolean).map(escapeText).join(', ');
+    const who = [quote.by, quote.where].filter(Boolean).map(escapeMarkup).join(', ');
     // Show the translation into the current language (the MXL (Media eXchange Layer) logo, Rosetta.WBSps.ca/web/rosetta.ts) when there is one.
     // The tooltip then shows the original words.
     const said = quote.in?.[document.documentElement.lang as keyof NonNullable<Quote['in']>];
-    fig.innerHTML = `<blockquote class="quote-text notranslate"${said ? ` title="${escapeText(quote.quote)}"` : ''}>${escapeText(said ?? quote.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;
+    fig.innerHTML = `<blockquote class="quote-text notranslate"${said ? ` title="${escapeMarkup(quote.quote)}"` : ''}>${escapeMarkup(said ?? quote.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;
     card.querySelector('.quote-count')!.textContent = `${quoteIndex + 1} / ${list.length}`;
   };
   onLanguage(() => show()); // The MXL logo changed the language.
@@ -119,9 +117,9 @@ function wallOfFame(home: HTMLElement): HTMLElement {
     // Ward", "then Eugene and Colleen Johnson"); the rest in three columns, always rolling ("the rest should be 3 columns
     // constantly scrolling")
     const pinned = all.filter((person) => person.pin).sort((first, second) => first.pin! - second.pin!), people = all.filter((person) => !person.pin);
-    const title = (person: Supporter) => escapeText([person.as?.join(', '), person.for, person.since && `since ${person.since}`].filter(Boolean).join(' · '));
-    const li = (person: Supporter, copy: boolean) => `<li title="${title(person)}"${copy ? ' aria-hidden="true"' : ''}>${escapeText(shortName(person.name))}</li>`;
-    box.querySelector<HTMLElement>('.fame-pin')!.innerHTML = pinned.map((person) => `<li title="${title(person)}">${escapeText(person.name)}</li>`).join('');
+    const title = (person: Supporter) => escapeMarkup([person.as?.join(', '), person.for, person.since && `since ${person.since}`].filter(Boolean).join(' · '));
+    const li = (person: Supporter, copy: boolean) => `<li title="${title(person)}"${copy ? ' aria-hidden="true"' : ''}>${escapeMarkup(shortName(person.name))}</li>`;
+    box.querySelector<HTMLElement>('.fame-pin')!.innerHTML = pinned.map((person) => `<li title="${title(person)}">${escapeMarkup(person.name)}</li>`).join('');
     const roll = box.querySelector<HTMLElement>('.fame-roll')!;
     // each copy fills whole rows of three, so the loop's half is one copy and the roll never jumps
     const pad = '<li aria-hidden="true"></li>'.repeat((3 - (people.length % 3)) % 3);

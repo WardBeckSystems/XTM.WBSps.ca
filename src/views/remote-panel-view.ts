@@ -15,6 +15,7 @@
 import './remote-panel.css';
 import { ShownTimer } from '../modules/visible-loop';
 import { tapBase } from '../core/tap-base';
+import { escapeMarkup } from '../core/escape-markup';
 
 const DAEMON = tapBase();
 /** The most controls on one panel. */
@@ -35,8 +36,6 @@ interface Control {
   write: (value: unknown) => unknown;
 }
 
-const escapeHtml = (value: unknown) =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The controls of an Ember+ provider's elements. Its closed nodes are asked for by `expand`. */
 function emberControls(address: string, elements: any[]): Control[] {
@@ -144,11 +143,11 @@ export class RemotePanelView {
 
   private render(): void {
     this.find('.remote-devices').innerHTML = this.devices.map((device, index) =>
-      `<button type="button" class="wbs-key dv-key${this.device?.address === device.address ? ' dv-on' : ''}" data-remote-device="${index}" aria-pressed="${this.device?.address === device.address}">${escapeHtml(device.name)}<small>${device.protocol === 'ember' ? 'EMBER+' : 'IS-12'}</small></button>`).join('') || 'no device found';
+      `<button type="button" class="wbs-key dv-key${this.device?.address === device.address ? ' dv-on' : ''}" data-remote-device="${index}" aria-pressed="${this.device?.address === device.address}">${escapeMarkup(device.name)}<small>${device.protocol === 'ember' ? 'EMBER+' : 'IS-12'}</small></button>`).join('') || 'no device found';
     const branches = [...new Set(this.controls.map((control) => control.place.join(' / ')))];
     if (!branches.includes(this.branch)) this.branch = branches[0] ?? '';
     this.find('.remote-tree').innerHTML = branches.map((branch) =>
-      `<button type="button" class="wbs-key dv-key${branch === this.branch ? ' dv-on' : ''}" data-remote-branch="${escapeHtml(branch)}" aria-pressed="${branch === this.branch}">${escapeHtml(branch || '(top)')}</button>`).join('');
+      `<button type="button" class="wbs-key dv-key${branch === this.branch ? ' dv-on' : ''}" data-remote-branch="${escapeMarkup(branch)}" aria-pressed="${branch === this.branch}">${escapeMarkup(branch || '(top)')}</button>`).join('');
     this.shown = this.controls.filter((control) => control.place.join(' / ') === this.branch).slice(0, MOST);
     const markup = this.shown.map((control, index) => this.widget(control, index)).join('');
     // never redraw under a finger or a caret
@@ -161,14 +160,14 @@ export class RemotePanelView {
     const value = control.value ?? '';
     const at = `data-remote-control="${index}"`;
     let body: string;
-    if (control.fixed) body = `<output>${escapeHtml(value)}</output>`;
+    if (control.fixed) body = `<output>${escapeMarkup(value)}</output>`;
     else if (control.kind === 'switch') body = `<button type="button" class="wbs-key remote-key" ${at} aria-pressed="${value === true}">${value === true ? 'ON' : 'OFF'}</button>`;
     else if (control.kind === 'action') body = `<button type="button" class="wbs-key remote-key" ${at}>GO</button>`;
-    else if (control.kind === 'choice') body = control.choices!.map((choice, chosen) => `<button type="button" class="wbs-key remote-key" ${at} data-remote-value="${chosen}" aria-pressed="${value === chosen}">${escapeHtml(choice)}</button>`).join('');
-    else if (control.kind === 'number' && control.minimum !== undefined && control.maximum !== undefined) body = `<input type="range" ${at} min="${control.minimum}" max="${control.maximum}" step="${control.step ?? 'any'}" value="${escapeHtml(value)}"><output>${escapeHtml(value)}</output>`;
-    else if (control.kind === 'number') body = `<button type="button" class="wbs-key remote-key" ${at} data-remote-nudge="-1">−</button><input type="number" ${at} step="${control.step ?? 'any'}" value="${escapeHtml(value)}"><button type="button" class="wbs-key remote-key" ${at} data-remote-nudge="1">+</button>`;
-    else body = `<input type="text" ${at} value="${escapeHtml(value)}">`;
-    return `<div class="remote-control remote-${control.kind}"><span>${escapeHtml(control.name)}</span><div>${body}</div></div>`;
+    else if (control.kind === 'choice') body = control.choices!.map((choice, chosen) => `<button type="button" class="wbs-key remote-key" ${at} data-remote-value="${chosen}" aria-pressed="${value === chosen}">${escapeMarkup(choice)}</button>`).join('');
+    else if (control.kind === 'number' && control.minimum !== undefined && control.maximum !== undefined) body = `<input type="range" ${at} min="${control.minimum}" max="${control.maximum}" step="${control.step ?? 'any'}" value="${escapeMarkup(value)}"><output>${escapeMarkup(value)}</output>`;
+    else if (control.kind === 'number') body = `<button type="button" class="wbs-key remote-key" ${at} data-remote-nudge="-1">−</button><input type="number" ${at} step="${control.step ?? 'any'}" value="${escapeMarkup(value)}"><button type="button" class="wbs-key remote-key" ${at} data-remote-nudge="1">+</button>`;
+    else body = `<input type="text" ${at} value="${escapeMarkup(value)}">`;
+    return `<div class="remote-control remote-${control.kind}"><span>${escapeMarkup(control.name)}</span><div>${body}</div></div>`;
   }
 
   private click(target: HTMLElement): void {

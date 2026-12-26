@@ -18,7 +18,6 @@ const HUD_VALUE_DOTS = 13, HUD_SUB = 20;
 /** The HUD readings of the eye change at most this often, in milliseconds (#76). Why: a dot screen drawn at each frame is a style recalc at each frame. */
 const HUD_MILLISECONDS = 250;
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
-import { escapeMarkup } from './xtm/controls/mccurdy-panel-parts';
 import { TRANSMITTER_NAMES_KEY, TRANSMITTER_GROUPS_KEY, TRANSMITTER_GROUPS, TRANSMITTER_NAMES, transmitterGroup } from './tx-names';
 
 /** The group of a transmitter, re-exported. Why: callers import it from this file. */
@@ -63,6 +62,7 @@ import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { tapAt } from '../core/tap-base';
 import { whenMounted, mountLater } from '../app/lazy-mount';
 import { isShown, onShown, putAttr, putText, ShownTimer } from '../modules/visible-loop';
+import { escapeMarkup } from '../core/escape-markup';
 
 /**
  * The view of the data tab.

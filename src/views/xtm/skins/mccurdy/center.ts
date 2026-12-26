@@ -16,8 +16,8 @@
  * Used by: views/xtm/shell/center-console.ts, views/xtm-view.ts.
  */
 import { inputCaption } from '../../../../app/input-assign';
-import { escapeMarkup } from '../../controls/mccurdy-panel-parts';
 import { MCCURDY_WINDOW } from '../../layout/mccurdy-layout';
+import { escapeMarkup } from '../../../../core/escape-markup';
 
 /** Gives the outline of a fluted barrel (count flutes of fluteDepth on radius baseR), centred on 0, 0. */
 function buildFlutedPath(baseRadius: number, fluteDepth: number, count: number): string {

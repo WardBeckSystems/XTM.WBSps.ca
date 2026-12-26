@@ -24,6 +24,7 @@ import { DYMO_VIEW, dymoId, ensureDymoSprite } from './dymo-glyphs';
 import { onState } from '../state/statebase';
 import { initialiseTapeStyle } from './tape-style';
 import { initialiseTapeFit } from './tape-fit';
+import { escapeMarkup } from '../core/escape-markup';
 
 export { TAPE_STYLES, tapeStyle, setTapeStyle, type TapeStyle } from './tape-style';
 
@@ -113,8 +114,6 @@ export function tapeStore(prefix: string): TapeStore {
   return store;
 }
 
-/** Escapes text for HTML (HyperText Markup Language). Why: the user's text goes into the markup. */
-const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 // Start the page-wide tape setting and the fit of the letters, in this order (tape-style.ts, tape-fit.ts).
 initialiseTapeStyle((text, seed) => maskingTape(null, '', text, { seed }));
@@ -138,7 +137,7 @@ const letters = (text: string): string => {
   ensureDymoSprite();
   const characterHtml = (character: string) => {
     const glyph = dymoId(character);
-    return glyph ? `<span class="mtape-ch mtape-dy">${escapeHtml(character)}<svg class="mtape-dyg" viewBox="${DYMO_VIEW}" aria-hidden="true"><use href="#${glyph}"/></svg></span>` : `<span class="mtape-ch">${escapeHtml(character)}</span>`;
+    return glyph ? `<span class="mtape-ch mtape-dy">${escapeMarkup(character)}<svg class="mtape-dyg" viewBox="${DYMO_VIEW}" aria-hidden="true"><use href="#${glyph}"/></svg></span>` : `<span class="mtape-ch">${escapeMarkup(character)}</span>`;
   };
   return text.split(' ').map((word) => (word ? `<span class="mtape-w">${[...word].map(characterHtml).join('')}</span>` : '')).join(' ');
 };
@@ -178,7 +177,7 @@ export function tornStyle(seed: string): string {
 const INK_VIEW = 'viewBox="0 0 100 30" preserveAspectRatio="none"';
 
 /**
- * Gives the HTML of a piece of tape: its text (or `fallback`, the number that it shows when it has no text), its
+ * Gives the HTML (HyperText Markup Language) of a piece of tape: its text (or `fallback`, the number that it shows when it has no text), its
  * colour and its pencil marks. An empty `id` gives a plain piece that the user cannot write on.
  *
  * Why: each rack that shows labels draws them with this function.
@@ -191,10 +190,10 @@ export function maskingTape(store: TapeStore | null, id: string, fallback: strin
   const ink = id ? store?.ink[id] : undefined;
   const style = `${tornStyle(options.seed ?? (id || fallback))}${colour ? `;--tape:${colour}` : ''}`;
   const own = id && store?.text[id] ? ' mtape-own' : '';
-  const edit = id ? ` data-mtape="${escapeHtml(id)}" data-num="${escapeHtml(fallback)}" role="button" tabindex="0" title="Click: write on it, colour it or draw on it"` : '';
+  const edit = id ? ` data-mtape="${escapeMarkup(id)}" data-num="${escapeMarkup(fallback)}" role="button" tabindex="0" title="Click: write on it, colour it or draw on it"` : '';
   const tc = colourName(colour);
   return `<span class="mtape${own}${options.cls ? ` ${options.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(colour) ? ' data-dark=""' : ''}${options.attributes ?? ''} style="${style}"><span class="mtape-text">${letters(text)}</span>${
-    ink ? `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d="${escapeHtml(ink)}"/></svg>` : ''}</span>`;
+    ink ? `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d="${escapeMarkup(ink)}"/></svg>` : ''}</span>`;
 }
 
 /**
@@ -385,7 +384,7 @@ export function chinTapeHtml(store: TapeStore, id: string, fallback = '', always
  * Why: meter faces put tape on their chins with it.
  */
 export function chinHtml(store: TapeStore, id: string, fallback = '', className = '', always = false): string {
-  return `<div class="mtape-chinbox${className ? ` ${className}` : ''}" data-chin="${escapeHtml(id)}" data-chin-num="${escapeHtml(fallback)}"${always ? ' data-chin-always=""' : ''} title="Click: a piece of masking tape on the meter">${chinTapeHtml(store, id, fallback, always)}</div>`;
+  return `<div class="mtape-chinbox${className ? ` ${className}` : ''}" data-chin="${escapeMarkup(id)}" data-chin-num="${escapeMarkup(fallback)}"${always ? ' data-chin-always=""' : ''} title="Click: a piece of masking tape on the meter">${chinTapeHtml(store, id, fallback, always)}</div>`;
 }
 
 /**

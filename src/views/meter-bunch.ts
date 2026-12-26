@@ -11,6 +11,7 @@ import './meter-bunch.css';
 import { tapBase } from '../core/tap-base';
 import { squareVuSvg, moveDial, SQVU_DEFS } from '../modules/square-vu';
 import { shownFrames } from '../modules/visible-loop';
+import { escapeMarkup } from '../core/escape-markup';
 
 interface Flow { flow_id: string; label: string; channel_count: number; channels: { rms_db: number }[] }
 interface Pick { flow: string; channel: number }
@@ -18,9 +19,8 @@ interface Pick { flow: string; channel: number }
 const STORE = 'xtm.meterbunch';
 /** The meters of each module, in order: two is stereo, one is mono. */
 const WIDTHS = [2, 2, 2, 2, 2, 1, 1, 1, 1, 1];
-const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 
-/** Connects and draws the bucket in `stage`. Why: the XTM calls it once. */
+/** Connects and draws the bucket in `stage`. Why: the XTM (Ward-Beck XTM console) calls it once. */
 export function installMeterBunch(stage: HTMLElement): void {
   let flows: Flow[] = [];
   let listed = '';
@@ -43,7 +43,7 @@ export function installMeterBunch(stage: HTMLElement): void {
   const fill = () => modules.forEach((module, index) => {
     const pick = pickOf(index), flow = flows.find((candidate) => candidate.flow_id === pick.flow);
     const source = module.querySelector<HTMLSelectElement>('.mb-source')!, channel = module.querySelector<HTMLSelectElement>('.mb-channel')!;
-    source.innerHTML = flows.length ? flows.map((candidate) => `<option value="${escapeText(candidate.flow_id)}">${escapeText(candidate.label)}</option>`).join('') : '<option value="">no TAP</option>';
+    source.innerHTML = flows.length ? flows.map((candidate) => `<option value="${escapeMarkup(candidate.flow_id)}">${escapeMarkup(candidate.label)}</option>`).join('') : '<option value="">no TAP</option>';
     source.value = pick.flow;
     const step = WIDTHS[index]!;
     channel.innerHTML = Array.from({ length: Math.ceil((flow?.channel_count ?? step) / step) }, (_, group) => `<option value="${group * step}">CH ${group * step + 1}${step > 1 ? `-${group * step + 2}` : ''}</option>`).join('');

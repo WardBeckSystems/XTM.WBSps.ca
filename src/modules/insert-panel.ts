@@ -14,6 +14,7 @@ import { squareVuSvg, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import type { At, Cap, Control, InsertFace, KnobControl, KnobLook, Panel, PanelKnob, PanelVu, PanelWire, Setting } from './insert-face';
+import { escapeMarkup } from '../core/escape-markup';
 
 /**
  * Gives the size [width, height] in millimetres of the vertical VU on a panel that is `moduleWidth` millimetres wide for one module.
@@ -63,9 +64,6 @@ export function fitVus(root: HTMLElement): void {
   }
 }
 
-/** Escapes text for HTML (HyperText Markup Language). Why: labels and values go into the markup. insert-rack.ts uses it too. */
-export const esc = (value: unknown): string =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Gives a frequency as text: 1k, 12k, 250. */
 const frequencyText = (frequency: number) => (frequency >= 1000 ? `${+(frequency / 1000).toFixed(frequency >= 10000 ? 0 : 1)}k` : `${Math.round(frequency)}`);
@@ -410,23 +408,23 @@ function mcCurdyKnobsWanted(faceId: string): void {
   void import('../views/xtm/controls/mccurdy-filter-knobs').then((knobs) => knobs.installMcCurdyKnobDefinitions());
 }
 
-/** Gives the HTML of one group control (knob, steps, key or choice) with its value. Why: the faces without a panel and the deep view draw their controls with it. */
+/** Gives the HTML (HyperText Markup Language) of one group control (knob, steps, key or choice) with its value. Why: the faces without a panel and the deep view draw their controls with it. */
 export function ctlHtml(face: InsertFace, control: Control, settings: Record<string, Setting>): string {
   const setting = settings[control.key];
   const data = `data-ir-mod="${face.id}" data-ir-key="${control.key}"`;
   switch (control.kind) {
     case 'knob': {
       const knobValue = typeof setting === 'number' ? setting : control.min;
-      return `<div class="ir-knob" ${data} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${esc(control.label)}" aria-valuemin="${control.min}" aria-valuemax="${control.max}" aria-valuenow="${knobValue}" title="${esc(control.label)}">${knobSvg(toT(control, knobValue), control)}<span class="ir-legend">${esc(control.label)}</span><span class="ir-val">${esc(fmtOf(control)(knobValue))}</span></div>`;
+      return `<div class="ir-knob" ${data} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(control.label)}" aria-valuemin="${control.min}" aria-valuemax="${control.max}" aria-valuenow="${knobValue}" title="${escapeMarkup(control.label)}">${knobSvg(toT(control, knobValue), control)}<span class="ir-legend">${escapeMarkup(control.label)}</span><span class="ir-val">${escapeMarkup(fmtOf(control)(knobValue))}</span></div>`;
     }
     case 'steps': {
       const stepIndex = typeof setting === 'number' ? setting : 0;
-      return `<div class="ir-knob" ${data} data-ir-kind="steps" tabindex="0" role="slider" aria-label="${esc(control.label)}" aria-valuemin="0" aria-valuemax="${control.legends.length - 1}" aria-valuenow="${stepIndex}" title="${esc(control.label)}">${knobSvg(stepIndex / (control.legends.length - 1), control, control.legends.length)}<span class="ir-legend">${esc(control.label)}</span><span class="ir-val">${esc(control.legends[stepIndex] ?? '')}</span></div>`;
+      return `<div class="ir-knob" ${data} data-ir-kind="steps" tabindex="0" role="slider" aria-label="${escapeMarkup(control.label)}" aria-valuemin="0" aria-valuemax="${control.legends.length - 1}" aria-valuenow="${stepIndex}" title="${escapeMarkup(control.label)}">${knobSvg(stepIndex / (control.legends.length - 1), control, control.legends.length)}<span class="ir-legend">${escapeMarkup(control.label)}</span><span class="ir-val">${escapeMarkup(control.legends[stepIndex] ?? '')}</span></div>`;
     }
     case 'key':
-      return `<button type="button" class="wbs-key${setting ? ' active' : ''}" ${data} data-ir-kind="key" aria-pressed="${!!setting}"${control.title ? ` title="${esc(control.title)}"` : ''}>${esc(control.label)}</button>`;
+      return `<button type="button" class="wbs-key${setting ? ' active' : ''}" ${data} data-ir-kind="key" aria-pressed="${!!setting}"${control.title ? ` title="${escapeMarkup(control.title)}"` : ''}>${escapeMarkup(control.label)}</button>`;
     case 'choice':
-      return control.choices.map(([choiceValue, choiceLabel]) => `<button type="button" class="wbs-key${setting === choiceValue ? ' active' : ''}" ${data} data-ir-kind="choice" data-ir-val="${esc(choiceValue)}" aria-pressed="${setting === choiceValue}">${esc(choiceLabel)}</button>`).join('');
+      return control.choices.map(([choiceValue, choiceLabel]) => `<button type="button" class="wbs-key${setting === choiceValue ? ' active' : ''}" ${data} data-ir-kind="choice" data-ir-val="${escapeMarkup(choiceValue)}" aria-pressed="${setting === choiceValue}">${escapeMarkup(choiceLabel)}</button>`).join('');
   }
 }
 
@@ -534,7 +532,7 @@ function faderSvg(knob: PanelKnob, travel: number): string {
   const positionOf = (value: number) => ((0.5 - toT(knob, value)) * travelLength).toFixed(2);
   const tickCount = knob.ticks ?? 11;
   const ticks = tickCount > 1 ? `<path d="${Array.from({ length: tickCount }, (_, tickIndex) => { const tickPosition = ((0.5 - tickIndex / (tickCount - 1)) * travelLength).toFixed(2); return `M${(-capWidth / 2 - 1.4).toFixed(2)} ${tickPosition}h0.9`; }).join('')}"/>` : '';
-  const legends = knob.scale.map(([value, legend]) => `<text x="${(-capWidth / 2 - 2.6).toFixed(2)}" y="${positionOf(value)}" text-anchor="end">${esc(minus(legend))}</text>`).join('');
+  const legends = knob.scale.map(([value, legend]) => `<text x="${(-capWidth / 2 - 2.6).toFixed(2)}" y="${positionOf(value)}" text-anchor="end">${escapeMarkup(minus(legend))}</text>`).join('');
   const cap = knob.cap ?? 'black';
   return `<svg viewBox="${(-capWidth / 2 - side).toFixed(2)} ${(-half).toFixed(2)} ${(capWidth + 2 * side).toFixed(2)} ${(2 * half).toFixed(2)}" aria-hidden="true">`
     + `<g class="ir-ticks">${ticks}</g><g class="ir-scale ir-scale-small">${legends}</g>`
@@ -551,7 +549,7 @@ function panelKnobSvg(knob: PanelKnob, travel: number): string {
   const tickInner = knob.scaleRadius ? legendRadius - 2.4 : radius + 0.6, tickOuter = knob.scaleRadius ? legendRadius - 1.2 : radius + 1.7;
   // One path for the ticks (#65), not one <line> for each tick.
   const ticks = tickCount > 1 ? `<path d="${Array.from({ length: tickCount }, (_, tickIndex) => { const angle = panelAngle(tickIndex / (tickCount - 1), knob), [innerHorizontal, innerVertical] = at(angle, tickInner), [outerHorizontal, outerVertical] = at(angle, tickOuter); return `M${innerHorizontal} ${innerVertical}L${outerHorizontal} ${outerVertical}`; }).join('')}"/>` : '';
-  const legends = knob.scale.map(([value, legend]) => { const [horizontal, vertical] = at(panelAngle(toT(knob, value), knob), legendRadius); return `<text x="${horizontal}" y="${vertical}">${esc(minus(legend))}</text>`; }).join('');
+  const legends = knob.scale.map(([value, legend]) => { const [horizontal, vertical] = at(panelAngle(toT(knob, value), knob), legendRadius); return `<text x="${horizontal}" y="${vertical}">${escapeMarkup(minus(legend))}</text>`; }).join('');
   const rotation = `transform="rotate(${panelAngle(travel, knob).toFixed(1)})"`;
   const cap = knob.cap ?? 'black';
   const scaled = (fraction: number) => (fraction * radius).toFixed(2);
@@ -665,27 +663,27 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
         const size = millimetres(2 * knobReach(item));
         // a fader: as wide as its cap and scale, as tall as its travel and cap
         const sizeStyle = item.fader ? `width:${millimetres(item.d + 2 * faderSide(item))};height:${millimetres(item.fader + item.d * 0.62 + 1.2)}` : `width:${size};height:${size}`;
-        return `<div class="ir-p ir-knob ir-pknob${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${esc(item.label)}" aria-valuemin="${item.min}" aria-valuemax="${item.max}" aria-valuenow="${knobValue}" title="${esc(`${item.label} ${fmtOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, toT(item, knobValue))}</div>`;
+        return `<div class="ir-p ir-knob ir-pknob${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(item.label)}" aria-valuemin="${item.min}" aria-valuemax="${item.max}" aria-valuenow="${knobValue}" title="${escapeMarkup(`${item.label} ${fmtOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, toT(item, knobValue))}</div>`;
       }
       case 'push': {
         const on = item.value === undefined ? !!settings[item.key] : settings[item.key] === item.value;
         const kind = item.value === undefined ? 'data-ir-kind="key"' : `data-ir-kind="radio" data-ir-val="${item.value}"`;
-        const lamp = item.lamp !== undefined ? ` data-ir-lamp="${esc(item.lamp)}" data-ir-when=""` : '';
-        const legend = item.legend ? `<span class="ir-push-legend" style="font-size:${millimetres(item.d * 0.24)}">${item.legend.map(esc).join('<br>')}</span>` : '';
-        return `<button type="button" class="ir-p ir-push ir-push-${item.colour}${item.square ? ' ir-push-sq' : ''}${item.w ? ' ir-push-wide' : ''}${on ? ' active' : ''}" ${data(item.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${esc(item.label)}" title="${esc(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.w ?? item.d)};height:${millimetres(item.d)}">${legend}</button>`;
+        const lamp = item.lamp !== undefined ? ` data-ir-lamp="${escapeMarkup(item.lamp)}" data-ir-when=""` : '';
+        const legend = item.legend ? `<span class="ir-push-legend" style="font-size:${millimetres(item.d * 0.24)}">${item.legend.map(escapeMarkup).join('<br>')}</span>` : '';
+        return `<button type="button" class="ir-p ir-push ir-push-${item.colour}${item.square ? ' ir-push-sq' : ''}${item.w ? ' ir-push-wide' : ''}${on ? ' active' : ''}" ${data(item.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.w ?? item.d)};height:${millimetres(item.d)}">${legend}</button>`;
       }
       case 'led':
-        return `<span class="ir-p ir-led ir-led-${item.colour}${item.square ? ' ir-led-sq' : ''}" data-ir-lamp="${esc(item.meter ?? '')}" data-ir-when="${esc((item.when ?? []).join(','))}" title="${esc(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.size ?? 4.6)};height:${millimetres(item.size ?? 4.6)}"></span>`;
+        return `<span class="ir-p ir-led ir-led-${item.colour}${item.square ? ' ir-led-sq' : ''}" data-ir-lamp="${escapeMarkup(item.meter ?? '')}" data-ir-when="${escapeMarkup((item.when ?? []).join(','))}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.size ?? 4.6)};height:${millimetres(item.size ?? 4.6)}"></span>`;
       case 'text':
-        return `<span class="ir-p ir-t${item.down ? ' ir-t-down' : ''}" style="${placeAt(item.at)};font-size:${millimetres((item.size ?? 2.5) + FACE_BUMP)}">${esc(item.s)}</span>`;
+        return `<span class="ir-p ir-t${item.down ? ' ir-t-down' : ''}" style="${placeAt(item.at)};font-size:${millimetres((item.size ?? 2.5) + FACE_BUMP)}">${escapeMarkup(item.s)}</span>`;
       case 'wire':
         return wire(item);
       case 'html':
         return `<div class="ir-p ir-html" style="${placeAt(item.at)};width:${millimetres(item.w)}">${html?.[item.key] ?? ''}</div>`;
       case 'vu':
-        if (item.square) return `<div class="ir-p ir-vusq" data-ir-vu="${esc(item.meter)}" style="${placeAt(item.at)};width:calc(100cqw * ${(item.w / panel.w).toFixed(5)});height:calc(100cqw * ${(item.w / panel.w).toFixed(5)})">${squareVuSvg()}</div>`;
+        if (item.square) return `<div class="ir-p ir-vusq" data-ir-vu="${escapeMarkup(item.meter)}" style="${placeAt(item.at)};width:calc(100cqw * ${(item.w / panel.w).toFixed(5)});height:calc(100cqw * ${(item.w / panel.w).toFixed(5)})">${squareVuSvg()}</div>`;
         // The size comes from the width of the panel only (never its height): the same VU on each module (vuSize).
-        return `<div class="ir-p ir-vu" data-ir-vu="${esc(item.meter)}"${item.rt ? ` data-ir-rt="${esc(item.rt)}"` : ''} style="${placeAt(item.at)};width:calc(100cqw * ${(item.w / panel.w).toFixed(5)});height:calc(100cqw * ${(item.h / panel.w).toFixed(5)})">${vuSvg(item)}</div>`;
+        return `<div class="ir-p ir-vu" data-ir-vu="${escapeMarkup(item.meter)}"${item.rt ? ` data-ir-rt="${escapeMarkup(item.rt)}"` : ''} style="${placeAt(item.at)};width:calc(100cqw * ${(item.w / panel.w).toFixed(5)});height:calc(100cqw * ${(item.h / panel.w).toFixed(5)})">${vuSvg(item)}</div>`;
       default:
         return '';
     }

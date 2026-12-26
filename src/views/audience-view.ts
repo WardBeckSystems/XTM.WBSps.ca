@@ -13,6 +13,7 @@ import { ShownTimer, shownFrames } from '../modules/visible-loop';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './xtm/lib/dot-select';
 import { setDotName } from './xtm/lib/dot-name';
 import '../../css/components/audience.css';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** One key of a player as /api/crowd gives it. */
 interface Slot { track: string; name: string; seconds: number; position_seconds: number; playing: boolean; ready: boolean; error: string }
@@ -33,8 +34,6 @@ const COLUMNS = 8;
 /** The time between two drawings of the flux capacitors, in milliseconds. */
 const EYE_MILLISECONDS = 100;
 
-/** Escapes text for HTML (HyperText Markup Language). */
-const escapeHtml = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The rack before the first answer and with no TAP. */
 const blank = (): Crowd => ({
@@ -90,14 +89,14 @@ export class AudienceView {
 
   /** A screen of two rows that opens a list. */
   private screenHtml(pick: string, text: string, title: string, playing = false): string {
-    return `<span class="dm-name au-screen" role="button" tabindex="0" aria-haspopup="listbox" data-au-pick="${pick}" data-text="${escapeHtml(text)}" data-colour="${playing ? 'green' : 'red'}" aria-label="${escapeHtml(title)}" title="${escapeHtml(title)}"></span>`;
+    return `<span class="dm-name au-screen" role="button" tabindex="0" aria-haspopup="listbox" data-au-pick="${pick}" data-text="${escapeMarkup(text)}" data-colour="${playing ? 'green' : 'red'}" aria-label="${escapeMarkup(title)}" title="${escapeMarkup(title)}"></span>`;
   }
 
   /** The first module: the audience, its size and RESCAN. */
   private loaderHtml(): string {
     const off = this.online ? '' : ' disabled';
     const where = this.crowd.error || (this.online ? `${this.crowd.directory}: one folder for each audience, with loops, laughs, hoots and .sweet.wbs.json` : 'start the Ward-Beck Audio Tap: it plays the audience');
-    return `<section class="wbs-mod au-mod" data-au="loader" aria-label="AU100 audience loader" title="${escapeHtml(where)}">
+    return `<section class="wbs-mod au-mod" data-au="loader" aria-label="AU100 audience loader" title="${escapeMarkup(where)}">
       <div class="wbs-mod-top"><span>WBS</span><span class="wbs-screw"></span><span>AU100</span></div>
       <div class="wbs-mod-grp au-key" data-title="AUDIENCE">${this.screenHtml('audience', this.crowd.audience, 'Pick the audience')}</div>
       <div class="wbs-mod-grp au-key" data-title="SIZE">${SIZES.map((size) => `<button type="button" class="wbs-key${size === this.crowd.size ? ' active' : ''}" data-au-size="${size}" aria-pressed="${size === this.crowd.size}"${off}>${size.toUpperCase()}</button>`).join('')}</div>
@@ -112,11 +111,11 @@ export class AudienceView {
     const keys = player.slots.map((slot, key) => {
       const what = slot.track ? `${slot.track}${slot.error ? ` · ${slot.error}` : ''}` : 'empty: click to pick a file';
       return `<div class="wbs-mod-grp au-key">${this.screenHtml(`${number}:${key}`, slot.track ? (slot.ready || slot.error ? slot.name : 'LOADING') : '', what, slot.playing)}
-        <button type="button" class="wbs-key${slot.playing ? ' active' : ''}" data-au-play="${number}:${key}" aria-pressed="${slot.playing}"${slot.ready ? '' : ' disabled'} title="${escapeHtml(player.kind === 'loop' ? 'PLAY: loops until pushed again' : 'PLAY once; again to stop')}">PLAY</button></div>`;
+        <button type="button" class="wbs-key${slot.playing ? ' active' : ''}" data-au-play="${number}:${key}" aria-pressed="${slot.playing}"${slot.ready ? '' : ' disabled'} title="${escapeMarkup(player.kind === 'loop' ? 'PLAY: loops until pushed again' : 'PLAY once; again to stop')}">PLAY</button></div>`;
     }).join('');
-    return `<section class="wbs-mod au-mod" data-au="${number}" aria-label="${model} ${does} #${number + 1}" title="${escapeHtml(`${does}: ${player.flow} (stereo)`)}">
+    return `<section class="wbs-mod au-mod" data-au="${number}" aria-label="${model} ${does} #${number + 1}" title="${escapeMarkup(`${does}: ${player.flow} (stereo)`)}">
       <div class="wbs-mod-top"><span>WBS</span><span class="wbs-screw"></span><span>${model}</span></div>
-      <div class="au-eye"><canvas data-au-eye="${number}" role="img" aria-label="${escapeHtml(`The audio flux capacitor of ${player.flow}`)}"></canvas></div>
+      <div class="au-eye"><canvas data-au-eye="${number}" role="img" aria-label="${escapeMarkup(`The audio flux capacitor of ${player.flow}`)}"></canvas></div>
       ${keys}
       <div class="wbs-mod-does">${does}</div>
     </section>`;

@@ -8,21 +8,21 @@ import { connect, farChoices, farEnd, portsOf } from './lab-connections';
 import { commandsHtml, wireCommands } from './lab-commands';
 import { puckHtml, wirePuck } from './lab-puck';
 import './lab-bench.css';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The host's API (Application Programming Interface), on the loopback only. */
 const HOST = 'http://127.0.0.1:8791/api/lab';
 /** The queries every SCPI (Standard Commands for Programmable Instruments) instrument is likely to know. */
 const COMMON_QUERIES = ['*IDN?', 'SYST:ERR?', '*STB?', '*ESR?', '*OPC?'];
 
-const escapeText = (value: string): string => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 const moduleHtml = (units: number, name: string, body: string): string =>
-  `<section class="wbs-mod ir-mod bench-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeText(name)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>BENCH</span></div>${body}<div class="wbs-mod-does">${escapeText(name)}</div></section>`;
+  `<section class="wbs-mod ir-mod bench-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeMarkup(name)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>BENCH</span></div>${body}<div class="wbs-mod-does">${escapeMarkup(name)}</div></section>`;
 
 /** The first module of every instrument's bucket (user, 2026-12-24: "the first one always a list of all the lab bench
  *  devices"): each opens its own bucket, the one shown is marked. */
 const devicesHtml = (shown: BenchDevice): string => moduleHtml(2, 'BENCH DEVICES', `<ul class="bench-list">${allDevices().map((device) =>
-  `<li class="bench-${lampOf(device)}${device.id === shown.id ? ' lit' : ''}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}"${device.id === shown.id ? ' aria-current="true"' : ''}>${escapeText(deviceName(device))}</button></li>`).join('')}</ul>`);
+  `<li class="bench-${lampOf(device)}${device.id === shown.id ? ' lit' : ''}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}"${device.id === shown.id ? ' aria-current="true"' : ''}>${escapeMarkup(deviceName(device))}</button></li>`).join('')}</ul>`);
 const wireDevices = (stage: HTMLElement): void => stage.querySelectorAll<HTMLElement>('[data-open-slot]').forEach((button) =>
   button.addEventListener('click', () => document.getElementById(`btnViewbenchdevice${button.dataset.openSlot}`)?.click()));
 
@@ -44,7 +44,7 @@ export function mount(stage: HTMLElement, slot: number): void {
       return;
     }
     if (device.link === 'puck') {
-      stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>`)}${puckHtml(moduleHtml)}</div>`;
+      stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeMarkup(device.model)}</div>`)}${puckHtml(moduleHtml)}</div>`;
       wireDevices(stage);
       wirePuck(stage);
       return;
@@ -52,13 +52,13 @@ export function mount(stage: HTMLElement, slot: number): void {
     const facts: [string, string][] = [['KIND', deviceKind(device)], ['MAKER', device.maker], ['MODEL', device.model], ['SERIAL', device.serial], ['FIRMWARE', device.firmware],
       ['THROUGH', device.through], ['ADDRESS', [device.host, device.device].filter(Boolean).join(' · ')]];
     const queries = ['scpi', 'vxi11', 'serial'].includes(device.link);
-    stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>
-        <dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeText(value)}</dd>`).join('')}</dl>${device.link === 'serial'
-          ? `<form class="bench-ask bench-name"><input name="alias" maxlength="40" autocomplete="off" spellcheck="false" value="${escapeText(device.alias ?? '')}" placeholder="A NAME FOR THIS METER" aria-label="A name for this meter" /><button type="submit" class="wbs-key bench-key">NAME</button></form>
+    stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeMarkup(device.model)}</div>
+        <dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeMarkup(value)}</dd>`).join('')}</dl>${device.link === 'serial'
+          ? `<form class="bench-ask bench-name"><input name="alias" maxlength="40" autocomplete="off" spellcheck="false" value="${escapeMarkup(device.alias ?? '')}" placeholder="A NAME FOR THIS METER" aria-label="A name for this meter" /><button type="submit" class="wbs-key bench-key">NAME</button></form>
         <div class="bench-host bench-name-said" role="status" hidden></div>` : ''}`)}
-      ${moduleHtml(2, 'CONNECTIONS', `<div class="bench-host">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeText(device.device.toUpperCase())}` : escapeText(device.through)}</div>
+      ${moduleHtml(2, 'CONNECTIONS', `<div class="bench-host">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeMarkup(device.device.toUpperCase())}` : escapeMarkup(device.through)}</div>
         <div class="bench-ports">${portsOf(device).map((port) => `<label><span>${port}</span><select data-port="${port}" data-dm-up="1"><option value="">NOT CONNECTED</option>${farChoices(device)
-          .map((choice) => `<option value="${escapeText(choice.value)}">${escapeText(choice.words)}</option>`).join('')}</select></label>`).join('') || '<span>NO SIGNAL PORTS</span>'}</div>`)}
+          .map((choice) => `<option value="${escapeMarkup(choice.value)}">${escapeMarkup(choice.words)}</option>`).join('')}</select></label>`).join('') || '<span>NO SIGNAL PORTS</span>'}</div>`)}
       ${moduleHtml(2, 'COMMANDS', queries ? commandsHtml(device.model) : '<div class="bench-host">NO COMMANDS OVER THIS LINK</div>')}
       ${moduleHtml(2, 'QUERY', queries ? `<div class="bench-queries">${COMMON_QUERIES.map((query) => `<button type="button" class="wbs-key bench-key" data-query="${query}">${query}</button>`).join('')}</div>
         <form class="bench-ask bench-query"><input name="query" autocomplete="off" spellcheck="false" placeholder="A QUERY, ENDING IN ?" aria-label="A query for the instrument" /><button type="submit" class="wbs-key bench-key">ASK</button></form>

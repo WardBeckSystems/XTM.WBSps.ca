@@ -30,6 +30,7 @@ import { PG_CAP, installPgDefs } from '../../../src/modules/pg-fader';
 import { shownEvery } from '../../../src/modules/visible-loop';
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its key in the MXL VIDEO set. */
 export const bucket = { id: 'lighting', title: 'LIGHTING', order: 140 };
@@ -52,7 +53,6 @@ const KELVIN: KnobRange = { min: 3200, max: 5600, step: 100 };
 const kelvinKnob = (floor: number, channel: number, name: string): string =>
   `<span class="ir-knob lx-kelvin" data-lx-kelvin="${floor}/${channel}" tabindex="0" role="slider" aria-valuemin="3200" aria-valuemax="5600" aria-label="floor ${floor + 1} ${name} colour temperature" title="${name} colour temperature (K), sent when SLOTS is DIM+CCT"></span><span class="lx-kelvin-screen" data-lx-kelvin-screen="${floor}/${channel}"></span>`;
 
-const escapeText = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 const CHANNEL_NAMES = ['KEY', 'FILL', 'BACK', 'SET'];
 // SCENE, FADE, SLOTS and PRIORITY have one-row screens: the row is the value (the group's title says what it is)
 const FADES: StepOpt[] = [0, 1, 2, 3, 5, 10].map((seconds) => [String(seconds), `FADE ${seconds} s`, seconds ? `GO and BACK fade in ${seconds} s` : 'GO and BACK cut', [seconds ? `${seconds} S` : 'CUT']] as const);
@@ -70,7 +70,7 @@ const top = (model: string): string => `<div class="wbs-mod-top"><span>WBS</span
 /** A P&G fader: its label above, the slot, the cap and the range. */
 const fader = (label: string, attributes: string, aria: string, below = '', head = `<span class="lx-fdr-name">${label}</span>`): string =>
   `<div class="lx-fdr">${head}<div class="pgf lx-pgf" style="--pos:0"><i class="pgf-slot" aria-hidden="true"></i>${PG_CAP}`
-  + `<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0" ${attributes} aria-label="${escapeText(aria)}" disabled></div>${below}</div>`;
+  + `<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0" ${attributes} aria-label="${escapeMarkup(aria)}" disabled></div>${below}</div>`;
 /** The key under a fader: full while it is held (user, 2026-12-24: "buttons below the faders are the bump to full"). */
 const bumpKey = (target: string, name: string): string =>
   `<button type="button" class="mf-wink mf-wink-key mf-wink-red lx-bump" data-lx-bump="${target}" aria-label="${name} bump to full" title="${name}: full while held" disabled><span class="mf-lens"></span></button>`;
@@ -86,7 +86,7 @@ const breakout = (floor: number, channel: number, name: string): string => `<sec
   <div class="wbs-mod-does">${name} · 24 FIXTURES</div></section>`;
 /** A square LED push button (DESIGN.md §10), legend above. */
 const ledKey = (legend: string, attributes: string, title: string, preset = false): string =>
-  `<button type="button" class="wr-ams-btn${preset ? ' wr-ams-preset' : ''} lx-key" ${attributes} aria-pressed="false" title="${escapeText(title)}" disabled><span>${legend}</span></button>`;
+  `<button type="button" class="wr-ams-btn${preset ? ' wr-ams-preset' : ''} lx-key" ${attributes} aria-pressed="false" title="${escapeMarkup(title)}" disabled><span>${legend}</span></button>`;
 
 /** The bucket's view. */
 class LightingBucket {

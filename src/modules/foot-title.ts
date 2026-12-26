@@ -13,9 +13,8 @@
  */
 
 import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { escapeMarkup } from '../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: the title text goes back into innerHTML. */
-const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * The part of its room that a title leaves free, in pixels: half of it on each side, so 2 pixels more than the padding.
@@ -66,7 +65,7 @@ function keyOf(title: HTMLElement, text: string, width: number, look: string): s
 }
 
 /** Gives the spans of a split title. */
-const halvesHtml = ([left, right]: [string, string]): string => `<span class="does-l">${escapeHtml(left)}</span><span class="does-r">${escapeHtml(right)}</span>`;
+const halvesHtml = ([left, right]: [string, string]): string => `<span class="does-l">${escapeMarkup(left)}</span><span class="does-r">${escapeMarkup(right)}</span>`;
 
 /** Puts a kept layout on a title. Writes only what differs. */
 function putLayout(title: HTMLElement, text: string, layout: Layout): void {
@@ -75,7 +74,7 @@ function putLayout(title: HTMLElement, text: string, layout: Layout): void {
   if (title.classList.contains('does-split') !== split || (split && !title.querySelector(':scope > .does-l'))) {
     title.classList.toggle('does-split', split);
     if (layout.halves) title.innerHTML = halvesHtml(layout.halves); else title.textContent = text;
-  } else if (!split && title.innerHTML !== escapeHtml(text)) title.textContent = text;
+  } else if (!split && title.innerHTML !== escapeMarkup(text)) title.textContent = text;
   // `important`: the one lettering size of css/components/wbs-modules.css is `!important`; only the fit goes over it.
   if (title.style.letterSpacing !== layout.spacing) title.style.setProperty('letter-spacing', layout.spacing, 'important');
   if (title.style.fontSize !== layout.size) title.style.setProperty('font-size', layout.size, 'important');
@@ -113,7 +112,7 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
   titles.forEach((title, titleIndex) => {
     title.classList.remove('does-split');
     title.style.fontSize = title.style.letterSpacing = '';
-    if (title.innerHTML !== escapeHtml(plain[titleIndex])) title.textContent = plain[titleIndex];
+    if (title.innerHTML !== escapeMarkup(plain[titleIndex])) title.textContent = plain[titleIndex];
   });
   // 2. Find the titles that are too long for one line.
   const over = titles.map((title) => { const measured = measure(title); return measured.need > measured.room; });

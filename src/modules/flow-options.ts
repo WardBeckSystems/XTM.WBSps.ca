@@ -11,9 +11,8 @@
  */
 import { racks, type RackFlow } from '../audio/engine/racks';
 import { sharedOptions } from '../views/xtm/lib/lazy-options';
+import { escapeMarkup } from '../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: flow names come from the network and go into the option HTML. */
-const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** How a picker shows each flow. Why: some pickers need their own tooltip or a prefix on each label. */
 export interface FlowPickLook {
@@ -35,6 +34,6 @@ export function flowOptions(key: string, skip: (flow: RackFlow) => boolean, curr
   const signature = all.map((flow) => `${flow.id}\u0001${flow.label}\u0001${flow.channels}\u0001${flow.domain}\u0001${flow.rate}`).join('\u0002');
   return sharedOptions(key, () => all.filter((flow) => !skip(flow)).map((flow) => ({
     value: flow.id,
-    html: `<option value="${escapeHtml(flow.id)}" title="${escapeHtml(title(flow))}">${escapeHtml(look.prefix ?? '')}${escapeHtml(flow.label)} (${flow.channels})</option>`,
+    html: `<option value="${escapeMarkup(flow.id)}" title="${escapeMarkup(title(flow))}">${escapeMarkup(look.prefix ?? '')}${escapeMarkup(flow.label)} (${flow.channels})</option>`,
   })), signature, current, not);
 }

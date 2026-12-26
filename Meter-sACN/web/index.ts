@@ -25,13 +25,12 @@ import { dotNameSvg, setDotAlarm, clearDotAlarm, fitDots } from '../../src/views
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { watch, setEnabled, setSettings, readFlows, sacnState, universesText, interfaceOptions, type SacnFlow, type SacnState } from './sacn-api';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 export { watch as watchSacn, type SacnState } from './sacn-api';
 
-/** Escapes text for HTML (HyperText Markup Language) attributes. */
-const escapeAttribute = (text: unknown): string => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
-/** The HTML of the key and its readout. Why: the Tap page can print it inside its own markup, then call bindSacnKey. */
+/** The HTML (HyperText Markup Language) of the key and its readout. Why: the Tap page can print it inside its own markup, then call bindSacnKey. */
 export function sacnKeyHtml(): string {
   return `<div class="msacn-key" role="group" aria-label="SACN DMX OUTPUT">`
     + `<button type="button" class="wr-ams-btn msacn-btn" aria-pressed="false" disabled title="SACN DMX OUTPUT: every lamp of every meter as a DMX fixture in its colour (sACN, ANSI E1.31)"><span>SACN DMX OUTPUT</span></button>`
@@ -201,7 +200,7 @@ export function mountSacnSettings(host: HTMLElement): () => void {
       step.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((button) => { button.disabled = !state; });
       // an Audio Tap without the choice of interface has no NETWORK ring
       if (setting === 'interface') step.hidden = !!state && state.interface === undefined;
-      if (setting === 'dest' && state?.dest) step.querySelector('.dm-step-scr')?.setAttribute('title', `UNICAST ${escapeAttribute(state.dest)}: click to change`);
+      if (setting === 'dest' && state?.dest) step.querySelector('.dm-step-scr')?.setAttribute('title', `UNICAST ${escapeMarkup(state.dest)}: click to change`);
     });
   });
   return () => { off(); offKey(); offMeters(); };

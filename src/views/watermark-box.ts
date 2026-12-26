@@ -11,9 +11,8 @@
  */
 
 import { watermarkFeed } from '../app/watermark-feed';
+import { escapeMarkup } from '../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: flow names and URLs go into innerHTML. */
-const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** The time that the lamp stays lit after the last detection, in milliseconds. Why: one code every few seconds must keep the lamp lit. */
 const LIVE_MILLISECONDS = 15000;
 
@@ -88,7 +87,7 @@ export class WatermarkBox {
     const flowKeys = flows.map((flow) => flow.flow_id).join('|');
     if (flowKeys !== flowSelector.dataset.key) {
       const keep = flowSelector.value;
-      flowSelector.innerHTML = flows.map((flow) => `<option value="${escapeText(flow.flow_id)}">${escapeText(String(flow.label || flow.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`).join('');
+      flowSelector.innerHTML = flows.map((flow) => `<option value="${escapeMarkup(flow.flow_id)}">${escapeMarkup(String(flow.label || flow.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`).join('');
       if (keep) flowSelector.value = keep;
       flowSelector.dataset.key = flowKeys;
     }
@@ -97,12 +96,12 @@ export class WatermarkBox {
     if (key === this.key) return;
     this.key = key;
     $('wmWatches').innerHTML = feed.watches.map((watch) => `
-      <div class="wm-watch" title="${escapeText(watch.source)}">
+      <div class="wm-watch" title="${escapeMarkup(watch.source)}">
         <span class="wm-kind">${watch.kind === 'hls' ? 'HLS' : 'FLOW'}</span>
-        <span class="wm-src">${escapeText(feed.sourceName(watch.id))}</span>
-        <span class="wm-status">${escapeText(watch.status)}</span>
+        <span class="wm-src">${escapeMarkup(feed.sourceName(watch.id))}</span>
+        <span class="wm-status">${escapeMarkup(watch.status)}</span>
         <strong class="wm-count${watch.found ? ' rc-tone-ok' : ''}">${watch.found}</strong>
-        <button type="button" class="wm-stop" data-wm-stop="${escapeText(watch.id)}" title="Stop watching">✕</button>
+        <button type="button" class="wm-stop" data-wm-stop="${escapeMarkup(watch.id)}" title="Stop watching">✕</button>
       </div>`).join('');
   }
 }

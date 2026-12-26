@@ -21,9 +21,9 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
-import { esc } from '../../../src/modules/wbs-module';
 import { gateways, type GatewayState } from './gateways';
 import './gateways.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (the address, #gateways), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'gateways', title: 'GATEWAYS', order: 80 };
@@ -34,13 +34,13 @@ const LATENCY: KnobRange = { min: 20, max: 2000, step: 10, log: true };
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A square LED push button (DESIGN.md §10): the legend above, the LED the state. */
 const led = (legend: string, attributes: string, title: string) =>
-  `<div class="gw-led"><span class="gw-legend">${esc(legend)}</span><button type="button" class="wr-ams-btn" aria-pressed="false" aria-label="${esc(legend)}" ${attributes} title="${esc(title)}"><span></span></button></div>`;
+  `<div class="gw-led"><span class="gw-legend">${escapeMarkup(legend)}</span><button type="button" class="wr-ams-btn" aria-pressed="false" aria-label="${escapeMarkup(legend)}" ${attributes} title="${escapeMarkup(title)}"><span></span></button></div>`;
 /** A lamp with its legend. */
-const lamp = (legend: string, name: string, title: string) => `<div class="gw-led"><span class="gw-legend">${esc(legend)}</span><i class="gw-lamp" data-gw-lamp="${name}" title="${esc(title)}"></i></div>`;
+const lamp = (legend: string, name: string, title: string) => `<div class="gw-led"><span class="gw-legend">${escapeMarkup(legend)}</span><i class="gw-lamp" data-gw-lamp="${name}" title="${escapeMarkup(title)}"></i></div>`;
 /** A red readout. */
 const readout = (name: string, columns = 8) => `<div class="gw-read" data-gw-read="${name}">${dotName('', columns)}</div>`;
 /** A red screen that opens the dot keyboard. */
-const typed = (legend: string, name: string, title: string) => `<div class="gw-typed" data-gw-type="${name}" role="button" tabindex="0" title="${esc(title)}"><span class="gw-legend">${esc(legend)}</span>${dotName('', 16)}</div>`;
+const typed = (legend: string, name: string, title: string) => `<div class="gw-typed" data-gw-type="${name}" role="button" tabindex="0" title="${escapeMarkup(title)}"><span class="gw-legend">${escapeMarkup(legend)}</span>${dotName('', 16)}</div>`;
 
 /** The HTML (HyperText Markup Language) of the bucket. */
 function html(state: GatewayState | null): string {

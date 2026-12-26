@@ -27,9 +27,9 @@ import { setDotName, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/l
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
-import { esc } from '../../../src/modules/wbs-module';
 import { read, send, type EncoderState, type MonitorState, type RecordState, type Route, type EncoderPost, type MonitorPost, type RecordPost } from './api';
 import './encode.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket, for the MXL VIDEO drop-up. */
 export const bucket = { id: 'encode', title: 'ENCODE', order: 120 };
@@ -46,9 +46,9 @@ let handUntil = 0;
 
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 const key = (attributes: string, label: string, title: string, className = '') =>
-  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" ${attributes} aria-pressed="false" title="${esc(title)}">${label}</button>`;
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" ${attributes} aria-pressed="false" title="${escapeMarkup(title)}">${label}</button>`;
 const screen = (attributes: string, columns: number, className = '') => `<span class="dm-name xe-scr${className ? ` ${className}` : ''}" ${attributes} style="--dm-cols:${columns}"></span>`;
-const lamp = (attributes: string, colour: 'red' | 'green' | 'amber', title: string) => `<i class="ir-led ir-led-${colour} xe-lamp" ${attributes} title="${esc(title)}"></i>`;
+const lamp = (attributes: string, colour: 'red' | 'green' | 'amber', title: string) => `<i class="ir-led ir-led-${colour} xe-lamp" ${attributes} title="${escapeMarkup(title)}"></i>`;
 
 /** X755 ENCODER. */
 const encoderHtml = () => `<section class="wbs-mod xe-mod" data-xe-mod="enc" data-rack-units="1" style="--rack-units:1" aria-label="X755 ENCODER">

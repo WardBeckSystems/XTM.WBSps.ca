@@ -10,6 +10,7 @@ import { ShownTimer, shownFrames } from '../modules/visible-loop';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './xtm/lib/dot-select';
 import { setDotName } from './xtm/lib/dot-name';
 import '../../css/components/laff-box.css';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** One key as /api/laff gives it. */
 interface Key { track: string; name: string; playing: boolean; ready: boolean; error: string }
@@ -26,8 +27,6 @@ const COLUMNS = 8;
 /** The time between two drawings of the flux capacitor, in milliseconds. */
 const EYE_MILLISECONDS = 100;
 
-/** Escapes text for HTML (HyperText Markup Language). */
-const escapeHtml = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Gives the angle of the SPEED knob: 50 to 200 per cent over 270 degrees. */
 const knobTurn = (percent: number) => (percent - 50) * 1.8 - 135;
@@ -115,8 +114,8 @@ export class LaffBoxView {
       const number = module * 4 + row, key = this.machine.keys[number]!;
       const what = key.track ? `${key.track}${key.error ? ` · ${key.error}` : ''}` : 'empty: click to pick a file';
       return `<div class="wbs-mod-grp lb-key">
-        <span class="dm-name lb-screen" role="button" tabindex="0" aria-haspopup="listbox" data-lb-pick="${number}" data-text="${escapeHtml(key.track ? (key.ready || key.error ? key.name : 'LOADING') : '')}" aria-label="${escapeHtml(`Key ${number + 1}: ${what}`)}" title="${escapeHtml(what)}"></span>
-        <button type="button" class="lb-cap lb-${colour}" data-lb-key="${number}" aria-label="${escapeHtml(`Play key ${number + 1}, ${key.name || 'empty'}`)}"${key.ready ? '' : ' disabled'}></button>
+        <span class="dm-name lb-screen" role="button" tabindex="0" aria-haspopup="listbox" data-lb-pick="${number}" data-text="${escapeMarkup(key.track ? (key.ready || key.error ? key.name : 'LOADING') : '')}" aria-label="${escapeMarkup(`Key ${number + 1}: ${what}`)}" title="${escapeMarkup(what)}"></span>
+        <button type="button" class="lb-cap lb-${colour}" data-lb-key="${number}" aria-label="${escapeMarkup(`Play key ${number + 1}, ${key.name || 'empty'}`)}"${key.ready ? '' : ' disabled'}></button>
       </div>`;
     }).join('');
     return `<section class="wbs-mod lb-mod" data-lb="${module}" aria-label="LB100 laff keys #${module + 1}">
@@ -130,7 +129,7 @@ export class LaffBoxView {
   private speedHtml(): string {
     const off = this.online ? '' : ' disabled';
     const where = this.machine.error || (this.online ? `${this.machine.directory}: the sound files and .sweet.wbs.json` : 'start the Ward-Beck Audio Tap: it plays the Laff Box');
-    return `<section class="wbs-mod lb-mod" data-lb="speed" aria-label="LB200 speed" title="${escapeHtml(where)}">
+    return `<section class="wbs-mod lb-mod" data-lb="speed" aria-label="LB200 speed" title="${escapeMarkup(where)}">
       <div class="wbs-mod-top"><span>WBS</span><span class="wbs-screw"></span><span>LB200</span></div>
       <div class="lb-eye"><canvas data-lb-eye role="img" aria-label="The audio flux capacitor of the Laff Box"></canvas></div>
       <div class="wbs-mod-grp lb-slide" data-title="SPEED"><span class="lb-knob" style="--lb-turn: ${knobTurn(this.machine.speed_percent)}deg"><input type="range" data-lb-speed min="50" max="200" step="1" value="${this.machine.speed_percent}" aria-label="Speed, per cent"${off}></span><output>${Math.round(this.machine.speed_percent)} %</output></div>

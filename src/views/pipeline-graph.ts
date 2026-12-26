@@ -30,6 +30,7 @@ import { onShown, shownEvery } from '../modules/visible-loop';
 import { fitTexts, forgetFittedTexts, type TextRoom } from './text-fit';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
 import { servedByTap, tapBase } from '../core/tap-base';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
@@ -98,8 +99,6 @@ interface GraphEdge { from: string; to: string; clock?: boolean }
 /** The state of a listener (SAP, SIP) in the /api/aoip answer. */
 interface Listener { listening?: boolean; error?: string | null; packets?: number }
 
-/** Escapes text for HTML (HyperText Markup Language). Why: names come from the network and go into innerHTML. */
-const escapeHtml = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** Cuts a text to a number of characters with an ellipsis. */
 const truncate = (text: string, characterCount: number) => (text.length > characterCount ? text.slice(0, characterCount - 1) + '…' : text);
 /** Decodes the decimal escapes of mDNS / DNS-SD names (Desk\032preMO = "Desk preMO"). */
@@ -151,7 +150,7 @@ export class PipelineGraph {
   private onPick?:(instanceId: string, flowId: string) => void;
 
   /**
-   * The HTML put in the free space of a lane. Lane 0 (ALSA) holds the telemetry cards. Lane 1 (PipeWire) holds the
+   * The HTML (HyperText Markup Language) put in the free space of a lane. Lane 0 (ALSA) holds the telemetry cards. Lane 1 (PipeWire) holds the
    * INPUT 1-4 rings.
    */
   private docks: { element: HTMLElement; lane: number }[] = [];
@@ -278,7 +277,7 @@ export class PipelineGraph {
     element.setAttribute('role', 'group');
     element.setAttribute('aria-label', `Receivers for ${node.label}`);
     const button = (slot: string, cap: string, text: string, lit: boolean) =>
-      `<button type="button" class="pg-cap pg-cap-${cap}${lit ? ' lit' : ''}" data-rx="${escapeHtml(slot)}" aria-pressed="${lit}"><i></i>${escapeHtml(text)}</button>`;
+      `<button type="button" class="pg-cap pg-cap-${cap}${lit ? ' lit' : ''}" data-rx="${escapeMarkup(slot)}" aria-pressed="${lit}"><i></i>${escapeMarkup(text)}</button>`;
     element.innerHTML = button('meter', 'red', 'METER', this.isClipped(node))
       + this.receiverSlots(node).map((receiverSlot) => button(receiverSlot, 'yellow', `${receiverSlot.toUpperCase()} RX`, this.holds(receiverSlot, node))).join('');
     return element;
@@ -335,13 +334,13 @@ export class PipelineGraph {
     backdrop.dataset.key = this.fixKey(fix);
     backdrop.innerHTML = `
       <div class="pg-fix" role="dialog" aria-modal="true" aria-labelledby="pgFixTitle">
-        <div class="pg-fix-kicker">Test point · ${escapeHtml(this.testPoint.label)}</div>
-        <h3 id="pgFixTitle">${escapeHtml(fix.title)}</h3>
-        <p class="pg-fix-why">${escapeHtml(fix.why)}</p>
+        <div class="pg-fix-kicker">Test point · ${escapeMarkup(this.testPoint.label)}</div>
+        <h3 id="pgFixTitle">${escapeMarkup(fix.title)}</h3>
+        <p class="pg-fix-why">${escapeMarkup(fix.why)}</p>
         ${(fix.options ?? []).map((option: any, optionIndex: number) => `
           <div class="pg-fix-opt">
-            <div class="pg-fix-opt-head"><b>${escapeHtml(option.label)}</b>${option.note ? `<span>${escapeHtml(option.note)}</span>` : ''}</div>
-            <div class="pg-fix-cmd"><code>${escapeHtml(option.command)}</code><button type="button" data-fix-copy="${optionIndex}">Copy</button></div>
+            <div class="pg-fix-opt-head"><b>${escapeMarkup(option.label)}</b>${option.note ? `<span>${escapeMarkup(option.note)}</span>` : ''}</div>
+            <div class="pg-fix-cmd"><code>${escapeMarkup(option.command)}</code><button type="button" data-fix-copy="${optionIndex}">Copy</button></div>
           </div>`).join('')}
         <p class="pg-fix-how">Paste it into a terminal and press Enter (it asks for your password).
           The test point is still listening: this prompt closes by itself when audio arrives.</p>
@@ -673,8 +672,8 @@ export class PipelineGraph {
     const ring = testPoint.ring_ms ? `${(testPoint.ring_ms / 1000).toFixed(0)} s ring · ${testPoint.ring_frames.toLocaleString()} fr · ${testPoint.packet_frames}-fr packets` : '';
     const lost = testPoint.lost_packets ? ` · ${testPoint.lost_packets} lost` : '';
     const why = [testPoint.status, ring, testPoint.source, testPoint.error || testPoint.hint].filter(Boolean).join('\n');
-    return `<span class="pg-chip pg-chip-${state} pg-tp-chip" title="${escapeHtml(why)}"><i></i>TP ${escapeHtml(truncate(testPoint.label, 24))}${lost}</span>`
-      + (testPoint.error || testPoint.hint ? `<span class="pg-tp-why">${escapeHtml(testPoint.error || testPoint.hint)}</span>` : '')
+    return `<span class="pg-chip pg-chip-${state} pg-tp-chip" title="${escapeMarkup(why)}"><i></i>TP ${escapeMarkup(truncate(testPoint.label, 24))}${lost}</span>`
+      + (testPoint.error || testPoint.hint ? `<span class="pg-tp-why">${escapeMarkup(testPoint.error || testPoint.hint)}</span>` : '')
       + (testPoint.fix ? `<button type="button" class="pg-fix-open" data-fix-open>Fix…</button>` : '');
   }
 
@@ -789,19 +788,19 @@ export class PipelineGraph {
       const routed = this.routedBy(node);
       const tags = [clipped ? '● METER' : '', routed.length ? '⇄ ROUTED' : ''].filter(Boolean);
       const picked = !!node.pick && node.pick.flow === this.picked;
-      const tapAttribute = node.tap || node.pick ? ` data-tap="${escapeHtml(node.id)}" role="button" tabindex="0"` : '';
+      const tapAttribute = node.tap || node.pick ? ` data-tap="${escapeMarkup(node.id)}" role="button" tabindex="0"` : '';
       const focus = node.id === this.focused;
       const line2 = node.sub ?? (focus ? node.detail : undefined);
       const tapHint = (routed.length ? `\n⇄ routed by ${routed.join(', ')}` : '')
         + (node.pick ? '\nClick to show in the ring buffer' : node.tap ? '\nClick to choose a receiver: METER' + (this.receiverSlots(node).length ? ' or a router receiver' : '') : '');
       return `
-        <g class="pg-node pg-${node.kind}${node.live ? ' pg-on' : ''}${node.writing ? ' pg-writing' : ''}${node.hub ? ' pg-hub' : ''}${node.gone ? ' pg-gone' : ''}${node.tap ? ' pg-tappable' : ''}${node.pick ? ' pg-pickable' : ''}${clipped ? ' pg-tp' : ''}${routed.length ? ' pg-routed' : ''}${picked ? ' pg-pick' : ''}${focus ? ' pg-focus' : ''}" data-node="${escapeHtml(node.id)}"${tapAttribute} transform="translate(${position.left} ${position.top})">
-          <title>${escapeHtml(decodeServiceName(node.label))}${node.sub ?? node.detail ? ` — ${escapeHtml(node.sub ?? node.detail!)}` : ''}${node.title ? `\n${escapeHtml(node.title)}` : ''}${escapeHtml(tapHint)}</title>
+        <g class="pg-node pg-${node.kind}${node.live ? ' pg-on' : ''}${node.writing ? ' pg-writing' : ''}${node.hub ? ' pg-hub' : ''}${node.gone ? ' pg-gone' : ''}${node.tap ? ' pg-tappable' : ''}${node.pick ? ' pg-pickable' : ''}${clipped ? ' pg-tp' : ''}${routed.length ? ' pg-routed' : ''}${picked ? ' pg-pick' : ''}${focus ? ' pg-focus' : ''}" data-node="${escapeMarkup(node.id)}"${tapAttribute} transform="translate(${position.left} ${position.top})">
+          <title>${escapeMarkup(decodeServiceName(node.label))}${node.sub ?? node.detail ? ` — ${escapeMarkup(node.sub ?? node.detail!)}` : ''}${node.title ? `\n${escapeMarkup(node.title)}` : ''}${escapeMarkup(tapHint)}</title>
           <rect width="${CARD_WIDTH}" height="${NODE_HEIGHT}" rx="4"/>
           <circle class="pg-dot" cx="8" cy="${NODE_HEIGHT / 2}" r="3.4"/>
-          <text class="pg-label notranslate" x="15" y="14">${escapeHtml(truncate(rosetta(decodeServiceName(node.label)), node.badges?.length ? 34 : 40))}</text>
-          ${node.badges?.length ? `<text class="pg-badge" x="${CARD_WIDTH - 5}" y="14" text-anchor="end">${escapeHtml(node.badges.join(' '))}</text>` : ''}
-          ${line2 ? `<text class="pg-sub notranslate" x="15" y="26">${escapeHtml(truncate(rosetta(line2), tags.length ? 50 - 10 * tags.length : 50))}</text>` : ''}
+          <text class="pg-label notranslate" x="15" y="14">${escapeMarkup(truncate(rosetta(decodeServiceName(node.label)), node.badges?.length ? 34 : 40))}</text>
+          ${node.badges?.length ? `<text class="pg-badge" x="${CARD_WIDTH - 5}" y="14" text-anchor="end">${escapeMarkup(node.badges.join(' '))}</text>` : ''}
+          ${line2 ? `<text class="pg-sub notranslate" x="15" y="26">${escapeMarkup(truncate(rosetta(line2), tags.length ? 50 - 10 * tags.length : 50))}</text>` : ''}
           ${tags.length ? `<text x="${CARD_WIDTH - 5}" y="26" text-anchor="end">${tags.map((tag) => `<tspan class="${tag.includes('METER') ? 'pg-tp-tag' : 'pg-rt-tag'}" dx="3">${tag}</tspan>`).join('')}</text>` : ''}
         </g>`;
     }).join('');
@@ -871,7 +870,7 @@ export class PipelineGraph {
         ${definitions}${heads}${edgeSvg}${faces}${nodeSvg}${more}
         ${this.online ? empty(0, 'no ALSA cards reported') : ''}
       </svg>
-      ${[mc?.sap, mc?.sip].some((listener) => listener?.error) ? `<div class="pg-errors">${[['SAP', mc.sap], ['SIP', mc.sip]].filter(([, listener]) => listener?.error).map(([listenerName, listener]) => `<div><b>${listenerName}</b> ${escapeHtml(listener.error)}</div>`).join('')}</div>` : ''}
+      ${[mc?.sap, mc?.sip].some((listener) => listener?.error) ? `<div class="pg-errors">${[['SAP', mc.sap], ['SIP', mc.sip]].filter(([, listener]) => listener?.error).map(([listenerName, listener]) => `<div><b>${listenerName}</b> ${escapeMarkup(listener.error)}</div>`).join('')}</div>` : ''}
     `;
     // The same drawing, chooser, docks, language, theme and rack size as last time: nothing to write or measure.
     const look = `${document.documentElement.lang}|${Array.from(document.body.classList).filter((name) => name.startsWith('theme-')).join(' ')}`;

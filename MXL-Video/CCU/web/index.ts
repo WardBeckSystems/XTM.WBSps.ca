@@ -18,7 +18,7 @@
  */
 import './ccu.css';
 import type { CamState, CcuPost, CcuState, Paint } from './api-types';
-import { escapeAttribute, knobHtml, signed, turnArt, type KnobSpecification } from './knob';
+import { knobHtml, signed, turnArt, type KnobSpecification } from './knob';
 import { tapBase } from '../../../src/core/tap-base';
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { installKnobDefs } from '../../../src/modules/insert-rack';
@@ -26,6 +26,7 @@ import { installKnobLaw } from '../../../src/modules/knob-drag';
 import { dotName, setDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id, its key's title and its place in the VIDEO drop-up. */
 export const bucket = { id: 'ccu', title: 'CCU', order: 20 };
@@ -167,7 +168,7 @@ class CcuView {
 
   /** A latching key of a camera. */
   private key(attributes: string, label: string, on: boolean, title: string): string {
-    return `<button type="button" class="wbs-key${on ? ' active' : ''}" ${attributes} aria-pressed="${on}" title="${escapeAttribute(title)}"${this.online ? '' : ' disabled'}>${label}</button>`;
+    return `<button type="button" class="wbs-key${on ? ' active' : ''}" ${attributes} aria-pressed="${on}" title="${escapeMarkup(title)}"${this.online ? '' : ' disabled'}>${label}</button>`;
   }
 
   /** The five units of RCP `rcp`. */

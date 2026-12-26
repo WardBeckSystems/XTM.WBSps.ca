@@ -16,10 +16,8 @@
  */
 
 import { knobDrag, wheelNotches, wheelTurn } from '../../../modules/knob-drag';
+import { escapeMarkup } from '../../../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language) and SVG (Scalable Vector Graphics). Why: flow names from the Tap go into the markup. */
-export const escapeMarkup = (value: unknown): string =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The sweep of a McCurdy pointer knob, in degrees (−150° … +150°). Why: every knob and its tick ring use the same travel. */
 export const KNOB_SWEEP = 300;
@@ -33,7 +31,7 @@ export const pointAround = (centreLeft: number, centreTop: number, radius: numbe
   return [centreLeft + radius * Math.sin(radians), centreTop - radius * Math.cos(radians)];
 };
 
-/** Gives a number for SVG with at most two decimals. Why: shorter markup. */
+/** Gives a number for SVG (Scalable Vector Graphics) with at most two decimals. Why: shorter markup. */
 const tidy = (value: number): string => String(Math.round(value * 100) / 100);
 
 /**

@@ -25,11 +25,10 @@ import { PROPERTIES } from './props';
 import { layersHtml, banksHtml } from './layers';
 import type { Place } from './set';
 import { PAN_LAW, PUSH_LAW, PICK_LAW, pushRot } from '../elma-knob';
+import { escapeMarkup } from '../../core/escape-markup';
 
 /** The width of one module panel in millimetres. */
 export const STRIP = 40.64;
-/** Escapes text for HTML (HyperText Markup Language). Why: names and flow labels go into the markup; editor.ts uses it too. */
-export const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Gives the LEVEL knob of a position. */
 export const levelKnob = (): PanelKnob => ({
@@ -100,12 +99,12 @@ const masterPanel: Panel = {
 /** Gives a red input selector: any MXL (Media eXchange Layer) flow except the mix of a place. */
 function pick(client: PlaceClient, position: number, current: string, label: string): string {
   const { attribute: attributes, options: options } = flowOptions('venue', (flow) => OWN_MIXES.test(flow.id), current);
-  const lost = current && !racks.flows.some((flow) => flow.id === current) ? `<option value="${escapeHtml(current)}" selected>${escapeHtml(label || current)}</option>` : '';
-  return `<select class="ir-rx-pick"${attributes} data-vn-input="${position}" data-dm-cols="8" data-dm-rows="2" aria-label="${escapeHtml(`POSITION ${position} source`)}"${client.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${client.online ? `POS ${position} —` : 'no TAP'}</option>${lost}${options}</select>`;
+  const lost = current && !racks.flows.some((flow) => flow.id === current) ? `<option value="${escapeMarkup(current)}" selected>${escapeMarkup(label || current)}</option>` : '';
+  return `<select class="ir-rx-pick"${attributes} data-vn-input="${position}" data-dm-cols="8" data-dm-rows="2" aria-label="${escapeMarkup(`POSITION ${position} source`)}"${client.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${client.online ? `POS ${position} —` : 'no TAP'}</option>${lost}${options}</select>`;
 }
 
 /** Gives the M456 module with the canvas of the set. Why: view.ts draws it first in the rack. */
-export const setHtml = (place: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${place.key}" data-rack-units="8" aria-label="M456 ${place.name}" title="${escapeHtml(title)}">
+export const setHtml = (place: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${place.key}" data-rack-units="8" aria-label="M456 ${place.name}" title="${escapeMarkup(title)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456</span></div>
     <div class="vn-screen"><canvas></canvas>${wallHtml()}</div>
     ${layersHtml()}${banksHtml()}<div class="wbs-mod-does">${place.name}</div>${demoScrew()}
@@ -117,7 +116,7 @@ export const setHtml = (place: Place, title: string): string => `<section class=
  */
 const what = (placeProperties: PlaceProperties, position: number): string => {
   const { attribute: attributes, options: options } = sharedOptions('vn-what', () => PROPERTIES.map((property) => ({ value: property, html: `<option value="${property}">${property}</option>` })), 'props', placeProperties.of(position));
-  return `<select class="ir-rx-pick" data-vn-what="${position}" data-dm-cols="8"${attributes} aria-label="${escapeHtml(`POSITION ${position}: what stands there`)}">${options}</select>`;
+  return `<select class="ir-rx-pick" data-vn-what="${position}" data-dm-cols="8"${attributes} aria-label="${escapeMarkup(`POSITION ${position}: what stands there`)}">${options}</select>`;
 };
 
 /** Gives the M456B POSITION module for position n. Why: view.ts draws it for the picked position. */
@@ -131,7 +130,7 @@ export function positionHtml(client: PlaceClient, placeProperties: PlaceProperti
     panlaw: PAN_LAW, pushlaw: PUSH_LAW, picklaw: PICK_LAW,
   };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="pos">
-    <section class="wbs-mod ir-mod vn-mod" data-vn="POS" aria-label="M456B POSITION ${position}" title="${escapeHtml(client.state.error || `M456B POSITION ${position}: the one picked`)}">
+    <section class="wbs-mod ir-mod vn-mod" data-vn="POS" aria-label="M456B POSITION ${position}" title="${escapeMarkup(client.state.error || `M456B POSITION ${position}: the one picked`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456B</span></div>
       <div class="wbs-mod-grp ir-panel-grp${client.online ? '' : ' ir-idle'}">${panelHtml({ id: 'POS' }, positionPanel, state, html)}</div>
       <div class="wbs-mod-does">POSITION</div>
@@ -143,7 +142,7 @@ export function masterHtml(client: PlaceClient, place: Place): string {
   const master = client.state.master;
   const state = { fmt: Math.max(0, FORMATS.indexOf(master.format)), mlv: master.master_db };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="master">
-    <section class="wbs-mod ir-mod vn-mod" data-vn="MASTER" aria-label="M477 RETURN" title="${escapeHtml(`M477 Return: what leaves the ${place.name}'s speakers, a ${master.format} mix, transmitted as ${master.out_flow}`)}">
+    <section class="wbs-mod ir-mod vn-mod" data-vn="MASTER" aria-label="M477 RETURN" title="${escapeMarkup(`M477 Return: what leaves the ${place.name}'s speakers, a ${master.format} mix, transmitted as ${master.out_flow}`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M477</span></div>
       <div class="wbs-mod-grp ir-panel-grp${client.online ? '' : ' ir-idle'}">${panelHtml({ id: 'MASTER' }, masterPanel, state)}</div>
       <div class="wbs-mod-does">RETURN</div>

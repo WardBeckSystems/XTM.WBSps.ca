@@ -26,8 +26,8 @@ import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
-import { esc } from '../../../src/modules/wbs-module';
 import { videoRouter, nameOf, type VideoRouterDestination, type VideoRouterState } from './vrouter';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (the address, #vrouter), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'vrouter', title: 'VIDEO ROUTER', order: 40 };
@@ -45,7 +45,7 @@ const SCHEDULE: KnobRange = { min: 0, max: 60, step: 1 };
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
 const key = (label: string, attributes: string, title: string, className = '') =>
-  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}">${escapeMarkup(label)}</button>`;
 /** Sets a key lit or not (aria-pressed with it), writing only on a change. Why: the tallies read them. */
 function lit(element: Element | null, on: boolean, className = 'active'): void {
   if (!element) return;

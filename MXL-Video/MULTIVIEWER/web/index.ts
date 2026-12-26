@@ -23,8 +23,8 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { openDotMenu, type DotChoice } from '../../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
-import { esc } from '../../../src/modules/wbs-module';
 import { multiviewer, type MultiviewerState, type MultiviewerTile } from './mv';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (the address, #mv), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'mv', title: 'MULTIVIEWER', order: 50 };
@@ -40,9 +40,9 @@ const PORTS = [8910, 8900, 8920, 8930, 9000, 9800, 9910, 40001];
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
 const key = (label: string, attributes: string, title: string, className = '') =>
-  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}">${escapeMarkup(label)}</button>`;
 /** A lamp (an IS-07 tally: its class ends in lamp, lit with `lit`). */
-const lamp = (label: string, attribute: string) => `<span class="ir-lamp ir-lamp-green mv-lamp" ${attribute}><i></i>${esc(label)}</span>`;
+const lamp = (label: string, attribute: string) => `<span class="ir-lamp ir-lamp-green mv-lamp" ${attribute}><i></i>${escapeMarkup(label)}</span>`;
 /** Sets a key lit or not (aria-pressed with it), writing only on a change. Why: the tallies read them. */
 function lit(element: Element | null, on: boolean): void {
   if (!element) return;

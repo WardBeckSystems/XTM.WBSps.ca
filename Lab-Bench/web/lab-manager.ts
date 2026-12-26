@@ -10,6 +10,7 @@
  */
 import { takeDevices, deviceName, lampOf, slotOf, type BenchDevice } from '../../src/app/bench-devices';
 import './lab-bench.css';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The host's API (Application Programming Interface): LAB/manager listens on the loopback only. */
 const HOST = 'http://127.0.0.1:8791/api/lab';
@@ -25,15 +26,14 @@ interface Stacks { stacks: { id: string; state: string; error: string | null }[]
 interface Gpib { driver: boolean; boards: { board: string }[] }
 interface Instruments { scanning: boolean; scanned: boolean; instruments: BenchDevice[] }
 
-const escapeText = (value: string): string => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 const key = (words: string, attributes: string, title: string): string =>
-  `<button type="button" class="wbs-key bench-key" ${attributes} title="${escapeText(title)}" disabled>${escapeText(words)}</button>`;
+  `<button type="button" class="wbs-key bench-key" ${attributes} title="${escapeMarkup(title)}" disabled>${escapeMarkup(words)}</button>`;
 const moduleHtml = (units: number, name: string, body: string): string =>
-  `<section class="wbs-mod ir-mod bench-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeText(`LAB MANAGER ${name}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>BENCH</span></div>${body}<div class="wbs-mod-does">${escapeText(name)}</div></section>`;
+  `<section class="wbs-mod ir-mod bench-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeMarkup(`LAB MANAGER ${name}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>BENCH</span></div>${body}<div class="wbs-mod-does">${escapeMarkup(name)}</div></section>`;
 /** A list of the host's: each row its words, lit when `lit`. */
 const listHtml = (rows: { words: string; lit: boolean }[], none: string): string =>
-  rows.length ? rows.map((row) => `<li class="${row.lit ? 'lit' : ''}"><i></i>${escapeText(row.words)}</li>`).join('') : `<li class="bench-none">${escapeText(none)}</li>`;
+  rows.length ? rows.map((row) => `<li class="${row.lit ? 'lit' : ''}"><i></i>${escapeMarkup(row.words)}</li>`).join('') : `<li class="bench-none">${escapeMarkup(none)}</li>`;
 
 function html(): string {
   return `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(2, 'HOST', `<div class="bench-host" role="status">LOOKING FOR THE LAB HOST</div>
@@ -64,7 +64,7 @@ export function mount(stage: HTMLElement): void {
     if (!answered.scanned && !answered.scanning) void scan();
     if (answered.scanned) takeDevices(answered.instruments);
     // each row is the way to its bucket; drawn again only on a change, so a click is not lost to the next reading
-    const rows = answered.instruments.map((device) => `<li class="bench-${lampOf(device)}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}" title="OPEN the bucket of this instrument">${escapeText(deviceName(device))} ▸</button></li>`).join('')
+    const rows = answered.instruments.map((device) => `<li class="bench-${lampOf(device)}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}" title="OPEN the bucket of this instrument">${escapeMarkup(deviceName(device))} ▸</button></li>`).join('')
       || `<li class="bench-none">${answered.scanning || !answered.scanned ? 'SCANNING…' : 'NO INSTRUMENT FOUND'}</li>`;
     const instrumentList = stage.querySelector<HTMLElement>('[data-lab-list="instruments"]')!;
     if (instrumentList.dataset.drawn !== rows) { instrumentList.innerHTML = rows; instrumentList.dataset.drawn = rows; }
@@ -76,8 +76,8 @@ export function mount(stage: HTMLElement): void {
       const [lab, usb, ethernet, gpib, repository] = await Promise.all([read<Lab>(''), read<Usb>('/usb'), read<Ethernet>('/ethernet'), read<Gpib>('/gpib'), read<Stacks>('/stacks')]);
       status.textContent = lab.docker.available ? 'LAB HOST · DOCKER READY' : 'LAB HOST · NO DOCKER';
       status.title = lab.docker.error;
-      stage.querySelector('[data-lab-stacks]')!.innerHTML = repository.stacks.map((stack) => `<div class="bench-stack${stack.state === 'running' ? ' lit' : ''}" data-lab="${escapeText(stack.id)}" data-lab-kind="stacks" title="${escapeText(stack.error ?? `${stack.id}: ${stack.state}`)}">
-          <i></i><span>${escapeText(stack.id.replace(/^(PLUGIN|DATATYPE|PROCESSOR|MANAGER)\./, ''))}${stack.state === 'failed' ? ' · FAILED' : ''}</span>
+      stage.querySelector('[data-lab-stacks]')!.innerHTML = repository.stacks.map((stack) => `<div class="bench-stack${stack.state === 'running' ? ' lit' : ''}" data-lab="${escapeMarkup(stack.id)}" data-lab-kind="stacks" title="${escapeMarkup(stack.error ?? `${stack.id}: ${stack.state}`)}">
+          <i></i><span>${escapeMarkup(stack.id.replace(/^(PLUGIN|DATATYPE|PROCESSOR|MANAGER)\./, ''))}${stack.state === 'failed' ? ' · FAILED' : ''}</span>
           ${key('▶', 'data-lab-verb="start"', `START ${stack.id}`)}${key('■', 'data-lab-verb="stop"', `STOP ${stack.id}`)}</div>`).join('');
       stage.querySelectorAll<HTMLButtonElement>('[data-lab-verb]:not([data-lab-verb="scan"])').forEach((button) => { button.disabled = !lab.docker.available; });
       list('usb', usb.devices.map((device) => ({ words: `${[device.maker, device.name].filter(Boolean).join(' ') || `${device.vendor}:${device.product}`}${device.instrument ? ' · INSTRUMENT' : ''}`, lit: device.instrument })), 'NOTHING ON USB');

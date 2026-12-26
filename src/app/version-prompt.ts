@@ -17,10 +17,10 @@
  */
 import { tapBase } from '../core/tap-base';
 import { onTapVersion } from '../core/tap-version';
+import { escapeMarkup } from '../core/escape-markup';
 
 const MARK = 'xtm.restartTap';
 const SEEN = 'xtm.versionPrompted';
-const escapeText = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 let box: HTMLElement | null = null;
 const close = (): void => { box?.remove(); box = null; };
@@ -32,9 +32,9 @@ function prompt(title: string, words: string, keys: [string, () => void][]): voi
   box.className = 'pg-fix-backdrop';
   box.innerHTML = `<div class="pg-fix" role="alertdialog" aria-modal="true" aria-labelledby="vpTitle">
       <div class="pg-fix-kicker">Ward-Beck XTM · version</div>
-      <h3 id="vpTitle">${escapeText(title)}</h3>
+      <h3 id="vpTitle">${escapeMarkup(title)}</h3>
       <p class="pg-fix-why">${words}</p>
-      <div class="pg-fix-actions">${keys.map(([label], keyIndex) => `<button type="button" data-vp="${keyIndex}">${escapeText(label)}</button>`).join('')}</div>
+      <div class="pg-fix-actions">${keys.map(([label], keyIndex) => `<button type="button" data-vp="${keyIndex}">${escapeMarkup(label)}</button>`).join('')}</div>
     </div>`;
   box.addEventListener('click', (clickEvent) => {
     const key = (clickEvent.target as HTMLElement).closest<HTMLElement>('[data-vp]');
@@ -48,7 +48,7 @@ function prompt(title: string, words: string, keys: [string, () => void][]): voi
 export function promptNewVersion(version: string): void {
   try { if (sessionStorage.getItem(SEEN) === version) return; sessionStorage.setItem(SEEN, version); } catch { /* storage blocked */ }
   const versionText = version.startsWith('v') ? version : `v${version}`;
-  prompt(`NEW VERSION ${versionText}`, `This page is ${escapeText(`v${__BUILD_STAMP__.replace(/^v/, '')}`)}. Refresh to load ${escapeText(versionText)}; then restart the Tap, so the two start together.`, [
+  prompt(`NEW VERSION ${versionText}`, `This page is ${escapeMarkup(`v${__BUILD_STAMP__.replace(/^v/, '')}`)}. Refresh to load ${escapeMarkup(versionText)}; then restart the Tap, so the two start together.`, [
     ['REFRESH', () => { try { sessionStorage.setItem(MARK, '1'); } catch { /* storage blocked */ } location.reload(); }],
     ['LATER', close],
   ]);
@@ -60,7 +60,7 @@ export function initialiseReplaceTapPrompt(): void {
   onTapVersion((state) => {
     if (said || !state?.alarm || !state.replace) return;
     said = true;
-    prompt('REPLACE THE TAP', `${escapeText(state.alarm.replace(/^REPLACE TAP: /, ''))}. Download the new Tap and install it over the old one.`, [
+    prompt('REPLACE THE TAP', `${escapeMarkup(state.alarm.replace(/^REPLACE TAP: /, ''))}. Download the new Tap and install it over the old one.`, [
       ['DOWNLOAD', () => { window.open('https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest', '_blank', 'noopener'); close(); }],
       ['LATER', close],
     ]);
@@ -91,7 +91,7 @@ export async function initialiseRestartPrompt(): Promise<void> {
     const response = await fetch(`${tapBase()}/api/version`, { cache: 'no-store' });
     if (!response.ok) return;
   } catch { return; }
-  prompt('RESTART THE TAP', `This page is now v${escapeText(__BUILD_STAMP__.replace(/^v/, ''))}. Restart the Tap so it reconnects to the new version.`, [
+  prompt('RESTART THE TAP', `This page is now v${escapeMarkup(__BUILD_STAMP__.replace(/^v/, ''))}. Restart the Tap so it reconnects to the new version.`, [
     ['RESTART TAP', () => void restartTap()],
     ['LATER', close],
   ]);

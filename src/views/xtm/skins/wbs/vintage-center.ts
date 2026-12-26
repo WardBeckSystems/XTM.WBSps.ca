@@ -11,7 +11,7 @@
  */
 
 import { inputCaption } from '../../../../app/input-assign';
-import { escapeMarkup } from '../../controls/mccurdy-panel-parts';
+import { escapeMarkup } from '../../../../core/escape-markup';
 
 /** Gives the SVG (Scalable Vector Graphics) of the vintage centre. isPowered lights the pilot lamp. Why: center-console.ts draws it for the .ca theme. */
 export function renderVintageWbsCenter(isPowered = true): string {

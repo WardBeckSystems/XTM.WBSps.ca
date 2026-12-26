@@ -19,6 +19,7 @@ import { viewGroups } from '../../app/lower-unit-switcher';
 import { LANGUAGES } from '../../../Rosetta.WBSps.ca/web/locales';
 import { consoleName, saveConsole } from '../../config/consoles';
 import { isMember } from '../donate-cup';
+import { escapeMarkup } from '../../core/escape-markup';
 
 /** A recipe (tools/member-recipe.mjs). */
 export interface Recipe { name: string; buckets: string[]; modules: string[]; looks: string[]; languages: string[]; build?: string }
@@ -28,7 +29,6 @@ export const RECIPE_KEY = 'xtm.member.build';
 /** The one line that builds a recipe (in the XTM's folder, the Tap's checkout beside it). */
 export const COMMAND = 'tools/member-build.sh build.wbs.json';
 
-const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** The looks the THEME choice offers: [value, its name]. */
 const looks = (): [string, string][] =>
@@ -76,10 +76,10 @@ export function openMemberBuild(host: HTMLElement): void {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Your own build');
   const pick = (kind: string, value: string, label: string, on: boolean, title = '') =>
-    `<button type="button" class="mb-pick" data-bk="${kind}" data-bv="${escapeText(value)}" aria-pressed="${on}" title="${escapeText(title)}"><i class="mb-tick"></i>${escapeText(label)}</button>`;
+    `<button type="button" class="mb-pick" data-bk="${kind}" data-bv="${escapeMarkup(value)}" aria-pressed="${on}" title="${escapeMarkup(title)}"><i class="mb-tick"></i>${escapeMarkup(label)}</button>`;
   const built = (window as unknown as { XTM_MEMBER_BUILD?: { name: string } }).XTM_MEMBER_BUILD;
   const draw = () => {
-    panel.innerHTML = `<div class="mb-pbar"><b>BUILD ${escapeText(recipe.name)}</b><span class="mb-bnote">${built ? `THIS PAGE IS THE BUILD OF ${escapeText(built.name)}` : 'THE WHOLE CONSOLE'}</span>
+    panel.innerHTML = `<div class="mb-pbar"><b>BUILD ${escapeMarkup(recipe.name)}</b><span class="mb-bnote">${built ? `THIS PAGE IS THE BUILD OF ${escapeMarkup(built.name)}` : 'THE WHOLE CONSOLE'}</span>
         <button type="button" class="wbs-key" data-bsave title="SAVE: keeps this recipe with the console, and saves the console in the TAP">SAVE</button>
         <button type="button" class="wbs-key" data-bdown title="DOWNLOAD: build.wbs.json, with the line that builds it">DOWNLOAD</button>
         <button type="button" class="wbs-key" data-bclose>DONE</button></div>
@@ -87,8 +87,8 @@ export function openMemberBuild(host: HTMLElement): void {
         <div class="mb-pgroup"><div class="mb-head">BUCKETS</div>${viewGroups().map(([group, vs]) => pick('buckets', group, group, recipe.buckets.includes(group), vs.join(' · '))).join('')}</div>
         <div class="mb-pgroup"><div class="mb-head">LOOKS</div>${looks().map(([value, name]) => pick('looks', value, name, recipe.looks.includes(value))).join('')}</div>
         <div class="mb-pgroup"><div class="mb-head">LANGUAGES</div>${LANGUAGES.map((language) => pick('languages', language.code, `${language.code} ${language.en}`, language.code === 'en' || recipe.languages.includes(language.code))).join('')}</div>
-        <div class="mb-pgroup"><div class="mb-head">MODULES</div><input class="mb-find mb-bmods" type="text" placeholder="M466, M425 …" value="${escapeText(recipe.modules.join(', '))}" aria-label="Extra modules by model number">
-          <div class="mb-head">BUILD</div><code class="mb-bcmd">${escapeText(COMMAND)}</code>
+        <div class="mb-pgroup"><div class="mb-head">MODULES</div><input class="mb-find mb-bmods" type="text" placeholder="M466, M425 …" value="${escapeMarkup(recipe.modules.join(', '))}" aria-label="Extra modules by model number">
+          <div class="mb-head">BUILD</div><code class="mb-bcmd">${escapeMarkup(COMMAND)}</code>
           <p class="mb-note">Run it in the XTM's folder, the Tap's checkout beside it: the page and the Tap with only these buckets, then their modules' tests. Nothing builds in the browser.</p></div>
       </div><p class="mb-status" role="status"></p>`;
   };

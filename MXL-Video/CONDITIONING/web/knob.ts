@@ -10,9 +10,8 @@
 import { elmaKnobSvg } from '../../../src/modules/insert-rack';
 import type { Cap } from '../../../src/modules/insert-face';
 import { dotName } from '../../../src/views/xtm/lib/dot-name';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
-/** Escapes text for an attribute. */
-export const escapeAttribute = (text: unknown): string => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** A knob angle (−135° … +135°) of `value` in `low` … `high`. */
 export const knobAngle = (value: number, low: number, high: number): number => ((Math.max(low, Math.min(high, value)) - low) / (high - low)) * 270 - 135;
@@ -52,10 +51,10 @@ export interface KnobSpecification {
 
 /** Gives the HTML (HyperText Markup Language) of a knob. */
 export function knobHtml(knob: KnobSpecification): string {
-  return `<div class="xv-knob${knob.held ? ' xv-held' : ''}" title="${escapeAttribute(knob.title)}"><div class="xv-dial">${silk(knob.minimum, knob.maximum)}`
+  return `<div class="xv-knob${knob.held ? ' xv-held' : ''}" title="${escapeMarkup(knob.title)}"><div class="xv-dial">${silk(knob.minimum, knob.maximum)}`
     + `<div class="wr-pan" style="--rot:${knobAngle(knob.value, knob.minimum, knob.maximum)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(knob.cap, !!knob.wings)}</span>`
-    + `<input type="range" class="wr-mix-pan" ${knob.attributes} data-def="${knob.defaultValue}" min="${knob.minimum}" max="${knob.maximum}" step="${knob.step}" value="${knob.value}" aria-label="${escapeAttribute(knob.label)}"${knob.off ? ' disabled' : ''}></div></div>`
-    + `<span class="xv-lbl">${escapeAttribute(knob.label)}</span>${dotName(knob.readout, 6, 'xv-read')}</div>`;
+    + `<input type="range" class="wr-mix-pan" ${knob.attributes} data-def="${knob.defaultValue}" min="${knob.minimum}" max="${knob.maximum}" step="${knob.step}" value="${knob.value}" aria-label="${escapeMarkup(knob.label)}"${knob.off ? ' disabled' : ''}></div></div>`
+    + `<span class="xv-lbl">${escapeMarkup(knob.label)}</span>${dotName(knob.readout, 6, 'xv-read')}</div>`;
 }
 
 /** Turns a knob's art to its range's value now. Why: the drag moves the range; the art follows at once. */

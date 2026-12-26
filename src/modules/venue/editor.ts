@@ -19,7 +19,7 @@
 
 import { loadMicrophones, microphoneCatalogue, chosenOf, setMicrophone, patternName, type Chosen } from '../../../Faders.WBSps.ca/web/mic-panel';
 import { PROPERTIES, type Property } from './props';
-import { escapeHtml } from './faces';
+import { escapeMarkup } from '../../core/escape-markup';
 
 /** The own values of an item of gear (a turret, a panel, a headset, a speaker): the name from the user and its microphone. */
 export interface GearOwn { name?: string; mic?: Chosen }
@@ -65,7 +65,7 @@ export function openEditor(target: EditTarget): void {
   let microphone: Chosen | null = target.mic ? { ...target.mic } : null;
   const hasMicrophone = target.mic !== undefined;
   const selectHtml = (key: string, label: string, options: [string, string][], current: string) =>
-    `<label><span>${label}</span><select data-ed="${key}">${options.map(([value, text]) => `<option value="${escapeHtml(value)}"${value === current ? ' selected' : ''}>${escapeHtml(text)}</option>`).join('')}</select></label>`;
+    `<label><span>${label}</span><select data-ed="${key}">${options.map(([value, text]) => `<option value="${escapeMarkup(value)}"${value === current ? ' selected' : ''}>${escapeMarkup(text)}</option>`).join('')}</select></label>`;
   const draw = () => {
     const cat = microphoneCatalogue();
     const heads = cat.filter((model) => model.body === 'headset');
@@ -79,8 +79,8 @@ export function openEditor(target: EditTarget): void {
         + (chosenModel && chosenModel.patterns.length ? selectHtml('pattern', 'PATTERN', chosenModel.patterns.map((pattern): [string, string] => [pattern, patternName(pattern)]), microphone?.pattern ?? (chosenModel.patterns.includes('cardioid') ? 'cardioid' : chosenModel.patterns[0]!)) : '');
     backdrop.innerHTML = `<form class="vn-edit" role="dialog" aria-modal="true" aria-labelledby="vnEditTitle">
       <div class="vn-edit-kicker">CHANNEL EDITOR</div>
-      <h3 id="vnEditTitle">${escapeHtml(target.title)}</h3>
-      <label><span>NAME</span><input data-ed="name" maxlength="8" spellcheck="false" autocomplete="off" value="${escapeHtml(target.name)}" placeholder="${escapeHtml(target.fallbackName)}"></label>
+      <h3 id="vnEditTitle">${escapeMarkup(target.title)}</h3>
+      <label><span>NAME</span><input data-ed="name" maxlength="8" spellcheck="false" autocomplete="off" value="${escapeMarkup(target.name)}" placeholder="${escapeMarkup(target.fallbackName)}"></label>
       ${microphoneRows}
       ${target.what !== undefined ? selectHtml('what', 'WHAT', PROPERTIES.map((property): [string, string] => [property, property]), target.what) : ''}
       <div class="vn-edit-actions"><button type="button" data-ed-cancel>Cancel</button><button type="submit" class="vn-edit-ok">Save</button></div>

@@ -23,9 +23,8 @@ import { boardChanged, type Extra } from './board-parts';
 import type { Control, InsertFace, KnobControl, PanelItem, Setting } from './insert-face';
 import { DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
+import { escapeMarkup } from '../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: names and values go into the markup. */
-const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Gives a year as the archive writes it: YYYY|n, n = YYYY - 1967. */
 export const yearMark = (year: number): string => `${year}|${year - 1967}`;
@@ -93,16 +92,16 @@ export const screen = (text: string, field: string, editable: boolean) => {
   // A longer text has the whole width of its row, on as many lines as it needs: it is never cut.
   if (upperText.length > SCREEN_COLUMNS) {
     const lines = upperText.match(new RegExp(`.{1,${WIDE_COLUMNS}}$|.{1,${WIDE_COLUMNS}}(?<=[-_/. ])|.{1,${WIDE_COLUMNS}}`, 'g'))!, columns = Math.max(12, ...lines.map((line) => line.length));
-    return `<span class="${className} ir-deep-wide" title="${escapeHtml(text)}">${lines.map((line) => `<span class="dm-name" style="--dm-cols:${columns}">${dotNameSvg(line, columns, editable ? 'green' : 'red')}</span>`).join('')}${field}</span>`;
+    return `<span class="${className} ir-deep-wide" title="${escapeMarkup(text)}">${lines.map((line) => `<span class="dm-name" style="--dm-cols:${columns}">${dotNameSvg(line, columns, editable ? 'green' : 'red')}</span>`).join('')}${field}</span>`;
   }
   // Align to the right, as a number.
   const svg = `<svg viewBox="-0.8 -0.8 ${(SCREEN_COLUMNS * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${renderDotMatrix(upperText.padStart(SCREEN_COLUMNS), 0, 0, 1, on, off)}</svg>`;
-  return `<span class="${className}"><span class="dm-name" style="--dm-cols:${SCREEN_COLUMNS}" title="${escapeHtml(text)}">${svg}</span>${field}</span>`;
+  return `<span class="${className}"><span class="dm-name" style="--dm-cols:${SCREEN_COLUMNS}" title="${escapeMarkup(text)}">${svg}</span>${field}</span>`;
 };
 
 /** Gives one setting as a table row: its name, its exact value (the user can type it) and its range. */
 function row(id: string, key: string, setting: Setting | undefined, known: { label: string; control?: Control; values?: string[] } | undefined, live: boolean): string {
-  const name = escapeHtml(nameOf(key));
+  const name = escapeMarkup(nameOf(key));
   const dis = live ? '' : ' disabled';
   const data = `data-deep-mod="${id}" data-deep-key="${key}"`;
   let input: string, range = '';
@@ -110,7 +109,7 @@ function row(id: string, key: string, setting: Setting | undefined, known: { lab
     input = `<button type="button" class="wbs-key${setting ? ' active' : ''}" ${data} data-deep-kind="flag" aria-pressed="${setting}"${dis}>${setting ? 'IN' : 'OUT'}</button>`;
   } else if (known?.values || typeof setting === 'string') {
     const options = known?.values ?? [String(setting)];
-    input = screen(String(setting ?? ''), `<select ${data} data-deep-kind="word"${dis}>${options.map((option) => `<option${option === setting ? ' selected' : ''}>${escapeHtml(option)}</option>`).join('')}</select>`, live);
+    input = screen(String(setting ?? ''), `<select ${data} data-deep-kind="word"${dis}>${options.map((option) => `<option${option === setting ? ' selected' : ''}>${escapeMarkup(option)}</option>`).join('')}</select>`, live);
   } else {
     const knobControl = known?.control?.kind === 'knob' ? known.control : undefined;
     const steps = known?.control?.kind === 'steps' ? known.control : undefined;
@@ -121,7 +120,7 @@ function row(id: string, key: string, setting: Setting | undefined, known: { lab
     else if (steps) range = steps.legends.join(' · ');
     if (knobControl?.fmt && typeof setting === 'number') range = `${knobControl.fmt(setting)} · ${range}`;
   }
-  return `<tr title="${escapeHtml(`${known?.label ?? key} (${key})`)}"><th scope="row">${name}${range ? `<small>${escapeHtml(range)}</small>` : ''}</th><td>${input}</td></tr>`;
+  return `<tr title="${escapeMarkup(`${known?.label ?? key} (${key})`)}"><th scope="row">${name}${range ? `<small>${escapeMarkup(range)}</small>` : ''}</th><td>${input}</td></tr>`;
 }
 
 /**
@@ -142,7 +141,7 @@ export function insertExtra(face: InsertFace, knob: (knobControl: KnobControl, v
       const keys = Object.keys(settings).filter((key) => !PREAMPLIFIER_CONTROLS.some((control) => control.key === key) && !Array.isArray(settings[key])); // (a list for each channel: the face sets it)
       return {
         in: `${knobs(IN_CONTROLS)}<div class="ir-deep-rx">${receiverHtml()}</div>`,
-        circuit: !what ? undefined : `<div class="ir-deep-graph"><b>${isTransfer ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b><em>${escapeHtml(moduleInformation ? `${moduleInformation.name} · ${yearMark(moduleInformation.year)}` : face.label)}</em></div>
+        circuit: !what ? undefined : `<div class="ir-deep-graph"><b>${isTransfer ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b><em>${escapeMarkup(moduleInformation ? `${moduleInformation.name} · ${yearMark(moduleInformation.year)}` : face.label)}</em></div>
           <svg class="ir-deep-plot" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${what}">${grid(isTransfer)}<path class="ir-deep-line" d=""/></svg>`,
         settings: `${live ? '' : '<p class="pcb-note">PICK its RECEIVER to set it.</p>'}<table>${keys.map((key) => row(id, key, settings[key], controlsByKey.get(key), live)).join('')}</table>`,
         out: knobs(OUT_CONTROLS),

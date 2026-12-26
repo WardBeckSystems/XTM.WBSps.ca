@@ -18,6 +18,7 @@ import { renderDotMatrix, fitDots, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './
 export { fitDots };
 import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
 import { DOMAIN_SHAPES } from '../../../core/domains';
+import { escapeMarkup } from '../../../core/escape-markup';
 
 /**
  * The cache of drawn screens (user, 2026-12-11: "render one, copy it paste it"). The same name on the same screen is
@@ -75,8 +76,6 @@ export const DOT_MATRIX_BLACK_OFF = 'rgba(11, 20, 24, 0.07)';
 const PITCH = 6.2;
 const GAP = 3; // the blank characters between the end of a scrolling name and its start again
 
-/** Escapes text for HTML (HyperText Markup Language). Why: names come from the user and the network. */
-const escapeText = (value: string) => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * The colour of a dot screen. Why: each colour has a meaning (red = name, green = live, yellow = user label or fault).
@@ -183,12 +182,12 @@ export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour =
 export function dotRow(text: string, columns = 16, colour: DotColour = 'red'): string {
   const [on, off] = inkOf(colour);
   const width = columns * PITCH - 1.2 + 1.6;
-  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeText(text)}"><span class="dm-sr">${escapeText(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off)}</svg></span>`;
+  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off)}</svg></span>`;
 }
 
 /** Gives a dot-matrix name as an element. Why: the text stays readable for screen readers and as the tooltip. */
 export function dotName(text: string, columns = 16, className = '', colour: DotColour = 'red'): string {
-  return `<span class="dm-name${className ? ` ${className}` : ''}" style="--dm-cols:${columns}" data-dm="${escapeText(text)}" title="${escapeText(text)}"><span class="dm-sr">${escapeText(text)}</span>${dotNameSvg(text, columns, colour)}</span>`;
+  return `<span class="dm-name${className ? ` ${className}` : ''}" style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}" title="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span>${dotNameSvg(text, columns, colour)}</span>`;
 }
 
 /**
@@ -231,14 +230,14 @@ export function setDotName(element: Element | null, text: string, columns = 16, 
     const channelMatch = /^(CH|ST|SUB)\s+(\d+)(?:\s*[—–-])?$/i.exec(cleaned);
     const aligns: [DotAlign, DotAlign] = channelMatch && channelMatch[2].length <= columns ? ['left', 'right'] : [align, align];
     if (channelMatch && channelMatch[2].length <= columns) { lines[0] = channelMatch[1]; lines[1] = channelMatch[2]; }
-    putDots(host, `2|${columns}|${colour}|${align}|${split}|${text}`, () => `<span class="dm-sr">${escapeText(text)}</span>` + lines.map((line, index) => `<span class="dm-line">${dotNameSvg(line, columns, colour, aligns[index])}</span>`).join(''));
+    putDots(host, `2|${columns}|${colour}|${align}|${split}|${text}`, () => `<span class="dm-sr">${escapeMarkup(text)}</span>` + lines.map((line, index) => `<span class="dm-line">${dotNameSvg(line, columns, colour, aligns[index])}</span>`).join(''));
     return;
   }
   host.classList.remove('dm-rows2');
   host.title = text;
   host.classList.add('dm-name');
   host.style.setProperty('--dm-cols', String(columns));
-  putDots(host, `1|${columns}|${colour}|${align}|${text}`, () => `<span class="dm-sr">${escapeText(text)}</span>${dotNameSvg(text, columns, colour, align)}`);
+  putDots(host, `1|${columns}|${colour}|${align}|${text}`, () => `<span class="dm-sr">${escapeMarkup(text)}</span>${dotNameSvg(text, columns, colour, align)}`);
 }
 
 /**
@@ -276,7 +275,7 @@ export function setDotAlarm(element: Element | null, message: string, columns = 
   }
   host.classList.add('dm-alarm');
   host.style.setProperty('--dm-cols', String(columns));
-  host.innerHTML = `<span class="dm-sr" role="alert">${escapeText(message)}</span>` + lines.map((line) => `<span class="dm-alarm-line">${dotNameSvg(line.slice(0, columns), columns, 'yellow')}</span>`).join('');
+  host.innerHTML = `<span class="dm-sr" role="alert">${escapeMarkup(message)}</span>` + lines.map((line) => `<span class="dm-alarm-line">${dotNameSvg(line.slice(0, columns), columns, 'yellow')}</span>`).join('');
   alarmChanged(host);
 }
 

@@ -8,7 +8,8 @@
  * schematic-view.ts through schematic-sheets.ts.
  */
 
-import { escapeText, cut, svgText, inkLine, dot, DAEMON_URL } from './schematic-ink';
+import { cut, svgText, inkLine, dot, DAEMON_URL } from './schematic-ink';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** A control on the drawing: its kind, its JSON (JavaScript Object Notation) key and its setting. Why: the rack files describe each control with it. */
 export interface Control {
@@ -111,7 +112,7 @@ function controlSymbol(control: Control, left: number, top: number, controlLineL
     // An ancillary (user, 2026-12-08, the ANCILLARIES drawing): the insert module in a dashed box, the line out to it
     // and back. When bypassed (FALSE), the line goes straight past it.
     const name = control.key.replace(/^(filt|comp|gate|eq)\s*/, '') || INSERT_NAMES[insertKind]!;
-    markup += `<rect x="${left + 4}" y="${top - 13}" width="40" height="26" class="sc-box sc-anc"/>` + svgText(left + 24, top - 2, escapeText(cut(name.toUpperCase(), 8)), 'sc-tiny sc-bold', 'middle')
+    markup += `<rect x="${left + 4}" y="${top - 13}" width="40" height="26" class="sc-box sc-anc"/>` + svgText(left + 24, top - 2, escapeMarkup(cut(name.toUpperCase(), 8)), 'sc-tiny sc-bold', 'middle')
       + svgText(left + 24, top + 8, INSERT_NAMES[insertKind]!, 'sc-tiny', 'middle');
     if (control.on) markup += inkLine(left, top - 18, left, top - 7) + inkLine(left, top - 7, left + 4, top - 7, 'sc-ink', ' marker-end="url(#sc-arrow)"') + inkLine(left + 4, top + 7, left, top + 7) + inkLine(left, top + 7, left, top + 18);
     else markup += inkLine(left, top - 18, left, top + 18) + `<circle cx="${left}" cy="${top - 7}" r="1.8" class="sc-contact"/><circle cx="${left}" cy="${top + 7}" r="1.8" class="sc-contact"/>`;
@@ -135,7 +136,7 @@ function controlSymbol(control: Control, left: number, top: number, controlLineL
   } else if (control.kind === 'sel') {
     // A selector: its setting in a box in the line.
     markup += inkLine(left, top - 18, left, top - 9) + inkLine(left, top + 9, left, top + 18);
-    markup += `<rect x="${left - 22}" y="${top - 9}" width="44" height="18" class="sc-box sc-selbox"/>` + svgText(left, top + 4, escapeText(cut(control.value.toUpperCase(), 7)), 'sc-ref', 'middle');
+    markup += `<rect x="${left - 22}" y="${top - 9}" width="44" height="18" class="sc-box sc-selbox"/>` + svgText(left, top + 4, escapeMarkup(cut(control.value.toUpperCase(), 7)), 'sc-ref', 'middle');
     actuatorLeft = left + 22;
   } else {
     // A value read back: the line passes, with the value written beside it.
@@ -147,10 +148,10 @@ function controlSymbol(control: Control, left: number, top: number, controlLineL
   // Keys and values on the left of the line, clear of the symbol (a selector box is 44 wide); the right side is the
   // dotted control's.
   const labelLeft = control.kind === 'pot' && control.key === 'level_db' ? left - 23 : control.kind === 'sel' ? left - 25 : left - 10;
-  if (control.kind === 'meter') { markup += svgText(labelLeft, top + 4, escapeText(control.value), 'sc-micro', 'end'); return markup; }
+  if (control.kind === 'meter') { markup += svgText(labelLeft, top + 4, escapeMarkup(control.value), 'sc-micro', 'end'); return markup; }
   // An ancillary's module is in its box: beside it only its kind (gate, `eq`, `comp`, `filt`), not the module again.
-  markup += svgText(labelLeft, top - 3, escapeText(isInsert ? insertKind : control.key), 'sc-key', 'end');
-  if (control.kind !== 'sel' || control.value.length > 7) markup += svgText(labelLeft, top + 9, escapeText(cut(control.value, 14)), 'sc-val', 'end');
+  markup += svgText(labelLeft, top - 3, escapeMarkup(isInsert ? insertKind : control.key), 'sc-key', 'end');
+  if (control.kind !== 'sel' || control.value.length > 7) markup += svgText(labelLeft, top + 9, escapeMarkup(cut(control.value, 14)), 'sc-val', 'end');
   return markup;
 }
 
@@ -164,7 +165,7 @@ export function vuFace(left: number, centreTop: number, name = 'VU'): string {
   return `<rect x="${left - 14}" y="${centreTop - 12}" width="28" height="24" class="sc-box sc-vucase"/>`
     + `<path d="M${left - 10} ${centreTop - 2}Q${left} ${centreTop - 10} ${left + 10} ${centreTop - 2}" class="sc-ink" style="stroke-width:1"/>`
     + inkLine(left - 7, centreTop - 8, left + 1, centreTop + 4) + `<rect x="${left - 14}" y="${centreTop + 5}" width="28" height="7" class="sc-dot"/>`
-    + (name ? svgText(left + 17, centreTop - 5, escapeText(name), 'sc-tiny sc-bold') : '');
+    + (name ? svgText(left + 17, centreTop - 5, escapeMarkup(name), 'sc-tiny sc-bold') : '');
 }
 
 /** Gives a VU meter bridged off a line at (x, y), with the meter below and the dBFS beside it. */
@@ -181,8 +182,8 @@ export function vu(left: number, top: number, dbfs?: number, down = true): strin
 export function apiBus(busStart: number, busEnd: number, top: number, api: string, note = ''): string {
   return inkLine(busStart, top, busEnd, top, 'sc-api sc-apibus') + inkLine(busStart, top + 6, busEnd, top + 6, 'sc-api sc-apibus')
     + `<rect x="${busStart - 46}" y="${top - 13}" width="40" height="32" class="sc-box"/>` + svgText(busStart - 26, top + 8, 'API', 'sc-ref', 'middle')
-    + svgText(busStart, top - 10, `EXTERNAL CONTROL  ·  ${escapeText(DAEMON_URL + api)}`, 'sc-url')
-    + svgText(busEnd, top - 10, escapeText(note || `GET ${api} = STATUS  ·  POST ${api} {…} = SET`), 'sc-url', 'end');
+    + svgText(busStart, top - 10, `EXTERNAL CONTROL  ·  ${escapeMarkup(DAEMON_URL + api)}`, 'sc-url')
+    + svgText(busEnd, top - 10, escapeMarkup(note || `GET ${api} = STATUS  ·  POST ${api} {…} = SET`), 'sc-url', 'end');
 }
 
 // ───────────────────────── A mixer rack as a console ─────────────────────────
@@ -206,7 +207,7 @@ export function mixer(mixerSpecification: Mixer, sheetWidth = 2560): Drawn {
   // The URL across the top (a sheet with its own URL bus leaves it out), and the AoIP network that the inputs drop from.
   let markup = mixerSpecification.api ? apiBus(stripsLeft, sheetWidth - 70, apiTop, mixerSpecification.api) : '';
   if (mixerSpecification.strips.some((strip) => strip.flow !== undefined || strip.controls.some((control) => control.feed))) markup += inkLine(stripsLeft - 30, railTop, stripsRight, railTop, 'sc-ink sc-railline') + svgText(stripsLeft - 30, railTop - 10, 'AoIP NETWORK · MXL', 'sc-sub');
-  if (mixerSpecification.head) markup += svgText(stripsLeft - 30, 74, escapeText(mixerSpecification.head), 'sc-head');
+  if (mixerSpecification.head) markup += svgText(stripsLeft - 30, 74, escapeMarkup(mixerSpecification.head), 'sc-head');
   mixerSpecification.strips.forEach((strip, stripIndex) => {
     const stripLeft = stripsLeft + stripWidth * stripIndex + stripWidth * 0.55, controlLineLeft = stripLeft + stripWidth * 0.36;
     // The input from the network, and the name of the strip.
@@ -216,15 +217,15 @@ export function mixer(mixerSpecification: Mixer, sheetWidth = 2560): Drawn {
     const boxWidth = Math.min(150, stripWidth * 0.66), boxTop = stripTop - 7, boxBottom = stripTop + 39;
     if (strip.flow !== undefined) markup += dot(stripLeft, railTop, 3) + inkLine(stripLeft, railTop, stripLeft, boxTop - 1, 'sc-ink', ' marker-end="url(#sc-arrow)"');
     // A bus of this rack, wired directly in (under the network rail, not from it).
-    if (strip.source) markup += `<rect x="${stripLeft - 30}" y="${railTop + 6}" width="60" height="16" class="sc-box"/>` + svgText(stripLeft, railTop + 18, escapeText(strip.source), 'sc-tiny sc-bold', 'middle') + inkLine(stripLeft, railTop + 22, stripLeft, boxTop - 1, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+    if (strip.source) markup += `<rect x="${stripLeft - 30}" y="${railTop + 6}" width="60" height="16" class="sc-box"/>` + svgText(stripLeft, railTop + 18, escapeMarkup(strip.source), 'sc-tiny sc-bold', 'middle') + inkLine(stripLeft, railTop + 22, stripLeft, boxTop - 1, 'sc-ink', ' marker-end="url(#sc-arrow)"');
     markup += `<rect x="${(stripLeft - boxWidth / 2).toFixed(1)}" y="${boxTop}" width="${boxWidth.toFixed(1)}" height="${boxBottom - boxTop}" class="sc-box sc-chbox"/>` + inkLine(stripLeft, boxBottom, stripLeft, inputTop);
-    markup += svgText(stripLeft, stripTop + 6, escapeText(cut(strip.title, Math.round(boxWidth / 7))), 'sc-pin sc-bold', 'middle');
-    if (strip.label) markup += svgText(stripLeft, stripTop + 20, escapeText(cut(strip.label.toUpperCase(), Math.round(boxWidth / (strip.tape ? 6.8 : 6.2)))), strip.tape ? 'sc-pinsub sc-pen' : 'sc-pinsub', 'middle');
-    markup += svgText(stripLeft, stripTop + 33, escapeText(strip.flow ? cut(strip.flow, Math.round(boxWidth / 5.9)) : strip.source ? 'DIRECT' : strip.flow === undefined ? '' : 'NO SOURCE'), 'sc-pinsub sc-mono', 'middle');
+    markup += svgText(stripLeft, stripTop + 6, escapeMarkup(cut(strip.title, Math.round(boxWidth / 7))), 'sc-pin sc-bold', 'middle');
+    if (strip.label) markup += svgText(stripLeft, stripTop + 20, escapeMarkup(cut(strip.label.toUpperCase(), Math.round(boxWidth / (strip.tape ? 6.8 : 6.2)))), strip.tape ? 'sc-pinsub sc-pen' : 'sc-pinsub', 'middle');
+    markup += svgText(stripLeft, stripTop + 33, escapeMarkup(strip.flow ? cut(strip.flow, Math.round(boxWidth / 5.9)) : strip.source ? 'DIRECT' : strip.flow === undefined ? '' : 'NO SOURCE'), 'sc-pinsub sc-mono', 'middle');
     // Its dotted external control drop from the URL, with the POST body on it.
     const last = strip.assign?.length ? bus0 + (strip.assign.length - 1) * busPitch : controlsTop + (strip.controls.length - 1) * pitch;
     markup += dot(controlLineLeft, apiTop + 6, 2) + inkLine(controlLineLeft, apiTop + 6, controlLineLeft, last + 4, 'sc-api');
-    markup += svgText(controlLineLeft + 4, apiTop + 26, escapeText(stripWidth < 130 ? strip.body.replace(/ /g, '') : strip.body), stripWidth < 110 ? 'sc-tiny sc-mono sc-bold' : 'sc-url', 'start');
+    markup += svgText(controlLineLeft + 4, apiTop + 26, escapeMarkup(stripWidth < 130 ? strip.body.replace(/ /g, '') : strip.body), stripWidth < 110 ? 'sc-tiny sc-mono sc-bold' : 'sc-url', 'start');
     // The signal line down through each control.
     markup += inkLine(stripLeft, inputTop, stripLeft, controlsTop - 18);
     strip.controls.forEach((control, controlIndex) => {
@@ -274,38 +275,38 @@ export function mixer(mixerSpecification: Mixer, sheetWidth = 2560): Drawn {
           markup += dot(chosenLeft, busTop - 10, 2) + `<circle cx="${otherLeft}" cy="${busTop - 10}" r="2" class="sc-contact"/>` + `<circle cx="${contactLeft}" cy="${busTop}" r="2.2" class="sc-contact${assignment.on ? ' sc-on' : ''}"/>`;
           markup += assignment.on ? inkLine(contactLeft, busTop - 1, chosenLeft, busTop - 9, 'sc-ink sc-wiper') : inkLine(contactLeft, busTop - 1, contactLeft + (chosenLeft - contactLeft) * 0.55, busTop - 13, 'sc-ink sc-wiper');
           markup += inkLine(controlLineLeft, busTop - 9, beforeFaderLineLeft + 4, busTop - 9, 'sc-api');
-          markup += svgText(beforeFaderLineLeft + 6, busTop - 2, escapeText(`${assignment.takenBeforeFader ? 'PRE' : 'PST'}${assignment.text ? ` ${assignment.text}` : ''}`), 'sc-ref');
+          markup += svgText(beforeFaderLineLeft + 6, busTop - 2, escapeMarkup(`${assignment.takenBeforeFader ? 'PRE' : 'PST'}${assignment.text ? ` ${assignment.text}` : ''}`), 'sc-ref');
           return;
         }
         // The assign switch from the strip down onto the bus.
         markup += dot(stripLeft, busTop - 10, 2) + `<circle cx="${contactLeft}" cy="${busTop}" r="2.2" class="sc-contact${assignment.on ? ' sc-on' : ''}"/>`;
         markup += assignment.on ? inkLine(stripLeft, busTop - 10, contactLeft - 1, busTop - 1, 'sc-ink sc-wiper') : inkLine(stripLeft, busTop - 10, contactLeft + 3, busTop - 15, 'sc-ink sc-wiper');
         markup += inkLine(controlLineLeft, busTop - 9, stripLeft + 6, busTop - 9, 'sc-api');
-        if (assignment.text) markup += svgText(contactLeft + 5, busTop - 4, escapeText(assignment.text), 'sc-ref');
+        if (assignment.text) markup += svgText(contactLeft + 5, busTop - 4, escapeMarkup(assignment.text), 'sc-ref');
       });
     } else if (strip.out) {
       markup += vu(stripLeft, signalEnd + 6, strip.dbfs);
       markup += inkLine(stripLeft, signalEnd, stripLeft, signalEnd + 70) + inkLine(stripLeft, signalEnd + 70, stripLeft, signalEnd + 96, 'sc-ink', ' marker-end="url(#sc-arrow)"');
-      markup += svgText(stripLeft, signalEnd + 112, escapeText(cut(strip.out, Math.round(stripWidth / 5.8))), 'sc-pinsub sc-mono', 'middle') + svgText(stripLeft, signalEnd + 126, 'AES67 / MXL', 'sc-dest', 'middle');
+      markup += svgText(stripLeft, signalEnd + 112, escapeMarkup(cut(strip.out, Math.round(stripWidth / 5.8))), 'sc-pinsub sc-mono', 'middle') + svgText(stripLeft, signalEnd + 126, 'AES67 / MXL', 'sc-dest', 'middle');
       if (strip.returnFeed) {
         // The return: up from its open terminal beside the output, into the strip.
         const returnLeft = stripLeft + 30;
         markup += `<circle cx="${returnLeft}" cy="${signalEnd + 98}" r="2.4" class="sc-contact"/>` + inkLine(returnLeft, signalEnd + 96, returnLeft, signalEnd + 4, 'sc-ink', ' marker-end="url(#sc-arrow)"') + dot(returnLeft, signalEnd, 2) + inkLine(stripLeft, signalEnd, returnLeft, signalEnd);
-        markup += svgText(returnLeft + 4, signalEnd + 140, 'RETURN', 'sc-tiny sc-bold') + svgText(returnLeft + 4, signalEnd + 151, escapeText(strip.returnFeed), 'sc-micro');
+        markup += svgText(returnLeft + 4, signalEnd + 140, 'RETURN', 'sc-tiny sc-bold') + svgText(returnLeft + 4, signalEnd + 151, escapeMarkup(strip.returnFeed), 'sc-micro');
       }
     }
     if (strip.group) {
       // The unit around the whole strip: from above its name box down past its output (turret: one bunch).
       const groupLeft = stripLeft - stripWidth * 0.47, groupWidth = stripWidth * 0.94, groupTop = stripTop - 20, groupBottom = (strip.out && !strip.assign?.length ? signalEnd + 134 : signalEnd + 30);
       markup += `<rect x="${groupLeft.toFixed(1)}" y="${groupTop}" width="${groupWidth.toFixed(1)}" height="${(groupBottom - groupTop).toFixed(1)}" rx="6" class="sc-group"/>`;
-      markup += svgText(stripLeft, groupBottom + 14, escapeText(cut(strip.group.toUpperCase(), Math.round(groupWidth / 6.2))), 'sc-pinsub sc-bold', 'middle');
+      markup += svgText(stripLeft, groupBottom + 14, escapeMarkup(cut(strip.group.toUpperCase(), Math.round(groupWidth / 6.2))), 'sc-pinsub sc-bold', 'middle');
     }
   });
   // The buses across the foot, each to its master.
   const mastersLeft = stripsRight + 40;
   mixerSpecification.buses.forEach((bus, busIndex) => {
     const busTop = bus0 + busIndex * busPitch;
-    markup += inkLine(stripsLeft - 30, busTop, mastersLeft, busTop, 'sc-ink sc-busline') + svgText(stripsLeft - 34, busTop + 4, escapeText(bus.name), 'sc-pin', 'end');
+    markup += inkLine(stripsLeft - 30, busTop, mastersLeft, busTop, 'sc-ink sc-busline') + svgText(stripsLeft - 34, busTop + 4, escapeMarkup(bus.name), 'sc-pin', 'end');
     let slotLeft = mastersLeft;
     for (const control of bus.controls) {
       // Each control in its own horizontal slot: a pot with its wiper from above, a key, or a selector box. Its key
@@ -321,17 +322,17 @@ export function mixer(mixerSpecification: Mixer, sheetWidth = 2560): Drawn {
         markup += control.on ? inkLine(slotCentre - 12, busTop, slotCentre + 11, busTop - 2, 'sc-ink sc-wiper') : inkLine(slotCentre - 12, busTop, slotCentre + 8, busTop - 10, 'sc-ink sc-wiper');
         markup += inkLine(slotCentre, apiTop + 6, slotCentre, busTop - 6, 'sc-api sc-faint');
       } else {
-        markup += `<rect x="${slotCentre - 20}" y="${busTop - 8}" width="40" height="16" class="sc-box sc-selbox"/>` + svgText(slotCentre, busTop + 4, escapeText(cut(control.value.toUpperCase(), 6)), 'sc-ref', 'middle');
+        markup += `<rect x="${slotCentre - 20}" y="${busTop - 8}" width="40" height="16" class="sc-box sc-selbox"/>` + svgText(slotCentre, busTop + 4, escapeMarkup(cut(control.value.toUpperCase(), 6)), 'sc-ref', 'middle');
         markup += inkLine(slotCentre, apiTop + 6, slotCentre, busTop - 8, 'sc-api sc-faint');
       }
-      markup += svgText(slotCentre + 8, busTop - 11, escapeText(`${control.key}${control.kind === 'sel' ? '' : ` ${control.value}`}`), 'sc-key');
+      markup += svgText(slotCentre + 8, busTop - 11, escapeMarkup(`${control.key}${control.kind === 'sel' ? '' : ` ${control.value}`}`), 'sc-key');
       slotLeft += slot;
     }
     const meterLeft = slotLeft + 18;
     markup += inkLine(slotLeft, busTop, meterLeft + 50, busTop) + dot(meterLeft, busTop, 2) + inkLine(meterLeft, busTop, meterLeft + 13, busTop) + `<g transform="translate(${meterLeft + 24} ${busTop}) scale(0.8) translate(${-(meterLeft + 24)} ${-busTop})">${vuFace(meterLeft + 24, busTop, '')}</g>`;
     markup += inkLine(meterLeft + 50, busTop, meterLeft + 78, busTop, 'sc-ink', ' marker-end="url(#sc-arrow)"');
-    markup += svgText(meterLeft + 84, busTop - 2, escapeText(bus.flow ?? ''), 'sc-pinsub sc-mono') + (bus.also ? svgText(meterLeft + 84, busTop + 10, escapeText(bus.also), 'sc-tiny sc-mono') : '');
-    if (bus.body) markup += svgText(mastersLeft, busTop + 13, escapeText(bus.body), 'sc-url');
+    markup += svgText(meterLeft + 84, busTop - 2, escapeMarkup(bus.flow ?? ''), 'sc-pinsub sc-mono') + (bus.also ? svgText(meterLeft + 84, busTop + 10, escapeMarkup(bus.also), 'sc-tiny sc-mono') : '');
+    if (bus.body) markup += svgText(mastersLeft, busTop + 13, escapeMarkup(bus.body), 'sc-url');
     if (bus.dbfs !== undefined && bus.dbfs > -100) markup += svgText(meterLeft + 24, busTop - 12, `${bus.dbfs.toFixed(0)}`, 'sc-tiny', 'middle');
   });
   if (mixerSpecification.buses.length) markup += svgText(mastersLeft, bus0 - 40, 'MASTERS · BUS OUTPUTS', 'sc-head');
@@ -369,14 +370,14 @@ function talkSvg(rows: TalkRow[], left: number, sectionTop: number, width: numbe
   const top = rowTop;
   if (talk.length) markup += svgText(left + 505, rowTop - 12, 'M7886 ANNOUNCER TURRET', 'sc-micro sc-bold', 'middle');
   for (const location of groups) {
-    markup += svgText(left, rowTop, escapeText(location), 'sc-sub'); rowTop += 20;
+    markup += svgText(left, rowTop, escapeMarkup(location), 'sc-sub'); rowTop += 20;
     for (const talker of talk.filter((row) => (row.at ?? 'AT THE VENUE') === location)) {
       const rowCentre = rowTop + 8;
       markup += `<circle cx="${left + 14}" cy="${rowCentre}" r="9" class="sc-contact"/>` + inkLine(left + 8, rowCentre + 9, left + 20, rowCentre + 9);
-      markup += svgText(left + 32, rowCentre - 2, `CH ${talker.channel} · ${escapeText(talker.name)}`, 'sc-tiny sc-bold') + svgText(left + 32, rowCentre + 10, escapeText(`${talker.role ?? ''} · ${talker.microphone}`.toUpperCase()), 'sc-micro');
+      markup += svgText(left + 32, rowCentre - 2, `CH ${talker.channel} · ${escapeMarkup(talker.name)}`, 'sc-tiny sc-bold') + svgText(left + 32, rowCentre + 10, escapeMarkup(`${talker.role ?? ''} · ${talker.microphone}`.toUpperCase()), 'sc-micro');
       const turretLeft = left + 420;
       markup += inkLine(left + 23, rowCentre, turretLeft, rowCentre, 'sc-ink', ' marker-end="url(#sc-arrow)"');
-      markup += `<rect x="${turretLeft}" y="${rowCentre - 13}" width="170" height="26" class="sc-box"/>` + svgText(turretLeft + 85, rowCentre + 4, escapeText(talker.box!), 'sc-tiny sc-bold', 'middle');
+      markup += `<rect x="${turretLeft}" y="${rowCentre - 13}" width="170" height="26" class="sc-box"/>` + svgText(turretLeft + 85, rowCentre + 4, escapeMarkup(talker.box!), 'sc-tiny sc-bold', 'middle');
       markup += inkLine(turretLeft + 170, rowCentre, consoleLeft, rowCentre, 'sc-ink', ' marker-end="url(#sc-arrow)"');
       rowTop += rowHeight;
     }
@@ -389,7 +390,7 @@ function talkSvg(rows: TalkRow[], left: number, sectionTop: number, width: numbe
     const perRow = Math.max(1, Math.floor((width - 160) / 150)), athletesTop = rowTop;
     athletes.forEach((athlete, athleteIndex) => {
       const athleteLeft = left + (athleteIndex % perRow) * 150, athleteTop = athletesTop + Math.floor(athleteIndex / perRow) * 26 + 10;
-      markup += `<circle cx="${athleteLeft + 8}" cy="${athleteTop}" r="6" class="sc-contact"/>` + svgText(athleteLeft + 20, athleteTop + 4, `${athlete.channel} ${escapeText(athlete.name)}`, 'sc-micro');
+      markup += `<circle cx="${athleteLeft + 8}" cy="${athleteTop}" r="6" class="sc-contact"/>` + svgText(athleteLeft + 20, athleteTop + 4, `${athlete.channel} ${escapeMarkup(athlete.name)}`, 'sc-micro');
     });
     rowTop = athletesTop + Math.ceil(athletes.length / perRow) * 26 + 10;
     markup += inkLine(left + perRow * 150 - 10, (athletesTop + rowTop) / 2, consoleLeft, (athletesTop + rowTop) / 2, 'sc-ink', ' marker-end="url(#sc-arrow)"');
@@ -412,7 +413,7 @@ function patchTable(rows: PatchCell[], left: number, top: number, width: number)
   let columnLeft = left;
   const columnLefts = columns.map(([, share]) => { const start = columnLeft; columnLeft += share * width; return start; });
   columns.forEach(([columnName], columnIndex) => { if (columnIndex) markup += inkLine(columnLefts[columnIndex], top, columnLefts[columnIndex], top + tableHeight, 'sc-ink sc-wire2'); markup += svgText(columnLefts[columnIndex] + 4, top + 14, columnName, 'sc-tiny sc-bold'); });
-  const fit = (text: string, columnIndex: number) => escapeText(cut(text.toUpperCase(), Math.floor((columns[columnIndex][1] * width - 8) / (columnIndex === 3 ? 5.4 : 6.1))));
+  const fit = (text: string, columnIndex: number) => escapeMarkup(cut(text.toUpperCase(), Math.floor((columns[columnIndex][1] * width - 8) / (columnIndex === 3 ? 5.4 : 6.1))));
   rows.forEach((row, rowIndex) => {
     const textTop = top + headHeight + rowIndex * rowHeight + 11;
     if (rowIndex) markup += inkLine(left, top + headHeight + rowIndex * rowHeight, left + width, top + headHeight + rowIndex * rowHeight, 'sc-ink sc-faint sc-wire2');
@@ -443,7 +444,7 @@ function planSvg(planMap: PlanMap, left: number, top: number): string {
   const [rangeFront, rangeBack] = planMap.depthRange[0] === planMap.depthRange[1] ? [0, 1] : planMap.depthRange;
   const positionLeft = (across: number) => centreLeft + Math.max(-1, Math.min(1, across)) * (width / 2 - 40);
   const positionTop = (depth: number) => top + height - 30 - Math.max(0, Math.min(1, (depth - rangeFront) / (rangeBack - rangeFront))) * (height - 60);
-  let markup = svgText(left, top - 14, `PLAN · ${escapeText(planMap.name)} · POSITIONS WHERE THEY STAND`, 'sc-head');
+  let markup = svgText(left, top - 14, `PLAN · ${escapeMarkup(planMap.name)} · POSITIONS WHERE THEY STAND`, 'sc-head');
   markup += `<rect x="${left}" y="${top}" width="${width}" height="${height}" class="sc-box sc-anc"/>`;
   markup += inkLine(centreLeft, top, centreLeft, top + height, 'sc-api') + svgText(left + 6, top + 14, 'BACK', 'sc-micro') + svgText(left + 6, top + height - 6, 'FRONT', 'sc-micro')
     + svgText(left + 6, top + height / 2, 'L', 'sc-tiny sc-bold') + svgText(left + width - 6, top + height / 2, 'R', 'sc-tiny sc-bold', 'end');
@@ -459,7 +460,7 @@ function planSvg(planMap: PlanMap, left: number, top: number): string {
     const delayMilliseconds = flight(planMap, position);
     if (delayMilliseconds !== undefined) markup += svgText(circleLeft, circleTop + 24, `${delayMilliseconds.toFixed(1)} ms`, 'sc-micro sc-bold', 'middle');
     markup += `<circle cx="${circleLeft}" cy="${circleTop}" r="11" class="sc-contact${position.on && position.patched ? ' sc-on' : ''}"/>` + svgText(circleLeft, circleTop + 4, String(position.positionNumber), 'sc-tiny sc-bold', 'middle');
-    if (position.name && position.name !== `POS ${position.positionNumber}`) markup += svgText(circleLeft + 15, circleTop - 6, escapeText(cut(position.name, 16)), position.tape ? 'sc-micro sc-pen' : 'sc-micro');
+    if (position.name && position.name !== `POS ${position.positionNumber}`) markup += svgText(circleLeft + 15, circleTop - 6, escapeMarkup(cut(position.name, 16)), position.tape ? 'sc-micro sc-pen' : 'sc-micro');
     if (position.dbfs !== undefined && position.dbfs > -100) markup += svgText(circleLeft + 15, circleTop + 8, `${position.dbfs.toFixed(0)} dBFS`, 'sc-micro');
   });
   return markup;
@@ -481,7 +482,7 @@ function isoSvg(planMap: PlanMap, left: number, top: number): string {
   const project = (across: number, back: number, lift = 0) => [centreLeft + (across - back) * isometricWidth * 0.5, centreTop - (across + back) * isometricHeight * 0.5 - lift] as [number, number];
   const backOf = (depth: number) => -1 + 2 * Math.max(0, Math.min(1, (depth - rangeFront) / (rangeBack - rangeFront)));
   const pointList = (corners: [number, number][]) => corners.map(([pointLeft, pointTop]) => `${pointLeft.toFixed(1)},${pointTop.toFixed(1)}`).join(' ');
-  let markup = svgText(left, top - 14, `ISOMETRIC · ${escapeText(planMap.name)} · WHERE THEY STAND, HOW TALL THEY STAND`, 'sc-head');
+  let markup = svgText(left, top - 14, `ISOMETRIC · ${escapeMarkup(planMap.name)} · WHERE THEY STAND, HOW TALL THEY STAND`, 'sc-head');
   markup += `<polygon points="${pointList([project(-1, -1), project(1, -1), project(1, 1), project(-1, 1)])}" class="sc-box sc-anc"/>`;
   for (let gridStep = -0.5; gridStep <= 0.51; gridStep += 0.5) markup += inkLine(...project(gridStep, -1), ...project(gridStep, 1), 'sc-api') + inkLine(...project(-1, gridStep), ...project(1, gridStep), 'sc-api');
   const [frontLeft, frontTop] = project(0, -1), [backLeft, backTop] = project(0, 1), [leftEdgeLeft, leftEdgeTop] = project(-1, 0), [rightEdgeLeft, rightEdgeTop] = project(1, 0);
@@ -504,7 +505,7 @@ function isoSvg(planMap: PlanMap, left: number, top: number): string {
     markup += svgText(footLeft, footTop - lift - 8, String(position.positionNumber), 'sc-tiny sc-bold', 'middle');
     const delayMilliseconds = flight(planMap, position);
     if (delayMilliseconds !== undefined) markup += svgText(footLeft, footTop + 16, `${delayMilliseconds.toFixed(1)} ms`, 'sc-micro', 'middle');
-    if (position.name && position.name !== `POS ${position.positionNumber}`) markup += svgText(footLeft + columnRadius + 4, footTop - lift + 2, escapeText(cut(position.name, 12)), position.tape ? 'sc-micro sc-pen' : 'sc-micro');
+    if (position.name && position.name !== `POS ${position.positionNumber}`) markup += svgText(footLeft + columnRadius + 4, footTop - lift + 2, escapeMarkup(cut(position.name, 12)), position.tape ? 'sc-micro sc-pen' : 'sc-micro');
   }
   return markup;
 }

@@ -9,6 +9,7 @@
 import { elmaKnobSvg, installKnobDefs } from '../../src/modules/insert-rack';
 import type { BenchBucketId } from '../../src/app/bench-buckets';
 import './lab-bench.css';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The bench buckets this file draws: the instruments (LAB MANAGER is lab-manager.ts). */
 type InstrumentId = Exclude<BenchBucketId, 'manager'>;
@@ -113,7 +114,6 @@ const INSTRUMENTS: Record<InstrumentId, Instrument> = {
   ] },
 };
 
-const escapeText = (value: string): string => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** A key's legend and the unit it puts on the first readout (after its first |). */
 const legendOf = (key: string): [string, string] => { const split = key.indexOf('|'); return split < 0 ? [key, ''] : [key.slice(0, split), key.slice(split + 1)]; };
 
@@ -122,13 +122,13 @@ function groupHtml(group: Group): string {
   const body = 'keys' in group
     ? `<div class="bench-keys">${group.keys.map((key, place) => {
       const [legend, unit] = legendOf(key), lit = place === (group.lit ?? 0);
-      return `<button type="button" class="wbs-key bench-key${lit ? ' active' : ''}" data-bench-unit="${escapeText(unit)}" aria-pressed="${lit}">${escapeText(legend)}</button>`;
+      return `<button type="button" class="wbs-key bench-key${lit ? ' active' : ''}" data-bench-unit="${escapeMarkup(unit)}" aria-pressed="${lit}">${escapeMarkup(legend)}</button>`;
     }).join('')}</div>`
     : 'knobs' in group
       ? `<div class="bench-knobs">${group.knobs.map((label) => `<div class="bench-knob"><div class="wr-pan" style="--rot:0deg"><span class="wr-elma ir-knob">${elmaKnobSvg('white')}</span>
-        <input type="range" class="wr-mix-pan" min="-1" max="1" step="0.01" value="0" aria-label="${escapeText(label)}" title="${escapeText(label)}: no instrument connected"></div><span class="bench-label">${escapeText(label)}</span></div>`).join('')}</div>`
-      : `<div class="bench-jacks">${group.jacks.map((label) => `<span class="bench-jack"><i></i><span class="bench-label">${escapeText(label)}</span></span>`).join('')}</div>`;
-  return `<div class="wbs-mod-grp" data-title="${escapeText(group.title)}">${body}</div>`;
+        <input type="range" class="wr-mix-pan" min="-1" max="1" step="0.01" value="0" aria-label="${escapeMarkup(label)}" title="${escapeMarkup(label)}: no instrument connected"></div><span class="bench-label">${escapeMarkup(label)}</span></div>`).join('')}</div>`
+      : `<div class="bench-jacks">${group.jacks.map((label) => `<span class="bench-jack"><i></i><span class="bench-label">${escapeMarkup(label)}</span></span>`).join('')}</div>`;
+  return `<div class="wbs-mod-grp" data-title="${escapeMarkup(group.title)}">${body}</div>`;
 }
 
 /** Gives the drawing of an empty graticule of `columns` by `rows` divisions. */
@@ -143,16 +143,16 @@ function graticuleSvg(columns: number, rows: number): string {
 
 /** Gives the HTML of one module of `units` width. */
 const moduleHtml = (title: string, units: number, name: string, body: string): string =>
-  `<section class="wbs-mod ir-mod bench-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeText(`${title} ${name}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>BENCH</span></div>${body}<div class="wbs-mod-does">${escapeText(name)}</div></section>`;
+  `<section class="wbs-mod ir-mod bench-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeMarkup(`${title} ${name}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>BENCH</span></div>${body}<div class="wbs-mod-does">${escapeMarkup(name)}</div></section>`;
 
 /** Draws the instrument `id` on `stage`. Its keys light one at a time in their group. */
 export function mount(stage: HTMLElement, id: InstrumentId): void {
   installKnobDefs();
   const instrument = INSTRUMENTS[id], screen = instrument.screen;
   const shown = 'graticule' in screen
-    ? `<div class="bench-screen">${graticuleSvg(...screen.graticule)}<span class="bench-nothing">NOT CONNECTED</span></div><div class="bench-legend">${escapeText(screen.legend)}</div>`
-    : `<div class="bench-readouts">${screen.readouts.map(([label, unit]) => `<div class="bench-readout"><span class="bench-label">${escapeText(label)}</span><output>- - . - - -</output><b>${escapeText(unit)}</b></div>`).join('')}</div>
+    ? `<div class="bench-screen">${graticuleSvg(...screen.graticule)}<span class="bench-nothing">NOT CONNECTED</span></div><div class="bench-legend">${escapeMarkup(screen.legend)}</div>`
+    : `<div class="bench-readouts">${screen.readouts.map(([label, unit]) => `<div class="bench-readout"><span class="bench-label">${escapeMarkup(label)}</span><output>- - . - - -</output><b>${escapeMarkup(unit)}</b></div>`).join('')}</div>
       <span class="bench-nothing">NOT CONNECTED</span>`;
   stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(instrument.title, instrument.units, instrument.title, shown)}${
     instrument.modules.map((module) => moduleHtml(instrument.title, module.units ?? 1, module.name, module.groups.map(groupHtml).join(''))).join('')}</div>`;

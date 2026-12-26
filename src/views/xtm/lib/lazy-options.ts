@@ -15,14 +15,13 @@
  */
 
 /** One option of a shared list: its value and its whole `<option …>…</option>` HTML (HyperText Markup Language). */
+import { escapeMarkup } from '../../../core/escape-markup';
 export interface SharedItem { value: string; html: string }
 /** A shared list: its signature, the order of the values and the HTML of each value. */
 interface List { signature: string; order: string[]; html: Map<string, string> }
 /** The shared lists by key. */
 const lists = new Map<string, List>();
 
-/** Escapes text for an HTML attribute. */
-const attributeEscape = (value: string) => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * Registers the list `key` and gives a picker of it.
@@ -43,7 +42,7 @@ export function sharedOptions(key: string, items: () => SharedItem[], signatureO
   }
   const one = current && current !== not ? list.html.get(current) : undefined;
   // `not` is one value that this picker leaves out (the own output of an insert module).
-  return { attribute: ` data-opts="${attributeEscape(key)}"${not ? ` data-opts-not="${attributeEscape(not)}"` : ''}`, options: one ? one.replace('<option ', '<option selected ') : '' };
+  return { attribute: ` data-opts="${escapeMarkup(key)}"${not ? ` data-opts-not="${escapeMarkup(not)}"` : ''}`, options: one ? one.replace('<option ', '<option selected ') : '' };
 }
 
 /** Copies the whole shared list into `sel` (one time for each list content) and keeps its choice. Why: the picker opens. */

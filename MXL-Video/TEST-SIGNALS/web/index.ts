@@ -20,9 +20,9 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
-import { esc } from '../../../src/modules/wbs-module';
 import { tsig, type TsigState } from './tsig';
 import './tsig.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (the address, #tsig), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'tsig', title: 'TEST SIGNALS', order: 90 };
@@ -34,7 +34,7 @@ const OFFSET: KnobRange = { min: -500, max: 500, step: 1 };
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A square LED push button (DESIGN.md §10): the legend above, the LED the state. */
 const led = (legend: string, attributes: string, title: string, className = '') =>
-  `<div class="ts-led"><span class="ts-legend">${esc(legend)}</span><button type="button" class="wr-ams-btn ts-btn${className}" aria-pressed="false" aria-label="${esc(legend)}" ${attributes} title="${esc(title)}"><span></span></button></div>`;
+  `<div class="ts-led"><span class="ts-legend">${escapeMarkup(legend)}</span><button type="button" class="wr-ams-btn ts-btn${className}" aria-pressed="false" aria-label="${escapeMarkup(legend)}" ${attributes} title="${escapeMarkup(title)}"><span></span></button></div>`;
 /** A red readout of one row. */
 const readout = (name: string, columns = 8) => `<div class="ts-read" data-ts-read="${name}">${dotName('', columns)}</div>`;
 

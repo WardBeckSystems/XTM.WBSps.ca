@@ -56,6 +56,7 @@ import { OscView } from '../../OSC.WBSps.ca/web';
 import { Aes70View } from '../../AES70.WBSps.ca/web';
 import { watchNewerTap } from '../app/newer-tap';
 import { MosView } from '../../MOS.WBSps.ca/web';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
@@ -76,9 +77,6 @@ const POLL_MILLISECONDS = 2000;
 /** The download page of the TAP. Why: the view shows this link when the TAP does not answer. */
 const TAP_DOWNLOAD = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: names and SDPs come from the network and go into innerHTML. */
-const escapeText = (value: unknown) =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The short pill text of each protocol. */
 const PILL: Record<string, string> = { sap: 'SAP', ravenna: 'RAV', nmos: 'NMOS', dante: 'DANTE' };
@@ -121,7 +119,7 @@ const tint = (stream: any) => {
 const addressOf = (stream: any) => (stream.multicast_ip ? `${stream.multicast_ip}${stream.port ? `:${stream.port}` : ''}` : '');
 /** Gives the small line of a label under the bold name: the format, then a note. Why: the user does not want the address or port (user: "we dont need IP (Internet Protocol)"). */
 const details = (stream: any, _ip?: unknown, note = '') =>
-  [formatOf(stream)].filter(Boolean).map((text) => `<span class="dv-sub">${escapeText(String(text))}</span>`).join('') + note;
+  [formatOf(stream)].filter(Boolean).map((text) => `<span class="dv-sub">${escapeMarkup(String(text))}</span>`).join('') + note;
 
 /**
  * The view of the Discovery tabs.
@@ -471,18 +469,18 @@ export class DiscoveryView {
     const receiveKeyOf = (heard: any) => {
       if (!receiverLines.length || !String(heard.sdp ?? '').trim().startsWith('v=')) return ''; // There is no router or no SDP to receive it with.
       const on = receiverLines.find((line) => line.reference && (line.reference === heard.name || line.reference === String(heard.sdp).trim()));
-      return `<button type="button" class="dv-go dv-rx${on ? ' dv-on' : ''}" data-rx-to="${escapeText(heard.key)}" aria-haspopup="listbox" aria-label="Receive ${escapeText(heard.name)} on a receiver line" title="${on ? `RX ${on.line + 1} receives it` : 'Receive it on a receiver line (RX 1 … 16)'}">${on ? `RX ${on.line + 1}` : 'RX'}</button>`;
+      return `<button type="button" class="dv-go dv-rx${on ? ' dv-on' : ''}" data-rx-to="${escapeMarkup(heard.key)}" aria-haspopup="listbox" aria-label="Receive ${escapeMarkup(heard.name)} on a receiver line" title="${on ? `RX ${on.line + 1} receives it` : 'Receive it on a receiver line (RX 1 … 16)'}">${on ? `RX ${on.line + 1}` : 'RX'}</button>`;
     };
 
     this.element.querySelector('#dvWild')!.innerHTML = rackModule('WILD', wild.map((heard) => {
       const rowKey = `wild|${heard.key}`;
       const st = heard.state ? `<span class="dv-state dv-state-${heard.state}" title="${heard.state === 'W' ? 'Waiting out the SAP time-out' : 'Announced by this TAP'}">${heard.state}</span>` : '';
       // Show → only for a stream that the other side does not have (never a double).
-      const go = heard.translatable ? `<button type="button" class="dv-go" data-wrap="${escapeText(heard.key)}" title="Wrap: announce it on ${heard.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
-      return `<div class="dv-row${openClass(rowKey)}${heard.multicast_ip ? ' dv-live' : ''}" data-row="${escapeText(rowKey)}"><span class="dv-strip"${tint(heard)}>
+      const go = heard.translatable ? `<button type="button" class="dv-go" data-wrap="${escapeMarkup(heard.key)}" title="Wrap: announce it on ${heard.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
+      return `<div class="dv-row${openClass(rowKey)}${heard.multicast_ip ? ' dv-live' : ''}" data-row="${escapeMarkup(rowKey)}"><span class="dv-strip"${tint(heard)}>
         <span class="dv-pill dv-pill-${heard.protocol}">${PILL[heard.protocol] ?? heard.protocol}</span>
-        <span class="dv-name" title="${escapeText(heard.name)}">${escapeText(heard.name)}</span>${st}<span class="dv-acts">${go}${receiveKeyOf(heard)}</span>
-        ${details(heard, undefined, heard.error ? `<b class="dv-sub dv-err">${escapeText(heard.error)}</b>` : '')}
+        <span class="dv-name" title="${escapeMarkup(heard.name)}">${escapeMarkup(heard.name)}</span>${st}<span class="dv-acts">${go}${receiveKeyOf(heard)}</span>
+        ${details(heard, undefined, heard.error ? `<b class="dv-sub dv-err">${escapeMarkup(heard.error)}</b>` : '')}
       </span>${KEY}</div>`;
     }), reply.listening ? 'Listening…' : '', '', false, 'M5353');
 
@@ -504,10 +502,10 @@ export class DiscoveryView {
         const lit = all.some((transmitter) => transmitter[side]);
         return `<span class="dv-key dv-lamp${lit ? ' dv-on' : ''}" title="${lit ? `On ${label}` : `Not on ${label}: not sending`}">${label}</span>`;
       };
-      return `<div class="dv-row${openClass(rowKey)}${on ? ' dv-live' : ''}" data-row="${escapeText(rowKey)}" aria-label="${escapeText(name)} ${on ? 'sending' : 'off'}"><span class="dv-strip"${tint(sent)}>
-        <span class="dv-name" title="${escapeText(name)}">${escapeText(name)}</span>${transmitterCount > 1 ? `<b class="dv-dup" title="${transmitterCount} transmitters of this name">×${transmitterCount}</b>` : ''}${gstreamer.length ? `<b class="dv-gst${gstreamer.some((transmitter) => transmitter.running) ? ' dv-on' : ''}" title="A GStreamer twin too">GST</b>` : ''}
+      return `<div class="dv-row${openClass(rowKey)}${on ? ' dv-live' : ''}" data-row="${escapeMarkup(rowKey)}" aria-label="${escapeMarkup(name)} ${on ? 'sending' : 'off'}"><span class="dv-strip"${tint(sent)}>
+        <span class="dv-name" title="${escapeMarkup(name)}">${escapeMarkup(name)}</span>${transmitterCount > 1 ? `<b class="dv-dup" title="${transmitterCount} transmitters of this name">×${transmitterCount}</b>` : ''}${gstreamer.length ? `<b class="dv-gst${gstreamer.some((transmitter) => transmitter.running) ? ' dv-on' : ''}" title="A GStreamer twin too">GST</b>` : ''}
         <span class="dv-keys">${lamp('sap', 'SAP')}${lamp('ravenna', 'RAV')}</span>
-        ${details(sent, undefined, sent.error ? `<b class="dv-sub dv-err">${escapeText(sent.error)}</b>` : '')}
+        ${details(sent, undefined, sent.error ? `<b class="dv-sub dv-err">${escapeMarkup(sent.error)}</b>` : '')}
       </span>${KEY}</div>`;
     };
     // Put the streams that the TAP made first. Then put its tone generators (TONES: what the generators send).
@@ -536,12 +534,12 @@ export class DiscoveryView {
       const key = (side: string, label: string) => {
         const live = side === 'sap' ? wrappedStream.on_sap : side === 'ravenna' ? wrappedStream.on_ravenna : wrappedStream.on_nmos;
         const held = wrappedStream[side] && !live;
-        return `<button type="button" class="wbs-key dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}" data-ann="${escapeText(wrappedStream.id)}|${side}" aria-pressed="${wrappedStream[side]}"${held && wrappedStream.double ? ` title="${escapeText(wrappedStream.double)}"` : ''}>${label}</button>`;
+        return `<button type="button" class="wbs-key dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}" data-ann="${escapeMarkup(wrappedStream.id)}|${side}" aria-pressed="${wrappedStream[side]}"${held && wrappedStream.double ? ` title="${escapeMarkup(wrappedStream.double)}"` : ''}>${label}</button>`;
       };
-      return `<div class="dv-row${openClass(rowKey)}${wrappedStream.on_sap || wrappedStream.on_ravenna || wrappedStream.on_nmos ? ' dv-live' : ''}" data-row="${escapeText(rowKey)}"><span class="dv-strip"${tint(wrappedStream)}>
-        <span class="dv-name" title="${escapeText(wrappedStream.name)}">${escapeText(wrappedStream.name)}</span>${wrappedStream.auto ? '<span class="dv-gst">auto</span>' : ''}
-        <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}${key('nmos', 'NMOS')}<button type="button" class="dv-x" data-rm="${escapeText(wrappedStream.id)}" aria-label="Remove ${escapeText(wrappedStream.name)}">×</button></span>
-        ${details(wrappedStream, undefined, (wrappedStream.double ? `<b class="dv-sub dv-dup">${escapeText(wrappedStream.double)}</b>` : '') + (wrappedStream.error ? `<b class="dv-sub dv-err">${escapeText(wrappedStream.error)}</b>` : ''))}
+      return `<div class="dv-row${openClass(rowKey)}${wrappedStream.on_sap || wrappedStream.on_ravenna || wrappedStream.on_nmos ? ' dv-live' : ''}" data-row="${escapeMarkup(rowKey)}"><span class="dv-strip"${tint(wrappedStream)}>
+        <span class="dv-name" title="${escapeMarkup(wrappedStream.name)}">${escapeMarkup(wrappedStream.name)}</span>${wrappedStream.auto ? '<span class="dv-gst">auto</span>' : ''}
+        <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}${key('nmos', 'NMOS')}<button type="button" class="dv-x" data-rm="${escapeMarkup(wrappedStream.id)}" aria-label="Remove ${escapeMarkup(wrappedStream.name)}">×</button></span>
+        ${details(wrappedStream, undefined, (wrappedStream.double ? `<b class="dv-sub dv-dup">${escapeMarkup(wrappedStream.double)}</b>` : '') + (wrappedStream.error ? `<b class="dv-sub dv-err">${escapeMarkup(wrappedStream.error)}</b>` : ''))}
       </span>${KEY}</div>`;
     }), '', '', true);
 
@@ -558,15 +556,15 @@ export class DiscoveryView {
       // a found stream's SDP as a file from the TAP (GET /api/discovery/sdp/<tag>.sdp): open it in VLC (VideoLAN Client) / ffplay
       // (user, 2026-12-12: "the SDP writer for VLC is great"); the TAP also keeps every heard SAP session in its sdp/ folder
       const url = openColumn === 'wild' && (row as any)?.sdp_url ? `${DAEMON}${(row as any).sdp_url}` : '';
-      sdpColumn.querySelector('[data-sdp-head]')!.innerHTML = `SDP · ${escapeText(String(row?.name ?? mineRow?.name ?? ''))}`
-        + (url ? ` <a class="dv-sdp-file" href="${escapeText(url)}" download title="This SDP as a .sdp file: open it in VLC (Media ▸ Open File) or ffplay to listen">.sdp</a>` : '');
+      sdpColumn.querySelector('[data-sdp-head]')!.innerHTML = `SDP · ${escapeMarkup(String(row?.name ?? mineRow?.name ?? ''))}`
+        + (url ? ` <a class="dv-sdp-file" href="${escapeMarkup(url)}" download title="This SDP as a .sdp file: open it in VLC (Media ▸ Open File) or ffplay to listen">.sdp</a>` : '');
       sdpColumn.querySelector('[data-sdp]')!.textContent = text && mine ? String(text).replace(/\r/g, '') : '';
     });
 
     this.fitModules();
     const events: any[] = reply.events ?? [];
     this.element.querySelector('#dvEvents')!.innerHTML = events.slice(-30).reverse().map((event) =>
-      `<div class="dv-ev"><span class="dv-ev-t">${new Date(event.t * 1000).toLocaleTimeString([], { hour12: false })}</span>${escapeText(event.msg)}</div>`).join('');
+      `<div class="dv-ev"><span class="dv-ev-t">${new Date(event.t * 1000).toLocaleTimeString([], { hour12: false })}</span>${escapeMarkup(event.msg)}</div>`).join('');
     // TEST MODE (Tap #10): the refused keys keep their yellow alarm until the Tap refuses nothing.
     paintRefused(this.element, reply.refused ?? null);
   }

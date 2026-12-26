@@ -19,7 +19,7 @@
  */
 import './conditioning.css';
 import type { ConditioningPost, ConditioningState, ChannelLive } from './api-types';
-import { escapeAttribute, knobHtml, signed, turnArt, type KnobSpecification } from './knob';
+import { knobHtml, signed, turnArt, type KnobSpecification } from './knob';
 import { tapBase } from '../../../src/core/tap-base';
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { installKnobDefs } from '../../../src/modules/insert-rack';
@@ -27,6 +27,7 @@ import { installKnobLaw } from '../../../src/modules/knob-drag';
 import { dotName, setDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id, its key's title and its place in the VIDEO drop-up. */
 export const bucket = { id: 'conditioning', title: 'CONDITIONING', order: 70 };
@@ -160,12 +161,12 @@ class ConditioningView {
 
   /** A latching key. */
   private key(attributes: string, label: string, on: boolean, title: string): string {
-    return `<button type="button" class="wbs-key${on ? ' active' : ''}" ${attributes} aria-pressed="${on}" title="${escapeAttribute(title)}"${this.online ? '' : ' disabled'}>${label}</button>`;
+    return `<button type="button" class="wbs-key${on ? ' active' : ''}" ${attributes} aria-pressed="${on}" title="${escapeMarkup(title)}"${this.online ? '' : ' disabled'}>${label}</button>`;
   }
 
   /** A lamp (an IS-07 tally: data-…-lamp, lit). */
   private lamp(id: string, label: string, on: boolean, title: string): string {
-    return `<span class="xv-lamp${on ? ' lit' : ''}" data-cd-lamp="${id}" title="${escapeAttribute(title)}">${label}</span>`;
+    return `<span class="xv-lamp${on ? ' lit' : ''}" data-cd-lamp="${id}" title="${escapeMarkup(title)}">${label}</span>`;
   }
 
   /** The head, the label (yellow, click to name) and the state screen of a unit. */

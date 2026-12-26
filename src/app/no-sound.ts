@@ -17,9 +17,8 @@
  * Used by: src/app.ts.
  */
 import { onSoundStatus, type SoundFix as Fix } from '../core/sound-status';
+import { escapeMarkup } from '../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: the fix text goes into innerHTML. */
-const escapeText = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** Gives an identity for a fix. Why: the same fix shows once, and a dismissed fix does not show again. */
 const keyOf = (fix: Fix) => `${fix.title}|${(fix.options ?? []).map((option) => option.command).join('|')}`;
 
@@ -49,12 +48,12 @@ function show(fix: Fix): void {
   element.innerHTML = `
     <div class="pg-fix" role="alertdialog" aria-modal="true" aria-labelledby="nsFixTitle">
       <div class="pg-fix-kicker">Ward-Beck Audio Tap · sound</div>
-      <h3 id="nsFixTitle">${escapeText(fix.title)}</h3>
-      <p class="pg-fix-why">${escapeText(fix.why)}</p>
+      <h3 id="nsFixTitle">${escapeMarkup(fix.title)}</h3>
+      <p class="pg-fix-why">${escapeMarkup(fix.why)}</p>
       ${(fix.options ?? []).map((option, optionIndex) => `
         <div class="pg-fix-opt">
-          <div class="pg-fix-opt-head"><b>${escapeText(option.label)}</b>${option.note ? `<span>${escapeText(option.note)}</span>` : ''}</div>
-          <div class="pg-fix-cmd"><code>${escapeText(option.command)}</code><button type="button" data-fix-copy="${optionIndex}">Copy</button></div>
+          <div class="pg-fix-opt-head"><b>${escapeMarkup(option.label)}</b>${option.note ? `<span>${escapeMarkup(option.note)}</span>` : ''}</div>
+          <div class="pg-fix-cmd"><code>${escapeMarkup(option.command)}</code><button type="button" data-fix-copy="${optionIndex}">Copy</button></div>
         </div>`).join('')}
       <p class="pg-fix-how">Paste it into a terminal and press Enter${fix.options?.some((option) => option.command.includes('sudo')) ? ' (it asks for your password)' : ''}.
         This closes by itself once the sound is back.</p>

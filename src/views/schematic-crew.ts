@@ -10,7 +10,7 @@
  * cannot say something that the matrix does not do. The production is the venue chosen in PLACEMENT.
  */
 
-import { escapeText, cut, svgText, inkLine } from './schematic-ink';
+import { cut, svgText, inkLine } from './schematic-ink';
 import type { Drawn } from './schematic-mixer';
 import { crewEdited, crewGroups, crewNames, productionNow } from '../core/crew';
 import { placeNow } from '../modules/venue/intercom-show';
@@ -20,6 +20,7 @@ import { KEY_LABELS, TERMINALS, FacilityConfiguration } from '../../COMS.WBSps.c
 import { VENUES, CREW_PORT, FRONT_ROW } from '../../COMS.WBSps.ca/Microcom-Simulator/src/local/venues';
 import { keyTarget } from '../../COMS.WBSps.ca/web/keys';
 import { LINES } from '../../COMS.WBSps.ca/web/coms';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The programming of all productions, made once. Why: it is the same for the life of the window. */
 let programmed: FacilityConfiguration[] | null = null;
@@ -34,7 +35,7 @@ function production(): { number: number; name: string; configuration: FacilityCo
 
 /** A box with a heading line, as wide and as high as given. */
 const box = (left: number, top: number, width: number, height: number, title: string) =>
-  `<rect x="${left}" y="${top}" width="${width}" height="${height}" class="sc-box"/>` + inkLine(left, top + 24, left + width, top + 24) + svgText(left + 8, top + 17, escapeText(title), 'sc-tiny sc-bold');
+  `<rect x="${left}" y="${top}" width="${width}" height="${height}" class="sc-box"/>` + inkLine(left, top + 24, left + width, top + 24) + svgText(left + 8, top + 17, escapeMarkup(title), 'sc-tiny sc-bold');
 
 /** Draws the PANELS sheet: each of the panels of the production with its keys, then the other ports, then the XTM key faces. */
 export function panelSheet(): Drawn {
@@ -56,13 +57,13 @@ export function panelSheet(): Drawn {
     const keys = keysOf(port), perColumn = Math.ceil(keys.length / 2);
     keys.forEach((key, keyIndex) => {
       markup += svgText(panelLeft + 8 + (keyIndex < perColumn ? 0 : width / 2), panelTop + 38 + (keyIndex % perColumn) * rowHeight,
-        `KEY ${key.label.padEnd(3)} ${escapeText(mnemonic(key.target))} · ${escapeText(cut(role(key.target).toUpperCase(), 14))}`, 'sc-tiny sc-mono');
+        `KEY ${key.label.padEnd(3)} ${escapeMarkup(mnemonic(key.target))} · ${escapeMarkup(cut(role(key.target).toUpperCase(), 14))}`, 'sc-tiny sc-mono');
     });
   });
   let top = 100 + 4 * (height + gap) + 20;
   const others = Array.from({ length: CREW_PORT - 25 }, (_, index) => index + 25);
   markup += box(left, top, 6 * width + 5 * gap, 34 + Math.ceil(others.length / columns) * rowHeight, 'TALENT, SUB MICROPHONE AND AUXILIARY · PORTS 25-34');
-  others.forEach((port, index) => { markup += svgText(left + 8 + (index % columns) * (width + gap), top + 38 + Math.floor(index / columns) * rowHeight, `${port} ${escapeText(mnemonic(port))} · ${escapeText(role(port).toUpperCase())}`, 'sc-tiny sc-mono'); });
+  others.forEach((port, index) => { markup += svgText(left + 8 + (index % columns) * (width + gap), top + 38 + Math.floor(index / columns) * rowHeight, `${port} ${escapeMarkup(mnemonic(port))} · ${escapeMarkup(role(port).toUpperCase())}`, 'sc-tiny sc-mono'); });
   top += 34 + Math.ceil(others.length / columns) * rowHeight + 24;
   // The key faces of this console: nine cells each, the lines and ALL unless a cell was given something else.
   const faces = (['LINE', 'PNL'] as const).flatMap((kind) => LINES.map((face) => ({ face: `${kind}${face}`, own: face })));
@@ -71,7 +72,7 @@ export function panelSheet(): Drawn {
   faces.forEach(({ face, own }, index) => {
     const faceTop = top + 38 + index * rowHeight;
     markup += svgText(left + 8, faceTop, face, 'sc-tiny sc-bold') + cells.map((cell, cellIndex) =>
-      svgText(left + 120 + cellIndex * 250, faceTop, `${cellIndex + 1} ${escapeText(keyTarget(face, cellIndex) || (cell === own ? 'PARTY' : cell === 'ALL' ? 'ALL' : `${face.replace(/\d+$/, '')}${cell}`))}`, 'sc-tiny sc-mono')).join('');
+      svgText(left + 120 + cellIndex * 250, faceTop, `${cellIndex + 1} ${escapeMarkup(keyTarget(face, cellIndex) || (cell === own ? 'PARTY' : cell === 'ALL' ? 'ALL' : `${face.replace(/\d+$/, '')}${cell}`))}`, 'sc-tiny sc-mono')).join('');
   });
   return { width: 2560, height: Math.max(1400, top + 34 + faces.length * rowHeight + 380), body: markup, notes: [
     `PRODUCTION = THE VENUE CHOSEN IN PLACEMENT (${name}). PANELS ARE PORTS 1-24 OF ITS PROGRAMMING AS THE MATRIX STARTS; EACH KEY TALKS AND LISTENS.`,
@@ -90,8 +91,8 @@ export function crewSheet(): Drawn {
     markup += box(groupLeft, groupTop, width, height, `${crewProduction} · ${group.name}`);
     group.positions.filter((position) => position.title).forEach((position, index) => {
       const textTop = groupTop + 42 + index * rowHeight;
-      markup += svgText(groupLeft + 8, textTop, `PORT ${port}`, 'sc-tiny sc-mono') + svgText(groupLeft + 90, textTop, escapeText(position.mnemonic), 'sc-tiny sc-bold')
-        + svgText(groupLeft + 170, textTop, escapeText(position.title), 'sc-tiny') + svgText(groupLeft + 380, textTop, escapeText(names[position.seat] ?? '—'), 'sc-tiny sc-bold')
+      markup += svgText(groupLeft + 8, textTop, `PORT ${port}`, 'sc-tiny sc-mono') + svgText(groupLeft + 90, textTop, escapeMarkup(position.mnemonic), 'sc-tiny sc-bold')
+        + svgText(groupLeft + 170, textTop, escapeMarkup(position.title), 'sc-tiny') + svgText(groupLeft + 380, textTop, escapeMarkup(names[position.seat] ?? '—'), 'sc-tiny sc-bold')
         + svgText(groupLeft + width - 8, textTop, FRONT_ROW.includes(port - CREW_PORT) ? 'ON EVERY PANEL' : '', 'sc-tiny', 'end');
       port++;
     });

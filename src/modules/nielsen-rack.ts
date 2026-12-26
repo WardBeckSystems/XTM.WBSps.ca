@@ -27,6 +27,7 @@ import { openDotMenu, type DotChoice } from '../views/xtm/lib/dot-select';
 import { watermarkFeed } from '../app/watermark-feed';
 import { fetchSources, sourceChoices, sourceName } from './nielsen-sources';
 import type { RackFlow } from '../audio/engine/racks';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The number of decoders in the rack. */
 const DECODERS = 8;
@@ -35,8 +36,6 @@ const KEY = 'xtm.nielsen.inputs';
 /** The time, in milliseconds, that a code stays fresh (green) after the decoder finds it. */
 const FRESH_MILLISECONDS = 30_000;
 
-/** Escapes text for HTML (HyperText Markup Language). Why: flow names and codes go into innerHTML. */
-const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** Reads the picked inputs from localStorage. Why: the inputs stay after a reload. */
 const load = (): string[] => { try { const saved = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(saved) ? saved : []; } catch { return []; } };
 
@@ -98,7 +97,7 @@ export class NielsenRack {
     this.render();
   }
 
-  /** Draws all decoders. It writes the DOM (Document Object Model) only when the HTML changes. Why: the feed calls it at each change. */
+  /** Draws all decoders. It writes the DOM (Document Object Model) only when the HTML (HyperText Markup Language) changes. Why: the feed calls it at each change. */
   private render(): void {
     const decoder = watermarkFeed.decoder, online = watermarkFeed.online;
     const now = Date.now() + watermarkFeed.skewMilliseconds;
@@ -109,15 +108,15 @@ export class NielsenRack {
       const name = id ? sourceName(this.flows, id) : 'NONE';
       const state = !online ? 'NO TAP' : !id ? 'IDLE' : decoder && !decoder.pcm ? 'NO DECODER' : (watch?.status ?? 'STARTING').toUpperCase();
       const title = decoder && !decoder.pcm ? `the licensed PCM decoder is not installed (${decoder.why ?? ''}): ${(decoder.search ?? []).join(' or ')}` : watch?.status ?? '';
-      return `<section class="wbs-mod nl-mod${online ? '' : ' ir-idle'}" data-nl="${decoderIndex}" aria-label="${escapeHtml(`NIELSEN DECODER ${decoderIndex + 1}`)}">
+      return `<section class="wbs-mod nl-mod${online ? '' : ' ir-idle'}" data-nl="${decoderIndex}" aria-label="${escapeMarkup(`NIELSEN DECODER ${decoderIndex + 1}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M458N</span></div>
         <div class="mf-page nl-page">
-          <span class="nl-in" data-nl-in="${decoderIndex}" role="button" tabindex="0" title="${escapeHtml(`INPUT: ${id || 'none'}. Click to pick`)}">${dotName(name, 10, '', id ? 'green' : 'red')}</span>
+          <span class="nl-in" data-nl-in="${decoderIndex}" role="button" tabindex="0" title="${escapeMarkup(`INPUT: ${id || 'none'}. Click to pick`)}">${dotName(name, 10, '', id ? 'green' : 'red')}</span>
           <div class="nl-vu" data-nl-vu="${decoderIndex}">${squareVuSvg(undefined, 'crop')}</div>
           <span class="mf-lbl">CODE</span>
-          <span class="nl-code" title="${escapeHtml(last ? `${last.system} ${last.code} ${last.fields.join(' ')}` : 'nothing found yet')}">${dotName(last ? last.code : '—', 10, '', fresh ? 'green' : 'red')}</span>
+          <span class="nl-code" title="${escapeMarkup(last ? `${last.system} ${last.code} ${last.fields.join(' ')}` : 'nothing found yet')}">${dotName(last ? last.code : '—', 10, '', fresh ? 'green' : 'red')}</span>
           <span class="mf-lbl">FOUND ${watch?.found ?? 0}</span>
-          <span class="nl-state" title="${escapeHtml(title)}">${dotName(state, 10, '', state === 'NO DECODER' ? 'yellow' : state === 'IDLE' || state === 'NO TAP' ? 'red' : 'green')}</span>
+          <span class="nl-state" title="${escapeMarkup(title)}">${dotName(state, 10, '', state === 'NO DECODER' ? 'yellow' : state === 'IDLE' || state === 'NO TAP' ? 'red' : 'green')}</span>
         </div>
         <div class="wbs-mod-does">NIELSEN / ND-${decoderIndex + 1}</div>
       </section>`;

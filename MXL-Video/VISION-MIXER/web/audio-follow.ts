@@ -20,8 +20,8 @@ import { setDotName, fitDots } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg } from '../../../src/modules/insert-panel';
-import { esc } from '../../../src/modules/wbs-module';
 import { visionMixer, type VisionMixerState, type VisionMixerAudioFollow, type VisionMixerFollow } from './vmix';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The mixer's state with its AUDIO FOLLOW (a Tap from before the AUDIO FOLLOW has none). */
 type FollowState = VisionMixerState & { follow: VisionMixerFollow };
@@ -45,10 +45,10 @@ const editing = { gpi: 1 };
 
 /** A latching key. */
 const key = (label: string, attributes: string, title: string, className = '') =>
-  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}">${escapeMarkup(label)}</button>`;
 /** A knob of the module. */
 const knob = (name: string) =>
-  `<div class="vm-knob-wrap"><span class="ir-knob ir-pknob vm-knob" data-af-knob="${name}" tabindex="0" role="slider" aria-label="${esc(KNOBS[name]!.label)}" title="${esc(KNOBS[name]!.title)}"></span><span class="vm-legend">${esc(KNOBS[name]!.label)}</span></div>`;
+  `<div class="vm-knob-wrap"><span class="ir-knob ir-pknob vm-knob" data-af-knob="${name}" tabindex="0" role="slider" aria-label="${escapeMarkup(KNOBS[name]!.label)}" title="${escapeMarkup(KNOBS[name]!.title)}"></span><span class="vm-legend">${escapeMarkup(KNOBS[name]!.label)}</span></div>`;
 
 /**
  * The yellow label of turret `number`: the name the COMS faces gave it (kept in this browser under xtm.coms.names,

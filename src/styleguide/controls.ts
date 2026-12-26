@@ -30,7 +30,7 @@ import '../../css/themes/wbs-uk.css';
 import '../../css/themes/leitch.css';
 import '../../css/themes/wireframe.css';
 import '../../css/themes/autocad.css';
-import { key, group, module, SPACER, esc } from '../modules/wbs-module';
+import { key, group, module, SPACER } from '../modules/wbs-module';
 import { dotName, setDotAlarm } from '../views/xtm/lib/dot-name';
 import { keyRefused } from '../views/xtm/lib/refused-key';
 import { stepHtml, paintStep, type StepOpt } from '../views/xtm/lib/dot-step';
@@ -56,6 +56,7 @@ import { MC_PHASE_WINDOW } from '../../Phase.WBSps.ca/web/skins/mccurdy/phase-wi
 import { lookOf } from '../core/looks';
 import { Pod22Micro, pairFrame } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { ELMA_KNOB, PAN_LAW, PUSH_LAW, PICK_LAW, mixStrip } from '../../WebRouter/src/ams81';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
 const THEMES: [string, string, string[]][] = [
@@ -339,13 +340,13 @@ function build(): void {
   style.textContent = PAGE_CSS;
   document.head.appendChild(style);
   const root = document.getElementById('cl-root')!;
-  const rows = GROUPS.map(([groupName, list]) => `<tr class="cl-grp"><th colspan="4">${esc(groupName)}</th></tr>` + list.map((row, rowIndex) => `<tr>
-      <td class="cl-name"><b>${esc(row.name)}</b></td>
-      <td class="cl-demo" data-cl="${esc(groupName)}|${rowIndex}">${typeof row.demo === 'string' ? row.demo : ''}</td>
-      <td class="cl-lib"><b>CSS</b> ${esc(row.css)}<br><b>Builder</b> ${esc(row.builder)}</td>
-      <td class="cl-states">${esc(row.states)}</td></tr>`).join('')).join('');
-  const live = LIVE_ONLY.map(([controlName, builder]) => `<tr><td><b>${esc(controlName)}</b></td><td class="cl-demo"><i>live in the app</i></td><td class="cl-lib"><b>Builder</b> ${esc(builder)}</td><td>drawn per frame</td></tr>`).join('');
-  root.innerHTML = `<div class="cl-head"><h1>XTM Control Library</h1>${THEMES.map(([themeMode, themeName]) => `<button class="cl-theme" data-mode="${themeMode}">${esc(themeName)}</button>`).join('')}<span class="cl-guides"> Style guides: <a href="https://wbsps.ca/styleguide-realistic.html">REALISTIC</a> · <a href="https://wbsps.ca/realistic-console-3d.html">REALISTIC 3D console</a> · <a href="https://wbsps.ca/styleguide-m600.html">M600</a> · <a href="https://wbsps.ca/styleguide-m482.html">M482</a> · <a href="https://wbsps.ca/styleguide-dr-knob.html">DR knob</a> · <a href="https://wbsps.ca/styleguide-xtm4.html">XTM 4</a></span></div>
+  const rows = GROUPS.map(([groupName, list]) => `<tr class="cl-grp"><th colspan="4">${escapeMarkup(groupName)}</th></tr>` + list.map((row, rowIndex) => `<tr>
+      <td class="cl-name"><b>${escapeMarkup(row.name)}</b></td>
+      <td class="cl-demo" data-cl="${escapeMarkup(groupName)}|${rowIndex}">${typeof row.demo === 'string' ? row.demo : ''}</td>
+      <td class="cl-lib"><b>CSS</b> ${escapeMarkup(row.css)}<br><b>Builder</b> ${escapeMarkup(row.builder)}</td>
+      <td class="cl-states">${escapeMarkup(row.states)}</td></tr>`).join('')).join('');
+  const live = LIVE_ONLY.map(([controlName, builder]) => `<tr><td><b>${escapeMarkup(controlName)}</b></td><td class="cl-demo"><i>live in the app</i></td><td class="cl-lib"><b>Builder</b> ${escapeMarkup(builder)}</td><td>drawn per frame</td></tr>`).join('');
+  root.innerHTML = `<div class="cl-head"><h1>XTM Control Library</h1>${THEMES.map(([themeMode, themeName]) => `<button class="cl-theme" data-mode="${themeMode}">${escapeMarkup(themeName)}</button>`).join('')}<span class="cl-guides"> Style guides: <a href="https://wbsps.ca/styleguide-realistic.html">REALISTIC</a> · <a href="https://wbsps.ca/realistic-console-3d.html">REALISTIC 3D console</a> · <a href="https://wbsps.ca/styleguide-m600.html">M600</a> · <a href="https://wbsps.ca/styleguide-m482.html">M482</a> · <a href="https://wbsps.ca/styleguide-dr-knob.html">DR knob</a> · <a href="https://wbsps.ca/styleguide-xtm4.html">XTM 4</a></span></div>
     <table class="cl"><thead><tr><th>Name</th><th>Demo</th><th>Library</th><th>States</th></tr></thead><tbody>${rows}
     <tr class="cl-grp"><th colspan="4">Live only (canvas or per-frame paint)</th></tr>${live}</tbody></table>
     <p class="cl-note">Every demo is drawn by the app's own stylesheet and builders: change a control there and it changes here. A new control gets its row in src/styleguide/controls.ts.</p>`;

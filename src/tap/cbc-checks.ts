@@ -14,10 +14,11 @@
  */
 import { tapBase } from '../core/tap-base';
 import { ShownTimer } from '../modules/visible-loop';
-import { escapeHtml, lampHtml, screenHtml, setLamp, setScreen, setKey, tapCall } from './face-kit';
+import { lampHtml, screenHtml, setLamp, setScreen, setKey, tapCall } from './face-kit';
 import { CHECKS, type Check, type CheckName } from './cbc-setup';
 import { show, shown, setFix, onSheet, type PtpFix } from './cbc-sheet';
 import { ask } from '../app/ask';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The poll time of the checks, in milliseconds. Why: the old /CBC page read them each 5 s. */
 const POLL_MILLISECONDS = 5000;
@@ -29,16 +30,16 @@ interface Result { state: 'ok' | 'warn' | 'bad'; screen: string; long: string }
 function checkFace(check: Check): string {
   const extra = check.name === 'tap' ? `<button type="button" class="wbs-key" data-chk-key="restart" title="RESTART: tear down and build again the TAP's audio routing (POST /api/restart). The sound stops for a moment.">RESTART</button>`
     : check.name === 'ptp' ? `<button type="button" class="wbs-key" data-chk-key="fix" aria-pressed="false" disabled title="FIX: none needed">FIX</button>` : '';
-  return `<section class="wbs-mod wr-tapface tap-chk" data-chk="${check.name}" aria-label="${escapeHtml(check.label)} check">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span title="${escapeHtml(check.label)}: ${escapeHtml(check.where)}">${check.model}</span></div>
+  return `<section class="wbs-mod wr-tapface tap-chk" data-chk="${check.name}" aria-label="${escapeMarkup(check.label)} check">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span title="${escapeMarkup(check.label)}: ${escapeMarkup(check.where)}">${check.model}</span></div>
     ${screenHtml('result')}
     <div class="wbs-mod-grp wr-tapface-lamps">${lampHtml('ok', 'OK')}${lampHtml('quiet', 'QUIET', 'yellow')}</div>
     <div class="wbs-mod-grp"><div class="wbs-keys wr-tapface-keys" style="--wbs-keys:2">
-      <button type="button" class="wbs-key" data-chk-key="log:${check.name}" aria-pressed="false" title="LOG: the TAP's log, the lines about ${escapeHtml(check.label)}">LOG</button>
-      <a class="wbs-key" href="${escapeHtml(tapBase() + check.api)}" target="_blank" rel="noopener" title="API: ${escapeHtml(check.api)} in a new window">API</a>
-      <button type="button" class="wbs-key" data-chk-key="setup:${check.name}" aria-pressed="false" title="SETUP: how to set up ${escapeHtml(check.label)}">SETUP</button>
+      <button type="button" class="wbs-key" data-chk-key="log:${check.name}" aria-pressed="false" title="LOG: the TAP's log, the lines about ${escapeMarkup(check.label)}">LOG</button>
+      <a class="wbs-key" href="${escapeMarkup(tapBase() + check.api)}" target="_blank" rel="noopener" title="API: ${escapeMarkup(check.api)} in a new window">API</a>
+      <button type="button" class="wbs-key" data-chk-key="setup:${check.name}" aria-pressed="false" title="SETUP: how to set up ${escapeMarkup(check.label)}">SETUP</button>
       ${extra}</div></div>
-    <div class="wbs-mod-does">${escapeHtml(check.label)}</div>
+    <div class="wbs-mod-does">${escapeMarkup(check.label)}</div>
   </section>`;
 }
 

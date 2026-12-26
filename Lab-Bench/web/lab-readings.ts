@@ -6,6 +6,7 @@
  */
 import { allDevices, deviceKind, deviceName, slotOf, type BenchDevice } from '../../src/app/bench-devices';
 import './lab-bench.css';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The host's API (Application Programming Interface), on the loopback only. */
 const HOST = 'http://127.0.0.1:8791/api/lab';
@@ -26,7 +27,6 @@ const HEADLINES: Record<string, Headline[]> = {
   'MULTIMETER': [['FUNCTION', /^:?(SENS[A-Z]*:)?FUNC[A-Z]*\?/, ''], ['CONFIGURATION', /^:?CONF[A-Z]*\?/, ''], ['READING', /^:?(READ|FETC[A-Z]*|DATA)\?/, ''], ['TERMINALS', /^:?ROUT[A-Z]*:TERM/, '']],
 };
 
-const escapeText = (value: string): string => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** A number as a meter shows it: six figures, its thousands taken into the unit's prefix. */
 function shown(value: string, unit: string): string {
   const number = Number(value);
@@ -44,9 +44,9 @@ export const devicesOfKind = (kind: string): BenchDevice[] => allDevices().filte
 export function mountReadings(stage: HTMLElement, kind: string): void {
   const devices = devicesOfKind(kind);
   stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay"><div class="bench-data">
-    <div class="bench-data-head"><span>${escapeText(kind)} · ${devices.length}</span><button type="button" class="wbs-key bench-key" data-read-all>READ ALL</button></div>
-    ${devices.map((device) => `<section class="bench-card" data-device="${escapeText(device.id)}">
-      <button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}">${escapeText(deviceName(device))}</button>
+    <div class="bench-data-head"><span>${escapeMarkup(kind)} · ${devices.length}</span><button type="button" class="wbs-key bench-key" data-read-all>READ ALL</button></div>
+    ${devices.map((device) => `<section class="bench-card" data-device="${escapeMarkup(device.id)}">
+      <button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}">${escapeMarkup(deviceName(device))}</button>
       <div class="bench-heads">${(HEADLINES[kind] ?? []).map(([legend]) => `<div><span>${legend}</span><output>—</output></div>`).join('')}</div>
       <div class="bench-progress" role="status">NOT READ YET</div><ul class="bench-values"></ul></section>`).join('')}</div></div>`;
   const card = (device: BenchDevice): HTMLElement => stage.querySelector<HTMLElement>(`[data-device="${CSS.escape(device.id)}"]`)!;
@@ -62,7 +62,7 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
       home.querySelectorAll('.bench-heads output')[index]!.textContent = found ? shown(found.value, unit) : '—';
     });
     home.querySelector('.bench-values')!.innerHTML = snapshot.readings.map((reading) =>
-      `<li title="${escapeText(reading.group)}"><span>${escapeText(reading.name || reading.group)}</span><b>${escapeText(reading.value)}</b></li>`).join('');
+      `<li title="${escapeMarkup(reading.group)}"><span>${escapeMarkup(reading.name || reading.group)}</span><b>${escapeMarkup(reading.value)}</b></li>`).join('');
   };
   /** Instruments already asked for a snapshot by this face. */
   const asked = new Set<string>();

@@ -6,8 +6,9 @@
  * (through schematic-sheets.ts), schematic-racks.ts (position names) and schematic-lists.ts (RackIO) use it.
  */
 
-import { escapeText, cut, svgText, inkLine, dot, decibelText, type JsonObject } from './schematic-ink';
+import { cut, svgText, inkLine, dot, decibelText, type JsonObject } from './schematic-ink';
 import { vuFace, apiBus, type Drawn } from './schematic-mixer';
+import { escapeMarkup } from '../core/escape-markup';
 
 // ───────────────────────── How the mixer racks are routed ─────────────────────────
 
@@ -117,21 +118,21 @@ export function routing(racks: RackIO[], sheetWidth = 2560): Drawn {
   for (let columnIndex = 0; columnIndex < columnCount; columnIndex++) {
     const inColumn = place.filter((placed) => placed.column === columnIndex), dropLeft = 330 + columnIndex * columnWidth - 18;
     markup += dot(dropLeft, apiTop + 6, 2) + inkLine(dropLeft, apiTop + 6, dropLeft, inColumn[inColumn.length - 1].top + 10, 'sc-api sc-faint');
-    for (const placed of inColumn) markup += inkLine(dropLeft, placed.top + 10, dropLeft + 18, placed.top + 10, 'sc-api') + svgText(dropLeft + 22, placed.top - 4, escapeText(placed.rack.api), 'sc-tiny sc-mono');
+    for (const placed of inColumn) markup += inkLine(dropLeft, placed.top + 10, dropLeft + 18, placed.top + 10, 'sc-api') + svgText(dropLeft + 22, placed.top - 4, escapeMarkup(placed.rack.api), 'sc-tiny sc-mono');
   }
   let jog = 0;
   for (const { rack: rack } of place) {
     const rackBox = box.get(rack.key)!;
-    markup += `<rect x="${rackBox.left}" y="${rackBox.top}" width="${boxWidth}" height="${rackBox.height}" class="sc-box"/>` + svgText(rackBox.left + boxWidth / 2, rackBox.top + 22, escapeText(rack.name), 'sc-title', 'middle');
+    markup += `<rect x="${rackBox.left}" y="${rackBox.top}" width="${boxWidth}" height="${rackBox.height}" class="sc-box"/>` + svgText(rackBox.left + boxWidth / 2, rackBox.top + 22, escapeMarkup(rack.name), 'sc-title', 'middle');
     rack.inputs.forEach((input) => {
       const inputTop = rackBox.inputTops.get(input.name)!;
-      markup += svgText(rackBox.left + 8, inputTop + 4, escapeText(cut(input.name, 12)), 'sc-tiny');
+      markup += svgText(rackBox.left + 8, inputTop + 4, escapeMarkup(cut(input.name, 12)), 'sc-tiny');
       if (rack.meters) {
         // The tower of the position: its VU bridged off its line in the block, its level and its reading.
         const meterLeft = rackBox.left + 120;
         markup += inkLine(rackBox.left, inputTop, meterLeft + 60, inputTop, 'sc-ink sc-faint') + dot(meterLeft - 24, inputTop, 1.8) + inkLine(meterLeft - 24, inputTop, meterLeft - 16, inputTop);
         markup += vuFace(meterLeft, inputTop, '');
-        markup += svgText(meterLeft + 20, inputTop - 3, escapeText(input.on === false ? 'OFF' : decibelText(input.levelDecibels)), 'sc-micro');
+        markup += svgText(meterLeft + 20, inputTop - 3, escapeMarkup(input.on === false ? 'OFF' : decibelText(input.levelDecibels)), 'sc-micro');
         if (input.dbfs !== undefined && input.dbfs > -100) markup += svgText(meterLeft + 20, inputTop + 8, `${input.dbfs.toFixed(0)} dBFS`, 'sc-micro');
         // Not patched: an open terminal on its lead (NOTE 4).
         if (!input.flow) { markup += `<circle cx="${rackBox.left - 12}" cy="${inputTop}" r="2.4" class="sc-contact"/>` + inkLine(rackBox.left - 10, inputTop, rackBox.left, inputTop, 'sc-ink sc-faint'); return; }
@@ -143,22 +144,22 @@ export function routing(racks: RackIO[], sheetWidth = 2560): Drawn {
         const fromTop = fromBox.outputTops.get(input.flow)!, fromLeft = fromBox.left + boxWidth + 14, jogLeft = rackBox.left - 40 - (jog++ % 10) * 7;
         markup += `<path d="M${fromLeft} ${fromTop} H${jogLeft} V${inputTop} H${rackBox.left}" class="sc-ink sc-wire2" marker-end="url(#sc-arrow)"/>`;
       } else if (rackBox.column === 0) {
-        markup += dot(railLeft, inputTop, 2.4) + inkLine(railLeft, inputTop, rackBox.left, inputTop, 'sc-ink sc-faint', ' marker-end="url(#sc-arrow)"') + svgText(rackBox.left - 8, inputTop - 3, escapeText(cut(input.flow, 34)), 'sc-tiny sc-mono', 'end');
+        markup += dot(railLeft, inputTop, 2.4) + inkLine(railLeft, inputTop, rackBox.left, inputTop, 'sc-ink sc-faint', ' marker-end="url(#sc-arrow)"') + svgText(rackBox.left - 8, inputTop - 3, escapeMarkup(cut(input.flow, 34)), 'sc-tiny sc-mono', 'end');
       } else {
         // From the network: a short lead, an open terminal and the flow written on it.
-        markup += `<circle cx="${rackBox.left - 60}" cy="${inputTop}" r="2.4" class="sc-contact"/>` + inkLine(rackBox.left - 58, inputTop, rackBox.left, inputTop, 'sc-ink sc-faint', ' marker-end="url(#sc-arrow)"') + svgText(rackBox.left - 66, inputTop + 3, escapeText(cut(input.flow, 30)), 'sc-tiny sc-mono', 'end');
+        markup += `<circle cx="${rackBox.left - 60}" cy="${inputTop}" r="2.4" class="sc-contact"/>` + inkLine(rackBox.left - 58, inputTop, rackBox.left, inputTop, 'sc-ink sc-faint', ' marker-end="url(#sc-arrow)"') + svgText(rackBox.left - 66, inputTop + 3, escapeMarkup(cut(input.flow, 30)), 'sc-tiny sc-mono', 'end');
       }
     });
     rack.outputs.forEach((output) => {
       const outputTop = rackBox.outputTops.get(output.flow)!;
-      markup += inkLine(rackBox.left + boxWidth, outputTop, rackBox.left + boxWidth + 14, outputTop) + svgText(rackBox.left + boxWidth - 8, outputTop + 4, escapeText(cut(output.name, 16)), 'sc-tiny', 'end');
+      markup += inkLine(rackBox.left + boxWidth, outputTop, rackBox.left + boxWidth + 14, outputTop) + svgText(rackBox.left + boxWidth - 8, outputTop + 4, escapeMarkup(cut(output.name, 16)), 'sc-tiny', 'end');
       const used = racks.some((other) => other.key !== rack.key && other.inputs.some((input) => input.flow === output.flow));
       const last = rackBox.column === columnCount - 1;
       if (used) markup += dot(rackBox.left + boxWidth + 14, outputTop, 2);
       if (!used && last) markup += inkLine(rackBox.left + boxWidth + 14, outputTop, railRight, outputTop, 'sc-ink sc-faint') + dot(railRight, outputTop, 2.4);
       else if (!used) markup += inkLine(rackBox.left + boxWidth + 14, outputTop, rackBox.left + boxWidth + 40, outputTop, 'sc-ink', ' marker-end="url(#sc-arrow)"') + `<circle cx="${rackBox.left + boxWidth + 43}" cy="${outputTop}" r="2.4" class="sc-contact"/>`;
-      if (!used) markup += svgText(rackBox.left + boxWidth + 50, outputTop - 3, escapeText(cut(output.flow, 28)), 'sc-tiny sc-mono');
-      else markup += svgText(rackBox.left + boxWidth + 20, outputTop - 3, escapeText(cut(output.flow, 28)), 'sc-tiny sc-mono');
+      if (!used) markup += svgText(rackBox.left + boxWidth + 50, outputTop - 3, escapeMarkup(cut(output.flow, 28)), 'sc-tiny sc-mono');
+      else markup += svgText(rackBox.left + boxWidth + 20, outputTop - 3, escapeMarkup(cut(output.flow, 28)), 'sc-tiny sc-mono');
     });
   }
   return { width: sheetWidth, height: sheetHeight, body: markup, notes: [

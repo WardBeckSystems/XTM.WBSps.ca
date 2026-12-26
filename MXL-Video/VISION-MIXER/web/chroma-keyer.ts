@@ -10,9 +10,9 @@
 
 import { setDotName, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { esc } from '../../../src/modules/wbs-module';
 import type { KnobRange } from '../../../src/modules/knob-drag';
 import type { VisionMixerState } from './vmix';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The knobs of one key: the Tap's name, the legend, the title and the range. The first row is the everyday four. */
 const KNOBS: readonly { name: string; label: string; title: string; range: KnobRange; row: number }[] = [
@@ -36,10 +36,10 @@ let edit = 1;
 
 /** A latching key. */
 const key = (label: string, attributes: string, title: string) =>
-  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
+  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}">${escapeMarkup(label)}</button>`;
 /** A knob, turned by index.ts (data-vm-knob). */
 const knob = (name: string, label: string, title: string) =>
-  `<div class="vm-knob-wrap"><span class="ir-knob ir-pknob vm-knob" data-vm-knob="chroma-${name}" tabindex="0" role="slider" aria-label="${esc(label)}" title="${esc(title)}"></span><span class="vm-legend">${esc(label)}</span></div>`;
+  `<div class="vm-knob-wrap"><span class="ir-knob ir-pknob vm-knob" data-vm-knob="chroma-${name}" tabindex="0" role="slider" aria-label="${escapeMarkup(label)}" title="${escapeMarkup(title)}"></span><span class="vm-legend">${escapeMarkup(label)}</span></div>`;
 /** A lamp. */
 const lamp = (name: string, label: string, color: string) => `<span class="ir-lamp ir-lamp-${color}" data-ck-lamp="${name}"><i></i>${label}</span>`;
 

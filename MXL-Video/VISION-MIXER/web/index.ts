@@ -28,11 +28,11 @@ import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { installPgDefs, PG_CAP } from '../../../src/modules/pg-fader';
-import { esc } from '../../../src/modules/wbs-module';
 import { visionMixer, type VisionMixerState } from './vmix';
 import { audioFollowHtml, attachAudioFollow } from './audio-follow';
 import { chromaKeyerHtml, chromaKnob, chromaClick, paintChromaKeyer } from './chroma-keyer';
 import './vmix.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (the address, #vmix), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'vmix', title: 'VISION MIXER', order: 30 };
@@ -55,10 +55,10 @@ const ui = { page: 0, edit: 1, rec: false };
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
 const key = (label: string, attributes: string, title: string, className = '') =>
-  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}">${escapeMarkup(label)}</button>`;
 /** A knob: `kind` names it for the drag (data-vm-knob), `orange` for a time. */
 const knob = (kind: string, label: string, title: string) =>
-  `<div class="vm-knob-wrap"><span class="ir-knob ir-pknob vm-knob" data-vm-knob="${kind}" tabindex="0" role="slider" aria-label="${esc(label)}" title="${esc(title)}"></span><span class="vm-legend">${esc(label)}</span></div>`;
+  `<div class="vm-knob-wrap"><span class="ir-knob ir-pknob vm-knob" data-vm-knob="${kind}" tabindex="0" role="slider" aria-label="${escapeMarkup(label)}" title="${escapeMarkup(title)}"></span><span class="vm-legend">${escapeMarkup(label)}</span></div>`;
 
 /** The sources as a ring's states (0 = none when `none`). */
 function sourceOptions(state: VisionMixerState, none: boolean): StepOpt[] {

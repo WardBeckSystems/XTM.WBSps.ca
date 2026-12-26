@@ -21,9 +21,9 @@
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName } from '../../../src/views/xtm/lib/dot-name';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { esc } from '../../../src/modules/wbs-module';
 import { vlc } from './vlc';
 import './vlc.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (#vbvlc), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'vlc', title: 'VLC REMOTE', order: 150 };
@@ -38,8 +38,8 @@ const VOLUME_STEP = 13;
 const top = (model: string): string => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A wink key with its name printed above it: the shutter hides what is on the lens of a key that is not lit. */
 const wink = (label: string, attributes: string, title: string, colour: 'amber' | 'green' | 'red' = 'amber'): string =>
-  `<span class="vl-key"><span class="vl-silk">${label}</span><button type="button" class="mf-wink mf-wink-key mf-wink-${colour}" aria-label="${label}" aria-pressed="false" ${attributes} title="${esc(title)}"><span class="mf-lens"></span></button></span>`;
-const screen = (attributes: string, title: string): string => `<span class="dm-name vl-screen" role="button" tabindex="0" ${attributes} title="${esc(title)}"></span>`;
+  `<span class="vl-key"><span class="vl-silk">${label}</span><button type="button" class="mf-wink mf-wink-key mf-wink-${colour}" aria-label="${label}" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}"><span class="mf-lens"></span></button></span>`;
+const screen = (attributes: string, title: string): string => `<span class="dm-name vl-screen" role="button" tabindex="0" ${attributes} title="${escapeMarkup(title)}"></span>`;
 const group = (title: string, inner: string, columns: number): string =>
   `<div class="wbs-mod-grp" data-title="${title}"><div class="vl-keys" style="--vl-keys:${columns}">${inner}</div></div>`;
 

@@ -24,9 +24,9 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { installPgDefs, PG_CAP } from '../../../src/modules/pg-fader';
-import { esc } from '../../../src/modules/wbs-module';
 import { read, send, type ReplayState, type IsoState, type ClipsState, type Route, type ReplayPost, type IsoPost, type ClipsPost } from './api';
 import './replay.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket, for the MXL VIDEO drop-up. */
 export const bucket = { id: 'replay', title: 'REPLAY / ISO', order: 60 };
@@ -51,7 +51,7 @@ let handUntil = 0;
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A key. */
 const key = (attributes: string, label: string, title: string, className = '') =>
-  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" ${attributes} aria-pressed="false" title="${esc(title)}">${label}</button>`;
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" ${attributes} aria-pressed="false" title="${escapeMarkup(title)}">${label}</button>`;
 /** An empty dot screen that paint fills. */
 const screen = (attributes: string, columns: number, className = '') => `<span class="dm-name xr-scr${className ? ` ${className}` : ''}" ${attributes} style="--dm-cols:${columns}"></span>`;
 

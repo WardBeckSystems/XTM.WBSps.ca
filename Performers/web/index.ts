@@ -8,14 +8,14 @@ import { SOURCES, readReport, type Source } from './import';
 import { CHANGED, GROUP_SLOTS, groups, merge, newPerformer, save, type PerformerGroup } from './store';
 import './performers.css';
 import { ask } from '../../src/app/ask';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The number of auxiliary sends of the console. */
 const AUXILIARIES = 8;
 
-const escapeText = (value: string): string => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 const moduleHtml = (maker: string, units: number, name: string, body: string): string =>
-  `<section class="wbs-mod ir-mod performer-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeText(name)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeText(maker)}</span></div>${body}<div class="wbs-mod-does">${escapeText(name)}</div></section>`;
+  `<section class="wbs-mod ir-mod performer-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeMarkup(name)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(maker)}</span></div>${body}<div class="wbs-mod-does">${escapeMarkup(name)}</div></section>`;
 const bayHtml = (modules: string): string => `<div class="wbs-bay ir-bay performer-bay">${modules}</div>`;
 
 /** Draws the IMPORT bucket on `stage`. */
@@ -54,16 +54,16 @@ async function inputFlows(): Promise<[string, string][]> {
 
 function performersHtml(group: PerformerGroup, flows: [string, string][]): string {
   const option = (value: string | number, label: string, chosen: string | number) =>
-    `<option value="${escapeText(String(value))}"${value === chosen ? ' selected' : ''}>${escapeText(label)}</option>`;
+    `<option value="${escapeMarkup(String(value))}"${value === chosen ? ' selected' : ''}>${escapeMarkup(label)}</option>`;
   return group.performers.map((performer, place) => {
     const known = !performer.microphone || flows.some(([id]) => id === performer.microphone);
     return moduleHtml('PERF', 1, performer.name, `
       <label>MICROPHONE<select data-field="microphone" data-place="${place}">${option('', 'NONE', performer.microphone)}${
         known ? '' : option(performer.microphone, performer.microphone, performer.microphone)}${flows.map(([id, label]) => option(id, label, performer.microphone)).join('')}</select></label>
-      <span>${escapeText(performer.microphoneFrequency)}</span>
+      <span>${escapeMarkup(performer.microphoneFrequency)}</span>
       <label>IN-EAR FROM<select data-field="auxiliary" data-place="${place}">${option(0, 'NONE', performer.auxiliary)}${
         Array.from({ length: AUXILIARIES }, (_, number) => option(number + 1, `AUX ${number + 1}`, performer.auxiliary)).join('')}</select></label>
-      <span>${escapeText(performer.earFrequency)}</span>
+      <span>${escapeMarkup(performer.earFrequency)}</span>
       <button type="button" class="wbs-key performer-key" data-remove="${place}">REMOVE</button>`);
   }).join('');
 }
@@ -72,7 +72,7 @@ function performersHtml(group: PerformerGroup, flows: [string, string][]): strin
 function microphoneOptions(flows: [string, string][], chosen: string): string {
   const known = !chosen || flows.some(([id]) => id === chosen);
   return [['', 'NONE'], ...(known ? [] : [[chosen, chosen]]), ...flows]
-    .map(([id, label]) => `<option value="${escapeText(id!)}"${id === chosen ? ' selected' : ''}>${escapeText(label!)}</option>`).join('');
+    .map(([id, label]) => `<option value="${escapeMarkup(id!)}"${id === chosen ? ' selected' : ''}>${escapeMarkup(label!)}</option>`).join('');
 }
 
 /** Draws the EDITOR bucket on `stage`: every group and performer in one table. */
@@ -81,16 +81,16 @@ export function mountEditor(stage: HTMLElement): void {
   const draw = (): void => {
     const all = groups();
     const rows = all.map((group, slot) => `<tbody data-slot="${slot}"><tr class="performer-group-row">
-      <th colspan="5"><input data-group-name value="${escapeText(group.name)}" maxlength="24" aria-label="Group name"></th>
+      <th colspan="5"><input data-group-name value="${escapeMarkup(group.name)}" maxlength="24" aria-label="Group name"></th>
       <th><button type="button" class="wbs-key performer-key" data-remove-group>REMOVE GROUP</button></th></tr>${
       group.performers.map((performer, place) => `<tr data-place="${place}">
-        <td><input data-field="name" value="${escapeText(performer.name)}" maxlength="40" aria-label="Performer"></td>
-        <td><select data-field="group" aria-label="Group">${all.map((other, number) => `<option value="${number}"${number === slot ? ' selected' : ''}>${escapeText(other.name)}</option>`).join('')}</select></td>
+        <td><input data-field="name" value="${escapeMarkup(performer.name)}" maxlength="40" aria-label="Performer"></td>
+        <td><select data-field="group" aria-label="Group">${all.map((other, number) => `<option value="${number}"${number === slot ? ' selected' : ''}>${escapeMarkup(other.name)}</option>`).join('')}</select></td>
         <td><select data-field="microphone" aria-label="Microphone">${microphoneOptions(flows, performer.microphone)}</select>
-          <input data-field="microphoneFrequency" value="${escapeText(performer.microphoneFrequency)}" maxlength="16" placeholder="MHz" aria-label="Microphone frequency"></td>
+          <input data-field="microphoneFrequency" value="${escapeMarkup(performer.microphoneFrequency)}" maxlength="16" placeholder="MHz" aria-label="Microphone frequency"></td>
         <td><select data-field="auxiliary" aria-label="In-ear from">${Array.from({ length: AUXILIARIES + 1 }, (_, number) =>
           `<option value="${number}"${number === performer.auxiliary ? ' selected' : ''}>${number ? `AUX ${number}` : 'NONE'}</option>`).join('')}</select></td>
-        <td><input data-field="earFrequency" value="${escapeText(performer.earFrequency)}" maxlength="16" placeholder="MHz" aria-label="In-ear frequency"></td>
+        <td><input data-field="earFrequency" value="${escapeMarkup(performer.earFrequency)}" maxlength="16" placeholder="MHz" aria-label="In-ear frequency"></td>
         <td><button type="button" class="wbs-key performer-key" data-remove>REMOVE</button></td></tr>`).join('')}
       <tr><td colspan="6"><input data-new-performer maxlength="40" placeholder="new performer, then Enter" aria-label="New performer"></td></tr></tbody>`).join('');
     stage.innerHTML = bayHtml(moduleHtml('EDITOR', 10, 'PERFORMERS AND GROUPS', `<div class="performer-editor">
@@ -137,7 +137,7 @@ export function mountGroup(stage: HTMLElement, slot: number): void {
     if (!group || slot >= GROUP_SLOTS) { stage.innerHTML = ''; return; }
     const tied = [...new Set(group.performers.map((performer) => performer.auxiliary).filter(Boolean))].sort();
     stage.innerHTML = bayHtml(moduleHtml('GROUP', 2, group.name, `
-        <label>GROUP NAME<input data-group-name value="${escapeText(group.name)}" maxlength="24"></label>
+        <label>GROUP NAME<input data-group-name value="${escapeMarkup(group.name)}" maxlength="24"></label>
         <label>NEW PERFORMER<input data-new-performer maxlength="40" placeholder="name, then Enter"></label>
         <button type="button" class="wbs-key performer-key" data-remove-group>REMOVE GROUP</button>`)
       + performersHtml(group, flows)

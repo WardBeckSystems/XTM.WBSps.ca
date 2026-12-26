@@ -8,6 +8,7 @@
  */
 import { dotGlyph } from './font-5x7';
 import { rosettaDots, onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
+import { escapeMarkup } from '../../../core/escape-markup';
 
 /**
  * Gives the SVG of a line of text in dots at x, y with the dot pitch.
@@ -19,7 +20,7 @@ import { rosettaDots, onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosett
  */
 export function renderDotMatrix(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   // The group keeps the English text and the position, so that a language change draws it again at the same place (below).
-  const at = JSON.stringify([text, left, top, pitch, onColor, offColor, tall, rf]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const at = escapeMarkup(JSON.stringify([text, left, top, pitch, onColor, offColor, tall, rf]));
   return `<g class="dm-text" data-dm="${at}">${dotsOf(text, left, top, pitch, onColor, offColor, tall, rf)}</g>`;
 }
 

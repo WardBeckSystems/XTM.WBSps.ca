@@ -13,6 +13,7 @@
  * Used by: src/app.ts, src/views/data-stream-view.ts, src/styleguide/controls.ts, logic/index.ts, and the faces of
  * Channels, Computer and Visualizers.
  */
+import { escapeMarkup } from '../core/escape-markup';
 
 export { fitBays, watchBays } from './bay-fit';
 
@@ -70,22 +71,19 @@ export interface WbsModule {
 /** The narrow blank module between sections. Why: views put it between groups of modules. */
 export const SPACER = '<i class="wbs-spacer" aria-hidden="true"></i>';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: labels and titles go into the markup; views import it too. */
-export const esc = (value: unknown): string =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
-/** Gives the HTML of the attributes. */
+/** Gives the HTML (HyperText Markup Language) of the attributes. */
 const attributesHtml = (attributeMap?: Attributes): string =>
-  attributeMap ? Object.entries(attributeMap).filter(([, value]) => value !== undefined && value !== false).map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${esc(value)}"`)).join('') : '';
+  attributeMap ? Object.entries(attributeMap).filter(([, value]) => value !== undefined && value !== false).map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${escapeMarkup(value)}"`)).join('') : '';
 
 /** Gives the HTML of one latching key. Why: group() and views draw keys with it. */
 export function key(keyDefinition: WbsKey): string {
-  return `<button type="button" class="wbs-key${keyDefinition.on ? ' active' : ''}${keyDefinition.cls ? ` ${keyDefinition.cls}` : ''}"${keyDefinition.title ? ` title="${esc(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attrs)}>${esc(keyDefinition.label)}</button>`;
+  return `<button type="button" class="wbs-key${keyDefinition.on ? ' active' : ''}${keyDefinition.cls ? ` ${keyDefinition.cls}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attrs)}>${escapeMarkup(keyDefinition.label)}</button>`;
 }
 
 /** Gives the HTML of one line of a scribble strip: the words on the strip and its latching key next to it. Why: group() draws strips with it. */
 export function sel(keyDefinition: WbsKey): string {
-  return `<button type="button" class="wbs-sel${keyDefinition.on ? ' active' : ''}${keyDefinition.cls ? ` ${keyDefinition.cls}` : ''}"${keyDefinition.title ? ` title="${esc(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attrs)}><span>${esc(keyDefinition.label)}</span></button>`;
+  return `<button type="button" class="wbs-sel${keyDefinition.on ? ' active' : ''}${keyDefinition.cls ? ` ${keyDefinition.cls}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attrs)}><span>${escapeMarkup(keyDefinition.label)}</span></button>`;
 }
 
 /** Gives the HTML of one group of keys or one scribble strip. Why: module() draws its groups with it. */
@@ -93,16 +91,16 @@ export function group(groupDefinition: WbsGroup): string {
   const body = groupDefinition.strip
     ? `<div class="wbs-sels">${groupDefinition.keys.map(sel).join('')}</div>`
     : `<div class="wbs-keys"${groupDefinition.cols ? ` style="--wbs-keys:${groupDefinition.cols}"` : ''}>${groupDefinition.keys.map(key).join('')}</div>`;
-  return `<div class="wbs-mod-grp"${groupDefinition.title ? ` data-title="${esc(groupDefinition.title)}"` : ''}>${body}</div>`;
+  return `<div class="wbs-mod-grp"${groupDefinition.title ? ` data-title="${escapeMarkup(groupDefinition.title)}"` : ''}>${body}</div>`;
 }
 
 /** Gives the HTML of one module. Why: this is the reference markup of the module contract. */
 export function module(moduleDefinition: WbsModule): string {
   return `<section class="wbs-mod${moduleDefinition.cls ? ` ${moduleDefinition.cls}` : ''}"${moduleDefinition.width ? ` style="--wbs-mod-w:${moduleDefinition.width}px;--wbs-mod-max:${moduleDefinition.width}px"` : ''}${attributesHtml(moduleDefinition.attrs)}>
-    <div class="wbs-mod-top"><span>${esc(moduleDefinition.brand ?? 'WBS')}</span><i class="wbs-screw"></i><span>${esc(moduleDefinition.model)}</span></div>
-    ${moduleDefinition.does ? `<div class="wbs-mod-does">${esc(moduleDefinition.does)}</div>` : ''}
+    <div class="wbs-mod-top"><span>${escapeMarkup(moduleDefinition.brand ?? 'WBS')}</span><i class="wbs-screw"></i><span>${escapeMarkup(moduleDefinition.model)}</span></div>
+    ${moduleDefinition.does ? `<div class="wbs-mod-does">${escapeMarkup(moduleDefinition.does)}</div>` : ''}
     ${moduleDefinition.meter !== undefined ? `<div class="wbs-mod-meter">${moduleDefinition.meter}</div>` : ''}
-    ${moduleDefinition.label ? `<div class="wbs-mod-label">${esc(moduleDefinition.label)}</div>` : ''}
+    ${moduleDefinition.label ? `<div class="wbs-mod-label">${escapeMarkup(moduleDefinition.label)}</div>` : ''}
     ${moduleDefinition.body ?? ''}
     ${(moduleDefinition.groups ?? []).map(group).join('')}
   </section>`;

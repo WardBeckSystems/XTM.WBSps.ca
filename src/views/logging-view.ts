@@ -7,6 +7,7 @@
  */
 import { shownEvery } from '../modules/visible-loop';
 import { tapBase } from '../core/tap-base';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
@@ -15,9 +16,6 @@ const POLL_MILLISECONDS = 2000;
 /** The maximum number of log lines that the view keeps. Why: a long session must not fill the memory. */
 const KEEP = 1500;
 
-/** Escapes text for HTML (HyperText Markup Language). Why: log lines go into innerHTML. */
-const escapeText = (value: unknown) =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * The view of the Logging tab.
@@ -101,7 +99,7 @@ export class LoggingView {
     const statusElement = this.element.querySelector('#lgStatus');
     if (!statusElement) return;
     statusElement.innerHTML = this.online
-      ? `<span class="pg-chip pg-chip-on"><i></i>TAP</span><span class="pg-iface">${escapeText(file || '')}</span>`
+      ? `<span class="pg-chip pg-chip-on"><i></i>TAP</span><span class="pg-iface">${escapeMarkup(file || '')}</span>`
       : `<span class="pg-chip pg-chip-err"><i></i>TAP</span><span class="pg-iface">offline: no log to show</span>`;
   }
 
@@ -137,10 +135,10 @@ export class LoggingView {
     box.innerHTML = rows.map((line) => {
       // Split `"2026-11-24T13:15:37.664Z INFO  [start] text"` into time, area and text.
       const match = /^(\S+)\s+(\w+)\s+\[([^\]]*)\]\s?(.*)$/.exec(line);
-      if (!match) return `<div class="lg-line">${escapeText(line)}</div>`;
+      if (!match) return `<div class="lg-line">${escapeMarkup(line)}</div>`;
       const time = new Date(match[1]);
       const hms = isNaN(time.getTime()) ? match[1] : time.toLocaleTimeString([], { hour12: false });
-      return `<div class="lg-line lg-${levelOf(line)}"><span class="lg-t" title="${escapeText(match[1])}">${escapeText(hms)}</span><span class="lg-area">${escapeText(match[3])}</span>${escapeText(match[4])}</div>`;
+      return `<div class="lg-line lg-${levelOf(line)}"><span class="lg-t" title="${escapeMarkup(match[1])}">${escapeMarkup(hms)}</span><span class="lg-area">${escapeMarkup(match[3])}</span>${escapeMarkup(match[4])}</div>`;
     }).join('');
     if (atEnd || !grew) box.scrollTop = box.scrollHeight;
   }

@@ -15,6 +15,7 @@
 import { PAGE_ID } from '../core/page-id';
 import { tapBase } from '../core/tap-base';
 import type { SoundStatus } from '../core/sound-status';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** One group of equal clients of the sound server (Ward-Beck Audio Tap, apps/diagnostics/src/sound_clients.rs). */
 export interface ClientGroup {
@@ -48,8 +49,6 @@ export interface SoundClients extends SoundStatus {
   pages?: ConnectedPage[];
 }
 
-/** Escapes text for HTML (HyperText Markup Language). Why: program and device names go into innerHTML. */
-const escapeText = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The title of each owner, in the order of the card. */
 const OWNERS: [ClientGroup['owner'], string, string][] = [
@@ -83,7 +82,7 @@ const counted = (count: number, noun: string): string => `${count} ${noun}${coun
 
 /** Gives one heading and its lines. */
 const block = (title: string, note: string, lines: string[]): string =>
-  `<div class="pg-fix-opt sc-block"><div class="pg-fix-opt-head"><b>${escapeText(title)}</b></div>${note ? `<p class="pg-fix-how">${escapeText(note)}</p>` : ''}${lines.length ? `<ul class="sc-list">${lines.map((line) => `<li>${line}</li>`).join('')}</ul>` : ''}</div>`;
+  `<div class="pg-fix-opt sc-block"><div class="pg-fix-opt-head"><b>${escapeMarkup(title)}</b></div>${note ? `<p class="pg-fix-how">${escapeMarkup(note)}</p>` : ''}${lines.length ? `<ul class="sc-list">${lines.map((line) => `<li>${line}</li>`).join('')}</ul>` : ''}</div>`;
 
 /** Gives the pages connected to the TAP. */
 function pagesBlock(pages: ConnectedPage[] | undefined): string {
@@ -92,7 +91,7 @@ function pagesBlock(pages: ConnectedPage[] | undefined): string {
     'A page is a browser tab (or a script that runs one). It is not a client of the sound server: the Tap\'s programs are.',
     pages.map((page) => {
       const streams = Object.entries(page.streams ?? {}).map(([kind, count]) => `${count} ${kind}`).join(', ');
-      return escapeText(`${page.origin}${page.headless ? ' (headless)' : ''}: for ${duration(page.open_s)}, ${streams ? `live streams: ${streams}` : 'no live stream'}`);
+      return escapeMarkup(`${page.origin}${page.headless ? ' (headless)' : ''}: for ${duration(page.open_s)}, ${streams ? `live streams: ${streams}` : 'no live stream'}`);
     }));
 }
 
@@ -103,7 +102,7 @@ function pagesBlock(pages: ConnectedPage[] | undefined): string {
  * Why: one pure function holds the words; openSoundClients draws them and tools/check-sound-clients.mjs checks them.
  */
 export function soundClientsContent(answer: SoundClients | 'none' | 'old'): { title: string; body: string } {
-  const paragraph = (text: string) => `<p class="pg-fix-why">${escapeText(text)}</p>`;
+  const paragraph = (text: string) => `<p class="pg-fix-why">${escapeMarkup(text)}</p>`;
   if (answer === 'none') return { title: 'No Audio Tap', body: paragraph('No Audio Tap answers, so there are no clients to show.') };
   if (answer === 'old') return { title: 'Older Audio Tap', body: paragraph('This Tap does not report its sound server. A newer Audio Tap is needed.') };
   const list = answer.client_list;
@@ -120,9 +119,9 @@ export function soundClientsContent(answer: SoundClients | 'none' | 'old'): { ti
   const sumOf = (owner: ClientGroup['owner']) => groupsOf(owner).reduce((total, group) => total + group.count, 0);
   const sum = OWNERS.filter(([owner]) => sumOf(owner)).map(([owner, name]) => `${sumOf(owner)} ${name[0].toLowerCase()}${name.slice(1)}`).join(' + ');
   const blocks = OWNERS.filter(([owner]) => sumOf(owner)).map(([owner, name, note]) =>
-    block(`${name}: ${sumOf(owner)}`, note, groupsOf(owner).map((group) => `<b>${group.count} ×</b> ${escapeText(groupWords(group))}`)));
+    block(`${name}: ${sumOf(owner)}`, note, groupsOf(owner).map((group) => `<b>${group.count} ×</b> ${escapeMarkup(groupWords(group))}`)));
   const cleanup = list.cleanup
-    ? `<div class="pg-fix-opt"><div class="pg-fix-opt-head"><b>Free the left over clients</b><span>stops those programs only</span></div><div class="pg-fix-cmd"><code>${escapeText(list.cleanup)}</code><button type="button" data-sc-copy>Copy</button></div></div>` : '';
+    ? `<div class="pg-fix-opt"><div class="pg-fix-opt-head"><b>Free the left over clients</b><span>stops those programs only</span></div><div class="pg-fix-cmd"><code>${escapeMarkup(list.cleanup)}</code><button type="button" data-sc-copy>Copy</button></div></div>` : '';
   const source = list.limit_source === 'user' ? 'set in your own copy of pipewire-pulse.conf (~/.config/pipewire)'
     : list.limit_source === 'system' ? 'set in /etc/pipewire/pipewire-pulse.conf'
     : 'the default of pipewire-pulse: no configuration file that the Tap reads sets another';

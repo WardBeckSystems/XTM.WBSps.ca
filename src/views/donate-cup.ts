@@ -13,6 +13,7 @@
  */
 
 import { configurationManager } from '../config/config-manager';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** Where an offer of hardware, software or documentation goes: a new issue on the society's repository, its kind filled in. */
 const offer = (kind: string): string =>
@@ -48,9 +49,7 @@ export const CUP = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" s
   '<path d="M14 12c-2-2 2-3 0-6M19 12c-2-2 2-3 0-6M24 12c-2-2 2-3 0-6" stroke-width="1.6"/></g></svg>';
 
 /** The links of the four ways. Why: this card and the card of a held maker name (src/app/module-pop.ts) show them. */
-export const donateWays = (): string => [...WAYS, ['REPORT A BUG', bug()]].map(([name, href]) => `<a href="${escapeAttribute(href)}" data-way="${name}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
-/** Escapes an address for an attribute. Why: the bug report's body carries the page's address. */
-const escapeAttribute = (value: string): string => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+export const donateWays = (): string => [...WAYS, ['REPORT A BUG', bug()]].map(([name, href]) => `<a href="${escapeMarkup(href)}" data-way="${name}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
 
 const TITLE = 'Make a donation to the WBSps preservation society';
 

@@ -21,6 +21,7 @@ import { shownEvery } from '../modules/visible-loop';
 import { clearDotAlarm, dotName, setDotAlarm } from './xtm/lib/dot-name';
 import { formatNanoseconds, plot, histogram } from './timing-plots';
 import { servedByTap, tapBase } from '../core/tap-base';
+import { escapeMarkup } from '../core/escape-markup';
 
 /*
  * The NTP and PTP modules show their values on red dot matrix and their names in the silkscreen colour of the panel
@@ -81,7 +82,7 @@ const inUnit = (value: unknown, unit: 'ms' | 's' | 'ppm'): string => {
 };
 
 /** Gives the name of a row with its unit in lower case on the silkscreen (`OFFSET ms`). Why: see inUnit. */
-const label = (key: string) => escapeText(key).replace(/ (ms|s|ppm)$/, ' <i class="tm-unit">$1</i>');
+const label = (key: string) => escapeMarkup(key).replace(/ (ms|s|ppm)$/, ' <i class="tm-unit">$1</i>');
 
 /** The attributes that start the PTP page. Why: rack-ratio.ts makes PTP a page of its own, named PTP in the TIMING drop-up. */
 const PTP_ATTRIBUTES = { 'data-rack-break': 'page', 'data-rack-group': 'ptp', 'data-rack-group-name': 'PTP' };
@@ -99,9 +100,6 @@ const OFFSET_KEEP = 300;
 /** The download page of the TAP. Why: the status line links to it when the TAP is offline or old. */
 const TAP_DOWNLOAD = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 
-/** Escapes text for HTML. Why: clock and server names come from the network and go into innerHTML. */
-const escapeText = (value: unknown) =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The domain number of each PTPv1 subdomain name: _DFLT is domain 0, _ALT1..3 are 1..3. Why: PTPv1 has names, not numbers. */
 const V1_DOMAIN: Record<string, number> = { _DFLT: 0, _ALT1: 1, _ALT2: 2, _ALT3: 3 };
@@ -214,15 +212,15 @@ export class TimingView {
     element.innerHTML = `
       <div class="pg-fix" role="dialog" aria-modal="true" aria-labelledby="tmFixTitle">
         <div class="pg-fix-kicker">Timing · ${source.toUpperCase()}</div>
-        <h3 id="tmFixTitle">${escapeText(fix.title)}</h3>
-        <p class="pg-fix-why">${escapeText(fix.why)}</p>
+        <h3 id="tmFixTitle">${escapeMarkup(fix.title)}</h3>
+        <p class="pg-fix-why">${escapeMarkup(fix.why)}</p>
         ${(fix.options ?? []).map((option: any, optionIndex: number) => `
           <div class="pg-fix-opt">
-            <div class="pg-fix-opt-head"><b>${escapeText(option.label)}</b>${option.note ? `<span>${escapeText(option.note)}</span>` : ''}</div>
-            <div class="pg-fix-cmd"><code>${escapeText(option.command)}</code><button type="button" data-fix-copy="${optionIndex}">Copy</button></div>
+            <div class="pg-fix-opt-head"><b>${escapeMarkup(option.label)}</b>${option.note ? `<span>${escapeMarkup(option.note)}</span>` : ''}</div>
+            <div class="pg-fix-cmd"><code>${escapeMarkup(option.command)}</code><button type="button" data-fix-copy="${optionIndex}">Copy</button></div>
           </div>`).join('')}
         <p class="pg-fix-how">Paste it into a terminal and press Enter (it asks for your password).
-          ${escapeText(closes)}</p>
+          ${escapeMarkup(closes)}</p>
         <div class="pg-fix-actions"><button type="button" data-fix-dismiss>Not now</button></div>
       </div>`;
     element.addEventListener('click', (clickEvent) => {
@@ -314,7 +312,7 @@ export class TimingView {
       const about = [`${node.name}${node.local ? ' (this TAP)' : ''}: ${LOCK_WORDS[node.state] ?? node.state}`,
         node.grandmaster ? `grandmaster ${node.grandmaster}` : '', node.message ?? ''].filter(Boolean).join('\n');
       return `
-            <div class="tm-co-row${node.alarm ? ' alarm' : node.state === 'locked' ? ' on' : ''}" title="${escapeText(about)}"><i></i><span>${escapeText(LOCK_WORDS[node.state] ?? node.state)}</span>${dotMatrix(node.name)}${dotMatrix(offset)}</div>`;
+            <div class="tm-co-row${node.alarm ? ' alarm' : node.state === 'locked' ? ' on' : ''}" title="${escapeMarkup(about)}"><i></i><span>${escapeMarkup(LOCK_WORDS[node.state] ?? node.state)}</span>${dotMatrix(node.name)}${dotMatrix(offset)}</div>`;
     }).join('');
     if (rows === this.nodeRows) return;
     this.nodeRows = rows;
@@ -393,7 +391,7 @@ export class TimingView {
     const ntp = this.ntp;
     this.drawNtpReceiver(ntp);
     if (!this.options.ntp || !ntp) { host.innerHTML = ''; return; }
-    const row = (key: string, value: unknown, title = '') => `<div class="tm-rx-row"${title ? ` title="${escapeText(title)}"` : ''}><span>${label(key)}</span>${dotMatrix(value, ADDRESS_COLUMNS)}</div>`;
+    const row = (key: string, value: unknown, title = '') => `<div class="tm-rx-row"${title ? ` title="${escapeMarkup(title)}"` : ''}><span>${label(key)}</span>${dotMatrix(value, ADDRESS_COLUMNS)}</div>`;
     const using = TimingView.ntpInUse(ntp);
     const servers = TimingView.ntpServers(ntp);
     host.innerHTML = `
@@ -406,12 +404,12 @@ export class TimingView {
           </div>
           <div class="tm-rx-id">${dotMatrix(ntp.daemon ?? "—", ADDRESS_COLUMNS)}</div>
           <div class="tm-co">${servers.map((server) => `
-            <div class="tm-co-row${server.name === using ? ' on' : ''}" title="${escapeText(`${server.role}: ${server.name}${server.name === using ? ' (in use)' : ''}`)}"><i></i><span>${escapeText(server.role)}</span>${dotMatrix(server.name, ADDRESS_COLUMNS)}</div>`).join('')}
+            <div class="tm-co-row${server.name === using ? ' on' : ''}" title="${escapeMarkup(`${server.role}: ${server.name}${server.name === using ? ' (in use)' : ''}`)}"><i></i><span>${escapeMarkup(server.role)}</span>${dotMatrix(server.name, ADDRESS_COLUMNS)}</div>`).join('')}
           </div>
           ${row('poll min s', inUnit(ntp.poll_min, 's'))}${row('poll max s', inUnit(ntp.poll_max, 's'))}${row('root dist. max s', inUnit(ntp.root_distance_max, 's'))}
           ${row('zone', ntp.timezone)}
           ${(ntp.config ?? []).map((file: any) => row('file', String(file.file ?? '').split('/').pop(), `${file.file}\n${(file.lines ?? []).join('\n') || '(defaults: nothing set)'}`)).join('')}
-          ${ntp.fix ? `<button type="button" class="wbs-key tm-ntp-fix" data-ntp-fix title="${escapeText(ntp.fix.title)}">${ntp.nrc ? 'POLL 45 s' : 'USE NRC'}</button>` : ''}
+          ${ntp.fix ? `<button type="button" class="wbs-key tm-ntp-fix" data-ntp-fix title="${escapeMarkup(ntp.fix.title)}">${ntp.nrc ? 'POLL 45 s' : 'USE NRC'}</button>` : ''}
         </div>
         <div class="wbs-mod-does">NTP CHANGEOVER</div>
       </section>`;
@@ -448,7 +446,7 @@ export class TimingView {
     host.innerHTML = servers.map((server) => {
       const on = inUse(server);
       return `
-      <section class="wbs-mod tm-rx tm-rx-ntp${on ? '' : ' tm-standby'}" ${NTP_WIDTH}${server === servers[0] ? ' data-rack-group="ntp" data-rack-group-name="NTP"' : ''} title="${escapeText(`NTP-RX: ${server.name} (${server.role})${on ? ', the server this machine takes its time from' : ', standing by'}`)}">
+      <section class="wbs-mod tm-rx tm-rx-ntp${on ? '' : ' tm-standby'}" ${NTP_WIDTH}${server === servers[0] ? ' data-rack-group="ntp" data-rack-group-name="NTP"' : ''} title="${escapeMarkup(`NTP-RX: ${server.name} (${server.role})${on ? ', the server this machine takes its time from' : ', standing by'}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M123R</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
@@ -460,7 +458,7 @@ export class TimingView {
           ${row('frequency ppm', inUnit(st.frequency, 'ppm'), 1)}${row('leap', st.leap)}
           ${row('received', last.t ? (last.first ? 'earlier' : clockTime(last.t)) : '—')}` : standby(ntp.probes?.[server.name])}
         </div>
-        <div class="wbs-mod-does">${escapeText(server.role.replace(/^(NTP )?/, 'NTP-RX '))}</div>
+        <div class="wbs-mod-does">${escapeMarkup(server.role.replace(/^(NTP )?/, 'NTP-RX '))}</div>
       </section>`;
     }).join('');
     this.fitRows(host);
@@ -525,7 +523,7 @@ export class TimingView {
 
     const sorted = clocks.slice().sort((first, second) => abc(clockKey(first), clockKey(second)));
 
-    statusElement.innerHTML = `<span class="pg-chip pg-chip-${state}"><i></i>PTP</span><span class="pg-iface">${escapeText(status)}${getTap ? `${status ? ' · ' : ''}<a href="${TAP_DOWNLOAD}" target="_blank" rel="noopener">${this.online ? 'update' : 'download'} the Ward-Beck Audio Tap</a> to hear PTP clocks` : ''}</span>${ptp.fix && this.online ? '<button type="button" class="pg-fix-open" data-fix-open>Fix…</button>' : ''}`;
+    statusElement.innerHTML = `<span class="pg-chip pg-chip-${state}"><i></i>PTP</span><span class="pg-iface">${escapeMarkup(status)}${getTap ? `${status ? ' · ' : ''}<a href="${TAP_DOWNLOAD}" target="_blank" rel="noopener">${this.online ? 'update' : 'download'} the Ward-Beck Audio Tap</a> to hear PTP clocks` : ''}</span>${ptp.fix && this.online ? '<button type="button" class="pg-fix-open" data-fix-open>Fix…</button>' : ''}`;
     this.drawReceiver(sorted);
   }
 
@@ -547,7 +545,7 @@ export class TimingView {
       const id = String(clock.clock_identity ?? '');
       const heard = !clock.gone && clock.online !== false;
       return `
-      <section class="wbs-mod tm-rx${heard ? '' : ' tm-gone'}"${clockIndex ? '' : ` ${PTP_PAGE}`} title="${escapeText(`PTP-RX: clock ${id}${clock.vendor ? ` (${clock.vendor})` : ''} on ${ptpName(clock)}${portOf(clock) ? `, port ${portOf(clock)}` : ''}`)}">
+      <section class="wbs-mod tm-rx${heard ? '' : ' tm-gone'}"${clockIndex ? '' : ` ${PTP_PAGE}`} title="${escapeMarkup(`PTP-RX: clock ${id}${clock.vendor ? ` (${clock.vendor})` : ''} on ${ptpName(clock)}${portOf(clock) ? `, port ${portOf(clock)}` : ''}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M319R</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">

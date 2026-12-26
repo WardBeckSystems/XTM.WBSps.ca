@@ -29,7 +29,6 @@
  * Why a separate file: one job, the faces. Used by: settings-drawer.ts (start-up).
  */
 import { boardSource, openBoardOf } from '../modules/board-parts';
-import { esc } from '../modules/wbs-module';
 import { knobSvg } from '../modules/insert-panel';
 import { knobDrag, knobPositions, wheelNotches, wheelTurn } from '../modules/knob-drag';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../views/xtm/lib/dot-step';
@@ -42,6 +41,7 @@ import { mountPeppermintKeys } from '../../Peppermint.WBSps.ca/web';
 import { footerBucketsFace } from './footer-buckets';
 import { onTapVersion } from '../core/tap-version';
 import { tapBase } from '../core/tap-base';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
 // CONSOLE holds the TAP and MEMORY modules too: one full rack, no empty space (user, 2026-12-14: "empty space...")
@@ -113,7 +113,7 @@ function shell(definition: Definition): [HTMLElement, HTMLElement] {
   const moduleElement = document.createElement('section');
   moduleElement.className = 'wbs-mod set-mod';
   if (definition.units && definition.units > 1) { moduleElement.dataset.rackUnits = String(definition.units); moduleElement.style.setProperty('--rack-units', String(definition.units)); }
-  moduleElement.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(definition.no)}</span></div><div class="set-body"></div>${definition.foot ? `<div class="wbs-mod-does">${esc(definition.foot)}</div>` : ''}`;
+  moduleElement.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(definition.no)}</span></div><div class="set-body"></div>${definition.foot ? `<div class="wbs-mod-does">${escapeMarkup(definition.foot)}</div>` : ''}`;
   moduleElement.setAttribute('aria-label', definition.name);
   return [moduleElement, moduleElement.querySelector<HTMLElement>('.set-body')!];
 }
@@ -167,7 +167,7 @@ function list(body: HTMLElement, select: HTMLSelectElement, rows: Rows, aria: st
     signature = now;
     box.innerHTML = options.map((option) => {
       const [first, second] = rowsOf(option, rows);
-      return `<button type="button" class="wbs-sel" role="radio" data-set-val="${esc(option.value)}" title="${esc(optionText(option))}"${option.disabled ? ' disabled' : ''}><span class="dm-name dm-rows2" style="--dm-cols:8"><span class="dm-sr">${esc(optionText(option))}</span>${lineSvg(first, second)}</span></button>`;
+      return `<button type="button" class="wbs-sel" role="radio" data-set-val="${escapeMarkup(option.value)}" title="${escapeMarkup(optionText(option))}"${option.disabled ? ' disabled' : ''}><span class="dm-name dm-rows2" style="--dm-cols:8"><span class="dm-sr">${escapeMarkup(optionText(option))}</span>${lineSvg(first, second)}</span></button>`;
     }).join('');
   };
   box.addEventListener('click', (domEvent) => {
@@ -252,7 +252,7 @@ function toggle(body: HTMLElement, checkbox: HTMLInputElement | null, legend: st
   const key = document.createElement('button');
   key.type = 'button';
   key.className = 'wbs-key set-latch';
-  key.innerHTML = `<span>${esc(legend)}</span>`;
+  key.innerHTML = `<span>${escapeMarkup(legend)}</span>`;
   key.title = title;
   key.addEventListener('click', () => { checkbox.click(); syncAll(); });
   const hold = document.createElement('span');
@@ -261,7 +261,7 @@ function toggle(body: HTMLElement, checkbox: HTMLInputElement | null, legend: st
   body.append(key, hold);
   // what it does, engraved under the key (the old row's words; the key says only its name)
   const cap = says ?? title.replace(/^[^:]*:\s*/, '');
-  if (cap && cap.toUpperCase() !== legend) body.insertAdjacentHTML('beforeend', `<p class="set-says">${esc(cap)}</p>`);
+  if (cap && cap.toUpperCase() !== legend) body.insertAdjacentHTML('beforeend', `<p class="set-says">${escapeMarkup(cap)}</p>`);
   paints.push(() => {
     const on = checkbox.checked;
     if (key.classList.contains('active') !== on) { key.classList.toggle('active', on); key.setAttribute('aria-pressed', String(on)); }
@@ -289,7 +289,7 @@ function knob(body: HTMLElement, range: HTMLInputElement | null, read: HTMLEleme
   knobKey.setAttribute('aria-label', range.closest('.drawer-row')?.querySelector('label')?.textContent?.trim() ?? range.id);
   const legends = document.createElement('div');
   legends.className = 'set-scale';
-  legends.innerHTML = `<span>${esc(scale[0])}</span><span>${esc(scale[1])}</span>`;
+  legends.innerHTML = `<span>${escapeMarkup(scale[0])}</span><span>${escapeMarkup(scale[1])}</span>`;
   const screen = document.createElement('span');
   screen.className = 'dm-name set-read';
   const hold = document.createElement('span');
@@ -375,7 +375,7 @@ function links(body: HTMLElement, head: string, list: (HTMLAnchorElement | null)
   if (!ok.length) return;
   const group = document.createElement('div');
   group.className = 'set-links';
-  if (head) group.innerHTML = `<b>${esc(head)}</b>`;
+  if (head) group.innerHTML = `<b>${escapeMarkup(head)}</b>`;
   for (const anchor of ok) { bare(anchor); if (legend) anchor.textContent = legend(anchor); group.append(anchor); }
   body.append(group);
 }
@@ -499,7 +499,7 @@ function howTo(body: HTMLElement, downloads: HTMLAnchorElement[], os: (anchor: H
     box.hidden = !howTo;
     body.classList.toggle('set-howto-on', !!howTo);
     if (!howTo) return;
-    box.innerHTML = `<b>INSTALL ON ${esc(system)}</b><pre class="set-howto-cmd">${esc(howTo.command)}</pre><span class="set-howto-keys"><button type="button" class="wbs-key set-howto-copy">COPY</button><button type="button" class="wbs-key set-howto-close">CLOSE</button></span><ol>${howTo.information.map((text) => `<li>${esc(text)}</li>`).join('')}</ol>`;
+    box.innerHTML = `<b>INSTALL ON ${escapeMarkup(system)}</b><pre class="set-howto-cmd">${escapeMarkup(howTo.command)}</pre><span class="set-howto-keys"><button type="button" class="wbs-key set-howto-copy">COPY</button><button type="button" class="wbs-key set-howto-close">CLOSE</button></span><ol>${howTo.information.map((text) => `<li>${escapeMarkup(text)}</li>`).join('')}</ol>`;
     box.querySelector('.set-howto-close')!.addEventListener('click', () => show(''));
     const copy = box.querySelector<HTMLButtonElement>('.set-howto-copy')!;
     copy.addEventListener('click', () => {
@@ -539,7 +539,7 @@ function installed(tapBox: HTMLElement, tapOn: HTMLElement, plugBox: HTMLElement
       plugOn.innerHTML = '<span class="dm-name set-read set-line"></span><ul class="set-dl-plugs"></ul>';
       const words = `${plugs.length} PLUG-IN${plugs.length > 1 ? 'S' : ''} IN`;
       setDotName(plugOn.querySelector<HTMLElement>('.dm-name')!, words, Math.max(8, words.length), 'green');
-      plugOn.querySelector('ul')!.innerHTML = plugs.map((plug) => `<li><b>${esc(plug.model)}</b> ${esc(plug.name ?? '')}<span>${esc([plug.format, plug.host, plug.version && `v${plug.version}`].filter(Boolean).join(' · '))}</span></li>`).join('');
+      plugOn.querySelector('ul')!.innerHTML = plugs.map((plug) => `<li><b>${escapeMarkup(plug.model)}</b> ${escapeMarkup(plug.name ?? '')}<span>${escapeMarkup([plug.format, plug.host, plug.version && `v${plug.version}`].filter(Boolean).join(' · '))}</span></li>`).join('');
     }
   };
   const readPlugs = async () => {

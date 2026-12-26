@@ -22,10 +22,10 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
-import { esc } from '../../../src/modules/wbs-module';
 import { graphics, type GraphicsState } from './gfx';
 import { openScriptBox } from './script-box';
 import './graphics.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (the address, #graphics), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'gfx', title: 'GRAPHICS', order: 100 };
@@ -48,10 +48,10 @@ const STYLE_WORDS: Record<string, [string, string]> = {
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
 const key = (label: string, attributes: string, title: string) =>
-  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
+  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}">${escapeMarkup(label)}</button>`;
 /** A dot-matrix screen; `click`: it opens something (the keyboard). */
 const screen = (attributes: string, title: string, click = false) =>
-  `<span class="dm-name gfx-scr${click ? ' gfx-click' : ''}" ${attributes}${click ? ' role="button" tabindex="0"' : ''} title="${esc(title)}"></span>`;
+  `<span class="dm-name gfx-scr${click ? ' gfx-click' : ''}" ${attributes}${click ? ' role="button" tabindex="0"' : ''} title="${escapeMarkup(title)}"></span>`;
 /** A lamp: an IS-07 tally (lights with `lit`). */
 const lamp = (attributes: string, label: string, colour: 'red' | 'green') => `<span class="ir-lamp ir-lamp-${colour}" ${attributes}><i></i>${label}</span>`;
 /** The settings under the bottom screw: the address of the module's browser source (and the Tap's, for a page). */

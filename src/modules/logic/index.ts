@@ -41,9 +41,8 @@ import { knobDrag, wheelNotches } from '../knob-drag';
 import { takeBlocks } from './to-canvas';
 import { FieldPanel } from './field-panel';
 import { ask, askText } from '../../app/ask';
+import { escapeMarkup } from '../../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). */
-const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]!);
 /** The number of log lines that show. */
 const LOG_ROWS = 60;
 /** The M5200 COMPUTER: five programs on each page, eight letters on each screen (the eight of a user label). */
@@ -55,7 +54,7 @@ const LEDS = 25;
 /** Gives the text of a dot-matrix screen: one line, upper case. */
 const dotMatrixText = (line: string) => line.replace(/\s+/g, ' ').trim().toUpperCase();
 /** Gives a program screen: a red and a green dot-matrix copy (the CSS (Cascading Style Sheets) shows one of them), and the text for screen readers. */
-const screen = (text: string) => `<span class="dm-name" style="--dm-cols:${COLUMNS}"><span class="dm-sr">${escapeHtml(text)}</span>${
+const screen = (text: string) => `<span class="dm-name" style="--dm-cols:${COLUMNS}"><span class="dm-sr">${escapeMarkup(text)}</span>${
   dotNameSvg(fitDots(dotMatrixText(text), COLUMNS), COLUMNS, 'red').replace('<svg ', '<svg class="dm-r" ')}${dotNameSvg(fitDots(dotMatrixText(text), COLUMNS), COLUMNS, 'green').replace('<svg ', '<svg class="dm-g" ')}</span>`;
 
 /** The LOGIC view. Why: src/app.ts makes one when LOGIC first opens. */
@@ -166,7 +165,7 @@ export class LogicView {
     // A control of the touch panel that got a new name shows it in its blocks.
     for (const block of this.workspace.getAllBlocks(false)) for (const field of block.getFields()) if (field instanceof FieldPanel) field.refresh();
     const groupSelect = this.host.querySelector<HTMLSelectElement>('[data-lg="group"]')!;
-    groupSelect.innerHTML = `<option value="">group…</option>${tallyGroups().map(([group, paths]) => `<option value="${escapeHtml(group)}">${escapeHtml(group.toUpperCase())} (${Math.min(128, paths.length)})</option>`).join('')}`;
+    groupSelect.innerHTML = `<option value="">group…</option>${tallyGroups().map(([group, paths]) => `<option value="${escapeMarkup(group)}">${escapeMarkup(group.toUpperCase())} (${Math.min(128, paths.length)})</option>`).join('')}`;
   }
 
   /**
@@ -251,7 +250,7 @@ export class LogicView {
     this.page = Math.min(Math.max(0, this.page), pages - 1);
     const lines = programs.slice(this.page * PAGE, this.page * PAGE + PAGE).map((program) => {
       const on = program === this.current;
-      return `<button type="button" class="wbs-sel lg-prog${on ? ' active' : ''}${program.mode === 'armed' ? ' live' : program.mode === 'simulate' ? ' lg-sim' : ''}" title="${escapeHtml(`${program.name} · ${program.mode.toUpperCase()}`)}" aria-pressed="${on}" data-prog="${escapeHtml(program.id)}" role="tab" aria-selected="${on}">${screen(program.name)}</button>`;
+      return `<button type="button" class="wbs-sel lg-prog${on ? ' active' : ''}${program.mode === 'armed' ? ' live' : program.mode === 'simulate' ? ' lg-sim' : ''}" title="${escapeMarkup(`${program.name} · ${program.mode.toUpperCase()}`)}" aria-pressed="${on}" data-prog="${escapeMarkup(program.id)}" role="tab" aria-selected="${on}">${screen(program.name)}</button>`;
     });
     while (lines.length < PAGE) lines.push(`<button type="button" class="wbs-sel lg-prog lg-empty" disabled aria-hidden="true">${screen('')}</button>`);
     const html = lines.join('');
@@ -359,7 +358,7 @@ export class LogicView {
   private paintLog(): void {
     const logList = this.host.querySelector('.lg-log');
     if (!logList) return;
-    logList.innerHTML = log.slice(0, LOG_ROWS).map((line) => `<li class="lg-${line.kind}"><b>${new Date(line.t * 1000).toLocaleTimeString()}</b> <span>${escapeHtml(line.program)}</span> ${escapeHtml(line.text)}</li>`).join('');
+    logList.innerHTML = log.slice(0, LOG_ROWS).map((line) => `<li class="lg-${line.kind}"><b>${new Date(line.t * 1000).toLocaleTimeString()}</b> <span>${escapeMarkup(line.program)}</span> ${escapeMarkup(line.text)}</li>`).join('');
     this.paintBar();
   }
 

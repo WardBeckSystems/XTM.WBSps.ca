@@ -11,6 +11,7 @@
  */
 
 /** One block of a layer: its name, what it holds, and the kinds of flow (pool-manager.ts KINDS) that stand in it. */
+import { escapeMarkup } from '../../../core/escape-markup';
 export interface Block { name: string; lines: string[]; kinds?: string[] }
 /** One layer, a column of the diagram, left to right. */
 export interface Layer { name: string; colour: string; blocks: Block[] }
@@ -103,9 +104,8 @@ export interface BlockFlow { value: string; name: string }
 export const DIAGRAM_WIDTH = 2560;
 /** The most names a block writes: the rest are counted. */
 const NAMES_SHOWN = 8;
-const escapeText = (text: string): string => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 const words = (left: number, baseline: number, text: string, size: number, fill: string, weight = 600, more = ''): string =>
-  `<text x="${left}" y="${baseline}" font-family="Helvetica, Arial, sans-serif" font-size="${size}" font-weight="${weight}" fill="${fill}"${more}>${escapeText(text)}</text>`;
+  `<text x="${left}" y="${baseline}" font-family="Helvetica, Arial, sans-serif" font-size="${size}" font-weight="${weight}" fill="${fill}"${more}>${escapeMarkup(text)}</text>`;
 
 /**
  * Draws `diagram` as SVG (Scalable Vector Graphics) markup, DIAGRAM_WIDTH wide. `flows` puts names in the blocks that
@@ -146,8 +146,8 @@ export function blockDiagramSvg(diagram: BlockDiagram, flows: (kinds: string[]) 
       block.lines.forEach((line, row) => { body += words(across + 30, down + 58 + row * 24, line, 16, ink, 500); });
       const namesTop = down + 58 + block.lines.length * 24;
       const shown = shownOf(block, named.length);
-      named.slice(0, shown).forEach((flow, row) => { body += `<g data-flow="${escapeText(flow.value)}" style="cursor:pointer">${words(across + 40, namesTop + row * 22, flow.name.slice(0, 34), 16, layer.colour, 700)}</g>`; });
-      if (named.length > shown) body += `<g data-block="${escapeText(block.name)}" style="cursor:pointer">${words(across + 40, namesTop + shown * 22, `+ ${named.length - shown} more`, 15, ink, 500)}</g>`;
+      named.slice(0, shown).forEach((flow, row) => { body += `<g data-flow="${escapeMarkup(flow.value)}" style="cursor:pointer">${words(across + 40, namesTop + row * 22, flow.name.slice(0, 34), 16, layer.colour, 700)}</g>`; });
+      if (named.length > shown) body += `<g data-block="${escapeMarkup(block.name)}" style="cursor:pointer">${words(across + 40, namesTop + shown * 22, `+ ${named.length - shown} more`, 15, ink, 500)}</g>`;
       down += boxHeight + 18 + spare;
     }
   });

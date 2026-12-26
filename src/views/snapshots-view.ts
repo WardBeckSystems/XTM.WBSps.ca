@@ -9,14 +9,13 @@ import { tapBase } from '../core/tap-base';
 import { ShownTimer } from '../modules/visible-loop';
 import { PARTS, bucketsOf, freeNumber, moved, pageRoutes, restorePageRoutes, withBuckets, type Crosspoints, type CueLine, type PageState, type SnapshotStatus } from './snapshots-client';
 import '../../css/components/snapshots.css';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The time between two questions to the Tap, in milliseconds. */
 const ASK_MILLISECONDS = 1000;
 /** The time in which a second press confirms RECALL, DELETE or a store over a snapshot, in milliseconds. */
 const CONFIRM_MILLISECONDS = 3000;
 
-/** Escapes text for HTML (HyperText Markup Language). */
-const escapeHtml = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The page's router view and the columns of it that the Tap keeps itself. */
 export interface SnapshotRoutes { router: () => Crosspoints | undefined; skip: (column: number) => boolean }
@@ -155,7 +154,7 @@ export class SnapshotsView {
 
   /** One key of the rack. */
   private key(action: string, label: string, title: string, lit = false, off = false): string {
-    return `<button type="button" class="wbs-key${lit ? ' active' : ''}" data-snap="${action}" title="${escapeHtml(title)}"${this.online && !off ? '' : ' disabled'}>${label}</button>`;
+    return `<button type="button" class="wbs-key${lit ? ' active' : ''}" data-snap="${action}" title="${escapeMarkup(title)}"${this.online && !off ? '' : ' disabled'}>${label}</button>`;
   }
 
   /** Draws the modules that changed. */
@@ -163,7 +162,7 @@ export class SnapshotsView {
     const off = this.online ? '' : ' disabled';
     const snapshots = this.status.snapshots.map((snapshot) => `<li class="snap-line">
       <span class="snap-number">${snapshot.number}</span>
-      <input class="snap-name" data-snap-rename="${snapshot.number}" value="${escapeHtml(snapshot.name)}" maxlength="48" aria-label="Name of snapshot ${snapshot.number}" title="${snapshot.settings} settings${snapshot.parts.length ? `; recalls only ${snapshot.parts.join(', ')}` : ''}"${off}>
+      <input class="snap-name" data-snap-rename="${snapshot.number}" value="${escapeMarkup(snapshot.name)}" maxlength="48" aria-label="Name of snapshot ${snapshot.number}" title="${snapshot.settings} settings${snapshot.parts.length ? `; recalls only ${snapshot.parts.join(', ')}` : ''}"${off}>
       ${this.key(`recall:${snapshot.number}`, 'RECALL', 'Set the console to this snapshot, with the scope and the fade time (two presses)', this.status.recall?.number === snapshot.number)}
       ${this.key(`over:${snapshot.number}`, 'STORE', 'Store the console now over this snapshot (two presses)')}
       ${this.key(`keep:${snapshot.number}`, snapshot.parts.length ? 'PART' : 'ALL', 'Keep the lit RECALL SCOPE keys as this snapshot’s own scope', snapshot.parts.length > 0)}
@@ -172,7 +171,7 @@ export class SnapshotsView {
     </li>`).join('');
     const cues = this.status.cues.map((cue, index) => `<li class="snap-line${this.status.cue === index + 1 ? ' snap-current' : ''}"${this.status.cue === index + 1 ? ' aria-current="step"' : ''}>
       ${this.key(`fire:${index}`, String(index + 1), 'Fire this cue')}
-      <span class="snap-title">${cue.snapshot} · ${escapeHtml(cue.name)}</span>
+      <span class="snap-title">${cue.snapshot} · ${escapeMarkup(cue.name)}</span>
       <input class="snap-seconds" type="number" min="0" max="600" step="0.5" value="${cue.fade_seconds}" data-snap-cue-fade="${index}" aria-label="Fade of cue ${index + 1}, seconds" title="Fade time of this cue, seconds"${off}>
       ${this.key(`up:${index}`, '▲', 'Move this cue up')}
       ${this.key(`remove:${index}`, '✕', 'Take this cue out of the list')}
@@ -184,13 +183,13 @@ export class SnapshotsView {
         <div class="wbs-mod-top"><span>WBS</span><span class="wbs-screw"></span><span>SNAPSHOTS</span></div>
         <div class="snap-store"><input class="snap-name" data-snap-name maxlength="48" placeholder="NAME" aria-label="Name of the new snapshot"${off}>${this.key('new', 'STORE NEW', 'Store the console now under the next free number')}${this.key('undo', 'UNDO RECALL', 'Set back what the last recall changed (one press)', false, this.status.undo == null)}</div>
         <ol class="snap-lines">${snapshots || '<li class="snap-empty">no snapshot stored</li>'}</ol>
-        <div class="wbs-mod-does" role="status">${escapeHtml(this.said)}</div>
+        <div class="wbs-mod-does" role="status">${escapeMarkup(this.said)}</div>
       </section>
       <section class="wbs-mod snap-mod snap-parts" data-rack-units="2" style="--rack-units:2" aria-label="Recall scope and recall safe">
         <div class="wbs-mod-top"><span>WBS</span><span class="wbs-screw"></span><span>RECALL</span></div>
         <div class="wbs-mod-grp" data-title="SCOPE">${keys('scope', (part) => this.scope.has(part), 'RECALL writes')}</div>
         <div class="wbs-mod-grp" data-title="SAFE">${keys('safe', (part) => this.status.safe.parts.includes(part), 'No recall writes')}</div>
-        <label class="snap-field">SAFE PATHS<input data-snap-paths value="${escapeHtml(this.status.safe.paths.join(', '))}" placeholder="faders/1, headphones" title="Settings that no recall writes: parameter paths, or the start of paths"${off}></label>
+        <label class="snap-field">SAFE PATHS<input data-snap-paths value="${escapeMarkup(this.status.safe.paths.join(', '))}" placeholder="faders/1, headphones" title="Settings that no recall writes: parameter paths, or the start of paths"${off}></label>
         <label class="snap-field">FADE s<input class="snap-seconds" type="number" min="0" max="600" step="0.5" value="${this.fadeSeconds}" data-snap-fade title="Fade time of RECALL and of the next CUE +: only faders move over it"${off}></label>
       </section>
       <section class="wbs-mod snap-mod snap-cues" data-rack-units="4" style="--rack-units:4" aria-label="Cue list">

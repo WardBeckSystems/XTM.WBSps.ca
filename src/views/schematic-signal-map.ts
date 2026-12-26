@@ -22,9 +22,10 @@
  * - Hover a box for its id, level, fault and steps (an SVG (Scalable Vector Graphics) title).
  */
 
-import { escapeText, cut, svgText, inkLine } from './schematic-ink';
+import { cut, svgText, inkLine } from './schematic-ink';
 import type { Drawn } from './schematic-mixer';
 import { depths, place, turretGroups, turretFlows, live, TURRET_CHIPS, type MapNode, type MapReply } from './graph-layout';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The row height of the map, in sheet units. Why: one box with its name, and a gap for the wires between rows. */
 const ROW = 44;
@@ -60,7 +61,7 @@ function hoverOf(node: MapNode): string {
     lines.push(`${member.label ?? member.id}: ${level(member)}${member.fault ? `, fault: ${member.fault}` : ''}`);
     for (const step of member.steps ?? []) lines.push(`  · ${step.what}`);
   }
-  return `<title>${escapeText(lines.join('\n'))}</title>`;
+  return `<title>${escapeMarkup(lines.join('\n'))}</title>`;
 }
 
 /** Gives a revision delta with its number, its top point at (x, y). Why: a root fault is marked as a drawing marks a change. */
@@ -164,7 +165,7 @@ export function signalMap(reply: Partial<MapReply> | null): Drawn {
     if (node.kind === 'group') {
       const span = node.span ?? 1, label = names[`STN${node.slot}`];
       group += `<rect x="${boxLeft}" y="${boxTop - boxHeight / 2}" width="${BOX}" height="${(span - 1) * ROW + BOX_HEIGHT}" rx="3" class="${boxClass}"/>`
-        + lamp(boxLeft + 10, boxTop, on) + svgText(boxLeft + 20, boxTop + 4, escapeText(cut(`${node.label}${label ? ` · ${label.toUpperCase()}` : ''}`, NAME)), 'sc-line sc-bold');
+        + lamp(boxLeft + 10, boxTop, on) + svgText(boxLeft + 20, boxTop + 4, escapeMarkup(cut(`${node.label}${label ? ` · ${label.toUpperCase()}` : ''}`, NAME)), 'sc-line sc-bold');
       // The microphone path (in signal order, TURRET_CHIPS to a row) and the returns: a lamp and a short name each.
       const memberById = new Map((node.members ?? []).map((member) => [member.id, member])), flows = turretFlows(node.slot ?? 0).filter((flow) => memberById.has(flow.id));
       const path = flows.filter((flow) => flow.path), back = flows.filter((flow) => !flow.path);
@@ -182,7 +183,7 @@ export function signalMap(reply: Partial<MapReply> | null): Drawn {
       });
     } else {
       group += `<rect x="${boxLeft}" y="${boxTop - boxHeight / 2}" width="${BOX}" height="${boxHeight}" rx="${node.kind === 'origin' ? boxHeight / 2 : 0}" class="${boxClass}"/>`
-        + lamp(boxLeft + 10, boxTop, on) + svgText(boxLeft + 20, boxTop + 4, escapeText(cut((node.label || node.id).toUpperCase(), NAME)), `sc-line${faultNumbers.length ? ' sc-bold' : ''}`);
+        + lamp(boxLeft + 10, boxTop, on) + svgText(boxLeft + 20, boxTop + 4, escapeMarkup(cut((node.label || node.id).toUpperCase(), NAME)), `sc-line${faultNumbers.length ? ' sc-bold' : ''}`);
     }
     faultNumbers.forEach((no, faultIndex) => { group += delta(boxLeft + BOX + 16 + faultIndex * 24, boxTop - 10, no); });
     markup += `<g${node.folded_into ? ' class="sc-faint"' : ''}>${hoverOf(node)}${group}</g>`;
@@ -196,9 +197,9 @@ export function signalMap(reply: Partial<MapReply> | null): Drawn {
   if (!faults.length) markup += svgText(faultsLeft, faultsTop, 'NONE: EVERY FLOW THAT SHOULD CARRY A SIGNAL CARRIES ONE.', 'sc-note-s');
   faults.forEach((fault, faultIndex) => {
     const name = (all.find((node) => node.id === fault.id)?.label || fault.id).toUpperCase();
-    markup += delta(faultsLeft + 11, faultsTop - 14, faultIndex + 1) + svgText(faultsLeft + 30, faultsTop, escapeText(cut(name, 46)), 'sc-note-s sc-bold');
+    markup += delta(faultsLeft + 11, faultsTop - 14, faultIndex + 1) + svgText(faultsLeft + 30, faultsTop, escapeMarkup(cut(name, 46)), 'sc-note-s sc-bold');
     const why = wrap(`${fault.why}${fault.below?.length ? `; ${fault.below.length} silent below it` : ''}`.toUpperCase(), 66);
-    why.forEach((line, lineIndex) => { markup += svgText(faultsLeft + 30, faultsTop + 18 + lineIndex * 17, escapeText(line), 'sc-ref'); });
+    why.forEach((line, lineIndex) => { markup += svgText(faultsLeft + 30, faultsTop + 18 + lineIndex * 17, escapeMarkup(line), 'sc-ref'); });
     faultsTop += 30 + why.length * 17;
   });
 

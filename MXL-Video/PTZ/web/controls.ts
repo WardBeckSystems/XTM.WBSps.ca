@@ -17,6 +17,7 @@
 import { knobDrag, wheelTurn } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg } from '../../../src/modules/insert-panel';
 import type { Cap } from '../../../src/modules/insert-face';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The sweep of a knob, degrees each side of the top. */
 const SWEEP = 135;
@@ -27,9 +28,6 @@ const SEND_MILLISECONDS = 60;
 /** How long a knob ignores the read-back after the hand lets go (milliseconds). Why: the head takes a moment to arrive. */
 const SETTLE_MILLISECONDS = 1200;
 
-/** Escapes text for HTML (HyperText Markup Language). */
-export const escapeHtml = (text: unknown): string =>
-  String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** A throttled sender, with `cancel` to drop what still waits. */
 export type Throttled<Value> = ((value: Value) => void) & { cancel(): void };
@@ -65,9 +63,9 @@ export interface KnobSpecification {
   set: (value: number) => void;
 }
 
-/** Gives the HTML of a knob. Its value is painted by `paintKnob`. */
+/** Gives the HTML (HyperText Markup Language) of a knob. Its value is painted by `paintKnob`. */
 export function knobHtml(knob: KnobSpecification): string {
-  return `<span class="ptz-knob ir-knob" data-ptz-knob="${knob.id}" role="slider" tabindex="0" aria-label="${escapeHtml(knob.label)}" aria-valuemin="${knob.minimum}" aria-valuemax="${knob.maximum}" title="${escapeHtml(`${knob.label}: drag up or down, the wheel or the arrows; double-click: ${knob.say(knob.defaultValue)}`)}" style="--rot:${-SWEEP}deg">${elmaKnobSvg(knob.cap)}</span>`;
+  return `<span class="ptz-knob ir-knob" data-ptz-knob="${knob.id}" role="slider" tabindex="0" aria-label="${escapeMarkup(knob.label)}" aria-valuemin="${knob.minimum}" aria-valuemax="${knob.maximum}" title="${escapeMarkup(`${knob.label}: drag up or down, the wheel or the arrows; double-click: ${knob.say(knob.defaultValue)}`)}" style="--rot:${-SWEEP}deg">${elmaKnobSvg(knob.cap)}</span>`;
 }
 
 /** The knobs a hand holds now (and until SETTLE_MS after): the read-back leaves them alone. */

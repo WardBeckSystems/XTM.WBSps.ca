@@ -34,9 +34,8 @@ import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
 import { onShown, shownFrames } from './visible-loop';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
 import { mountPod22SacnOut } from '../../Meter-sACN/web';
+import { escapeMarkup } from '../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: names and values go into the markup. */
-const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** A bucket smaller than this (its zoom) has no readable board: the overlay then. */
 const SMALL = 0.55;
 
@@ -113,9 +112,9 @@ onLanguage(() => document.querySelectorAll<HTMLElement>('.pcb-side[data-side]').
 /** Gives one board. */
 const section = (part: string, units: number, label: string, body: string, foot: string, names: { model: string; pcb: string }): string => {
   const side = label === 'IN' || label === 'OUT' ? label : null;
-  const head = side ? `<span class="pcb-side notranslate" data-side="${side}">${escapeHtml(sideWord(side))}</span>` : `<span>${escapeHtml(label)}</span>`;
-  return `<section class="ir-deep ir-pcb wbs-mod pcb-${part}" data-board="${part}" data-rack-units="${units}" style="--rack-units:${units};--pcb:${names.pcb}" aria-label="${escapeHtml(`${names.model} ${label}`)}">
-    <div class="wbs-mod-top"><span>${escapeHtml(names.model)}</span>${head}</div>${body}<div class="ir-pcb-foot">${escapeHtml(foot)}</div></section>`;
+  const head = side ? `<span class="pcb-side notranslate" data-side="${side}">${escapeMarkup(sideWord(side))}</span>` : `<span>${escapeMarkup(label)}</span>`;
+  return `<section class="ir-deep ir-pcb wbs-mod pcb-${part}" data-board="${part}" data-rack-units="${units}" style="--rack-units:${units};--pcb:${names.pcb}" aria-label="${escapeMarkup(`${names.model} ${label}`)}">
+    <div class="wbs-mod-top"><span>${escapeMarkup(names.model)}</span>${head}</div>${body}<div class="ir-pcb-foot">${escapeMarkup(foot)}</div></section>`;
 };
 
 /** What the page itself hears now (the modules that live only in the page meter it). */
@@ -136,25 +135,25 @@ const meterHtml = (io: 'in' | 'out', data: boolean): string => `<div class="pcb-
 function pathHtml(opened: Open): string {
   const card = opened.card, io = { in: card?.io?.in ?? 'audio', out: card?.io?.out ?? 'audio' };
   const stages = opened.extra?.stages ?? [];
-  const main = `<li class="pcb-main"><b>${escapeHtml(opened.name)}</b>${card?.does || card?.name ? `<small>${escapeHtml(card.does ?? card.name)}</small>` : ''}</li>`;
-  const box = (step: string) => (step === '*' ? main : `<li>${escapeHtml(step)}</li>`);
+  const main = `<li class="pcb-main"><b>${escapeMarkup(opened.name)}</b>${card?.does || card?.name ? `<small>${escapeMarkup(card.does ?? card.name)}</small>` : ''}</li>`;
+  const box = (step: string) => (step === '*' ? main : `<li>${escapeMarkup(step)}</li>`);
   // named ports (io.ins / io.outs): one round end each, stacked (user, 2026-12-19, the UDT-5701: "2 inputs 3 outputs")
   const ports = (side: 'in' | 'out') => (side === 'in' ? card?.io?.ins : card?.io?.outs) ?? [];
   const end = (side: 'in' | 'out') => (ports(side).length
-    ? `<li class="pcb-ends">${ports(side).map((port) => `<span class="pcb-end">${escapeHtml(port)}</span>`).join('')}</li>`
+    ? `<li class="pcb-ends">${ports(side).map((port) => `<span class="pcb-end">${escapeMarkup(port)}</span>`).join('')}</li>`
     : io[side] === 'none' ? '' : `<li class="pcb-end">${io[side] === 'data' ? 'DATA ' : ''}${side.toUpperCase()}</li>`);
   return `<ol class="pcb-path" aria-label="signal path">${end('in')}${(stages.includes('*') ? stages : stages.length ? ['*', ...stages] : ['*']).map(box).join('')}${end('out')}</ol>`;
 }
 
 /** Gives the guide: the steps of the card. */
 const guideHtml = (card: Card | null): string =>
-  `<p class="pcb-does">${escapeHtml(card?.does || card?.name || '')}</p>${card?.guide?.length ? `<ol class="pcb-steps notranslate">${card.guide.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}`;
+  `<p class="pcb-does">${escapeMarkup(card?.does || card?.name || '')}</p>${card?.guide?.length ? `<ol class="pcb-steps notranslate">${card.guide.map((step) => `<li>${escapeMarkup(step)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}`;
 
 /** Gives the four keys at the foot of CIRCUIT. `a`: the archive module and whether the module only descends from it. */
 function keysHtml(card: Card | null, archive: Archive | null): string {
   const link = (key: string, href: string | undefined, top: string, sub: string, title: string) => (href
-    ? `<a class="wbs-key" data-pcb-key="${key}" href="${escapeHtml(href)}" target="_blank" rel="noopener" title="${escapeHtml(title)}"><b>${top}</b><small>${escapeHtml(sub)}</small></a>`
-    : `<button type="button" class="wbs-key" data-pcb-key="${key}" disabled><b>${top}</b><small>${escapeHtml(sub)}</small></button>`);
+    ? `<a class="wbs-key" data-pcb-key="${key}" href="${escapeMarkup(href)}" target="_blank" rel="noopener" title="${escapeMarkup(title)}"><b>${top}</b><small>${escapeMarkup(sub)}</small></a>`
+    : `<button type="button" class="wbs-key" data-pcb-key="${key}" disabled><b>${top}</b><small>${escapeMarkup(sub)}</small></button>`);
   const core = card?.core?.repo ? `https://github.com/${card.core.repo}${card.core.path ? `/tree/main/${card.core.path}` : ''}` : undefined;
   return `<div class="pcb-keys">${link('archive', archive?.href, 'ARCHIVE', archive ? (archive.from ? `FROM ${archive.code}` : archive.code) : 'NEW MODULE', `${archive?.code}: its document of the preservation society`)}${
     link('code', core, 'CODE', (card?.core?.crate ?? card?.core?.repo?.split('/')[1] ?? 'NOT LISTED').replace(/\.WBSps\.ca$/, '').replace(/^wbs-(?=.{13})/, ''), 'The core code of this module, on GitHub')}<button type="button" class="wbs-key" data-pcb-key="back" aria-pressed="false" title="The card edge, and the consoles it came from"><b>BACK END</b><small>CARD EDGE</small></button><button type="button" class="wbs-key" data-pcb-key="close" data-deep-close title="Back to the bucket (Escape, or hold the name again)"><b>CLOSE</b><small>ESC</small></button></div>`;
@@ -163,17 +162,17 @@ function keysHtml(card: Card | null, archive: Archive | null): string {
 /** Gives one parameter of the engine as a row: its name, its value (the user can type it) and its range. */
 function parameterRow(parameter: Parameter, live: boolean): string {
   const name = parameter.label.split('·').slice(1).join('·').trim() || parameter.label, can = !!parameter.set && live;
-  const data = `data-pcb-param="${escapeHtml(parameter.path)}"`, dis = can ? '' : ' disabled';
+  const data = `data-pcb-param="${escapeMarkup(parameter.path)}"`, dis = can ? '' : ' disabled';
   let cell: string, range = '';
   if (parameter.kind === 'bool') cell = `<button type="button" class="wbs-key${parameter.value ? ' active' : ''}" ${data} aria-pressed="${!!parameter.value}"${dis}>${parameter.value ? 'ON' : 'OFF'}</button>`;
-  else if (parameter.kind === 'enum') cell = screen(String(parameter.value ?? ''), `<select ${data} aria-label="${escapeHtml(name)}"${dis}>${(parameter.options ?? []).map((option) => `<option${option === parameter.value ? ' selected' : ''}>${escapeHtml(option)}</option>`).join('')}</select>`, can);
+  else if (parameter.kind === 'enum') cell = screen(String(parameter.value ?? ''), `<select ${data} aria-label="${escapeMarkup(name)}"${dis}>${(parameter.options ?? []).map((option) => `<option${option === parameter.value ? ' selected' : ''}>${escapeMarkup(option)}</option>`).join('')}</select>`, can);
   else {
     const isNumber = parameter.kind === 'number', shown = typeof parameter.value === 'number' ? String(+parameter.value.toFixed(3)) : String(parameter.value ?? '');
-    cell = screen(shown || '-', `<input type="${isNumber ? 'number' : 'text'}" ${data} value="${escapeHtml(shown)}" aria-label="${escapeHtml(name)}"${isNumber && parameter.min !== undefined && parameter.max! < 1e9 ? ` min="${parameter.min}" max="${parameter.max}"` : ''}${isNumber ? ` step="${parameter.step || 'any'}"` : ''}${dis}>`, can);
+    cell = screen(shown || '-', `<input type="${isNumber ? 'number' : 'text'}" ${data} value="${escapeMarkup(shown)}" aria-label="${escapeMarkup(name)}"${isNumber && parameter.min !== undefined && parameter.max! < 1e9 ? ` min="${parameter.min}" max="${parameter.max}"` : ''}${isNumber ? ` step="${parameter.step || 'any'}"` : ''}${dis}>`, can);
     // (the Tap says ±1e9 for a number with no limits)
     if (isNumber && parameter.min !== undefined && parameter.max !== undefined && parameter.max < 1e9) range = `${parameter.min} … ${parameter.max}${parameter.unit ? ` ${parameter.unit}` : ''}`;
   }
-  return `<tr title="${escapeHtml(parameter.path)}"><th scope="row">${escapeHtml(name)}${range ? `<small>${escapeHtml(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
+  return `<tr title="${escapeMarkup(parameter.path)}"><th scope="row">${escapeMarkup(name)}${range ? `<small>${escapeMarkup(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
 }
 /** Gives what stands on a key for a setting: its name without its note (`ART (moving ASCII art)`), which goes to the title. */
 const keyName = (parameter: Parameter): string => (parameter.label.split('·').slice(1).join('·').trim() || parameter.label).replace(/ · /g, ' ').replace(/\s*\(.*\)$/, '');
@@ -188,7 +187,7 @@ function parameterRows(parameters: Parameter[], live: boolean): string {
     const keys = parameters.slice(rowStart, rowEnd), wide = keys.some((parameter) => keyName(parameter).split(' ').some((word) => word.length > 9));
     html += `<tr class="pcb-flags${wide ? ' pcb-flags-3' : ''}"><td colspan="2">${keys.map((parameter) => {
       const name = keyName(parameter);
-      return `<button type="button" class="wbs-key${parameter.value ? ' active' : ''}${name.length > 20 ? ' pcb-key-2' : ''}" data-pcb-param="${escapeHtml(parameter.path)}" aria-pressed="${!!parameter.value}" title="${escapeHtml(`${parameter.label}: ${parameter.path}`)}"${parameter.set && live ? '' : ' disabled'}>${escapeHtml(name)}</button>`;
+      return `<button type="button" class="wbs-key${parameter.value ? ' active' : ''}${name.length > 20 ? ' pcb-key-2' : ''}" data-pcb-param="${escapeMarkup(parameter.path)}" aria-pressed="${!!parameter.value}" title="${escapeMarkup(`${parameter.label}: ${parameter.path}`)}"${parameter.set && live ? '' : ' disabled'}>${escapeMarkup(name)}</button>`;
     }).join('')}</td></tr>`;
     rowStart = rowEnd - 1;
   }
@@ -203,7 +202,7 @@ function settingsHtml(opened: Open): string | undefined {
   return opened.meters.read ? undefined : opened.meters.online ? '' : '<span class="dm-name pcb-state" data-pcb-says="NO TAP"></span>';
 }
 
-/** Writes HTML into a part, only when it changed and the user is not typing in it. */
+/** Writes HTML (HyperText Markup Language) into a part, only when it changed and the user is not typing in it. */
 const drawn = new WeakMap<Element, string>();
 function put(element: Element | null, html: string): boolean {
   if (!element || drawn.get(element) === html) return false;

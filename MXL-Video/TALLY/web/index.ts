@@ -19,9 +19,9 @@ import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { esc } from '../../../src/modules/wbs-module';
 import { tally, type TallyState } from './tally';
 import './tally.css';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (#tally), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'tally', title: 'TALLY', order: 110 };
@@ -37,13 +37,13 @@ const ui = { lamp: 1 };
 
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 const key = (label: string, attributes: string, title: string) =>
-  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${esc(title)}">${esc(label)}</button>`;
+  `<button type="button" class="wbs-key" aria-pressed="false" ${attributes} title="${escapeMarkup(title)}">${escapeMarkup(label)}</button>`;
 
 /** A wink switch (the console's, faders.css .mf-wink): open while its choice is on. */
 const wink = (name: string, attributes: string, title: string) =>
-  `<button type="button" class="mf-wink mf-wink-key mf-wink-amber tl-wink" aria-pressed="false" aria-label="${esc(name)}" ${attributes} title="${esc(title)}"><span class="mf-lens"></span></button>`;
+  `<button type="button" class="mf-wink mf-wink-key mf-wink-amber tl-wink" aria-pressed="false" aria-label="${escapeMarkup(name)}" ${attributes} title="${escapeMarkup(title)}"><span class="mf-lens"></span></button>`;
 /** A silkscreen legend with its line to the switch beside it. */
-const silk = (words: string, side: 'left' | 'right') => `<span class="tl-silk tl-silk-${side}" aria-hidden="true">${esc(words)}</span>`;
+const silk = (words: string, side: 'left' | 'right') => `<span class="tl-silk tl-silk-${side}" aria-hidden="true">${escapeMarkup(words)}</span>`;
 
 function html(): string {
   const lamps = Array.from({ length: LAMPS }, (_, lampIndex) => `<button type="button" class="tl-cell" data-tl-lamp="${lampIndex + 1}" aria-pressed="false" aria-label="LAMP ${lampIndex + 1}">

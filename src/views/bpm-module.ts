@@ -12,9 +12,8 @@
 import { bpmFeed } from '../app/bpm-feed';
 import { dotName, setDotName } from './xtm/lib/dot-name';
 import { shownFrames } from '../modules/visible-loop';
+import { escapeMarkup } from '../core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: flow names come from the network and go into innerHTML. */
-const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * The face of the BPM module: a flow list, a beat lamp and a dot-matrix screen.
@@ -62,9 +61,9 @@ export class BpmModule {
     const flows = this.flows();
     const key = feed.flow + '|' + flows.map((flow) => flow.flow_id).join('|');
     if (key !== this.selector.dataset.key) {
-      const options = flows.map((flow) => `<option value="${escapeText(flow.flow_id)}">${escapeText(String(flow.label || flow.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`);
+      const options = flows.map((flow) => `<option value="${escapeMarkup(flow.flow_id)}">${escapeMarkup(String(flow.label || flow.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`);
       // Keep the current flow in the list while the flow is not on the network.
-      if (feed.flow && !flows.some((flow) => flow.flow_id === feed.flow)) options.unshift(`<option value="${escapeText(feed.flow)}">${escapeText(feed.flow)}</option>`);
+      if (feed.flow && !flows.some((flow) => flow.flow_id === feed.flow)) options.unshift(`<option value="${escapeMarkup(feed.flow)}">${escapeMarkup(feed.flow)}</option>`);
       this.selector.innerHTML = `<option value="">OFF</option>` + options.join('');
       this.selector.value = feed.flow;
       this.selector.dataset.key = key;

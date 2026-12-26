@@ -30,7 +30,8 @@ import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { installKnobDefs } from '../../../src/modules/insert-panel';
 import { placement } from '../../../src/modules/venue/current';
 import { ptz, POLL_MILLISECONDS, type PtzCamera } from './state';
-import { bindKnobs, bindSpring, escapeHtml, knobFree, knobHtml, paintKnob, throttle, type KnobSpecification } from './controls';
+import { bindKnobs, bindSpring, knobFree, knobHtml, paintKnob, throttle, type KnobSpecification } from './controls';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket, for the MXL VIDEO drop-up. */
 export const bucket = { id: 'ptz', title: 'PTZ', order: 10 };
@@ -46,7 +47,7 @@ const POSITIONS = 16;
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
 const key = (attributes: string, label: string, title: string, className = '') =>
-  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" ${attributes} aria-pressed="false" title="${escapeHtml(title)}">${label}</button>`;
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" ${attributes} aria-pressed="false" title="${escapeMarkup(title)}">${label}</button>`;
 /** A dot screen to be filled by setDotName. */
 const screen = (attributes: string, columns: number) => `<span class="dm-name ptz-scr" ${attributes} style="--dm-cols:${columns}"></span>`;
 /** A number with one decimal, or dashes. */

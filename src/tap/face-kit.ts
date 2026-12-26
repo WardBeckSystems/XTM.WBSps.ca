@@ -12,8 +12,6 @@ import { setDotName, setDotAlarm, clearDotAlarm, type DotColour } from '../views
 /** The characters on one row of a face's screen. Why: two rows of 8 fit the width of a module at 10 pixels a character. */
 export const COLUMNS = 8;
 
-/** Escapes text for HTML (HyperText Markup Language). Why: names from the Tap and the CBC applications go into the markup. */
-export const escapeHtml = (text: unknown): string => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * Calls the Tap: GET when `body` is undefined, else POST with a JSON (JavaScript Object Notation) body. Gives the JSON reply.

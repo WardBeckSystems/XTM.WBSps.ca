@@ -36,6 +36,7 @@
 
 /** What a resolver tells about a control. Why: the card shows these fields. */
 import { tapBase } from '../core/tap-base';
+import { escapeMarkup } from '../core/escape-markup';
 export interface ApiTarget {
   /** The module: "POD16 AutoFader", "M462A Equalizer" … */
   module: string;
@@ -116,9 +117,6 @@ let card: HTMLElement | null = null;
 /** The element in its steps now, or null. */
 let over: Element | null = null;
 
-/** Escapes text for HTML (HyperText Markup Language). Why: titles and values go into innerHTML. */
-const escapeMarkup = (value: unknown): string =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Adds a rack's resolver and installs the listeners. Why: each rack tells the card what its controls are. */
 export function registerApiHover(resolver: ApiResolver): void {
@@ -207,7 +205,7 @@ function showLens(at: HTMLElement): void {
     if (sourceBounds.width >= need * 1.5 && sourceBounds.height >= need * 1.5) break;
     source = source.parentElement;
   }
-  // Copy an HTML box. An SVG (Scalable Vector Graphics) element has no layout size of its own.
+  // Copy an HTML (HyperText Markup Language) box. An SVG (Scalable Vector Graphics) element has no layout size of its own.
   while (!(source instanceof HTMLElement) && source.parentElement) source = source.parentElement;
   if (!(source instanceof HTMLElement)) return;
   const sourceBounds = source.getBoundingClientRect();

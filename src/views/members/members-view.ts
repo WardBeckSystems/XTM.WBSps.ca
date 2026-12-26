@@ -25,6 +25,7 @@ import { consoleName, listConsoles, openConsole, saveConsole, NAME_MAXIMUM, type
 import { isMember } from '../donate-cup';
 import { openMemberBuild } from './member-build';
 import { consoleLink, consoleSlug, publishedConsoleName, readLayout, writeLayout } from './console-page';
+import { escapeMarkup } from '../../core/escape-markup';
 
 /** One module of the catalogue (public/module-cards.json). */
 interface Card { model: string; name: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
@@ -52,7 +53,6 @@ const ACTIVE = SOLO >= 0 && new URLSearchParams(location.search).has('active');
 const BUS = typeof BroadcastChannel === 'function' ? new BroadcastChannel('xtm-members-screens') : null;
 if (SOLO >= 0) BUS?.addEventListener('message', (message) => { if (message.data === 'close') window.close(); });
 
-const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** The module slots across one row of a monitor `w` × `h`: modules at the full height of the row. */
 const slotsAcross = (width: number, height: number) => Math.max(1, Math.floor(width / ((height / ROWS) * RATIO) + 0.01));
@@ -207,15 +207,15 @@ export class MembersView {
     const knobs = Math.max(1, Math.min(4, card?.guide?.length ?? 2));
     const jack = (label: string) => `<span class="mb-jack"><i></i><small>${label}</small></span>`;
     return `<div class="mb-mod${card ? '' : ' mb-unknown'}" tabindex="0" role="button"
-        title="${escapeText(`${model} ${name}${card?.does ? `: ${card.does.toLowerCase()}` : ''} (drag to move, double-click to open)`)}">
+        title="${escapeMarkup(`${model} ${name}${card?.does ? `: ${card.does.toLowerCase()}` : ''} (drag to move, double-click to open)`)}">
       <i class="mb-screw"></i><i class="mb-screw mb-screw-b"></i>
-      <span class="mb-top"><span class="mb-brand"></span><b>${escapeText(model)}</b></span>
+      <span class="mb-top"><span class="mb-brand"></span><b>${escapeMarkup(model)}</b></span>
       ${card?.meter ? '<span class="mb-meter"><i></i></span>' : ''}
       <span class="mb-knobs">${'<i></i>'.repeat(knobs)}</span>
-      <span class="mb-name">${escapeText(name)}</span>
+      <span class="mb-name">${escapeMarkup(name)}</span>
       ${card?.engine ? '<i class="mb-lamp"></i>' : ''}
       <span class="mb-jacks">${card?.io?.in ? jack('IN') : ''}${card?.io?.out ? jack('OUT') : ''}</span>
-      <button type="button" class="mb-x" data-x aria-label="${escapeText(`Take ${model} out`)}" title="Take it out">×</button>
+      <button type="button" class="mb-x" data-x aria-label="${escapeMarkup(`Take ${model} out`)}" title="Take it out">×</button>
     </div>`;
   }
 
@@ -227,7 +227,7 @@ export class MembersView {
   private activeHtml(): string {
     const monitor = this.screens[SOLO];
     if (!monitor) return '<div class="mb-wait">NO SUCH MONITOR</div>';
-    return `<section class="mb-active" aria-label="${escapeText(`${monitor.name}: active`)}">${this.activeRows(monitor)}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
+    return `<section class="mb-active" aria-label="${escapeMarkup(`${monitor.name}: active`)}">${this.activeRows(monitor)}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
   }
 
   /** The two rows of a monitor with their live modules (an ACTIVE window, or one monitor of the folded window). */
@@ -239,7 +239,7 @@ export class MembersView {
     };
     const rows = monitor.rows.map((row) => `<div class="mb-arow" style="--n:${row.slots.length}">${row.slots.map((model) => {
       const url = model ? liveSource(model) : '';
-      return url ? `<iframe class="mb-live" src="${escapeText(url)}" title="${escapeText(model!)}" loading="eager" allow="autoplay; microphone; fullscreen; clipboard-write"></iframe>` : '<div class="mb-aempty"></div>';
+      return url ? `<iframe class="mb-live" src="${escapeMarkup(url)}" title="${escapeMarkup(model!)}" loading="eager" allow="autoplay; microphone; fullscreen; clipboard-write"></iframe>` : '<div class="mb-aempty"></div>';
     }).join('')}</div>`).join('');
     return rows;
   }
@@ -247,16 +247,16 @@ export class MembersView {
   /** The published console's front door: its name, how many monitors it needs, and the key that opens it. */
   private launcherHtml(): string {
     const needed = this.screens.length;
-    return `<section class="mb-launch" aria-label="${escapeText(publishedConsoleName())}"><div class="mb-launch-card"><b>${escapeText(publishedConsoleName())}</b>
+    return `<section class="mb-launch" aria-label="${escapeMarkup(publishedConsoleName())}"><div class="mb-launch-card"><b>${escapeMarkup(publishedConsoleName())}</b>
       <p>${needed} MONITOR${needed === 1 ? '' : 'S'} · ${this.screens.flatMap((monitor) => monitor.rows.flatMap((row) => row.slots)).filter(Boolean).length} MODULES</p>
-      <button type="button" class="wbs-key mb-activekey" data-launch title="Opens each monitor of this console full screen; with fewer monitors here, all of it in this window">OPEN ${escapeText(publishedConsoleName())}</button>
+      <button type="button" class="wbs-key mb-activekey" data-launch title="Opens each monitor of this console full screen; with fewer monitors here, all of it in this window">OPEN ${escapeMarkup(publishedConsoleName())}</button>
       <p class="mb-status" role="status"></p></div></section>`;
   }
 
   /** Every monitor of the console in this one window, one under the other, each in its own shape. */
   private foldedHtml(): string {
-    return `<section class="mb-fold" aria-label="${escapeText(`${publishedConsoleName()}: all monitors in one window`)}">${this.screens.map((monitor) =>
-      `<div class="mb-fold-monitor" style="aspect-ratio:${monitor.w}/${monitor.h}" aria-label="${escapeText(monitor.name)}">${this.activeRows(monitor)}</div>`).join('')}</section>`;
+    return `<section class="mb-fold" aria-label="${escapeMarkup(`${publishedConsoleName()}: all monitors in one window`)}">${this.screens.map((monitor) =>
+      `<div class="mb-fold-monitor" style="aspect-ratio:${monitor.w}/${monitor.h}" aria-label="${escapeMarkup(monitor.name)}">${this.activeRows(monitor)}</div>`).join('')}</section>`;
   }
 
   /**
@@ -301,20 +301,20 @@ export class MembersView {
 
   private savedHtml(): string {
     if (!this.saved.length) return '<p class="mb-note">NO SAVED CONSOLES IN THIS TAP</p>';
-    return this.saved.map((saved) => `<button type="button" class="wbs-key mb-open${this.armed === `open:${saved.name}` ? ' armed' : ''}" data-open="${escapeText(saved.name)}" title="${escapeText(`OPEN ${saved.name}: the whole console comes back (the page reloads); press twice`)}">${this.armed === `open:${saved.name}` ? 'OPEN?' : escapeText(saved.name)}</button>`).join('');
+    return this.saved.map((saved) => `<button type="button" class="wbs-key mb-open${this.armed === `open:${saved.name}` ? ' armed' : ''}" data-open="${escapeMarkup(saved.name)}" title="${escapeMarkup(`OPEN ${saved.name}: the whole console comes back (the page reloads); press twice`)}">${this.armed === `open:${saved.name}` ? 'OPEN?' : escapeMarkup(saved.name)}</button>`).join('');
   }
 
   /** One monitor: its name and SHOW over it, its two rows of slots in its own shape. */
   private monitorHtml(monitor: Monitor, mi: number): string {
     const rows = monitor.rows.map((row, ri) => `<div class="mb-mrow" style="--n:${row.slots.length}">
-        <button type="button" class="mb-rack" data-rack="${mi},${ri}" title="Load a rack into this row">${escapeText(row.rack || 'LOAD A RACK')}</button>
+        <button type="button" class="mb-rack" data-rack="${mi},${ri}" title="Load a rack into this row">${escapeMarkup(row.rack || 'LOAD A RACK')}</button>
         ${row.slots.map((model, slotIndex) => `<div class="mb-slot${model ? '' : ' mb-empty'}" data-slot="${mi},${ri},${slotIndex}">${model ? this.face(model) : `<button type="button" class="mb-plus" data-assign title="Assign a module to this slot">+</button>`}</div>`).join('')}
       </div>`).join('');
     const head = SOLO >= 0 ? `<button type="button" class="wbs-key mb-full" data-full title="Full screen on this monitor">FULL SCREEN</button>`
       : `<div class="mb-mhead"><button type="button" class="mb-namescreen" data-mname="${mi}" title="Name this monitor">${dotName(monitor.name || `MONITOR ${mi + 1}`, 12, '', 'yellow')}</button>
         <span class="mb-msize">${monitor.w} × ${monitor.h} · ${ROWS} × ${monitor.rows[0]?.slots.length ?? 0}</span>
-        <button type="button" class="wbs-key mb-show" data-show="${mi}" title="${escapeText(`SHOW: these two rows full screen on ${monitor.name}`)}">SHOW</button></div>`;
-    return `<section class="mb-monitor" style="--w:${monitor.w};--h:${monitor.h}" aria-label="${escapeText(monitor.name)}">${head}<div class="mb-glass">${rows}</div></section>`;
+        <button type="button" class="wbs-key mb-show" data-show="${mi}" title="${escapeMarkup(`SHOW: these two rows full screen on ${monitor.name}`)}">SHOW</button></div>`;
+    return `<section class="mb-monitor" style="--w:${monitor.w};--h:${monitor.h}" aria-label="${escapeMarkup(monitor.name)}">${head}<div class="mb-glass">${rows}</div></section>`;
   }
 
   private render(): void {
@@ -337,7 +337,7 @@ export class MembersView {
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M5211</span></div>
       <button type="button" class="mb-namescreen" data-rename title="Name this console">${dotName(name, 16, '', 'yellow')}</button>
       <div class="mb-keys">
-        <button type="button" class="wbs-key" data-save title="${escapeText(`SAVE: the whole console, its monitors with it, under ${name} in the TAP`)}">SAVE</button>
+        <button type="button" class="wbs-key" data-save title="${escapeMarkup(`SAVE: the whole console, its monitors with it, under ${name} in the TAP`)}">SAVE</button>
         <button type="button" class="wbs-key" data-saveas title="SAVE AS: a new name">SAVE AS</button>
         <button type="button" class="wbs-key mb-activekey" data-active title="ACTIVE: closes the editing windows, opens every monitor with its live modules, full screen">ACTIVE</button>
         <button type="button" class="wbs-key" data-publish title="PUBLISH: a link to this console at ward-beck.ca/<its name>">PUBLISH</button>
@@ -351,8 +351,8 @@ export class MembersView {
       <p class="mb-status" role="status"></p>
       <div class="wbs-mod-does">CONSOLES</div>
     </section>`;
-    this.root.innerHTML = `<div class="mb-wrap">${side}<div class="mb-desk" aria-label="${escapeText(`${name}: the console on its monitors`)}">
-      <div class="mb-title">${escapeText(name)}<small>${this.screens.length} MONITORS · ${used} MODULES</small></div>
+    this.root.innerHTML = `<div class="mb-wrap">${side}<div class="mb-desk" aria-label="${escapeMarkup(`${name}: the console on its monitors`)}">
+      <div class="mb-title">${escapeMarkup(name)}<small>${this.screens.length} MONITORS · ${used} MODULES</small></div>
       <div class="mb-monitors">${this.screens.map((monitor, monitorIndex) => this.monitorHtml(monitor, monitorIndex)).join('')}</div></div></div>${this.target ? this.pickerHtml() : ''}`;
     if (this.target) this.root.querySelector<HTMLInputElement>('.mb-find')?.focus();
   }
@@ -364,17 +364,17 @@ export class MembersView {
     let list: string;
     if ('rack' in target) {
       list = `<div class="mb-pgroup">${this.racks.filter((rack) => !query || rack.name.toLowerCase().includes(query)).map((rack) =>
-        `<button type="button" class="mb-pick" data-pickrack="${escapeText(rack.name)}"><b>${escapeText(rack.name)}</b> ${rack.modules.length} MODULES</button>`).join('')}</div>`;
+        `<button type="button" class="mb-pick" data-pickrack="${escapeMarkup(rack.name)}"><b>${escapeMarkup(rack.name)}</b> ${rack.modules.length} MODULES</button>`).join('')}</div>`;
     } else {
       const hit = (card: Card) => !query || `${card.model} ${card.name} ${card.does ?? ''} ${card.view}`.toLowerCase().includes(query);
       const groups = new Map<string, Card[]>();
       const groupOf = new Map(viewGroups().flatMap(([group, groupViews]) => groupViews.map((view) => [view, group] as [string, string])));
       for (const card of this.cards.values()) if (hit(card)) { const group = groupOf.get(card.view) ?? card.view.toUpperCase(); groups.set(group, [...(groups.get(group) ?? []), card]); }
-      list = [...groups].map(([group, cs]) => `<div class="mb-pgroup"><div class="mb-head">${escapeText(group)}</div>${cs.map((card) =>
-        `<button type="button" class="mb-pick" data-pick="${escapeText(card.model)}" title="${escapeText(card.does ?? '')}"><b>${escapeText(card.model)}</b> ${escapeText(card.name)}</button>`).join('')}</div>`).join('');
+      list = [...groups].map(([group, cs]) => `<div class="mb-pgroup"><div class="mb-head">${escapeMarkup(group)}</div>${cs.map((card) =>
+        `<button type="button" class="mb-pick" data-pick="${escapeMarkup(card.model)}" title="${escapeMarkup(card.does ?? '')}"><b>${escapeMarkup(card.model)}</b> ${escapeMarkup(card.name)}</button>`).join('')}</div>`).join('');
     }
-    return `<div class="mb-picker" role="dialog" aria-label="${'rack' in target ? 'Load a rack' : 'Assign a module'}"><div class="mb-pbar"><b>${'rack' in target ? 'LOAD A RACK INTO' : 'ASSIGN TO'} ${escapeText(where)}</b>
-      <input class="mb-find" type="search" placeholder="${'rack' in target ? 'FIND A RACK' : 'FIND A MODULE'}" value="${escapeText(this.find)}" aria-label="Find">
+    return `<div class="mb-picker" role="dialog" aria-label="${'rack' in target ? 'Load a rack' : 'Assign a module'}"><div class="mb-pbar"><b>${'rack' in target ? 'LOAD A RACK INTO' : 'ASSIGN TO'} ${escapeMarkup(where)}</b>
+      <input class="mb-find" type="search" placeholder="${'rack' in target ? 'FIND A RACK' : 'FIND A MODULE'}" value="${escapeMarkup(this.find)}" aria-label="Find">
       <button type="button" class="wbs-key" data-pclose>DONE</button></div><div class="mb-plist">${list || '<p class="mb-note">NOTHING FOUND</p>'}</div></div>`;
   }
 

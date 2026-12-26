@@ -6,9 +6,10 @@
  * uses it through schematic-sheets.ts.
  */
 
-import { escapeText, cut, svgText, inkLine, dot, decibelText, type JsonObject } from './schematic-ink';
+import { cut, svgText, inkLine, dot, decibelText, type JsonObject } from './schematic-ink';
 import { mixer, vu, apiBus, type Strip, type Drawn } from './schematic-mixer';
 import { pot, keySwitch, selector, readBack } from './schematic-racks';
+import { escapeMarkup } from '../core/escape-markup';
 
 // ───────────────────────── The intercom ─────────────────────────
 
@@ -41,7 +42,7 @@ export function intercom(answer: JsonObject, sheetWidth = 2560): Drawn {
   sources.forEach((name, sourceIndex) => {
     const rowTop = matrixTop + sourceIndex * rowHeight;
     markup += dot(70, rowTop, 3) + inkLine(70, rowTop, matrixLeft - 110, rowTop, 'sc-ink', ' marker-end="url(#sc-arrow)"');
-    markup += svgText(matrixLeft - 104, rowTop + 4, escapeText(name.replace(/^MXL67/, 'X67')), 'sc-pin sc-bold') /* the key stays MXL67-n */ + svgText(76, rowTop - 4, escapeText(cut(receiverFlowOf(name), 30)), 'sc-tiny sc-mono');
+    markup += svgText(matrixLeft - 104, rowTop + 4, escapeMarkup(name.replace(/^MXL67/, 'X67')), 'sc-pin sc-bold') /* the key stays MXL67-n */ + svgText(76, rowTop - 4, escapeMarkup(cut(receiverFlowOf(name), 30)), 'sc-tiny sc-mono');
     // The first row of each kind of panel shows its module.
     const kind = /^(LINE|PNL|STN)1$/.exec(name)?.[1];
     if (kind) markup += svgText(matrixLeft - 104, rowTop - 14, { LINE: 'M7887 LINES', PNL: 'M7880 PANELS', STN: 'M7886 TURRETS (MIC GATED)' }[kind]!, 'sc-micro sc-bold');
@@ -51,7 +52,7 @@ export function intercom(answer: JsonObject, sheetWidth = 2560): Drawn {
   });
   destinations.forEach((name, destinationIndex) => {
     const columnLeft = matrixLeft + destinationIndex * columnWidth + columnWidth / 2, matrixBottom = matrixTop + sources.length * rowHeight;
-    markup += inkLine(columnLeft, matrixTop - 30, columnLeft, matrixBottom + 10, 'sc-ink sc-busline') + svgText(columnLeft, matrixTop - 36, escapeText(name), 'sc-pin sc-bold', 'middle');
+    markup += inkLine(columnLeft, matrixTop - 30, columnLeft, matrixBottom + 10, 'sc-ink sc-busline') + svgText(columnLeft, matrixTop - 36, escapeMarkup(name), 'sc-pin sc-bold', 'middle');
     // The dotted control down each destination column.
     markup += dot(columnLeft + 10, apiTop + 6, 2) + inkLine(columnLeft + 10, apiTop + 6, columnLeft + 10, matrixBottom - 8, 'sc-api sc-faint');
     sources.forEach((sourceName, sourceIndex) => {
@@ -59,13 +60,13 @@ export function intercom(answer: JsonObject, sheetWidth = 2560): Drawn {
       if (!crosspoint) return;
       // The crosspoint: a switch from the row down onto the column.
       markup += `<circle cx="${columnLeft}" cy="${rowTop + 8}" r="2" class="sc-contact${crosspoint.on ? ' sc-on' : ''}"/>` + dot(columnLeft - 8, rowTop, 1.6);
-      markup += crosspoint.on ? inkLine(columnLeft - 8, rowTop, columnLeft - 1, rowTop + 7, 'sc-ink sc-wiper') + svgText(columnLeft + 4, rowTop + 16, escapeText(decibelText(crosspoint.db)), 'sc-tiny') : inkLine(columnLeft - 8, rowTop, columnLeft + 2, rowTop + 1, 'sc-ink sc-faint');
+      markup += crosspoint.on ? inkLine(columnLeft - 8, rowTop, columnLeft - 1, rowTop + 7, 'sc-ink sc-wiper') + svgText(columnLeft + 4, rowTop + 16, escapeMarkup(decibelText(crosspoint.db)), 'sc-tiny') : inkLine(columnLeft - 8, rowTop, columnLeft + 2, rowTop + 1, 'sc-ink sc-faint');
       if (crosspoint.on) markup += inkLine(columnLeft + 10, rowTop + 3, columnLeft - 3, rowTop + 3, 'sc-api');
     });
     // Out to its flow, with its meter.
     markup += vu(columnLeft, matrixBottom + 10, answer.dst_dbfs?.[name]);
     markup += inkLine(columnLeft, matrixBottom + 52, columnLeft, matrixBottom + 80, 'sc-ink', ' marker-end="url(#sc-arrow)"');
-    markup += `<text class="sc-t sc-tiny sc-mono" transform="translate(${columnLeft + 4} ${matrixBottom + 90}) rotate(90)">${escapeText(answer.flows?.[name] ?? '')}</text>`;
+    markup += `<text class="sc-t sc-tiny sc-mono" transform="translate(${columnLeft + 4} ${matrixBottom + 90}) rotate(90)">${escapeMarkup(answer.flows?.[name] ?? '')}</text>`;
     // What is at the far end (user, 2026-12-08: "each announcer turret and each module in the rack and each turret should
     // be on this"). Each panel has its own column (2026-12-09): LINE n its M494, `PNL` n its M7880, `STN` n its M7886
     // announcer turret. A talk bus and PARTY belong to the M451.

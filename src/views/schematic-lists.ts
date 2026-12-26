@@ -6,9 +6,10 @@
  * schematic-sheets.ts.
  */
 
-import { escapeText, cut, svgText, inkLine } from './schematic-ink';
+import { cut, svgText, inkLine } from './schematic-ink';
 import type { Drawn } from './schematic-mixer';
 import type { RackIO } from './schematic-routing';
+import { escapeMarkup } from '../core/escape-markup';
 
 // ───────────────────────── The last sheets: the I/O lists and the LOGIC ─────────────────────────
 
@@ -36,7 +37,7 @@ function ioTable(title: string, rows: IoRow[], notes: string[]): Drawn {
     let columnLeft = bandLeft;
     const columnLefts = columns.map(([, share]) => { const start = columnLeft; columnLeft += share * bandWidth; return start; });
     columns.forEach(([columnName], columnIndex) => { if (columnIndex) markup += inkLine(columnLefts[columnIndex], sheetTop, columnLefts[columnIndex], sheetTop + bandHeight, 'sc-ink sc-wire2'); markup += svgText(columnLefts[columnIndex] + 4, sheetTop + 15, columnName, 'sc-tiny sc-bold'); });
-    const fit = (text: string, columnIndex: number) => escapeText(cut(text, Math.floor((columns[columnIndex][1] * bandWidth - 8) / (columns[columnIndex][2] ? 5.2 : 5.9))));
+    const fit = (text: string, columnIndex: number) => escapeMarkup(cut(text, Math.floor((columns[columnIndex][1] * bandWidth - 8) / (columns[columnIndex][2] ? 5.2 : 5.9))));
     part.forEach((row, rowIndex) => {
       const textTop = sheetTop + headHeight + rowIndex * rowHeight + 12;
       if (rowIndex) markup += inkLine(bandLeft, sheetTop + headHeight + rowIndex * rowHeight, bandLeft + bandWidth, sheetTop + headHeight + rowIndex * rowHeight, `sc-ink sc-faint sc-wire2${row.rack !== part[rowIndex - 1].rack ? '' : ' sc-faint'}`);
@@ -121,7 +122,7 @@ export function logicSheet(user: LogicCard[], core: LogicCard[]): Drawn {
     const lines = kept.map((stack) => stack.map((block) => ({ ...block, rows: wrap(block.text, charactersPerLine - block.depth * 4) })));
     const cardHeight = 52 + lines.reduce((total, stack) => total + 16 + stack.reduce((stackTotal, block) => stackTotal + block.rows.length * lineHeight + 8, 0), 0);
     const at = put(cardHeight);
-    let cardMarkup = `<rect x="${at.x}" y="${at.y}" width="${cardWidth}" height="${cardHeight}" class="sc-box"/>` + svgText(at.x + 10, at.y + 20, escapeText(logicCard.name), 'sc-title') + svgText(at.x + 10, at.y + 36, escapeText(cut(logicCard.sub, 90)), 'sc-micro sc-mono');
+    let cardMarkup = `<rect x="${at.x}" y="${at.y}" width="${cardWidth}" height="${cardHeight}" class="sc-box"/>` + svgText(at.x + 10, at.y + 20, escapeMarkup(logicCard.name), 'sc-title') + svgText(at.x + 10, at.y + 36, escapeMarkup(cut(logicCard.sub, 90)), 'sc-micro sc-mono');
     let blockTop = at.y + 52;
     for (const stack of lines) {
       for (const block of stack) {
@@ -129,7 +130,7 @@ export function logicSheet(user: LogicCard[], core: LogicCard[]): Drawn {
         // A hat: the Scratch cap. A block: the notch at its top left.
         cardMarkup += block.hat ? `<path d="M${blockLeft} ${blockTop + 6} Q${blockLeft + 40} ${blockTop - 8} ${blockLeft + 80} ${blockTop + 2} H${blockLeft + blockWidth} V${blockTop + blockHeight} H${blockLeft} Z" class="sc-box"/>`
           : `<path d="M${blockLeft} ${blockTop} H${blockLeft + 10} l4 4 h10 l4 -4 H${blockLeft + blockWidth} V${blockTop + blockHeight} H${blockLeft} Z" class="sc-box"/>`;
-        block.rows.forEach((row, rowIndex) => { cardMarkup += svgText(blockLeft + 8, blockTop + 12 + rowIndex * lineHeight, escapeText(row), block.hat ? 'sc-tiny sc-bold' : 'sc-tiny'); });
+        block.rows.forEach((row, rowIndex) => { cardMarkup += svgText(blockLeft + 8, blockTop + 12 + rowIndex * lineHeight, escapeMarkup(row), block.hat ? 'sc-tiny sc-bold' : 'sc-tiny'); });
         blockTop += blockHeight + 4;
       }
       blockTop += 16;
