@@ -8,3 +8,5 @@ IMS-M4000.WBSps.ca/
 dist-tap/
 # member builds (tools/member-build.sh, XTM#184): the page, the Tap and their cargo target, per recipe
 member-builds/
+# the sample tracks: deploy.py takes them from their own repository (deploylib/samples.py), never committed here
+dist/samples/tracks/

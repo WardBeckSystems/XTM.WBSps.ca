@@ -78,6 +78,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from deploylib.chunks import Chunk, Pool, threads_default  # noqa: E402  (the threaded parts: deploylib/)
 from deploylib.clean import clear_previous_builds  # noqa: E402
+from deploylib.samples import FOLDER as SAMPLES_FOLDER, add_samples, already_on_server  # noqa: E402
 from deploylib.local_ci import source_chunks, build_chunks, alone_chunks  # noqa: E402
 from deploylib.upload import upload_lanes  # noqa: E402
 from deploylib import changed_views  # noqa: E402
@@ -235,6 +236,8 @@ def _store_with_retry(ftp, reconnect, remote_folder, file_name, local_path):
     is sent again from the start. Permanent errors (5xx) are raised at once. When the upload is given up,
     the temporary file is removed and the live file is left as it was.
     """
+    if already_on_server(ftp, remote_folder, file_name, local_path):
+        return ftp
     size = os.path.getsize(local_path)
     timeout = BIG_FILE_TIMEOUT if size > BIG_FILE_BYTES else FTP_TIMEOUT
     # random, so two deploys at once never write into each other's temporary file
@@ -361,6 +364,7 @@ def keep_on_drive(build_folder: Path) -> str | None:
     target = f"{DRIVE_REMOTE}:releases/{time.strftime('%Y-%m-%d %H%M%S')} v{version}"
     print(f"\nKeeping this release on Google Drive: {target.split(':', 1)[1]}", flush=True)
     for rclone_arguments in (['copy', '--immutable', '--transfers', '8'], ['check', '--one-way']):
+        rclone_arguments = [*rclone_arguments, '--exclude', f'{SAMPLES_FOLDER}/tracks/**']
         try:
             rclone_run = subprocess.run(['rclone', *rclone_arguments, str(build_folder), target, '--drive-root-folder-id', DRIVE_FOLDER],
                                  capture_output=True, text=True, timeout=1800)
@@ -967,6 +971,7 @@ def deploy(options, live):
         live[0] = True
         shutil.rmtree(HERE / "dist", ignore_errors=True)
         shutil.copytree(stage, HERE / "dist")
+        add_samples(HERE / "dist")
         shutil.rmtree(scratch, ignore_errors=True)
 
     if options.dry_run:
