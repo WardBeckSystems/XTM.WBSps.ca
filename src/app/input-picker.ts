@@ -21,7 +21,7 @@ function liveDetail(id: string): string {
   const hertzText = (frequency: number) => (frequency >= 1000 ? `${frequency / 1000} kHz` : `${frequency} Hz`);
   if (id.startsWith('pod33')) {
     const inputIndex = id === 'pod33' ? 0 : Number(id.split(':')[1]) - 1;
-    const output = webRouter.pod33Outputs?.[inputIndex] ?? webRouter.pod33Config;
+    const output = webRouter.pod33Outputs?.[inputIndex] ?? webRouter.pod33Configuration;
     if (!output) return '';
     const frequencyText = !output.freq ? 'silence' : output.freqR && output.freqR !== output.freq ? `${hertzText(output.freq)} / ${hertzText(output.freqR)}` : hertzText(output.freq);
     const beep = output.beep ? ` · beep 1/${output.beep} s${output.beepLeft ? ' L' : ''}` : '';
@@ -29,7 +29,7 @@ function liveDetail(id: string): string {
     return `${frequencyText} · ${levelText(output.levelDb)} · ${output.channelMode}${beep}${on}`;
   }
   if (id === 'bitbuddy') {
-    const bitBuddy = webRouter.bitBuddyConfig;
+    const bitBuddy = webRouter.bitBuddyConfiguration;
     if (!bitBuddy) return '';
     const source = bitBuddy.pattern === 'tone' ? hertzText(bitBuddy.tone) : bitBuddy.pattern === 'file' ? (bitBuddy.fileName || 'file') : bitBuddy.pattern;
     const fault = bitBuddy.fault && bitBuddy.fault !== 'clean' ? ` · ${bitBuddy.fault}` : '';

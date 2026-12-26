@@ -522,7 +522,7 @@ export async function initialiseApplication(): Promise<void> {
   // The XTM-4's TEST `GEN` is the POD-33 (the output being played): SOURCE = frequency, ▲/▼ = level
   if (webRouter) {
     model.pod33 = {
-      read: () => ({ freq: webRouter.pod33Config.freq, levelDb: webRouter.pod33Config.levelDb }),
+      read: () => ({ freq: webRouter.pod33Configuration.freq, levelDb: webRouter.pod33Configuration.levelDb }),
       set: (output) => webRouter.setPod33Output(webRouter.pod33Out, output.freq !== undefined ? { ...output, freqR: null } : output),
     };
   }

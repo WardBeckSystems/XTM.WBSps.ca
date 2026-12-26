@@ -45,7 +45,7 @@ export function consoleApi(element: Element): ApiTarget | null {
       return local(control, decibelsText(model.getMcCurdySensitivityDb()), `RANGE ${model.mcRangeMode}: the 31-step attenuator, 2 dB a step${extra}`, 'the meter\'s sensitivity');
     }
     if (model.mode === 'S' && router) {
-      const configuration = router.pod33Config;
+      const configuration = router.pod33Configuration;
       const levelDecibels = Math.max(-40, Math.min(0, Math.round(configuration.levelDb) + direction));
       const range = `level_db: -40 … 0 dBFS, 1 dB a step${extra}`;
       if (router.pod33Engaged) {
