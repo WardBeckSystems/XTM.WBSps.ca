@@ -2,7 +2,10 @@
 
 The production switcher as keys and levers. The bucket shows no picture: it is control only, in the MXL look.
 It drives the **FlowXer** vision mixer through FlowXer's own HTTP API (`/api/v1`). This bucket holds no FlowXer code:
-it only calls that API, so FlowXer's licence does not reach it. The face takes SPOG's kinds of controls (bus rows,
+it only calls that API, so FlowXer's licence does not reach it.
+Licence decision (XTM#185, 2026-12-26): FlowXer's own statement that it is Apache-2.0 is accepted. We drive it over
+HTTP (HyperText Transfer Protocol) only and never redistribute its image (the image holds parts under other licences,
+FFmpeg with GPL (GNU General Public License) parts among them). The face takes SPOG's kinds of controls (bus rows,
 the T-bar, the keyer and DSK keys); it draws none of SPOG's pictures.
 
 | Model | Module | Width | What it controls |

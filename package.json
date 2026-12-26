@@ -62,6 +62,7 @@
     "test:rewindle-undo": "node tools/check-rewindle-undo.mjs",
     "test:recent-changes": "node tools/check-recent-changes.mjs",
     "test:route-undo": "node tools/check-route-undo.mjs",
+    "test:sa141-route": "node tools/check-sa141-route.mjs",
     "test:discovery-receive": "node tools/check-discovery-receive.mjs",
     "test:true-peak": "node tools/check-true-peak.mjs",
     "test:page-messages": "node tools/check-page-messages.mjs",

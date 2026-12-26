@@ -16,6 +16,8 @@
 .norcy-key-well { fill: #6f6c64; }
 .norcy-key-cap { stroke: #8f8a7c; stroke-width: 0.8; }
 .norcy-key.norcy-pushed { transform: translateY(1.5px); }
+.norcy-key.norcy-dead { opacity: 0.38; cursor: not-allowed; }
+.norcy-key.norcy-dead.norcy-pushed { transform: none; }
 .norcy-key:focus-visible .norcy-key-cap, .norcy-jack:focus-visible circle:first-of-type { stroke: #b3141c; stroke-width: 2; }
 :is(.norcy-key, .norcy-jack, .norcy-line):focus { outline: none; }
 .norcy-led { fill: #5a1512; stroke: #2b0806; stroke-width: 0.8; }
