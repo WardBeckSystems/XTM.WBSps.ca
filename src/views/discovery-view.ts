@@ -29,6 +29,7 @@
  */
 
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
+import { discoveryRowOf, noteDiscoveryNames, rowTaken, wantedRow } from '../app/find-names';
 import { servedByTap, tapBase } from '../core/tap-base';
 
 /**
@@ -244,6 +245,8 @@ export class DiscoveryView {
     });
     // Poll only while the view is on screen (lazy fast load: no poll at the start).
     this.unwatch = shownEvery(this.element, POLL_MILLISECONDS, () => this.poll());
+    // FIND picked a stream (#324): its row opens at once when the state is here already.
+    window.addEventListener('xtm-find-row', () => this.render());
     new Is04View(this.element.querySelector<HTMLElement>('#dvIs04')!).build();
     new Is05View(this.element.querySelector<HTMLElement>('#dvIs05')!).build();
     new Is07View(this.element.querySelector<HTMLElement>('#dvIs07')!).build();
@@ -323,8 +326,8 @@ export class DiscoveryView {
   private poll(): void {
     fetch(`${DAEMON}/api/discovery`, { cache: 'no-store' })
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-      .then((answer) => { this.online = true; this.reply = answer; this.render(); })
-      .catch(() => { this.online = false; this.reply = null; this.render(); });
+      .then((answer) => { this.online = true; this.reply = answer; noteDiscoveryNames(answer); this.render(); })
+      .catch(() => { this.online = false; this.reply = null; noteDiscoveryNames(null); this.render(); });
   }
 
   /**
@@ -426,6 +429,14 @@ export class DiscoveryView {
     }
     const reply = this.reply;
     if (!reply) return;
+    // The row that FIND asked for (#324): open, and in sight once drawn.
+    const wanted = wantedRow('discovery');
+    const wantedKey = wanted ? discoveryRowOf(reply, wanted) : null;
+    if (wantedKey) {
+      rowTaken('discovery');
+      this.open = wantedKey;
+      requestAnimationFrame(() => this.element.querySelector('.dv-row.dv-open')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    }
     const key = JSON.stringify([reply.wild?.map((heard: any) => [heard.key, heard.state, heard.multicast_ip, heard.channels, heard.error]), reply.mine?.map((sent: any) => [sent.key, sent.running, sent.name]),
       reply.wrapped?.map((wrappedStream: any) => [wrappedStream.id, wrappedStream.name, wrappedStream.sap, wrappedStream.ravenna, wrappedStream.nmos, wrappedStream.on_sap, wrappedStream.on_ravenna, wrappedStream.on_nmos, wrappedStream.double, wrappedStream.error]), reply.auto, reply.events?.length, this.open, reply.refused, receiverHost()?.receiveLineList().map((line) => line.reference)]);
     if (key === this.key) return;
