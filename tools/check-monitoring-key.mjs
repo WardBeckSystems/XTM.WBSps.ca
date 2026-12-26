@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The MONITORING key test (#159): one click on the footer's MONITORING opens the monitoring view, not CINEMA.
+ * The MONITORING key test (#159): one click on the footer's MONITORING opens the first view of its list, CINEMA.
  *
- * Why: the name of a key is what it must open. Without a last view the key opens the first view of its group.
- * Two fresh profiles: the bottom right bucket shows another view, and it already shows MONITORING.
+ * Why: without a last view the key opens the first view of its group, and CINEMA is first (user, 2026-12-25: "cinema
+ * should be the first in the monitoring"; before that the key opened the view of its own name).
+ * Two fresh profiles: the bottom right bucket shows another view, and it already shows the MONITORING view.
  *
  * Reads:   the build (--dir), in its own headless Chrome (tools/check-looks.mjs), the Audio Tap never reached
  * Writes:  nothing
@@ -41,9 +42,9 @@ try {
       was = await page.run(`(async()=>{location.hash='#timing+b=${under}/wbs-dark';await ${wait(2500)};return location.hash})()`);
       is = await page.run(`(async()=>{document.querySelector('.fv-group[data-group="MONITORING"] .fv-group-btn').click();await ${wait(2500)};return location.hash})()`);
     } catch (pageError) { is = pageError.message; }
-    const ok = was.includes(`b=${under}`) && /^#monitoring\b/.test(is);
+    const ok = was.includes(`b=${under}`) && /^#cinema\b/.test(is);
     if (!ok) failed++;
-    console.log(`${ok ? '✔' : '✘'} ${was || '(no address)'}, then MONITORING: ${is}${ok ? '' : ', want #monitoring…'}`);
+    console.log(`${ok ? '✔' : '✘'} ${was || '(no address)'}, then MONITORING: ${is}${ok ? '' : ', want #cinema…'}`);
     await page.close();
   }
 } finally { await chrome?.close(); server.close(); }
