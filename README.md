@@ -350,6 +350,17 @@ The folders of `src/views/xtm/` (the XTM-4 panel). Each file starts with a comme
 
 ---
 
+## Reference documents
+
+- [docs/LOGIC.md](docs/LOGIC.md): LOGIC — design research (2026-12-10)
+- [docs/MODULE-PCB.md](docs/MODULE-PCB.md): The PCB of every module: one standard
+- [docs/PERFORMANCE.md](docs/PERFORMANCE.md): Performance plan
+- [docs/REFERENCE-LOGIC.md](docs/REFERENCE-LOGIC.md): Rules of the console
+- [docs/SHOW-TAKEOVER-WIP.md](docs/SHOW-TAKEOVER-WIP.md): Show takeover: per-show crew, intercom and console set-up (work in progress, 2026-12-25)
+- [docs/SPORTS-PLAN.md](docs/SPORTS-PLAN.md): SPORTS — plan for the sport modules (prototype)
+- [docs/companions/BUSINESS-CASE.md](docs/companions/BUSINESS-CASE.md): COMPANIONS: audit and business case
+- [docs/companions/INDEX.md](docs/companions/INDEX.md): Companion plugin index and credits (catalogue of 2026-12-24)
+
 ## No connection or affiliation
 
 This is an independent project. It has **no connection to, affiliation with, sponsorship by or endorsement from** any
