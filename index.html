@@ -725,7 +725,7 @@
         <!-- NORCY (Norcy-Analyzer): the M439 audio analyzer, NORCY's 1120 AUDIO ANALYZER, one wide module -->
         <div class="meter-unit" id="meterPanelStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="meterBunchStage" style="display: none;"></div>
-      <div class="meter-unit routing-unit" id="analyzerStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="analyzerStage" data-rack-page-names="NORCY|PHASE" style="display: none;"></div>
         <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
@@ -1131,7 +1131,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">receivers</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" data-does="Reference tones for loudness alignment, and a phase meter" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards, and the phase meter)">
+          <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" data-does="Reference tones for loudness alignment" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ref tones</span>
           </button>

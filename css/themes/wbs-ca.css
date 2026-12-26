@@ -1197,8 +1197,6 @@ body.theme-wbs-ca .xtm-monitor-knob.xtm-hp-knob {
   transform: translate(1367px, 270px) scale(1.5);
 }
 
-/* the PHASE module after the data tab's NETWORK AoIP (this face has no phase meter of its own) */
-body.theme-wbs-ca .wbs-mod.rc-phase-rx { display: flex; }
 
 /* SCANALYZERS (Scanalyzers.WBSps.ca): the history windows wear Ward-Beck.ca's amber lamp from below the rim, black ink */
 body.theme-wbs-ca .sz-mod {

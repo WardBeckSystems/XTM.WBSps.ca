@@ -36821,10 +36821,10 @@
    "controls": [],
    "board": true
   },
-  "reftones|M438|Phase Meter": {
+  "analyzer|M438|Phase Meter": {
    "model": "M438",
    "name": "Phase Meter",
-   "tab": 1,
+   "tab": 2,
    "controls": [],
    "board": true
   },

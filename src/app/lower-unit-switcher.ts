@@ -47,7 +47,7 @@
  * - ltc:        the LTC (Linear Timecode) rack: TC24 … TC100 timecode generators, UTC (Coordinated Universal Time) / COMPUTER / OFFSET (LTC.WBSps.ca)
  * - presence:   the PRESENCE rack: eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally (Signal-Presence.WBSps.ca)
  * - analyzer:   the `NORCY` rack: the M439 audio analyzer (`NORCY`'s 1120 AUDIO ANALYZER), level, frequency, `THD`+N (total harmonic
- *               distortion plus noise), `SINAD` (signal to noise and distortion), S/N, a sine source and a sweep, in the browser (Norcy-Analyzer)
+ *               distortion plus noise), `SINAD` (signal to noise and distortion), S/N, a sine source and a sweep, in the browser (Norcy-Analyzer); under it the M438 phase meter (Phase.WBSps.ca)
  * - timer:      the TIMER rack: the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC (Timer.WBSps.ca)
  * - updown:     the UP/DOWN TIMERS alone: the UDT-5701, the APK-4483 and the parliamentary prototype (Studio-Clock.WBSps.ca)
  * - clocks:     the LEITCH (Leitch Technology) CLOCKS rack: M752R | M752C-L LED clock | M752C-D desk clock | M752C-A analog clock | M752R
@@ -65,7 +65,7 @@
  * - receivers:  RECEIVERS, sixteen S482 audio monitors (`RX 1` … `RX 16`: four presets A-D) each with its AMS-81 (2-mix), tabs by range (RECEIVERS 1-2 …);
  *               `CH 8` key: router `CH 8`
  * - (hardware: now the `HW` OUT module at the end of routing; #hardware opens routing)
- * - reftones:   `Ref Tones`, the POD-33's four reference tones (align to loudness standards) and the phase meter
+ * - reftones:   `Ref Tones`, the POD-33's four reference tones (align to loudness standards)
  * - generators: Spitters: M452S Bit Spitter and its set (mode name kept for links)
  * - arpeggio:   the M452M arpeggio (an 8-channel song, its own flow and transmitter)
  * - scte:       `SCTE` 104 triggers: M5041S splice, M5041T signal, M5041B breaks, M5041R receiver and judge (ANC.WBSps.ca web/scte.ts)
@@ -2847,11 +2847,12 @@ export function initialiseLowerUnitSwitcher(): void {
     let named = head()[0].split('-')[0] as LowerUnitMode;
     if ((named as string) === 'show1') named = 'show1'; // old links: each show has a bucket of its own now
     if ((named as string) === 'hardware') named = 'routing'; // old links: the hardware grid lives in routing now
-    if ((named as string) === 'phase') named = 'reftones'; // old links: the phase meter is in the `Ref Tones` rack now
     if ((named as string) === 'bluetooth') named = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now
     // no view named: leitchclocks.com opens on its clocks (user, 2026-12-17), every other site on loudness
     return MODES.includes(named) ? named : leitchSite() ? 'clocks' : 'loudness';
   };
+  // old links, #phase: the phase meter is in the NORCY rack now; on a rack of one row it has its own tab there, PHASE
+  if (head()[0].split('-')[0] === 'phase') history.replaceState(null, '', `${location.pathname}${location.search}${location.hash.replace(/^#phase[^/+]*/, '#analyzer-PHASE')}`);
   // every LEITCH address lands on LEITCH CLOCKS over LEITCH CLOCKS' next bucket (user, 2026-12-19: both racks all
   // clocks; before: over the LTC bucket, "this should be the landing for
   // all the LEITCH URLS"): leitchclocks.com, leitchtechnology.com/.ca and #leitch, when no view is named

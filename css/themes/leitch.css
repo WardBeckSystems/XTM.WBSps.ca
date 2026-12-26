@@ -693,9 +693,11 @@ body.theme-leitch :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before {
 }
 /* CLOCKS AND TECHNOLOGIES as a rectangle of microtext round the wordmark, faint and a little blurred, like the fine
    print of a banknote: TECHNOLOGIES once along the top and once along the bottom, CLOCKS AND up the left and the right (user,
-   2026-12-19: "think of a rectangle of text", "like secret blurry code"). The words stay for the ear (the alt text). */
+   2026-12-19: "think of a rectangle of text", "like secret blurry code"). The words stay for the ear (the alt text).
+   The frame hugs the wordmark (justify-self): stretched over the whole column of a wide module (M438) it came apart, the
+   word at the top cut off and seen twice (user, 2026-12-26). */
 body.theme-leitch :is(.wbs-mod-top, .dv-m498-top) > span:first-child { display: inline-flex; align-items: center; white-space: nowrap;
-  position: relative; padding: 4px 8px; }
+  position: relative; padding: 4px 8px; justify-self: start; }
 body.theme-leitch :is(.wbs-mod-top, .dv-m498-top) > span:first-child::after {
   content: '' / 'CLOCKS AND TECHNOLOGIES'; position: absolute; inset: 0; pointer-events: none;
   background-color: currentColor; opacity: 0.5; filter: blur(0.3px);

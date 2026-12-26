@@ -212,24 +212,20 @@ export class DataStreamView {
     });
   }
 
-  /** The phase meter in the `Ref Tones` rack, after the `REF` modules of the POD-33 (user, 2026-12-03). */
-  private phaseMeter: PhaseMeter | null = null;
   /**
-   * The small phase meter in the data tab, after the NETWORK AoIP module of the pipeline (user, 2026-12-03).
-   *
-   * Why: the Ward-Beck.ca and McCurdyRadio.ca themes have no phase meter on the console face (the .com XTM and ATS
-   * faces have one).
+   * The phase meter, M438: one only, in the NORCY rack of ANALYZERS, under the M439 audio analyzer, where there is space
+   * (user, 2026-12-26: "this phase meter should be in the analyzer bucket where there is space"; before, it was in the
+   * `Ref Tones` rack, and a second one in the data tab of the Ward-Beck.ca, McCurdyRadio.ca, British and Norcy looks).
    */
-  private receivePhaseMeter: PhaseMeter | null = null;
+  private phaseMeter: PhaseMeter | null = null;
 
   /**
    * Moves the parts of the data tab that are modules in other racks (docs/MODULE-CONTRACT.md).
    *
    * Why: the user put these modules in other racks:
-   * - The phase correlation goes into the `Ref Tones` rack (the VU meter of the console, printed again -1 … +1,
-   *   phase-meter.ts).
+   * - The phase correlation goes into the NORCY rack of ANALYZERS (the VU meter of the console, printed again
+   *   -1 … +1, phase-meter.ts).
    * - The clock and the ring status go into the Timing rack.
-   * - The Nielsen watermark goes beside the phase meter of the data tab.
    * Other views build these bays, maybe after this view, so the function waits for them.
    */
   private placeModules(): void {
@@ -248,23 +244,12 @@ export class DataStreamView {
     let phaseModule: HTMLElement | null = null;
     if (this.meterArt) {
       this.phaseMeter = new PhaseMeter(this.meterArt);
-      // In the meter slot of the kit, so that it is level with the meters of the `REF` modules beside it.
       const slot = document.createElement('div');
-      slot.className = 'wbs-mod-meter rc-pod-vu';
+      slot.className = 'wbs-mod-meter';
       slot.appendChild(this.phaseMeter.el);
       phaseModule = model(moduleSection('PHASE', slot), 'M438');
       phaseModule.classList.add('rc-phase-mod');
       phaseModule.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
-    }
-    let receivePhaseModule: HTMLElement | null = null;
-    if (this.meterArt) {
-      this.receivePhaseMeter = new PhaseMeter(this.meterArt);
-      const slot = document.createElement('div');
-      slot.className = 'wbs-mod-meter';
-      slot.appendChild(this.receivePhaseMeter.el);
-      receivePhaseModule = model(moduleSection('PHASE', slot), 'M438');
-      receivePhaseModule.classList.add('rc-phase-mod', 'rc-phase-rx');
-      receivePhaseModule.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
     }
     const boxes = [...(this.container?.querySelectorAll('.rc-pipeline-telemetry-row > .rc-telemetry-box:not(.wm-box)') ?? [])];
     const wm = this.container?.querySelector('#rcWatermarkBox') ?? null;
@@ -277,16 +262,10 @@ export class DataStreamView {
       };
       whenMounted(document.querySelector(selector.split(' ')[0]!), find);
     };
-    // Three modules wide, with its meter at the centre of the face (css/components/wbs-modules.css).
-    if (phaseModule) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => {
-      // Before the two Shepard diagonals (user, 2026-12-16: "the two beside the phase meter").
-      const next = bay.querySelector('.rc-shep');
-      if (next) next.before(phaseModule!, spacer()); else bay.append(spacer(), phaseModule!);
-    });
+    // Three modules wide. The M439 audio analyzer is a whole row, so the meter starts the row under it.
+    if (phaseModule) later('#analyzerStage .norcy-bay', (bay) => bay.append(phaseModule!));
     const deck = this.container?.querySelector('.rc-top-monitoring-deck');
-    // Nielsen goes beside the phase meter in the ANALYZERS data tab (user, 2026-12-07; it was in the Logging rack).
-    // The pair starts a tab of its own, because DATA 2 is full with the visualizers and PHASE alone.
-    if (receivePhaseModule) { receivePhaseModule.setAttribute('data-rack-break', 'page'); deck?.appendChild(receivePhaseModule); }
+    // Nielsen goes in the ANALYZERS data tab (user, 2026-12-07; it was in the Logging rack).
     deck?.appendChild(model(moduleSection('NIELSEN', wm), 'M458N'));
     // CM444 COMPUTER comes after it (user, 2026-12-12: "under data i would like CM444 … how is the dsp load spread").
     deck?.appendChild(new ComputerModule().el);
@@ -531,7 +510,6 @@ export class DataStreamView {
     // The phase: only a measured correlation; without one the needle rests.
     const phase = measuredPhase(levels);
     this.phaseMeter?.set(phase);
-    this.receivePhaseMeter?.set(phase);
 
     this.renderFlowRings([ringColor0, ringColor1], isMcDark, isMcLight, isWbsCa);
 

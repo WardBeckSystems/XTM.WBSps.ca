@@ -809,8 +809,6 @@ body.theme-mccurdy-dark .xtm-monitor-knob {
 body.theme-mccurdy-dark .xtm-monitor-knob.xtm-hp-knob {
   transform: translate(1377px, 290px) scale(1.4);
 }
-/* the PHASE module after the data tab's NETWORK AoIP (this face has no phase meter of its own) */
-body.theme-mccurdy-dark .wbs-mod.rc-phase-rx { display: flex; }
 
 /* Module face lettering (user, 2026-12-16): the maker top left, MR */
 body.theme-mccurdy-dark { --mod-brand: 'MR'; }

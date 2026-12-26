@@ -148,7 +148,8 @@ export async function initialiseApplication(): Promise<void> {
       if (isSquare()) return [geometry.ox, geometry.oy, geometry.side, geometry.side];
       // McCurdy's stepped bezel whole (user, 2026-12-06: "mccurdy mode looses the bottom of the meter")
       // …in both McCurdy themes (user, 2026-12-09: "this big phase meter needs the full bezel as well")
-      if (document.body.classList.contains('theme-mccurdy') || document.body.classList.contains('theme-mccurdy-dark')) {
+      // …and the British look, whose lower bezel is as deep (user, 2026-12-26: the meter face was cut off)
+      if (['theme-mccurdy', 'theme-mccurdy-dark', 'theme-wbs-uk'].some((look) => document.body.classList.contains(look))) {
         const { bx, by } = MC_BEZEL;
         // the whole of it: the bezel and the meter's own housing below the glass (user, 2026-12-09: "full phase meter")
         const bb = (id: string) => { try { const knob = (document.getElementById(id) as unknown as SVGGraphicsElement | null)?.getBBox(); return knob && knob.width ? knob : null; } catch { return null; } };
@@ -159,7 +160,9 @@ export async function initialiseApplication(): Promise<void> {
         }
         return [METER_CENTRES_LEFT[0]! - 290 - bx - 4, METER_CENTRE_TOP - 145 - by - 4, 580 + 2 * bx + 8, 290 + 2 * by + 10];
       }
-      return [METER_CENTRES_LEFT[0]! - 312, 42, 624, 252]; // cropped just below the glass: the housing's lower lip goes first
+      // the whole meter, to the foot of its lower bezel bar: cropped below the glass, the needle's lower part and the
+      // lower face were cut off (user, 2026-12-26, the M438 in the LEITCH (Leitch Technology) look)
+      return [METER_CENTRES_LEFT[0]! - 312, 42, 624, 350];
     },
     get pivot(): [number, number] { return isSquare() ? mxlSquareGeometry(METER_CENTRES_LEFT[0]!, METER_CENTRE_TOP).pivot : [METER_CENTRES_LEFT[0]!, PIVOT_TOP]; },
     get length() { return isSquare() ? (SCALE_RADIUS + 8) * mxlSquareGeometry(METER_CENTRES_LEFT[0]!, METER_CENTRE_TOP).k : SCALE_RADIUS + 8; },
