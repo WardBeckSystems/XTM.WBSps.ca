@@ -68,6 +68,7 @@ export function pickList(list: HTMLElement, view: string, cat: Listing, more: [H
     button.dataset.pickView = view;
     button.dataset.pick = field.key;
     button.title = `${field.name}: ${field.what}`;
+    button.dataset.does = field.what;
     button.innerHTML = `<span class="footer-view-led"></span><span class="footer-view-name">${field.name}</span>`;
     columnOf.get(field.col)?.append(button);
   }

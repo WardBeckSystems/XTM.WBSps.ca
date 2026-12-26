@@ -66,6 +66,7 @@ export function initialiseVideoBuckets(): void {
       key.setAttribute('role', 'menuitemradio');
       key.setAttribute('aria-checked', 'false');
       key.title = `${bucket.name}: ${bucket.does}${PROTOCOL_BUCKETS.includes(bucket.id) ? '' : ' (MXL VIDEO)'}`;
+      key.dataset.does = bucket.does;
       key.hidden = !load;
       key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
       key.querySelector('.footer-view-name')!.textContent = bucket.name.toLowerCase();

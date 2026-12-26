@@ -507,7 +507,6 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 /* FIND at the pointer, opened by a right click (lower-unit-switcher.ts findOnRightClick) */
 .fv-find-float { position: fixed; z-index: 100000; width: 22rem; max-width: calc(100vw - 8px); padding: 6px; box-sizing: border-box; background: #14171b; color: #fff; border: 1px solid #fff; border-radius: 6px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
 .fv-find-float .fv-find-box { width: 100%; box-sizing: border-box; }
-.fv-find-float .fv-find-hits { max-height: 55vh; }
 
 /* browser zoom grows the faces, never the footer or a menu (src/app/browser-unzoom.ts; user, 2026-12-25) */
 #auxDrawer > .drawer-toggle, #footerViewMenu, .apk-side { zoom: var(--browser-unzoom, 1); }
@@ -516,3 +515,23 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 
 /* a show, or a placement, that is on the air */
 .footer-view-btn[data-on-air] .footer-view-name::after { content: ' ● ON AIR'; color: #dc2626; }
+
+/* Each key's one-line description under its name (#332; src/app/key-descriptions.ts): the tooltips reached only a mouse.
+   The line never widens its list (contain) and wraps rather than cuts. */
+.footer-view-menu .footer-view-btn.fv-said, .fv-find-float .footer-view-btn.fv-said { flex-wrap: wrap; row-gap: 0; border-radius: 10px; }
+.footer-view-btn > .fv-does {
+  order: 1; flex: 0 0 100%; contain: inline-size; white-space: normal; text-align: left;
+  font-size: 10px; font-weight: 600; letter-spacing: 0; line-height: 1.25; text-transform: none;
+}
+.footer-view-menu.inline .fv-group.open > .fv-group-list:not(.fv-has-cols) { width: 260px; max-height: calc(100vh - 90px); overflow: auto; }
+.fv-find-float { width: 280px; }
+.footer-view-menu.open:not(.inline) .fv-find-hit, #settingsStage .fv-find-hit { width: 15rem; justify-content: flex-start; }
+.fv-group-list.fv-rows, .footer-view-menu.inline .fv-group.open > .fv-group-list.fv-rows { grid-template-columns: minmax(0, 1fr) repeat(9, auto); }
+/* The cog's page with a line under each key is taller than the window: its columns take their own height and the box
+   round them scrolls up and down (held to a height, the columns ran on to the right, off the screen on a phone). */
+.views-nav.fv-page {
+  display: block; position: fixed; inset: auto auto var(--fv-page-bottom, 56px) 0; z-index: 1000;
+  max-height: calc(100vh - var(--fv-page-bottom, 56px) - 8px); overflow: hidden auto;
+}
+.views-nav.fv-page > .footer-view-menu.open:not(.inline) { position: static; max-height: none; overflow: visible; }
+.footer-view-btn.fv-said > .footer-view-name { flex: 1 1 0; min-width: 0; text-align: left; }

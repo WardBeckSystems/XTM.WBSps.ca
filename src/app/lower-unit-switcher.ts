@@ -104,6 +104,7 @@ import { domainSvg, DOMAIN_SHAPES } from '../core/domains';
 import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded, placement } from '../modules/venue/current';
 import { findNames, wantRow, type FindName, type FindTarget } from './find-names';
+import { describeKey, describeKeys } from './key-descriptions';
 import { getActiveXmxlInstances, setSelectedXmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { TRANSMITTER_NAMES } from '../views/tx-names';
 import { channelOffset } from '../core/shows';
@@ -742,6 +743,7 @@ function titleDiscoveryTab(key: HTMLElement, tab: string): void {
   const tooltip = discoveryTabTitle(tab);
   key.title = tooltip;
   key.setAttribute('aria-description', tooltip);
+  key.dataset.does = discoveryTabModules(tab)[0]?.does ?? '';
   // FIND reads every module of the tab by model number, name and what it does (#248)
   key.dataset.findMore = discoveryTabModules(tab).map((card) => `${card.model} ${card.name} ${card.does}`).join(' · ');
 }
@@ -989,12 +991,12 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
     const name = key.querySelector('.footer-view-name')?.textContent?.trim() || key.dataset.view || '';
     const group = lone ? '' : key.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
     const words = [name, group, key.title, key.dataset.view ?? '', key.dataset.nmos ?? '', key.dataset.findMore ?? ''];
-    return { key: key, name, group, title: key.title, open: () => { key.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, words: words.map((word) => word.toLowerCase()), folded: words.map(fold) };
+    return { key: key, name, group, does: key.dataset.does, title: key.title, open: () => { key.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, words: words.map((word) => word.toLowerCase()), folded: words.map(fold) };
   }).concat([...document.querySelectorAll<HTMLElement>('.set-mod[data-find], .set-find-alias[data-find]')].map((key) => {
     // each setting by its name and words (src/app/settings-modules.ts: a hit opens its tab, INPUTS or the LOUDNESS
     // panel, and flashes its module)
     const words = [key.dataset.find!, 'settings', key.dataset.findMore ?? '', key.dataset.findIn ?? ''];
-    return { key: key, name: key.dataset.find!, group: key.dataset.findIn ?? 'SETTINGS', title: key.title, open: () => { key.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, words: words.map((word) => word.toLowerCase()), folded: words.map(fold) };
+    return { key: key, name: key.dataset.find!, group: key.dataset.findIn ?? 'SETTINGS', does: key.dataset.does, title: key.title, open: () => { key.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, words: words.map((word) => word.toLowerCase()), folded: words.map(fold) };
   }));
   /** the streams, receivers and channels, found by their own names */
   const nameIndex = () => knownNames().map((known) => {
@@ -1029,6 +1031,7 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
       hitKey.innerHTML = `<span class="footer-view-led"></span><span class="footer-view-name"></span><span class="fv-find-in"></span>`;
       hitKey.querySelector('.footer-view-name')!.textContent = entry.name;
       hitKey.querySelector('.fv-find-in')!.textContent = entry.group === entry.name.toUpperCase() ? '' : entry.group;
+      if ('does' in entry) describeKey(hitKey, entry.does);
       hitKey.addEventListener('click', (clickEvent) => { clickEvent.preventDefault(); clickEvent.stopPropagation(); entry.open(); });
       hits.append(hitKey);
     }
@@ -1432,10 +1435,11 @@ export function initialiseLowerUnitSwitcher(): void {
       const name = key.querySelector('.footer-view-name')!;
       name.textContent = label ?? '';
       key.title = label ? `${label}: the rack of this show` : '';
+      key.dataset.does = label ? 'The rack of this show' : '';
     }
     // alphabetical after the CONTROLLER (user, 2026-12-25: "alpha betical sorting always")
     showKeys.filter((key) => labels.has(key.dataset.view as ShowView))
-      .sort((first, second) => first.textContent!.localeCompare(second.textContent!, 'en'))
+      .sort((first, second) => labels.get(first.dataset.view as ShowView)!.localeCompare(labels.get(second.dataset.view as ShowView)!, 'en'))
       .forEach((key) => key.parentElement?.append(key));
     // on the air: marked, and at the top of its menu (user, 2026-12-25: "they should be at the TOP of every menu if they are on air")
     const aired = showsOnAir();
@@ -1473,6 +1477,7 @@ export function initialiseLowerUnitSwitcher(): void {
     const on = candidate === group && !candidate.classList.contains('open');
     candidate.classList.toggle('open', on);
     candidate.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) describeKeys(candidate);
   });
   // a group's key (product review 2.3, Maya and Elena: a key that renamed itself and moved on under them): the first
   // press after another group returns to the view last open in this one (kept per browser) with the group's list open,
@@ -1499,6 +1504,7 @@ export function initialiseLowerUnitSwitcher(): void {
   const showList = (group: HTMLElement) => groups.forEach((other) => {
     other.classList.toggle('open', other === group);
     other.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', other === group ? 'true' : 'false');
+    if (other === group) describeKeys(other);
   });
   /** A view picked from a list by keyboard (a click with no pointer presses): focus goes to the list's group key, as
    *  Escape does, not to the page body when the list shuts (#250). */
@@ -1527,6 +1533,7 @@ export function initialiseLowerUnitSwitcher(): void {
     standIn.dataset.page = String(announcer);
     standIn.dataset.announcer = String(announcer);
     standIn.title = `ANNOUNCER ${announcer}: the M7886 announcer turret`;
+    standIn.dataset.does = 'The M7886 announcer turret';
     const name = standIn.querySelector('.footer-view-name');
     if (name) name.textContent = `ANNOUNCER ${announcer}`;
     turretList.append(standIn);
@@ -1642,8 +1649,13 @@ export function initialiseLowerUnitSwitcher(): void {
     // a page above the footer bar (footer-bar.css)
     // (read only to open: each switch closes the menu, and a read there was a forced layout in each switch, #86)
     const footTop = open ? document.getElementById('drawerToggleLeft')?.parentElement?.getBoundingClientRect().top : undefined;
-    if (open && footTop) menu?.style.setProperty('--fv-page-bottom', `${Math.max(0, window.innerHeight - footTop)}px`);
+    // the box round the menu is the page's scroller: columns held to a height ran off sideways (#332, footer-bar.css)
+    const scroller = menu?.parentElement;
+    if (open && footTop) scroller?.style.setProperty('--fv-page-bottom', `${Math.max(0, window.innerHeight - footTop)}px`);
+    scroller?.classList.toggle('fv-page', open && !menu!.classList.contains('inline'));
     menu?.classList.toggle('open', open);
+    // each key's line, before the columns are measured
+    if (open && menu) describeKeys(menu);
     // four columns; five when four stand more than half the room above the bar (user, 2026-12-10: "should be 4
     // columns", "5 if needed", "shorter")
     if (open && menu && !menu.classList.contains('inline')) {
@@ -2629,6 +2641,8 @@ export function initialiseLowerUnitSwitcher(): void {
       tabButton.removeAttribute('id');
       tabButton.classList.remove('fv-has-nums');
       tabButton.dataset.page = String(tabIndex);
+      delete tabButton.dataset.does;
+      describeKey(tabButton);
       const name = tabButton.querySelector('.footer-view-name');
       // a stage may name its tabs (data-rack-page-names="SPROCKETS|`MAG` WRITER"), else "routing 2" …
       const named = stage.dataset.rackPageNames?.split('|')[tabIndex];
@@ -2649,6 +2663,7 @@ export function initialiseLowerUnitSwitcher(): void {
         // short, as every other tab (user, 2026-12-07: "weird this happens on the announcers only"): runs as ranges,
         // ANNOUNCER 3 · ANNOUNCERS 1-8 · ANNOUNCERS 1-4 · 7 (LINES 1 · 2 …)
         if (name) name.textContent = `${word}${ids.length > 1 ? 'S' : ''} ${runs(ids)}`;
+        tabButton.dataset.does = group === 'TURRETS' ? 'The M7886 announcer turrets' : 'The M7880 line panels';
         menu!.querySelector(`.fv-group[data-group="${group}"] .fv-group-list`)?.append(tabButton);
         continue;
       }
@@ -2741,6 +2756,8 @@ export function initialiseLowerUnitSwitcher(): void {
       });
     } else if (mode === currentMode) { setMode(mode, page, false); keepList(); }
     else if (apkTheme() || twoRacks() || document.documentElement.classList.contains('xtm-side1')) paintSides(); // a side panel naming a tab that has its key only now
+    // tabs that arrived with the cog's drop-up open say their lines too
+    if (isOpen()) describeKeys(menu!);
     if (bar) fitSoon();
   });
 

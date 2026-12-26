@@ -81,6 +81,7 @@ function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | 
       const device = deviceAt(place.slot);
       key.hidden = !device;
       key.title = device ? `${device.maker} ${device.model} (LAB TEST BENCH)` : '';
+      key.dataset.does = device ? `${device.maker} ${device.model}` : '';
       key.querySelector('.footer-view-name')!.textContent = device ? deviceName(device).toLowerCase() : '';
     };
     window.addEventListener(DEVICES_CHANGED, show);
@@ -115,6 +116,7 @@ export function initialiseBenchBuckets(): void {
       key.setAttribute('role', 'menuitemradio');
       key.setAttribute('aria-checked', 'false');
       key.title = `${bucket.name}: ${bucket.does} (LAB TEST BENCH)`;
+      key.dataset.does = bucket.does;
       key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
       key.querySelector('.footer-view-name')!.textContent = bucket.name.toLowerCase();
       keyAfter.parentElement!.appendChild(key);

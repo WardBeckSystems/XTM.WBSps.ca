@@ -115,4 +115,9 @@ const nameless = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<b
   .filter((found) => !/class="footer-view-name">[^<]+</.test(found[0]));
 for (const found of nameless) console.log(`NO LETTERING  index.html ${found[1]}: a footer view key needs its name`);
 console.log(`${nameless.length} footer view keys without lettering`);
-process.exit(bad || literals || nameless.length ? 1 : 0);
+// Every one says in a line what it is (#332: the explanations were in tooltips only, which a finger never reaches).
+const unsaid = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<button type="button" class="footer-view-btn[^"]*" id="(btnView\w+)"[^>]*>/g)]
+  .filter((found) => !/ data-does="[^"]+"/.test(found[0]));
+for (const found of unsaid) console.log(`NO DESCRIPTION  index.html ${found[1]}: a footer view key needs data-does`);
+console.log(`${unsaid.length} footer view keys without a description`);
+process.exit(bad || literals || nameless.length || unsaid.length ? 1 : 0);
