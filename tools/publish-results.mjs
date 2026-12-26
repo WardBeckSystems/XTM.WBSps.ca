@@ -74,15 +74,28 @@ function publishRepository(directory, recorded, owner, records, pointers, dryRun
   const named = git(directory, ['rev-parse', '--abbrev-ref', 'origin/HEAD']);
   const branch = named.ok ? named.out.replace(/^origin\//, '') : 'main';
   const tip = git(directory, ['rev-parse', `origin/${branch}`]).out;
-  if (!git(directory, ['merge-base', '--is-ancestor', head, tip]).ok) return { moved: null, state: 'left', why: `commits that are not on origin/${branch}` };
-  const atTip = head === tip && head === recorded;
-  const merged = mergedProof(owner, show(directory, tip, `${RESULTS}/proof.json`), records);
-  const files = merged ? [[`${RESULTS}/proof.json`, merged.json], [`${RESULTS}/RESULTS.md`, merged.markdown]] : [];
-  if (dryRun) return { moved: null, state: files.length ? 'stored' : 'unchanged', why: `dry run${atTip ? ', the pointer would move' : ''}` };
-  const commit = commitOn(directory, tip, files, atTip ? pointers : []);
-  if (!commit) return { moved: null, state: 'unchanged' };
-  const pushed = git(directory, ['push', '-q', 'origin', `${commit}:refs/heads/${branch}`]);
-  if (!pushed.ok) return { moved: null, state: 'refused', why: `push: ${pushed.error}` };
+  // commits of the checkout that are not on the branch: source work is not pushed for them; results alone (an earlier
+  // publish that met newer results on the branch) are passed by: the store holds them
+  if (!git(directory, ['merge-base', '--is-ancestor', head, tip]).ok) {
+    const own = git(directory, ['log', '--format=', '--name-only', `${tip}..${head}`]).out.split('\n').filter(Boolean);
+    if (own.some((path) => !path.startsWith(`${RESULTS}/`))) return { moved: null, state: 'left', why: `commits that are not on origin/${branch}` };
+  }
+  let commit, atTip, files, onto = tip;
+  for (let attempt = 0; ; attempt++) {
+    // made on the branch's own tip, from its own proof: newer results there stay, and nothing has to be merged by git
+    atTip = head === onto && head === recorded;
+    const merged = mergedProof(owner, show(directory, onto, `${RESULTS}/proof.json`), records);
+    files = merged ? [[`${RESULTS}/proof.json`, merged.json], [`${RESULTS}/RESULTS.md`, merged.markdown]] : [];
+    if (dryRun) return { moved: null, state: files.length ? 'stored' : 'unchanged', why: `dry run${atTip ? ', the pointer would move' : ''}` };
+    commit = commitOn(directory, onto, files, atTip ? pointers : []);
+    if (!commit) return { moved: null, state: 'unchanged' };
+    const pushed = git(directory, ['push', '-q', 'origin', `${commit}:refs/heads/${branch}`]);
+    if (pushed.ok) break;
+    // the branch moved between the fetch and the push: once more on the new tip
+    const again = attempt === 0 && git(directory, ['fetch', '-q', '--no-recurse-submodules', 'origin']).ok ? git(directory, ['rev-parse', `origin/${branch}`]).out : onto;
+    if (again === onto) return { moved: null, state: 'refused', why: `push: ${pushed.error}` };
+    onto = again;
+  }
   if (!atTip) return { moved: null, state: 'stored', why: `pointer left: the checkout was not at origin/${branch}` };
   // the checkout follows only forward, and only then does the pointer move
   // (a run by hand may have left these two generated files: the store holds their results, so they give way)
@@ -127,8 +140,19 @@ export function publish({ root = ROOT, dryRun = false, say = console.log, record
     if (!committed?.ok) say(`  XTM commit failed: ${committed?.error ?? added.error}`);
     else {
       let pushed = git(root, ['push', '-q', 'origin', 'HEAD']);
-      // someone pushed meanwhile: once more on top of theirs, never forced
-      if (!pushed.ok && git(root, ['pull', '-q', '--rebase', '--autostash', '--no-recurse-submodules']).ok) pushed = git(root, ['push', '-q', 'origin', 'HEAD']);
+      if (!pushed.ok) {
+        // someone pushed meanwhile: once more on top of theirs, never forced
+        if (git(root, ['pull', '-q', '--rebase', '--autostash', '--no-recurse-submodules']).ok) pushed = git(root, ['push', '-q', 'origin', 'HEAD']);
+        else {
+          // the same pointer or result changed on both sides: theirs stands. The rebase is undone and this commit taken
+          // back, so that the next deploy's pull is clean; the module repositories hold the results already
+          git(root, ['rebase', '--abort']);
+          git(root, ['reset', '-q', '--keep', 'HEAD~1']);
+          say('  XTM pointers not moved: origin changed the same ones; the results are in the module repositories');
+          moved.length = 0;
+          pushed = { ok: true };
+        }
+      }
       if (!pushed.ok) say(`  XTM push refused (the commit stays here for the next push): ${pushed.error}`);
     }
   }

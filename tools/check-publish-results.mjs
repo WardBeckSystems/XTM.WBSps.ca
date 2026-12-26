@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-publish-results.mjs: tools/publish-results.mjs on throwaway repositories in a temporary folder. No network, no
+ * check-publish-results.mjs: tools/publish-results.mjs of the XTM (Ward-Beck XTM console) on throwaway repositories in a temporary folder. No network, no
  * browser, no build: a few git commands. It proves what a deploy relies on.
  */
 import assert from 'node:assert/strict';
@@ -59,5 +59,36 @@ try {
   run();
   assert.equal(JSON.parse(git(atTip.bare, 'show', 'main:test/results/proof.json')).units.face.status, 'fail');
   assert.match(readFileSync(join(xtm.work, 'AtTip', 'test', 'results', 'RESULTS.md'), 'utf8'), /FAIL/);
+  // add/add: the branch already holds newer results of a unit, and the checkout has its own, not committed, files
+  const newer = join(scratch, 'newer');
+  execFileSync('git', ['clone', '-q', behind.bare, newer], { stdio: 'ignore' });
+  const proofFile = join(newer, 'test', 'results', 'proof.json'), proof = JSON.parse(readFileSync(proofFile, 'utf8'));
+  Object.assign(proof.units.face, { date: '2027-01-01T00:00:00Z', status: 'pass', fingerprint: 'e'.repeat(64) });
+  writeFileSync(proofFile, JSON.stringify(proof)); git(newer, 'commit', '-qam', 'newer results'); git(newer, 'push', '-q', 'origin', 'main');
+  mkdirSync(join(xtm.work, 'Behind', 'test', 'results'), { recursive: true });
+  writeFileSync(join(xtm.work, 'Behind', 'test', 'results', 'proof.json'), '{"format":1,"units":{}}\n');
+  const kept = git(behind.bare, 'rev-parse', 'main');
+  run();
+  assert.equal(git(behind.bare, 'rev-parse', 'main'), kept, 'newer results on the branch are not replaced');
+
+  // the checkout has a results commit of its own that the branch never took: still published, no failure
+  const local = join(xtm.work, 'Behind');
+  rmSync(join(local, 'test'), { recursive: true, force: true });
+  mkdirSync(join(local, 'test', 'results'), { recursive: true });
+  writeFileSync(join(local, 'test', 'results', 'proof.json'), 'conflicting\n'); git(local, 'add', '.'); git(local, 'commit', '-qm', 'own results');
+  date = '2028-01-01T00:00:00Z';
+  lines.length = 0;
+  run();
+  assert.equal(JSON.parse(git(behind.bare, 'show', 'main:test/results/proof.json')).units.face.status, 'fail', lines.join('\n'));
+
+  // someone else moved the same pointer on the XTM's origin: theirs stands, and no rebase is left half done
+  const other = join(scratch, 'other-xtm');
+  execFileSync('git', ['clone', '-q', xtm.bare, other], { stdio: 'ignore' });
+  git(other, 'update-index', '--cacheinfo', `160000,${git(behind.bare, 'rev-parse', 'main')},AtTip`); git(other, 'commit', '-qm', 'theirs'); git(other, 'push', '-q', 'origin', 'main');
+  status = 'pass'; date = '2029-01-01T00:00:00Z';
+  const ours = git(xtm.work, 'rev-parse', 'HEAD');
+  assert.deepEqual(run().moved, [], lines.join('\n'));
+  assert.equal(git(xtm.work, 'rev-parse', 'HEAD'), ours);
+  assert.doesNotMatch(git(xtm.work, 'status'), /rebase in progress|Unmerged/);
   console.log('publish results: all checks pass');
 } finally { rmSync(scratch, { recursive: true, force: true }); }
