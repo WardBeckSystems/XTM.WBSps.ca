@@ -500,6 +500,7 @@ body.theme-apk {
 body.theme-apk .drawer-toggle { --fv-ink: #a8b3c4; --fv-ink-hover: #f1f5f9; }
 /* the footer in orange: the lit keys, the open view, the logo */
 body.theme-apk .footer-view-led.lit-green { background: var(--apk-orange); box-shadow: 0 0 6px var(--apk-orange); }
+body.theme-apk .apk-side-group.on > .apk-side-key::before { background: var(--apk-orange); box-shadow: 0 0 6px var(--apk-orange); }
 body.theme-apk .footer-view-btn.active-b .footer-view-led { background: var(--apk-orange-hover); box-shadow: 0 0 6px var(--apk-orange-hover); }
 body.theme-apk :is(.fv-group.on .fv-group-btn, .drawer-gear-label) { color: var(--apk-orange); }
 body.theme-apk .btn-settings-cog { color: var(--apk-orange); }

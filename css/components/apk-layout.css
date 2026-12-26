@@ -78,6 +78,8 @@ html.xtm-apk .apk-side-b { grid-area: sb; border-top: var(--apk-band-h) solid tr
 .apk-side-item { text-transform: uppercase; }
 .apk-side .footer-view-led.lit-green { background: #f4902c; box-shadow: 0 0 6px #f4902c; }
 .apk-side .footer-view-led { flex: 0 0 auto; }
+.apk-side-key::before { flex: 0 0 auto; }
+.apk-side-group.on > .apk-side-key::before { background: #f4902c; box-shadow: 0 0 6px #f4902c; }
 /* Settings over both racks and their side panels (lower-unit-switcher.ts allOver) */
 html.xtm-apk .meter-stack > .quad-all { grid-row: 1 / -1; grid-column: 1 / -1; min-height: 0; position: relative; z-index: 7; align-self: stretch; overflow: auto; background: var(--bg-color, #0b0c0e); }
 /* a monitor after the first (lower-unit-switcher.ts apkGrid): its bottom rack under the same orange line */

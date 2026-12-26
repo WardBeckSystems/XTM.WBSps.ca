@@ -15,6 +15,7 @@ import { dirname, resolve } from 'node:path';
 // The placement list (virtual:placement-listing): the Tap page imports the venue pick-list too (Tap release 26.12.18 failed
 // without it).
 import { placementListing } from './tools/placement-listing-plugin.mjs';
+import { menuCard } from './tools/menu-card-plugin.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8'));
@@ -75,7 +76,7 @@ export default defineConfig({
   },
   // public/ holds the full XTM's (Ward-Beck XTM console) files (the service worker, the pictures): none belongs in the Tap page.
   publicDir: false,
-  plugins: [noPerformers(), inlineTapPage(), placementListing(__dirname)],
+  plugins: [noPerformers(), inlineTapPage(), placementListing(__dirname), menuCard()],
   build: {
     outDir: 'dist-tap',
     emptyOutDir: true,

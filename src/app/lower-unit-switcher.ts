@@ -101,6 +101,7 @@
  *               M526 CHANNEL STATUS glass, BACK or Escape goes back to the bucket before it
  */
 
+import { setKeyName } from './menu-key-name';
 import { domainOfBucket, domainSvg, DOMAIN_SHAPES } from '../core/domains';
 import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded, placement } from '../modules/venue/current';
@@ -119,22 +120,22 @@ import { pickList, listing } from '../modules/venue/pick-list';
 import { clockAt, clockListing } from '../../Studio-Clock.WBSps.ca/web/clock-list';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
 import { BANK, BANKS, bankLabel, bankKeyLabel, bankTo, setBanksOnScreen } from '../../Channels.WBSps.ca/web/channels';
-import { PATH_CHANNEL_KEY } from '../views/channel-path';
+import { PATH_CHANNEL_KEY } from '../views/channel-path-key';
 import { openDotMenu } from '../views/xtm/lib/dot-select';
 import { measure, mutate } from './frame-batch';
 import { afterPaint } from './after-paint';
-import IS04_CARD from '../../NMOS-IS-04.WBSps.ca/module.json';
-import IS05_CARD from '../../NMOS-IS-05.WBSps.ca/module.json';
-import IS07_CARD from '../../NMOS-IS-07.WBSps.ca/module.json';
-import IS12_CARD from '../../NMOS-IS-12.WBSps.ca/module.json';
-import BCP008_CARD from '../../NMOS-BCP-008.WBSps.ca/module.json';
-import EMBER_CARD from '../../Ember-Plus.WBSps.ca/module.json';
-import SNMP_CARD from '../../SNMP.WBSps.ca/module.json';
-import ST2138_CARD from '../../SMPTE-ST2138.WBSps.ca/module.json';
-import MIDI_CARD from '../../MIDI.WBSps.ca/module.json';
-import OSC_CARD from '../../OSC.WBSps.ca/module.json';
-import AES70_CARD from '../../AES70.WBSps.ca/module.json';
-import MOS_CARD from '../../MOS.WBSps.ca/module.json';
+import IS04_CARD from '../../NMOS-IS-04.WBSps.ca/module.json?menu';
+import IS05_CARD from '../../NMOS-IS-05.WBSps.ca/module.json?menu';
+import IS07_CARD from '../../NMOS-IS-07.WBSps.ca/module.json?menu';
+import IS12_CARD from '../../NMOS-IS-12.WBSps.ca/module.json?menu';
+import BCP008_CARD from '../../NMOS-BCP-008.WBSps.ca/module.json?menu';
+import EMBER_CARD from '../../Ember-Plus.WBSps.ca/module.json?menu';
+import SNMP_CARD from '../../SNMP.WBSps.ca/module.json?menu';
+import ST2138_CARD from '../../SMPTE-ST2138.WBSps.ca/module.json?menu';
+import MIDI_CARD from '../../MIDI.WBSps.ca/module.json?menu';
+import OSC_CARD from '../../OSC.WBSps.ca/module.json?menu';
+import AES70_CARD from '../../AES70.WBSps.ca/module.json?menu';
+import MOS_CARD from '../../MOS.WBSps.ca/module.json?menu';
 import { VIDEO_BUCKETS, PROTOCOL_BUCKETS, videoMode, videoStageId, initialiseVideoBuckets, type VideoMode } from './video-buckets';
 import { BENCH_STAGES, BENCH_GROUP, initialiseBenchBuckets, benchShown, type BenchMode } from './bench-buckets';
 import { PERFORMER_GROUP, PERFORMER_MODES, performerStageId, initialisePerformerBuckets, type PerformerMode } from './performer-buckets';
@@ -1434,7 +1435,6 @@ export function initialiseLowerUnitSwitcher(): void {
     key.dataset.view = view;
     key.setAttribute('role', 'menuitemradio');
     key.setAttribute('aria-checked', 'false');
-    key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
     menu?.insertBefore(key, menu.querySelector('.footer-view-sep'));
     return key;
   });
@@ -1444,8 +1444,7 @@ export function initialiseLowerUnitSwitcher(): void {
     for (const key of showKeys) {
       const label = labels.get(key.dataset.view as ShowView);
       key.toggleAttribute('data-unused', !label);
-      const name = key.querySelector('.footer-view-name')!;
-      name.textContent = label ?? '';
+      setKeyName(key, label ?? '');
       key.title = label ? `${label}: the rack of this show` : '';
       key.dataset.does = label ? 'The rack of this show' : '';
     }
@@ -2259,7 +2258,7 @@ export function initialiseLowerUnitSwitcher(): void {
     // views (#180: INPUTS, OUTPUTS … three times over, 132 Tab stops before the first footer key)
     panel.setAttribute('aria-hidden', 'true');
     panel.innerHTML = `<div class="apk-side-now"></div>` + GROUPS.map(([name]) =>
-      `<div class="apk-side-group" data-group="${name}"><button type="button" class="apk-side-key" tabindex="-1"><span class="footer-view-led"></span><span>${name}</span></button><div class="apk-side-list" role="menu"></div></div>`).join('');
+      `<div class="apk-side-group" data-group="${name}"><button type="button" class="apk-side-key" tabindex="-1"><span>${name}</span></button><div class="apk-side-list" role="menu"></div></div>`).join('');
     // (a click does not leave focus inside the hidden panel)
     panel.addEventListener('mousedown', (mouseEvent) => { if ((mouseEvent.target as Element).closest('button')) mouseEvent.preventDefault(); });
     document.querySelector('.meter-stack')?.appendChild(panel);
@@ -2344,7 +2343,13 @@ export function initialiseLowerUnitSwitcher(): void {
     // a panel placed by the quadrants or the one rack (readQuadSides: left / top / height of its rack) is a grid cell
     // here: those places off (a bug report, 2026-12-13: "the top rack's controller sometimes doesn't show up"; from
     // quadrants into APK.audio the panels kept their absolute left and sat off the screen)
-    sides.forEach((panel) => { panel.hidden = +panel.dataset.seg! >= starts.length || (three && panel.dataset.seg === '1' && panel.dataset.row === 'b'); panel.style.left = panel.style.top = panel.style.height = ''; });
+    // Only in APK.audio: in quadrants and with one rack this runs too, and a place cleared there stood the panel
+    // somewhere else until readQuadSides measured again: two layout shifts of 0.055 at launch (XTM#292)
+    const apkLayout = document.documentElement.classList.contains('xtm-apk');
+    sides.forEach((panel) => {
+      panel.hidden = +panel.dataset.seg! >= starts.length || (three && panel.dataset.seg === '1' && panel.dataset.row === 'b');
+      if (apkLayout) panel.style.left = panel.style.top = panel.style.height = '';
+    });
     // (Like.audio: a row for the POD-22 over the racks, across every monitor's racks and panels)
     stack.style.gridTemplateRows = pod ? 'auto minmax(0, 1fr) minmax(0, 1fr)' : '';
     if (starts.length < 2) { stack.style.gridTemplateColumns = ''; stack.style.gridTemplateAreas = pod ? '"pod pod" "a sa" "b sb"' : ''; return; }
@@ -2433,7 +2438,6 @@ export function initialiseLowerUnitSwitcher(): void {
       panel.querySelectorAll<HTMLElement>('.apk-side-group').forEach((group) => {
         const on = group.dataset.group === groupName;
         group.classList.toggle('on', on);
-        group.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
       });
     });
   };

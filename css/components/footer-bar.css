@@ -215,6 +215,11 @@ body.from-site .cog-lamp { fill: #e5322d; }
   background: #475569;
 }
 
+/* a placement's pick key and a side panel's group key draw the lamp themselves, with no element (XTM (Ward-Beck XTM
+   console) issue 292); rules of their own, so that css/critical.json still finds the lamp's rules by their selectors */
+.fv-pick::before, .apk-side-key::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #475569; }
+.footer-view-menu.inline .fv-pick::before { width: 5px; height: 5px; }
+
 .footer-view-btn.active .footer-view-led {
   background: #ff7700;
   box-shadow: 0 0 7px #ff7700;

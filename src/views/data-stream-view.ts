@@ -35,7 +35,7 @@ import {
   setSelectedXmxlInstance,
   type XmxlInstance,
 } from '../audio/engine/sources/xmxl-discovery';
-import { PipelineGraph } from './pipeline-graph';
+import type { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
 import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
@@ -61,7 +61,7 @@ import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { tapAt } from '../core/tap-base';
-import { whenMounted } from '../app/lazy-mount';
+import { whenMounted, mountLater } from '../app/lazy-mount';
 import { isShown, onShown, putAttr, putText, ShownTimer } from '../modules/visible-loop';
 
 /**
@@ -170,14 +170,18 @@ export class DataStreamView {
     const graphElement = this.container.querySelector('#rcPipelineGraph') as HTMLElement | null;
     // A click on a pipeline card clips the test point there. The eye follows it.
     if (graphElement) {
-      this.graph = new PipelineGraph(graphElement, (on) => { if (on) this.setFlow('wbs-test-point'); });
       // The graph is a rack of its own: the MXL tab (#pipelineStage; user, 2026-12-04: "all this should be on a
       // tab called MXL").
       const pipelineColumn = this.container.querySelector('.rc-pipeline-col') as HTMLElement | null;
       const deck = document.querySelector('#pipelineStage .rc-top-monitoring-deck');
       if (pipelineColumn && deck) deck.appendChild(pipelineColumn);
-      this.graph.start();
-      this.updateXmxlBar();
+      // The graph's code loads and it starts with the first show of its tab, not at launch (XTM#292).
+      const load = () => import('./pipeline-graph');
+      mountLater(document.getElementById('pipelineStage') ?? this.container, () => load().then((loaded) => {
+        this.graph = new loaded.PipelineGraph(graphElement, (on) => { if (on) this.setFlow('wbs-test-point'); });
+        this.graph.start();
+        this.updateXmxlBar();
+      }), load);
     }
     this.isBuilt = true;
   }

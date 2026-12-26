@@ -12,7 +12,7 @@
  * - a core in the colour of the tape, made whiter and with grit,
  * - a thin light on the top-left edge.
  *
- * The page has one hidden sprite with one <symbol> for each glyph (`#dy-<code>`). Each letter of a tape is a <use>
+ * The page has one hidden sprite with one <symbol> for each glyph that a tape shows (`#dy-<code>`). Each letter of a tape is a <use>
  * of its symbol (masking-tape.ts letters()), so a rack of tapes stays light. The tape sets the colours as CSS (Cascading Style Sheets) custom
  * properties (--dy-rim, --dy-core, --dy-shade, --dy-hi: masking-tape.css). These properties go into the <use> copies.
  *
@@ -94,8 +94,19 @@ export const DYMO_GLYPHS: Record<string, string> = {
 const code = (character: string) => character.codePointAt(0)!.toString(16);
 /** Gives the upper case of a character, as the wheel has it. Why: the wheel has capitals only. */
 const up = (character: string) => (character === 'ñ' ? 'Ñ' : character === '¡' ? character : character.toUpperCase());
-/** Gives the symbol id of a letter, or '' when the wheel does not have the letter (it stays text). Why: masking-tape.ts letters() uses it. */
-export const dymoId = (character: string): string => (DYMO_GLYPHS[up(character)] ? `dy-${code(up(character))}` : '');
+/** Gives the symbol id of a letter, or '' when the wheel does not have the letter (it stays text); the sprite gets that
+ *  letter's symbol with its first use. Why: masking-tape.ts letters() uses it. All 60 symbols at launch were near 370
+ *  elements for the few letters that the tapes show (XTM (Ward-Beck XTM console) issue 292). */
+export const dymoId = (character: string): string => {
+  const glyph = up(character);
+  if (!DYMO_GLYPHS[glyph]) return '';
+  const definitions = document.querySelector('#dymo-sprite defs');
+  if (definitions && !used.has(glyph)) definitions.insertAdjacentHTML('beforeend', symbol(glyph, widen(DYMO_GLYPHS[glyph])));
+  used.add(glyph);
+  return `dy-${code(glyph)}`;
+};
+/** The letters that a tape has shown: their symbols are in the sprite, or go in when the sprite is made. */
+const used = new Set<string>();
 
 /** The horizontal scale of the glyphs. Why: the letters of the wheel are wide and round (the reference scans). */
 const WIDE = 1.12;
@@ -128,16 +139,16 @@ export function ensureDymoSprite(): void {
   box.id = 'dymo-sprite';
   box.setAttribute('aria-hidden', 'true');
   box.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
-  box.innerHTML = dymoDefinitions();
+  box.innerHTML = dymoDefinitions(); // an <svg> element’s innerHTML: its symbols are SVG (Scalable Vector Graphics) elements
   document.body.prepend(box);
 }
 
-/** Gives the inside of the sprite: the grit filter and one symbol for each glyph. Why: ensureDymoSprite puts it into the sprite. */
+/** Gives the inside of the sprite: the grit filter and one symbol for each letter used so far. Why: ensureDymoSprite puts it into the sprite. */
 export function dymoDefinitions(): string {
   // The grit: the wheel made the plastic of the core whiter, but not evenly. The filter cuts specks out of it.
   return '<defs><filter id="dy-grit" x="-20%" y="-20%" width="140%" height="140%">'
     + '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="7" result="n"/>'
     + '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="m"/>'
     + '<feComposite in="SourceGraphic" in2="m" operator="in"/></filter>'
-    + Object.entries(DYMO_GLYPHS).map(([character, path]) => symbol(character, widen(path))).join('') + '</defs>';
+    + [...used].map((glyph) => symbol(glyph, widen(DYMO_GLYPHS[glyph]))).join('') + '</defs>';
 }

@@ -20,7 +20,7 @@
 .fv-col-head { font: 800 9px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.8px; opacity: 0.65; padding: 3px 4px 4px; border-bottom: 1px solid currentColor; margin-bottom: 2px; white-space: nowrap; }
 .fv-col .footer-view-btn { justify-content: flex-start; width: 100%; min-height: 0; padding-top: 2px; padding-bottom: 2px; }
 .fv-col .footer-view-name { white-space: nowrap; }
-.fv-pick.on .footer-view-led { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+.fv-pick.on::before { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
 .footer-view-menu.inline .fv-group.open > .fv-group-list.fv-has-cols { max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow: auto; }
 /* in the cog's drop-up (no room on the bar) or a narrow window: columns wrap */
 .footer-view-menu:not(.inline) .fv-cols { flex-wrap: wrap; }

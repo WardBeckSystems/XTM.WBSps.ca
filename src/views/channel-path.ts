@@ -22,8 +22,6 @@
 
 import type { MapEdge, MapNode } from './graph-layout';
 
-/** The localStorage key of the channel whose path the `CH PATH` bucket shows. Why: the switcher writes it, the view reads it. */
-export const PATH_CHANNEL_KEY = 'xtm.channelpath.channel';
 
 /** One node of /api/graph with its hop: the inputs (another flow, or a signal from outside the Tap) and the steps. */
 export interface PathNode extends MapNode {

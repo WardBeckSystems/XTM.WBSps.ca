@@ -35,7 +35,8 @@ import { faderModuleHtml, chName } from '../../Faders.WBSps.ca/web/M470F';
 import { m473Html, m479Html } from '../../Faders.WBSps.ca/web/summing';
 import { StripMeters } from '../../Faders.WBSps.ca/web/strip-meter';
 import { CONSOLE_EQUALISER_FACES } from '../../Faders.WBSps.ca/web/console-inserts';
-import { channelPath, sdpAddress, PATH_CHANNEL_KEY, type PathGraph, type PathHop, type Sender, type PathStrip } from './channel-path';
+import { PATH_CHANNEL_KEY } from './channel-path-key';
+import { channelPath, sdpAddress, type PathGraph, type PathHop, type Sender, type PathStrip } from './channel-path';
 
 /** The words under each role, at the foot of a plate. */
 const ROLE_WORDS: Record<PathHop['role'], string> = { source: 'SOURCE', insert: 'INSERT', fader: 'FADER', bus: 'BUS', group: 'SUB GROUP', output: 'OUTPUT' };

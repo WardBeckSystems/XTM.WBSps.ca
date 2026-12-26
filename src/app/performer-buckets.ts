@@ -5,6 +5,7 @@
  * of performers" and "the performers needs a new bucket called IMPORT".
  * The footer keys and stages are made for all the slots at start; a slot with no group hides its keys.
  */
+import { setKeyName } from './menu-key-name';
 import { mountLater } from './lazy-mount';
 import { CHANGED, GROUP_SLOTS, groups } from '../../Performers/web/store';
 import '../../Performers/web/performers-group.css';
@@ -20,8 +21,7 @@ function nameKeys(): void {
   for (let slot = 0; slot < GROUP_SLOTS; slot++) {
     for (const key of document.querySelectorAll<HTMLElement>(`[data-view="performer${slot}"]`)) {
       key.toggleAttribute('data-unused', !all[slot]);
-      const name = key.querySelector('.footer-view-name');
-      if (name) name.textContent = all[slot]?.name.toLowerCase() ?? '';
+      setKeyName(key, all[slot]?.name.toLowerCase() ?? '');
     }
   }
 }
@@ -41,8 +41,7 @@ export function initialisePerformerBuckets(): void {
       key.dataset.view = mode;
       key.setAttribute('role', 'menuitemradio');
       key.setAttribute('aria-checked', 'false');
-      key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
-      key.querySelector('.footer-view-name')!.textContent = tool ?? '';
+      setKeyName(key, tool ?? '');
       keyAfter.parentElement!.appendChild(key);
     }
     if (stageAfter && !document.getElementById(performerStageId(mode))) {

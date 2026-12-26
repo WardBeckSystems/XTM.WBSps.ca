@@ -16,6 +16,7 @@
  */
 import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
+import { menuCard } from './menu-card-plugin.mjs';
 
 const dom = new JSDOM('<!doctype html><body><div id="router"></div><div id="receivers"></div><div id="discovery"></div></body>', { pretendToBeVisual: true, url: 'http://xtm.test/' });
 for (const globalName of ['window', 'document', 'navigator', 'location', 'localStorage', 'sessionStorage', 'Storage', 'Node', 'Element', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'SVGElement', 'MutationObserver', 'CustomEvent', 'Event', 'FocusEvent', 'MouseEvent', 'KeyboardEvent', 'CSS', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'innerWidth', 'innerHeight', 'scrollX', 'scrollY']) {
@@ -53,7 +54,7 @@ globalThis.fetch = dom.window.fetch = (address, options) => {
 
 const noListing = { name: 'no-listing', resolveId: (source) => (source.startsWith('virtual:') ? `\0${source}` : null), load: (moduleName) => (moduleName.startsWith('\0virtual:') ? 'export default {};' : null) };
 const entry = { name: 'entry', resolveId: (source) => (source === 'entry' ? '\0entry' : null), load: (moduleName) => (moduleName === '\0entry' ? `export { WebRouter } from '${process.cwd()}/WebRouter/src/web-router.ts'; export { DiscoveryView } from '${process.cwd()}/src/views/discovery-view.ts';` : null) };
-const out = await build({ input: 'entry', plugins: [entry, noListing], write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty', '.svg': 'dataurl' }, transform: { define: { 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false' } }, logLevel: 'silent' });
+const out = await build({ input: 'entry', plugins: [entry, noListing, menuCard()], write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty', '.svg': 'dataurl' }, transform: { define: { 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false' } }, logLevel: 'silent' });
 const { WebRouter, DiscoveryView } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;

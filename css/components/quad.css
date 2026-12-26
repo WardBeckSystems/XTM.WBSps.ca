@@ -78,6 +78,7 @@ html.xtm-quad .apk-side-group.on > .apk-side-key, html.xtm-quad .apk-side-item.o
 /* the flyout wears its panel's plate and ink, so the words read in every theme (user, 2026-12-12: "hard to read", mccurdy-light) */
 html.xtm-quad .apk-side-list { border-color: var(--apk-side-hi); background: var(--wbs-plate, #16181c); color: var(--wbs-ink, #cbd5e1); z-index: 8; }
 html.xtm-quad .apk-side .footer-view-led.lit-green { background: var(--apk-side-hi); box-shadow: 0 0 6px var(--apk-side-hi); }
+html.xtm-quad .apk-side-group.on > .apk-side-key::before { background: var(--apk-side-hi); box-shadow: 0 0 6px var(--apk-side-hi); }
 
 /* one rack under the meters (html.xtm-side1, lower-unit-switcher.ts side1): the same side panel at its right end, the
    same flow as the quadrants' (user, 2026-12-10: "when like this, the side right menu should show up") */
@@ -99,6 +100,7 @@ html.xtm-side1 .apk-side-now { color: var(--apk-side-hi); }
 html.xtm-side1 .apk-side-group.on > .apk-side-key, html.xtm-side1 .apk-side-item.on { color: var(--apk-side-hi); }
 html.xtm-side1 .apk-side-list { border-color: var(--apk-side-hi); background: var(--wbs-plate, #16181c); color: var(--wbs-ink, #cbd5e1); z-index: 8; }
 html.xtm-side1 .apk-side .footer-view-led.lit-green { background: var(--apk-side-hi); box-shadow: 0 0 6px var(--apk-side-hi); }
+html.xtm-side1 .apk-side-group.on > .apk-side-key::before { background: var(--apk-side-hi); box-shadow: 0 0 6px var(--apk-side-hi); }
 /* a finger's sash (touch audit, 2026-12-12): 24 px to grab, still centred on the line */
 @media (pointer: coarse) {
   html.xtm-quad .meter-stack > .quad-sash-w { left: calc(var(--quad-mw, 50%) - 12px); width: 24px; }

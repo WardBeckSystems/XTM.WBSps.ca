@@ -6,6 +6,7 @@
  *
  * The list here makes the footer keys and the stages; the faces (Lab-Bench/web) load the first time one shows.
  */
+import { setKeyName } from './menu-key-name';
 import { deviceAt, deviceName, DEVICE_SLOTS, DEVICES_CHANGED } from './bench-devices';
 import { mountLater } from './lazy-mount';
 
@@ -69,7 +70,6 @@ function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | 
     key.dataset.view = place.mode;
     key.setAttribute('role', 'menuitemradio');
     key.setAttribute('aria-checked', 'false');
-    key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
     keys.appendChild(key);
     const stage = document.createElement('div');
     stage.className = 'meter-unit routing-unit video-unit bench-unit';
@@ -82,7 +82,7 @@ function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | 
       key.hidden = !device;
       key.title = device ? `${device.maker} ${device.model} (LAB TEST BENCH)` : '';
       key.dataset.does = device ? `${device.maker} ${device.model}` : '';
-      key.querySelector('.footer-view-name')!.textContent = device ? deviceName(device).toLowerCase() : '';
+      setKeyName(key, device ? deviceName(device).toLowerCase() : '');
     };
     window.addEventListener(DEVICES_CHANGED, show);
     show();

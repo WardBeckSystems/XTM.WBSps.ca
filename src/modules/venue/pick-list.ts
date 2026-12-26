@@ -70,7 +70,7 @@ export function pickList(list: HTMLElement, view: string, cat: Listing, more: [H
     button.dataset.pick = field.key;
     button.title = `${field.name}: ${field.what}`;
     button.dataset.does = field.what;
-    button.innerHTML = `<span class="footer-view-led"></span><span class="footer-view-name">${field.name}</span>`;
+    button.innerHTML = `<span class="footer-view-name">${field.name}</span>`; // the lamp is the key's ::before (footer-bar.css)
     columnOf.get(field.col)?.append(button);
   }
   // An empty column does not show (user, 2026-12-09: "empty pages are bad pages").

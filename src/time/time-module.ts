@@ -9,7 +9,7 @@
  */
 
 import type { AppContext } from '../app/app-context';
-import { clockModalController } from './clock-popup';
+import type { clockModalController } from './clock-popup';
 import { ntpService } from './ntp-service';
 
 /** The timer of the footer time (1 s). Why: a second initialise stops the first timer. */
@@ -36,19 +36,33 @@ export function updateFooterClock(): void {
   }
 }
 
-/** Opens the clock window. Why: the clicks and the window event open it. */
-export function openClockModal(): void {
-  clockModalController.open();
+/** The clock window, once a first press has loaded it; null before. */
+let clockWindow: typeof clockModalController | null = null;
+/**
+ * Loads the clock window's code, one time, and puts the window in the page.
+ *
+ * Why: nobody sees the window at launch, and its code and elements were part of every launch (XTM (Ward-Beck XTM
+ * console) issue 292).
+ */
+async function loadClockWindow(): Promise<typeof clockModalController> {
+  const loaded = await import('./clock-popup');
+  if (!clockWindow) { clockWindow = loaded.clockModalController; clockWindow.initialise(); }
+  return clockWindow;
 }
 
-/** Closes the clock window. Why: the Escape key closes it. */
+/** Opens the clock window. Why: the clicks and the window event open it. */
+export function openClockModal(): void {
+  void loadClockWindow().then((popup) => popup.open());
+}
+
+/** Closes the clock window. Why: the Escape key closes it. A window never loaded is not open. */
 export function closeClockModal(): void {
-  clockModalController.close();
+  clockWindow?.close();
 }
 
 /** Opens or closes the clock window. Why: the key T toggles it, through xtm:toggle-clock. */
 export function toggleClockModal(): void {
-  clockModalController.toggle();
+  void loadClockWindow().then((popup) => popup.toggle());
 }
 
 /**
@@ -57,7 +71,6 @@ export function toggleClockModal(): void {
  * Why: the app calls it once at start. It also puts window.xtmClock and window.xtmNtp for the console.
  */
 export function initialiseTimeModule(appContext?: AppContext): void {
-  clockModalController.initialise();
   ntpService.startAutoSync(45000);
 
   // The NOW time key on the dBFS scope: check the time and open the clock.
@@ -131,8 +144,7 @@ export function initialiseTimeModule(appContext?: AppContext): void {
   (window as any).xtmClock = {
     open: openClockModal,
     close: closeClockModal,
-    toggle: toggleClockModal,
-    controller: clockModalController
+    toggle: toggleClockModal
   };
   (window as any).xtmNtp = ntpService;
 }

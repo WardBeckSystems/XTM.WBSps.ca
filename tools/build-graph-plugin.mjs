@@ -27,8 +27,10 @@ export function buildGraph(root) {
         queue.push(...(context.getModuleInfo(identifier)?.importedIds ?? []));
       }
       const sources = [...seen].map((identifier) => {
-        if (identifier.startsWith('\0')) return identifier.replace('\0', 'virtual:');
-        const path = identifier.split('?')[0];
+        // the three fields of a module.json that menu-card-plugin.mjs gives: the file is still a source of the chunk
+        const card = identifier.startsWith('\0menu-card:') ? identifier.slice('\0menu-card:'.length, -'.js'.length) : '';
+        if (identifier.startsWith('\0') && !card) return identifier.replace('\0', 'virtual:');
+        const path = card || identifier.split('?')[0];
         return relative(root, path).split(sep).join('/');
       });
       for (const name of [fileName, ...(output.viteMetadata?.importedCss ?? []), ...(output.viteMetadata?.importedAssets ?? [])]) {

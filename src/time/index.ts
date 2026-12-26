@@ -12,7 +12,6 @@ export * from './ntp-types';
 export * from './ntp-service';
 export * from './clock-shell';
 export * from './clock-hands';
-export * from './clock-renderer';
-export * from './clock-popup';
-export * from './clock-window-template';
+// The clock window (clock-popup.ts, with its drawing and template) is not exported here: time-module.ts loads it with
+// import() on the first press, so that it is no part of the launch.
 export * from './time-module';
