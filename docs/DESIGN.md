@@ -140,9 +140,10 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    then INTERCOM · TURRETS · PANELS · TIMING · CAPTURE · MOIP · NMOS · TONES · ANALYZERS · LOGIC · DOCUMENTATION, last). A new
    view joins a group. **A group's key keeps its name** (product review 2.3): the view open in it is a small second line
    under the name (none when it says the same). The first press after another group returns to the view last open in
-   this one (kept per browser, `xtm.group.last.v1`); a press while that view shows opens the group's list; only a press
-   while the list shows steps on to the next view or tab, round. So ANALYZERS → INPUTS → INPUTS ends on `#routing`, the
-   key still INPUTS. (APK.audio's two buckets keep their pairs: each press routes the next pair.)
+   this one (kept per browser, `xtm.group.last.v1`) and opens the group's list (#314); a
+   press while the list shows steps on to the next view or tab, round. With the list shut again (a click elsewhere,
+   Escape), a press steps to the view's next tab, and on its last tab opens the list. (PLACEMENT keeps its own cycle of
+   maps.) (APK.audio's two buckets keep their pairs: each press routes the next pair.)
    **FIND** (product review 2.4): the last key on the bar (across the top of the cog's page), a box over every view's
    name, its group, its tooltip and the model numbers the tooltip names; each hit says its group, a click or Enter opens
    it. A view's tooltip names the standards and models in it, so FIND finds them ("AES67": receivers, transmitters,

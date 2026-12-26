@@ -34,7 +34,7 @@ const HINTS: [string, string | ((element: Element) => string)][] = [
   ['input[data-mf], input[data-am], input[data-mix], input[data-pod-fader-in]', 'DOUBLE-CLICK: RESET'],
   ['[data-film-play]', 'DOUBLE-CLICK: BACK TO THE START'],
   ['.fv-find > .fv-group-btn', ''], // FIND is a text box, with no gesture.
-  ['.fv-group > .fv-group-btn', 'AGAIN: ITS LIST · AGAIN: THE NEXT · SHIFT+CLICK: RIGHT BUCKET'],
+  ['.fv-group > .fv-group-btn', 'OPENS ITS LIST · AGAIN: THE NEXT · SHIFT+CLICK: RIGHT BUCKET'],
   ['.footer-view-btn', 'SHIFT+CLICK: RIGHT BUCKET · CTRL+CLICK: OWN WINDOW'],
   ['.ir-rx-screw, .pl-screw, .rc-arp-screw, .viz-cfg-screw, .vn-demo', 'CLICK THE SCREW: OPEN'],
   ['.apk-btn', 'AGAIN: NEXT BUCKET COLOURS'],

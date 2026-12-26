@@ -1414,8 +1414,9 @@ export function initialiseLowerUnitSwitcher(): void {
     candidate.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', on ? 'true' : 'false');
   });
   // a group's key (product review 2.3, Maya and Elena: a key that renamed itself and moved on under them): the first
-  // press after another group returns to the view last open in this one (kept per browser); pressed while that view
-  // shows, its list opens; only a press while the list shows steps on to the next view or tab, round (user, 2026-12-05:
+  // press after another group returns to the view last open in this one (kept per browser) with the group's list open,
+  // so that the other views are seen before going on (#314: looking inside a group cost the current screen, the list
+  // shut); only a press while the list shows steps on to the next view or tab, round (user, 2026-12-05:
   // "pushing these footer buttons over and over should cycle"), the list staying open with it lit (Shift: the
   // right-hand rack in quadrants)
   const LAST_KEY = 'xtm.group.last.v1';
@@ -1433,6 +1434,11 @@ export function initialiseLowerUnitSwitcher(): void {
     const [view, page = '0'] = (lastIn[name] ?? (name === 'FILTERS' || name === 'DYNAMICS' ? lastIn.PROCESSING : '') ?? '').split(':');
     return keys.find((key) => key.dataset.view === view && pageOf(key) === +page) ?? keys.find((key) => key.dataset.view === view);
   };
+  /** `group`'s list open and every other list shut; unlike openGroup, never a toggle. */
+  const showList = (group: HTMLElement) => groups.forEach((other) => {
+    other.classList.toggle('open', other === group);
+    other.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', other === group ? 'true' : 'false');
+  });
   /** A view picked from a list by keyboard (a click with no pointer presses): focus goes to the list's group key, as
    *  Escape does, not to the page body when the list shuts (#250). */
   const focusGroupKey = (clickEvent: MouseEvent, key: HTMLElement) => {
@@ -1482,7 +1488,7 @@ export function initialiseLowerUnitSwitcher(): void {
     // (and CONTROL: its EMBER+, SNMP, SMPTE ST 2138 tabs)
     if (!keys.some((key) => key.dataset.view) && DISCOVERY_TAB_GROUPS.has(group.dataset.group ?? '')) { tabWanted = group.dataset.group!; switchSoon('view', () => setMode('discovery', 0)); return; }
     if (!keys.length) { openGroup(group); return; } // KEY PANELS: windows, not views: the key opens its list
-    // DOCUMENTATION: from another view its key opens the REFERENCE; while one of its pages shows, the key opens the list,
+    // DOCUMENTATION: from another view its key opens the REFERENCE, its list open (#314); while one of its pages shows, the key opens the list,
     // so that the other page can be picked (user, 2026-12-24: "i cant seem to get to it or change to it while the schematic
     // is up"; before that each push turned the schematic's sheet)
     if (group.dataset.group === 'DOCUMENTATION') {
@@ -1490,6 +1496,8 @@ export function initialiseLowerUnitSwitcher(): void {
       if (shows('schematic') || shows('reference')) { openGroup(group); return; }
       openGroup(null);
       keys[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (clickEvent as MouseEvent).shiftKey && twoRacks() }));
+      // after the switch, which shuts the lists
+      switchSoon('then', () => showList(group));
       return;
     }
     // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
@@ -1525,15 +1533,21 @@ export function initialiseLowerUnitSwitcher(): void {
       }
       wantPage = topPage;
       userSwitch++; try { setMode(topView, topPage, false); } finally { userSwitch--; }
-      groups.forEach((other) => { other.classList.toggle('open', other === group); other.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', other === group ? 'true' : 'false'); });
+      showList(group);
       return;
     }
     const toSecond = (clickEvent as MouseEvent).shiftKey && twoRacks();
     const on = group.querySelector<HTMLElement>(toSecond ? '.footer-view-btn.active-b[data-view]' : '.footer-view-btn.active[data-view], .fv-group-list .active[data-nmos]');
     const open = group.classList.contains('open');
-    // another group's view showing: back to this group's last, the list shut
-    if (!on) { (lastKey(group, keys) ?? keys[0]!).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: toSecond })); return; }
-    // this group's view showing: its list opens (a group of one view has nothing to step to)
+    // another group's view showing: back to this group's last, its list open (also with one view so far: CLOCKS has
+    // every clock in its list, and a view's tabs are listed only once it is laid out)
+    if (!on) {
+      (lastKey(group, keys) ?? keys[0]!).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: toSecond }));
+      // after the switch, which shuts the lists (the switch runs after the click's paint, #75)
+      switchSoon('then', () => showList(group));
+      return;
+    }
+    // this group's view showing, its list shut (by a click elsewhere or Escape): its list opens
     // (user, 2026-12-22: "if I touch sprockets again it should go to the next page of sprockets"): a view with more pages steps to its next
     // page first; on its last page the list opens
     if (!open) {
@@ -1545,7 +1559,7 @@ export function initialiseLowerUnitSwitcher(): void {
     }
     keys[(keys.indexOf(on) + 1) % keys.length]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: toSecond }));
     // the list stays open: after the switch, which shuts the lists (the switch runs after the click's paint, #75)
-    switchSoon('then', () => groups.forEach((other) => { other.classList.toggle('open', other === group); other.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', other === group ? 'true' : 'false'); }));
+    switchSoon('then', () => showList(group));
   }));
   document.addEventListener('click', (clickEvent) => { if (!groups.some((group) => group.contains(clickEvent.target as Node))) groups.forEach((group) => group.classList.remove('open')); });
   // Escape shuts the lists; focus in a list it shut (or lost to the page) goes back to that list's group key (#173)
@@ -2649,7 +2663,10 @@ export function initialiseLowerUnitSwitcher(): void {
       if (slot === 'main') wantPage = tabNumber;
       else { slotMoved = true; if (slot === 'a') firstPage = tabNumber; else if (slot === 'b') secondPage = tabNumber; else if (slot === 'l') topRightPage = tabNumber; else topLeftPage = tabNumber; }
     }
-    if (slotMoved && mode !== currentMode) { setMode(currentMode, currentPage, false); if (bar) fitSoon(); return; }
+    // tabs that arrive after a press must not shut the list that the press opened (#314): setMode shuts the lists
+    const listOpen = groups.find((group) => group.classList.contains('open'));
+    const keepList = () => { if (listOpen) showList(listOpen); };
+    if (slotMoved && mode !== currentMode) { setMode(currentMode, currentPage, false); keepList(); if (bar) fitSoon(); return; }
     const page = Math.min(wantPage, pages - 1);
     // told while its own first tab is being set (the rack fitted on its show): the tabs' new keys made unlit, and the
     // view not set a second time inside the first (#66: the loudness and every rack measured again in that frame);
@@ -2661,7 +2678,7 @@ export function initialiseLowerUnitSwitcher(): void {
         key.setAttribute('aria-checked', 'false');
         key.querySelector('.footer-view-led')?.classList.remove('lit-green');
       });
-    } else if (mode === currentMode) setMode(mode, page, false);
+    } else if (mode === currentMode) { setMode(mode, page, false); keepList(); }
     else if (apkTheme() || twoRacks() || document.documentElement.classList.contains('xtm-side1')) paintSides(); // a side panel naming a tab that has its key only now
     if (bar) fitSoon();
   });

@@ -45,6 +45,7 @@
     "test:nielsen-sources": "node tools/check-nielsen-sources.mjs",
     "test:board-meters": "node tools/check-board-meters.mjs",
     "test:monitoring-key": "node tools/check-monitoring-key.mjs",
+    "test:group-key": "node tools/check-group-key.mjs",
     "test:module-pcb": "node tools/check-module-pcb.mjs",
     "test:view-wait": "node tools/check-view-wait.mjs",
     "test:set-labels": "node Placements.WBSps.ca/tools/check-set-labels.mjs",
