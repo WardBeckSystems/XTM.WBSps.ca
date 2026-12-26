@@ -37,3 +37,25 @@
 .tl-on .tl-wink { grid-column: 2; }
 .tl-on .ir-lamp { grid-column: 3 / -1; justify-self: start; }
 .tl-off .tl-wink { opacity: 0.6; }
+
+/* X748 TSL CONTROL */
+.tl-bay > .tsl-control { flex: 2 0 300px; width: 300px; max-width: 300px; }
+.tl-bay > .tsl-control[hidden] { display: none; }
+.tsl-body { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; gap: 4px; }
+.tsl-body ul { list-style: none; margin: 0; padding: 0; width: 100%; font: 700 0.6rem/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
+.tsl-body .wbs-mod-grp { align-items: stretch; }
+.tsl-body .tsl-list { flex: 1 1 0; min-height: 60px; overflow: hidden; }
+.tsl-body .tsl-list ul { overflow-y: auto; min-height: 0; }
+.tsl-routes { max-height: 90px; overflow-y: auto; }
+.tsl-inputs li, .tsl-routes li { display: flex; align-items: center; gap: 3px; margin-bottom: 2px; }
+.tsl-inputs .wbs-key { min-width: 2.6em; }
+.tsl-keys { --wbs-keys: 3; }
+.tsl-note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0.8; }
+.tsl-fault { color: #ff3b2f; opacity: 1; }
+.tsl-display { display: flex; align-items: center; gap: 4px; width: 100%; padding: 2px; border: 1px solid transparent; background: #07090b; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tsl-display .tl-lamp { position: static; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.tsl-picked { border-color: #ff6a2f; }
+.tsl-stale { opacity: 0.45; }
+.tsl-name { width: 4em; flex: none; }
+.tsl-text { flex: 1 1 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ffc84a; }
+.tsl-source { flex: none; font-size: 0.5rem; opacity: 0.7; }

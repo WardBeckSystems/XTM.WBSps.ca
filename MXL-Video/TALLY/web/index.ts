@@ -9,6 +9,7 @@
  *   X739 TSL OUT (× 8)          per destination: its yellow name, ON (the lamp: packets going out), TSL (Television
  *                               Systems Limited tally protocol) 3.1 / 5, UDP (User Datagram Protocol) / TCP
  *                               (Transmission Control Protocol), the first ADDRESS, HOST and PORT (click a screen to type)
+ *   X748 TSL CONTROL            TSL taken in, its displays, and routes out (control.ts); hidden on a Tap without it
  *
  * The Tap (apps/x-tally) reads the programme and preview of the VISION MIXER from its IS-07 store, so this bucket needs
  * no page open to work. Control elements after the signaling editor of SPOG (Like.audio SPOG) (LIVE / Rehearsal,
@@ -21,6 +22,7 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { tally, type TallyState } from './tally';
 import './tally.css';
+import { TslControl } from './control';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its id (#tally), its footer name and its place in the VIDEO drop-up. */
@@ -70,7 +72,9 @@ function html(): string {
     <div class="wbs-mod-grp" data-title="PORT"><span class="dm-name tl-host" data-tl-port="${destination}" role="button" tabindex="0" title="the port: click to type it"></span></div>
     <div class="wbs-mod-does">TSL OUT</div>
   </section>`;
-  return `<div class="wbs-bay tl-bay" data-rack-group="TALLY">${master}${Array.from({ length: DESTINATIONS }, (_, destinationIndex) => destinationHtml(destinationIndex + 1)).join('')}</div>`;
+  const control = `<section class="wbs-mod tl-mod tsl-control" data-rack-units="3" style="--rack-units:3" aria-label="X748 TSL CONTROL" hidden>
+    ${top('X748')}<div class="tsl-body"></div><div class="wbs-mod-does">TSL CONTROL</div></section>`;
+  return `<div class="wbs-bay tl-bay" data-rack-group="TALLY">${control}${master}${Array.from({ length: DESTINATIONS }, (_, destinationIndex) => destinationHtml(destinationIndex + 1)).join('')}</div>`;
 }
 
 function lit(element: Element | null, on: boolean): void {
@@ -96,7 +100,8 @@ class Tally {
     this.root = this.stage.querySelector<HTMLElement>('.tl-bay')!;
     this.root.addEventListener('click', (clickEvent) => this.click(clickEvent));
     tally.onChange(() => this.paint());
-    new ShownTimer(POLL_MILLISECONDS, () => tally.poll()).watch(this.root);
+    const control = new TslControl(this.find('.tsl-control')!);
+    new ShownTimer(POLL_MILLISECONDS, () => { tally.poll(); control.poll(); }).watch(this.root);
     this.paint();
   }
 
