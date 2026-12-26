@@ -3,7 +3,7 @@
  * The bucket of one connected instrument: what it is, and a place to ask it questions. Queries only (ending in `?`):
  * nothing here changes a setting of the instrument.
  */
-import { allDevices, deviceAt, deviceKind, deviceName, lampOf, slotOf, DEVICES_CHANGED, type BenchDevice } from '../../src/app/bench-devices';
+import { allDevices, deviceAt, deviceKind, deviceName, lampOf, slotOf, takeDevices, DEVICES_CHANGED, type BenchDevice } from '../../src/app/bench-devices';
 import { connect, farChoices, farEnd, portsOf } from './lab-connections';
 import { commandsHtml, wireCommands } from './lab-commands';
 import { puckHtml, wirePuck } from './lab-puck';
@@ -53,16 +53,18 @@ export function mount(stage: HTMLElement, slot: number): void {
       ['THROUGH', device.through], ['ADDRESS', [device.host, device.device].filter(Boolean).join(' · ')]];
     const queries = ['scpi', 'vxi11', 'serial'].includes(device.link);
     stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeText(device.model)}</div>
-        <dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeText(value)}</dd>`).join('')}</dl>`)}
+        <dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeText(value)}</dd>`).join('')}</dl>${device.link === 'serial'
+          ? `<form class="bench-ask bench-name"><input name="alias" maxlength="40" autocomplete="off" spellcheck="false" value="${escapeText(device.alias ?? '')}" placeholder="A NAME FOR THIS METER" aria-label="A name for this meter" /><button type="submit" class="wbs-key bench-key">NAME</button></form>
+        <div class="bench-host bench-name-said" role="status" hidden></div>` : ''}`)}
       ${moduleHtml(2, 'CONNECTIONS', `<div class="bench-host">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeText(device.device.toUpperCase())}` : escapeText(device.through)}</div>
         <div class="bench-ports">${portsOf(device).map((port) => `<label><span>${port}</span><select data-port="${port}" data-dm-up="1"><option value="">NOT CONNECTED</option>${farChoices(device)
           .map((choice) => `<option value="${escapeText(choice.value)}">${escapeText(choice.words)}</option>`).join('')}</select></label>`).join('') || '<span>NO SIGNAL PORTS</span>'}</div>`)}
       ${moduleHtml(2, 'COMMANDS', queries ? commandsHtml(device.model) : '<div class="bench-host">NO COMMANDS OVER THIS LINK</div>')}
       ${moduleHtml(2, 'QUERY', queries ? `<div class="bench-queries">${COMMON_QUERIES.map((query) => `<button type="button" class="wbs-key bench-key" data-query="${query}">${query}</button>`).join('')}</div>
-        <form class="bench-ask"><input name="query" autocomplete="off" spellcheck="false" placeholder="A QUERY, ENDING IN ?" aria-label="A query for the instrument" /><button type="submit" class="wbs-key bench-key">ASK</button></form>
+        <form class="bench-ask bench-query"><input name="query" autocomplete="off" spellcheck="false" placeholder="A QUERY, ENDING IN ?" aria-label="A query for the instrument" /><button type="submit" class="wbs-key bench-key">ASK</button></form>
         <ul class="bench-list bench-answers" aria-live="polite"></ul>` : '<div class="bench-host">QUERIES OVER THIS LINK ARE NOT WRITTEN YET</div>')}</div>`;
     wireDevices(stage);
-    const answers = stage.querySelector('.bench-ask + .bench-answers');
+    const answers = stage.querySelector('.bench-query + .bench-answers');
     /** Asks one query and writes it and its answer in `list`, at the top or the bottom. */
     const ask = async (query: string, list: Element | null = answers, atEnd = false): Promise<void> => {
       let words: string, answeredWell = false;
@@ -86,9 +88,28 @@ export function mount(stage: HTMLElement, slot: number): void {
     cables = showCables;
     showCables();
     stage.querySelectorAll<HTMLButtonElement>('[data-query]').forEach((button) => button.addEventListener('click', () => void ask(button.dataset.query!)));
-    stage.querySelector('form')?.addEventListener('submit', (event) => {
+    stage.querySelector('.bench-name')?.addEventListener('submit', (event) => {
       event.preventDefault();
-      const query = (stage.querySelector<HTMLInputElement>('.bench-ask input')!.value || '').trim();
+      void rename(stage.querySelector<HTMLInputElement>('.bench-name input')!.value.trim());
+    });
+    /** Names this meter at the host, which keeps the name for its adapter; the keys and lists take it at once. */
+    const rename = async (name: string): Promise<void> => {
+      let words: string;
+      try {
+        const response = await fetch(`${HOST}/instruments/${device.id}/alias`, { method: 'POST', headers: { 'X-Lab-Manager': '1' }, body: name });
+        const answered = await response.json() as { answer?: string; error?: string };
+        if (answered.answer !== undefined) {
+          takeDevices(allDevices().map((listed) => listed.id === device.id ? { ...listed, alias: answered.answer } : listed));
+          return;
+        }
+        words = response.status === 404 ? 'UPDATE THE HOST' : answered.error ?? 'NOT NAMED';
+      } catch { words = 'NO LAB HOST ON THIS COMPUTER'; }
+      const said = stage.querySelector<HTMLElement>('.bench-name-said');
+      if (said) { said.textContent = words; said.hidden = false; }
+    };
+    stage.querySelector('.bench-query')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const query = (stage.querySelector<HTMLInputElement>('.bench-query input')!.value || '').trim();
       if (query) void ask(query);
     });
   };

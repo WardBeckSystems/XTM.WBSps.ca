@@ -12,7 +12,7 @@ const HOST = 'http://127.0.0.1:8791/api/lab';
 const POLL_MILLISECONDS = 2000;
 
 interface Reading { group: string; name: string; question: string; value: string }
-interface Snapshot { running: boolean; done: number; total: number; readings: Reading[] }
+interface Snapshot { running: boolean; done: number; total: number; readings: Reading[]; stopped?: string }
 /** One headline: its legend, the question whose answer it shows, and its unit. */
 type Headline = [string, RegExp, string];
 
@@ -54,7 +54,7 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
   const drawn = new Map<string, number>();
   const draw = (device: BenchDevice, snapshot: Snapshot): void => {
     const home = card(device);
-    home.querySelector('.bench-progress')!.textContent = snapshot.running ? `READING ${snapshot.done} OF ${snapshot.total}` : snapshot.total ? `${snapshot.readings.length} VALUES` : 'NOT READ YET';
+    home.querySelector('.bench-progress')!.textContent = snapshot.running ? `READING ${snapshot.done} OF ${snapshot.total}` : snapshot.total ? `${snapshot.readings.length} VALUES${snapshot.stopped ? ` · ${snapshot.stopped.toUpperCase()}` : ''}` : 'NOT READ YET';
     if (drawn.get(device.id) === snapshot.readings.length) return;
     drawn.set(device.id, snapshot.readings.length);
     (HEADLINES[kind] ?? []).forEach(([, question, unit], index) => {
