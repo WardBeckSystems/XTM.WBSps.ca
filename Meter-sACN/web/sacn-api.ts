@@ -9,11 +9,28 @@
  * a LOGIC block would. The other settings go straight to POST /api/meter-sacn (checked whole by the plugin).
  */
 import { tapBase } from '../../src/core/tap-base';
+import type { StepOpt } from '../../src/views/xtm/lib/dot-step';
+
+/** One network interface of the Tap's machine with an IPv4 (Internet Protocol version 4) address. */
+export interface SacnInterface { name: string; address: string }
+
+/**
+ * The NETWORK ring of an sACN face: SYSTEM, then each interface of the Tap's machine. A chosen interface that is not
+ * there now (or is chosen by its address) stays on the ring, so the screen shows what is set.
+ */
+export function interfaceOptions(chosen: string, interfaces: readonly SacnInterface[]): StepOpt[] {
+  const options: StepOpt[] = [['', 'SYSTEM', 'multicast goes out on the interface that the system picks', ['SYSTEM']],
+    ...interfaces.map(({ name, address }) => [name, `${name} ${address}`, `multicast goes out on ${name} (${address}) only`, [name]] as const)];
+  if (chosen && !options.some(([value]) => value === chosen)) options.push([chosen, chosen, `chosen: ${chosen}`, [chosen]]);
+  return options;
+}
 
 /** GET /api/meter-sacn (apps/x-meter-sacn/src/lib.rs). */
 export interface SacnState {
   enabled: boolean; universe: number; address: number; mode: string; scale: string; law: string; colours: string;
-  unlit: number; level: number; priority: number; dest: string; meters: string[]; max_universes: number; name: string;
+  unlit: number; level: number; priority: number; dest: string; meters: string[];
+  /** the network interface of the multicast packets ('' = the system picks); not there on an Audio Tap without the choice */
+  interface?: string; interfaces?: SacnInterface[]; max_universes: number; name: string;
   running: boolean; sent: number; packets_per_s: number; error: string; metered: number; does: string;
   map: { universes: number[]; bars: { flow: string; label: string; ch: number; universe: number; address: number; last_address: number }[]; unpatched: string[]; fixtures_per_bar?: number; footprint?: number };
 }
@@ -77,7 +94,7 @@ export async function readFlows(): Promise<SacnFlow[] | null> {
 }
 
 /** Sets other settings (POST /api/meter-sacn); the plugin checks the body whole. */
-export async function setSettings(body: Partial<Pick<SacnState, 'universe' | 'address' | 'mode' | 'scale' | 'law' | 'colours' | 'unlit' | 'level' | 'priority' | 'dest' | 'meters'>>): Promise<void> {
+export async function setSettings(body: Partial<Pick<SacnState, 'universe' | 'address' | 'mode' | 'scale' | 'law' | 'colours' | 'unlit' | 'level' | 'priority' | 'dest' | 'interface' | 'meters'>>): Promise<void> {
   try {
     await fetch(`${tapBase()}/api/meter-sacn`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch { /* no Tap */ }

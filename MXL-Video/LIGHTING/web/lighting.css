@@ -50,3 +50,5 @@
 .lx-break .lx-fdr .mf-wink.mf-wink-key.lx-bump { height: 30px; margin: 8px 0 12px; }
 .lx-break .lx-fdr-name { font-size: 24px; }
 .lx-break .lx-patch { font-size: 20px; line-height: 1.2; white-space: nowrap; }
+/* an Audio Tap without the choice of network interface has no NETWORK ring (.dm-step sets display, so say it here) */
+.lx-out > .dm-step[hidden] { display: none; }

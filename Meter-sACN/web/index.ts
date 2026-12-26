@@ -16,7 +16,7 @@
  * - `mountSacnSettings(host)`: the key, then the rings: UNIVERSE, FIXTURE (`RGB / RGBW / DIMMER`), SCALE (`STD 41 /
  *   EXT 57 / WIDE 16`), LAW (POD-22 / VU (Volume Unit) / PPM (Peak Programme Meter)), UNLIT (0 / 5 / 10 / 25 %),
  *   COLOURS (CLASSIC / MXL (Media eXchange Layer)), `DEST` (MULTICAST / UNICAST: a click on the screen types the
- *   address), and the yellow label of the universes in use.
+ *   address), NETWORK (the interface the multicast goes out on: SYSTEM or one of the Tap machine's), and the yellow label of the universes in use.
  *
  * Without the Tap the key is dark and disabled, and the readout says NO TAP.
  */
@@ -24,7 +24,7 @@ import './meter-sacn.css';
 import { dotNameSvg, setDotAlarm, clearDotAlarm, fitDots } from '../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
-import { watch, setEnabled, setSettings, readFlows, sacnState, universesText, type SacnFlow, type SacnState } from './sacn-api';
+import { watch, setEnabled, setSettings, readFlows, sacnState, universesText, interfaceOptions, type SacnFlow, type SacnState } from './sacn-api';
 
 export { watch as watchSacn, type SacnState } from './sacn-api';
 
@@ -90,10 +90,11 @@ const RINGS: Record<string, readonly StepOpt[]> = {
   dest: [['', 'MULTICAST', '239.255.hi.lo : 5568, one group a universe', ['DEST', 'MCAST']], ['unicast', 'UNICAST', 'one address: click the screen to type it', ['DEST', 'UNICAST']]],
 };
 /** The titles of the rings. */
-const TITLES: Record<string, string> = { universe: 'UNIVERSE', mode: 'FIXTURE', scale: 'SCALE', law: 'LAW', unlit: 'UNLIT', colours: 'COLOURS', dest: 'DEST' };
+const TITLES: Record<string, string> = { universe: 'UNIVERSE', mode: 'FIXTURE', scale: 'SCALE', law: 'LAW', unlit: 'UNLIT', colours: 'COLOURS', dest: 'DEST', interface: 'NETWORK' };
 
 /** Gives the ring of a setting. */
-const optionsOf = (setting: string, state: SacnState | null): readonly StepOpt[] => (setting === 'universe' ? universeOptions(state?.universe ?? 1) : RINGS[setting] ?? []);
+const optionsOf = (setting: string, state: SacnState | null): readonly StepOpt[] => (setting === 'universe' ? universeOptions(state?.universe ?? 1)
+  : setting === 'interface' ? interfaceOptions(state?.interface ?? '', state?.interfaces ?? []) : RINGS[setting] ?? []);
 /** Gives the ring value of a setting now. */
 const valueOf = (setting: string, state: SacnState): string => (setting === 'dest' ? (state.dest ? 'unicast' : '') : String((state as unknown as Record<string, unknown>)[setting] ?? ''));
 
@@ -198,6 +199,8 @@ export function mountSacnSettings(host: HTMLElement): () => void {
       const setting = step.dataset.step ?? '';
       paintStep(step, optionsOf(setting, state), state ? valueOf(setting, state) : '', (pick) => ({ 'sacn-val': pick }), !!state?.enabled);
       step.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((button) => { button.disabled = !state; });
+      // an Audio Tap without the choice of interface has no NETWORK ring
+      if (setting === 'interface') step.hidden = !!state && state.interface === undefined;
       if (setting === 'dest' && state?.dest) step.querySelector('.dm-step-scr')?.setAttribute('title', `UNICAST ${escapeAttribute(state.dest)}: click to change`);
     });
   });

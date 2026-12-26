@@ -12,7 +12,7 @@ Not a module: a key and its settings where the meters are set.
 | Export (`web/index.ts`) | Where |
 |---|---|
 | `mountSacnKey(el)` / `sacnKeyHtml()` + `bindSacnKey(root)` | the **SACN DMX OUTPUT** key alone: square LED push button, lit = on, lamp blinks while packets go, a dot screen of packets a second (OFF / NO TAP / a fault) |
-| `mountSacnSettings(el)` | the key and the rings UNIVERSE, FIXTURE, SCALE, LAW, UNLIT, COLOURS, DEST, the yellow label of the universes in use (SETTINGS ▸ METERS) |
+| `mountSacnSettings(el)` | the key and the rings UNIVERSE, FIXTURE, SCALE, LAW, UNLIT, COLOURS, DEST, NETWORK (the multicast's network interface), the yellow label of the universes in use (SETTINGS ▸ METERS) |
 | `mountPod22SacnOut(out, circuit)` | the POD-22's circuit board: OUTPUT = sACN DMX, the CIRCUIT path ends in "sACN" while on |
 | `mountSacnTapFace(el)` | one module for the Tap page |
 

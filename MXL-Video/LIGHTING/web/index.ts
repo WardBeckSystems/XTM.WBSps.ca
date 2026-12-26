@@ -12,7 +12,8 @@
  *     control) channel and universe; the key under any fader is its bump: full while held.
  *                       each with its colour temperature knob (3200 to 5600 K, sent when SLOTS is DIM+`CCT`)
  *   X782 sACN OUT       (2 wide) DMX (Digital Multiplex lighting control) OUTPUT (the lighting's own), PROTOCOL (SACN (Streaming Architecture
- *                       for Control Networks) or Art-Net), UNIVERSE, SLOTS (DIM / DIM+`CCT`), PRIORITY (sACN only) rings, and the
+ *                       for Control Networks) or Art-Net), UNIVERSE, SLOTS (DIM / DIM+`CCT`), PRIORITY (sACN only) rings, the
+ *                       NETWORK ring (the interface the sACN multicast goes out on), and the
  *                       NODE screen (click: type the address that is sent to; Art-Net needs one)
  *
  * Every control is an IS-12 parameter of the plugin (lighting/…); GO and BACK are actions. Nothing is sent until
@@ -20,6 +21,7 @@
  */
 import { showRackPage } from '../../../src/app/rack-ratio';
 import './lighting.css';
+import { interfaceOptions, type SacnInterface } from '../../../Meter-sACN/web/sacn-api';
 import { tapBase } from '../../../src/core/tap-base';
 import { dotNameSvg, fitDots, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
@@ -36,6 +38,8 @@ export const bucket = { id: 'lighting', title: 'LIGHTING', order: 140 };
 interface Channel { name: string; level: number; 'cct': number; kelvin: number; out: number; fixtures?: number[] }
 interface LightState {
   enabled: boolean; protocol?: string; universe: number; address: number; footprint: string; priority: number; 'dest': string;
+  /** the network interface of the sACN multicast ('' = the system picks); not there on an Audio Tap without the choice */
+  interface?: string; interfaces?: SacnInterface[];
   running: boolean; sent: number; 'packets_per_s': number; error: string;
   floors: { name: string; channels: Channel[] }[]; scenes: { name: string; levels: number[] }[];
   patch?: { floor: string; universe: number; channels: { name: string; addresses?: number[] }[] }[];
@@ -152,6 +156,7 @@ class LightingBucket {
         ${stepHtml('UNIVERSE', 'universe', 'UNIVERSE of the first floor')}
         ${stepHtml('SLOTS', 'footprint', 'SLOTS a channel', true)}
         ${stepHtml('PRIORITY', 'priority', 'sACN PRIORITY', true)}
+        ${stepHtml('NETWORK', 'interface', 'NETWORK interface of the sACN multicast', true)}
         <div class="wbs-mod-grp" data-title="NODE"><span class="lx-node" role="button" tabindex="0" data-lx-node title="the address that is sent to (click: type it)"></span></div>
         <div class="wbs-mod-does">sACN OUT</div></section>
     </div>`;
@@ -165,6 +170,7 @@ class LightingBucket {
     if (key === 'universe') return unis(state?.universe ?? 101);
     if (key === 'footprint') return SLOTS;
     if (key === 'priority') return PRIOS;
+    if (key === 'interface') return interfaceOptions(state?.interface ?? '', state?.interfaces ?? []);
     return [];
   }
 
@@ -172,6 +178,7 @@ class LightingBucket {
     const state = this.st;
     if (!state) return '';
     if (key === 'protocol') return state.protocol ?? 'SACN';
+    if (key === 'interface') return state.interface ?? '';
     return key === 'armed' ? String(state.armed) : key === 'fade' ? String(state.fade_s) : key === 'universe' ? String(state.universe) : key === 'footprint' ? state.footprint : String(state.priority);
   }
 
@@ -197,7 +204,10 @@ class LightingBucket {
       const stepOptions = this.optionsOf(channel);
       // no scenes yet (no Tap): nothing to step through, and the ring's next and back would read an empty list
       if (!stepOptions.length) return;
-      paintStep(group, stepOptions, this.valueOf(channel), (value) => ({ 'lx-val': value }), channel === 'armed' ? false : !!seconds?.enabled);
+      // the interface is for sACN multicast only; an Audio Tap without the choice has no NETWORK ring
+      if (channel === 'interface') group.hidden = !!seconds && seconds.interface === undefined;
+      const lit = channel !== 'armed' && !!seconds?.enabled && !(channel === 'interface' && (seconds.protocol === 'ART-NET' || !!seconds.dest));
+      paintStep(group, stepOptions, this.valueOf(channel), (value) => ({ 'lx-val': value }), lit);
     });
     const fresh = performance.now() - this.touched > 800;
     if (seconds && fresh) {
@@ -352,6 +362,7 @@ class LightingBucket {
     else if (channel === 'universe') void this.post({ universe: Number(value) });
     else if (channel === 'footprint') void this.post({ footprint: value });
     else if (channel === 'priority') void this.post({ priority: Number(value) });
+    else if (channel === 'interface') void this.post({ interface: value });
   }
 
   /** SACN DMX OUTPUT goes through the parameter API (Application Programming Interface) (lighting/enabled), as every key does. */

@@ -39,3 +39,5 @@
 /* the Tap page's module is two wide: the rings stand in three columns (in one they ran out under the bottom screw) */
 .msacn-mod .msacn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; column-gap: 8px; }
 .msacn-mod .msacn-label, .msacn-mod .msacn-key { grid-column: 1 / -1; }
+/* an Audio Tap without the choice of network interface has no NETWORK ring (.dm-step sets display, so say it here) */
+.msacn > .dm-step[hidden] { display: none; }
