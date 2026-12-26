@@ -22,16 +22,18 @@
       "minModules": 2,
       "models": [
         "X735",
-        "X736"
+        "X736",
+        "X759"
       ]
     },
     {
       "view": "vbvmix",
       "stage": "vbvmixStage",
       "tab": 3,
-      "minModules": 1,
+      "minModules": 2,
       "models": [
-        "X737"
+        "X737",
+        "X744"
       ]
     }
   ],
@@ -53,7 +55,10 @@
         "dsks",
         "auxes",
         "follow",
-        "chroma"
+        "chroma",
+        "me",
+        "mix_effects",
+        "video_follow"
       ]
     }
   ]

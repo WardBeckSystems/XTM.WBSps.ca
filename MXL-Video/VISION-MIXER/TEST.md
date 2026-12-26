@@ -10,9 +10,11 @@ The VISION MIXER bucket of the MXL VIDEO set ([XTM#195](https://github.com/WardB
 | X732 | Keyers | PUTS FOUR KEYS OVER THE PICTURE |
 | X743 | Chroma Keyer | KEYS A COLOUR OUT OF THE PICTURE |
 | X733 | Downstream Keyers | PUTS TWO KEYS OVER EVERYTHING |
-| X734 | Aux Buses | SENDS ANY SOURCE TO SIX AUX OUTPUTS |
+| X734 | Aux Buses | SENDS ANY SOURCE TO ANY OF 64 AUX OUTPUTS |
 | X735 | M/E Presets and Macros | STORES AND RECALLS SETTINGS, RUNS MACROS |
 | X736 | Stills and Clips | PLAYS THE STILLS AND CLIPS OF THE MEDIA SOURCES |
+| X759 | DVE Boxes | PUTS A KEY IN A BOX AND MOVES IT |
+| X744 | Video Follow | MOVES THE FADERS WITH THE PICTURE |
 | X737 | Audio Follow | CUTS TO THE CAMERA OF THE ANNOUNCER WHO TALKS |
 
 ## Automated test
@@ -30,7 +32,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 |---|---|
 | Links | Each link in the Markdown files of this folder goes to a file that git tracks, and each `#anchor` goes to a heading |
 | `cargo test -p wbs-x-vmix` | The Tap plugin's own tests, in the Audio Tap's checkout |
-| Browser | The headless XTM opens at `#vbvmix/mxl` (the MXL look: the video buckets close in any other look). The page must wear the MXL look; the VIDEO key `vbvmix` shows the stage `#vbvmixStage` with at least 6 modules on its first tab, each model above (X735 and X736 on the second tab, X737 AUDIO FOLLOW on the third), and no part spilling out of its module. The page never reaches the Tap (house rule): the face shows its no-Tap state |
+| Browser | The headless XTM opens at `#vbvmix/mxl` (the MXL look: the video buckets close in any other look). The page must wear the MXL look; the VIDEO key `vbvmix` shows the stage `#vbvmixStage` with at least 6 modules on its first tab, each model above (X735, X736 and X759 on the second tab, X737 and X744 on the third), and no part spilling out of its module. The page never reaches the Tap (house rule): the face shows its no-Tap state |
 | Golden (`--golden`) | Each showing module's model, number of keys, lit keys and dot-matrix text, taken twice 1 s apart, against [test/golden/vbvmix.json](test/golden/vbvmix.json) |
 | `/api/vmix` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys (GET only) |
 
