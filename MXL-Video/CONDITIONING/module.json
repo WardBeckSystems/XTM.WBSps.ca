@@ -106,6 +106,44 @@
         "PUSH APPLY twice to restart what says WAITS.",
         "WATCH DEINT and GPU: what it does now."
       ]
+    },
+    {
+      "model": "X728",
+      "name": "Scaler",
+      "does": "CUTS A RATIO OR A RECTANGLE AND SCALES IT",
+      "view": "conditioning",
+      "archive": null,
+      "from": "up / down / cross converter card",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-conditioning/src",
+        "crate": "wbs-x-conditioning"
+      },
+      "engine": {
+        "plugin": "conditioning",
+        "device": [
+          "sc1",
+          "sc2"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL FLOW v210 progressive"
+        ],
+        "outs": [
+          "MXL FLOW (cut and scaled)"
+        ]
+      },
+      "guide": [
+        "PUSH the bottom screw and PICK the INPUT flow.",
+        "PICK the RATIO, or TURN X, Y, WIDTH, HEIGHT for a free crop.",
+        "PICK the output RASTER.",
+        "PUSH ENGAGE.",
+        "PUSH STORE and a number; push the number to recall.",
+        "GANGED DELAY's ALIGNMENT 2 follows its latency."
+      ]
     }
   ]
 }

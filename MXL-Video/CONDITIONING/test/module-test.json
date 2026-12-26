@@ -9,7 +9,8 @@
       "models": [
         "X725",
         "X726",
-        "X727"
+        "X727",
+        "X728"
       ]
     }
   ],
@@ -26,6 +27,14 @@
         "cc",
         "frc",
         "links"
+      ]
+    },
+    {
+      "path": "/api/conditioning/scaler",
+      "keys": [
+        "units",
+        "presets",
+        "sources"
       ]
     }
   ]

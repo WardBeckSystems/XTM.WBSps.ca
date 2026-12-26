@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The CONDITIONING BUCKET of MXL (Media eXchange Layer) VIDEO (XTM.WBSps.ca#200): make remote video house-ready. Ten units:
+ * The CONDITIONING BUCKET of MXL (Media eXchange Layer) VIDEO (XTM.WBSps.ca#200): make remote video house-ready. Fourteen units:
  *
  * - X725 FRAME SYNC 1, 2 (2 units each; the signal-conditioner of SPOG (Like.audio SPOG)): BYPASS, REFERENCE ring, DELAY (orange, a time), GAIN
  *   and SAT (Elma double wing), BLACK, HUE. Each is a channel of the mxl-color-corrector.
@@ -10,12 +10,13 @@
  * - X727 FRAME RATE (2 units; the mxl-frame-rate-converter): TARGET RATE ring, MOTION / BLEND / NEAREST, DELAY
  *   (orange), and the lamps DEINTERLACE (lit while it deinterlaces), `GPU` (lit: motion on the GPU (Graphics Processing Unit)) and RESTART (a setting
  *   that takes the converter's restart is waiting).
+ * - X728 SCALER 1, 2 (2 units each; scaler.ts): aspect ratio, crop and scaling, the Tap's own function.
  *
  * What a function reads only at its start (DELAY and SIMD of the corrector, TARGET RATE and DELAY of the converter)
  * says WAITS beside the control until it is restarted; X727's APPLY, pushed twice, has the installer restart what
  * waits (apps/x-conditioning/src/apply.rs).
  *
- * Control only: no picture. The Tap (Ward-Beck-Audio-Tap apps/x-conditioning, GET / POST /api/conditioning) drives
+ * Control only: no picture on the face. The Tap (Ward-Beck-Audio-Tap apps/x-conditioning, GET / POST /api/conditioning) drives
  * the two functions over HTTP (HyperText Transfer Protocol) and reads what they say. A control the corrector 1.x lacks (REFERENCE, HUE) is held in
  * the Tap, dimmed, and takes no hand. A function that does not answer, a channel with no signal, or a send's error is the dot alarm on
  * the unit's label. The bottom screw of each unit brings out its corrector channel (the FRAME RATE's: the two
@@ -23,6 +24,7 @@
  */
 import './conditioning.css';
 import type { ConditioningPost, ConditioningState, ChannelLive } from './api-types';
+import { ScalerPanel } from './scaler';
 import { knobHtml, signed, turnArt, type KnobSpecification } from './knob';
 import { tapBase } from '../../../src/core/tap-base';
 import { ShownTimer } from '../../../src/modules/visible-loop';
@@ -82,7 +84,11 @@ class ConditioningView {
   /** When APPLY was first pushed (0: not waiting for the second push). */
   private applyAsked = 0;
 
-  constructor(private stage: HTMLElement) {}
+  private scaler: ScalerPanel;
+
+  constructor(private stage: HTMLElement) {
+    this.scaler = new ScalerPanel(stage, (force) => this.render(force), this.screwsOut);
+  }
 
   /** Draws the bucket, connects the hands and starts the poll. */
   build(): this {
@@ -94,12 +100,12 @@ class ConditioningView {
     this.stage.addEventListener('change', (changeEvent) => this.slide(changeEvent.target as HTMLElement, true));
     this.stage.addEventListener('pointerdown', (pointerEvent) => { if ((pointerEvent.target as HTMLElement).closest('input[type=range]')) this.held = true; });
     this.stage.addEventListener('dblclick', (doubleClickEvent) => {
-      const range = (doubleClickEvent.target as HTMLElement).closest<HTMLInputElement>('input[data-cd-k]');
+      const range = (doubleClickEvent.target as HTMLElement).closest<HTMLInputElement>('input[data-cd-k], input[data-sc-k]');
       if (range && !range.disabled) { range.value = range.dataset.def ?? '0'; turnArt(range); this.slide(range, true); }
     });
     for (const eventName of ['pointerup', 'pointercancel'] as const) window.addEventListener(eventName, () => { if (this.held) { this.held = false; this.render(true); } });
     this.render(true);
-    new ShownTimer(POLL_MILLISECONDS, () => this.poll()).watch(this.stage);
+    new ShownTimer(POLL_MILLISECONDS, () => { this.poll(); this.scaler.poll(); }).watch(this.stage);
     return this;
   }
 
@@ -121,12 +127,13 @@ class ConditioningView {
   /** Draws again unless a knob is held, a list or keyboard is open, or nothing changed (`force`: always). */
   private render(force = false): void {
     if (this.held || document.querySelector('.dm-menu, .dm-kbd, .dm-kbd-back')) return;
-    const key = JSON.stringify([this.state, this.online, [...this.screwsOut], this.applyAsked]);
+    const key = JSON.stringify([this.state, this.online, [...this.screwsOut], this.applyAsked, this.scaler.drawKey()]);
     if (!force && key === this.last) return;
     this.last = key;
     const state = this.state;
     this.stage.innerHTML = `<div class="wbs-bay xv-bay xv-cond${this.online === false ? ' ir-idle' : ''}">`
-      + [0, 1].map((unitIndex) => this.frameSyncHtml(unitIndex)).join('') + [0, 1].map((unitIndex) => this.correctorHtml(unitIndex)).join('') + this.frameRateHtml() + '</div>';
+      + [0, 1].map((unitIndex) => this.frameSyncHtml(unitIndex)).join('') + [0, 1].map((unitIndex) => this.correctorHtml(unitIndex)).join('') + this.frameRateHtml() + this.scaler.html() + '</div>';
+    this.scaler.paint();
     const ring = (id: string, options: StepOpt[], current: string, stepAttributes: (pick: string) => Record<string, string>, lit: boolean) => {
       const step = this.stage.querySelector(`.dm-step[data-step="${id}"]`);
       if (step) paintStep(step, options, current, stepAttributes, lit);
@@ -298,6 +305,8 @@ class ConditioningView {
 
   /** A knob turned: its art at once, its value to the Tap about 15 times a second (always on release). */
   private slide(target: HTMLElement, done: boolean): void {
+    const scaled = target.closest<HTMLInputElement>('input[data-sc-k]');
+    if (scaled) return this.scaler.slide(scaled, done);
     const range = target.closest<HTMLInputElement>('input[data-cd-k]');
     if (!range) return;
     turnArt(range);
@@ -315,10 +324,13 @@ class ConditioningView {
   private click(clickEvent: Event): void {
     const stepOptions = (step: HTMLElement): StepOpt[] => {
       const id = step.dataset.step ?? '';
+      const scaled = this.scaler.stepOptions(id);
+      if (scaled) return scaled;
       return id.endsWith('-ref') ? REFERENCES : id.endsWith('-clip') ? CLIPS : id.endsWith('-ch') ? CHANNELS : id === 'simd' ? SIMD_MODES : RATES;
     };
     const stepAttributes = (step: HTMLElement, pick: string): Record<string, string> => {
       const id = step.dataset.step ?? '', unit = id.split('-')[0]!;
+      if (this.scaler.stepOptions(id)) return this.scaler.stepAttributes(id, pick);
       return id.endsWith('-ref') ? { 'cd-unit': unit, 'cd-ref': pick } : id.endsWith('-clip') ? { 'cd-unit': unit, 'cd-clip': pick }
         : id.endsWith('-ch') ? { 'cd-unit': unit, 'cd-ch': pick } : id === 'simd' ? { 'cd-simd': pick } : { 'cd-rate': pick };
     };
@@ -328,6 +340,7 @@ class ConditioningView {
     const at = (selector: string) => target.closest<HTMLElement>(selector);
     const screw = at('[data-cd-cfg]');
     if (screw) { const unit = screw.dataset.cdCfg!; if (!this.screwsOut.delete(unit)) this.screwsOut.add(unit); this.render(true); return; }
+    if (this.scaler.click(target)) return;
     if (!this.online || !this.state) return;
     const state = this.state;
     const unitOf = (unit: string) => (unit.startsWith('fs') ? state.fs[+unit[2]! - 1]?.unit : state.cc[+unit[2]! - 1]?.unit);

@@ -41,3 +41,7 @@
 .xv-unit.xv-cfg-open .xv-face { display: none; }
 .xv-screw-btn { align-self: center; margin-top: auto; margin-bottom: 1.4em; padding: 4px; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .xv-screw-btn.lit { box-shadow: 0 0 0 2px var(--wbs-legend, currentColor); }
+/* X728 SCALER: the preset numbers sit close */
+.xv-scaler .xv-presets { gap: 2px; }
+.xv-scaler .xv-presets .wbs-key { min-width: 1.8em; }
+.xv-scaler .wbs-mod-grp { margin-top: 0.4em; }
