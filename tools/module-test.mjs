@@ -488,10 +488,11 @@ function pageScript(plan, golden = false, look = '') {
   for (const p of plan) {
     const fails = lookMissing ? [lookMissing] : [];
     // only a footer view key: never ENGAGE / POWER / START / ON, nothing that switches live audio
-    // a page still loading on a busy machine: the key up to 15 s, its stage up to 8 s, then 2.5 s to settle
+    // a page still loading on a busy machine: the key up to 60 s (15 s was not enough at a load over 100: "no footer
+    // key" stopped a deploy), its stage up to 8 s, then 2.5 s to settle
     // a hidden view ("hidden": true, #m4000) has no key on purpose: it must have none, and its address opens it
     const sel = '.fv-group [data-view="' + p.view + '"]:not([data-page])';
-    for (let t = 0; t < (p.hidden ? 4 : 30) && !document.querySelector(sel); t++) await sleep(500);
+    for (let t = 0; t < (p.hidden ? 4 : 120) && !document.querySelector(sel); t++) await sleep(500);
     const key = document.querySelector(sel);
     if (p.hidden && key) { views.push({ view: p.view, n: 0, fails: ['hidden, but it has a footer key'] }); continue; }
     if (!key && !p.hidden) { views.push({ view: p.view, n: 0, fails: ['no footer key'] }); continue; }

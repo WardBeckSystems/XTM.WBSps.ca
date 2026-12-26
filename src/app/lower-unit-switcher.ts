@@ -101,7 +101,7 @@
  *               M526 CHANNEL STATUS glass, BACK or Escape goes back to the bucket before it
  */
 
-import { domainSvg, DOMAIN_SHAPES } from '../core/domains';
+import { domainOfBucket, domainSvg, DOMAIN_SHAPES } from '../core/domains';
 import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded, placement } from '../modules/venue/current';
 import { findNames, wantRow, type FindName, type FindTarget } from './find-names';
@@ -520,7 +520,7 @@ const consoleStage = (view: LowerUnitMode) => document.getElementById(STAGES[vie
  * Gives the domain of a view: the footer group (the bucket) that holds it, INPUTS … LOGIC, or '' for none.
  * Why: user, 2026-12-20: a bank on screen lights in "Its bucket's domain colour" (src/core/domains.ts).
  */
-const domainOfView = (view: LowerUnitMode): string => (view === 'scte' ? 'SCTE' : GROUPS.find(([, views]) => views.includes(view))?.[0] ?? '');
+const domainOfView = (view: LowerUnitMode): string => (view === 'scte' ? 'SCTE' : domainOfBucket(GROUPS.find(([, views]) => views.includes(view))?.[0] ?? ''));
 /**
  * Tells the CHANNELS modules (Channels.WBSps.ca setBanksOnScreen) which banks the buckets on screen show, each with the
  * domain of its bucket, rack A's first. A bucket shows the banks of its CHANNELS modules on the shown tab (the others
@@ -812,10 +812,14 @@ function fitSideRows(): boolean {
   tight.filter(over).forEach((panel) => panel.classList.add('apk-side-scroll')); // the last step: the panel scrolls
   return true;
 }
-/** Each side panel's own height, watched: a panel made shorter by anything but the window is fitted again too. */
-const sidePanelSizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+/**
+ * Each side panel's own height, watched: a panel made shorter by anything but the window is fitted again too.
+ * In the next frame: the fit changes the height of the panel that is watched, and a change inside the observer's own
+ * callback is the script error "ResizeObserver loop completed with undelivered notifications" (the module tests fail on it).
+ */
+const sidePanelSizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => requestAnimationFrame(() => {
   if (fitSideRows()) { sideKeysSignature = ''; fitSideKeys(); }
-});
+}));
 
 /** A group's key: its name, and under it, small, the view open in it (the key keeps its name: product review 2.3) */
 // each bucket is a domain and wears its shape in place of its lamp (src/core/domains.ts; user, 2026-12-19: "I want the

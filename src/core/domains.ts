@@ -31,7 +31,7 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
   'KEY PANELS': [4, 'diamond', '#8d9095'],
   TIMING: [12, 'bar', '#d62c2c'],
   CLOCKS: [12, 'wedge', '#2b8a8a'],
-  SYNCH: [10, 'bar', '#3949ab'],
+  SYNCHRONIZATION: [10, 'bar', '#3949ab'],
   CAPTIONING: [9, 'quarter', '#d97706'],
   'LAB TEST BENCH': [12, 'diamond', '#64748b'],
   RECORDING: [3, 'wedge', '#b5472b'],
@@ -47,6 +47,16 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
   REMOTE: [5, 'bar', '#2f9e8f'],
 };
 
+/**
+ * The footer buckets whose key says another word than their domain: PROTOCOLS is the CONTROL domain and SYNCH (the short
+ * word on the key, 2026-12-25) is the SYNCHRONIZATION domain. Why: the Tap's SDP (Session Description Protocol) names the
+ * domain, so the shape is kept under the domain's name (tools/check-domains.mjs).
+ */
+const DOMAIN_OF_BUCKET: Record<string, string> = { PROTOCOLS: 'CONTROL', SYNCH: 'SYNCHRONIZATION' };
+
+/** Gives the domain of a footer bucket (or of a domain's own name), in capitals. */
+export const domainOfBucket = (bucket: string): string => DOMAIN_OF_BUCKET[bucket.toUpperCase()] ?? bucket.toUpperCase();
+
 const PART: Record<Petal, string> = {
   half: '<path d="M-11 -22A11 11 0 0 1 11 -22Z" transform="translate(0 -8)"/>',
   quarter: '<path d="M-10 -20L-10 -38A18 18 0 0 1 8 -20Z"/>',
@@ -58,9 +68,7 @@ const PART: Record<Petal, string> = {
 
 /** Gives the SVG of domain `name`'s shape (as shape.rs Domain::svg), or '' for a name that is no domain. */
 export function domainSvg(name: string): string {
-  // The PROTOCOLS bucket keeps the shape of the CONTROL domain: the Tap's SDP (Session Description Protocol) names it so.
-  const domain = name.toUpperCase() === 'PROTOCOLS' ? 'CONTROL' : name.toUpperCase();
-  const shape = DOMAIN_SHAPES[domain];
+  const shape = DOMAIN_SHAPES[domainOfBucket(name)];
   if (!shape) return '';
   const [petalCount, petal, colour] = shape;
   const parts = Array.from({ length: petalCount }, (_, petalIndex) => `<g transform="rotate(${(360 * petalIndex / petalCount).toFixed(1)})">${PART[petal]}</g>`).join('');
