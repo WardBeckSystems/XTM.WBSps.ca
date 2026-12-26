@@ -18,7 +18,7 @@
  */
 
 import { shownEvery } from '../modules/visible-loop';
-import { dotName } from './xtm/lib/dot-name';
+import { clearDotAlarm, dotName, setDotAlarm } from './xtm/lib/dot-name';
 import { formatNanoseconds, plot, histogram } from './timing-plots';
 import { servedByTap, tapBase } from '../core/tap-base';
 
@@ -115,6 +115,9 @@ const portOf = (clock: any) => clock.interface || '';
 /** Gives the local time (24 h) of a Unix time in s. */
 const clockTime = (seconds: number) => new Date(seconds * 1000).toLocaleTimeString([], { hour12: false });
 
+/** The words of each lock state on the M319N. Why: the Tap gives the state as one word (GET /api/aoip/clock). */
+const LOCK_WORDS: Record<string, string> = { locked: 'LOCKED', unlocked: 'NOT LOCKED', lost: 'LOCK LOST', missing: 'NO ANSWER', not_used: 'NO PTP' };
+
 /**
  * The view of the Timing tab.
  *
@@ -133,6 +136,10 @@ export class TimingView {
   private options = { ntp: true };
   private ntp: any = null;
   private ntpAt = 0;
+  /** GET /api/aoip/clock: each node with its offset and lock state. Null from an older TAP. */
+  private nodes: any = null;
+  /** The rows that the M319N shows now. Why: an unchanged list is not drawn again. */
+  private nodeRows = '';
   /** The PTP − NTP samples of each leader key, oldest first. */
   private offsets = new Map<string, { time: number; value: number }[]>();
 
@@ -144,13 +151,14 @@ export class TimingView {
     this.element.innerHTML = `
       <div class="wbs-bay tm-timing">
         <!-- Only modules (docs/MODULE-CONTRACT.md): an NTP-RX per server and the NTP CHANGEOVER, then a rack of their own (user, 2026-12-08: "split ptp and
-             NTP into 2 racks"): a PTP-RX per clock (its PTP − NTP at its foot), then the CLOCK (data-stream-view.ts).
+             NTP into 2 racks"): a PTP-RX per clock (its PTP − NTP at its foot), then PTP NODES (each node's offset and lock), then the CLOCK (data-stream-view.ts).
              No EVENTS module: what changed in PTP is in the TAP's log, in LOGGING (user, 2026-12-13).
              No PTP table: every clock is its PTP-RX (user, 2026-12-07: "seems to all be there in the PTP-RX") -->
         <span id="tmStatus" hidden></span>
         <div class="tm-rx-set" id="tmNtpRx"></div>
         <div class="tm-rx-set" id="tmNtp"></div>
         <div class="tm-rx-set" id="tmRx"></div>
+        <div class="tm-rx-set" id="tmNodes"></div>
       </div>`;
     this.element.addEventListener('click', (clickEvent) => {
       const target = clickEvent.target as HTMLElement;
@@ -248,6 +256,12 @@ export class TimingView {
       this.online = false;
       this.ptp = this.ptp ?? {};
     }
+    if (this.online) {
+      try {
+        const response = await fetch(`${DAEMON}/api/aoip/clock`, { cache: 'no-store' });
+        this.nodes = response.ok ? await response.json() : null;
+      } catch { this.nodes = null; }
+    }
     if (this.online && this.options.ntp && performance.now() - this.ntpAt > NTP_POLL_MILLISECONDS) {
       this.ntpAt = performance.now();
       try {
@@ -257,8 +271,54 @@ export class TimingView {
     }
     this.recordOffsets();
     this.draw();
+    this.drawNodes();
     this.drawNtp();
     if (this.element.offsetParent) this.syncFix();
+  }
+
+  /**
+   * Draws the PTP NODES module: a lamp, the lock state and the offset from the grandmaster for this node and for each
+   * NMOS (Networked Media Open Specifications) node that the TAP found. A node that lost its lock raises the alarm
+   * screen, which the rack report also sends on (XTM.WBSps.ca#280).
+   *
+   * Why: a node that drifts from the house reference must show in one place. With no PTP anywhere, there is no module.
+   */
+  private drawNodes(): void {
+    const host = this.element.querySelector('#tmNodes') as HTMLElement | null;
+    if (!host) return;
+    const nodes: any[] = this.online ? this.nodes?.nodes ?? [] : [];
+    if (!nodes.some((node) => node.state !== 'not_used')) {
+      clearDotAlarm(host.querySelector('[data-nodes-alarm]'));
+      host.innerHTML = '';
+      this.nodeRows = '';
+      return;
+    }
+    if (!host.firstElementChild) {
+      // With no clock heard any more, this module starts the PTP page.
+      host.innerHTML = `
+        <section class="wbs-mod tm-rx tm-nodes" ${this.seenClocks.size ? '' : PTP_PAGE} title="PTP NODES: the offset and lock state of each node">
+          <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M319N</span></div>
+          <div class="tm-rx-face">
+            <div class="tm-rx-id" data-nodes-alarm></div>
+            <div class="tm-co" data-nodes-list></div>
+          </div>
+          <div class="wbs-mod-does">PTP NODES</div>
+        </section>`;
+    }
+    const alarms = nodes.filter((node) => node.alarm);
+    const screen = host.querySelector('[data-nodes-alarm]') as HTMLElement;
+    if (alarms.length) setDotAlarm(screen, `NO LOCK ${alarms.length} NODE${alarms.length === 1 ? '' : 'S'}: ${alarms.map((node) => node.name).join(', ')}`);
+    else clearDotAlarm(screen);
+    const rows = nodes.map((node) => {
+      const offset = typeof node.offset_nanoseconds === 'number' ? formatNanoseconds(node.offset_nanoseconds) : '-';
+      const about = [`${node.name}${node.local ? ' (this TAP)' : ''}: ${LOCK_WORDS[node.state] ?? node.state}`,
+        node.grandmaster ? `grandmaster ${node.grandmaster}` : '', node.message ?? ''].filter(Boolean).join('\n');
+      return `
+            <div class="tm-co-row${node.alarm ? ' alarm' : node.state === 'locked' ? ' on' : ''}" title="${escapeText(about)}"><i></i><span>${escapeText(LOCK_WORDS[node.state] ?? node.state)}</span>${dotMatrix(node.name)}${dotMatrix(offset)}</div>`;
+    }).join('');
+    if (rows === this.nodeRows) return;
+    this.nodeRows = rows;
+    (host.querySelector('[data-nodes-list]') as HTMLElement).innerHTML = rows;
   }
 
   /** Gives the key of a clock. Why: the same clock on another port or domain is another PTP-RX. */

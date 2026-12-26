@@ -34,6 +34,7 @@
   { "card": "M123", "view": "timing", "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "M123R", "view": "timing", "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "M319R", "view": "timing", "why": "drawn only with a Tap: the page of this check has none" },
+  { "card": "M319N", "view": "timing", "why": "drawn only with a Tap that hears PTP (Precision Time Protocol): the page of this check has none" },
   { "card": "M433", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
   { "card": "X706", "view": "pipeline", "why": "MXL SHARED MEMORY: the columns after the domains, drawn only when the Tap reports flows" },
   { "card": "AMS-81", "view": "loudness", "why": "the 5.1 strip: a meter, its face is the instrument itself, with no number plate" },

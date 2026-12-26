@@ -106,6 +106,9 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .tm-co-row span { font-weight: 700; font-size: 0.55rem; letter-spacing: 0.04em; color: var(--wbs-ink, #e6eaee); }
 .tm-ntp-fix { margin-top: auto; }
 .tm-ntp .wbs-mod-does { font-size: 0.8em; letter-spacing: 0; }
+/* PTP NODES (M319N): a red lamp on a node with no lock; the list scrolls when the nodes do not fit the module */
+.tm-co-row.alarm i { background: radial-gradient(circle at 40% 35%, #ffd6d6, #ef4444 55%, #7a0d0d); box-shadow: 0 0 6px 1px rgba(239, 68, 68, 0.7), 0 0 0 1px #000; }
+.tm-nodes .tm-rx-face { overflow-y: auto; }
 /* an NTP server standing by: dimmer than the one in use */
 .tm-rx.tm-standby .tm-rx-face { opacity: 0.6; }
 

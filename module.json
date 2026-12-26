@@ -455,6 +455,22 @@
       ]
     },
     {
+      "model": "M319N",
+      "name": "PTP Nodes",
+      "does": "THE OFFSET AND LOCK OF EACH NODE",
+      "view": "timing",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/aoip/src", "crate": "wbs-aoip" },
+      "engine": { "plugin": "aoip", "device": null },
+      "io": { "in": "data", "out": "data" },
+      "guide": [
+        "WATCH a green lamp: that node is locked.",
+        "WATCH the offset: near 0 is good.",
+        "WATCH a red lamp: that node lost lock."
+      ]
+    },
+    {
       "model": "M749L",
       "name": "Tap Log",
       "does": "WHAT THE AUDIO TAP DID",
