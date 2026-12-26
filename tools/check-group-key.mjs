@@ -53,8 +53,8 @@ try {
   const away = await page.run(press('body'));
   check('a press elsewhere: the list shut', !away.open.length, away);
   const documentation = await page.run(press(groupKey('DOCUMENTATION')));
-  check('one press on DOCUMENTATION: the REFERENCE, its list open',
-    documentation.address.startsWith('#reference') && documentation.open.join() === 'DOCUMENTATION', documentation);
+  check('one press on DOCUMENTATION: the SCHEMATIC, its list open',
+    documentation.address.startsWith('#schematic') && documentation.open.join() === 'DOCUMENTATION', documentation);
   await page.run(press('body'));
   const clocks = await page.run(press(groupKey('CLOCKS')));
   check('one press on CLOCKS: its view, its list open and still open once the view is laid out',

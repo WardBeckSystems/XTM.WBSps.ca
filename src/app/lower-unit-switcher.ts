@@ -696,8 +696,9 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['VIDEO', ['obs', ...VIDEO_BUCKETS.filter((bucket) => !PROTOCOL_BUCKETS.includes(bucket.id)).map((bucket) => videoMode(bucket.id))]],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
-  // REFERENCE first (user, 2026-12-24: "in documentation reference should be the first page")
-  ['DOCUMENTATION', ['reference', 'schematic']],
+  // SCHEMATIC first (user, 2026-12-26: "documentation should start in the schematic then have a button to the API
+  // reference"; before, 2026-12-24, the reference was first)
+  ['DOCUMENTATION', ['schematic', 'reference']],
 ];
 /** The buckets as the menus show them: in alphabetical order, DOCUMENTATION last (user, 2026-12-23: "alpha betical
  *  always", "Documentation last"). Sorted here, so that a renamed or new bucket cannot stand out of order. */
@@ -707,6 +708,8 @@ const GROUPS = [...GROUP_LIST].sort(([first], [second]) => groupRank(first) - gr
 /** DOCUMENTATION's key opened the schematic: it opens at the sheet last shown, not at the leaving rack's sheet (user,
  *  2026-12-13: "each push of the documentation button goes to the next page"); setMode / putB use it up */
 let keepSheet = false;
+/** The two pages of DOCUMENTATION: a turn from one to the other keeps the sheet, and what CLOSE gives back. */
+const isDocumentation = (view: string): boolean => view === 'schematic' || view === 'reference';
 /**
  * The tooltip of the key of a discovery tab in the NMOS bucket: its first module's name and what it does, from the module's own card
  * (its repository's module.json). Why: #179: the keys are copies of the DISCOVERY key and all said DISCOVERY's text.
@@ -1565,7 +1568,7 @@ export function initialiseLowerUnitSwitcher(): void {
     // (and KEY PANELS: its tab of M7880 line panels)
     if (!keys.length && (group.dataset.group === 'TURRETS' || group.dataset.group === 'KEY PANELS')) { tabWanted = group.dataset.group; switchSoon('view', () => setMode('coms', 0)); return; }
     if (!keys.length) { openGroup(group); return; } // KEY PANELS: windows, not views: the key opens its list
-    // DOCUMENTATION: from another view its key opens the REFERENCE, its list open (#314); while one of its pages shows, the key opens the list,
+    // DOCUMENTATION: from another view its key opens the SCHEMATIC, its list open (#314); while one of its pages shows, the key opens the list,
     // so that the other page can be picked (user, 2026-12-24: "i cant seem to get to it or change to it while the schematic
     // is up"; before that each push turned the schematic's sheet)
     if (group.dataset.group === 'DOCUMENTATION') {
@@ -1931,7 +1934,7 @@ export function initialiseLowerUnitSwitcher(): void {
     if (leftOut(mode)) { mode = PLACE_VIEWS.includes(mode) && declaredPlaces().length ? declaredPlaces()[0] as LowerUnitMode : carried(mode); page = 0; }
     // SCHEMATIC pressed in a rack: the sheet of what that rack showed (schematic-view.ts SHEET_OF)
     mountView(mode);
-    if (mode === 'schematic' && currentMode !== 'schematic' && !keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
+    if (mode === 'schematic' && !isDocumentation(currentMode) && !keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
     if (mode === 'schematic') keepSheet = false;
     if (PLACE_VIEWS.includes(mode)) { if (!PLACE_WINDOW) try { localStorage.setItem(PLACE_KEY, mode); } catch {} placementPicked(); }
     if (asked) wantPage = page;
@@ -1982,7 +1985,7 @@ export function initialiseLowerUnitSwitcher(): void {
       else if (quad && mode === topRightRack) setTopRight(firstRack, firstPage);
       else if (quad && mode === topLeftRack) setTopLeft(firstRack, firstPage);
     }
-    if ((mode !== 'loudness' || apk) && !allOver) { if (mode !== firstRack) firstBefore = [firstRack, firstPage]; firstRack = mode; firstPage = page; }
+    if ((mode !== 'loudness' || apk) && !allOver) { if (mode !== firstRack && !(isDocumentation(mode) && isDocumentation(firstRack))) firstBefore = [firstRack, firstPage]; firstRack = mode; firstPage = page; }
     // quadrants: LOUDNESS asked for goes back to the top right; a view on a rack is not shown there as well
     if (quad && mode === 'loudness' && asked) setTopRight('loudness', 0);
     // APK.audio's two racks: a view picked up top that has a partner opens it underneath, once, and then lets it go,
@@ -2203,9 +2206,9 @@ export function initialiseLowerUnitSwitcher(): void {
     // loaded the other is also loaded", "then let go", "free to choose"): the transmitters' source, the faders' routing
     const partner = !apkTheme() || sideAlone || (view === secondRack && page === secondPage) ? null : view === 'mxl' ? transmitterSource(page) : PARTNER[view] ?? null;
     if (partner && partner !== view) { secondRack = view; secondPage = page; try { localStorage.setItem(QUAD_SECOND_RACK_KEY, view); } catch {} setMode(partner, 0); return; }
-    if (view === 'schematic' && secondRack !== 'schematic') { mountView(view); if (!keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: secondRack })); }
+    if (view === 'schematic' && secondRack !== 'schematic') { mountView(view); if (!keepSheet && !isDocumentation(secondRack)) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: secondRack })); }
     if (view === 'schematic') keepSheet = false;
-    if (view !== secondRack) secondBefore = [secondRack, secondPage];
+    if (view !== secondRack && !(isDocumentation(view) && isDocumentation(secondRack))) secondBefore = [secondRack, secondPage];
     // the first rack's bucket picked for the second: they trade places
     if (view === firstRack && view !== secondRack) [firstRack, firstPage] = [secondRack, secondPage];
     secondRack = view; secondPage = page;
@@ -2995,6 +2998,11 @@ export function initialiseLowerUnitSwitcher(): void {
   (window as any).xtmCloseView = (view: LowerUnitMode): void => {
     if (firstRack === view) setMode(firstBefore[0] === view ? 'routing' : firstBefore[0], firstBefore[1]);
     else if (secondRack === view) putSecond(secondBefore[0] === view || secondBefore[0] === firstRack ? 'monitoring' : secondBefore[0], secondBefore[1]);
+  };
+  // the SCHEMATIC's API REFERENCE key and the reference's SCHEMATIC link (views/documentation-pages.ts): the other page
+  // in the rack that holds this one
+  (window as any).xtmShowDocumentation = (view: LowerUnitMode): void => {
+    if (twoRacks() && isDocumentation(secondRack) && !isDocumentation(firstRack)) putSecond(view, 0); else setMode(view, 0);
   };
   (window as any).cycleLowerUnitMode = () => setMode(MODES[(MODES.indexOf(currentMode) + 1) % MODES.length]);
 }

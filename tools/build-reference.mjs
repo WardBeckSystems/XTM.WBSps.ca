@@ -14,6 +14,8 @@
  *
  * Usage:
  *     node tools/build-reference.mjs            after a change to a face, a key or a storage name
+ *     node tools/build-reference.mjs --source-only     keeps the views as they are, reads the source and the rules again
+ *                                                   (no build, no Chrome)
  *     node tools/build-reference.mjs --check    exit 1 when a storage key or Tap address of the source is not in it
  */
 import { execFileSync } from 'node:child_process';
@@ -34,9 +36,45 @@ function sources(folder) {
   }).sort();
 }
 
+/** Gives the text from the brace at `start` to the brace that closes it ('' when none does). */
+function braces(text, start) {
+  for (let place = start, depth = 0; place < text.length && place < start + 600; place++) {
+    if (text[place] === '{') depth++;
+    else if (text[place] === '}' && --depth === 0) return text.slice(start, place + 1);
+  }
+  return '';
+}
+
+/**
+ * Gives the calls of the Tap that `text` declares: the method and the parameters of each address. It reads only what
+ * the source says outright: the API (Application Programming Interface) card of a control (method, path, body, read)
+ * and a fetch of an address. An address called in another way has no method in the reference.
+ */
+function callsOf(text) {
+  const calls = [];
+  const add = (address, method, parameters = '') => {
+    const [path, query] = address.split('?');
+    if (path.includes('$')) return; // an address put together as the page runs: which one it is, the source does not say
+    const names = query ? [...query.matchAll(/(?:^|&)([A-Za-z0-9_]+)=/g)].map((match) => match[1]) : [];
+    calls.push({ path: path.replace(/\/$/, ''), method, parameters: [names.length ? `?${names.join('&')}` : '', parameters.replace(/\s+/g, ' ')].filter(Boolean).join(' ') });
+  };
+  for (const match of text.matchAll(/method: '(GET|POST|PUT|PATCH|DELETE)', path: ['`](\/api\/[^'`]*)['`](,\s*body: (?=\{))?/g)) {
+    add(match[2], match[1], match[3] ? braces(text, match.index + match[0].length) : '');
+  }
+  for (const match of text.matchAll(/\bread: ['`](\/api\/[A-Za-z0-9_\-/]*(?:\?[A-Za-z0-9_=&]*)?)/g)) add(match[1], 'GET');
+  for (const match of text.matchAll(/fetch\(`\$\{[^}`]*\}(\/api\/[^`]*)`\s*(\)|,\s*(?=\{))/g)) {
+    const options = match[2] === ')' ? '' : braces(text, match.index + match[0].length);
+    if (match[2] !== ')' && !options) continue;
+    const method = /\bmethod: '([A-Z]+)'/.exec(options)?.[1] ?? (/\bmethod\b|\.\.\./.test(options) ? '' : 'GET');
+    const body = /JSON\.stringify\((?=\{)/.exec(options);
+    if (method) add(match[1], method, body ? braces(options, body.index + body[0].length) : '');
+  }
+  return calls;
+}
+
 /** Reads the source: the storage keys, the Tap addresses and each file's own account. */
 function readSource() {
-  const storage = new Map(), addresses = new Map(), files = [];
+  const storage = new Map(), addresses = new Map(), calls = new Map(), files = [];
   const note = (map, key, file) => map.set(key, (map.get(key) ?? new Set()).add(file));
   for (const path of sources(root)) {
     const file = relative(root, path), text = readFileSync(path, 'utf8');
@@ -44,6 +82,10 @@ function readSource() {
       if (/Storage|[A-Z_]*KEY|tapeStore|key/i.test(text) && !/\.(js|ts|css|json|png|svg|html)$/.test(match[1])) note(storage, match[1].replace(/\$\{[^}]*\}/g, '<…>'), file);
     }
     for (const match of text.matchAll(/(\/api\/[A-Za-z0-9_\-/]*)/g)) note(addresses, match[1].replace(/\/$/, ''), file);
+    for (const call of callsOf(text)) {
+      const known = calls.get(call.path) ?? calls.set(call.path, new Map()).get(call.path);
+      known.set(`${call.method} ${call.parameters}`, { method: call.method, parameters: call.parameters });
+    }
     const account = /\/\*\*\n([\s\S]*?)\*\//.exec(text);
     if (account) {
       const words = account[1].split('\n').map((line) => line.replace(/^\s*\* ?/, '')).join('\n').trim();
@@ -53,7 +95,8 @@ function readSource() {
   const list = (map) => [...map].sort(([first], [second]) => first.localeCompare(second)).map(([name, where]) => ({ name, files: [...where] }));
   // the group of a storage key: its first two words (xtm.clock, xtm.pod …)
   const groupOf = (name) => name.split(/[._]/).slice(0, 2).join('.');
-  return { storage: list(storage).map((entry) => ({ ...entry, group: groupOf(entry.name) })), addresses: list(addresses), files };
+  const callsTo = (name) => [...(calls.get(name)?.values() ?? [])].sort((first, second) => `${first.method} ${first.parameters}`.localeCompare(`${second.method} ${second.parameters}`));
+  return { storage: list(storage).map((entry) => ({ ...entry, group: groupOf(entry.name) })), addresses: list(addresses).map((entry) => ({ ...entry, calls: callsTo(entry.name) })), files };
 }
 
 const source = readSource();
@@ -67,13 +110,22 @@ if (process.argv.includes('--check')) {
   process.exit(missing.length ? 1 : 0);
 }
 
+const sourceOnly = process.argv.includes('--source-only');
 const screenshot = process.env.SCREENSHOT ?? [join(root, '../tools/screenshot.mjs'), join(root, '../../tools/screenshot.mjs')].find(existsSync);
-if (!screenshot || !existsSync(join(root, 'dist/index.html'))) { console.error('needs dist/ (npx vite build) and tools/screenshot.mjs (SCREENSHOT=…)'); process.exit(2); }
-const printed = execFileSync(process.execPath, [screenshot, '#loudness/wbs-ca', '--serve', join(root, 'dist'), '--size', '1600x1000', '--wait', '6000',
-  '--eval', readFileSync(join(root, 'tools/reference-collect.js'), 'utf8').replace(/^\/\/.*\n/gm, ''), '--out', join(root, 'dist/reference-shot.png')],
-  { encoding: 'utf8', maxBuffer: 1 << 27, timeout: 600000 });
-const line = printed.split('\n').find((text) => text.startsWith('eval: '));
-const app = JSON.parse(JSON.parse(line.slice(6)));
+/** Opens every view of the built console in headless Chrome and gives its groups, views and controls. */
+function readApp() {
+  if (!screenshot || !existsSync(join(root, 'dist/index.html'))) { console.error('needs dist/ (npx vite build) and tools/screenshot.mjs (SCREENSHOT=…)'); process.exit(2); }
+  const printed = execFileSync(process.execPath, [screenshot, '#loudness/wbs-ca', '--serve', join(root, 'dist'), '--size', '1600x1000', '--wait', '6000',
+    '--eval', readFileSync(join(root, 'tools/reference-collect.js'), 'utf8').replace(/^\/\/.*\n/gm, ''), '--out', join(root, 'dist/reference-shot.png')],
+    { encoding: 'utf8', maxBuffer: 1 << 27, timeout: 600000 });
+  const line = printed.split('\n').find((text) => text.startsWith('eval: '));
+  return JSON.parse(JSON.parse(line.slice(6)));
+}
+const written = () => {
+  const { groups, views, chrome } = JSON.parse(readFileSync(out, 'utf8'));
+  return { groups, views, chrome };
+};
+const app = sourceOnly ? written() : readApp();
 const rules = readFileSync(join(root, 'docs/REFERENCE-LOGIC.md'), 'utf8');
 const reference = { rules, ...app, ...source };
 writeFileSync(out, JSON.stringify(reference));
@@ -104,8 +156,9 @@ const markdown = [
   '',
   '## Tap addresses',
   '',
-  '| Address | Files |', '|---|---|',
-  ...source.addresses.map((entry) => `| \`${entry.name}\` | ${entry.files.join(', ')} |`),
+  '| Address | Method | Parameters | Files |', '|---|---|---|---|',
+  ...source.addresses.flatMap((entry) => (entry.calls.length ? entry.calls : [{ method: '', parameters: '' }])
+    .map((call) => `| \`${entry.name}\` | ${call.method} | ${cell(call.parameters)} | ${entry.files.join(', ')} |`)),
   '',
   '## Logic, file by file',
   '',

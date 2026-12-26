@@ -293,7 +293,7 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
     return Date.now() - startedAt;
   };
   const shot = async (file) => { writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64')); };
-  return { open, run, shot, errors, requests, close: () => chrome.send('Target.disposeBrowserContext', { browserContextId }) };
+  return { open, run, send, shot, errors, requests, close: () => chrome.send('Target.disposeBrowserContext', { browserContextId }) };
 }
 
 const has = (want, value) => want === undefined || [want].flat().includes(value);

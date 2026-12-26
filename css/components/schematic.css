@@ -96,4 +96,7 @@ html body #schematicStage { position: fixed !important; inset: 0 0 var(--sc-foot
 .sc-node { fill: #ebe4cf; }
 .sc-ink.sc-live, .sc-box.sc-live { stroke-width: 2.8; }
 .sc-reference { position: absolute; top: 10px; left: 48px; z-index: 2; height: 26px; padding: 0 12px; font: 700 12px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; background: #ebe4cf; color: #2b2a3c; border: 1px solid #2b2a3c; cursor: pointer; }
+.sc-close:focus-visible, .sc-reference:focus-visible, .sc-pdf:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
+/* the page's heading, read and not drawn: the sheet's own title block names it on screen */
+.sc-name { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sc-reference:hover { background: #2b2a3c; color: #ebe4cf; }

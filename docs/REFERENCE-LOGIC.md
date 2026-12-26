@@ -15,6 +15,7 @@
 ## Groups and views
 
 - The footer lists the groups in alphabetical order, `DOCUMENTATION` last.
+- The schematic has an `API REFERENCE` key; the API (Application Programming Interface) reference has a `SCHEMATIC` link, and exports the entries shown (all, or those the search leaves) as CSV (comma-separated values) or JSON (JavaScript Object Notation).
 - `DOCUMENTATION` opens the schematic: sheet 1 the system, sheet 2 the intercom (block diagrams), then every rack. The POOL MANAGER's `FLOW` view holds the same pools, filled with the flows of the moment.
 - A group's key lists its views; a view's key shows it. In two racks, Shift + click puts it in the other rack.
 - `MODE` (the `AC` lamp, or the middle of the `DR` knob) steps to the first page of the next group; with Control, the one before.

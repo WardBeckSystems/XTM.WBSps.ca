@@ -18,6 +18,7 @@ Written by `tools/build-reference.mjs`; do not edit (the hand-written rules are 
 ## Groups and views
 
 - The footer lists the groups in alphabetical order, `DOCUMENTATION` last.
+- The schematic has an `API REFERENCE` key; the API (Application Programming Interface) reference has a `SCHEMATIC` link, and exports the entries shown (all, or those the search leaves) as CSV (comma-separated values) or JSON (JavaScript Object Notation).
 - `DOCUMENTATION` opens the schematic: sheet 1 the system, sheet 2 the intercom (block diagrams), then every rack. The POOL MANAGER's `FLOW` view holds the same pools, filled with the flows of the moment.
 - A group's key lists its views; a view's key shows it. In two racks, Shift + click puts it in the other rack.
 - `MODE` (the `AC` lamp, or the middle of the `DR` knob) steps to the first page of the next group; with Control, the one before.
@@ -24048,200 +24049,399 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 
 ## Tap addresses
 
-| Address | Files |
-|---|---|
-| `/api` | AudioAutomation.WBSps.ca/web/sources/intercom.ts, MXL-Video/ENCODE/web/api.ts, MXL-Video/REPLAY/web/api.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers.ts, src/app/rewindle.ts, src/core/local-network.ts, src/core/tap-base.ts, src/modules/logic/defs.ts, src/modules/venue/client.ts, src/modules/venue/pick.ts, src/views/remote-panel-view.ts, src/views/schematic-racks.ts, src/views/schematic-routing.ts, src/views/schematic-sheet-list.ts |
-| `/api/a566` | A566.WBSps.ca/web/a566.ts, A566.WBSps.ca/web/api-types.ts, A566.WBSps.ca/web/index.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
-| `/api/aes67` | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
-| `/api/aes70` | AES70.WBSps.ca/web/index.ts, src/app/newer-tap.ts |
-| `/api/aes70/objects` | AES70.WBSps.ca/web/index.ts |
-| `/api/ams81` | WebRouter/src/ams81.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts |
-| `/api/anc` | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
-| `/api/anc/panels` | COMS.WBSps.ca/web/anc-log.ts, COMS.WBSps.ca/web/anc-screen.ts |
-| `/api/aoip` | src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/pipeline-graph.ts, src/views/schematic-view.ts |
-| `/api/aoip/clock` | src/views/timing-view.ts |
-| `/api/aoip/multicast` | Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts, WebRouter/src/router/tap-client.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/tap/cbc-sheet.ts, src/views/timing-view.ts |
-| `/api/arena` | Placements.WBSps.ca/Places/PLACE.ARENA.WBSps.ca/web/index.ts |
-| `/api/arpeggio` | Generators.WBSps.ca/web/views/arpeggio-panel.ts |
-| `/api/audience` | Placements.WBSps.ca/Places/PLACE.STUDIOAUDIENCE.WBSps.ca/web/index.ts |
-| `/api/batch` | Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts |
-| `/api/bcp008` | NMOS-BCP-008.WBSps.ca/web/index.ts, NMOS-BCP-008.WBSps.ca/web/rack-report.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/bitbuddy` | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, WebRouter/src/router/tap-client.ts |
-| `/api/bitbuddy/file` | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/router/generators.ts |
-| `/api/bitspitter` | Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts |
-| `/api/bitspitters` | Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts |
-| `/api/bluetooth` | Monitor.WBSps.ca/web/bluetooth-view.ts |
-| `/api/bobsleigh` | Placements.WBSps.ca/Places/PLACE.BOBSLEIGH.WBSps.ca/web/index.ts |
-| `/api/boxing` | Placements.WBSps.ca/Places/PLACE.BOXING.WBSps.ca/web/index.ts |
-| `/api/bpm` | src/app/bpm-feed.ts, src/modules/insert-rack.ts |
-| `/api/c303` | Captioner.WBSps.ca/web/api-types.ts, Captioner.WBSps.ca/web/index.ts, Captioner.WBSps.ca/web/state.ts |
-| `/api/captions` | ANC.WBSps.ca/web/api-types.ts, ANC.WBSps.ca/web/captions-face.ts, ANC.WBSps.ca/web/captions.ts |
-| `/api/carts` | PL400.WBSps.ca/docs/example.ts, PL400.WBSps.ca/web/carts.ts, src/modules/carts-client.ts, src/views/carts-view.ts |
-| `/api/cbc` | Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts, src/tap/cbc-bucket.ts, src/tap/face-kit.ts |
-| `/api/cbc/audio_level` | Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts |
-| `/api/cbc/pattern` | Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts |
-| `/api/cbc/pipeline` | Generators.WBSps.ca/web/views/generators-view.ts |
-| `/api/cbc/pipeline/start` | src/tap/cbc-apps.ts |
-| `/api/cbc/pipeline/stop` | src/tap/cbc-apps.ts |
-| `/api/cbc/stack` | src/tap/cbc-apps.ts |
-| `/api/cbc/status` | Generators.WBSps.ca/web/views/generators-view.ts, src/audio/engine/sources/xmxl-discovery.ts, src/audio/engine/sources/xmxl-probe.ts, src/tap/cbc-apps.ts |
-| `/api/cbc/svc` | src/tap/cbc-apps.ts |
-| `/api/cbc/svc/webrtc/pipeline/start` | src/tap/cbc-apps.ts |
-| `/api/cbc/svc/webrtc/pipeline/stop` | src/tap/cbc-apps.ts |
-| `/api/ccu` | MXL-Video/CCU/web/api-types.ts, MXL-Video/CCU/web/index.ts |
-| `/api/changeover` | Changeover/web/changeover.ts, Changeover/web/index.ts |
-| `/api/cinema` | B-Chain-EQ.WBSps.ca/web/M419B.ts, Cinema-Processor.WBSps.ca/web/cinema.ts, src/views/cinema-view.ts, src/views/schematic-view.ts |
-| `/api/cld` | CLD.WBSps.ca/web/api-types.ts, CLD.WBSps.ca/web/cld.ts, CLD.WBSps.ca/web/index.ts |
-| `/api/clip` | COMS.WBSps.ca/Microcom-Simulator/src/local/mode.ts, COMS.WBSps.ca/Microcom-Simulator/src/local/socket.ts |
-| `/api/codec` | Codec-Link.WBSps.ca/web/codec.ts, Codec-Link.WBSps.ca/web/index.ts |
-| `/api/companions` | MXL-Video/COMPANIONS/web/companions.ts, src/app/newer-tap.ts |
-| `/api/computer` | Computer.WBSps.ca/web/index.ts, src/views/system-meters.ts |
-| `/api/coms` | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
-| `/api/concerthall` | Placements.WBSps.ca/Places/PLACE.CONCERTHALL.WBSps.ca/web/index.ts |
-| `/api/conditioning` | MXL-Video/CONDITIONING/web/api-types.ts, MXL-Video/CONDITIONING/web/index.ts |
-| `/api/consoles` | src/config/consoles.ts |
-| `/api/crowd` | src/app/newer-tap.ts, src/views/audience-view.ts |
-| `/api/daw` | src/app/settings-modules.ts |
-| `/api/diagnostics/bundle` | src/views/logging-view.ts |
-| `/api/discovery` | MXL-Video/GATEWAYS/web/gateways.ts, src/app/find-names.ts, src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/discovery-view.ts, src/views/schematic-view.ts, src/views/xtm/lib/network-streams.ts |
-| `/api/discovery/export` | src/views/discovery-view.ts |
-| `/api/discovery/sdp` | src/views/discovery-view.ts |
-| `/api/dist` | Distribution.WBSps.ca/web/dist.ts, Distribution.WBSps.ca/web/index.ts |
-| `/api/egress` | AudioAutomation.WBSps.ca/web/sources/notes.ts, Browser.WBSps.ca/web/browser.ts, Browser.WBSps.ca/web/index.ts, Browser.WBSps.ca/web/monitor.ts, Monitor.WBSps.ca/web/mccurdy-amplifiers.ts, src/audio/flow-player.ts |
-| `/api/ember` | Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
-| `/api/faders` | AudioAutomation.WBSps.ca/web/sources/console.ts, Faders.WBSps.ca/web/api-types.ts, Faders.WBSps.ca/web/faders.ts, Faders.WBSps.ca/web/gca.ts, Faders.WBSps.ca/web/index.ts, Faders.WBSps.ca/web/summing.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/force_speakers` | WebRouter/src/router/routing.ts |
-| `/api/gateways` | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/gathering` | Placements.WBSps.ca/Places/PLACE.GATHERING.WBSps.ca/web/index.ts |
-| `/api/gfx` | MXL-Video/GRAPHICS/web/gfx.ts |
-| `/api/gfx/script` | MXL-Video/GRAPHICS/web/gfx.ts |
-| `/api/graph` | src/app.ts, src/app/lower-unit-switcher.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/graph-layout.ts, src/views/graph-view.ts, src/views/schematic-sheet-list.ts, src/views/schematic-sheets.ts, src/views/schematic-signal-map.ts |
-| `/api/headphones` | Monitor.WBSps.ca/web/headphones-module.ts, Monitor.WBSps.ca/web/m475a-bank.ts, Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
-| `/api/hockey` | Placements.WBSps.ca/Places/PLACE.HOCKEY.WBSps.ca/web/index.ts |
-| `/api/hw` | WebRouter/src/hw-outputs.ts |
-| `/api/ingest` | Browser.WBSps.ca/web/browser.ts |
-| `/api/ingest/browser-mic` | Browser.WBSps.ca/web/index.ts, Browser.WBSps.ca/web/mic.ts, WebRouter/src/tab-uplink.ts |
-| `/api/ingest/browser-tab` | Browser.WBSps.ca/web/browser.ts, Browser.WBSps.ca/web/index.ts, WebRouter/src/kit.ts, WebRouter/src/router/api-card.ts, WebRouter/src/tab-uplink.ts |
-| `/api/ingest/carousel-` | Carousel-Player.WBSps.ca/web/player.ts |
-| `/api/is04` | NMOS-Explorer.WBSps.ca/web/explorer.ts, NMOS-Explorer.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/index.ts |
-| `/api/is05` | NMOS-IS-05.WBSps.ca/web/index.ts, src/app/find-names.ts |
-| `/api/is07` | NMOS-IS-07.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/speaker.ts, src/core/tap-flow.ts, src/modules/logic/inventory.ts, src/views/schematic-lists.ts |
-| `/api/is12` | NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
-| `/api/lab` | Lab-Bench/web/lab-commands.ts, Lab-Bench/web/lab-device.ts, Lab-Bench/web/lab-manager.ts, Lab-Bench/web/lab-puck.ts, Lab-Bench/web/lab-readings.ts |
-| `/api/laff` | src/app/newer-tap.ts, src/views/laff-box-view.ts |
-| `/api/lighting` | MXL-Video/LIGHTING-PLACEMENT/web/index.ts, MXL-Video/LIGHTING/web/index.ts, src/app/newer-tap.ts |
-| `/api/log` | src/tap/cbc-sheet.ts, src/views/logging-view.ts |
-| `/api/logic` | src/modules/logic/engine.ts, src/views/schematic-view.ts |
-| `/api/loops` | Loop-Player.WBSps.ca/web/loops.ts |
-| `/api/ltc` | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
-| `/api/matrix` | AudioAutomation.WBSps.ca/web/sources/routing.ts, Matrix-Mixer.WBSps.ca/web/matrix.ts |
-| `/api/meter-sacn` | Meter-sACN/web/sacn-api.ts |
-| `/api/meter-sacn/flows` | Meter-sACN/web/sacn-api.ts |
-| `/api/microcom` | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/mc3-socket.ts, COMS.WBSps.ca/web/mc3.ts |
-| `/api/midi` | MIDI.WBSps.ca/web/index.ts |
-| `/api/midi/analyzer` | MIDI.WBSps.ca/web/index.ts |
-| `/api/midi2` | MIDI.WBSps.ca/web/midi2.ts, src/app/lower-unit-switcher.ts |
-| `/api/midi2/log` | MIDI.WBSps.ca/web/midi2.ts |
-| `/api/mixmanifest` | src/app/newer-tap.ts, src/views/mix-sources.ts |
-| `/api/modules` | src/app/tap-choice-face.ts, src/app/tap-choice.ts |
-| `/api/mos` | MOS.WBSps.ca/web/index.ts |
-| `/api/mos/monitor` | MOS.WBSps.ca/web/index.ts |
-| `/api/mos/timeline` | Loudness.WBSps.ca/web/dbfs/mos-marks.ts, MOS.WBSps.ca/web/index.ts, src/app/mos-feed.ts |
-| `/api/mv` | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mxl` | M460-Router.WBSps.ca/web/tap-bridge.ts, MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, Performers/web/index.ts, WebRouter/src/router/tap-client.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/mxl/explorer` | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts |
-| `/api/mxl/explorer/flow` | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts, src/modules/board-meters.ts |
-| `/api/mxl/flow` | Ward-Beck-OBS-Plugin/web/meters.ts, src/audio/engine/sources/mxl-flow.ts, src/audio/engine/sources/xmxl-live.ts, src/modules/flow-listen.ts, src/views/data-stream-view.ts |
-| `/api/mxl/low_tone` | WebRouter/src/router/api-card.ts, WebRouter/src/web-router.ts |
-| `/api/mxl/ot157` | Generators.WBSps.ca/web/views/ot157-panel.ts |
-| `/api/mxl/rings` | Audio-Flux-Capacitor.WBSps.ca/web/flux-history.ts, WebRouter/src/router/meters.ts, src/views/data-stream-view.ts, src/views/meter-bunch.ts, src/views/meter-ring.ts |
-| `/api/ndi` | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
-| `/api/nmos` | src/audio/engine/sources/xmxl-nmos.ts |
-| `/api/nmos-toolkit` | NMOS-IS-04.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/toolkit.ts |
-| `/api/ntp` | Time-Frame.WBSps.ca/web/compare.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts, src/time/ntp-receipts.ts, src/time/ntp-service.ts, src/views/timing-view.ts |
-| `/api/openfield` | Placements.WBSps.ca/Places/PLACE.OPENFIELD.WBSps.ca/web/index.ts |
-| `/api/osc` | OSC.WBSps.ca/web/index.ts |
-| `/api/osc/monitor` | OSC.WBSps.ca/web/index.ts |
-| `/api/paging` | Paging-Router.WBSps.ca/web/index.ts |
-| `/api/params` | AudioAutomation.WBSps.ca/web/sources/statebase.ts, MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts, Stream-Deck.WBSps.ca/web/deck.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
-| `/api/params/history` | AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/recent-changes.ts, src/app/rewindle.ts |
-| `/api/params/undo` | src/app/rewindle.ts |
-| `/api/pingpong` | Placements.WBSps.ca/Places/PLACE.PINGPONG.WBSps.ca/web/index.ts |
-| `/api/pipeline` | src/views/pipeline-graph.ts, src/views/schematic-view.ts |
-| `/api/places` | Placements.WBSps.ca/Places/PLACE.PLACES.WBSps.ca/web/index.ts, src/modules/venue/pick.ts |
-| `/api/plugins` | src/modules/board-meters.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/pods` | P160.WBSps.ca/web/index.ts, P160.WBSps.ca/web/pods.ts, src/modules/logic/core.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
-| `/api/premix` | PreMix.WBSps.ca/web/api-types.ts, PreMix.WBSps.ca/web/index.ts, PreMix.WBSps.ca/web/premix.ts, src/views/mix-sources.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
-| `/api/processes` | Computer.WBSps.ca/web/index.ts |
-| `/api/processes/upgrade` | src/app/version-prompt.ts |
-| `/api/profile` | WebRouter/src/profile-face.ts, src/app/test-mode-key.ts |
-| `/api/programme` | Loudness.WBSps.ca/web/programme.ts |
-| `/api/ptz` | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
-| `/api/ptz/cameras` | src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks/flows` | Browser.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/index.ts, P160.WBSps.ca/web/index.ts, Paging-Router.WBSps.ca/web/index.ts, Sprockets.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/audio/engine/flow-names.ts, src/audio/engine/racks.ts, src/modules/board-meters.ts, src/modules/insert-rack.ts, src/modules/nielsen-rack.ts, src/modules/nielsen-sources.ts |
-| `/api/radiomix` | PreMix.WBSps.ca/web/M450.ts, PreMix.WBSps.ca/web/radio.ts, src/app/newer-tap.ts, src/views/mix-sources.ts |
-| `/api/receiver` | WebRouter/src/router/api-card.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, src/views/pipeline-graph.ts |
-| `/api/restart` | src/tap/cbc-checks.ts |
-| `/api/router` | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
-| `/api/rpc` | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
-| `/api/rpc/methods` | RPC.WBSps.ca/web/rpc.ts |
-| `/api/scoreboard` | Timer.WBSps.ca/web/scoreboard.ts, src/app/newer-tap.ts |
-| `/api/scte` | ANC.WBSps.ca/web/scte.ts, src/app/newer-tap.ts |
-| `/api/settings` | src/config/config-whole.ts |
-| `/api/shepard` | Generators.WBSps.ca/web/views/shepard-panel.ts |
-| `/api/signal-presence` | Signal-Presence.WBSps.ca/web/index.ts, Signal-Presence.WBSps.ca/web/presence.ts |
-| `/api/site/update` | src/app/site-update.ts |
-| `/api/snapshot` | AudioAutomation.WBSps.ca/web/panels/snapshots.ts, src/app/newer-tap.ts, src/core/placement-console.ts, src/views/snapshots-client.ts, src/views/snapshots-view.ts |
-| `/api/snmp` | SNMP.WBSps.ca/web/index.ts |
-| `/api/snmp/mib` | SNMP.WBSps.ca/web/index.ts |
-| `/api/sound` | WebRouter/src/sound-face.ts, src/app/no-sound.ts, src/app/sound-clients.ts, src/core/sound-status.ts |
-| `/api/soundcards` | src/views/xtm/lib/pool-manager.ts |
-| `/api/sports` | Placements.WBSps.ca/Places/PLACE.SPORTS.WBSps.ca/web/index.ts, src/modules/venue/pick.ts |
-| `/api/sports/outputs` | Timer.WBSps.ca/web/sports/outputs.ts, src/app/newer-tap.ts |
-| `/api/sprockets` | AudioAutomation.WBSps.ca/web/clock.ts, Sprockets.WBSps.ca/web/FILM.ts, Sprockets.WBSps.ca/web/index.ts, Sprockets.WBSps.ca/web/sprockets.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
-| `/api/st2138` | SMPTE-ST2138.WBSps.ca/web/index.ts |
-| `/api/stadium` | Placements.WBSps.ca/Places/PLACE.STADIUM.WBSps.ca/web/index.ts |
-| `/api/stage` | Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/index.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/stage.ts |
-| `/api/state` | COMS.WBSps.ca/Microcom-Simulator/src/local/mode.ts |
-| `/api/statebase` | AudioAutomation.WBSps.ca/web/sources/statebase.ts, Statebase.WBSps.ca/web/statebase.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/status` | WebRouter/src/router/tap-client.ts, src/core/local-network.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts |
-| `/api/stream` | src/core/local-network.ts |
-| `/api/stream/flow` | src/core/tap-flow.ts |
-| `/api/stream/meters` | src/audio/engine/sources/xmxl-live.ts |
-| `/api/stream/want` | src/core/tap-flow.ts |
-| `/api/streamdeck` | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
-| `/api/streamdeck/values` | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
-| `/api/studio` | Placements.WBSps.ca/Places/PLACE.STUDIO.WBSps.ca/web/index.ts |
-| `/api/swimming` | Placements.WBSps.ca/Places/PLACE.SWIMMING.WBSps.ca/web/index.ts |
-| `/api/system_volume` | src/app.ts, src/views/xtm/controls/monitor-knob.ts |
-| `/api/tally` | MXL-Video/TALLY/web/tally.ts |
-| `/api/tennis` | Placements.WBSps.ca/Places/PLACE.TENNIS.WBSps.ca/web/index.ts |
-| `/api/test_tone` | Generators.WBSps.ca/web/views/generators-view.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, src/views/xtm/shell/console-api.ts |
-| `/api/testpoint` | WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, src/views/pipeline-graph.ts |
-| `/api/timer` | Timer.WBSps.ca/web/api-types.ts, Timer.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/timer.ts, src/modules/venue/wall-clock.ts |
-| `/api/touchpanel` | Touch-Panel-Builder.WBSps.ca/web/index.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/modules/logic/inventory.ts |
-| `/api/touchpanel/values` | Touch-Panel-Builder.WBSps.ca/web/index.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts |
-| `/api/tsig` | MXL-Video/TEST-SIGNALS/web/index.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts |
-| `/api/v1/channels` | MXL-Video/CONDITIONING/web/api-types.ts |
-| `/api/v1/companion/modules/connection` | MXL-Video/COMPANIONS/web/companions.ts |
-| `/api/v1/status` | MXL-Video/CONDITIONING/web/api-types.ts |
-| `/api/version` | MOS.WBSps.ca/web/index.ts, WebRouter/src/profile-face.ts, WebRouter/src/router/tap-client.ts, src/app/tap-modules.ts, src/app/version-prompt.ts, src/core/local-network.ts, src/core/tap-version.ts, src/core/version-match.ts |
-| `/api/vlc` | MXL-Video/VLC-REMOTE/web/index.ts, MXL-Video/VLC-REMOTE/web/vlc.ts, src/app/newer-tap.ts |
-| `/api/vmeasure` | MXL-Video/VIDEO-MEASURE/web/vmeasure.ts |
-| `/api/vmix` | MXL-Video/VISION-MIXER/web/vmix.ts |
-| `/api/vrouter` | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
-| `/api/vrouter/fabric` | MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
-| `/api/watermark` | src/app/watermark-feed.ts, src/modules/nielsen-rack.ts |
-| `/api/webrtc` | WebRTC.WBSps.ca/web/backup-leg.ts, WebRTC.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts |
-| `/api/webrtc/whep` | WebRTC.WBSps.ca/web/index.ts |
-| `/api/webrtc/whip` | WebRTC.WBSps.ca/web/backup-leg.ts, WebRTC.WBSps.ca/web/index.ts |
-| `/api/x-clips` | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
-| `/api/x-encoder` | MXL-Video/ENCODE/web/api.ts, MXL-Video/ENCODE/web/index.ts |
-| `/api/x-iso` | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
-| `/api/x-monitor-out` | MXL-Video/ENCODE/web/api.ts |
-| `/api/x-record` | MXL-Video/ENCODE/web/api.ts |
-| `/api/x-replay` | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
+| Address | Method | Parameters | Files |
+|---|---|---|---|
+| `/api` |  |  | AudioAutomation.WBSps.ca/web/sources/intercom.ts, MXL-Video/ENCODE/web/api.ts, MXL-Video/REPLAY/web/api.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers.ts, src/app/rewindle.ts, src/core/local-network.ts, src/core/tap-base.ts, src/modules/logic/defs.ts, src/modules/venue/client.ts, src/modules/venue/pick.ts, src/views/remote-panel-view.ts, src/views/schematic-racks.ts, src/views/schematic-routing.ts, src/views/schematic-sheet-list.ts |
+| `/api/a566` | GET |  | A566.WBSps.ca/web/a566.ts, A566.WBSps.ca/web/api-types.ts, A566.WBSps.ca/web/index.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/a566` | POST |  | A566.WBSps.ca/web/a566.ts, A566.WBSps.ca/web/api-types.ts, A566.WBSps.ca/web/index.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/aes67` | GET |  | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | GET | ?fields | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | GET | ?fields&flow | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { ...(body as object), flow: '' } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { flow_id: flowIdentifier, enabled: !transmitter.running } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { flow_id: flowIdentifier, quality: keyData.bssetQ } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { flow_id: id, enabled: !(this.live && flow.running), fields: TX8_FIELDS } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { flow_id: id, enabled: !transmitter?.running } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { flow_id: id, enabled: !transmitter.running, fields: DataStreamView.AES67_FIELDS } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { flow_id: id, name: transmitter.name ?? name } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { flow_id: TRANSMITTER_ID, enabled: !this.transmitting } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { routed_from: { [flow]: after.map((rowIndex) => this.routedName(rowIndex)) } } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | POST | { tapes: tapes, flow: '' } | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes70` | GET |  | AES70.WBSps.ca/web/index.ts, src/app/newer-tap.ts |
+| `/api/aes70` | POST | { control: !this.status?.control } | AES70.WBSps.ca/web/index.ts, src/app/newer-tap.ts |
+| `/api/aes70` | POST | { control: !this.status.control } | AES70.WBSps.ca/web/index.ts, src/app/newer-tap.ts |
+| `/api/aes70/objects` |  |  | AES70.WBSps.ca/web/index.ts |
+| `/api/ams81` | GET |  | WebRouter/src/ams81.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts |
+| `/api/ams81` | POST |  | WebRouter/src/ams81.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts |
+| `/api/ams81` | POST | { slot, preset, side: 'L', ch: channel, db: left } | WebRouter/src/ams81.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts |
+| `/api/ams81` | POST | { slot, select: value } | WebRouter/src/ams81.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts |
+| `/api/anc` | GET |  | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST |  | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { chat: { enable: !chat.enable } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { chat: { line: '<text>' } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { chat: { mxl: !chat.mxl } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { chat: { name: chat.name } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { chat: { seats } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { gen: { [generatorKey]: !generator[generatorKey as 'enable'] } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { gen: { caption: generator.caption } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { gen: { text: generator.text } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { panels: { [id]: body } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { rx: { enable: !receiver.enable } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc` | POST | { rx: { src: receiver.src \|\| '<key>' } } | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
+| `/api/anc/panels` | GET |  | COMS.WBSps.ca/web/anc-log.ts, COMS.WBSps.ca/web/anc-screen.ts |
+| `/api/anc/panels` | GET | ?panel | COMS.WBSps.ca/web/anc-log.ts, COMS.WBSps.ca/web/anc-screen.ts |
+| `/api/aoip` |  |  | src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/pipeline-graph.ts, src/views/schematic-view.ts |
+| `/api/aoip/clock` | GET |  | src/views/timing-view.ts |
+| `/api/aoip/multicast` | GET |  | Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts, WebRouter/src/router/tap-client.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/tap/cbc-sheet.ts, src/views/timing-view.ts |
+| `/api/arena` |  |  | Placements.WBSps.ca/Places/PLACE.ARENA.WBSps.ca/web/index.ts |
+| `/api/arpeggio` | GET |  | Generators.WBSps.ca/web/views/arpeggio-panel.ts |
+| `/api/arpeggio` | POST |  | Generators.WBSps.ca/web/views/arpeggio-panel.ts |
+| `/api/audience` |  |  | Placements.WBSps.ca/Places/PLACE.STUDIOAUDIENCE.WBSps.ca/web/index.ts |
+| `/api/batch` | GET |  | Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts |
+| `/api/batch` | POST | { active: !on } | Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts |
+| `/api/bcp008` | GET |  | NMOS-BCP-008.WBSps.ca/web/index.ts, NMOS-BCP-008.WBSps.ca/web/rack-report.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/bcp008` | POST |  | NMOS-BCP-008.WBSps.ca/web/index.ts, NMOS-BCP-008.WBSps.ca/web/rack-report.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/bitbuddy` | GET |  | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, WebRouter/src/router/tap-client.ts |
+| `/api/bitbuddy` | POST |  | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, WebRouter/src/router/tap-client.ts |
+| `/api/bitbuddy/file` | POST | { name, rate, pcm_b64: btoa(bin) } | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/router/generators.ts |
+| `/api/bitbuddy/file` | POST | { name: '<file name>', rate: 48000, pcm_b64: '<16-bit stereo PCM, base64>' } | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/router/generators.ts |
+| `/api/bitspitter` | GET |  | Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts |
+| `/api/bitspitters` | GET |  | Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts |
+| `/api/bluetooth` | GET |  | Monitor.WBSps.ca/web/bluetooth-view.ts |
+| `/api/bluetooth` | POST |  | Monitor.WBSps.ca/web/bluetooth-view.ts |
+| `/api/bobsleigh` |  |  | Placements.WBSps.ca/Places/PLACE.BOBSLEIGH.WBSps.ca/web/index.ts |
+| `/api/boxing` |  |  | Placements.WBSps.ca/Places/PLACE.BOXING.WBSps.ca/web/index.ts |
+| `/api/bpm` |  |  | src/app/bpm-feed.ts, src/modules/insert-rack.ts |
+| `/api/c303` | GET |  | Captioner.WBSps.ca/web/api-types.ts, Captioner.WBSps.ca/web/index.ts, Captioner.WBSps.ca/web/state.ts |
+| `/api/c303` | POST |  | Captioner.WBSps.ca/web/api-types.ts, Captioner.WBSps.ca/web/index.ts, Captioner.WBSps.ca/web/state.ts |
+| `/api/captions` | GET |  | ANC.WBSps.ca/web/api-types.ts, ANC.WBSps.ca/web/captions-face.ts, ANC.WBSps.ca/web/captions.ts |
+| `/api/captions` | POST |  | ANC.WBSps.ca/web/api-types.ts, ANC.WBSps.ca/web/captions-face.ts, ANC.WBSps.ca/web/captions.ts |
+| `/api/carts` | GET |  | PL400.WBSps.ca/docs/example.ts, PL400.WBSps.ca/web/carts.ts, src/modules/carts-client.ts, src/views/carts-view.ts |
+| `/api/carts` | POST |  | PL400.WBSps.ca/docs/example.ts, PL400.WBSps.ca/web/carts.ts, src/modules/carts-client.ts, src/views/carts-view.ts |
+| `/api/cbc` |  |  | Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts, src/tap/cbc-bucket.ts, src/tap/face-kit.ts |
+| `/api/cbc/audio_level` | POST | { level_db: parseFloat(hovered.dataset.cbcLvl) } | Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts |
+| `/api/cbc/pattern` | POST | { target, pattern: (hovered as HTMLSelectElement).value \|\| '<name from status.patterns>' } | Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts |
+| `/api/cbc/pipeline` |  |  | Generators.WBSps.ca/web/views/generators-view.ts |
+| `/api/cbc/pipeline/start` |  |  | src/tap/cbc-apps.ts |
+| `/api/cbc/pipeline/stop` |  |  | src/tap/cbc-apps.ts |
+| `/api/cbc/stack` |  |  | src/tap/cbc-apps.ts |
+| `/api/cbc/status` | GET |  | Generators.WBSps.ca/web/views/generators-view.ts, src/audio/engine/sources/xmxl-discovery.ts, src/audio/engine/sources/xmxl-probe.ts, src/tap/cbc-apps.ts |
+| `/api/cbc/svc` |  |  | src/tap/cbc-apps.ts |
+| `/api/cbc/svc/webrtc/pipeline/start` |  |  | src/tap/cbc-apps.ts |
+| `/api/cbc/svc/webrtc/pipeline/stop` |  |  | src/tap/cbc-apps.ts |
+| `/api/ccu` | GET |  | MXL-Video/CCU/web/api-types.ts, MXL-Video/CCU/web/index.ts |
+| `/api/ccu` | POST |  | MXL-Video/CCU/web/api-types.ts, MXL-Video/CCU/web/index.ts |
+| `/api/changeover` | GET |  | Changeover/web/changeover.ts, Changeover/web/index.ts |
+| `/api/changeover` | POST |  | Changeover/web/changeover.ts, Changeover/web/index.ts |
+| `/api/cinema` | GET |  | B-Chain-EQ.WBSps.ca/web/M419B.ts, Cinema-Processor.WBSps.ca/web/cinema.ts, src/views/cinema-view.ts, src/views/schematic-view.ts |
+| `/api/cinema` | POST |  | B-Chain-EQ.WBSps.ca/web/M419B.ts, Cinema-Processor.WBSps.ca/web/cinema.ts, src/views/cinema-view.ts, src/views/schematic-view.ts |
+| `/api/cld` | GET |  | CLD.WBSps.ca/web/api-types.ts, CLD.WBSps.ca/web/cld.ts, CLD.WBSps.ca/web/index.ts |
+| `/api/cld` | POST |  | CLD.WBSps.ca/web/api-types.ts, CLD.WBSps.ca/web/cld.ts, CLD.WBSps.ca/web/index.ts |
+| `/api/cld` | POST | { enable: !cld.state.enable } | CLD.WBSps.ca/web/api-types.ts, CLD.WBSps.ca/web/cld.ts, CLD.WBSps.ca/web/index.ts |
+| `/api/cld` | POST | { src: cld.state.src \|\| '<flow id>' } | CLD.WBSps.ca/web/api-types.ts, CLD.WBSps.ca/web/cld.ts, CLD.WBSps.ca/web/index.ts |
+| `/api/clip` |  |  | COMS.WBSps.ca/Microcom-Simulator/src/local/mode.ts, COMS.WBSps.ca/Microcom-Simulator/src/local/socket.ts |
+| `/api/codec` | GET |  | Codec-Link.WBSps.ca/web/codec.ts, Codec-Link.WBSps.ca/web/index.ts |
+| `/api/codec` | POST |  | Codec-Link.WBSps.ca/web/codec.ts, Codec-Link.WBSps.ca/web/index.ts |
+| `/api/codec` | POST | { link: linkNumber, ...body } | Codec-Link.WBSps.ca/web/codec.ts, Codec-Link.WBSps.ca/web/index.ts |
+| `/api/companions` | POST | { do: request, module: this.selected, ...more } | MXL-Video/COMPANIONS/web/companions.ts, src/app/newer-tap.ts |
+| `/api/computer` | GET |  | Computer.WBSps.ca/web/index.ts, src/views/system-meters.ts |
+| `/api/coms` | GET |  | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
+| `/api/coms` | POST |  | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
+| `/api/concerthall` |  |  | Placements.WBSps.ca/Places/PLACE.CONCERTHALL.WBSps.ca/web/index.ts |
+| `/api/conditioning` | GET |  | MXL-Video/CONDITIONING/web/api-types.ts, MXL-Video/CONDITIONING/web/index.ts |
+| `/api/conditioning` | POST |  | MXL-Video/CONDITIONING/web/api-types.ts, MXL-Video/CONDITIONING/web/index.ts |
+| `/api/consoles` | GET |  | src/config/consoles.ts |
+| `/api/consoles` | GET | ?name | src/config/consoles.ts |
+| `/api/consoles` | POST | { name, console } | src/config/consoles.ts |
+| `/api/crowd` |  |  | src/app/newer-tap.ts, src/views/audience-view.ts |
+| `/api/daw` | GET |  | src/app/settings-modules.ts |
+| `/api/diagnostics/bundle` |  |  | src/views/logging-view.ts |
+| `/api/discovery` | GET |  | MXL-Video/GATEWAYS/web/gateways.ts, src/app/find-names.ts, src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/discovery-view.ts, src/views/schematic-view.ts, src/views/xtm/lib/network-streams.ts |
+| `/api/discovery` | POST |  | MXL-Video/GATEWAYS/web/gateways.ts, src/app/find-names.ts, src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/discovery-view.ts, src/views/schematic-view.ts, src/views/xtm/lib/network-streams.ts |
+| `/api/discovery/export` | GET |  | src/views/discovery-view.ts |
+| `/api/discovery/sdp` |  |  | src/views/discovery-view.ts |
+| `/api/dist` | GET |  | Distribution.WBSps.ca/web/dist.ts, Distribution.WBSps.ca/web/index.ts |
+| `/api/dist` | POST | { id, ...body } | Distribution.WBSps.ca/web/dist.ts, Distribution.WBSps.ca/web/index.ts |
+| `/api/dist` | POST | { id, ...change } | Distribution.WBSps.ca/web/dist.ts, Distribution.WBSps.ca/web/index.ts |
+| `/api/egress` | GET |  | AudioAutomation.WBSps.ca/web/sources/notes.ts, Browser.WBSps.ca/web/browser.ts, Browser.WBSps.ca/web/index.ts, Browser.WBSps.ca/web/monitor.ts, Monitor.WBSps.ca/web/mccurdy-amplifiers.ts, src/audio/flow-player.ts |
+| `/api/ember` | GET |  | Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
+| `/api/ember` | GET | ?open | Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
+| `/api/ember` | POST |  | Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
+| `/api/ember` | POST | { [data.em]: !on } | Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
+| `/api/ember` | POST | { connect: { addr: this.address, path: this.pick, target, sources: [source], operation: 'connect' } } | Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
+| `/api/ember` | POST | { test: this.address \|\| '127.0.0.1:9000' } | Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
+| `/api/faders` | GET |  | AudioAutomation.WBSps.ca/web/sources/console.ts, Faders.WBSps.ca/web/api-types.ts, Faders.WBSps.ca/web/faders.ts, Faders.WBSps.ca/web/gca.ts, Faders.WBSps.ca/web/index.ts, Faders.WBSps.ca/web/summing.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | POST |  | AudioAutomation.WBSps.ca/web/sources/console.ts, Faders.WBSps.ca/web/api-types.ts, Faders.WBSps.ca/web/faders.ts, Faders.WBSps.ca/web/gca.ts, Faders.WBSps.ca/web/index.ts, Faders.WBSps.ca/web/summing.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/force_speakers` |  |  | WebRouter/src/router/routing.ts |
+| `/api/gateways` | GET |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/gateways` | POST |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/gathering` |  |  | Placements.WBSps.ca/Places/PLACE.GATHERING.WBSps.ca/web/index.ts |
+| `/api/gfx` | GET |  | MXL-Video/GRAPHICS/web/gfx.ts |
+| `/api/gfx` | POST |  | MXL-Video/GRAPHICS/web/gfx.ts |
+| `/api/gfx/script` | GET |  | MXL-Video/GRAPHICS/web/gfx.ts |
+| `/api/graph` |  |  | src/app.ts, src/app/lower-unit-switcher.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/graph-layout.ts, src/views/graph-view.ts, src/views/schematic-sheet-list.ts, src/views/schematic-sheets.ts, src/views/schematic-signal-map.ts |
+| `/api/headphones` | GET |  | Monitor.WBSps.ca/web/headphones-module.ts, Monitor.WBSps.ca/web/m475a-bank.ts, Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
+| `/api/headphones` | POST |  | Monitor.WBSps.ca/web/headphones-module.ts, Monitor.WBSps.ca/web/m475a-bank.ts, Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
+| `/api/headphones` | POST | { soft_start: !box.checked } | Monitor.WBSps.ca/web/headphones-module.ts, Monitor.WBSps.ca/web/m475a-bank.ts, Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
+| `/api/hockey` |  |  | Placements.WBSps.ca/Places/PLACE.HOCKEY.WBSps.ca/web/index.ts |
+| `/api/hw` | GET |  | WebRouter/src/hw-outputs.ts |
+| `/api/hw` | POST | { source, sink, on } | WebRouter/src/hw-outputs.ts |
+| `/api/hw` | POST | { source, sink, on: !on } | WebRouter/src/hw-outputs.ts |
+| `/api/ingest` |  |  | Browser.WBSps.ca/web/browser.ts |
+| `/api/ingest/browser-mic` | GET |  | Browser.WBSps.ca/web/index.ts, Browser.WBSps.ca/web/mic.ts, WebRouter/src/tab-uplink.ts |
+| `/api/ingest/browser-tab` | GET |  | Browser.WBSps.ca/web/browser.ts, Browser.WBSps.ca/web/index.ts, WebRouter/src/kit.ts, WebRouter/src/router/api-card.ts, WebRouter/src/tab-uplink.ts |
+| `/api/ingest/carousel-` |  |  | Carousel-Player.WBSps.ca/web/player.ts |
+| `/api/is04` | GET |  | NMOS-Explorer.WBSps.ca/web/explorer.ts, NMOS-Explorer.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/index.ts |
+| `/api/is04` | GET | ?open | NMOS-Explorer.WBSps.ca/web/explorer.ts, NMOS-Explorer.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/index.ts |
+| `/api/is04` | POST |  | NMOS-Explorer.WBSps.ca/web/explorer.ts, NMOS-Explorer.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/index.ts |
+| `/api/is05` | GET |  | NMOS-IS-05.WBSps.ca/web/index.ts, src/app/find-names.ts |
+| `/api/is05` | GET | ?open | NMOS-IS-05.WBSps.ca/web/index.ts, src/app/find-names.ts |
+| `/api/is07` | GET | ?limit | NMOS-IS-07.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/speaker.ts, src/core/tap-flow.ts, src/modules/logic/inventory.ts, src/views/schematic-lists.ts |
+| `/api/is07` | GET | ?since | NMOS-IS-07.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/speaker.ts, src/core/tap-flow.ts, src/modules/logic/inventory.ts, src/views/schematic-lists.ts |
+| `/api/is07` | POST |  | NMOS-IS-07.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/speaker.ts, src/core/tap-flow.ts, src/modules/logic/inventory.ts, src/views/schematic-lists.ts |
+| `/api/is07` | POST | { lamps } | NMOS-IS-07.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/speaker.ts, src/core/tap-flow.ts, src/modules/logic/inventory.ts, src/views/schematic-lists.ts |
+| `/api/is12` | GET |  | NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
+| `/api/is12` | GET | ?open | NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
+| `/api/is12` | POST |  | NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
+| `/api/is12` | POST | { [dataset.is12]: !on } | NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
+| `/api/is12` | POST | { set: { href: this.href, oid: this.oid, id: { level: +dataset.is12Set.split('p')[0], index: +dataset.is12Set.split('p')[1] }, value: '…' } } | NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
+| `/api/lab` |  |  | Lab-Bench/web/lab-commands.ts, Lab-Bench/web/lab-device.ts, Lab-Bench/web/lab-manager.ts, Lab-Bench/web/lab-puck.ts, Lab-Bench/web/lab-readings.ts |
+| `/api/laff` |  |  | src/app/newer-tap.ts, src/views/laff-box-view.ts |
+| `/api/lighting` | GET |  | MXL-Video/LIGHTING-PLACEMENT/web/index.ts, MXL-Video/LIGHTING/web/index.ts, src/app/newer-tap.ts |
+| `/api/lighting` | POST |  | MXL-Video/LIGHTING-PLACEMENT/web/index.ts, MXL-Video/LIGHTING/web/index.ts, src/app/newer-tap.ts |
+| `/api/log` | GET | ?since | src/tap/cbc-sheet.ts, src/views/logging-view.ts |
+| `/api/logic` | GET | ?since | src/modules/logic/engine.ts, src/views/schematic-view.ts |
+| `/api/logic` | POST |  | src/modules/logic/engine.ts, src/views/schematic-view.ts |
+| `/api/loops` | GET |  | Loop-Player.WBSps.ca/web/loops.ts |
+| `/api/loops` | POST |  | Loop-Player.WBSps.ca/web/loops.ts |
+| `/api/ltc` | GET |  | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/ltc` | POST | { [apiOf(unit)]: { power: state.power, run: state.run, mode: state.mode, from_s: now(state), show: state.show, zone_min: zoneMinutes() } } | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/ltc` | POST | { [readerIndex ? `reader${readerIndex + 1}` : 'reader']: { source, channel: 0 } } | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/ltc` | POST | { cdd } | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/ltc` | POST | { key: generator.rate, ref: generator.ref, active: !on } | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/ltc` | POST | { key: rateKey, offset_s: seconds } | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/ltc` | POST | { key: rateKey, ref: reference, active: on } | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/ltc` | POST | { nrc } | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/ltc` | POST | { subcarrier: change } | LTC.WBSps.ca/web/CDD.ts, LTC.WBSps.ca/web/NRC.ts, LTC.WBSps.ca/web/SKOTEL.ts, LTC.WBSps.ca/web/TCR.ts, LTC.WBSps.ca/web/ltc.ts, LTC.WBSps.ca/web/tcr-page.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts |
+| `/api/matrix` | GET |  | AudioAutomation.WBSps.ca/web/sources/routing.ts, Matrix-Mixer.WBSps.ca/web/matrix.ts |
+| `/api/matrix` | POST |  | AudioAutomation.WBSps.ca/web/sources/routing.ts, Matrix-Mixer.WBSps.ca/web/matrix.ts |
+| `/api/meter-sacn` | GET |  | Meter-sACN/web/sacn-api.ts |
+| `/api/meter-sacn` | POST |  | Meter-sACN/web/sacn-api.ts |
+| `/api/meter-sacn/flows` | GET |  | Meter-sACN/web/sacn-api.ts |
+| `/api/microcom` |  |  | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/mc3-socket.ts, COMS.WBSps.ca/web/mc3.ts |
+| `/api/midi` | GET |  | MIDI.WBSps.ca/web/index.ts |
+| `/api/midi` | POST | { [selected[1]]: (midi as any)[selected[1]] } | MIDI.WBSps.ca/web/index.ts |
+| `/api/midi` | POST | { on: !midi?.on } | MIDI.WBSps.ca/web/index.ts |
+| `/api/midi/analyzer` | GET |  | MIDI.WBSps.ca/web/index.ts |
+| `/api/midi/analyzer` | GET | ?since | MIDI.WBSps.ca/web/index.ts |
+| `/api/midi/analyzer` | POST | { clear: true } | MIDI.WBSps.ca/web/index.ts |
+| `/api/midi/analyzer` | POST | { filter: this.analyzerState?.filter ?? {} } | MIDI.WBSps.ca/web/index.ts |
+| `/api/midi/analyzer` | POST | { pause: !this.analyzerState?.paused } | MIDI.WBSps.ca/web/index.ts |
+| `/api/midi2` | GET |  | MIDI.WBSps.ca/web/midi2.ts, src/app/lower-unit-switcher.ts |
+| `/api/midi2` | POST |  | MIDI.WBSps.ca/web/midi2.ts, src/app/lower-unit-switcher.ts |
+| `/api/midi2/log` | GET | ?since | MIDI.WBSps.ca/web/midi2.ts |
+| `/api/mixmanifest` | GET |  | src/app/newer-tap.ts, src/views/mix-sources.ts |
+| `/api/modules` | GET |  | src/app/tap-choice-face.ts, src/app/tap-choice.ts |
+| `/api/modules` | POST | { modules } | src/app/tap-choice-face.ts, src/app/tap-choice.ts |
+| `/api/mos` | GET |  | MOS.WBSps.ca/web/index.ts |
+| `/api/mos` | POST | { control: { peer: '…', roID: this.picked?.orderIdentifier ?? '…', storyID: this.item?.storyID ?? '…', itemID: this.item?.itemID ?? '…', command: control } } | MOS.WBSps.ca/web/index.ts |
+| `/api/mos` | POST | { object: { slug: '…', type: 'VIDEO' } } | MOS.WBSps.ca/web/index.ts |
+| `/api/mos` | POST | { order_send: { roID: this.picked?.orderIdentifier ?? '…', peer: '…', kind: 'create' } } | MOS.WBSps.ca/web/index.ts |
+| `/api/mos` | POST | { peer: { name: '…', host: '…', role: 'mos', id: '…', websocket: 0 } } | MOS.WBSps.ca/web/index.ts |
+| `/api/mos` | POST | { settings: { mos_id: '…', ncs_id: '…' } } | MOS.WBSps.ca/web/index.ts |
+| `/api/mos/monitor` | GET |  | MOS.WBSps.ca/web/index.ts |
+| `/api/mos/monitor` | GET | ?since | MOS.WBSps.ca/web/index.ts |
+| `/api/mos/monitor` | POST |  | MOS.WBSps.ca/web/index.ts |
+| `/api/mos/timeline` | GET | ?since | Loudness.WBSps.ca/web/dbfs/mos-marks.ts, MOS.WBSps.ca/web/index.ts, src/app/mos-feed.ts |
+| `/api/mv` | GET |  | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST |  | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { bars: { on: true } } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { recall: +menu } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { route: { source: '<flow id>' } } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { store: 1 } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { tsl: !selector?.tsl.enable } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { umd: { text: 'CAM 1' } } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
+| `/api/mxl` | GET |  | M460-Router.WBSps.ca/web/tap-bridge.ts, MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, Performers/web/index.ts, WebRouter/src/router/tap-client.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/mxl` | GET | ?fields | M460-Router.WBSps.ca/web/tap-bridge.ts, MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, Performers/web/index.ts, WebRouter/src/router/tap-client.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/mxl/explorer` | GET |  | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts |
+| `/api/mxl/explorer` | GET | ?domain | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts |
+| `/api/mxl/explorer/flow` | GET |  | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts, src/modules/board-meters.ts |
+| `/api/mxl/explorer/flow` | GET | ?domain&flow | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts, src/modules/board-meters.ts |
+| `/api/mxl/flow` |  |  | Ward-Beck-OBS-Plugin/web/meters.ts, src/audio/engine/sources/mxl-flow.ts, src/audio/engine/sources/xmxl-live.ts, src/modules/flow-listen.ts, src/views/data-stream-view.ts |
+| `/api/mxl/low_tone` | POST | { hz: this.pod33LowHertz === 400 ? 100 : 400 } | WebRouter/src/router/api-card.ts, WebRouter/src/web-router.ts |
+| `/api/mxl/ot157` |  |  | Generators.WBSps.ca/web/views/ot157-panel.ts |
+| `/api/mxl/rings` | GET |  | Audio-Flux-Capacitor.WBSps.ca/web/flux-history.ts, WebRouter/src/router/meters.ts, src/views/data-stream-view.ts, src/views/meter-bunch.ts, src/views/meter-ring.ts |
+| `/api/mxl/rings` | GET | ?bins&full | Audio-Flux-Capacitor.WBSps.ca/web/flux-history.ts, WebRouter/src/router/meters.ts, src/views/data-stream-view.ts, src/views/meter-bunch.ts, src/views/meter-ring.ts |
+| `/api/ndi` | GET |  | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/ndi` | POST |  | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/ndi` | POST | { rx: { n: number, enable: !receiver.enable } } | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/ndi` | POST | { rx: { n: number, source: receiver.source \|\| '<NDI source>' } } | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/ndi` | POST | { rx: { n: number, video: !receiver.video?.enable } } | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/ndi` | POST | { tx: { n: number, enable: !transmitter.enable } } | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/ndi` | POST | { tx: { n: number, name: transmitter.name } } | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/ndi` | POST | { tx: { n: number, src: transmitter.src \|\| '<flow id>' } } | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/ndi` | POST | { video_gateway: ndi.rack.video_gateway?.url ?? '' } | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
+| `/api/nmos` |  |  | src/audio/engine/sources/xmxl-nmos.ts |
+| `/api/nmos-toolkit` | GET |  | NMOS-IS-04.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/toolkit.ts |
+| `/api/nmos-toolkit` | POST | { do: control.dataset.act \|\| 'launch' } | NMOS-IS-04.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/toolkit.ts |
+| `/api/ntp` | GET |  | Time-Frame.WBSps.ca/web/compare.ts, Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts, src/time/ntp-receipts.ts, src/time/ntp-service.ts, src/views/timing-view.ts |
+| `/api/openfield` |  |  | Placements.WBSps.ca/Places/PLACE.OPENFIELD.WBSps.ca/web/index.ts |
+| `/api/osc` | GET |  | OSC.WBSps.ca/web/index.ts |
+| `/api/osc` | POST | { control: !status?.control } | OSC.WBSps.ca/web/index.ts |
+| `/api/osc` | POST | { message: { address: '/wbs/list', args: [this.address()] } } | OSC.WBSps.ca/web/index.ts |
+| `/api/osc` | POST | { message: { address: this.address(), args: this.typedArguments() } } | OSC.WBSps.ca/web/index.ts |
+| `/api/osc` | POST | { send: { host: '…', port: 8000, address: this.address(), args: [] } } | OSC.WBSps.ca/web/index.ts |
+| `/api/osc/monitor` | GET |  | OSC.WBSps.ca/web/index.ts |
+| `/api/osc/monitor` | GET | ?since | OSC.WBSps.ca/web/index.ts |
+| `/api/osc/monitor` | POST |  | OSC.WBSps.ca/web/index.ts |
+| `/api/paging` | GET |  | Paging-Router.WBSps.ca/web/index.ts |
+| `/api/paging` | POST |  | Paging-Router.WBSps.ca/web/index.ts |
+| `/api/params` | GET |  | AudioAutomation.WBSps.ca/web/sources/statebase.ts, MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts, Stream-Deck.WBSps.ca/web/deck.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
+| `/api/params` | GET | ?module | AudioAutomation.WBSps.ca/web/sources/statebase.ts, MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts, Stream-Deck.WBSps.ca/web/deck.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
+| `/api/params` | POST | { path, value } | AudioAutomation.WBSps.ca/web/sources/statebase.ts, MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts, Stream-Deck.WBSps.ca/web/deck.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
+| `/api/params` | POST | { path: 'meter-sacn/enabled', value: on } | AudioAutomation.WBSps.ca/web/sources/statebase.ts, MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts, Stream-Deck.WBSps.ca/web/deck.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
+| `/api/params/history` | GET |  | AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/recent-changes.ts, src/app/rewindle.ts |
+| `/api/params/history` | GET | ?path | AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/recent-changes.ts, src/app/rewindle.ts |
+| `/api/params/history` | GET | ?since | AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/recent-changes.ts, src/app/rewindle.ts |
+| `/api/params/undo` | POST |  | src/app/rewindle.ts |
+| `/api/pingpong` |  |  | Placements.WBSps.ca/Places/PLACE.PINGPONG.WBSps.ca/web/index.ts |
+| `/api/pipeline` |  |  | src/views/pipeline-graph.ts, src/views/schematic-view.ts |
+| `/api/places` |  |  | Placements.WBSps.ca/Places/PLACE.PLACES.WBSps.ca/web/index.ts, src/modules/venue/pick.ts |
+| `/api/plugins` |  |  | src/modules/board-meters.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/pods` | GET |  | P160.WBSps.ca/web/index.ts, P160.WBSps.ca/web/pods.ts, src/modules/logic/core.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/pods` | POST | { id, ...change } | P160.WBSps.ca/web/index.ts, P160.WBSps.ca/web/pods.ts, src/modules/logic/core.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/pods` | POST | { id, [key]: value } | P160.WBSps.ca/web/index.ts, P160.WBSps.ca/web/pods.ts, src/modules/logic/core.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/premix` | GET |  | PreMix.WBSps.ca/web/api-types.ts, PreMix.WBSps.ca/web/index.ts, PreMix.WBSps.ca/web/premix.ts, src/views/mix-sources.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/premix` | POST |  | PreMix.WBSps.ca/web/api-types.ts, PreMix.WBSps.ca/web/index.ts, PreMix.WBSps.ca/web/premix.ts, src/views/mix-sources.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/processes` |  |  | Computer.WBSps.ca/web/index.ts |
+| `/api/processes/upgrade` | POST |  | src/app/version-prompt.ts |
+| `/api/profile` | GET |  | WebRouter/src/profile-face.ts, src/app/test-mode-key.ts |
+| `/api/profile` | POST | { profile: profile } | WebRouter/src/profile-face.ts, src/app/test-mode-key.ts |
+| `/api/profile` | POST | { test_mode: on } | WebRouter/src/profile-face.ts, src/app/test-mode-key.ts |
+| `/api/programme` | GET |  | Loudness.WBSps.ca/web/programme.ts |
+| `/api/programme` | POST |  | Loudness.WBSps.ca/web/programme.ts |
+| `/api/ptz` | GET |  | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
+| `/api/ptz` | GET | ?watch | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
+| `/api/ptz` | POST | { fly_s: ptz.status?.fly_s ?? 2 } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
+| `/api/ptz` | POST | { path: !ptz.status?.path_on, camera: cameraNumber } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
+| `/api/ptz` | POST | { select: +select } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
+| `/api/ptz/cameras` |  |  | src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | GET |  | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST |  | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id, ...body } | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id, source: (element as HTMLSelectElement).value \|\| '<flow id>' } | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks/flows` | GET |  | Browser.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/index.ts, P160.WBSps.ca/web/index.ts, Paging-Router.WBSps.ca/web/index.ts, Sprockets.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/audio/engine/flow-names.ts, src/audio/engine/racks.ts, src/modules/board-meters.ts, src/modules/insert-rack.ts, src/modules/nielsen-rack.ts, src/modules/nielsen-sources.ts |
+| `/api/radiomix` | GET |  | PreMix.WBSps.ca/web/M450.ts, PreMix.WBSps.ca/web/radio.ts, src/app/newer-tap.ts, src/views/mix-sources.ts |
+| `/api/radiomix` | POST | { n, ...body } | PreMix.WBSps.ca/web/M450.ts, PreMix.WBSps.ca/web/radio.ts, src/app/newer-tap.ts, src/views/mix-sources.ts |
+| `/api/receiver` | GET |  | WebRouter/src/router/api-card.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, src/views/pipeline-graph.ts |
+| `/api/receiver` | POST |  | WebRouter/src/router/api-card.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, src/views/pipeline-graph.ts |
+| `/api/restart` |  |  | src/tap/cbc-checks.ts |
+| `/api/router` | GET |  | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
+| `/api/router` | POST |  | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
+| `/api/router` | POST | { [`ins_${kind}`]: returnNumber, inputs: insertReturn.inputs } | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
+| `/api/router` | POST | { out, inputs } | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
+| `/api/rpc` | GET |  | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
+| `/api/rpc` | POST |  | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
+| `/api/rpc` | POST | { call: { method: name, params: ['X0000000001'] } } | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
+| `/api/rpc` | POST | { control: !rpc.status?.control } | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
+| `/api/rpc/methods` |  |  | RPC.WBSps.ca/web/rpc.ts |
+| `/api/scoreboard` | GET |  | Timer.WBSps.ca/web/scoreboard.ts, src/app/newer-tap.ts |
+| `/api/scoreboard` | POST |  | Timer.WBSps.ca/web/scoreboard.ts, src/app/newer-tap.ts |
+| `/api/scte` | GET |  | ANC.WBSps.ca/web/scte.ts, src/app/newer-tap.ts |
+| `/api/scte` | POST |  | ANC.WBSps.ca/web/scte.ts, src/app/newer-tap.ts |
+| `/api/scte` | POST | { generator: { splice: { action: 'cue_out', duration_seconds: choice.breakSeconds, pre_roll_milliseconds: choice.preRoll, auto_return: choice.autoReturn } } } | ANC.WBSps.ca/web/scte.ts, src/app/newer-tap.ts |
+| `/api/settings` | GET |  | src/config/config-whole.ts |
+| `/api/settings` | POST | { files: whole.files } | src/config/config-whole.ts |
+| `/api/shepard` | GET |  | Generators.WBSps.ca/web/views/shepard-panel.ts |
+| `/api/shepard` | POST | { dir: direction, ...knob.set(position) } | Generators.WBSps.ca/web/views/shepard-panel.ts |
+| `/api/shepard` | POST | { dir: direction, ...patch } | Generators.WBSps.ca/web/views/shepard-panel.ts |
+| `/api/signal-presence` | GET |  | Signal-Presence.WBSps.ca/web/index.ts, Signal-Presence.WBSps.ca/web/presence.ts |
+| `/api/signal-presence` | POST | { n: detector.n, ...(key === 'label' ? { label: value } : body(key, value, condition)) } | Signal-Presence.WBSps.ca/web/index.ts, Signal-Presence.WBSps.ca/web/presence.ts |
+| `/api/signal-presence` | POST | { n: detectorNumber, ...body } | Signal-Presence.WBSps.ca/web/index.ts, Signal-Presence.WBSps.ca/web/presence.ts |
+| `/api/site/update` | GET |  | src/app/site-update.ts |
+| `/api/site/update` | POST | { do: what } | src/app/site-update.ts |
+| `/api/snapshot` | POST |  | AudioAutomation.WBSps.ca/web/panels/snapshots.ts, src/app/newer-tap.ts, src/core/placement-console.ts, src/views/snapshots-client.ts, src/views/snapshots-view.ts |
+| `/api/snmp` | GET |  | SNMP.WBSps.ca/web/index.ts |
+| `/api/snmp` | GET | ?tree | SNMP.WBSps.ca/web/index.ts |
+| `/api/snmp` | GET | ?tree&limit | SNMP.WBSps.ca/web/index.ts |
+| `/api/snmp` | POST |  | SNMP.WBSps.ca/web/index.ts |
+| `/api/snmp` | POST | { transmit: !on } | SNMP.WBSps.ca/web/index.ts |
+| `/api/snmp` | POST | { walk: source.id } | SNMP.WBSps.ca/web/index.ts |
+| `/api/snmp/mib` |  |  | SNMP.WBSps.ca/web/index.ts |
+| `/api/sound` | GET | ?clients&page | WebRouter/src/sound-face.ts, src/app/no-sound.ts, src/app/sound-clients.ts, src/core/sound-status.ts |
+| `/api/sound` | GET | ?page | WebRouter/src/sound-face.ts, src/app/no-sound.ts, src/app/sound-clients.ts, src/core/sound-status.ts |
+| `/api/soundcards` | GET |  | src/views/xtm/lib/pool-manager.ts |
+| `/api/sports` |  |  | Placements.WBSps.ca/Places/PLACE.SPORTS.WBSps.ca/web/index.ts, src/modules/venue/pick.ts |
+| `/api/sports/outputs` | POST |  | Timer.WBSps.ca/web/sports/outputs.ts, src/app/newer-tap.ts |
+| `/api/sprockets` | GET |  | AudioAutomation.WBSps.ca/web/clock.ts, Sprockets.WBSps.ca/web/FILM.ts, Sprockets.WBSps.ca/web/index.ts, Sprockets.WBSps.ca/web/sprockets.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/sprockets` | POST |  | AudioAutomation.WBSps.ca/web/clock.ts, Sprockets.WBSps.ca/web/FILM.ts, Sprockets.WBSps.ca/web/index.ts, Sprockets.WBSps.ca/web/sprockets.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/st2138` | GET |  | SMPTE-ST2138.WBSps.ca/web/index.ts |
+| `/api/st2138` | POST |  | SMPTE-ST2138.WBSps.ca/web/index.ts |
+| `/api/st2138` | POST | { [data.st]: !on } | SMPTE-ST2138.WBSps.ca/web/index.ts |
+| `/api/st2138` | POST | { test: this.target \|\| this.mine() } | SMPTE-ST2138.WBSps.ca/web/index.ts |
+| `/api/stadium` |  |  | Placements.WBSps.ca/Places/PLACE.STADIUM.WBSps.ca/web/index.ts |
+| `/api/stage` | GET |  | Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/index.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/stage.ts |
+| `/api/stage` | POST |  | Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/index.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/stage.ts |
+| `/api/state` |  |  | COMS.WBSps.ca/Microcom-Simulator/src/local/mode.ts |
+| `/api/statebase` | POST |  | AudioAutomation.WBSps.ca/web/sources/statebase.ts, Statebase.WBSps.ca/web/statebase.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/status` |  |  | WebRouter/src/router/tap-client.ts, src/core/local-network.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts |
+| `/api/stream` |  |  | src/core/local-network.ts |
+| `/api/stream/flow` |  |  | src/core/tap-flow.ts |
+| `/api/stream/meters` |  |  | src/audio/engine/sources/xmxl-live.ts |
+| `/api/stream/want` |  |  | src/core/tap-flow.ts |
+| `/api/streamdeck` | GET |  | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
+| `/api/streamdeck` | POST |  | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
+| `/api/streamdeck` | POST | { page: deck.reply.page } | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
+| `/api/streamdeck` | POST | { press: { key: keyIndex, down: true } } | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
+| `/api/streamdeck` | POST | { push: true } | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
+| `/api/streamdeck` | POST | { turn: { knob: knobIndex, by: 1 } } | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
+| `/api/streamdeck/values` | GET |  | Stream-Deck.WBSps.ca/web/deck.ts, Stream-Deck.WBSps.ca/web/index.ts |
+| `/api/studio` |  |  | Placements.WBSps.ca/Places/PLACE.STUDIO.WBSps.ca/web/index.ts |
+| `/api/swimming` |  |  | Placements.WBSps.ca/Places/PLACE.SWIMMING.WBSps.ca/web/index.ts |
+| `/api/system_volume` | GET |  | src/app.ts, src/views/xtm/controls/monitor-knob.ts |
+| `/api/tally` | GET |  | MXL-Video/TALLY/web/tally.ts |
+| `/api/tally` | POST |  | MXL-Video/TALLY/web/tally.ts |
+| `/api/tennis` |  |  | Placements.WBSps.ca/Places/PLACE.TENNIS.WBSps.ca/web/index.ts |
+| `/api/test_tone` | GET |  | Generators.WBSps.ca/web/views/generators-view.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, src/views/xtm/shell/console-api.ts |
+| `/api/test_tone` | POST |  | Generators.WBSps.ca/web/views/generators-view.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, src/views/xtm/shell/console-api.ts |
+| `/api/test_tone` | POST | { freq: configuration.freq, freq_r: configuration.freqR ?? null, level_db: levelDecibels, channel: configuration.channelMode, beep_hz: configuration.beep ?? 0, beep_left: !!configuration.beepLeft, pps: configuration.pps ?? 0, restart: true } | Generators.WBSps.ca/web/views/generators-view.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, src/views/xtm/shell/console-api.ts |
+| `/api/test_tone` | POST | { ref: referenceIndex, ...this.toneBody({ ...this.pod33Configuration, ...this.pod33Outputs[referenceIndex] }), restart: true } | Generators.WBSps.ca/web/views/generators-view.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, src/views/xtm/shell/console-api.ts |
+| `/api/testpoint` | GET |  | WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, src/views/pipeline-graph.ts |
+| `/api/testpoint` | POST |  | WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, src/views/pipeline-graph.ts |
+| `/api/timer` | GET |  | Timer.WBSps.ca/web/api-types.ts, Timer.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/timer.ts, src/modules/venue/wall-clock.ts |
+| `/api/timer` | POST | { chan: id, key } | Timer.WBSps.ca/web/api-types.ts, Timer.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/timer.ts, src/modules/venue/wall-clock.ts |
+| `/api/timer` | POST | { chan: id, key: keyCap.key } | Timer.WBSps.ca/web/api-types.ts, Timer.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/timer.ts, src/modules/venue/wall-clock.ts |
+| `/api/touchpanel` | POST |  | Touch-Panel-Builder.WBSps.ca/web/index.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/modules/logic/inventory.ts |
+| `/api/touchpanel/values` | GET |  | Touch-Panel-Builder.WBSps.ca/web/index.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts |
+| `/api/tsig` | GET |  | MXL-Video/TEST-SIGNALS/web/index.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts |
+| `/api/tsig` | POST |  | MXL-Video/TEST-SIGNALS/web/index.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts |
+| `/api/v1/channels` |  |  | MXL-Video/CONDITIONING/web/api-types.ts |
+| `/api/v1/companion/modules/connection` |  |  | MXL-Video/COMPANIONS/web/companions.ts |
+| `/api/v1/status` |  |  | MXL-Video/CONDITIONING/web/api-types.ts |
+| `/api/version` | GET |  | MOS.WBSps.ca/web/index.ts, WebRouter/src/profile-face.ts, WebRouter/src/router/tap-client.ts, src/app/tap-modules.ts, src/app/version-prompt.ts, src/core/local-network.ts, src/core/tap-version.ts, src/core/version-match.ts |
+| `/api/vlc` | POST | { host, port, password, command, value, id: identifier, playlist } | MXL-Video/VLC-REMOTE/web/index.ts, MXL-Video/VLC-REMOTE/web/vlc.ts, src/app/newer-tap.ts |
+| `/api/vmeasure` | GET |  | MXL-Video/VIDEO-MEASURE/web/vmeasure.ts |
+| `/api/vmeasure` | POST |  | MXL-Video/VIDEO-MEASURE/web/vmeasure.ts |
+| `/api/vmix` | GET |  | MXL-Video/VISION-MIXER/web/vmix.ts |
+| `/api/vmix` | POST |  | MXL-Video/VISION-MIXER/web/vmix.ts |
+| `/api/vrouter` | GET |  | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter` | POST | { fire: +salvoKey } | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter` | POST | { follow: !state?.follow } | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter` | POST | { schedule_s: state?.schedule_s ?? 0 } | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter` | POST | { take: true } | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter/fabric` | GET |  | MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter/fabric` | POST | { host_id: '…', mode: 'lazy' } | MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/watermark` |  |  | src/app/watermark-feed.ts, src/modules/nielsen-rack.ts |
+| `/api/webrtc` | GET |  | WebRTC.WBSps.ca/web/backup-leg.ts, WebRTC.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts |
+| `/api/webrtc` | POST | { close: id } | WebRTC.WBSps.ca/web/backup-leg.ts, WebRTC.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts |
+| `/api/webrtc/whep` |  |  | WebRTC.WBSps.ca/web/index.ts |
+| `/api/webrtc/whip` |  |  | WebRTC.WBSps.ca/web/backup-leg.ts, WebRTC.WBSps.ca/web/index.ts |
+| `/api/x-clips` |  |  | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
+| `/api/x-encoder` |  |  | MXL-Video/ENCODE/web/api.ts, MXL-Video/ENCODE/web/index.ts |
+| `/api/x-iso` |  |  | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
+| `/api/x-monitor-out` |  |  | MXL-Video/ENCODE/web/api.ts |
+| `/api/x-record` |  |  | MXL-Video/ENCODE/web/api.ts |
+| `/api/x-replay` |  |  | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
 
 ## Logic, file by file
 
@@ -29112,7 +29312,7 @@ GENERATOR (send a message) and ANALYZER (every message as text). The Tap does th
 ### MOS.WBSps.ca/web/index.ts
 
 ```text
-MOS (Media Object Server protocol, mosprotocol.com), a tab of the discovery view (its key is in NMOS (Networked Media Open Specifications)): the faces of the TAP's MOS, both ways.
+MOS (Media Object Server protocol, mosprotocol.com), a tab of CONTROL: the faces of the TAP's MOS, both ways.
 
 Why: the user asked for it (user, 2026-12-20: "https://mosprotocol.com/current-version/ i would like to add a full
 MOS protocol in and out"). The TAP does the work (this repository's rust/: TCP (Transmission Control Protocol)
@@ -29129,7 +29329,7 @@ MOS protocol in and out"). The TAP does the work (this repository's rust/: TCP (
   Language).
 
 The messages that mean something also go on the loudness timeline (src/app/mos-feed.ts). The face polls only while
-it is shown. Used by the XTM's (Ward-Beck XTM console's) src/views/discovery-view.ts (the MOS tab in NMOS).
+it is shown. Used by the XTM's (Ward-Beck XTM console's) src/views/discovery-view.ts (the MOS tab of CONTROL).
 ```
 
 ### MXL-Explorer.WBSps.ca/web/explorer.ts
@@ -31628,7 +31828,7 @@ src/views/level-view.ts (LEVEL rack 3).
 ### RPC.WBSps.ca/web/index.ts
 
 ```text
-M9016, the RPC (Remote Procedure Call) bucket (NMOS (Networked Media Open Specifications) → RPC; user, 2026-12-12: "a control rack created called RPC:
+M9016, the RPC (Remote Procedure Call) bucket (CONTROL → RPC; user, 2026-12-12: "a control rack created called RPC:
 the remote procedure calls for all of the IS-12 parameters … the classic gets and sets"). The Tap serves them (this
 repository's rust/: XML-RPC (eXtensible Markup Language RPC) and JSON-RPC (JavaScript Object Notation RPC) 2.0 on
 :9016, every call's first parameter a TransKey, as Riedel's RRCS (Riedel Router Control Service)); this rack is the
@@ -38029,6 +38229,18 @@ the announced name when the receiver pickers list it. If not, it uses the SDP.
 The theme colours are the --pg-* tokens of the pipeline graph.
 ```
 
+### src/views/documentation-pages.ts
+
+```text
+The way between the two pages of DOCUMENTATION: the SCHEMATIC and the API (Application Programming Interface) REFERENCE.
+
+Why: the user asked for it (user, 2026-12-26: "documentation should start in the schematic then have a button to the
+API reference and in the API reference it should have a link to the schematic"). Each page covers the racks, so each
+one carries its own way to the other.
+
+Used by: views/schematic-view.ts, views/reference-view.ts.
+```
+
 ### src/views/donate-cup.ts
 
 ```text
@@ -38304,12 +38516,27 @@ Each card is a test point. A click on a card opens a chooser of the receivers th
 The holder is lit. A second press lifts it ({stop: true}).
 ```
 
+### src/views/reference-entries.ts
+
+```text
+The entries of the API (Application Programming Interface) reference and their two export files: CSV (comma-separated
+values) and JSON (JavaScript Object Notation).
+
+Why: the user asked for it (user, 2026-12-26: "In the reference there should be exports for CSV and JSON"). Each row
+that the reference shows carries one entry, so that an export holds what is on screen and nothing else.
+
+Why a separate file: it has no page and no stylesheet, so that tools/check-reference-export.mjs can run it in Node.
+Used by: views/reference-view.ts.
+```
+
 ### src/views/reference-view.ts
 
 ```text
-DOCUMENTATION ▸ REFERENCE: every group, view, button, knob, list, storage key, Tap address and file's logic, in one
-window with a search box (user, 2026-12-24: "all buttons all logic for pages for strage groups for lists for anything
-shall be in the documentation"). The text is public/reference.json, written by tools/build-reference.mjs.
+DOCUMENTATION ▸ API (Application Programming Interface) REFERENCE: every group, view, button, knob, list, storage key,
+Tap address and file's logic, in one window with a search box (user, 2026-12-24: "all buttons all logic for pages for
+strage groups for lists for anything shall be in the documentation"). The text is public/reference.json, written by
+tools/build-reference.mjs. It has a link to the SCHEMATIC, and exports the entries shown as CSV (comma-separated
+values) or JSON (JavaScript Object Notation) (user, 2026-12-26).
 
 A section draws its rows when it is opened: the whole reference is large.
 Used by: app/lower-unit-switcher.ts (loaded the first time it shows).

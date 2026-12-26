@@ -1,9 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* DOCUMENTATION ▸ REFERENCE (src/views/reference-view.ts): a sheet over the racks, the footer left free. */
+/* DOCUMENTATION ▸ API (Application Programming Interface) REFERENCE (src/views/reference-view.ts): a sheet over the racks, the footer left free. */
 #referenceStage { position: fixed; inset: 0 0 70px 0; z-index: 900; flex-direction: column; background: #f4f1e8; color: #1c1c1c; font: 13px/1.35 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 .ref-bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid #b9b3a4; }
-.ref-find { flex: 1; max-width: 520px; padding: 5px 8px; font: inherit; }
-.ref-close { margin-left: auto; min-width: 80px; }
+.ref-bar { flex-wrap: wrap; }
+.ref-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; }
+.ref-find { flex: 1; min-width: 180px; max-width: 520px; padding: 5px 8px; font: inherit; }
+.ref-note { color: #4a463c; }
+/* the link and the keys: the same ink on paper in every look (a theme's key colours do not reach them) */
+#referenceStage .ref-schematic, #referenceStage .ref-export, #referenceStage .ref-close { font: 700 12px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; text-decoration: none; text-transform: none;
+  color: #2b2a3c; background: #ebe4cf; border: 1.5px solid #2b2a3c; border-radius: 2px; padding: 7px 12px; cursor: pointer; }
+#referenceStage :is(.ref-schematic, .ref-export:not(:disabled), .ref-close):hover { background: #2b2a3c; color: #ebe4cf; }
+#referenceStage .ref-export:disabled { cursor: default; opacity: 0.5; }
+#referenceStage .ref-close { margin-left: auto; min-width: 80px; }
+#referenceStage :is(a, button, input, summary, h1):focus-visible { outline: 3px solid #14407a; outline-offset: 1px; }
 .ref-body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 8px 14px 30px; user-select: text; }
 .ref-body summary { cursor: pointer; font-weight: 700; padding: 3px 0; }
 .ref-body summary i { font-weight: 400; color: #6b6558; }
