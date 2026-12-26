@@ -1,0 +1,92 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+import{c as e}from"./visible-loop-BxwTT-uT.js";import{C as t,F as n,N as r,c as i,f as a,s as o}from"./looks-C1m70QVR.js";var s=e=>{let t=Math.abs(e),n=e<0?`−`:`+`;return t<1e3?`${n}${t.toFixed(0)} ns`:t<1e6?`${n}${(t/1e3).toFixed(2)} µs`:t<1e9?`${n}${(t/1e6).toFixed(3)} ms`:`${n}${(t/1e9).toFixed(3)} s`};function c(e,t,n){if(!e)return;let r=devicePixelRatio,i=e.width=Math.max(120,Math.round(e.clientWidth*r)),a=e.height=Math.round(64*r),o=e.getContext(`2d`);if(!o)return;let c=getComputedStyle(e),l=c.getPropertyValue(`--tm-c`).trim()||c.getPropertyValue(`--pg-clock`).trim()||`#b45309`,u=c.getPropertyValue(`--pg-lane-line`).trim()||`#8c897b`,d=c.getPropertyValue(`--pg-sub`).trim()||`#8c897b`,f=n?t.reduce((e,t)=>e+t.value,0)/t.length:0,p=t.map(e=>e.value-f),m=p.map(Math.abs).sort((e,t)=>e-t),h=m[Math.min(m.length-1,Math.floor(m.length*.95))]||1,g=1;for(;g<h;)g*=g.toString()[0]===`2`?2.5:2;let _=Array(21).fill(0);for(let e of p)_[Math.max(0,Math.min(20,Math.round(e/g*10)+10))]++;let v=Math.max(..._),y=a-11*r-2*r,b=i/21;o.clearRect(0,0,i,a),o.fillStyle=l,_.forEach((e,t)=>{if(!e)return;let n=Math.max(r,e/v*(y-2*r));o.fillRect(t*b+r,y-n,b-2*r,n)}),o.strokeStyle=u,o.lineWidth=r,o.beginPath(),o.moveTo(0,y+.5),o.lineTo(i,y+.5),o.stroke(),o.setLineDash([3*r,3*r]),o.beginPath(),o.moveTo(i/2,0),o.lineTo(i/2,y),o.stroke(),o.setLineDash([]),o.fillStyle=d,o.font=`${9*r}px monospace`,o.textBaseline=`bottom`;let x=e=>s(e).replace(/(\.\d*?)0+ /,`$1 `).replace(`. `,` `);o.textAlign=`left`,o.fillText(x(-g),0,a),o.textAlign=`center`,o.fillText(n?`mean`:`0`,i/2,a),o.textAlign=`right`,o.fillText(x(g),i,a)}function l(e,t){if(!e)return;let n=e.width=Math.max(120,Math.round(e.clientWidth*devicePixelRatio)),r=e.height=Math.round(54*devicePixelRatio),i=e.getContext(`2d`);if(!i)return;let a=getComputedStyle(e),o=a.getPropertyValue(`--tm-c`).trim()||a.getPropertyValue(`--pg-clock`).trim()||`#b45309`,s=a.getPropertyValue(`--pg-lane-line`).trim()||`#8c897b`,c=Math.min(...t.map(e=>e.value)),l=Math.max(...t.map(e=>e.value));l-c<1&&(--c,l+=1);let u=(l-c)*.1;c-=u,l+=u;let d=t[0].time,f=Math.max(t[t.length-1].time,d+1),p=e=>(e-d)/(f-d)*(n-2)+1,m=e=>r-2-(e-c)/(l-c)*(r-4);i.clearRect(0,0,n,r),c<0&&l>0&&(i.strokeStyle=s,i.lineWidth=1,i.setLineDash([3,3]),i.beginPath(),i.moveTo(0,m(0)),i.lineTo(n,m(0)),i.stroke(),i.setLineDash([])),i.strokeStyle=o,i.lineWidth=1.5*devicePixelRatio,i.beginPath(),t.forEach((e,t)=>t?i.lineTo(p(e.time),m(e.value)):i.moveTo(p(e.time),m(e.value))),i.stroke()}var u=8,d=(e,t=u)=>i(String(e??`-`).replace(/[—–]/g,`-`).replace(/µ/g,`u`),t,`tm-dm`),f=e=>{let t=String(e??`-`);if(t.length<=u)return d(t);let n=t.lastIndexOf(`.`,7)+1,r=n>0?n:u;return`${d(t.slice(0,r))}${d(t.slice(r))}`},p=15,m=``,h={ns:1e-9,us:1e-6,µs:1e-6,ms:.001,s:1,ppm:1},g=(e,t)=>{let n=/^\s*([+\-−]?)\s*([\d.]+)\s*(ns|us|µs|ms|s|ppm)?\s*$/.exec(String(e??``));if(!n)return e==null||e===``?`-`:String(e);let r=+n[2]*(h[n[3]??t]??1)/h[t],i=t===`ms`?3:t===`s`?1:3;return`${n[1]===`−`?`-`:n[1]}${r.toFixed(i)}`},_=e=>t(e).replace(/ (ms|s|ppm)$/,` <i class="tm-unit">$1</i>`),v={"data-rack-break":`page`,"data-rack-group":`ptp`,"data-rack-group-name":`PTP`},y=Object.entries(v).map(([e,t])=>`${e}="${t}"`).join(` `),b=n(),x=2e3,S=1e4,C=300,w=`https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest`,T={_DFLT:0,_ALT1:1,_ALT2:2,_ALT3:3},E=e=>e.version===1?T[e.domain]??e.domain:e.domain,D=e=>`${e.version===1?`PTPv1`:`PTPv2`} domain ${E(e)}`,O=e=>e.interface||``,k=e=>new Date(e*1e3).toLocaleTimeString([],{hour12:!1}),A={locked:`LOCKED`,unlocked:`NOT LOCKED`,lost:`LOCK LOST`,missing:`NO ANSWER`,not_used:`NO PTP`},j=class n{element;unwatch=null;online=!1;ptp=null;seenClocks=new Map;fixElement=null;fixDismissed=new Set;options={ntp:!0};ntp=null;ntpAt=0;nodes=null;nodeRows=``;offsets=new Map;constructor(e){this.element=e}build(){return this.element.innerHTML=`
+      <div class="wbs-bay tm-timing">
+        <!-- Only modules (docs/MODULE-CONTRACT.md): an NTP-RX per server and the NTP CHANGEOVER, then a rack of their own (user, 2026-12-08: "split ptp and
+             NTP into 2 racks"): a PTP-RX per clock (its PTP − NTP at its foot), then PTP NODES (each node's offset and lock), then the CLOCK (data-stream-view.ts).
+             No EVENTS module: what changed in PTP is in the TAP's log, in LOGGING (user, 2026-12-13).
+             No PTP table: every clock is its PTP-RX (user, 2026-12-07: "seems to all be there in the PTP-RX") -->
+        <span id="tmStatus" hidden></span>
+        <div class="tm-rx-set" id="tmNtpRx"></div>
+        <div class="tm-rx-set" id="tmNtp"></div>
+        <div class="tm-rx-set" id="tmRx"></div>
+        <div class="tm-rx-set" id="tmNodes"></div>
+      </div>`,this.element.addEventListener(`click`,e=>{let t=e.target;t.closest(`[data-fix-open]`)&&this.syncFix(!0),t.closest(`[data-ntp-fix]`)&&this.ntp?.fix&&this.showFix(this.ntp.fix,`ntp`,this.ntp.nrc?`This closes by itself once timesyncd polls every 45 s.`:`This closes by itself once the clock takes its time from the NRC.`)}),this.unwatch=e(this.element,x,()=>this.poll()),this}destroy(){this.unwatch?.(),this.unwatch=null,this.closeFix(),this.rowsFit?.disconnect(),this.rowsFit=void 0,this.fitFaces.clear()}fixKey(e){return`${e.title}|${(e.options??[]).map(e=>e.command).join(`|`)}`}closeFix(){this.fixElement?.remove(),this.fixElement=null}syncFix(e=!1){if(this.fixElement?.dataset.src===`ntp`){this.ntp?.fix||this.closeFix();return}let t=this.online?this.ptp?.fix:null;if(!t)return this.closeFix();this.fixElement?.dataset.key===this.fixKey(t)||!e&&this.fixDismissed.has(this.fixKey(t))||this.showFix(t,`ptp`,`This closes by itself once the TAP can hear the clocks.`)}showFix(e,n,r){let i=this.fixKey(e);this.closeFix();let a=document.createElement(`div`);a.className=`pg-fix-backdrop`,a.dataset.key=i,a.dataset.src=n,a.innerHTML=`
+      <div class="pg-fix" role="dialog" aria-modal="true" aria-labelledby="tmFixTitle">
+        <div class="pg-fix-kicker">Timing · ${n.toUpperCase()}</div>
+        <h3 id="tmFixTitle">${t(e.title)}</h3>
+        <p class="pg-fix-why">${t(e.why)}</p>
+        ${(e.options??[]).map((e,n)=>`
+          <div class="pg-fix-opt">
+            <div class="pg-fix-opt-head"><b>${t(e.label)}</b>${e.note?`<span>${t(e.note)}</span>`:``}</div>
+            <div class="pg-fix-cmd"><code>${t(e.command)}</code><button type="button" data-fix-copy="${n}">Copy</button></div>
+          </div>`).join(``)}
+        <p class="pg-fix-how">Paste it into a terminal and press Enter (it asks for your password).
+          ${t(r)}</p>
+        <div class="pg-fix-actions"><button type="button" data-fix-dismiss>Not now</button></div>
+      </div>`,a.addEventListener(`click`,t=>{let n=t.target,r=n.closest(`[data-fix-copy]`);if(r){let t=e.options[Number(r.dataset.fixCopy)]?.command??``;navigator.clipboard?.writeText(t).then(()=>{r.textContent=`Copied`,setTimeout(()=>r.textContent=`Copy`,1500)})}else(n.closest(`[data-fix-dismiss]`)||n===a)&&(this.fixDismissed.add(i),this.closeFix())}),document.body.appendChild(a),this.fixElement=a}async poll(){try{let e=await fetch(`${b}/api/aoip/multicast`,{cache:`no-store`});if(!e.ok)throw Error(String(e.status));this.ptp=(await e.json())?.ptp??{},this.online=!0}catch{this.online=!1,this.ptp=this.ptp??{}}if(this.online)try{let e=await fetch(`${b}/api/aoip/clock`,{cache:`no-store`});this.nodes=e.ok?await e.json():null}catch{this.nodes=null}if(this.online&&this.options.ntp&&performance.now()-this.ntpAt>S){this.ntpAt=performance.now();try{let e=await fetch(`${b}/api/ntp`,{cache:`no-store`});this.ntp=e.ok?await e.json():null}catch{this.ntp=null}}this.recordOffsets(),this.draw(),this.drawNodes(),this.drawNtp(),this.element.offsetParent&&this.syncFix()}drawNodes(){let e=this.element.querySelector(`#tmNodes`);if(!e)return;let n=this.online?this.nodes?.nodes??[]:[];if(!n.some(e=>e.state!==`not_used`)){o(e.querySelector(`[data-nodes-alarm]`)),e.innerHTML=``,this.nodeRows=``;return}e.firstElementChild||(e.innerHTML=`
+        <section class="wbs-mod tm-rx tm-nodes" ${this.seenClocks.size?``:y} title="PTP NODES: the offset and lock state of each node">
+          <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M319N</span></div>
+          <div class="tm-rx-face">
+            <div class="tm-rx-id" data-nodes-alarm></div>
+            <div class="tm-co" data-nodes-list></div>
+          </div>
+          <div class="wbs-mod-does">PTP NODES</div>
+        </section>`);let r=n.filter(e=>e.alarm),i=e.querySelector(`[data-nodes-alarm]`);r.length?a(i,`NO LOCK ${r.length} NODE${r.length===1?``:`S`}: ${r.map(e=>e.name).join(`, `)}`):o(i);let c=n.map(e=>{let n=typeof e.offset_nanoseconds==`number`?s(e.offset_nanoseconds):`-`,r=[`${e.name}${e.local?` (this TAP)`:``}: ${A[e.state]??e.state}`,e.grandmaster?`grandmaster ${e.grandmaster}`:``,e.message??``].filter(Boolean).join(`
+`);return`
+            <div class="tm-co-row${e.alarm?` alarm`:e.state===`locked`?` on`:``}" title="${t(r)}"><i></i><span>${t(A[e.state]??e.state)}</span>${d(e.name)}${d(n)}</div>`}).join(``);c!==this.nodeRows&&(this.nodeRows=c,e.querySelector(`[data-nodes-list]`).innerHTML=c)}static clockKey(e){return`${O(e)} · ${e.network} · ${D(e)} · ${e.clock_identity}`}recordOffsets(){let e=Date.now()/1e3;for(let t of this.ptp?.clocks??[]){let r=t.ptp_offset?.ptp_minus_ntp_ns;if(typeof r!=`number`)continue;let i=n.clockKey(t),a=this.offsets.get(i)??[];a.push({time:e,value:r}),a.length>C&&a.shift(),this.offsets.set(i,a)}}offsetHtml(e,t){let r=this.offsets.get(n.clockKey(e));if(e.gone||!r||r.length<2)return``;let i=e.ptp_offset??{};return`
+          <div class="tm-rx-off" title="PTP − NTP: this clock's time minus this machine's NTP clock, plus a few µs of network delay${i.utc_offset_applied?``:`
+TAI→UTC offset not announced: the figure includes it`}">
+            <div class="tm-rx-off-val">${d(s(r[r.length-1].value))}${i.spread_ns==null?``:d(`± ${s(i.spread_ns).slice(1)}`)}</div>
+            <canvas class="tm-off-plot" data-off-plot="${t}" height="54"></canvas>
+            <canvas class="tm-off-hist" data-off-hist="${t}" height="64" title="How often each offset came up (the last 10 minutes): 0 in the middle, − left, + right${i.ptp_timescale===!1?`
+This clock is not on the PTP timescale: offsets about its own mean`:``}"></canvas>
+          </div>`}static ntpServers(e){let t=e?.servers??{},n=[],r=(e,t)=>(Array.isArray(e)?e:[]).forEach(e=>{n.some(t=>t.name===e)||n.push({name:e,role:t(n.length)})});for(let e of[`system`,`link`,`runtime`,`sources`])r(t[e],e=>`NTP ${e+1}`);return r(t.fallback,()=>`FALLBACK`),n}static ntpInUse(e){return String(e?.status?.server_name??``)}drawNtp(){let e=this.element.querySelector(`#tmNtp`);if(!e)return;let r=this.ntp;if(this.drawNtpReceiver(r),!this.options.ntp||!r){e.innerHTML=``;return}let i=(e,n,r=``)=>`<div class="tm-rx-row"${r?` title="${t(r)}"`:``}><span>${_(e)}</span>${d(n,p)}</div>`,a=n.ntpInUse(r),o=n.ntpServers(r);e.innerHTML=`
+      <section class="wbs-mod tm-rx tm-ntp" ${m} title="NTP changeover: the servers in the order the clock falls back through, the one it is on lit">
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M123</span></div>
+        <div class="tm-rx-face">
+          <div class="tm-rx-lamps">
+            <span class="tm-rx-lamp tm-rx-heard${r.synchronized?` on`:``}"><i></i>SYNC</span>
+            <span class="tm-rx-lamp${r.nrc?` on`:``}" title="Time from the NRC (National Research Council Canada)"><i></i>NRC</span>
+          </div>
+          <div class="tm-rx-id">${d(r.daemon??`—`,p)}</div>
+          <div class="tm-co">${o.map(e=>`
+            <div class="tm-co-row${e.name===a?` on`:``}" title="${t(`${e.role}: ${e.name}${e.name===a?` (in use)`:``}`)}"><i></i><span>${t(e.role)}</span>${d(e.name,p)}</div>`).join(``)}
+          </div>
+          ${i(`poll min s`,g(r.poll_min,`s`))}${i(`poll max s`,g(r.poll_max,`s`))}${i(`root dist. max s`,g(r.root_distance_max,`s`))}
+          ${i(`zone`,r.timezone)}
+          ${(r.config??[]).map(e=>i(`file`,String(e.file??``).split(`/`).pop(),`${e.file}\n${(e.lines??[]).join(`
+`)||`(defaults: nothing set)`}`)).join(``)}
+          ${r.fix?`<button type="button" class="wbs-key tm-ntp-fix" data-ntp-fix title="${t(r.fix.title)}">${r.nrc?`POLL 45 s`:`USE NRC`}</button>`:``}
+        </div>
+        <div class="wbs-mod-does">NTP CHANGEOVER</div>
+      </section>`}drawNtpReceiver(e){let r=this.element.querySelector(`#tmNtpRx`);if(!r)return;if(!e){r.innerHTML=``;return}let i=e.status??{},a=(e.receipts??[])[0]??{},o=n.ntpInUse(e),s=(e,t,n=0)=>`<div class="tm-rx-row"${n?` data-drop="${n}"`:``}><span>${_(e)}</span>${e===`address`||e===`ref id`?f(String(t??`—`)):d(t)}</div>`,c=e=>g(e,`ms`),l=e=>e?e.state===`standby`?`${s(`state`,`standby`)}${s(`address`,e.address)}${s(`stratum`,e.stratum,3)}${s(`offset ms`,c(e.offset))}${s(`delay ms`,c(e.delay),4)}${s(`root dist. ms`,c(e.root_distance),1)}${s(`leap`,e.leap)}${s(`ref id`,e.refid,2)}${s(`received`,e.t?k(e.t):`—`)}`:`${s(`state`,e.state)}${e.address?s(`address`,e.address):``}`:s(`state`,`standby`),u=n.ntpServers(e);!u.some(e=>e.name===o)&&(o||i.server)&&(u=[{name:o||i.server,role:`IN USE`},...u]);let p=e=>e.name===(o||i.server);r.innerHTML=u.map(n=>{let r=p(n);return`
+      <section class="wbs-mod tm-rx tm-rx-ntp${r?``:` tm-standby`}" ${m}${n===u[0]?` data-rack-group="ntp" data-rack-group-name="NTP"`:``} title="${t(`NTP-RX: ${n.name} (${n.role})${r?`, the server this machine takes its time from`:`, standing by`}`)}">
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M123R</span></div>
+        <div class="tm-rx-face">
+          <div class="tm-rx-lamps">
+            <span class="tm-rx-lamp tm-rx-heard${r&&e.synchronized?` on`:``}"><i></i>IN USE</span>
+          </div>
+          <div class="tm-rx-id">${f(n.name)}</div>
+          ${r?`${(i.server??a.server)===n.name?``:s(`address`,i.server??a.server,6)}${s(`stratum`,i.stratum??a.stratum,5)}${s(`offset ms`,c(i.offset??a.offset))}${s(`delay ms`,c(i.delay??a.delay),4)}
+          ${s(`jitter ms`,c(i.jitter??a.jitter),3)}${s(`poll s`,g(i.poll_interval??a.poll,`s`),2)}${s(`root dist. ms`,c(i.root_distance),1)}
+          ${s(`frequency ppm`,g(i.frequency,`ppm`),1)}${s(`leap`,i.leap)}
+          ${s(`received`,a.t?a.first?`earlier`:k(a.t):`—`)}`:l(e.probes?.[n.name])}
+        </div>
+        <div class="wbs-mod-does">${t(n.role.replace(/^(NTP )?/,`NTP-RX `))}</div>
+      </section>`}).join(``),this.fitRows(r)}fitRows(e){this.rowsFit??=new ResizeObserver(e=>e.forEach(e=>n.fitFace(e.target))),this.fitFaces.forEach(e=>{e.isConnected||(this.rowsFit.unobserve(e),this.fitFaces.delete(e))}),e.querySelectorAll(`.tm-rx-face`).forEach(e=>{this.rowsFit.observe(e),this.fitFaces.add(e),n.fitFace(e)})}rowsFit;fitFaces=new Set;static fitFace(e){if(!e.isConnected||!e.clientHeight)return;let t=[...e.querySelectorAll(`[data-drop]`)].sort((e,t)=>+e.dataset.drop-t.dataset.drop);t.forEach(e=>{e.hidden=!1});let n=e.scrollHeight-e.clientHeight-1;if(n<=0)return;let r=parseFloat(getComputedStyle(e).rowGap)||0,i=t.map(e=>e.offsetHeight);t.forEach((e,t)=>{n>0&&(e.hidden=!0,n-=i[t]+r)})}draw(){let e=this.element.querySelector(`#tmStatus`);if(!e)return;let i=this.ptp||{},a=(e,t)=>e.localeCompare(t,void 0,{numeric:!0,sensitivity:`base`}),o=(e,t,n)=>{let r=new Set;for(let i of t){let t=n(i);r.add(t),e.set(t,i)}return[...e].map(([e,t])=>r.has(e)?t:{...t,gone:!0})},s=n.clockKey,c=o(this.seenClocks,i.clocks??[],s),l=this.online&&i.listening&&!c.length,u=this.online&&i.listening?l?`off`:`on`:`err`,d=i.mode===`passive`?`MQTT · ${i.source||`apk-ptp`}`:i.mode===`apk-ptp`?`apk-ptp`:`224.0.1.129`,f=!r()&&(!this.online||i.mode===`passive`),p=this.online?i.listening?l?``:`${d} · ${c.length} clock${c.length===1?``:`s`}${i.error?` · ${i.error}`:``}`:i.error||`PTP listener not running`:`TAP offline`,m=c.slice().sort((e,t)=>a(s(e),s(t)));e.innerHTML=`<span class="pg-chip pg-chip-${u}"><i></i>PTP</span><span class="pg-iface">${t(p)}${f?`${p?` · `:``}<a href="${w}" target="_blank" rel="noopener">${this.online?`update`:`download`} the Ward-Beck Audio Tap</a> to hear PTP clocks`:``}</span>${i.fix&&this.online?`<button type="button" class="pg-fix-open" data-fix-open>Fix…</button>`:``}`,this.drawReceiver(m)}drawReceiver(e){let r=this.element.querySelector(`#tmRx`);if(!r)return;let i=(e,t,n=0)=>`<div class="tm-rx-row"${n?` data-drop="${n}"`:``}><span>${e}</span>${d(t)}</div>`,a=this.element.querySelector(`.tm-clock-mod`);for(let[t,n]of Object.entries(v))e.length?a?.removeAttribute(t):a?.setAttribute(t,n);r.innerHTML=e.map((e,n)=>{let r=String(e.clock_identity??``),a=!e.gone&&e.online!==!1;return`
+      <section class="wbs-mod tm-rx${a?``:` tm-gone`}"${n?``:` ${y}`} title="${t(`PTP-RX: clock ${r}${e.vendor?` (${e.vendor})`:``} on ${D(e)}${O(e)?`, port ${O(e)}`:``}`)}">
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M319R</span></div>
+        <div class="tm-rx-face">
+          <div class="tm-rx-lamps">
+            <span class="tm-rx-lamp${e.is_grandmaster&&a?` on`:``}"><i></i>GM</span>
+            <span class="tm-rx-lamp tm-rx-heard${a?` on`:``}"><i></i>HEARD</span>
+          </div>
+          <div class="tm-rx-id">${d(r.slice(0,11),11)}${d(r.slice(12),11)}</div>
+          ${i(`vendor`,e.vendor||`—`,7)}${i(`PTP`,D(e))}${i(`network`,e.network,5)}${i(`port`,O(e)||`—`,6)}
+          ${i(`P1 / P2`,`${e.priority1??`—`} / ${e.priority2??`—`}`,3)}${i(`class`,e.clock_class??`—`,4)}${i(`accuracy`,e.clock_accuracy||`—`,1)}
+          ${i(`source`,e.time_source||`—`,2)}${i(`health`,e.sync_health||`—`)}
+          ${i(`seen`,e.gone?`gone`:e.last_seen_text||(e.age_s==null?`—`:`${Math.round(e.age_s)} s ago`))}
+          ${this.offsetHtml(e,n)}
+        </div>
+        <div class="wbs-mod-does">PTP-RX</div>
+      </section>`}).join(``),e.forEach((e,t)=>{let i=this.offsets.get(n.clockKey(e));!i||i.length<2||(l(r.querySelector(`[data-off-plot="${t}"]`),i),c(r.querySelector(`[data-off-hist="${t}"]`),i,e.ptp_offset?.ptp_timescale===!1))}),this.fitRows(r)}};export{j as TimingView};

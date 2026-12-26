@@ -1,0 +1,30 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+import{F as e}from"./looks-C1m70QVR.js";var t=`xtm.browser.monitor`,n=80,r=300,i=(e,t)=>{let n={flow:`wbs-flow-master-stereo`,sink:``,level:-12,mute:!1,...t};try{return{...n,...JSON.parse(localStorage.getItem(e)||`{}`)}}catch{return n}},a=`
+class WbsMonitor extends AudioWorkletProcessor {
+  constructor(o) {
+    super();
+    const p = o.processorOptions;
+    this.cap = p.cap; this.target = p.target; this.max = p.max;
+    this.buf = new Float32Array(this.cap * 2); this.r = 0; this.w = 0; this.n = 0;
+    this.primed = false; this.under = 0; this.drop = 0; this.tick = 0;
+    this.port.onmessage = (e) => this.push(e.data);
+  }
+  push(b) {
+    const f = b.length >> 1;
+    for (let i = 0; i < f; i++) { this.buf[2 * this.w] = b[2 * i]; this.buf[2 * this.w + 1] = b[2 * i + 1]; this.w = (this.w + 1) % this.cap; }
+    this.n += f;
+    if (this.n > this.max) { const cut = this.n - this.target; this.r = (this.r + cut) % this.cap; this.n -= cut; this.drop += cut; }
+  }
+  process(_in, outputs) {
+    const o = outputs[0], L = o[0], R = o[1] || o[0], k = L.length;
+    if (!this.primed && this.n >= this.target) this.primed = true;
+    for (let i = 0; i < k; i++) {
+      if (this.primed && this.n > 0) { L[i] = this.buf[2 * this.r]; R[i] = this.buf[2 * this.r + 1]; this.r = (this.r + 1) % this.cap; this.n--; }
+      else { L[i] = 0; R[i] = 0; if (this.primed) { this.primed = false; this.under++; } }
+    }
+    if (++this.tick % 50 === 0) this.port.postMessage({ depth: this.n, under: this.under, drop: this.drop });
+    return true;
+  }
+}
+registerProcessor('wbs-monitor', WbsMonitor);
+`,o=class{storageKey;saved;onSamples=null;constructor(e=t,n={}){this.storageKey=e,this.saved=i(e,n)}on=!1;hello=null;jitterBuffer={milliseconds:0,under:0,drop:0};linked=!1;outputs=[];socket=null;audioContext=null;node=null;gain=null;retry=0;generation=0;held=0;heldAt=0;listeners=new Set;canPickOutput=typeof AudioContext<`u`&&`setSinkId`in AudioContext.prototype;onChange(e){return this.listeners.add(e),()=>this.listeners.delete(e)}emit(){this.listeners.forEach(e=>e())}save(){try{localStorage.setItem(this.storageKey,JSON.stringify(this.saved))}catch{}}peakDecibels(){if(!this.on||this.saved.mute)return-120;let e=this.held*.1**((performance.now()-this.heldAt)/1e3)*10**(this.saved.level/20);return e>1e-6?20*Math.log10(e):-120}async listOutputs(){try{let e=await navigator.mediaDevices.enumerateDevices();this.outputs=e.filter(e=>e.kind===`audiooutput`&&e.deviceId&&e.deviceId!=="default"&&e.deviceId!==`communications`).map((e,t)=>({id:e.deviceId,label:e.label||`OUTPUT ${t+1}`}))}catch{this.outputs=[]}}setFlow(e){e!==this.saved.flow&&(this.saved.flow=e,this.save(),this.on&&(this.close(),this.open()),this.emit())}setSink(e){this.saved.sink=e,this.save(),this.audioContext?.setSinkId?.(e).catch(()=>{}),this.emit()}setLevel(e){this.saved.level=Math.max(-60,Math.min(6,Math.round(e))),this.save(),this.applyGain()}setMute(e){this.saved.mute=e,this.save(),this.applyGain(),this.emit()}applyGain(){if(!this.gain||!this.audioContext)return;let e=this.saved.mute||this.saved.level<=-60?0:10**(this.saved.level/20);this.gain.gain.setTargetAtTime(e,this.audioContext.currentTime,.015)}set(e){e!==this.on&&(this.on=e,e?this.open():this.close(!0),this.emit())}open(){let t=++this.generation;window.clearTimeout(this.retry);let n;try{n=new WebSocket(`${e().replace(/^http/,`ws`)}/api/egress/${encodeURIComponent(this.saved.flow)}`)}catch{this.again(t);return}n.binaryType=`arraybuffer`,this.socket=n,n.onopen=()=>{t===this.generation&&(this.linked=!0,this.emit())},n.onclose=()=>{t===this.generation&&(this.linked=!1,this.socket=null,this.emit(),this.again(t))},n.onmessage=e=>{if(t!==this.generation)return;if(typeof e.data==`string`){this.greet(e.data,t);return}let n=new Float32Array(e.data),r=.1**((performance.now()-this.heldAt)/1e3),i=this.held*r;for(let e=0;e<n.length;e++){let t=Math.abs(n[e]);t>i&&(i=t)}this.held=i,this.heldAt=performance.now(),this.onSamples?.(n),this.node?.port.postMessage(n,[n.buffer])}}again(e){this.on&&e===this.generation&&(this.retry=window.setTimeout(()=>{this.on&&e===this.generation&&this.open()},2e3))}async greet(e,t){try{this.hello=JSON.parse(e)}catch{return}let n=this.hello?.rate;this.hello?.found&&n&&(!this.audioContext||this.audioContext.sampleRate!==n)&&await this.context(n,t),this.emit()}async context(e,t){this.dropContext();let i;try{i=new AudioContext({sampleRate:e,latencyHint:`interactive`})}catch{return}this.audioContext=i;let o=URL.createObjectURL(new Blob([a],{type:`application/javascript`}));try{await i.audioWorklet.addModule(o)}catch{return}finally{URL.revokeObjectURL(o)}if(t!==this.generation||this.audioContext!==i)return;let s=new AudioWorkletNode(i,`wbs-monitor`,{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{cap:e,target:Math.round(e*n/1e3),max:Math.round(e*r/1e3)}});s.port.onmessage=t=>{let n=t.data,r=Math.round(n.depth*1e3/e),i=n.under!==this.jitterBuffer.under||n.drop!==this.jitterBuffer.drop;this.jitterBuffer={milliseconds:r,under:n.under,drop:n.drop},i&&this.emit()};let c=i.createGain();s.connect(c).connect(i.destination),this.node=s,this.gain=c,c.gain.value=0,this.applyGain(),this.saved.sink&&i.setSinkId&&await i.setSinkId(this.saved.sink).catch(()=>{}),i.state===`suspended`&&await i.resume().catch(()=>{})}dropContext(){try{this.node?.disconnect()}catch{}this.node=null,this.gain=null,this.audioContext?.close().catch(()=>{}),this.audioContext=null}close(e=!1){this.generation++,window.clearTimeout(this.retry);let t=this.socket;if(this.socket=null,this.linked=!1,t){t.onclose=null,t.onmessage=null;try{t.close()}catch{}}this.hello=null,this.held=0,this.jitterBuffer={milliseconds:0,under:0,drop:0},e&&this.dropContext()}};function s(){try{return String(JSON.parse(localStorage.getItem(`xtm.browser.monitor`)||`{}`).sink??``)}catch{return``}}export{t as n,s as r,o as t};
