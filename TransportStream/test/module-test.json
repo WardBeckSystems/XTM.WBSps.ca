@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "transportstream", "stage": "transportStreamStage", "minModules": 1, "models": ["M448"], "selectors": {".ts-mod": 1, "[data-ts-row]": 8, "[data-ts-screen]": 5, "[data-ts]": 7}}
+  ],
+  "rust": {"crates": ["wbs-transport-stream", "wbs-transport-stream-receiver"]},
+  "api": [
+    {"path": "/api/transport-stream", "keys": ["online", "locked", "settings", "programs", "streams"]}
+  ]
+}

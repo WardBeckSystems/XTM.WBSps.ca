@@ -21,7 +21,7 @@ const NEEDS_TAP = new Set([
   'compressor', 'level', 'trim', // DYNAMICS
   'reverb', 'longdelay', 'cld', // EFFECTS
   'anc', 'scte', // CAPTIONING
-  'ndi', 'webrtc', 'codec', // MOIP
+  'ndi', 'webrtc', 'codec', 'transportstream', // MOIP
   'mxlexplorer', 'pipeline', 'cbc', // MXL (Media eXchange Layer)
   'discovery', 'nmosexplorer', 'rpc', // NMOS (Networked Media Open Specifications)
   'distribution', 'mxl', // OUTPUTS
