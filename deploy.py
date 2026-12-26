@@ -16,6 +16,8 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   the module faces, the performance budget and every other check of ci.yml (looks, boards, pages, cards, each unit test) start when it is done.
   One line per chunk as it ends; each its own log in the scratch folder. A chunk that fails stops the upload.
   The upload goes in --lanes FTPS connections at once, the Drive copy beside them; the root entry files last.
+  Only the files that changed since the last finished upload go (deploy-manifest.json on the server,
+  deploylib/unchanged.py); --all-files sends every one.
   Each file goes up under a temporary name and is renamed onto the live name once it is whole, so a cut or
   failed transfer never leaves a half-written file where the site serves it.
 - Verifies remote deployment over HTTPS (HyperText Transfer Protocol Secure). A check that fails ends the deploy with
@@ -80,8 +82,7 @@ from deploylib.chunks import Chunk, Pool, threads_default  # noqa: E402  (the th
 from deploylib.clean import clear_previous_builds  # noqa: E402
 from deploylib.samples import FOLDER as SAMPLES_FOLDER, add_samples, already_on_server  # noqa: E402
 from deploylib.local_ci import source_chunks, build_chunks, alone_chunks  # noqa: E402
-from deploylib.upload import upload_lanes  # noqa: E402
-from deploylib import changed_views  # noqa: E402
+from deploylib import changed_views, unchanged  # noqa: E402
 
 # File / folder ignore list for public web deployment
 IGNORE_ITEMS = {
@@ -790,6 +791,8 @@ def main():
     parser.add_argument("--threads", type=int, default=threads_default(), metavar="N",
                         help=f"Chunks (checks) at once on this machine (default {threads_default()}: half the cores)")
     parser.add_argument("--lanes", type=int, default=4, metavar="N", help="FTPS connections uploading at once (default 4)")
+    parser.add_argument("--all-files", action="store_true",
+                        help="Upload every file, also those the server's deploy-manifest.json says it has (deploylib/unchanged.py)")
     parser.add_argument("--remote-ci", action="store_true",
                         help="Upload only when GitHub's CI on HEAD is success (waits for it), also when every check runs here")
     parser.add_argument("--no-local-ci", action="store_true",
@@ -1052,8 +1055,9 @@ def deploy(options, live):
         if not any(entry[0] == '.' and entry[1] == 'drive-files.json' for entry in entries):
             entries.append(('.', 'drive-files.json', str(release_folder / 'drive-files.json')))
         print(f"\nDeploying {len(entries)} files from '{release_folder}' to '{remote_target}' on {options.lanes} FTPS lanes...")
-        files_uploaded, bytes_uploaded = upload_lanes(entries, ('drive-files.json',) + LAST_FILES, remote_target, options.lanes,
-                                                      reconnect, ensure_remote_directory, _store_with_retry, before_last)
+        files_uploaded, bytes_uploaded = unchanged.upload_changed(
+            entries, ('drive-files.json',) + LAST_FILES, remote_target, options.lanes, reconnect, ensure_remote_directory,
+            _store_with_retry, before_last, all_files=options.all_files)
         print(f"✔ Completed '{remote_target}': {len(files_uploaded)} files ({bytes_uploaded:,} bytes)")
         ftp = reconnect()
 

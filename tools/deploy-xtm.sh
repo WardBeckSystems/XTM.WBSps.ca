@@ -38,6 +38,8 @@ pull_rebase() {
 }
 # records the uploaded build: commit and push in XTM, then the pointer in the workspace, only once XTM is pushed
 record_build() {
+  # a commit of paths takes only files git knows: the build's new hashed assets are added first
+  git add -A -- dist/assets || { echo "git add of dist/assets failed in $PWD"; return 1; }
   git commit -q -m "Build $version (deployed)
 
 ${why:+$why

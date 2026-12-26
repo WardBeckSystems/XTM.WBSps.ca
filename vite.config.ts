@@ -11,6 +11,7 @@ import { memberBuild } from './tools/member-build-plugin.mjs';
 import { badgeSplash } from './tools/badge-splash-plugin.mjs';
 import { buildGraph } from './tools/build-graph-plugin.mjs';
 import { menuCard } from './tools/menu-card-plugin.mjs';
+import { webDspName } from './tools/web-dsp-plugin.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -54,7 +55,7 @@ export default defineConfig({
   // the PLACEMENT drop-up's light list of the places, without their patch lists (#100: tools/placement-listing-plugin.mjs)
   // a member build (WBS_RECIPE): its looks only, and its views (tools/member-build-plugin.mjs, XTM#184)
   // the cast badges written into index.html for the opening screen's first paint (tools/badge-splash-plugin.mjs)
-  plugins: [versionFile(), menuCard(), badgeSplash(__dirname), themeCss(__dirname, RECIPE?.looks ?? undefined), viewCss(__dirname, { partial: !!RECIPE }), placementListing(__dirname), ...(RECIPE ? [memberBuild(__dirname, RECIPE)] : []), GRAPH.main],
+  plugins: [versionFile(), webDspName(__dirname), menuCard(), badgeSplash(__dirname), themeCss(__dirname, RECIPE?.looks ?? undefined), viewCss(__dirname, { partial: !!RECIPE }), placementListing(__dirname), ...(RECIPE ? [memberBuild(__dirname, RECIPE)] : []), GRAPH.main],
   worker: { plugins: GRAPH.worker },
   build: {
     outDir: 'dist',

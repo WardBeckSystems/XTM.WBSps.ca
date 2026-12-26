@@ -29,18 +29,22 @@ def deal(entries: list[tuple[str, str, str]], lanes: int) -> list[list[tuple[str
 
 def upload_lanes(entries: list[tuple[str, str, str]], last: tuple[str, ...], remote_base: str, lanes: int,
                  open_ftp: Callable[[], object], ensure_directory: Callable, store_file: Callable,
-                 before_last: Callable[[], None] | None = None) -> tuple[list[str], int]:
+                 before_last: Callable[[], None] | None = None,
+                 stays: Callable[[object, str, str, str], bool] | None = None) -> tuple[list[str], int]:
     """Sends `entries` (relative folder, name, local path; collect_upload_files' order) to `remote_base`.
 
     `open_ftp()` opens a logged-in connection; `ensure_directory(ftp, path)` makes and enters a folder; `store_file(ftp,
     reconnect, remote_folder, name, local)` sends one file with retries and gives the connection back. `before_last()` runs when the
-    lanes are done and before the entry files (deploy.py writes drive-files.json there). Returns (files, bytes).
+    lanes are done and before the entry files (deploy.py writes drive-files.json there). `stays(ftp, relative path, name,
+    local)` tells, in the file's remote folder, that the server has this file already (deploylib/unchanged.py); the
+    entry files are not asked. Returns (files sent, bytes sent).
     """
     is_last = lambda entry: entry[0] == '.' and entry[1] in last
     rest = [entry for entry in entries if not is_last(entry)]
     tail = [entry for entry in entries if is_last(entry)]
     done: list[str] = []
     total = [0]
+    kept = [0]
     lock = threading.Lock()
 
     def send(pile: list[tuple[str, str, str]], tag: str) -> None:
@@ -52,8 +56,12 @@ def upload_lanes(entries: list[tuple[str, str, str]], last: tuple[str, ...], rem
                 if target != current_folder:
                     ensure_directory(ftp, target)
                     current_folder = target
-                ftp = store_file(ftp, open_ftp, target, file_name, local)
                 relative_path = file_name if relative_folder == '.' else f"{relative_folder}/{file_name}"
+                if stays and not is_last((relative_folder, file_name, local)) and stays(ftp, relative_path, file_name, local):
+                    with lock:
+                        kept[0] += 1
+                    continue
+                ftp = store_file(ftp, open_ftp, target, file_name, local)
                 size = os.path.getsize(local)
                 with lock:
                     done.append(relative_path)
@@ -74,4 +82,6 @@ def upload_lanes(entries: list[tuple[str, str, str]], last: tuple[str, ...], rem
     # the entry files: refreshed from disk (before_last may have written one), in LAST_FILES order
     tail = sorted(tail, key=lambda entry: last.index(entry[1]))
     send(tail, 'last')
+    if kept[0]:
+        print(f"  = {kept[0]} files unchanged on the server, not sent", flush=True)
     return done, total[0]

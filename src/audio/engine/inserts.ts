@@ -26,8 +26,9 @@ export interface Place { row: number; on: boolean; settings: Record<string, numb
 
 /** The old localStorage key of the places. The constructor removes it. */
 const KEY = 'xtm.inserts';
-/** The URL (Uniform Resource Locator) of the module DSPs' WASM. */
-const WASM_URL = './wbs-web-dsp.wasm';
+/** The URL (Uniform Resource Locator) of the module DSPs' WASM: the build names it with its digest in index.html
+ * (tools/web-dsp-plugin.mjs, XTM.WBSps.ca#309); a page with no such name (the Tap's, a development server) takes the plain one. */
+const WASM_URL = (typeof document !== 'undefined' && document.querySelector<HTMLMetaElement>('meta[name="wbs-web-dsp"]')?.content) || './wbs-web-dsp.wasm';
 /** The URL of the AudioWorklet that runs the chains on the audio thread. */
 const WORKLET_URL = './wbs-inserts-processor.js';
 

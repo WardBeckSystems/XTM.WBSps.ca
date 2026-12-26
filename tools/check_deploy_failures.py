@@ -17,6 +17,8 @@ Usage:   python3 tools/check_deploy_failures.py
 """
 
 import ftplib
+import io
+import json
 import os
 import shutil
 import ssl
@@ -31,12 +33,14 @@ sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
 
 import deploy  # noqa: E402
+from deploylib import unchanged  # noqa: E402
 
 # what deploy.py leaves behind, without building or uploading anything; the exit status comes from the environment
 STAND_IN_DEPLOY = """import os, sys
 from pathlib import Path
 Path('uploaded').write_text('yes')
 Path('dist/version.json').write_text('{"version": "26.1.1"}')
+Path('dist/assets/new-hash.js').write_text('new')
 Path(sys.argv[sys.argv.index('--message-file') + 1]).write_text('')
 status = int(os.environ.get('STAND_IN_STATUS', '0'))
 if status == 0:
@@ -87,6 +91,9 @@ def run_script(break_it=None, status: int = 0) -> tuple[int, str, bool, bool]:
         completed = subprocess.run(['bash', str(xtm / 'tools' / 'deploy-xtm.sh'), 'check'], env=environment,
                                    capture_output=True, text=True, timeout=120)
         pushed = 'Build 26.1.1 (deployed)' in git(base / 'xtm.git', environment, 'log', '--format=%s', 'main')
+        # a new hashed asset goes into the build's commit with the changed files
+        held = git(base / 'xtm.git', environment, 'ls-tree', '-r', '--name-only', 'main')
+        completed.stdout += ''.join(f'BUILD HOLDS {name}\n' for name in held.split() if name.startswith('dist/assets/new'))
         return completed.returncode, completed.stdout + completed.stderr, (xtm / 'uploaded').exists(), pushed
 
 
@@ -115,6 +122,7 @@ def break_workspace_push(base, workspace, xtm, environment):
 def check_script():
     status, output, ran, pushed = run_script()
     assert status == 0 and 'DEPLOYED 26.1.1' in output and ran and pushed, output
+    assert 'BUILD HOLDS dist/assets/new-hash.js' in output, output
     for broken in (break_pull, break_push, break_autostash):
         status, output, ran, pushed = run_script(broken)
         assert status != 0 and not ran and 'DEPLOY FAILED' in output and 'DEPLOYED' not in output, (broken.__name__, output)
@@ -218,6 +226,99 @@ def check_no_password_option_and_no_plain_ftp():
         assert not encrypted_login.called and not plain_login.called, 'the password was sent'
 
 
+class StandInServer:
+    """An FTP (File Transfer Protocol) server in memory, as far as the upload uses one. `sent` names what arrived."""
+
+    def __init__(self):
+        self.files: dict[str, bytes] = {}
+        self.sent: list[str] = []
+        self.refused = ''  # a file whose upload the server refuses
+
+    def open(self):
+        server = self
+
+        class Session:
+            sock = None
+            folder = '/'
+
+            def path(self, name):
+                return name if name.startswith('/') else f"{self.folder.rstrip('/')}/{name}"
+
+            def cwd(self, name):
+                self.folder = '/' if name == '/' else self.path(name)
+
+            def storbinary(self, command, file):
+                self.stored = file.read()
+
+            def rename(self, temporary, name):
+                if name == server.refused:
+                    raise ftplib.error_perm('550 stand-in: refused')
+                server.files[self.path(name)] = self.stored
+                server.sent.append(self.path(name))
+
+            def retrbinary(self, command, take):
+                path = self.path(command.split(' ', 1)[1])
+                if path not in server.files:
+                    raise ftplib.error_perm('550 no such file')
+                take(server.files[path])
+
+            def size(self, name):
+                return len(server.files[self.path(name)])
+
+            def voidcmd(self, command):
+                pass
+
+            def delete(self, name):
+                pass
+
+            def quit(self):
+                pass
+
+            close = quit
+
+        return Session()
+
+
+def check_only_changed_files_go_up():
+    """A second upload of the same build sends the entry files alone; a changed file goes again; a stop part way is
+    followed by a full upload (XTM.WBSps.ca#309)."""
+    always = ('drive-files.json',) + deploy.LAST_FILES
+    with tempfile.TemporaryDirectory(prefix='check-upload-') as folder:
+        build = Path(folder)
+        (build / 'assets').mkdir()
+        for name, content in (('assets/a.js', 'a'), ('assets/b.wasm', 'bb'), ('index.html', 'page'), ('version.json', '{}'),
+                              ('drive-files.json', '{}'), ('.htaccess', 'rules')):
+            (build / name).write_text(content)
+        server = StandInServer()
+
+        def upload(**options):
+            server.sent.clear()
+            with mock.patch('builtins.print'):
+                unchanged.upload_changed(deploy.collect_upload_files(str(build)), always, '/XTM', 2, server.open,
+                                         deploy.ensure_remote_directory, deploy._store_with_retry, **options)
+            return sorted(name.removeprefix('/XTM/') for name in server.sent if not name.endswith(unchanged.NAME))
+
+        everything = ['.htaccess', 'assets/a.js', 'assets/b.wasm', 'drive-files.json', 'index.html', 'version.json']
+        entry_files = ['drive-files.json', 'index.html', 'version.json']
+        assert upload() == everything, server.sent
+        assert upload() == entry_files, server.sent
+        assert set(json.loads(server.files['/XTM/deploy-manifest.json'])) == {'.htaccess', 'assets/a.js', 'assets/b.wasm'}
+        assert upload(all_files=True) == everything, server.sent
+        (build / 'assets' / 'a.js').write_text('z')  # changed, at the same size
+        assert upload() == sorted(entry_files + ['assets/a.js']), server.sent
+        server.files['/XTM/assets/b.wasm'] = b'cut'  # not what the list says any more
+        assert upload() == sorted(entry_files + ['assets/b.wasm']), server.sent
+        server.refused = 'version.json'
+        try:
+            upload()
+        except ftplib.error_perm:
+            pass
+        else:
+            raise AssertionError('a refused file did not stop the upload')
+        server.refused = ''
+        assert upload() == everything, server.sent
+
+
 if __name__ == '__main__':
     check_script()
     check_live_sites()
@@ -226,4 +327,5 @@ if __name__ == '__main__':
     check_minor_by_itself()
     check_failed_checks_stop_the_upload()
     check_no_password_option_and_no_plain_ftp()
+    check_only_changed_files_go_up()
     print('deploy failures: all checks pass')
