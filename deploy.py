@@ -518,7 +518,8 @@ def read_build_stamp(repository_folder: Path) -> str | None:
     return stamp_match.group(1) if stamp_match else None
 
 
-def golden_gate(build: Path, scratch: Path, golden_ok: str | None, say=print, repositories: list[str] | None = None) -> str:
+def golden_gate(build: Path, scratch: Path, golden_ok: str | None, say=print, repositories: list[str] | None = None,
+                proofs: str = '') -> str:
     """Tests every module (or only `repositories`) on this build (links, headless view, golden snapshot) and stops the deploy on a FAIL.
 
     Why: 17 builds of one day went out with 34 modules' tests red, seen only by CI afterwards (XTM (Ward-Beck XTM console) #149).
@@ -529,7 +530,7 @@ def golden_gate(build: Path, scratch: Path, golden_ok: str | None, say=print, re
     verdict = scratch / "verdict.json"
     say(f"\nModule tests: {'every face' if repositories is None else 'the changed faces'} on this build against its golden snapshot (Tap blocked)...", flush=True)
     module_test_run = subprocess.run(["node", str(HERE / "tools" / "module-test.mjs"), *(["--all"] if repositories is None else repositories), "--no-rust", "--no-api", "--golden",
-                          "--jobs", "4", "--build", str(build), "--scratch", str(scratch), "--json", str(verdict)],
+                          "--jobs", "4", "--build", str(build), "--scratch", str(scratch), "--json", str(verdict), *proofs.split()],
                          cwd=str(HERE), capture_output=True, text=True)
     (scratch / "module-test.log").write_text(f"{module_test_run.stdout}\n{module_test_run.stderr}", encoding="utf-8")
     try:
@@ -537,6 +538,9 @@ def golden_gate(build: Path, scratch: Path, golden_ok: str | None, say=print, re
     except (OSError, ValueError):
         sys.exit(f"❌ Stopped: the module tests gave no verdict (exit {module_test_run.returncode}): {module_test_run.stderr.strip()[-500:]}")
     failed = result["failed"]
+    for line in module_test_run.stdout.splitlines():
+        if line.startswith(('Proofs: ', 'no tests (')):
+            say(line)
     if module_test_run.returncode == 0 and not failed:
         say(f"✔ Module tests: {result['repos']} modules pass.")
         return ""
@@ -895,6 +899,11 @@ def deploy(options, live):
     else:
         print("  ⚠ Warning: 'assets' folder not found, skipping asset copy.")
 
+    # stored test results (tools/proofs.mjs): a check whose files did not change since it last passed is not run again;
+    # --full asks for every check and reuses nothing
+    proofs = ' --proofs --no-reuse' if options.full else ' --proofs'
+    print(f"Test proofs: {'--full: every check runs, none reused' if options.full else 'checks proved for the same files are reused'}", flush=True)
+
     # the build's chunks: the module faces (the golden gate), the performance budget, and the rest of ci.yml
     golden = {'message': '', 'stop': None}
     def faces(log: Path) -> bool:
@@ -902,7 +911,7 @@ def deploy(options, live):
         say = lambda *words, **_print_options: lines.append(' '.join(str(word) for word in words))
         try:
             golden['message'] = golden_gate(stage, scratch, options.golden_ok, say=say,
-                                            repositories=short.repositories if short else None)
+                                            repositories=short.repositories if short else None, proofs=proofs)
             return True
         except SystemExit as exit_request:
             golden['stop'] = str(exit_request.code)
@@ -925,12 +934,12 @@ def deploy(options, live):
         print(f"Minor revision ({options.minor}): skipping the whole of module faces, {', '.join(sorted(HEAVY))}, perf", flush=True)
         if short:
             print(f"Short check of the change: {changed_views.describe(short)}", flush=True)
-            for chunk in changed_views.view_chunks(HERE, stage, short):
+            for chunk in changed_views.view_chunks(HERE, stage, short, proofs):
                 pool.submit(chunk)
     if not options.minor or (short and short.repositories):
         pool.submit(Chunk('module faces', check=faces))
     if not options.no_local_ci:
-        for chunk in build_chunks(HERE, stage):
+        for chunk in build_chunks(HERE, stage, proofs):
             if not (options.minor and chunk.name in HEAVY):
                 pool.submit(chunk)
     results = pool.wait()
@@ -945,6 +954,10 @@ def deploy(options, live):
     alone.close()
     pool.close()
     failed = [result for result in results if not result.ok]
+    counted = [[int(number) for number in re.findall(r'\d+', result.note)] for result in results if result.note]
+    if counted:
+        reused, ran, not_passed = (sum(column) for column in zip(*counted))
+        print(f"Test proofs: reused {reused}, run {ran}, failed {not_passed}.", flush=True)
     print(f"Chunks: {len(results) - len(failed)} of {len(results)} pass in {time.time() - chunks_started_at:.0f}s.", flush=True)
     if golden['stop']:
         print(golden['stop'], file=sys.stderr)

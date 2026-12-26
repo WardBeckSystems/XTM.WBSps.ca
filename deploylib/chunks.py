@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -42,6 +43,18 @@ def event(kind: str, name: str, **details) -> None:
         pass
 
 
+def proofs_note(log: Path) -> str:
+    """What a chunk reused of the stored test results, from the `Proofs:` lines of its log (tools/proofs.mjs), or ''."""
+    try:
+        counts = re.findall(r'Proofs: reused (\d+), run (\d+), failed (\d+)', log.read_text(encoding='utf-8', errors='replace'))
+    except OSError:
+        return ''
+    if not counts:
+        return ''
+    reused, ran, failed = (sum(int(line[column]) for line in counts) for column in range(3))
+    return f'reused {reused}, run {ran}, failed {failed}'
+
+
 @dataclass
 class Result:
     name: str
@@ -49,6 +62,7 @@ class Result:
     seconds: float
     log: Path
     why: str = ''
+    note: str = ''
 
 
 class Pool:
@@ -92,10 +106,10 @@ class Pool:
                             break
         except Exception as chunk_error:  # a chunk that throws fails alone
             ok, why = False, f'{type(chunk_error).__name__}: {chunk_error}'
-        result = Result(chunk.name, ok, time.time() - started_at, log, why)
-        event('end', chunk.name, ok=ok, seconds=round(result.seconds, 1), why=why, log=str(log))
+        result = Result(chunk.name, ok, time.time() - started_at, log, why, proofs_note(log))
+        event('end', chunk.name, ok=ok, seconds=round(result.seconds, 1), why=why, log=str(log), note=result.note)
         with self.lock:
-            print(f"  {'✔' if ok else '✘'} {chunk.name:<22} {result.seconds:6.1f}s{'' if ok else f'  {why}  (log: {log})'}", flush=True)
+            print(f"  {'✔' if ok else '✘'} {chunk.name:<22} {result.seconds:6.1f}s{f'  ({result.note})' if result.note else ''}{'' if ok else f'  {why}  (log: {log})'}", flush=True)
         return result
 
     def wait(self) -> list[Result]:

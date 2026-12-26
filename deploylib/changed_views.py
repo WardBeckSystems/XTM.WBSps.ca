@@ -101,9 +101,9 @@ def plan(repository: Path) -> Plan:
     return Plan([], [], True, ['wbs-ca'])
 
 
-def view_chunks(repository: Path, build: Path, chosen: Plan) -> list[Chunk]:
+def view_chunks(repository: Path, build: Path, chosen: Plan, proofs: str = '') -> list[Chunk]:
     """The look checks of the plan on `build` (the golden faces of chosen.repositories are deploy.py's own chunk)."""
-    command = f'node tools/check-looks.mjs --dir {build}'
+    command = f'node tools/check-looks.mjs --dir {build}{proofs}'
     out = []
     if chosen.module_views:
         out.append(Chunk('changed views', [f"{command} --views {','.join(chosen.module_views)}"]))

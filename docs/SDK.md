@@ -360,7 +360,92 @@ A plugin that is not in the table goes into CONTROL (`x-…` plugins: MXL (Media
 | `npm run test:module-cards` | XTM | The cards and guides |
 
 `module-test.mjs` blocks the Tap in its browser. Its `api` check reads a running Tap with `GET` only.
+To test from a clone of the module alone, and for the report format, read [Test a module](#test-a-module).
 `TEST.md` gives the command and a procedure by hand.
+
+## Test a module
+
+This section is for the author of a module, inside or outside Ward-Beck Systems. A module repository holds its
+sources, its tests (`test/module-test.json`), its stored faces (`test/golden/`), what it takes from outside
+(`module-interface.json`) and its test results (`test/results/`).
+
+### From a clone of the module alone
+
+Needs: Node 24, git, Chrome or Chromium (`CHROME` names another), and `cargo` for a Rust crate.
+
+```sh
+git clone https://github.com/WardBeckSystems/<repository>.git module
+cd module
+node test/run.mjs
+```
+
+The command fetches the shell (this repository) at the commit in `module-interface.json`, one time, into
+`~/.cache/xtm-shell/` (about 500 MB (megabytes) and a few minutes). It puts your clone in the place of the module,
+builds, tests, and writes `test/results/` in your clone. Exit 0: no check failed. Read `test/results/RESULTS.md`:
+a check that did not run says SKIPPED, with the reason. SKIPPED is not a pass.
+
+- A Rust crate with `[workspace]` in its `rust/Cargo.toml` is tested from the clone. A crate that uses the Audio Tap
+  workspace (`.workspace = true`) is SKIPPED here: it is tested in the Audio Tap.
+- The API (application programming interface) checks need a running Tap. They are SKIPPED.
+- The built-in link check reads relative paths only.
+- A meant change of a face: `node test/run.mjs --bless`, then commit `test/golden/`.
+- The shell is one program: the build holds every module's face, not only yours. A new module that the shell does not
+  list yet cannot be tested this way; add it to the shell first (2.6).
+
+In a checkout of this repository, the same tests are
+`node tools/module-test.mjs <repository> --golden --write-results`.
+
+### `module-interface.json` (format 1, interface version 1)
+
+What the module takes from outside its own folder. `node tools/module-interface.mjs --write <repository>` makes it;
+`--check` fails when the module takes something that it does not declare; `--audit` lists every module.
+
+| Key | What it holds |
+|---|---|
+| `format`, `interfaceVersion` | The version of this file, and of what the shell gives a module |
+| `path` | The module's folder in the shell |
+| `shell.repository`, `shell.commit` | The one shared dependency: the shell and its test tools, at one commit |
+| `takes.shell` | The files of the shell that the module imports, and the shell's check scripts that it names |
+| `takes.otherModules` | Imports of other modules. Aim: none |
+| `takes.packages`, `takes.gitCrates`, `takes.audioTapWorkspace` | npm packages, Rust crates from git, crates of the Audio Tap workspace |
+| `takes.outside` | Paths outside the shell's checkout. Aim: none |
+| `selfContained`, `notYet` | True when the module imports no other module, needs no Tap workspace and has tests; if not, why |
+
+To use a newer shell, change `shell.commit`, run the tests and commit both.
+
+### The test report (format 1)
+
+`test/results/proof.json` is written only by a real run; `test/results/RESULTS.md` is the same for a person.
+Do not edit them. Commit them.
+
+```json
+{ "format": 1,
+  "units": { "face": { "status": "pass", "date": "…", "fingerprint": "…", "shellCommit": "…", "moduleCommit": "…",
+                       "tools": { "node": "24.11", "chrome": "…", "vite": "…" }, "dependencies": "<name of a set>" } },
+  "sets": { "<name of a set>": ["index.html", "src/…", "Trim.WBSps.ca/web/index.ts"] } }
+```
+
+| Unit | What it is | Reused by a deploy |
+|---|---|---|
+| `face` | The module's views in a headless page, and their stored faces | Yes |
+| `look <check> <look> <view>` | The view in one look (`tools/check-looks.mjs`) | Yes |
+| `cards <look> <view>` | The module cards of the view (`tools/check-module-cards.mjs`) | Yes |
+| `links`, `rust`, `checks`, `api`, `golden`, `tests` | Recorded as they ran | No |
+
+`status` is `pass`, `fail` or `skipped`. `fingerprint` is one SHA-256 over the check's tools and the files in the
+unit's set: the files that the page loaded, found from the build. A deploy reuses a unit only when its status is
+`pass` and the fingerprint of today's files is the same. It never reuses a failure. `deploy.py --full` reuses nothing.
+A record changes only when its fingerprint or its result changes. `test/results/` is in no set, so a committed report
+does not change its own fingerprint.
+
+A deploy keeps its results in `~/.local/state/xtm-proofs/` (no clean-up removes them) and writes into no repository.
+`node tools/proofs.mjs publish` copies the results that hold for today's files into each `test/results/`.
+
+### CI (continuous integration)
+
+Copy [templates/module-run.mjs](templates/module-run.mjs) to `test/run.mjs` and
+[templates/module-test.yml](templates/module-test.yml) to `.github/workflows/module-test.yml`. CI keeps the report as an
+artifact; it commits nothing.
 
 ## 2.10 Documents
 

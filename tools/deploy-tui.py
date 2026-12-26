@@ -177,7 +177,7 @@ class Screen:
                 if event['kind'] == 'start':
                     task.update(state='run', started_at=event['t'], log=event.get('log'))
                 elif event['kind'] == 'end':
-                    task.update(state='ok' if event.get('ok') else 'fail', seconds=event.get('seconds', 0), why=event.get('why', ''), log=event.get('log'))
+                    task.update(state='ok' if event.get('ok') else 'fail', seconds=event.get('seconds', 0), why=event.get('why', ''), log=event.get('log'), note=event.get('note', ''))
                     if event.get('ok') and event.get('seconds'):  # learn the usual time of each task, for its bar
                         old = self.times.get(task_name)
                         self.times[task_name] = round(event['seconds'] if old is None else 0.5 * old + 0.5 * event['seconds'], 1)
@@ -324,6 +324,12 @@ class Screen:
             screen_lines.append(' ' + left_cell + ' ' * max(1, cell_width - visible_width(left_cell)) + right_cell)
         if not self.order:
             screen_lines.append(f'{DIM}  (the build and the quick checks come first){RESET}')
+        # the stored test results (tools/proofs.mjs): what the finished tasks reused and what they ran
+        import re as expressions
+        counted = [[int(number) for number in expressions.findall(r'\d+', task['note'])] for task in self.tasks.values() if task.get('note')]
+        if counted:
+            reused, ran, not_passed = (sum(column) for column in zip(*counted))
+            screen_lines.append(f'  {GREEN}TEST PROOFS{RESET}  reused {BOLD}{reused}{RESET}  run {BOLD}{ran}{RESET}  failed {RED if not_passed else DIM}{not_passed}{RESET}')
         screen_lines.extend(self.item_blocks(now, columns))
         fails = [task_name for task_name in self.order if self.tasks[task_name]['state'] == 'fail']
         for task_name in fails[-3:]:

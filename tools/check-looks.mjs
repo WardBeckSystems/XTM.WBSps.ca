@@ -61,6 +61,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { warning } from './check-looks-warning.mjs';
 import { THEMES } from './theme-css-plugin.mjs';
+import { createProofs, viewOwners } from './proofs.mjs';
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '../..');
 /** The look that the others are compared with. */
@@ -243,9 +244,11 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
   const { targetId } = await chrome.send('Target.createTarget', { url: 'about:blank', browserContextId, ...size });
   const { sessionId } = await chrome.send('Target.attachToTarget', { targetId, flatten: true });
   const send = (method, parameters) => chrome.send(method, parameters, sessionId);
-  const loading = new Map(), errors = [];
+  const loading = new Map(), errors = [], requests = new Set();
   chrome.on((message) => {
     if (message.sessionId !== sessionId) return;
+    // every file of the build that the page asked for: what the view depends on (tools/proofs.mjs)
+    if (message.method === 'Network.requestWillBeSent' && message.params.request.url.startsWith(base)) requests.add(message.params.request.url.slice(base.length - 1));
     // (a worker's script ends in the worker's own session, so it would count as loading for ever)
     if (message.method === 'Network.requestWillBeSent' && ['Document', 'Script', 'Stylesheet', 'Font', 'Image'].includes(message.params.type) && message.params.request.url.startsWith(base) && !/worker[^/]*\.js/i.test(message.params.request.url)) loading.set(message.params.requestId, message.params.request.url.slice(base.length));
     else if (message.method === 'Network.loadingFinished' || message.method === 'Network.loadingFailed') loading.delete(message.params.requestId);
@@ -269,6 +272,7 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
     // a fresh page for each view: the views opened before do not slow it, or change it
     await send('Page.navigate', { url: 'about:blank' });
     loading.clear(); // after the old page is gone: a file it asked for at its end never finishes, and would count for ever
+    requests.clear();
     await send('Page.navigate', { url: `${base}${hash}` });
     const startedAt = Date.now();
     let last = '', since = startedAt, same = 0;
@@ -288,7 +292,7 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
     return Date.now() - startedAt;
   };
   const shot = async (file) => { writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64')); };
-  return { open, run, shot, errors, close: () => chrome.send('Target.disposeBrowserContext', { browserContextId }) };
+  return { open, run, shot, errors, requests, close: () => chrome.send('Target.disposeBrowserContext', { browserContextId }) };
 }
 
 const has = (want, value) => want === undefined || [want].flat().includes(value);
@@ -301,9 +305,10 @@ const wholeLook = (allow, check, look) => allow.some((entry) => has(entry.check,
 async function main() {
   const { values: options } = parseArgs({ options: {
     dir: { type: 'string' }, views: { type: 'string' }, looks: { type: 'string' }, check: { type: 'string' }, jobs: { type: 'string', default: '3' }, json: { type: 'string' }, shots: { type: 'string' }, 'reduced-motion': { type: 'boolean' }, verbose: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    proofs: { type: 'boolean' }, 'no-reuse': { type: 'boolean' }, 'write-results': { type: 'boolean' },
   } });
   if (options.help || !options.dir) {
-    console.log('usage: node tools/check-looks.mjs --dir BUILD [--views a,b] [--looks a,b] [--check id,…] [--jobs 3] [--json FILE] [--shots DIR] [--reduced-motion] [--verbose]');
+    console.log('usage: node tools/check-looks.mjs --dir BUILD [--views a,b] [--looks a,b] [--check id,…] [--jobs 3] [--json FILE] [--shots DIR] [--reduced-motion] [--verbose] [--proofs] [--no-reuse] [--write-results]');
     return options.help ? 0 : 2;
   }
   const buildDirectory = resolve(options.dir);
@@ -326,17 +331,32 @@ async function main() {
     got: new Map() }));
   if (options.shots) mkdirSync(options.shots, { recursive: true });
   const failed = [], startedAt = Date.now();
+  // the proofs (tools/proofs.mjs): a view in a look whose files did not change since its last pass is not opened again
+  const proofs = options.proofs || options['write-results'] ? createProofs({ root: ROOT, build: buildDirectory, reuse: !options['no-reuse'] && !options.shots, writeResults: !!options['write-results'] }) : null;
+  const owners = proofs ? viewOwners(ROOT) : {};
+  const settings = options['reduced-motion'] ? 'reduced-motion' : '';
+  const unitOf = (check, look, view) => `look ${check.id} ${look} ${view}${settings ? ` ${settings}` : ''}`;
+  const stale = new Set(), asked = new Map(), broken = new Set();
+  for (const check of checks) for (const view of check.views) for (const look of check.looks) {
+    // the reference is half of each comparison of `controls`: it has no unit of its own there
+    if (check.id === 'controls' && look === REFERENCE) continue;
+    const record = proofs?.lookup(owners[view] ?? '', unitOf(check, look, view), 'look', settings);
+    if (record) proofs.reused(owners[view] ?? '', unitOf(check, look, view), record); else stale.add(`${check.id} ${look} ${view}`);
+  }
+  const needed = (check, look, view) => check.views.includes(view) && check.looks.includes(look) && (stale.has(`${check.id} ${look} ${view}`)
+    || (check.id === 'controls' && look === REFERENCE && check.looks.some((other) => stale.has(`${check.id} ${other} ${view}`))));
   const server = await serve(buildDirectory);
   const base = `http://127.0.0.1:${server.address().port}/`;
   let chrome;
   const judge = () => checks.flatMap((check) => check.judge((look, view) => check.got.get(`${look} ${view}`), check).map((finding) => ({ check: check.id, ...finding })));
   try {
-    chrome = await startChrome();
-    const todo = askedLooks.filter((look) => checks.some((check) => check.views.length && check.looks.includes(look)));
+    const todo = askedLooks.filter((look) => checks.some((check) => check.views.some((view) => needed(check, look, view))));
+    if (todo.length) chrome = await startChrome();
     // opens one look and measures `views` in it, each with the checks that `wants` it
     const measure = async (look, views, wants) => {
       const page = await openLook(chrome, base, look, options['reduced-motion']), from = Date.now();
       for (const view of views) {
+        const errorsBefore = page.errors.length;
         try {
           const milliseconds = await page.open(view);
           for (const check of checks) {
@@ -356,7 +376,9 @@ async function main() {
           }
           if (options.shots) await page.shot(join(options.shots, `${view}-${look}.png`));
           if (options.verbose) console.log(`  ${look} ${view} ${milliseconds} ms`);
-        } catch (viewError) { failed.push(`${look} ${view}: ${viewError.message}`); if (options.verbose) console.log(`  ${failed.at(-1)}`); }
+        } catch (viewError) { broken.add(`${look} ${view}`); failed.push(`${look} ${view}: ${viewError.message}`); if (options.verbose) console.log(`  ${failed.at(-1)}`); }
+        if (page.errors.length > errorsBefore) broken.add(`${look} ${view}`);
+        asked.set(`${look} ${view}`, new Set([...(asked.get(`${look} ${view}`) ?? []), ...page.requests]));
       }
       for (const scriptError of new Set(page.errors)) failed.push(`${look}: script error: ${scriptError}`);
       await page.close();
@@ -364,9 +386,8 @@ async function main() {
     };
     const worker = async () => {
       for (let look; (look = todo.shift());) {
-        const mine = checks.filter((check) => check.looks.includes(look));
-        const views = askedViews.filter((view) => mine.some((check) => check.views.includes(view)));
-        const seconds = await measure(look, views, (check, view) => mine.includes(check) && check.views.includes(view));
+        const views = askedViews.filter((view) => checks.some((check) => needed(check, look, view)));
+        const seconds = await measure(look, views, (check, view) => needed(check, look, view));
         console.log(`  ${look}: ${views.length} views in ${seconds} s`);
       }
     };
@@ -389,6 +410,15 @@ async function main() {
   for (const finding of found) { const entry = allowedBy(allow, finding); if (entry) { used.add(entry); finding.allowed = entry.reason; } }
   if (options.json) writeFileSync(options.json, JSON.stringify(found, null, 1));
   const bad = found.filter((finding) => !finding.allowed);
+  if (proofs) for (const unit of stale) {
+    const [id, look, view] = unit.split(' '), check = checks.find((candidate) => candidate.id === id);
+    const pages = [`${look} ${view}`, ...(id === 'controls' ? [`${REFERENCE} ${view}`] : [])];
+    const findings = bad.filter((finding) => finding.check === id && finding.view === view && finding.look === look);
+    const measured = pages.every((page) => asked.has(page));
+    const passed = measured && !findings.length && !pages.some((page) => broken.has(page)) && check.got.has(`${look} ${view}`);
+    const dependencies = measured ? proofs.dependenciesOfRequests(pages.flatMap((page) => [...asked.get(page)])) : null;
+    proofs.record(owners[view] ?? '', unitOf(check, look, view), 'look', { status: passed ? 'pass' : 'fail', why: passed ? '' : findings[0] ? `${findings[0].control}: ${findings[0].what}` : 'the view did not load or had a script error', settings, dependencies });
+  }
   for (const check of checks) {
     if (!check.views.length) continue;
     const badCount = bad.filter((finding) => finding.check === check.id).length, ok = found.filter((finding) => finding.check === check.id).length - badCount;
@@ -397,7 +427,8 @@ async function main() {
   for (const finding of bad.slice(0, 100)) console.error(`  ${finding.look} #${finding.view}  ${finding.control}: ${finding.what} ${finding.text}`);
   if (bad.length > 100) console.error(`  … and ${bad.length - 100} more (--json FILE gives all)`);
   for (const failure of failed) console.error(`✘ ${failure}`);
-  if (!options.views && !options.looks && !options.check) for (const entry of allow) if (!used.has(entry) && !checks.some((check) => [entry.look].flat().some((look) => look && wholeLook([entry], check.id, look)))) console.log(`  not needed any more in tools/check-looks.allow.json: ${JSON.stringify(entry)}`);
+  if (proofs) console.log(proofs.summary());
+  if (!proofs?.counts.reused && !options.views && !options.looks && !options.check) for (const entry of allow) if (!used.has(entry) && !checks.some((check) => [entry.look].flat().some((look) => look && wholeLook([entry], check.id, look)))) console.log(`  not needed any more in tools/check-looks.allow.json: ${JSON.stringify(entry)}`);
   console.log(`${Math.round((Date.now() - startedAt) / 1000)} s`);
   if (bad.length) console.error('Put the control back in its place in css/themes/, or allow it with a reason in tools/check-looks.allow.json.');
   return bad.length || failed.length ? 1 : 0;

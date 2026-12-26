@@ -10,3 +10,5 @@ dist-tap/
 member-builds/
 # the sample tracks: deploy.py takes them from their own repository (deploylib/samples.py), never committed here
 dist/samples/tracks/
+# what each file of a build was made from (tools/build-graph-plugin.mjs)
+*.graph.json

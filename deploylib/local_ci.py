@@ -38,16 +38,18 @@ def unit_tests(repository: Path) -> list[str]:
     return re.findall(r'npm run (test:[\w-]+)', scripts.get('test:units', ''))
 
 
-def build_chunks(repository: Path, build: Path) -> list[Chunk]:
-    """The checks of ci.yml's faces and cards jobs, on `build`; the module faces are deploy.py's golden gate."""
+def build_chunks(repository: Path, build: Path, proofs: str = '') -> list[Chunk]:
+    """The checks of ci.yml's faces and cards jobs, on `build`; the module faces are deploy.py's golden gate.
+
+    proofs: the options of the stored test results (tools/proofs.mjs), for the checks that reuse them."""
     build_folder = str(build)
     out = [
-        Chunk('looks', [f'node tools/check-looks.mjs --dir {build_folder}', f'node tools/check-looks.mjs --dir {build_folder} --check refit --reduced-motion']),
+        Chunk('looks', [f'node tools/check-looks.mjs --dir {build_folder}{proofs}', f'node tools/check-looks.mjs --dir {build_folder} --check refit --reduced-motion{proofs}']),
         Chunk('boards', [f'npm run -s test:module-pcb -- --dir {build_folder} --looks wbs-ca']),
         Chunk('set-labels', [f'npm run -s test:set-labels -- --dir {build_folder}']),
         Chunk('monitoring-key', [f'npm run -s test:monitoring-key -- --dir {build_folder}']),
         Chunk('view-wait', [f'npm run -s test:view-wait -- --dir {build_folder}']),
-        Chunk('cards', ['npm run -s test:module-cards', f'node tools/check-module-cards.mjs --dir {build_folder}']),
+        Chunk('cards', ['npm run -s test:module-cards', f'node tools/check-module-cards.mjs --dir {build_folder}{proofs}']),
     ]
     out += [Chunk(script.removeprefix('test:'), [f'npm run -s {script}']) for script in unit_tests(repository)]
     return out

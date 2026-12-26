@@ -37,6 +37,10 @@ npm run test:module-pcb -- --dir /tmp/build --looks wbs-ca
 | `check-looks.mjs` | Each control is in the same place in each look. [tools/check-looks.allow.json](tools/check-looks.allow.json) lists the permitted differences. |
 | `test:module-pcb` | The circuit board of each module. |
 
+`deploy.py` stores each pass of the module views, the looks and the module cards, and does not run one again while the
+files that its page loaded are unchanged (`tools/proofs.mjs`, [docs/SDK.md](docs/SDK.md#test-a-module)). `--full` runs
+all of them.
+
 The CI (continuous integration) file [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on each push to
 `main` and on each pull request. It also checks the set labels, the MONITORING key, missing input, the waiting bucket
 and the launch performance. `deploy.py` runs these checks on the deploy computer

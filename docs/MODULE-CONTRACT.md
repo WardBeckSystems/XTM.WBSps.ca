@@ -59,6 +59,9 @@ well"):
 Run `node tools/module-test.mjs <Repo>` or `node tools/module-test.mjs --all` in the XTM. The browser part of the test
 keeps the page away from the Tap.
 
+- `module-interface.json`: what the module takes from outside its folder. `test/run.mjs`: the tests from a clone of
+  the module alone. `test/results/`: the report of the last real run ([SDK.md, Test a module](SDK.md#test-a-module)).
+
 Golden files (XTM #24) make a change to the sound or the face show as a named difference.
 
 - Sound: a Rust engine has `tests/golden.rs` and `tests/golden/<case>.json`. The Tap crate `wbs-golden` sends an

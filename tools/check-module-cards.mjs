@@ -51,6 +51,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { NO_FACE, OUT, ROOT, cardFor, cardsText, isDevice, moduleRepositories, readCards } from './build-module-cards.mjs';
+import { createProofs, viewOwners } from './proofs.mjs';
 
 const LINEAGE = 'public/module-lineage.json', ALLOW = 'tools/module-cards.allow.json';
 const readJson = (relativePath) => JSON.parse(readFileSync(join(ROOT, relativePath), 'utf8'));
@@ -211,11 +212,23 @@ const FACES = (id) => `(() => {
 })()`;
 
 /** Opens each view and its tabs in each look. Gives the faces: `{ view, look, model, foot, cls, words }`, each kind one time. */
-async function findFaces(buildDirectory, views, looks, jobs) {
+async function findFaces(buildDirectory, views, looks, jobs, proofs = null, owners = {}) {
   const { VIEWS, openLook, serve, startChrome } = await import('./check-looks.mjs');
   const all = new Map(), faults = [];
   const server = await serve(buildDirectory);
-  const list = looks.flatMap((look) => (views ?? Object.keys(VIEWS)).map((view) => ({ look, view })));
+  const merge = (face) => {
+    const key = [face.view, face.model, face.foot, face.card].join('|'), was = all.get(key);
+    if (was) { was.words = [...new Set([...was.words, ...face.words])]; was.under = [...new Set([...(was.under ?? []), ...(face.under ?? [])])]; if (!was.cut?.length && face.cut?.length) Object.assign(was, { cut: face.cut, look: face.look }); } else all.set(key, { ...face });
+  };
+  // a view whose files did not change since its faces were read gives the stored faces (tools/proofs.mjs); they are judged again
+  const fresh = [];
+  const list = looks.flatMap((look) => (views ?? Object.keys(VIEWS)).map((view) => ({ look, view }))).filter(({ look, view }) => {
+    const unit = `cards ${look} ${view}`, record = proofs?.lookup(owners[view] ?? '', unit, 'cards');
+    if (!record?.payload?.faces) return true;
+    proofs.reused(owners[view] ?? '', unit, record);
+    record.payload.faces.forEach(merge);
+    return false;
+  });
   // The progress, a line each (user, 2026-12-20: "cards takes the longest, i know its a billion things.... show them all
   // in the tui"): the views to open first, then each one as it opens and as it ends. tools/deploy-tui.py draws them:
   //   · todo VIEW VIEW …   · open VIEW   · done FINISHED/TOTAL VIEW ok|fail FACES faces SECONDS s
@@ -232,14 +245,15 @@ async function findFaces(buildDirectory, views, looks, jobs) {
         const startedAt = Date.now();
         let facesSeen = 0, viewFailed = false;
         const page = await openLook(chrome, `http://127.0.0.1:${server.address().port}/`, job.look, false);
+        const seen = [], asked = new Set();
         const add = async () => {
           await page.run(LAID(VIEWS[job.view]));
           for (const face of await page.run(FACES(VIEWS[job.view]))) {
             if (face.empty) continue; // (a strip of a tab that was not opened: it is built when it shows)
             facesSeen++;
-            const key = [job.view, face.model, face.foot, face.card].join('|'), was = all.get(key);
-            if (was) { was.words = [...new Set([...was.words, ...face.words])]; was.under = [...new Set([...(was.under ?? []), ...(face.under ?? [])])]; if (!was.cut?.length && face.cut?.length) Object.assign(was, { cut: face.cut, look: job.look }); } else all.set(key, { view: job.view, look: job.look, ...face });
+            seen.push({ view: job.view, look: job.look, ...face });
           }
+          for (const request of page.requests) asked.add(request);
         };
         try {
           await page.open(job.view);
@@ -251,13 +265,15 @@ async function findFaces(buildDirectory, views, looks, jobs) {
           }
         } catch (viewError) { viewFailed = true; faults.push(`${job.view} (${job.look}): ${viewError.message}`); }
         await page.close();
+        seen.forEach(merge);
+        fresh.push({ ...job, faces: seen, requests: [...asked], failed: viewFailed || page.errors.length > 0 });
         finished++;
         console.log(`· done ${finished}/${total} ${viewLabel(job)} ${viewFailed ? 'fail' : 'ok'} ${facesSeen} faces ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
       }
     };
     try { await Promise.all(Array.from({ length: jobs }, work)); } finally { await chrome.close(); }
   } } finally { server.close(); }
-  return { faces: [...all.values()], faults };
+  return { faces: [...all.values()], faults, fresh };
 }
 
 const has = (pattern, value) => pattern === undefined || new RegExp(`^(?:${pattern})$`, 'i').test(value ?? '');
@@ -416,9 +432,10 @@ async function selfTest() {
 
 async function main() {
   const { values: options, positionals: names } = parseArgs({ allowPositionals: true, options: { dir: { type: 'string' }, views: { type: 'string' }, looks: { type: 'string', default: 'wbs-ca' },
-    jobs: { type: 'string', default: '3' }, faces: { type: 'string' }, external: { type: 'boolean' }, tap: { type: 'string' }, 'self-test': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
+    jobs: { type: 'string', default: '3' }, faces: { type: 'string' }, external: { type: 'boolean' }, tap: { type: 'string' }, 'self-test': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    proofs: { type: 'boolean' }, 'no-reuse': { type: 'boolean' }, 'write-results': { type: 'boolean' } } });
   if (options.help || names.length || (options.dir && !existsSync(join(options.dir, 'index.html')))) {
-    console.log('usage: node tools/check-module-cards.mjs [--self-test] [--dir BUILD [--views a,b] [--looks a,b] [--jobs 3] [--faces FILE]] [--external] [--tap URL]');
+    console.log('usage: node tools/check-module-cards.mjs [--self-test] [--dir BUILD [--views a,b] [--looks a,b] [--jobs 3] [--faces FILE]] [--external] [--tap URL] [--proofs] [--no-reuse] [--write-results]');
     return options.help ? 0 : 2;
   }
   if (options['self-test']) return await selfTest() ? 1 : 0;
@@ -428,9 +445,23 @@ async function main() {
   if (!existsSync(file) || readFileSync(file, 'utf8') !== cardsText(readCards().modules)) faults.push(`${OUT} is out of date: run node tools/build-module-cards.mjs`);
   let seen = '';
   if (options.dir) {
-    const { faces, faults: lost } = await findFaces(resolve(options.dir), options.views?.split(','), options.looks.split(','), Number(options.jobs));
+    const proofs = options.proofs || options['write-results'] ? createProofs({ root: ROOT, build: resolve(options.dir), reuse: !options['no-reuse'], writeResults: !!options['write-results'] }) : null;
+    const owners = proofs ? viewOwners(ROOT) : {};
+    const { faces, faults: lost, fresh } = await findFaces(resolve(options.dir), options.views?.split(','), options.looks.split(','), Number(options.jobs), proofs, owners);
     if (options.faces) writeFileSync(options.faces, JSON.stringify(faces));
-    faults.push(...lost, ...cutFaults(faces), ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (view) => !lost.length && view !== 'tap' && (!options.views || options.views.split(',').includes(view))));
+    const found = [...lost, ...cutFaults(faces), ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (view) => !lost.length && view !== 'tap' && (!options.views || options.views.split(',').includes(view)))];
+    faults.push(...found);
+    if (proofs) {
+      // a view named in a fault is recorded as failed; a fault that names none of the views read: nothing is stored as proof
+      const names = (fault, view) => new RegExp(`(^|[ (:])${view}([ ):]|$)`).test(fault);
+      const unplaced = found.some((fault) => !fresh.some((job) => names(fault, job.view)));
+      for (const job of fresh) {
+        const failed = job.failed || found.find((fault) => names(fault, job.view));
+        const dependencies = !failed && unplaced ? null : proofs.dependenciesOfRequests(job.requests);
+        proofs.record(owners[job.view] ?? '', `cards ${job.look} ${job.view}`, 'cards', { status: failed ? 'fail' : 'pass', why: typeof failed === 'string' ? failed : failed ? 'the view did not open' : '', dependencies, payload: failed ? undefined : { faces: job.faces } });
+      }
+      console.log(proofs.summary());
+    }
     seen = `, ${faces.length} kinds of face`;
   }
   if (options.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub), ...await pageFaults(cards, async (url) => (await fetch(url)).status));
