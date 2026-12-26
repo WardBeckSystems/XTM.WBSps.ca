@@ -8,7 +8,7 @@ Make remote video house-ready (XTM#200, umbrella XTM#185), under the MXL look on
 |---|---|---|---|
 | X725 | FRAME SYNC 1, 2 (2 units each) | BYPASS, REFERENCE ring, DELAY (orange), GAIN + SAT (Elma double wing), BLACK, HUE; bottom screw: corrector channel | mxl-color-corrector, channels 1-2 |
 | X726 | COLOUR CORRECT 1, 2 (2 units each) | BYPASS, GAMUT CLIP, CLIP ring, GAIN + SATURATION (double wing), PEDESTAL; SIMD ring on the first; bottom screw: channel | mxl-color-corrector, channels 3-4 |
-| X727 | FRAME RATE (2 units) | TARGET RATE ring, MOTION / BLEND / NEAREST, DELAY (orange); lamps DEINT, GPU, RESTART; bottom screw: both functions' addresses, RESEND | mxl-frame-rate-converter |
+| X727 | FRAME RATE (2 units) | TARGET RATE ring, MOTION / BLEND / NEAREST, DELAY (orange); lamps DEINT, GPU, RESTART; APPLY (push twice); bottom screw: both functions' addresses, RESEND | mxl-frame-rate-converter |
 
 X728 is reserved and unused.
 
@@ -21,6 +21,9 @@ The Tap plugin (`Ward-Beck-Audio-Tap/apps/x-conditioning`, crate `wbs-x-conditio
 - COLOUR CORRECT → the same PATCH with `{bypass, gain, pedestal, saturation, rgb_clip, clip}`.
 - FRAME RATE → `PUT {frc}/api/v1/config` `{"FRC_MODE"}` (at once), `{"FRC_OUTPUT_RATE"}`, `{"FRC_DELAY_MS"}` (at its
   restart: RESTART lamp).
+- What is read only at a start (DELAY, SIMD, TARGET RATE, the converter's DELAY) says WAITS beside the control. APPLY,
+  pushed twice, runs the installer's program (`WBS_CONDITIONING_APPLY`, the Tap's `linux/conditioning/apply.sh`) for
+  each function that waits; without one the key is dead and says why. REFERENCE and HUE are held: they take no input.
 - A poll every 2 s reads `GET {cc}/api/v1/channels`, `{cc}/api/v1/status` (simd) and `{frc}/api/v1/status`; GET
   /api/conditioning never reaches a function.
 
@@ -30,9 +33,10 @@ FORMAT MISMATCH, or the function's own error text.
 ## API
 
 - `GET /api/conditioning` → `{fs: [{unit, grains, live?, fault}], cc: [{unit, live?, fault}], frc: {unit, live?, restart,
-  fault}, links, cc_up, frc_up, simd_running, read_offset_grains}`
+  fault}, links, cc_up, frc_up, simd_running, read_offset_grains, cc_restart, applying, apply_fault, apply_available}`
 - `POST /api/conditioning` → `{"unit": "fs1", "set": {"gain": 104}}` (units `fs1 fs2 cc1 cc2 frc`), `{"unit": "cc2", "name": "TRUCK"}`,
-  `{"links": {"cc": "http://10.0.0.5:8140", "frc": "…", "simd": "avx2"}}`, `{"resend": true}`
+  `{"links": {"cc": "http://10.0.0.5:8140", "frc": "…", "simd": "avx2"}}`, `{"resend": true}`,
+  `{"apply": true}`
 - Parameters: `conditioning/<unit>/<control>`, `conditioning/frc/restart` (read only), `conditioning/simd`.
 
 ## Files

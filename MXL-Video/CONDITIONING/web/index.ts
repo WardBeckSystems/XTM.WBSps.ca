@@ -11,9 +11,13 @@
  *   (orange), and the lamps DEINTERLACE (lit while it deinterlaces), `GPU` (lit: motion on the GPU (Graphics Processing Unit)) and RESTART (a setting
  *   that takes the converter's restart is waiting).
  *
+ * What a function reads only at its start (DELAY and SIMD of the corrector, TARGET RATE and DELAY of the converter)
+ * says WAITS beside the control until it is restarted; X727's APPLY, pushed twice, has the installer restart what
+ * waits (apps/x-conditioning/src/apply.rs).
+ *
  * Control only: no picture. The Tap (Ward-Beck-Audio-Tap apps/x-conditioning, GET / POST /api/conditioning) drives
  * the two functions over HTTP (HyperText Transfer Protocol) and reads what they say. A control the corrector 1.x lacks (REFERENCE, HUE) is held in
- * the Tap and dimmed. A function that does not answer, a channel with no signal, or a send's error is the dot alarm on
+ * the Tap, dimmed, and takes no hand. A function that does not answer, a channel with no signal, or a send's error is the dot alarm on
  * the unit's label. The bottom screw of each unit brings out its corrector channel (the FRAME RATE's: the two
  * functions' addresses). Polled only while shown.
  */
@@ -34,6 +38,8 @@ export const bucket = { id: 'conditioning', title: 'CONDITIONING', order: 70 };
 
 /** The poll period while shown (milliseconds). Why: the Tap reads the functions every 2 seconds; this follows it. */
 const POLL_MILLISECONDS = 1000;
+/** A second APPLY push within this restarts the functions. */
+const CONFIRM_MILLISECONDS = 4000;
 /** The fewest milliseconds between two sends of one knob while it turns. */
 const SEND_MILLISECONDS = 66;
 
@@ -73,6 +79,8 @@ class ConditioningView {
   /** the units whose bottom screw is out */
   private screwsOut = new Set<string>();
   private sentAt = new Map<string, number>();
+  /** When APPLY was first pushed (0: not waiting for the second push). */
+  private applyAsked = 0;
 
   constructor(private stage: HTMLElement) {}
 
@@ -113,7 +121,7 @@ class ConditioningView {
   /** Draws again unless a knob is held, a list or keyboard is open, or nothing changed (`force`: always). */
   private render(force = false): void {
     if (this.held || document.querySelector('.dm-menu, .dm-kbd, .dm-kbd-back')) return;
-    const key = JSON.stringify([this.state, this.online, [...this.screwsOut]]);
+    const key = JSON.stringify([this.state, this.online, [...this.screwsOut], this.applyAsked]);
     if (!force && key === this.last) return;
     this.last = key;
     const state = this.state;
@@ -128,21 +136,64 @@ class ConditioningView {
       ring(`fs${unitIndex + 1}-ref`, REFERENCES, frameSync?.unit.reference ?? 'house', (pick) => ({ 'cd-unit': `fs${unitIndex + 1}`, 'cd-ref': pick }), false);
       // REFERENCE is held in the Tap (the corrector has no reference input): greyed out as HUE is
       const reference = this.stage.querySelector<HTMLElement>(`.dm-step[data-step="fs${unitIndex + 1}-ref"]`);
-      if (reference) { reference.classList.add('xv-held'); reference.title = 'HELD in the Tap: the colour corrector 1.x has no reference input'; }
+      if (reference) {
+        reference.classList.add('xv-held');
+        reference.title = 'HELD in the Tap: the colour corrector 1.x has no reference input';
+        reference.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.disabled = true; });
+        reference.querySelector('.dm-step-scr')?.setAttribute('aria-disabled', 'true');
+        reference.querySelector('.dm-step-scr')?.setAttribute('tabindex', '-1');
+      }
       ring(`fs${unitIndex + 1}-ch`, CHANNELS, String(frameSync?.unit.cc_channel ?? unitIndex + 1), (pick) => ({ 'cd-unit': `fs${unitIndex + 1}`, 'cd-ch': pick }), !!frameSync?.live);
       ring(`cc${unitIndex + 1}-clip`, CLIPS, corrector?.unit.clip ?? 'legal', (pick) => ({ 'cd-unit': `cc${unitIndex + 1}`, 'cd-clip': pick }), false);
       ring(`cc${unitIndex + 1}-ch`, CHANNELS, String(corrector?.unit.cc_channel ?? unitIndex + 3), (pick) => ({ 'cd-unit': `cc${unitIndex + 1}`, 'cd-ch': pick }), !!corrector?.live);
     }
     ring('simd', SIMD_MODES, state?.links.simd ?? 'auto', (pick) => ({ 'cd-simd': pick }), !!state?.simd_running && (state.links.simd === 'auto' || state.simd_running === state.links.simd));
     ring('frc-rate', RATES, state?.frc.unit.rate ?? '50', (pick) => ({ 'cd-rate': pick }), !!state?.frc.live && !state.frc.restart);
+    // what waits for a restart says so beside the control itself
+    if (state?.cc_restart) {
+      for (const unitIndex of [0, 1]) this.waits(this.stage.querySelector(`[data-cd-unit="fs${unitIndex + 1}"][data-cd-k="delay_ms"]`)?.closest('.wbs-mod-grp'), 'DELAY');
+      this.waits(this.stage.querySelector('.dm-step[data-step="simd"]'), 'SIMD');
+    }
+    if (state?.frc.restart) {
+      this.waits(this.stage.querySelector('.dm-step[data-step="frc-rate"]'), 'RATE');
+      this.waits(this.stage.querySelector('[data-cd-unit="frc"][data-cd-k="delay_ms"]')?.closest('.wbs-mod-grp'), 'DELAY');
+    }
     if (state && this.online) {
       // the faults: two lines of yellow on each unit's label
       state.fs.forEach((frameSync, unitIndex) => this.alarm(`fs${unitIndex + 1}`, frameSync.fault, state.cc_up, frameSync.live));
       state.cc.forEach((corrector, unitIndex) => this.alarm(`cc${unitIndex + 1}`, corrector.fault, state.cc_up, corrector.live));
       const converterLive = state.frc.live;
-      const converterFault = state.frc.fault || (!state.frc_up ? 'NO CONVERTER: the mxl-frame-rate-converter does not answer' : converterLive && /format_mismatch|no_signal|not_routed/.test(converterLive.input_state) ? `${converterLive.input_state.toUpperCase().replace(/_/g, ' ')}: the converter's input` : '');
+      const converterFault = state.apply_fault || state.frc.fault || (!state.frc_up ? 'NO CONVERTER: the mxl-frame-rate-converter does not answer' : converterLive && /format_mismatch|no_signal|not_routed/.test(converterLive.input_state) ? `${converterLive.input_state.toUpperCase().replace(/_/g, ' ')}: the converter's input` : '');
       if (converterFault) setDotAlarm(this.stage.querySelector('[data-cd-name="frc"]'), converterFault);
     }
+  }
+
+  /** Marks a control's group: its setting waits for the function's restart. */
+  private waits(group: Element | null | undefined, title: string): void {
+    group?.setAttribute('data-title', `${title} WAITS`);
+    group?.classList.add('xv-waits');
+  }
+
+  /** APPLY: the first push asks, a second restarts what waits. */
+  private apply(): void {
+    if (performance.now() - this.applyAsked < CONFIRM_MILLISECONDS && this.applyAsked) {
+      this.applyAsked = 0;
+      this.post({ apply: true });
+    } else {
+      this.applyAsked = performance.now();
+      window.setTimeout(() => { this.applyAsked = 0; this.render(); }, CONFIRM_MILLISECONDS);
+    }
+    this.render(true);
+  }
+
+  /** X727's APPLY key: live while something waits and the installer gave a restart program. */
+  private applyKey(): string {
+    const state = this.state, waiting = !!state && (state.cc_restart || state.frc.restart);
+    const label = state?.applying ? 'APPLYING' : this.applyAsked ? 'CONFIRM' : 'APPLY';
+    const title = state && !state.apply_available ? 'APPLY: no restart program on this computer (the installer sets WBS_CONDITIONING_APPLY); restart the functions by hand'
+      : state?.apply_fault ? state.apply_fault : waiting ? 'APPLY: restart what waits (its picture stops while it starts). Push twice.' : 'APPLY: nothing waits for a restart';
+    const live = !!this.online && waiting && !!state?.apply_available && !state.applying;
+    return `<button type="button" class="wbs-key${this.applyAsked ? ' active' : ''}" data-cd-apply="1" aria-pressed="${!!this.applyAsked}" title="${escapeMarkup(title)}"${live ? '' : ' disabled'}>${label}</button>`;
   }
 
   /** Puts a unit's fault on its label: its send's error, no corrector, or no signal on its channel. */
@@ -234,7 +285,7 @@ class ConditioningView {
         <div class="wbs-mod-grp" data-title="STATUS"><div class="xv-lamps">
           ${this.lamp('deinterlace', 'DEINT', !!live?.deinterlace, live?.deinterlace ? `DEINTERLACE: ${live.deinterlace.replace(/_/g, ' ')}` : 'DEINTERLACE: progressive input, none needed')}
           ${this.lamp('gpu', 'GPU', !!live?.gpu, live?.gpu ? `GPU: ${live.gpu}` : 'GPU: none, blends instead of motion')}
-          ${this.lamp('restart', 'RESTART', !!converter?.restart, 'RESTART: a TARGET RATE or DELAY waits for the converter\'s restart')}</div></div>
+          ${this.lamp('restart', 'RESTART', !!converter?.restart, 'RESTART: a TARGET RATE or DELAY waits for the converter\'s restart')}</div><div class="xv-keys">${this.applyKey()}</div></div>
         <div class="wbs-mod-grp" data-title="DELAY"><div class="xv-knobs xv-k1">${this.knob('frc', FRAME_RATE_DELAY, settings?.delay_ms ?? 50, live ? ` · ${Math.round(live.delay_ms)} ms runs now` : '')}</div></div>
       </div>
       ${this.screw('frc', `
@@ -271,6 +322,7 @@ class ConditioningView {
       return id.endsWith('-ref') ? { 'cd-unit': unit, 'cd-ref': pick } : id.endsWith('-clip') ? { 'cd-unit': unit, 'cd-clip': pick }
         : id.endsWith('-ch') ? { 'cd-unit': unit, 'cd-ch': pick } : id === 'simd' ? { 'cd-simd': pick } : { 'cd-rate': pick };
     };
+    if ((clickEvent.target as HTMLElement).closest('.xv-held')) return;
     if (stepScreenClick(clickEvent, stepOptions, stepAttributes)) return;
     const target = clickEvent.target as HTMLElement;
     const at = (selector: string) => target.closest<HTMLElement>(selector);
@@ -289,6 +341,7 @@ class ConditioningView {
     if ((element = at('[data-cd-bypass]'))) { const unit = element.dataset.cdBypass!; return this.post({ unit: unit, set: { bypass: !unitOf(unit)?.bypass } }); }
     if ((element = at('[data-cd-gamut]'))) { const unit = element.dataset.cdGamut!; return this.post({ unit: unit, set: { gamut_clip: !state.cc[+unit[2]! - 1]?.unit.gamut_clip } }); }
     if (at('[data-cd-resend]')) return this.post({ resend: true });
+    if (at('[data-cd-apply]')) return this.apply();
     if ((element = at('[data-cd-name]'))) {
       const unit = element.dataset.cdName!;
       const now = unit === 'frc' ? state.frc.unit.name : unitOf(unit)?.name ?? '';

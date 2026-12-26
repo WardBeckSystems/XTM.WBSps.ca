@@ -103,6 +103,7 @@
         "PUSH MOTION, BLEND or NEAREST.",
         "TURN DELAY (orange): the converter's delay D.",
         "WATCH RESTART: a rate or delay waits for the converter's restart.",
+        "PUSH APPLY twice to restart what says WAITS.",
         "WATCH DEINT and GPU: what it does now."
       ]
     }

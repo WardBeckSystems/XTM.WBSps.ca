@@ -20,6 +20,9 @@
 .xv-knob .xv-read { width: 100%; max-width: 64px; }
 /* held in the Tap (the function has no such control): greyed out (off greys out) */
 .xv-knob.xv-held, .xv-cond .dm-step.xv-held { opacity: 0.38; filter: grayscale(1); }
+.xv-knob.xv-held .wr-mix-pan, .xv-cond .dm-step.xv-held .dm-step-scr { cursor: default; }
+/* a setting that waits for its function's restart: its group's title says so */
+.xv-cond .xv-waits::before { color: var(--wbs-legend, currentColor); font-weight: 900; }
 .ir-idle .xv-knob .wr-mix-pan { cursor: default; }
 .xv-name, .xv-scr { display: block; cursor: pointer; }
 .ir-idle :is(.xv-name, .xv-scr) { cursor: default; }
