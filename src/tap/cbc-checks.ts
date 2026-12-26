@@ -17,6 +17,7 @@ import { ShownTimer } from '../modules/visible-loop';
 import { escapeHtml, lampHtml, screenHtml, setLamp, setScreen, setKey, tapCall } from './face-kit';
 import { CHECKS, type Check, type CheckName } from './cbc-setup';
 import { show, shown, setFix, onSheet, type PtpFix } from './cbc-sheet';
+import { ask } from '../app/ask';
 
 /** The poll time of the checks, in milliseconds. Why: the old /CBC page read them each 5 s. */
 const POLL_MILLISECONDS = 5000;
@@ -92,9 +93,9 @@ export class CbcChecks {
       if (!button || button.disabled) return;
       const key = button.dataset.chkKey!;
       if (key === 'restart') {
-        if (confirm("RESTART: tear down and build again the TAP's audio routing? The sound stops for a moment.")) {
-          tapCall('/api/restart', {}).then(() => this.probe(), (restartError) => setScreen(this.faces.get('tap')!, 'result', '', `RESTART: ${restartError.message}`));
-        }
+        void ask("RESTART: tear down and build again the TAP's audio routing? The sound stops for a moment.", 'RESTART').then((yes) => {
+          if (yes) tapCall('/api/restart', {}).then(() => this.probe(), (restartError) => setScreen(this.faces.get('tap')!, 'result', '', `RESTART: ${restartError.message}`));
+        });
         return;
       }
       show(key);

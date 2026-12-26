@@ -7,6 +7,7 @@ import { tapBase } from '../../src/core/tap-base';
 import { SOURCES, readReport, type Source } from './import';
 import { CHANGED, GROUP_SLOTS, groups, merge, newPerformer, save, type PerformerGroup } from './store';
 import './performers.css';
+import { ask } from '../../src/app/ask';
 
 /** The number of auxiliary sends of the console. */
 const AUXILIARIES = 8;
@@ -116,9 +117,11 @@ export function mountEditor(stage: HTMLElement): void {
   stage.addEventListener('click', (clickEvent) => {
     const key = (clickEvent.target as Element).closest<HTMLElement>('[data-remove], [data-remove-group]');
     if (!key) return;
-    const all = groups(), slot = Number(key.closest<HTMLElement>('[data-slot]')!.dataset.slot);
-    if ('removeGroup' in key.dataset) { if (!confirm('Remove this group and its performers?')) return; all.splice(slot, 1); }
-    else all[slot]?.performers.splice(Number(key.closest<HTMLElement>('[data-place]')!.dataset.place), 1);
+    const slot = Number(key.closest<HTMLElement>('[data-slot]')!.dataset.slot);
+    // the groups are read again after the answer: they can change while the question shows
+    if ('removeGroup' in key.dataset) { void ask('Remove this group and its performers?', 'REMOVE').then((yes) => { if (!yes) return; const now = groups(); now.splice(slot, 1); save(now); }); return; }
+    const all = groups();
+    all[slot]?.performers.splice(Number(key.closest<HTMLElement>('[data-place]')!.dataset.place), 1);
     save(all);
   });
   window.addEventListener(CHANGED, draw);
@@ -159,7 +162,7 @@ export function mountGroup(stage: HTMLElement, slot: number): void {
     const key = (clickEvent.target as Element).closest<HTMLElement>('[data-remove], [data-remove-group]');
     if (!key) return;
     if (key.dataset.remove !== undefined) change((group) => { group.performers.splice(Number(key.dataset.remove), 1); });
-    else if (confirm('Remove this group and its performers?')) change((_, all) => { all.splice(slot, 1); });
+    else void ask('Remove this group and its performers?', 'REMOVE').then((yes) => { if (yes) change((_, all) => { all.splice(slot, 1); }); });
   });
   window.addEventListener(CHANGED, draw);
   draw();

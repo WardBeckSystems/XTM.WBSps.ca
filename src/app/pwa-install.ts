@@ -7,6 +7,7 @@
  * Why it is a separate file: the browser's install offer is one job, and src/app.ts starts it at once, because the
  * browser sends beforeinstallprompt only once, maybe before the view draws the key.
  */
+import { tell as sayInPage } from './ask';
 
 /** The browser's held install offer (Android and desktop Chrome), or null. */
 let deferred: { prompt(): void; userChoice: Promise<{ outcome: string }> } | null = null;
@@ -36,7 +37,7 @@ export async function installApp(): Promise<void> {
     deferred = null;
     tell();
   } else if (isIos()) {
-    alert('To install this app on iOS:\n1. Tap the Share button in Safari (box with up arrow).\n2. Scroll down and tap "Add to Home Screen".');
+    void sayInPage('To install this app on iOS:\n1. Tap the Share button in Safari (box with up arrow).\n2. Scroll down and tap "Add to Home Screen".');
   }
 }
 

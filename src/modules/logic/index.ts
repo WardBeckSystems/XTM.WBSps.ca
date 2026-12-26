@@ -40,6 +40,7 @@ import { wheelArt } from '../../../Monitor.WBSps.ca/web';
 import { knobDrag, wheelNotches } from '../knob-drag';
 import { takeBlocks } from './to-canvas';
 import { FieldPanel } from './field-panel';
+import { ask, askText } from '../../app/ask';
 
 /** Escapes text for HTML (HyperText Markup Language). */
 const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]!);
@@ -224,15 +225,17 @@ export class LogicView {
       case 'new': this.add({ id: `p${Date.now().toString(36)}`, name: `PROGRAM ${programs.length + 1}`, mode: 'off', ws: null }); break;
       case 'generate': { const made = examples(); for (const program of made) addProgram(program); this.open(made[0]); break; }
       case 'panic': void panic().then(() => this.paintBar()); break;
-      case 'rename': if (this.current) { const name = prompt('Name this program (8 letters show on its key)', this.current.name); if (name?.trim()) { renameProgram(this.current, name.trim().toUpperCase()); this.paintBar(); } } break;
-      case 'delete':
-        if (this.current && confirm(`Delete the program “${this.current.name}”? This cannot be undone.`)) {
-          void deleteProgram(this.current).then(() => {
-            if (!programs.length) this.add({ id: `p${Date.now().toString(36)}`, name: 'PROGRAM 1', mode: 'off', ws: null });
-            else this.open(programs[0]);
-          });
-        }
+      case 'rename': { const program = this.current; if (program) void askText('Name this program (8 letters show on its key)', program.name).then((name) => { if (name?.trim()) { renameProgram(program, name.trim().toUpperCase()); this.paintBar(); } }); break; }
+      case 'delete': {
+        const program = this.current;
+        if (program) void ask(`Delete the program “${program.name}”? This cannot be undone.`, 'DELETE').then(async (yes) => {
+          if (!yes) return;
+          await deleteProgram(program);
+          if (!programs.length) this.add({ id: `p${Date.now().toString(36)}`, name: 'PROGRAM 1', mode: 'off', ws: null });
+          else this.open(programs[0]);
+        });
         break;
+      }
       case 'learn':
         this.learnedRev = tap.learned?.rev ?? 0;
         void learnMidi();

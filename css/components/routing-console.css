@@ -1250,7 +1250,9 @@
 .pg-fix-cmd button:focus-visible, .pg-fix-actions button:focus-visible { outline: 2px solid #f5ad2b; outline-offset: 2px; }
 .pg-fix-status { font: 12px monospace; color: #eab308; margin-bottom: 12px; }
 .pg-fix-status.ok { color: #22c55e; }
-.pg-fix-actions { display: flex; justify-content: flex-end; }
+.pg-fix-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.pg-fix-line { display: block; box-sizing: border-box; width: 100%; margin: 0 0 14px; padding: 8px 10px; background: #0c0e0d; color: #ece6d4; border: 1px solid #2f3732; border-radius: 4px; font: 13px monospace; }
+.pg-fix-line:focus-visible { outline: 2px solid #f5ad2b; outline-offset: 2px; }
 .pg-fix-actions button { background: transparent; color: #d6cfbb; border: 1px solid #2f3732; padding: 8px 14px; }
 
 /* Ring buffer cards use the data view's eye: one dial per flow */
