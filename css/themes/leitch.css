@@ -780,7 +780,7 @@ body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leit
     var(--leitch-top-screw, var(--wbs-screw)) center top 4px / 11px 11px no-repeat,
     var(--wbs-screw-b, var(--wbs-screw)) center bottom 4px / 11px 11px no-repeat,
     var(--leitch-chrome-h) left top / 100% var(--leitch-top-band, 18px) no-repeat,
-    var(--leitch-chrome-h) left bottom / 100% 18px no-repeat,
+    var(--leitch-chrome-h) left bottom / 100% var(--leitch-bottom-band, 18px) no-repeat,
     var(--leitch-chrome-v) left top / 10px 100% no-repeat,
     var(--leitch-chrome-v) right top / 10px 100% no-repeat,
     var(--wbs-plate);
@@ -794,12 +794,29 @@ body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leit
   --leitch-top-screw: none; }
 body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-spacer { width: 24px; }
 
+/* The name at the foot stands on the plate just above the chrome bar, where it can be read (user, 2026-12-25: the names
+   fell on the bar); the face's parts end above it. GREY has no bar: its names stay on the screw's line. The clock in its
+   pop-up has no frame, and a really small phone shows no names (css/components/wbs-modules.css). */
+html:not([data-leitch-plate="grey"]) body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod:not(.clock-leitch-host .wbs-mod) {
+  padding-bottom: 36px !important; }
+html:not([data-leitch-plate="grey"]) body.theme-leitch .wbs-mod > .wbs-mod-does { bottom: 19px; }
+/* the settings' meter faces have three rows of pickers: closer rows, so all three still stand above the name */
+html:not([data-leitch-plate="grey"]) body.theme-leitch .set-mod.set-meter .set-cols { row-gap: 6px; }
+/* likewise the generators' quarters, whose rows are a fixed height */
+html:not([data-leitch-plate="grey"]) body.theme-leitch .wbs-quads.rc-quads { row-gap: 4px; }
+/* and the dial pad's keys */
+html:not([data-leitch-plate="grey"]) body.theme-leitch .dtmf-pad .dtmf-grid { row-gap: 6px; }
+@media (pointer: coarse) and (max-height: 500px), (pointer: coarse) and (max-width: 500px) {
+  html:not([data-leitch-plate="grey"]) body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod:not(.clock-leitch-host .wbs-mod) {
+    padding-bottom: 2px !important; }
+}
+
 /* GREY has no metal: a solid grey module with a thin dark edge (user, 2026-12-25: "leitch grey should not have the silver
    module border    solid grey"). With no chrome bar to clear, the top row moves up (user, 2026-12-25: "too much gap"):
    a face on its own plate keeps a 6 px grey edge above its top row, as thin as the eye needs. The other paddings stay. */
 html[data-leitch-plate="grey"] body.theme-leitch { --wbs-plate: #3c3f42; --wbs-plate-v: #3c3f42; --wbs-ext-trim: #3c3f42;
   --leitch-chrome-h: linear-gradient(#3c3f42, #3c3f42); --leitch-chrome-v: linear-gradient(#3c3f42, #3c3f42);
-  --leitch-top-band: 6px; }
+  --leitch-top-band: 6px; --leitch-bottom-band: 6px; }
 html[data-leitch-plate="grey"] body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod { padding-top: 8px; }
 html[data-leitch-plate="grey"] body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch :is(.wbs-mod, .wbs-spacer) {
   box-shadow: inset 0 0 0 1px var(--leitch-line); }
