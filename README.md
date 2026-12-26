@@ -108,7 +108,7 @@ The footer lists the groups in alphabetical order, with `DOCUMENTATION` last. Se
 | INTERCOM | Intercom, crew |
 | KEY PANELS | Line panel tabs |
 | LAB TEST BENCH | Bench instruments and the lab manager (APK.audio look only) |
-| LOGIC | Logic, Touch Panel Builder, remote, Stream Deck, MIDI (Musical Instrument Digital Interface), MIDI 2.0 |
+| LOGIC | Logic, Touch Panel Builder, remote, Stream Deck, MIDI (Musical Instrument Digital Interface) |
 | MIXERS | AutoFader, radio mixer, pre-mix, A566, matrix |
 | MOIP (media over IP) | Discovery, NDI, WebRTC, codec |
 | MONITORING | Monitoring, cinema, IFB (interruptible foldback), loudspeakers, crossover |
@@ -142,8 +142,8 @@ Many modules have their own repository, which is a submodule here. For the desig
 
 ## MIDI 2.0
 
-- The **MIDI 2.0** view (group LOGIC) is the M5202 module:
-  [MIDI.WBSps.ca/README.md](MIDI.WBSps.ca/README.md).
+- The **MIDI 2.0** view of the M5202 module ([MIDI.WBSps.ca/README.md](MIDI.WBSps.ca/README.md)) is not available yet:
+  no Audio Tap serves `/api/midi2`. The page has no MIDI 2.0 tab, and FIND says that it is not available yet.
 - A module repository keeps its MIDI 2.0 profile in `midi/profile.json` and `midi/README.md`
   (example: [Trim](Trim.WBSps.ca/midi/README.md)).
 - The profiles are **drafts**. They use the development manufacturer identifier `7D`. Nothing is registered with the

@@ -696,7 +696,7 @@ const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
   // OSC (Open Sound Control) after MIDI (Musical Instrument Digital Interface) (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
   // MOS (Media Object Server protocol) after OSC (user, 2026-12-20: "i would like to add a full MOS protocol in and out")
   ['PROTOCOLS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'OSC', 'AES70', 'MOS']],
-  ['LOGIC', ['MIDI', 'MIDI 2.0']],
+  ['LOGIC', ['MIDI']],
 ]);
 /**
  * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
@@ -705,9 +705,15 @@ const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
 const DISCOVERY_TAB_CARDS: [string, { modules: { model: string; name: string; does: string }[] }][] = [
   ['NMOS IS-04', IS04_CARD], ['NMOS IS-05', IS05_CARD], ['NMOS IS-07', IS07_CARD], ['NMOS IS-12', IS12_CARD],
   ['NMOS BCP-008', BCP008_CARD], ['EMBER+', EMBER_CARD], ['SNMP', SNMP_CARD], ['SMPTE ST 2138', ST2138_CARD],
-  ['MIDI', MIDI_CARD], ['OSC', OSC_CARD], ['AES70', AES70_CARD], ['MIDI 2.0', MIDI_CARD], ['MOS', MOS_CARD],
+  ['MIDI', MIDI_CARD], ['OSC', OSC_CARD], ['AES70', AES70_CARD], ['MOS', MOS_CARD],
 ];
-const discoveryTabModules = (tab: string) => DISCOVERY_TAB_CARDS.find(([tabName]) => tab === tabName || tab.startsWith(`${tabName} `))?.[1].modules ?? [];
+/** Views that no Audio Tap serves yet: no tab and no key, and FIND says so (XTM (Ward-Beck XTM console) issue 263).
+ *  MIDI is Musical Instrument Digital Interface. When a Tap serves /api/midi2, the MIDI 2.0 tab
+ *  (MIDI.WBSps.ca/web/midi2) comes back to src/views/discovery-view.ts and its name leaves this list. */
+const NOT_AVAILABLE_YET = ['MIDI 2.0'];
+/** A tab's modules, without those of a view that is not available yet. */
+const discoveryTabModules = (tab: string) => (DISCOVERY_TAB_CARDS.find(([tabName]) => tab === tabName || tab.startsWith(`${tabName} `))?.[1].modules ?? [])
+  .filter((card) => !NOT_AVAILABLE_YET.some((name) => card.name.startsWith(name)));
 function discoveryTabTitle(tab: string): string {
   const firstModule = discoveryTabModules(tab)[0];
   return firstModule ? `${firstModule.name}: ${firstModule.does}` : tab;
@@ -955,7 +961,11 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
       hitKey.addEventListener('click', (clickEvent) => { clickEvent.preventDefault(); clickEvent.stopPropagation(); entry.key.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); });
       hits.append(hitKey);
     }
-    if (!found.length) hits.innerHTML = '<span class="fv-find-none">—</span>';
+    // a view that is not available yet: named in words, with no key to press. At least 4 letters typed, from the start of its name
+    const foldedQuery = fold(box.value);
+    const notYet = foldedQuery.length >= 4 ? NOT_AVAILABLE_YET.filter((name) => fold(name).startsWith(foldedQuery)) : [];
+    for (const name of notYet) hits.insertAdjacentHTML('afterbegin', `<span class="fv-find-none">${name}: not available yet</span>`);
+    if (!found.length && !notYet.length) hits.innerHTML = '<span class="fv-find-none">—</span>';
   };
   box.addEventListener('input', show);
   box.addEventListener('keydown', (keyEvent) => {

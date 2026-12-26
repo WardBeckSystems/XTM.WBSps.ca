@@ -7,6 +7,8 @@
  *   view says itself.
  * - The words are an attribute of the view's element, drawn by css/components/newer-tap.css over its top edge. Thus a
  *   view that draws itself again keeps them, and no module repository needs code for this.
+ * - An endpoint that no Audio Tap serves (no release and not the main branch) says NOT AVAILABLE YET instead: a newer
+ *   Tap would not help. A view with such a flag takes it off when a Tap serves the endpoint.
  * - The answer is not kept: after the Tap is replaced, the words go away without a reload.
  *
  * A view that calls a new endpoint needs one line in NEEDS.
@@ -14,7 +16,8 @@
  * Names in the words: SCTE (Society of Cable Telecommunications Engineers), OBS (Open Broadcaster Software), AES70
  * (Audio Engineering Society standard 70), MIDI (Musical Instrument Digital Interface).
  *
- * Used by: src/app.ts (the views of the page), src/views/discovery-view.ts (the tabs of the DISCOVERY bay).
+ * Used by: src/app.ts (the views of the page), src/views/discovery-view.ts (the tabs of the DISCOVERY bay),
+ * src/views/data-stream-view.ts (the eye of the Audio Flux Capacitor).
  */
 import { tapBase } from '../core/tap-base';
 import { ShownTimer } from '../modules/visible-loop';
@@ -23,8 +26,9 @@ import '../../css/components/newer-tap.css';
 /** The time between two questions while a view shows, in milliseconds. */
 const AGAIN_MILLISECONDS = 5000;
 
-/** Each element with an endpoint that Audio Tap release v26.12.22 does not have: what needs it, and the endpoint. */
-const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>> = {
+/** Each element with an endpoint that Audio Tap release v26.12.22 does not have: what needs it, the endpoint, and true
+ *  when no Audio Tap serves it yet. */
+const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string, noTapServesIt?: boolean]>> = {
   '#snapshotsStage': ['SNAPSHOTS', '/api/snapshot'],
   '#radiomixStage': ['THE M450 RADIO MIXER', '/api/radiomix'],
   '#scteStage': ['SCTE TRIGGERS', '/api/scte'],
@@ -38,17 +42,20 @@ const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>>
   '#sportsControlStage': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
   '#showStage1': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
   // the first module of each tab: the bay itself has no box (display: contents)
-  '#dvAes70 > :first-child': ['AES70', '/api/aes70'],
-  '#dvMidi2 > :first-child': ['MIDI 2.0', '/api/midi2'],
+  // the AES70 crate is in the Tap's workspace but the host does not start it (WardBeckSystems/Ward-Beck-Audio-Tap issue 108)
+  '#dvAes70 > :first-child': ['AES70', '/api/aes70', true],
+  // the eye draws the two PREMIX mixes without it
+  '.rc-eye-col': ['THE M1 AND M2 SOURCE LIST', '/api/mixmanifest'],
 };
 
 /** Asks the endpoint once, then writes the words on the element or takes them away. */
-async function ask(element: HTMLElement, what: string, endpoint: string): Promise<void> {
+async function ask(element: HTMLElement, what: string, endpoint: string, noTapServesIt?: boolean): Promise<void> {
   let missing = false;
   try {
     missing = (await fetch(`${tapBase()}${endpoint}`, { cache: 'no-store' })).status === 404;
   } catch { /* no Tap: the view says NO TAP */ }
   if (!missing) delete element.dataset.newerTap;
+  else if (noTapServesIt) element.dataset.newerTap = `${what}: NOT AVAILABLE YET. No Audio Tap serves ${endpoint} yet.`;
   else element.dataset.newerTap = `${what}: NEEDS A NEWER AUDIO TAP. The Tap that runs has no ${endpoint}.`;
 }
 

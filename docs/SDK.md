@@ -160,6 +160,9 @@ There are three MIDI functions. All are in the MIDI module repository.
 **State on 2026-12-24:** Bucket MIDI and MIDI 2.0 are in a working copy of the MIDI repository. They are not
 committed. They run on Linux only. They have unit tests. They were not tested for this page.
 
+**State on 2026-12-25:** No Audio Tap serves `/api/midi2`. The page has no MIDI 2.0 tab, and FIND says that it is not
+available yet. The text below tells the design.
+
 ### MIDI 2.0
 
 The Tap uses MIDI-CI (MIDI Capability Inquiry) messages in System Exclusive. It does not use UMP (Universal MIDI

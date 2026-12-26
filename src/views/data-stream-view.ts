@@ -42,6 +42,7 @@ import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
 import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
 import { readMixSources, type MixSourceMap } from './mix-sources';
+import { watchNewerTap } from '../app/newer-tap';
 import { tapBase } from '../core/tap-base';
 import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
@@ -328,6 +329,7 @@ export class DataStreamView {
     const overlay = document.createElement('canvas');
     overlay.className = 'ms-constellation';
     container?.append(overlay);
+    watchNewerTap('.rc-eye-col');
     const places = new Map<string, { horizontal: number; vertical: number; flow: string }>();
     const colours = ['#7dd3fc', '#fca5a5', '#86efac', '#fde68a', '#c4b5fd', '#fdba74'];
     const paint = () => {
