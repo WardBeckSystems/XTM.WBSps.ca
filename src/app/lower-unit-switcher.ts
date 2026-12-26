@@ -106,6 +106,7 @@ import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded, placement } from '../modules/venue/current';
 import { findNames, wantRow, type FindName, type FindTarget } from './find-names';
 import { describeKey, describeKeys } from './key-descriptions';
+import { menuArrowKeys } from './menu-arrow-keys';
 import { getActiveXmxlInstances, setSelectedXmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { TRANSMITTER_NAMES } from '../views/tx-names';
 import { channelOffset } from '../core/shows';
@@ -826,7 +827,7 @@ const sidePanelSizes = typeof ResizeObserver === 'undefined' ? null : new Resize
 // domains to look like the CBC logo"); a name that is no domain (FIND) keeps the lamp. The shape is the span's background
 // (a data: URL), not inline SVG (Scalable Vector Graphics): one element per key in place of 16-odd, 362 at launch (perf-launch domElements over its limit)
 const shapeStyle = (name: string) => `background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(domainSvg(name))}&quot;)`;
-const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false">${domainSvg(name) ? `<span class="fv-shape" aria-hidden="true" style="${shapeStyle(name)}"></span>` : '<span class="footer-view-led"></span>'}<span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
+const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" role="menuitem" aria-haspopup="menu" aria-expanded="false">${domainSvg(name) ? `<span class="fv-shape" aria-hidden="true" style="${shapeStyle(name)}"></span>` : '<span class="footer-view-led"></span>'}<span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
 
 /** The clocks that count (the up/down timer and the two parliamentary metric day clocks): their key is UP/DOWN TIMERS in
  *  TIMING, not one of CLOCKS'. */
@@ -892,6 +893,9 @@ function findGroup(menu: HTMLElement): HTMLElement {
   menu.prepend(group);
   const find = makeFind(menu, () => group.classList.remove('open'));
   group.querySelector('.fv-group-list')!.append(...find.childNodes);
+  // FIND's list is a box to type in over its hits, not a menu: it does not say it is one (#336)
+  group.querySelector('.fv-group-list')!.setAttribute('role', 'group');
+  group.querySelector('.fv-group-btn')!.removeAttribute('aria-haspopup');
   const box = group.querySelector<HTMLInputElement>('.fv-find-box')!;
   // on the bar a magnifier icon at the head of the keys (footer-bar.css, XTM#169): its tooltip says what it finds
   group.querySelector<HTMLElement>('.fv-group-btn')!.title = 'FIND: a view by name, tooltip or model number (AES67, M470 …), or a stream, receiver or channel by name';
@@ -1060,6 +1064,7 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
     const target = keyEvent.target as HTMLElement;
     if (keyEvent.key === 'ArrowDown') { keyEvent.preventDefault(); (target.nextElementSibling as HTMLElement | null)?.focus(); }
     else if (keyEvent.key === 'ArrowUp') { keyEvent.preventDefault(); ((target.previousElementSibling as HTMLElement | null) ?? box).focus(); }
+    else if (keyEvent.key === 'Home' || keyEvent.key === 'End') { keyEvent.preventDefault(); ((keyEvent.key === 'Home' ? hits.firstElementChild : hits.lastElementChild) as HTMLElement | null)?.focus(); }
   });
   return wrap;
 }
@@ -1513,6 +1518,8 @@ export function initialiseLowerUnitSwitcher(): void {
     other.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', other === group ? 'true' : 'false');
     if (other === group) describeKeys(other);
   });
+  // the arrow, Home and End keys in the menu and its lists (#336)
+  if (menu) menuArrowKeys(menu, (group) => (group ? showList(group) : openGroup(null)));
   /** A view picked from a list by keyboard (a click with no pointer presses): focus goes to the list's group key, as
    *  Escape does, not to the page body when the list shuts (#250). */
   const focusGroupKey = (clickEvent: MouseEvent, key: HTMLElement) => {
@@ -2590,6 +2597,7 @@ export function initialiseLowerUnitSwitcher(): void {
     pop.className = 'vn-pick-pop';
     pop.setAttribute('role', 'menu');
     pop.append(placeList);
+    menuArrowKeys(pop, () => {});
     document.body.append(pop);
     screw.classList.add('vn-screw-open');
     const screwBox = screw.getBoundingClientRect(), popWidth = pop.offsetWidth, popHeight = pop.offsetHeight;

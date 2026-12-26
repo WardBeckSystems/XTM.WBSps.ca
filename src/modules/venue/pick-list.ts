@@ -65,6 +65,7 @@ export function pickList(list: HTMLElement, view: string, cat: Listing, more: [H
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'footer-view-btn fv-pick';
+    button.setAttribute('role', 'menuitem');
     button.dataset.pickView = view;
     button.dataset.pick = field.key;
     button.title = `${field.name}: ${field.what}`;
