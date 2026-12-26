@@ -438,8 +438,11 @@ unit's set: the files that the page loaded, found from the build. A deploy reuse
 A record changes only when its fingerprint or its result changes. `test/results/` is in no set, so a committed report
 does not change its own fingerprint.
 
-A deploy keeps its results in `~/.local/state/xtm-proofs/` (no clean-up removes them) and writes into no repository.
-`node tools/proofs.mjs publish` copies the results that hold for today's files into each `test/results/`.
+A deploy keeps its results in `~/.local/state/xtm-proofs/` (no clean-up removes them). After its checks,
+`tools/deploy-xtm.sh` runs `tools/publish-results.mjs`: each new or changed result goes into the module's
+`test/results/`, in one commit of those files only, pushed to its default branch, never forced. The XTM pointer moves
+only when the module was at that branch's tip. A refused push is printed and does not fail the deploy. An unchanged
+result writes nothing. `node tools/publish-results.mjs --dry-run` says what it would do.
 
 ### CI (continuous integration)
 

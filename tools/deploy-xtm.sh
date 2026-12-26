@@ -54,6 +54,12 @@ ${why:+$why
   pull_rebase || return 1
   git push -q || { echo "git push failed in $PWD"; return 1; }
 }
+# the new and changed test results go into each module repository (failures as failures). One job, after the checks;
+# it never fails the deploy
+store_results() {
+  cd "$xtm_folder" || return 0
+  timeout 900 node tools/publish-results.mjs 2>&1 | tee -a "$log_file" || echo "test results not stored (see $log_file)"
+}
 exec 9>$deploy_cache/deploy.lock
 flock 9
 cd $xtm_folder || exit 1
@@ -66,7 +72,8 @@ timeout 2700 python3 deploy.py "${gate[@]}" --message-file "$message_file" > $lo
 deploy_status=$?
 # 3: uploaded, but the check of the live sites failed (CHECK_AFTER_UPLOAD_FAILED in deploy.py)
 if [ $deploy_status -ne 0 ] && [ $deploy_status -ne 3 ]; then
-  echo "DEPLOY FAILED (log $log_file):"; grep -iE "error|✘|❌|failed" $log_file | cut -c1-400 | tail -15; exit 1
+  echo "DEPLOY FAILED (log $log_file):"; grep -iE "error|✘|❌|failed" $log_file | cut -c1-400 | tail -15
+  store_results; exit 1
 fi
 if [ $deploy_status -eq 0 ]; then
   grep -q "Deployment Complete" $log_file || { echo "DEPLOY DID NOT COMPLETE (log $log_file)"; grep -iE "error|✘|failed" $log_file | head -15; exit 1; }
@@ -76,6 +83,7 @@ version=$(python3 -c "import json;print(json.load(open('dist/version.json'))['ve
 why=$(cat "$message_file")
 recorded=yes
 record_build || recorded=no
+store_results
 # Local copy: the site the Tap serves at / (WBS_SITE), swapped in like linux/install.sh does (site.new → site, old kept as site.prev)
 local_site_folder=$HOME/.local/share/ward-beck-audio-tap
 if [ -d "$local_site_folder/site" ]; then

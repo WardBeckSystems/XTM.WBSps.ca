@@ -296,8 +296,8 @@ function storeResults(proofs, repository, directory, row, { record, golden, sett
   }
   const status = (part) => ({ PASS: 'pass', FAIL: 'fail', SKIP: 'skipped' })[part.s];
   for (const part of ['links', 'rust', 'checks', 'api']) {
-    // a part switched off on this command line keeps an earlier pass of the same files
-    if (options[`no-${part}`] && proofs.lookup(repository, part, 'source')) continue;
+    // a part switched off on this command line keeps what is known of the same files, a failure as much as a pass
+    if (options[`no-${part}`] && proofs.known(repository, part, 'source')) continue;
     proofs.record(repository, part, 'source', { status: status(row[part]), why: row[part].why, dependencies: own, counted: false });
   }
   if (record || options['no-browser']) return;

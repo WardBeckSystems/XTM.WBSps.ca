@@ -47,6 +47,27 @@ const proofText = (proof) => {
   return `${JSON.stringify({ format: FORMAT, units, sets: Object.fromEntries(Object.entries(sets).sort()) }, null, 1)}\n`;
 };
 
+/**
+ * A committed proof (its text, or null) with these records put in: { json, markdown }, or null when nothing changes.
+ * A record changes only with its fingerprint or its result, and an older run never replaces a newer one.
+ */
+export function mergedProof(owner, text, records) {
+  let proof = null;
+  try { proof = text ? JSON.parse(text) : null; } catch { proof = null; }
+  if (!proof?.units) proof = { units: {} };
+  for (const record of Object.values(proof.units)) if (typeof record.dependencies === 'string') record.dependencies = proof.sets?.[record.dependencies] ?? null;
+  let changed = false;
+  for (const [unit, record] of records) {
+    const was = proof.units[unit];
+    if (was && ((was.fingerprint === record.fingerprint && was.status === record.status) || String(was.date) > String(record.date))) continue;
+    proof.units[unit] = record; changed = true;
+  }
+  if (!changed) return null;
+  proof.format = FORMAT;
+  proof.units = Object.fromEntries(Object.entries(proof.units).sort(([first], [second]) => first.localeCompare(second)));
+  return { json: proofText(proof), markdown: resultsText(owner, proof) };
+}
+
 /** view → the module repository whose test/module-test.json lists it (the first by name): where its look results are kept. */
 export function viewOwners(root = ROOT) {
   const owners = {};
@@ -185,21 +206,27 @@ export function createProofs({ root = ROOT, build = null, reuse = true, writeRes
   const writeAtomic = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(`${file}.${process.pid}`, text); renameSync(`${file}.${process.pid}`, file); };
   const commitOf = (directory) => output('git', ['rev-parse', 'HEAD'], directory);
 
-  /** Puts records into a repository's committed proof; a record with the same fingerprint and result is left as it is. */
+  /** Puts records into a repository's committed proof (the files only: no git). */
   const commitRecords = (owner, records) => {
-    const file = committedFile(owner), proof = readProof(file) ?? { units: {} };
-    let changed = false;
-    for (const [unit, record] of records) {
-      const was = proof.units[unit];
-      if (was && was.fingerprint === record.fingerprint && was.status === record.status && was.why === record.why) continue;
-      proof.units[unit] = record; changed = true;
-    }
-    if (!changed) return false;
-    proof.format = FORMAT;
-    proof.units = Object.fromEntries(Object.entries(proof.units).sort(([first], [second]) => first.localeCompare(second)));
-    writeAtomic(file, proofText(proof));
-    writeAtomic(join(dirname(file), 'RESULTS.md'), resultsText(owner, proof));
+    const file = committedFile(owner), merged = mergedProof(owner, existsSync(file) ? readFileSync(file, 'utf8') : null, records);
+    if (!merged) return false;
+    writeAtomic(file, merged.json);
+    writeAtomic(join(dirname(file), 'RESULTS.md'), merged.markdown);
     return true;
+  };
+
+  /** The stored record of a unit that is of today's files, pass or not, or null. */
+  const known = (owner, unit, kind, settings = '') => [readJson(unitFile(owner, unit)), readProof(committedFile(owner))?.units?.[unit]]
+    .find((record) => record?.format === FORMAT && record.dependencies && record.fingerprint === fingerprintOf(kind, record.dependencies, settings)) ?? null;
+
+  /** The store's records of a repository that are of today's files, as [unit, record]. */
+  const storedRecords = (owner) => {
+    const directory = directoryOf(owner);
+    const kindOf = (unit) => (unit.startsWith('look ') ? 'look' : unit.startsWith('cards ') ? 'cards' : unit === 'face' ? 'face' : 'source');
+    return (existsSync(directory) ? readdirSync(directory) : []).filter((file) => file.endsWith('.json'))
+      .map((file) => readJson(join(directory, file)))
+      .filter((record) => record?.format === FORMAT && record.fingerprint === fingerprintOf(kindOf(record.unit), record.dependencies, record.settings ?? ''))
+      .map((record) => [record.unit, record]);
   };
 
   /**
@@ -213,7 +240,8 @@ export function createProofs({ root = ROOT, build = null, reuse = true, writeRes
       counts.failed = [...run.values()].filter((result) => result === 'fail').length;
     }
     if (!dependencies) return;
-    const entry = { format: FORMAT, unit, status, why, date: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), fingerprint: fingerprintOf(kind, dependencies, settings),
+    const reason = String(why).replace(/; shot \S+/g, '').replace(/ \(\d+ s\)/g, '');
+    const entry = { format: FORMAT, unit, status, why: reason, date: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), fingerprint: fingerprintOf(kind, dependencies, settings),
       shellCommit: commitOf(root), ...(owner ? { moduleCommit: commitOf(join(root, owner)) } : {}), tools: toolVersions(), ...(settings ? { settings } : {}), dependencies, ...(payload === undefined ? {} : { payload }) };
     writeAtomic(unitFile(owner, unit), `${JSON.stringify(entry)}\n`);
     if (writeResults) commitRecords(owner, [[unit, entry]]);
@@ -221,7 +249,7 @@ export function createProofs({ root = ROOT, build = null, reuse = true, writeRes
 
   const reused = (owner, unit, entry) => { counts.reused++; if (writeResults) commitRecords(owner, [[unit, entry]]); };
   const summary = () => `Proofs: reused ${counts.reused}, run ${counts.ran}, failed ${counts.failed}`;
-  return { root, build, reuse, dependenciesOfRequests, lookup, record, reused, summary, counts, commitRecords, directoryOf, fingerprintOf };
+  return { root, build, reuse, dependenciesOfRequests, lookup, known, record, reused, summary, counts, commitRecords, storedRecords };
 }
 
 /** The readable half of a committed proof. */
@@ -244,12 +272,7 @@ function main([action, ...names]) {
     .filter((entry) => entry.isFile() && entry.name.endsWith('.json')).map((entry) => posix(relative(store, entry.parentPath))) : [];
   for (const name of [...new Set(owners)].sort()) {
     const owner = name === '_shell' ? '' : name;
-    const directory = proofs.directoryOf(owner);
-    const records = (existsSync(directory) ? readdirSync(directory) : []).filter((file) => file.endsWith('.json'))
-      .map((file) => readJson(join(directory, file))).filter((record) => record?.format === FORMAT)
-      // only a result of today's files is written into a repository
-      .filter((record) => record.fingerprint === proofs.fingerprintOf(record.unit.startsWith('look ') ? 'look' : record.unit.startsWith('cards ') ? 'cards' : record.unit === 'face' ? 'face' : 'source', record.dependencies, record.settings ?? ''))
-      .map((record) => [record.unit, record]);
+    const records = proofs.storedRecords(owner);
     if (action === 'status') console.log(`${name}: ${records.filter(([, record]) => record.status === 'pass').length} passed, ${records.filter(([, record]) => record.status === 'fail').length} failed in the store`);
     else if (proofs.commitRecords(owner, records)) console.log(`wrote ${join(owner || '.', 'test/results')}`);
   }

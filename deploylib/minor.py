@@ -44,16 +44,22 @@ def _numstat(repository: Path, from_commit: str, to_commit: str) -> list[tuple[i
     return out
 
 
-def changes(repository: Path, base: str) -> list[tuple[str, int]]:
-    """Every changed file since `base` with its changed lines; a submodule's own files under its path."""
+def stored_result(path: str) -> bool:
+    """A repository's stored test results (tools/publish-results.mjs): they change nothing that is built or shown."""
+    return path.startswith('test/results/')
+
+
+def changes(repository: Path, base: str, head: str = 'HEAD') -> list[tuple[str, int]]:
+    """Every changed file since `base` with its changed lines; a submodule's own files under its path, at any depth.
+    Stored test results do not count."""
     out: list[tuple[str, int]] = []
     submodules = {}
-    for line in _run_git(repository, 'diff', '--raw', '--no-abbrev', base, 'HEAD').splitlines():
+    for line in _run_git(repository, 'diff', '--raw', '--no-abbrev', base, head).splitlines():
         columns = line.split()
         if len(columns) >= 6 and (columns[0] == ':160000' or columns[1] == '160000'):
             submodules[columns[-1]] = (columns[2], columns[3])
-    for added, removed, path in _numstat(repository, base, 'HEAD'):
-        if path.startswith('dist/') or path in submodules:
+    for added, removed, path in _numstat(repository, base, head):
+        if path.startswith('dist/') or path in submodules or stored_result(path):
             continue
         out.append((path, added + removed))
     for path, (old_commit, new_commit) in submodules.items():
@@ -62,7 +68,7 @@ def changes(repository: Path, base: str) -> list[tuple[str, int]]:
             out.append((path + '/ (added or removed)', MAXIMUM_LINES + 1))
             continue
         try:
-            out += [(f'{path}/{file_path}', added + removed) for added, removed, file_path in _numstat(submodule, old_commit, new_commit)]
+            out += [(f'{path}/{file_path}', count) for file_path, count in changes(submodule, old_commit, new_commit)]
         except subprocess.CalledProcessError:
             out.append((path + '/ (not checked out)', MAXIMUM_LINES + 1))
     return out
