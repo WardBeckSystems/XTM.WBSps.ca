@@ -52,7 +52,7 @@ const CLOCK_SCREW = 'clocks/M752C-*/TOP SCREW', CLOCK_WIND_FOUR = 'clocks/M752C-
 /** The core programs. Why: the schematic shows them next to the programs of the user. */
 export const CORE: CoreProgram[] = [
   {
-    name: 'TURRET TALKBACK', where: 'COMS.WBSps.ca web/index.ts drag() · TAP POST /api/coms',
+    name: 'TURRET TALKBACK', where: 'COMS.WBSps.ca web/view/controls.ts drag() · TAP POST /api/coms',
     ws: workspace(
       hat(when(TALKBACK_KEY, 'on'), ifElse(tally(TALKBACK), post('/api/coms', '{"stn": {"n": *, "talkback": false}}'), post('/api/coms', '{"stn": {"n": *, "talkback": true}}'))),
       hat(when(TALKBACK_KEY, 'off'), ifElse(block('wbs_held', { MS: 400 }, { A: tally(TALKBACK_KEY) }), post('/api/coms', '{"stn": {"n": *, "talkback": false}}'))),
