@@ -30,16 +30,23 @@ export function namesIn(catalogue: CatalogueRow[], bucket: string): string[] {
   return processes.length ? processes : [bucket];
 }
 
-/** The ticks of a saved choice. `asked` empty, or `all`: everything is ticked. */
+/**
+ * The ticks of a saved choice. `asked` empty, or `all`: everything is ticked. A name is read as the Tap reads it
+ * (utils/common/src/modules.rs): written as the catalogue writes a bucket or a process, it is that one (the process
+ * `filters` is not the bucket FILTERS); in another case it is the bucket of that word, else the process.
+ */
 export function pickedFrom(catalogue: CatalogueRow[], asked: string[]): Set<string> {
-  // PROCESSING, saved before 2026-12-25, is the two buckets it became
-  const wanted = asked.map((name) => name.toLowerCase()).flatMap((name) => (name === 'processing' ? ['filters', 'dynamics'] : [name]));
-  const everything = !wanted.length || wanted.includes('all');
+  const buckets = bucketsOf(catalogue);
+  const names = buckets.flatMap((bucket) => namesIn(catalogue, bucket));
+  if (!asked.length || asked.some((name) => name.toLowerCase() === 'all')) return new Set(names);
+  // PROCESSING, saved before 2026-12-25 on a Tap that does not rename it, is the two buckets it became
+  const wanted = asked.flatMap((name) => (name.toUpperCase() === 'PROCESSING' ? ['FILTERS', 'DYNAMICS'] : [name]));
   const picked = new Set<string>();
-  for (const bucket of bucketsOf(catalogue)) {
-    for (const name of namesIn(catalogue, bucket)) {
-      if (everything || wanted.includes(name.toLowerCase()) || wanted.includes(bucket.toLowerCase())) picked.add(name);
-    }
+  for (const name of wanted) {
+    const same = (other: string) => other.toLowerCase() === name.toLowerCase();
+    const process = !buckets.includes(name) && names.includes(name);
+    const bucket = process ? undefined : buckets.includes(name) ? name : buckets.find(same);
+    for (const ticked of bucket ? namesIn(catalogue, bucket) : names.filter((other) => (process ? other === name : same(other)))) picked.add(ticked);
   }
   return picked;
 }
