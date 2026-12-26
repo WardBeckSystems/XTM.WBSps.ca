@@ -5,7 +5,7 @@
  * Why: issue XTM.WBSps.ca#275 of the XTM (Ward-Beck XTM console): console flows out as the audio of one programme of
  * an MPEG-TS (Moving Picture Experts Group Transport Stream).
  *
- * Top to bottom: the PID (packet identifier) list on red dot matrix, each row with its flow, coding, language and
+ * Top to bottom: the list of packet identifiers on red dot matrix, each row with its flow, coding, language and
  * meter; the lamps ON AIR / LATE / VIDEO; the programme ring; the address, video input, delay and rate screens; the
  * keys SEND / RTP (Real-time Transport Protocol) / FEC (Forward Error Correction); the SDP (Session Description
  * Protocol) text to give to the receiver.
