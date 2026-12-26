@@ -7,7 +7,7 @@ drop-up (bucket id `vmeasure`, order 130). No scope trace and no picture: the sc
 
 | Model | Module | Controls and readouts | Drives |
 |---|---|---|---|
-| X775 (2 wide) | VIDEO INPUT METER | SOURCE ring, INPUT (state / format), SENS ring, RESET; AVG LUMA %, LOW · HIGH, EDITS, EDIT TEMPO (cuts a minute), LEGAL (below / above, %) | an mxl-scopes: its Prometheus `/metrics` read each 200 ms, its receiver routed over NMOS IS-05 |
+| X775 (2 wide) | VIDEO INPUT METER | SOURCE ring, INPUT (state / format), SENS ring, RESET; AVG LUMA %, LOW · HIGH, EDITS and EDIT TEMPO (cuts a minute), both estimates (EDITS · EST, TEMPO · EST), LEGAL (below / above, %) | an mxl-scopes: its Prometheus `/metrics` read each 200 ms, its receiver routed over NMOS IS-05 |
 | X777 (2 wide) | VIDEO SIGNAL PROBE | a lamp and a HOLD ring for BLACK, FREEZE and LOSS; BLACK LEVEL and RETURN rings; ALARMS: one list of video and audio alarms | the X775's scope, the MULTIVIEWER's alarms, the M458S Signal Presence's alarms |
 | X776 | SCOPE SETUP | SOURCE ring, MODE ring (luma, YCbCr / RGB / YRGB parades, overlays, vectorscope), SPLIT, STATE | an mxl-scopes: `PATCH /api/v1/scope`, IS-05 |
 
@@ -17,6 +17,8 @@ scope `127.0.0.1:8170`). The SOURCE list is the video flows of this machine's MX
 EDITS: a jump of the scope's mean luma of at least SENS % between two reads (200 ms) is a cut, with a 0.4 s hold-off;
 EDIT TEMPO is cuts a minute over the last 40 (SPOG meter-input). SPOG diffs a whole histogram in the browser; the Tap
 has only the mean, so a cut between two shots of the same brightness is not counted.
+So both numbers are estimates and the face says so (EDITS · EST, TEMPO · EST): dissolves are missed too, and a flash can
+count twice. mxl-scopes exports no frame hash or histogram that would make the count exact.
 
 ## VIDEO SIGNAL PROBE
 
