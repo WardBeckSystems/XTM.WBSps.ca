@@ -16,7 +16,7 @@ export interface Link { url: string; online: boolean; error: string }
 export interface St2110 { 'n': number; 'uid': string; label: string; direction: string; enable: boolean; red: boolean; state: string; source: string; source_label: string; 'loss_p': boolean; 'loss_r': boolean; 'lost_p': number; 'lost_r': number; dropped: number; flow_id: string }
 export interface Srt { 'n': number; id: string; exists: boolean; direction: string; mode: string; port: number; host: string; 'latency_ms': number; passphrase_set: boolean; enable: boolean; connected: boolean; 'bitrate_mbps': number; state: string; source: string; source_label: string; flow_id: string }
 export interface Sdi { 'n': number; direction: string; format: string; active_format: string; enable: boolean; signal: boolean; state: string; source: string; source_label: string; flow_id: string }
-export interface Intercom { talker: string; talker_label: string; talk: boolean; listen: boolean; tally: boolean; 'tally_pgm': boolean; talkers: { id: string; label: string }[] }
+export interface Intercom { talker: string; talker_label: string; talk: boolean; listen: boolean; tally: boolean; 'tally_index': number | null; 'tally_pgm': boolean; talkers: { id: string; label: string }[] }
 /** GET /api/gateways. */
 export interface GatewayState {
   links: { st2110: Link; srt: Link; sdi: Link; intercom: Link };

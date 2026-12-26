@@ -9,7 +9,8 @@
  *   X761 SRT (Secure Reliable Transport) IN/OUT ×2       2 wide: IN/OUT, CALLER/LISTENER, PORT, HOST and PASSPHRASE (the dot keyboard), LATENCY
  *                            (orange: a time), ENABLE, CONNECTED, the bitrate, SOURCE (an OUT)
  *   X762 SDI (Serial Digital Interface) IN/OUT ×2       IN/OUT, FORMAT, ENABLE, SIGNAL, SOURCE (an OUT)
- *   X763 INTERCOM BRIDGE     TALKER, TALK, LISTEN (lamp), TALLY OUT and its `PGM` lamp
+ *   X763 INTERCOM BRIDGE     TALKER, TALK, LISTEN (lamp), TALLY OUT and its `PGM` lamp, its TSL (Television Systems
+ *                            Limited tally protocol) index
  *
  * An IN's video is the gateway's own MXL flow: the POOL MANAGER's V finds it (media type video/*); the Tap lists it
  * as wbs-video-st2110-n / wbs-video-srt-n / wbs-video-sdi-n.
@@ -86,7 +87,8 @@ function html(state: GatewayState | null): string {
     ${stepHtml('TALKER', 'talker', 'X763 TALKER')}
     <div class="gw-row">${led('TALK', 'data-gw-key="talk"', 'the talker talks into the INTERCOM')}</div>
     <div class="gw-row">${lamp('LISTEN', 'listen', 'someone hears the talker')}</div>
-    <div class="gw-row">${led('TALLY OUT', 'data-gw-key="tally"', 'the talker gets the tally of TSL index n')}${lamp('PGM', 'tally_pgm', 'the talker\'s tally is on programme')}</div>
+    <div class="gw-row">${led('TALLY OUT', 'data-gw-key="tally"', 'the talker gets the tally of the TSL (Television Systems Limited tally protocol) index shown below')}${lamp('PGM', 'tally_pgm', 'the talker\'s tally is on programme')}</div>
+    ${readout('tally_index')}
     <div class="wbs-mod-does">INTERCOM</div>
   </section>`;
   const number = (kind: 'st2110' | 'srt' | 'sdi') => state?.[kind].length || 2;
@@ -259,6 +261,10 @@ class GatewayView {
       });
       setDotName(moduleElement.querySelector('[data-gw-name] .dm-name'), String(part.label || (state ? `ST 2110 ${number}` : 'NO TAP')).toUpperCase(), 8, 'yellow');
       setDotName(moduleElement.querySelector('[data-gw-read="state"] .dm-name'), String(part.state || part.active_format || '-').toUpperCase(), 8);
+      if (kind === 'intercom') {
+        const index = state?.intercom.tally_index;
+        setDotName(moduleElement.querySelector('[data-gw-read="tally_index"] .dm-name'), `TSL ${index ?? '-'}`, 10);
+      }
       if (kind === 'srt') {
         const camera = part as unknown as GatewayState['srt'][number];
         if (!this.turning || this.turning.number !== number) this.paintKnob(moduleElement, camera.latency_ms ?? 200);
