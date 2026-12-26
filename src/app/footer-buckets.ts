@@ -15,12 +15,13 @@
  */
 import { viewGroups } from './lower-unit-switcher';
 import { consoleName, saveConsole } from '../config/consoles';
+import { currentBucketNames } from './nmos-menu';
 
 const KEY = 'xtm.footer.off';
 
 /** The names of the buckets taken off the footer. */
 function hidden(): Set<string> {
-  try { return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]') as string[]); } catch { return new Set(); }
+  try { return new Set(currentBucketNames(JSON.parse(localStorage.getItem(KEY) ?? '[]') as string[])); } catch { return new Set(); }
 }
 
 /** Writes the hiding rules: for a member, each hidden bucket's footer group is not shown. */

@@ -1,4 +1,4 @@
-# COMPANIONS (under PROTOCOLS)
+# COMPANIONS (under NMOS)
 
 The connection plugins written for [Bitfocus Companion](https://github.com/bitfocus/companion), run by the Ward-Beck Audio
 Tap with no Companion (`apps/x-companions`, `POST /api/companions`). Needs Node 22 or later on the Tap's computer.

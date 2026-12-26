@@ -5,7 +5,7 @@
 reads the plugins?
 
 **Answer: yes for device connections.** Built and tested: `apps/x-companions` in the Audio Tap, and the COMPANIONS rack
-under PROTOCOLS.
+under NMOS.
 
 ## What the library is
 

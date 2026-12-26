@@ -313,6 +313,10 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 .fv-group.on > .fv-group-btn .footer-view-led { background: #ff7700; box-shadow: 0 0 7px #ff7700; }
 .fv-group.on-b:not(.on) > .fv-group-btn .footer-view-led { background: #60a5fa; box-shadow: 0 0 6px #60a5fa; }
 .fv-group-list { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+/* the sub-headings of a bucket's list (src/app/nmos-menu.ts) */
+.fv-heading { color: var(--fv-ink, inherit); }
+.fv-heading, .apk-side-heading { padding: 5px 6px 1px; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-align: left; opacity: 0.75; border-bottom: 1px solid currentColor; pointer-events: none; }
+.fv-heading[data-left-out] { display: none; }
 .footer-view-menu.inline .fv-group-list {
   display: none; position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 170px; z-index: 1000;
   background: #d8d3c5; border: 1px solid #7c776b; border-radius: 10px; padding: 6px;

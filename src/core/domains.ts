@@ -48,11 +48,12 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
 };
 
 /**
- * The footer buckets whose key says another word than their domain: PROTOCOLS is the CONTROL domain and SYNCH (the short
- * word on the key, 2026-12-25) is the SYNCHRONIZATION domain. Why: the Tap's SDP (Session Description Protocol) names the
- * domain, so the shape is kept under the domain's name (tools/check-domains.mjs).
+ * The footer bucket whose key says another word than its domain: SYNCH (the short word on the key, 2026-12-25) is the
+ * SYNCHRONIZATION domain. Why: the Tap's SDP (Session Description Protocol) names the domain, so the shape is kept under
+ * the domain's name (tools/check-domains.mjs). The CONTROL domain has no bucket of its own: the Tap's control
+ * applications declare it, and their views are in the NMOS (Networked Media Open Specifications) bucket.
  */
-const DOMAIN_OF_BUCKET: Record<string, string> = { PROTOCOLS: 'CONTROL', SYNCH: 'SYNCHRONIZATION' };
+const DOMAIN_OF_BUCKET: Record<string, string> = { SYNCH: 'SYNCHRONIZATION' };
 
 /** Gives the domain of a footer bucket (or of a domain's own name), in capitals. */
 export const domainOfBucket = (bucket: string): string => DOMAIN_OF_BUCKET[bucket.toUpperCase()] ?? bucket.toUpperCase();

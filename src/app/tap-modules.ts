@@ -8,10 +8,13 @@
  * answers `modules: null`, and nothing here runs.
  *
  * A hidden key carries `data-left-out`; the switcher's own walks over the keys pass those over, and its racks show
- * no such view (lower-unit-switcher.ts). `tab:NAME` is a tab of the DISCOVERY bay that has its key in PROTOCOLS or LOGIC.
+ * no such view (lower-unit-switcher.ts). `tab:NAME` is a tab of the DISCOVERY bay that has its key in NMOS (Networked Media Open Specifications):
+ * `data-nmos` on its stand-in, `data-nmos-tab` on its own key.
  *
  * Used by: core/tap-version.ts (each read of /api/version).
  */
+
+import { markEmptyHeadings } from './nmos-menu';
 
 /** The `modules` of GET /api/version. */
 export interface TapModules { hidden_views?: string[] }
@@ -24,9 +27,7 @@ let watcher: MutationObserver | null = null;
 /** Tells if this key's view is left out. */
 function leftOut(key: HTMLElement): boolean {
   const view = key.dataset.view;
-  const tab = key.dataset.nmos ?? (view === 'discovery' && key.dataset.page !== undefined
-    && key.closest<HTMLElement>('[data-group]')?.dataset.group?.match(/^(PROTOCOLS|LOGIC)$/)
-    ? key.querySelector('.footer-view-name, span:last-child')?.textContent ?? '' : undefined);
+  const tab = key.dataset.nmos ?? key.dataset.nmosTab;
   if (tab !== undefined) return [...hidden].some((entry) => entry.startsWith('tab:') && tab.startsWith(entry.slice(4)));
   return !!view && hidden.has(view);
 }
@@ -41,6 +42,7 @@ function mark(): void {
     set(group, out);
     document.querySelectorAll(`.apk-side-group[data-group="${group.dataset.group}"]`).forEach((side) => set(side, out));
   });
+  markEmptyHeadings();
 }
 
 /** Takes the Tap's answer: null or nothing hidden puts every key back. */

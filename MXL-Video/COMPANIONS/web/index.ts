@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The COMPANIONS rack (under PROTOCOLS): the connection plugins written for Bitfocus Companion, run by the Audio Tap with
+ * The COMPANIONS rack (under NMOS (Networked Media Open Specifications)): the connection plugins written for Bitfocus Companion, run by the Audio Tap with
  * no Companion.
  *
  * Why: the user asked for it (user, 2026-12-24: "under control I would like a rack called \"Companions\" and this should

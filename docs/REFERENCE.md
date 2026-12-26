@@ -71,14 +71,14 @@ Written by `tools/build-reference.mjs`; do not edit (the hand-written rules are 
 | LAB TEST BENCH | benchmanager, benchscope, benchspectrum, benchmultimeter, benchfunction, benchsignal, benchsupply, benchload, benchimpedance, benchlogic, benchcounter, benchaudio, benchnetwork, benchdevice0, benchdevice1, benchdevice2, benchdevice3, benchdevice4, benchdevice5, benchdevice6, benchdevice7, benchdevice8, benchdevice9, benchdevice10, benchdevice11, benchdevice12, benchdevice13, benchdevice14, benchdevice15, benchdevice16, benchdevice17, benchdevice18, benchdevice19, benchdevice20, benchdevice21, benchdevice22, benchdevice23, benchdevice24, benchdevice25, benchdevice26, benchdevice27, benchdevice28, benchdevice29, benchdevice30, benchdevice31 |
 | LOGIC | streamdeck, logic, touchpanel, remote |
 | MIXERS | p160, radiomix, premix, a566, matrix |
-| MOIP | discovery, ndi, webrtc, codec |
+| MOIP | ndi, webrtc, codec |
 | MONITORING | cinema, monitoring, ifb, loudspeakers, crossover |
 | MXL | mxlexplorer, pipeline, cbc |
+| NMOS | discovery, nmosexplorer, rpc, vbvlc, vbcompanions |
 | OUTPUTS | distribution, mxl |
 | PERFORMERS | performerimport, performereditor, performer0, performer1, performer2, performer3, performer4, performer5, performer6, performer7, performer8, performer9, performer10, performer11, performer12, performer13, performer14, performer15, performer16, performer17, performer18, performer19, performer20, performer21, performer22, performer23, performer24, performer25, performer26, performer27, performer28, performer29, performer30, performer31, performer32, performer33, performer34, performer35, performer36, performer37, performer38, performer39 |
 | PLACEMENT | sports, places, stage, arena, stadium, studio, gathering, audience, concerthall, openfield, pingpong, hockey, boxing, tennis, swimming, bobsleigh |
 | PLAYOUT | carousel, paging, carts, crowd, laff |
-| PROTOCOLS | nmosexplorer, rpc, vbvlc, vbcompanions |
 | RECORDING | sprockets, automation, statebase, logging |
 | SHOWS | sportscontrol, show2, show3, show4, show5, show6, show7, show8, show9, show10, show11, show12, show13, show14, show15, show16, show17, show18, show19, show20, show21, show22, show23, show24, show1 |
 | SUMMING | summing, summingfx, gca |
@@ -5174,133 +5174,6 @@ MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL 
 | M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
 | M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
 
-### discovery
-
-Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps
-
-Pages: MIDI, NMOS IS-12, NMOS IS-07, NMOS BCP-008, EMBER+, SNMP, SMPTE ST 2138, OSC, AES70, MOS, NMOS IS-04, NMOS IS-05, MOS 2.
-
-| Module | Group | Kind | Name | What it does | Count |
-|---|---|---|---|---|---|
-|  |  | button | RAV→SAP | Every RAVENNA session also on SAP (after 35 s, never doubled) | 1 |
-|  |  | button | SAP→RAV | Every SAP session also on RAVENNA (never doubled) | 1 |
-|  |  | button | NEW→BOTH | A new wrapped stream goes on both | 1 |
-|  |  | text box | SDP or RTSP URL to wrap |  | 1 |
-|  |  | button | Wrap |  | 1 |
-|  |  | button | Import | Load an .r2s list (SDPs between ### ### ### lines) | 1 |
-|  |  | button | Export | Save the wrapped SDPs as an .r2s list | 1 |
-|  |  | text box | dvFile |  | 1 |
-|  |  | button | TOOLKIT | NMOS toolkit: the TAP is not running | 2 |
-|  |  | button | REGISTRY |  | 2 |
-|  |  | button | TESTING |  | 2 |
-|  |  | text box | Find in every list |  | 1 |
-|  |  | text box | NMOS node or registry to add |  | 1 |
-|  |  | button | Add |  | 4 |
-|  |  | button | ADVERTISE | Every TAP module on NMOS as an IS-12 device | 1 |
-|  |  | button | CONTROL | Controllers may POST to the TAP's API (off: read only) | 1 |
-|  |  | text box | IS-12 device or NMOS node to add |  | 1 |
-|  |  | button | CONTROL | Consumers may set, connect and invoke (off: read only) | 1 |
-|  |  | button | ADVERTISE | The WBS Ember tree on Bonjour (_ember._tcp) | 1 |
-|  |  | button | TEST | Walk the open provider whole and check it | 1 |
-|  |  | text box | Ember+ provider to add |  | 1 |
-|  |  | button | TRANSMIT | The TAP's agent: the IS-12 tree, the IS-07 tallies and the re-transmitted MIBs | 1 |
-|  |  | button | TREE | What the agent sends, as a tree | 1 |
-|  |  | text box | The agent's link |  | 1 |
-|  |  | text box | Community, or the SNMPv3 user |  | 1 |
-|  |  | text box | SNMPv3 password |  | 1 |
-|  |  | button | ADVERTISE | This TAP's ST 2138 provider on Bonjour (_st2138._tcp) | 1 |
-|  |  | button | CONTROL | Consumers may set values and run commands (off: read only) | 1 |
-|  |  | button | TEST TOOL | The TAP's ST 2138 test tool (/ST2138) | 1 |
-|  |  | button | RUN |  | 1 |
-|  |  | button | ON | The MIDI layer in the TAP, and its own ports WBS XTM MIDI | 1 |
-|  | INPUT | button | INPUT: the list |  | 1 |
-|  | INPUT | button | BACK |  | 1 |
-|  | INPUT | button | NEXT |  | 1 |
-|  | INPUT | list | midiIn |  | 1 |
-|  | OUTPUT | button | OUTPUT: the list |  | 1 |
-|  | OUTPUT | button | BACK |  | 1 |
-|  | OUTPUT | button | NEXT |  | 1 |
-|  | OUTPUT | list | midiOut |  | 1 |
-|  | MAP | button | MAP: the list |  | 1 |
-|  | MAP | button | BACK |  | 1 |
-|  | MAP | button | NEXT |  | 1 |
-|  | MAP | list | WBS CC (channel = channel)Mackie HUI |  Choices: WBS CC (channel = channel), Mackie HUI. | 1 |
-|  | BANK | button | BANK: the list |  | 1 |
-|  | BANK | button | BACK |  | 1 |
-|  | BANK | button | NEXT |  | 1 |
-|  | BANK | list | midiBank |  | 1 |
-|  |  | button | 1 | Channel 1: click for it alone | 16 |
-|  | PORT | button | PORT: the list |  | 1 |
-|  | PORT | button | BACK |  | 1 |
-|  | PORT | button | NEXT |  | 1 |
-|  | PORT | list | midiAnPort |  | 1 |
-|  |  | button | NOTE |  | 1 |
-|  |  | button | CC |  | 1 |
-|  |  | button | PB |  | 1 |
-|  |  | button | PC |  | 1 |
-|  |  | button | SYSEX |  | 1 |
-|  |  | button | CLOCK |  | 1 |
-|  |  | button | PAUSE |  | 3 |
-|  |  | button | CLEAR |  | 3 |
-|  |  | button | CONTROL | Clients may set and fire while it is lit; off, OSC is read only | 1 |
-|  |  | text box | oscAddr |  | 1 |
-|  |  | text box | oscVal |  | 1 |
-|  |  | button | TRY | Run it on this console's tree, as a client would | 1 |
-|  |  | button | LIST | Every address that ADDRESS matches (a pattern: * ? [1-4] {a,b} //) | 1 |
-|  |  | text box | oscHost |  | 1 |
-|  |  | text box | oscPort |  | 1 |
-|  |  | button | SEND | Send ADDRESS and VALUE from the TAP's OSC port to the device | 1 |
-|  |  | button | CONTROL | Controllers may set while it is lit; off, AES70 is read only | 1 |
-|  |  | text box | data-aes70-filter |  | 1 |
-|  |  | text box | mosOwnMos |  | 1 |
-|  |  | text box | mosOwnNcs |  | 1 |
-|  |  | button | KEEP IDS | Keep these IDs: the TAP's MOS ID as a MOS device, its NCS ID as a newsroom system | 1 |
-|  |  | text box | mosPeerHost |  | 1 |
-|  |  | text box | mosPeerId |  | 1 |
-|  |  | list | A MOS DEVICEA NEWSROOM (NCS) |  Choices: A MOS DEVICE, A NEWSROOM (NCS). | 1 |
-|  |  | list | assign | A MOS DEVICE | 1 |
-|  |  | text box | mosPeerWebsocket |  | 1 |
-|  |  | button | ADD |  | 1 |
-|  |  | text box | mosNewOrder |  | 1 |
-|  |  | list | mosOrderPeer |  | 1 |
-|  |  | list | assign | - | 2 |
-|  |  | button | MAKE | A new running order with one story | 1 |
-|  |  | button | SEND | Send the picked order to the MOS device (roCreate) | 1 |
-|  |  | button | READY | roReadyToAir READY | 1 |
-|  |  | button | CUE | roItemCue | 1 |
-|  |  | button | READY | roCtrl READY | 1 |
-|  |  | button | PLAY | roCtrl EXECUTE | 1 |
-|  |  | button | STOP | roCtrl STOP | 1 |
-|  |  | text box | mosObjectSlug |  | 1 |
-|  |  | list | AUDIOVIDEOSTILLOTHER |  Choices: AUDIO, VIDEO, STILL, OTHER. | 1 |
-|  |  | list | assign | AUDIO | 1 |
-|  |  | button | MAKE | A new object: each newsroom system is told (mosObj) | 1 |
-|  |  | list | mosAskPeer |  | 1 |
-|  |  | text box | mosSearch |  | 1 |
-|  |  | button | ALL | mosReqAll: every object of the device | 1 |
-|  |  | button | FIND | mosReqObjList: the device's search | 1 |
-|  |  | button | INFO | reqMachInfo | 1 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
-
 ### NDI
 
 NDI: four NDI audio transmitters (an MXL flow out as an NDI source) and four receivers (an NDI source into the MXL pool)
@@ -6298,6 +6171,632 @@ CBC: the CBC / Radio-Canada MXL test set: the MXL, SAP, PTP, SIP and Tap checks 
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
 | M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+
+### discovery
+
+Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps
+
+Pages: NMOS IS-04, NMOS IS-05, NMOS IS-07, NMOS IS-12, NMOS BCP-008, EMBER+, SNMP, SMPTE ST 2138, AES70, OSC, MOS, MOS 2, MIDI.
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+|  |  | button | RAV→SAP | Every RAVENNA session also on SAP (after 35 s, never doubled) | 1 |
+|  |  | button | SAP→RAV | Every SAP session also on RAVENNA (never doubled) | 1 |
+|  |  | button | NEW→BOTH | A new wrapped stream goes on both | 1 |
+|  |  | text box | SDP or RTSP URL to wrap |  | 1 |
+|  |  | button | Wrap |  | 1 |
+|  |  | button | Import | Load an .r2s list (SDPs between ### ### ### lines) | 1 |
+|  |  | button | Export | Save the wrapped SDPs as an .r2s list | 1 |
+|  |  | text box | dvFile |  | 1 |
+|  |  | button | TOOLKIT | NMOS toolkit: the TAP is not running | 2 |
+|  |  | button | REGISTRY |  | 2 |
+|  |  | button | TESTING |  | 2 |
+|  |  | text box | Find in every list |  | 1 |
+|  |  | text box | NMOS node or registry to add |  | 1 |
+|  |  | button | Add |  | 4 |
+|  |  | button | ADVERTISE | Every TAP module on NMOS as an IS-12 device | 1 |
+|  |  | button | CONTROL | Controllers may POST to the TAP's API (off: read only) | 1 |
+|  |  | text box | IS-12 device or NMOS node to add |  | 1 |
+|  |  | button | CONTROL | Consumers may set, connect and invoke (off: read only) | 1 |
+|  |  | button | ADVERTISE | The WBS Ember tree on Bonjour (_ember._tcp) | 1 |
+|  |  | button | TEST | Walk the open provider whole and check it | 1 |
+|  |  | text box | Ember+ provider to add |  | 1 |
+|  |  | button | TRANSMIT | The TAP's agent: the IS-12 tree, the IS-07 tallies and the re-transmitted MIBs | 1 |
+|  |  | button | TREE | What the agent sends, as a tree | 1 |
+|  |  | text box | The agent's link |  | 1 |
+|  |  | text box | Community, or the SNMPv3 user |  | 1 |
+|  |  | text box | SNMPv3 password |  | 1 |
+|  |  | button | ADVERTISE | This TAP's ST 2138 provider on Bonjour (_st2138._tcp) | 1 |
+|  |  | button | CONTROL | Consumers may set values and run commands (off: read only) | 1 |
+|  |  | button | TEST TOOL | The TAP's ST 2138 test tool (/ST2138) | 1 |
+|  |  | button | RUN |  | 1 |
+|  |  | button | ON | The MIDI layer in the TAP, and its own ports WBS XTM MIDI | 1 |
+|  | INPUT | button | INPUT: the list |  | 1 |
+|  | INPUT | button | BACK |  | 1 |
+|  | INPUT | button | NEXT |  | 1 |
+|  | INPUT | list | midiIn |  | 1 |
+|  | OUTPUT | button | OUTPUT: the list |  | 1 |
+|  | OUTPUT | button | BACK |  | 1 |
+|  | OUTPUT | button | NEXT |  | 1 |
+|  | OUTPUT | list | midiOut |  | 1 |
+|  | MAP | button | MAP: the list |  | 1 |
+|  | MAP | button | BACK |  | 1 |
+|  | MAP | button | NEXT |  | 1 |
+|  | MAP | list | WBS CC (channel = channel)Mackie HUI |  Choices: WBS CC (channel = channel), Mackie HUI. | 1 |
+|  | BANK | button | BANK: the list |  | 1 |
+|  | BANK | button | BACK |  | 1 |
+|  | BANK | button | NEXT |  | 1 |
+|  | BANK | list | midiBank |  | 1 |
+|  |  | button | 1 | Channel 1: click for it alone | 16 |
+|  | PORT | button | PORT: the list |  | 1 |
+|  | PORT | button | BACK |  | 1 |
+|  | PORT | button | NEXT |  | 1 |
+|  | PORT | list | midiAnPort |  | 1 |
+|  |  | button | NOTE |  | 1 |
+|  |  | button | CC |  | 1 |
+|  |  | button | PB |  | 1 |
+|  |  | button | PC |  | 1 |
+|  |  | button | SYSEX |  | 1 |
+|  |  | button | CLOCK |  | 1 |
+|  |  | button | PAUSE |  | 3 |
+|  |  | button | CLEAR |  | 3 |
+|  |  | button | CONTROL | Clients may set and fire while it is lit; off, OSC is read only | 1 |
+|  |  | text box | oscAddr |  | 1 |
+|  |  | text box | oscVal |  | 1 |
+|  |  | button | TRY | Run it on this console's tree, as a client would | 1 |
+|  |  | button | LIST | Every address that ADDRESS matches (a pattern: * ? [1-4] {a,b} //) | 1 |
+|  |  | text box | oscHost |  | 1 |
+|  |  | text box | oscPort |  | 1 |
+|  |  | button | SEND | Send ADDRESS and VALUE from the TAP's OSC port to the device | 1 |
+|  |  | button | CONTROL | Controllers may set while it is lit; off, AES70 is read only | 1 |
+|  |  | text box | data-aes70-filter |  | 1 |
+|  |  | text box | mosOwnMos |  | 1 |
+|  |  | text box | mosOwnNcs |  | 1 |
+|  |  | button | KEEP IDS | Keep these IDs: the TAP's MOS ID as a MOS device, its NCS ID as a newsroom system | 1 |
+|  |  | text box | mosPeerHost |  | 1 |
+|  |  | text box | mosPeerId |  | 1 |
+|  |  | list | A MOS DEVICEA NEWSROOM (NCS) |  Choices: A MOS DEVICE, A NEWSROOM (NCS). | 1 |
+|  |  | list | assign | A MOS DEVICE | 1 |
+|  |  | text box | mosPeerWebsocket |  | 1 |
+|  |  | button | ADD |  | 1 |
+|  |  | text box | mosNewOrder |  | 1 |
+|  |  | list | mosOrderPeer |  | 1 |
+|  |  | list | assign | - | 2 |
+|  |  | button | MAKE | A new running order with one story | 1 |
+|  |  | button | SEND | Send the picked order to the MOS device (roCreate) | 1 |
+|  |  | button | READY | roReadyToAir READY | 1 |
+|  |  | button | CUE | roItemCue | 1 |
+|  |  | button | READY | roCtrl READY | 1 |
+|  |  | button | PLAY | roCtrl EXECUTE | 1 |
+|  |  | button | STOP | roCtrl STOP | 1 |
+|  |  | text box | mosObjectSlug |  | 1 |
+|  |  | list | AUDIOVIDEOSTILLOTHER |  Choices: AUDIO, VIDEO, STILL, OTHER. | 1 |
+|  |  | list | assign | AUDIO | 1 |
+|  |  | button | MAKE | A new object: each newsroom system is told (mosObj) | 1 |
+|  |  | list | mosAskPeer |  | 1 |
+|  |  | text box | mosSearch |  | 1 |
+|  |  | button | ALL | mosReqAll: every object of the device | 1 |
+|  |  | button | FIND | mosReqObjList: the device's search | 1 |
+|  |  | button | INFO | reqMachInfo | 1 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
+| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
+| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
+| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
+| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
+| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
+| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
+| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
+| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
+| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
+| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
+| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
+| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
+| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
+| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
+| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
+| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+
+### NMOS EXPLORER
+
+NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, senders and receivers, and the picked one's fields, peaks and loudness
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| N700 · IS-04 NODES |  | button | BACK | The page before | 1 |
+| N700 · IS-04 NODES |  | button | NEXT | The next page | 1 |
+| N700 · IS-04 RESOURCES |  | button | DEVICES-- | The devices of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | SOURCES-- | The sources of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | FLOWS-- | The flows of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | SENDERS-- | The senders of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | RECEIVERS-- | The receivers of the open node | 1 |
+| N700 · IS-04 RESOURCES | FIND | button | FIND | FIND | 1 |
+| N700 · IS-04 RESOURCES |  | button | BACK | The page before | 1 |
+| N700 · IS-04 RESOURCES |  | button | NEXT | The next page | 1 |
+| N700 · IS-04 RESOURCE |  | button | NODE | It names no node | 1 |
+| N700 · IS-04 RESOURCE |  | button | DEVICE | It names no device | 1 |
+| N700 · IS-04 RESOURCE |  | button | SOURCE | It names no source | 1 |
+| N700 · IS-04 RESOURCE |  | button | FLOW | It names no flow | 1 |
+| N700 · IS-04 RESOURCE |  | button | SENDER | It names no sender | 1 |
+| N700 · IS-04 RESOURCE |  | button | BACK | The resource before | 1 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
+| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
+| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
+| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
+| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
+| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
+| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
+| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
+| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
+| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
+| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
+| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
+| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
+| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
+| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
+| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
+| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+
+### RPC
+
+RPC: XML-RPC and JSON-RPC gets and sets of every IS-12 parameter (:9016), its clients and calls
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M9016 · RPC SERVER |  | button | CONTROL | CONTROL off: read only. Press to let clients Set and Fire | 1 |
+| M9016 · MODULES |  | button | UP | Up a screen | 1 |
+| M9016 · MODULES |  | button | DOWN | Down a screen | 1 |
+| M9016 · OBJECTS |  | button | UP | Up a screen | 1 |
+| M9016 · OBJECTS |  | button | DOWN | Down a screen | 1 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
+| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
+| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
+| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
+| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
+| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
+| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
+| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
+| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
+| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
+| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
+| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
+| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
+| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
+| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
+| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
+| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+
+### vlc remote
+
+VLC REMOTE: the keys and playlist of a VLC media player
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
+| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
+| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
+| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
+| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
+| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
+| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
+| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
+| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
+| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
+| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
+| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
+| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
+| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
+| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
+| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
+| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| X785 · VLC LINK | HOST | button | 127.0.0.1 | 127.0.0.1 | 1 |
+| X785 · VLC LINK | PORT | button | 8080 | 8080 | 1 |
+| X785 · VLC LINK | PASSWORD | button | - | - | 1 |
+| X785 · VLC LINK | LINK | button | CONNECT | CONNECT: talk to this VLC | 1 |
+| X786 · VLC DECK | TRANSPORT | button | PREV | PREVIOUS file | 1 |
+| X786 · VLC DECK | TRANSPORT | button | PLAY | PLAY | 1 |
+| X786 · VLC DECK | TRANSPORT | button | PAUSE | PAUSE and resume | 1 |
+| X786 · VLC DECK | TRANSPORT | button | STOP | STOP | 1 |
+| X786 · VLC DECK | TRANSPORT | button | NEXT | NEXT file | 1 |
+| X786 · VLC DECK | SEEK | button | -60 S | move -60 seconds | 2 |
+| X786 · VLC DECK | SEEK | button | +10 S | move +10 seconds | 2 |
+| X786 · VLC DECK | VOLUME | button | DOWN | volume 5 % down | 1 |
+| X786 · VLC DECK | VOLUME | button | MUTE | volume to nothing, and back | 1 |
+| X786 · VLC DECK | VOLUME | button | UP | volume 5 % up | 1 |
+| X786 · VLC DECK | PLAY MODE | button | SHUFFLE | SHUFFLE: files in any order | 1 |
+| X786 · VLC DECK | PLAY MODE | button | LOOP | LOOP the playlist | 1 |
+| X786 · VLC DECK | PLAY MODE | button | REPEAT | REPEAT this file | 1 |
+| X786 · VLC DECK | PLAY MODE | button | FULL | FULL SCREEN on the VLC computer | 1 |
+| X787 · VLC PLAYLIST |  | button | data-vl-row |  | 8 |
+| X787 · VLC PLAYLIST | CUE | button | CUE | CUE: while lit, a press on a file cues it and does not play it | 1 |
+| X787 · VLC PLAYLIST | CUE | button | TAKE | TAKE: play the cued file | 1 |
+| X787 · VLC PLAYLIST | PAGE | button | BACK | the eight files before | 1 |
+| X787 · VLC PLAYLIST | PAGE | button | NEXT | the eight files after | 1 |
+
+### companions
+
+COMPANIONS: plugins of Bitfocus Companion, run by the Tap
+
+| Module | Group | Kind | Name | What it does | Count |
+|---|---|---|---|---|---|
+| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
+| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
+| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
+| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
+| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
+| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
+| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
+| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
+| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
+| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
+| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
+| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
+| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
+| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
+| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
+| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
+| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
+| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
+| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
+| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
+| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
+| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
+| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
+| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
+| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
+| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
+| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
+| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
+| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
+| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
+| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| X790 · COMPANION LIBRARY | SEARCH | button | ALL | ALL | 1 |
+| X790 · COMPANION LIBRARY | PLUGINS | button | data-cp-plugin |  | 8 |
+| X790 · COMPANION LIBRARY |  | button | 0 PLUGINS | 0 PLUGINS | 1 |
+| X790 · COMPANION LIBRARY |  | button | BACK | the page before | 1 |
+| X790 · COMPANION LIBRARY |  | button | NEXT | the page after | 1 |
+| X790 · COMPANION LIBRARY | LIBRARY | button | NO TAP: get the Ward-Beck Audio Tap for Linux | NO TAP | 1 |
+| X790 · COMPANION LIBRARY | LIBRARY | button | CAPTURE ALL | download every plugin to this computer, with its credits | 1 |
+| X791 · COMPANION |  | button | PICK A PLUGIN | PICK A PLUGIN | 1 |
+| X791 · COMPANION |  | button | - | - | 1 |
+| X791 · COMPANION |  | button | NO TAP: get the Ward-Beck Audio Tap for Linux | NO TAP | 1 |
+| X791 · COMPANION |  | button | IMPORT | download this plugin, check it and unpack it | 1 |
+| X791 · COMPANION |  | button | START | run it | 1 |
+| X791 · COMPANION |  | button | STOP | end it | 1 |
+| X791 · COMPANION | SETTINGS | button | data-cp-field |  | 5 |
+| X791 · COMPANION |  | button | BACK | the page before | 1 |
+| X791 · COMPANION |  | button | NEXT | the page after | 1 |
+| X792 · COMPANION ACTIONS | ACTIONS | button | data-cp-action |  | 5 |
+| X792 · COMPANION ACTIONS |  | button | BACK | the page before | 1 |
+| X792 · COMPANION ACTIONS |  | button | NEXT | the page after | 1 |
+| X792 · COMPANION ACTIONS | OPTIONS | button | data-cp-option |  | 3 |
+| X792 · COMPANION ACTIONS |  | button | RUN | do the picked action | 1 |
+| X792 · COMPANION ACTIONS | VALUES | button | data-cp-value |  | 2 |
 
 ### DISTRIBUTION
 
@@ -10464,29 +10963,6 @@ SPORTS: every Olympic field of play, picked from the columns; the angle is where
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
-| M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
-| M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
-| M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
-| M456 · HOCKEY |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
-| M456 · HOCKEY |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
-| M456 · HOCKEY |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
-| M456 · HOCKEY |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
-| M456 · HOCKEY |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
-| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
-| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
-| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
-| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
-| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
-| M456B · POSITION |  | button | the position before | the position before | 1 |
-| M456B · POSITION |  | button | the next position | the next position | 1 |
-| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
-| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right 0.00 | 1 |
-| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away 0.00 | 1 |
-| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
-| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
-| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
-| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -12448,69 +12924,69 @@ PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M718P · PAGESTATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
-| M718P · PAGESTATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
-| M718P · PAGESTATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
-| M718P · PAGESTATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
-| M718P · PAGESTATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
-| M718P · PAGESTATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
-| M718P · PAGESTATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
-| M718P · PAGESTATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
-| M718P · PAGESTATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
-| M718P · PAGINGZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
-| M718P · STOREDMESSAGES |  | button | BACK | BACK: the message before | 1 |
-| M718P · STOREDMESSAGES |  | button | NEXT | NEXT: the next message | 1 |
-| M718P · STOREDMESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · STOREDMESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · STOREDMESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · STOREDMESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
+| M718P · PAGE STATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
+| M718P · PAGE STATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
+| M718P · PAGE STATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
+| M718P · PAGE STATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
+| M718P · PAGE STATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
+| M718P · PAGE STATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
+| M718P · PAGE STATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
+| M718P · PAGE STATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
+| M718P · PAGE STATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
+| M718P · PAGING ZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
+| M718P · STORED MESSAGES |  | button | BACK | BACK: the message before | 1 |
+| M718P · STORED MESSAGES |  | button | NEXT | NEXT: the next message | 1 |
+| M718P · STORED MESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · STORED MESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · STORED MESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · STORED MESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -12916,440 +13392,6 @@ LAFF BOX: eight modules of four keys, SPEED and CLUTCH
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
 | M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-
-### NMOS EXPLORER
-
-NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, senders and receivers, and the picked one's fields, peaks and loudness
-
-| Module | Group | Kind | Name | What it does | Count |
-|---|---|---|---|---|---|
-| N700 · IS-04 NODES |  | button | BACK | The page before | 1 |
-| N700 · IS-04 NODES |  | button | NEXT | The next page | 1 |
-| N700 · IS-04 RESOURCES |  | button | DEVICES-- | The devices of the open node | 1 |
-| N700 · IS-04 RESOURCES |  | button | SOURCES-- | The sources of the open node | 1 |
-| N700 · IS-04 RESOURCES |  | button | FLOWS-- | The flows of the open node | 1 |
-| N700 · IS-04 RESOURCES |  | button | SENDERS-- | The senders of the open node | 1 |
-| N700 · IS-04 RESOURCES |  | button | RECEIVERS-- | The receivers of the open node | 1 |
-| N700 · IS-04 RESOURCES | FIND | button | FIND | FIND | 1 |
-| N700 · IS-04 RESOURCES |  | button | BACK | The page before | 1 |
-| N700 · IS-04 RESOURCES |  | button | NEXT | The next page | 1 |
-| N700 · IS-04 RESOURCE |  | button | NODE | It names no node | 1 |
-| N700 · IS-04 RESOURCE |  | button | DEVICE | It names no device | 1 |
-| N700 · IS-04 RESOURCE |  | button | SOURCE | It names no source | 1 |
-| N700 · IS-04 RESOURCE |  | button | FLOW | It names no flow | 1 |
-| N700 · IS-04 RESOURCE |  | button | SENDER | It names no sender | 1 |
-| N700 · IS-04 RESOURCE |  | button | BACK | The resource before | 1 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
-| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
-| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
-| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
-| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
-| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
-| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
-| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
-| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
-| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
-| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
-| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
-| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
-| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
-| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
-| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
-| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
-| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
-| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
-| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-
-### RPC
-
-RPC: XML-RPC and JSON-RPC gets and sets of every IS-12 parameter (:9016), its clients and calls
-
-| Module | Group | Kind | Name | What it does | Count |
-|---|---|---|---|---|---|
-| M9016 · RPC SERVER |  | button | CONTROL | CONTROL off: read only. Press to let clients Set and Fire | 1 |
-| M9016 · MODULES |  | button | UP | Up a screen | 1 |
-| M9016 · MODULES |  | button | DOWN | Down a screen | 1 |
-| M9016 · OBJECTS |  | button | UP | Up a screen | 1 |
-| M9016 · OBJECTS |  | button | DOWN | Down a screen | 1 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
-| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
-| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
-| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
-| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
-| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
-| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
-| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
-| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
-| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
-| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
-| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
-| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
-| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
-| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
-| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
-| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
-| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
-| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
-| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-
-### vlc remote
-
-VLC REMOTE: the keys and playlist of a VLC media player
-
-| Module | Group | Kind | Name | What it does | Count |
-|---|---|---|---|---|---|
-| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
-| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
-| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
-| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
-| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
-| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
-| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
-| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
-| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
-| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
-| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
-| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
-| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
-| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
-| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
-| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
-| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
-| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
-| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
-| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| X785 · VLC LINK | HOST | button | 127.0.0.1 | 127.0.0.1 | 1 |
-| X785 · VLC LINK | PORT | button | 8080 | 8080 | 1 |
-| X785 · VLC LINK | PASSWORD | button | - | - | 1 |
-| X785 · VLC LINK | LINK | button | CONNECT | CONNECT: talk to this VLC | 1 |
-| X786 · VLC DECK | TRANSPORT | button | PREV | PREVIOUS file | 1 |
-| X786 · VLC DECK | TRANSPORT | button | PLAY | PLAY | 1 |
-| X786 · VLC DECK | TRANSPORT | button | PAUSE | PAUSE and resume | 1 |
-| X786 · VLC DECK | TRANSPORT | button | STOP | STOP | 1 |
-| X786 · VLC DECK | TRANSPORT | button | NEXT | NEXT file | 1 |
-| X786 · VLC DECK | SEEK | button | -60 S | move -60 seconds | 2 |
-| X786 · VLC DECK | SEEK | button | +10 S | move +10 seconds | 2 |
-| X786 · VLC DECK | VOLUME | button | DOWN | volume 5 % down | 1 |
-| X786 · VLC DECK | VOLUME | button | MUTE | volume to nothing, and back | 1 |
-| X786 · VLC DECK | VOLUME | button | UP | volume 5 % up | 1 |
-| X786 · VLC DECK | PLAY MODE | button | SHUFFLE | SHUFFLE: files in any order | 1 |
-| X786 · VLC DECK | PLAY MODE | button | LOOP | LOOP the playlist | 1 |
-| X786 · VLC DECK | PLAY MODE | button | REPEAT | REPEAT this file | 1 |
-| X786 · VLC DECK | PLAY MODE | button | FULL | FULL SCREEN on the VLC computer | 1 |
-| X787 · VLC PLAYLIST |  | button | data-vl-row |  | 8 |
-| X787 · VLC PLAYLIST | CUE | button | CUE | CUE: while lit, a press on a file cues it and does not play it | 1 |
-| X787 · VLC PLAYLIST | CUE | button | TAKE | TAKE: play the cued file | 1 |
-| X787 · VLC PLAYLIST | PAGE | button | BACK | the eight files before | 1 |
-| X787 · VLC PLAYLIST | PAGE | button | NEXT | the eight files after | 1 |
-
-### companions
-
-COMPANIONS: plugins of Bitfocus Companion, run by the Tap
-
-| Module | Group | Kind | Name | What it does | Count |
-|---|---|---|---|---|---|
-| M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 PHASE: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE |  | button | M458S 1 LOUD: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | M458S 1 SOURCE: the list | OFF · watches nothing | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | BACK | BACK: OFF | 8 |
-| M458S · SIGNALPRESENCE | SOURCE | button | NEXT | NEXT: OFF | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | M458S 1 CHANNEL: the list | ALL channels · any channel over the threshold is signal | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | BACK | BACK: CHANNEL 2 | 8 |
-| M458S · SIGNALPRESENCE | CHANNEL | button | NEXT | NEXT: EACH channel | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | M458S 1 THRESHOLD: the list | -50 dBFS · under it is silence | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | BACK | BACK: -55 dBFS | 8 |
-| M458S · SIGNALPRESENCE | THRESHOLD | button | NEXT | NEXT: -45 dBFS | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | M458S 1 HOLD: the list | HOLD 10 s · the fault lasts this long before the alarm | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | BACK | BACK: HOLD 8 s | 8 |
-| M458S · SIGNALPRESENCE | HOLD | button | NEXT | NEXT: HOLD 15 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
-| M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
-| M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
-| M419 · CINEMA PROCESSOR | MODE | button | THROUGH | THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only) | 1 |
-| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1 | FORMAT 5.1: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 2 |
-| M419 · CINEMA PROCESSOR | FORMAT | button | 5.1.4 | FORMAT 5.1.4: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides) | 3 |
-| M419 · CINEMA PROCESSOR | SURROUND DELAY | knob | DELAY | DELAY (double-click: default) | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | PINK NOISE: the list | OFF · PINK NOISE off | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | BACK | BACK: CYCLE | 1 |
-| M419 · CINEMA PROCESSOR | PINK NOISE | button | NEXT | NEXT: L | 1 |
-| M419 · CINEMA PROCESSOR |  | knob | NOISE LEVEL | NOISE LEVEL -20.0 dBFS | 1 |
-| M419 · L R |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · L R |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · L R |  | button | MUTE | MUTE L (lit: muted) | 1 |
-| M419 · L R |  | button | MUTE | MUTE R (lit: muted) | 1 |
-| M419 · C |  | knob | TRIM | TRIM (double-click: default) | 1 |
-| M419 · C |  | knob | DELAY | DELAY (double-click: default) | 1 |
-| M419 · C |  | button | MUTE | MUTE C (lit: muted) | 1 |
-| M419 · LFE1 LFE2 |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LFE1 LFE2 |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LFE1 LFE2 |  | button | MUTE | MUTE LFE1 (lit: muted) | 2 |
-| M419 · LSS RSS |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LSS RSS |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LSS RSS |  | button | MUTE | MUTE LSS (lit: muted) | 1 |
-| M419 · LSS RSS |  | button | MUTE | MUTE RSS (lit: muted) | 1 |
-| M419 · LRS RRS |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LRS RRS |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LRS RRS |  | button | MUTE | MUTE LRS (lit: muted) | 1 |
-| M419 · LRS RRS |  | button | MUTE | MUTE RRS (lit: muted) | 1 |
-| M419 · LTF RTF |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LTF RTF |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LTF RTF |  | button | MUTE | MUTE LTF (lit: muted) | 1 |
-| M419 · LTF RTF |  | button | MUTE | MUTE RTF (lit: muted) | 1 |
-| M419 · LTR RTR |  | knob | TRIM | TRIM (double-click: default) | 2 |
-| M419 · LTR RTR |  | knob | DELAY | DELAY (double-click: default) | 2 |
-| M419 · LTR RTR |  | button | MUTE | MUTE LTR (lit: muted) | 1 |
-| M419 · LTR RTR |  | button | MUTE | MUTE RTR (lit: muted) | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | L | the faders show L's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | R | the faders show R's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | C | the faders show C's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | LFE1 | the faders show LFE1's B-chain | 1 |
-| M419B · B-CHAIN EQ FRONT |  | button | LFE2 | the faders show LFE2's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ FRONT |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ FRONT |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | LSS | the faders show LSS's B-chain | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | RSS | the faders show RSS's B-chain | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | LRS | the faders show LRS's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | button | RRS | the faders show RRS's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ SURROUND |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ SURROUND |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | LTF | the faders show LTF's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | RTF | the faders show RTF's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | LTR | the faders show LTR's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | RTR | the faders show RTR's B-chain (not in the room's FORMAT) | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 20 Hz | 20 Hz 0 | 16 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 31.5 Hz | 31.5 Hz 0 | 1 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
-| M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
-| M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| X790 · COMPANION LIBRARY | SEARCH | button | ALL | ALL | 1 |
-| X790 · COMPANION LIBRARY | PLUGINS | button | data-cp-plugin |  | 8 |
-| X790 · COMPANION LIBRARY |  | button | 0 PLUGINS | 0 PLUGINS | 1 |
-| X790 · COMPANION LIBRARY |  | button | BACK | the page before | 1 |
-| X790 · COMPANION LIBRARY |  | button | NEXT | the page after | 1 |
-| X790 · COMPANION LIBRARY | LIBRARY | button | NO TAP: get the Ward-Beck Audio Tap for Linux | NO TAP | 1 |
-| X790 · COMPANION LIBRARY | LIBRARY | button | CAPTURE ALL | download every plugin to this computer, with its credits | 1 |
-| X791 · COMPANION |  | button | PICK A PLUGIN | PICK A PLUGIN | 1 |
-| X791 · COMPANION |  | button | - | - | 1 |
-| X791 · COMPANION |  | button | NO TAP: get the Ward-Beck Audio Tap for Linux | NO TAP | 1 |
-| X791 · COMPANION |  | button | IMPORT | download this plugin, check it and unpack it | 1 |
-| X791 · COMPANION |  | button | START | run it | 1 |
-| X791 · COMPANION |  | button | STOP | end it | 1 |
-| X791 · COMPANION | SETTINGS | button | data-cp-field |  | 5 |
-| X791 · COMPANION |  | button | BACK | the page before | 1 |
-| X791 · COMPANION |  | button | NEXT | the page after | 1 |
-| X792 · COMPANION ACTIONS | ACTIONS | button | data-cp-action |  | 5 |
-| X792 · COMPANION ACTIONS |  | button | BACK | the page before | 1 |
-| X792 · COMPANION ACTIONS |  | button | NEXT | the page after | 1 |
-| X792 · COMPANION ACTIONS | OPTIONS | button | data-cp-option |  | 3 |
-| X792 · COMPANION ACTIONS |  | button | RUN | do the picked action | 1 |
-| X792 · COMPANION ACTIONS | VALUES | button | data-cp-value |  | 2 |
 
 ### SPROCKETS
 
@@ -23179,11 +23221,11 @@ Pages: CONSOLE 2, METERS.
 | M5218 · FOOTER BUCKETS |  | button | MOIP on the footer | MOIP on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | MONITORING on the footer | MONITORING on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | MXL on the footer | MXL on the footer: lit = shown | 1 |
+| M5218 · FOOTER BUCKETS |  | button | NMOS on the footer | NMOS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | OUTPUTS on the footer | OUTPUTS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | PERFORMERS on the footer | PERFORMERS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | PLACEMENT on the footer | PLACEMENT on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | PLAYOUT on the footer | PLAYOUT on the footer: lit = shown | 1 |
-| M5218 · FOOTER BUCKETS |  | button | PROTOCOLS on the footer | PROTOCOLS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | RECORDING on the footer | RECORDING on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | SHOWS on the footer | SHOWS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | SUMMING on the footer | SUMMING on the footer: lit = shown | 1 |
@@ -23525,7 +23567,6 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | LOGIC | LOGIC: see and change the logic behind the keys, lamps and API as Scratch-style blocks: flip, latch, loop, wait; every tally, every IS-07 and IS-12 parameter, and MIDI in and out | 1 |
 |  |  | button | TOUCH PANEL BUILDER | TOUCH PANEL BUILDER: draw pages of buttons, faders, knobs, meters and lamps; each one is a block of LOGIC, and can drive any control | 1 |
 |  |  | button | REMOTE | REMOTE: a touch panel built from the tree of a device found on the network | 1 |
-|  |  | button | MIDI | MIDI: MIDI MOVES THE CONSOLE, BOTH WAYS | 1 |
 |  |  | button | MIXERS |  | 1 |
 |  |  | button | AUTOFADER | AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders | 1 |
 |  |  | button | RADIO MIXER | RADIO MIXER: the M450, an early radio console's channel: two inputs A and B, one big knob, M1 and M2 switches and a PHONE key | 1 |
@@ -23534,7 +23575,6 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | AUTOMIXER | D4N: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto D4N MIX | 1 |
 |  |  | button | MATRIX | MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL and DELAY; MIX-MINUS feeds for remotes, press feeds | 1 |
 |  |  | button | MOIP |  | 1 |
-|  |  | button | discovery | Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps | 1 |
 |  |  | button | NDI | NDI: four NDI audio transmitters (an MXL flow out as an NDI source) and four receivers (an NDI source into the MXL pool) | 1 |
 |  |  | button | WEB RTC | WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-<peer>, the intercom's backup leg) and out to WHEP players | 1 |
 |  |  | button | CODEC | CODEC: ten M429 Codec Link modules: MP3, AAC or Opus to and from one far address over RTP or HTTP (a remote commentary, a return feed, a web stream) | 1 |
@@ -23550,6 +23590,25 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | MXL EXPLORER | MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes) | 1 |
 |  |  | button | DMF | DMF: the signal flow, ALSA hardware → the PipeWire graph → MXL shared memory → network AoIP (AES67) | 1 |
 |  |  | button | cbc | CBC: the CBC / Radio-Canada MXL test set: the MXL, SAP, PTP, SIP and Tap checks and the red TEST GENERATOR, FILE PLAYER, WEBRTC RECEIVER and MXL INFO | 1 |
+|  |  | button | NMOS |  | 1 |
+|  |  | button | discovery | Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps | 1 |
+|  |  | button | NMOS IS-04 | NMOS IS-04 Discovery: FINDS EVERY NMOS RESOURCE ON THE NETWORK | 1 |
+|  |  | button | NMOS EXPLORER | NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, senders and receivers, and the picked one's fields, peaks and loudness | 1 |
+|  |  | button | NMOS IS-05 | NMOS IS-05 APIs: THE CONNECTION APIS OF THE LINES SHOWN | 1 |
+|  |  | button | NMOS IS-07 | NMOS IS-07 Node: EVERY TALLY AS AN NMOS EVENT | 1 |
+|  |  | button | NMOS IS-12 | NMOS IS-12 Node: EVERY TAP MODULE AS AN IS-12 DEVICE | 1 |
+|  |  | button | NMOS BCP-008 | NMOS BCP-008 Status Generator: A STATUS FOR EACH STREAM, MODULE AND BUCKET | 1 |
+|  |  | button | EMBER+ | Ember+ Node: SERVES THE WBS EMBER TREE | 1 |
+|  |  | button | SNMP | SNMP Agent: SENDS THE TREE OF THE TAP | 1 |
+|  |  | button | SMPTE ST 2138 | ST 2138 Provider: EACH TAP MODULE AS A DEVICE | 1 |
+|  |  | button | AES70 | AES70 Device: EVERY PARAMETER AN AES70 OBJECT | 1 |
+|  |  | button | OSC | OSC Server: EVERY PARAMETER AN OSC ADDRESS | 1 |
+|  |  | button | MOS | MOS Link: THE TAP A MOS DEVICE AND A NEWSROOM SYSTEM | 1 |
+|  |  | button | MOS 2 | MOS Link: THE TAP A MOS DEVICE AND A NEWSROOM SYSTEM | 1 |
+|  |  | button | MIDI | MIDI: MIDI MOVES THE CONSOLE, BOTH WAYS | 1 |
+|  |  | button | RPC | RPC: XML-RPC and JSON-RPC gets and sets of every IS-12 parameter (:9016), its clients and calls | 1 |
+|  |  | button | vlc remote | VLC REMOTE: the keys and playlist of a VLC media player | 1 |
+|  |  | button | companions | COMPANIONS: plugins of Bitfocus Companion, run by the Tap | 1 |
 |  |  | button | OUTPUTS |  | 1 |
 |  |  | button | DISTRIBUTION | DISTRIBUTION: DAs for streams: one AES67 / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS | 1 |
 |  |  | button | transmitters | Transmitters: X67-1 …, one MXL flow each, sent out as AES67 | 1 |
@@ -23721,23 +23780,6 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | carts 2 | carts 2 | 1 |
 |  |  | button | audience | AUDIENCE: the audience and its size, loop players, laughs, hoots and hollers | 1 |
 |  |  | button | laff box | LAFF BOX: eight modules of four keys, SPEED and CLUTCH | 1 |
-|  |  | button | PROTOCOLS |  | 1 |
-|  |  | button | NMOS EXPLORER | NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, senders and receivers, and the picked one's fields, peaks and loudness | 1 |
-|  |  | button | RPC | RPC: XML-RPC and JSON-RPC gets and sets of every IS-12 parameter (:9016), its clients and calls | 1 |
-|  |  | button | vlc remote | VLC REMOTE: the keys and playlist of a VLC media player | 1 |
-|  |  | button | companions | COMPANIONS: plugins of Bitfocus Companion, run by the Tap | 1 |
-|  |  | button | NMOS IS-12 | NMOS IS-12 Node: EVERY TAP MODULE AS AN IS-12 DEVICE | 1 |
-|  |  | button | NMOS IS-07 | NMOS IS-07 Node: EVERY TALLY AS AN NMOS EVENT | 1 |
-|  |  | button | NMOS BCP-008 | NMOS BCP-008 Status Generator: A STATUS FOR EACH STREAM, MODULE AND BUCKET | 1 |
-|  |  | button | EMBER+ | Ember+ Node: SERVES THE WBS EMBER TREE | 1 |
-|  |  | button | SNMP | SNMP Agent: SENDS THE TREE OF THE TAP | 1 |
-|  |  | button | SMPTE ST 2138 | ST 2138 Provider: EACH TAP MODULE AS A DEVICE | 1 |
-|  |  | button | OSC | OSC Server: EVERY PARAMETER AN OSC ADDRESS | 1 |
-|  |  | button | AES70 | AES70 Device: EVERY PARAMETER AN AES70 OBJECT | 1 |
-|  |  | button | MOS | MOS Link: THE TAP A MOS DEVICE AND A NEWSROOM SYSTEM | 1 |
-|  |  | button | NMOS IS-04 | NMOS IS-04 Discovery: FINDS EVERY NMOS RESOURCE ON THE NETWORK | 1 |
-|  |  | button | NMOS IS-05 | NMOS IS-05 APIs: THE CONNECTION APIS OF THE LINES SHOWN | 1 |
-|  |  | button | MOS 2 | MOS Link: THE TAP A MOS DEVICE AND A NEWSROOM SYSTEM | 1 |
 |  |  | button | RECORDING |  | 1 |
 |  |  | button | SPROCKETS | SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over | 1 |
 |  |  | button | MAG WRITER | SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over | 1 |
@@ -23974,7 +24016,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.restartTap | `xtm.restartTap` | src/app/version-prompt.ts |
 | xtm.reverb | `xtm.reverb` | Reverb.WBSps.ca/web/index.ts |
 | xtm.rewindle | `xtm.rewindle.client` | src/app/rewindle.ts |
-| xtm.router | `xtm.router` | WebRouter/src/output-module.ts, WebRouter/src/web-router.ts |
+| xtm.router | `xtm.router` | WebRouter/src/output-module.ts, WebRouter/src/router/state.ts |
 | xtm.samples | `xtm.samples` | src/modules/sample-library.ts |
 | xtm.schematic | `xtm.schematic.pos` | src/views/schematic-view.ts |
 | xtm.schematic | `xtm.schematic.sheet` | src/views/schematic-view.ts |
@@ -24010,22 +24052,22 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |---|---|
 | `/api` | AudioAutomation.WBSps.ca/web/sources/intercom.ts, MXL-Video/ENCODE/web/api.ts, MXL-Video/REPLAY/web/api.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers.ts, src/app/rewindle.ts, src/core/local-network.ts, src/core/tap-base.ts, src/modules/logic/defs.ts, src/modules/venue/client.ts, src/modules/venue/pick.ts, src/views/remote-panel-view.ts, src/views/schematic-racks.ts, src/views/schematic-routing.ts, src/views/schematic-sheet-list.ts |
 | `/api/a566` | A566.WBSps.ca/web/a566.ts, A566.WBSps.ca/web/api-types.ts, A566.WBSps.ca/web/index.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
-| `/api/aes67` | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, WebRouter/src/web-router.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
+| `/api/aes67` | COMS.WBSps.ca/web/coms.ts, Generators.WBSps.ca/web/views/arpeggio-panel.ts, Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts |
 | `/api/aes70` | AES70.WBSps.ca/web/index.ts, src/app/newer-tap.ts |
 | `/api/aes70/objects` | AES70.WBSps.ca/web/index.ts |
-| `/api/ams81` | WebRouter/src/ams81.ts, WebRouter/src/web-router.ts |
+| `/api/ams81` | WebRouter/src/ams81.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts |
 | `/api/anc` | ANC.WBSps.ca/web/anc.ts, ANC.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/anc-screen.ts, src/modules/board-meters.ts |
 | `/api/anc/panels` | COMS.WBSps.ca/web/anc-log.ts, COMS.WBSps.ca/web/anc-screen.ts |
 | `/api/aoip` | src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/pipeline-graph.ts, src/views/schematic-view.ts |
 | `/api/aoip/clock` | src/views/timing-view.ts |
-| `/api/aoip/multicast` | Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts, WebRouter/src/web-router.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/tap/cbc-sheet.ts, src/views/timing-view.ts |
+| `/api/aoip/multicast` | Time-Frame.WBSps.ca/web/frame.ts, Time-Frame.WBSps.ca/web/index.ts, WebRouter/src/router/tap-client.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/tap/cbc-sheet.ts, src/views/timing-view.ts |
 | `/api/arena` | Placements.WBSps.ca/Places/PLACE.ARENA.WBSps.ca/web/index.ts |
 | `/api/arpeggio` | Generators.WBSps.ca/web/views/arpeggio-panel.ts |
 | `/api/audience` | Placements.WBSps.ca/Places/PLACE.STUDIOAUDIENCE.WBSps.ca/web/index.ts |
 | `/api/batch` | Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts |
 | `/api/bcp008` | NMOS-BCP-008.WBSps.ca/web/index.ts, NMOS-BCP-008.WBSps.ca/web/rack-report.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/bitbuddy` | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/web-router.ts |
-| `/api/bitbuddy/file` | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/web-router.ts |
+| `/api/bitbuddy` | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, WebRouter/src/router/tap-client.ts |
+| `/api/bitbuddy/file` | Generators.WBSps.ca/web/views/bit-set-panel.ts, WebRouter/src/router/generators.ts |
 | `/api/bitspitter` | Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts |
 | `/api/bitspitters` | Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts |
 | `/api/bluetooth` | Monitor.WBSps.ca/web/bluetooth-view.ts |
@@ -24068,7 +24110,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/egress` | AudioAutomation.WBSps.ca/web/sources/notes.ts, Browser.WBSps.ca/web/browser.ts, Browser.WBSps.ca/web/index.ts, Browser.WBSps.ca/web/monitor.ts, Monitor.WBSps.ca/web/mccurdy-amplifiers.ts, src/audio/flow-player.ts |
 | `/api/ember` | Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
 | `/api/faders` | AudioAutomation.WBSps.ca/web/sources/console.ts, Faders.WBSps.ca/web/api-types.ts, Faders.WBSps.ca/web/faders.ts, Faders.WBSps.ca/web/gca.ts, Faders.WBSps.ca/web/index.ts, Faders.WBSps.ca/web/summing.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/force_speakers` | WebRouter/src/web-router.ts |
+| `/api/force_speakers` | WebRouter/src/router/routing.ts |
 | `/api/gateways` | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/gathering` | Placements.WBSps.ca/Places/PLACE.GATHERING.WBSps.ca/web/index.ts |
 | `/api/gfx` | MXL-Video/GRAPHICS/web/gfx.ts |
@@ -24079,7 +24121,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/hw` | WebRouter/src/hw-outputs.ts |
 | `/api/ingest` | Browser.WBSps.ca/web/browser.ts |
 | `/api/ingest/browser-mic` | Browser.WBSps.ca/web/index.ts, Browser.WBSps.ca/web/mic.ts, WebRouter/src/tab-uplink.ts |
-| `/api/ingest/browser-tab` | Browser.WBSps.ca/web/browser.ts, Browser.WBSps.ca/web/index.ts, WebRouter/src/kit.ts, WebRouter/src/tab-uplink.ts, WebRouter/src/web-router.ts |
+| `/api/ingest/browser-tab` | Browser.WBSps.ca/web/browser.ts, Browser.WBSps.ca/web/index.ts, WebRouter/src/kit.ts, WebRouter/src/router/api-card.ts, WebRouter/src/tab-uplink.ts |
 | `/api/ingest/carousel-` | Carousel-Player.WBSps.ca/web/player.ts |
 | `/api/is04` | NMOS-Explorer.WBSps.ca/web/explorer.ts, NMOS-Explorer.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/index.ts |
 | `/api/is05` | NMOS-IS-05.WBSps.ca/web/index.ts, src/app/find-names.ts |
@@ -24106,13 +24148,13 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/mos/monitor` | MOS.WBSps.ca/web/index.ts |
 | `/api/mos/timeline` | Loudness.WBSps.ca/web/dbfs/mos-marks.ts, MOS.WBSps.ca/web/index.ts, src/app/mos-feed.ts |
 | `/api/mv` | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mxl` | M460-Router.WBSps.ca/web/tap-bridge.ts, MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, Performers/web/index.ts, WebRouter/src/web-router.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/mxl` | M460-Router.WBSps.ca/web/tap-bridge.ts, MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, Performers/web/index.ts, WebRouter/src/router/tap-client.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/mxl/explorer` | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts |
 | `/api/mxl/explorer/flow` | MXL-Explorer.WBSps.ca/web/explorer.ts, MXL-Explorer.WBSps.ca/web/index.ts, NMOS-Explorer.WBSps.ca/web/explorer.ts, src/modules/board-meters.ts |
 | `/api/mxl/flow` | Ward-Beck-OBS-Plugin/web/meters.ts, src/audio/engine/sources/mxl-flow.ts, src/audio/engine/sources/xmxl-live.ts, src/modules/flow-listen.ts, src/views/data-stream-view.ts |
-| `/api/mxl/low_tone` | WebRouter/src/web-router.ts |
+| `/api/mxl/low_tone` | WebRouter/src/router/api-card.ts, WebRouter/src/web-router.ts |
 | `/api/mxl/ot157` | Generators.WBSps.ca/web/views/ot157-panel.ts |
-| `/api/mxl/rings` | Audio-Flux-Capacitor.WBSps.ca/web/flux-history.ts, WebRouter/src/web-router.ts, src/views/data-stream-view.ts, src/views/meter-bunch.ts, src/views/meter-ring.ts |
+| `/api/mxl/rings` | Audio-Flux-Capacitor.WBSps.ca/web/flux-history.ts, WebRouter/src/router/meters.ts, src/views/data-stream-view.ts, src/views/meter-bunch.ts, src/views/meter-ring.ts |
 | `/api/ndi` | NDI.WBSps.ca/web/index.ts, NDI.WBSps.ca/web/ndi.ts |
 | `/api/nmos` | src/audio/engine/sources/xmxl-nmos.ts |
 | `/api/nmos-toolkit` | NMOS-IS-04.WBSps.ca/web/index.ts, NMOS-IS-04.WBSps.ca/web/toolkit.ts |
@@ -24139,9 +24181,9 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/racks` | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/racks/flows` | Browser.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/index.ts, P160.WBSps.ca/web/index.ts, Paging-Router.WBSps.ca/web/index.ts, Sprockets.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/audio/engine/flow-names.ts, src/audio/engine/racks.ts, src/modules/board-meters.ts, src/modules/insert-rack.ts, src/modules/nielsen-rack.ts, src/modules/nielsen-sources.ts |
 | `/api/radiomix` | PreMix.WBSps.ca/web/M450.ts, PreMix.WBSps.ca/web/radio.ts, src/app/newer-tap.ts, src/views/mix-sources.ts |
-| `/api/receiver` | WebRouter/src/rx8.ts, WebRouter/src/web-router.ts, src/views/pipeline-graph.ts |
+| `/api/receiver` | WebRouter/src/router/api-card.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, src/views/pipeline-graph.ts |
 | `/api/restart` | src/tap/cbc-checks.ts |
-| `/api/router` | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/sa141.ts, WebRouter/src/web-router.ts |
+| `/api/router` | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
 | `/api/rpc` | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
 | `/api/rpc/methods` | RPC.WBSps.ca/web/rpc.ts |
 | `/api/scoreboard` | Timer.WBSps.ca/web/scoreboard.ts, src/app/newer-tap.ts |
@@ -24163,7 +24205,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/stage` | Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/index.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/stage.ts |
 | `/api/state` | COMS.WBSps.ca/Microcom-Simulator/src/local/mode.ts |
 | `/api/statebase` | AudioAutomation.WBSps.ca/web/sources/statebase.ts, Statebase.WBSps.ca/web/statebase.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/status` | WebRouter/src/web-router.ts, src/core/local-network.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts |
+| `/api/status` | WebRouter/src/router/tap-client.ts, src/core/local-network.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts |
 | `/api/stream` | src/core/local-network.ts |
 | `/api/stream/flow` | src/core/tap-flow.ts |
 | `/api/stream/meters` | src/audio/engine/sources/xmxl-live.ts |
@@ -24175,8 +24217,8 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/system_volume` | src/app.ts, src/views/xtm/controls/monitor-knob.ts |
 | `/api/tally` | MXL-Video/TALLY/web/tally.ts |
 | `/api/tennis` | Placements.WBSps.ca/Places/PLACE.TENNIS.WBSps.ca/web/index.ts |
-| `/api/test_tone` | Generators.WBSps.ca/web/views/generators-view.ts, WebRouter/src/web-router.ts, src/views/xtm/shell/console-api.ts |
-| `/api/testpoint` | WebRouter/src/web-router.ts, src/views/pipeline-graph.ts |
+| `/api/test_tone` | Generators.WBSps.ca/web/views/generators-view.ts, WebRouter/src/router/api-card.ts, WebRouter/src/router/generators.ts, src/views/xtm/shell/console-api.ts |
+| `/api/testpoint` | WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, src/views/pipeline-graph.ts |
 | `/api/timer` | Timer.WBSps.ca/web/api-types.ts, Timer.WBSps.ca/web/index.ts, Timer.WBSps.ca/web/timer.ts, src/modules/venue/wall-clock.ts |
 | `/api/touchpanel` | Touch-Panel-Builder.WBSps.ca/web/index.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/modules/logic/inventory.ts |
 | `/api/touchpanel/values` | Touch-Panel-Builder.WBSps.ca/web/index.ts, Touch-Panel-Builder.WBSps.ca/web/panel.ts |
@@ -24184,7 +24226,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/v1/channels` | MXL-Video/CONDITIONING/web/api-types.ts |
 | `/api/v1/companion/modules/connection` | MXL-Video/COMPANIONS/web/companions.ts |
 | `/api/v1/status` | MXL-Video/CONDITIONING/web/api-types.ts |
-| `/api/version` | MOS.WBSps.ca/web/index.ts, WebRouter/src/profile-face.ts, WebRouter/src/web-router.ts, src/app/tap-modules.ts, src/app/version-prompt.ts, src/core/local-network.ts, src/core/tap-version.ts, src/core/version-match.ts |
+| `/api/version` | MOS.WBSps.ca/web/index.ts, WebRouter/src/profile-face.ts, WebRouter/src/router/tap-client.ts, src/app/tap-modules.ts, src/app/version-prompt.ts, src/core/local-network.ts, src/core/tap-version.ts, src/core/version-match.ts |
 | `/api/vlc` | MXL-Video/VLC-REMOTE/web/index.ts, MXL-Video/VLC-REMOTE/web/vlc.ts, src/app/newer-tap.ts |
 | `/api/vmeasure` | MXL-Video/VIDEO-MEASURE/web/vmeasure.ts |
 | `/api/vmix` | MXL-Video/VISION-MIXER/web/vmix.ts |
@@ -24270,7 +24312,7 @@ Used by: src/app.ts (A566View).
 ### AES70.WBSps.ca/web/index.ts
 
 ```text
-AES70, a tab of CONTROL: the faces of the Tap's AES70 (Open Control Architecture) device.
+AES70, a tab of the discovery view (its key is in NMOS (Networked Media Open Specifications)): the faces of the Tap's AES70 (Open Control Architecture) device.
 
 - AES70 DEVICE: CONTROL (controllers may set), the port and where it is served, the counts.
 - AES70 OBJECTS: every parameter as its object: number, path, class and value, with a filter.
@@ -29063,14 +29105,14 @@ The face polls only while it is shown. Used by the XTM's src/views/discovery-vie
 ### MIDI.WBSps.ca/web/midi2.ts
 
 ```text
-MIDI (Musical Instrument Digital Interface) 2.0, a tab of CONTROL: BROWSER (every device), TREE (bucket, module),
+MIDI (Musical Instrument Digital Interface) 2.0, a tab of the discovery view (its key is in NMOS (Networked Media Open Specifications)): BROWSER (every device), TREE (bucket, module),
 GENERATOR (send a message) and ANALYZER (every message as text). The Tap does the work (GET / POST /api/midi2).
 ```
 
 ### MOS.WBSps.ca/web/index.ts
 
 ```text
-MOS (Media Object Server protocol, mosprotocol.com), a tab of CONTROL: the faces of the TAP's MOS, both ways.
+MOS (Media Object Server protocol, mosprotocol.com), a tab of the discovery view (its key is in NMOS (Networked Media Open Specifications)): the faces of the TAP's MOS, both ways.
 
 Why: the user asked for it (user, 2026-12-20: "https://mosprotocol.com/current-version/ i would like to add a full
 MOS protocol in and out"). The TAP does the work (this repository's rust/: TCP (Transmission Control Protocol)
@@ -29087,7 +29129,7 @@ MOS protocol in and out"). The TAP does the work (this repository's rust/: TCP (
   Language).
 
 The messages that mean something also go on the loudness timeline (src/app/mos-feed.ts). The face polls only while
-it is shown. Used by the XTM's (Ward-Beck XTM console's) src/views/discovery-view.ts (the MOS tab of CONTROL).
+it is shown. Used by the XTM's (Ward-Beck XTM console's) src/views/discovery-view.ts (the MOS tab in NMOS).
 ```
 
 ### MXL-Explorer.WBSps.ca/web/explorer.ts
@@ -29190,7 +29232,7 @@ Downloading and running a plugin is the Tap's job.
 ### MXL-Video/COMPANIONS/web/index.ts
 
 ```text
-The COMPANIONS rack (under PROTOCOLS): the connection plugins written for Bitfocus Companion, run by the Audio Tap with
+The COMPANIONS rack (under NMOS (Networked Media Open Specifications)): the connection plugins written for Bitfocus Companion, run by the Audio Tap with
 no Companion.
 
 Why: the user asked for it (user, 2026-12-24: "under control I would like a rack called \"Companions\" and this should
@@ -31490,7 +31532,7 @@ plus a summing point so that's 4 modules wide"). Here each channel is one module
 
 The two buses go to the summing point of the M457A. The TAP also transmits each bus (wbs-premix-m457-a …).
 
-Why a separate file: each module face has its own file. Used by: index.ts, M457A.ts (STRIP, escapeHtml, pick).
+Why a separate file: each module face has its own file. Used by: index.ts, M457A.ts (STRIP, pick).
 ```
 
 ### PreMix.WBSps.ca/web/M457A.ts
@@ -31586,7 +31628,7 @@ src/views/level-view.ts (LEVEL rack 3).
 ### RPC.WBSps.ca/web/index.ts
 
 ```text
-M9016, the RPC (Remote Procedure Call) bucket (CONTROL → RPC; user, 2026-12-12: "a control rack created called RPC:
+M9016, the RPC (Remote Procedure Call) bucket (NMOS (Networked Media Open Specifications) → RPC; user, 2026-12-12: "a control rack created called RPC:
 the remote procedure calls for all of the IS-12 parameters … the classic gets and sets"). The Tap serves them (this
 repository's rust/: XML-RPC (eXtensible Markup Language RPC) and JSON-RPC (JavaScript Object Notation RPC) 2.0 on
 :9016, every call's first parameter a TransKey, as Riedel's RRCS (Riedel Router Control Service)); this rack is the
@@ -32822,7 +32864,7 @@ It runs in this page and is kept in this browser (localStorage). No brand from t
 ### Timer.WBSps.ca/web/sports/faces.ts
 
 ```text
-The faces of the SPORTS modules (docs/SPORTS-PLAN.md section 4), each a function that gives its HTML:
+The faces of the SPORTS modules (docs/SPORTS-PLAN.md section 4), each a function that gives its HTML (HyperText Markup Language):
 
   S750  SPORTS CONTROLLER  the event's master: HORN, START, STOP, `PGM LOCK`, COLLECTION ON; the venues and the sports
                            assigned to them (a game made for each); the games made; the event log
@@ -33363,7 +33405,7 @@ The plugin itself is this repository (plugin/, core/): see README.md. Used by: t
 ### Ward-Beck-OBS-Plugin/web/meters.ts
 
 ```text
-Small square VU meters for all Console → OBS and OBS → Tap channels (M830C and M830M).
+Small square VU (Volume Unit) meters for all Console → OBS (Open Broadcaster Software) and OBS → Tap channels (M830C and M830M).
 
 - M830C (CONSOLE METERS): one small square VU meter per channel across the console's MASTER, SUB 1–8 and AUX 1–8
   buses (matching each flow's live channel count from the Tap), paged 8 channels per width-2 rack module.
@@ -33562,6 +33604,104 @@ The channel 8 receiver's own module (its AMS-81 presets, eye and pair keys) left
 Why a separate file: the picker of a receiver is one job, used by the router and the receiver lines.
 ```
 
+### WebRouter/src/router/api-card.ts
+
+```text
+Web Router, part 6 of 10: the API (Application Programming Interface) card: the request behind each control of the router.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+Acronyms: SDP (Session Description Protocol).
+```
+
+### WebRouter/src/router/constants.ts
+
+```text
+Web Router: the storage keys, flow names and limits that the parts of the router share.
+
+Why: more than one part reads them.
+Acronyms: XTM (Ward-Beck XTM console), MXL (Media eXchange Layer).
+```
+
+### WebRouter/src/router/generators.ts
+
+```text
+Web Router, part 2 of 10: the generators: the POD-33 references and the Bit Spitter.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+Acronyms: VU (Volume Unit).
+```
+
+### WebRouter/src/router/meters.ts
+
+```text
+Web Router, part 9 of 10: the meters: the level of each source, the sound card and tab probes, and the needles.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+Acronyms: VU (Volume Unit), XTM (Ward-Beck XTM console), MXL (Media eXchange Layer), RMS (Root Mean Square).
+```
+
+### WebRouter/src/router/receivers.ts
+
+```text
+Web Router, part 5 of 10: the receivers and the input pickers: received streams, sound cards, input names and the AMS-81 fold-downs.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+Acronyms: SAP (Session Announcement Protocol), RAVENNA (RAVENNA audio-over-IP technology), MXL (Media eXchange Layer), API (Application Programming Interface).
+```
+
+### WebRouter/src/router/rendering.ts
+
+```text
+Web Router, part 8 of 10: the rendering: the markup of the grid and the display of each change of state.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+Acronyms: VU (Volume Unit), XTM (Ward-Beck XTM console).
+```
+
+### WebRouter/src/router/routing.ts
+
+```text
+Web Router, part 4 of 10: the routing: crosspoints, input selection, back-up sources, undo and presets.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+```
+
+### WebRouter/src/router/state.ts
+
+```text
+Web Router, part 1 of 10: what the router knows: its state, which routes are possible and what each input and output is called.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+Acronyms: MXL (Media eXchange Layer), VU (Volume Unit), SDP (Session Description Protocol).
+```
+
+### WebRouter/src/router/tap-client.ts
+
+```text
+Web Router, part 3 of 10: the Audio Tap client: the watch on the Tap, what the router sends it and what it reads back.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+Acronyms: SDP (Session Description Protocol), SAP (Session Announcement Protocol), MXL (Media eXchange Layer), XTM (Ward-Beck XTM console).
+```
+
+### WebRouter/src/router/wires.ts
+
+```text
+Web Router, part 7 of 10: the wires drawn from each input to the outputs that it feeds.
+
+Why: the WebRouter class is one object, made of parts that extend one another, one job in each file (state.ts is the
+first, ../web-router.ts the last). A part declares as abstract what a later part makes.
+Acronyms: VU (Volume Unit).
+```
+
 ### WebRouter/src/rx8.ts
 
 ```text
@@ -33732,11 +33872,14 @@ separate mute or "to speakers" keys. 8 inputs × 16 outputs (`MTR` 1-4, `RTR` 1-
 the chosen network stream (AES67 / RAVENNA (RAVENNA audio-over-IP technology) / SAP (Session Announcement Protocol), a receiver line) into its own MXL (Media eXchange Layer) ring.
 
 The router keeps the state of the POD-33 and M452S generators (channel 3 / channel 4 engage them), but not their control
-panels: a host can make those with setPod33 / setPod33Config / setBitBuddy / setBitBuddyConfig / onChange.
+panels: a host can make those with setPod33 / setPod33Configuration / setBitBuddy / setBitBuddyConfiguration / onChange.
 
-Why this file: it holds the WebRouter class, the state of the whole router. The markup of the modules (m498.ts,
+Why this file: it holds the WebRouter class: it makes the router, mounts it and wires its events. The rest of the class is
+in router/, one job in each file (state, generators, Tap client, routing, receivers, API card, wires, rendering,
+meters), each part extending the one before. The markup of the modules (m498.ts,
 output-module.ts, receiver.ts, rx8.ts, ams81.ts, hw-outputs.ts), the presets (presets.ts) and the data (kit.ts,
 types.ts) are in their own files. The XTM (Ward-Beck XTM console) (src/) and the demo (demo/main.ts) use it through index.ts.
+Acronyms: API (Application Programming Interface).
 ```
 
 ### assembly/core/initDsp.ts
@@ -33834,6 +33977,21 @@ The application context: the model, the audio engine and the views, in one objec
 Why it is a separate file: each feature file of src/app gets this object from src/app.ts. Thus no feature file
 imports src/app.ts. Used by: most files of src/app, src/time/time-module.ts, src/views/data-stream-view.ts and the
 settings files of the VU (Volume Unit), PPM (Peak Programme Meter) and Loudness module repositories.
+```
+
+### src/app/ask.ts
+
+```text
+The console's own questions in the page: `tell` (a message and OK), `ask` (yes or CANCEL) and `askText` (a line of text).
+
+Why: the browser's alert, confirm and prompt stop the whole page until they are answered: the meters, the clocks and
+the Tap's flow stand still (XTM.WBSps.ca#358). These wait for the answer while the page runs on.
+- The look: the runtime prompts' (.pg-fix, css/components/routing-console.css, as version-prompt.ts).
+- Escape and a press beside the box answer "no"; Enter in the line of text answers "yes". The focus goes back to
+  the key that asked. One question shows at a time: a new one answers the one before with "no".
+
+Used by: src/app/pwa-install.ts, src/modules/logic, src/tap/cbc-checks.ts and module repositories
+(as `../../src/app/ask`).
 ```
 
 ### src/app/audio-notice.ts
@@ -34355,7 +34513,7 @@ loudness · data · routing · generators · transmitters · timing (then Settin
 - cinema:     CINEMA: the M419 Cinema Processor, matrixed stereo to 5.1, B-chain, pink noise (Cinema-Processor.WBSps.ca, #144)
 - crossover:  CROSSOVER: three M418 Crossovers, each way its own flow (Crossover.WBSps.ca)
 - data:       Audio Flux Capacitor
-- pipeline:   DMF: MOIP (Media over IP, that is Internet Protocol), the signal-flow graph: ALSA (Advanced Linux Sound Architecture) → PipeWire → MXL (Media
+- pipeline:   DMF: MOIP (Media over Internet Protocol), the signal-flow graph of IP (Internet Protocol) and local audio: ALSA (Advanced Linux Sound Architecture) → PipeWire → MXL (Media
               eXchange Layer) shared memory → network AoIP (tab name DMF (Dynamic Media Facility (EBU)))
 - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
 - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
@@ -34603,6 +34761,25 @@ Names in the words: SCTE (Society of Cable Telecommunications Engineers), OBS (O
 
 Used by: src/app.ts (the views of the page), src/views/discovery-view.ts (the tabs of the DISCOVERY bay),
 src/views/data-stream-view.ts (the eye of the Audio Flux Capacitor).
+```
+
+### src/app/nmos-menu.ts
+
+```text
+The NMOS (Networked Media Open Specifications) bucket of the menus: discovery and the protocols, under sub-headings.
+
+Why: user, 2026-12-26: "all things NMOS should have their own group. NMOS should be a main menu item. All the discovery
+and all the protocols should be within that group." It took the place of the PROTOCOLS bucket, and discovery left MOIP
+(Media over Internet Protocol).
+
+The keys of this bucket are of two kinds: the keys of views (DISCOVERY, the explorer, RPC (Remote Procedure Call), the
+remotes) and the keys of the tabs of the discovery view, which are made and remade as that view lays itself out. So
+each key is given a place in the order below, and goes there however late it is made. Its keys: MIDI (Musical
+Instrument Digital Interface), OSC (Open Sound Control), MOS (Media Object Server), SNMP (Simple Network Management
+Protocol), SMPTE (Society of Motion Picture and Television Engineers) ST 2138, VLC (VideoLAN Client) remote.
+
+Used by: lower-unit-switcher.ts (the footer and the side menus), footer-buckets.ts and views/members/member-build.ts
+(the old bucket name kept in a browser).
 ```
 
 ### src/app/no-sound.ts
@@ -34982,7 +35159,8 @@ Why the keys and not the page's own list: the Tap is the one that knows what it 
 answers `modules: null`, and nothing here runs.
 
 A hidden key carries `data-left-out`; the switcher's own walks over the keys pass those over, and its racks show
-no such view (lower-unit-switcher.ts). `tab:NAME` is a tab of the DISCOVERY bay that has its key in PROTOCOLS or LOGIC.
+no such view (lower-unit-switcher.ts). `tab:NAME` is a tab of the DISCOVERY bay that has its key in NMOS (Networked Media Open Specifications):
+`data-nmos` on its stand-in, `data-nmos-tab` on its own key.
 
 Used by: core/tap-version.ts (each read of /api/version).
 ```
@@ -35755,6 +35933,14 @@ level to other machines". The Tap holds the same table (Ward-Beck-Audio-Tap plug
 declares its domain, and its flows' SDP (Session Description Protocol) carries the shape, a=x-wbs-shape); the two must stay alike
 (tools/check-domains.mjs compares them).
 Used by: src/app/lower-unit-switcher.ts (each bucket's key wears its shape).
+```
+
+### src/core/escape-markup.ts
+
+```text
+The one escape for text put into HTML (HyperText Markup Language) or SVG (Scalable Vector Graphics) markup, in element content and in quoted
+attributes of either kind (WardBeckSystems/WBSps.ca-Site-building-tools#48). Every view and module face takes it
+from here; tools/check-shared-escape.mjs fails on a second one.
 ```
 
 ### src/core/form-names.ts
@@ -38194,7 +38380,7 @@ cannot say something that the matrix does not do. The production is the venue ch
 ### src/views/schematic-ink.ts
 
 ```text
-The small SVG ink helpers of the SCHEMATIC sheets: text, lines, dots and value formats.
+The small SVG (Scalable Vector Graphics) ink helpers of the SCHEMATIC sheets: text, lines, dots and value formats.
 
 Why a separate file: each sheet file draws with the same pen. One copy of the helpers keeps the sheets the same.
 Users: schematic-mixer.ts, schematic-racks.ts, schematic-intercom.ts, schematic-routing.ts, schematic-lists.ts.

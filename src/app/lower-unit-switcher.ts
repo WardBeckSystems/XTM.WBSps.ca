@@ -11,7 +11,7 @@
  * - cinema:     CINEMA: the M419 Cinema Processor, matrixed stereo to 5.1, B-chain, pink noise (Cinema-Processor.WBSps.ca, #144)
  * - crossover:  CROSSOVER: three M418 Crossovers, each way its own flow (Crossover.WBSps.ca)
  * - data:       Audio Flux Capacitor
- * - pipeline:   DMF: MOIP (Media over IP, that is Internet Protocol), the signal-flow graph: ALSA (Advanced Linux Sound Architecture) → PipeWire → MXL (Media
+ * - pipeline:   DMF: MOIP (Media over Internet Protocol), the signal-flow graph of IP (Internet Protocol) and local audio: ALSA (Advanced Linux Sound Architecture) → PipeWire → MXL (Media
  *               eXchange Layer) shared memory → network AoIP (tab name DMF (Dynamic Media Facility (EBU)))
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
@@ -108,6 +108,7 @@ import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded, placement } from '../modules/venue/current';
 import { findNames, wantRow, type FindName, type FindTarget } from './find-names';
 import { describeKey, describeKeys } from './key-descriptions';
+import { NMOS_BUCKET, NMOS_TABS, isNmosTab, fileNmosKey, arrangeNmosList, headingOfKey } from './nmos-menu';
 import { menuArrowKeys } from './menu-arrow-keys';
 import { getActiveXmxlInstances, setSelectedXmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { TRANSMITTER_NAMES } from '../views/tx-names';
@@ -627,20 +628,6 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
   // `CH PATH` after FADERS: one channel's whole path (user, 2026-12-20: "so selecting 1. open up the WHOLE signal path based on the SDP")
   ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'channelpath', 'snapshots', 'members']],
-  // NMOS, the `SCTE` triggers and the control protocols all live here (user, 2026-12-22: "put all the nmos under control", "put `SCTE` under Control"); the buckets are in alphabetical order, DOCUMENTATION last
-  // the DISCOVERY bay's control-protocol tabs, a drop-up of their own right after NMOS (user, 2026-12-12: "should be
-  // under a new group called Control", "right after NMOS"): EMBER+, SNMP (Simple Network Management Protocol), SMPTE (Society of Motion Picture and
-  // Television Engineers) ST 2138, filled as the bay lays out;
-  // and the STREAM DECK rack (user, 2026-12-12: "under control, I would like a new rack called STREAM DECK"), and RPC
-  // (user, 2026-12-12: "a control rack created called RPC … the remote procedure calls for all of the IS-12 parameters")
-  // OBS one page, so a key in CONTROL, not a drop-up of its own (user, 2026-12-17: "OBS has one page and it should be
-  // under control"; it was its own drop-up between NMOS and CONTROL)
-  // and REMOTE, the devices found on the network, each as a touch panel built from its tree (user, 2026-12-23: "remote
-  // should be inside the control group")
-  // Renamed from CONTROL, the STREAM DECK and REMOTE moved to LOGIC (user, 2026-12-24: "the remote the stream deck the
-  // touch panel designer and midi should all go to the logic section THEN control sholdl be renamed Protocols")
-  // VLC (VideoLAN Client) REMOTE here, not under VIDEO (user, 2026-12-24: "that should be under control"; CONTROL is PROTOCOLS now)
-  ['PROTOCOLS', ['nmosexplorer', 'rpc', ...PROTOCOL_BUCKETS.map(videoMode)]],
   // the caption and cue encoders: the ANC (ancillary data) rack, with its closed captioner, and the SCTE triggers (user,
   // 2026-12-24: "SCTE and closed captioning encoders should be ina group called CAPTIONING")
   ['CAPTIONING', ['anc', 'scte']],
@@ -661,10 +648,10 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['LOGIC', ['streamdeck', 'logic', 'touchpanel', 'remote']],
   // the stand-alone mixers (the `AUTOFADER`, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
-  // DMF and DISCOVERY, the media-over-IP (Internet Protocol) views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)")
-  // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); WEB RTC last (XTM #91). SIGNAL MAP
-  // (XTM #107) shut off here for now: only the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
-  ['MOIP', ['discovery', 'ndi', 'webrtc', 'codec']],
+  // NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)"), WEB RTC (XTM #91)
+  // and CODEC: transports of programme audio; discovery left for NMOS. SIGNAL MAP (XTM #107) shut off here for now: only
+  // the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
+  ['MOIP', ['ndi', 'webrtc', 'codec']],
   // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
   // CINEMA first (user, 2026-12-25: "cinema should be the first in the monitoring")
   ['MONITORING', ['cinema', 'monitoring', 'ifb', 'loudspeakers', 'crossover']],
@@ -672,6 +659,10 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // CBC (Canadian Broadcasting Corporation): the CBC / Radio-Canada MXL test set, under MXL (user, 2026-12-19: "the CBC bucket should be under MXL"; it
   // was under TONES)
   ['MXL', ['mxlexplorer', 'pipeline', 'cbc']],
+  // NMOS (user, 2026-12-26: "all things NMOS should have their own group. NMOS should be a main menu item. All the
+  // discovery and all the protocols should be within that group"): the DISCOVERY bay and its protocol tabs, the NMOS
+  // EXPLORER, RPC (Remote Procedure Call) and the remotes of the old PROTOCOLS bucket; sub-headings and order: nmos-menu.ts
+  ['NMOS', ['discovery', 'nmosexplorer', 'rpc', ...PROTOCOL_BUCKETS.map(videoMode)]],
   // the DAs and the transmitters (MONITORING its own drop-up now)
   ['OUTPUTS', ['distribution', 'mxl']],
   // the electronics bench's test gear, in the APK.audio look only (bench-buckets.ts)
@@ -716,18 +707,8 @@ const GROUPS = [...GROUP_LIST].sort(([first], [second]) => groupRank(first) - gr
 /** DOCUMENTATION's key opened the schematic: it opens at the sheet last shown, not at the leaving rack's sheet (user,
  *  2026-12-13: "each push of the documentation button goes to the next page"); setMode / putB use it up */
 let keepSheet = false;
-/** the DISCOVERY bay's tabs that live in a drop-up of their own, not MOIP: group → its tabs (the keys shown before the
- *  bay is laid out) */
-const DISCOVERY_TAB_GROUPS = new Map<string, string[]>([
-  // IS-12 and IS-07 only in NMOS (user, 2026-12-18: "control remove IS-12 and is-07 from the list they should only be
-  // in the nmos"; their copies in CONTROL, asked for on 2026-12-12, are gone)
-  // OSC (Open Sound Control) after MIDI (Musical Instrument Digital Interface) (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
-  // MOS (Media Object Server protocol) after OSC (user, 2026-12-20: "i would like to add a full MOS protocol in and out")
-  ['PROTOCOLS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'OSC', 'AES70', 'MOS']],
-  ['LOGIC', ['MIDI']],
-]);
 /**
- * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
+ * The tooltip of the key of a discovery tab in the NMOS bucket: its first module's name and what it does, from the module's own card
  * (its repository's module.json). Why: #179: the keys are copies of the DISCOVERY key and all said DISCOVERY's text.
  */
 const DISCOVERY_TAB_CARDS: [string, { modules: { model: string; name: string; does: string }[] }][] = [
@@ -736,7 +717,7 @@ const DISCOVERY_TAB_CARDS: [string, { modules: { model: string; name: string; do
   ['MIDI', MIDI_CARD], ['OSC', OSC_CARD], ['AES70', AES70_CARD], ['MOS', MOS_CARD],
 ];
 /** Views that no Audio Tap serves yet: no tab and no key, and FIND says so (XTM (Ward-Beck XTM console) issue 263).
- *  MIDI is Musical Instrument Digital Interface. When a Tap serves /api/midi2, the MIDI 2.0 tab
+ *  MIDI (Musical Instrument Digital Interface) 2.0 has no Tap yet. When a Tap serves /api/midi2, the MIDI 2.0 tab
  *  (MIDI.WBSps.ca/web/midi2) comes back to src/views/discovery-view.ts and its name leaves this list. */
 const NOT_AVAILABLE_YET = ['MIDI 2.0'];
 /** A tab's modules, without those of a view that is not available yet. */
@@ -753,13 +734,8 @@ function titleDiscoveryTab(key: HTMLElement, tab: string): void {
   key.setAttribute('aria-description', tooltip);
   key.dataset.does = discoveryTabModules(tab)[0]?.does ?? '';
   // FIND reads every module of the tab by model number, name and what it does (#248)
-  key.dataset.findMore = discoveryTabModules(tab).map((card) => `${card.model} ${card.name} ${card.does}`).join(' · ');
-}
-/** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
-function discoveryTabGroup(tab: string): string {
-  if (/^MIDI(\s|$)/.test(tab)) return 'LOGIC';
-  if (/^(NMOS|EMBER\+|SNMP|SMPTE ST 2138|OSC|AES70|MOS)(\s|$)/.test(tab)) return 'PROTOCOLS';
-  return '';
+  // (FIND still knows the bucket's old name, PROTOCOLS)
+  key.dataset.findMore = `${discoveryTabModules(tab).map((card) => `${card.model} ${card.name} ${card.does}`).join(' · ')} PROTOCOLS`;
 }
 /** the first group on the footer's second row */
 const ROW2 = 'PLACEMENT';
@@ -897,6 +873,8 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     // every LEITCH clock a key of its own in CLOCKS (user, 2026-12-17: "all the Leitch clocks should be pickable from
     // the buttons"): a click opens the bucket that holds it (ClocksView, the xtm-pick event)
     if (name === 'CLOCKS' && list.querySelector('[data-view="clocks"]')) pickList(list as HTMLElement, 'clocks', clocksListing(), [], false);
+    // the NMOS bucket's sub-headings and order (nmos-menu.ts)
+    if (name === NMOS_BUCKET) arrangeNmosList(list);
     // FIND still knows the old name of the two buckets
     if (name === 'FILTERS' || name === 'DYNAMICS') list.querySelectorAll<HTMLElement>('[data-view]').forEach((key) => { key.dataset.findMore = `${key.dataset.findMore ?? ''} PROCESSING PROCESSORS`; });
     return group;
@@ -1384,7 +1362,7 @@ export function initialiseLowerUnitSwitcher(): void {
   /** the SETTINGS tab last shown: the gear opens it there */
   let setTab = 0;
   // a tab's address is its name (user, 2026-12-12: "discovery 11 should be ST2138 in the URL"): the first group on it,
-  // its standards body dropped, a number joined on (SMPTE ST 2138 → ST2138, NMOS IS-12 → IS-12, NTP 2 → NTP2); a tab
+  // its standards body dropped, a number joined on (SMPTE (Society of Motion Picture and Television Engineers) ST 2138 → ST2138, NMOS IS-12 → IS-12, NTP 2 → NTP2); a tab
   // with no name of its own keeps its number (#routing-2)
   const tabSlug = (name: string) => (name.split(' · ')[0] ?? '').trim().replace(/^(SMPTE|NMOS)\s+/i, '').replace(/\s+(?=\d)/g, '')
     .replace(/\s+/g, '-').replace(/[^A-Za-z0-9.-]/g, '');
@@ -1494,18 +1472,16 @@ export function initialiseLowerUnitSwitcher(): void {
   window.addEventListener(SHOWS_EVENT, placeShows);
   window.addEventListener(SHOWS_EVENT, nameShows);
   if (menu) groups.push(findGroup(menu));
-  // NMOS's and CONTROL's keys there from the start (the DISCOVERY bay lays its tabs out only once shown): each as the
+  // the NMOS bucket's tab keys there from the start (the DISCOVERY bay lays its tabs out only once shown): each as the
   // discovery key's look, opening the bay at its tab; the bay's own keys take their place (rack-pages)
   const discoveryKey = menu?.querySelector<HTMLElement>('[data-view="discovery"]:not([data-page])');
-  for (const [groupName, tabs] of DISCOVERY_TAB_GROUPS) {
-    const list = menu?.querySelector<HTMLElement>(`.fv-group[data-group="${groupName}"] .fv-group-list`);
-    if (discoveryKey && list) for (const tab of tabs) {
-      const copy = discoveryKey.cloneNode(true) as HTMLElement;
-      copy.removeAttribute('id'); delete copy.dataset.view; copy.dataset.nmos = tab; copy.classList.remove('active', 'on');
-      const nameElement = copy.querySelector('.footer-view-name'); if (nameElement) nameElement.textContent = tab;
-      titleDiscoveryTab(copy, tab);
-      list.append(copy);
-    }
+  const nmosList = menu?.querySelector<HTMLElement>(`.fv-group[data-group="${NMOS_BUCKET}"] .fv-group-list`);
+  if (discoveryKey && nmosList) for (const tab of NMOS_TABS) {
+    const copy = discoveryKey.cloneNode(true) as HTMLElement;
+    copy.removeAttribute('id'); delete copy.dataset.view; delete copy.dataset.menuPlace; copy.dataset.nmos = tab; copy.classList.remove('active', 'on');
+    const nameElement = copy.querySelector('.footer-view-name'); if (nameElement) nameElement.textContent = tab;
+    titleDiscoveryTab(copy, tab);
+    fileNmosKey(nmosList, copy);
   }
   const openGroup = (group: HTMLElement | null) => groups.forEach((candidate) => {
     const on = candidate === group && !candidate.classList.contains('open');
@@ -1582,15 +1558,12 @@ export function initialiseLowerUnitSwitcher(): void {
   groups.forEach((group) => group.querySelector('.fv-group-btn')?.addEventListener('click', (clickEvent) => {
     clickEvent.preventDefault();
     clickEvent.stopPropagation();
-    // (the keys of DISCOVERY's tabs in NMOS and CONTROL, [data-nmos], are in its turn too: user, 2026-12-13: "when toggling this list it
+    // (the keys of DISCOVERY's tabs in NMOS, [data-nmos], are in its turn too: user, 2026-12-13: "when toggling this list it
     // skips all the nmos")
     const keys = Array.from(group.querySelectorAll<HTMLElement>('.fv-group-list :is([data-view], [data-nmos]):not([data-left-out]):not([data-unused])'));
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
     // (and KEY PANELS: its tab of M7880 line panels)
     if (!keys.length && (group.dataset.group === 'TURRETS' || group.dataset.group === 'KEY PANELS')) { tabWanted = group.dataset.group; switchSoon('view', () => setMode('coms', 0)); return; }
-    // NMOS before the DISCOVERY bay was laid out: open it, at its first NMOS tab once it has them (rack-pages)
-    // (and CONTROL: its EMBER+, SNMP, SMPTE ST 2138 tabs)
-    if (!keys.some((key) => key.dataset.view) && DISCOVERY_TAB_GROUPS.has(group.dataset.group ?? '')) { tabWanted = group.dataset.group!; switchSoon('view', () => setMode('discovery', 0)); return; }
     if (!keys.length) { openGroup(group); return; } // KEY PANELS: windows, not views: the key opens its list
     // DOCUMENTATION: from another view its key opens the REFERENCE, its list open (#314); while one of its pages shows, the key opens the list,
     // so that the other page can be picked (user, 2026-12-24: "i cant seem to get to it or change to it while the schematic
@@ -2340,7 +2313,12 @@ export function initialiseLowerUnitSwitcher(): void {
       const list = group.querySelector('.apk-side-list')!;
       list.innerHTML = '';
       const [litView, litPage] = [nextView, nextPage];
+      let heading = '';
       for (const key of listed) {
+        // the footer's sub-headings, before the first key under each
+        const over = headingOfKey(key);
+        if (over !== heading) list.appendChild(Object.assign(document.createElement('div'), { className: 'apk-side-heading', textContent: over }));
+        heading = over;
         const listItem = document.createElement('button');
         listItem.type = 'button';
         listItem.className = 'apk-side-item';
@@ -2726,15 +2704,16 @@ export function initialiseLowerUnitSwitcher(): void {
         menu!.querySelector(`.fv-group[data-group="${group}"] .fv-group-list`)?.append(tabButton);
         continue;
       }
-      // a DISCOVERY tab of NMOS (IS-12, IS-07) or CONTROL (EMBER+, SNMP, SMPTE ST 2138): in that group, not MOIP
-      const discoveryGroup = mode === 'discovery' ? discoveryTabGroup(name?.textContent ?? '') : '';
-      if (discoveryGroup) {
+      // a DISCOVERY tab of a protocol: its key in its place in the NMOS bucket, in place of its stand-in
+      if (mode === 'discovery' && isNmosTab(name?.textContent ?? '')) {
         const tabName = name?.textContent ?? '';
         titleDiscoveryTab(tabButton, tabName);
-        if (tabWanted === discoveryGroup || tabWanted === tabName) { tabWanted = ''; wantPage = tabIndex; }
-        const list = menu!.querySelector(`.fv-group[data-group="${discoveryGroup}"] .fv-group-list`);
-        const stub = list?.querySelector(`[data-nmos="${tabName}"]`);
-        if (stub) stub.replaceWith(tabButton); else list?.append(tabButton);
+        tabButton.dataset.nmosTab = tabName;
+        delete tabButton.dataset.menuPlace;
+        if (tabWanted === tabName) { tabWanted = ''; wantPage = tabIndex; }
+        const list = menu!.querySelector(`.fv-group[data-group="${NMOS_BUCKET}"] .fv-group-list`);
+        list?.querySelector(`[data-nmos="${tabName}"]`)?.remove();
+        if (list) fileNmosKey(list, tabButton);
         continue;
       }
       // the INTERCOM's tab of M7887 line modules (the M7888 super panel took their place): MODULAR PANEL (user,

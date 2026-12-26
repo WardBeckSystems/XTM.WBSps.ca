@@ -16,6 +16,7 @@
  * Used by: members-view.ts (the BUILD key). Style: members.css (.mb-build).
  */
 import { viewGroups } from '../../app/lower-unit-switcher';
+import { currentBucketNames } from '../../app/nmos-menu';
 import { LANGUAGES } from '../../../Rosetta.WBSps.ca/web/locales';
 import { consoleName, saveConsole } from '../../config/consoles';
 import { isMember } from '../donate-cup';
@@ -40,7 +41,8 @@ function startBuckets(): string[] {
   if (built?.buckets?.length) return [...built.buckets];
   let off: string[] = [];
   try { off = JSON.parse(localStorage.getItem('xtm.footer.off') ?? '[]') as string[]; } catch { /* none hidden */ }
-  return viewGroups().map(([group]) => group).filter((group) => !off.includes(group));
+  const hidden = currentBucketNames(off);
+  return viewGroups().map(([group]) => group).filter((group) => !hidden.includes(group));
 }
 
 /** The recipe kept in this page; a new one: the buckets on the footer now, the look and the language shown. */
@@ -48,7 +50,7 @@ export function loadRecipe(): Recipe {
   try {
     const stored = JSON.parse(localStorage.getItem(RECIPE_KEY) ?? sessionStorage.getItem(RECIPE_KEY) ?? '') as Partial<Recipe>;
     if (stored && Array.isArray(stored.buckets)) {
-      return { name: String(stored.name || consoleName() || 'MEMBER'), buckets: stored.buckets, modules: stored.modules ?? [], looks: stored.looks ?? [], languages: stored.languages ?? [] };
+      return { name: String(stored.name || consoleName() || 'MEMBER'), buckets: currentBucketNames(stored.buckets), modules: stored.modules ?? [], looks: stored.looks ?? [], languages: stored.languages ?? [] };
     }
   } catch { /* none yet */ }
   const mode = [...document.body.classList].find((className) => className.startsWith('theme-'))?.slice(6);

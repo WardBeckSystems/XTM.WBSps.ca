@@ -31,7 +31,7 @@ export const VIDEO_BUCKETS = [
   { id: 'companions', folder: 'COMPANIONS', name: 'COMPANIONS', does: 'plugins of Bitfocus Companion, run by the Tap' },
 ] as const;
 export type VideoBucketId = (typeof VIDEO_BUCKETS)[number]['id'];
-/** The buckets that are mounted as these are, but stand under PROTOCOLS, not VIDEO. */
+/** The buckets that are mounted as these are, but stand under NMOS (Networked Media Open Specifications), not VIDEO. */
 export const PROTOCOL_BUCKETS: readonly VideoBucketId[] = ['vlc', 'companions'];
 /** The lower unit's mode of a video bucket. Why a prefix: no clash with an audio mode of the same word (TALLY, MV). */
 export type VideoMode = `vb${VideoBucketId}`;

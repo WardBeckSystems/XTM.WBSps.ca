@@ -108,18 +108,18 @@ The footer lists the groups in alphabetical order, with `DOCUMENTATION` last. Se
 | INTERCOM | Intercom, crew |
 | KEY PANELS | Line panel tabs |
 | LAB TEST BENCH | Bench instruments and the lab manager (APK.audio look only) |
-| LOGIC | Logic, Touch Panel Builder, remote, Stream Deck, MIDI (Musical Instrument Digital Interface) |
+| LOGIC | Logic, Touch Panel Builder, remote, Stream Deck |
 | MIXERS | AutoFader, radio mixer, pre-mix, A566, matrix |
-| MOIP (media over IP) | Discovery, NDI, WebRTC, codec |
+| MOIP (media over IP) | NDI, WebRTC, codec |
 | MONITORING | Monitoring, cinema, IFB (interruptible foldback), loudspeakers, crossover |
 | MXL | MXL explorer, DMF, CBC |
+| NMOS (Networked Media Open Specifications) | Discovery: discovery and RAV2SAP, IS-04, NMOS explorer. Standards: IS-05, IS-07, IS-12, BCP-008. Control: Ember+, SNMP (Simple Network Management Protocol), SMPTE ST 2138, AES70, OSC (Open Sound Control), MOS (Media Object Server), MIDI (Musical Instrument Digital Interface), RPC (remote procedure call). Software: VLC remote, companions |
 | OUTPUTS | Distribution, transmitters |
 | PERFORMERS | Import, editor and performer groups (APK.audio look only) |
 | PLACEMENT | Venues, sports, places |
 | PLAYOUT | Carousel, paging, carts, audience, laugh box |
 | FILTERS | Filters (equalisers, noise reduction), echo and feedback cancellers, shuffler |
 | DYNAMICS | Compressor (limiter, de-esser, gate), level (limiters, levelers, expanders), trim |
-| PROTOCOLS | NMOS (Networked Media Open Specifications), RPC (remote procedure call), Ember+, SNMP (Simple Network Management Protocol), SMPTE ST 2138, OSC (Open Sound Control), AES70, MOS (Media Object Server), VLC remote, companions |
 | RECORDING | Sprockets, State-a-Base, logging |
 | SUMMING | Summing, summing EQ and compressor, GCA |
 | SYNCH | LTC (linear time code), Time Frame, timing (PTP, Precision Time Protocol; NTP, Network Time Protocol) |

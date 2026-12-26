@@ -43,7 +43,9 @@ const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** The views every member page keeps: built at launch, or the switcher's fallback (lower-unit-switcher.ts). */
 export const ALWAYS = ['loudness', 'data', 'routing', 'mxl', 'settings', 'members'];
 /** Buckets whose keys are tabs of another view: that view comes with them. */
-const NEEDS = { TURRETS: ['coms'], 'KEY PANELS': ['coms'], NMOS: ['discovery'], PROTOCOLS: ['discovery'] };
+const NEEDS = { TURRETS: ['coms'], 'KEY PANELS': ['coms'], NMOS: ['discovery'] };
+/** A recipe saved before 2026-12-26 names the PROTOCOLS bucket, which is the NMOS (Networked Media Open Specifications) one now. */
+const RENAMED_BUCKETS = { PROTOCOLS: 'NMOS' };
 /** Views that come with another view (the second `LEITCH` rack on the clocks' landing). */
 const WITH = { clocks: ['clocks2'] };
 /** The Tap plugin of a view whose modules' own crates are libraries in it (the racks of FILTERS, DYNAMICS and EFFECTS run in
@@ -142,7 +144,7 @@ export function resolveRecipe(recipe, root = HERE, { themes } = {}) {
   const allViews = [...new Set([...stageViews(root).values()])];
   const cards = JSON.parse(read(resolve(root, 'public/module-cards.json'))).modules ?? [];
   const bad = [];
-  const buckets = (recipe.buckets ?? []).map((bucket) => bucket.toUpperCase());
+  const buckets = (recipe.buckets ?? []).map((bucket) => bucket.toUpperCase()).map((bucket) => RENAMED_BUCKETS[bucket] ?? bucket);
   for (const bucket of buckets) if (!groups.has(bucket)) bad.push(`bucket ${bucket}`);
   const models = (recipe.modules ?? []).map((model) => model.toUpperCase());
   const byModel = new Map(cards.map((card) => [String(card.model).toUpperCase(), card]));
