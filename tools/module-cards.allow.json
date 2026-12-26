@@ -51,5 +51,12 @@
   { "card": "S762", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
   { "card": "S770", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
   { "card": "S771", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
-  { "card": "S772", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" }
+  { "card": "S772", "view": "show1", "why": "the GAME rack draws a module only when a game of its kind is assigned on the S750" },
+  { "card": "M5220", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
+  { "card": "M5221", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
+  { "card": "M5222", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
+  { "card": "M5223", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
+  { "card": "M5224", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
+  { "card": "M5225", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
+  { "card": "M5226", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" }
 ]
