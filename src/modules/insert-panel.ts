@@ -325,8 +325,25 @@ const UK_DEFINITIONS = Object.entries(UK_COLOURS).map(([colourName, [wall, crown
  *
  * Why: knobSvg, elmaKnobSvg and panelKnobSvg each carry it; css/themes/wbs-uk.css shows it and hides the rest.
  */
-const ukKnob = (cap: string, wing: boolean | 'gain', radius: number, turn: string, extraClass = '') =>
-  `<g class="ir-uk${extraClass}" ${turn}><use href="#ir-uk-${wing === 'gain' ? 'gain' : wing ? 'wing' : 'taper'}" class="ir-uk-${cap}" transform="scale(${(radius / UK_RADIUS).toFixed(4)})"/></g>`;
+const ukKnob = (cap: string, wing: boolean | 'gain', radius: number, turn: string, extraClass = '', slot = false) => {
+  const scale = radius / UK_RADIUS;
+  const marks = slot ? `<g class="ir-screw-slot ir-ptr ir-ptr-${cap}" transform="scale(${scale.toFixed(4)})">${slotMarks(wing ? UK_SLOT_RADIUS.wing : UK_SLOT_RADIUS.taper, 17)}</g>` : '';
+  return `<g class="ir-uk${extraClass}" ${turn}><use href="#ir-uk-${wing === 'gain' ? 'gain' : wing ? 'wing' : 'taper'}" class="ir-uk-${cap}" transform="scale(${scale.toFixed(4)})"/>${marks}</g>`;
+};
+
+/**
+ * Gives the screw slot of a multi-turn pot: a line across the whole diameter of a cap of radius `radius` about 0 0, on a
+ * dark groove `groove` wide. CSS (Cascading Style Sheets) shows it in place of the pointer only where the knob's range
+ * input is multi-turn (data-turns): the face
+ * gives that knob's .wr-pan the class wr-multiturn (css/components/insert-rack.css).
+ *
+ * Why: a multi-turn pot reads as a slotted screw (user, 2026-12-25: "the line indicator on it to be the diameter end to
+ * end", "but keep the outside... just add the screw slot").
+ */
+const slotMarks = (radius: number, groove: number): string =>
+  `<path class="ir-screw-groove" d="M0 ${(-radius).toFixed(2)}V${radius.toFixed(2)}" stroke-width="${groove}"/><line x1="0" y1="${(-radius).toFixed(2)}" x2="0" y2="${radius.toFixed(2)}"/>`;
+/** The radius of the screw slot on the British knob art, in its own units: the wing knob's cap, and the fluted crown. */
+const UK_SLOT_RADIUS = { wing: 53, taper: 74 };
 
 /** Mixes hexadecimal colour `colour` toward `to` by `amount` (0 … 1). Why: `radialGradient` lifts the highlight and sinks the edge in the cap's own hue. */
 const mixColour = (colour: string, to: number, amount: number) =>
@@ -482,12 +499,12 @@ export function elmaKnobSvg(cap: Cap = 'black', wings = false): string {
     return `<svg viewBox="${wings ? '-13.2 -13.2 26.4 26.4' : '-12 -12 24 24'}" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
       + `<g class="ir-turn">${wings ? elmaWings(+scaled(47)) : ''}<g class="ir-barrel" fill="url(#ir-skirt)" stroke="#0b0c0d" stroke-width="${scaled(0.8)}"><circle r="${scaled(47)}"/>${ribs}</g></g>`
       + `<circle class="ir-inner" r="${scaled(41.5)}"/><circle class="ir-cap" r="${scaled(39)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${scaled(38)}"/>`
-      + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7.6"/></g>${ukKnob(cap, wings ? 'gain' : false, 10.8, '', ' ir-turn')}</svg>`;
+      + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7.6"/></g><g class="ir-turn ir-ptr ir-screw-slot ir-ptr-${cap}">${slotMarks(+scaled(39), 2.5)}</g>${ukKnob(cap, wings ? 'gain' : false, 10.8, '', ' ir-turn', true)}</svg>`;
   }
   return `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
     + `<g class="ir-turn"><path class="ir-skirt" d="${ribbedEdge(10.4)}" fill="url(#ir-skirt)"/></g>`
     + `<circle class="ir-inner" r="8.3"/><circle class="ir-cap" r="7" fill="url(#ir-cap-${cap})"/>`
-    + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7"/></g>${ukKnob(cap, false, 10.8, '', ' ir-turn')}</svg>`;
+    + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7"/></g><g class="ir-turn ir-ptr ir-screw-slot ir-ptr-${cap}">${slotMarks(7, 2.5)}</g>${ukKnob(cap, false, 10.8, '', ' ir-turn', true)}</svg>`;
 }
 /**
  * Gives the SVG of a knob on a panel, in millimetres, from the 400-series style guide (user, 2026-12-07; the winged and
