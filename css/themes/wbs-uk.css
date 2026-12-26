@@ -1528,3 +1528,8 @@ body.theme-wbs-uk :is(.pool-win, .sm-menu) { --pool-bg: #edeae0; --pool-head: li
 
 /* the moulded bezel has a window with small corners: the dial keeps its own */
 body.theme-wbs-uk clipPath[id^="xmc"] > rect, body.theme-wbs-uk .xtm-meter-group rect.xt-face, body.theme-wbs-uk .xtm-meter-group rect.xt-glass[rx] { rx: 5px; ry: 5px; }
+
+/* The black seam between modules belongs only where the faces have metal edges (user, 2026-12-25: "since there is no
+   metal in this bucket"). The pale faces show no metal; the navy racks and loudness bucket do. */
+body.theme-wbs-uk { --wbs-seam: linear-gradient(transparent 0 100%); }
+body.theme-wbs-uk :is(.meter-unit.routing-unit, #dbfsStage, #routerStage, #hardwareStage) { --wbs-seam: linear-gradient(#000 0 0); }

@@ -809,3 +809,7 @@ body.theme-mxl .set-mod .wbs-key.set-select.active { background: linear-gradient
 body.theme-mxl .set-mod .set-says { color: #9fb8de; }
 body.theme-mxl .set-mod .dm-name { background: #030914; }
 body.theme-mxl .set-mod .dm-dots[fill="rgba(255, 255, 255, 0.055)"] { fill: rgba(58, 168, 255, 0.08); stroke: rgba(58, 168, 255, 0.08); }
+
+/* The black seam between modules belongs only where the faces have metal edges (user, 2026-12-25: "since there is no
+   metal in this bucket"). This look paints its module edges flat. */
+body.theme-mxl { --wbs-seam: linear-gradient(transparent 0 100%); }

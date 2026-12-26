@@ -618,3 +618,7 @@ body.theme-wbs-dark .wbs-led-ring circle { fill: #16261a; stroke: #050805; strok
 body.theme-wbs-dark .wbs-led-ring circle.mid { fill: #2d2412; }
 body.theme-wbs-dark .wbs-led-ring circle.on { fill: #7dff6a; filter: drop-shadow(0 0 1.6px #5cff48); }
 body.theme-wbs-dark .wbs-led-ring circle.mid.on { fill: #ffb43a; filter: drop-shadow(0 0 1.6px #ff9d00); }
+
+/* The black seam between modules belongs only where the faces have metal edges (user, 2026-12-25: "since there is no
+   metal in this bucket"). This look paints its module edges flat. */
+body.theme-wbs-dark { --wbs-seam: linear-gradient(transparent 0 100%); }

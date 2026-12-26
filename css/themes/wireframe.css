@@ -308,3 +308,7 @@ body.theme-wireframe:not(#wf) .p22-51.p22-system .p22m-pair:nth-child(n + 2) { d
    legend; unlit: no dot and a grey legend */
 body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .wr-tapface-lamp.on > i { background-color: #fff !important; }
 body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .wr-tapface-lamp:not(.on) > b { color: var(--wf-dim) !important; }
+
+/* The black seam between modules belongs only where the faces have metal edges (user, 2026-12-25: "since there is no
+   metal in this bucket"). A wireframe has no metal anywhere. */
+body.theme-wireframe:not(#wf):not(#wf), body.theme-wireframe:not(#wf):not(#wf) :is(.meter-unit.routing-unit, #routerStage, #hardwareStage) { --wbs-seam: linear-gradient(transparent 0 100%); }

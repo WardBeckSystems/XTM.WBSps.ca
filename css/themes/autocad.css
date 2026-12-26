@@ -79,3 +79,7 @@ body.theme-autocad .wr-chon:not(.am-auto) > span { position: static !important; 
 body.theme-autocad .pgf::before { background-color: var(--r2k) !important; }
 /* a centre key is one flat shape: its stacked plates take one colour */
 body.theme-autocad .xtm-btn rect { fill: #2b2b30 !important; stroke: none !important; }
+
+/* The black seam between modules belongs only where the faces have metal edges (user, 2026-12-25: "since there is no
+   metal in this bucket"). This look paints its module edges flat. */
+body.theme-autocad { --wbs-seam: linear-gradient(transparent 0 100%); }
