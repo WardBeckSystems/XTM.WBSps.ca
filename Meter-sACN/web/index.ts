@@ -13,10 +13,12 @@
  * - `mountSacnKey(host)`: the `SACN DMX OUTPUT` key alone (square LED push button, lit = sending, the lamp blinks with the
  *   packets) and a red dot-matrix readout of the packets a second (OFF when off). It drives the plugin's
  *   `meter-sacn/enabled` parameter through POST /api/params. Default off.
- * - `mountSacnSettings(host)`: the key, then the rings: UNIVERSE, FIXTURE (`RGB / RGBW / DIMMER`), SCALE (`STD 41 /
- *   EXT 57 / WIDE 16`), LAW (POD-22 / VU (Volume Unit) / PPM (Peak Programme Meter)), UNLIT (0 / 5 / 10 / 25 %),
- *   COLOURS (CLASSIC / MXL (Media eXchange Layer)), `DEST` (MULTICAST / UNICAST: a click on the screen types the
- *   address), NETWORK (the interface the multicast goes out on: SYSTEM or one of the Tap machine's), and the yellow label of the universes in use.
+ * - `mountSacnSettings(host)`: the key, then the rings: UNIVERSE, ADDRESS, FIXTURE (`RGB / RGBW / DIMMER`), SCALE
+ *   (`STD 41 / EXT 57 / WIDE 16`), LAW (POD-22 / VU (Volume Unit) / PPM (Peak Programme Meter)), UNLIT (0 / 5 / 10 / 25 %),
+ *   LEVEL, COLOURS (CLASSIC / MXL (Media eXchange Layer)), PRIORITY, LIMIT (the most universes), `DEST` (MULTICAST /
+ *   UNICAST: a click on the screen types the address), NETWORK (the interface the multicast goes out on: SYSTEM or one
+ *   of the Tap machine's), and the yellow label of the universes in use. A click on the UNIVERSE, ADDRESS or LIMIT
+ *   screen types the number. Then the meter list (PICK, DEFAULT, ALL), RE-ADDRESS, and the count of bars not patched.
  *
  * Without the Tap the key is dark and disabled, and the readout says NO TAP.
  */
@@ -73,12 +75,22 @@ export function mountSacnKey(host: HTMLElement): () => void {
   return bindSacnKey(host);
 }
 
-/** The universes of the ring: 1 … 64, and the current one when it is past them (set through the API (Application Programming Interface) or IS-12). */
-const universeOptions = (current: number): StepOpt[] => {
-  const universes = Array.from({ length: 64 }, (_, universeIndex) => universeIndex + 1);
-  if (!universes.includes(current)) universes.push(current);
-  return universes.map((universe) => [String(universe), `UNIVERSE ${universe}`, `the first bar's universe (239.255.${universe >> 8}.${universe & 255})`, ['UNIV', String(universe)]] as const);
+/** The settings that are any whole number in a range: the ring steps by one, and a click on the screen types it. */
+const NUMBERS: Record<string, { low: number; high: number; name: string; short: string; does: string }> = {
+  universe: { low: 1, high: 63999, name: 'UNIVERSE', short: 'UNIV', does: 'the first bar\'s universe' },
+  address: { low: 1, high: 512, name: 'ADDRESS', short: 'ADDRESS', does: 'the first bar\'s DMX address in the first universe' },
+  max_universes: { low: 1, high: 1024, name: 'UNIVERSE LIMIT', short: 'LIMIT', does: 'the most universes sent; the bars past them are not patched' },
 };
+/** Gives the ring of a number: the one before, this one, the one after, round the ends of the range. */
+const numberOptions = (setting: string, current: number): StepOpt[] => {
+  const { low, high, name, short, does } = NUMBERS[setting]!;
+  return [current > low ? current - 1 : high, current, current < high ? current + 1 : low]
+    .map((value) => [String(value), `${name} ${value}`, `${does}: click to type`, [short, String(value)]] as const);
+};
+/** A ring of percent or priority values, with the current one added when it is between them (set through the API (Application Programming Interface) or IS-12). */
+const stepsOf = (values: readonly number[], current: number, name: string, unit: string, does: string): StepOpt[] =>
+  [...new Set([...values, current])].sort((left, right) => left - right)
+    .map((value) => [String(value), `${name} ${value}${unit}`, does, [name, `${value}${unit}`]] as const);
 /** The other rings: setting → its states. */
 const RINGS: Record<string, readonly StepOpt[]> = {
   mode: [['RGB', 'RGB', '3 channels a fixture: red, green, blue', ['FIXTURE', 'RGB']], ['RGBW', 'RGBW', '4 channels: the white is the grey part', ['FIXTURE', 'RGBW']], ['DIMMER', 'DIMMER', '1 channel: the lamp level only', ['FIXTURE', 'DIMMER']]],
@@ -89,23 +101,32 @@ const RINGS: Record<string, readonly StepOpt[]> = {
   dest: [['', 'MULTICAST', '239.255.hi.lo : 5568, one group a universe', ['DEST', 'MCAST']], ['unicast', 'UNICAST', 'one address: click the screen to type it', ['DEST', 'UNICAST']]],
 };
 /** The titles of the rings. */
-const TITLES: Record<string, string> = { universe: 'UNIVERSE', mode: 'FIXTURE', scale: 'SCALE', law: 'LAW', unlit: 'UNLIT', colours: 'COLOURS', dest: 'DEST', interface: 'NETWORK' };
+const TITLES: Record<string, string> = { universe: 'UNIVERSE', address: 'ADDRESS', max_universes: 'LIMIT', mode: 'FIXTURE', scale: 'SCALE', law: 'LAW', unlit: 'UNLIT', level: 'LEVEL', colours: 'COLOURS', priority: 'PRIORITY', dest: 'DEST', interface: 'NETWORK' };
 
 /** Gives the ring of a setting. */
-const optionsOf = (setting: string, state: SacnState | null): readonly StepOpt[] => (setting === 'universe' ? universeOptions(state?.universe ?? 1)
-  : setting === 'interface' ? interfaceOptions(state?.interface ?? '', state?.interfaces ?? []) : RINGS[setting] ?? []);
+const optionsOf = (setting: string, state: SacnState | null): readonly StepOpt[] => (
+  setting === 'universe' ? numberOptions(setting, state?.universe ?? 1)
+    : setting === 'address' ? numberOptions(setting, state?.address ?? 1)
+      : setting === 'max_universes' ? numberOptions(setting, state?.max_universes ?? 64)
+        : setting === 'level' ? stepsOf([0, 25, 50, 75, 100], state?.level ?? 100, 'LEVEL', ' %', 'every lamp, the master of the meters\' lamps')
+          : setting === 'priority' ? stepsOf([0, 50, 100, 150, 200], state?.priority ?? 100, 'PRIORITY', '', 'the highest priority wins a universe on the desk')
+            : setting === 'interface' ? interfaceOptions(state?.interface ?? '', state?.interfaces ?? []) : RINGS[setting] ?? []);
 /** Gives the ring value of a setting now. */
 const valueOf = (setting: string, state: SacnState): string => (setting === 'dest' ? (state.dest ? 'unicast' : '') : String((state as unknown as Record<string, unknown>)[setting] ?? ''));
 
 /** How often the flows the meter list can name are read while a settings group is on screen. */
 const FLOWS_MILLISECONDS = 5000;
 
-/** The meter list: the METER ring (every born flow, and listed flows that are away), PICK and ALL. */
+/** The meter list: the METER ring (every born flow, and listed flows that are away), PICK, DEFAULT and ALL, then RE-ADDRESS. */
 const meterListHtml = (): string => `<div class="msacn-meters" hidden>`
   + stepHtml('METER', 'meter', 'SACN METER LIST')
-  + `<div class="wbs-keys" style="--wbs-keys:2">`
-  + `<button type="button" class="wbs-key" data-sacn-pick aria-pressed="false" title="PICK: this meter is in the list that is sent (a new list starts its addresses afresh)">PICK</button>`
+  + `<div class="wbs-keys" style="--wbs-keys:3">`
+  + `<button type="button" class="wbs-key" data-sacn-pick aria-pressed="false" title="PICK: this meter is in the list that is sent (the other meters keep their addresses)">PICK</button>`
+  + `<button type="button" class="wbs-key" data-sacn-default aria-pressed="false" title="DEFAULT: the console's buses and the router's outputs are sent (no list)">DEFAULT</button>`
   + `<button type="button" class="wbs-key" data-sacn-all aria-pressed="false" title="ALL: every meter is sent (no list)">ALL</button>`
+  + `</div>`
+  + `<div class="wbs-keys" style="--wbs-keys:1">`
+  + `<button type="button" class="wbs-key" data-sacn-readdress title="RE-ADDRESS: lay the bars out afresh from the first address; the lighting desk must be patched again">RE-ADDRESS</button>`
   + `</div></div>`;
 
 /** Binds the meter list inside `root`: the ring's place is the face's own, the list is the Tap's `meters`. Gives the unsubscribe. */
@@ -114,6 +135,8 @@ function bindMeterList(root: HTMLElement): () => void {
   const step = group.querySelector<HTMLElement>('.dm-step')!;
   const pickKey = group.querySelector<HTMLButtonElement>('[data-sacn-pick]')!;
   const allKey = group.querySelector<HTMLButtonElement>('[data-sacn-all]')!;
+  const defaultKey = group.querySelector<HTMLButtonElement>('[data-sacn-default]')!;
+  const readdressKey = group.querySelector<HTMLButtonElement>('[data-sacn-readdress]')!;
   let flows: SacnFlow[] | null = null;
   let shown = '';
   /** The flows of the ring: the born ones, then the listed ones that are not born now (so they can be taken out). */
@@ -131,7 +154,11 @@ function bindMeterList(root: HTMLElement): () => void {
     if (!ring.some(([flow]) => flow === shown)) shown = ring[0]?.[0] ?? '';
     paintStep(step, ring.length ? ring : [['', 'NO METERS', 'no audio flow is born now', ['NO', 'METERS']]], shown, (pick) => ({ 'sacn-val': pick }), !!state.enabled);
     const picked = state.meters.includes(shown);
-    const listKeys: [HTMLButtonElement, boolean][] = [[pickKey, picked], [allKey, state.meters.length === 0]];
+    // an Audio Tap without the default set sends every meter when there is no list, and cannot re-address
+    const older = state.every_flow === undefined;
+    defaultKey.hidden = readdressKey.hidden = older;
+    const noList = state.meters.length === 0;
+    const listKeys: [HTMLButtonElement, boolean][] = [[pickKey, picked], [defaultKey, noList && state.every_flow === false], [allKey, noList && (older || !!state.every_flow)]];
     for (const [button, lit] of listKeys) {
       button.classList.toggle('active', lit);
       button.setAttribute('aria-pressed', String(lit));
@@ -146,7 +173,9 @@ function bindMeterList(root: HTMLElement): () => void {
     if (stepScreenClick(clickEvent, () => options(state), (_step, pick) => ({ 'sacn-val': pick }))) return;
     const target = (clickEvent.target as Element).closest<HTMLButtonElement>('button');
     if (!target || target.disabled) return;
-    if (target === allKey) void setSettings({ meters: [] });
+    if (target === allKey) void setSettings({ meters: [], every_flow: true });
+    else if (target === defaultKey) void setSettings({ meters: [], every_flow: false });
+    else if (target === readdressKey) void setSettings({ readdress: true });
     else if (target === pickKey) void setSettings({ meters: state.meters.includes(shown) ? state.meters.filter((flow) => flow !== shown) : [...state.meters, shown] });
     else if (target.dataset.sacnVal !== undefined) { shown = target.dataset.sacnVal; paint(state); }
   });
@@ -165,6 +194,18 @@ function askAddress(state: SacnState | null): void {
   });
 }
 
+/** Asks for a whole number on the dot keyboard, then sets it; a text that is not one in the range changes nothing. */
+function askNumber(setting: string, state: SacnState): void {
+  const { low, high, name } = NUMBERS[setting]!;
+  openDotKeyboard({
+    title: `SACN ${name} ${low}-${high}`, value: String((state as unknown as Record<string, number>)[setting] ?? low), max: String(high).length,
+    done: (typed) => {
+      const value = Number(typed.trim());
+      if (Number.isInteger(value) && value >= low && value <= high) void setSettings({ [setting]: value });
+    },
+  });
+}
+
 /** Mounts the whole sACN settings group (the key and the rings) into `host`. Gives the unsubscribe. */
 export function mountSacnSettings(host: HTMLElement): () => void {
   host.innerHTML = `<div class="msacn" aria-label="METERS sACN">`
@@ -172,12 +213,15 @@ export function mountSacnSettings(host: HTMLElement): () => void {
     + sacnKeyHtml()
     + Object.keys(TITLES).map((setting) => stepHtml(TITLES[setting]!, setting, `SACN ${TITLES[setting]}`)).join('')
     + meterListHtml()
+    + `<span class="msacn-unpatched" role="status" hidden></span>`
     + `</div>`;
   const root = host.querySelector<HTMLElement>('.msacn')!;
   const offKey = bindSacnKey(root);
   const offMeters = bindMeterList(root);
   root.addEventListener('click', (clickEvent) => {
     const state = sacnState();
+    const numberScreen = (clickEvent.target as Element).closest('.dm-step-scr')?.closest<HTMLElement>('.dm-step');
+    if (numberScreen && NUMBERS[numberScreen.dataset.step ?? '']) { if (state) askNumber(numberScreen.dataset.step!, state); return; }
     if (stepScreenClick(clickEvent, (step) => optionsOf(step.dataset.step ?? '', state), (_step, pick) => ({ 'sacn-val': pick }))) return;
     const screen = (clickEvent.target as Element).closest('.dm-step[data-step="dest"] .dm-step-scr');
     if (screen && state?.dest) { askAddress(state); return; }
@@ -186,13 +230,19 @@ export function mountSacnSettings(host: HTMLElement): () => void {
     if (!arrowKey || !step || arrowKey.disabled) return;
     const key = step.dataset.step ?? '', pick = arrowKey.dataset.sacnVal ?? '';
     if (key === 'dest') { if (pick) askAddress(state); else void setSettings({ dest: '' }); return; }
-    const numeric = key === 'universe' || key === 'unlit';
+    const numeric = key in NUMBERS || key === 'unlit' || key === 'level' || key === 'priority';
     void setSettings({ [key]: numeric ? Number(pick) : pick });
   });
   const off = watch((state) => {
     const label = root.querySelector<HTMLElement>('.msacn-label')!;
     const universes = universesText(state) || (state ? 'NO BARS' : '');
     if (label.dataset.dm !== universes) { label.dataset.dm = universes; label.innerHTML = dotNameSvg(universes.slice(0, 8), 8, 'yellow'); label.title = state ? `${state.map.bars.length} bars of ${state.map.fixtures_per_bar ?? 0} fixtures; ${state.map.unpatched.length} not patched` : ''; }
+    const unpatched = root.querySelector<HTMLElement>('.msacn-unpatched')!;
+    const count = state?.map.unpatched.length ?? 0;
+    unpatched.hidden = !count;
+    const text = `${count} bar${count === 1 ? '' : 's'} not patched`;
+    if (unpatched.textContent !== text) unpatched.textContent = text;
+    unpatched.title = state?.map.withheld?.length ? 'LIGHTING sends on some of the meters\' universes: move UNIVERSE or lower LIMIT' : 'past the universe limit: raise LIMIT, pick fewer meters or RE-ADDRESS';
     root.classList.toggle('wbs-dim', !state?.enabled);
     root.querySelectorAll<HTMLElement>(':scope > .dm-step').forEach((step) => {
       const setting = step.dataset.step ?? '';
@@ -212,7 +262,7 @@ export function mountSacnSettings(host: HTMLElement): () => void {
  * 2026-12-19: "the tap should talk about this", "there should be a button for sacn dmx output"). Gives the unsubscribe.
  */
 export function mountSacnTapFace(host: HTMLElement): () => void {
-  host.innerHTML = `<section class="wbs-mod msacn-mod" data-rack-units="2" style="--rack-units:2" aria-label="METERS sACN" title="METERS AS sACN: every lamp of every meter a DMX fixture in its colour (ANSI E1.31, UDP 5568)">`
+  host.innerHTML = `<section class="wbs-mod msacn-mod" data-rack-units="3" style="--rack-units:3" aria-label="METERS sACN" title="METERS AS sACN: every lamp of every meter a DMX fixture in its colour (ANSI E1.31, UDP 5568)">`
     + `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>E1.31</span></div>`
     + `<div class="msacn-body"></div><div class="wbs-mod-does">METERS sACN</div></section>`;
   return mountSacnSettings(host.querySelector<HTMLElement>('.msacn-body')!);

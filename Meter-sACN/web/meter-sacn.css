@@ -36,8 +36,17 @@
 /* the meter list: the METER ring with PICK and ALL under it */
 .msacn-meters { display: flex; flex-direction: column; gap: 4px; }
 .msacn-meters[hidden] { display: none; }
-/* the Tap page's module is two wide: the rings stand in three columns (in one they ran out under the bottom screw) */
-.msacn-mod .msacn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; column-gap: 8px; }
-.msacn-mod .msacn-label, .msacn-mod .msacn-key { grid-column: 1 / -1; }
+.msacn-meters .wbs-key[hidden] { display: none; }
+/* the bars that no universe holds: said in words, not only in a tooltip */
+.msacn-unpatched { font: 700 11px/1.2 var(--wbs-font, inherit); text-align: center; color: var(--wbs-ink); }
+.msacn-unpatched[hidden] { display: none; }
+/* the Tap page's module is three wide: the rings stand in four columns, the meter list's ring and keys beside each
+   other (in fewer they ran out under the bottom screw) */
+.msacn-mod .msacn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; column-gap: 8px; }
+.msacn-mod .msacn-meters { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: end; column-gap: 8px; }
+.msacn-mod .msacn-meters[hidden] { display: none; }
+.msacn-mod .msacn-meters > .dm-step { grid-row: span 2; }
+.msacn-mod .msacn-meters > .wbs-keys { grid-column: 2 / -1; align-self: end; }
+.msacn-mod .msacn-label, .msacn-mod .msacn-key, .msacn-mod .msacn-unpatched { grid-column: 1 / -1; }
 /* an Audio Tap without the choice of network interface has no NETWORK ring (.dm-step sets display, so say it here) */
 .msacn > .dm-step[hidden] { display: none; }
