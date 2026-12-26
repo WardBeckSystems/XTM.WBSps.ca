@@ -769,7 +769,11 @@
             <span class="drawer-gear-label" id="footerViewCurrentName">loudness</span>
           </button>
           <!-- CHANGES: the last ten changes with their times (src/app/recent-changes.ts, #328) -->
-          <button type="button" class="recent-changes-key" id="btnRecentChanges" title="Recent changes: the last ten, with times" aria-label="Recent changes" aria-haspopup="dialog" aria-expanded="false">CHANGES</button>
+          <span class="footer-changes-column">
+            <button type="button" class="recent-changes-key" id="btnRecentChanges" title="Recent changes: the last ten, with times" aria-label="Recent changes" aria-haspopup="dialog" aria-expanded="false">CHANGES</button>
+            <!-- shows while memory is not allowed, so that a lost setting has a cue (#327; src/app/consent-banner.ts) -->
+            <button type="button" class="not-kept-mark" id="btnSettingsNotKept" title="SETTINGS NOT KEPT: this browser forgets them when the page closes. Click to open SETTINGS, where memory is allowed" aria-label="Settings are not kept: open Settings" hidden>NOT KEPT</button>
+          </span>
           <!-- Settings drop-up: The Rack's views (loudness is always the default on load) + Settings drawer -->
           <nav class="views-nav" aria-label="Views">
           <div class="footer-view-menu" id="footerViewMenu" role="menu" tabindex="-1" aria-label="The bucket view" onclick="event.stopPropagation();">

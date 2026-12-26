@@ -202,11 +202,13 @@ commit is red. When the checks do not all run here, that run must be a success. 
 | Panel key | Keyboard | Function |
 |---|---|---|
 | `MODE` | `M` | Shows the next rack below the meters. With Ctrl or ⌘, the previous rack. |
-| Hold `MODE` | `H` | Enters or leaves `SETUP` (high-pass filter, termination). |
+| Hold `MODE` | `H` | Enters or leaves `SETUP` (high-pass filter, termination). On the screen: hold the middle of the large knob. |
 | `SOURCE` | `S` | Selects the next INPUT. |
 | `UP` / `DOWN` | `U` / `D`, arrow keys | Changes the sensitivity (reference level) in 1 dB steps. In `SETUP`, sets the filter or the termination. |
 | Power | `P` | Sets the meter power on or off. |
 |  | `T` | Opens the clock. |
+
+Every key and hidden gesture is listed in the product too: type `keys` in FIND (KEYS AND GESTURES).
 
 ---
 

@@ -233,7 +233,7 @@ export function renderMcCurdyCaCenter(): string {
         </g>
         </g>
         <!-- the middle of the knob is the MODE switch (user, 2026-12-24); the rest of the knob turns -->
-        <circle class="xtm-btn xtm-knob-mode" data-btn="MODE" cx="${knobLeft}" cy="${knobTop}" r="36" fill="transparent" style="cursor:pointer" role="button" tabindex="0" aria-label="MODE (middle of the knob)"><title>MODE: the next bucket (Control: the one before)</title></circle>
+        <circle class="xtm-btn xtm-knob-mode" data-btn="MODE" cx="${knobLeft}" cy="${knobTop}" r="36" fill="transparent" style="cursor:pointer" role="button" tabindex="0" aria-label="MODE (middle of the knob)"><title>MODE: the next bucket (Control: the one before; hold: SETUP)</title></circle>
       </g>
 
       <!-- ================================================================= -->

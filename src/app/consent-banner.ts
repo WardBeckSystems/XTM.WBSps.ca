@@ -57,6 +57,9 @@ export function initialiseConsentBanner(context: AppContext): void {
   const consentSessionButton = document.getElementById('btnConsentSession');
   const resetConsentButton = document.getElementById('btnResetConsent');
   const consentStatusText = document.getElementById('consentStatusText');
+  const notKeptMark = document.getElementById('btnSettingsNotKept');
+  // the mark opens SETTINGS by its own menu key: ALLOW MEMORY is there
+  notKeptMark?.addEventListener('click', (clickEvent) => { clickEvent.stopPropagation(); document.getElementById('btnMenuSettings')?.click(); });
 
   // above the footer keys (#152), the lowest of the banners
   if (consentBanner) keepAboveFooter(consentBanner);
@@ -76,6 +79,7 @@ export function initialiseConsentBanner(context: AppContext): void {
       }
     }
     if (consentBanner) consentBanner.style.display = 'none'; // asked in the card under the cup, not on arrival
+    if (notKeptMark) notKeptMark.hidden = state === 'allowed';
     consentListeners.forEach((listener) => listener());
   }
 

@@ -75,6 +75,8 @@ export function bindFrontPanel(context: AppContext, sync: AudioSync): void {
       // MODE (on the vintage face: its AC lamp) steps the racks below the meters (user, 2026-12-06: "mode should change
       // the racks"). The meter's own mode follows the selected INPUT (input-assign.ts).
       nextRack(backwards ? -1 : 1);
+    } else if (buttonName === 'HOLD_MODE') {
+      model.holdMode(); // MODE held: SETUP, as the H key (#335)
     } else if (buttonName === 'SOURCE') {
       // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's `MTR 1-4`). It skips the empty
       // inputs, and does the same as a press of that INPUT key.
@@ -189,7 +191,7 @@ export function bindAudioUnlock(context: AppContext, sync: AudioSync): void {
 
 /** Opens the POOL MANAGER with every source an INPUT key can play; a pick assigns it to key `inputNumber`. */
 function openSourcePool(context: AppContext, sync: AudioSync, inputNumber: number): void {
-  // The POOL MANAGER knows a flow by its own identifier: the "dev:" of the key's choice is left off and put back.
+  // The POOL MANAGER knows a flow by its own identifier: the device prefix of the key's choice is left off and put back.
   const assignments = new Map(inputChoices().map((choice) => [choice.id.replace(/^dev:/, '') || 'default', choice]));
   const choices = [...assignments].map(([value, choice]) => ({ value: value, label: choice.name, group: choice.group }));
   const anchor = document.querySelector<HTMLElement>(`[data-btn="INPUT_${inputNumber}"]`) ?? document.body;

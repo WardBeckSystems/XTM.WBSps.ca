@@ -1,0 +1,16 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The KEYS AND GESTURES page (src/app/keys-and-gestures.ts, #333) */
+.keys-and-gestures {
+  width: min(56rem, 94vw); max-height: 86vh; box-sizing: border-box; margin: auto; overflow: auto; padding: 16px 20px;
+  border: 1px solid #52525b; border-radius: 8px; background: #151922; color: #e5e7eb; font: 13px/1.4 system-ui, sans-serif;
+}
+.keys-and-gestures::backdrop { background: rgb(0 0 0 / 0.6); }
+.keys-and-gestures h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0.5px; }
+.keys-and-gestures h3 { margin: 14px 0 6px; font-size: 12px; color: #ff9a3c; }
+.keys-and-gestures dl { display: grid; grid-template-columns: minmax(9rem, 16rem) 1fr; gap: 4px 14px; margin: 0; }
+.keys-and-gestures dt { font-weight: 700; }
+.keys-and-gestures dd { margin: 0; }
+.keys-and-gestures-close {
+  position: sticky; top: 0; float: right; margin-top: -28px; cursor: pointer; padding: 4px 10px;
+  border: 1px solid #71717a; border-radius: 4px; background: #27272a; color: inherit; font-weight: 700;
+}

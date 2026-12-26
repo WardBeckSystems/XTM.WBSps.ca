@@ -589,6 +589,8 @@ const SPORT_VIEWS = SPORT_COLUMNS.map(([view]) => view);
 /** every placement map: one shows at a time */
 const PLACE_VIEWS: readonly LowerUnitMode[] = [...VENUES, ...SPORT_VIEWS, 'sports', 'places'];
 const PLACE_KEY = 'xtm.placement.v1';
+/** the view last shown, as an address names it (view or view-tab): a launch whose address names no view opens it (#326) */
+const LAST_VIEW_KEY = 'xtm.last.view';
 /** the PLACEMENT key pressed while a map shows: the next space round (user, 2026-12-09: "pushing the placement button
  *  should cycle through the spaces"); else the one last shown */
 const placeNext = (showing: string): LowerUnitMode =>
@@ -1919,8 +1921,16 @@ export function initialiseLowerUnitSwitcher(): void {
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
     settingMode++;
     try { setModeIn(mode, page, asked); } finally { settingMode--; }
+    keepLastView();
     // the view asked by the address is up: the loudness stage hidden at first paint (index.html) is the switcher's again
     document.documentElement.classList.remove('xtm-boot-view');
+  };
+  /** Keeps the view on screen for the next launch. SETTINGS and a single channel's path are steps aside, not places to
+   *  come back to; a pop-out is a window of one view. */
+  const keepLastView = (): void => {
+    if (POPOUT || currentMode === 'settings' || currentMode === 'channelpath') return;
+    const shown = `${currentMode}${currentPage ? `-${tabId(currentMode, currentPage)}` : ''}`;
+    try { if (localStorage.getItem(LAST_VIEW_KEY) !== shown) localStorage.setItem(LAST_VIEW_KEY, shown); } catch { /* private window */ }
   };
   const setModeIn = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (mode === 'settings' && currentMode !== 'settings') beforeSettings = [currentMode, currentPage];
@@ -2796,7 +2806,7 @@ export function initialiseLowerUnitSwitcher(): void {
     return out.join(' · ');
   }
 
-  // The address names the view (#routing …); without one, loudness.
+  // The address names the view (#routing …); without one, the view last shown, else loudness.
   try {
     localStorage.removeItem('xtm.lower_unit_pref');
     localStorage.removeItem('xtm.lower_unit');
@@ -2840,6 +2850,12 @@ export function initialiseLowerUnitSwitcher(): void {
   if (leitchSite() && !MODES.includes(head()[0].split('-')[0] as LowerUnitMode)) {
     const look = location.hash.slice(1).split('/').filter((part, partIndex) => partIndex > 0 || !MODES.includes(part as LowerUnitMode));
     history.replaceState(null, '', `${location.pathname}${location.search}#clocks+b=clocks2-2/${look.filter(Boolean).join('/') || 'leitch'}`);
+  }
+  // an address that names no view and no rack opens the view last shown, under the address's own look (#326)
+  if (!POPOUT && !leitchSite() && !apkTheme() && head().length === 1 && !MODES.includes(head()[0].split('-')[0] as LowerUnitMode)) {
+    let last = '';
+    try { last = localStorage.getItem(LAST_VIEW_KEY) ?? ''; } catch { /* private window */ }
+    if (MODES.includes(last.split('-')[0] as LowerUnitMode)) history.replaceState(null, '', `${location.pathname}${location.search}#${[last, ...location.hash.slice(1).split('/').filter(Boolean)].join('/')}`);
   }
   hashSlots();
   setMode(fromHash(), hashPage());

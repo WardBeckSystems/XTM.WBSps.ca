@@ -65,6 +65,7 @@ import { initialiseSkinny } from './app/skinny';
 import { initialiseRackRatio } from './app/rack-ratio';
 import { initialiseRackPan } from './app/rack-pan';
 import { initialiseGestureHints } from './app/gesture-hints';
+import { initialiseKeysAndGestures } from './app/keys-and-gestures';
 import { initialiseNoTapLinks } from './app/no-tap';
 import { initialiseBrowserUnzoom } from './app/browser-unzoom';
 import { initialiseNewerTapNotices } from './app/newer-tap';
@@ -605,6 +606,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
   initialiseModulePage(); // hold any module's model number: its back end, repository, series and consoles
   initialiseGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
+  initialiseKeysAndGestures(); // FIND 'keys': every key and hidden gesture on one page (#333)
   initialiseDotSelects();
   initialiseNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
   initialiseCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here; Peppermint brings it (cup-hours.ts)

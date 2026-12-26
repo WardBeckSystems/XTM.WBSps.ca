@@ -37,6 +37,10 @@ export interface ButtonHost {
 const REPEAT_DELAY_MILLISECONDS = 300;
 /** The time between two repeats, in milliseconds. */
 const REPEAT_INTERVAL_MILLISECONDS = 90;
+/** The time MODE is held before it goes into SETUP, in milliseconds. */
+const MODE_HOLD_MILLISECONDS = 600;
+/** The farthest a held pointer may stray and still be a hold, not the start of a drag, in pixels. */
+const MODE_HOLD_STRAY_PIXELS = 8;
 
 /** Attaches the pointer listeners to the container. Why: the view calls it one time; the host gets the button names. */
 export function attachPointerEvents(container: HTMLElement, host: ButtonHost): void {
@@ -73,6 +77,17 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
       // DR has detents at -10, 0 and +10 decibels: a drag that reaches one lets go, and the next drag goes on (user,
       // 2026-12-24: "ditto DR for 0 and -10 and +10")
       let stopped = false;
+      // MODE held goes into SETUP, or out of it (the H key's pointer way); a drag is no hold (#335)
+      let held = false;
+      let holdTimer = 0;
+      const endHold = (): void => { clearTimeout(holdTimer); window.removeEventListener('pointermove', strayed); };
+      const strayed = (moveEvent: PointerEvent): void => {
+        if (Math.hypot(moveEvent.clientX - pointerEvent.clientX, moveEvent.clientY - pointerEvent.clientY) > MODE_HOLD_STRAY_PIXELS) endHold();
+      };
+      if (middle) {
+        holdTimer = window.setTimeout(() => { held = true; endHold(); host.onButtonPressed?.('HOLD_MODE'); }, MODE_HOLD_MILLISECONDS);
+        window.addEventListener('pointermove', strayed);
+      }
       // the middle of the cap is MODE on a click: only a click on the rest of the knob shows the − and + keys
       knobDrag(pointerEvent, knob, { steps: Infinity, from: 0, tapKeys: !middle, start: () => { stopped = false; }, to: (_stepIndex, steps) => {
         for (let remaining = Math.abs(steps); remaining > 0 && !stopped; remaining--) {
@@ -81,7 +96,7 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
           const after = sensitivityDecibels();
           stopped = after !== before && DR_DETENTS.includes(after!);
         }
-      }, end: (moved) => { if (middle && !moved) host.onButtonPressed?.(pressedName('MODE', pointerEvent)); } });
+      }, end: (moved) => { endHold(); if (middle && !moved && !held) host.onButtonPressed?.(pressedName('MODE', pointerEvent)); } });
       if (middle) return; // MODE waits for the release: a drag turns the knob instead
     }
 

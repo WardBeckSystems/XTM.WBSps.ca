@@ -9,6 +9,13 @@
   font: 800 9.5px/1 ui-monospace, monospace; letter-spacing: 0.3px; color: #8b9096;
 }
 .recent-changes-key:is(:hover, [aria-expanded="true"]) { color: #ff7700; border-color: #ff7700; }
+/* NOT KEPT under CHANGES, only while memory is not allowed (#327): the column is no wider than CHANGES */
+.footer-changes-column { display: flex; flex: none; flex-direction: column; align-items: stretch; gap: 2px; }
+.not-kept-mark {
+  cursor: pointer; padding: 1px 0; border: 0; border-radius: 3px; background: #7a4b00; color: #ffe2a8;
+  font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap;
+}
+.not-kept-mark[hidden] { display: none; }
 /* The gear: 36 px, grey; orange while open or with an update. Its centre is a lamp (user, 2026-12-17; src/app/google-link.ts):
    green = the page's files come from Google Drive, red = the backup, from the site itself, in every look. No lamp on the
    Tap's own copy. The negative margin keeps the bar as high as before */

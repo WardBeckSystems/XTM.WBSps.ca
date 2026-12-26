@@ -82,6 +82,12 @@ try {
   check('a channel by name', channel.hits.includes('CH 30 | CHANNEL'), channel);
   const nothing = await page.run(find('qqqqzz'));
   check('nothing matches: a sentence, not a dash', !nothing.hits.length && nothing.none === 'No view or setting matches', nothing);
+  // every key and gesture on one page, from FIND (#333)
+  const keys = await page.run(find('keys'));
+  await page.run(enter);
+  const keysPage = await page.run(`({open:!!document.querySelector('#keysAndGestures')?.open,rows:document.querySelectorAll('#keysAndGestures dt').length})`);
+  await page.run(`document.querySelector('#keysAndGestures')?.close()`);
+  check('FIND keys lists KEYS AND GESTURES first and Enter opens it', keys.hits[0] === 'KEYS AND GESTURES | HELP' && keysPage.open && keysPage.rows > 20, { keys, keysPage });
   if (page.errors.length) check('no page error', false, page.errors);
   await page.close();
 } finally { await chrome?.close(); server.close(); }
