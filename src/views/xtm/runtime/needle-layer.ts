@@ -171,20 +171,25 @@ export class NeedleLayer {
     container.classList.add('xtm-layered');
     this.layer = layer;
     this.top = top;
-    // Keep both on the panel's box (it is centred in the small and tiny sizes); only on a change of size.
+    // Keep both on the panel's box (it is centred in the small and tiny sizes); only on a change of size. Each write is
+    // only of a new box: the settling frames below call this in each frame, and a write of the same box still made the
+    // next frame's read lay the page out again (XTM.WBSps.ca#237).
+    let placed = '';
     const place = () => {
       // In the container's own CSS pixels (a scaled ancestor scales both rects alike).
       const panelBox = panel.getBoundingClientRect(), containerBox = container.getBoundingClientRect();
       const scale = containerBox.width ? container.offsetWidth / containerBox.width : 1;
       const style = `left:${(panelBox.left - containerBox.left) * scale - container.clientLeft}px;top:${(panelBox.top - containerBox.top) * scale - container.clientTop}px;`
         + `width:${panelBox.width * scale}px;height:${panelBox.height * scale}px`;
+      if (style === placed) return;
+      placed = style;
       layer.style.cssText = style;
       top.style.cssText = style;
     };
-    // Placed at once, though it forces a layout (XTM (Ward-Beck XTM console) #237 left this to the observer's first callback to save it): placed
-    // only by the observer, the layer and the needles were painted unplaced first and then jumped, a layout shift of
-    // 0.35 at launch (tools/perf-launch.mjs, the baseline 0.003; 2026-12-20). The observer keeps them placed after.
-    place();
+    // Not measured here: the panel's SVG was just replaced, so a read now would lay out the whole new page inside the
+    // build (XTM.WBSps.ca#237). The observer's first call places both, after the browser's own layout. Until then they
+    // are hidden: shown unplaced, they jumped into place (a layout shift of 0.35 at launch, 2026-12-20).
+    layer.style.visibility = top.style.visibility = 'hidden';
     this.resizeObserver = new ResizeObserver(place);
     this.resizeObserver.observe(panel);
     this.resizeObserver.observe(container);
