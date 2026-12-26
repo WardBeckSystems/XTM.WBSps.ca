@@ -228,13 +228,14 @@ Procedure:
    ```
 
 The deploy does the build, the checks and the upload (FTP over TLS). Then it commits the build and the workspace
-pointer, and pushes them. A small change is checked less fully; add `--full` to `deploy.py` to run all checks.
-`python3 deploy.py` alone uploads, but does not commit.
+pointer, and pushes them. A small change is checked less fully when the CI run of the commit is a success already.
+`python3 deploy.py --full` runs all checks. `python3 deploy.py` alone uploads, but does not commit.
 
 | Stop message about | What to do |
 |---|---|
 | A face that differs from its golden snapshot | If you made the change on purpose, add `--golden-ok "reason"`. |
 | A failed check | Read the log that the message names. Correct the fault. |
+| CI that is red, or not a success with checks skipped | Open the run that the message names. Correct the fault. To upload anyway, add `--ignore-ci "reason"`. |
 | The certificate | Set `FTP_HOST` to the name on the certificate. |
 
 ## 11. Steps that are not easy today
@@ -254,5 +255,4 @@ No script was changed. Each line gives a proposed fix.
 | 9 | `deploy.py` needs tools from a private repository. A contributor cannot run the module tests. | Publish `qc_links.py` and `screenshot.mjs`, or move them into the XTM. |
 | 10 | `tools/deploy-xtm.sh` has a fixed Node.js path and version. | Read the version from an `.nvmrc` file, or use `node` from `PATH`. |
 | 11 | `deploy.py` finds a missing FTP password only after the build and all checks. | Examine the settings first. Add a `.env.example` file. |
-| 12 | `README.md` says that `deploy.py` uploads only when CI is green. The code only reports CI, unless you give `--remote-ci`. | Correct the README. |
-| 13 | `XTM_REF` changes by hand, so `-site` packages can have an old XTM. | Let the XTM deploy open a pull request that changes `XTM_REF`. |
+| 12 | `XTM_REF` changes by hand, so `-site` packages can have an old XTM. | Let the XTM deploy open a pull request that changes `XTM_REF`. |

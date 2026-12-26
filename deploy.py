@@ -26,13 +26,16 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   There is no plain FTP (File Transfer Protocol): when FTPS fails, the deploy stops and the password is not sent.
   The password comes only from FTP_USER_PASS (environment or .env file). No option takes it: a command line is
   visible to every user of the computer in the process list.
-- GitHub's CI (continuous integration, XTM (Ward-Beck XTM console) #181) is only reported now: the same checks run here (above). --remote-ci waits for it as before:
-  before anything is built or uploaded, GitHub is asked for the latest ci.yml run of HEAD
-  (gh run list --commit <sha> --workflow ci.yml). Upload only when it is success. Red, cancelled, or no run
-  (HEAD not pushed) stops the deploy with the run's URL. Still running: the build and module tests go on, and
-  just before the upload the deploy waits for the run, up to --ci-wait minutes (default 30), then stops if it
-  is not success. --ignore-ci "why" uploads anyway; the reason and the run's URL go in the build's commit
-  message (--message-file). A dry run only reports the CI state.
+- Nothing goes up without a green run of the checks (XTM (Ward-Beck XTM console) #181). Before anything is built or
+  uploaded, GitHub is asked for the latest ci.yml (CI: continuous integration) run of HEAD
+  (gh run list --commit <sha> --workflow ci.yml), and asked again just before the upload. A red or cancelled run stops
+  the deploy with the run's URL (Uniform Resource Locator), also when the checks here pass. A run that is still going,
+  or no run, does not stop a deploy that runs every check here. A deploy that does not run them all needs that run to
+  be success: --no-local-ci waits for it (up to --ci-wait minutes, default 30), and a small change is a minor revision
+  by itself only when it is success already (else every check runs here). --minor "why", typed by a person, is the
+  override for the checks a minor revision skips. --remote-ci asks for success on a full deploy too.
+  --ignore-ci "why" uploads anyway, past a GitHub run or a check here that is not green; the reason goes in the build's
+  commit message (--message-file). A dry run only reports the GitHub state.
 - Google Drive first, then the site (user, 2026-12-17: "deploy the site on google drive then connect it to the FTPS"):
   1. the tested build goes to its own folder on Drive, releases/<date> <time> v<version>/, and is compared there.
      Nothing there is ever overwritten or deleted.
@@ -50,7 +53,7 @@ Usage:
   python3 deploy.py --remote-dir /XTM    # Deploy to /XTM subfolder
   python3 deploy.py --dry-run --no-bump  # build and test the modules only, upload nothing
   python3 deploy.py --golden-ok "why"    # the faces changed on purpose: deploy, the reason goes in the commit message
-  python3 deploy.py --ignore-ci "why"    # CI on HEAD is not green: deploy anyway, the reason goes in the commit message
+  python3 deploy.py --ignore-ci "why"    # the checks are not green: deploy anyway, the reason goes in the commit message
   python3 deploy.py --drive-only         # only keep the current dist/ on Google Drive, as a new release folder
   python3 deploy.py --help
 """
@@ -579,20 +582,23 @@ def ci_state(sha: str) -> tuple[str, str, str]:
     return ('success' if workflow_run.get('conclusion') == 'success' else 'failed'), workflow_run.get('conclusion', ''), workflow_run.get('url', '')
 
 
-def ci_gate(sha: str, ignore_ci: str | None, wait_minutes: float = 0, report_only: bool = False) -> str:
-    """Stops the deploy unless the latest ci.yml run of sha is success (XTM#181).
+def ci_gate(sha: str, ignore_ci: str | None, wait_minutes: float = 0, report_only: bool = False,
+            success_required: bool = False) -> str:
+    """Stops the deploy when the latest ci.yml run of sha is red, or is not success and success_required (XTM#181).
 
     Why: 8 deploys went out on 2026-12-18 while CI on their commits was red; deploy.py never asked GitHub.
-    wait_minutes > 0: a run still going is waited for (polled every 30 seconds) up to that many minutes. With wait_minutes 0 a
-    running CI passes for now (the deploy calls this again before the upload, with the wait).
+    success_required: the checks here do not all run (or --remote-ci), so only a success of GitHub's run is green.
+    Without it, a run that is not finished, not there or not readable leaves the decision to the checks here.
+    wait_minutes > 0 with success_required: a run still going is waited for (polled every 30 seconds) up to that many
+    minutes. With wait_minutes 0 a running CI passes for now (the deploy calls this again before the upload).
     ignore_ci: upload anyway; the returned lines (reason + run URL (Uniform Resource Locator)) go in the build's commit message.
-    report_only (dry run): print the state, never stop. Returns the commit-message lines ('' when CI is green).
+    report_only (dry run): print the state, never stop. Returns the commit-message lines ('' when nothing was overridden).
     """
     short = sha[:10]
     deadline = time.time() + wait_minutes * 60
     while True:
         state, conclusion, url = ci_state(sha)
-        if state != 'running' or wait_minutes <= 0 or time.time() >= deadline:
+        if state != 'running' or not success_required or wait_minutes <= 0 or time.time() >= deadline:
             break
         left = int((deadline - time.time()) / 60)
         print(f"  CI on {short} still {conclusion or 'running'} ({url}); waiting, {left} min left...", flush=True)
@@ -600,21 +606,54 @@ def ci_gate(sha: str, ignore_ci: str | None, wait_minutes: float = 0, report_onl
     if state == 'success':
         print(f"✔ CI ({CI_WORKFLOW}) on {short}: success  {url}")
         return ''
-    if state == 'running' and wait_minutes <= 0 and not report_only:
+    if state == 'running' and success_required and wait_minutes <= 0 and not report_only:
         print(f"  CI ({CI_WORKFLOW}) on {short} is still {conclusion or 'running'}: checked again before the upload.  {url}")
         return ''
     why = {'failed': f"CI ({CI_WORKFLOW}) on {short} is {conclusion.upper()}: {url}",
-           'running': f"CI ({CI_WORKFLOW}) on {short} is still {conclusion or 'running'} after {wait_minutes:g} min: {url}",
+           'running': f"CI ({CI_WORKFLOW}) on {short} is still {conclusion or 'running'}: {url}",
            'none': f"no CI ({CI_WORKFLOW}) run for {short} on GitHub: push the commit and let CI run",
            'unknown': f"CI ({CI_WORKFLOW}) on {short} could not be read (gh: {conclusion})"}[state]
     if report_only:
-        print(f"⚠ {why} (reported only: the local chunks decide; --remote-ci waits for it)")
+        print(f"⚠ {why} (dry run: reported only)")
+        return ''
+    if state != 'failed' and not success_required:
+        print(f"⚠ {why} (the checks here decide)")
         return ''
     if ignore_ci:
         print(f"⚠ CI not green, deploying anyway (--ignore-ci): {ignore_ci}\n   {why}")
         return f"CI not green, deployed anyway: {ignore_ci}\n{why}\n"
     sys.exit(f"❌ Stopped, nothing uploaded: {why}\n"
              '   Fix CI first, or deploy with --ignore-ci "why" (the reason goes in the build\'s commit message).')
+
+
+def head_commit() -> str:
+    """The commit that is checked out here ('' when git cannot say)."""
+    return subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(HERE), capture_output=True, text=True).stdout.strip()
+
+
+def minor_by_itself(ignore_ci: str | None) -> str | None:
+    """The reason when this deploy is a minor revision by itself, else None (a full deploy).
+
+    A small change (deploylib/minor.py) skips checks, and nobody asked for that: it is a minor revision only when
+    GitHub's CI on HEAD, which runs them all, is success, or --ignore-ci gives a reason (XTM#181)."""
+    from deploylib.minor import decide
+    small, why = decide(HERE)
+    if small and not ignore_ci and ci_state(head_commit())[0] != 'success':
+        small, why = False, f"{why}, but CI ({CI_WORKFLOW}) on HEAD is not success, so every check runs here"
+    print(f"{'Minor revision' if small else 'Full deploy'} (by itself): {why}", flush=True)
+    return f"by itself: {why}" if small else None
+
+
+def upload_refusal(failed: list, golden_stop: str | None, ignore_ci: str | None) -> str | None:
+    """Why the failed checks here (results of deploylib/chunks.py) stop the upload, or None when they do not.
+
+    --ignore-ci passes a failed check, but never the module faces: those stop also when their test itself broke."""
+    faces_failed = bool(golden_stop) or any(result.name == 'module faces' for result in failed)
+    others = [result for result in failed if result.name != 'module faces']
+    if not faces_failed and (not others or ignore_ci):
+        return None
+    return ("❌ Stopped, nothing uploaded: " + (", ".join(f"{result.name} ({result.log})" for result in failed) or 'module faces')
+            + ('' if ignore_ci else '\n   --ignore-ci "why" uploads anyway (not the module faces: see --golden-ok).'))
 
 
 def performance_check(build_folder: Path, say=print):
@@ -728,7 +767,7 @@ def main():
                         help="Write the extra lines for the build's commit message here (the --golden-ok reason)")
 
     parser.add_argument("--ignore-ci", metavar="WHY", default=None,
-                        help="Upload although CI (ci.yml) on HEAD is not success; WHY goes in the build's commit message")
+                        help="Upload although CI (ci.yml) on HEAD or a check here is not green; WHY goes in the build's commit message")
     parser.add_argument("--ci-wait", type=float, default=30, metavar="MIN",
                         help="Before the upload, wait up to MIN minutes for a CI run still going (default 30)")
 
@@ -744,9 +783,10 @@ def main():
                         help=f"Chunks (checks) at once on this machine (default {threads_default()}: half the cores)")
     parser.add_argument("--lanes", type=int, default=4, metavar="N", help="FTPS connections uploading at once (default 4)")
     parser.add_argument("--remote-ci", action="store_true",
-                        help="Also wait for GitHub's CI on HEAD before the upload (the old gate); by default only reported")
+                        help="Upload only when GitHub's CI on HEAD is success (waits for it), also when every check runs here")
     parser.add_argument("--no-local-ci", action="store_true",
-                        help="Skip the local ci.yml chunks (the module faces and the perf budget still run)")
+                        help="Skip the local ci.yml chunks (the module faces and the perf budget still run); "
+                             "the upload then needs GitHub's CI on HEAD to be success, or --ignore-ci")
 
     parser.add_argument("--drive-only", action="store_true",
                         help="Only keep the current dist/ on Google Drive, as a new dated release folder")
@@ -763,11 +803,7 @@ def main():
         parser.error("--minor wants the reason")
     # a small change is a minor revision by itself (user, 2026-12-19: "yeah automagically minor changes...")
     if options.minor is None and not options.full and not options.drive_only:
-        from deploylib.minor import decide
-        small, why = decide(HERE)
-        print(f"{'Minor revision' if small else 'Full deploy'} (by itself): {why}", flush=True)
-        if small:
-            options.minor = f"by itself: {why}"
+        options.minor = minor_by_itself(options.ignore_ci)
 
     # `timeout` and a closed terminal end the deploy through the same clean-up as Ctrl-C
     def stop(signal_number, _frame):
@@ -795,12 +831,13 @@ def main():
 def deploy(options, live):
     """Bump, build, test, upload, verify. Sets live[0] when the new version counts (upload started, or a dry run passed)."""
 
-    # 0. CI on HEAD (#181): red stops here, before the build; still running is checked again before the upload
-    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(HERE), capture_output=True, text=True).stdout.strip()
+    # 0. CI on HEAD (#181): red stops here, before the build; it is asked again before the upload
+    head = head_commit()
     if not head:
         sys.exit("❌ Stopped: no git HEAD here, so CI cannot be checked.")
     print(f"CI gate: {CI_REPOSITORY} {CI_WORKFLOW} on HEAD {head[:10]}...", flush=True)
-    ci_message = ci_gate(head, options.ignore_ci, report_only=options.dry_run or not options.remote_ci)
+    success_required = options.remote_ci or options.no_local_ci
+    ci_message = ci_gate(head, options.ignore_ci, report_only=options.dry_run, success_required=success_required)
 
     # 1. Version Increment Step
     if options.no_bump:
@@ -907,20 +944,20 @@ def deploy(options, live):
     print(f"Chunks: {len(results) - len(failed)} of {len(results)} pass in {time.time() - chunks_started_at:.0f}s.", flush=True)
     if golden['stop']:
         print(golden['stop'], file=sys.stderr)
+    refusal = upload_refusal(failed, golden['stop'], options.ignore_ci)
+    if refusal:
+        sys.exit(refusal)
     others = [result for result in failed if result.name != 'module faces']
-    if golden['stop'] or (others and not options.ignore_ci):
-        sys.exit("❌ Stopped, nothing uploaded: " + ", ".join(f"{result.name} ({result.log})" for result in failed)
-                 + ('' if options.ignore_ci else '\n   --ignore-ci "why" uploads anyway (not the module faces: see --golden-ok).'))
     message = golden['message']
     if options.minor:
         message += (f"Minor revision: the whole module faces, looks, boards, set-labels and perf not run: {options.minor}\n"
                     f"Short check: {changed_views.describe(short) if short else 'none (--no-local-ci)'}\n")
     if others:
         message += f"Local checks failed, uploaded anyway: {options.ignore_ci}\nChecks: {', '.join(result.name for result in others)}\n"
-    if not options.dry_run and not ci_message and options.remote_ci:
-        # last word before anything is sent: wait for a run still going, and catch HEAD's CI turning red meanwhile
-        print(f"\nCI gate before the upload (waits up to {options.ci_wait:g} min for a run still going)...", flush=True)
-        ci_message = ci_gate(head, options.ignore_ci, wait_minutes=options.ci_wait)
+    if not options.dry_run and not ci_message:
+        # last word before anything is sent: catch HEAD's CI turning red meanwhile, and wait for it where it must be success
+        print("\nCI gate before the upload" + (f" (waits up to {options.ci_wait:g} min for a run still going)" if success_required else "") + "...", flush=True)
+        ci_message = ci_gate(head, options.ignore_ci, wait_minutes=options.ci_wait, success_required=success_required)
     message += ci_message
     if options.message_file:
         options.message_file.write_text(message, encoding="utf-8")

@@ -180,8 +180,8 @@ npm run build     # theme and language checks, WebAssembly, bundle into dist/
 ```
 
 **Deploy** (maintainers only): the procedure is in [docs/DEPLOY.md](docs/DEPLOY.md). `deploy.py` runs the checks on
-this computer and stops the upload when one fails. It reports the GitHub CI (continuous integration) result but does
-not wait for it, unless you give `--remote-ci`.
+this computer and stops the upload when one fails. It also stops when the GitHub CI (continuous integration) run of the
+commit is red. When the checks do not all run here, that run must be a success. `--ignore-ci "reason"` uploads anyway.
 
 ---
 

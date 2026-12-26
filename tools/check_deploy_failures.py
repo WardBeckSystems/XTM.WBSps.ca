@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 """
-Checks that a deploy with a failed check, pull or push ends with a failure, never with DEPLOYED (security M12), and
+Checks that a deploy with a failed check, pull or push ends with a failure, never with DEPLOYED (security M12), that
+nothing goes up without a green run of the checks (XTM (Ward-Beck XTM console) #181), and
 that deploy.py takes no password on the command line and never falls back to plain FTP (File Transfer Protocol)
 (security L1).
 
 tools/deploy-xtm.sh runs in throwaway git repositories with a stand-in deploy.py: nothing is built, uploaded or pushed
-outside a temporary folder. deploy.py's check of the live sites runs with stand-in smoke tests, and its connection with
+outside a temporary folder. deploy.py's gates run with a stand-in answer of GitHub, and its check of the live sites runs with stand-in smoke tests, and its connection with
 a stand-in FTPS (FTP over Transport Layer Security) session: no network.
 
 Reads:   tools/deploy-xtm.sh, deploy.py
@@ -126,6 +127,64 @@ def check_script():
     assert status != 0 and pushed and 'DEPLOY FAILED to record' in output and 'DEPLOYED' not in output, output
 
 
+def check_ci_gate():
+    run = 'https://github.invalid/run/1'
+
+    def refused(state, **options) -> bool:
+        with mock.patch.object(deploy, 'ci_state', return_value=(state, 'failure' if state == 'failed' else '', run)):
+            try:
+                deploy.ci_gate('0123456789abcdef', options.pop('ignore_ci', None), **options)
+            except SystemExit as stopped:
+                assert state != 'failed' or run in str(stopped.code), stopped.code
+                return True
+        return False
+
+    assert refused('failed') and refused('failed', success_required=True)
+    assert not refused('failed', ignore_ci='why') and not refused('failed', report_only=True)
+    assert not refused('success', success_required=True)
+    for state in ('none', 'unknown'):
+        assert refused(state, success_required=True) and not refused(state), state
+    # still going: passes before the build, and before the upload unless success is required
+    assert not refused('running', success_required=True) and not refused('running', wait_minutes=30)
+    with mock.patch.object(deploy.time, 'sleep'), mock.patch.object(deploy.time, 'time', side_effect=range(0, 100000, 600)):
+        assert refused('running', success_required=True, wait_minutes=30)
+    with mock.patch.object(deploy, 'ci_state', return_value=('failed', 'failure', run)):
+        message = deploy.ci_gate('0123456789abcdef', 'the reason')
+    assert 'the reason' in message and run in message, message
+
+
+def check_red_run_stops_before_the_build():
+    options = mock.Mock(ignore_ci=None, dry_run=False, remote_ci=False, no_local_ci=False)
+    with mock.patch.object(deploy, 'ci_state', return_value=('failed', 'failure', 'url')), \
+            mock.patch.object(deploy, 'bump_version') as bumped, mock.patch.object(deploy, 'connect') as connected:
+        try:
+            deploy.deploy(options, [False])
+        except SystemExit as stopped:
+            assert 'nothing uploaded' in str(stopped.code), stopped.code
+        else:
+            raise AssertionError('a red run did not stop the deploy')
+        assert not bumped.called and not connected.called
+
+
+def check_minor_by_itself():
+    for small, state, ignore_ci, minor in ((True, 'success', None, True), (True, 'running', None, False),
+                                           (True, 'failed', None, False), (True, 'failed', 'why', True),
+                                           (False, 'success', None, False)):
+        with mock.patch('deploylib.minor.decide', return_value=(small, 'stand-in')), \
+                mock.patch.object(deploy, 'ci_state', return_value=(state, '', '')):
+            assert (deploy.minor_by_itself(ignore_ci) is not None) is minor, (small, state, ignore_ci)
+
+
+def check_failed_checks_stop_the_upload():
+    themes, faces = mock.Mock(log='themes.log'), mock.Mock(log='faces.log')
+    themes.name, faces.name = 'themes', 'module faces'
+    assert deploy.upload_refusal([], None, None) is None
+    assert 'themes' in deploy.upload_refusal([themes], None, None)
+    assert deploy.upload_refusal([themes], None, 'why') is None
+    # the module faces pass no --ignore-ci, with a verdict or with a test that broke without one
+    assert deploy.upload_refusal([faces], None, 'why') and deploy.upload_refusal([], 'a face differs', 'why')
+
+
 def check_live_sites():
     with tempfile.TemporaryDirectory(prefix='check-deploy-') as folder:
         smoke_script = Path(folder) / 'smoke_test.py'
@@ -162,5 +221,9 @@ def check_no_password_option_and_no_plain_ftp():
 if __name__ == '__main__':
     check_script()
     check_live_sites()
+    check_ci_gate()
+    check_red_run_stops_before_the_build()
+    check_minor_by_itself()
+    check_failed_checks_stop_the_upload()
     check_no_password_option_and_no_plain_ftp()
     print('deploy failures: all checks pass')
