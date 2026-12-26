@@ -29,7 +29,7 @@ import {
   applyScopeSection
 } from './config-apply';
 import { syncDrawerDomFromConfiguration } from './config-dom-sync';
-import { browserSettings, tapSettings, restoreBrowser, restoreTap } from './config-whole';
+import { browserSettings, tapSettings, restoreBrowser, restoreTap, safeTapSettings } from './config-whole';
 
 export type { StorageConsentState, WbsConsoleConfiguration as WbsConsoleConfig } from './config-types';
 export { CONSENT_KEY, CONFIGURATION_STORAGE_KEY as CONFIG_STORAGE_KEY } from './config-types';
@@ -129,9 +129,10 @@ export class ConfigurationManager {
    */
   public async applyWhole(configuration: WbsConsoleConfiguration): Promise<{ error: string; reload: boolean }> {
     // The TAP first: the page drops its copy of a TAP-owned key only when the TAP took the file.
-    const error = configuration.tap ? await restoreTap(configuration.tap) : '';
     const refused: string[] = [];
-    const restoredCount = restoreBrowser(configuration.browser, (key, value) => this.storageSet(key, value), error ? null : configuration.tap, (key) => this.storageRemove(key), (key) => this.storageGet(key), refused);
+    const tap = safeTapSettings(configuration.tap, refused);
+    const error = tap ? await restoreTap(tap) : '';
+    const restoredCount = restoreBrowser(configuration.browser, (key, value) => this.storageSet(key, value), error ? null : tap, (key) => this.storageRemove(key), (key) => this.storageGet(key), refused);
     const held = refused.length ? `not restored, they hold HTML markup: ${refused.join(', ')}` : '';
     return { error: [error, held].filter(Boolean).join('; '), reload: restoredCount > 0 || !!configuration.tap };
   }

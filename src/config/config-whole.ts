@@ -156,6 +156,23 @@ export function restoreBrowser(
 }
 
 /**
+ * Gives the TAP section without the files that hold HTML markup; their names go into `refused`.
+ *
+ * Why: the TAP gives back what is in its files, and the pages draw those names too, so a file from another person is
+ * checked here as the browser section is (`restoreBrowser`). Give the result to `restoreTap` and to `restoreBrowser`,
+ * so that the browser keeps its own copy of what was not restored.
+ */
+export function safeTapSettings(whole: WholeTap | null | undefined, refused: string[]): WholeTap | null | undefined {
+  if (!whole?.files) return whole;
+  const files = Object.entries(whole.files).filter(([name, state]) => {
+    const marked = holdsMarkup(name) || holdsMarkup(state);
+    if (marked) refused.push(name);
+    return !marked;
+  });
+  return { ...whole, files: Object.fromEntries(files) };
+}
+
+/**
  * Sends the TAP its files with POST /api/settings. Gives '' when it worked, else the error text.
  *
  * Why: the import restores the tap section. The TAP restarts itself to load the files.

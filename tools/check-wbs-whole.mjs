@@ -80,6 +80,10 @@ for (const [key, value] of [
 }
 restore({ selectors: { 'xtm.faders.names': { 1: 'HOST "A" <- on', 2: "TERRY'S ON=AIR" } } });
 check(written.size === 1, 'a name with quotes was refused');
+// the TAP's files of a shared file are checked too: the TAP gives their names back to the pages
+const refusedFiles = [];
+const safe = wbsWhole.safeTapSettings({ files: { 'crew.json': { name: '<img src=x onerror=alert(1)>' }, 'router.json': { names: ['STUDIO <- A'] } } }, refusedFiles);
+check(Object.keys(safe.files).join() === 'router.json' && refusedFiles.join() === 'crew.json', `a TAP file with markup was not refused: ${JSON.stringify([safe, refusedFiles])}`);
 
 console.log(bad ? `${bad} fault(s)` : 'whole .WBS: one copy of the LOGIC programs; the PTZ and video router names go in and come back');
 process.exit(bad ? 1 : 0);
