@@ -276,7 +276,7 @@ export class InsertRack {
     });
     this.render();
     // The pair tape's crease follows the seam when the rack's size changes (seamTapes).
-    new ResizeObserver(() => seamTapes(this.rackElement)).observe(this.rackElement);
+    this.seamObserver.observe(this.rackElement);
     this.wire(this.rackElement);
     // Lazy: the frame loop of the lamps runs only while the rack is on screen. It draws only when the TAP sent new data,
     // the rack drew again, or a vane still moves.
@@ -340,6 +340,8 @@ export class InsertRack {
 
   /** True when a change came while the rack was hidden. */
   private owed = false;
+  /** Puts the pair tapes' creases on their seams after a layout of the rack (seamTapes). */
+  private readonly seamObserver: ResizeObserver = new ResizeObserver(() => seamTapes(this.rackElement));
   /**
    * Draws the rack again now (when it shows; else when it next shows).
    *
@@ -369,7 +371,10 @@ export class InsertRack {
     const faces = this.faces.map((faceEntry) => faceHtml(faceEntry) + (faceEntry.after?.() ?? '')).join('');
     // Draw again only the modules that changed (rack-patch.ts).
     patchRack(this.rackElement, this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`);
-    seamTapes(this.rackElement);
+    // Not measured here: the rack was just built, so a read now would lay out the whole new page (XTM.WBSps.ca#351).
+    // Watched anew, the observer calls after the browser's own layout and before the paint.
+    this.seamObserver.unobserve(this.rackElement);
+    this.seamObserver.observe(this.rackElement);
     refocus();
   }
 

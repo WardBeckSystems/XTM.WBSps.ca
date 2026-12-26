@@ -26,6 +26,7 @@
  */
 import { VIEW_WIDTH, VIEW_HEIGHT, METER_CENTRES_LEFT, METER_WIDTH, METER_HEIGHT, METER_CENTRE_TOP } from '../layout/wbs-layout';
 import { mxlSquareGeometry } from '../meter/mxl-square';
+import { measure, mutate } from '../../../app/frame-batch';
 
 /** The window a needle is seen through, in panel units; `round` for a round dial. */
 interface NeedleWindow { left: number; top: number; width: number; height: number; radius: number; round: boolean }
@@ -175,17 +176,21 @@ export class NeedleLayer {
     // only of a new box: the settling frames below call this in each frame, and a write of the same box still made the
     // next frame's read lay the page out again (XTM.WBSps.ca#237).
     let placed = '';
-    const place = () => {
+    const boxNow = (): string => {
       // In the container's own CSS pixels (a scaled ancestor scales both rects alike).
       const panelBox = panel.getBoundingClientRect(), containerBox = container.getBoundingClientRect();
       const scale = containerBox.width ? container.offsetWidth / containerBox.width : 1;
       const style = `left:${(panelBox.left - containerBox.left) * scale - container.clientLeft}px;top:${(panelBox.top - containerBox.top) * scale - container.clientTop}px;`
         + `width:${panelBox.width * scale}px;height:${panelBox.height * scale}px`;
+      return style;
+    };
+    const write = (style: string) => {
       if (style === placed) return;
       placed = style;
       layer.style.cssText = style;
       top.style.cssText = style;
     };
+    const place = () => write(boxNow());
     // Not measured here: the panel's SVG was just replaced, so a read now would lay out the whole new page inside the
     // build (XTM.WBSps.ca#237). The observer's first call places both, after the browser's own layout. Until then they
     // are hidden: shown unplaced, they jumped into place (a layout shift of 0.35 at launch, 2026-12-20).
@@ -194,16 +199,20 @@ export class NeedleLayer {
     this.resizeObserver.observe(panel);
     this.resizeObserver.observe(container);
     // The panel can move without a change of size (member mode hides the footer and side bars and the console slides
-    // over; user, 2026-12-19: "sometimes the meter glass slides when the menus go away"): on a resize of the window,
-    // place again each frame for 0.6 s, while the layout settles and its transitions run.
+    // over; user, 2026-12-19: "sometimes the meter glass slides when the menus go away"): when the window itself is
+    // resized, or member mode changes, place again each frame for 0.6 s, while the layout settles and its transitions
+    // run. The 'resize' that the console sends itself (each change of view) places one time, in the read phase of the
+    // next frame (frame-batch.ts): each frame of those 0.6 s was a layout of the whole page (XTM.WBSps.ca#353).
     let until = 0, animationFrame = 0;
     const settle = () => {
       place();
       animationFrame = performance.now() < until ? requestAnimationFrame(settle) : 0;
     };
-    const onResize = () => { until = performance.now() + 600; if (!animationFrame) animationFrame = requestAnimationFrame(settle); };
+    const follow = () => { until = performance.now() + 600; if (!animationFrame) animationFrame = requestAnimationFrame(settle); };
+    const onResize = (resize: Event) => { if (resize.isTrusted) follow(); else measure(() => { const style = boxNow(); mutate(() => write(style)); }); };
     addEventListener('resize', onResize);
-    this.unplace = () => { removeEventListener('resize', onResize); cancelAnimationFrame(animationFrame); };
+    addEventListener('xtm-member', follow);
+    this.unplace = () => { removeEventListener('resize', onResize); removeEventListener('xtm-member', follow); cancelAnimationFrame(animationFrame); until = 0; };
     return true;
   }
 

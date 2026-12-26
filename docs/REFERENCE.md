@@ -23868,6 +23868,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.crew | `xtm.crew.v1` | src/core/crew.ts |
 | xtm.cup | `xtm.cup.full` | src/views/donate-cup.ts |
 | xtm.cupHours | `xtm.cupHours.sec` | src/app/cup-hours.ts |
+| xtm.debug | `xtm.debug.want` | src/core/tap-flow.ts |
 | xtm.dial | `xtm.dial.bg` | src/app/lamp-memory.ts |
 | xtm.faders | `xtm.faders` | Faders.WBSps.ca/web/tape-stack.ts, src/core/placement-console.ts |
 | xtm.faders | `xtm.faders.auxpage` | Faders.WBSps.ca/web/M470F.ts |
@@ -38400,6 +38401,18 @@ things"). It reads the Tap's GET /api/computer (the CM444 COMPUTER's data) each 
 A percent is drawn on the strip's range: 0 % at its foot (−36), 100 % at its top (+6).
 
 Used by: src/views/xtm-view.ts. Style: css/components/meter-stack.css (.p22-cores).
+```
+
+### src/views/text-fit.ts
+
+```text
+Shortens SVG (Scalable Vector Graphics) texts with an ellipsis until each one is not wider than its room.
+
+Why a separate file: the fit is all the labels of a drawing at once, not one label at a time. Before, each label was
+cut by halving: one write and one forced layout for each step, over 3,000 layouts of the whole page in a trace
+(XTM.WBSps.ca#351). Now all texts are written first, then all are measured in one layout, then all are written.
+A text fitted before, at the same width and with the same classes, is not measured again.
+Used by: src/views/pipeline-graph.ts. tools/check-text-fit.mjs compares it with the old halving fit.
 ```
 
 ### src/views/timing-plots.ts

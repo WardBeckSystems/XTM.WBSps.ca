@@ -45,26 +45,71 @@ function measure(title: HTMLElement): { need: number; room: number; font: number
   };
 }
 
+/** How a title was laid out: its two halves (null: one line) and the letter spacing and size set on it ('' none). */
+interface Layout { halves: [string, string] | null; spacing: string; size: string }
+/**
+ * The layout of each title, by its text, its module (classes and width), its view, the theme and the language.
+ *
+ * Why: a rack shown again, or a module of the same width with the same title, is put in its layout with no measure
+ * (XTM.WBSps.ca#355: one title pass of a trace took up to 137 milliseconds).
+ */
+const kept = new Map<string, Layout>();
+/** The largest number of layouts kept. */
+const KEPT_MAXIMUM = 2000;
+// a font that arrives late changes what fits
+if (typeof document !== 'undefined') document.fonts?.addEventListener('loadingdone', () => kept.clear());
+
+/** Gives the key of a title's layout (see kept). `width` is the width of its module: the title's own changes with the split. */
+function keyOf(title: HTMLElement, text: string, width: number, look: string): string {
+  const module = title.parentElement!;
+  return [look, title.closest('.meter-unit')?.id ?? '', module.className.replace(/\brack-\S+/g, ''), module.dataset.irFace ?? '', width, text].join('|');
+}
+
+/** Gives the spans of a split title. */
+const halvesHtml = ([left, right]: [string, string]): string => `<span class="does-l">${escapeHtml(left)}</span><span class="does-r">${escapeHtml(right)}</span>`;
+
+/** Puts a kept layout on a title. Writes only what differs. */
+function putLayout(title: HTMLElement, text: string, layout: Layout): void {
+  const split = !!layout.halves;
+  if (title.dataset.does !== text) title.dataset.does = text;
+  if (title.classList.contains('does-split') !== split || (split && !title.querySelector(':scope > .does-l'))) {
+    title.classList.toggle('does-split', split);
+    if (layout.halves) title.innerHTML = halvesHtml(layout.halves); else title.textContent = text;
+  } else if (!split && title.innerHTML !== escapeHtml(text)) title.textContent = text;
+  // `important`: the one lettering size of css/components/wbs-modules.css is `!important`; only the fit goes over it.
+  if (title.style.letterSpacing !== layout.spacing) title.style.setProperty('letter-spacing', layout.spacing, 'important');
+  if (title.style.fontSize !== layout.size) title.style.setProperty('font-size', layout.size, 'important');
+}
+
 /**
  * Lays out each foot title under `roots` (none: the whole page). Call it after a layout, because it measures the titles.
  *
  * Why: a rack shows many titles. The function writes all, then reads all, then writes all. This gives one layout
  * for all titles of the rack, not one layout for each title (#67, a trace 2026-12-11: approximately 380 milliseconds for each
- * change of view).
+ * change of view). A title whose layout is kept (kept) is not measured.
  */
 export function layoutFootTitles(...roots: ParentNode[]): void {
   // Do not change hidden titles. Their rack lays them out again when it fits on show.
   // Do not change masked titles (rack-ratio.ts liftMasks). A measurement in a mask lays out the whole module.
   const all = new Set((roots.length ? roots : [document]).flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>('.wbs-mod-does'))));
-  const titles = Array.from(all).filter((title) => !title.closest('.rack-mask') && title.offsetWidth > 0);
-  // 1. Set each title back to one line. Use the text as it was last written. A module that writes its title again
-  //    writes plain text. Keep the English text: the page can show a translation (Rosetta.WBSps.ca/web/rosetta.ts),
-  //    and the spans get the translation when they go in.
-  const plain = titles.map((title) => {
-    const text = title.classList.contains('does-split') && title.dataset.does ? title.dataset.does : englishText(title).trim();
-    title.dataset.does = text;
-    return text;
+  const shown = Array.from(all).filter((title) => !title.closest('.rack-mask') && title.offsetWidth > 0);
+  // Read all the module widths before any write (one layout).
+  const look = `${document.documentElement.lang}|${document.documentElement.className}|${Array.from(document.body.classList).filter((name) => name.startsWith('theme-')).join(' ')}`;
+  const widths = shown.map((title) => title.parentElement!.offsetWidth);
+  // The text as it was last written. A module that writes its title again writes plain text, also into a split title
+  // (the class stays, the halves are gone). Keep the English text: the page can show a translation
+  // (Rosetta.WBSps.ca/web/rosetta.ts), and the spans get the translation when they go in.
+  const texts = shown.map((title) => (title.querySelector(':scope > .does-l') && title.dataset.does ? title.dataset.does : englishText(title).trim()));
+  const keys = shown.map((title, titleIndex) => keyOf(title, texts[titleIndex]!, widths[titleIndex]!, look));
+  const titles: HTMLElement[] = [], plain: string[] = [], titleKeys: string[] = [];
+  shown.forEach((title, titleIndex) => {
+    const layout = kept.get(keys[titleIndex]!);
+    if (layout) putLayout(title, texts[titleIndex]!, layout);
+    else { titles.push(title); plain.push(texts[titleIndex]!); titleKeys.push(keys[titleIndex]!); }
   });
+  if (!titles.length) return;
+  // 1. Set each title back to one line.
+  titles.forEach((title, titleIndex) => { title.dataset.does = plain[titleIndex]; });
   titles.forEach((title, titleIndex) => {
     title.classList.remove('does-split');
     title.style.fontSize = title.style.letterSpacing = '';
@@ -74,6 +119,7 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
   const over = titles.map((title) => { const measured = measure(title); return measured.need > measured.room; });
   // 3. Split these titles. A " / " is the split point (`COMP / LIMITER` → `COMP | LIMITER`; the screw replaces the
   //    slash). If there is no slash, split at the word nearest the middle. One long word stays in the right half.
+  const halves: ([string, string] | null)[] = titles.map(() => null);
   titles.forEach((title, titleIndex) => {
     if (!over[titleIndex]) return;
     const text = plain[titleIndex];
@@ -91,7 +137,8 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
       leftPart = words.slice(0, best).join(' '); rightPart = words.slice(best).join(' ');
     }
     title.classList.add('does-split');
-    title.innerHTML = `<span class="does-l">${escapeHtml(leftPart)}</span><span class="does-r">${escapeHtml(rightPart)}</span>`;
+    halves[titleIndex] = [leftPart, rightPart];
+    title.innerHTML = halvesHtml(halves[titleIndex]!);
   });
   // 4. A title still too long (a half with one long word: FEEDBACK | SUPPRESSOR, AMBIENT | COMPENSATOR on a module one
   //    unit wide; or one long word alone) first closes the space between its letters. Only if that is not enough it
@@ -111,6 +158,10 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
     if (fitted.close) title.style.setProperty('letter-spacing', '0', 'important');
     // Rounded down, so that the text never grows past its room.
     title.style.setProperty('font-size', `${Math.floor(fitted.size * 100) / 100}px`, 'important');
+  });
+  titles.forEach((title, titleIndex) => {
+    if (kept.size >= KEPT_MAXIMUM) kept.clear();
+    kept.set(titleKeys[titleIndex]!, { halves: halves[titleIndex]!, spacing: title.style.letterSpacing, size: title.style.fontSize });
   });
 }
 

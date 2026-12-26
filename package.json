@@ -38,6 +38,7 @@
     "test:tap-page": "node tools/check-tap-page.mjs",
     "test:rack-report": "node tools/check-rack-report.mjs",
     "test:version-match": "node tools/check-version-match.mjs",
+    "test:text-fit": "node tools/check-text-fit.mjs",
     "test:layout-reads": "node tools/check-layout-reads.mjs --self-test --all",
     "test:frame-batch": "node tools/check-frame-batch.mjs",
     "test:dot-select-lazy": "node tools/check-dot-select-lazy.mjs",

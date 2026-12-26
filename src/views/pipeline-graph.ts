@@ -26,7 +26,8 @@
 import { PER_RACK } from '../app/rack-ratio';
 import { domainCardsFirst, startsNextRack } from './pipeline-domains';
 import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
-import { shownEvery } from '../modules/visible-loop';
+import { onShown, shownEvery } from '../modules/visible-loop';
+import { fitTexts, forgetFittedTexts, type TextRoom } from './text-fit';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
 import { servedByTap, tapBase } from '../core/tap-base';
 
@@ -103,26 +104,6 @@ const escapeHtml = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (cha
 const truncate = (text: string, characterCount: number) => (text.length > characterCount ? text.slice(0, characterCount - 1) + '…' : text);
 /** Decodes the decimal escapes of mDNS / DNS-SD names (Desk\032preMO = "Desk preMO"). */
 const decodeServiceName = (serviceName: string) => serviceName.replace(/\\(\d{3})/g, (_, decimalCode) => String.fromCharCode(+decimalCode));
-/**
- * Shortens an SVG <text> with an ellipsis until it is not wider than maximumWidth (user units).
- *
- * Why: truncate() counts characters and only guesses. This function measures, so that badges and tags do not touch.
- */
-function fitText(textElement: SVGTextContentElement | null, maximumWidth: number): void {
-  if (!textElement || maximumWidth <= 0) return;
-  // Cut the text in the language shown (MXL logo). Do not cut it in English and then translate it (Біт Budd…).
-  if (!textElement.classList.contains('notranslate')) { textElement.textContent = rosetta(textElement.textContent ?? ''); textElement.classList.add('notranslate'); }
-  const full = textElement.textContent ?? '';
-  if (textElement.getComputedTextLength() <= maximumWidth) return;
-  let low = 0, high = full.length;
-  while (low < high) {
-    const middle = (low + high + 1) >> 1;
-    textElement.textContent = full.slice(0, middle).trimEnd() + '…';
-    if (textElement.getComputedTextLength() <= maximumWidth) low = middle; else high = middle - 1;
-  }
-  textElement.textContent = full.slice(0, low).trimEnd() + '…';
-}
-
 /** Gets JSON (JavaScript Object Notation) from the TAP with a 2.5 second time-out. Gives null on an error. */
 async function getJson(path: string): Promise<any | null> {
   try {
@@ -188,7 +169,15 @@ export class PipelineGraph {
     // Use one delegated listener, because each poll draws the cards again (also the part on the second tab, page2Draw).
     this.container.addEventListener('click', this.onClick);
     this.wireDocument();
+    // A drawing made while hidden has whole labels: it is drawn again when it shows.
+    onShown(this.container, (shown) => { if (shown && this.unfitted) { this.drawn = ''; this.draw(); } });
+    document.fonts?.addEventListener('loadingdone', () => { forgetFittedTexts(); this.drawn = ''; });
   }
+
+  /** What the last drawing was made from. Why: a poll that changes nothing draws nothing (XTM.WBSps.ca#351). */
+  private drawn = '';
+  /** True when the labels of the last drawing could not be measured (it was hidden). */
+  private unfitted = false;
 
   /** The x where the drawing is cut for the second tab (svg units). */
   private splitPosition = 0;
@@ -873,7 +862,7 @@ export class PipelineGraph {
     const empty = (lane: number, message: string) =>
       nodes.some((node) => node.lane === lane) ? '' : `<text class="pg-sub" x="${laneLeft[lane] + 6}" y="${TOP + 12}">${message}</text>`;
 
-    this.container.innerHTML = `
+    const markup = `
       <div class="pg-status">
         ${this.online ? '' : servedByTap() ? '<span class="pg-iface">TAP offline</span>' : `<span class="pg-iface">TAP offline: <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest" target="_blank" rel="noopener">download the Ward-Beck Audio Tap</a> (Linux, Windows, macOS) and run its installer</span>`}
         ${this.testPointChip()}
@@ -884,16 +873,32 @@ export class PipelineGraph {
       </svg>
       ${[mc?.sap, mc?.sip].some((listener) => listener?.error) ? `<div class="pg-errors">${[['SAP', mc.sap], ['SIP', mc.sip]].filter(([, listener]) => listener?.error).map(([listenerName, listener]) => `<div><b>${listenerName}</b> ${escapeHtml(listener.error)}</div>`).join('')}</div>` : ''}
     `;
+    // The same drawing, chooser, docks, language, theme and rack size as last time: nothing to write or measure.
+    const look = `${document.documentElement.lang}|${Array.from(document.body.classList).filter((name) => name.startsWith('theme-')).join(' ')}`;
+    const open = this.taps.get(this.chooser), at = positions.get(this.chooser);
+    const chooser = open?.tap && at ? this.chooserElement(open) : null;
+    const drawing = [markup, chooser?.outerHTML ?? '', this.chooser, columnCount, split, this.docks.length, look, this.container.closest<HTMLElement>('.meter-unit')?.dataset.rackZ ?? ''].join('\u0000');
+    if (drawing === this.drawn && this.container.firstElementChild && (columnCount - split <= 0 || this.page2?.isConnected)) { this.syncFixPrompt(); return; }
+    this.drawn = drawing;
+    this.container.innerHTML = markup;
     this.page2Draw(columnCount - split, totalWidth, height, `${definitions.replace(/id="/g, 'id="p2')}${heads}${edgeSvg}${faces}${nodeSvg}${more}`);
     const svg = this.container.querySelector('.pg-svg') as SVGSVGElement | null;
     // Measure and fit: the label does not touch the badge, the sub line does not touch the METER / ROUTED tags, all in the card.
-    svg?.querySelectorAll<SVGTextElement>('.pg-head').forEach((headText) => fitText(headText, MODULE_WIDTH - 2 * PAD));
-    svg?.querySelectorAll<SVGGElement>('.pg-node').forEach((nodeGroup) => {
-      const left = (labelElement: Element | null, fallback: number) => (labelElement ? (labelElement as SVGTextElement).getBBox().x : fallback);
-      const badge = nodeGroup.querySelector('.pg-badge'), tag = nodeGroup.querySelector('text:not([class])');
-      fitText(nodeGroup.querySelector('.pg-label'), left(badge, CARD_WIDTH - 4) - 4 - 15);
-      fitText(nodeGroup.querySelector('.pg-sub'), left(tag, CARD_WIDTH - 4) - 4 - 15);
-    });
+    // All the places of the badges and tags are read first, then all the labels are fitted together (text-fit.ts).
+    const rooms: TextRoom[] = [];
+    for (const drawingRoot of [svg, this.page2?.querySelector('.pg-svg')]) {
+      drawingRoot?.querySelectorAll<SVGTextElement>('.pg-head').forEach((element) => rooms.push({ element, maximumWidth: MODULE_WIDTH - 2 * PAD }));
+      drawingRoot?.querySelectorAll<SVGGElement>('.pg-node').forEach((nodeGroup) => {
+        const left = (labelElement: Element | null) => (labelElement ? (labelElement as SVGTextElement).getBBox().x : CARD_WIDTH - 4);
+        const label = nodeGroup.querySelector<SVGTextElement>('.pg-label'), sub = nodeGroup.querySelector<SVGTextElement>('.pg-sub');
+        if (label) rooms.push({ element: label, maximumWidth: left(nodeGroup.querySelector('.pg-badge')) - 4 - 15 });
+        if (sub) rooms.push({ element: sub, maximumWidth: left(nodeGroup.querySelector('text:not([class])')) - 4 - 15 });
+      });
+    }
+    // Cut the text in the language shown (MXL logo). Do not cut it in English and then translate it (Біт Budd…).
+    for (const { element } of rooms) if (!element.classList.contains('notranslate')) { element.textContent = rosetta(element.textContent ?? ''); element.classList.add('notranslate'); }
+    this.unfitted = !fitTexts(rooms, look);
+    if (this.unfitted) this.drawn = '';
     if (svg && this.docks.length) {
       const pixelsPerUnit = svg.getBoundingClientRect().width / totalWidth;
       const svgTop = svg.getBoundingClientRect().top - this.container.getBoundingClientRect().top;
@@ -909,13 +914,11 @@ export class PipelineGraph {
       }
     }
     // The receiver chooser is under its card. It closes when the card has no test point.
-    const open = this.taps.get(this.chooser), at = positions.get(this.chooser);
-    if (!open?.tap || !at || !svg) this.chooser = '';
+    if (!chooser || !open || !at || !svg) this.chooser = '';
     else {
       const pixelsPerUnit = svg.getBoundingClientRect().width / totalWidth;
       const svgTop = svg.getBoundingClientRect().top - this.container.getBoundingClientRect().top;
       this.container.style.position = 'relative';
-      const chooser = this.chooserElement(open);
       const onSecondTab = !!this.page2 && at.left >= this.splitPosition;
       // The left lanes open to the right from the left edge of the card. The network lane opens to the left from its right edge.
       const right = open.lane === 3;

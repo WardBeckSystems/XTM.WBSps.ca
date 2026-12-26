@@ -143,8 +143,9 @@ const looksOf = (elements: Element[]) => elements.map((element) => `${element.cl
  * Gives the pieces of a bay from the cache when nothing that can change them changed since the last fit, else null.
  *
  * Why: atoms() reads the computed style of each child (#86, a trace 2026-12-12: 10 forced layouts, 1.35 s in view
- * switches). The key holds the change count of the stage, the classes of the stage, the page and the theme, and the
- * window size (a media query can hide a piece). The check is cheap: the same direct children, and each piece still in
+ * switches). The key holds the change count of the pieces (not of their sizes: a piece that only changes its size is
+ * the same piece, XTM.WBSps.ca#352), the classes of the stage, the page and the theme, and the window size (a media
+ * query can hide a piece). The check is cheap: the same direct children, and each piece still in
  * the bay. A copy is given, because the fit changes the width of a piece that grows.
  */
 function cachedAtoms(bay: Element, key: string): Piece[] | null {
@@ -160,10 +161,18 @@ function keepAtoms(bay: Element, key: string, pieces: Piece[]): void {
   const kids = kidsOf(bay);
   atomCache.set(bay, { key, kids, looks: looksOf([...kids, ...pieces.map((piece) => piece.element)]), pieces: pieces.map((piece) => ({ ...piece })) });
 }
+/**
+ * The classes of the page (on <html> or <body>) that no piece of a rack changes its size or its showing by. Why: a fit
+ * and the reading of the pieces are done again when the page's classes change, and these come and go during use (a drag
+ * of the racks, a member's screen clearing, Peppermint's cane, the notice of a new version): XTM.WBSps.ca#352.
+ */
+const CLASSES_THAT_FIT_NOTHING = /^(rack-panning|xtm-clean|xtm-place-demo|xtm-panel-boot|pep-.*|from-google|from-site|has-new-version|tap-has-keys|rel-needle-on)$/;
+/** Gives the classes of the page that a fit can depend on. */
+const pageClasses = (): string => [...document.body.classList, '|', ...document.documentElement.classList].filter((name) => !CLASSES_THAT_FIT_NOTHING.test(name)).join(' ');
 /** Gives the key of the pieces of a stage (see cachedAtoms). */
 function atomKey(stage: HTMLElement): string {
   const own = Array.from(stage.classList).filter((name) => !name.startsWith('rack-')).join(' ');
-  return [pieceRev.get(stage) ?? 0, own, document.body.className, document.documentElement.className, innerWidth, innerHeight].join('|');
+  return [structureRevision.get(stage) ?? 0, own, pageClasses(), innerWidth, innerHeight].join('|');
 }
 
 /**
@@ -204,12 +213,15 @@ const pieceSizes = new ResizeObserver((es) => es.forEach((observed) => {
   const was = pieceSize.get(observed.target), now = `${Math.round(observed.contentRect.width)}x${Math.round(observed.contentRect.height)}`;
   pieceSize.set(observed.target, now);
   if (was === undefined || was === now) return;
+  // A module, or a piece that says its own width, has the same place in the rack at any size. A group of modules may
+  // hold another number of them now: its pieces are read again.
+  const onePiece = observed.target.matches(MODULE_SELECTOR) || observed.target.hasAttribute('data-rack-units');
   const target = (observed.target as Element).closest<HTMLElement>('.meter-unit.routing-unit');
   // During the reveal: a mask has the width of its module, but not always its height (the inside of a module can be
   // higher than its empty face). The fit uses widths, so only a new width fits the rack again, after all the masks lift.
-  if (target?.classList.contains('rack-revealing')) { if (was.split('x')[0] !== now.split('x')[0]) resized.add(target); return; }
+  if (target?.classList.contains('rack-revealing')) { if (was.split('x')[0] !== now.split('x')[0]) { resized.add(target); if (!onePiece) changed(target); } return; }
   // A module that comes out from its mask is not a change. The rack is fitted one time when all of them are out.
-  if (target?.classList.contains('rack-fitted') && !target.classList.contains('rack-revealing')) { changed(target); refit(target); }
+  if (target?.classList.contains('rack-fitted') && !target.classList.contains('rack-revealing')) { changed(target, !onePiece); refit(target); }
 }));
 
 /**
@@ -305,7 +317,7 @@ function liftMasks(stage: HTMLElement): void {
     stage.classList.remove('rack-revealing');
     // The rack was fitted on the masks, each at its module's size. Fit again only if a module came out at another size
     // (#66: a full fit at the end was a 0.3 s frame).
-    if (resized.has(stage)) { resized.delete(stage); changed(stage); fit(stage); }
+    if (resized.has(stage)) { resized.delete(stage); changed(stage, false); fit(stage); }
     // The parts that measure their modules (insert-rack.ts fitVus) measure them now.
     stage.dispatchEvent(new CustomEvent('rack-revealed'));
   };
@@ -322,8 +334,13 @@ const pieceRev = new WeakMap<HTMLElement, number>();
 const baysOf = (stage: HTMLElement) => Array.from(stage.querySelectorAll(BAYS)).filter((ancestor) => !ancestor.parentElement?.closest(BAYS));
 /** The signature of the last fit of each stage. */
 const fitSignature = new WeakMap<HTMLElement, string>();
-/** Increments the change count of a stage. */
-const changed = (stage: HTMLElement) => { pieceRev.set(stage, (pieceRev.get(stage) ?? 0) + 1); };
+/** The change count of the pieces themselves (added, removed, pinned, a group resized, the theme): not of their sizes. */
+const structureRevision = new WeakMap<HTMLElement, number>();
+/** Increments the change count of a stage; `pieces` false: only a size changed, the pieces are the same. */
+const changed = (stage: HTMLElement, pieces = true) => {
+  pieceRev.set(stage, (pieceRev.get(stage) ?? 0) + 1);
+  if (pieces) structureRevision.set(stage, (structureRevision.get(stage) ?? 0) + 1);
+};
 /**
  * Gives the signature of a fit: the size, the tab, the partner rack, the theme, the layout classes and the change count.
  *
@@ -333,7 +350,7 @@ const changed = (stage: HTMLElement) => { pieceRev.set(stage, (pieceRev.get(stag
 function signatureOf(stage: HTMLElement, width: number, height: number): string {
   const partner = quadPartner(stage);
   return [width, height, stage.dataset.rackPage ?? '', stage.dataset.rackSpan ?? '', stage.dataset.rackAlign ?? '', partner?.dataset.rackZn ?? '',
-    pieceRev.get(stage) ?? 0, document.body.className, document.documentElement.className].join('|');
+    pieceRev.get(stage) ?? 0, pageClasses()].join('|');
 }
 
 /** The stages (and the modules drawn again, swapPiece) that need their foot titles laid out in the next frame. */
@@ -783,7 +800,7 @@ export function initialiseRackRatio(): void {
   const timers = new Map<HTMLElement, number>();
   const later = (stage: HTMLElement) => {
     if (timers.has(stage)) return;
-    timers.set(stage, window.setTimeout(() => { timers.delete(stage); changed(stage); fitSoon(stage); }, 120));
+    timers.set(stage, window.setTimeout(() => { timers.delete(stage); changed(stage, false); fitSoon(stage); }, 120));
   };
   refit = later;
   // Fit a stage whose size changed at once, before the paint (user, 2026-12-05: "the filter always opens with more
@@ -826,9 +843,9 @@ export function initialiseRackRatio(): void {
   // theme only (not of each class of the page).
   const themeOf = () => Array.from(document.body.classList).filter((name) => name.startsWith('theme-')).sort().join(' ');
   let theme = themeOf();
-  new MutationObserver(() => { const current = themeOf(); if (current !== theme) { theme = current; stages.forEach(later); } })
+  new MutationObserver(() => { const current = themeOf(); if (current !== theme) { theme = current; stages.forEach((stage) => { changed(stage); later(stage); }); } })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // The router removes its TAP-only columns when the TAP is off (a class on #routerStage).
   const rs = document.getElementById('routerStage');
-  if (rs) new MutationObserver(() => later(rs.closest<HTMLElement>('.routing-unit')!)).observe(rs, { attributes: true, attributeFilter: ['class'] });
+  if (rs) new MutationObserver(() => { const stage = rs.closest<HTMLElement>('.routing-unit')!; changed(stage); later(stage); }).observe(rs, { attributes: true, attributeFilter: ['class'] });
 }

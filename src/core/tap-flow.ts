@@ -150,6 +150,19 @@ function paceToSend(flow: Flow, target: string, pace: number, now: number): numb
   return seen?.pace === pace && now - seen.at >= PACE_HOLD_MILLISECONDS ? pace : sent;
 }
 
+/** Tells if the console logs why the want list changed: localStorage `xtm.debug.want` is set. */
+function tracesWants(): boolean {
+  try { return !!localStorage.getItem('xtm.debug.want'); } catch { return false; }
+}
+/** Gives what a new want list changes against the sent one. Why: to find what sends POST /api/stream/want (XTM.WBSps.ca#356). */
+export function wantChange(sent: ReadonlyMap<string, number>, next: ReadonlyMap<string, number>): { added: string[]; dropped: string[]; paced: string[] } {
+  return {
+    added: [...next.keys()].filter((target) => !sent.has(target)),
+    dropped: [...sent.keys()].filter((target) => !next.has(target)),
+    paced: [...next].filter(([target, pace]) => sent.has(target) && sent.get(target) !== pace).map(([target, pace]) => `${target} ${sent.get(target)} to ${pace}`),
+  };
+}
+
 /**
  * Sends the want list to the TAP, only when it changed: a view came, went or changed its pace.
  *
@@ -177,6 +190,7 @@ function sendWants(native: typeof fetch, origin: string, flow: Flow): void {
     const dropsOnly = want.every((target) => flow.sentPace.get(target) === paces.get(target));
     if (now - flow.sentAt < (dropsOnly ? DROP_HOLD_MILLISECONDS : MINOR_HOLD_MILLISECONDS)) return;
   }
+  if (tracesWants()) console.debug('[want]', JSON.stringify(wantChange(flow.sentPace, paces)));
   flow.sent = key;
   flow.sentAt = now;
   flow.sentPace = paces;

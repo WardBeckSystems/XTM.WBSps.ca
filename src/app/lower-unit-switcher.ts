@@ -797,6 +797,16 @@ function fitSideKeys(): void {
  * instead of dropping out to the left. Never a key cut off. Returns whether it laid the panels out again.
  */
 let sideRowsSignature = '';
+/** The classes found for each panel, by what they were found for: a layout seen before is put back with no measure (XTM.WBSps.ca#353). */
+const sideRowsFound = new Map<string, string[][]>();
+/** The classes that fitSideRows gives a short panel. */
+const SIDE_ROW_CLASSES = ['apk-side-dense', 'apk-side-cols', 'apk-side-tight', 'apk-side-scroll'];
+/** The sizes of the panels' titles (paintSides), by name, panel, look and language. */
+const sideTitleSizes = new Map<string, string>();
+/** Gives the theme classes of the page: they choose the lettering of the side panels. */
+const themeClasses = (): string => Array.from(document.body.classList).filter((name) => name.startsWith('theme-')).join(' ');
+// a font that arrives late changes what fits
+if (typeof document !== 'undefined') document.fonts?.addEventListener('loadingdone', () => { sideRowsFound.clear(); sideTitleSizes.clear(); sideRowsSignature = ''; });
 function fitSideRows(): boolean {
   const panels = [...document.querySelectorAll<HTMLElement>('.apk-side')];
   const root = document.documentElement;
@@ -805,8 +815,13 @@ function fitSideRows(): boolean {
   const signature = [root.className, root.lang, innerWidth, innerHeight, ...panels.map((panel) => `${panel.hidden ? '-' : `${panel.style.height}:${panel.clientHeight}`}`)].join('|');
   if (signature === sideRowsSignature) return false;
   sideRowsSignature = signature;
-  panels.forEach((panel) => panel.classList.remove('apk-side-dense', 'apk-side-cols', 'apk-side-tight', 'apk-side-scroll'));
   root.style.removeProperty('--apk-side-w');
+  const found = `${signature}|${themeClasses()}|${panels.map((panel) => panel.textContent).join('|')}`, known = sideRowsFound.get(found);
+  if (known) {
+    panels.forEach((panel, panelIndex) => SIDE_ROW_CLASSES.forEach((name) => panel.classList.toggle(name, known[panelIndex]!.includes(name))));
+    return true;
+  }
+  panels.forEach((panel) => panel.classList.remove(...SIDE_ROW_CLASSES));
   const over = (panel: HTMLElement) => !panel.hidden && panel.clientHeight > 0 && panel.scrollHeight > panel.clientHeight + 1;
   const dense = panels.filter(over);
   dense.forEach((panel) => panel.classList.add('apk-side-dense'));
@@ -815,6 +830,11 @@ function fitSideRows(): boolean {
   const tight = dense.filter(over);
   tight.forEach((panel) => panel.classList.add('apk-side-tight')); // the rows as close as they go
   tight.filter(over).forEach((panel) => panel.classList.add('apk-side-scroll')); // the last step: the panel scrolls
+  // a hidden panel, or one not laid out, was not measured: nothing to keep for it
+  if (panels.every((panel) => panel.hidden || panel.clientHeight > 0)) {
+    if (sideRowsFound.size >= 100) sideRowsFound.clear();
+    sideRowsFound.set(found, panels.map((panel) => SIDE_ROW_CLASSES.filter((name) => panel.classList.contains(name))));
+  }
   return true;
 }
 /**
@@ -2446,8 +2466,14 @@ export function initialiseLowerUnitSwitcher(): void {
       const title = panel.querySelector<HTMLElement>('.apk-side-now')!;
       if (title.textContent !== name) {
         title.textContent = name;
-        title.style.fontSize = '';
-        if (title.clientWidth && title.scrollWidth > title.clientWidth) title.style.fontSize = `${Math.floor(100 * parseFloat(getComputedStyle(title).fontSize) * (title.clientWidth - 8) / (title.scrollWidth - 8)) / 100}px`;
+        // measured one time for each name in each panel (by its classes and the window), then taken from the sizes kept
+        const sized = `${name}|${panel.className}|${document.documentElement.className}|${themeClasses()}|${document.documentElement.lang}|${innerWidth}x${innerHeight}`, known = sideTitleSizes.get(sized);
+        title.style.fontSize = known ?? '';
+        if (known === undefined && title.clientWidth) {
+          if (title.scrollWidth > title.clientWidth) title.style.fontSize = `${Math.floor(100 * parseFloat(getComputedStyle(title).fontSize) * (title.clientWidth - 8) / (title.scrollWidth - 8)) / 100}px`;
+          if (sideTitleSizes.size >= 300) sideTitleSizes.clear();
+          sideTitleSizes.set(sized, title.style.fontSize);
+        }
       }
       panel.querySelectorAll<HTMLElement>('.apk-side-group').forEach((group) => {
         const on = group.dataset.group === groupName;

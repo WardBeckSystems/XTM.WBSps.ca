@@ -12,6 +12,7 @@
  * not part of the sample, which is framed on the meters alone.
  */
 
+import { drawWhenShown } from '../modules/visible-loop';
 import { setNeedleMirror } from '../views/xtm/runtime/needle-layer';
 
 /** The sub tabs of the card. */
@@ -75,6 +76,16 @@ const seen = new IntersectionObserver((es) => {
   for (const entry of es) if (entry.isIntersecting) shown.add(entry.target); else shown.delete(entry.target);
   setNeedleMirror(shown.size > 0);
 });
+/**
+ * Gives a redraw that does its work only while `box` is on screen; else one time when it comes on screen.
+ *
+ * Why: a sample measures the real meters (getBBox), and each change of view sends a 'resize': samples of a hidden
+ * settings page laid the whole page out for nothing (XTM.WBSps.ca#353).
+ */
+function whenSampleShows(box: Element, draw: () => void): () => void {
+  const redraw = drawWhenShown(box, draw);
+  return () => requestAnimationFrame(redraw);
+}
 /** Turns the panel's needles while `el` is on screen. */
 function watchShown(element: Element): void { seen.observe(element); }
 
@@ -95,10 +106,11 @@ export function meterSample(tab: Tab): HTMLElement {
     if (element) box.replaceChildren(element);
     else { box.replaceChildren(); setTimeout(draw, 500); } // the meters are not built yet
   };
-  document.addEventListener('change', () => requestAnimationFrame(draw));
-  window.addEventListener('resize', () => requestAnimationFrame(draw));
+  const redraw = whenSampleShows(box, draw);
+  document.addEventListener('change', redraw);
+  window.addEventListener('resize', redraw);
   watchShown(box);
-  requestAnimationFrame(draw);
+  redraw();
   return box;
 }
 
@@ -145,8 +157,9 @@ export function initialiseMetersPreview(): void {
   }
 
   // The meter geometry changes with the style, the skin and the window size. Frame the preview again.
-  card.addEventListener('change', () => requestAnimationFrame(draw));
-  window.addEventListener('resize', () => requestAnimationFrame(draw));
+  const redraw = whenSampleShows(box, draw);
+  card.addEventListener('change', redraw);
+  window.addEventListener('resize', redraw);
 
   // The console's needles are layers over the panel (#112); the panel's own SVG needles, which the <use> copies show,
   // are turned too only while this preview is on screen.

@@ -55,7 +55,7 @@ test('public site and vite: http://localhost:8467', async () => {
     const tapBase = await load(href);
     assert.equal(tapBase.servedByTap(), false, href);
     assert.equal(tapBase.tapBase(), 'http://localhost:8467', href);
-    assert.deepEqual(tapBase.tapBases(), ['http://127.0.0.1:8467', 'http://localhost:8467'], href);
+    assert.deepEqual(tapBase.tapBases(), ['http://localhost:8467', 'http://127.0.0.1:8467'], href);
     assert.equal(tapBase.tapAt(9600), 'http://localhost:9600', href);
   }
 });

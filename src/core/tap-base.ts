@@ -112,13 +112,15 @@ export function tapBase(): string {
 
 /**
  * Gives the addresses to probe for the Tap: tapBase() alone, or, on a page that no Tap served and with no override,
- * the Tap on both names (http://127.0.0.1:8467, then http://localhost:8467).
+ * the Tap on both names (http://localhost:8467, then http://127.0.0.1:8467).
  *
  * Why: Chrome's Local Network Access treats the two names apart, so the discovery probes both from a public page. A
  * page that a Tap served must probe only its own origin.
  */
 export function tapBases(): string[] {
-  return BASE === LOCAL_TAP ? [`http://127.0.0.1:${TAP_PORT}`, LOCAL_TAP] : [BASE];
+  // localhost first: it is the name that every other request uses, so a Tap that answers is asked by one name only
+  // (XTM.WBSps.ca#356: the trace showed the Tap asked by both); 127.0.0.1 only when localhost does not answer.
+  return BASE === LOCAL_TAP ? [LOCAL_TAP, `http://127.0.0.1:${TAP_PORT}`] : [BASE];
 }
 
 /**
