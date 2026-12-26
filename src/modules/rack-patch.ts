@@ -47,8 +47,12 @@ const PHASE = /--dm-delay:-?[\d.]+s;?/g;
 /** The HTML without the phases of its scrolling screens. Why: two draws that differ only there are the same draw. */
 export const samePhase = (was: string | undefined, now: string): boolean => was !== undefined && (was === now || was.replace(PHASE, '') === now.replace(PHASE, ''));
 
-/** Matches the children that are not modules (blanks and spares). Why: patchRack does not compare them. */
-const SKIP = (child: Element) => child.classList.contains('rack-blank') || child.hasAttribute('data-rack-spare');
+/**
+ * Matches the children that are not modules (blanks, spares and the LOADING strip of view-wait.ts). Why: patchRack
+ * does not compare them. The LOADING strip and a bay are elements of one type: on a slow machine the bay took the strip's place
+ * as one module (swapPiece), so no fit followed and the rack stayed unfitted, with every module on one tab.
+ */
+const SKIP = (child: Element) => child.classList.contains('rack-blank') || child.classList.contains('view-wait') || child.hasAttribute('data-rack-spare');
 
 /** Gives the attributes of an element as one sorted string. Why: patchRack compares the bays with it. */
 const attributesText = (element: Element) => Array.from(element.attributes).map((attribute) => `${attribute.name}=${attribute.value}`).sort().join(' ');
