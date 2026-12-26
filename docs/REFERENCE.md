@@ -62,8 +62,10 @@ Written by `tools/build-reference.mjs`; do not edit (the hand-written rules are 
 | CAPTIONING | anc, scte |
 | CLOCKS | clocks |
 | CONSOLE | fadersroute, consoleeq, faders, channelpath, snapshots, members |
-| EFFECTS | reverb, longdelay, gangdelay, cld |
+| EFFECTS | reverb, longdelay, cld |
 | INPUTS | browser, routing, receivers |
+| DYNAMICS | compressor, level, trim |
+| FILTERS | filters, echo, shuffler |
 | INTERCOM | coms, crew |
 | KEY PANELS |  |
 | LAB TEST BENCH | benchmanager, benchscope, benchspectrum, benchmultimeter, benchfunction, benchsignal, benchsupply, benchload, benchimpedance, benchlogic, benchcounter, benchaudio, benchnetwork, benchdevice0, benchdevice1, benchdevice2, benchdevice3, benchdevice4, benchdevice5, benchdevice6, benchdevice7, benchdevice8, benchdevice9, benchdevice10, benchdevice11, benchdevice12, benchdevice13, benchdevice14, benchdevice15, benchdevice16, benchdevice17, benchdevice18, benchdevice19, benchdevice20, benchdevice21, benchdevice22, benchdevice23, benchdevice24, benchdevice25, benchdevice26, benchdevice27, benchdevice28, benchdevice29, benchdevice30, benchdevice31 |
@@ -76,13 +78,12 @@ Written by `tools/build-reference.mjs`; do not edit (the hand-written rules are 
 | PERFORMERS | performerimport, performereditor, performer0, performer1, performer2, performer3, performer4, performer5, performer6, performer7, performer8, performer9, performer10, performer11, performer12, performer13, performer14, performer15, performer16, performer17, performer18, performer19, performer20, performer21, performer22, performer23, performer24, performer25, performer26, performer27, performer28, performer29, performer30, performer31, performer32, performer33, performer34, performer35, performer36, performer37, performer38, performer39 |
 | PLACEMENT | sports, places, stage, arena, stadium, studio, gathering, audience, concerthall, openfield, pingpong, hockey, boxing, tennis, swimming, bobsleigh |
 | PLAYOUT | carousel, paging, carts, crowd, laff |
-| PROCESSING | filters, compressor, echo, level, trim, shuffler |
 | PROTOCOLS | nmosexplorer, rpc, vbvlc, vbcompanions |
 | RECORDING | sprockets, automation, statebase, logging |
 | SHOWS | sportscontrol, show2, show3, show4, show5, show6, show7, show8, show9, show10, show11, show12, show13, show14, show15, show16, show17, show18, show19, show20, show21, show22, show23, show24, show1 |
 | SUMMING | summing, summingfx, gca |
 | SYNCH | ltc, timeframe, timing |
-| TIMING | timer |
+| TIMING | timer, updown, gangdelay |
 | TONES | reftones, dtmf, generators, arpeggio |
 | TURRETS | speaker |
 | VIDEO | obs, vbptz, vbccu, vbvmix, vbvrouter, vbmv, vbreplay, vbconditioning, vbgateways, vbtsig, vbgfx, vbtally, vbencode, vbvmeasure, vblighting, vblightplace |
@@ -17501,7 +17502,7 @@ by: index.ts.
 ### Channel-Shuffler.WBSps.ca/web/index.ts
 
 ```text
-The SHUFFLER rack (PROCESSING → SHUFFLER, beside TRIM): five M468S Channel Shufflers, each an insert on any flow
+The SHUFFLER rack (FILTERS → SHUFFLER, beside TRIM): five M468S Channel Shufflers, each an insert on any flow
 (user, 2026-12-13: "we also need a channel shuffler"). The DSP (Digital Signal Processing) is this repository's rust/ (wbs-m468s), wrapped as the
 insert "M468S" in Ward-Beck-Plugin-Core/inserts and run by the Audio Tap (/api/racks); its output flow is
 `<source>.Shuffled`.
@@ -17750,7 +17751,7 @@ plugin. In the chain of an input, they come after the modules of the FILTERS rac
 
 Each module has its own file (M466.ts, M467.ts, M406B.ts …). The panel parts that they share are in kit.ts.
 
-Why: the user asked for compressors on the inputs of the router (PROCESSING → COMPRESSOR).
+Why: the user asked for compressors on the inputs of the router (DYNAMICS → COMPRESSOR).
 
 Used by: src/app.ts (CompressorView), src/views/data-stream-view.ts (COMPRESSOR_FACES).
 ```
@@ -17984,7 +17985,7 @@ and cancel
 ### Echo.WBSps.ca/web/index.ts
 
 ```text
-The ECHO rack (PROCESSING; user, 2026-12-12: "i would like an echo cancelation … these should be in the process
+The ECHO rack (FILTERS; user, 2026-12-12: "i would like an echo cancelation … these should be in the process
 rack"): echo and crosstalk cancellers as inserts on any flow, their DSP (Digital Signal Processing) in
 Ward-Beck-Plugin-Core/inserts (aec.rs, ctc.rs) run by the Audio Tap (/api/racks). One rack of ten (the ids of the DSP
 stay AEC-1 (Acoustic Echo Canceller) and CTC-1 (Crosstalk Canceller)):
@@ -18066,7 +18067,7 @@ Audio Tap (/api/racks). Why a separate file: each module face has its own file. 
 ### FIR-Filter.WBSps.ca/web/index.ts
 
 ```text
-The M404F FIR (Finite Impulse Response) Filter's face (M404F.ts). It stands in PROCESSING → FILTERS, rack 5 (user, 2026-12-13: "this should
+The M404F FIR (Finite Impulse Response) Filter's face (M404F.ts). It stands in FILTERS → FILTERS, rack 5 (user, 2026-12-13: "this should
 be in the filters"); the XTM (Ward-Beck XTM console) shell's src/views/filters-view.ts assembles the rack.
 
 Why its own repository: every module its own repository, face and DSP (Digital Signal Processing) together (user,
@@ -18447,7 +18448,7 @@ plugin. Each module has its own file (M464.ts … M466S.ts). The panel parts tha
   M462D / M462N / M462S / M462T  the McCurdy filters (2026, rack 6; McCurdy.ts): EQ155D, EQ155A, EQ150 and
          EQ8991, the McCurdy models on their faces
 
-Why: the user asked for filters and equalisers on the inputs of the router (PROCESSING → FILTERS).
+Why: the user asked for filters and equalisers on the inputs of the router (FILTERS → FILTERS).
 
 Used by: src/app.ts (FiltersView), src/views/data-stream-view.ts (FILTER_FACES).
 ```
@@ -21915,7 +21916,7 @@ Why a separate file: each module face has its own file. Used by: index.ts, and F
 
 ```text
 The M462P Parametric Equalizer's face (M462P.ts; its curve is the shell's src/modules/eq-curve.ts). It stands in
-the FILTERS rack (PROCESSING → FILTERS, rack 4), which the shell assembles (src/views/filters-view.ts).
+the FILTERS rack (FILTERS → FILTERS, rack 4), which the shell assembles (src/views/filters-view.ts).
 
 Why its own repository: every module its own repository, face and DSP (Digital Signal Processing) together (user,
 2026-12-13: each deserves its own repository).
@@ -24068,7 +24069,7 @@ Why a separate file: each module face has its own file. Used by: index.ts.
 ### Trim.WBSps.ca/web/index.ts
 
 ```text
-The TRIM rack (PROCESSING → TRIM): ten M425 Trim Modules, each an insert on any flow (DSP (Digital Signal Processing) audit 2026-12-13, issue
+The TRIM rack (DYNAMICS → TRIM): ten M425 Trim Modules, each an insert on any flow (DSP (Digital Signal Processing) audit 2026-12-13, issue
 #129: "Line up a feed, flip a microphone's polarity, mute a group of channels, in the Tap"). The DSP is this repository's
 rust/ (wbs-m425), wrapped as the insert "M425" in Ward-Beck-Plugin-Core/inserts and run by the Audio Tap
 (/api/racks); its output flow is `<source>.Trimmed`.
@@ -24260,7 +24261,7 @@ Why a separate file: each module face has its own file. Used by: index.ts, and F
 ### Variable-Filter.WBSps.ca/web/index.ts
 
 ```text
-The M464V Variable Filter's face (M464V.ts). It stands in the FILTERS rack (PROCESSING → FILTERS, rack 4), which
+The M464V Variable Filter's face (M464V.ts). It stands in the FILTERS rack (FILTERS → FILTERS, rack 4), which
 Filters.WBSps.ca assembles.
 
 Why its own repository: every module its own repository, face and DSP (Digital Signal Processing) together (user,
@@ -28689,7 +28690,7 @@ Why: before #93 the transmitter ID key came back as 'MXL (Media eXchange Layer) 
 
 ```text
 MONITORING ▸ CROSSOVER: three M418 Crossovers (Crossover.WBSps.ca, 3 wide each; DSP (Digital Signal Processing) audit 2026-12-13, issue #127
-"View crossover in GROUPS MONITORING"). The M404F FIR (Finite Impulse Response) Filter that stood first moved to PROCESSING ▸ FILTERS rack 5
+"View crossover in GROUPS MONITORING"). The M404F FIR (Finite Impulse Response) Filter that stood first moved to FILTERS ▸ FILTERS rack 5
 (user, 2026-12-13: "this should be in the filters"); put it on the flow before a crossover there.
 
 Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs).
@@ -28771,7 +28772,7 @@ Used by: src/views/xtm-view.ts (beside the Surround51 strip). Style: css/compone
 ### src/views/filters-view.ts
 
 ```text
-The FILTERS rack (PROCESSING ▸ FILTERS): racks 1 … 3 are Filters.WBSps.ca's (the catalogue's M464, M462, M404,
+The FILTERS rack (FILTERS ▸ FILTERS): racks 1 … 3 are Filters.WBSps.ca's (the catalogue's M464, M462, M404,
 M462A, M462B, M402B and the M466S); rack 4 holds the DSP (Digital Signal Processing) audit's variable filters and parametric equalisers
 (2026-12-13, issues #124 and #125: "PROCESSING > FILTERS rack 4"): three pairs of an M464V (Variable-Filter.WBSps.ca)
 and a two-wide M462P (Parametric-EQ.WBSps.ca), then a fourth M464V: ten modules wide. Filter then equaliser, as rack 1's
@@ -28846,7 +28847,7 @@ plays is in `.sweet.wbs.json` of the Laff Box folder; a click on a key's screen 
 ### src/views/level-view.ts
 
 ```text
-The LEVEL rack (PROCESSING ▸ LEVEL): the modules that hold a programme's level, each an insert on any flow (a ROUTER
+The LEVEL rack (DYNAMICS ▸ LEVEL): the modules that hold a programme's level, each an insert on any flow (a ROUTER
 output, a venue's PA (Public Address) zone flow, a transmitter's source), each from its own repository (DSP (Digital Signal Processing) Modules Audit
 2026-12-13, 2026|59; user, 2026-12-13: "each deserves its own `repo`"; the LEVEL rack is only where they stand):
 

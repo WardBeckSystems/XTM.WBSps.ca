@@ -7,7 +7,7 @@
  *
  * A recipe, the same names as the page (SETTINGS, the footer, module-cards.json):
  *   { "name": "MY CONSOLE",                       the named console (the output is <name>-<version>)
- *     "buckets":   ["PROCESSING"],                footer groups (src/app/lower-unit-switcher.ts GROUP_LIST)
+ *     "buckets":   ["FILTERS"],                   footer groups (src/app/lower-unit-switcher.ts GROUP_LIST)
  *     "modules":   ["M466"],                      model numbers of module-cards.json: their views come too
  *     "looks":     ["wbs-ca"],                    themes (tools/theme-css-plugin.mjs THEMES); none: every look
  *     "languages": `["en", "fr"]` }               Rosetta codes; none: every language (`en` always)
@@ -46,7 +46,7 @@ export const ALWAYS = ['loudness', 'data', 'routing', 'mxl', 'settings', 'member
 const NEEDS = { TURRETS: ['coms'], 'KEY PANELS': ['coms'], NMOS: ['discovery'], PROTOCOLS: ['discovery'] };
 /** Views that come with another view (the second `LEITCH` rack on the clocks' landing). */
 const WITH = { clocks: ['clocks2'] };
-/** The Tap plugin of a view whose modules' own crates are libraries in it (the racks of PROCESSING and EFFECTS run in
+/** The Tap plugin of a view whose modules' own crates are libraries in it (the racks of FILTERS, DYNAMICS and EFFECTS run in
  *  wbs-racks, racks.toml `filters`; the inserts in the engine, core). */
 const VIEW_CRATES = {
   filters: ['wbs-racks'], compressor: ['wbs-racks'], echo: ['wbs-racks'], level: ['wbs-racks'], trim: ['wbs-racks'],
@@ -86,7 +86,7 @@ export function bucketViews(root = HERE) {
       : [...(body.includes('...VENUES') ? venues : []), ...(body.includes('...SPORT_VIEWS') ? sports : []), ...strings(body)];
     out.set(match[1], views);
   }
-  if (out.size < 10 || !out.has('PROCESSING')) throw new Error(`member-recipe: read ${out.size} buckets from src/app/lower-unit-switcher.ts GROUP_LIST; its shape changed`);
+  if (out.size < 10 || !out.has('FILTERS')) throw new Error(`member-recipe: read ${out.size} buckets from src/app/lower-unit-switcher.ts GROUP_LIST; its shape changed`);
   return out;
 }
 

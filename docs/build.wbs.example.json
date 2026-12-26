@@ -1,6 +1,6 @@
 {
   "name": "PROCESSING DESK",
-  "buckets": ["PROCESSING"],
+  "buckets": ["FILTERS", "DYNAMICS"],
   "modules": [],
   "looks": ["wbs-ca"],
   "languages": ["en", "fr"],

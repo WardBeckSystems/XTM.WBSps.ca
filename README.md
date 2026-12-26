@@ -117,12 +117,13 @@ The footer lists the groups in alphabetical order, with `DOCUMENTATION` last. Se
 | PERFORMERS | Import, editor and performer groups (APK.audio look only) |
 | PLACEMENT | Venues, sports, places |
 | PLAYOUT | Carousel, paging, carts, audience, laugh box |
-| PROCESSING | Filters, compressor, echo, level, trim, shuffler |
+| FILTERS | Filters (equalisers, noise reduction), echo and feedback cancellers, shuffler |
+| DYNAMICS | Compressor (limiter, de-esser, gate), level (limiters, levelers, expanders), trim |
 | PROTOCOLS | NMOS (Networked Media Open Specifications), RPC (remote procedure call), Ember+, SNMP (Simple Network Management Protocol), SMPTE ST 2138, OSC (Open Sound Control), AES70, MOS (Media Object Server), VLC remote, companions |
 | RECORDING | Sprockets, State-a-Base, logging |
 | SUMMING | Summing, summing EQ and compressor, GCA |
 | SYNCH | LTC (linear time code), Time Frame, timing (PTP, Precision Time Protocol; NTP, Network Time Protocol) |
-| TIMING | Timer |
+| TIMING | Timer, up/down timers, ganged delay |
 | TONES | Reference tones, spitters, arpeggio |
 | TURRETS | Speaker timing, announcers |
 | VIDEO | OBS (Open Broadcaster Software) and the MXL video buckets |

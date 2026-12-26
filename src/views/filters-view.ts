@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The FILTERS rack (PROCESSING ▸ FILTERS): racks 1 … 3 are Filters.WBSps.ca's (the catalogue's M464, M462, M404,
+ * The FILTERS rack (FILTERS ▸ FILTERS): racks 1 … 3 are Filters.WBSps.ca's (the catalogue's M464, M462, M404,
  * M462A, M462B, M402B and the M466S); rack 4 holds the DSP (Digital Signal Processing) audit's variable filters and parametric equalisers
  * (2026-12-13, issues #124 and #125: "PROCESSING > FILTERS rack 4"): three pairs of an M464V (Variable-Filter.WBSps.ca)
  * and a two-wide M462P (Parametric-EQ.WBSps.ca), then a fourth M464V: ten modules wide. Filter then equaliser, as rack 1's

@@ -377,6 +377,7 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(document.getElementById('analyzerStage'), () => import('../Norcy-Analyzer/web'), (analyzerModule, stage) => new analyzerModule.NorcyView(stage).build());
   const timerStageElement = document.getElementById('timerStage');
   mountLazy(timerStageElement, () => import('../Timer.WBSps.ca/web'), (loaded, element) => new loaded.TimerView(element).build());
+  mountLazy(document.getElementById('updownStage'), () => import('../Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element, undefined, true).build());
   mountLazy(document.getElementById('clocksStage'), () => import('../Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element).build());
   mountLazy(document.getElementById('clocks2Stage'), () => import('../Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element).build());
   mountLazy(document.getElementById('scteStage'), () => import('../ANC.WBSps.ca/web/scte'), (loaded, element) => new loaded.ScteView(element).build());

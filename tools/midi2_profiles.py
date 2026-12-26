@@ -27,11 +27,11 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NO_RANGE = 1_000_000_000
-BUCKETS = ["INPUTS", "OUTPUTS", "CONSOLE", "SUMMING", "PLACEMENT", "PROCESSING", "MIXERS", "EFFECTS", "MONITORING",
+BUCKETS = ["INPUTS", "OUTPUTS", "CONSOLE", "SUMMING", "PLACEMENT", "FILTERS", "DYNAMICS", "MIXERS", "EFFECTS", "MONITORING",
            "INTERCOM", "TURRETS", "PANELS", "TIMING", "CAPTURE", "PLAYOUT", "MOIP", "MXL", "NMOS", "CONTROL", "TONES",
            "ANALYZERS", "LOGIC", "SCTE"]
 PLUGIN_BUCKETS = {
-    "faders": "CONSOLE", "pods": "CONSOLE", "dist": "OUTPUTS", "stage": "PLACEMENT", "conditioning": "PROCESSING",
+    "faders": "CONSOLE", "pods": "CONSOLE", "dist": "OUTPUTS", "stage": "PLACEMENT", "conditioning": "DYNAMICS",
     "premix": "MIXERS", "a566": "MIXERS", "matrix": "MIXERS", "cld": "EFFECTS", "headphones": "MONITORING",
     "cinema": "MONITORING", "coms": "INTERCOM", "ltc": "TIMING", "timer": "TIMING", "sprockets": "CAPTURE",
     "paging": "PLAYOUT", "carts": "PLAYOUT", "loops": "PLAYOUT", "anc": "MOIP", "ndi": "MOIP", "webrtc": "MOIP",

@@ -48,6 +48,7 @@
  * - analyzer:   the `NORCY` rack: the M439 audio analyzer (`NORCY`'s 1120 AUDIO ANALYZER), level, frequency, `THD`+N (total harmonic
  *               distortion plus noise), `SINAD` (signal to noise and distortion), S/N, a sine source and a sweep, in the browser (Norcy-Analyzer)
  * - timer:      the TIMER rack: the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC (Timer.WBSps.ca)
+ * - updown:     the UP/DOWN TIMERS alone: the UDT-5701, the APK-4483 and the parliamentary prototype (Studio-Clock.WBSps.ca)
  * - clocks:     the LEITCH (Leitch Technology) CLOCKS rack: M752R | M752C-L LED clock | M752C-D desk clock | M752C-A analog clock | M752R
  *               (Studio-Clock.WBSps.ca); the first view on leitchclocks.com
  * - timeframe:  the TIME FRAME racks, PTP (Precision Time Protocol) clocks: M752F TIME CODE FRAME (`PTP-RX 1-4`, NTP (Network Time Protocol) 1/2, CHANGEOVER, WATCH, TCG (Timecode Generator) 1-8) and M752N
@@ -268,7 +269,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = ShowView | 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'automation' | 'speaker' | 'gangdelay' | 'dtmf' | 'loudness' | 'meterpanel' | 'meterbunch' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode | PerformerMode;
+export type LowerUnitMode = ShowView | 'carousel' | 'crew' | 'remote' | 'crowd' | 'laff' | 'radiomix' | 'scte' | 'automation' | 'speaker' | 'gangdelay' | 'updown' | 'dtmf' | 'loudness' | 'meterpanel' | 'meterbunch' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'tcreaders' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'sportscontrol' | 'p160' | 'premix' | 'm460' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'channelpath' | 'snapshots' | 'schematic' | 'reference' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode | BenchMode | PerformerMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -323,6 +324,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   matrix: { ids: ['matrixStage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
   timer: { ids: ['timerStage'], display: 'block' },
+  updown: { ids: ['updownStage'], display: 'block' },
   clocks: { ids: ['clocksStage'], display: 'block' },
   // a second LEITCH CLOCKS rack, under the first on the LEITCH landing (user, 2026-12-19: both racks all clocks)
   clocks2: { ids: ['clocks2Stage'], display: 'block' },
@@ -480,8 +482,8 @@ const HOST_SKIN = ((hostName) => /(^|\.)mediaexchangelayer\.com$/i.test(hostName
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup); a TURRET is an
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are `AUTOFADER`) */
 const TRANSMITTER_SOURCE: Record<string, LowerUnitMode> = {
-  ROUTER: 'routing', TONES: 'reftones', CBC: 'cbc', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'SPEAKER TIMING': 'speaker', SCTE: 'scte', M450: 'radiomix', 'RADIO MIXER': 'radiomix', 'SCTE 104': 'scte', 'SCTE 35': 'scte', 'AD BREAKS': 'scte', 'SPEAKER TIMER': 'speaker', 'SPEAKER RUNDOWN': 'speaker', 'CUE LIGHT': 'speaker', PAGING: 'paging', M718P: 'paging', 'PAGING ROUTER': 'paging', 'UP/DOWN TIMER': 'timer', 'LEITCH CLOCKS': 'clocks', CLOCKS: 'clocks', CLOCK: 'clocks', M752C: 'clocks', 'STUDIO CLOCK': 'clocks', 'TIME FRAME': 'timeframe', TIMEFRAME: 'timeframe', M752F: 'timeframe', M752N: 'timeframe', 'TIME CODE FRAME': 'timeframe', 'GNSS / NTP COMPARE': 'timeframe', GNSS: 'timeframe', UDT: 'timer', FILTERS: 'filters', M464V: 'filters', 'VARIABLE FILTER': 'filters',
-  'TOUCH PANEL': 'touchpanel', D4N: 'a566', 'GANGED DELAY': 'gangdelay', DTMF: 'dtmf', 'DIAL PAD': 'dtmf', 'TIME SOUP': 'gangdelay', 'AUTOMATIC GAIN REDUCTION': 'a566', 'TOUCH PANEL BUILDER': 'touchpanel', S482: 'receivers', 'AUDIO MONITOR': 'receivers', DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', M705E: 'echo', M705C: 'echo', TRIM: 'trim', M425: 'trim', SHUFFLER: 'shuffler', M468S: 'shuffler', 'CHANNEL SHUFFLER': 'shuffler', CROSSOVER: 'crossover', CINEMA: 'cinema', M419: 'cinema', M419B: 'cinema', 'B-CHAIN': 'cinema', 'B-CHAIN EQ': 'cinema', 'CINEMA PROCESSOR': 'cinema', M418: 'crossover', 'FIR FILTER': 'filters', FIR: 'filters', M404F: 'filters', M402G: 'loudspeakers', 'GRAPHIC EQUALIZER': 'loudspeakers', M417: 'loudspeakers', 'AMBIENT COMPENSATOR': 'loudspeakers', M462P: 'filters', 'PARAMETRIC EQUALIZER': 'filters', LEVEL: 'level', 'PEAK LIMITER': 'level', 'TRUE PEAK LIMITER': 'level', M406L: 'level', LEVELER: 'level', AGC: 'level', M467E: 'level', EXPANDER: 'level', M466R: 'level', 'RMS LIMITER': 'level', FADES: 'p160', FADE: 'p160', 'LONG DELAY': 'longdelay', M423: 'longdelay', M423C: 'cld', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', M426: 'reverb', PITCH: 'reverb', 'PITCH SHIFTER': 'reverb', M465E: 'reverb', 'MULTI-TAP ECHO': 'reverb', M427: 'reverb', FLANGER: 'reverb', M428: 'reverb', 'FREQUENCY SHIFTER': 'reverb', 'FREQ SHIFTER': 'reverb', PL800: 'carts', 'LOOP PLAYER': 'carts', 'CM-14': 'scanalyzers', RTA: 'scanalyzers', 'REAL-TIME ANALYSER': 'scanalyzers', 'CM-15': 'scanalyzers', 'TRANSFER FUNCTION': 'scanalyzers', 'RMA-404': 'reverb', SONIC: 'reverb', M459S: 'reverb', M465S: 'reverb', M465P: 'reverb', M423K: 'reverb', M400F: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', M460: 'm460', 'M460 ROUTER': 'm460', M460A: 'm460', M460M: 'm460', 'M460-MX': 'm460', 'M460-BUS': 'm460', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', SNAPSHOT: 'snapshots', CUES: 'snapshots', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', MATRIX: 'matrix', M826: 'matrix', 'MIX-MINUS': 'matrix', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', 'ADC-40': 'anc', M5040G: 'anc', M5040R: 'anc', M5040T: 'anc', M5040C: 'anc', 'ANC CHAT': 'anc', 'CHAT ROOM': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'NMOS EXPLORER': 'nmosexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc', OBS: 'obs', 'OBS PLUGIN': 'obs', 'OBS LINK': 'obs', M830: 'obs', M830L: 'obs', 'SPORTS CONTROLLER': 'sportscontrol', S750: 'sportscontrol', GAME: 'show1', 'GAME RACK': 'show1', S751: 'timer', S760: 'show1', S761: 'show1', S770: 'show1', S771: 'show1',
+  ROUTER: 'routing', TONES: 'reftones', CBC: 'cbc', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'SPEAKER TIMING': 'speaker', 'UP/DOWN TIMERS': 'updown', 'APK-4483': 'updown', 'M752C-T': 'updown', 'M752C-P': 'updown', 'PARLIAMENTARY CLOCK': 'updown', SCTE: 'scte', M450: 'radiomix', 'RADIO MIXER': 'radiomix', 'SCTE 104': 'scte', 'SCTE 35': 'scte', 'AD BREAKS': 'scte', 'SPEAKER TIMER': 'speaker', 'SPEAKER RUNDOWN': 'speaker', 'CUE LIGHT': 'speaker', PAGING: 'paging', M718P: 'paging', 'PAGING ROUTER': 'paging', 'UP/DOWN TIMER': 'timer', 'LEITCH CLOCKS': 'clocks', CLOCKS: 'clocks', CLOCK: 'clocks', M752C: 'clocks', 'STUDIO CLOCK': 'clocks', 'TIME FRAME': 'timeframe', TIMEFRAME: 'timeframe', M752F: 'timeframe', M752N: 'timeframe', 'TIME CODE FRAME': 'timeframe', 'GNSS / NTP COMPARE': 'timeframe', GNSS: 'timeframe', UDT: 'timer', FILTERS: 'filters', M464V: 'filters', 'VARIABLE FILTER': 'filters',
+  'TOUCH PANEL': 'touchpanel', D4N: 'a566', 'GANGED DELAY': 'gangdelay', DTMF: 'dtmf', 'DIAL PAD': 'dtmf', 'TIME SOUP': 'gangdelay', 'AUTOMATIC GAIN REDUCTION': 'a566', 'TOUCH PANEL BUILDER': 'touchpanel', S482: 'receivers', 'AUDIO MONITOR': 'receivers', DYNAMICS: 'compressor', PROCESSING: 'filters', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', M705E: 'echo', M705C: 'echo', TRIM: 'trim', M425: 'trim', SHUFFLER: 'shuffler', M468S: 'shuffler', 'CHANNEL SHUFFLER': 'shuffler', CROSSOVER: 'crossover', CINEMA: 'cinema', M419: 'cinema', M419B: 'cinema', 'B-CHAIN': 'cinema', 'B-CHAIN EQ': 'cinema', 'CINEMA PROCESSOR': 'cinema', M418: 'crossover', 'FIR FILTER': 'filters', FIR: 'filters', M404F: 'filters', M402G: 'loudspeakers', 'GRAPHIC EQUALIZER': 'loudspeakers', M417: 'loudspeakers', 'AMBIENT COMPENSATOR': 'loudspeakers', M462P: 'filters', 'PARAMETRIC EQUALIZER': 'filters', LEVEL: 'level', 'PEAK LIMITER': 'level', 'TRUE PEAK LIMITER': 'level', M406L: 'level', LEVELER: 'level', AGC: 'level', M467E: 'level', EXPANDER: 'level', M466R: 'level', 'RMS LIMITER': 'level', FADES: 'p160', FADE: 'p160', 'LONG DELAY': 'longdelay', M423: 'longdelay', M423C: 'cld', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', M426: 'reverb', PITCH: 'reverb', 'PITCH SHIFTER': 'reverb', M465E: 'reverb', 'MULTI-TAP ECHO': 'reverb', M427: 'reverb', FLANGER: 'reverb', M428: 'reverb', 'FREQUENCY SHIFTER': 'reverb', 'FREQ SHIFTER': 'reverb', PL800: 'carts', 'LOOP PLAYER': 'carts', 'CM-14': 'scanalyzers', RTA: 'scanalyzers', 'REAL-TIME ANALYSER': 'scanalyzers', 'CM-15': 'scanalyzers', 'TRANSFER FUNCTION': 'scanalyzers', 'RMA-404': 'reverb', SONIC: 'reverb', M459S: 'reverb', M465S: 'reverb', M465P: 'reverb', M423K: 'reverb', M400F: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', M460: 'm460', 'M460 ROUTER': 'm460', M460A: 'm460', M460M: 'm460', 'M460-MX': 'm460', 'M460-BUS': 'm460', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', SNAPSHOT: 'snapshots', CUES: 'snapshots', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', MATRIX: 'matrix', M826: 'matrix', 'MIX-MINUS': 'matrix', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', 'ADC-40': 'anc', M5040G: 'anc', M5040R: 'anc', M5040T: 'anc', M5040C: 'anc', 'ANC CHAT': 'anc', 'CHAT ROOM': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'NMOS EXPLORER': 'nmosexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc', OBS: 'obs', 'OBS PLUGIN': 'obs', 'OBS LINK': 'obs', M830: 'obs', M830L: 'obs', 'SPORTS CONTROLLER': 'sportscontrol', S750: 'sportscontrol', GAME: 'show1', 'GAME RACK': 'show1', S751: 'timer', S760: 'show1', S761: 'show1', S770: 'show1', S771: 'show1',
 };
 /** Gives the view of a bucket or module name (INTERCOM, M468S, CARTS …) or a view's own name, else undefined. Why: the
  *  POOL MANAGER opens the module of a stopped flow (user, 2026-12-17: "the devices that are off clicking should take
@@ -624,10 +626,14 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // 2026-12-24: "SCTE and closed captioning encoders should be ina group called CAPTIONING")
   ['CAPTIONING', ['anc', 'scte']],
   // the REVERB rack: M465S springs, M465P plates, the M423K delays, the M400F, the M459S SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
-  ['EFFECTS', ['reverb', 'longdelay', 'gangdelay', 'cld']],
+  ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
   // reciever"), then the router, then the receivers
   ['INPUTS', ['browser', 'routing', 'receivers']],
+  // PROCESSING is two buckets (user, 2026-12-25: "split into Filters and Dynamics. The noise reduction should fall under
+  // filters"): what shapes the sound (equalisers, filters, noise reduction, cancellers) and what acts on its level
+  ['FILTERS', ['filters', 'echo', 'shuffler']],
+  ['DYNAMICS', ['compressor', 'level', 'trim']],
   // the second row
   ['INTERCOM', ['coms', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
@@ -656,7 +662,6 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // PAGING and the cart wall beside CAPTURE, a group of their own (user, 2026-12-13: "paging and the cart wall should be
   // beside the capture with a group called playout")
   ['PLAYOUT', ['carousel', 'paging', 'carts', 'crowd', 'laff']],
-  ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
   ['SUMMING', ['summing', 'summingfx', 'gca']],
@@ -668,7 +673,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['SYNCH', ['ltc', 'timeframe', 'timing']],
   // what starts, stops and counts, up or down, and metric time (user, 2026-12-24: "anything that is up down start stop
   // count up and count down and metric time should be in timing"): the TIMER rack and the timers among the clocks
-  ['TIMING', ['timer']],
+  // the GANGED DELAY with them (user, 2026-12-25: "i mean timing rack"), and the up/down timers on a view of their own
+  ['TIMING', ['timer', 'updown', 'gangdelay']],
   ['TONES', ['reftones', 'dtmf', 'generators', 'arpeggio']],
   // SPEAKER TIMING is the first turret (user, 2026-12-22: "put speaker timer as the first turret"), then the INTERCOM's announcers
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
@@ -800,12 +806,13 @@ const sidePanelSizes = typeof ResizeObserver === 'undefined' ? null : new Resize
 const shapeStyle = (name: string) => `background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(domainSvg(name))}&quot;)`;
 const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false">${domainSvg(name) ? `<span class="fv-shape" aria-hidden="true" style="${shapeStyle(name)}"></span>` : '<span class="footer-view-led"></span>'}<span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
 
-/** The clocks that count: the up/down timer and the two parliamentary (metric day) clocks. */
+/** The clocks that count (the up/down timer and the two parliamentary metric day clocks): their key is UP/DOWN TIMERS in
+ *  TIMING, not one of CLOCKS'. */
 const TIMER_CLOCKS = ['m752c-t', 'm752c-p', 'm752c-pd'];
-/** Gives the clocks' listing of TIMING (`timers`) or of CLOCKS (all the others). */
-function clocksOf(timers: boolean) {
+/** Gives the listing of CLOCKS: every clock that does not count. */
+function clocksListing() {
   const listing = clockListing();
-  return { ...listing, fields: listing.fields.filter((field) => TIMER_CLOCKS.includes(field.key) === timers) };
+  return { ...listing, fields: listing.fields.filter((field) => !TIMER_CLOCKS.includes(field.key)) };
 }
 
 function groupMenu(menu: HTMLElement): HTMLElement[] {
@@ -842,9 +849,9 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     }
     // every LEITCH clock a key of its own in CLOCKS (user, 2026-12-17: "all the Leitch clocks should be pickable from
     // the buttons"): a click opens the bucket that holds it (ClocksView, the xtm-pick event)
-    if (name === 'CLOCKS' && list.querySelector('[data-view="clocks"]')) pickList(list as HTMLElement, 'clocks', clocksOf(false), [], false);
-    // the timers are clocks of the same rack: their keys open it with the clocks' own key, which stands in CLOCKS
-    if (name === 'TIMING') pickList(list as HTMLElement, 'clocks', clocksOf(true), [], false, menu.querySelector<HTMLElement>('[data-view="clocks"]:not([data-page])'));
+    if (name === 'CLOCKS' && list.querySelector('[data-view="clocks"]')) pickList(list as HTMLElement, 'clocks', clocksListing(), [], false);
+    // FIND still knows the old name of the two buckets
+    if (name === 'FILTERS' || name === 'DYNAMICS') list.querySelectorAll<HTMLElement>('[data-view]').forEach((key) => { key.dataset.findMore = `${key.dataset.findMore ?? ''} PROCESSING PROCESSORS`; });
     return group;
   });
 }
@@ -1411,7 +1418,9 @@ export function initialiseLowerUnitSwitcher(): void {
   };
   /** the key of the view last open in a group (its tab, else the view's first tab), if it is still in the group */
   const lastKey = (group: HTMLElement, keys: HTMLElement[]) => {
-    const [view, page = '0'] = (lastIn[group.dataset.group ?? ''] ?? '').split(':');
+    // FILTERS and DYNAMICS take over what a browser kept for PROCESSING, the bucket they were
+    const name = group.dataset.group ?? '';
+    const [view, page = '0'] = (lastIn[name] ?? (name === 'FILTERS' || name === 'DYNAMICS' ? lastIn.PROCESSING : '') ?? '').split(':');
     return keys.find((key) => key.dataset.view === view && pageOf(key) === +page) ?? keys.find((key) => key.dataset.view === view);
   };
   /** A view picked from a list by keyboard (a click with no pointer presses): focus goes to the list's group key, as

@@ -136,7 +136,7 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    - A bucket wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
      pans it under the hand (`src/app/rack-pan.ts`); keys, knobs, screens and screws keep their clicks.
 7. **The footer** holds the views in its drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS` is the one list; the order
-   is in the footer note further down: INPUTS · OUTPUTS · CONSOLE · PLACEMENT · PROCESSING · MIXERS · EFFECTS · MONITORING,
+   is in the footer note further down: INPUTS · OUTPUTS · CONSOLE · PLACEMENT · FILTERS · DYNAMICS · MIXERS · EFFECTS · MONITORING,
    then INTERCOM · TURRETS · PANELS · TIMING · CAPTURE · MOIP · NMOS · TONES · ANALYZERS · LOGIC · DOCUMENTATION, last). A new
    view joins a group. **A group's key keeps its name** (product review 2.3): the view open in it is a small second line
    under the name (none when it says the same). The first press after another group returns to the view last open in

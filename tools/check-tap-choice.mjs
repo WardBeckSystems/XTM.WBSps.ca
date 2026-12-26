@@ -12,10 +12,10 @@ import { bucketsOf, costOf, namesIn, namesToSave, neededBy, pickedFrom } from '.
 
 const row = (process, bucket, needs = []) => ({ process, bucket, views: [], needs });
 const catalogue = [row('engine', 'CORE'), row('engine', 'INPUTS'), row('router', 'INPUTS'), row('coms', 'INTERCOM', ['filters']),
-  row('filters', 'PROCESSING'), row('-', 'DOCUMENTATION')];
+  row('filters', 'FILTERS'), row('-', 'DOCUMENTATION')];
 
 test('the buckets and what can be ticked in them', () => {
-  assert.deepEqual(bucketsOf(catalogue), ['INPUTS', 'INTERCOM', 'PROCESSING', 'DOCUMENTATION']);
+  assert.deepEqual(bucketsOf(catalogue), ['INPUTS', 'INTERCOM', 'FILTERS', 'DOCUMENTATION']);
   assert.deepEqual(namesIn(catalogue, 'INPUTS'), ['engine', 'router']);
   assert.deepEqual(namesIn(catalogue, 'DOCUMENTATION'), ['DOCUMENTATION']);
 });
@@ -32,7 +32,10 @@ test('a bucket goes back as its name, a part of one as its modules', () => {
 
 test('needs are followed and counted', () => {
   const picked = pickedFrom(catalogue, ['coms']);
-  assert.deepEqual([...neededBy(catalogue, picked)], [['filters', 'coms']]);
+  // a choice saved as PROCESSING ticks what FILTERS and DYNAMICS hold
+assert.deepEqual([...pickedFrom(catalogue, ['PROCESSING'])], [...pickedFrom(catalogue, ['FILTERS', 'DYNAMICS'])]);
+assert.ok(pickedFrom(catalogue, ['PROCESSING']).size);
+assert.deepEqual([...neededBy(catalogue, picked)], [['filters', 'coms']]);
   const one = { awake_percent: 1, asleep_percent: 0.5, megabytes: 10 };
   assert.deepEqual(costOf(catalogue, { engine: one, coms: one, filters: one }, picked), { processes: 3, awake_percent: 3, asleep_percent: 1.5, megabytes: 30 });
 });

@@ -32,7 +32,8 @@ export function namesIn(catalogue: CatalogueRow[], bucket: string): string[] {
 
 /** The ticks of a saved choice. `asked` empty, or `all`: everything is ticked. */
 export function pickedFrom(catalogue: CatalogueRow[], asked: string[]): Set<string> {
-  const wanted = asked.map((name) => name.toLowerCase());
+  // PROCESSING, saved before 2026-12-25, is the two buckets it became
+  const wanted = asked.map((name) => name.toLowerCase()).flatMap((name) => (name === 'processing' ? ['filters', 'dynamics'] : [name]));
   const everything = !wanted.length || wanted.includes('all');
   const picked = new Set<string>();
   for (const bucket of bucketsOf(catalogue)) {

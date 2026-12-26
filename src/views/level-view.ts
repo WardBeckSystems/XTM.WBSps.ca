@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The LEVEL rack (PROCESSING ▸ LEVEL): the modules that hold a programme's level, each an insert on any flow (a ROUTER
+ * The LEVEL rack (DYNAMICS ▸ LEVEL): the modules that hold a programme's level, each an insert on any flow (a ROUTER
  * output, a venue's PA (Public Address) zone flow, a transmitter's source), each from its own repository (DSP (Digital Signal Processing) Modules Audit
  * 2026-12-13, 2026|59; user, 2026-12-13: "each deserves its own `repo`"; the LEVEL rack is only where they stand):
  *
