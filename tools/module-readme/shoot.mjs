@@ -31,7 +31,7 @@ const TABS = Array.from({ length: 24 }, (_, index) => index + 1);
 /** Gives a list of what did not work, in words. `faces` gets { "view|model|name": { model, name, tab, controls } }. */
 export async function shoot({ xtm, build, repos: repositories, want, faces, answers }) {
   const bad = [];
-  const source = readFileSync(join(xtm, 'src/app/lower-unit-switcher.ts'), 'utf8');
+  const source = readFileSync(join(xtm, 'src/app/switcher/view-table.ts'), 'utf8');
   const stages = Object.fromEntries([...source.slice(source.indexOf('const STAGES')).matchAll(/^\s*(\w+):\s*\{\s*ids:\s*\['(\w+)'/gm)].map((match) => [match[1], match[2]]));
   // the test Tap had no sound server, and that is no fault to show; a value that the registry had not read yet is in its route
   if (answers['/api/sound']) answers['/api/sound'] = { ...answers['/api/sound'], ok: true, connected: true, near_limit: false, fix: null };

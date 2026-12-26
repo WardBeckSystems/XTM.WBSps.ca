@@ -39,7 +39,7 @@ class Plan:
 
 def stage_views(repository: Path) -> list[str]:
     """The views with a stage, read from the switcher's STAGES, as tools/check-looks.mjs reads them."""
-    source = (repository / 'src/app/lower-unit-switcher.ts').read_text(encoding='utf-8')
+    source = (repository / 'src/app/switcher/view-table.ts').read_text(encoding='utf-8')
     block = re.search(r'const STAGES[^=]*= \{([\s\S]*?)\n\};', source)
     views = re.findall(r"^\s+(\w+): \{ ids: \['\w+'", block.group(1) if block else '', re.MULTILINE)
     # the same views check-looks.mjs leaves out: the private ones, and meterpanel (not a view of a window of one rack)

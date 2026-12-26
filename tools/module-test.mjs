@@ -50,7 +50,7 @@
  *             VIDEO buckets need mxl)
  *   address   the address the page opens at instead of #data (without the #): a view that only exists in a look
  *             (#vbptz/mxl); views are still opened by their footer keys
- *   view      a footer key (src/app/lower-unit-switcher.ts STAGES); stage = its element id (default from STAGES)
+ *   view      a footer key (src/app/switcher/view-table.ts STAGES); stage = its element id (default from STAGES)
  *   tab       the view's second, third … tab (2, 3 …: a rack behind the first, LEVEL 3): its key is clicked after the
  *             view's own; the modules named in `models` must then show, not only exist; its golden is <view>-<tab>.json
  *             tab can also be the word on its key ("MIDI (Musical Instrument Digital Interface)"): a place in the row changes when a tab is added
@@ -80,7 +80,7 @@
  *             while the polls keep failing and the alarm blinks: announced once per alarm); `writeFails`: each write to
  *             the Tap fails in the page (not sent) while the GETs answer as before (with `mockStays`, the keys stay)
  *
- * Reads:   .gitmodules; each repository's test/module-test.json, *.md, *.html; src/app/lower-unit-switcher.ts (STAGES);
+ * Reads:   .gitmodules; each repository's test/module-test.json, *.md, *.html; src/app/switcher/view-table.ts (STAGES);
  *          the Tap's checkout (cargo); http://localhost:8467 (GET); the network only with --external
  * Writes:  the scratch folder only (--scratch, default $TMPDIR/xtm-module-test): build/, shots/<repo>.png, logs;
  *          with --bless also each repository's test/golden/<view>.json
@@ -182,7 +182,7 @@ async function main() {
   const scratch = resolve(options.scratch ?? join(tmpdir(), 'xtm-module-test'));
   const dry = options['dry-run'];
   const golden = options.golden || options.bless;
-  const stages = readStages(join(XTM, 'src/app/lower-unit-switcher.ts'));
+  const stages = readStages(join(XTM, 'src/app/switcher/view-table.ts'));
   const tapUp = !options['no-api'] && !dry && tapAnswers();
   let build = options.build ? resolve(options.build) : null;
   const useProofs = (options.proofs || options['write-results']) && !dry && !options.bless;

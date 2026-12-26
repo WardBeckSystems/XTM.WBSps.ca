@@ -107,7 +107,7 @@ const normalise = (text) => text.replace(/\s+/g, '').replace(/["'\\]/g, '').repl
 
 /** The views of the switcher. Why: each view sets classes on <html> that the bridge rules may read. */
 function views(root) {
-  const source = readFileSync(resolve(root, 'src/app/lower-unit-switcher.ts'), 'utf8');
+  const source = readFileSync(resolve(root, 'src/app/switcher/view-table.ts'), 'utf8');
   const match = source.match(/export type LowerUnitMode = ([^;]+);/);
   return match ? [...match[1].matchAll(/'([a-z0-9]+)'/g)].map((found) => found[1]) : ['loudness'];
 }

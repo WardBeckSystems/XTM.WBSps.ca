@@ -36,7 +36,7 @@
  * other part left out matches all. look, view and what: one name or a list; control: a regular expression; `px`: the
  * most a control may be off. An entry of a look alone (APK (APK.audio)) still opens that look only for the checks that need it.
  *
- * Reads:   the build (--dir), src/app/lower-unit-switcher.ts (STAGES: the views), tools/check-looks.allow.json
+ * Reads:   the build (--dir), src/app/switcher/view-table.ts (STAGES: the views), tools/check-looks.allow.json
  * Writes:  nothing (a temporary Chrome profile, removed); with --json FILE all findings, the allowed ones too;
  *          with --shots FOLDER a picture of each view in each look
  * Rerun:   safe
@@ -74,22 +74,22 @@ const SIZE = { width: 1600, height: 1000 };
 /** The layout rests when no control moved for REST_MS and REST_LOOKS looks at it; a view that does not in SETTLE_MAX fails (90 s: a busy machine needed more than 30 s for one theme file). */
 const REST_MILLISECONDS = 500, REST_LOOKS = 5, SETTLE_MAXIMUM_MILLISECONDS = 90000;
 
-/** The views with a stage, read from the switcher's STAGES. m4000, meinberg2: in a private repository, not in every build. */
+/** The views with a stage, read from the switcher's STAGES (src/app/switcher/view-table.ts). m4000, meinberg2: in a private repository, not in every build. */
 export const VIEWS = (() => {
-  const switcherSource = readFileSync(join(ROOT, 'src/app/lower-unit-switcher.ts'), 'utf8');
+  const switcherSource = readFileSync(join(ROOT, 'src/app/switcher/view-table.ts'), 'utf8');
   const block = switcherSource.match(/const STAGES[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? '';
   const stagePairs = [...block.matchAll(/^\s+(\w+): \{ ids: \['(\w+)'/gm)].map((stageMatch) => [stageMatch[1], stageMatch[2]]);
-  if (!stagePairs.length) throw new Error('no STAGES in src/app/lower-unit-switcher.ts');
+  if (!stagePairs.length) throw new Error('no STAGES in src/app/switcher/view-table.ts');
   // (meterpanel is left out of a window of one rack, as SIZE is: its panel is at the top already)
   return Object.fromEntries(stagePairs.filter(([viewName]) => !['m4000', 'meinberg2', 'meterpanel'].includes(viewName)));
 })();
 
 /** The PLACEMENT maps. A declared show offers only its own map, and HOCKEY is declared at the start: these open with no show declared. */
 export const PLACEMENT_VIEWS = (() => {
-  const switcherSource = readFileSync(join(ROOT, 'src/app/lower-unit-switcher.ts'), 'utf8');
+  const switcherSource = readFileSync(join(ROOT, 'src/app/switcher/view-groups.ts'), 'utf8');
   const quoted = (pattern) => [...(switcherSource.match(pattern)?.[1] ?? '').matchAll(/'(\w+)'/g)].map((quotedMatch) => quotedMatch[1]);
   const venues = quoted(/const VENUES[^=]*= \[(.*)\];/), sports = quoted(/const SPORT_COLUMNS[^=]*= \[(.*)\];/).filter((word) => word in VIEWS);
-  if (!venues.length || !sports.length) throw new Error('no VENUES or SPORT_COLUMNS in src/app/lower-unit-switcher.ts');
+  if (!venues.length || !sports.length) throw new Error('no VENUES or SPORT_COLUMNS in src/app/switcher/view-groups.ts');
   return [...venues, ...sports, 'sports', 'places'];
 })();
 
