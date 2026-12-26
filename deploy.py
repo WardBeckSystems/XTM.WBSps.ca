@@ -74,6 +74,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from deploylib.chunks import Chunk, Pool, threads_default  # noqa: E402  (the threaded parts: deploylib/)
+from deploylib.clean import clear_previous_builds  # noqa: E402
 from deploylib.local_ci import source_chunks, build_chunks, alone_chunks  # noqa: E402
 from deploylib.upload import upload_lanes  # noqa: E402
 from deploylib import changed_views  # noqa: E402
@@ -822,6 +823,8 @@ def deploy(options, live):
     print("-" * 68)
 
     # 2. Build TypeScript & WebAssembly before deployment, in a scratch folder: dist/ takes it when the tests pass
+    if not options.dry_run:
+        clear_previous_builds(HERE)
     scratch = Path(tempfile.mkdtemp(prefix="xtm-deploy-"))   # kept when the deploy stops: the log and the screenshots
     stage = scratch / "dist"
     # the chunks (deploylib/): the source checks start now, beside the build

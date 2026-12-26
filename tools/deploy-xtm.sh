@@ -80,6 +80,7 @@ if [ -d "$local_site_folder/site" ]; then
   rsync -a --delete "$xtm_folder/dist/" "$local_site_folder/site.new/"
   printf '{"xtm_version":"%s","xtm_commit":"%s","built":"%s"}\n' "$version" "$(git -C $xtm_folder rev-parse HEAD)" "$(date -u +%FT%TZ)" > "$local_site_folder/site.new/site-version.json"
   rm -rf "$local_site_folder/site.prev"; mv "$local_site_folder/site" "$local_site_folder/site.prev"; mv "$local_site_folder/site.new" "$local_site_folder/site"
+  rm -rf "$local_site_folder/site.prev"   # no earlier build is kept (user, 2026-12-25)
   echo "LOCAL SITE $version ($local_site_folder/site)"
 fi
 # the lines below start with DEPLOY FAILED: the deploy window (tools/deploy-tui.py) takes its result line from them
