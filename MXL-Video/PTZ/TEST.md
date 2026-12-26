@@ -29,11 +29,10 @@ Exit 0: each check passed or was skipped. A failure shows the reason below the s
 Start the Audio Tap (`http://localhost:8467`) and a camera: `cargo run -p wbs-ptz --bin ptz-sim -- 52381` in the
 Tap's checkout (add `--pedestal` for PED / DOLLY). Open the XTM in the MXL look, VIDEO → PTZ.
 
-1. Add the camera: `POST /api/ptz {"add": {"name": "wide", "address": "127.0.0.1"}}`, or
-   `POST /api/ptz {"scan": "192.168.1.0/24"}`, or from NMOS: `GET /api/ptz/nmos`, then
-   `POST /api/ptz {"add_sender": "<sender_id>"}`. Make sure that X710 shows its key with the yellow name.
-   For a Sony head, name its model (`"model": "sony-brc-x400"`, `sony-brc-x1000` or `sony-ilme-fr7`; the table is in
-   the Tap's `apps/x-ptz/README.md`). The simulator answers as one with `--model`.
+1. Add the camera: push X710 ADD and type `127.0.0.1` (or push SCAN and type the network, `192.168.1.0/24`); from
+   NMOS: `GET /api/ptz/nmos`, then `POST /api/ptz {"add_sender": "<sender_id>"}`. Make sure that X710 shows its key
+   with the yellow name. For a Sony head, turn the X710 MODEL ring to its model (the table is in the Tap's
+   `apps/x-ptz/README.md`). The simulator answers as one with `--model`.
 2. Push the key: it latches alone. Drag the X711 stick right: the simulator's pan grows; let go: it stops.
 3. Turn X712 ZOOM, FOCUS and IRIS: their read-back follows within 200 ms. Push AF, then AUTO: both lamps light.
 4. Hold an X714 preset key 1 s (stored: lit), move the head, press the key: it flies back over the FLY time.
