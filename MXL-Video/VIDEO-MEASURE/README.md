@@ -8,6 +8,7 @@ drop-up (bucket id `vmeasure`, order 130). No scope trace and no picture: the sc
 | Model | Module | Controls and readouts | Drives |
 |---|---|---|---|
 | X775 (2 wide) | VIDEO INPUT METER | SOURCE ring, INPUT (state / format), SENS ring, RESET; AVG LUMA %, LOW · HIGH, EDITS, EDIT TEMPO (cuts a minute), LEGAL (below / above, %) | an mxl-scopes: its Prometheus `/metrics` read each 200 ms, its receiver routed over NMOS IS-05 |
+| X777 (2 wide) | VIDEO SIGNAL PROBE | a lamp and a HOLD ring for BLACK, FREEZE and LOSS; BLACK LEVEL and RETURN rings; ALARMS: one list of video and audio alarms | the X775's scope, the MULTIVIEWER's alarms, the M458S Signal Presence's alarms |
 | X776 | SCOPE SETUP | SOURCE ring, MODE ring (luma, YCbCr / RGB / YRGB parades, overlays, vectorscope), SPLIT, STATE | an mxl-scopes: `PATCH /api/v1/scope`, IS-05 |
 
 Each module's bottom screw opens its settings: the address of its mxl-scopes (defaults: meter `127.0.0.1:8171`,
@@ -17,11 +18,20 @@ EDITS: a jump of the scope's mean luma of at least SENS % between two reads (200
 EDIT TEMPO is cuts a minute over the last 40 (SPOG meter-input). SPOG diffs a whole histogram in the browser; the Tap
 has only the mean, so a cut between two shots of the same brightness is not counted.
 
+## VIDEO SIGNAL PROBE
+
+The probe guards the picture that the X775 meters ([XTM.WBSps.ca#285](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/285)).
+BLACK comes from the scope's average luma, FREEZE from the multiviewer's `freeze` alarm on the input that carries the
+same flow, LOSS from the scope's input state and the multiviewer's `no_signal`. Each raises its alarm and tally
+(IS-07) after its HOLD time and clears after RETURN. A dim lamp cannot tell now (FREEZE needs the source on a
+multiviewer input). The Tap judges, whether a page looks or not. Encoding artefacts are not scored: that needs an
+outside analyser, not yet chosen.
+
 ## Engine
 
 `Ward-Beck-Audio-Tap/apps/x-vmeasure` (crate `wbs-x-vmeasure`, plugin `vmeasure`): `GET/POST /api/vmeasure`; bases and
 SENS in `vmeasure.json` beside the Tap log. Every control and readout is an IS-12 parameter (`vmeasure/meter/*`,
-`vmeasure/scope/*`).
+`vmeasure/scope/*`, `vmeasure/probe/*`).
 
 ## Licences
 

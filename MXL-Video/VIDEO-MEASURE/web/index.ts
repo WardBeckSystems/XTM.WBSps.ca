@@ -7,8 +7,10 @@
  *   X775 VIDEO INPUT METER (2 wide)   SOURCE ring, the input's FORMAT, SENS ring, RESET; `AVG` LUMA (%), LOW / HIGH,
  *                                     EDITS, EDIT TEMPO (cuts a minute), LEGAL (below 0 % / above 100 %)
  *   X776 SCOPE SETUP                  SOURCE ring, MODE ring (luma, parades, overlays, vectorscope), SPLIT, STATE
+ *   X777 VIDEO SIGNAL PROBE (2 wide)  a lamp and a HOLD ring for BLACK, FREEZE and LOSS of the X775's picture, BLACK
+ *                                     LEVEL and RETURN rings, and one list of the video and audio alarms
  *
- * Each module's bottom screw opens its settings: the address of its mxl-scopes. Control elements after SPOG (Like.audio SPOG)'s
+ * The bottom screw of the X775 and X776 opens its settings: the address of its mxl-scopes. Control elements after SPOG (Like.audio SPOG)'s
  * meter-input (LikeDotAudio/APK.softapp.SPOG: avg_luma, edits, edit_tempo, SENS) and the mxl-scopes' own settings.
  */
 
@@ -29,6 +31,18 @@ const POLL_MILLISECONDS = 250;
 const COLUMNS = 8;
 /** The SENS steps, % of luma. */
 const SENS = [2, 4, 6, 8, 10, 12, 16, 20, 25, 32, 40, 50];
+/** The HOLD and RETURN steps of the X777, seconds. */
+const SECONDS = [0, 1, 2, 3, 4, 5, 10, 20, 30, 60];
+/** The BLACK LEVEL steps of the X777, % of luma. */
+const BLACK_LEVELS = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20];
+/** The conditions of the X777, and what each means. */
+const CONDITIONS = [
+  ['black', 'BLACK', 'the average luma is below BLACK LEVEL'],
+  ['freeze', 'FREEZE', 'the multiviewer says the picture does not change'],
+  ['loss', 'LOSS', 'the video flow does not advance'],
+] as const;
+/** The alarms of the list that have a screen of their own. */
+const LISTED = 3;
 /** The words of the MODE ring. */
 const MODE_WORDS: Record<string, [string, string]> = {
   luma: ['LUMA', 'WAVEFORM'], 'ycbcr-parade': ['YCBCR', 'PARADE'], 'rgb-parade': ['RGB', 'PARADE'], 'yrgb-parade': ['YRGB', 'PARADE'],
@@ -90,11 +104,33 @@ function html(): string {
     ${settingKey('scope')}
     <div class="wbs-mod-does">SCOPE SETUP</div>
   </section>`;
-  return `<div class="wbs-bay vms-bay">${panelX775}${panelX776}</div>`;
+  const condition = ([name, label, means]: (typeof CONDITIONS)[number]) => `<div class="vms-condition">
+    <span class="ir-lamp ir-lamp-red" data-vms-lamp="${name}" title="${label}: ${means}"><i></i>${label}</span>
+    ${stepHtml('HOLD', `p-${name}`, `X777 ${label} HOLD: the time before the alarm`, true)}
+  </div>`;
+  const panelX777 = `<section class="wbs-mod vms-mod" data-vms-mod="probe" data-rack-units="2" style="--rack-units:2" aria-label="X777 VIDEO SIGNAL PROBE">
+    ${top('X777')}
+    <div class="vms-main">
+      <div class="vms-cols">
+        <div class="vms-col">${CONDITIONS.map(condition).join('')}</div>
+        <div class="vms-col">
+          ${stepHtml('BLACK LEVEL', 'p-level', 'X777 BLACK LEVEL: a darker average luma is black', true)}
+          ${stepHtml('RETURN', 'p-return', 'X777 RETURN: the clear time before an alarm ends', true)}
+          ${readout('ALARMS', 'data-vms-count', 'the video and audio alarms now')}
+          ${Array.from({ length: LISTED }, (_, number) => screen(`data-vms-alarm="${number}"`, 'an alarm: its source, then its condition')).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="wbs-mod-does">VIDEO SIGNAL PROBE</div>
+  </section>`;
+  return `<div class="wbs-bay vms-bay">${panelX775}${panelX776}${panelX777}</div>`;
 }
 
 /** A number on a screen: one decimal, or dashes for none. */
 const numberText = (value: number | null | undefined, unit = '') => (value == null ? '--' : `${value.toFixed(1)}${unit}`);
+
+/** A module of the bay. */
+type ModuleName = 'meter' | 'scope' | 'probe';
 
 /** The face of the VIDEO MEASURE bucket. */
 class VideoMeasure {
@@ -118,12 +154,12 @@ class VideoMeasure {
   private qa<ElementType extends Element = HTMLElement>(state: string): ElementType[] { return [...this.root.querySelectorAll<ElementType>(state)]; }
 
   /** The screen a module's faults show on. */
-  private statusOf(moduleName: 'meter' | 'scope'): HTMLElement | null {
-    return this.query(moduleName === 'meter' ? '[data-vms-mstate]' : '[data-vms-sstate]');
+  private statusOf(moduleName: ModuleName): HTMLElement | null {
+    return this.query({ meter: '[data-vms-mstate]', scope: '[data-vms-sstate]', probe: '[data-vms-count]' }[moduleName]);
   }
 
   /** Sends a body; a refusal stays on the module's state screen for a few seconds. */
-  private send(moduleName: 'meter' | 'scope', body: Record<string, unknown>): void {
+  private send(moduleName: ModuleName, body: Record<string, unknown>): void {
     void vmeasure.set(body).then((failure) => {
       if (!failure) return;
       this.refused[moduleName] = Date.now() + 4000;
@@ -134,6 +170,8 @@ class VideoMeasure {
   /** The states of ring `id`. */
   private options(id: string, state: VmeasureState): StepOpt[] {
     if (id === 'm-sens') return SENS.map((level) => [String(level), `SENS ${level} %`, `a jump of ${level} % of luma is an edit`, [`SENS ${level}`]] as const);
+    if (id === 'p-level') return BLACK_LEVELS.map((level) => [String(level), `BLACK LEVEL ${level} %`, `an average luma below ${level} % is black`, [`< ${level} %`]] as const);
+    if (id.startsWith('p-')) return SECONDS.map((seconds) => [String(seconds), `${seconds} S`, `${seconds} seconds`, [`${seconds} S`]] as const);
     if (id === 's-mode') return state.scope.modes.map((mode) => [mode, (MODE_WORDS[mode] ?? [mode, ''])!.join(' ').trim(), mode, MODE_WORDS[mode] ?? [mode.toUpperCase()]] as const);
     const current = id === 'm-source' ? state.meter : state.scope;
     const options: StepOpt[] = [['', 'NONE', 'unrouted', ['NONE', '']], ...state.sources.map((source) => [source.flow_id, source.label, `${source.flow_id} (domain ${source.domain_id})`, [fitDots(source.label.toUpperCase(), COLUMNS), 'VIDEO']] as const)];
@@ -165,6 +203,9 @@ class VideoMeasure {
       else if (data.vmsRing === 'm-sens') this.send('meter', { meter: { sens: +value } });
       else if (data.vmsRing === 's-source') this.send('scope', { scope: { source: value } });
       else if (data.vmsRing === 's-mode') this.send('scope', { scope: { mode: value } });
+      else if (data.vmsRing === 'p-level') this.send('probe', { probe: { 'black_percent': +value } });
+      else if (data.vmsRing === 'p-return') this.send('probe', { probe: { 'return_seconds': +value } });
+      else if (data.vmsRing.startsWith('p-')) this.send('probe', { probe: { [`${data.vmsRing.slice(2)}_hold_seconds`]: +value } });
       return;
     }
     if (data.vmsReset !== undefined) { this.send('meter', { meter: { reset: true } }); return; }
@@ -189,18 +230,57 @@ class VideoMeasure {
     setDotName(element, state === 'running' && format ? upper : STATE_WORDS[state] ?? (state.toUpperCase() || '--'), COLUMNS, state === 'running' ? 'green' : 'red', 2);
   }
 
+  /** Paints the X777: its lamps, rings and the alarm list. */
+  private paintProbe(state: VmeasureState): void {
+    const probe = state.probe;
+    if (!probe) {
+      // a Tap older than the X777
+      setDotName(this.statusOf('probe'), 'OLD TAP', COLUMNS, 'red');
+      return;
+    }
+    const nearest = (steps: number[], value: number) => String(steps.reduce((first, second) => (Math.abs(second - value) < Math.abs(first - value) ? second : first)));
+    this.qa('.dm-step').forEach((group) => {
+      const id = group.dataset.step!;
+      if (!id.startsWith('p-')) return;
+      const current = id === 'p-level' ? nearest(BLACK_LEVELS, probe['black_percent']) : id === 'p-return' ? nearest(SECONDS, probe['return_seconds'])
+        : nearest(SECONDS, probe[id.slice(2) as 'black']['hold_seconds']);
+      paintStep(group, this.options(id, state), current, (value) => ({ 'vms-ring': id, 'vms-val': value }), !!probe.source);
+    });
+    for (const [name, label, means] of CONDITIONS) {
+      const lamp = this.query(`[data-vms-lamp="${name}"]`)!;
+      const { alarm, input } = probe[name];
+      lamp.classList.toggle('lit', alarm);
+      lamp.classList.toggle('vms-blind', input === null);
+      const blind = !probe.source ? 'no source on the X775' : name === 'freeze' && !probe.multiviewer ? 'no multiviewer input carries this source' : 'nothing can tell now';
+      lamp.title = `${label}: ${means}${input === null ? ` (${blind})` : ''}`;
+    }
+    if ((this.refused.probe ?? 0) <= Date.now()) {
+      clearDotAlarm(this.statusOf('probe'));
+      setDotName(this.statusOf('probe'), probe['alarm_count'] ? `${probe['alarm_count']} NOW` : 'NONE', COLUMNS, probe['alarm_count'] ? 'red' : 'green');
+    }
+    this.qa('[data-vms-alarm]').forEach((line, number) => {
+      const alarm = probe.alarms[number];
+      const words = alarm ? alarm.condition.replace(/_/g, ' ').toUpperCase() : '';
+      setDotName(line, alarm ? `${alarm.source.toUpperCase()} ${words}` : '', COLUMNS, 'red', 2);
+      line.title = alarm ? `${alarm.medium.toUpperCase()} alarm: ${alarm.source} ${words}` : 'an alarm: its source, then its condition';
+    });
+  }
+
   /** Paints everything from the last answer. */
   private paint(): void {
     const state = vmeasure.s;
     this.root.classList.toggle('vms-off', !state);
     this.qa<HTMLButtonElement>('button:not([data-vms-screw])').forEach((button) => { button.disabled = !state; });
     if (!state) {
-      for (const moduleName of ['meter', 'scope'] as const) { clearDotAlarm(this.statusOf(moduleName)); setDotName(this.statusOf(moduleName), vmeasure.tap === false ? 'NO TAP' : '', COLUMNS, 'red'); }
+      this.qa('[data-vms-lamp]').forEach((lamp) => lamp.classList.remove('lit'));
+      this.qa('[data-vms-alarm]').forEach((line) => setDotName(line, '', COLUMNS, 'red', 2));
+      for (const moduleName of ['meter', 'scope', 'probe'] as const) { clearDotAlarm(this.statusOf(moduleName)); setDotName(this.statusOf(moduleName), vmeasure.tap === false ? 'NO TAP' : '', COLUMNS, 'red'); }
       return;
     }
     const mode = state.meter, scope = state.scope;
     this.qa('.dm-step').forEach((group) => {
       const id = group.dataset.step!;
+      if (id.startsWith('p-')) return;
       const current = id === 'm-source' ? mode.source : id === 'm-sens' ? String(SENS.reduce((first, second) => (Math.abs(second - mode.sens) < Math.abs(first - mode.sens) ? second : first))) : id === 's-source' ? scope.source : scope.mode;
       const live = id.startsWith('m') ? mode.state === 'running' : scope.state === 'running';
       paintStep(group, this.options(id, state), current, (value) => ({ 'vms-ring': id, 'vms-val': value }), live);
@@ -214,6 +294,7 @@ class VideoMeasure {
     setDotName(this.query('[data-vms-edits]'), String(mode.edits), COLUMNS, ink);
     setDotName(this.query('[data-vms-tempo]'), `${mode.edit_tempo.toFixed(1)}/MIN`, COLUMNS, ink);
     setDotName(this.query('[data-vms-legal]'), `${numberText(mode.below_pct)} ${numberText(mode.above_pct)}`, COLUMNS, 'red', 2);
+    this.paintProbe(state);
     // X776
     this.state('scope', scope.online, scope.error, scope.base, scope.state, scope.format);
     const split = scope.layout === 'split';

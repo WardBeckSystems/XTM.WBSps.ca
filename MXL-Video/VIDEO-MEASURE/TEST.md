@@ -7,6 +7,7 @@ The VIDEO MEASURE bucket of the MXL VIDEO set ([XTM#205](https://github.com/Ward
 |---|---|---|
 | X775 | Video Input Meter | AVG LUMA, EDITS AND EDIT TEMPO, AS NUMBERS |
 | X776 | Scope Setup | MODE AND SOURCE OF THE MXL SCOPE |
+| X777 | Video Signal Probe | BLACK, FREEZE AND LOSS ALARMS, WITH AUDIO'S |
 
 ## Automated test
 
@@ -23,7 +24,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 |---|---|
 | Links | Each link in the Markdown files of this folder goes to a file that git tracks, and each `#anchor` goes to a heading |
 | `cargo test -p wbs-x-vmeasure` | The Tap plugin's own tests, in the Audio Tap's checkout |
-| Browser | The headless XTM opens at `#vbvmeasure/mxl` (the MXL look: the video buckets close in any other look). The page must wear the MXL look; the VIDEO key `vbvmeasure` shows the stage `#vbvmeasureStage` with at least 2 modules, each model above, and no part spilling out of its module. The page never reaches the Tap (house rule): the face shows its no-Tap state |
+| Browser | The headless XTM opens at `#vbvmeasure/mxl` (the MXL look: the video buckets close in any other look). The page must wear the MXL look; the VIDEO key `vbvmeasure` shows the stage `#vbvmeasureStage` with at least 3 modules, each model above, and no part spilling out of its module. The page never reaches the Tap (house rule): the face shows its no-Tap state |
 | Golden (`--golden`) | Each showing module's model, number of keys, lit keys and dot-matrix text, taken twice 1 s apart, against [test/golden/vbvmeasure.json](test/golden/vbvmeasure.json) |
 | `/api/vmeasure` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys (GET only) |
 

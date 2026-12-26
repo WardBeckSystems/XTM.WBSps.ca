@@ -5,10 +5,11 @@
     {
       "view": "vbvmeasure",
       "stage": "vbvmeasureStage",
-      "minModules": 2,
+      "minModules": 3,
       "models": [
         "X775",
-        "X776"
+        "X776",
+        "X777"
       ]
     }
   ],

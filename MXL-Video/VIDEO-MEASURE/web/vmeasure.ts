@@ -25,8 +25,16 @@ export interface VideoMeasureScope {
   state: string; source: string; source_label: string; format: string;
   mode: string; modes: string[]; layout: string; layouts: string[];
 }
-/** The whole GET /api/vmeasure reply; a POST adds `error`. */
-export interface VmeasureState { sources: VideoMeasureSource[]; meter: VideoMeasureMeter; scope: VideoMeasureScope; error?: string | null }
+/** One condition of the X777: its alarm, what the last read said (null: nothing can tell) and its hold time. */
+export interface VideoProbeCondition { alarm: boolean; input: boolean | null; 'hold_seconds': number }
+/** The X777 VIDEO SIGNAL PROBE part (apps/x-vmeasure/src/probe.rs `status`). */
+export interface VideoMeasureProbe {
+  model: string; source: string; 'source_label': string; 'black_percent': number; 'return_seconds': number; multiviewer: boolean;
+  black: VideoProbeCondition; freeze: VideoProbeCondition; loss: VideoProbeCondition;
+  'alarm_count': number; alarms: { medium: 'video' | 'audio'; source: string; condition: string }[];
+}
+/** The whole GET /api/vmeasure reply; a POST adds `error`. A Tap older than the X777 sends no `probe`. */
+export interface VmeasureState { sources: VideoMeasureSource[]; meter: VideoMeasureMeter; scope: VideoMeasureScope; probe?: VideoMeasureProbe; error?: string | null }
 
 /** The Tap's address (the page's own origin when a Tap served it). */
 const TAP = tapBase();

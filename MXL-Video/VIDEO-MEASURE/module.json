@@ -65,6 +65,39 @@
         "PUSH SPLIT for the vectorscope beside it.",
         "WATCH the scope on the MULTIVIEWER."
       ]
+    },
+    {
+      "model": "X777",
+      "name": "Video Signal Probe",
+      "does": "BLACK, FREEZE AND LOSS ALARMS, WITH AUDIO'S",
+      "view": "vmeasure",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmeasure/src",
+        "crate": "wbs-x-vmeasure"
+      },
+      "engine": {
+        "plugin": "vmeasure",
+        "device": "probe"
+      },
+      "io": {
+        "in": "video",
+        "out": "data",
+        "ins": [
+          "VIDEO"
+        ],
+        "outs": [
+          "ALARMS"
+        ]
+      },
+      "guide": [
+        "ROUTE the picture on the X775 SOURCE.",
+        "SET BLACK LEVEL, each HOLD and RETURN.",
+        "WATCH the lamps: BLACK, FREEZE, LOSS.",
+        "READ the list: video and audio alarms."
+      ]
     }
   ]
 }
