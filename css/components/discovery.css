@@ -8,7 +8,7 @@
 .dv-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; margin-top: 6px; align-items: start; }
 @media (max-width: 900px) { .dv-cols { grid-template-columns: minmax(0, 1fr); } }
 .dv-col { min-width: 0; }
-.dv-head { color: var(--pg-flow); font-weight: 800; letter-spacing: 0.8px; margin: 4px 0; text-transform: uppercase; }
+.dv-head { color: var(--wbs-legend, var(--wbs-ink, var(--pg-flow))); font-weight: 800; letter-spacing: 0.8px; margin: 4px 0; text-transform: uppercase; }
 .dv-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0 6px; align-items: center; padding: 3px 4px; border-bottom: 1px solid var(--pg-lane-line); cursor: pointer; }
 .dv-row:nth-child(odd) { background: var(--pg-lane); }
 .dv-row.dv-open { outline: 1px solid var(--pg-flow); outline-offset: -1px; }

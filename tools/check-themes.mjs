@@ -27,6 +27,7 @@
 import fileSystem from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { THEMES as MODES, TAIL } from './theme-css-plugin.mjs';
 import { VIEW_CSS } from './view-css-plugin.mjs';
 
@@ -126,6 +127,38 @@ for (const filePath of sheets) {
   });
 }
 if (hasCount > HAS_MAXIMUM) bad.push(`${hasCount} :has( in the app's CSS, more than ${HAS_MAXIMUM} (#45): use a class that the JS sets, or raise HAS_MAX in review`);
+
+/*
+ * The silk screen follows the theme (user, 2026-12-25: "the silk should always follow the theme"): outside css/themes/,
+ * a rule for lettering (a label, a legend, a heading of a module) takes its colour from a variable of the theme, never a
+ * colour of its own. Why: a written colour stays when the theme changes.
+ */
+const LETTERING = /(-lbl|-label|-silk|-hd|-head|legend|\[data-title\]|wbs-mod-does|wbs-mod-top|\.mod-id)(?![a-z])/i;
+/** A written colour: a hexadecimal value, a colour function, or a name of a colour. */
+const WRITTEN_COLOUR = /^(#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|(white|black|gr[ae]y|red|green|blue|orange|yellow|amber)\b)/i;
+/** The sheets that paint their own plate, so that the lettering contrasts with that plate, or that code colours by data. */
+const OWN_PLATE = new Set([
+  'Compressor.WBSps.ca/web/M406K.css', 'Generators.WBSps.ca/web/arpeggio.css', 'Generators.WBSps.ca/web/views/ot157.css',
+  'Loudness.WBSps.ca/web/hud.css', 'M460-Router.WBSps.ca/web/m460-router.css', 'Monitor.WBSps.ca/web/mccurdy-amplifiers.css',
+  'Sprockets.WBSps.ca/web/sprockets.css', 'Studio-Clock.WBSps.ca/web/clocks.css', 'Timer.WBSps.ca/web/speaker.css',
+  'WebRouter/src/sa141.css', 'WebRouter/src/web-router.css', 'css/components/clock-popup.css', 'css/components/insert-rack.css',
+  'css/components/mccurdy-selector.css', 'css/components/module-board.css',
+]);
+// every tracked sheet, the modules' own repositories too: most are imported by their code, not by css/xtm.css
+const tracked = execFileSync('git', ['ls-files', '--recurse-submodules', '*.css'], { cwd: root, encoding: 'utf8' }).split('\n');
+for (const relativePath of tracked) {
+  const filePath = path.join(root, relativePath);
+  // the built files, the themes, and the pages that are not the console (their own sites)
+  if (!relativePath || /(^|\/)(dist|public|docs|spec)\/|^css\/themes\/|Microcom-Simulator\//.test(relativePath) || OWN_PLATE.has(relativePath)) continue;
+  postcss.parse(fileSystem.readFileSync(filePath, 'utf8')).walkRules((rule) => {
+    const lettering = rule.selectors.find((selector) => LETTERING.test(selector.trim().split(/\s+/).pop()));
+    // a lamp or a state (lit, rolling, an update waiting) is a signal, not the silk screen; a painted studio panel has its own plate
+    if (!lettering || /\.(lit|on|rolling|has-update|has-new-version|pg-label|pg-head|rc-cbc-studio-panel)\b/.test(lettering)) return;
+    rule.walkDecls(/^(color|fill|--wbs-legend)$/, (declaration) => {
+      if (WRITTEN_COLOUR.test(declaration.value.trim())) bad.push(`${relativePath}:${declaration.source.start.line}  ${lettering}\n    ${declaration.prop}: ${declaration.value} is a colour of its own: the silk screen takes the theme's (var(--wbs-legend, …))`);
+    });
+  });
+}
 
 if (bad.length) {
   console.error(`✘ themes not separate, :has() over budget, or a painting animation: ${bad.length} rule(s)\n` + bad.join('\n'));

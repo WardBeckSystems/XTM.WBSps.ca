@@ -179,7 +179,7 @@ html.xtm-apk.xtm-apk-pod-on .like-inputs {
 }
 .like-inputs-head {
   flex: 0 0 auto; text-align: center; font-size: 8px; font-weight: 800; line-height: 1; letter-spacing: 0.14em;
-  color: #f4902c; background: #0b0c0e; border-radius: 2px; padding: 2px 3px;
+  color: var(--wbs-legend, var(--wbs-ink, #f4902c)); background: #0b0c0e; border-radius: 2px; padding: 2px 3px;
 }
 .like-inputs-grid {
   flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));

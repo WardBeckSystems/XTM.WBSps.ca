@@ -11,7 +11,7 @@
 .cp-head-screen { display: flex; flex-direction: column; gap: 4px; margin: 8px 6px 0; }
 .cp-words { margin: 0 8px; font: 600 0.62rem/1.25 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.03em; color: #c9ccd2; overflow-wrap: anywhere; max-height: 14em; overflow: hidden; }
 .cp-ids { color: #7d828a; font-weight: 500; }
-.cp-legend { color: #8a8d93; }
+.cp-legend { color: var(--wbs-legend, var(--wbs-ink, #8a8d93)); }
 .cp-level { color: #9fe8a8; }
 /* the level of the hop's flow on the Tap's map, its peak: a bar on black, as a meter */
 .cp-meter { height: 10px; margin: 0 8px; background: #060606; border: 1px solid #000; border-radius: 2px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8); overflow: hidden; }

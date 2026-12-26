@@ -242,7 +242,7 @@
 }
 
 .rc-ring-head {
-  color: #f97316;
+  color: var(--wbs-legend, var(--wbs-ink, #f97316));
   font-family: monospace;
 }
 
@@ -274,7 +274,7 @@
 .rc-stat-label {
   display: block;
   font-size: 0.6rem;
-  color: #64748b;
+  color: var(--wbs-legend, var(--wbs-ink, #64748b));
   font-weight: 700;
   letter-spacing: 0.5px;
   line-height: 1.2;
@@ -310,7 +310,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.65rem;
-  color: #94a3b8;
+  color: var(--wbs-legend, var(--wbs-ink, #94a3b8));
   font-family: monospace;
   margin-bottom: 6px;
 }
@@ -518,7 +518,7 @@
   font-size: 0.65rem;
   font-weight: 700;
   font-family: monospace;
-  color: #94a3b8;
+  color: var(--wbs-legend, var(--wbs-ink, #94a3b8));
 }
 
 /* XMXL Discovery Bar & Instance Selectors */
@@ -545,7 +545,7 @@
 .rc-xmxl-label {
   font-size: 0.72rem;
   font-weight: 800;
-  color: #38bdf8;
+  color: var(--wbs-legend, var(--wbs-ink, #38bdf8));
   letter-spacing: 0.8px;
   font-family: monospace;
   display: flex;
@@ -598,7 +598,7 @@
 .rc-xmxl-flows-label {
   font-size: 0.68rem;
   font-weight: 800;
-  color: #f97316;
+  color: var(--wbs-legend, var(--wbs-ink, #f97316));
   font-family: monospace;
 }
 
@@ -771,7 +771,7 @@
 
 .rc-phase-lbl {
   font-weight: 800;
-  color: #94a3b8;
+  color: var(--wbs-legend, var(--wbs-ink, #94a3b8));
 }
 
 .rc-phase-track {
@@ -1017,7 +1017,7 @@
 .rc-cbc-label {
   font-size: 0.65rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--wbs-legend, var(--wbs-ink, #94a3b8));
   text-transform: uppercase;
 }
 

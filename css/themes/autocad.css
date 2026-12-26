@@ -5,7 +5,7 @@
    no screws, no shadows. An overlay on Ward-Beck.ca dark. The id stays `autocad`: saved choices and addresses name it. */
 body.theme-autocad { --generic-page: #121214; --generic-panel: #1c1c1f; --generic-edge: #303035; --generic-ink: #e4e4e7; --generic-dim: #9a9aa2;
   --generic-blue: #b4cdef; --generic-green: #bfe3c6; --generic-red: #f2bcbc; --generic-yellow: #f6e2ab; --generic-type: 'Segoe UI', Calibri, system-ui, sans-serif;
-  --wbs-plate: #1c1c1f; --wbs-ink: #e4e4e7; --wbs-edge: #303035; --tone-accent: #b4cdef;
+  --wbs-plate: #1c1c1f; --wbs-ink: #e4e4e7; --wbs-legend: var(--wbs-ink); --wbs-edge: #303035; --tone-accent: #b4cdef;
   --wbs-rail-line: #303035; --wbs-rail-hi: #303035; --wbs-rail-mid: #26262a; --wbs-rail-lo: #26262a;
   background: var(--generic-page) !important; color: var(--generic-ink); }
 /* the look's own lettering is on the titles only: other lettering changes how wide a control is, and a look never moves one (#150, #178) */
