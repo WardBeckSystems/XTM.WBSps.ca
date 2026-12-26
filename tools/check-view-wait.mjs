@@ -62,13 +62,13 @@ async function open(chrome, base, look, mode) {
   const { targetId } = await chrome.send('Target.createTarget', { url: 'about:blank', browserContextId, ...SIZE });
   const { sessionId } = await chrome.send('Target.attachToTarget', { targetId, flatten: true });
   const send = (method, parameters) => chrome.send(method, parameters, sessionId);
-  const page = { mode, held: [], asked: 0, askedAt: 0, loads: 0 };
+  const page = { mode, held: [], asked: 0, loads: 0 };
   chrome.on((message) => {
     if (message.sessionId !== sessionId) return;
     if (message.method === 'Page.loadEventFired') page.loads++;
     if (message.method !== 'Fetch.requestPaused') return;
     const { requestId } = message.params;
-    page.asked++; page.askedAt ||= Date.now();
+    page.asked++;
     if (page.mode === 'hold') page.held.push(requestId);
     else (page.mode === 'fail' ? send('Fetch.failRequest', { requestId, errorReason: 'Failed' }) : send('Fetch.continueRequest', { requestId })).catch(() => {});
   });
@@ -79,6 +79,8 @@ async function open(chrome, base, look, mode) {
   await send('Emulation.setDeviceMetricsOverride', { ...SIZE, screenWidth: SIZE.width, screenHeight: SIZE.height, deviceScaleFactor: 1, mobile: false });
   // The page loads itself again once when a code file fails (index.html, a page left open across a deploy): that is done here already.
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{sessionStorage.setItem('xtm.reloadedForBuild',String(Date.now()))}catch{}
+    performance.setResourceTimingBufferSize(5000);
+    new MutationObserver((records,observer)=>{if(document.querySelector('.view-wait')){window.__saidAt=performance.now();observer.disconnect()}}).observe(document,{childList:true,subtree:true});
     window.__shift=0;new PerformanceObserver((l)=>{for(const e of l.getEntries())window.__shift+=e.value}).observe({type:'layout-shift',buffered:true});` });
   page.look = async () => {
     const evaluation = await send('Runtime.evaluate', { expression: LOOK, returnByValue: true });
@@ -87,6 +89,13 @@ async function open(chrome, base, look, mode) {
   };
   /** Looks until `ok` is true of what shows, at most `ms`; gives the last look. */
   page.until = async (ok, milliseconds = 30000) => { let state = null; for (const startedAt = Date.now(); Date.now() - startedAt < milliseconds; await sleep(50)) { state = await page.look().catch(() => null); if (state && ok(state)) return state; } return state ?? Promise.reject(new Error('the page did not start')); };
+  /**
+   * Gives the milliseconds from the request of the code file to the first sign, both on the page's own clock, or null when
+   * one of the two is not there. The entry of the request is there only after the file is in.
+   * Why: the time at which this test hears of a request is later than the request by as long as the machine is busy, so a
+   * wait that began there read short (565 and 754 milliseconds for a wait of 1000).
+   */
+  page.waited = async () => (await send('Runtime.evaluate', { expression: `(()=>{const asked=performance.getEntriesByType('resource').find((entry)=>entry.name.includes(${JSON.stringify(chunk)}));return asked&&window.__saidAt?Math.round(window.__saidAt-asked.startTime):null})()`, returnByValue: true })).result.value;
   page.zero = () => send('Runtime.evaluate', { expression: 'window.__shift=0' });
   page.go = async () => { page.mode = 'pass'; for (const requestId of page.held.splice(0)) await send('Fetch.continueRequest', { requestId }); };
   page.press = async ({ x: horizontalPosition, y: verticalPosition }) => { for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: horizontalPosition, y: verticalPosition, button: 'left', clickCount: 1 }); };
@@ -112,14 +121,14 @@ async function runLook(chrome, base, look) {
   };
 
   page = await open(chrome, base, look, 'hold');
-  while (!page.askedAt) await sleep(20);
+  while (!page.asked) await sleep(20);
   let state = await page.until((candidate) => candidate.signs > 0, LATE + 2000);
-  const milliseconds = Date.now() - page.askedAt;
   if (state.say !== 'LOADING' || state.signs !== 1 || !state.seen || state.key) bad.push(`held: the bucket says ${JSON.stringify(state.say)} (${state.signs} signs, ${state.seen ? 'seen' : 'not to be seen'}), want one LOADING with no key`);
-  else if (milliseconds < EARLY || milliseconds > LATE) bad.push(`held: LOADING came after ${milliseconds} ms, want ${EARLY} to ${LATE}`);
   await page.shot(`loading-${look}`);
   await page.zero(); await page.go();
   state = await settled(page);
+  const waited = await page.waited();
+  if (waited === null || waited < EARLY || waited > LATE) bad.push(`held: LOADING came after ${waited ?? 'an unread number of'} ms, want ${EARLY} to ${LATE}`);
   same('held, then let go', state);
   if (state.shift > 0.001) bad.push(`held, then let go: a layout shift of ${state.shift.toFixed(4)}, want none`);
   await page.close();
