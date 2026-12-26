@@ -175,6 +175,8 @@ export interface PanelPush {
   kind: 'push'; key: string; label: string; at: At; d: number; colour: 'red' | 'white' | 'black' | 'yellow'; value?: number;
   /** A square lamp key. Its `legend` lines are printed on the cap. It is lit while meter `lamp` is on (CP ON on the M406M). */
   square?: boolean; legend?: string[]; lamp?: string;
+  /** A wink key (Faders.WBSps.ca/web/faders.css .mf-wink): its lens shutters part while it is on. The plugin draws a plain key. */
+  wink?: boolean;
   /** A wide key: `w` millimetres wide, `d` millimetres tall (class ir-push-wide). Why: the M7888's stacked TALK and LISTEN fill their column. */
   w?: number;
 }

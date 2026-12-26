@@ -1093,6 +1093,36 @@
       ]
     },
     {
+      "model": "M466X",
+      "name": "Multiband Limiter",
+      "does": "LIMITS THE LOWS, MIDS AND HIGHS ON THEIR OWN",
+      "view": "level",
+      "archive": null,
+      "from": "M466",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Plugin-Core",
+        "path": "inserts/src/multiband.rs",
+        "crate": "wbs-inserts"
+      },
+      "engine": {
+        "plugin": "racks",
+        "device": "M466X.*"
+      },
+      "io": {
+        "in": "audio",
+        "out": "audio"
+      },
+      "guide": [
+        "PUSH the bottom screw.",
+        "PICK the source at RECEIVER.",
+        "PUSH the screw again to close it.",
+        "PUSH 3, 4 or 5 at BANDS.",
+        "TURN each THLD to the level to hold.",
+        "TURN CEILING to the peak limit.",
+        "WATCH each band's meter move."
+      ]
+    },
+    {
       "model": "M445",
       "name": "Changeover",
       "does": "PRIMARY OR SECONDARY, BY HAND OR BY FAULT",
