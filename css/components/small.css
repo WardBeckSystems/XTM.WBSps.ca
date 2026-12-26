@@ -2,7 +2,7 @@
 /* A phone, a tablet or a short window (src/app/lower-unit-switcher.ts smallFits; user, 2026-12-05: "when this small
    like on an iphone or tablet I want the VU and the loudness only"): the meter bridge and the loudness scope: the meters
    across the top, the loudness below, the footer bar at the foot. */
-html.xtm-small:not(.xtm-small-rack) .meter-stack > :not(#visualizerStage, #pod22Wrap, #dbfsStage),
+html.xtm-small:not(.xtm-small-rack) .meter-stack > :not(#visualizerStage, #pod22Wrap, #dbfsStage, .page-heading),
 html.xtm-small :is(#pwaInstallBanner, #xtmSidebar, .logo-box) { display: none !important; }
 /* the footer bar (the logos, the settings cog, the tabs) always at the foot, short or tall (user, 2026-12-06: "when i
    short we loose all the logos and the foot" … "ditto vertical tall"); the loudness takes what is left between */

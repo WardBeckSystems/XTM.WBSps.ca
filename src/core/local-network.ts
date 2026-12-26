@@ -29,7 +29,7 @@
  */
 
 import { onTapLink, noFlow, flowless, fromFlow } from './tap-flow';
-import { servedByTap, tapBase } from './tap-base';
+import { servedByTap, tapBase, labHostAllows, LAB_PORT } from './tap-base';
 
 export { onTapLink };
 
@@ -99,6 +99,8 @@ export function installLocalNetworkFetch(): void {
     } catch { /* not a URL (Uniform Resource Locator) we can read */ }
     if (!url || !LOOPBACK.test(url.hostname)) return raw(input, requestOptions);
     const key = url.host;
+    const labHost = url.port === String(LAB_PORT);
+    if (labHost && !labHostAllows(location.origin)) throw new TypeError(`Failed to fetch (${key}: the lab manager does not answer ${location.origin})`);
     if (held) throw new TypeError(`Failed to fetch (${key}: local network access not granted)`);
     const cooling = cool.get(key);
     if (cooling && (Date.now() < cooling.until || probing.has(key))) throw new TypeError(`Failed to fetch (${key} cooling down)`);
@@ -109,6 +111,7 @@ export function installLocalNetworkFetch(): void {
     // The Self-Test found this (2026-12-11: a meter on an MXL (Media eXchange Layer) flow read nothing but noise).
     const method = (requestOptions?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
     const plain = method === 'GET' && !(input instanceof Request) && !requestOptions?.body && !requestOptions?.headers && !!NativeES
+      && !labHost // the lab manager has no flow: only a Tap does
       && !flowless(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream')
       && !/\/(pcm|slice)$/.test(url.pathname);
     try {

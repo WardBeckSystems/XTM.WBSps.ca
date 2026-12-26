@@ -22,6 +22,21 @@
 
 /** The port of the Tap. */
 export const TAP_PORT = 8467;
+/** The port of the lab manager (Testing-and-Measurement-Equipment, LAB/manager): a host on this computer, not a Tap. */
+export const LAB_PORT = 8791;
+/** The public pages that the lab manager answers (its ORIGINS list in LAB/manager/src/main.rs). */
+const LAB_ORIGINS = ['https://xtm.wbsps.ca', 'https://wbsps.ca', 'https://ward-beck.ca'];
+
+/**
+ * Tells if the lab manager answers a page of `origin`: a listed public page, or a plain page of this computer.
+ *
+ * Why: from any other public page the browser blocks the answer (CORS (Cross-Origin Resource Sharing)), and each
+ * poll writes errors in the console (#357). Such a page sends no request at all.
+ */
+export function labHostAllows(origin: string): boolean {
+  return LAB_ORIGINS.includes(origin) || /^http:\/\/(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:\d+)?$/i.test(origin);
+}
+
 /** The address of the Tap when the page did not come from a Tap. */
 const LOCAL_TAP = `http://localhost:${TAP_PORT}`;
 

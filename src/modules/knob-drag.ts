@@ -14,7 +14,8 @@
  *   KNOB_STEP_PIXELS (24 pixels), counted from where it last stepped, so it never chatters on the edge.
  * - Fine: Shift or Control held, or a second finger resting anywhere: KNOB_FINE (4×) finer.
  * - A press does not turn it: the turn counts only after KNOB_SLOP_PIXELS of movement, from where it is then.
- *   A tap changes nothing, and nothing jumps to the finger.
+ *   A tap changes nothing, and nothing jumps to the finger. A click that did not turn shows a − and a + key
+ *   (knob-step-keys.ts), so that every knob also turns with single clicks.
  * - The wheel: one notch is 1 % of the range (a quarter of that fine), or one step of a stepped knob.
  * - Touch: touch-action none on the knobs only (the page still scrolls elsewhere), pointer capture, pointercancel ends
  *   the drag like pointerup, and a double tap is a double-click (the knob's own reset to its default).
@@ -26,6 +27,7 @@
  * Elma range knobs of the AMS-81, M470F, A566, matrix, cinema processor and loudspeakers; ctrl-reset.ts starts it).
  */
 
+import { openKnobStepKeys } from './knob-step-keys';
 import { installTouchBar, openTouchBar } from './touch-bar';
 
 /** The drag in CSS (Cascading Style Sheets) pixels for the whole sweep of a knob. Why: the law (user, 2026-12-13: finer, more movement). */
@@ -63,6 +65,10 @@ export interface KnobTurn {
   steps?: number;
   /** The whole turns of a multi-turn pot end to end (the SENS's 5): its sweep that many times as long. */
   turns?: number;
+  /** False: a click on this knob already does something else, so it shows no − and + keys. */
+  tapKeys?: boolean;
+  /** The smallest step of a smooth knob, as a place: one click of − or + moves it at least this far. */
+  quantum?: number;
   /** A smooth knob that has no ends (an endless wheel): its place is not held in 0 … 1. */
   endless?: boolean;
   /** Where it is when the press lands: the place 0 … 1, or the step index (0 for an endless encoder). */
@@ -141,6 +147,9 @@ export function knobDrag(pointerEvent: PointerEvent, knobElement: Element, turn:
       setTimeout(() => removeEventListener('click', eat, true), 0);
     }
     turn.end?.(moved);
+    // A plain click (no drag, no modifier key): the − and + keys, the route without a drag.
+    const plain = !pointerEvent.ctrlKey && !pointerEvent.metaKey && !pointerEvent.altKey && !pointerEvent.shiftKey;
+    if (!moved && plain && upEvent.type === 'pointerup' && turn.tapKeys !== false) openKnobStepKeys(knobElement, turn);
   };
   addEventListener('pointermove', move, true);
   addEventListener('pointerup', up, true);
@@ -315,6 +324,7 @@ export function installKnobLaw(): void {
     rangeInput.focus({ preventScroll: true });
     knobDrag(pointerEvent, rangeInput, {
       turns: +(rangeInput.dataset.turns ?? 1) || 1, // a multi-turn pot (data-turns)
+      quantum: (+rangeInput.step || 1) / (((rangeInput.max === '' ? 100 : +rangeInput.max) - (+rangeInput.min || 0)) || 1),
       from: rangeTravel(rangeInput),
       to: (travel) => rangeTo(rangeInput, travel),
       end: (moved) => { if (moved) rangeInput.dispatchEvent(new Event('change', { bubbles: true })); },

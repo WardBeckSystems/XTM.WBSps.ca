@@ -527,16 +527,19 @@
 
   <!-- Full Window Edge-to-Edge Borderless Metering Console -->
   <main class="console-viewport">
+    <h1 class="page-heading">Ward-Beck Systems XTM console</h1>
 
     <!-- "Install page as app" is in the install key under the coffee cup (src/views/install-key.ts) -->
 
     <!-- Meter Stack: Borderless & Full Window Width -->
     <div class="meter-stack">
       <!-- Unit 1: Ward-Beck Systems XTM-4 Mastering Meters (VU + Black PPM) -->
+      <h2 class="page-heading">XTM-4 meter bridge</h2>
       <div class="meter-unit" id="visualizerStage"></div>
 
       <!-- Unit 2: Ward-Beck Systems POD-22 Dual 41-Segment Loudness Bar -->
       <div class="meter-unit pod22-wrap" id="pod22Wrap">
+        <h2 class="page-heading">POD-22 loudness bridge</h2>
         <div class="meter-unit pod22" id="pod22Stage"></div>
       </div>
 
@@ -747,6 +750,7 @@
 
     <!-- Minimalist Bottom Controls Drawer (Auxiliary Settings) -->
     <div class="aux-drawer" id="auxDrawer">
+      <h2 class="page-heading">Footer: views and settings</h2>
       <div class="drawer-toggle">
         <div class="drawer-toggle-left" id="drawerToggleLeft">
           <!-- WBSps.ca Link (placed to the left of the settings wheel) -->
@@ -1011,7 +1015,7 @@
           </button>
           <button type="button" class="footer-view-btn" id="btnViewA566" data-view="a566" data-does="Automatic microphone mixer for a host and guests" role="menuitemradio" aria-checked="false" title="D4N: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto D4N MIX">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">AUTOMATIC GAIN REDUCTION</span>
+            <span class="footer-view-name">AUTOMIXER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewMatrix" data-view="matrix" data-does="16 by 16 matrix mixer, with mix-minus feeds" role="menuitemradio" aria-checked="false" title="MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL and DELAY; MIX-MINUS feeds for remotes, press feeds">
             <span class="footer-view-led"></span>

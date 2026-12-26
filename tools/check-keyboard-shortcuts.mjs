@@ -185,3 +185,14 @@ test('each control of the face in #317 has a role, a name and a tab stop', async
     for (const part of [`role="${role}"`, 'tabindex="0"', 'aria-label=']) assert.ok(line.includes(part), `${path} ${mark}: ${part}`);
   }
 });
+
+test('one click of − or + moves a knob one step and stops at its ends (#338)', async () => {
+  const { stepOfKnob } = await import('../src/modules/knob-step-keys.ts');
+  assert.deepEqual(stepOfKnob({ steps: 3 }, 1, 1), { place: 2, change: 1 });
+  assert.deepEqual(stepOfKnob({ steps: 3 }, 2, 1), { place: 2, change: 0 });
+  assert.deepEqual(stepOfKnob({ steps: Infinity }, 0, -1), { place: -1, change: -1 });
+  assert.equal(stepOfKnob({}, 0.5, 1).place, 0.52);
+  assert.equal(stepOfKnob({}, 0.01, -1).place, 0);
+  assert.equal(stepOfKnob({ quantum: 0.1 }, 0.5, 1).place, 0.6);
+  assert.equal(stepOfKnob({ endless: true }, 1, 1).place, 1.02);
+});

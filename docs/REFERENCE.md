@@ -4247,7 +4247,7 @@ PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A
 | M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
 | M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
 
-### AUTOMATIC GAIN REDUCTION
+### AUTOMIXER
 
 D4N: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto D4N MIX
 
@@ -14713,7 +14713,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | RADIO MIXER | RADIO MIXER: the M450, an early radio console's channel: two inputs A and B, one big knob, M1 and M2 switches and a PHONE key | 1 |
 |  |  | button | RADIO MIXER 2 | RADIO MIXER 2 | 1 |
 |  |  | button | PRE-MIX | PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them | 1 |
-|  |  | button | AUTOMATIC GAIN REDUCTION | D4N: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto D4N MIX | 1 |
+|  |  | button | AUTOMIXER | D4N: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto D4N MIX | 1 |
 |  |  | button | MATRIX | MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL and DELAY; MIX-MINUS feeds for remotes, press feeds | 1 |
 |  |  | button | MOIP |  | 1 |
 |  |  | button | discovery | Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps | 1 |

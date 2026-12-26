@@ -16,6 +16,8 @@
 }
 .skip-link:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 html:is(.xtm-popout, .xtm-tiny) .skip-link { display: none; } /* no footer there */
+/* the headings for heading navigation (#337): read by a screen reader, not drawn, and out of the flow */
+.page-heading { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
 /* the landmark round the view menu: no box of its own, the menu stays an item of the bar */
 .views-nav { display: contents; }
 

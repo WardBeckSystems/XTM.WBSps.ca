@@ -95,6 +95,9 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    - **Touch screen (finger or pen):** a touch on a fader or a smooth knob opens a full-screen bar graph
      (`src/modules/touch-bar.ts`): the top of the screen is 100 %, the bottom 0 %. The opening touch changes nothing.
    - **Keys** stay each knob's own (the arrows a step).
+   - **Single click:** a click that did not turn shows a − and a + key beside the knob, one step a click
+     (`src/modules/knob-step-keys.ts`), so that no knob needs a drag (WCAG (Web Content Accessibility Guidelines)
+     2.5.7). Escape, a press elsewhere or the wheel closes them.
    - **Elma knobs** (AMS-81, M470F pans and sends, A566, matrix, cinema processor, loudspeakers) are an invisible
      range over the art: `installKnobLaw` drives them by the law (no native sideways slide, no jump to the finger)
      and gives them the wheel. The endless wheels (headphone level, M475A and deck pages, deck knobs) take the same

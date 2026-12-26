@@ -656,6 +656,7 @@
    ":where(button,a[href],input,select,textarea,summary,[tabindex]:not([tabindex=\"-1\"]),[role=button],[role=slider],[role=tab],[role=menuitemradio]):focus-visible",
    ".skip-link",
    ".skip-link:not(:focus)",
+   ".page-heading",
    "html:is(.xtm-popout,.xtm-tiny) .skip-link",
    ".views-nav",
    ".apk-side-key",

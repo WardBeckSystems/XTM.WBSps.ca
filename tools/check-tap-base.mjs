@@ -77,3 +77,9 @@ test('a Tap on a free port: the Server-Timing wbs-tap mark makes it the own orig
   assert.equal(other.servedByTap(), false);
   assert.equal(other.tapBase(), 'http://localhost:8467');
 });
+
+test('the lab manager is asked only from a page it answers (#357)', async () => {
+  const { labHostAllows } = await load('https://ward-beck.ca/');
+  for (const origin of ['https://xtm.wbsps.ca', 'https://wbsps.ca', 'https://ward-beck.ca', 'http://localhost:8467', 'http://127.0.0.1:5173']) assert.equal(labHostAllows(origin), true, origin);
+  for (const origin of ['https://ward-beck.com', 'https://leitchclocks.com', 'https://localhost:5173', 'http://192.168.1.20:8467']) assert.equal(labHostAllows(origin), false, origin);
+});

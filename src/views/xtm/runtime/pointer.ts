@@ -73,7 +73,8 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
       // DR has detents at -10, 0 and +10 decibels: a drag that reaches one lets go, and the next drag goes on (user,
       // 2026-12-24: "ditto DR for 0 and -10 and +10")
       let stopped = false;
-      knobDrag(pointerEvent, knob, { steps: Infinity, from: 0, to: (_stepIndex, steps) => {
+      // the middle of the cap is MODE on a click: only a click on the rest of the knob shows the − and + keys
+      knobDrag(pointerEvent, knob, { steps: Infinity, from: 0, tapKeys: !middle, start: () => { stopped = false; }, to: (_stepIndex, steps) => {
         for (let remaining = Math.abs(steps); remaining > 0 && !stopped; remaining--) {
           const before = sensitivityDecibels();
           host.onButtonPressed?.(steps > 0 ? 'UP' : 'DOWN');

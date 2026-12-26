@@ -190,6 +190,7 @@ export function bindKnobs(root: HTMLElement, controlOf: (key: string) => McCurdy
     const found = knobAt(keyEvent), step = ({ ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 } as Record<string, number>)[keyEvent.key];
     if (!found || !step) return;
     keyEvent.preventDefault();
+    keyEvent.stopPropagation(); // the knob's key only: the shortcuts of the console do not see it (#318)
     const [, control] = found;
     if (control.steps) control.turn(Math.max(0, Math.min(control.steps - 1, control.now() + step)));
     else control.turn(Math.max(0, Math.min(1, control.now() + step * 0.02)));
