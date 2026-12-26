@@ -238,6 +238,8 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   const popOutWindow = window.open(url, `xtm-${mode}-${page}`, `popup,width=${Math.min(screen.availWidth, 1800)},height=${Math.min(screen.availHeight, 760)}`);
   popOutWindow?.focus();
   if (popOutWindow) popOutWindow.addEventListener('load', () => { popOutWindow.document.title = `${name || mode} · XTM`; });
+  // (the Control key on AUTOMATION is the editor popped out too, as its own POP OUT key)
+  if (popOutWindow && mode === 'automation') window.dispatchEvent(new CustomEvent('xtm-popped-out', { detail: { view: mode } }));
 }
 
 /**
@@ -2412,6 +2414,36 @@ export function initialiseLowerUnitSwitcher(): void {
     }
     if (currentMode === from) setMode(to as LowerUnitMode, page);
   });
+
+  /**
+   * A view that went to a window of its own leaves this one: every rack that showed it goes to the top of its group
+   * (AUTOMATION: SPROCKETS), or to the group's next view when another rack shows the top already. A window that is itself
+   * a pop-out keeps what it was opened for. Closing the popped window changes nothing here.
+   *
+   * Why: user, 2026-12-25: "when the automation pops out it should return to the sprocket, the group top".
+   */
+  const leaveFor = (view: LowerUnitMode) => {
+    const home = GROUPS.find(([, views]) => views.includes(view))?.[1] as LowerUnitMode[] | undefined;
+    if (POPOUT || !home) return;
+    const quad = document.documentElement.classList.contains('xtm-quad');
+    const shown = new Set<LowerUnitMode>([currentMode]);
+    if (twoRacks()) {
+      for (let segment = 0; segment < segmentCount; segment++) for (const row of ['a', 'b'] as const) shown.add(slotOf(segment, row)[0]);
+      if (quad) shown.add(topRightRack).add(topLeftRack);
+    }
+    const next = home.find((other) => other !== view && !shown.has(other) && !leftOut(other));
+    if (!next) return;
+    let changed = false;
+    // the second rack also when it is hidden, so that two racks never bring the view back
+    if (secondRack === view) { [secondRack, secondPage] = [next, 0]; changed = true; try { localStorage.setItem(QUAD_SECOND_RACK_KEY, next); } catch {} }
+    for (const pair of extra) for (const row of ['a', 'b'] as const) if (pair[row][0] === view) { pair[row] = [next, 0]; changed = true; }
+    if (quad && topRightRack === view) { setTopRight(next, 0); changed = true; }
+    if (quad && topLeftRack === view) { setTopLeft(next, 0); changed = true; }
+    if (currentMode === view) setMode(next, 0);
+    else if (changed) setMode(currentMode, currentPage, false);
+  };
+  // after the click's paint, and a history entry of its own: the browser's Back gives the view again
+  window.addEventListener('xtm-popped-out', (popEvent) => { const { view } = (popEvent as CustomEvent<{ view: LowerUnitMode }>).detail; switchSoon('view', () => leaveFor(view)); });
 
   /**
    * The placement maps' list, opened by the M456's top screw (user, 2026-12-09: "The user should select from the list
