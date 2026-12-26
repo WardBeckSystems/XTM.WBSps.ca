@@ -60,7 +60,7 @@ export function viewOwners(root = ROOT) {
 
 /** The files that decide how a check judges, for each kind of unit. A change of one: every unit of that kind runs. */
 const BUILD_TOOLS = ['vite.config.ts', 'tsconfig.json', 'tools/proofs.mjs', 'tools/build-graph-plugin.mjs', 'tools/theme-css-plugin.mjs',
-  'tools/view-css-plugin.mjs', 'tools/placement-listing-plugin.mjs', 'tools/badge-splash-plugin.mjs', 'tools/member-recipe.mjs', 'tools/member-build-plugin.mjs'];
+  'tools/view-css-plugin.mjs', 'tools/placement-listing-plugin.mjs', 'tools/menu-card-plugin.mjs', 'tools/badge-splash-plugin.mjs', 'tools/member-recipe.mjs', 'tools/member-build-plugin.mjs'];
 const KIND_TOOLS = {
   face: ['tools/module-test.mjs', 'tools/module-page.mjs', 'tools/module-links.mjs', 'tools/check-looks.mjs'],
   look: ['tools/check-looks.mjs', 'tools/check-looks-warning.mjs', 'tools/check-looks.allow.json'],
