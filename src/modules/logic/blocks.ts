@@ -160,7 +160,7 @@ export function registerGenerated(workspace: Blockly.WorkspaceSvg, state: { grou
   workspace.registerToolboxCategoryCallback('WBS_TALLIES', () => {
     const out: Flyout = [];
     const groups = tallyGroups();
-    if (!groups.length) return [label(inventory.online ? 'No tallies yet: open a view and its lamps become tallies.' : 'NO TAP: the tallies live in the Ward-Beck Audio Tap.')];
+    if (!groups.length) return [label(inventory.online ? 'No tallies yet: open a bucket and its lamps become tallies.' : 'NO TAP: the tallies live in the Ward-Beck Audio Tap.')];
     if (!state.group) {
       out.push(label(`${inventory.tallies.size} tallies in ${groups.length} groups. Pick a group:`));
       for (const [group, paths] of groups) out.push({ kind: 'button', text: `${group.toUpperCase()}  ${paths.length}`, callbackkey: `WBS_GROUP:${group}` });

@@ -9,7 +9,8 @@ body.theme-autocad { --generic-page: #121214; --generic-panel: #1c1c1f; --generi
   --wbs-rail-line: #303035; --wbs-rail-hi: #303035; --wbs-rail-mid: #26262a; --wbs-rail-lo: #26262a;
   background: var(--generic-page) !important; color: var(--generic-ink); }
 /* the look's own lettering is on the titles only: other lettering changes how wide a control is, and a look never moves one (#150, #178) */
-body.theme-autocad :is(h1, h2, h3, h4) { font-family: var(--generic-type); }
+/* not the reference sheet's title: its keys follow it in one row, and narrower lettering moved them 8 pixels */
+body.theme-autocad :is(h1, h2, h3, h4):not(:where(.ref-title)) { font-family: var(--generic-type); }
 /* FLAT (user, 2026-12-25: "all the styling shading and layering should be removed from all the controls and meters"): no shadow,
    glow, filter or CSS gradient anywhere. src/app/flat-look.ts does the SVG gradients and the canvas glow. The footer's maker
    marks and group shapes are pictures, not shading, and stay. */

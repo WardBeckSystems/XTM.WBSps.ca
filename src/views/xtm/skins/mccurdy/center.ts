@@ -18,6 +18,7 @@
 import { inputCaption } from '../../../../app/input-assign';
 import { MCCURDY_WINDOW } from '../../layout/mccurdy-layout';
 import { escapeMarkup } from '../../../../core/escape-markup';
+import { renderInputListKey } from '../input-list-key';
 
 /** Gives the outline of a fluted barrel (count flutes of fluteDepth on radius baseR), centred on 0, 0. */
 function buildFlutedPath(baseRadius: number, fluteDepth: number, count: number): string {
@@ -68,7 +69,8 @@ export function renderMcCurdyComCenter(): string {
       <g class="xtm-btn mc-jack" id="mc_jack_${jackIndex}" data-btn="INPUT_${jackIndex}" data-input="${jackIndex}" style="cursor:pointer" role="button" tabindex="0" aria-label="Input ${jackIndex}">
         <title>Input ${jackIndex}: ${escapeMarkup(inputCaption(jackIndex))}</title>
         <circle cx="${jackLeft}" cy="340" r="23" fill="url(#mc_jack)" stroke="#1b1c1e" stroke-width="2"/>
-      </g>`;
+      </g>
+      ${renderInputListKey(jackIndex, jackLeft + 30, 320)}`;
       }).join('')}
     </g>`;
 }
@@ -254,7 +256,8 @@ export function renderMcCurdyCaCenter(): string {
           <text class="mc-btn-label" x="0" y="4" font-size="11.5" font-weight="900" fill="#f8fafc" text-anchor="middle">${stepIndex}</text>
           <!-- Input Label Below Switch -->
           <text x="0" y="27" font-size="9.5" font-weight="700" fill="#cbd5e1" text-anchor="middle" letter-spacing="0.5">${escapeMarkup(inputCaption(stepIndex))}</text>
-        </g>`;
+        </g>
+        ${renderInputListKey(stepIndex, buttonLeft + 25, buttonTop - 8)}`;
         }).join('')}
       </g>
     </g>`;

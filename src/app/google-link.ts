@@ -40,9 +40,9 @@ function showSource(google: boolean, why = ''): void {
   const button = document.getElementById('btnOpenSettings');
   if (!button) return;
   const say = google ? 'served from Google Drive' : `served from the site (backup)${why ? `: Google Drive failed, ${why}` : ''}`;
-  button.setAttribute('aria-label', `Views and settings. This page is ${say}`);
+  button.setAttribute('aria-label', `Buckets and settings. This page is ${say}`);
   // the update notice owns the title once it shows (update-check.ts)
-  if (!button.classList.contains('has-update')) button.title = `Views & Settings - ${say}`;
+  if (!button.classList.contains('has-update')) button.title = `Buckets & Settings - ${say}`;
 }
 
 /** Starts the lamp: at the start, when the worker takes the page, and each minute. src/app.ts calls it once. */

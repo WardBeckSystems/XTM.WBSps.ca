@@ -21,7 +21,7 @@ const shapeStyle = (name: string) => `background-image:url(&quot;data:image/svg+
 export const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" role="menuitem" aria-haspopup="menu" aria-expanded="false">${domainSvg(name) ? `<span class="fv-shape" aria-hidden="true" style="${shapeStyle(name)}"></span>` : '<span class="footer-view-led"></span>'}<span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
 
 /** The clocks that count (the up/down timer and the two parliamentary metric day clocks): their key is UP/DOWN TIMERS in
- *  TIMING, not one of CLOCKS'. */
+ *  TIMERS, not one of CLOCKS'. */
 const TIMER_CLOCKS = ['m752c-t', 'm752c-p', 'm752c-pd'];
 /** Gives the listing of CLOCKS: every clock that does not count. */
 function clocksListing() {

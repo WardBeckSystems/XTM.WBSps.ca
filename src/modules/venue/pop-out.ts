@@ -12,7 +12,7 @@ import { popOutRack } from '../../app/lower-unit-switcher';
 
 /** Gives the POP OUT key, at the left end of the M456's foot (css: venue.css; hidden in a popped-out window). */
 export const popOutKeyHtml = (): string =>
-  '<button type="button" class="vn-layer vn-pop-out" data-vn-pop-out title="Open this view in a window of its own, to fill a screen"><b>POP OUT</b></button>';
+  '<button type="button" class="vn-layer vn-pop-out" data-vn-pop-out title="Open this bucket in a window of its own, to fill a screen"><b>POP OUT</b></button>';
 
 /** Opens the view that holds `key` in its window. A window that the browser refused leaves the view as it is. */
 function popOutPlace(key: Element): void {

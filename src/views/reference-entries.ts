@@ -51,9 +51,9 @@ export function sectionsOf(reference: Reference): Section[] {
   });
   return [
     ...rules,
-    { title: 'Groups', head: ['Group', 'Views'], rows: reference.groups.map((group) => row([group.name, group.views.join(', ')], 'Groups', 'group', group.name, { description: group.views.join(', ') })) },
+    { title: 'Groups', head: ['Group', 'Buckets'], rows: reference.groups.map((group) => row([group.name, group.views.join(', ')], 'Groups', 'group', group.name, { description: group.views.join(', ') })) },
     ...[...reference.views, ...reference.chrome].map((view): Section => {
-      const group = `View · ${view.name ?? view.view}${view.pages?.length ? ` (pages: ${view.pages.join(', ')})` : ''}`;
+      const group = `Bucket · ${view.name ?? view.view}${view.pages?.length ? ` (pages: ${view.pages.join(', ')})` : ''}`;
       return { title: group, head: ['Module', 'Group', 'Kind', 'Name', 'What it does', 'Count'], rows: view.controls.map((control) => {
         const module = [control.model, control.module].filter(Boolean).join(' · ');
         const choices = control.choices.length ? ` Choices: ${control.choices.join(', ')}.` : '';

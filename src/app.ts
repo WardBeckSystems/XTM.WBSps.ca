@@ -67,6 +67,7 @@ import { initialiseRackPan } from './app/rack-pan';
 import { initialiseGestureHints } from './app/gesture-hints';
 import { initialiseKeysAndGestures } from './app/keys-and-gestures';
 import { initialiseNoTapLinks } from './app/no-tap';
+import { initialiseTapNeeded } from './app/tap-needed';
 import { initialiseBrowserUnzoom } from './app/browser-unzoom';
 import { initialiseNewerTapNotices } from './app/newer-tap';
 import { initialiseModulePage } from './modules/module-page';
@@ -601,6 +602,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseMemberTouch();
   initialiseLedRings();
   initialiseLowerUnitSwitcher();
+  initialiseTapNeeded(); // the keys of the groups that need a Tap are dim until one answers (#311)
   initialiseSkinny(); // the three rows of a tall, narrow window
   initialiseRackRatio();
   initialiseRackPan();

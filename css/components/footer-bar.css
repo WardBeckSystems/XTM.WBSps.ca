@@ -352,8 +352,13 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 /* the footer's second row starts at INTERCOM (lower-unit-switcher.ts ROW2), only when the keys wrap */
 .fv-row-break { display: none; }
 .footer-view-menu.inline.wrap > .fv-row-break { display: block; flex-basis: 100%; height: 0; }
-/* two rows: the groups' names only (lower-unit-switcher.ts fit; user, 2026-12-10: "just the top level stuff", "no subs") */
-.footer-view-menu.inline.wrap .fv-group-now { display: none; }
+/* CONSOLE's shape is warm white (#310): a thin dark edge, so that it shows on the cream bar and lists */
+.fv-group[data-group="CONSOLE"] > .fv-group-btn .fv-shape { filter: drop-shadow(0 0 0.6px #2b2a27) drop-shadow(0 0 0.6px #2b2a27); }
+/* two rows: the groups' names (footer-fit.ts; user, 2026-12-10: "just the top level stuff", "no subs"), but the open
+   group's key says its open bucket on a second line (user, 2026-12-26, #326: "on the open group's key only"). The line
+   takes no width of its own, so the key stays as wide as its name and the bar never moves; a long name ends in an ellipsis */
+.footer-view-menu.inline.wrap .fv-group:not(.on) .fv-group-now { display: none; }
+.footer-view-menu.inline.wrap .fv-group-now { width: 0; min-width: 100%; }
 .footer-view-menu.inline.wrap .fv-group > .fv-group-btn { padding-left: 5px; padding-right: 5px; font-size: 10px; letter-spacing: 0.2px; }
 .footer-view-menu.inline.wrap.tight .fv-group > .fv-group-btn { padding-left: 3px; padding-right: 3px; font-size: 9px; letter-spacing: 0; gap: 3px; }
 /* and the domain shapes a size down: the MXL look's extra bucket needs the room on SETTINGS (XTM#254) */

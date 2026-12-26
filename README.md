@@ -3,7 +3,7 @@
 [![CI](https://github.com/WardBeckSystems/XTM.WBSps.ca/actions/workflows/ci.yml/badge.svg)](https://github.com/WardBeckSystems/XTM.WBSps.ca/actions/workflows/ci.yml)
 
 This is the XTM console: the **Ward-Beck Systems XTM-4 Extended Range Test Meter** and the **POD-22 Stereo Loudness
-Meter** in one equipment rack, with a set of 3U module racks below them. The page runs in your browser.
+Meter** in one equipment rack, with The Bucket (3U modules) below them. The page runs in your browser.
 
 The two meters read the same audio input. The input can be a sound card, a microphone, a browser tab, a generator or a
 flow from the Audio Tap.
@@ -12,7 +12,7 @@ flow from the Audio Tap.
 |---|---|
 | [docs/DEPLOY.md](docs/DEPLOY.md) | How to install, build, release and deploy. |
 | [docs/SDK.md](docs/SDK.md) | The SDK (software development kit): how to use the application from your own program. |
-| [docs/REFERENCE.md](docs/REFERENCE.md) | Every view, module, control, address and storage key. |
+| [docs/REFERENCE.md](docs/REFERENCE.md) | Every bucket, module, control, address and storage key. |
 | [TEST.md](TEST.md) | How to test. |
 | [SBOM.md](SBOM.md) | The SBOM (software bill of materials). |
 
@@ -90,7 +90,7 @@ Before video, SPOG had already given the XTM its UP/DOWN TIMER (after SPOG's dua
 
 ## The console
 
-Below the meters is **The Bucket**: racks of 3U Ward-Beck modules, ten units wide. The
+Below the meters is **The Bucket**: a rack of 3U Ward-Beck modules, ten units wide. The
 [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) does the audio work and answers on
 `http://localhost:8467`. Without the Tap, a module that needs it shows `NO TAP`.
 
@@ -123,7 +123,7 @@ The footer lists the groups in alphabetical order, with `DOCUMENTATION` last. Se
 | RECORDING | Sprockets, State-a-Base, logging |
 | SUMMING | Summing, summing EQ and compressor, GCA |
 | SYNCH | LTC (linear time code), Time Frame, timing (PTP, Precision Time Protocol; NTP, Network Time Protocol) |
-| TIMING | Timer, up/down timers, ganged delay |
+| TIMERS | Timer, up/down timers, ganged delay |
 | TONES | Reference tones, spitters, arpeggio |
 | TURRETS | Speaker timing, announcers |
 | VIDEO | OBS (Open Broadcaster Software) and the MXL video buckets |
@@ -143,7 +143,7 @@ Many modules have their own repository, which is a submodule here. For the desig
 
 ## MIDI 2.0
 
-- The **MIDI 2.0** view of the M5202 module ([MIDI.WBSps.ca/README.md](MIDI.WBSps.ca/README.md)) is not available yet:
+- The **MIDI 2.0** bucket of the M5202 module ([MIDI.WBSps.ca/README.md](MIDI.WBSps.ca/README.md)) is not available yet:
   no Audio Tap serves `/api/midi2`. The page has no MIDI 2.0 tab, and FIND says that it is not available yet.
 - A module repository keeps its MIDI 2.0 profile in `midi/profile.json` and `midi/README.md`
   (example: [Trim](Trim.WBSps.ca/midi/README.md)).
@@ -187,7 +187,7 @@ commit is red. When the checks do not all run here, that run must be a success. 
 
 ## 2. Audio inputs
 
-- The meters have four **INPUT** keys. Hold a key, or right-click it, to select its input.
+- The meters have four **INPUT** keys. Press the small arrow on a key (or hold the key, or right-click it) to select its input.
 - The list has sound cards, the buses of the Audio Tap, MXL flows, NMOS nodes, a browser tab, the generators (POD-33,
   Bit Buddy) and a network receiver.
 - Before the browser asks for a microphone or a shared tab, the page tells you why.
@@ -201,7 +201,7 @@ commit is red. When the checks do not all run here, that run must be a success. 
 
 | Panel key | Keyboard | Function |
 |---|---|---|
-| `MODE` | `M` | Shows the next rack below the meters. With Ctrl or ⌘, the previous rack. |
+| `MODE` | `M` | Shows the next bucket below the meters. With Ctrl or ⌘, the previous bucket. |
 | Hold `MODE` | `H` | Enters or leaves `SETUP` (high-pass filter, termination). On the screen: hold the middle of the large knob. |
 | `SOURCE` | `S` | Selects the next INPUT. |
 | `UP` / `DOWN` | `U` / `D`, arrow keys | Changes the sensitivity (reference level) in 1 dB steps. In `SETUP`, sets the filter or the termination. |
@@ -245,8 +245,8 @@ The tests are in [TEST.md](TEST.md).
 | Folder or file | Its job |
 |---|---|
 | `index.html` | The page: the meter bridge, The Bucket, the footer, the settings drawer and the GUIDES side bar. |
-| `src/main.ts`, `src/app.ts` | The start-up: `main.ts` loads the page, `app.ts` makes the views and starts each feature of `src/app/`. |
-| `src/app/` | The page shell: the fit of The Bucket (`rack-ratio.ts`, `rack-blanks.ts`), the view switcher (`lower-unit-switcher.ts`), the API hover (`api-hover.ts`), the input keys, the settings drawer, the telemetry and the CSV export. See the table below. |
+| `src/main.ts`, `src/app.ts` | The start-up: `main.ts` loads the page, `app.ts` makes the buckets and starts each feature of `src/app/`. |
+| `src/app/` | The page shell: the fit of The Bucket (`rack-ratio.ts`, `rack-blanks.ts`), the bucket switcher (`lower-unit-switcher.ts`), the API hover (`api-hover.ts`), the input keys, the settings drawer, the telemetry and the CSV export. See the table below. |
 | `src/audio/` | The Web Audio engine: ballistics, loudness, phase, inserts and sources (sound card, tab, MXL flow). |
 | `src/config/` | The saved configuration: storage, consent and the `.WBS` file of the whole console. |
 | `src/core/` | Small shared parts: names for form fields, the hook of calls to the local Tap, one stream for all Tap requests (`tap-flow.ts`). |
@@ -259,7 +259,7 @@ The tests are in [TEST.md](TEST.md).
 | `src/tap/` | The page that the Audio Tap serves at `/tap`. |
 | `src/time/` | The clock and NTP time. |
 | `src/types/` | The global types (`globals.d.ts`) and the telemetry types of the meters (`telemetry.ts`). |
-| `src/views/` | The views: POD-22, loudness scope, data eye, discovery, timing, logging, and `xtm/` (the XTM-4 faces, meters, dot-matrix screens). |
+| `src/views/` | The buckets: POD-22, loudness scope, data eye, discovery, timing, logging, and `xtm/` (the XTM-4 faces, meters, dot-matrix screens). |
 | `css/` | `components/` (parts with no theme) and `themes/` (one file for each theme). |
 | `assembly/` | The AssemblyScript meter engine (WebAssembly). |
 | `public/` | Static files served beside `index.html`: icons, the WebAssembly builds, guides, `testimonials.json`, `microphones.json`. |
@@ -277,7 +277,7 @@ The files of `src/app/`:
 | File | Its job |
 |---|---|
 | `api-hover.ts` | The API hover card of each control (shell library for the module faces). |
-| `app-context.ts` | The context (model, audio engine, views) that each feature file gets. |
+| `app-context.ts` | The context (model, audio engine, buckets) that each feature file gets. |
 | `audio-sync.ts`, `audio-sync-core.ts` | The sync of the MODE / SOURCE selection to the audio engine, and its routing rules. |
 | `bpm-feed.ts` | The tempo feed from the Tap (`/api/bpm`). |
 | `banner-place.ts` | The place of the bottom banners: above the footer, one above the other. |
@@ -291,7 +291,7 @@ The files of `src/app/`:
 | `input-assign.ts`, `input-picker.ts` | The INPUT 1-4 assignments and their playback; the picker list. |
 | `keyboard-shortcuts.ts` | The keyboard shortcuts of the meter. |
 | `lamp-memory.ts`, `lamp-mode.ts` | The lamp and dial-background controls; the lamp rules of each theme. |
-| `lower-unit-switcher.ts` | The view switcher of The Bucket (the footer drop-ups and tabs). |
+| `lower-unit-switcher.ts` | The switcher of The Bucket (the footer menus and tabs). |
 | `meters-preview.ts` | The live preview in the "Display for Meters" card. |
 | `model-bindings.ts` | The connections of the model to the engine, the drawer and the front-panel keys. |
 | `monitor-seam.ts` | The edges between monitors in a window on more than one monitor. |
@@ -316,22 +316,22 @@ The files of `src/app/`:
 | `footer-buckets.ts` | The keys that show or hide each footer group. |
 | `frame-batch.ts` | One layout read phase and one write phase for each frame. |
 | `google-link.ts` | The gear lamp that shows the source of the page files. |
-| `lazy-mount.ts`, `view-wait.ts` | Builds a view when it first shows, with its wait message. |
+| `lazy-mount.ts`, `view-wait.ts` | Builds a bucket when it first shows, with its wait message. |
 | `led-ring.ts` | The LED rings of the Ward-Beck.com knobs. |
 | `like-dials.ts` | The Like.audio meter bar and input selector. |
 | `logo-loop.ts` | The loop of look logos in the footer. |
 | `member-mode.ts`, `member-touch.ts` | Member mode, also on touch screens. |
-| `module-pop.ts` | Opens a module or its rack in its own window. |
+| `module-pop.ts` | Opens a module or its bucket in its own window. |
 | `mos-feed.ts`, `timer-feed.ts` | The MOS events and the timer counts from other modules. |
 | `needle-options.ts` | The needle type and colour settings. |
 | `newer-tap.ts`, `no-tap.ts` | The messages NEEDS A NEWER AUDIO TAP and NO TAP. |
 | `performer-buckets.ts` | The PERFORMERS buckets. |
 | `rewindle.ts` | Undo and redo of parameter changes in the Tap. |
-| `settings-modules.ts` | The settings, shown as racks of modules. |
+| `settings-modules.ts` | The settings, shown as buckets of modules. |
 | `site-update.ts`, `version-prompt.ts` | The prompts for a new XTM and a Tap restart. |
 | `skinny.ts` | The layout of a tall, narrow window. |
 | `stream-levels.ts` | Writes a level stream into the meter levels. |
-| `tap-choice.ts`, `tap-choice-face.ts`, `tap-modules.ts` | The selection of Tap modules, and the hidden views. |
+| `tap-choice.ts`, `tap-choice-face.ts`, `tap-modules.ts` | The selection of Tap modules, and the hidden buckets. |
 | `tap-faces.ts`, `test-mode-key.ts` | The sound server, profile and TEST MODE controls in settings. |
 | `video-buckets.ts` | The MXL video buckets. |
 

@@ -104,5 +104,5 @@ registerApiFallback((element) => {
       method: 'GET', path: `/api/params?module=${moduleName}`, read: `/api/params?module=${moduleName} (POST /api/params {"path", "value"} sets one)` };
   }
   // no Tap module behind this view: the control lives in the page alone
-  return { module: view.toUpperCase(), control, value: valueOf(element), method: 'LOCAL', path: 'this page (no Tap module behind this view)' };
+  return { module: view.toUpperCase(), control, value: valueOf(element), method: 'LOCAL', path: 'this page (no Tap module behind this bucket)' };
 });

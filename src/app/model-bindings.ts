@@ -71,6 +71,11 @@ export function bindFrontPanel(context: AppContext, sync: AudioSync): void {
   window.addEventListener('pointerdown', readHeld, true);
   window.addEventListener('keydown', readHeld, true);
   view.onButtonPressed = async (buttonName) => {
+    if (buttonName.startsWith('LIST_INPUT_')) {
+      // The small arrow on an INPUT key (#335): its list, with no change to what plays.
+      openListByArrow(context, sync, parseInt(buttonName.replace('LIST_INPUT_', ''), 10));
+      return;
+    }
     if (buttonName === 'MODE' || buttonName === 'RACKS') {
       // MODE (on the vintage face: its AC lamp) steps the racks below the meters (user, 2026-12-06: "mode should change
       // the racks"). The meter's own mode follows the selected INPUT (input-assign.ts).
@@ -180,7 +185,7 @@ export function bindAudioUnlock(context: AppContext, sync: AudioSync): void {
       if (window.audioContext && window.audioContext.state === "suspended") {
         await window.audioContext.resume();
       }
-      const isInput = (unlockEvent.target as Element | null)?.closest('[data-btn^="INPUT_"]');
+      const isInput = (unlockEvent.target as Element | null)?.closest('[data-btn*="INPUT_"]');
       if (!isInput) {
         await sync.syncAudioWithHardwareMode(model);
       }
@@ -209,18 +214,12 @@ let pickerOpenedAt = 0;
 
 /** Opens the INPUT picker on a hold (450 milliseconds) or a right-click of an INPUT 1-4 key. Why: the user selects what the key plays. */
 function bindInputPicker(context: AppContext, sync: AudioSync): void {
-  const { model, view } = context;
   const buttonOf = (target: EventTarget | null) => (target as Element | null)?.closest?.('[data-btn^="INPUT_"]') as Element | null;
   const open = (button: Element, left: number, top: number) => {
     const inputNumber = parseInt((button.getAttribute('data-btn') || '').replace('INPUT_', ''), 10);
     if (!(inputNumber >= 1 && inputNumber <= 4)) return;
     pickerOpenedAt = Date.now();
-    openInputPicker(inputNumber, left, top, (id) => {
-      assignInput(inputNumber, id);
-      captureByInputKey(); // a source picked: the page may ask for it
-      view.isBuilt = false; // The captions are drawn into the panel art.
-      selectAssignedInput(context, sync, inputNumber);
-    });
+    openKeyList(context, sync, inputNumber, left, top);
   };
   document.addEventListener('contextmenu', (menuEvent) => {
     const button = buttonOf(menuEvent.target);
@@ -241,5 +240,21 @@ function bindInputPicker(context: AppContext, sync: AudioSync): void {
   document.addEventListener('pointerup', cancel);
   document.addEventListener('pointercancel', cancel);
   document.addEventListener('pointermove', (pointerEvent) => { if (pointerEvent.buttons === 0) cancel(); });
-  void model;
+}
+
+/** Opens the list of key `inputNumber` at (`left`, `top`); a pick assigns it to the key and plays it. */
+function openKeyList(context: AppContext, sync: AudioSync, inputNumber: number, left: number, top: number): void {
+  openInputPicker(inputNumber, left, top, (id) => {
+    assignInput(inputNumber, id);
+    captureByInputKey(); // a source picked: the page may ask for it
+    context.view.isBuilt = false; // The captions are drawn into the panel art.
+    selectAssignedInput(context, sync, inputNumber);
+  });
+}
+
+/** Opens the list at the arrow of key `inputNumber` that is on screen (each look draws its own), with the focus in it for the keyboard. */
+function openListByArrow(context: AppContext, sync: AudioSync, inputNumber: number): void {
+  const arrow = Array.from(document.querySelectorAll(`[data-btn="LIST_INPUT_${inputNumber}"]`)).map((element) => element.getBoundingClientRect()).find((box) => box.width > 0);
+  openKeyList(context, sync, inputNumber, arrow?.left ?? 0, arrow?.bottom ?? 0);
+  document.querySelector<HTMLElement>('#xtmInputPicker button.active, #xtmInputPicker button')?.focus();
 }

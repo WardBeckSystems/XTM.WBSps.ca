@@ -29,6 +29,7 @@ const KEYS: [string, string][] = [
 /** The gestures that are not tied to one element's tooltip, as [where, what to do]. */
 const ANYWHERE: [string, string][] = [
   ['Anywhere', 'RIGHT-CLICK: FIND'],
+  ['The small arrow on an INPUT key', 'CLICK: ITS LIST OF INPUTS'],
   ['An INPUT key or SOURCE', 'CTRL+CLICK: ALL THE SOURCES (POOL MANAGER)'],
 ];
 

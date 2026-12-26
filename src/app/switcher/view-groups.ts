@@ -133,7 +133,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // what starts, stops and counts, up or down, and metric time (user, 2026-12-24: "anything that is up down start stop
   // count up and count down and metric time should be in timing"): the TIMER rack and the timers among the clocks
   // the GANGED DELAY with them (user, 2026-12-25: "i mean timing rack"), and the up/down timers on a view of their own
-  ['TIMING', ['timer', 'updown', 'gangdelay']],
+  // TIMERS (was TIMING, which read like the PTP timing under SYNCH; user, 2026-12-26, #323: keep alphabetical, rename only this)
+  ['TIMERS', ['timer', 'updown', 'gangdelay']],
   ['TONES', ['reftones', 'dtmf', 'generators', 'arpeggio']],
   // SPEAKER TIMING is the first turret (user, 2026-12-22: "put speaker timer as the first turret"), then the INTERCOM's announcers
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)

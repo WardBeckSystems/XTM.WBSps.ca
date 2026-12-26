@@ -38,8 +38,8 @@ export function buildMenuKeys(switcher: Switcher): void {
       const label = labels.get(key.dataset.view as ShowView);
       key.toggleAttribute('data-unused', !label);
       setKeyName(key, label ?? '');
-      key.title = label ? `${label}: the rack of this show` : '';
-      key.dataset.does = label ? 'The rack of this show' : '';
+      key.title = label ? `${label}: the bucket of this show` : '';
+      key.dataset.does = label ? 'The bucket of this show' : '';
     }
     // alphabetical after the CONTROLLER (user, 2026-12-25: "alpha betical sorting always")
     showKeys.filter((key) => labels.has(key.dataset.view as ShowView))

@@ -131,13 +131,31 @@ function buildInputSelector(): HTMLElement {
     button.dataset.input = String(inputNumber);
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = `<span class="like-input-led" aria-hidden="true"></span><span class="like-input-num">${inputNumber}</span><span class="like-input-cap"></span>`;
-    grid.append(button);
+    // the small arrow that opens the key's list, beside the key so that a press on it does not choose the input (#335)
+    const arrow = document.createElement('button');
+    arrow.type = 'button';
+    arrow.className = 'like-input-list';
+    arrow.dataset.list = String(inputNumber);
+    arrow.dataset.btn = `LIST_INPUT_${inputNumber}`; // the list opens where this arrow is (model-bindings.ts)
+    arrow.textContent = '▾';
+    arrow.title = `Input ${inputNumber}: choose what it plays`;
+    arrow.setAttribute('aria-label', arrow.title);
+    arrow.setAttribute('aria-haspopup', 'menu');
+    const cell = document.createElement('div');
+    cell.className = 'like-input-cell';
+    cell.append(button, arrow);
+    grid.append(cell);
     inputButtons.push(button);
   }
 
   panel.append(heading, grid);
 
   panel.addEventListener('click', (clickEvent) => {
+    const arrow = (clickEvent.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-list]');
+    if (arrow) {
+      void (window as unknown as ConsoleGlobals).xtmView?.onButtonPressed?.(`LIST_INPUT_${arrow.dataset.list}`);
+      return;
+    }
     const button = (clickEvent.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-input]');
     if (!button) return;
     const inputNumber = Number(button.dataset.input);
