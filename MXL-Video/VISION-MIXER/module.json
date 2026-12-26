@@ -105,6 +105,40 @@
       ]
     },
     {
+      "model": "X743",
+      "name": "Chroma Keyer",
+      "does": "KEYS A COLOUR OUT OF THE PICTURE",
+      "view": "vmix",
+      "archive": null,
+      "from": "XTM#271",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "CasparCG layers"
+        ],
+        "outs": [
+          "CasparCG channel"
+        ]
+      },
+      "guide": [
+        "PUSH the bottom screen and type the CasparCG server, then PUSH LINK.",
+        "PUSH KEY 1-4 to pick the key the knobs set.",
+        "PUSH PICK and point at the screen colour, then PUSH ON.",
+        "TURN HUE, RANGE, SOFT and SPILL; MASK shows the matte.",
+        "WATCH SET: lit when the server holds the settings."
+      ]
+    },
+    {
       "model": "X733",
       "name": "Downstream Keyers",
       "does": "PUTS TWO KEYS OVER EVERYTHING",

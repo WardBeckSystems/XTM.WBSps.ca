@@ -22,6 +22,17 @@ export interface VisionMixerFollow {
   auto_follow: boolean; set: 'A' | 'B'; take: 'cut' | 'auto'; wide: number; 'wide_after_s': number; followed: number;
   detectors: [string, string][]; gpis: VisionMixerAudioFollow[];
 }
+/** One chroma key of the outside keyer (apps/x-vmix/src/chroma.rs `Keyer`). */
+export interface VisionMixerChromaKeyer {
+  'n': number; configured: boolean; on: boolean; confirmed: boolean; channel: number; layer: number; show_mask: boolean;
+  hue: number; range: number; saturation: number; brightness: number; softness: number; spill: number; spill_saturation: number;
+  matte_left: number; matte_top: number; matte_right: number; matte_bottom: number;
+}
+/** The CHROMA KEYER (X743): the link to the CasparCG server and its four keys. */
+export interface VisionMixerChroma {
+  enabled: boolean; online: boolean; error: string; address: string; 'latency_milliseconds': number; 'alignment_milliseconds': number;
+  keyers: VisionMixerChromaKeyer[];
+}
 /** The GET /api/vmix reply (apps/x-vmix/src/lib.rs `reply`). */
 export interface VisionMixerState {
   online: boolean; error: string; enabled: boolean; base: string; token_set: boolean; panel: string; fps: number;
@@ -36,6 +47,8 @@ export interface VisionMixerState {
   patterns: [number, string][];
   /** absent from a Tap older than the AUDIO FOLLOW */
   follow?: VisionMixerFollow;
+  /** absent from a Tap older than the CHROMA KEYER */
+  chroma?: VisionMixerChroma;
 }
 
 /** The Tap's address (the page's own origin when a Tap served it). */

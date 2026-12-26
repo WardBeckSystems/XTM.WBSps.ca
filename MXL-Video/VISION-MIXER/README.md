@@ -10,6 +10,7 @@ the T-bar, the keyer and DSK keys); it draws none of SPOG's pictures.
 | X730 | PGM / PST BUSES | 3 | A PGM row and a PST row of 12 source keys, a yellow name for each source (dot keyboard), and SHIFT to page through 1-12, 13-24 and MEDIA 25-28. The red key is on air and the green key is on preset. |
 | X731 | M/E TRANSITION | 2 | The T-bar, MIX / WIPE / STING, a PATTERN ring (23 SMPTE wipes), REV / FLIP, NEXT BKGD + KEY 1-4, the orange RATE knob (frames), and CUT / AUTO. The bottom screw opens the LINK settings: the FlowXer address (dot keyboard), LINK on/off and the ONLINE lamp. |
 | X732 | KEYERS | 1 | KEY 1-4 ON AIR, TIE and EDIT; MODE LIN / LUMA / PIP; a FILL ring; CLIP (black) and GAIN (Elma double-wing). |
+| X743 | CHROMA KEYER | 2 | The four chroma keys of a CasparCG server (XTM#271): KEY 1-4, ON, PICK (a colour from the screen), MASK, HUE / RANGE / SOFT / SPILL, SAT / BRIGHT / KEEP, a garbage matte (LEFT, TOP, RIGHT, BOTTOM), the server's address, LINK, the video DELAY and the lamps ONLINE, SET and KEY. |
 | X733 | DSK | 1 | DSK 1-2: CUT, AUTO and TIE, a FILL ring, and an orange RATE knob each. |
 | X734 | AUX BUSES | 1 | AUX 1-6, a source ring each. FlowXer has no aux, so each aux is an IS-05 route: the source's sender to the aux's receiver. |
 | X735 | ME PRESETS / MACROS | 1 | PRESET 1-8 with STORE (FlowXer snapshots 1-8), MACRO 1-8 with REC (recorded in the Tap with their timing), and a SCENE ring with RECALL / STORE (snapshots 21-28, all panels). |
@@ -18,6 +19,14 @@ the T-bar, the keyer and DSK keys); it draws none of SPOG's pictures.
 
 Every control is an IS-12 parameter (`vmix/...`, Tap `apps/x-vmix/src/plugin.rs`). Every source's PGM / PST state is
 an IS-07 tally.
+
+## CHROMA KEYER (X743)
+
+The outside keyer is a **CasparCG** server, run as its own program; the Tap speaks AMCP to it (port 5250) and reads
+every setting back, so SET is lit only when the server itself holds the settings. No picture is on the face. The Tap side
+is described in `Ward-Beck-Audio-Tap/apps/x-vmix/README.md`. The DELAY is the video latency you measured (CasparCG does
+not report one); the audio delay that will follow it is XTM#274 and is not built. CasparCG takes no MXL or ST 2110
+input, so the camera must reach it another way.
 
 ## AUDIO FOLLOW (X737)
 
@@ -96,6 +105,7 @@ AUX routes and for the POOL MANAGER, set with `{"source": n, "sender": "<id>"}`.
 - `web/index.ts`: the faces. It exports `bucket` (`vmix`, `VISION MIXER`, order 30) and `mount`.
 - `web/vmix.ts`: the client for `/api/vmix`. It polls only while the bucket is on screen.
 - `web/audio-follow.ts`: X737 AUDIO FOLLOW.
+- `web/chroma-keyer.ts`: X743 CHROMA KEYER.
 - `web/vmix.css`: the styles, all from theme tokens.
 - `module.json`: one entry per module.
 - `INTEGRATION.md`: the lines this bucket needs in shared files.

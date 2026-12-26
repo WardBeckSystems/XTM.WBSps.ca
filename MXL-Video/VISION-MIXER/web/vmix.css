@@ -75,3 +75,8 @@
 .vm-af-wide { display: flex; align-items: flex-end; gap: 4px; }
 .vm-af-wide > .dm-step { flex: 1 1 auto; min-width: 0; }
 .vm-follow .vm-big { --wbs-key: 40px; --wbs-row: 46px; }
+
+/* X743 CHROMA KEYER: the lamps in a row, the LINK key beside the DELAY knob and its screen */
+.vm-chroma .vm-knob { width: 38px; height: 38px; }
+.vm-ck-lamps { display: flex; justify-content: space-around; }
+.vm-ck-link { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; }

@@ -5,13 +5,22 @@
     {
       "view": "vbvmix",
       "stage": "vbvmixStage",
-      "minModules": 7,
+      "minModules": 6,
       "models": [
         "X730",
         "X731",
         "X732",
+        "X743",
         "X733",
-        "X734",
+        "X734"
+      ]
+    },
+    {
+      "view": "vbvmix",
+      "stage": "vbvmixStage",
+      "tab": 2,
+      "minModules": 2,
+      "models": [
         "X735",
         "X736"
       ]
@@ -19,7 +28,7 @@
     {
       "view": "vbvmix",
       "stage": "vbvmixStage",
-      "tab": 2,
+      "tab": 3,
       "minModules": 1,
       "models": [
         "X737"
@@ -43,7 +52,8 @@
         "keyers",
         "dsks",
         "auxes",
-        "follow"
+        "follow",
+        "chroma"
       ]
     }
   ]

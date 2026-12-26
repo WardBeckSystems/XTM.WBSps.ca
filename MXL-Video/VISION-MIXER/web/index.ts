@@ -8,6 +8,7 @@
  *   X731 M/E TRANSITION (2 wide)   the T-bar, CUT, AUTO, RATE (orange), MIX / WIPE / STING, PATTERN ring, REV, FLIP,
  *                                  NEXT: `BKGD` KEY 1-4; under its bottom screw the FlowXer LINK (address, LINK key)
  *   X732 KEYERS                    ON 1-4, TIE 1-4, EDIT 1-4, MODE, FILL ring, CLIP knob, GAIN (Elma double-wing)
+ *   X743 CHROMA KEYER (2 wide)     KEY 1-4, ON, PICK, MASK, hue / range / softness / spill, garbage matte (chroma-keyer.ts, #271)
  *   X733 DSK (Downstream Keyer)                       DSK 1-2: CUT, AUTO, TIE, RATE (orange), FILL ring
  *   X734 `AUX` BUSES                 `AUX` 1-6: a source ring each (green while the IS-05 route is made)
  *   X735 ME PRESETS / MACROS       PRESET 1-8 + STORE, MACRO 1-8 + `REC`, SCENE ring + RECALL / STORE
@@ -30,6 +31,7 @@ import { installPgDefs, PG_CAP } from '../../../src/modules/pg-fader';
 import { esc } from '../../../src/modules/wbs-module';
 import { visionMixer, type VisionMixerState } from './vmix';
 import { audioFollowHtml, attachAudioFollow } from './audio-follow';
+import { chromaKeyerHtml, chromaKnob, chromaClick, paintChromaKeyer } from './chroma-keyer';
 import './vmix.css';
 
 /** The bucket: its id (the address, #vmix), its footer name and its place in the VIDEO drop-up. */
@@ -151,7 +153,7 @@ function html(): string {
       ${key('PLAY', 'data-vm-do="play"', 'PLAY')}${key('STOP', 'data-vm-do="stop"', 'STOP')}${key('LOOP', 'data-vm-loop', 'LOOP')}${key('CUE', 'data-vm-do="cue"', 'CUE: to the first frame')}
     </div></div>
     <div class="wbs-mod-does">STILLS / CLIPS</div></section>`;
-  return `<div class="wbs-bay vm-bay" data-rack-group="VISION MIXER">${panelX730}${panelX731}${panelX732}${panelX733}${panelX734}${panelX735}${panelX736}${audioFollowHtml()}</div>`;
+  return `<div class="wbs-bay vm-bay" data-rack-group="VISION MIXER">${panelX730}${panelX731}${panelX732}${chromaKeyerHtml()}${panelX733}${panelX734}${panelX735}${panelX736}${audioFollowHtml()}</div>`;
 }
 
 /** Sets a key lit or not, writing only on a change. Why: the tallies of the page read aria-pressed. */
@@ -243,9 +245,13 @@ class VisionMixer {
     if ((domEvent.target as Element).closest('.vm-follow')) return;
     const state = visionMixer.s;
     if (stepScreenClick(domEvent, (group) => (state ? this.optionsOf(group.dataset.step!, state) : undefined), (_group, value) => ({ 'vm-step': value }))) return;
-    const target = (domEvent.target as HTMLElement).closest<HTMLElement>('button, [data-vm-host]');
+    const target = (domEvent.target as HTMLElement).closest<HTMLElement>('button, [data-vm-host], [data-ck-host]');
     if (!target) return;
     const data = target.dataset;
+    if (target.closest('.vm-chroma')) {
+      if (state) chromaClick(target, this.root, state, (body) => this.send(body), () => this.paint());
+      return;
+    }
     if (data.vmScrew !== undefined) {
       const ringElement = this.query<HTMLElement>('[data-vm-linkgrp]')!;
       ringElement.hidden = !ringElement.hidden;
@@ -316,6 +322,7 @@ class VisionMixer {
   private knobOf(kind: string): { range: KnobRange; value: number; body: (value: number) => Record<string, unknown> } | null {
     const state = visionMixer.s;
     if (!state) return null;
+    if (kind.startsWith('chroma-')) return chromaKnob(kind.slice(7), state);
     const keyer = state.keyers[ui.edit - 1]!;
     if (kind === 'rate') return { range: RATE, value: state.trans.rate, body: (value) => ({ rate: Math.round(value) }) };
     if (kind === 'clip') return { range: UNIT, value: keyer.clip, body: (value) => ({ key: ui.edit, clip: value }) };
@@ -356,7 +363,7 @@ class VisionMixer {
   /** Draws a knob at place `t`: the barrel Elma of every face; RATE orange (a time), GAIN the double-wing, CLIP black. */
   private drawKnob(element: HTMLElement, target: number): void {
     const kind = element.dataset.vmKnob!;
-    if (!element.firstElementChild) element.innerHTML = elmaKnobSvg(kind === 'clip' || kind === 'gain' ? 'black' : 'orange', kind === 'gain');
+    if (!element.firstElementChild) element.innerHTML = elmaKnobSvg(kind === 'clip' || kind === 'gain' || (kind.startsWith('chroma-') && kind !== 'chroma-latency') ? 'black' : 'orange', kind === 'gain');
     element.style.setProperty('--rot', `${(-150 + 300 * target).toFixed(1)}deg`);
   }
 
@@ -420,6 +427,8 @@ class VisionMixer {
     for (const button of this.qa('[data-vm-mode]')) lit(button, button.dataset.vmMode === keyNumber.mode);
     const fill = this.query('[data-step="fill"]');
     if (fill) paintStep(fill, sourceOptions(state, true), String(keyNumber.fill), (value) => ({ 'vm-step': value }), keyNumber.on);
+    // X743
+    paintChromaKeyer(this.root, state, lit);
     // X733
     state.dsks.forEach((downstreamKey, index) => {
       const keyerNumber = index + 1;
