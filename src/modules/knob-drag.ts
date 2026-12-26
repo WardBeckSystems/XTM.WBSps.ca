@@ -146,10 +146,11 @@ export function knobDrag(pointerEvent: PointerEvent, knobElement: Element, turn:
       addEventListener('click', eat, { capture: true, once: true });
       setTimeout(() => removeEventListener('click', eat, true), 0);
     }
-    turn.end?.(moved);
-    // A plain click (no drag, no modifier key): the − and + keys, the route without a drag.
+    // A plain click (no drag, no modifier key): the − and + keys, the route without a drag. They open before end(),
+    // which may draw the knob again: its place on screen is read while it is still there.
     const plain = !pointerEvent.ctrlKey && !pointerEvent.metaKey && !pointerEvent.altKey && !pointerEvent.shiftKey;
     if (!moved && plain && upEvent.type === 'pointerup' && turn.tapKeys !== false) openKnobStepKeys(knobElement, turn);
+    turn.end?.(moved);
   };
   addEventListener('pointermove', move, true);
   addEventListener('pointerup', up, true);
