@@ -3,7 +3,8 @@
 /**
  * Checks that the domains' shapes of the XTM (Ward-Beck XTM console) (src/core/domains.ts) and of the Tap (Ward-Beck-Audio-Tap
  * plugin/src/shape.rs, Domain::shape) are the same: the bucket a user sees and the SDP (Session Description Protocol) another machine reads must
- * show one shape. Exit 1 on a difference; 0 (with a note) when the Tap's clone is not beside this repository.
+ * show one shape. Exit 1 on a difference. When the Tap's clone is not beside this repository: 0 with a note,
+ * but 1 in continuous integration (the CI variable set).
  *
  * Usage: node tools/check-domains.mjs
  */
@@ -13,7 +14,11 @@ import { dirname, join } from 'node:path';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shapePath = join(here, '..', 'Ward-Beck-Audio-Tap', 'plugin', 'src', 'shape.rs');
-if (!existsSync(shapePath)) { console.log('check-domains: no Tap clone beside the XTM, skipped'); process.exit(0); }
+if (!existsSync(shapePath)) {
+  // continuous integration puts the file there (.github/workflows/ci.yml): a skip there would be a silent pass (#303)
+  if (process.env.CI) { console.error(`check-domains: ${shapePath} is missing`); process.exit(1); }
+  console.log('check-domains: no Tap clone beside the XTM, skipped'); process.exit(0);
+}
 const domainsSource = readFileSync(join(here, 'src', 'core', 'domains.ts'), 'utf8');
 const xtm = Object.fromEntries([...domainsSource.matchAll(/^\s+'?([A-Z]+(?: [A-Z]+)*)'?: \[(\d+), '(\w+)', '(#[0-9a-f]{6})'\]/gm)].map((match) => [match[1], `${match[2]} ${match[3]} ${match[4]}`]));
 const shapeSource = readFileSync(shapePath, 'utf8');

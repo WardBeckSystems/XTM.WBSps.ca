@@ -9,10 +9,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-# every push to main runs to the end (its own group: one group per ref keeps only one pending run and cancels the
-# older pending one); a PR branch keeps one group, an older run cancelled by a newer push (product review S11, XTM#64)
+# main: the run that has started goes to its end and only the newest one waits behind it; a push replaces the waiting run,
+# so the queue stays two deep (XTM#261: 50 runs waited on 2026-12-26, a verdict came a day late). Before, each push had
+# its own group (XTM#64); a commit whose waiting run was replaced is judged with the newer one. A PR branch keeps one
+# group, an older run cancelled by a newer push (product review S11).
 concurrency:
-  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
@@ -109,6 +111,11 @@ jobs:
         with:
           name: build
           path: /tmp/build
+      # The Audio Tap's domain shapes, beside this repository as on a workstation, so that test:domains compares them here
+      # too (XTM#303). The Tap is public; the one file, from its main branch.
+      - name: The Audio Tap's domain shapes (plugin/src/shape.rs)
+        if: ${{ !cancelled() && matrix.part == 'units' }}
+        run: curl --fail --silent --show-error --location --retry 3 --create-dirs --output ../Ward-Beck-Audio-Tap/plugin/src/shape.rs https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/plugin/src/shape.rs
       # The whole npm test list but the module cards (package.json test:units; the cards run last, in the cards job): the
       # meter maths, the layout reads (#40), no made-up readings (#165), the page-wide :has() rules (#76) ... (#182)
       - name: npm test (every check of the list, Tap stubbed)
@@ -120,10 +127,11 @@ jobs:
       # A look changes colours and lettering, never where a control is (#150). What may differ, and why: tools/check-looks.allow.json
       - name: Looks (every rack control in the same place in every look, Tap blocked)
         if: ${{ !cancelled() && matrix.part == 'looks' }}
-        # then the menus' fit with less motion asked for (css/components/a11y.css)
-        run: |
-          node tools/check-looks.mjs --dir /tmp/build
-          node tools/check-looks.mjs --dir /tmp/build --check refit --reduced-motion
+        run: node tools/check-looks.mjs --dir /tmp/build
+      # its own step, so that it says its result when the looks differ too (XTM#292)
+      - name: The menus fit with less motion asked for (css/components/a11y.css)
+        if: ${{ !cancelled() && matrix.part == 'looks' }}
+        run: node tools/check-looks.mjs --dir /tmp/build --check refit --reduced-motion
       - name: The names on the M456 set (none covers another, none cut; Tap blocked)
         if: ${{ !cancelled() && matrix.part == 'pages' }}
         run: npm run test:set-labels -- --dir /tmp/build
