@@ -22,6 +22,7 @@
 @import "./components/pro-cards.css";
 @import "../Loudness.WBSps.ca/web/lufs-glow.css";
 @import "./components/consent-banner.css";
+@import "./components/page-message.css";
 @import "./layout/fit-window.css";
 @import "./components/mc-toggle.css";
 @import "./components/mccurdy-panel.css";

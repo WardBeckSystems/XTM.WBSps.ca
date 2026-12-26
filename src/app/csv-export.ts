@@ -9,11 +9,12 @@
 import { createTelemetryRecorder, type TelemetryRecorder } from './telemetry-log';
 import { downloadCsv } from './download-csv';
 import { formatTelemetryCsv, formatTransientCsv } from './csv-format';
+import { showPageMessage } from './page-message';
 
 /** Saves the telemetry log as CSV, or tells the user that it is empty. Why: the EXPORT CSV key and the hourly export call it. */
 export function exportTelemetryCsv(telemetryLog: any[]): void {
   if (telemetryLog.length === 0) {
-    alert('Recording telemetry... Please ensure audio is playing and try again.');
+    showPageMessage('Recording telemetry... Please ensure audio is playing and try again.');
     return;
   }
   downloadCsv(formatTelemetryCsv(telemetryLog), 'WBS-Mastering-Telemetry');
@@ -22,7 +23,7 @@ export function exportTelemetryCsv(telemetryLog: any[]): void {
 /** Saves the transient log as CSV, or tells the user that it is empty. Why: the transient-log export key calls it. */
 export function exportTransientCsv(transientLog: any[]): void {
   if (transientLog.length === 0) {
-    alert('Recording transients... Please play dynamic audio with sharp transients and try again.');
+    showPageMessage('Recording transients... Please play dynamic audio with sharp transients and try again.');
     return;
   }
   downloadCsv(formatTransientCsv(transientLog), 'WBS-Super-Transient-Log');

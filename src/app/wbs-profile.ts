@@ -10,6 +10,7 @@ import { configurationManager } from '../config/config-manager';
 import { type AppContext, saveApplicationConfiguration } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
+import { keepPageMessage, showKeptPageMessage, showPageMessage } from './page-message';
 
 /** Loads the saved configuration, if there is one. Why: src/app.ts restores the user's settings at start-up. */
 export function restoreSavedConfiguration(context: AppContext): void {
@@ -27,6 +28,9 @@ export function restoreSavedConfiguration(context: AppContext): void {
  */
 export function initialiseWbsProfileFiles(context: AppContext, sync: AudioSync): void {
   const { model, audio, podView, dbfsView } = context;
+
+  // An import that loaded the page again left its message.
+  showKeptPageMessage();
 
   // Export a .WBS file (JSON (JavaScript Object Notation)).
   const exportWbsButton = document.getElementById('btnExportWbs');
@@ -55,11 +59,15 @@ export function initialiseWbsProfileFiles(context: AppContext, sync: AudioSync):
         await sync.syncAudioWithHardwareMode(model);
         // Apply the whole console: racks, routes, selectors, tape … Then load the page again when the TAP is up again.
         const { error, reload } = await configurationManager.applyWhole(configuration);
-        if (error) alert('.WBS import: ' + error);
+        if (error) {
+          const words = '.WBS import: ' + error;
+          showPageMessage(words, 'alert');
+          if (reload) keepPageMessage(words);
+        }
         if (reload) setTimeout(() => location.reload(), configuration.tap ? 4000 : 300);
       } catch (failure: any) {
         console.error('WBS configuration import failed:', failure);
-        alert('Error importing .WBS configuration: ' + (failure?.message || 'Invalid format'));
+        showPageMessage('Error importing .WBS configuration: ' + (failure?.message || 'Invalid format'), 'alert');
         model.flash('CFG ERR ', 1600);
       } finally {
         inputImportWbs.value = '';

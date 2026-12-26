@@ -1,0 +1,9 @@
+/* A message on the face that does not stop the page (src/app/page-message.ts): a strip at the top, over the racks. */
+.page-messages { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; flex-direction: column; gap: 6px;
+  width: max-content; max-width: calc(100vw - 16px); pointer-events: none; }
+.page-messages > div:not(:empty) { display: flex; align-items: center; gap: 12px; padding: 8px 12px; pointer-events: auto;
+  background: var(--wbs-plate, #ebe4cf); color: var(--wbs-ink, #2b2a3c); border: 1.5px solid var(--wbs-edge, currentColor); border-radius: 4px;
+  box-shadow: 0 6px 18px #0006; font: 700 12px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.page-messages > [role='alert']:not(:empty) { border-color: #c62828; border-width: 2px; }
+.page-messages span { min-width: 0; overflow-wrap: anywhere; }
+.page-messages .wbs-key { flex: none; min-width: 64px; height: 28px; font-size: 11px; }
