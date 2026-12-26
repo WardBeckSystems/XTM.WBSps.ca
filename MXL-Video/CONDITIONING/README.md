@@ -10,6 +10,7 @@ Make remote video house-ready (XTM#200, umbrella XTM#185), under the MXL look on
 | X726 | COLOUR CORRECT 1, 2 (2 units each) | BYPASS, GAMUT CLIP, CLIP ring, GAIN + SATURATION (double wing), PEDESTAL; SIMD ring on the first; bottom screw: channel | mxl-color-corrector, channels 3-4 |
 | X727 | FRAME RATE (2 units) | TARGET RATE ring, MOTION / BLEND / NEAREST, DELAY (orange); lamps DEINT, GPU, RESTART; APPLY (push twice); bottom screw: both functions' addresses, RESEND | mxl-frame-rate-converter |
 | X728 | SCALER 1, 2 (2 units each) | RATIO (16:9, 9:16, 4:5, 1:1, FREE) and output RASTER rings (the INPUT ring is behind the bottom screw); X, Y, WIDTH, HEIGHT; ENGAGE; presets 1-6 (STORE, then a number). The Tap runs it as a GStreamer program; needs `gst-launch-1.0`, the MXL GStreamer plugin and libmxl; progressive v210 input | the Tap's own (`/api/conditioning/scaler`) |
+| X729 | DYNAMIC RANGE 1, 2 (2 units each) | DIRECTION (HDR to SDR, SDR to PQ, SDR to HLG) and TABLE (BT.2390 roll-off, BT.2408 direct) rings; GAIN, KNEE, source PEAK; ENGAGE; lamps CONV, WARN; presets 1-6; the INPUT ring is behind the bottom screw. A process of the Tap reads and writes the grains with libmxl (Linux and macOS); progressive v210 input | the Tap's own (`/api/conditioning/dynamic_range`) |
 
 X728 is reserved and unused.
 
@@ -36,6 +37,7 @@ FORMAT MISMATCH, or the function's own error text.
 - `GET /api/conditioning` → `{fs: [{unit, grains, live?, fault}], cc: [{unit, live?, fault}], frc: {unit, live?, restart,
   fault}, links, cc_up, frc_up, simd_running, read_offset_grains, cc_restart, applying, apply_fault, apply_available}`
 - `GET` / `POST /api/conditioning/scaler` → the scaler: `{"unit": "sc1", "set": {"input": "<flow id>", "ratio": "9:16", "raster": "1080x1920", "engaged": true}}`, `{"unit": "sc1", "store": 1}`, `{"unit": "sc1", "recall": 1}`
+- `GET` / `POST /api/conditioning/dynamic_range` → the converter: `{"unit": "dr1", "set": {"input": "<flow id>", "direction": "SDR>PQ", "table": "BT.2390", "gain": 0, "knee": 0.5, "peak": 1000, "engaged": true}}`, `store` and `recall` as for the scaler
 - `POST /api/conditioning` → `{"unit": "fs1", "set": {"gain": 104}}` (units `fs1 fs2 cc1 cc2 frc`), `{"unit": "cc2", "name": "TRUCK"}`,
   `{"links": {"cc": "http://10.0.0.5:8140", "frc": "…", "simd": "avx2"}}`, `{"resend": true}`,
   `{"apply": true}`

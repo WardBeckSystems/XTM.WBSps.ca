@@ -144,6 +144,44 @@
         "PUSH STORE and a number; push the number to recall.",
         "GANGED DELAY's ALIGNMENT 2 follows its latency."
       ]
+    },
+    {
+      "model": "X729",
+      "name": "Dynamic Range",
+      "does": "CONVERTS BETWEEN HDR AND SDR PICTURES",
+      "view": "conditioning",
+      "archive": null,
+      "from": "HDR converter card",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-conditioning/src",
+        "crate": "wbs-x-conditioning"
+      },
+      "engine": {
+        "plugin": "conditioning",
+        "device": [
+          "dr1",
+          "dr2"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL FLOW v210 progressive"
+        ],
+        "outs": [
+          "MXL FLOW (converted)"
+        ]
+      },
+      "guide": [
+        "PUSH the bottom screw and PICK the INPUT flow.",
+        "PICK the DIRECTION and the TABLE.",
+        "PUSH ENGAGE.",
+        "TURN GAIN, KNEE and PEAK.",
+        "WATCH WARN: the input does not fit the direction.",
+        "PUSH STORE and a number; push the number to recall."
+      ]
     }
   ]
 }
