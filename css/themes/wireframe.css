@@ -94,11 +94,11 @@ body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) :is(button.wbs-ke
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) :is(button.wbs-key, button.coms-key, button.ir-push, button.mf-turn, .mf-solo button):not(.active, .lit, [aria-pressed="true"]) { border-color: #fff9 !important; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) :is(button.wbs-key, button.coms-key, button.ir-push, button.mf-turn, .mf-solo button):not(.active, .lit, [aria-pressed="true"]),
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) :is(button.wbs-key, button.coms-key, button.ir-push, button.mf-turn, .mf-solo button):not(.active, .lit, [aria-pressed="true"]) * { color: #fffc !important; }
-body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) :is(button.wbs-key, button.coms-key, button.ir-push, button.mf-turn, .mf-solo button) { outline: none !important; border: 1px solid #fff !important; border-bottom-width: 2px !important; border-radius: 5px !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; }
+body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) :is(button.wbs-key, button.coms-key, button.ir-push, button.mf-turn, .mf-solo button) { outline: none !important; border: 1px solid #fff !important; border-bottom-width: 2px !important; border-radius: 5px !important; }
 body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .dv-m498) button:is(.wbs-key, .coms-key, .ir-push):active { border-bottom-width: 1px !important; }
-/* the TAPE keys of SETTINGS are as tall as their words: the thick edge comes out of the padding, or the three keys grow
-   and the keys under them move (#150) */
-body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .set-tape button.wbs-key { padding-bottom: 2px !important; }
+/* the TAPE keys of SETTINGS are as tall as their words: the edge and the padding under them add up to what the other looks
+   give, or the three keys change height and the keys under them move (#150) */
+body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .set-tape button.wbs-key { padding-bottom: 4px !important; }
 /* the monitor's keys are a legend over a cap: the cap alone is the key, with no box round both (user, 2026-12-23: "so
    many borders") */
 body.theme-wireframe:not(#wf):not(#wf) button.wr-ams-btn { outline: none !important; border-color: transparent !important; }
