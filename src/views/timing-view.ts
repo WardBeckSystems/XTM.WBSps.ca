@@ -145,8 +145,8 @@ const flowAbout = (flow: any): string => [`${flow.label || flow.id}: ${flow.slip
 function flowRows(shown: any[], notShown: number): string {
   const rows = shown.map((flow) => `
             <div class="tm-co-row${flow.written && !flow.slips ? ' on' : ''}"><i></i><span>SLIPS ${escapeMarkup(flow.slips)}</span>${dotMatrix(flow.label || flow.id)}${dotMatrix(driftWords(flow.drift_parts_per_million))}</div>`).join('');
-  return notShown > 0 ? `${rows}
-            <div class="tm-co-row"><i></i><span>+${escapeMarkup(notShown)} MORE</span></div>` : rows;
+  return rows + (notShown > 0 ? `
+            <div class="tm-co-row"><i></i><span>+${escapeMarkup(notShown)} MORE</span></div>` : '');
 }
 
 /**
