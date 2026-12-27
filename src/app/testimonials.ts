@@ -57,13 +57,13 @@ export function initialiseTestimonials(): void {
     const quote = list[quoteIndex];
     if (!quote) return;
     const who = [quote.by, quote.where].filter(Boolean).map(escapeMarkup).join(', ');
-    // Show the translation into the current language (the MXL (Media eXchange Layer) logo, Rosetta.WBSps.ca/web/rosetta.ts) when there is one.
+    // Show the translation into the current language (MXL (Media eXchange Layer), chosen in Settings; Rosetta.WBSps.ca/web/rosetta.ts) when there is one.
     // The tooltip then shows the original words.
     const said = quote.in?.[document.documentElement.lang as keyof NonNullable<Quote['in']>];
     fig.innerHTML = `<blockquote class="quote-text notranslate"${said ? ` title="${escapeMarkup(quote.quote)}"` : ''}>${escapeMarkup(said ?? quote.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;
     card.querySelector('.quote-count')!.textContent = `${quoteIndex + 1} / ${list.length}`;
   };
-  onLanguage(() => show()); // The MXL logo changed the language.
+  onLanguage(() => show()); // The language changed (Settings).
   const step = (offset: number) => { quoteIndex = (quoteIndex + offset + list.length) % list.length; show(); };
   navigation.addEventListener('click', (clickEvent) => {
     const button = (clickEvent.target as Element).closest<HTMLElement>('[data-q]');
