@@ -5,6 +5,9 @@ one connection, once every lane is done. The order rule of #147 holds: no page n
 
 Why: 250-odd files one after another on one connection were most of the upload's time (user, 2026-12-19: "threads do
 the chunks"). The server (Pure-FTPd) takes several logins of one account at once.
+
+The upload itself deletes no file of an earlier build, on purpose: old hashed assets stay, so a page left open on the
+previous version can still load its lazy chunks.
 """
 
 from __future__ import annotations
