@@ -15,6 +15,7 @@ import './telephone.css';
 import { setDotName, fitDots } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu } from '../../src/views/xtm/lib/dot-select';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
+import { escapeMarkup } from '../../src/core/escape-markup';
 import { telephone, LINES, type LineReply } from './telephone';
 
 /** The segments of a meter and the level of its foot, decibels relative to full scale. */
