@@ -17,21 +17,25 @@ State of the `main` branches on 2026-12-27.
 **RECORDING** drop-up (which was itself called CAPTURE until 2026-12-23): SPROCKETS, AUTOMATION, STATEBASE, LOGGING
 (`src/app/switcher/view-groups.ts`). The bucket frames `automation.html`; **POP OUT** gives it a window of its own.
 
-| Module of the design | Built as |
-|---|---|
-| TRANSPORT | M5220 Automation Transport |
-| MODE | M5221 Automation Modes |
-| EDIT | M5222 Automation Edit |
-| TIMELINE | M5223 Automation Timeline |
-| EDL | M5224 Automation EDL (edit decision list) |
-| TAKES | M5225 Automation Takes |
-| SNAPSHOTS | M5226 Automation Snapshots |
+| Module of the design | Holds, in the design | Built as |
+|---|---|---|
+| TRANSPORT | time code, lock, locate, play, stop, cue points, eight time registers, local zero | M5220 Automation Transport |
+| MODE | SET ALL, sections, per-strip arm, offset type, return speed, RUN and ABORT, what is writing | M5221 Automation Modes |
+| EDL (edit decision list) | the event list: find, filter, add, change, delete, undo | M5224 Automation EDL |
+| TIMELINE | lanes per control, a notes lane, chords, beat, tempo, window, draw and drag | M5223 Automation Timeline |
+| EDIT | trim with preview, clear, extract, copy, swap, merge, splice, shift, cut or insert time | M5222 Automation Edit |
+| SNAPSHOTS | take, recall (all or part), files, compare; presets and cue list | M5226 Automation Snapshots |
+| TAKES | project, title, take, versions, comments, export | M5225 Automation Takes |
+
+Each module of the design lays out alone in a bucket and also side by side on a full screen, so the full-screen pop-out
+needs no second design. A module in the table is not complete by being there: per-strip arm and sections (MODE), the
+window (TIMELINE), and partial recall, files, compare and presets (SNAPSHOTS) are not built in the editor.
 
 SPROCKETS owns time and audio; CAPTURE owns what was done to the console.
 
 | Step of the order of work | State |
 |---|---|
-| 1. Event list and journal in the Tap, keyframes, chase (#347) | The event list, the journal in the browser and the chase on locate are built. They record only while the editor is open. A journal in the Audio Tap is not on `main`. |
+| 1. Event list and journal in the Tap, keyframes, chase (#347) | The event list, the journal in the browser and the chase on locate are built. They record only while the editor is open. A journal in the Audio Tap is not on `main`. Periodic keyframes are not built: the exported EDL file has one, at second 0, with the first recorded value of each track, and the chase does not use it. |
 | 2. The bucket: TRANSPORT, EDL, TAKES | Built. |
 | 3. `OFF`, `READ`, `WRITE`, `TOUCH`, pass, Abort, start presets (#348) | Built in the editor. The console strips have TOUCH, LATCH, OFF and SAFE only. |
 | 4. `LATCH`, both offsets, window, null readout | LATCH and both offsets are built. A write window and a null readout are not. |
@@ -40,8 +44,20 @@ SPROCKETS owns time and audio; CAPTURE owns what was done to the console.
 | 7. Found notes and chords, `.mid` export, MTC (MIDI (Musical Instrument Digital Interface) Time Code), MMC (MIDI Machine Control) | Notes, chords, the `.mid` export and MTC out are built. MMC is not. Listening for notes is started by hand (NOTES), not by RECORD. |
 | 8. The full-screen pop-out | A window of its own is built. |
 
-Not on `main` either: the time of day of a take, so its time codes count from zero and do not yet match the time code of
-the SPROCKETS audio files.
+Not on `main` either:
+
+- **Per-strip arm** (change 5 below). There is no arm step: with RECORD on, a control put into WRITE is written at once.
+- The **time of day** of a take, so its time codes count from zero and do not yet match the time code of the SPROCKETS
+  audio files.
+- **Live note and control change output** on a MIDI port, and **following incoming MTC**.
+- A `.mid` file written **beside each take** by itself: MIDI is a key in TAKES that downloads the file.
+- Parts of the snapshot rules (see [Snapshots and console recalls](#snapshots-and-console-recalls)).
+
+Draft pull requests open on 2026-12-27 change some of the above:
+[Audio Tap #151](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/pull/151) (a command journal in the Tap),
+[AudioAutomation #1](https://github.com/WardBeckSystems/AudioAutomation.WBSps.ca/pull/1) (time of day of a take),
+[AudioAutomation #2](https://github.com/WardBeckSystems/AudioAutomation.WBSps.ca/pull/2) (modes by group or named set) and
+[M470F Faders #6](https://github.com/WardBeckSystems/M470F-Faders.WBSps.ca/pull/6) (strip keys for all modes).
 
 ## The pieces
 
@@ -60,7 +76,7 @@ the SPROCKETS audio files.
    time. It is set automatically (p.63, 118).
 3. **Store moves, not only points:** start time, end value, duration (p.117), and the pass that wrote them.
 4. **Chase.** On locate, rebuild the console from the start (or the last keyframe), then follow (p.118).
-5. **Safety first.** Choosing a mode leaves the strips read-only; a key on each strip arms them (p.13).
+5. **Safety first.** Choosing a mode leaves the strips read-only; a key on each strip arms them (p.13). *Not built.*
 6. **Offsets are two things:** *absolute* (the fader returns to the earlier moves) and *relative* (the difference is
    carried to the end of the mix) (p.74).
 7. **Saves are versions**, never overwrites (p.18).
@@ -72,9 +88,10 @@ and two prototypes in HTML (HyperText Markup Language). Page numbers below are p
 
 - The notes and chords that the CM-2 note finder finds are events of the take, on the same time line as the console moves,
   and name the audio they came from.
-- They are **reference only**: they never move a control, and leave on a MIDI output only when it is armed.
+- They are **reference only**: they never move a control, and are to leave on a MIDI output only when it is armed. (No
+  note output is built.)
 - Note finding must not depend on a rack being on screen. The analysis delay is taken out, so a note sits where it was
-  played.
+  played. The engine's clock is mapped to time code for that.
 
 | MIDI form | Use |
 |---|---|
@@ -102,8 +119,16 @@ The rules for the EDL:
 - Playback honours snapshot safes and scope. A recorded recall of a preset that has since changed uses the recorded
   values.
 
-Today the editor records recalls and preset changes as events, and playback moves the recorded values; it never recalls a
-snapshot.
+Built today:
+
+- While RECORD is on, a recall made anywhere (seen by the Tap's recall number), a store, a rename and a delete are each
+  one event. The recall event carries the fade time.
+- Playback moves the recorded control values and never recalls a snapshot, so a preset changed since then does not alter
+  the take.
+
+Not built: a scope change or a change of safes as an event; marking the control changes a recall caused as its own;
+recording a venue recall's page settings with the recall; a keyframe that names its snapshot; playback honouring the
+Tap's snapshot safes and scope (the player checks only its own SAFE).
 
 ## Every feature of the manual, weighed
 
