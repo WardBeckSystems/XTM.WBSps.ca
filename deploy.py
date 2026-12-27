@@ -511,6 +511,9 @@ def clear_old_assets(options, remote_target: str) -> None:
     def reconnect():
         return connect(options.host, options.port, options.user, options.password, quiet=True)
     action = prune.LIST if options.prune_dry_run else prune.KEEP if options.no_prune else prune.REMOVE
+    if options.no_verify and action == prune.REMOVE:
+        print("Old assets kept: the live sites were not checked (--no-verify).", flush=True)
+        action = prune.KEEP
     prune.settle(release_entries(), remote_target, reconnect, ensure_remote_directory, store_with_retry, action=action)
 
 

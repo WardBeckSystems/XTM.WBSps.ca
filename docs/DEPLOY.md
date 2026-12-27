@@ -230,7 +230,8 @@ Procedure:
 The deploy does the build, the checks and the upload (FTP over TLS). Then it commits the build and the workspace
 pointer, and pushes them. A small change is checked less fully when the CI run of the commit is a success already.
 After the check of the live sites it removes from the server the hashed assets that no build of the last 30 days
-used (`deploylib/prune.py`). `--prune-dry-run` only lists them. `--no-prune` removes nothing.
+used (`deploylib/prune.py`). `--prune-dry-run` only lists them. `--no-prune` removes nothing. `--no-verify` removes nothing also.
+`tools/deploy-xtm.sh` accepts `--prune-dry-run` and `--no-prune`.
 `python3 deploy.py --full` runs all checks. `python3 deploy.py` alone uploads, but does not commit.
 
 | Stop message about | What to do |

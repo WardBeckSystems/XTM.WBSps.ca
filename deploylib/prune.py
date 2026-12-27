@@ -11,7 +11,8 @@ Deletes   Only a file that is all of these: under assets/, named with a content 
           and in the history with a last use more than KEEP_DAYS days ago. A file the history does not know yet is
           written into it as used now, so nothing goes before the history has covered KEEP_DAYS days.
 Note      A fault here is a warning, never a failed deploy. `deploy.py --prune-dry-run` lists and removes nothing;
-          `deploy.py --no-prune` removes nothing and only keeps the history.
+          `deploy.py --no-prune` removes nothing and only keeps the history, and so does
+          `--no-verify` (no live site was checked).
 
 Used by: deploy.py.
 """

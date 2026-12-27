@@ -400,6 +400,17 @@ def check_old_assets_stay_after_a_failed_check():
             assert cleared.called is sites_pass, sites_pass
 
 
+def check_old_assets_need_a_checked_site():
+    """With --no-verify no live site was checked, so nothing is removed; a dry run still lists."""
+    for no_verify, prune_dry_run, no_prune, action in ((False, False, False, prune.REMOVE), (True, False, False, prune.KEEP),
+                                                       (True, True, False, prune.LIST), (False, False, True, prune.KEEP)):
+        options = mock.Mock(no_verify=no_verify, prune_dry_run=prune_dry_run, no_prune=no_prune)
+        with mock.patch.object(deploy, 'release_entries', return_value=[]), mock.patch.object(prune, 'settle') as settled, \
+                mock.patch('builtins.print'):
+            deploy.clear_old_assets(options, '/XTM')
+        assert settled.call_args.kwargs['action'] == action, (no_verify, prune_dry_run, no_prune)
+
+
 if __name__ == '__main__':
     check_script()
     check_live_sites()
@@ -411,4 +422,5 @@ if __name__ == '__main__':
     check_only_changed_files_go_up()
     check_old_assets_are_removed()
     check_old_assets_stay_after_a_failed_check()
+    check_old_assets_need_a_checked_site()
     print('deploy failures: all checks pass')
