@@ -1227,10 +1227,10 @@
         "out": "audio"
       },
       "guide": [
-        "PUSH ACCOUNT, fill it, PUSH SAVE.",
+        "PUSH ACCOUNT, fill it, then SAVE.",
         "PUSH ANSWER when the lamp winks.",
         "PUSH ON AIR to put them on.",
-        "WATCH the lamp as you PUSH DROP."
+        "WATCH the lamp as you end: DROP."
       ],
       "foot": "TELEPHONE"
     },

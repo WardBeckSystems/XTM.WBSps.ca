@@ -36673,7 +36673,7 @@ round centre and a ring of petals, the way a broadcast network's gem is built. N
 
 Why: user, 2026-12-19: "make each domain declare a shape of itself", "I want the domains to look like the CBC (Canadian Broadcasting Corporation) logo",
 "I want that SVG (Scalable Vector Graphics) in the sdp", "the applications on the machine should declare themselves", "it's sort of the top
-level to other machines". The Tap holds the same table (Ward-Beck-Audio-Tap plugin/src/shape.rs: each application
+level to other machines". The Tap holds the same table (Ward-Beck-Audio-Tap core/plugin/src/shape.rs: each application
 declares its domain, and its flows' SDP (Session Description Protocol) carries the shape, a=x-wbs-shape); the two must stay alike
 (tools/check-domains.mjs compares them).
 Used by: src/app/lower-unit-switcher.ts (each bucket's key wears its shape).
@@ -38676,7 +38676,7 @@ Where the hops come from (only GETs):
   same hops that the AES67 (Audio Engineering Society standard 67) transmitters print in their SDPs (`a=x-wbs-path`, `a=x-wbs-step`,
   plugin/src/path.rs).
 - GET /api/aes67: the transmitters, each with its SDP text: the outputs of a flow, and the application and domain
-  that made it (`a=x-wbs-app`, `a=x-wbs-domain`, plugin/src/shape.rs) when the Tap prints them.
+  that made it (`a=x-wbs-app`, `a=x-wbs-domain`, core/plugin/src/shape.rs) when the Tap prints them.
 - The strip of the channel (GET /api/faders through Faders.WBSps.ca/web/faders.ts): only the flow that is patched
   into it, the first hop to read.
 

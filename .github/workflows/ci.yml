@@ -113,9 +113,9 @@ jobs:
           path: /tmp/build
       # The Audio Tap's domain shapes, beside this repository as on a workstation, so that test:domains compares them here
       # too (XTM#303). The Tap is public; the one file, from its main branch.
-      - name: The Audio Tap's domain shapes (plugin/src/shape.rs)
+      - name: The Audio Tap's domain shapes (core/plugin/src/shape.rs)
         if: ${{ !cancelled() && matrix.part == 'units' }}
-        run: curl --fail --silent --show-error --location --retry 3 --create-dirs --output ../Ward-Beck-Audio-Tap/plugin/src/shape.rs https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/plugin/src/shape.rs
+        run: curl --fail --silent --show-error --location --retry 3 --create-dirs --output ../Ward-Beck-Audio-Tap/core/plugin/src/shape.rs https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/core/plugin/src/shape.rs
       # The whole npm test list but the module cards (package.json test:units; the cards run last, in the cards job): the
       # meter maths, the layout reads (#40), no made-up readings (#165), the page-wide :has() rules (#76) ... (#182)
       - name: npm test (every check of the list, Tap stubbed)

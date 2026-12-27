@@ -81,7 +81,6 @@ import { watchBays } from './modules/wbs-module';
 import { startRackReport } from '../NMOS-BCP-008.WBSps.ca/web/rack-report';
 // the HP knob and soft start need the headphones' file only; the MONITOR view loads with its first show (#100)
 import { bindSoftStart, hpStatus } from '../Monitor.WBSps.ca/web/headphones-module';
-import { TCR_PAGE, mountTcrPage, TCRC_PAGE, mountTcrcPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { registerXtmFaceApi } from './app/xtm-face-api';
 import { wireRecentChanges } from './app/recent-changes';
 import { inserts } from './audio/engine/inserts';
@@ -100,9 +99,13 @@ export async function initialiseApplication(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
   startStatebase();
   startRackReport(); // the rack on screen, told to the TAP for its BCP-008 status (NMOS-BCP-008.WBSps.ca)
-  // ?tcr: the M752R reader popped out, a big dot-matrix screen and nothing else
-  if (TCRC_PAGE) { mountTcrcPage(); return; } // /tcrc: the two receivers compared
-  if (TCR_PAGE) { mountTcrPage(); return; }
+  // ?tcr: the M752R reader popped out, a big dot-matrix screen and nothing else; /tcrc: the two receivers compared.
+  // Its code loads only at such an address (XTM#292); tcr-page.ts decides which page it is.
+  if (/\/tcrc?\/?$/.test(location.pathname) || /[?&]tcrc?(=|&|$)/.test(location.search)) {
+    const page = await import('../LTC.WBSps.ca/web/tcr-page');
+    if (page.TCRC_PAGE) { page.mountTcrcPage(); return; }
+    if (page.TCR_PAGE) { page.mountTcrPage(); return; }
+  }
   await loadPublishedConsole(); // ward-beck.ca/Pauline: a member's published console, its layout kept before the page routes
   // no page-side tally scan (user, 2026-12-10: "those scan shall be done in the back end … on the rust", "never ever
   // touching the front end until called for", "LAZY FAST LOAD"): the TAP's own tallies only (NMOS-IS-07 rust)
