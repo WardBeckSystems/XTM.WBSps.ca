@@ -30,6 +30,13 @@ test('a bucket goes back as its name, a part of one as its modules', () => {
   assert.deepEqual(namesToSave(catalogue, pickedFrom(catalogue, ['ROUTER'])), ['router']);
 });
 
+test('a process and a bucket of one word: the case says which, as on the Tap', () => {
+  const two = [row('filters', 'FILTERS'), row('changeover', 'FILTERS'), row('filters', 'DYNAMICS')];
+  assert.deepEqual([...pickedFrom(two, ['filters'])], ['filters']);
+  assert.deepEqual([...pickedFrom(two, ['FILTERS'])], ['filters', 'changeover']);
+  assert.deepEqual([...pickedFrom(two, ['Filters'])], ['filters', 'changeover']);
+});
+
 test('needs are followed and counted', () => {
   const picked = pickedFrom(catalogue, ['coms']);
   // a choice saved as PROCESSING ticks what FILTERS and DYNAMICS hold
