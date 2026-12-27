@@ -116,6 +116,29 @@ const clockTime = (seconds: number) => new Date(seconds * 1000).toLocaleTimeStri
 /** The words of each lock state on the M319N. Why: the Tap gives the state as one word (GET /api/aoip/clock). */
 const LOCK_WORDS: Record<string, string> = { locked: 'LOCKED', unlocked: 'NOT LOCKED', lost: 'LOCK LOST', missing: 'NO ANSWER', not_used: 'NO PTP' };
 
+/** The most flows that the M319N lists. */
+const FLOWS_SHOWN = 16;
+
+/** Gives the words of a flow's sample-rate drift, in parts per million, or a dash while it is not measured. */
+const driftWords = (drift: unknown): string => (typeof drift === 'number' ? `${drift > 0 ? '+' : ''}${drift.toFixed(1)} PPM` : '-');
+
+/**
+ * Gives the rows of the flows on the M319N: the ones that slipped first, then the ones that drift most.
+ *
+ * Why: the slips and the sample-rate drift of each flow show in one place, beside the lock of each node
+ * (XTM.WBSps.ca#280).
+ */
+function flowRows(flows: any[]): string {
+  const sorted = [...flows].sort((first, second) => second.slips - first.slips || Math.abs(second.drift_parts_per_million ?? 0) - Math.abs(first.drift_parts_per_million ?? 0));
+  return sorted.slice(0, FLOWS_SHOWN).map((flow) => {
+    const about = [`${flow.label || flow.id}: ${flow.slips} slips (${flow.overruns} ahead of the clock, ${flow.underruns} behind it)`,
+      typeof flow.drift_parts_per_million === 'number' ? `drift ${driftWords(flow.drift_parts_per_million)} over ${flow.window_seconds} s` : 'drift not measured yet',
+      flow.written ? '' : 'not written now'].filter(Boolean).join('\n');
+    return `
+            <div class="tm-co-row${flow.written && !flow.slips ? ' on' : ''}" title="${escapeMarkup(about)}"><i></i><span>SLIPS ${escapeMarkup(flow.slips)}</span>${dotMatrix(flow.label || flow.id)}${dotMatrix(driftWords(flow.drift_parts_per_million))}</div>`;
+  }).join('');
+}
+
 /**
  * The view of the Timing tab.
  *
@@ -138,6 +161,8 @@ export class TimingView {
   private nodes: any = null;
   /** The rows that the M319N shows now. Why: an unchanged list is not drawn again. */
   private nodeRows = '';
+  /** The flow rows that the M319N shows now, for the same reason. */
+  private shownFlowRows = '';
   /** The PTP − NTP samples of each leader key, oldest first. */
   private offsets = new Map<string, { time: number; value: number }[]>();
 
@@ -277,18 +302,21 @@ export class TimingView {
   /**
    * Draws the PTP NODES module: a lamp, the lock state and the offset from the grandmaster for this node and for each
    * NMOS (Networked Media Open Specifications) node that the TAP found. A node that lost its lock raises the alarm
-   * screen, which the rack report also sends on (XTM.WBSps.ca#280).
+   * screen, which the rack report also sends on (XTM.WBSps.ca#280). Below, the slips and drift of this TAP's flows.
    *
-   * Why: a node that drifts from the house reference must show in one place. With no PTP anywhere, there is no module.
+   * Why: a node that drifts from the house reference must show in one place. With no PTP anywhere and no flow that
+   * slipped, there is no module.
    */
   private drawNodes(): void {
     const host = this.element.querySelector('#tmNodes') as HTMLElement | null;
     if (!host) return;
     const nodes: any[] = this.online ? this.nodes?.nodes ?? [] : [];
-    if (!nodes.some((node) => node.state !== 'not_used')) {
+    const flows: any[] = this.online ? this.nodes?.flows ?? [] : [];
+    if (!nodes.some((node) => node.state !== 'not_used') && !flows.some((flow) => flow.slips > 0)) {
       clearDotAlarm(host.querySelector('[data-nodes-alarm]'));
       host.innerHTML = '';
       this.nodeRows = '';
+      this.shownFlowRows = '';
       return;
     }
     if (!host.firstElementChild) {
@@ -299,6 +327,7 @@ export class TimingView {
           <div class="tm-rx-face">
             <div class="tm-rx-id" data-nodes-alarm></div>
             <div class="tm-co" data-nodes-list></div>
+            <div class="tm-co" data-flows-list></div>
           </div>
           <div class="wbs-mod-does">PTP NODES</div>
         </section>`;
@@ -314,9 +343,15 @@ export class TimingView {
       return `
             <div class="tm-co-row${node.alarm ? ' alarm' : node.state === 'locked' ? ' on' : ''}" title="${escapeMarkup(about)}"><i></i><span>${escapeMarkup(LOCK_WORDS[node.state] ?? node.state)}</span>${dotMatrix(node.name)}${dotMatrix(offset)}</div>`;
     }).join('');
-    if (rows === this.nodeRows) return;
-    this.nodeRows = rows;
-    (host.querySelector('[data-nodes-list]') as HTMLElement).innerHTML = rows;
+    if (rows !== this.nodeRows) {
+      this.nodeRows = rows;
+      (host.querySelector('[data-nodes-list]') as HTMLElement).innerHTML = rows;
+    }
+    const flowList = flowRows(flows);
+    if (flowList !== this.shownFlowRows) {
+      this.shownFlowRows = flowList;
+      (host.querySelector('[data-flows-list]') as HTMLElement).innerHTML = flowList;
+    }
   }
 
   /** Gives the key of a clock. Why: the same clock on another port or domain is another PTP-RX. */
