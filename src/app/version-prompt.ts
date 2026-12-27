@@ -15,6 +15,7 @@
  *
  * Used by: update-check.ts (step 1), src/app.ts (step 2 at start).
  */
+import { fetchConfirmed } from '../core/tap-confirm';
 import { tapBase } from '../core/tap-base';
 import { onTapVersion } from '../core/tap-version';
 import { escapeMarkup } from '../core/escape-markup';
@@ -71,7 +72,7 @@ export function initialiseReplaceTapPrompt(): void {
 async function restartTap(): Promise<void> {
   box?.querySelectorAll('button').forEach((button) => (button.disabled = true));
   let response: Response | null = null;
-  try { response = await fetch(`${tapBase()}/api/processes/upgrade`, { method: 'POST' }); } catch { response = null; }
+  try { response = await fetchConfirmed(`${tapBase()}/api/processes/upgrade`, { method: 'POST' }); } catch { response = null; }
   if (response?.ok) {
     prompt('THE TAP IS RESTARTING', 'One process at a time; the sound and the meters carry on. The page reconnects by itself.', [['OK', close]]);
     setTimeout(close, 8000);
@@ -79,6 +80,9 @@ async function restartTap(): Promise<void> {
     prompt('RESTART THE TAP BY HAND', 'This Tap runs as one process, so it cannot restart itself. On this computer run:<br><code>systemctl --user restart ward-beck-audio-tap</code>', [['DONE', close]]);
   } else if (response?.status === 403) {
     prompt('RESTART THE TAP ON ITS COMPUTER', 'Only the computer the Tap runs on can restart it. Open this page there, or run <code>systemctl --user restart ward-beck-audio-tap</code> on it.', [['OK', close]]);
+  } else if (response?.status === 428) {
+    const why = ((await response.json().catch(() => ({}))) as { error?: string }).error ?? 'not confirmed on the Tap';
+    prompt('THE TAP DID NOT RESTART', escapeMarkup(why), [['OK', close]]);
   } else {
     prompt('NO TAP ANSWERED', 'Start the Ward-Beck Audio Tap, then refresh this page.', [['OK', close]]);
   }

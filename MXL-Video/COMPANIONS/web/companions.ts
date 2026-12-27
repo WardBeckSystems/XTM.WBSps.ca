@@ -9,6 +9,7 @@
  */
 
 import { tapBase } from '../../../src/core/tap-base';
+import { fetchConfirmed } from '../../../src/core/tap-confirm';
 
 const CATALOGUE = 'https://developer.bitfocus.io/api/v1/companion/modules/connection';
 const TAP = tapBase();
@@ -53,7 +54,7 @@ export const companions = {
   /** Sends one request to the Tap: `do` and the selected plugin. */
   async ask(request: string, more: Record<string, unknown> = {}): Promise<void> {
     try {
-      const response = await fetch(`${TAP}/api/companions`, { method: 'POST', body: JSON.stringify({ do: request, module: this.selected, ...more }) });
+      const response = await fetchConfirmed(`${TAP}/api/companions`, { method: 'POST', body: JSON.stringify({ do: request, module: this.selected, ...more }) });
       if (!response.ok) { this.tap = response.status === 404 ? 'old' : true; this.refusal = `REFUSED ${response.status}`; this.changed(); return; }
       this.tap = true;
       this.reply = (await response.json()) as Reply;
