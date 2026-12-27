@@ -24,7 +24,8 @@ import '../../css/components/newer-tap.css';
 /** The time between two questions while a view shows, in milliseconds. */
 const AGAIN_MILLISECONDS = 5000;
 
-/** Each element with an endpoint that Audio Tap release v26.12.22 does not have: what needs it and the endpoint. */
+/** Each element with an endpoint that Audio Tap release v26.12.22 does not have: what needs it and the endpoint.
+ *  LIGHTING PLACEMENT is the exception: that release has /api/lighting, so its words show only on an older Tap. */
 const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>> = {
   '#snapshotsStage': ['SNAPSHOTS', '/api/snapshot'],
   '#radiomixStage': ['THE M450 RADIO MIXER', '/api/radiomix'],
