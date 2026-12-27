@@ -7,10 +7,10 @@ that deploy.py takes no password on the command line and never falls back to pla
 (security L1).
 
 tools/deploy-xtm.sh runs in throwaway git repositories with a stand-in deploy.py: nothing is built, uploaded or pushed
-outside a temporary folder. deploy.py's gates run with a stand-in answer of GitHub, and its check of the live sites runs with stand-in smoke tests, and its connection with
+outside a temporary folder. The deploy's gates run with a stand-in answer of GitHub, and its check of the live sites runs with stand-in smoke tests, and its connection with
 a stand-in FTPS (FTP over Transport Layer Security) session: no network.
 
-Reads:   tools/deploy-xtm.sh, deploy.py
+Reads:   tools/deploy-xtm.sh, deploy.py, deploylib/
 Writes:  nothing outside a temporary folder
 Needs:   bash, git, flock, timeout, python3
 Usage:   python3 tools/check_deploy_failures.py
@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
 
 import deploy  # noqa: E402
-from deploylib import unchanged  # noqa: E402
+from deploylib import ftps, gates, unchanged  # noqa: E402
 
 # what deploy.py leaves behind, without building or uploading anything; the exit status comes from the environment
 STAND_IN_DEPLOY = """import os, sys
@@ -139,9 +139,9 @@ def check_ci_gate():
     run = 'https://github.invalid/run/1'
 
     def refused(state, **options) -> bool:
-        with mock.patch.object(deploy, 'ci_state', return_value=(state, 'failure' if state == 'failed' else '', run)):
+        with mock.patch.object(gates, 'ci_state', return_value=(state, 'failure' if state == 'failed' else '', run)):
             try:
-                deploy.ci_gate('0123456789abcdef', options.pop('ignore_ci', None), **options)
+                gates.ci_gate('0123456789abcdef', options.pop('ignore_ci', None), **options)
             except SystemExit as stopped:
                 assert state != 'failed' or run in str(stopped.code), stopped.code
                 return True
@@ -154,16 +154,16 @@ def check_ci_gate():
         assert refused(state, success_required=True) and not refused(state), state
     # still going: passes before the build, and before the upload unless success is required
     assert not refused('running', success_required=True) and not refused('running', wait_minutes=30)
-    with mock.patch.object(deploy.time, 'sleep'), mock.patch.object(deploy.time, 'time', side_effect=range(0, 100000, 600)):
+    with mock.patch.object(gates.time, 'sleep'), mock.patch.object(gates.time, 'time', side_effect=range(0, 100000, 600)):
         assert refused('running', success_required=True, wait_minutes=30)
-    with mock.patch.object(deploy, 'ci_state', return_value=('failed', 'failure', run)):
-        message = deploy.ci_gate('0123456789abcdef', 'the reason')
+    with mock.patch.object(gates, 'ci_state', return_value=('failed', 'failure', run)):
+        message = gates.ci_gate('0123456789abcdef', 'the reason')
     assert 'the reason' in message and run in message, message
 
 
 def check_red_run_stops_before_the_build():
     options = mock.Mock(ignore_ci=None, dry_run=False, remote_ci=False, no_local_ci=False)
-    with mock.patch.object(deploy, 'ci_state', return_value=('failed', 'failure', 'url')), \
+    with mock.patch.object(gates, 'ci_state', return_value=('failed', 'failure', 'url')), \
             mock.patch.object(deploy, 'bump_version') as bumped, mock.patch.object(deploy, 'connect') as connected:
         try:
             deploy.deploy(options, [False])
@@ -179,18 +179,18 @@ def check_minor_by_itself():
                                            (True, 'failed', None, False), (True, 'failed', 'why', True),
                                            (False, 'success', None, False)):
         with mock.patch('deploylib.minor.decide', return_value=(small, 'stand-in')), \
-                mock.patch.object(deploy, 'ci_state', return_value=(state, '', '')):
-            assert (deploy.minor_by_itself(ignore_ci) is not None) is minor, (small, state, ignore_ci)
+                mock.patch.object(gates, 'ci_state', return_value=(state, '', '')):
+            assert (gates.minor_by_itself(ignore_ci) is not None) is minor, (small, state, ignore_ci)
 
 
 def check_failed_checks_stop_the_upload():
     themes, faces = mock.Mock(log='themes.log'), mock.Mock(log='faces.log')
     themes.name, faces.name = 'themes', 'module faces'
-    assert deploy.upload_refusal([], None, None) is None
-    assert 'themes' in deploy.upload_refusal([themes], None, None)
-    assert deploy.upload_refusal([themes], None, 'why') is None
+    assert gates.upload_refusal([], None, None) is None
+    assert 'themes' in gates.upload_refusal([themes], None, None)
+    assert gates.upload_refusal([themes], None, 'why') is None
     # the module faces pass no --ignore-ci, with a verdict or with a test that broke without one
-    assert deploy.upload_refusal([faces], None, 'why') and deploy.upload_refusal([], 'a face differs', 'why')
+    assert gates.upload_refusal([faces], None, 'why') and gates.upload_refusal([], 'a face differs', 'why')
 
 
 def check_live_sites():
@@ -218,7 +218,7 @@ def check_no_password_option_and_no_plain_ftp():
             mock.patch.object(ftplib.FTP_TLS, 'auth', side_effect=refused), \
             mock.patch.object(ftplib.FTP_TLS, 'login') as encrypted_login, mock.patch.object(ftplib.FTP, 'login') as plain_login:
         try:
-            deploy.connect('host.invalid', 21, 'user', 'secret', quiet=True)
+            ftps.connect('host.invalid', 21, 'user', 'secret', quiet=True)
         except ssl.SSLCertVerificationError:
             pass
         else:
@@ -236,53 +236,41 @@ class StandInServer:
 
     def open(self):
         server = self
+        folder = ['/']
+        stored = [b'']
 
-        class Session:
-            sock = None
-            folder = '/'
+        def path(name):
+            return name if name.startswith('/') else f"{folder[0].rstrip('/')}/{name}"
 
-            def path(self, name):
-                return name if name.startswith('/') else f"{self.folder.rstrip('/')}/{name}"
+        def change_folder(name):
+            folder[0] = '/' if name == '/' else path(name)
 
-            def cwd(self, name):
-                self.folder = '/' if name == '/' else self.path(name)
+        def store(command, file):
+            stored[0] = file.read()
 
-            def storbinary(self, command, file):
-                self.stored = file.read()
+        def rename(temporary, name):
+            if name == server.refused:
+                raise ftplib.error_perm('550 stand-in: refused')
+            server.files[path(name)] = stored[0]
+            server.sent.append(path(name))
 
-            def rename(self, temporary, name):
-                if name == server.refused:
-                    raise ftplib.error_perm('550 stand-in: refused')
-                server.files[self.path(name)] = self.stored
-                server.sent.append(self.path(name))
+        def retrieve(command, take):
+            asked = path(command.split(' ', 1)[1])
+            if asked not in server.files:
+                raise ftplib.error_perm('550 no such file')
+            take(server.files[asked])
 
-            def retrbinary(self, command, take):
-                path = self.path(command.split(' ', 1)[1])
-                if path not in server.files:
-                    raise ftplib.error_perm('550 no such file')
-                take(server.files[path])
-
-            def size(self, name):
-                return len(server.files[self.path(name)])
-
-            def voidcmd(self, command):
-                pass
-
-            def delete(self, name):
-                pass
-
-            def quit(self):
-                pass
-
-            close = quit
-
-        return Session()
+        # a mock that takes ftplib.FTP's names: what is not given here does nothing
+        session = mock.Mock(sock=None, storbinary=store, rename=rename, retrbinary=retrieve,
+                            size=lambda name: len(server.files[path(name)]))
+        session.cwd.side_effect = change_folder
+        return session
 
 
 def check_only_changed_files_go_up():
     """A second upload of the same build sends the entry files alone; a changed file goes again; a stop part way is
     followed by a full upload (XTM.WBSps.ca#309)."""
-    always = ('drive-files.json',) + deploy.LAST_FILES
+    always = ('drive-files.json',) + ftps.LAST_FILES
     with tempfile.TemporaryDirectory(prefix='check-upload-') as folder:
         build = Path(folder)
         (build / 'assets').mkdir()
@@ -294,8 +282,8 @@ def check_only_changed_files_go_up():
         def upload(**options):
             server.sent.clear()
             with mock.patch('builtins.print'):
-                unchanged.upload_changed(deploy.collect_upload_files(str(build)), always, '/XTM', 2, server.open,
-                                         deploy.ensure_remote_directory, deploy._store_with_retry, **options)
+                unchanged.upload_changed(ftps.collect_upload_files(str(build)), always, '/XTM', 2, server.open,
+                                         ftps.ensure_remote_directory, ftps.store_with_retry, **options)
             return sorted(name.removeprefix('/XTM/') for name in server.sent if not name.endswith(unchanged.NAME))
 
         everything = ['.htaccess', 'assets/a.js', 'assets/b.wasm', 'drive-files.json', 'index.html', 'version.json']
