@@ -31,7 +31,7 @@ const BASELINE = join(ROOT, 'tools/markup-escape-baseline.json');
 /** Built output, third-party files, the build tools, and the AssemblyScript sources (they make no markup). */
 const SKIPPED = /(^|\/)(dist|vendor|node_modules|tools|assembly)\/|\.d\.ts$/;
 /** A template is markup when its own text opens or closes a tag, or writes a quoted attribute. */
-const MARKUP = /<\/?[a-zA-Z]|[a-z-]="/;
+const MARKUP = /<\/?[a-zA-Z]|[a-z-]=["']/;
 const ARITHMETIC = new Set(['-', '*', '/', '%', '**', '<', '>', '<=', '>=', '==', '===', '!=', '!==', 'in', 'instanceof', '&', '|', '^', '<<', '>>', '>>>']);
 /** Methods that give a number, or text that holds no markup character. */
 const NUMBER_METHODS = new Set(['toFixed', 'toPrecision', 'getTime', 'getFullYear', 'getHours', 'getMinutes', 'getSeconds', 'indexOf']);
@@ -56,7 +56,7 @@ export function unproven(node) {
       if (callee.type !== 'MemberExpression') return [node];
       const method = callee.property.name;
       if (callee.object.name === 'Math' || NUMBER_METHODS.has(method)) return [];
-      if (method === 'join') return unproven(callee.object);
+      if (method === 'join') return [...unproven(callee.object), ...unproven(node.arguments[0])];
       if (method === 'map' || method === 'flatMap') return returned(node.arguments[0]) ?? [node];
       return [node];
     }
@@ -104,6 +104,7 @@ export function valuesOf(file, text) {
 
 // the check checks itself first
 assert.deepEqual(valuesOf('sample.ts', 'const a = `<p title="${name}">${escapeMarkup(name)} ${list.map((one) => `<i>${one.label}</i>`).join("")} ${count.toFixed(1)}</p>`;'), { name: 1, 'one.label': 1 });
+assert.deepEqual(valuesOf('sample.ts', 'const a = `value=\'${name}\'`, b = `<p>${[escapeMarkup(one)].join(separator)}</p>`;'), { name: 1, separator: 1 });
 assert.deepEqual(valuesOf('sample.ts', 'const plain = `${name} is here`;'), {});
 
 const files = execFileSync('git', ['-C', ROOT, 'ls-files', '-z', '*.ts'], { encoding: 'utf8', maxBuffer: 1 << 26 })

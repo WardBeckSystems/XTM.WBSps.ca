@@ -138,7 +138,8 @@ class LightingPlacement {
     const patch = this.state?.patch?.[floor], address = patch?.channels[zone]?.addresses?.[fixture];
     const words = `${escapeMarkup(desk?.name ?? `STUDIO ${floor + 1}`)}<br>${address === undefined ? 'NO TAP' : `CH ${address} · U ${patch!.universe}`}`;
     const patchElement = this.element.querySelector<HTMLElement>('[data-lp-patch]')!;
-    if (patchElement.innerHTML !== words) patchElement.innerHTML = words;
+    // compared with what was written, not with innerHTML: the browser reads &quot; and &#39; back as plain quotes
+    if (patchElement.dataset.words !== words) { patchElement.dataset.words = words; patchElement.innerHTML = words; }
     const hung = this.fixtures()[this.picked]!;
     this.element.querySelector<HTMLElement>('[data-lp-height]')!.textContent = `HEIGHT ${hung.up.toFixed(1)} m`;
     const level = desk?.channels[zone]?.fixtures?.[fixture];
