@@ -108,7 +108,7 @@ export class DataStreamView {
    *
    * Why: the whole answer is about 330 kilobytes, 70 % of it the SDPs and paths, and the cards ask each second (XTM (Ward-Beck XTM console)#42).
    */
-  static readonly AES67_FIELDS = 'flow_id,name,label,running,idle,error,multicast_ip,port,ttl,source_ip,encoding,sample_rate,channels,ptime_ms,payload_type,packets,underruns,rate_ppm,engine,mirror_of';
+  static readonly AES67_FIELDS = 'flow_id,name,label,running,idle,blocked,error,multicast_ip,port,ttl,source_ip,encoding,sample_rate,channels,ptime_ms,payload_type,packets,underruns,rate_ppm,engine,mirror_of';
   aes67At = 0;
   /**
    * The AES67 polls in a row with no answer. Why (#43): the `TX` keys went away when the last answer was 3 s old, so a
@@ -795,7 +795,7 @@ export class DataStreamView {
     const does = `MXL flow ${id}${transmitter ? `, sent as AES67 to ${transmitter.multicast_ip}:${transmitter.port} (SAP announced while on)` : ''}`;
     const read = (field: string) => `/api/aes67 → transmitters[flow_id = ${id}].${field}`;
     if (data.aes67Tx !== undefined) {
-      return { module, does, control: 'TX', value: transmitter?.running ? `on air${transmitter.error ? `, ${transmitter.error}` : ''}` : 'off', range: 'enabled: true | false',
+      return { module, does, control: 'TX', value: transmitter?.running ? `${transmitter.blocked ? 'on, not sending' : transmitter.idle ? 'on air, silence' : 'on air'}${transmitter.error ? `, ${transmitter.error}` : ''}` : 'off', range: 'enabled: true | false',
         method: 'POST', path: '/api/aes67', body: { flow_id: id, enabled: !transmitter?.running }, read: read('running') };
     }
     if (data.aes67Sdp !== undefined) {
@@ -1090,9 +1090,9 @@ export class DataStreamView {
       if (sendKey && transmitter) {
         sendKey.classList.toggle('active', !!transmitter.running);
         sendKey.setAttribute('aria-pressed', String(!!transmitter.running));
-        // On, and no packets go out: the source gives no audio. Why: receivers hear nothing from an announced stream (Ward-Beck-Audio-Tap#123).
-        sendKey.classList.toggle('idle', !!transmitter.idle);
-        const tip = transmitter.error ? `Error: ${transmitter.error}` : transmitter.idle ? 'On, idle: no audio from the source, no packets sent. Push to stop' : transmitter.running ? 'Sends: push to stop' : 'Off: push to send';
+        // On, and no source audio goes out: silence (the source gives none), or no packets at all. Why: the key must not read as a good stream (Ward-Beck-Audio-Tap#123).
+        sendKey.classList.toggle('idle', !!transmitter.idle || !!transmitter.blocked);
+        const tip = transmitter.error ? `Error: ${transmitter.error}` : transmitter.blocked ? 'On, not sending: no packet leaves. Push to stop' : transmitter.idle ? 'On, idle: no audio from the source, sends silence. Push to stop' : transmitter.running ? 'Sends: push to stop' : 'Off: push to send';
         if (sendKey.title !== tip) sendKey.title = tip;
       }
       const strip = transmitter ? grid.querySelector(`[data-aes67="${CSS.escape(flow.flow_id)}"]`) as HTMLElement | null : null;
@@ -1107,7 +1107,7 @@ export class DataStreamView {
         strip.title = [
           `AES67 ${transmitter.label} → ${address} (TTL ${transmitter.ttl}, source ${transmitter.source_ip})`,
           `${transmitter.encoding} · ${transmitter.sample_rate} Hz · ${transmitter.channels} ch · ${transmitter.ptime_ms} ms · PT ${transmitter.payload_type} · SAP ${transmitter.running ? 'announced' : 'silent'}`,
-          transmitter.idle ? 'Idle: the source gives no audio, so no packets go out until it does' : '',
+          transmitter.blocked ? 'Not sending: no packet leaves' : transmitter.idle ? 'Idle: the source gives no audio, so the packets carry silence until it does' : '',
           transmitter.running ? `${Number(transmitter.packets).toLocaleString()} packets · ${transmitter.underruns} underruns · ${transmitter.rate_ppm >= 0 ? '+' : ''}${transmitter.rate_ppm} ppm` : 'Off: TX starts it (multicast on the network)',
           transmitter.error ? `Error: ${transmitter.error}` : '',
         ].filter(Boolean).join('\n');
@@ -1129,7 +1129,7 @@ export class DataStreamView {
     const st2110 = on && /^L(24|16)$/.test(transmitter.encoding) && transmitter.sample_rate === 48000 && [1, 0.125].includes(+transmitter.ptime_ms);
     const lamps: Record<string, [boolean, string]> = {
       mxl: [!flow.idle, flow.idle ? 'MXL: no ring yet' : `MXL ring ${flow.flow_id} · ${flow.channel_count} ch @ ${flow.sample_rate / 1000} kHz`],
-      aes67: [on, transmitter ? `AES67 ${on ? 'on the wire' : 'off'}: ${transmitter.multicast_ip}:${transmitter.port} · ${fmt}` : 'AES67: no transmitter'],
+      aes67: [on && !transmitter.blocked, transmitter ? `AES67 ${!on ? 'off' : transmitter.blocked ? 'on, not sending' : 'on the wire'}: ${transmitter.multicast_ip}:${transmitter.port} · ${fmt}` : 'AES67: no transmitter'],
       st2110: [st2110, st2110 ? `SMPTE ST 2110-30 (level ${+transmitter.ptime_ms === 1 ? 'A' : 'C'}): ${fmt}` : 'ST 2110-30: off, or the format is not 2110-30'],
       sap: [on, on ? `SAP announced on ${'239.255.255.255:9875'}` : 'SAP: not announced'],
       ipmx: [!!twin?.running, twin ? `IPMX (ipMXL-67-30-gst): ${twin.running ? `on ${twin.multicast_ip}:${twin.port}` : 'off'}` : 'IPMX: no ipMXL-67-30-gst twin'],
