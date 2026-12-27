@@ -5,8 +5,8 @@
  * its headline values large and every value below, from the lab host's snapshot.
  *
  * A snapshot is taken again while the screen shows, and each screen says how old its values are (issue 293). The age
- * counts from the asking, so it never makes a value look newer than it is. SCPI is Standard Commands for Programmable
- * Instruments.
+ * counts from the asking, so it never makes a value look newer than it is; a snapshot found already running has no known
+ * asking, and its age is not given. SCPI is Standard Commands for Programmable Instruments.
  */
 import { allDevices, deviceKind, deviceName, slotOf, type BenchDevice } from '../../src/app/bench-devices';
 import './lab-bench.css';
@@ -32,6 +32,7 @@ const HEADLINES: Record<string, Headline[]> = {
   'FUNCTION GENERATOR': [['SHAPE', /^:?FUNC[A-Z]*\?/, ''], ['FREQUENCY', /^:?FREQ[A-Z]*\?/, 'Hz'], ['AMPLITUDE', /^:?VOLT[A-Z]*\?/, 'V'], ['OFFSET', /^:?VOLT[A-Z]*:OFFS/, 'V'], ['OUTPUT', /^:?OUTP[A-Z]*\?/, '']],
   'OSCILLOSCOPE': [['TIME / DIV', /^:?TIM[A-Z]*:SCAL/, 's'], ['CH 1 / DIV', /^:?CHAN[A-Z]*1:SCAL/, 'V'], ['CH 2 / DIV', /^:?CHAN[A-Z]*2:SCAL/, 'V'], ['V PP', /^:?MEAS[A-Z]*:VPP/, 'V'], ['FREQUENCY', /^:?MEAS[A-Z]*:FREQ/, 'Hz'], ['TRIGGER', /^:?TRIG[A-Z]*:MODE/, '']],
   'LCR METER': [['PRIMARY', /^:?CALC[A-Z]*1:FORM/, ''], ['SECONDARY', /^:?CALC[A-Z]*2:FORM/, ''], ['TEST FREQUENCY', /^:?SOUR[A-Z]*:FREQ/, 'Hz'], ['TEST LEVEL', /^:?SOUR[A-Z]*:VOLT/, 'V']],
+  // READ? comes first: the host asks the FETCh? group before the ones that read, so that answer is an earlier reading
   'MULTIMETER': [['FUNCTION', /^:?(SENS[A-Z]*:)?FUNC[A-Z]*\?/, ''], ['CONFIGURATION', /^:?CONF[A-Z]*\?/, ''], ['READING', [/^:?READ\?/, /^:?(FETC[A-Z]*|DATA)\?/], ''], ['TERMINALS', /^:?ROUT[A-Z]*:TERM/, '']],
   // a counter's MEASure questions set it up anew, so the host's snapshot leaves them out
   'FREQUENCY COUNTER': [['READING', [/^:?READ\?/, /^:?FETC[A-Z]*\?/], '']],
@@ -73,16 +74,17 @@ function waveformPoints(value: string): number[] {
 
 /**
  * The graticule with a trace for each channel that sent its waveform. A channel is drawn at its own volts per division
- * and offset; one that did not say its volts per division is scaled to fit, and the screen says so.
+ * and offset. `offsetSign` is 1 where the offset is the voltage at the centre of the screen, and -1 where it is how far
+ * the trace is moved up (Rigol). One that did not say its volts per division is scaled to fit, and the screen says so.
  */
-function traceHtml(readings: Reading[]): string {
+function traceHtml(readings: Reading[], offsetSign: number): string {
   const fitted: string[] = [];
   const traces = readings.flatMap((reading) => {
     const channel = waveformChannel(reading);
     const points = channel ? waveformPoints(reading.value) : [];
     if (points.length < 2) return [];
     const setting = (word: string): number => Number(headlineValue(readings, new RegExp(`^:?CHAN[A-Z]*${channel}:${word}[A-Z]*\\?`))?.value ?? NaN);
-    let perDivision = setting('SCAL'), middle = setting('OFFS');
+    let perDivision = setting('SCAL'), middle = offsetSign * setting('OFFS');
     if (!(perDivision > 0)) {
       const lowest = Math.min(...points), highest = Math.max(...points);
       perDivision = (highest - lowest) / (DIVISIONS_UP - 2) || 1;
@@ -111,9 +113,13 @@ function ageWords(milliseconds: number): string {
 
 /** What this screen knows of one instrument's snapshots. */
 interface Followed {
-  /** A snapshot is asked or seen running and its end has not been seen; the time it was asked or first seen. */
+  /** A snapshot is asked or seen running and its end has not been seen. */
+  underWay: boolean;
+  /** The time that snapshot was asked; nothing when this screen found it already running. */
   since: number | null;
-  /** The time the values shown were asked for; nothing for values read before this screen opened. */
+  /** The askings the host has taken, to tell an answer that was sent for before one of them. */
+  askings: number;
+  /** The time the values shown were asked for; nothing when this screen does not know it. */
   taken: number | null;
   /** The time the last snapshot ended or the last asking failed. */
   settled: number;
@@ -136,17 +142,21 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
         kind === 'OSCILLOSCOPE' ? '<div class="bench-trace"><div class="bench-trace-none">NO WAVEFORM</div></div>' : ''}
       <div class="bench-progress" role="status">NOT READ YET</div><div class="bench-age"></div><ul class="bench-values"></ul></section>`).join('')}</div></div>`;
   const card = (device: BenchDevice): HTMLElement => stage.querySelector<HTMLElement>(`[data-device="${CSS.escape(device.id)}"]`)!;
-  const followed = new Map<string, Followed>(devices.map((device) => [device.id, { since: null, taken: null, settled: 0, drawn: '', complete: false }]));
+  const followed = new Map<string, Followed>(devices.map((device) => [device.id, { underWay: false, since: null, askings: 0, taken: null, settled: 0, drawn: '', complete: false }]));
   /** Instruments already asked for a snapshot by this face. */
   const asked = new Set<string>();
   const start = async (device: BenchDevice): Promise<void> => {
     const state = followed.get(device.id)!;
     const now = Date.now();
+    const already = state.underWay;
     asked.add(device.id);
     try {
       const answer = await fetch(`${HOST}/instruments/${device.id}/snapshot`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } });
-      // one already under way keeps the time it was first asked or seen
-      if (answer.ok) state.since ??= now; else state.settled = now;
+      if (!answer.ok) { state.settled = now; return; }
+      state.askings++;
+      state.underWay = true;
+      // one already under way when asked keeps what was known of it
+      if (!already) state.since = Math.min(state.since ?? now, now);
     } catch { state.settled = now; }
   };
   const draw = (device: BenchDevice, snapshot: Snapshot): void => {
@@ -164,7 +174,7 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
       home.querySelectorAll('.bench-heads output')[index]!.textContent = found ? shown(found.value, unit) : '—';
     });
     const trace = home.querySelector('.bench-trace');
-    if (trace) trace.innerHTML = traceHtml(snapshot.readings);
+    if (trace) trace.innerHTML = traceHtml(snapshot.readings, /rigol/i.test(device.maker) ? -1 : 1);
     home.querySelector('.bench-values')!.innerHTML = snapshot.readings.map((reading) =>
       `<li title="${escapeMarkup(reading.group)}"><span>${escapeMarkup(reading.name || reading.group)}</span><b>${escapeMarkup(
         waveformChannel(reading) ? `${waveformPoints(reading.value).length} POINTS` : reading.value)}</b></li>`).join('');
@@ -177,23 +187,29 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
   };
   const poll = async (): Promise<void> => {
     for (const device of devices) {
+      const state = followed.get(device.id)!;
+      const { askings } = state;
       try {
         const snapshot = await (await fetch(`${HOST}/instruments/${device.id}/snapshot`, { cache: 'no-store' })).json() as Partial<Snapshot>;
         if (!snapshot.readings) { card(device).querySelector('.bench-progress')!.textContent = 'UPDATE THE HOST'; continue; }
-        const state = followed.get(device.id)!;
-        if (snapshot.running) state.since ??= Date.now();
-        else if (state.since !== null) {
+        // sent for before a snapshot was taken, so it says nothing of that one
+        if (state.askings !== askings) continue;
+        if (snapshot.running) {
+          state.underWay = true;
+          asked.add(device.id);
+        } else if (state.underWay) {
           state.taken = state.since;
           state.since = null;
+          state.underWay = false;
           state.settled = Date.now();
         }
         draw(device, snapshot as Snapshot);
         // the first look takes a fresh one, as the host's last may be hours old; after that, one each refresh time
-        if (!snapshot.running && state.since === null && (!asked.has(device.id) || Date.now() - state.settled >= REFRESH_MILLISECONDS)) await start(device);
+        if (!snapshot.running && !state.underWay && (!asked.has(device.id) || Date.now() - state.settled >= REFRESH_MILLISECONDS)) await start(device);
       } catch { card(device).querySelector('.bench-progress')!.textContent = 'NO LAB HOST ON THIS COMPUTER'; }
     }
   };
-  stage.querySelector('[data-read-all]')!.addEventListener('click', () => void Promise.all(devices.map(start)).then(poll));
+  stage.querySelector('[data-read-all]')!.addEventListener('click', () => void Promise.all(devices.map(start)).then(() => tick()));
   stage.querySelectorAll<HTMLElement>('[data-open-slot]').forEach((button) => button.addEventListener('click', () => document.getElementById(`btnViewbenchdevice${button.dataset.openSlot}`)?.click()));
   let reading = false;
   const tick = (): void => {
