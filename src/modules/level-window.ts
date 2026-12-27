@@ -1,11 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The level window of the displays: a floor and a ceiling in dBFS (decibels relative to full scale), kept in this browser.
+ * Another tab or window of this browser that moves a line moves it here too.
  *
  * A level below the floor is not drawn. A level above the ceiling is clipped or highlighted. At its start the floor is
  * at the bottom of the scale and the ceiling at the top, so nothing is removed and nothing is highlighted.
  * Why: CM-6 WATERFALL sets the two lines and CM-10 4D FACE BALL uses the same ones (issue 341). A module does not import
- * another module (docs/DOCUMENTATION.md §4), so the shell holds the setting. This file imports nothing, so that
+ * another module (docs/DOCUMENTATION.md §4), so the shell holds the setting.
+ * CM-10 reads levels up to about −6 dBFS, so a ceiling above that marks nothing there. This file imports nothing, so that
  * tools/check-level-window.mjs tests it in Node.
  * Used by: Scanalyzers.WBSps.ca/CM-6.WBSps.ca/web, Scanalyzers.WBSps.ca/web/index.ts, Visualizers.WBSps.ca/web/faceball.ts.
  */
@@ -48,13 +50,24 @@ const listeners = new Set<() => void>();
 /** Gives the two lines now. */
 export const levelWindow = (): Readonly<LevelWindow> => current;
 
-/** Takes a new level window, keeps it and tells the listeners; nothing happens when it is the same. */
-function take(next: LevelWindow): void {
-  if (next.floor === current.floor && next.ceiling === current.ceiling) return;
+/** Shows a level window here and tells the listeners; false when it is the same as now. */
+function show(next: LevelWindow): boolean {
+  if (next.floor === current.floor && next.ceiling === current.ceiling) return false;
   current = next;
-  try { localStorage.setItem(LEVEL_WINDOW_KEY, JSON.stringify(next)); } catch { /* Blocked storage: the lines last as long as the page. */ }
   listeners.forEach((listener) => listener());
+  return true;
 }
+
+/** Takes a level window that was set here: shows it and keeps it. */
+function take(next: LevelWindow): void {
+  if (!show(next)) return;
+  try { localStorage.setItem(LEVEL_WINDOW_KEY, JSON.stringify(next)); } catch { /* Blocked storage: the lines last as long as the page. */ }
+}
+
+// Another tab moved a line (no key: it cleared the storage). Without this, the next move here would put its other line back.
+if (typeof window !== 'undefined') window.addEventListener('storage', (storageEvent) => {
+  if (storageEvent.key === LEVEL_WINDOW_KEY || storageEvent.key === null) show(keptLevelWindow());
+});
 
 /** Moves one line to `decibels`; it stops 1 decibel from the other line. */
 export function setLevelLine(line: LevelLine, decibels: number): void {
