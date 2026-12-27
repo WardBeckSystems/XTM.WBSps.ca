@@ -119,24 +119,34 @@ const LOCK_WORDS: Record<string, string> = { locked: 'LOCKED', unlocked: 'NOT LO
 /** The most flows that the M319N lists. */
 const FLOWS_SHOWN = 16;
 
-/** Gives the words of a flow's sample-rate drift, in parts per million, or a dash while it is not measured. */
-const driftWords = (drift: unknown): string => (typeof drift === 'number' ? `${drift > 0 ? '+' : ''}${drift.toFixed(1)} PPM` : '-');
+/**
+ * Gives the words of a flow's sample-rate drift, in parts per million, or a dash while it is not measured.
+ *
+ * Why: the screen holds 8 characters and a longer value scrolls, so that a glance reads it wrong. From 10 parts per
+ * million there is no decimal.
+ */
+const driftWords = (drift: unknown): string => (typeof drift === 'number' ? `${drift > 0 ? '+' : ''}${drift.toFixed(Math.abs(drift) < 9.95 ? 1 : 0)} PPM` : '-');
+
+/** Gives the flows in the order of the M319N: the ones that slipped first, then the ones that drift most. */
+const sortedFlows = (flows: any[]): any[] =>
+  [...flows].sort((first, second) => second.slips - first.slips || Math.abs(second.drift_parts_per_million ?? 0) - Math.abs(first.drift_parts_per_million ?? 0));
+
+/** Gives the tooltip of a flow's row on the M319N. */
+const flowAbout = (flow: any): string => [`${flow.label || flow.id}: ${flow.slips} slips`,
+  typeof flow.drift_parts_per_million === 'number' ? `drift ${driftWords(flow.drift_parts_per_million)} over ${flow.window_seconds} s` : 'drift not measured yet',
+  flow.written ? '' : 'not written now'].filter(Boolean).join('\n');
 
 /**
- * Gives the rows of the flows on the M319N: the ones that slipped first, then the ones that drift most.
+ * Gives the rows of the flows on the M319N, and a last row with the count of the flows that are not listed.
  *
  * Why: the slips and the sample-rate drift of each flow show in one place, beside the lock of each node
  * (XTM.WBSps.ca#280).
  */
-function flowRows(flows: any[]): string {
-  const sorted = [...flows].sort((first, second) => second.slips - first.slips || Math.abs(second.drift_parts_per_million ?? 0) - Math.abs(first.drift_parts_per_million ?? 0));
-  return sorted.slice(0, FLOWS_SHOWN).map((flow) => {
-    const about = [`${flow.label || flow.id}: ${flow.slips} slips (${flow.overruns} ahead of the clock, ${flow.underruns} behind it)`,
-      typeof flow.drift_parts_per_million === 'number' ? `drift ${driftWords(flow.drift_parts_per_million)} over ${flow.window_seconds} s` : 'drift not measured yet',
-      flow.written ? '' : 'not written now'].filter(Boolean).join('\n');
-    return `
-            <div class="tm-co-row${flow.written && !flow.slips ? ' on' : ''}" title="${escapeMarkup(about)}"><i></i><span>SLIPS ${escapeMarkup(flow.slips)}</span>${dotMatrix(flow.label || flow.id)}${dotMatrix(driftWords(flow.drift_parts_per_million))}</div>`;
-  }).join('');
+function flowRows(shown: any[], notShown: number): string {
+  const rows = shown.map((flow) => `
+            <div class="tm-co-row${flow.written && !flow.slips ? ' on' : ''}"><i></i><span>SLIPS ${escapeMarkup(flow.slips)}</span>${dotMatrix(flow.label || flow.id)}${dotMatrix(driftWords(flow.drift_parts_per_million))}</div>`).join('');
+  return notShown > 0 ? `${rows}
+            <div class="tm-co-row"><i></i><span>+${escapeMarkup(notShown)} MORE</span></div>` : rows;
 }
 
 /**
@@ -161,8 +171,11 @@ export class TimingView {
   private nodes: any = null;
   /** The rows that the M319N shows now. Why: an unchanged list is not drawn again. */
   private nodeRows = '';
-  /** The flow rows that the M319N shows now, for the same reason. */
-  private shownFlowRows = '';
+  /**
+   * What the flow rows of the M319N show now. Why: an unchanged list is not drawn again. The markup of a scrolling
+   * screen holds the time of its draw, so the values are compared, not the markup.
+   */
+  private shownFlows = '';
   /** The PTP − NTP samples of each leader key, oldest first. */
   private offsets = new Map<string, { time: number; value: number }[]>();
 
@@ -316,13 +329,13 @@ export class TimingView {
       clearDotAlarm(host.querySelector('[data-nodes-alarm]'));
       host.innerHTML = '';
       this.nodeRows = '';
-      this.shownFlowRows = '';
+      this.shownFlows = '';
+      this.placePtpPage();
       return;
     }
     if (!host.firstElementChild) {
-      // With no clock heard any more, this module starts the PTP page.
       host.innerHTML = `
-        <section class="wbs-mod tm-rx tm-nodes" ${this.seenClocks.size ? '' : PTP_PAGE} title="PTP NODES: the offset and lock state of each node">
+        <section class="wbs-mod tm-rx tm-nodes" title="PTP NODES: the offset and lock state of each node">
           <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M319N</span></div>
           <div class="tm-rx-face">
             <div class="tm-rx-id" data-nodes-alarm></div>
@@ -347,10 +360,31 @@ export class TimingView {
       this.nodeRows = rows;
       (host.querySelector('[data-nodes-list]') as HTMLElement).innerHTML = rows;
     }
-    const flowList = flowRows(flows);
-    if (flowList !== this.shownFlowRows) {
-      this.shownFlowRows = flowList;
-      (host.querySelector('[data-flows-list]') as HTMLElement).innerHTML = flowList;
+    const shown = sortedFlows(flows).slice(0, FLOWS_SHOWN);
+    const notShown = flows.length - shown.length;
+    const values = JSON.stringify([notShown, shown.map((flow) => [flow.id, flow.label, flow.slips, flow.written, driftWords(flow.drift_parts_per_million)])]);
+    const flowList = host.querySelector('[data-flows-list]') as HTMLElement;
+    if (values !== this.shownFlows) {
+      this.shownFlows = values;
+      flowList.innerHTML = flowRows(shown, notShown);
+    }
+    // The tooltip changes with each poll while the drift is measured: it is set on the row that is there.
+    shown.forEach((flow, flowIndex) => { (flowList.children[flowIndex] as HTMLElement).title = flowAbout(flow); });
+    this.placePtpPage();
+  }
+
+  /**
+   * Puts the start of the PTP page on one module: the first PTP-RX (drawReceiver). With no clock heard, the PTP NODES
+   * starts it, and with no PTP NODES, the CLOCK.
+   *
+   * Why: two modules that each start a page make two pages, PTP and PTP 2.
+   */
+  private placePtpPage(): void {
+    const nodesModule = this.element.querySelector<HTMLElement>('.tm-nodes');
+    const clockModule = this.element.querySelector<HTMLElement>('.tm-clock-mod');
+    const starts = this.seenClocks.size ? null : nodesModule ?? clockModule;
+    for (const element of [nodesModule, clockModule]) {
+      for (const [attribute, value] of Object.entries(PTP_ATTRIBUTES)) { if (element === starts) element?.setAttribute(attribute, value); else element?.removeAttribute(attribute); }
     }
   }
 
@@ -573,9 +607,7 @@ export class TimingView {
     if (!host) return;
     const row = (key: string, value: unknown, drop = 0) => `<div class="tm-rx-row"${drop ? ` data-drop="${drop}"` : ''}><span>${key}</span>${dotMatrix(value)}</div>`;
     // PTP is on its own page (user, 2026-12-09: "the PTP and NTP need to be separate pages"). The first PTP-RX starts
-    // the page. With no clock heard, the CLOCK starts it.
-    const clockModule = this.element.querySelector<HTMLElement>('.tm-clock-mod');
-    for (const [attribute, value] of Object.entries(PTP_ATTRIBUTES)) { if (clocks.length) clockModule?.removeAttribute(attribute); else clockModule?.setAttribute(attribute, value); }
+    // the page. With no clock heard, placePtpPage() picks the module that starts it.
     host.innerHTML = clocks.map((clock, clockIndex) => {
       const id = String(clock.clock_identity ?? '');
       const heard = !clock.gone && clock.online !== false;
