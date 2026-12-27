@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * X728 SCALER 1, 2 of the CONDITIONING BUCKET (XTM.WBSps.ca#272): aspect ratio, crop and scaling of one MXL (Media
- * eXchange Layer) video flow. RATIO and RASTER rings (the INPUT ring is behind the bottom screw), X / Y / WIDTH / HEIGHT knobs, ENGAGE and six presets
+ * X728 SCALER 1, 2 of the CONDITIONING BUCKET (XTM.WBSps.ca#272): aspect ratio, crop, scaling and frame rate of one MXL (Media
+ * eXchange Layer) video flow. RATIO, RASTER and RATE rings (the INPUT ring is behind the bottom screw), X / Y / WIDTH / HEIGHT knobs, ENGAGE and six presets
  * (STORE, then a number). The Tap's apps/x-conditioning runs the pipeline; GET / POST /api/conditioning/scaler.
  *
  * Why a separate file: the scaler is the Tap's own function, with its own route and state.
@@ -12,12 +12,17 @@ import { dotName, setDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
+/** The RATE ring: pictures a second of the output (the Tap's keys). */
+const RATES: StepOpt[] = ([['source', 'AS INPUT'], ['24000/1001', '23.98'], ['24/1', '24'], ['25/1', '25'], ['30000/1001', '29.97'], ['30/1', '30'], ['50/1', '50'], ['60000/1001', '59.94'], ['60/1', '60']] as const)
+  .map(([rate, label]): StepOpt => [rate, label, rate === 'source' ? 'the frame rate of the input' : `${label} pictures a second`, [label]]);
+
 /** One scaler unit, as the Tap says it. */
 interface ScalerUnit {
   input: string;
   engaged: boolean;
   ratio: string;
   raster: string;
+  rate: string;
   left: number;
   top: number;
   width: number;
@@ -33,7 +38,7 @@ interface ScalerUnit {
 /** GET /api/conditioning/scaler. */
 interface ScalerReply {
   units: ScalerUnit[];
-  presets: ({ ratio: string; raster: string } | null)[];
+  presets: ({ ratio: string; raster: string; rate: string } | null)[];
   sources: { flow_id: string; label: string; width: number; height: number }[];
   ratios: string[];
   rasters: string[];
@@ -89,8 +94,8 @@ export class ScalerPanel {
       `<button type="button" class="wbs-key${on ? ' active' : ''}" ${attributes} aria-pressed="${on}" title="${escapeMarkup(title)}"${enabled ? '' : ' disabled'}>${label}</button>`;
     const presets = Array.from({ length: 6 }, (_, preset) => {
       const stored = this.reply?.presets[preset] ?? null;
-      return key(`data-sc-preset="${preset + 1}" data-sc-unit="${position}"`, String(preset + 1), !!stored && stored.ratio === unit?.ratio && stored.raster === unit.raster,
-        stored ? `preset ${preset + 1}: ${stored.ratio} at ${stored.raster}` : `preset ${preset + 1}: empty`, !!unit && (this.storing || !!stored));
+      return key(`data-sc-preset="${preset + 1}" data-sc-unit="${position}"`, String(preset + 1), !!stored && stored.ratio === unit?.ratio && stored.raster === unit.raster && stored.rate === unit.rate,
+        stored ? `preset ${preset + 1}: ${stored.ratio} at ${stored.raster}, rate ${stored.rate}` : `preset ${preset + 1}: empty`, !!unit && (this.storing || !!stored));
     }).join('');
     const state = !this.reply ? '' : unit?.fault || (unit?.running ? (unit.latency_milliseconds === null ? 'RUNNING' : `${unit.latency_milliseconds}MS LATE`) : unit?.engaged ? 'STARTING' : 'BYPASSED');
     const sizes = unit?.source ? `: ${unit.width} x ${unit.height} to ${unit.output_width} x ${unit.output_height}` : ': pick an input first (bottom screw)';
@@ -102,6 +107,7 @@ export class ScalerPanel {
         <div class="wbs-mod-grp" data-title="SCALE"><div class="xv-keys">${key(`data-sc-engage="${position}"`, 'ENGAGE', !!unit?.engaged, `ENGAGE: cut and scale to a new flow${sizes}`)}</div></div>
         ${stepHtml('RATIO', `sc${position}-ratio`, `SCALER ${position + 1} aspect ratio`, true)}
         ${stepHtml('RASTER', `sc${position}-raster`, `SCALER ${position + 1} output raster`, true)}
+        ${stepHtml('RATE', `sc${position}-rate`, `SCALER ${position + 1} output frame rate`, true)}
         <div class="wbs-mod-grp" data-title="CROP"><div class="xv-knobs xv-k2">${knobs}</div></div>
         <div class="wbs-mod-grp" data-title="PRESET"><div class="xv-keys xv-presets">${presets}${key('data-sc-store="1"', 'STORE', this.storing, 'STORE: then push a number')}</div></div>
       </div>
@@ -120,8 +126,8 @@ export class ScalerPanel {
 
   /** The states of the ring `id` (sc0-input, sc1-ratio …); undefined for a ring that is not the scaler's. */
   stepOptions(id: string): StepOpt[] | undefined {
-    const ring = /^sc\d-(input|ratio|raster)$/.exec(id)?.[1];
-    return ring === 'input' ? this.inputs() : ring === 'ratio' ? RATIOS : ring === 'raster' ? RASTERS : undefined;
+    const ring = /^sc\d-(input|ratio|raster|rate)$/.exec(id)?.[1];
+    return ring === 'input' ? this.inputs() : ring === 'ratio' ? RATIOS : ring === 'raster' ? RASTERS : ring === 'rate' ? RATES : undefined;
   }
 
   stepAttributes(id: string, pick: string): Record<string, string> {
@@ -133,7 +139,7 @@ export class ScalerPanel {
   paint(): void {
     for (const position of [0, 1]) {
       const unit = this.reply?.units[position];
-      for (const [ring, current, lit] of [['input', unit?.input ?? '', !!unit?.source], ['ratio', unit?.ratio ?? '16:9', false], ['raster', unit?.raster ?? 'source', false]] as const) {
+      for (const [ring, current, lit] of [['input', unit?.input ?? '', !!unit?.source], ['ratio', unit?.ratio ?? '16:9', false], ['raster', unit?.raster ?? 'source', false], ['rate', unit?.rate ?? 'source', false]] as const) {
         const id = `sc${position}-${ring}`;
         const group = this.stage.querySelector(`.dm-step[data-step="${id}"]`);
         if (group) paintStep(group, this.stepOptions(id)!, current, (pick) => this.stepAttributes(id, pick), lit);
