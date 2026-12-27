@@ -540,8 +540,9 @@ APK.audio keeps its own buckets.
 4. **The theme survives a reload.** The address carries it (`#data/mxl`), and it wins over the host's own skin. On
    wbsps.ca with no theme in the address, the viewer's last theme (`xtm.mode`) opens; the brand domains
    (Ward-Beck.ca, McCurdyRadio.*, MediaExchangeLayer.com) keep theirs (2026-12-06).
-5. **A logo changes the look only** (XTM#334): never the meter scale or the language. Each theme keeps its own saved
-   meter; Settings holds the meter movement, the theme and the MXL (Media eXchange Layer) language.
+5. **A footer logo changes the look only** (XTM#334): never the meter scale or the language. Each theme keeps its own
+   saved meter; Settings holds the meter movement, the theme and the MXL (Media eXchange Layer) language. (The logo on
+   a meter's own dial is not a footer logo: a click on it still selects the next meter style or MXL housing.)
 6. **The control library** (styleguide.html § 06, `controls.html`, `src/styleguide/controls.ts`): every control
    element by name, a live demo drawn by the app's own CSS and builders, its stylesheet and builder, its states; a
    theme picker puts it in any of the seven. A new control gets its row there (2026-12-07).
