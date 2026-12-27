@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "level", "tab": 4, "minModules": 3, "models": ["M466X"], "selectors": {".mf-wink": 30, ".xl-label": 3}}
+  ],
+  "rust": {"crates": ["wbs-inserts"]},
+  "api": [
+    {"path": "/api/racks", "keys": ["modules", "racks"]}
+  ]
+}

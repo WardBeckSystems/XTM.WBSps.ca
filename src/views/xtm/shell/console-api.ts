@@ -69,6 +69,8 @@ export function consoleApi(element: Element): ApiTarget | null {
     return local('SOURCE', input ? `INPUT ${input}` : 'none', 'INPUT 1 → 2 → 3 → 4, the empty ones skipped', 'steps the INPUT keys (the router\'s MTR 1-4)');
   }
   if (buttonName === 'TOGGLE_AUTORANGE') return local('AUTO', model.autoRange ? 'on' : 'off', 'on | off', 'auto-ranging of the meter\'s sensitivity');
+  const listNumber = /^LIST_INPUT_(\d)$/.exec(buttonName ?? '')?.[1];
+  if (listNumber) return local(`INPUT ${listNumber} list`, 'closed', 'every source an INPUT key can play', `chooses what INPUT ${listNumber} plays`);
   const inputNumber = /^INPUT_(\d)$/.exec(buttonName ?? '')?.[1];
   if (inputNumber) {
     return local(element.getAttribute('aria-label') ?? `INPUT ${inputNumber}`, element.getAttribute('aria-pressed') === 'true' ? 'on' : 'off',

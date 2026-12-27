@@ -20,7 +20,7 @@ export function nameRacks(racks: ShownRack[]): void {
     if (!element) continue;
     const heading = document.createElement('h2');
     heading.className = 'page-heading rack-heading';
-    heading.textContent = `Rack: ${name}`;
+    heading.textContent = `Bucket: ${name}`;
     element.before(heading);
   }
 }

@@ -60,7 +60,7 @@ const PLACES: Record<string, string> = {
   'input[data-mf], input[data-am], input[data-mix], input[data-pod-fader-in]': 'A fader',
   '[data-film-play]': 'The film PLAY key',
   '.fv-group > .fv-group-btn': 'A group key at the foot of the page',
-  '.footer-view-btn': 'A view in a group\'s list',
+  '.footer-view-btn': 'A bucket in a group\'s list',
   '.ir-rx-screw, .pl-screw, .rc-arp-screw, .viz-cfg-screw, .vn-demo': 'The screw of a module that has settings',
   '.apk-btn': 'The APK.audio and Like.audio logos',
   '.mxl-btn': 'The MXL logo',

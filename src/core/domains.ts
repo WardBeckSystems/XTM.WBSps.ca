@@ -5,7 +5,7 @@
  *
  * Why: user, 2026-12-19: "make each domain declare a shape of itself", "I want the domains to look like the CBC (Canadian Broadcasting Corporation) logo",
  * "I want that SVG (Scalable Vector Graphics) in the sdp", "the applications on the machine should declare themselves", "it's sort of the top
- * level to other machines". The Tap holds the same table (Ward-Beck-Audio-Tap plugin/src/shape.rs: each application
+ * level to other machines". The Tap holds the same table (Ward-Beck-Audio-Tap core/plugin/src/shape.rs: each application
  * declares its domain, and its flows' SDP (Session Description Protocol) carries the shape, a=x-wbs-shape); the two must stay alike
  * (tools/check-domains.mjs compares them).
  * Used by: src/app/lower-unit-switcher.ts (each bucket's key wears its shape).
@@ -18,7 +18,7 @@ type Petal = 'half' | 'quarter' | 'bar' | 'diamond' | 'dot' | 'wedge';
 export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
   INPUTS: [4, 'half', '#2e9e5b'],
   OUTPUTS: [4, 'wedge', '#d0532f'],
-  CONSOLE: [8, 'half', '#e8432e'],
+  CONSOLE: [8, 'half', '#f2ead8'], // warm white, not the red of a bank off screen (user, 2026-12-26, #310)
   SUMMING: [6, 'quarter', '#f08a24'],
   PLACEMENT: [5, 'diamond', '#9a6ad8'],
   FILTERS: [6, 'bar', '#4a8fe0'],
@@ -49,11 +49,12 @@ export const DOMAIN_SHAPES: Record<string, [number, Petal, string]> = {
 
 /**
  * The footer bucket whose key says another word than its domain: SYNCH (the short word on the key, 2026-12-25) is the
- * SYNCHRONIZATION domain. Why: the Tap's SDP (Session Description Protocol) names the domain, so the shape is kept under
+ * SYNCHRONIZATION domain, and
+ * TIMERS is the TIMING domain. Why: the Tap's SDP (Session Description Protocol) names the domain, so the shape is kept under
  * the domain's name (tools/check-domains.mjs). The CONTROL domain has no bucket of its own: the Tap's control
  * applications declare it, and their views are in the NMOS (Networked Media Open Specifications) bucket.
  */
-const DOMAIN_OF_BUCKET: Record<string, string> = { SYNCH: 'SYNCHRONIZATION' };
+const DOMAIN_OF_BUCKET: Record<string, string> = { SYNCH: 'SYNCHRONIZATION', TIMERS: 'TIMING' };
 
 /** Gives the domain of a footer bucket (or of a domain's own name), in capitals. */
 export const domainOfBucket = (bucket: string): string => DOMAIN_OF_BUCKET[bucket.toUpperCase()] ?? bucket.toUpperCase();

@@ -84,11 +84,11 @@ Written by `tools/build-reference.mjs`; do not edit (the hand-written rules are 
 | SHOWS | sportscontrol, show2, show3, show4, show5, show6, show7, show8, show9, show10, show11, show12, show13, show14, show15, show16, show17, show18, show19, show20, show21, show22, show23, show24, show1 |
 | SUMMING | summing, summingfx, gca |
 | SYNCH | ltc, timeframe, timing |
-| TIMING | timer, updown, gangdelay |
+| TIMERS | timer, updown, gangdelay |
 | TONES | reftones, dtmf, generators, arpeggio |
 | TURRETS | speaker |
 | VIDEO | obs, vbptz, vbccu, vbvmix, vbvrouter, vbmv, vbreplay, vbconditioning, vbgateways, vbtsig, vbgfx, vbtally, vbencode, vbvmeasure, vblighting, vblightplace |
-| DOCUMENTATION | reference, schematic |
+| DOCUMENTATION | schematic, reference |
 
 ## Views
 
@@ -231,7 +231,7 @@ Loudness Scope (dBFS & ITU-R BS.1770 LUFS over time)
 
 Data Stream (Audio Flux Capacitor)
 
-Pages: DATA 2, DATA 2 2, DATA 2 3.
+Pages: DATA 2, DATA 2 2.
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
@@ -348,6 +348,8 @@ NIELSEN: eight watermark decoders, each an input, its square VU and the codes it
 ### NORCY
 
 NORCY: the M439 audio analyzer (NORCY 1120): level, frequency, THD+N, SINAD, S/N and RATIO through its filters, a sine source and a sweep, in the browser
+
+Pages: PHASE.
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
@@ -467,6 +469,7 @@ METERS: the VU meters, the POD-22 and the computer bars, as a bucket
 |  |  | button | Click to cycle meter styles (Ward-Beck) \| Ctrl+Alt+Click for | Click to cycle meter styles (Ward-Beck) \| Ctrl+Alt+Click for Dual Meter mode | 4 |
 |  |  | button | Click to cycle meter styles (McCurdy) \| Ctrl+Alt+Click for D | Click to cycle meter styles (McCurdy) \| Ctrl+Alt+Click for Dual Meter mode | 4 |
 |  |  | button | Input 1 | Input 1: SOUNDCARD | 1 |
+|  |  | button | Input 1: choose what it plays | Input 1: choose what it plays | 12 |
 |  |  | button | Input 2 | Input 2: TAB | 1 |
 |  |  | button | Input 3 | Input 3: BIT BUDDY | 1 |
 |  |  | button | Input 4 | Input 4: POD-33 | 1 |
@@ -1108,7 +1111,7 @@ SNAPSHOTS: store the console under a number and a name, recall it with two press
 
 ### PRESERVATIONALISTS
 
-PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a rack into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name
+PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a bucket into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
@@ -1297,7 +1300,7 @@ Pages: compressor 2, compressor 3, compressor 4.
 
 LEVEL: M466L Limiters in TRUE PEAK, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source
 
-Pages: LEVEL 2, LEVEL 3.
+Pages: LEVEL 2, LEVEL 3, LEVEL 4.
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
@@ -1354,6 +1357,25 @@ Pages: LEVEL 2, LEVEL 3.
 |  | RECEIVER | list | M466R.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 4 |
 |  |  | button | M466R.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 4 |
 | M466R · RMS LIMITER |  | button | M466R.2 | Click: name it (8 letters) | 4 |
+|  | RECEIVER | list | M466X receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 1 |
+|  | RECEIVER | list | M466X receives, NO TAP: get the Ward-Beck Audio Tap for Linu | no TAP | 1 |
+|  |  | button | M466X receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 1 |
+| M466X · MULTIBAND LIMITER |  | knob | THRESHOLD 1 | THRESHOLD 1 -30 | 15 |
+| M466X · MULTIBAND LIMITER |  | knob | RELEASE 1 | RELEASE 1 10ms | 15 |
+| M466X · MULTIBAND LIMITER |  | knob | MAKEUP 1 | MAKEUP 1 0 | 15 |
+| M466X · MULTIBAND LIMITER |  | button | SOLO 1 | SOLO 1 | 15 |
+| M466X · MULTIBAND LIMITER |  | button | BYPASS 1 | BYPASS 1 | 15 |
+| M466X · MULTIBAND LIMITER |  | knob | CORNER 1 | CORNER 1 20 | 12 |
+| M466X · MULTIBAND LIMITER |  | button | M466X | Click: name it (8 letters) | 1 |
+| M466X · MULTIBAND LIMITER |  | button | 3 BANDS | 3 BANDS | 9 |
+| M466X · MULTIBAND LIMITER |  | knob | LINK | LINK 0 | 3 |
+| M466X · MULTIBAND LIMITER |  | knob | CEILING | CEILING -12dBTP | 3 |
+| M466X · MULTIBAND LIMITER |  | knob | LOOK-AHEAD | LOOK-AHEAD 0.5ms | 3 |
+| M466X · MULTIBAND LIMITER |  | button | IN (lit: limiting) | IN (lit: limiting) | 3 |
+|  | RECEIVER | list | M466X.2 receives | Start the Ward-Beck Audio Tap: it runs the buckets Choices: no TAP. | 2 |
+|  | RECEIVER | list | M466X.2 receives, NO TAP: get the Ward-Beck Audio Tap for Li | no TAP | 2 |
+|  |  | button | M466X.2 receiver: needs the Ward-Beck Audio Tap | RECEIVER: needs the Ward-Beck Audio Tap | 2 |
+| M466X · MULTIBAND LIMITER |  | button | M466X.2 | Click: name it (8 letters) | 2 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -5948,7 +5970,6 @@ DMF: the signal flow, ALSA hardware → the PipeWire graph → MXL shared memory
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-|  |  | button | WBS-32me — 3 flows · 10 ms Click to show in the ring buffer  | WBS-32me — 3 flows · 10 ms Click to show in the ring buffer | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -6228,6 +6249,22 @@ Pages: NMOS IS-04, NMOS IS-05, NMOS IS-07, NMOS IS-12, NMOS BCP-008, EMBER+, SNM
 |  | BANK | button | BACK |  | 1 |
 |  | BANK | button | NEXT |  | 1 |
 |  | BANK | list | midiBank |  | 1 |
+|  | CONSOLE 1 INPUT | button | CONSOLE 1 INPUT: the list |  | 1 |
+|  | CONSOLE 1 INPUT | button | BACK |  | 1 |
+|  | CONSOLE 1 INPUT | button | NEXT |  | 1 |
+|  | CONSOLE 1 INPUT | list | midiStripIn |  | 1 |
+|  | CONSOLE 1 OUTPUT | button | CONSOLE 1 OUTPUT: the list |  | 1 |
+|  | CONSOLE 1 OUTPUT | button | BACK |  | 1 |
+|  | CONSOLE 1 OUTPUT | button | NEXT |  | 1 |
+|  | CONSOLE 1 OUTPUT | list | midiStripOut |  | 1 |
+|  | FADER INPUT | button | FADER INPUT: the list |  | 1 |
+|  | FADER INPUT | button | BACK |  | 1 |
+|  | FADER INPUT | button | NEXT |  | 1 |
+|  | FADER INPUT | list | midiFaderIn |  | 1 |
+|  | FADER OUTPUT | button | FADER OUTPUT: the list |  | 1 |
+|  | FADER OUTPUT | button | BACK |  | 1 |
+|  | FADER OUTPUT | button | NEXT |  | 1 |
+|  | FADER OUTPUT | list | midiFaderOut |  | 1 |
 |  |  | button | 1 | Channel 1: click for it alone | 16 |
 |  | PORT | button | PORT: the list |  | 1 |
 |  | PORT | button | BACK |  | 1 |
@@ -11056,7 +11093,7 @@ PLACES: everywhere else microphones are, picked from the columns; the angle is w
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -11171,7 +11208,7 @@ STAGE: a 3D set of sixteen positions; where a position stands is its pan, how ta
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -11286,7 +11323,7 @@ ARENA: in the round; the angle round the centre is where a position is heard fro
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -11401,7 +11438,7 @@ STADIUM: an oval bowl panned as the arena, and how far away a position stands is
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -11516,7 +11553,7 @@ STUDIO: the live room through the glass; across is left … right, how far from 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -11631,7 +11668,7 @@ GATHERING: a meeting room, three presenters at the table and the audience in row
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -11746,7 +11783,7 @@ AUDIENCE: a television studio, the set up front and the audience on risers; acro
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -11861,7 +11898,7 @@ CONCERT HALL: the orchestra on the stage, the audience in the stalls; across is 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -11976,7 +12013,7 @@ OPEN FIELD: no walls, the listener in the middle; the angle is where it is heard
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -12091,7 +12128,7 @@ PING PONG: the table in its hall, the listener in the umpire's chair; the angle 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -12206,7 +12243,7 @@ HOCKEY: the rink in its barn, the listener at centre ice; the angle is where it 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -12321,7 +12358,7 @@ BOXING: the ring in the arena, the listener in the middle of the ring; the angle
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -12436,7 +12473,7 @@ TENNIS: centre court, the listener at the net; the angle is where it is heard fr
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -12551,7 +12588,7 @@ SWIMMING: the 50 m pool, the listener over its middle; the angle is where it is 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -12666,7 +12703,7 @@ BOBSLEIGH: the run down the hill, the listener at the big curve; the angle is wh
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M456 · HOCKEY |  | button | POP OUT | Open this view in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
 | M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
 | M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
@@ -12925,69 +12962,69 @@ PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M718P · PAGE STATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
-| M718P · PAGE STATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
-| M718P · PAGE STATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
-| M718P · PAGE STATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
-| M718P · PAGE STATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
-| M718P · PAGE STATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
-| M718P · PAGE STATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
-| M718P · PAGE STATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
-| M718P · PAGE STATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
-| M718P · PAGING ZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
-| M718P · STORED MESSAGES |  | button | BACK | BACK: the message before | 1 |
-| M718P · STORED MESSAGES |  | button | NEXT | NEXT: the next message | 1 |
-| M718P · STORED MESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · STORED MESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · STORED MESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · STORED MESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
+| M718P · PAGESTATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
+| M718P · PAGESTATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
+| M718P · PAGESTATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
+| M718P · PAGESTATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
+| M718P · PAGESTATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
+| M718P · PAGESTATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
+| M718P · PAGESTATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
+| M718P · PAGESTATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
+| M718P · PAGESTATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
+| M718P · PAGINGZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
+| M718P · STOREDMESSAGES |  | button | BACK | BACK: the message before | 1 |
+| M718P · STOREDMESSAGES |  | button | NEXT | NEXT: the next message | 1 |
+| M718P · STOREDMESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · STOREDMESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · STOREDMESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · STOREDMESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -18902,7 +18939,7 @@ Pages: CONTROLLER 2, CONTROLLER 3.
 
 ### HOCKEY
 
-HOCKEY: the rack of this show
+HOCKEY: the bucket of this show
 
 Pages: HOCKEY 2, HOCKEY 3, HOCKEY 4.
 
@@ -20283,7 +20320,7 @@ GANGED DELAY: eight delays on one controller: a master delay, an offset on each,
 
 ### ref tones
 
-Ref Tones (the POD-33: four reference tones to align to loudness standards, and the phase meter)
+Ref Tones (the POD-33: four reference tones to align to loudness standards)
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
@@ -23231,7 +23268,7 @@ Pages: CONSOLE 2, METERS.
 | M5218 · FOOTER BUCKETS |  | button | SHOWS on the footer | SHOWS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | SUMMING on the footer | SUMMING on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | SYNCH on the footer | SYNCH on the footer: lit = shown | 1 |
-| M5218 · FOOTER BUCKETS |  | button | TIMING on the footer | TIMING on the footer: lit = shown | 1 |
+| M5218 · FOOTER BUCKETS |  | button | TIMERS on the footer | TIMERS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | TONES on the footer | TONES on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | TURRETS on the footer | TURRETS on the footer: lit = shown | 1 |
 | M5218 · FOOTER BUCKETS |  | button | VIDEO on the footer | VIDEO on the footer: lit = shown | 1 |
@@ -23240,12 +23277,15 @@ Pages: CONSOLE 2, METERS.
 | M5218 · FOOTER BUCKETS |  | button | NONE | No bucket on the footer | 1 |
 | M5218 · FOOTER BUCKETS |  | button | SAVE TO CONSOLE | Saves these buckets (and the whole console) to the console in use, in the TAP | 1 |
 
-### reference
+### SCHEMATIC
 
-REFERENCE: every group, button, knob, list, storage key, Tap address and rule of the console
+SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and its IP, the network, the TAP, the router's selectors, levels and VU meters. Drag a block to move it, the wheel zooms, drag the paper to pan, double-click to fit, click the title block to write it
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+|  |  | button | DOWNLOAD SCHEMATIC AS PDF | Every sheet, one PDF | 1 |
+|  |  | button | Close | Close (Esc) | 1 |
+|  |  | button | API REFERENCE | Open the API reference: every control, storage key and Tap address | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -23332,15 +23372,15 @@ REFERENCE: every group, button, knob, list, storage key, Tap address and rule of
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
 | M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
 
-### SCHEMATIC
+### reference
 
-SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and its IP, the network, the TAP, the router's selectors, levels and VU meters. Drag a block to move it, the wheel zooms, drag the paper to pan, double-click to fit, click the title block to write it
+API REFERENCE: every group, button, knob, list, storage key, Tap address and rule of the console
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
 |  |  | button | DOWNLOAD SCHEMATIC AS PDF | Every sheet, one PDF | 1 |
 |  |  | button | Close | Close (Esc) | 1 |
-|  |  | button | REFERENCE | Open the REFERENCE, the first page of DOCUMENTATION | 1 |
+|  |  | button | API REFERENCE | Open the API reference: every control, storage key and Tap address | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -23436,6 +23476,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | Click to cycle meter styles (Ward-Beck) \| Ctrl+Alt+Click for | Click to cycle meter styles (Ward-Beck) \| Ctrl+Alt+Click for Dual Meter mode | 4 |
 |  |  | button | Click to cycle meter styles (McCurdy) \| Ctrl+Alt+Click for D | Click to cycle meter styles (McCurdy) \| Ctrl+Alt+Click for Dual Meter mode | 4 |
 |  |  | button | Input 1 | Input 1: SOUNDCARD | 1 |
+|  |  | button | Input 1: choose what it plays | Input 1: choose what it plays | 12 |
 |  |  | button | Input 2 | Input 2: TAB | 1 |
 |  |  | button | Input 3 | Input 3: BIT BUDDY | 1 |
 |  |  | button | Input 4 | Input 4: POD-33 | 1 |
@@ -23462,8 +23503,8 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-|  |  | button | FIND | FIND: a view by name, tooltip or model number (AES67, M470 …), or a stream, receiver or channel by name | 1 |
-|  |  | text box | Find a view by name, tooltip or model number, or a stream, r |  | 1 |
+|  |  | button | FIND | FIND: a bucket by name, tooltip or model number (AES67, M470 …), or a stream, receiver or channel by name | 1 |
+|  |  | text box | Find a bucket by name, tooltip or model number, or a stream, |  | 1 |
 |  |  | button | ANALYZERS |  | 1 |
 |  |  | button | loudness | Loudness Scope (dBFS & ITU-R BS.1770 LUFS over time) | 1 |
 |  |  | button | data | Data Stream (Audio Flux Capacitor) | 1 |
@@ -23472,13 +23513,14 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | SPECTRUM 2 | SCANALYZERS: the Scanalyzer's song analyzer, live on what is metered: chords and key, the notes, the rhythm and tempo, a guitar tuner; each with its history | 1 |
 |  |  | button | NIELSEN | NIELSEN: eight watermark decoders, each an input, its square VU and the codes it finds | 1 |
 |  |  | button | NORCY | NORCY: the M439 audio analyzer (NORCY 1120): level, frequency, THD+N, SINAD, S/N and RATIO through its filters, a sine source and a sweep, in the browser | 1 |
+|  |  | button | PHASE | NORCY: the M439 audio analyzer (NORCY 1120): level, frequency, THD+N, SINAD, S/N and RATIO through its filters, a sine source and a sweep, in the browser | 1 |
 |  |  | button | TIMECODE READERS | TIMECODE READERS: the M752R with two receivers and their offset, and four single-input M752R | 1 |
 |  |  | button | DATA 2 | Data Stream (Audio Flux Capacitor) | 1 |
-|  |  | button | DATA 2 2 | Data Stream (Audio Flux Capacitor) | 2 |
+|  |  | button | DATA 2 2 | Data Stream (Audio Flux Capacitor) | 1 |
 |  |  | button | PRESENCE | PRESENCE: eight M458S Signal Presence Indicators: a flow silent for HOLD lights its lamp red, raises DEAD AIR and sets its IS-07 tally | 1 |
 |  |  | button | METERS | METERS: the VU meters, the POD-22 and the computer bars, as a bucket | 1 |
 |  |  | button | BUNCH OF METERS | BUNCH OF METERS: stereo and mono VU meters, each on a flow you pick | 1 |
-|  |  | button | CAPTIONING |  | 1 |
+|  |  | button | CAPTIONING | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | ANC | ANC: SMPTE ST 2110-40 ancillary data, the M5040G generator (timecode, captions, metadata) and the M5040R receiver | 1 |
 |  |  | button | SCTE | SCTE: SCTE 104 triggers over ST 2110-40 ancillary data: splice, signal and break generators, and a receiver that judges each trigger (OK, WARN, FAIL) | 1 |
 |  |  | button | SCTE 2 | SCTE 2 | 1 |
@@ -23504,23 +23546,23 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | EQ 2 | EQ 2 | 15 |
 |  |  | button | CH PATH | CH PATH: one channel's whole signal path, its real modules in signal order, read hop by hop from the Tap's SDPs; a channel number on the M526 CHANNEL STATUS glass opens it, BACK or Escape goes back | 1 |
 |  |  | button | SNAPSHOTS | SNAPSHOTS: store the console under a number and a name, recall it with two presses, undo a recall with one, keep parts safe, and step a cue list with GO and BACK | 1 |
-|  |  | button | PRESERVATIONALISTS | PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a rack into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name | 1 |
+|  |  | button | PRESERVATIONALISTS | PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a bucket into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name | 1 |
 |  |  | button | FADER ROUTE | FADERS ROUTE: the ten M470R route modules (MASTER 1 · 2, SUB 1-6, AUX 1-4); in two buckets it opens over or under the faders | 1 |
 |  |  | button | FADERS | FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post) | 1 |
 |  |  | button | FADER ROUTE 2 | FADER ROUTE 2 | 15 |
 |  |  | button | FADERS 2 | FADERS 2 | 15 |
-|  |  | button | DYNAMICS |  | 1 |
+|  |  | button | DYNAMICS | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | compressor | Compressor (M466 Compressor - Limiter, M467 Noise Gate on any router input) | 1 |
 |  |  | button | compressor 2 | compressor 2 | 3 |
 |  |  | button | LEVEL | LEVEL: M466L Limiters in TRUE PEAK, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source | 1 |
-|  |  | button | LEVEL 2 | LEVEL 2 | 2 |
+|  |  | button | LEVEL 2 | LEVEL 2 | 3 |
 |  |  | button | TRIM | TRIM: M425 Trim Modules, gain, MUTE and polarity on each channel of a flow (1 … 64) and on ALL, as inserts on any flow | 1 |
-|  |  | button | EFFECTS |  | 1 |
+|  |  | button | EFFECTS | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | reverb | REVERB: M465S stereo springs, M465P plates, M423K delays, the M400F defects, as inserts on any router input | 1 |
 |  |  | button | reverb 2 | reverb 2 | 3 |
 |  |  | button | LONG DELAY | LONG DELAY: M423 Long Delays, up to four taps of 0 … 60 s read between the samples, the distance at a temperature, DUMP for a call-in show | 1 |
 |  |  | button | CLD | CLD: the M423C Crazy Long Delay: one input, four outputs 15, 30, 60 and 120 minutes late, with an ENABLE | 1 |
-|  |  | button | FILTERS |  | 1 |
+|  |  | button | FILTERS | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | filters | Filters and noise reduction (M464, M404, M462, M462A, M462B, M466S on any router input) | 1 |
 |  |  | button | filters 2 | filters 2 | 5 |
 |  |  | button | ECHO | ECHO: M705E echo cancellers (a microphone in, its KEY the far end) and M705C crosstalk cancellers (speakers played as headphones), as inserts on any flow | 1 |
@@ -23575,11 +23617,11 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | PRE-MIX | PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them | 1 |
 |  |  | button | AUTOMIXER | D4N: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto D4N MIX | 1 |
 |  |  | button | MATRIX | MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL and DELAY; MIX-MINUS feeds for remotes, press feeds | 1 |
-|  |  | button | MOIP |  | 1 |
+|  |  | button | MOIP | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | NDI | NDI: four NDI audio transmitters (an MXL flow out as an NDI source) and four receivers (an NDI source into the MXL pool) | 1 |
 |  |  | button | WEB RTC | WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-<peer>, the intercom's backup leg) and out to WHEP players | 1 |
 |  |  | button | CODEC | CODEC: ten M429 Codec Link modules: MP3, AAC or Opus to and from one far address over RTP or HTTP (a remote commentary, a return feed, a web stream) | 1 |
-|  |  | button | MONITORING |  | 1 |
+|  |  | button | MONITORING | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | CINEMA | CINEMA: the M419 Cinema Processor: archive matrixed stereo decoded to 5.1 (PASSIVE / STEERED / THROUGH), a B-chain of 31 bands per loudspeaker, pink noise to align the room; the 5.1 flow wbs-cinema-out | 1 |
 |  |  | button | CINEMA 2 | CINEMA 2 | 1 |
 |  |  | button | MONITORING | Monitoring (the M475As: Cue/HP, the speakers and every hardware output; the Bluetooth devices) | 1 |
@@ -23587,11 +23629,11 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | LOUDSPEAKERS | LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M1, M2, a sub group), LEVEL, MUTE, DIM, MONO and TALK; each zone a key on the intercom | 1 |
 |  |  | button | LOUDSPEAKERS 2 | LOUDSPEAKERS 2 | 1 |
 |  |  | button | CROSSOVER | CROSSOVER: three M418 Crossovers: one feed split into 2 … 6 ways (LR / BW, 12 … 96 dB/oct, each way's gain, polarity and delay), each way its own flow wbs-xov-n-way | 1 |
-|  |  | button | MXL |  | 1 |
+|  |  | button | MXL | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | MXL EXPLORER | MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes) | 1 |
 |  |  | button | DMF | DMF: the signal flow, ALSA hardware → the PipeWire graph → MXL shared memory → network AoIP (AES67) | 1 |
 |  |  | button | cbc | CBC: the CBC / Radio-Canada MXL test set: the MXL, SAP, PTP, SIP and Tap checks and the red TEST GENERATOR, FILE PLAYER, WEBRTC RECEIVER and MXL INFO | 1 |
-|  |  | button | NMOS |  | 1 |
+|  |  | button | NMOS | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | discovery | Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps | 1 |
 |  |  | button | NMOS IS-04 | NMOS IS-04 Discovery: FINDS EVERY NMOS RESOURCE ON THE NETWORK | 1 |
 |  |  | button | NMOS EXPLORER | NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, senders and receivers, and the picked one's fields, peaks and loudness | 1 |
@@ -23610,7 +23652,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | RPC | RPC: XML-RPC and JSON-RPC gets and sets of every IS-12 parameter (:9016), its clients and calls | 1 |
 |  |  | button | vlc remote | VLC REMOTE: the keys and playlist of a VLC media player | 1 |
 |  |  | button | companions | COMPANIONS: plugins of Bitfocus Companion, run by the Tap | 1 |
-|  |  | button | OUTPUTS |  | 1 |
+|  |  | button | OUTPUTS | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | DISTRIBUTION | DISTRIBUTION: DAs for streams: one AES67 / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS | 1 |
 |  |  | button | transmitters | Transmitters: X67-1 …, one MXL flow each, sent out as AES67 | 1 |
 |  |  | button | PERFORMERS |  | 1 |
@@ -23790,26 +23832,26 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | SHOWS |  | 1 |
 |  |  | button | CONTROLLER | SPORTS CONTROLLER (S750): the venues and the sports assigned to them, one game each; PGM LOCK, COLLECTION ON, the event log | 1 |
 |  |  | button | CONTROLLER 2 | CONTROLLER 2 | 2 |
-|  |  | button | HOCKEY | HOCKEY: the rack of this show | 1 |
+|  |  | button | HOCKEY | HOCKEY: the bucket of this show | 1 |
 |  |  | button | HOCKEY 2 | HOCKEY 2 | 3 |
 |  |  | button | SUMMING |  | 1 |
 |  |  | button | SUMMING | SUMMING: eight M473 sub-groups, each a bus of any width (the placement's mix, a SUB, a PRE-MIX bus), its level and ON onto MASTER 1 / 2 and the four AUX sends | 1 |
 |  |  | button | EQ · COMP | SUMMING EQ · COMP: four modules for each sub-group, its M462B equaliser, M466 compressor, M466M meter and M473 bus | 1 |
 |  |  | button | EQ · COMP 2 | EQ · COMP 2 | 3 |
 |  |  | button | GCA | GCA: GCA 1-8, the M470G masters; each strip's GCA key puts it on one, and the GCA fader rides every strip on it | 1 |
-|  |  | button | SYNCH |  | 1 |
+|  |  | button | SYNCH | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | LTC | LTC: SMPTE timecode generators TC24 … TC100, each UTC / COMPUTER / OFFSET on its own mono transmitter | 1 |
 |  |  | button | LTC 2 | LTC 2 | 1 |
 |  |  | button | TIME FRAME | TIME FRAME: the M752F TIME CODE FRAME (PTP readers, the NRC's NTP servers, two LTC readers compared, eight LTC generators) and the M752N GNSS / NTP COMPARE (the phone's satellite time and 1PPS against NTP) | 1 |
 |  |  | button | TIME FRAME 2 | TIME FRAME 2 | 1 |
 |  |  | button | timing | Timing (PTP grandmasters and clocks) | 1 |
-|  |  | button | TIMING |  | 1 |
+|  |  | button | TIMERS |  | 1 |
 |  |  | button | TIMER | TIMER: the UP/DOWN TIMER, two keypad timers A and B, each sending its count as LTC (wbs-ltc-timer-a, -b) | 1 |
 |  |  | button | TIMER 2 | TIMER 2 | 1 |
 |  |  | button | UP/DOWN TIMERS | UP/DOWN TIMERS: the UDT-5701, the APK-4483 one-hour up/down timer and the M752C-P parliamentary prototype, nothing else | 1 |
 |  |  | button | GANGED DELAY | GANGED DELAY: eight delays on one controller: a master delay, an offset on each, five named delays | 1 |
 |  |  | button | TONES |  | 1 |
-|  |  | button | ref tones | Ref Tones (the POD-33: four reference tones to align to loudness standards, and the phase meter) | 1 |
+|  |  | button | ref tones | Ref Tones (the POD-33: four reference tones to align to loudness standards) | 1 |
 |  |  | button | DTMF | DTMF: the dial pad of sixteen tones, the call progress and trunk tones out of an output; a decoder and a tone detector beside them | 1 |
 |  |  | button | spitters | Spitters (M452S Bit Spitter and its set) | 1 |
 |  |  | button | arpeggio | Arpeggio (M452M Bit Spitter arpeggio: an 8-channel song on its own flow and transmitter) | 1 |
@@ -23817,7 +23859,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | SPEAKER | SPEAKER TIMING: the speaker rundown, the speaker timer and the cue lights (green, yellow, red); its countdown goes out as LTC and ANC | 1 |
 |  |  | button | SPEAKER 2 | SPEAKER 2 | 1 |
 |  |  | button | ANNOUNCER 1 | INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets | 8 |
-|  |  | button | VIDEO |  | 1 |
+|  |  | button | VIDEO | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | OBS | OBS: the console's sound cards and control in OBS Studio, and the OBS plugin to download (M830 / M830L) | 1 |
 |  |  | button | OBS 2 | OBS 2 | 2 |
 |  |  | button | ptz | PTZ: robotic cameras: select, joystick, lens, ped / dolly, presets (MXL VIDEO) | 1 |
@@ -23839,9 +23881,9 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 |  |  | button | CONSOLE | Settings (Calibration, Monitoring & Ballistics) | 1 |
 |  |  | button | CONSOLE 2 | Settings (Calibration, Monitoring & Ballistics) | 1 |
 |  |  | button | METERS | Settings (Calibration, Monitoring & Ballistics) | 1 |
-|  |  | button | DOCUMENTATIONSCHEMATIC |  | 1 |
-|  |  | button | reference | REFERENCE: every group, button, knob, list, storage key, Tap address and rule of the console | 1 |
+|  |  | button | DOCUMENTATIONreference |  | 1 |
 |  |  | button | SCHEMATIC | SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and its IP, the network, the TAP, the router's selectors, levels and VU meters. Drag a block to move it, the wheel zooms, drag the paper to pan, double-click to fit, click the title b | 1 |
+|  |  | button | reference | API REFERENCE: every group, button, knob, list, storage key, Tap address and rule of the console | 1 |
 
 ## Storage keys (this browser)
 
@@ -23872,7 +23914,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.<…> | `xtm.<…>.<…>` | src/views/schematic-routing.ts |
 | xtm.<…> | `xtm.<…>.gear` | src/modules/venue/view.ts |
 | xtm.<…> | `xtm.<…>.names` | src/modules/venue/view.ts, src/views/schematic-routing.ts |
-| xtm.<…> | `xtm.<…>.pick` | src/app/lower-unit-switcher.ts, src/modules/venue/pick-list.ts |
+| xtm.<…> | `xtm.<…>.pick` | src/app/switcher/group-keys.ts, src/modules/venue/pick-list.ts |
 | xtm.<…> | `xtm.<…>.props` | src/modules/venue/view.ts |
 | xtm.a566 | `xtm.a566` | A566.WBSps.ca/web/a566-module.ts, src/views/schematic-racks.ts |
 | xtm.a566 | `xtm.a566.` | A566.WBSps.ca/web/index.ts |
@@ -23897,12 +23939,12 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.clock | `xtm.clock.<…>.motor` | Studio-Clock.WBSps.ca/web/hands.ts |
 | xtm.clock | `xtm.clock.<…>.zone` | Studio-Clock.WBSps.ca/web/zone.ts |
 | xtm.clocks | `xtm.clocks.dtd` | Studio-Clock.WBSps.ca/web/dtd.ts |
-| xtm.coms | `xtm.coms` | COMS.WBSps.ca/web/index.ts |
+| xtm.coms | `xtm.coms` | COMS.WBSps.ca/web/panels/panel-parts.ts |
 | xtm.coms | `xtm.coms.keys` | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/keys.ts |
 | xtm.coms | `xtm.coms.names` | COMS.WBSps.ca/web/names.ts, MXL-Video/VISION-MIXER/web/audio-follow.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-signal-map.ts |
 | xtm.coms | `xtm.coms.pages` | COMS.WBSps.ca/web/keys.ts |
-| xtm.coms | `xtm.coms.super` | COMS.WBSps.ca/web/index.ts, src/views/xtm/lib/pool-manager.ts |
-| xtm.coms | `xtm.coms.super2` | COMS.WBSps.ca/web/index.ts, src/views/xtm/lib/pool-manager.ts |
+| xtm.coms | `xtm.coms.super` | COMS.WBSps.ca/web/panels/super-panel.ts, src/views/xtm/lib/pool-manager.ts |
+| xtm.coms | `xtm.coms.super2` | COMS.WBSps.ca/web/panels/super-panel.ts, src/views/xtm/lib/pool-manager.ts |
 | xtm.coms | `xtm.coms.testvu` | COMS.WBSps.ca/web/test-points.ts |
 | xtm.coms | `xtm.coms.zones` | COMS.WBSps.ca/web/names.ts, Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers.ts |
 | xtm.console | `xtm.console.name` | src/config/consoles.ts, src/views/members/members-view.ts |
@@ -23924,7 +23966,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.footer | `xtm.footer.off` | src/app/footer-buckets.ts, src/views/members/member-build.ts |
 | xtm.gangdelay | `xtm.gangdelay` | Long-Delay.WBSps.ca/web/gang-delay.ts |
 | xtm.gca | `xtm.gca` | Faders.WBSps.ca/web/gca.ts |
-| xtm.group | `xtm.group.last.v1` | src/app/lower-unit-switcher.ts |
+| xtm.group | `xtm.group.last.v1` | src/app/switcher/menu-keys.ts |
 | xtm.hoverLens | `xtm.hoverLens` | src/app/api-hover.ts |
 | xtm.inputAssign | `xtm.inputAssign` | src/app/input-assign.ts |
 | xtm.inserts | `xtm.inserts` | src/audio/engine/inserts.ts |
@@ -23940,7 +23982,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.lamp | `xtm.lamp.v2.wbsdark` | src/app/lamp-mode.ts |
 | xtm.lamp | `xtm.lamp.v2.wbsuk` | src/app/lamp-mode.ts |
 | xtm.lang | `xtm.lang` | Rosetta.WBSps.ca/web/rosetta.ts |
-| xtm.last | `xtm.last.view` | src/app/lower-unit-switcher.ts |
+| xtm.last | `xtm.last.view` | src/app/switcher/view-groups.ts |
 | xtm.latestTapRelease | `xtm.latestTapRelease` | src/core/tap-version.ts |
 | xtm.leitch | `xtm.leitch.plate` | AudioAutomation.WBSps.ca/web/look.ts, src/app/lamp-memory.ts |
 | xtm.level | `xtm.level` | src/views/level-view.ts |
@@ -23950,8 +23992,8 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.logic | `xtm.logic.tap` | src/core/tap-base.ts |
 | xtm.look | `xtm.look.worn` | AudioAutomation.WBSps.ca/web/look.ts |
 | xtm.loudness | `xtm.loudness.marks` | Loudness.WBSps.ca/web/dbfs/mark-parts.ts |
-| xtm.lower | `xtm.lower_unit` | src/app/lower-unit-switcher.ts |
-| xtm.lower | `xtm.lower_unit_pref` | src/app/lower-unit-switcher.ts |
+| xtm.lower | `xtm.lower_unit` | src/app/switcher/launch-address.ts |
+| xtm.lower | `xtm.lower_unit_pref` | src/app/switcher/launch-address.ts |
 | xtm.mccurdy | `xtm.mccurdy` | AudioAutomation.WBSps.ca/web/look.ts |
 | xtm.mccurdy | `xtm.mccurdy.m431.<…>` | Monitor.WBSps.ca/web/mccurdy-amplifiers.ts |
 | xtm.mccurdy | `xtm.mccurdy.m431.<…>.phones` | Monitor.WBSps.ca/web/mccurdy-amplifiers.ts |
@@ -23971,9 +24013,9 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.meter | `xtm.meter.v2.wbsuk` | VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.zero` | src/views/xtm/meter/zero-adjust.ts |
 | xtm.meterbunch | `xtm.meterbunch` | src/views/meter-bunch.ts |
-| xtm.meters | `xtm.meters` | COMS.WBSps.ca/web/index.ts, Compressor.WBSps.ca/web/M406M.ts, Compressor.WBSps.ca/web/M466M.ts, src/views/xtm/meter/meter-chin.ts |
+| xtm.meters | `xtm.meters` | COMS.WBSps.ca/web/panels/turret-chain.ts, Compressor.WBSps.ca/web/M406M.ts, Compressor.WBSps.ca/web/M466M.ts, src/views/xtm/meter/meter-chin.ts |
 | xtm.meters | `xtm.meters_tab` | src/app/meters-preview.ts |
-| xtm.mode | `xtm.mode` | AudioAutomation.WBSps.ca/web/look.ts, src/app/lower-unit-switcher.ts, src/styleguide/controls.ts |
+| xtm.mode | `xtm.mode` | AudioAutomation.WBSps.ca/web/look.ts, src/app/switcher/panel-windows.ts, src/app/switcher/set-mode.ts, src/styleguide/controls.ts |
 | xtm.mxl | `xtm.mxl.cos.v1` | VU.WBSps.ca/web/settings/meter-style.ts, src/views/xtm/meter/mxl-variants.ts |
 | xtm.mxl | `xtm.mxl.meter.v2` | VU.WBSps.ca/web/settings/meter-style.ts, src/views/xtm/meter/mxl-variants.ts |
 | xtm.mxl | `xtm.mxl.sweep.v1` | VU.WBSps.ca/web/settings/meter-style.ts, src/views/xtm/meter/mxl-variants.ts |
@@ -23991,7 +24033,7 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.place | `xtm.place.layers` | src/modules/venue/layers.ts |
 | xtm.placement | `xtm.placement.console.v1` | src/core/placement-console.ts |
 | xtm.placement | `xtm.placement.inputs` | src/modules/venue/inputs.ts |
-| xtm.placement | `xtm.placement.v1` | Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers.ts, Timer.WBSps.ca/web/sports/view.ts, src/app/lower-unit-switcher.ts, src/modules/venue/current.ts, src/modules/venue/intercom-show.ts, src/views/schematic-sheet-list.ts |
+| xtm.placement | `xtm.placement.v1` | Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers.ts, Timer.WBSps.ca/web/sports/view.ts, src/app/switcher/view-groups.ts, src/modules/venue/current.ts, src/modules/venue/intercom-show.ts, src/views/schematic-sheet-list.ts |
 | xtm.pod | `xtm.pod.colors` | src/app/pod22-options.ts |
 | xtm.pod33 | `xtm.pod33` | Generators.WBSps.ca/web/views/pod33-panel.ts |
 | xtm.pool | `xtm.pool.seen` | src/views/xtm/lib/pool-manager.ts |
@@ -24008,11 +24050,12 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | xtm.premix | `xtm.premix` | PreMix.WBSps.ca/web/M457.ts, src/views/schematic-racks.ts |
 | xtm.premix | `xtm.premix.bus` | PreMix.WBSps.ca/web/premix.ts |
 | xtm.ptz | `xtm.ptz.names` | MXL-Video/PTZ/web/state.ts |
-| xtm.quad | `xtm.quad.b.v1` | src/app/lower-unit-switcher.ts |
-| xtm.quad | `xtm.quad.l.v1` | src/app/lower-unit-switcher.ts |
-| xtm.quad | `xtm.quad.m.v1` | src/app/lower-unit-switcher.ts |
-| xtm.quad | `xtm.quad.sash-h.v1` | src/app/lower-unit-switcher.ts |
-| xtm.quad | `xtm.quad.sash.v1` | src/app/lower-unit-switcher.ts |
+| xtm.quad | `xtm.quad.b.v1` | src/app/switcher/window-layout.ts |
+| xtm.quad | `xtm.quad.l.v1` | src/app/switcher/window-layout.ts |
+| xtm.quad | `xtm.quad.m.v1` | src/app/switcher/window-layout.ts |
+| xtm.quad | `xtm.quad.sash-h.v1` | src/app/switcher/window-layout.ts |
+| xtm.quad | `xtm.quad.sash.v1` | src/app/switcher/window-layout.ts |
+| xtm.rack-report | `xtm.rack-report` | NMOS-BCP-008.WBSps.ca/web/rack-report.ts |
 | xtm.recent | `xtm.recent.changes` | src/app/recent-changes.ts |
 | xtm.restartTap | `xtm.restartTap` | src/app/version-prompt.ts |
 | xtm.reverb | `xtm.reverb` | Reverb.WBSps.ca/web/index.ts |
@@ -24145,11 +24188,13 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/codec` | POST | { link: linkNumber, ...body } | Codec-Link.WBSps.ca/web/codec.ts, Codec-Link.WBSps.ca/web/index.ts |
 | `/api/companions` | POST | { do: request, module: this.selected, ...more } | MXL-Video/COMPANIONS/web/companions.ts, src/app/newer-tap.ts |
 | `/api/computer` | GET |  | Computer.WBSps.ca/web/index.ts, src/views/system-meters.ts |
-| `/api/coms` | GET |  | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
-| `/api/coms` | POST |  | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
+| `/api/coms` | GET |  | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/view/api-card.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
+| `/api/coms` | POST |  | AudioAutomation.WBSps.ca/web/sources/intercom.ts, COMS.WBSps.ca/web/anc-screen.ts, COMS.WBSps.ca/web/api-types.ts, COMS.WBSps.ca/web/coms.ts, COMS.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/view/api-card.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
 | `/api/concerthall` |  |  | Placements.WBSps.ca/Places/PLACE.CONCERTHALL.WBSps.ca/web/index.ts |
 | `/api/conditioning` | GET |  | MXL-Video/CONDITIONING/web/api-types.ts, MXL-Video/CONDITIONING/web/index.ts |
 | `/api/conditioning` | POST |  | MXL-Video/CONDITIONING/web/api-types.ts, MXL-Video/CONDITIONING/web/index.ts |
+| `/api/console1` | GET |  | MIDI.WBSps.ca/web/index.ts |
+| `/api/console1` | POST | { unit: pick[1], [pick[2]]: surface[pick[1]][pick[2]] } | MIDI.WBSps.ca/web/index.ts |
 | `/api/consoles` | GET |  | src/config/consoles.ts |
 | `/api/consoles` | GET | ?name | src/config/consoles.ts |
 | `/api/consoles` | POST | { name, console } | src/config/consoles.ts |
@@ -24237,8 +24282,8 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/midi/analyzer` | POST | { clear: true } | MIDI.WBSps.ca/web/index.ts |
 | `/api/midi/analyzer` | POST | { filter: this.analyzerState?.filter ?? {} } | MIDI.WBSps.ca/web/index.ts |
 | `/api/midi/analyzer` | POST | { pause: !this.analyzerState?.paused } | MIDI.WBSps.ca/web/index.ts |
-| `/api/midi2` | GET |  | MIDI.WBSps.ca/web/midi2.ts, src/app/lower-unit-switcher.ts |
-| `/api/midi2` | POST |  | MIDI.WBSps.ca/web/midi2.ts, src/app/lower-unit-switcher.ts |
+| `/api/midi2` | GET |  | MIDI.WBSps.ca/web/midi2.ts, src/app/switcher/view-groups.ts |
+| `/api/midi2` | POST |  | MIDI.WBSps.ca/web/midi2.ts, src/app/switcher/view-groups.ts |
 | `/api/midi2/log` | GET | ?since | MIDI.WBSps.ca/web/midi2.ts |
 | `/api/mixmanifest` | GET |  | src/app/newer-tap.ts, src/views/mix-sources.ts |
 | `/api/modules` | GET |  | src/app/tap-choice-face.ts, src/app/tap-choice.ts |
@@ -24326,20 +24371,20 @@ SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and
 | `/api/ptz` | POST | { path: !ptz.status?.path_on, camera: cameraNumber } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
 | `/api/ptz` | POST | { select: +select } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
 | `/api/ptz/cameras` |  |  | src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | GET |  | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST |  | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST | { id, ...body } | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST | { id, source: (element as HTMLSelectElement).value \|\| '<flow id>' } | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks/flows` | GET |  | Browser.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/index.ts, P160.WBSps.ca/web/index.ts, Paging-Router.WBSps.ca/web/index.ts, Sprockets.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/audio/engine/flow-names.ts, src/audio/engine/racks.ts, src/modules/board-meters.ts, src/modules/insert-rack.ts, src/modules/nielsen-rack.ts, src/modules/nielsen-sources.ts |
+| `/api/racks` | GET |  | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Multiband-Limiter/web/M466X.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST |  | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Multiband-Limiter/web/M466X.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id, ...body } | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Multiband-Limiter/web/M466X.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id, source: (element as HTMLSelectElement).value \|\| '<flow id>' } | AudioAutomation.WBSps.ca/web/sources/console.ts, Channel-Shuffler.WBSps.ca/web/index.ts, Echo.WBSps.ca/web/index.ts, Expander.WBSps.ca/web/M467E.ts, FIR-Filter.WBSps.ca/web/M404F.ts, Flanger.WBSps.ca/web/M427.ts, Frequency-Shifter.WBSps.ca/web/M428.ts, Graphic-EQ.WBSps.ca/web/M402G.ts, Leveler.WBSps.ca/web/M406L.ts, Long-Delay.WBSps.ca/web/index.ts, Multi-Tap-Echo.WBSps.ca/web/M465E.ts, Multiband-Limiter/web/M466X.ts, Parametric-EQ.WBSps.ca/web/M462P.ts, Pitch-Shifter.WBSps.ca/web/M426.ts, RMS-Limiter.WBSps.ca/web/M466R.ts, RTA.WBSps.ca/web/CM-14.ts, Transfer-Function.WBSps.ca/web/CM-15.ts, Trim.WBSps.ca/web/index.ts, Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks/flows` | GET |  | Browser.WBSps.ca/web/index.ts, COMS.WBSps.ca/web/view/api-card.ts, P160.WBSps.ca/web/index.ts, Paging-Router.WBSps.ca/web/index.ts, Sprockets.WBSps.ca/web/index.ts, WebRTC.WBSps.ca/web/webrtc.ts, src/audio/engine/flow-names.ts, src/audio/engine/racks.ts, src/modules/board-meters.ts, src/modules/insert-rack.ts, src/modules/nielsen-rack.ts, src/modules/nielsen-sources.ts |
 | `/api/radiomix` | GET |  | PreMix.WBSps.ca/web/M450.ts, PreMix.WBSps.ca/web/radio.ts, src/app/newer-tap.ts, src/views/mix-sources.ts |
 | `/api/radiomix` | POST | { n, ...body } | PreMix.WBSps.ca/web/M450.ts, PreMix.WBSps.ca/web/radio.ts, src/app/newer-tap.ts, src/views/mix-sources.ts |
 | `/api/receiver` | GET |  | WebRouter/src/router/api-card.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, src/views/pipeline-graph.ts |
 | `/api/receiver` | POST |  | WebRouter/src/router/api-card.ts, WebRouter/src/router/receivers.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/rx8.ts, src/views/pipeline-graph.ts |
 | `/api/restart` |  |  | src/tap/cbc-checks.ts |
-| `/api/router` | GET |  | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
-| `/api/router` | POST |  | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
-| `/api/router` | POST | { [`ins_${kind}`]: returnNumber, inputs: insertReturn.inputs } | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
-| `/api/router` | POST | { out, inputs } | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141.ts |
+| `/api/router` | GET |  | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141-route.ts, WebRouter/src/sa141.ts |
+| `/api/router` | POST |  | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141-route.ts, WebRouter/src/sa141.ts |
+| `/api/router` | POST | { [`ins_${kind}`]: returnNumber, inputs: insertReturn.inputs } | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141-route.ts, WebRouter/src/sa141.ts |
+| `/api/router` | POST | { out, inputs, gain_decibels: gainDecibels } | AudioAutomation.WBSps.ca/web/sources/routing.ts, Faders.WBSps.ca/web/faders.ts, M460-Router.WBSps.ca/web/tap-bridge.ts, WebRouter/src/kit.ts, WebRouter/src/router/state.ts, WebRouter/src/router/tap-client.ts, WebRouter/src/sa141-route.ts, WebRouter/src/sa141.ts |
 | `/api/rpc` | GET |  | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
 | `/api/rpc` | POST |  | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
 | `/api/rpc` | POST | { call: { method: name, params: ['X0000000001'] } } | RPC.WBSps.ca/web/index.ts, RPC.WBSps.ca/web/rpc.ts |
@@ -26371,7 +26416,8 @@ The Tap does the audio (COMS.WBSps.ca/rust → /api/coms). The talk buses, the l
 IFBs are MXL (Media eXchange Layer) flows (wbs-coms-tb1 …) for the router and each receiver. Without the Tap, the modules show in colour
 with nothing lit, and the receivers say 'no TAP'.
 
-Files: index.ts (the faces and the view), coms.ts (the client of /api/coms), names.ts (the names), test-points.ts
+Files: index.ts (the view and what it listens to), panels/ (one file for each panel: its drawing and its parts),
+view/ (the layers of the view), coms.ts (the client of /api/coms), names.ts (the names), test-points.ts
 (the TEST VU (Volume Unit) points), mc3.ts and mc3-socket.ts (MICROCOM III), coms.css.
 ```
 
@@ -26389,7 +26435,7 @@ key LISTENs to it (when it is a source).
 Kept in localStorage `xtm.coms.keys` (shared through the STATEBASE of the TAP, like the names): { "LINE3": { "4":
 "TB1" } }. A cell that is not in it has its default.
 
-Used by: web/index.ts (lineModulePanel, widePanel, the screens, assign()).
+Used by: web/panels/ (the line and wide panels, the screens) and web/view/dialogs.ts (assign()).
 ```
 
 ### COMS.WBSps.ca/web/mc3-socket.ts
@@ -26433,6 +26479,141 @@ Why a separate file: the naming of the endpoints is one job, apart from the draw
 use it.
 ```
 
+### COMS.WBSps.ca/web/panels/ifb-panel.ts
+
+```text
+COMS rack: the IFB (Interruptible Foldback) module.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/line-cells.ts
+
+```text
+COMS rack: the key cells of a line or panel: what each is, says and lights.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: NDI (Network Device Interface), IFB (Interruptible Foldback).
+```
+
+### COMS.WBSps.ca/web/panels/line-face.ts
+
+```text
+COMS rack: one line module or wide panel in its slot, its keys lit.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/line-panel.ts
+
+```text
+COMS rack: the M7887 line module (M494.<n>).
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: NDI (Network Device Interface).
+```
+
+### COMS.WBSps.ca/web/panels/matrix-panel.ts
+
+```text
+COMS rack: the MATRIX: two modules of crosspoints.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/panel-parts.ts
+
+```text
+COMS rack: the parts every COMS face is made of: places on the panel, dot-matrix screens, tape strips, intercom keys and knobs.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: XTM (Ward-Beck XTM console).
+```
+
+### COMS.WBSps.ca/web/panels/rack-extras.ts
+
+```text
+COMS rack: the modules of the rack that are not an intercom panel: a jump to another tab, and MICROCOM III.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/receivers.ts
+
+```text
+COMS rack: the receivers and CUE inputs of a panel and the names beside them.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/super-panel.ts
+
+```text
+COMS rack: the M7888 SUPER PANEL, the talkback beside it and the message log.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: NDI (Network Device Interface).
+```
+
+### COMS.WBSps.ca/web/panels/talkback-panel.ts
+
+```text
+COMS rack: the M451 TALKBACK panel.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: NDI (Network Device Interface).
+```
+
+### COMS.WBSps.ca/web/panels/tally-panel.ts
+
+```text
+COMS rack: the M755 TALLY beside each turret.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/test-meters.ts
+
+```text
+COMS rack: the TEST VU (Volume Unit) modules.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/turret-chain.ts
+
+```text
+COMS rack: the microphone chain of each turret and the tapes fed down it.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/turret-panel.ts
+
+```text
+COMS rack: the M7886 announcer turret.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: MXL (Media eXchange Layer).
+```
+
+### COMS.WBSps.ca/web/panels/turret-stations.ts
+
+```text
+COMS rack: each turret in its slot with its TALLY.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/panels/wide-panel.ts
+
+```text
+COMS rack: the M7880 panel, five modules wide.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: ANC (Ancillary data).
+```
+
 ### COMS.WBSps.ca/web/test-points.ts
 
 ```text
@@ -26441,6 +26622,76 @@ to pick from.
 
 Why a separate file: the choice of the test points is one job, apart from the drawing of the VUs. index.ts uses
 it.
+```
+
+### COMS.WBSps.ca/web/view/api-card.ts
+
+```text
+COMS rack: what each control is on the Audio Tap, for the card at a resting pointer.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: API (Application Programming Interface).
+```
+
+### COMS.WBSps.ca/web/view/controls.ts
+
+```text
+COMS rack: the keys, knobs and crosspoints: click, drag and wheel.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: NDI (Network Device Interface).
+```
+
+### COMS.WBSps.ca/web/view/dialogs.ts
+
+```text
+COMS rack: the lists, keyboards and tapes that a touch on a screen opens.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: MXL (Media eXchange Layer), IFB (Interruptible Foldback), VU (Volume Unit).
+```
+
+### COMS.WBSps.ca/web/view/frame.ts
+
+```text
+COMS rack: what a part of the rack asks of the view: a module in its slot and a receiver pick.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/view/knobs.ts
+
+```text
+COMS rack: what each knob reads and sends.
+
+Why: one job in each file (web/index.ts says what the rack is).
+```
+
+### COMS.WBSps.ca/web/view/paint.ts
+
+```text
+COMS rack: the lamps, bars, vanes and timer counts that follow the Audio Tap.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: NDI (Network Device Interface).
+```
+
+### COMS.WBSps.ca/web/view/rack-view.ts
+
+```text
+COMS rack: the draw of the rack: which modules, in which order.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: SDP (Session Description Protocol).
+```
+
+### COMS.WBSps.ca/web/view/view-state.ts
+
+```text
+COMS rack: the state that every part of the view shares, one module in its slot and one receiver pick.
+
+Why: one job in each file (web/index.ts says what the rack is).
+Acronyms: HTML (HyperText Markup Language), IFB (Interruptible Foldback).
 ```
 
 ### Captioner.WBSps.ca/web/api-types.ts
@@ -27909,7 +28160,7 @@ views/bit-spitter-set-panel.ts, views/bit-spitter-batch-panel.ts.
 ### Generators.WBSps.ca/web/views/shepard-panel.ts
 
 ```text
-POD-33A ASCENDING and POD-33D DESCENDING, the two diagonal generators beside the PHASE meter. Each is half of a
+POD-33A ASCENDING and POD-33D DESCENDING, the two diagonal generators after the POD-33 tones. Each is half of a
 Shepard tone: eight voices, one on each channel, an octave apart. In the POD-33A the pitch and the level of each
 voice go up together; in the POD-33D they go down together. The tone seems to go on for ever.
 
@@ -29295,6 +29546,8 @@ it"; "the midi needs an analyzer as well"). The TAP does the work (this reposito
 
 - MIDI: ON, INPUT, OUTPUT, MAP (WBS (Ward-Beck Systems) CC (Control Change) | Mackie HUI (Human User Interface)),
   BANK; the map and the TAP's last log lines. The TAP's own ports, "WBS XTM MIDI", are there while it is on.
+- CONSOLE 1: the INPUT and OUTPUT port of the Softube Console 1 and of the Console 1 Fader, the two surfaces of
+  the TAP (GET / POST /api/console1), and whether each is open. No port is picked at first.
 - MIDI ANALYZER: 16 channel lamps (click one: only that channel), PORT, filter keys NOTE CC PB PC SYSEX CLOCK,
   PAUSE, CLEAR, the stuck notes, and each message decoded on the paper strip with what the XTM (Ward-Beck XTM
   console) did.
@@ -30186,6 +30439,26 @@ needs more"). Why a separate file: each module face has its own file. Used by: X
 src/views/reverb-view.ts.
 ```
 
+### Multiband-Limiter/web/M466X.ts
+
+```text
+The face of the M466X Multiband Limiter (XTM.WBSps.ca#265): 3, 4 or 5 frequency bands, each limited on its own,
+summed again, with a final true peak ceiling. Three modules wide. The DSP (Digital Signal Processing) is
+Ward-Beck-Plugin-Core inserts/src/multiband.rs, the insert "M466X", run by the Audio Tap (/api/racks; output
+`<source>.Limited`).
+
+  one column a band    the gain reduction meter and its lamp (1 dB or more), THRESHOLD, RELEASE, MAKEUP, and the wink
+                       keys SOLO and BYPASS
+  the red screens      the corner frequencies, between the columns, each with its small amber knob
+  the right column     BANDS 3 · 4 · 5, LINK (mono, stereo pairs, 5.1 with the LFE (Low Frequency Effects) apart),
+                       CEILING, LOOK-AHEAD, the lamp of the final limiter and the IN key
+
+A column or a corner that BANDS leaves out stays on the panel; its lamp and its needle do not move.
+
+Why a separate folder: a module may not import another; the LEVEL rack (src/views/level-view.ts) shows this face.
+tools/plugin-faces.mjs --core writes the same panel for the plugin.
+```
+
 ### NDI.WBSps.ca/web/index.ts
 
 ```text
@@ -30265,6 +30538,9 @@ getBoundingClientRect took up to 243 milliseconds). Each 10 seconds it sends the
 page is still there (after 30 seconds with no report: Inactive). The page sends nothing while it is hidden. When the TAP
 does not answer, the page tries again a minute later. The POST goes through the local network gate
 (src/core/local-network.ts), so a public page that may not call this machine sends nothing.
+
+The user can switch the report off in SETTINGS (CONSOLE, LINE: RACK REPORT). It is on by default and the choice is
+kept in this browser (localStorage `xtm.rack-report`). Off: nothing is sent, and the TAP sets the rack Inactive.
 
 Why a separate file: the rack report runs on each page from the start, not only when the BCP-008 face shows.
 Used by index.ts (re-exported) and src/app.ts (startRackReport()).
@@ -33938,6 +34214,20 @@ the `CH` 8 key. The RX-8 module stays for the Tap's own page (src/tap/rx8-host.t
 their keys (wr.rx8Choice, wr.rx8Alias).
 ```
 
+### WebRouter/src/sa141-route.ts
+
+```text
+What the M488 SA141 feeds where, as the block diagram of the McCurdy 1977 catalog (page 18) draws it:
+  - the `TELCO` key is a changeover on the TAPE input. Out: TAPE goes to the SOURCE `SEL`.'s TAPE position. Pressed:
+    TAPE goes out to `TELCO` (the telephone line) and the TAPE position feeds nothing.
+  - programme is what the SOURCE `SEL`. picks, through `PGM` GAIN, out on the line the OUTPUT `SEL`. stands on.
+
+Here the two lines and the telephone line are outputs of the Audio Tap's router (POST /api/router).
+
+Why a separate file: the routing is pure logic, with no page, so that node tests it (tools/check-sa141-route.mjs).
+Used by: sa141.ts.
+```
+
 ### WebRouter/src/sa141.ts
 
 ```text
@@ -33946,24 +34236,26 @@ router racks. The legends are those printed on the two units photographed for sa
 hides one, on the unit in the McCurdy 1977 catalog (pages 17 and 18, with the block diagram).
 
 The panel, as printed, and what each part does here:
-  the `TELCO` key           (TAPE OUT `SEL`. printed under it) lit: the telephone line feeds programme in place of the
-                          selector. The catalog's diagram instead sends the TAPE input out to `TELCO`: not built here.
+  the `TELCO` key           (TAPE OUT `SEL`. printed under it) lit: the TAPE input goes out to `TELCO`, the telephone
+                          line, and no longer to the selector's TAPE position (the catalog's block diagram).
   the INPUT `SEL`. switch   twenty positions: which source the selector's first position takes.
   the SOURCE `SEL`. knob    three positions, INPUT `SEL`., CART. and TAPE: what feeds programme.
   the window              the large white card: a masking tape on it names the source on the input selector's position
                           (a click writes on it).
   the OUTPUT `SEL`. key     1, OFF or 2: which of the two lines programme goes out on.
-  `PGM` GAIN                -20 ... +10 decibels (heard on the monitor: see below).
+  `PGM` GAIN                -20 ... +10 decibels, on programme (the line output and the monitor).
   MON. GAIN               the monitor's level (fully left: off), over the `HDST` jack: a click plugs the headphones in,
                           and the monitor plays on the output the M470W picked for its headphones.
   the OFF / ON toggle     power. Off, the switcher sends nothing and the monitor is silent.
   the `SA` 141 badge, the speaker openings, the pilot lamp and the 0.25 S.B. (slow blow) fuse.
 
-Each source is a flow of the Audio Tap that the user picks: a click on the `TELCO`, CART., TAPE or INPUT `SEL`. legend opens
-the list of flows (an INPUT `SEL`. legend picks the flow of the position the switch is on). Each of the two lines is one
-output of the Tap's router (outputs 1 ... 12, POST /api/router {out, inputs: [flow]}), picked at the foot of the module
-(none at first: the switcher writes to the Tap only when the user has picked an output, and only on a change). The
-router sums at unity, so `PGM` GAIN acts on what the monitor hears, not on the router's output.
+Each source is a flow of the Audio Tap that the user picks: a click on the CART., TAPE or INPUT `SEL`. legend opens the
+list of flows (an INPUT `SEL`. legend picks the flow of the position the switch is on). Each of the two lines is one
+output of the Tap's router (outputs 1 ... 12, POST /api/router {out, inputs, gain_decibels}), picked at the foot of
+the module; the telephone line is one too, picked at the `TELCO` legend. All are none at first: the switcher writes to
+the Tap only when the user has picked an output, and only on a change. `PGM` GAIN is the router's gain of the line
+output; an Audio Tap whose router has no gain gives it on the monitor only, and the knob says so. What goes where is in
+sa141-route.ts.
 
 The monitor plays by the M470W's listening path (the shell's src/audio/flow-player.ts). It is silent after a reload
 until the user turns MON. GAIN or plugs the headphones in (the browser's rule for sound). The panel stays in this browser.
@@ -34749,7 +35041,7 @@ loudness · data · routing · generators · transmitters · timing (then Settin
 - ltc:        the LTC (Linear Timecode) rack: TC24 … TC100 timecode generators, UTC (Coordinated Universal Time) / COMPUTER / OFFSET (LTC.WBSps.ca)
 - presence:   the PRESENCE rack: eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally (Signal-Presence.WBSps.ca)
 - analyzer:   the `NORCY` rack: the M439 audio analyzer (`NORCY`'s 1120 AUDIO ANALYZER), level, frequency, `THD`+N (total harmonic
-              distortion plus noise), `SINAD` (signal to noise and distortion), S/N, a sine source and a sweep, in the browser (Norcy-Analyzer)
+              distortion plus noise), `SINAD` (signal to noise and distortion), S/N, a sine source and a sweep, in the browser (Norcy-Analyzer); under it the M438 phase meter (Phase.WBSps.ca)
 - timer:      the TIMER rack: the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC (Timer.WBSps.ca)
 - updown:     the UP/DOWN TIMERS alone: the UDT-5701, the APK-4483 and the parliamentary prototype (Studio-Clock.WBSps.ca)
 - clocks:     the LEITCH (Leitch Technology) CLOCKS rack: M752R | M752C-L LED clock | M752C-D desk clock | M752C-A analog clock | M752R
@@ -34767,7 +35059,7 @@ loudness · data · routing · generators · transmitters · timing (then Settin
 - receivers:  RECEIVERS, sixteen S482 audio monitors (`RX 1` … `RX 16`: four presets A-D) each with its AMS-81 (2-mix), tabs by range (RECEIVERS 1-2 …);
               `CH 8` key: router `CH 8`
 - (hardware: now the `HW` OUT module at the end of routing; #hardware opens routing)
-- reftones:   `Ref Tones`, the POD-33's four reference tones (align to loudness standards) and the phase meter
+- reftones:   `Ref Tones`, the POD-33's four reference tones (align to loudness standards)
 - generators: Spitters: M452S Bit Spitter and its set (mode name kept for links)
 - arpeggio:   the M452M arpeggio (an 8-channel song, its own flow and transmitter)
 - scte:       `SCTE` 104 triggers: M5041S splice, M5041T signal, M5041B breaks, M5041R receiver and judge (ANC.WBSps.ca web/scte.ts)
@@ -34801,6 +35093,9 @@ loudness · data · routing · generators · transmitters · timing (then Settin
 - channelpath: `CH PATH`, one channel's whole signal path as the real module faces in signal order, hop by hop from
               the SDP (Session Description Protocol) texts of the Tap (src/views/channel-path-view.ts); opened by a channel number on the
               M526 CHANNEL STATUS glass, BACK or Escape goes back to the bucket before it
+
+Why the folder switcher/: the views, the groups, the menu, FIND, the window layouts and the parts of the initialise
+function are each in their own file. This file is what the rest of the console imports.
 ```
 
 ### src/app/member-mode.ts
@@ -35311,6 +35606,232 @@ level streams of device-selector.ts use this one function. No imports that run, 
 Used by: device-selector.ts. Test: tools/check-no-made-up-levels.mjs.
 ```
 
+### src/app/switcher/address-writer.ts
+
+```text
+Lower Console Bay, initialise part 8 of 16: the write of the address and the switches that wait for a paint.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+```
+
+### src/app/switcher/bank-keys.ts
+
+```text
+Lower Console Bay, initialise part 3 of 16: the channel bank keys on the bar.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+```
+
+### src/app/switcher/context.ts
+
+```text
+Lower Console Bay, the shared context: what the parts of the switcher share.
+
+Why: the parts are in their own files; this is the one object that they all read and write.
+```
+
+### src/app/switcher/corner-racks.ts
+
+```text
+Lower Console Bay, initialise part 10 of 16: the corner racks of the quadrants and the second rack.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+```
+
+### src/app/switcher/find.ts
+
+```text
+Lower Console Bay, module: FIND: a view, a stream, a receiver or a channel by name.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+Acronyms: XTM (Ward-Beck XTM console), NMOS (Networked Media Open Specifications).
+```
+
+### src/app/switcher/footer-fit.ts
+
+```text
+Lower Console Bay, initialise part 6 of 16: the drop-up of the cog and the fit of the keys on the bar.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: XTM (Ward-Beck XTM console).
+```
+
+### src/app/switcher/group-keys.ts
+
+```text
+Lower Console Bay, initialise part 5 of 16: a push of a group key of the footer.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: NMOS (Networked Media Open Specifications).
+```
+
+### src/app/switcher/group-menu.ts
+
+```text
+Lower Console Bay, module: the group keys of the footer and their lists.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+Acronyms: CBC (Canadian Broadcasting Corporation), URL (Uniform Resource Locator), RTC (Real-Time Communication), LEITCH (Leitch Technology), NMOS (Networked Media Open Specifications).
+```
+
+### src/app/switcher/key-widths.ts
+
+```text
+Lower Console Bay, module: the one width of the group keys.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+```
+
+### src/app/switcher/launch-address.ts
+
+```text
+Lower Console Bay, initialise part 15 of 16: the view that the address names at launch and afterwards.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: LEITCH (Leitch Technology), LTC (Linear Timecode).
+```
+
+### src/app/switcher/launch-stages.ts
+
+```text
+Lower Console Bay, initialise part 1 of 16: the stages that are not inside a rack, the menu and its keys, and what each rack shows.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+```
+
+### src/app/switcher/menu-keys.ts
+
+```text
+Lower Console Bay, initialise part 4 of 16: the keys of the shows, of the DISCOVERY tabs and of the announcers.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: NMOS (Networked Media Open Specifications).
+```
+
+### src/app/switcher/panel-windows.ts
+
+```text
+Lower Console Bay, module: a popped-out window, a module alone at its own address, and the windows that open them.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+```
+
+### src/app/switcher/rack-tabs.ts
+
+```text
+Lower Console Bay, initialise part 14 of 16: a key for each tab of a rack.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: NTP (Network Time Protocol), PTP (Precision Time Protocol), NMOS (Networked Media Open Specifications), APK (APK.audio (the two-rack APK.audio layout and site)).
+```
+
+### src/app/switcher/set-mode.ts
+
+```text
+Lower Console Bay, initialise part 9 of 16: the change of view: which view each rack shows and which stages show.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: XTM (Ward-Beck XTM console), APK (APK.audio (the two-rack APK.audio layout and site)), NMOS (Networked Media Open Specifications), URL (Uniform Resource Locator).
+```
+
+### src/app/switcher/settings-page.ts
+
+```text
+Lower Console Bay, initialise part 7 of 16: the settings page.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: XTM (Ward-Beck XTM console).
+```
+
+### src/app/switcher/side-fit.ts
+
+```text
+Lower Console Bay, module: the fit of the keys and rows of the side panels.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+Acronyms: XTM (Ward-Beck XTM console).
+```
+
+### src/app/switcher/side-layout.ts
+
+```text
+Lower Console Bay, initialise part 12 of 16: the place of the side panels and what each says.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: XTM (Ward-Beck XTM console), VU (Volume Unit).
+```
+
+### src/app/switcher/side-panels.ts
+
+```text
+Lower Console Bay, initialise part 11 of 16: the side panels at the right end of each rack.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: APK (APK.audio (the two-rack APK.audio layout and site)), XTM (Ward-Beck XTM console).
+```
+
+### src/app/switcher/tab-addresses.ts
+
+```text
+Lower Console Bay, initialise part 2 of 16: the names of the tabs in the address.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: URL (Uniform Resource Locator), NMOS (Networked Media Open Specifications), NTP (Network Time Protocol).
+```
+
+### src/app/switcher/view-catalogue.ts
+
+```text
+Lower Console Bay, module: which view a module name or a channel bank belongs to.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+Acronyms: APK (APK.audio (the two-rack APK.audio layout and site)).
+```
+
+### src/app/switcher/view-events.ts
+
+```text
+Lower Console Bay, initialise part 13 of 16: the keys and events that change a view: shows, the console, the channel path, pop-outs and placement.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+```
+
+### src/app/switcher/view-groups.ts
+
+```text
+Lower Console Bay, module: the groups of the footer and their views.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+Acronyms: IP (Internet Protocol), EBU (European Broadcasting Union), MOIP (Media over IP (Internet Protocol)), APK (APK.audio (the two-rack APK.audio layout and site)), SDP (Session Description Protocol), NDI (Network Device Interface), RTC (Real-Time Communication), NMOS (Networked Media Open Specifications), MXL (Media eXchange Layer), DMF (Dynamic Media Facility (EBU)), GCA (Group Control Amplifier), LTC (Linear Timecode).
+```
+
+### src/app/switcher/view-table.ts
+
+```text
+Lower Console Bay, module: the views: their names, their stages and which of them this build has.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+Acronyms: MXL (Media eXchange Layer), LEITCH (Leitch Technology), XTM (Ward-Beck XTM console), GNSS (Global Navigation Satellite System), NTP (Network Time Protocol), RTC (Real-Time Communication).
+```
+
+### src/app/switcher/window-hooks.ts
+
+```text
+Lower Console Bay, initialise part 16 of 16: the changes of the window and the hooks of the rest of the console.
+
+Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
+Acronyms: XTM (Ward-Beck XTM console), API (Application Programming Interface).
+```
+
+### src/app/switcher/window-layout.ts
+
+```text
+Lower Console Bay, module: which layout the window gets (tiny, small, quadrants, APK.audio) and the quadrant sashes.
+
+Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
+Acronyms: VU (Volume Unit), LEITCH (Leitch Technology), XTM (Ward-Beck XTM console).
+```
+
 ### src/app/tap-choice-face.ts
 
 ```text
@@ -35363,6 +35884,20 @@ no such view (lower-unit-switcher.ts). `tab:NAME` is a tab of the DISCOVERY bay 
 `data-nmos` on its stand-in, `data-nmos-tab` on its own key.
 
 Used by: core/tap-version.ts (each read of /api/version).
+```
+
+### src/app/tap-needed.ts
+
+```text
+The footer groups that need an Audio Tap have dim keys until one answers (#311; user, 2026-12-26: "keep every group
+in place; dim the keys of groups that need a Tap until one answers").
+
+Why: a first visitor with no Tap met many buckets that can only say NO TAP. Nothing is hidden and every key still
+works. A group needs a Tap when every one of its views does: one view that works in the page alone keeps its key bright.
+The views below were found by opening each one in a browser with no Tap (2026-12-26); add a new view that is useless
+without a Tap here.
+Used by: src/app.ts.
+Acronyms: IP (Internet Protocol), MOIP (Media over IP (Internet Protocol)).
 ```
 
 ### src/app/telemetry-entry.ts
@@ -35429,6 +35964,15 @@ Why: each announcer turret shows TIMER A and TIMER B (user, 2026-12-21), and a m
 (docs/DOCUMENTATION.md §4). Only this file knows where the repository is.
 
 Used by: COMS.WBSps.ca/web/index.ts.
+```
+
+### src/app/two-state.ts
+
+```text
+Words a two-state control on the hover card as the face does: ON or OFF (issue #307).
+
+The modules give the range as the values that are sent ("true | false"). Only the words of the card change here: the
+request body and the Application Programming Interface keep true and false. Why one place: api-hover.ts draws every card.
 ```
 
 ### src/app/ui-scale.ts
@@ -36129,7 +36673,7 @@ round centre and a ring of petals, the way a broadcast network's gem is built. N
 
 Why: user, 2026-12-19: "make each domain declare a shape of itself", "I want the domains to look like the CBC (Canadian Broadcasting Corporation) logo",
 "I want that SVG (Scalable Vector Graphics) in the sdp", "the applications on the machine should declare themselves", "it's sort of the top
-level to other machines". The Tap holds the same table (Ward-Beck-Audio-Tap plugin/src/shape.rs: each application
+level to other machines". The Tap holds the same table (Ward-Beck-Audio-Tap core/plugin/src/shape.rs: each application
 declares its domain, and its flows' SDP (Session Description Protocol) carries the shape, a=x-wbs-shape); the two must stay alike
 (tools/check-domains.mjs compares them).
 Used by: src/app/lower-unit-switcher.ts (each bucket's key wears its shape).
@@ -38132,7 +38676,7 @@ Where the hops come from (only GETs):
   same hops that the AES67 (Audio Engineering Society standard 67) transmitters print in their SDPs (`a=x-wbs-path`, `a=x-wbs-step`,
   plugin/src/path.rs).
 - GET /api/aes67: the transmitters, each with its SDP text: the outputs of a flow, and the application and domain
-  that made it (`a=x-wbs-app`, `a=x-wbs-domain`, plugin/src/shape.rs) when the Tap prints them.
+  that made it (`a=x-wbs-app`, `a=x-wbs-domain`, core/plugin/src/shape.rs) when the Tap prints them.
 - The strip of the channel (GET /api/faders through Faders.WBSps.ca/web/faders.ts): only the flow that is patched
   into it, the first hop to read.
 
@@ -38344,6 +38888,7 @@ output, a venue's PA (Public Address) zone flow, a transmitter's source), each f
   rack 2   ten M406L Levelers (Leveler.WBSps.ca, XTM#119): slow AGC (Automatic Gain Control) to a loudness target, held in pauses
   rack 3   five M467E Expanders (Expander.WBSps.ca, XTM#138): room noise down between words, RATIO 1:1.5 … 1:4,
            and five M466R RMS (Root Mean Square) Limiters (RMS-Limiter.WBSps.ca, XTM#139): the slow, thermal limit for loudspeakers
+  rack 4   three M466X Multiband Limiters (Multiband-Limiter, XTM#265), three modules wide each
 
 Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
 LEVEL rack holds several modules' faces. Why ten: a rack is ten modules wide (racks of ten).
@@ -39738,6 +40283,17 @@ The fill and the ink colour of a dial face, for each meter kind and power state.
 Why: the fill depends on the kind (VU (Volume Unit) or PPM (Peak Programme Meter)), the power, the lamp, the dial background and the theme. One function
 holds the rules, so that all faces agree.
 Used by: views/xtm/meter/meter-shell.ts, views/xtm/shell/defs.ts.
+```
+
+### src/views/xtm/skins/input-list-key.ts
+
+```text
+The small arrow on an INPUT key of a meter face: a press opens the list of what that key plays.
+
+Why: the list opened only on a hold, a right-click or the menu key, with no sign on the face (#335; user, 2026-12-26:
+"a small arrow on each INPUT key"). It is drawn beside its key, not inside it, so a press on it does not also choose
+the input. Its data-btn is LIST_INPUT_n (src/app/model-bindings.ts opens the list).
+Used by: skins/wbs/vintage-center.ts, skins/mccurdy/center.ts.
 ```
 
 ### src/views/xtm/skins/lamps/amber.ts

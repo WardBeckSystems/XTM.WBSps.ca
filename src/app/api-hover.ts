@@ -37,6 +37,7 @@
 /** What a resolver tells about a control. Why: the card shows these fields. */
 import { tapBase } from '../core/tap-base';
 import { escapeMarkup } from '../core/escape-markup';
+import { wordedRange, wordedValue } from './two-state';
 export interface ApiTarget {
   /** The module: "POD16 AutoFader", "M462A Equalizer" … */
   module: string;
@@ -349,8 +350,8 @@ function show(at: Element, target: ApiTarget): void {
   api.innerHTML = `
     <div class="api-hover-mod">${escapeMarkup(target.module)}</div>
     ${target.does ? `<div class="api-hover-does">${escapeMarkup(target.does)}</div>` : ''}
-    <div class="api-hover-row"><span>${escapeMarkup(target.control)}</span><b>${escapeMarkup(target.value)}</b></div>
-    ${target.range ? `<div class="api-hover-range">${escapeMarkup(target.range)}</div>` : ''}
+    <div class="api-hover-row"><span>${escapeMarkup(target.control)}</span><b>${escapeMarkup(wordedValue(target.value))}</b></div>
+    ${target.range ? `<div class="api-hover-range">${escapeMarkup(wordedRange(target.range))}</div>` : ''}
     ${target.method === 'LOCAL'
       ? `<div class="api-hover-api"><span class="api-hover-verb">IN THE PAGE</span> ${escapeMarkup(target.path)}</div>`
       : `<div class="api-hover-api"><span class="api-hover-verb">${target.method}</span> ${escapeMarkup(target.path)}</div>`}

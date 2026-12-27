@@ -187,6 +187,12 @@ html.xtm-apk.xtm-apk-pod-on .like-inputs {
   flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px;
 }
+.like-input-cell { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.like-input-cell > .like-input-btn { flex: 1 1 auto; width: 100%; }
+/* the small arrow in the key's corner: the list of what the key plays (#335) */
+.like-input-list { position: absolute; top: 0; right: 0; width: 12px; height: 11px; padding: 0; border: 0; background: transparent; color: #f8fafc; font-size: 9px; line-height: 1; cursor: pointer; }
+.like-input-list:hover { color: #f4902c; }
+.like-input-list:focus-visible { outline: 2px solid #f4902c; outline-offset: -1px; }
 .like-input-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   min-width: 0; min-height: 0; padding: 2px 2px 1px; border: 1px solid #3a404a; border-radius: 3px;

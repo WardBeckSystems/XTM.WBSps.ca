@@ -29,6 +29,7 @@ import { tapBase } from '../../../core/tap-base';
 import { idOf } from './flow-list';
 import { blockDiagramSvg, DIAGRAM_WIDTH, SYSTEM_BLOCKS } from './flow-blocks';
 import { drawMachines, readMachines, type Machine } from './network-streams';
+import { CAMERA_SETTINGS_KEY, kindOfFlow, noKnowledge, readVideo } from './pool-kinds';
 import { performerFlows } from '../../../../Performers/web/store';
 import { escapeMarkup } from '../../../core/escape-markup';
 
@@ -46,42 +47,15 @@ async function routes(): Promise<Routes> {
   const get = async (path: string) => { try { return await (await fetch(`${base}${path}`, { cache: 'no-store' })).json(); } catch { return null; } };
   const [faders, racksReply, statebase, matrix, pl, ptz, gateways] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase'), get('/api/mxl'), get('/api/plugins'), get('/api/ptz/cameras'), get('/api/gateways')]);
   // stopped: a flow of the TAP's own domain whose writer is gone, or that was never written (unborn)
-  // the video flows of every domain, and the cameras among them (their kinds: V, C)
-  VIDEO.clear(); CAMERAS.clear(); TALLY.clear(); DOMAIN.clear(); MXL_LABEL.clear();
-  // the cameras the PTZ (Pan-Tilt-Zoom) engine knows name their flow (Tap apps/x-ptz GET /api/ptz/cameras), with their tally (XTM (Ward-Beck XTM console) #210)
-  const ptzCams = ((ptz?.cameras ?? []) as { flow_id?: string | null; 'pgm'?: boolean; 'pvw'?: boolean }[]).filter((camera) => camera.flow_id);
-  for (const camera of ptzCams) { CAMERAS.add(camera.flow_id!); if (camera.pgm || camera.pvw) TALLY.set(camera.flow_id!, camera.pgm ? 'pgm' : 'pvw'); }
-  // what the video modules write (GET /api/plugins, each device's kind and writes): the TSG (Test Signal Generator), the test player, the `CG`,
-  // the replay, the vision mixer, the multiviewer are video sources (XTM #209, #217); a camera module's are cameras
-  for (const patch of (Array.isArray(pl) ? pl : []) as { devices?: { kind?: string; writes?: string[] }[] }[])
-    for (const device of patch.devices ?? []) for (const write of device.writes ?? []) {
-      const id = write.replace(/^mxl:/, '');
-      if (/^camera/.test(device.kind ?? '')) CAMERAS.add(id);
-      else if (/^(video-(generator|player)|clip-player|vision-mixer|multiviewer|replay|graphics)/.test(device.kind ?? '')) VIDEO.add(id);
-    }
-  // a gateway's input (ST 2110, SRT (Secure Reliable Transport), SDI (Serial Digital Interface)) whose source is named as a camera is one (Tap apps/x-gateways, XTM #210)
-  type GatewayLink = { flow_id?: string; direction?: string; label?: string; source_label?: string };
-  for (const link of [gateways?.st2110, gateways?.srt, gateways?.sdi].flatMap((links) => (Array.isArray(links) ? links : []) as GatewayLink[]))
-    if (link.flow_id && !/^(egress|output)$/i.test(link.direction ?? '') && CAMERA_NAME.test(`${link.label ?? ''} ${link.source_label ?? ''}`)) CAMERAS.add(link.flow_id);
-  type MxlFlow = { flow_id?: string; media_type?: string; format?: string; label?: string; source_id?: string; writer?: unknown };
-  const domains = Object.entries((matrix?.domains ?? {}) as Record<string, { label?: string; flows?: MxlFlow[] }>);
-  // a flow that shares its NMOS (Networked Media Open Specifications) source with a camera's flow is that camera too (where the domain gives the source)
-  const camSources = new Set(domains.flatMap(([, domain]) => (domain.flows ?? []).filter((flow) => flow.flow_id && flow.source_id && CAMERAS.has(flow.flow_id)).map((flow) => flow.source_id!)));
-  for (const [key, domain] of domains) for (const flow of domain.flows ?? []) {
-    if (!flow.flow_id) continue;
-    if (flow.label) MXL_LABEL.set(flow.flow_id, flow.label);
-    // one flow in two domains takes the domain where it has a writer, else the first that lists it
-    if (flow.writer || !DOMAIN.has(flow.flow_id)) DOMAIN.set(flow.flow_id, domain.label || key);
-    // video, not the ANC (Ancillary data) data (video/smpte291, format data: the captions and chat of domain-wbs-anc, XTM #212)
-    const video = /^video\//.test(flow.media_type ?? '') && !/smpte291/.test(flow.media_type ?? '') && !/format:data$/.test(flow.format ?? '');
-    if (!video || CAMERAS.has(flow.flow_id)) continue;
-    ((flow.source_id && camSources.has(flow.source_id)) || CAMERA_NAME.test(flow.label ?? '') ? CAMERAS : VIDEO).add(flow.flow_id);
-  }
-  for (const id of CAMERAS) VIDEO.delete(id);
+  // the video flows of every domain, and the cameras among them (their kinds: V, C; pool-kinds.ts)
+  readVideo(KNOWLEDGE, { matrix, plugins: pl, ptz, gateways }, (statebase?.values?.[CAMERA_SETTINGS_KEY] ?? {}) as Record<string, boolean>);
   routeTable.stopped = new Set(((matrix?.domains?.[matrix?.domain_id]?.flows ?? []) as { flow_id?: string; writer?: unknown; unborn?: boolean }[]).filter((flow) => flow.flow_id && (!flow.writer || flow.unborn)).map((flow) => flow.flow_id!));
   // the masking tapes of the console channels (the M470F's, kept in the TAP's statebase)
   for (const [channelNumber, name] of Object.entries((statebase?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) routeTable.tapes.set(+channelNumber, String(name).trim().toUpperCase());
   routeTable.faders = faders ?? undefined;
+  // an input that plays on a channel with a microphone chosen on its M470R is that microphone (XTM (Ward-Beck XTM console) #207)
+  const microphones = channelMicrophoneNumbers();
+  KNOWLEDGE.channelMicrophones = new Set(((faders?.channels ?? []) as { 'ch': number; flow?: string }[]).filter((channel) => channel.flow && microphones.has(channel.ch)).map((channel) => channel.flow!));
   routeTable.rackList = Object.values((racksReply?.racks ?? {}) as Record<string, { id: string; source?: string; key?: string; out_flow?: string }>);
   for (const channel of (faders?.channels ?? []) as { 'ch': number; flow?: string }[]) {
     if (channel.flow) routeTable.console.set(channel.flow, [...(routeTable.console.get(channel.flow) ?? []), channel.ch]);
@@ -334,35 +308,6 @@ function enclose(cs: { horizontal: number; vertical: number; radius: number }[],
 }
 
 /**
- * The kinds of flow, by what makes them (the start of the id): similar groups stand together in one bigger circle.
- *
- * Why: user, 2026-12-14: "these larger groups can be groups... some are intercoms... some are filters... the venns
- * dont need to be perfect, similarities". The first match wins.
- */
-const KINDS: [string, RegExp][] = [
-  ['CAMERAS', /^wbs-(cam|ptz)-/],
-  ['VIDEO SOURCES', /^wbs-(video|vid|tsg|vgen|cg|mv|replay)-/],
-  ['MICROPHONES', /^wbs-(coms-mic\d|mic\b|mic-|microcom-rx-|flow-browser-mic)/], // the announcers' microphones (M7886): out of the INTERCOM, into their own M; a MICROCOM III panel's microphone and the WEB BROWSER MICROPHONE (M470W) too (XTM #207, #219)
-  ['CLOSED CAPTIONS', /^wbs-(captions|c303|anc)/], // closed captioning in its own C (user, 2026-12-23)
-  // reverbs, long delays, the CLD (Crazy Long Delay (the M423C rack of the XTM, CLD.WBSps.ca)) and every module of the
-  // TAP's reverb and delay families, with the ids that are not model numbers (XTM #208)
-  ['EFFECTS', /^wbs-(cld|reverb|longdelay|rack-(m465[a-z]?|m423|rbx30|remt|dly-1k|rma-404|sonic|m426|m427|m428))(-|$)/],
-  ['INTERCOM', /^wbs-(coms|matrix|paging|microcom|crew)-/],
-  ['FILTERS + COMPRESSORS', /^wbs-(rack-|faders-(g?filt|g?comp|g?ins)-)/],
-  ['AUTOMIXER', /^wbs-a\d+-/], // the A566's buses, in their own A (XTM #214)
-  ['AUTOFADER', /^wbs-pod-/], // the P160 `AUTOFADER`'s pods (POD-22)
-  ['CONSOLE', /^wbs-(faders|premix)/],
-  ['SYNCH', /^wbs-ltc/],
-  ['PLAYBACK', /^wbs-(carts|loops|crowd|laff|sprockets|cinema)/],
-  ['GENERATORS', /^wbs-flow-(ref-tone|bit-spitter|\d+ch|shepard)/], // the Shepard diagonals too (they stood in OTHERS); the G is GENERATORS (user, 2026-12-20: "GENERATORS", was TONES + TESTS)
-  ['SOUND CARDS', /^(wbs-(tap-card|in-|out-)|wbs_out_)/], // wbs_out_: the virtual cards of the console's outputs (XTM #218)
-  ['COMPUTER', /^wbs-(flow-browser|flow-master|bt|captions-audio)/], // the browser, the system's own sound, Bluetooth, OBS (Open Broadcaster Software), the C303 captioner's audio sent on (wbs-captions-audio, XTM #219)
-  ['NETWORK + INPUTS', /^wbs-(rx|network|ndi)/],
-  ['ROUTER', /^wbs-router/],
-  ['PLACES', /^wbs-[a-z]+-(mix|zone)(-|$)/],
-  ['PLUGINS + MXL (Media eXchange Layer)', /^[0-9a-f]{8}-[0-9a-f]{4}-/], // REAPER's tracks (MXL (Media eXchange Layer) Bridge) and other MXL programs: their ids are UUIDs
-];
-/**
  * The kinds that are a box of equipment: drawn as a box, the others as circles.
  * Why: user, 2026-12-16: "the intercom is a box", "the console is a BOX", "the computer is a box", "the sound cards are
  * boxes as well".
@@ -412,18 +357,16 @@ const sourceName = (label: string): string => {
   return channel ? `CH ${channel[1]}` : group ? `SUB GROUP ${group[1]}` : name;
 };
 
-/** A name that says "this is a camera". */
-const CAMERA_NAME = /\b(CAM|CAMERA|PTZ)\b/i;
-/** The flows the MXL domains call video, and those of them that are cameras (filled by routes()). */
-const VIDEO = new Set<string>(), CAMERAS = new Set<string>();
-/** A camera's tally from the PTZ engine (programme red, preview green) by its flow. */
-const TALLY = new Map<string, 'pgm' | 'pvw'>();
-/** The label of the MXL domain each flow is in, and the flow's own MXL label (filled by routes()). */
-const DOMAIN = new Map<string, string>(), MXL_LABEL = new Map<string, string>();
+/** What the TAP and the user say about the flows (filled by routes()). */
+const KNOWLEDGE = noKnowledge();
+/** Gives the console channels whose M470R has a microphone chosen (kept in this browser by Faders.WBSps.ca/web/mic-panel.ts). */
+const channelMicrophoneNumbers = (): Set<number> => {
+  try { return new Set(Object.keys(JSON.parse(localStorage.getItem('xtm.faders.mics') || '{}')).map(Number)); } catch { return new Set(); }
+};
 /** Tells if a flow id is a UUID (Universally Unique Identifier) (REAPER's tracks over the MXL bridge, the other MXL programs). */
 const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(id);
-/** Gives the kind of a flow (else its list's own group, else OTHERS). */
-const kindOf = (choice: DotChoice): string => /^OBS /.test(choice.label) ? 'COMPUTER' : /\bANNOUNCER \d+ MIC/i.test(choice.label) ? 'MICROPHONES' : CAMERAS.has(idOf(choice.value)) ? 'CAMERAS' : VIDEO.has(idOf(choice.value)) ? 'VIDEO SOURCES' : KINDS.find(([, re]) => re.test(idOf(choice.value)))?.[0] ?? (choice.group ? choice.group.toUpperCase() : 'OTHERS');
+/** Gives the kind of a flow of the list (pool-kinds.ts). */
+const kindOf = (choice: DotChoice): string => kindOfFlow(idOf(choice.value), choice.label, choice.group, KNOWLEDGE);
 
 /** Where the times are kept, shared by every window through the STATEBASE: {flow id: unix seconds}. */
 const SEEN_KEY = 'xtm.pool.seen', TOUCHED_KEY = 'xtm.pool.touched';
@@ -523,13 +466,13 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
   /** Gives the group a flow takes in place of its name family: by intercom part, venue, MXL domain or processed source. */
   const groupByKind = (camera: DotChoice): string | undefined => {
     const id = idOf(camera.value), kind = kindOf(camera);
-    // a performer's microphone or in-ear AUX (auxiliary) send stands in the PERFORMERS bubble
+    // a performer's microphone or in-ear auxiliary send stands in the PERFORMERS bubble
     if (performerFlows().has(id)) return 'PERFORMERS';
     if (kind === 'INTERCOM') return id.startsWith('wbs-crew-') ? camera.group : intercomPart(id);
     // PLACES: one group for each venue (XTM #222)
     if (kind === 'PLACES') return /^wbs-([a-z]+)-/.exec(id)?.[1]!.toUpperCase();
     // PLUGINS + MXL: each domain its own group, by the domain's label, not the flows' UUIDs (XTM #223)
-    if (kind === 'PLUGINS + MXL (Media eXchange Layer)') return DOMAIN.get(id)?.toUpperCase();
+    if (kind === 'PLUGINS + MXL (Media eXchange Layer)') return KNOWLEDGE.domain.get(id)?.toUpperCase();
     if (kind !== 'FILTERS + COMPRESSORS') return undefined;
     let value = camera.value, label = camera.label;
     for (let step = 0, made = routeTable.made.get(value); made && step < 20; step++, made = routeTable.made.get(value)) { value = made.from; label = byValue.get(value)?.label ?? made.fromLabel; }
@@ -781,7 +724,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
   /** A flow's name: a bare UUID (an MXL flow a picker knows only by id) takes the flow's MXL label (XTM #223). */
   const nameOf = (camera: DotChoice): string => {
     const id = idOf(camera.value), name = bare(camera.label);
-    return isUuid(id) && (name === id || name === camera.value || isUuid(name)) ? MXL_LABEL.get(id) ?? camera.label : camera.label;
+    return isUuid(id) && (name === id || name === camera.value || isUuid(name)) ? KNOWLEDGE.mxlLabel.get(id) ?? camera.label : camera.label;
   };
   const shortName = (source: Spot): string => {
     let name = bare(nameOf(source.choice));
@@ -909,8 +852,8 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
           const source = spots.get(unitVertical)!;
           const dot = spotShape(lg, source.horizontal, source.vertical, source.radius, !!routeTable.stopped?.has(idOf(unitVertical)), { class: `pool-dot${unitVertical === current ? ' pool-current' : ''}${unitVertical === selected ? ' pool-sel' : ''}${barred.has(unitVertical) ? ' pool-barred' : ''}${picked.includes(unitVertical) ? ' pool-picked' : ''}`, fill: colour(bubble.family), 'data-v': unitVertical, tabindex: 0 });
           svgElement('title', {}, dot).textContent = barred.has(unitVertical) ? `${source.choice.label} — BARRED: ${barred.get(unitVertical)}` : source.choice.label;
-          // a camera on air (red) or in preview (green), from the PTZ engine (XTM #210)
-          const tally = TALLY.get(idOf(unitVertical));
+          // a camera on air (red) or in preview (green), from the PTZ (Pan-Tilt-Zoom) engine (XTM (Ward-Beck XTM console) #210)
+          const tally = KNOWLEDGE.tally.get(idOf(unitVertical));
           if (tally) dot.classList.add(`pool-tally-${tally}`);
           // barred: a bar across it (it would feed back)
           if (barred.has(unitVertical)) svgElement('line', { x1: source.horizontal - source.radius - 1.5, y1: source.vertical + source.radius + 1.5, x2: source.horizontal + source.radius + 1.5, y2: source.vertical - source.radius - 1.5, class: 'pool-bar' }, lg);
@@ -1028,6 +971,21 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
       location.hash = `#${view}`;
     });
   };
+  /** The key that says whether a video or gateway input flow is a camera (XTM #210). Why: a camera can have any name. */
+  const cameraKey = (unitVertical: string, kind: string): string => {
+    const id = idOf(unitVertical);
+    if (kind !== 'CAMERAS' && kind !== 'VIDEO SOURCES' && !KNOWLEDGE.gatewayInputs.has(id)) return '';
+    return `<button type="button" class="pool-camera" title="The C holds the cameras; this is kept for every window">${KNOWLEDGE.cameras.has(id) ? 'NOT A CAMERA' : 'THIS IS A CAMERA'}</button>`;
+  };
+  /** Keeps the user's word about a camera in the STATEBASE, then reads the flows again and draws. */
+  const setCamera = async (id: string, isCamera: boolean) => {
+    const settings = { ...KNOWLEDGE.cameraSettings, [id]: isCamera };
+    try {
+      const reply = await fetch(`${tapBase()}/api/statebase`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [CAMERA_SETTINGS_KEY]: settings }) });
+      if (!reply.ok) return;
+    } catch { return; }
+    await readRoutes();
+  };
   // details and SELECT
   const link = (unitVertical: string) => `<button type="button" class="pool-link" data-go="${escapeMarkup(unitVertical)}">${escapeMarkup(byValue.get(unitVertical)?.label ?? unitVertical)}</button>`;
   const show = (unitVertical: string) => {
@@ -1055,10 +1013,11 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
       ['ID', `<code>${escapeMarkup(unitVertical)}</code>`],
     ];
     detail.innerHTML = `<h3>${escapeMarkup(nameOf(camera))}</h3>${camera.title ? `<p class="pool-title">${escapeMarkup(camera.title)}</p>` : ''}<dl>${rows.map(([key, flow]) => `<dt>${key}</dt><dd>${flow}</dd>`).join('')}</dl>
-      <button type="button" class="pool-select"${blocked(unitVertical) ? ' disabled' : ''}>${unitVertical === current ? 'SELECTED' : barred.has(unitVertical) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button><button type="button" class="pool-add"${camera.disabled ? ' disabled' : ''}>ADD / TAKE OUT</button>`;
+      ${cameraKey(unitVertical, kindOf(camera))}<button type="button" class="pool-select"${blocked(unitVertical) ? ' disabled' : ''}>${unitVertical === current ? 'SELECTED' : barred.has(unitVertical) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button><button type="button" class="pool-add"${camera.disabled ? ' disabled' : ''}>ADD / TAKE OUT</button>`;
     detail.querySelector('.pool-add')?.addEventListener('click', () => setPicked([unitVertical], !picked.includes(unitVertical)));
     detail.querySelector('.pool-select')?.addEventListener('click', () => choose(unitVertical));
     detail.querySelector('.pool-home')?.addEventListener('click', () => goHome(unitVertical));
+    detail.querySelector('.pool-camera')?.addEventListener('click', () => void setCamera(idOf(unitVertical), !KNOWLEDGE.cameras.has(idOf(unitVertical))));
     detail.querySelectorAll<HTMLElement>('[data-go]').forEach((bubble) => bubble.addEventListener('click', () => { show(bubble.dataset.go!); centre(bubble.dataset.go!); }));
   };
   /**
@@ -1217,6 +1176,14 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     setTimeout(() => void watchNetwork(), 5000);
   };
 
+  /** Reads the routes, the video flows and the cameras from the TAP, then draws again. */
+  const readRoutes = async () => {
+    const flow = await routes();
+    full = flow; routeTable = asValues(flow, byValue.keys()); barred = feedbackSet(flow, destination);
+    assignGroups();
+    draw(); streams.redraw(); show(selected); markPicked();
+  };
+
   draw();
   show(selected);
   void watchNetwork();
@@ -1236,9 +1203,5 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     });
   }).catch(() => { /* a Tap without BCP-008 */ });
   void discover([...byValue.keys()].map(idOf)).then((times) => { seen = times; if (by === 'seen') draw(); show(selected); });
-  void routes().then((flow) => {
-    full = flow; routeTable = asValues(flow, byValue.keys()); barred = feedbackSet(flow, destination);
-    assignGroups();
-    draw(); streams.redraw(); show(selected); markPicked();
-  });
+  void readRoutes();
 }

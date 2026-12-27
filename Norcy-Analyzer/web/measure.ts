@@ -97,8 +97,11 @@ export function sectionsOf(pick: FilterPick, sampleRate: number): Section[] {
   return sections;
 }
 
-/** Tells whether the low pass of `pick` acts at `sampleRate` (false: it lies above the flow's band). */
-export const lowPassActs = (pick: FilterPick, sampleRate: number): boolean => !!pick.lowPassKilohertz && pick.lowPassKilohertz * 1000 < sampleRate * 0.45;
+/** Tells whether a low pass at `kilohertz` lies in the band of a flow at `sampleRate`: above it the filter passes all. */
+export const lowPassInBand = (kilohertz: number, sampleRate: number): boolean => kilohertz * 1000 < sampleRate * 0.45;
+
+/** Tells whether the low pass of `pick` acts at `sampleRate` (false: none is picked, or it lies above the flow's band). */
+export const lowPassActs = (pick: FilterPick, sampleRate: number): boolean => !!pick.lowPassKilohertz && lowPassInBand(pick.lowPassKilohertz, sampleRate);
 
 /** Gives the filtered block, without its first SETTLE_SAMPLES (when the block is long enough to spare them). */
 export function filtered(samples: Float32Array, sampleRate: number, pick: FilterPick): Float64Array {

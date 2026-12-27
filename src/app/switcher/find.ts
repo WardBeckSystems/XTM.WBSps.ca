@@ -36,7 +36,7 @@ export function findGroup(menu: HTMLElement): HTMLElement {
   group.querySelector('.fv-group-btn')!.removeAttribute('aria-haspopup');
   const box = group.querySelector<HTMLInputElement>('.fv-find-box')!;
   // on the bar a magnifier icon at the head of the keys (footer-bar.css, XTM#169): its tooltip says what it finds
-  group.querySelector<HTMLElement>('.fv-group-btn')!.title = 'FIND: a view by name, tooltip or model number (AES67, M470 …), or a stream, receiver or channel by name';
+  group.querySelector<HTMLElement>('.fv-group-btn')!.title = 'FIND: a bucket by name, tooltip or model number (AES67, M470 …), or a stream, receiver or channel by name';
   // opened: the box takes the typing
   group.querySelector('.fv-group-btn')!.addEventListener('click', () => requestAnimationFrame(() => { if (group.classList.contains('open')) box.focus(); }));
   findOnRightClick(menu);
@@ -130,7 +130,7 @@ function openFound(menu: HTMLElement, target: FindTarget): void {
  */
 export function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
   const wrap = document.createElement('div');
-  wrap.innerHTML = '<input type="search" class="fv-find-box" placeholder="view · model · stream" aria-label="Find a view by name, tooltip or model number, or a stream, receiver or channel by name" spellcheck="false" autocomplete="off"><div class="fv-find-hits" role="listbox"></div>';
+  wrap.innerHTML = '<input type="search" class="fv-find-box" placeholder="bucket · model · stream" aria-label="Find a bucket by name, tooltip or model number, or a stream, receiver or channel by name" spellcheck="false" autocomplete="off"><div class="fv-find-hits" role="listbox"></div>';
   const box = wrap.querySelector<HTMLInputElement>('.fv-find-box')!, hits = wrap.querySelector<HTMLElement>('.fv-find-hits')!;
   const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
   /** every view's own key (its first tab), the NMOS keys and the groups made only of tabs (TURRETS, KEY PANELS:
@@ -189,7 +189,7 @@ export function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElem
     const notYet = foldedQuery.length >= 4 ? NOT_AVAILABLE_YET.filter((name) => fold(name).startsWith(foldedQuery)) : [];
     for (const name of notYet) hits.insertAdjacentHTML('afterbegin', `<span class="fv-find-none">${name}: not available yet</span>`);
     if (found.length < matches.length) hits.insertAdjacentHTML('beforeend', `<span class="fv-find-none">${matches.length - found.length} more: type more of the name</span>`);
-    if (!found.length && !notYet.length) hits.innerHTML = '<span class="fv-find-none">No view or setting matches</span>';
+    if (!found.length && !notYet.length) hits.innerHTML = '<span class="fv-find-none">No bucket or setting matches</span>';
   };
   box.addEventListener('input', show);
   box.addEventListener('keydown', (keyEvent) => {

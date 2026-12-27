@@ -669,6 +669,7 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
         const on = item.value === undefined ? !!settings[item.key] : settings[item.key] === item.value;
         const kind = item.value === undefined ? 'data-ir-kind="key"' : `data-ir-kind="radio" data-ir-val="${item.value}"`;
         const lamp = item.lamp !== undefined ? ` data-ir-lamp="${escapeMarkup(item.lamp)}" data-ir-when=""` : '';
+        if (item.wink) return `<button type="button" class="ir-p mf-wink mf-wink-${item.colour}${on ? ' lit' : ''}" ${data(item.key)} ${kind} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.w ?? item.d)};height:${millimetres(item.d)}"><span class="mf-lens"></span></button>`;
         const legend = item.legend ? `<span class="ir-push-legend" style="font-size:${millimetres(item.d * 0.24)}">${item.legend.map(escapeMarkup).join('<br>')}</span>` : '';
         return `<button type="button" class="ir-p ir-push ir-push-${item.colour}${item.square ? ' ir-push-sq' : ''}${item.w ? ' ir-push-wide' : ''}${on ? ' active' : ''}" ${data(item.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.w ?? item.d)};height:${millimetres(item.d)}">${legend}</button>`;
       }

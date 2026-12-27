@@ -81,7 +81,7 @@ try {
   const channel = await page.run(find('ch 30'));
   check('a channel by name', channel.hits.includes('CH 30 | CHANNEL'), channel);
   const nothing = await page.run(find('qqqqzz'));
-  check('nothing matches: a sentence, not a dash', !nothing.hits.length && nothing.none === 'No view or setting matches', nothing);
+  check('nothing matches: a sentence, not a dash', !nothing.hits.length && nothing.none === 'No bucket or setting matches', nothing);
   // every key and gesture on one page, from FIND (#333)
   const keys = await page.run(find('keys'));
   await page.run(enter);

@@ -16,6 +16,8 @@ export interface PtzCamera {
   'n': number;
   id: string;
   name: string;
+  /** the head's model (apps/x-ptz/src/profile.rs) */
+  model: string;
   protocol: 'visca' | 'pelco-d';
   address: string;
   flow_id: string | null;
@@ -54,6 +56,8 @@ export interface PtzStatus {
   freed_port: number | null;
   event: string | null;
   cameras: Record<string, PtzCamera>;
+  /** the camera models the Tap knows */
+  models?: string[];
 }
 
 /** The STATEBASE key of the yellow labels: { "<n>": "NAME" }. */

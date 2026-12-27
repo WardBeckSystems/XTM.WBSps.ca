@@ -10,6 +10,7 @@
  *   rack 2   ten M406L Levelers (Leveler.WBSps.ca, XTM#119): slow AGC (Automatic Gain Control) to a loudness target, held in pauses
  *   rack 3   five M467E Expanders (Expander.WBSps.ca, XTM#138): room noise down between words, RATIO 1:1.5 … 1:4,
  *            and five M466R RMS (Root Mean Square) Limiters (RMS-Limiter.WBSps.ca, XTM#139): the slow, thermal limit for loudspeakers
+ *   rack 4   three M466X Multiband Limiters (Multiband-Limiter, XTM#265), three modules wide each
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
  * LEVEL rack holds several modules' faces. Why ten: a rack is ten modules wide (racks of ten).
@@ -28,6 +29,7 @@ import { M466L } from '../../Compressor.WBSps.ca/web/M466parts';
 import { makeLevelerFace } from '../../Leveler.WBSps.ca/web/M406L';
 import { makeExpanderFace } from '../../Expander.WBSps.ca/web/M467E';
 import { m466r } from '../../RMS-Limiter.WBSps.ca/web/M466R';
+import { m466x } from '../../Multiband-Limiter/web/M466X';
 
 /** The yellow labels of the LEVEL rack. Why: one store, the same in every window (the statebase). */
 const LABELS = tapeStore('xtm.level');
@@ -47,6 +49,7 @@ export const LEVEL_FACES: InsertFace[] = [
   ...TEN.map((copy) => makeLevelerFace(at('M406L', copy), LABELS, copy === 1)),
   ...FIVE.map((copy) => makeExpanderFace(at('M467E', copy), LABELS, copy === 1)),
   ...FIVE.map((copy) => m466r(at('M466R', copy), LABELS)),
+  ...[1, 2, 3].map((copy) => m466x(at('M466X', copy), LABELS)),
 ];
 
 /** The LEVEL view. Why: src/app.ts builds each footer view through one class with `build()`. */

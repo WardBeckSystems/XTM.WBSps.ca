@@ -307,7 +307,7 @@ export class MembersView {
   /** One monitor: its name and SHOW over it, its two rows of slots in its own shape. */
   private monitorHtml(monitor: Monitor, mi: number): string {
     const rows = monitor.rows.map((row, ri) => `<div class="mb-mrow" style="--n:${row.slots.length}">
-        <button type="button" class="mb-rack" data-rack="${mi},${ri}" title="Load a rack into this row">${escapeMarkup(row.rack || 'LOAD A RACK')}</button>
+        <button type="button" class="mb-rack" data-rack="${mi},${ri}" title="Load a bucket into this row">${escapeMarkup(row.rack || 'LOAD A BUCKET')}</button>
         ${row.slots.map((model, slotIndex) => `<div class="mb-slot${model ? '' : ' mb-empty'}" data-slot="${mi},${ri},${slotIndex}">${model ? this.face(model) : `<button type="button" class="mb-plus" data-assign title="Assign a module to this slot">+</button>`}</div>`).join('')}
       </div>`).join('');
     const head = SOLO >= 0 ? `<button type="button" class="wbs-key mb-full" data-full title="Full screen on this monitor">FULL SCREEN</button>`
@@ -342,7 +342,7 @@ export class MembersView {
         <button type="button" class="wbs-key mb-activekey" data-active title="ACTIVE: closes the editing windows, opens every monitor with its live modules, full screen">ACTIVE</button>
         <button type="button" class="wbs-key" data-publish title="PUBLISH: a link to this console at ward-beck.ca/<its name>">PUBLISH</button>
         <button type="button" class="wbs-key" data-scan title="SCAN: find the monitors again (names and modules stay where they were)">SCAN</button>
-        <button type="button" class="wbs-key${this.armed === 'reset' ? ' armed' : ''}" data-reset title="RESET: every row loaded again with the console's racks (press twice)">${this.armed === 'reset' ? 'RESET?' : 'RESET'}</button>
+        <button type="button" class="wbs-key${this.armed === 'reset' ? ' armed' : ''}" data-reset title="RESET: every row loaded again with the console's buckets (press twice)">${this.armed === 'reset' ? 'RESET?' : 'RESET'}</button>
         <button type="button" class="wbs-key" data-build title="BUILD: your own build's recipe (buckets, looks, languages), SAVE and DOWNLOAD (XTM#184)">BUILD</button>
       </div>
       <dl class="mb-sum"><dt>MONITORS</dt><dd>${this.screens.length}</dd><dt>SLOTS</dt><dd>${slots.length}</dd><dt>MODULES</dt><dd>${used}</dd><dt>EMPTY</dt><dd>${slots.length - used}</dd></dl>
@@ -373,8 +373,8 @@ export class MembersView {
       list = [...groups].map(([group, cs]) => `<div class="mb-pgroup"><div class="mb-head">${escapeMarkup(group)}</div>${cs.map((card) =>
         `<button type="button" class="mb-pick" data-pick="${escapeMarkup(card.model)}" title="${escapeMarkup(card.does ?? '')}"><b>${escapeMarkup(card.model)}</b> ${escapeMarkup(card.name)}</button>`).join('')}</div>`).join('');
     }
-    return `<div class="mb-picker" role="dialog" aria-label="${'rack' in target ? 'Load a rack' : 'Assign a module'}"><div class="mb-pbar"><b>${'rack' in target ? 'LOAD A RACK INTO' : 'ASSIGN TO'} ${escapeMarkup(where)}</b>
-      <input class="mb-find" type="search" placeholder="${'rack' in target ? 'FIND A RACK' : 'FIND A MODULE'}" value="${escapeMarkup(this.find)}" aria-label="Find">
+    return `<div class="mb-picker" role="dialog" aria-label="${'rack' in target ? 'Load a bucket' : 'Assign a module'}"><div class="mb-pbar"><b>${'rack' in target ? 'LOAD A BUCKET INTO' : 'ASSIGN TO'} ${escapeMarkup(where)}</b>
+      <input class="mb-find" type="search" placeholder="${'rack' in target ? 'FIND A BUCKET' : 'FIND A MODULE'}" value="${escapeMarkup(this.find)}" aria-label="Find">
       <button type="button" class="wbs-key" data-pclose>DONE</button></div><div class="mb-plist">${list || '<p class="mb-note">NOTHING FOUND</p>'}</div></div>`;
   }
 

@@ -42,7 +42,7 @@ export const NMOS_TABS: readonly string[] = ORDER.flatMap((entry) => ('tab' in e
 export const isNmosTab = (name: string): boolean => NMOS_TABS.some((tab) => name === tab || name.startsWith(`${tab} `));
 
 /** A browser and a saved build recipe may still hold the name of a bucket that is this one now. */
-export const currentBucketNames = (names: string[]): string[] => [...new Set(names.map((name) => (name === 'PROTOCOLS' ? NMOS_BUCKET : name)))];
+export const currentBucketNames = (names: string[]): string[] => [...new Set(names.map((name) => (name === 'PROTOCOLS' ? NMOS_BUCKET : name === 'TIMING' ? 'TIMERS' : name)))];
 
 /** The place of a key: by its tab's name, else by its view; -1 for a key with no place of its own (RAV2SAP). */
 function placeOfKey(key: HTMLElement): number {

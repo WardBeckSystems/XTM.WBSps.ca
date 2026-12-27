@@ -103,7 +103,7 @@
   </script>
   <!-- The first Tab stop (#160): past the buckets' keys to the footer's view menu; the next Tab is its first group.
        Where the menu is a drop-up of the cog (a narrow bar), to the cog. A script and not the #: the # is the view. -->
-  <a class="skip-link" href="#footerViewMenu" onclick="event.preventDefault(); var m = document.getElementById('footerViewMenu'); (m.getClientRects().length ? m : document.getElementById('btnOpenSettings')).focus();">Skip to the view keys</a>
+  <a class="skip-link" href="#footerViewMenu" onclick="event.preventDefault(); var m = document.getElementById('footerViewMenu'); (m.getClientRects().length ? m : document.getElementById('btnOpenSettings')).focus();">Skip to the bucket keys</a>
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
     <button id="btnStartAudio" style="background:#22c55e; color:black; font-weight:bold; padding:20px 40px; border-radius:8px; border:none; font-size:20px; cursor:pointer;">START METERS</button>
   </div> -->
@@ -142,7 +142,7 @@
 
     <!-- Minimalist Bottom Controls Drawer (Auxiliary Settings) -->
     <div class="aux-drawer" id="auxDrawer">
-      <h2 class="page-heading">Footer: views and settings</h2>
+      <h2 class="page-heading">Footer: buckets and settings</h2>
       <div class="drawer-toggle">
         <div class="drawer-toggle-left" id="drawerToggleLeft">
           <!-- WBSps.ca Link (placed to the left of the settings wheel) -->
@@ -153,7 +153,7 @@
             </svg>
             <span class="footer-btn-text wbsps-text">WBSps.ca</span>
           </a>
-          <button type="button" class="btn-settings-cog" id="btnOpenSettings" title="Views &amp; Settings" aria-label="Views and settings" aria-haspopup="menu" aria-expanded="false" aria-controls="footerViewMenu">
+          <button type="button" class="btn-settings-cog" id="btnOpenSettings" title="Buckets &amp; Settings" aria-label="Buckets and settings" aria-haspopup="menu" aria-expanded="false" aria-controls="footerViewMenu">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle class="cog-lamp" cx="12" cy="12" r="3"/>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -177,7 +177,7 @@
         <!-- include: html/panels/settings-audio.html -->
         <!-- include: html/panels/settings-meters.html -->
         <!-- include: html/panels/settings-chart.html -->
-            <span class="build-stamp">v26.12.26-2</span>
+            <span class="build-stamp">v26.12.26-4</span>
           </div>
         </div>
       </div>

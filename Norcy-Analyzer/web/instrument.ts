@@ -26,7 +26,7 @@
 
 import { audio } from '../../src/audio/audio-engine';
 import { startSineTone } from '../../Generators.WBSps.ca/web/dsp/sine';
-import { measure, type FilterPick, type Reading } from './measure';
+import { measure, type FilterPick, type Reading, lowPassInBand } from './measure';
 
 /** What the ANALYZER readout shows. */
 export type AnalyzerFunction = 'frequency' | 'level' | 'distortion' | 'sinad' | 'signalToNoise' | 'ratio';
@@ -308,6 +308,8 @@ export class Instrument {
     else if (key === 'band-pass') this.filters.highOrBand = this.filters.highOrBand === 'band' ? '' : 'band';
     else if (key === 'low-pass-30' || key === 'low-pass-80' || key === 'low-pass-220') {
       const kilohertz = +key.split('-')[2] as 30 | 80 | 220;
+      // a key above the band of the flow measured is greyed on the face: a push does nothing
+      if (!lowPassInBand(kilohertz, this.readingRate)) return;
       this.filters.lowPassKilohertz = this.filters.lowPassKilohertz === kilohertz ? 0 : kilohertz;
     } else if (key === 'direct-coupled') this.filters.directCoupled = !this.filters.directCoupled;
     else if (key === 'sweep') { if (this.sweeping) this.stopSweep(); else void this.runSweep(); }

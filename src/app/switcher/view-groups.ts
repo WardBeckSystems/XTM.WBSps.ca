@@ -88,7 +88,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['FILTERS', ['filters', 'echo', 'shuffler', 'changeover']],
   ['DYNAMICS', ['compressor', 'level', 'trim']],
   // the second row
-  ['INTERCOM', ['coms', 'crew']],
+  ['INTERCOM', ['coms', 'telephone', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
   // STREAM DECK first (user, 2026-12-25: "stream deck should be the first in the logic")
   ['LOGIC', ['streamdeck', 'logic', 'touchpanel', 'remote']],
@@ -97,7 +97,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)"), WEB RTC (XTM #91)
   // and CODEC: transports of programme audio; discovery left for NMOS. SIGNAL MAP (XTM #107) shut off here for now: only
   // the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
-  ['MOIP', ['ndi', 'webrtc', 'codec']],
+  ['MOIP', ['ndi', 'webrtc', 'codec', 'transportstream']],
   // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
   // CINEMA first (user, 2026-12-25: "cinema should be the first in the monitoring")
   ['MONITORING', ['cinema', 'monitoring', 'ifb', 'loudspeakers', 'crossover']],
@@ -133,7 +133,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // what starts, stops and counts, up or down, and metric time (user, 2026-12-24: "anything that is up down start stop
   // count up and count down and metric time should be in timing"): the TIMER rack and the timers among the clocks
   // the GANGED DELAY with them (user, 2026-12-25: "i mean timing rack"), and the up/down timers on a view of their own
-  ['TIMING', ['timer', 'updown', 'gangdelay']],
+  // TIMERS (was TIMING, which read like the PTP timing under SYNCH; user, 2026-12-26, #323: keep alphabetical, rename only this)
+  ['TIMERS', ['timer', 'updown', 'gangdelay']],
   ['TONES', ['reftones', 'dtmf', 'generators', 'arpeggio']],
   // SPEAKER TIMING is the first turret (user, 2026-12-22: "put speaker timer as the first turret"), then the INTERCOM's announcers
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)

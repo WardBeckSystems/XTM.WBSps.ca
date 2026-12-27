@@ -23,6 +23,7 @@ Profile `7D 00 00 13 01`. Resources: ResourceList, DeviceInfo, State.
 | `meter-sacn/colours` | enum |
 | `meter-sacn/dest` | text |
 | `meter-sacn/enabled` | bool |
+| `meter-sacn/interface` | text |
 | `meter-sacn/law` | enum |
 | `meter-sacn/level` | number |
 | `meter-sacn/mode` | enum |

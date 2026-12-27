@@ -32,7 +32,7 @@ const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string, n
   '#snapshotsStage': ['SNAPSHOTS', '/api/snapshot'],
   '#radiomixStage': ['THE M450 RADIO MIXER', '/api/radiomix'],
   '#scteStage': ['SCTE TRIGGERS', '/api/scte'],
-  '#crowdStage': ['THE AUDIENCE RACK', '/api/crowd'],
+  '#crowdStage': ['THE AUDIENCE BUCKET', '/api/crowd'],
   '#laffStage': ['THE LAFF BOX', '/api/laff'],
   '#timerStage': ['THE SCOREBOARD', '/api/scoreboard'],
   '#vbvlcStage': ['THE VLC REMOTE', '/api/vlc'],

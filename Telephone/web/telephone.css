@@ -1,0 +1,31 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The TELEPHONE (Telephone/web/index.ts): four M447 modules, one a line. Modules, keys, lamps and screens come from
+   css/components; this file lays them out and draws the two bar meters. */
+.tel-bay { display: flex; flex: none; }
+.tel-mod { display: flex; flex-direction: column; gap: 4px; color: var(--wbs-ink, #e6eaee); }
+.tel-mod .dm-name { display: block; width: 100%; max-width: none; }
+.tel-mod .dm-name svg { width: 100%; height: auto; display: block; }
+.tel-mod [role="button"] { cursor: pointer; }
+.tel-name { display: flex; align-items: center; gap: 4px; }
+.tel-input { min-width: 0; width: 100%; box-sizing: border-box; background: #05070a; color: #e6eaee; border: 1px solid #333; border-radius: 2px; font: 700 0.65rem ui-monospace, monospace; padding: 2px 4px; }
+/* the yellow nameable label */
+.tel-name .tel-input { background: #facc15; color: #111; text-transform: uppercase; text-align: center; }
+.tel-name .tel-input::placeholder { color: #111; }
+
+.tel-meter-row { display: grid; grid-template-columns: 3.2em 1fr; align-items: center; gap: 4px; font: 800 0.5rem ui-monospace, monospace; color: var(--wbs-legend, #ea580c); }
+.tel-meter { display: flex; gap: 1px; height: 8px; background: #05070a; padding: 1px; }
+.tel-meter i { flex: 1 1 0; background: #14261a; }
+.tel-meter i.lit { background: #4ade80; }
+.tel-meter i:nth-child(n + 12) { background: #2a1210; }
+.tel-meter i.lit:nth-child(n + 12) { background: #ef4444; }
+
+.tel-dial { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+.tel-mod .wbs-mod-grp { display: flex; flex-direction: column; gap: 2px; }
+.tel-mod .wbs-mod-grp.tel-chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tel-chain::before { grid-column: 1 / -1; }
+.tel-mod .wbs-key { font-size: 0.55rem; min-height: 20px; padding: 0 1px; }
+.tel-account summary { font: 800 0.55rem ui-monospace, monospace; color: var(--wbs-legend, #ea580c); cursor: pointer; }
+.tel-account[open] { display: flex; flex-direction: column; gap: 3px; }
+.tel-wink { animation: tel-wink 1s steps(2, start) infinite; }
+@keyframes tel-wink { to { filter: brightness(2); } }
+@media (prefers-reduced-motion: reduce) { .tel-wink { animation: none; } }

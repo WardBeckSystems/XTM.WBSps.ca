@@ -7,7 +7,8 @@ module's MIDI 2.0 identity (bucket, profile identifier) and the parameters its T
 Reads:  */module.json; GET /api/params of a running Tap.
 Writes: */midi/profile.json and README.md (rewritten on each run).
 Note:   run it against a Tap of the current source; a parameter the Tap does not publish is left out of the profile.
-Status: draft profiles under the development manufacturer identifier 7D; nothing is registered with the MIDI Association.
+Status: draft profiles under the manufacturer identifier in MIDI.WBSps.ca rust/src/midi2_node.rs (7D, the development
+one, until the registered one is supplied).
 Rerun:  safe.
 Needs:  Python 3, a running Tap.
 
@@ -27,11 +28,23 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NO_RANGE = 1_000_000_000
-BUCKETS = ["INPUTS", "OUTPUTS", "CONSOLE", "SUMMING", "PLACEMENT", "FILTERS", "DYNAMICS", "MIXERS", "EFFECTS", "MONITORING",
+def manufacturer_identifier():
+    """Gives the three bytes of the manufacturer identifier, from the one constant that the Tap's MIDI layer holds."""
+    source = (ROOT / "MIDI.WBSps.ca" / "rust" / "src" / "midi2_node.rs").read_text()
+    found = re.search(r"MANUFACTURER_IDENTIFIER: \[u8; 3\] = \[([^\]]+)\]", source)
+    if not found:
+        raise SystemExit("midi2_profiles.py: no MANUFACTURER_IDENTIFIER in MIDI.WBSps.ca rust/src/midi2_node.rs")
+    return [f"{int(value, 16):02X}" for value in found.group(1).split(",")]
+
+
+# The buckets and their order are those of the Tap's MIDI 2.0 layer (MIDI.WBSps.ca rust/src/midi2_node.rs bucket_number):
+# a bucket's place is its identifier on the wire, so this list does not follow the footer's keys (which split
+# PROCESSING into FILTERS and DYNAMICS).
+BUCKETS = ["INPUTS", "OUTPUTS", "CONSOLE", "SUMMING", "PLACEMENT", "PROCESSING", "MIXERS", "EFFECTS", "MONITORING",
            "INTERCOM", "TURRETS", "PANELS", "TIMING", "CAPTURE", "PLAYOUT", "MOIP", "MXL", "NMOS", "CONTROL", "TONES",
            "ANALYZERS", "LOGIC", "SCTE"]
 PLUGIN_BUCKETS = {
-    "faders": "CONSOLE", "pods": "CONSOLE", "dist": "OUTPUTS", "stage": "PLACEMENT", "conditioning": "DYNAMICS",
+    "faders": "CONSOLE", "pods": "CONSOLE", "dist": "OUTPUTS", "stage": "PLACEMENT", "conditioning": "PROCESSING",
     "premix": "MIXERS", "a566": "MIXERS", "matrix": "MIXERS", "cld": "EFFECTS", "headphones": "MONITORING",
     "cinema": "MONITORING", "coms": "INTERCOM", "ltc": "TIMING", "timer": "TIMING", "sprockets": "CAPTURE",
     "paging": "PLAYOUT", "carts": "PLAYOUT", "loops": "PLAYOUT", "anc": "MOIP", "ndi": "MOIP", "webrtc": "MOIP",
@@ -94,7 +107,7 @@ def profile(card, parameters):
         number = BUCKETS.index(bucket) + 1
         of_plugin = [entry for entry in parameters if entry["module"] == plugin]
         devices.append({"plugin": plugin, "bucket": bucket, "bucket_identifier": number,
-                        "profile_identifier": ["7D", "00", "00", f"{number:02X}", "01"],
+                        "profile_identifier": [*manufacturer_identifier(), f"{number:02X}", "01"],
                         "resources": ["ResourceList", "DeviceInfo", "State"],
                         "parameters": patterns(own_inserts(card, of_plugin) if plugin == "racks" else of_plugin)})
     return {"midi_ci_version": 2, "status": "draft",
@@ -105,7 +118,10 @@ def profile(card, parameters):
 
 def readme(folder, made):
     """The page beside the profile."""
-    lines = [f"# MIDI 2.0 profile: {folder}", "", "Draft, under the development manufacturer identifier 7D. "
+    identifier = manufacturer_identifier()
+    spoken = " ".join(identifier) if identifier[0] == "00" else identifier[0]
+    kind = "development " if spoken == "7D" else ""
+    lines = [f"# MIDI 2.0 profile: {folder}", "", f"Draft, under the {kind}manufacturer identifier {spoken}. "
              "Written by `tools/midi2_profiles.py`; do not edit by hand.", ""]
     lines += ["## Profile messages (universal System Exclusive sub-ID 2)", "", "| Sub-ID | Message |", "|---|---|"]
     lines += [f"| `{number}` | {name} |" for number, name in made["profile_messages"].items()] + [""]

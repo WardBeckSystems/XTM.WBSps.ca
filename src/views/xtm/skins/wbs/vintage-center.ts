@@ -12,6 +12,7 @@
 
 import { inputCaption } from '../../../../app/input-assign';
 import { escapeMarkup } from '../../../../core/escape-markup';
+import { renderInputListKey } from '../input-list-key';
 
 /** Gives the SVG (Scalable Vector Graphics) of the vintage centre. isPowered lights the pilot lamp. Why: center-console.ts draws it for the .ca theme. */
 export function renderVintageWbsCenter(isPowered = true): string {
@@ -274,6 +275,7 @@ export function renderWinkSwitchCluster(isPowered = true): string {
           <rect class="wink-bezel" x="${left}" y="${top}" width="${buttonWidth}" height="${buttonHeight}" fill="none" stroke="url(#winkBezelGrad)" stroke-width="1.2" pointer-events="none" />
         </g>
       </g>
+      ${renderInputListKey(inputNumber, left + buttonWidth - 10, top + 8)}
     `;
   });
 

@@ -2,7 +2,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * Checks that the domains' shapes of the XTM (Ward-Beck XTM console) (src/core/domains.ts) and of the Tap (Ward-Beck-Audio-Tap
- * plugin/src/shape.rs, Domain::shape) are the same: the bucket a user sees and the SDP (Session Description Protocol) another machine reads must
+ * core/plugin/src/shape.rs, Domain::shape) are the same: the bucket a user sees and the SDP (Session Description Protocol) another machine reads must
  * show one shape. Exit 1 on a difference. When the Tap's clone is not beside this repository: 0 with a note,
  * but 1 in continuous integration (the CI variable set).
  *
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
-const shapePath = join(here, '..', 'Ward-Beck-Audio-Tap', 'plugin', 'src', 'shape.rs');
+const shapePath = join(here, '..', 'Ward-Beck-Audio-Tap', 'core', 'plugin', 'src', 'shape.rs');
 if (!existsSync(shapePath)) {
   // continuous integration puts the file there (.github/workflows/ci.yml): a skip there would be a silent pass (#303)
   if (process.env.CI) { console.error(`check-domains: ${shapePath} is missing`); process.exit(1); }

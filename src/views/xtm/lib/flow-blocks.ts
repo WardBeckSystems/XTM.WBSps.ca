@@ -21,7 +21,7 @@ export interface BlockDiagram { title: string; control: Block[]; layers: Layer[]
 export const SYSTEM_BLOCKS: BlockDiagram = {
   title: 'THE SYSTEM · RECEIVERS → CHANNELS → INSERTS → BUSSES → OUTPUTS',
   control: [
-    { name: 'CONSOLE FACES', lines: ['the footer groups and views'] },
+    { name: 'CONSOLE FACES', lines: ['the footer groups and buckets'] },
     { name: 'SURFACES', lines: ['MIDI · Stream Deck · touch panel'] },
     { name: 'TAP API', lines: ['API (Application Programming Interface) calls'] },
     { name: 'LOGIC + TALLY', lines: ['rules, lamps, TSL (Television Systems Ltd) out'] },
