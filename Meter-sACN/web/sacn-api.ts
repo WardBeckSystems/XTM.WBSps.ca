@@ -29,10 +29,12 @@ export function interfaceOptions(chosen: string, interfaces: readonly SacnInterf
 export interface SacnState {
   enabled: boolean; universe: number; address: number; mode: string; scale: string; law: string; colours: string;
   unlit: number; level: number; priority: number; dest: string; meters: string[];
+  /** with no list: every born flow, not only the default set; not there on an Audio Tap without the default set */
+  every_flow?: boolean;
   /** the network interface of the multicast packets ('' = the system picks); not there on an Audio Tap without the choice */
   interface?: string; interfaces?: SacnInterface[]; max_universes: number; name: string;
   running: boolean; sent: number; packets_per_s: number; error: string; metered: number; does: string;
-  map: { universes: number[]; bars: { flow: string; label: string; ch: number; universe: number; address: number; last_address: number }[]; unpatched: string[]; fixtures_per_bar?: number; footprint?: number };
+  map: { withheld?: number[]; universes: number[]; bars: { flow: string; label: string; ch: number; universe: number; address: number; last_address: number }[]; unpatched: string[]; fixtures_per_bar?: number; footprint?: number };
 }
 
 /** The last state read; null = no Tap (or no plugin). */
@@ -94,7 +96,7 @@ export async function readFlows(): Promise<SacnFlow[] | null> {
 }
 
 /** Sets other settings (POST /api/meter-sacn); the plugin checks the body whole. */
-export async function setSettings(body: Partial<Pick<SacnState, 'universe' | 'address' | 'mode' | 'scale' | 'law' | 'colours' | 'unlit' | 'level' | 'priority' | 'dest' | 'interface' | 'meters'>>): Promise<void> {
+export async function setSettings(body: Partial<Pick<SacnState, 'universe' | 'address' | 'mode' | 'scale' | 'law' | 'colours' | 'unlit' | 'level' | 'priority' | 'dest' | 'interface' | 'meters' | 'every_flow' | 'max_universes'>> & { readdress?: true }): Promise<void> {
   try {
     await fetch(`${tapBase()}/api/meter-sacn`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch { /* no Tap */ }

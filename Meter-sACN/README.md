@@ -12,15 +12,17 @@ Not a module: a key and its settings where the meters are set.
 | Export (`web/index.ts`) | Where |
 |---|---|
 | `mountSacnKey(el)` / `sacnKeyHtml()` + `bindSacnKey(root)` | the **SACN DMX OUTPUT** key alone: square LED push button, lit = on, lamp blinks while packets go, a dot screen of packets a second (OFF / NO TAP / a fault) |
-| `mountSacnSettings(el)` | the key and the rings UNIVERSE, FIXTURE, SCALE, LAW, UNLIT, COLOURS, DEST, NETWORK (the multicast's network interface), the yellow label of the universes in use (SETTINGS ▸ METERS) |
+| `mountSacnSettings(el)` | the key and the rings UNIVERSE, ADDRESS, LIMIT (the universe limit), FIXTURE, SCALE, LAW, UNLIT, LEVEL, COLOURS, PRIORITY, DEST, NETWORK (the multicast's network interface), the meter list, RE-ADDRESS, the count of bars not patched and the yellow label of the universes in use (the Tap page) |
 | `mountPod22SacnOut(out, circuit)` | the POD-22's circuit board: OUTPUT = sACN DMX, the CIRCUIT path ends in "sACN" while on |
 | `mountSacnTapFace(el)` | one module for the Tap page |
 
 The key writes the Tap parameter `meter-sacn/enabled` through `POST /api/params`; the rings `POST /api/meter-sacn`.
 One poll (1 s) is shared by every mount on screen (`web/sacn-api.ts`). Default **off**.
 The settings also hold the **meter list**: the **METER** ring steps through every born audio flow of the Tap
-(`GET /api/meter-sacn/flows`), **PICK** puts it in `meters` or takes it out, **ALL** empties the list (every meter).
-A bar keeps its DMX address when flows come and go; a new list starts the addresses afresh.
+(`GET /api/meter-sacn/flows`), **PICK** puts it in `meters` or takes it out. With no list, **DEFAULT** lights the
+console's buses and the router's outputs, **ALL** every meter (`every_flow`). A bar keeps its DMX address when flows
+come and go and when the list changes; **RE-ADDRESS** lays the bars out afresh. A click on the UNIVERSE, ADDRESS or
+LIMIT screen types the number.
 
 ## The map (default STD × RGB)
 
