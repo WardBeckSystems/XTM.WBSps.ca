@@ -16,7 +16,8 @@ export { inputBufferL, inputBufferR, outputTelemetry } from "./core/buffers";
 export { setPpmType } from "../PPM.WBSps.ca/assembly/setPpmType";
 export { setVuBallistics } from "../VU.WBSps.ca/assembly/setVuBallistics";
 export { resetLoudness } from "../Loudness.WBSps.ca/assembly/resetLoudness";
-export { initDsp } from "./core/initDsp";
+// the exported name stays initDsp: the page calls exports.initDsp
+export { initialiseDsp as initDsp } from "./core/initDsp";
 export { setCalGain } from "./core/setCalGain";
 export { setRefLevel } from "./core/setRefLevel";
 export { setPeakTrim } from "./core/setPeakTrim";

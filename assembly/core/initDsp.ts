@@ -5,13 +5,13 @@ import { setVuBallistics } from "../../VU.WBSps.ca/assembly/setVuBallistics";
 import { VU_DEFAULT_F0, VU_DEFAULT_ZETA } from "../../VU.WBSps.ca/assembly/constants";
 import { updatePpmDecay } from "../../PPM.WBSps.ca/assembly/updatePpmDecay";
 import { setPhaseSmoothing } from "../../Phase.WBSps.ca/assembly/setPhaseSmoothing";
-import { initBs1770Filters } from "../../Loudness.WBSps.ca/assembly/kweighting/initBs1770Filters";
+import { initialiseBs1770Filters } from "../../Loudness.WBSps.ca/assembly/kweighting/initialiseBs1770Filters";
 import { resetTruePeak } from "./truePeak";
 
 /**
  * Initialize DSP (Digital Signal Processing) filters and ballistics for a specific sample rate and reference alignment
  */
-export function initDsp(requestedSampleRate: f64, referenceLevelDecibels: f64, peakTrim: f64): void {
+export function initialiseDsp(requestedSampleRate: f64, referenceLevelDecibels: f64, peakTrim: f64): void {
   sampleRate = requestedSampleRate > 8000.0 ? requestedSampleRate : 48000.0;
   const samplePeriod: f64 = 1.0 / sampleRate;
   peakSensTrim = peakTrim;
@@ -27,7 +27,7 @@ export function initDsp(requestedSampleRate: f64, referenceLevelDecibels: f64, p
   setPhaseSmoothing(samplePeriod);
 
   // Initialize BS.1770-4 filters for sample rate
-  initBs1770Filters(sampleRate);
+  initialiseBs1770Filters(sampleRate);
 
   // Clear the true peak interpolator (issue #116)
   resetTruePeak();
