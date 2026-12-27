@@ -18,7 +18,7 @@
 import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
 
-const dom = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost:5173/' });
+const dom = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost:5173/', pretendToBeVisual: true });
 for (const globalName of ['window', 'document', 'localStorage', 'Node', 'Element', 'HTMLElement', 'Event']) globalThis[globalName] = dom.window[globalName];
 globalThis.CSS = { escape: (text) => String(text) };
 
