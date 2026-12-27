@@ -383,7 +383,7 @@ def check_build(options, stage: Path, scratch: Path, pool: Pool, started_at: flo
 
 def ci_before_upload(options, head: str, ci_message: str) -> str:
     """The last word before anything is sent: catches HEAD's CI turning red meanwhile, and waits for it where it must
-    be success. A run already overridden or passed (`ci_message`) is not asked again."""
+    be success. A dry run is not asked, nor is a run already overridden (`ci_message`); a run that passed is asked again."""
     if options.dry_run or ci_message:
         return ci_message
     success_required = options.remote_ci or options.no_local_ci
