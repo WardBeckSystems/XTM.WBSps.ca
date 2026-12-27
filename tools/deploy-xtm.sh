@@ -7,6 +7,8 @@
 # A small change is a minor revision by itself (deploylib/minor.py: up to 12 files / 400 lines since the last full
 # deploy, nothing of the build changed, a full one at least daily) when CI on HEAD is success already or --ignore-ci is
 # given; --full runs every check anyway.   (commit your own source changes and submodule pointers in XTM first)
+# After the check of the live sites, deploy.py removes the server's assets that no build of the last 30 days used
+# (deploylib/prune.py).
 # deploy.py tests every module's face on the build first and stops when one differs from its golden snapshot (#149);
 # --golden-ok "<why>" passes a change made on purpose, and the reason goes in the build's commit message.
 # deploy.py also stops when CI (continuous integration, ci.yml) on HEAD is red (#181); --ignore-ci "<why>" uploads anyway, reason in the commit.

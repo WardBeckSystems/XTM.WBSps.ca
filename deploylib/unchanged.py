@@ -6,7 +6,8 @@ Function  The server holds deploy-manifest.json beside the site: the SHA-256 of 
           left there. A file whose digest is the same in the new build, and whose size on the server is still that,
           is not sent. Before an upload starts the manifest is emptied, so a deploy that stops part way is followed by
           a full one: the list never speaks of files that may have changed since.
-Note      The entry files (deploy.py LAST_FILES and drive-files.json) always go up. Nothing is deleted on the server.
+Note      The entry files (deploy.py LAST_FILES and drive-files.json) always go up. This module deletes nothing on the
+          server (old assets: deploylib/prune.py).
           `deploy.py --all-files` sends everything.
 
 Used by: deploy.py.

@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
 
 import deploy  # noqa: E402
-from deploylib import ftps, gates, unchanged  # noqa: E402
+from deploylib import ftps, gates, prune, unchanged  # noqa: E402
 
 # what deploy.py leaves behind, without building or uploading anything; the exit status comes from the environment
 STAND_IN_DEPLOY = """import os, sys
@@ -307,6 +307,99 @@ def check_only_changed_files_go_up():
         assert upload() == everything, server.sent
 
 
+DAY = prune.SECONDS_PER_DAY
+
+
+class PruneServer(StandInServer):
+    """The stand-in server with what clearing old assets also uses: a listing (`MLSD`) and a removal (`DELE`)."""
+
+    def open(self):
+        session = super().open()
+
+        def listing(folder, facts):
+            found = {}
+            for path in self.files:
+                if path.startswith(f'{folder}/'):
+                    name, separator, _rest = path.removeprefix(f'{folder}/').partition('/')
+                    found[name] = {'type': 'dir' if separator else 'file'}
+            return [('.', {'type': 'cdir'}), *found.items()]
+
+        session.mlsd.side_effect = listing
+        session.delete.side_effect = self.files.pop
+        return session
+
+
+def check_old_assets_are_removed():
+    """Only hashed assets that no build of the last 30 days used leave the server
+    (WardBeckSystems/WBSps.ca-Site-building-tools#47)."""
+    server = PruneServer()
+
+    def build(*names):
+        return [('assets', name, '') for name in names] + [('.', 'index.html', '')]
+
+    def upload(day, *names, action=prune.REMOVE, finished=True):
+        """One deploy on `day`: the history, the files, then (the live sites passed) the clearing."""
+        with mock.patch('builtins.print'):
+            prune.record(build(*names), '/XTM', server.open, ftps.ensure_remote_directory, ftps.store_with_retry, now=day * DAY)
+            server.files.update({f'/XTM/assets/{name}': b'x' for name in names})
+            if not finished:
+                return []
+            return prune.settle(build(*names), '/XTM', server.open, ftps.ensure_remote_directory,
+                                ftps.store_with_retry, action=action, now=day * DAY)
+
+    def held():
+        return sorted(path.removeprefix('/XTM/assets/') for path in server.files if path.startswith('/XTM/assets/'))
+
+    first, second, third = 'app-AAAAAAAA.js', 'app-BBBBBBBB.js', 'app-CCCCCCCC.js'
+    stray, plain = 'deep/dsp-0a1b2c3d.wasm.gz', 'swatch-dark-blue-enamel.png'
+    server.files.update({f'/XTM/assets/{stray}': b'x', f'/XTM/assets/{plain}': b'x', '/XTM/other-AAAAAAAA.js': b'x'})
+    assert upload(0, first) == []  # nothing is known yet, so nothing is old
+    assert upload(29, first) == []
+    # day 40: the stray file, unknown since day 0, is old; the first build was on the server until this upload
+    assert upload(40, second) == [f'assets/{stray}'], held()
+    assert held() == sorted([first, second, plain])
+    assert upload(70, second) == []  # 30 days after the first build left: not yet more
+    assert upload(71, second, action=prune.LIST) == [f'assets/{first}'] and first in held()
+    assert upload(71, second, action=prune.KEEP) == [] and first in held()
+    assert upload(71, second) == [f'assets/{first}'], held()
+    # an upload that stops part way: the build that stayed live keeps its age until a later one finishes
+    assert upload(80, third, finished=False) == []
+    assert upload(200, third) == [] and second in held()
+    assert upload(231, third) == [f'assets/{second}']
+    # a file without a content hash and a file outside assets/ stay
+    assert held() == sorted([third, plain]) and '/XTM/other-AAAAAAAA.js' in server.files
+    # a history that is not one: every age starts again
+    server.files['/XTM/deploy-asset-history.json'] = b'cut'
+    server.files['/XTM/assets/app-DDDDDDDD.js'] = b'x'
+    assert upload(400, third) == [] and 'app-DDDDDDDD.js' in held()
+    # a history that cannot be read: a warning, nothing removed, the history not written over
+    before = server.files['/XTM/deploy-asset-history.json']
+    with mock.patch.object(prune, 'read_history', side_effect=ftplib.error_temp('421 stand-in: busy')):
+        assert upload(900, third) == []
+    assert server.files['/XTM/deploy-asset-history.json'] == before and 'app-DDDDDDDD.js' in held()
+
+
+def check_old_assets_stay_after_a_failed_check():
+    options = mock.Mock(dry_run=False, message_file=None, threads=1)
+    for sites_pass in (True, False):
+        with mock.patch.object(deploy, 'ci_before_build', return_value=('head', '')), \
+                mock.patch.object(deploy, 'set_release_version', return_value='26.1.1'), \
+                mock.patch.object(deploy, 'clear_previous_builds'), mock.patch.object(deploy, 'build_site'), \
+                mock.patch.object(deploy, 'check_build', return_value=''), mock.patch.object(deploy, 'Pool'), \
+                mock.patch.object(deploy.tempfile, 'mkdtemp', return_value='unused'), \
+                mock.patch.object(deploy, 'ci_before_upload', return_value=''), \
+                mock.patch.object(deploy, 'upload_build', return_value='/XTM'), \
+                mock.patch.object(deploy, 'check_live_sites', return_value=sites_pass), \
+                mock.patch.object(deploy, 'refresh_local_tap'), mock.patch.object(deploy, 'clear_old_assets') as cleared, \
+                mock.patch('builtins.print'):
+            options.no_verify = False
+            try:
+                deploy.deploy(options, [False])
+            except SystemExit as stopped:
+                assert not sites_pass and stopped.code == deploy.CHECK_AFTER_UPLOAD_FAILED, stopped.code
+            assert cleared.called is sites_pass, sites_pass
+
+
 if __name__ == '__main__':
     check_script()
     check_live_sites()
@@ -316,4 +409,6 @@ if __name__ == '__main__':
     check_failed_checks_stop_the_upload()
     check_no_password_option_and_no_plain_ftp()
     check_only_changed_files_go_up()
+    check_old_assets_are_removed()
+    check_old_assets_stay_after_a_failed_check()
     print('deploy failures: all checks pass')

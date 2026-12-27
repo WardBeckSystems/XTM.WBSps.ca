@@ -56,6 +56,8 @@ Usage:
   python3 deploy.py --dry-run --no-bump  # build and test the modules only, upload nothing
   python3 deploy.py --golden-ok "why"    # the faces changed on purpose: deploy, the reason goes in the commit message
   python3 deploy.py --ignore-ci "why"    # the checks are not green: deploy anyway, the reason goes in the commit message
+  python3 deploy.py --prune-dry-run      # deploy, and only list the old assets that would be removed
+  python3 deploy.py --no-prune           # deploy and remove nothing from the server
   python3 deploy.py --drive-only         # only keep the current dist/ on Google Drive, as a new release folder
   python3 deploy.py --help
 """
@@ -86,7 +88,7 @@ from deploylib.gates import (CI_REPOSITORY, CI_WORKFLOW, ci_gate, golden_gate, h
 from deploylib.local_ci import source_chunks, build_chunks, alone_chunks  # noqa: E402
 from deploylib.samples import add_samples  # noqa: E402
 from deploylib.version import bump_version, get_current_version, read_build_stamp, update_index_html_version  # noqa: E402
-from deploylib import changed_views, unchanged  # noqa: E402
+from deploylib import changed_views, prune, unchanged  # noqa: E402
 
 
 def verify_site(url, expected_text="Ward-Beck Systems"):
@@ -196,6 +198,11 @@ def main():
     parser.add_argument("--lanes", type=int, default=4, metavar="N", help="FTPS connections uploading at once (default 4)")
     parser.add_argument("--all-files", action="store_true",
                         help="Upload every file, also those the server's deploy-manifest.json says it has (deploylib/unchanged.py)")
+    parser.add_argument("--no-prune", action="store_true",
+                        help=f"Remove no old assets from the server (by default those no build of the last {prune.KEEP_DAYS} days used go: "
+                             "deploylib/prune.py)")
+    parser.add_argument("--prune-dry-run", action="store_true",
+                        help="Upload as usual, but only list the old assets that would be removed (--dry-run lists none: it does not connect)")
     parser.add_argument("--remote-ci", action="store_true",
                         help="Upload only when GitHub's CI on HEAD is success (waits for it), also when every check runs here")
     parser.add_argument("--no-local-ci", action="store_true",
@@ -434,6 +441,11 @@ def remote_folder(options, ftp) -> str:
     return '/'
 
 
+def release_entries() -> list:
+    """What goes up from dist/: collect_upload_files' list."""
+    return collect_upload_files(str(HERE / "dist"))
+
+
 def send_release(options, remote_target: str, reconnect) -> None:
     """Sends dist/ to `remote_target` in lanes, Google Drive beside them, the entry files last."""
     release_folder = HERE / "dist"
@@ -448,7 +460,7 @@ def send_release(options, remote_target: str, reconnect) -> None:
     def before_last():
         drive_thread.join()
         write_drive_list(release_folder, drive['folder'])
-    entries = collect_upload_files(str(release_folder))
+    entries = release_entries()
     if not any(entry[0] == '.' and entry[1] == 'drive-files.json' for entry in entries):
         entries.append(('.', 'drive-files.json', str(release_folder / 'drive-files.json')))
     print(f"\nDeploying {len(entries)} files from '{release_folder}' to '{remote_target}' on {options.lanes} FTPS lanes...")
@@ -458,8 +470,8 @@ def send_release(options, remote_target: str, reconnect) -> None:
     print(f"✔ Completed '{remote_target}': {len(files_uploaded)} files ({bytes_uploaded:,} bytes)")
 
 
-def upload_build(options, stage: Path, scratch: Path, live: list) -> None:
-    """Connects, makes the tested build dist/, and uploads it. Any failure ends the deploy."""
+def upload_build(options, stage: Path, scratch: Path, live: list) -> str:
+    """Connects, makes the tested build dist/, and uploads it. Any failure ends the deploy. Returns the server folder."""
     upload_started_at = time.time()
     ftp = open_server(options)
 
@@ -473,6 +485,8 @@ def upload_build(options, stage: Path, scratch: Path, live: list) -> None:
             ftp.quit()
         except Exception:
             pass
+        # before the first file: what this build and the one on the server use (deploylib/prune.py)
+        prune.record(release_entries(), remote_target, reconnect, ensure_remote_directory, store_with_retry)
         send_release(options, remote_target, reconnect)
         ftp = reconnect()
 
@@ -489,6 +503,15 @@ def upload_build(options, stage: Path, scratch: Path, live: list) -> None:
     except Exception as upload_error:
         print(f"\n❌ Deployment failed: {upload_error}", file=sys.stderr)
         sys.exit(1)
+    return remote_target
+
+
+def clear_old_assets(options, remote_target: str) -> None:
+    """Removes the server's assets that no build of the last prune.KEEP_DAYS days used. Never fails the deploy."""
+    def reconnect():
+        return connect(options.host, options.port, options.user, options.password, quiet=True)
+    action = prune.LIST if options.prune_dry_run else prune.KEEP if options.no_prune else prune.REMOVE
+    prune.settle(release_entries(), remote_target, reconnect, ensure_remote_directory, store_with_retry, action=action)
 
 
 def verify_release(options, version: str) -> None:
@@ -534,8 +557,9 @@ def deploy(options, live):
         print(f" Active version in package.json and dist/version.json: v{version}")
         return
 
-    upload_build(options, stage, scratch, live)
-    verify_release(options, version)
+    remote_target = upload_build(options, stage, scratch, live)
+    verify_release(options, version)   # a failed check of the live sites ends here: nothing is removed then
+    clear_old_assets(options, remote_target)
 
 
 if __name__ == '__main__':
