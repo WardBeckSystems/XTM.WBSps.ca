@@ -20,7 +20,7 @@
         "in": "none",
         "out": "control",
         "ins": [
-          "24 LIVE + 4 MEDIA sources"
+          "64 inputs + M/E 2-4"
         ],
         "outs": [
           "PGM",
@@ -175,7 +175,7 @@
     {
       "model": "X734",
       "name": "Aux Buses",
-      "does": "SENDS ANY SOURCE TO SIX AUX OUTPUTS",
+      "does": "SENDS ANY SOURCE TO ANY OF 64 AUX OUTPUTS",
       "view": "vmix",
       "archive": null,
       "from": "SPOG",
@@ -271,6 +271,39 @@
       ]
     },
     {
+      "model": "X759",
+      "name": "DVE Boxes",
+      "does": "PUTS A KEY IN A BOX AND MOVES IT",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "KEY 1-4 of each M/E"
+        ],
+        "outs": [
+          "M/E"
+        ]
+      },
+      "guide": [
+        "PUSH KEY 1-4.",
+        "PUSH BOX to put the key in a box.",
+        "PUSH a PLACE key, or TURN ACROSS, DOWN and SIZE.",
+        "PUSH FLY so AUTO flies the box."
+      ]
+    },
+    {
       "model": "X737",
       "name": "Audio Follow",
       "does": "CUTS TO THE CAMERA OF THE ANNOUNCER WHO TALKS",
@@ -307,6 +340,39 @@
         "TURN HOLD-OFF: how long a voice must last before the cut.",
         "PUSH SET A or SET B: which cameras the GPIs cut to.",
         "PUSH AUTO-FOLLOW: the cameras follow the voices."
+      ]
+    },
+    {
+      "model": "X744",
+      "name": "Video Follow",
+      "does": "MOVES THE FADERS WITH THE PICTURE",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "64 sources"
+        ],
+        "outs": [
+          "FADERS"
+        ]
+      },
+      "guide": [
+        "PICK the SOURCE and its CHANNEL.",
+        "TURN ON and OFF to set the levels.",
+        "PUSH the M/E and key keys that count as programme.",
+        "PUSH FOLLOW."
       ]
     }
   ]

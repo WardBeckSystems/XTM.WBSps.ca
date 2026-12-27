@@ -20,6 +20,14 @@ export interface ConditioningState {
   simd_running: string;
   /** CC_READ_OFFSET_GRAINS for the corrector's next start: the most of the FRAME SYNCs' grains */
   read_offset_grains: number;
+  /** the corrector was started with another read offset or SIMD (Single Instruction Multiple Data) code: it waits for a restart */
+  cc_restart: boolean;
+  /** an APPLY is running */
+  applying: boolean;
+  /** the last APPLY's error ("" = none) */
+  apply_fault: string;
+  /** the installer gave a program that restarts the functions */
+  apply_available: boolean;
 }
 
 /** One FRAME SYNC in the reply. */
@@ -143,6 +151,8 @@ export interface ConditioningPost {
   name?: string;
   links?: LinksSet;
   resend?: boolean;
+  /** restart the functions that wait for a start (the face asks twice before it sends this) */
+  apply?: boolean;
 }
 
 /** A change to one unit (each key optional; a key the unit does not have is an error). */

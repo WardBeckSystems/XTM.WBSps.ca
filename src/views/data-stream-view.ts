@@ -39,7 +39,6 @@ import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
 import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
 import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
-import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
 import { readMixSources, type MixSourceMap } from './mix-sources';
 import { watchNewerTap } from '../app/newer-tap';
 import { tapBase } from '../core/tap-base';
@@ -50,13 +49,6 @@ import { flashCopyResult } from './copy-flash';
 import { FluxCapacitor } from '../../Audio-Flux-Capacitor.WBSps.ca/web/flux-capacitor';
 import { drawQuadFlux } from '../../Audio-Flux-Capacitor.WBSps.ca/web/quad-flux';
 import { type MeterArt } from '../../WebRouter/src';
-import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
-import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
-import { TRIM_FACES } from '../../Trim.WBSps.ca/web';
-import { SHUFFLER_FACES } from '../../Channel-Shuffler.WBSps.ca/web';
-import { LONG_DELAY_FACES } from '../../Long-Delay.WBSps.ca/web';
-import { GANG_DELAY_FACES } from '../../Long-Delay.WBSps.ca/web/gang-delay';
-import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { tapAt } from '../core/tap-base';
@@ -270,25 +262,11 @@ export class DataStreamView {
     // CM444 COMPUTER comes after it (user, 2026-12-12: "under data i would like CM444 … how is the dsp load spread").
     deck?.appendChild(new ComputerModule().el);
     // The visualizers of the Scanalyzer, live, after the eye (user, 2026-12-05: "this should be in the data tab").
+    // Their code loads and they are built with the first show of the data tab, not at launch (XTM#292).
     const eyeColumn = this.container?.querySelector('.rc-eye-col');
-    if (eyeColumn) {
-      const visualizers = mountVisualizers(eyeColumn);
-      // The eye's dot-matrix readings move to a module of their own, CM-511, beside the 4D FACE BALL, so the eye can be
-      // larger (user, 2026-12-22: "all the things in the dot matrix should appear in the module beside the soccer ball",
-      // "then the audio flux capacitor should be there larger"). The readings keep their ids: hudDots() fills them there.
-      const readings = eyeColumn.querySelector('.rc-eye-hud-grid');
-      const faceBall = visualizers.find((visualizer) => visualizer.dataset.vizMod === '4d');
-      if (readings && faceBall) {
-        const readingsModule = document.createElement('div');
-        readingsModule.className = 'wbs-mod rc-readings-mod';
-        readingsModule.dataset.rackUnits = '3';
-        readingsModule.style.setProperty('--rack-units', '3');
-        readingsModule.setAttribute('aria-label', 'CM-511 Flux Capacitor Readings');
-        readingsModule.innerHTML = '<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-511</span></div><div class="wbs-mod-does">FLUX READINGS</div>';
-        readingsModule.querySelector('.wbs-mod-top')!.after(readings);
-        faceBall.after(readingsModule);
-        this.mountMixSources();
-      }
+    if (eyeColumn && this.container) {
+      const load = () => import('../../Visualizers.WBSps.ca/web');
+      mountLater(this.container, () => load().then((loaded) => this.placeVisualizers(eyeColumn, loaded.mountVisualizers(eyeColumn))), load);
     }
     const clockModule = model(moduleSection('CLOCK', ...boxes), 'M319');
     clockModule.classList.add('tm-clock-mod');
@@ -299,6 +277,26 @@ export class DataStreamView {
     const bpmModule = model(moduleSection('BPM', bpm.element), 'M752B');
     bpmModule.classList.add('bpm-mod');
     later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), bpmModule));
+  }
+
+  /**
+   * The eye's dot-matrix readings move to a module of their own, CM-511, beside the 4D FACE BALL, so the eye can be
+   * larger (user, 2026-12-22: "all the things in the dot matrix should appear in the module beside the soccer ball",
+   * "then the audio flux capacitor should be there larger"). The readings keep their ids: hudDots() fills them there.
+   */
+  private placeVisualizers(eyeColumn: Element, visualizers: HTMLElement[]): void {
+    const readings = eyeColumn.querySelector('.rc-eye-hud-grid');
+    const faceBall = visualizers.find((visualizer) => visualizer.dataset.vizMod === '4d');
+    if (!readings || !faceBall) return;
+    const readingsModule = document.createElement('div');
+    readingsModule.className = 'wbs-mod rc-readings-mod';
+    readingsModule.dataset.rackUnits = '3';
+    readingsModule.style.setProperty('--rack-units', '3');
+    readingsModule.setAttribute('aria-label', 'CM-511 Flux Capacitor Readings');
+    readingsModule.innerHTML = '<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-511</span></div><div class="wbs-mod-does">FLUX READINGS</div>';
+    readingsModule.querySelector('.wbs-mod-top')!.after(readings);
+    faceBall.after(readingsModule);
+    this.mountMixSources();
   }
 
   /**
@@ -863,6 +861,8 @@ export class DataStreamView {
   }
   /** The browser ring of the VU meter audio. */
   private meterRing = new MeterRing();
+  /** The rack modules that have a flow of their own (tx-rack-faces.ts), or null before their code is in. */
+  private rackFaceIds: string[] | null = null;
 
   /** Draws the X67 transmitter modules: one card for each MXL flow, with its bars, names and AES67 keys. */
   private renderFlowRings(colors: string[], isMcDark: boolean, isMcLight: boolean, isWbsCa: boolean): void {
@@ -880,6 +880,13 @@ export class DataStreamView {
     }
     this.flowStamp = stamp;
     const live: any[] = fresh && this.mxlRings ? this.mxlRings.flows : [];
+    // The ids of the rack modules load with the first list of flows, not at launch; the cards wait for them, so that each
+    // transmitter keeps one number.
+    if (live.length && !this.rackFaceIds) {
+      this.flowStamp = '';
+      void import('./tx-rack-faces').then((loaded) => { this.rackFaceIds = loaded.RACK_FACE_IDS; });
+      return;
+    }
     // The transmitters of the router, in its order (X67-1 … 6), each with its AES67 sender.
     // A transmitter that the TAP has not made yet keeps its place as an idle card.
     const TRANSMITTERS: [string, string][] = [
@@ -901,7 +908,7 @@ export class DataStreamView {
     const order = new Map<string, number>();
     for (const group of groupOf.values()) if (!order.has(group)) order.set(group, order.size);
     const gens = gensAll.sort((first, second) => order.get(groupOf.get(first)!)! - order.get(groupOf.get(second)!)!).map((flow) => flow.flow_id);
-    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES, ...ECHO_FACES, ...TRIM_FACES, ...SHUFFLER_FACES, ...LONG_DELAY_FACES, ...GANG_DELAY_FACES].filter((face) => !face.follows && !face.own?.standalone).map((face) => face.id); // Meter modules have no DSP (Digital Signal Processing) and no flow.
+    const racks = this.rackFaceIds ?? [];
     // Find each flow by id one time in each frame, not again for each transmitter (2026-12-10: per frame).
     const byId = new Map<string, any>(live.map((flow) => [flow.flow_id, flow]));
     const extra: [string, string][] = [

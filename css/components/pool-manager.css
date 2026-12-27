@@ -131,9 +131,9 @@
 .pool-put.pool-fall { background: var(--pool-ink); color: var(--pool-bg); }
 .pool-put.pool-clear { flex: none; background: color-mix(in srgb, var(--pool-ink) 12%, transparent); color: var(--pool-ink); }
 .pool-put i { font-size: 9px; font-style: normal; }
-.pool-put:focus-visible, .pool-add:focus-visible { outline: 2px solid var(--pool-ink); }
+.pool-put:focus-visible, .pool-add:focus-visible, .pool-camera:focus-visible { outline: 2px solid var(--pool-ink); }
 .pool-put:disabled { opacity: 0.4; cursor: default; }
-.pool-add { all: unset; box-sizing: border-box; width: 100%; margin-top: 5px; padding: 6px; text-align: center; border-radius: 3px; cursor: pointer; border: 1px solid var(--pool-on); color: var(--pool-on); }
+.pool-add, .pool-camera { all: unset; box-sizing: border-box; width: 100%; margin-top: 5px; padding: 6px; text-align: center; border-radius: 3px; cursor: pointer; border: 1px solid var(--pool-on); color: var(--pool-on); }
 
 /* the AES67 streams of each machine, in an ethernet socket (network-streams.ts) */
 .pool-jack-body { fill: currentColor; fill-opacity: 0.05; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }

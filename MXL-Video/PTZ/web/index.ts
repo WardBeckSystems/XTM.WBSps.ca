@@ -10,7 +10,8 @@
  * presets with fly-to, SAVE, PATH, LOOK-AT); none of its drawing.
  *
  *   X710 CAMERA SELECT  8 latching keys (one lit), each with its yellow label and its tally lamp (red: programme, green: preview);
- *                       BANK ring when there are more than 8 cameras
+ *                       BANK ring when there are more than 8 cameras; ADD (type the address), SCAN (a /24), the delete key
+ *                       (press twice) and the MODEL ring of the selected camera
  *   X711 JOYSTICK       the pan / tilt stick (deflection = speed, let go = stop), RATE (orange), STOP
  *   X712 LENS           ZOOM rocker + ZOOM position, FOCUS + AF, IRIS (f/1.8 … f/15.8) + AUTO IRIS
  *   `X713 PED / DOLLY`  two centre-detent speed faders; only for a head that has them, else its screen says so
@@ -40,6 +41,12 @@ export const bucket = { id: 'ptz', title: 'PTZ', order: 10 };
 const BANK = 8;
 /** A press held this long on a preset key stores it (#193). */
 const HOLD_STORE_MILLISECONDS = 1000;
+/** A second push of the delete key within this removes the camera. */
+const CONFIRM_MILLISECONDS = 3000;
+/** The localStorage key of the last subnet scanned. */
+const SUBNET_KEY = 'xtm.ptz.subnet';
+/** The words of a camera model on the MODEL screen. */
+const MODEL_WORDS: Record<string, string> = { 'standard': 'STANDARD', 'sony-brc-x400': 'BRC-X400', 'sony-brc-x1000': 'BRCX1000', 'sony-ilme-fr7': 'ILME-FR7' };
 /** The placement positions LOOK-AT offers. */
 const POSITIONS = 16;
 
@@ -74,6 +81,8 @@ const selectHtml = () => `<section class="wbs-mod ptz-mod ptz-select" data-ptz-m
   <span class="dm-name ptz-alarm" data-ptz-alarm style="--dm-cols:10"></span>
   <div class="wbs-mod-grp" data-title="CAMERA"><div class="ptz-cams" data-ptz-cams></div></div>
   <div class="ptz-bank" data-ptz-bank hidden>${stepHtml('BANK', 'bank', 'CAMERA BANK', true)}</div>
+  <div class="wbs-mod-grp" data-title="SETUP"><div class="wbs-keys" style="--wbs-keys:3">${key('data-ptz-act="add"', 'ADD', 'Add a camera: type its network address')}${key('data-ptz-act="scan"', 'SCAN', 'Look for VISCA cameras on one network (a /24) and add the new ones')}${key('data-ptz-act="remove"', 'DEL', 'Remove the selected camera: press twice')}</div></div>
+  ${stepHtml('MODEL', 'model', 'CAMERA MODEL', true)}
   <div class="wbs-mod-does">CAMERA / SELECT</div>
 </section>`;
 
@@ -136,6 +145,8 @@ class PtzBucket {
   private save = false;
   /** The LOOK-AT position picked (1 … 16). */
   private look = 1;
+  /** When the delete key was first pressed (0: not waiting for the second press), and on which camera. */
+  private removeAsked = { camera: 0, at: 0 };
   /** The bank drawn (rows are drawn again only when it changes). */
   private drawnBank = -1;
 
@@ -236,13 +247,15 @@ class PtzBucket {
 
   /** One listener for the keys of the bucket. */
   private click(clickEvent: Event): void {
-    if (stepScreenClick(clickEvent, (step) => (step.dataset.step === 'look' ? this.lookOptions() : step.dataset.step === 'bank' ? this.bankOptions() : undefined),
-      (step, pick): Record<string, string> => (step.dataset.step === 'look' ? { 'ptz-look': pick } : { 'ptz-bank': pick }))) return;
+    if (stepScreenClick(clickEvent, (step) => (step.dataset.step === 'look' ? this.lookOptions() : step.dataset.step === 'bank' ? this.bankOptions() : step.dataset.step === 'model' ? this.modelOptions() : undefined),
+      (step, pick): Record<string, string> => ({ [`ptz-${step.dataset.step}`]: pick }))) return;
     const target = clickEvent.target as HTMLElement;
     const look = target.closest<HTMLElement>('[data-ptz-look]')?.dataset.ptzLook;
     if (look) { this.look = +look; this.paint(); return; }
     const bank = target.closest<HTMLElement>('[data-ptz-bank]')?.dataset.ptzBank;
     if (bank && target.closest('[data-step-dir]')) { this.bank = +bank; this.paint(); return; }
+    const model = target.closest<HTMLElement>('[data-ptz-model]')?.dataset.ptzModel;
+    if (model) { const driven = ptz.selectedCamera; if (driven) ptz.bucket({ camera: driven.n, model }).catch((error) => this.fault(String(error))); return; }
     const name = target.closest<HTMLElement>('[data-ptz-name]')?.dataset.ptzName;
     if (name) { this.rename(+name); return; }
     const select = target.closest<HTMLElement>('[data-ptz-sel]')?.dataset.ptzSel;
@@ -251,12 +264,15 @@ class PtzBucket {
     const camera = ptz.selectedCamera;
     if (!action) return;
     if (action === 'save') { this.save = !this.save; this.paint(); return; }
+    if (action === 'add') { this.addCamera(); return; }
+    if (action === 'scan') { this.scanCameras(); return; }
     if (!camera) return;
     if (action === 'stop') void ptz.post(`/api/ptz/${camera.n}/move`, { stop: true }).then(() => ptz.poll()).catch((error) => this.fault(String(error)));
     else if (action === 'af') void ptz.move({ autofocus: !camera.autofocus }).then(() => ptz.poll());
     else if (action === 'autoiris') void ptz.move({ autoiris: !camera.autoiris }).then(() => ptz.poll());
     else if (action === 'path') ptz.bucket({ path: !ptz.status?.path_on, camera: camera.n }).catch((error) => this.fault(String(error)));
     else if (action === 'aim') this.aim(camera);
+    else if (action === 'remove') this.removeCamera(camera);
   }
 
   /** LOOK-AT: aims the camera at the picked position of the placement (its own units; the camera's place is set in the TAP). */
@@ -266,6 +282,63 @@ class PtzBucket {
     const [horizontal, vertical] = currentPlacement.xy(this.look);
     const height = currentPlacement.z?.(this.look) ?? 0;
     ptz.post(`/api/ptz/${camera.n}/look_at`, { x: horizontal, y: vertical, z: height }).then(() => ptz.poll()).catch((error) => this.fault(String(error)));
+  }
+
+  /** ADD: the keyboard takes the camera's address; the new camera is then the selected one. */
+  private addCamera(): void {
+    openDotKeyboard({
+      title: 'CAMERA ADDRESS', value: '', max: 21,
+      done: (address) => {
+        if (!address) return;
+        ptz.post('/api/ptz', { add: { address: address.toLowerCase() } })
+          .then((reply: { added: number }) => this.pick(reply.added))
+          .catch((error) => this.fault(String(error)));
+      },
+    });
+  }
+
+  /** SCAN: the keyboard takes a /24, the Tap asks every address on it, new heads are added. */
+  private scanCameras(): void {
+    let last = '192.168.1.0/24';
+    try { last = localStorage.getItem(SUBNET_KEY) || last; } catch { /* a private window: the usual one */ }
+    openDotKeyboard({
+      title: 'SCAN NETWORK', value: last, max: 18,
+      done: (subnet) => {
+        if (!subnet) return;
+        try { localStorage.setItem(SUBNET_KEY, subnet); } catch { /* this window only */ }
+        this.fault('SCANNING');
+        ptz.post('/api/ptz', { scan: subnet })
+          .then((reply: { found: string[]; added: number[] }) => {
+            this.fault(`FOUND ${reply.found.length}, NEW ${reply.added.length}`);
+            if (reply.added.length) this.pick(reply.added[0]!);
+            else ptz.poll();
+          })
+          .catch((error) => this.fault(String(error)));
+      },
+    });
+  }
+
+  /** Drives camera `cameraNumber` and shows its bank. */
+  private pick(cameraNumber: number): void {
+    this.bank = Math.floor((cameraNumber - 1) / BANK) * BANK;
+    ptz.bucket({ select: cameraNumber }).catch((error) => this.fault(String(error)));
+  }
+
+  /** The delete key: the first press asks, a second press on the same camera removes it. */
+  private removeCamera(camera: PtzCamera): void {
+    if (this.removeAsked.camera === camera.n && performance.now() - this.removeAsked.at < CONFIRM_MILLISECONDS) {
+      this.removeAsked = { camera: 0, at: 0 };
+      ptz.bucket({ remove: camera.n }).catch((error) => this.fault(String(error)));
+      return;
+    }
+    this.removeAsked = { camera: camera.n, at: performance.now() };
+    this.fault(`DEL CAM ${camera.n}? PUSH DEL AGAIN`);
+    this.paint();
+  }
+
+  /** The MODEL ring: the camera models the Tap knows. */
+  private modelOptions(): StepOpt[] {
+    return (ptz.status?.models ?? ['standard']).map((model) => [model, MODEL_WORDS[model] ?? model.toUpperCase(), 'The numbers its pan, tilt, focus and iris are sent in', [MODEL_WORDS[model] ?? model]] as StepOpt);
   }
 
   /** The BANK ring: 1-8, 9-16 … */
@@ -306,12 +379,16 @@ class PtzBucket {
     const alarm = this.find('[data-ptz-alarm]');
     const fault = ptz.online === null ? ''
       : !on ? 'NO TAP: THE PTZ BUCKET NEEDS THE WARD-BECK AUDIO TAP'
-      : !ptz.cameras.length ? 'NO CAMERAS: ADD ONE TO THIS BUCKET (POST /api/ptz add, or scan)'
+      : !ptz.cameras.length ? 'NO CAMERAS: PUSH ADD OR SCAN'
         : camera && !camera.online && camera.error ? `CAM ${camera.n} OFFLINE: ${camera.error}` : '';
     if (fault) setDotAlarm(alarm, fault, 10);
     else if (performance.now() - this.lastFault > 3000) clearDotAlarm(alarm);
     alarm?.classList.toggle('ptz-quiet', !fault && performance.now() - this.lastFault > 3000);
     this.stage.querySelectorAll('.ptz-mod').forEach((module) => module.classList.toggle('ptz-off', !camera));
+
+    const modelStep = this.find('[data-step="model"]');
+    if (modelStep) paintStep(modelStep, this.modelOptions(), camera?.model ?? 'standard', (pick) => ({ 'ptz-model': pick }));
+    this.lamp('remove', !!camera && this.removeAsked.camera === camera.n && performance.now() - this.removeAsked.at < CONFIRM_MILLISECONDS);
 
     // JOYSTICK
     setDotName(this.find('[data-ptz-pt]'), camera ? `P${oneDecimal(camera.pan).padStart(7)} T${oneDecimal(camera.tilt).padStart(6)}` : 'NO CAMERA', 16);
@@ -367,6 +444,12 @@ class PtzBucket {
     if (!this.stage.contains(element)) return null;
     const target = element as HTMLElement, camera = ptz.selectedCamera, cameraNumber = camera?.n ?? 1;
     const does = 'PTZ: robotic cameras over VISCA over IP / Pelco-D (MXL VIDEO)';
+    const setup = target.closest<HTMLElement>('[data-ptz-act="add"], [data-ptz-act="scan"], [data-ptz-act="remove"], [data-step="model"]');
+    if (setup) {
+      const which = setup.dataset.ptzAct ?? 'model';
+      const body: Record<string, unknown> = which === 'add' ? { add: { address: '192.168.1.20' } } : which === 'scan' ? { scan: '192.168.1.0/24' } : which === 'remove' ? { remove: cameraNumber } : { camera: cameraNumber, model: camera?.model ?? 'standard' };
+      return { module: 'X710 CAMERA SELECT', does, control: which === 'remove' ? 'DEL' : which.toUpperCase(), value: which === 'model' ? camera?.model ?? '' : '', method: 'POST', path: '/api/ptz', body, read: '/api/ptz → cameras' };
+    }
     const select = target.closest<HTMLElement>('[data-ptz-sel]')?.dataset.ptzSel;
     if (select) return { module: 'X710 CAMERA SELECT', does, control: `CAMERA ${select}`, value: String(ptz.status?.selected ?? ''), method: 'POST', path: '/api/ptz', body: { select: +select }, read: '/api/ptz → selected', parameter: 'ptz/camera' };
     const knobId = target.closest<HTMLElement>('[data-ptz-knob]')?.dataset.ptzKnob;

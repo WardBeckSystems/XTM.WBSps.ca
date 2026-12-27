@@ -8,10 +8,20 @@
 
 import { tapBase } from '../../../src/core/tap-base';
 
-/** One source on the buses (1 … 24 live, 25-26 STILL, 27-28 CLIP). */
+/** One source on the buses (1 … 24 live, 25-26 STILL, 27-28 CLIP, 29 … 64 live, 65-67 the programme of M/E 2-4). */
 export interface VisionMixerSource { 'n': number; id: string; name: string; sender: string; program: boolean; preview: boolean }
-/** One keyer of the M/E, or a DSK (Downstream Keyer). */
-export interface VisionMixerKeyer { 'n': number; on: boolean; tie: boolean; mode: 'linear' | 'luma' | 'pip'; fill: number; clip: number; gain: number; rate: number }
+/** One keyer of the M/E, or a DSK (Downstream Keyer). `box` and `fly`: absent from a Tap with one M/E. */
+export interface VisionMixerKeyer {
+  'n': number; on: boolean; tie: boolean; mode: 'linear' | 'luma' | 'pip'; fill: number; clip: number; gain: number; rate: number;
+  box?: { on: boolean; 'x': number; 'y': number; size: number }; fly?: boolean;
+}
+/** One row of the VIDEO FOLLOW table (apps/x-vmix/src/video_follow.rs). */
+export interface VisionMixerFollowRule {
+  source: number; channel: number; 'on_db': number; 'off_db': number; 'attack_ms': number; 'release_ms': number; 'delay_ms': number;
+  'over_run_ms': number; lock_out: boolean;
+}
+/** The VIDEO FOLLOW (X744): the programme M/Es, the followed keys of each, and the table. */
+export interface VisionMixerVideoFollow { enabled: boolean; mix_effects: boolean[]; keys: boolean[][]; dsks: boolean[][]; sources: VisionMixerFollowRule[] }
 /** One GPI (General Purpose Interface) input of the AUDIO FOLLOW (apps/x-vmix/src/follow.rs `json`). */
 export interface VisionMixerAudioFollow {
   'n': number; on: boolean; source: string; label: string; 'threshold_db': number; 'attack_ms': number; 'release_ms': number;
@@ -37,6 +47,9 @@ export interface VisionMixerChroma {
 export interface VisionMixerState {
   online: boolean; error: string; enabled: boolean; base: string; token_set: boolean; panel: string; fps: number;
   sources: VisionMixerSource[]; 'pgm': number; 'pvw': number;
+  /** the M/E the panel is on (1 … 4) and the buses of each; absent from a Tap with one M/E, as is `video_follow` */
+  me?: number; mix_effects?: { 'n': number; 'pgm': number; 'pvw': number; on_air: boolean }[];
+  video_follow?: VisionMixerVideoFollow;
   trans: { kind: 'mix' | 'wipe' | 'sting'; rate: number; pattern: number; reverse: boolean; flip_flop: boolean; bkgd: boolean; lever: number; from_top: boolean; progress: number };
   keyers: VisionMixerKeyer[]; dsks: VisionMixerKeyer[];
   auxes: { 'n': number; name: string; receiver: string; source: number; routed: boolean }[];

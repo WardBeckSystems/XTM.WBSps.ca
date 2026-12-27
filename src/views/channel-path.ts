@@ -13,7 +13,7 @@
  *   same hops that the AES67 (Audio Engineering Society standard 67) transmitters print in their SDPs (`a=x-wbs-path`, `a=x-wbs-step`,
  *   plugin/src/path.rs).
  * - GET /api/aes67: the transmitters, each with its SDP text: the outputs of a flow, and the application and domain
- *   that made it (`a=x-wbs-app`, `a=x-wbs-domain`, plugin/src/shape.rs) when the Tap prints them.
+ *   that made it (`a=x-wbs-app`, `a=x-wbs-domain`, core/plugin/src/shape.rs) when the Tap prints them.
  * - The strip of the channel (GET /api/faders through Faders.WBSps.ca/web/faders.ts): only the flow that is patched
  *   into it, the first hop to read.
  *

@@ -30,7 +30,8 @@
         "PUSH a camera key: the bucket drives that camera.",
         "WATCH its lamp: red on programme, green on preview.",
         "PUSH its yellow name to type a new one.",
-        "PUSH BACK / NEXT for more than eight cameras."
+        "PUSH BACK / NEXT for more than eight cameras.",
+        "PUSH ADD and type the camera's address, or SCAN a network; set MODEL."
       ]
     },
     {

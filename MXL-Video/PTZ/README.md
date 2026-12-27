@@ -10,7 +10,7 @@ reaches the console as MXL flows through the GATEWAYS bucket; PTZ drives the hea
 
 | Model | Module | Controls |
 |---|---|---|
-| X710 | CAMERA SELECT | 8 latching keys (one lit), yellow label each (dot keyboard), tally lamp red PGM / green PVW, BANK ring past 8 |
+| X710 | CAMERA SELECT | 8 latching keys (one lit), yellow label each (dot keyboard), tally lamp red PGM / green PVW, BANK ring past 8, ADD (type the address), SCAN (a /24), DEL (press twice), MODEL ring of the selected camera |
 | X711 | JOYSTICK | pan / tilt stick (deflection = speed, let go = stop, arrows while focused), RATE 0.1 … 2× (orange), STOP |
 | X712 | LENS | ZOOM rocker (speed) + ZOOM position 0 … 100 %, FOCUS + AF, IRIS f/1.8 … f/15.8 + AUTO |
 | X713 | PED / DOLLY | two centre-detent speed faders; only for a head that has them, else the screen says so |
