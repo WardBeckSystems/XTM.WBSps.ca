@@ -55,3 +55,107 @@ test('a confirmation page that is not the Tap on this computer is not followed',
   assert.equal((await post()).status, 428);
   assert.equal(asked.length, 1);
 });
+
+/** Gives just enough of a document for the notice: what it shows, its two keys, and where the focus is. */
+function fakeDocument() {
+  const element = () => {
+    const listeners = {};
+    const node = {
+      listeners, textContent: '',
+      addEventListener: (name, listener) => { listeners[name] = listener; },
+      focus: () => { page.activeElement = node; },
+    };
+    return node;
+  };
+  const sender = element();
+  const shown = [];
+  const page = {
+    activeElement: sender,
+    createElement: () => {
+      const parts = { a: element(), button: element(), p: element() };
+      const box = Object.assign(element(), { parts, querySelector: (selector) => parts[selector], remove: () => { shown.splice(shown.indexOf(box), 1); } });
+      return box;
+    },
+    body: { appendChild: (box) => { shown.push(box); } },
+  };
+  return { page, sender, shown };
+}
+
+/** Sends the held request with a document, and lets `look` see the notice at the first read of the outcome. */
+async function withNotice(look, ...answers) {
+  const { page, sender, shown } = fakeDocument();
+  globalThis.document = page;
+  answering(json(held, 428), ...answers);
+  const fetchAnswer = globalThis.fetch;
+  let reads = -1;
+  globalThis.fetch = async (address) => {
+    if (++reads === 1) look(shown[0], page);
+    return fetchAnswer(address);
+  };
+  try {
+    const response = await post();
+    assert.equal(shown.length, 0, 'the notice goes away');
+    assert.equal(page.activeElement, sender, 'the focus goes back');
+    return response;
+  } finally {
+    delete globalThis.document;
+  }
+}
+
+const key = (name) => ({ key: name, preventDefault: () => undefined, stopPropagation: () => undefined });
+
+test('the notice takes the focus, holds it, and links the Tap page', async () => {
+  await withNotice((box, page) => {
+    assert.equal(box.parts.a.href, held.confirm.page);
+    assert.equal(page.activeElement, box.parts.a);
+    box.listeners.keydown(key('Tab'));
+    assert.equal(page.activeElement, box.parts.button);
+    box.listeners.keydown(key('Tab'));
+    assert.equal(page.activeElement, box.parts.a);
+  }, json({ state: 'done', body: {} }));
+});
+
+test('Stop waiting and Escape end the wait', async () => {
+  for (const stop of [(box) => box.parts.button.listeners.click(), (box) => box.listeners.keydown(key('Escape'))]) {
+    const response = await withNotice(stop, json({ state: 'waiting' }));
+    assert.match((await response.json()).error, /still waits/);
+  }
+});
+
+/** A held request that expires after 40 milliseconds, then `answer` at each read until `until` reads. */
+function shortLife(answer, until = Infinity) {
+  let reads = -1;
+  globalThis.fetch = async () => {
+    if (++reads === 0) return json({ confirm: { ...held.confirm, expires_seconds: 0.04 } }, 428);
+    return reads < until ? answer() : json({ state: 'done', body: { late: true } });
+  };
+}
+
+test('a request that only waits expires, also when the reads fail', async () => {
+  for (const answer of [() => json({ state: 'waiting' }), () => json({ state: 'done' }, 500)]) {
+    shortLife(answer);
+    assert.match((await (await post()).json()).error, /not confirmed in time/);
+  }
+});
+
+test('a request that runs is waited for after its expiry time', async () => {
+  shortLife(() => json({ state: 'running' }), 100);
+  assert.deepEqual(await (await post()).json(), { late: true });
+});
+
+test('a running request whose Tap goes silent is not called "not confirmed"', async () => {
+  let reads = 0;
+  shortLife(() => {
+    if (++reads > 1) throw new TypeError('gone');
+    return json({ state: 'running' });
+  });
+  assert.match((await (await post()).json()).error, /confirmed on the Tap, but no result/);
+});
+
+test('a wrong identifier or a wrong path on this computer is not followed', async () => {
+  for (const wrong of [{ identifier: '../abandon' }, { page: 'http://127.0.0.1:8467/tap/confirm/x' }, { page: 'http://127.0.0.1:8467/tap' }]) {
+    const asked = answering(json({ confirm: { ...held.confirm, ...wrong } }, 428));
+    assert.equal((await post()).status, 428);
+    assert.equal(asked.length, 1);
+  }
+});

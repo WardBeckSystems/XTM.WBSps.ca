@@ -29,12 +29,24 @@ const POLL_MILLISECONDS = 1000;
 /** The address a confirmation page must have: the Tap on this computer, nothing else. */
 const CONFIRM_PAGE = /^http:\/\/127\.0\.0\.1:\d{1,5}\/tap\/confirm$/;
 
-/** An answer for the caller when the request did not run. */
+/** An answer for the caller when there is no answer of the route: it did not run, or its result is not known. */
 const notRun = (why: string): Response => new Response(JSON.stringify({ error: why }), { status: 428, headers: { 'Content-Type': 'application/json' } });
 
-/** Shows where to confirm. Gives the way to take the notice away. `cancel` runs when the user stops the wait. */
-function notice(page: string, cancel: () => void): () => void {
-  if (typeof document === 'undefined') return () => undefined;
+/** The notice on screen. */
+interface Notice {
+  /** Says that the Tap has the confirmation and runs the request. */
+  running: () => void;
+  /** Takes the notice away and gives the focus back. */
+  close: () => void;
+}
+
+/**
+ * Shows where to confirm. `cancel` runs when the user stops the wait (the key, or Escape).
+ * The focus moves into the notice and stays there, as in ask.ts: else Enter would send the same request again.
+ */
+function notice(page: string, cancel: () => void): Notice {
+  if (typeof document === 'undefined') return { running: () => undefined, close: () => undefined };
+  const before = document.activeElement as HTMLElement | null;
   const element = document.createElement('div');
   element.className = 'pg-fix-backdrop';
   element.innerHTML = `<div class="pg-fix" role="alertdialog" aria-modal="true" aria-label="Confirm on the Audio Tap">
@@ -43,18 +55,35 @@ function notice(page: string, cancel: () => void): () => void {
       <p class="pg-fix-why">The Audio Tap holds this request until you confirm it on its own page, on the computer it runs on.</p>
       <div class="pg-fix-actions"><a target="_blank" rel="noopener">Open the Tap page</a> <button type="button">Stop waiting</button></div>
     </div>`;
-  element.querySelector('a')!.href = page;
-  element.querySelector('button')!.addEventListener('click', cancel);
+  const link = element.querySelector('a')!;
+  const stopKey = element.querySelector('button')!;
+  link.href = page;
+  stopKey.addEventListener('click', cancel);
+  element.addEventListener('click', (clickEvent) => clickEvent.stopPropagation());
+  element.addEventListener('keydown', (keyEvent) => {
+    keyEvent.stopPropagation(); // the console's keys do not act while the notice shows
+    if (keyEvent.key === 'Escape') { keyEvent.preventDefault(); cancel(); }
+    else if (keyEvent.key === 'Tab') { keyEvent.preventDefault(); (document.activeElement === link ? stopKey : link).focus(); }
+  });
   document.body.appendChild(element);
-  return () => element.remove();
+  link.focus();
+  return {
+    running: () => { element.querySelector('p')!.textContent = 'Confirmed on the Tap. The Audio Tap runs the request now.'; },
+    close: () => { element.remove(); before?.focus(); },
+  };
 }
 
-/** Asks for the outcome until there is one, the user stops the wait, or the request expires. */
+/**
+ * Asks for the outcome until there is one or the user stops the wait. A request that waits expires; a request that
+ * runs does not: each "running" answer starts the time again, so only a Tap that stays silent ends that wait.
+ */
 async function outcomeOf(address: URL, held: Held, pollMilliseconds: number): Promise<Response> {
   let stopped = false;
-  const close = notice(held.page, () => { stopped = true; });
+  let running = false;
+  const shown = notice(held.page, () => { stopped = true; });
   try {
-    const end = Date.now() + held.expires_seconds * 1000;
+    const lifeMilliseconds = held.expires_seconds * 1000;
+    let end = Date.now() + lifeMilliseconds;
     while (!stopped && Date.now() < end) {
       await new Promise((resolve) => setTimeout(resolve, pollMilliseconds));
       let response: Response;
@@ -65,14 +94,20 @@ async function outcomeOf(address: URL, held: Held, pollMilliseconds: number): Pr
       const outcome = await response.json() as Outcome;
       if (outcome.state === 'refused') return notRun('refused on the Tap');
       if (outcome.state === 'done') return new Response(JSON.stringify(outcome.body ?? null), { status: outcome.status ?? 200, headers: { 'Content-Type': 'application/json' } });
+      if (outcome.state === 'running') {
+        running = true;
+        end = Date.now() + lifeMilliseconds;
+        shown.running();
+      }
     }
+    if (running) return notRun('confirmed on the Tap, but no result yet: check what it did there');
     return notRun(stopped ? 'not confirmed yet: it still waits on the Tap page' : 'not confirmed in time');
   } finally {
-    close();
+    shown.close();
   }
 }
 
-/** fetch() for a POST that the Tap may hold. Gives the route's own answer, or 428 with `error` when it did not run. */
+/** fetch() for a POST that the Tap may hold. Gives the route's own answer, or 428 with `error` when there is none. */
 export async function fetchConfirmed(url: string, request: RequestInit, pollMilliseconds = POLL_MILLISECONDS): Promise<Response> {
   const response = await fetch(url, request);
   if (response.status !== 428) return response;
