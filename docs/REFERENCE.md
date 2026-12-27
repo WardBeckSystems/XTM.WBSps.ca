@@ -35924,7 +35924,8 @@ telemetry-entry.ts makes the records. Used by: csv-export.ts, frame-loop.ts.
 The TEST MODE key of SETTINGS (Ward-Beck-Audio-Tap#10, docs/INSTALL-PROFILES.md item 11). It is a latching key
 under the Audio Tap rows. Lit (green): TEST MODE is on, and the Tap's test transmitters (tones on AES67, Bit
 Spitter, batch, arpeggio, DA outputs, Discovery's wraps) can go on the wire. Out: the Tap holds them all; their
-settings stay, and come back as they were left when the key goes in again.
+settings stay, and come back as they were left when the key goes in again. It holds test signals only: timecode and
+clock senders keep sending (Ward-Beck-Audio-Tap#31).
 
 - GET /api/profile reads `test_mode` when the key comes on screen (lazy: no poll while it is off screen).
 - A click sends POST /api/profile {test_mode}. The Tap takes it only from this machine (loopback); otherwise the

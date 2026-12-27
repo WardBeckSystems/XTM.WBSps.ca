@@ -19,7 +19,7 @@ import { tapBase } from '../core/tap-base';
 /** The tooltip of the key, by state. Why: the key carries no readout; the sentence is its title. */
 const TITLE = {
   on: 'TEST MODE on: the test transmitters (tones on AES67, Bit Spitter, batch, arpeggio, DA outputs, wrapped streams) can go on the wire. Timecode and clock senders send with TEST MODE on or off. Click to hold the test transmitters.',
-  off: 'TEST MODE off: the Tap holds every test transmitter off the wire (their settings stay). Timecode and clock senders keep sending. Click to bring them back as they were left.',
+  off: 'TEST MODE off: the Tap holds every test transmitter off the wire (their settings stay). Timecode and clock senders keep sending. Click to bring the test transmitters back as they were left.',
   away: 'NO TAP: start the Ward-Beck Audio Tap to switch TEST MODE',
 };
 
@@ -79,7 +79,7 @@ export function initialiseTestModeKey(): void {
   show(button, null);
   const refresh = async (): Promise<void> => show(button, await read());
   // Lazy: read the Tap each time the key comes on screen, never while it is off screen.
-  new IntersectionObserver((es) => { if (es.some((entry) => entry.isIntersecting)) void refresh(); }).observe(button);
+  new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) void refresh(); }).observe(button);
   button.addEventListener('click', async () => {
     const was = button.classList.contains('active');
     const response = await write(!was);
