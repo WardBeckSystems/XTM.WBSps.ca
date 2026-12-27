@@ -172,8 +172,9 @@ export interface PanelKnob extends KnobControl {
   /**
    * A multi-turn trimmer pot in place of a knob: a screw head `d` millimetres across whose slot turns `turns` times
    * from end to end. No ticks and no legends. A drag is as many knob sweeps long as it has turns, one notch of the wheel
-   * is one step, and a double-click centres it. `screen`: the key of the panel's `html` part that shows the value
-   * while a hand turns it (InsertFace.html is given the control's key).
+   * is one step, and a double-click (a finger: a double tap) centres it. A finger or a pen gets the touch bar, as on
+   * other knobs. `screen`: the key of the panel's `html` part that shows the value while it turns, and for a short time
+   * after the last change (InsertFace.html is given the control's key).
    *
    * Why: the user asked for it (XTM#362: "the L and the R should be trim pots with the 10 turn trimmer pot").
    */

@@ -35,7 +35,7 @@ import { boardChanged, boardSource, type Extra } from './board-parts';
 import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
 import type { Control, InsertFace, PanelKnob, Setting } from './insert-face';
-import { knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
+import { KNOB_WHEEL, knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
 import { fmtOf, toT, fromT, knobSvg, ctlHtml, oneStep, knobXf, moveVane, moveRt, panelHtml, installKnobDefs } from './insert-panel';
 import { escapeMarkup } from '../core/escape-markup';
 
@@ -160,13 +160,25 @@ function receiverParts(face: InsertFace): { receiver: string; screw: string } {
   return { receiver, screw };
 }
 
+/**
+ * Gives the settings that a face is drawn with. A module with a DSP: those of the TAP (when it receives nothing, the
+ * defaults of the panel and its face's initialise), and a face with its own settings has those over them. A standalone
+ * face: only its own. A meter module: those of the module that it follows, and its own keys over them.
+ *
+ * Why: the whole drawing of a face and the drawing of one of its screens (paintSlot) must show the same values.
+ */
+function drawnSettings(face: InsertFace): Record<string, Setting> {
+  if (face.follows) return { ...racks.settingsOf(face.follows), ...localOf(face) };
+  if (face.own?.standalone) return face.own.settings();
+  return { ...racks.settingsOf(face.id, face.initial), ...face.own?.settings() };
+}
+
 /** Gives the HTML of the slot of one module: the receiver, the screw and the face. Why: the rack and the deep view draw each face with it. */
 function faceHtml(face: InsertFace, adjusting?: string): string {
-  if (face.follows) return meterFaceHtml(face);
-  if (face.own?.standalone) return standaloneFaceHtml(face);
+  if (face.follows) return meterFaceHtml(face, adjusting);
+  if (face.own?.standalone) return standaloneFaceHtml(face, adjusting);
   const liveModule = racks.live(face.id);
-  // When it receives nothing: the defaults of the panel (and its face's initialise). A face with its own settings: those over them.
-  const settings = { ...racks.settingsOf(face.id, face.initial), ...face.own?.settings() };
+  const settings = drawnSettings(face);
   const moduleInformation = inserts.modules.find((candidate) => candidate.id === modelOf(face.id));
   const row = liveModule || face.own ? 0 : -1;
   const { receiver, screw } = receiverParts(face);
@@ -194,22 +206,22 @@ function faceHtml(face: InsertFace, adjusting?: string): string {
 }
 
 /** Gives the HTML of a module with no DSP: only its panel, with its own settings (InsertFace.own.standalone). */
-function standaloneFaceHtml(face: InsertFace): string {
+function standaloneFaceHtml(face: InsertFace, adjusting?: string): string {
   const units = face.units ?? 1;
   return `<div class="ir-slot" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${escapeMarkup(face.label)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
     <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
-    <div class="wbs-mod-grp ir-panel-grp">${panelHtml(face, face.panel!, face.own!.settings(), face.html?.(face.own!.settings()))}</div>
+    <div class="wbs-mod-grp ir-panel-grp">${panelHtml(face, face.panel!, drawnSettings(face), face.html?.(drawnSettings(face), adjusting))}</div>
   </section></div>`;
 }
 
 /** Gives the HTML of a meter module next to another module: only its panel, with its own keys. It is dim while the module that it follows receives nothing. */
-function meterFaceHtml(face: InsertFace): string {
+function meterFaceHtml(face: InsertFace, adjusting?: string): string {
   const idle = !racks.live(face.follows!);
   return `<div class="ir-slot" data-rack-units="1"${face.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" data-ir-follows="${face.follows}" aria-label="${escapeMarkup(`${faceId(face.id).replace('.', ' #')} ${face.label} of ${faceId(face.follows ?? '')}`)}" title="${escapeMarkup(`${face.label}: ${faceId(face.follows ?? '')}'s meter`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
     <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
-    ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${(() => { const settings = { ...racks.settingsOf(face.follows!), ...localOf(face) }; return panelHtml(face, face.panel, settings, face.html?.(settings)); })()}</div>` : ''}
+    ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${(() => { const settings = drawnSettings(face); return panelHtml(face, face.panel, settings, face.html?.(settings, adjusting)); })()}</div>` : ''}
   </section></div>`;
 }
 
@@ -226,6 +238,9 @@ export interface InsertHost {
   rack?: number;
   places?: number;
 }
+
+/** Gives the step of a trimmer as a part of its travel: its own step, or one hundredth when it has none (or is `log`). */
+const trimmerStep = (control: Control) => oneStep(control) || KNOB_WHEEL;
 
 /** How long the screen of a module shows the value of a trimmer after its last turn. */
 const READOUT_MILLISECONDS = 1500;
@@ -459,13 +474,13 @@ export class InsertRack {
   }
 
   /** The trimmer that a hand turns now, or turned a moment ago: the screen of its module shows its value. */
-  private adjusting: { id: string; key: string; timer: number } | null = null;
+  private adjusting: { id: string; key: string; slot: string; timer: number } | null = null;
   private adjustingKey(id: string): string | undefined { return this.adjusting?.id === id ? this.adjusting.key : undefined; }
   /** Draws one `html` part of a module again (InsertFace.html), while the knob that turns keeps its element. */
   private paintSlot(id: string, slot: string): void {
-    const settings = this.settingsOf(id);
+    const face = this.faces.find((candidate) => candidate.id === id);
     const element = this.rackElement.querySelector(`[data-ir-face="${CSS.escape(id)}"] [data-ir-slot="${slot}"]`);
-    const markup = settings ? this.faces.find((candidate) => candidate.id === id)?.html?.(settings, this.adjustingKey(id))[slot] : undefined;
+    const markup = face?.html?.(drawnSettings(face), this.adjustingKey(id))[slot];
     if (element && markup !== undefined) element.innerHTML = markup;
   }
   /** Shows the value of a trimmer on its module's screen for a short time after the last turn. */
@@ -473,9 +488,11 @@ export class InsertRack {
     const slot = knob.trimmer?.screen;
     if (!slot) return;
     window.clearTimeout(this.adjusting?.timer);
-    const before = this.adjusting?.id;
-    this.adjusting = { id, key: knob.key, timer: window.setTimeout(() => { this.adjusting = null; this.paintSlot(id, slot); }, READOUT_MILLISECONDS) };
-    if (before && before !== id) this.paintSlot(before, slot);
+    const before = this.adjusting;
+    // a different screen that still shows a trimmer goes back to its own text first
+    this.adjusting = null;
+    if (before && (before.id !== id || before.slot !== slot)) this.paintSlot(before.id, before.slot);
+    this.adjusting = { id, key: knob.key, slot, timer: window.setTimeout(() => { this.adjusting = null; this.paintSlot(id, slot); }, READOUT_MILLISECONDS) };
     this.paintSlot(id, slot);
   }
 
@@ -529,7 +546,9 @@ export class InsertRack {
     if (control.kind === 'steps') { knobDrag(pointerEvent, knob, { steps: control.legends.length, from: current, to: (position) => this.turn(knob, position, 0), end }); return; }
     if (control.kind !== 'knob') { this.dragging = false; return; }
     const trimmer = (control as PanelKnob).trimmer;
-    if (trimmer) { knobDrag(pointerEvent, knob, { turns: trimmer.turns, quantum: oneStep(control), from: toT(control, current), to: (travel) => this.turn(knob, travel, 0), end }); return; }
+    // (a finger's second tap lands on the touch bar, not on the knob: it gets the centring itself, and the drag is over)
+    const centre = () => { this.dragging = false; this.centre(knob.dataset.irMod!, control as PanelKnob); };
+    if (trimmer) { knobDrag(pointerEvent, knob, { turns: trimmer.turns, quantum: oneStep(control), from: toT(control, current), to: (travel) => this.turn(knob, travel, 0), end, reset: centre }); return; }
     const positions = knobPositions(control);
     if (positions) knobDrag(pointerEvent, knob, { steps: positions, from: Math.round(toT(control, current) * (positions - 1)), to: (position) => this.turn(knob, position / (positions - 1), 0), end });
     else knobDrag(pointerEvent, knob, { from: toT(control, current), to: (travel) => this.turn(knob, travel, 0), end });
@@ -545,7 +564,7 @@ export class InsertRack {
     if (control?.kind === 'steps') { const notches = wheelNotches(wheelEvent); if (notches) this.turn(knob, notches); return; }
     if (positions) { const notches = wheelNotches(wheelEvent); if (notches) this.turn(knob, notches / (positions - 1)); return; }
     // a trimmer: one step for each notch of the wheel
-    if (control?.kind === 'knob' && (control as PanelKnob).trimmer) { const notches = wheelNotches(wheelEvent); if (notches) this.turn(knob, notches * oneStep(control)); return; }
+    if (control?.kind === 'knob' && (control as PanelKnob).trimmer) { const notches = wheelNotches(wheelEvent); if (notches) this.turn(knob, notches * trimmerStep(control)); return; }
     const turned = wheelTurn(wheelEvent, oneStep(control));
     if (turned) this.turn(knob, turned);
   }
@@ -559,7 +578,7 @@ export class InsertRack {
     if (!direction) return;
     keyEvent.preventDefault();
     const trimmer = control?.kind === 'knob' && !!(control as PanelKnob).trimmer;
-    this.turn(knob, direction * (control?.kind === 'steps' ? 1 : trimmer ? oneStep(control) : Math.max(0.01, oneStep(control))));
+    this.turn(knob, direction * (control?.kind === 'steps' ? 1 : trimmer ? trimmerStep(control) : Math.max(0.01, oneStep(control))));
   }
 
   /** Sets a knob to its default on a double-click. */
@@ -571,16 +590,22 @@ export class InsertRack {
     const defaultValue = this.faces.find((candidate) => candidate.id === id)?.own?.defaults?.[key] ?? (followingFace ? followingFace.local?.[key] : inserts.defaultsOf(id)[key]);
     // a trimmer goes to the centre of its range, whatever its DSP starts with
     const control = this.controlOf(id, key);
-    const trimmer = control?.kind === 'knob' && (control as PanelKnob).trimmer ? (control as PanelKnob) : undefined;
-    const value = trimmer ? (trimmer.min + trimmer.max) / 2 : defaultValue;
-    if (typeof value !== 'number' || !this.settingsOf(id)) return;
-    this.write(id, key, value);
+    if (control?.kind === 'knob' && (control as PanelKnob).trimmer) { this.centre(id, control as PanelKnob); return; }
+    if (typeof defaultValue === 'number' && this.settingsOf(id)) { this.write(id, key, defaultValue); this.render(); }
+  }
+
+  /** Puts a trimmer at the centre of its range: its screw upright, its value on the screen. */
+  private centre(id: string, trimmer: PanelKnob): void {
+    if (!this.settingsOf(id)) return;
+    const value = fromT(trimmer, 0.5);
+    this.write(id, trimmer.key, value);
     this.render();
-    if (trimmer) {
-      // the screw may have been turned in place since the last draw: turn it, also when the rack's markup reads the same
-      this.rackElement.querySelector(`[data-ir-face="${CSS.escape(id)}"] [data-ir-key="${key}"] .ir-rot`)?.setAttribute('transform', knobXf(toT(trimmer, value), trimmer));
-      this.showAdjusting(id, trimmer);
-    }
+    // the screw may have been turned in place since the last draw: turn it, also when the rack's markup reads the same
+    const knob = this.rackElement.querySelector(`[data-ir-face="${CSS.escape(id)}"] [data-ir-key="${trimmer.key}"]`);
+    knob?.querySelector('.ir-rot')?.setAttribute('transform', knobXf(toT(trimmer, value), trimmer));
+    knob?.setAttribute('aria-valuenow', String(value));
+    knob?.setAttribute('title', `${trimmer.label} ${fmtOf(trimmer)(value)}`);
+    this.showAdjusting(id, trimmer);
   }
 
   /** Lights the lamps and moves the meters of the modules from their meters. Returns true while a vane moves. Why: the frame loop calls it when something changed. */
