@@ -38,6 +38,12 @@ const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string, n
   '#vbvlcStage': ['THE VLC REMOTE', '/api/vlc'],
   '#vblightplaceStage': ['LIGHTING PLACEMENT', '/api/lighting'],
   '#vbcompanionsStage': ['COMPANIONS', '/api/companions'],
+  // only X728 and X729 of this bucket: its other units are served by the release
+  '#vbconditioningStage': ['X728 SCALER AND X729 DYNAMIC RANGE', '/api/conditioning/scaler'],
+  '#telephoneStage': ['TELEPHONE', '/api/telephone'],
+  // the stage holds the input and the output module; no release has either endpoint
+  '#transportStreamStage': ['TRANSPORT STREAM', '/api/transport-stream'],
+  '#changeoverStage': ['THE A/V CHANGEOVER', '/api/changeover'],
   '#obsStage': ['THE OBS SCOREBOARD', '/api/scoreboard'],
   '#sportsControlStage': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
   '#showStage1': ['THE GAME’S SCORE STREAMS AND SOUNDS', '/api/sports/outputs'],
