@@ -18,7 +18,8 @@ export function initialiseLanguageSetting(): void {
   select.replaceChildren(...LANGUAGES.map((language) => new Option(language.en, language.code)));
   select.value = (pathLocale() ?? storedLocale())?.lang ?? 'en';
   select.addEventListener('change', () => {
-    const country = storedLocale()?.country;
+    // the country of the address first (/de-CH), as rosetta.ts and the list above do
+    const country = (pathLocale() ?? storedLocale())?.country;
     // a country where the language is not spoken becomes its home country (parseLocale)
     setLocale(country ? `${select.value}-${country}` : select.value);
   });

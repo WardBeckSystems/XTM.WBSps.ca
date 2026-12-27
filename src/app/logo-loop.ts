@@ -6,7 +6,7 @@
  * circular pattern"): the front of the drum is full size, the sides shrink and fade, the rest are hidden. The logo of the
  * theme showing is lit wherever it is. A drag or swipe, the mouse wheel, or ←/→ on a focused logo spins the drum; a
  * logo clicked does what its own key does (a new theme; again: LEITCH (Leitch Technology) the next plate, APK.audio the next rack theme,
- * Like.audio the next video pair; `CTRL`: background; never the meter scale or the language, XTM#334). A reader who asks for less motion gets a drum that turns only by hand.
+ * Like.audio the next video pair; `CTRL`: background; no push resets or cycles the meter scale or the language, XTM#334). A reader who asks for less motion gets a drum that turns only by hand.
  * Why: eight logos took a third of the bar from the keys.
  *
  * 2026-12-22 (user: "no more than 3 logos at once"): three logos at most showing.

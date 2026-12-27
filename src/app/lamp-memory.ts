@@ -98,6 +98,17 @@ export function initialiseLampMemory(context: AppContext, controls: DrawerContro
     });
   }
 
+  // A theme change draws the face again. Why: the face depends on the theme (British Ward Beck moves the meters) also
+  // when the two themes have the same meter and lamps, and a footer logo or the Theme row does not force it (issue 334).
+  const themeShown = () => Array.from(document.body.classList).filter((name) => name.startsWith('theme-')).join(' ');
+  let drawnTheme = themeShown();
+  new MutationObserver(() => {
+    if (themeShown() === drawnTheme) return;
+    drawnTheme = themeShown();
+    view.isBuilt = false;
+    model.notify();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
   // The background of the console (the chassis): the theme.
   const onConsoleBackgroundChange = () => updateConsoleBackground(selectConsoleBackground);
   onConsoleBackgroundChange();
@@ -107,8 +118,9 @@ export function initialiseLampMemory(context: AppContext, controls: DrawerContro
     selectConsoleBackground.addEventListener('change', (changeEvent: any) => {
       let mode = changeEvent.target.value;
       // a LEITCH (Leitch Technology) plate is a choice of the same look: the plate first, then the look (index.html setLeitchPlate)
-      if (typeof mode === 'string' && mode.startsWith('leitch-')) {
-        const plate = mode.slice('leitch-'.length);
+      // The plain 'leitch' entry names the cerulean plate ('blue').
+      if (typeof mode === 'string' && (mode === 'leitch' || mode.startsWith('leitch-'))) {
+        const plate = mode === 'leitch' ? 'blue' : mode.slice('leitch-'.length);
         mode = 'leitch';
         try { localStorage.setItem('xtm.leitch.plate', plate); } catch { /* kept only when allowed */ }
         (window as any).setLeitchPlate?.(plate);
