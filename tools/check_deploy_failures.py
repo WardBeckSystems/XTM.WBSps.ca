@@ -38,6 +38,7 @@ from deploylib import ftps, gates, prune, unchanged  # noqa: E402
 # what deploy.py leaves behind, without building or uploading anything; the exit status comes from the environment
 STAND_IN_DEPLOY = """import os, sys
 from pathlib import Path
+assert set(os.environ['STAND_IN_OPTIONS'].split()) <= set(sys.argv), sys.argv
 Path('uploaded').write_text('yes')
 Path('dist/version.json').write_text('{"version": "26.1.1"}')
 Path('dist/assets/new-hash.js').write_text('new')
@@ -77,18 +78,20 @@ def make_repositories(base: Path, environment: dict) -> tuple[Path, Path]:
     return workspace, xtm
 
 
-def run_script(break_it=None, status: int = 0) -> tuple[int, str, bool, bool]:
+def run_script(break_it=None, status: int = 0, options: tuple[str, ...] = ()) -> tuple[int, str, bool, bool]:
     """(exit status, output, deploy.py ran, the build commit reached XTM's origin)."""
     with tempfile.TemporaryDirectory(prefix='check-deploy-') as folder:
         base = Path(folder)
         environment = {**os.environ, 'HOME': str(base), 'XDG_CACHE_HOME': str(base / 'cache'), 'XTM_DEPLOY_LOGS': str(base / 'logs'),
                        'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1', 'STAND_IN_STATUS': str(status),
+                       'STAND_IN_OPTIONS': ' '.join(options),
                        'GIT_AUTHOR_NAME': 'check', 'GIT_AUTHOR_EMAIL': 'check@localhost',
                        'GIT_COMMITTER_NAME': 'check', 'GIT_COMMITTER_EMAIL': 'check@localhost'}
         workspace, xtm = make_repositories(base, environment)
         if break_it:
             break_it(base, workspace, xtm, environment)
-        completed = subprocess.run(['bash', str(xtm / 'tools' / 'deploy-xtm.sh'), 'check'], env=environment,
+        completed = subprocess.run(['bash', str(xtm / 'tools' / 'deploy-xtm.sh'), 'check', *options],
+                                   env=environment,
                                    capture_output=True, text=True, timeout=120)
         pushed = 'Build 26.1.1 (deployed)' in git(base / 'xtm.git', environment, 'log', '--format=%s', 'main')
         # a new hashed asset goes into the build's commit with the changed files
@@ -213,6 +216,7 @@ def check_no_password_option_and_no_plain_ftp():
     shown = subprocess.run([sys.executable, '-B', str(ROOT / 'deploy.py'), '--help'], capture_output=True, text=True,
                            timeout=60, check=True).stdout
     assert '--host' in shown and '--password' not in shown and '--insecure-ftp' not in shown, shown
+    assert '--no-prune' in shown and '--prune-dry-run' in shown, shown
     refused = ssl.SSLCertVerificationError('stand-in: bad certificate')
     with mock.patch.object(ftplib.FTP_TLS, 'connect'), mock.patch.object(ftplib.FTP_TLS, 'getwelcome', return_value=''), \
             mock.patch.object(ftplib.FTP_TLS, 'auth', side_effect=refused), \
@@ -313,6 +317,8 @@ DAY = prune.SECONDS_PER_DAY
 class PruneServer(StandInServer):
     """The stand-in server with what clearing old assets also uses: a listing (`MLSD`) and a removal (`DELE`)."""
 
+    kept = ''  # a file whose removal the server refuses
+
     def open(self):
         session = super().open()
 
@@ -325,7 +331,13 @@ class PruneServer(StandInServer):
             return [('.', {'type': 'cdir'}), *found.items()]
 
         session.mlsd.side_effect = listing
-        session.delete.side_effect = self.files.pop
+        
+        def delete(path):
+            if path == self.kept:
+                raise ftplib.error_perm('550 stand-in: kept')
+            del self.files[path]
+
+        session.delete.side_effect = delete
         return session
 
 
@@ -337,14 +349,14 @@ def check_old_assets_are_removed():
     def build(*names):
         return [('assets', name, '') for name in names] + [('.', 'index.html', '')]
 
-    def upload(day, *names, action=prune.REMOVE, finished=True):
+    def upload(day, *names, action=prune.REMOVE, finished=True, folder='/XTM'):
         """One deploy on `day`: the history, the files, then (the live sites passed) the clearing."""
         with mock.patch('builtins.print'):
-            prune.record(build(*names), '/XTM', server.open, ftps.ensure_remote_directory, ftps.store_with_retry, now=day * DAY)
+            prune.record(build(*names), folder, server.open, ftps.ensure_remote_directory, ftps.store_with_retry, now=day * DAY)
             server.files.update({f'/XTM/assets/{name}': b'x' for name in names})
             if not finished:
                 return []
-            return prune.settle(build(*names), '/XTM', server.open, ftps.ensure_remote_directory,
+            return prune.settle(build(*names), folder, server.open, ftps.ensure_remote_directory,
                                 ftps.store_with_retry, action=action, now=day * DAY)
 
     def held():
@@ -377,6 +389,61 @@ def check_old_assets_are_removed():
     with mock.patch.object(prune, 'read_history', side_effect=ftplib.error_temp('421 stand-in: busy')):
         assert upload(900, third) == []
     assert server.files['/XTM/deploy-asset-history.json'] == before and 'app-DDDDDDDD.js' in held()
+
+    def history():
+        return json.loads(server.files['/XTM/deploy-asset-history.json'])
+
+    # `--remote-dir XTM` (relative) is the same folder: the same history, and old files go
+    assert upload(1000, third, folder='XTM') == ['assets/app-DDDDDDDD.js'], held()
+    assert not [path for path in server.files if path.startswith('/XTM/XTM/')]
+    # a listing the server refuses: nothing removed, and the history names the new build alone as the current one
+    fourth, fifth = 'app-EEEEEEEE.js', 'app-FFFFFFFF.js'
+    with mock.patch.object(prune, 'server_assets', side_effect=ftplib.error_perm('500 stand-in: no MLSD')):
+        assert upload(1001, fourth) == []
+    assert history()['build'] == [f'assets/{fourth}'] and third in held()
+    # a removal the server refuses: that file stays and stays known, the others go
+    server.files['/XTM/assets/app-GGGGGGGG.js'] = b'x'
+    assert upload(1002, fifth) == []
+    server.kept = '/XTM/assets/app-GGGGGGGG.js'
+    removed = upload(1100, fifth)
+    assert f'assets/{third}' in removed and 'assets/app-GGGGGGGG.js' not in removed, removed
+    assert 'assets/app-GGGGGGGG.js' in history()['last_used'] and f'assets/{third}' not in history()['last_used']
+    # a file gone from the server by another hand is forgotten
+    del server.files['/XTM/assets/app-GGGGGGGG.js']
+    upload(1101, fifth)
+    assert sorted(history()['last_used']) == sorted([f'assets/{fifth}', f'assets/{plain}']), history()
+    # a build without assets touches nothing
+    untouched = dict(server.files)
+    assert prune.settle([('.', 'index.html', '')], '/XTM', server.open, ftps.ensure_remote_directory,
+                        ftps.store_with_retry, now=2000 * DAY) == [] and server.files == untouched
+    # only "no such file" reads as an empty history: any other refusal is raised
+    session = mock.Mock()
+    session.retrbinary.side_effect = ftplib.error_perm('530 stand-in: not logged in')
+    try:
+        prune.read_history(session, '/XTM')
+    except ftplib.error_perm:
+        pass
+    else:
+        raise AssertionError('a refused read of the history was taken for an empty one')
+
+
+def check_the_build_is_noted_before_the_upload():
+    """upload_build notes the build in the asset history before the first file goes up."""
+    steps = mock.Mock()
+    options = mock.Mock(remote_dir='/XTM')
+    with mock.patch.object(deploy, 'open_server'), mock.patch.object(deploy, 'take_build'), \
+            mock.patch.object(deploy, 'connect'), mock.patch.object(deploy, 'release_entries', return_value=[]), \
+            mock.patch.object(deploy, 'store_with_retry'), mock.patch.object(prune, 'record', steps.record), \
+            mock.patch.object(deploy, 'send_release', steps.send_release), mock.patch('builtins.print'):
+        deploy.upload_build(options, Path('unused'), Path('unused'), [False])
+    assert [step[0] for step in steps.mock_calls] == ['record', 'send_release'], steps.mock_calls
+
+
+def check_the_script_passes_the_prune_options():
+    """tools/deploy-xtm.sh hands --no-prune and --prune-dry-run on to deploy.py."""
+    for option in ('--no-prune', '--prune-dry-run'):
+        status, output, uploaded, _pushed = run_script(options=(option,))
+        assert status == 0 and uploaded, (option, output)
 
 
 def check_old_assets_stay_after_a_failed_check():
@@ -423,4 +490,6 @@ if __name__ == '__main__':
     check_old_assets_are_removed()
     check_old_assets_stay_after_a_failed_check()
     check_old_assets_need_a_checked_site()
+    check_the_build_is_noted_before_the_upload()
+    check_the_script_passes_the_prune_options()
     print('deploy failures: all checks pass')

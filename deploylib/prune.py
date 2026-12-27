@@ -22,6 +22,7 @@ from __future__ import annotations
 import ftplib
 import io
 import json
+import posixpath
 import re
 import tempfile
 import time
@@ -63,6 +64,12 @@ def read_history(ftp, remote_base: str) -> dict:
                 'last_used': {str(path): float(used) for path, used in history['last_used'].items()}}
     except (ValueError, KeyError, TypeError, AttributeError):
         return empty
+
+
+def absolute_folder(remote_base: str) -> str:
+    """remote_base from the server's root: every path here is used after a change into that folder, where a relative
+    one (`--remote-dir XTM`) would name XTM/XTM."""
+    return posixpath.normpath('/' + remote_base.strip('/'))
 
 
 def mark_used(history: dict, assets: set[str], now: float) -> None:
@@ -114,6 +121,7 @@ def record(entries: list[tuple[str, str, str]], remote_base: str, open_ftp: Call
     build until settle(), so an upload that stops part way loses neither."""
     now = time.time() if now is None else now
     assets = build_assets(entries)
+    remote_base = absolute_folder(remote_base)
     try:
         ftp = open_ftp()
         ensure_directory(ftp, remote_base)
@@ -132,6 +140,7 @@ def settle(entries: list[tuple[str, str, str]], remote_base: str, open_ftp: Call
     listed (LIST) or left alone (KEEP). Returns the files removed, or listed."""
     now = time.time() if now is None else now
     assets = build_assets(entries)
+    remote_base = absolute_folder(remote_base)
     done: list[str] = []
     if not assets:  # not a build: with nothing to protect, nothing is touched
         return done
@@ -141,6 +150,8 @@ def settle(entries: list[tuple[str, str, str]], remote_base: str, open_ftp: Call
         history = read_history(ftp, remote_base)
         mark_used(history, assets, now)
         history['build'] = sorted(assets)
+        # written before the listing: a fault while clearing must not leave the earlier builds noted as current
+        ftp = _write_history(ftp, open_ftp, ensure_directory, store_file, remote_base, history)
         old = [] if action == KEEP else old_assets(server_assets(ftp, remote_base), history, assets, now)
         for path in old:
             if action == LIST:
@@ -153,7 +164,8 @@ def settle(entries: list[tuple[str, str, str]], remote_base: str, open_ftp: Call
                     continue
                 del history['last_used'][path]
             done.append(path)
-        ftp = _write_history(ftp, open_ftp, ensure_directory, store_file, remote_base, history)
+        if action != KEEP:  # again, with what the listing and the removals changed
+            ftp = _write_history(ftp, open_ftp, ensure_directory, store_file, remote_base, history)
         ftp.quit()
         if action != KEEP:
             verb = 'would be removed (dry run)' if action == LIST else 'removed'
