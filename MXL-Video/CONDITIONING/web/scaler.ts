@@ -16,6 +16,12 @@ import { escapeMarkup } from '../../../src/core/escape-markup';
 const RATES: StepOpt[] = ([['source', 'AS INPUT'], ['24000/1001', '23.98'], ['24/1', '24'], ['25/1', '25'], ['30000/1001', '29.97'], ['30/1', '30'], ['50/1', '50'], ['60000/1001', '59.94'], ['60/1', '60']] as const)
   .map(([rate, label]): StepOpt => [rate, label, rate === 'source' ? 'the frame rate of the input' : `${label} pictures a second`, [label]]);
 
+/** A preset's rate as the RATE ring names it; nothing when the Tap (an older one) gives none. */
+const rateText = (rate: string | undefined): string => {
+  const state = RATES.find(([value]) => value === rate);
+  return state ? `, rate ${state[1]}` : '';
+};
+
 /** One scaler unit, as the Tap says it. */
 interface ScalerUnit {
   input: string;
@@ -95,7 +101,7 @@ export class ScalerPanel {
     const presets = Array.from({ length: 6 }, (_, preset) => {
       const stored = this.reply?.presets[preset] ?? null;
       return key(`data-sc-preset="${preset + 1}" data-sc-unit="${position}"`, String(preset + 1), !!stored && stored.ratio === unit?.ratio && stored.raster === unit.raster && stored.rate === unit.rate,
-        stored ? `preset ${preset + 1}: ${stored.ratio} at ${stored.raster}, rate ${stored.rate}` : `preset ${preset + 1}: empty`, !!unit && (this.storing || !!stored));
+        stored ? `preset ${preset + 1}: ${stored.ratio} at ${stored.raster}${rateText(stored.rate)}` : `preset ${preset + 1}: empty`, !!unit && (this.storing || !!stored));
     }).join('');
     const state = !this.reply ? '' : unit?.fault || (unit?.running ? (unit.latency_milliseconds === null ? 'RUNNING' : `${unit.latency_milliseconds}MS LATE`) : unit?.engaged ? 'STARTING' : 'BYPASSED');
     const sizes = unit?.source ? `: ${unit.width} x ${unit.height} to ${unit.output_width} x ${unit.output_height}` : ': pick an input first (bottom screw)';
@@ -108,7 +114,7 @@ export class ScalerPanel {
         ${stepHtml('RATIO', `sc${position}-ratio`, `SCALER ${position + 1} aspect ratio`, true)}
         ${stepHtml('RASTER', `sc${position}-raster`, `SCALER ${position + 1} output raster`, true)}
         ${stepHtml('RATE', `sc${position}-rate`, `SCALER ${position + 1} output frame rate`, true)}
-        <div class="wbs-mod-grp" data-title="CROP"><div class="xv-knobs xv-k2">${knobs}</div></div>
+        <div class="wbs-mod-grp" data-title="CROP"><div class="xv-knobs xv-k4">${knobs}</div></div>
         <div class="wbs-mod-grp" data-title="PRESET"><div class="xv-keys xv-presets">${presets}${key('data-sc-store="1"', 'STORE', this.storing, 'STORE: then push a number')}</div></div>
       </div>
       <div class="xv-cfg">${stepHtml('INPUT', `sc${position}-input`, `SCALER ${position + 1} input flow`, true)}</div>
