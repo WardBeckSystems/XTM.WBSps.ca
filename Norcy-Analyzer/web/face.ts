@@ -19,6 +19,7 @@
 
 import { NORCY_EMBLEM, NORCY_LETTERS } from './norcy-logo';
 import { UNITS_OF, type Instrument, type Unit } from './instrument';
+import { lowPassActs, lowPassInBand } from './measure';
 
 /** The drawing box of the face. */
 const WIDTH = 1600, HEIGHT = 455;
@@ -145,8 +146,8 @@ export function faceSvg(): string {
   ];
   const filterKeys: [string, string, string][] = [
     ['high-pass-400', '400', 'HP: the 400 hertz high pass (hum out of a distortion reading)'], ['band-pass', '22–22k', 'BP: the 22 hertz to 22 kilohertz band pass'],
-    ['low-pass-30', '30', 'LP 30 kilohertz (above the band of a 48 kilohertz flow: it passes all)'], ['low-pass-80', '80', 'LP 80 kilohertz (above the band of a 48 kilohertz flow: it passes all)'],
-    ['low-pass-220', '220', 'LP 220 kilohertz (above the band of a 48 kilohertz flow: it passes all)'], ['direct-coupled', 'DC', 'DC: lit, direct coupled (the constant part kept); out, AC coupled'],
+    ['low-pass-30', '30', 'LP 30 kilohertz (greyed while it is above the band of the flow measured)'], ['low-pass-80', '80', 'LP 80 kilohertz (greyed while it is above the band of the flow measured)'],
+    ['low-pass-220', '220', 'LP 220 kilohertz (greyed while it is above the band of the flow measured)'], ['direct-coupled', 'DC', 'DC: lit, direct coupled (the constant part kept); out, AC coupled'],
   ];
   const keypad: [string, string, string][][] = [
     [['digit-7', '7', '7'], ['digit-8', '8', '8'], ['digit-9', '9', '9'], ['volts', 'V', 'V: volts (ends a level; picks volts for LEVEL)'], ['kilohertz', 'kHz', 'kHz: ends a frequency in kilohertz']],
@@ -293,7 +294,7 @@ function litKeys(instrument: Instrument): Set<string> {
   lit.add(analyzerKeyOf[instrument.analyzerFunction]);
   if (instrument.filters.highOrBand === 'high400') lit.add('high-pass-400');
   if (instrument.filters.highOrBand === 'band') lit.add('band-pass');
-  if (instrument.filters.lowPassKilohertz) lit.add(`low-pass-${instrument.filters.lowPassKilohertz}`);
+  if (lowPassActs(instrument.filters, instrument.readingRate)) lit.add(`low-pass-${instrument.filters.lowPassKilohertz}`);
   if (instrument.filters.directCoupled) lit.add('direct-coupled');
   const sourceKeyOf: Record<string, string> = { frequency: 'source-frequency', frequencyStep: 'frequency-step', level: 'source-level', levelStep: 'level-step', special: 'special', sweepStart: 'start', sweepStop: 'stop', plotLow: 'low', plotHigh: 'high' };
   lit.add(sourceKeyOf[instrument.sourceField]);
@@ -364,6 +365,13 @@ export function paint(svg: SVGSVGElement, instrument: Instrument): void {
   // the lamps in the keys
   const lit = on ? litKeys(instrument) : new Set<string>();
   svg.querySelectorAll<SVGCircleElement>('.norcy-led').forEach((lamp) => lamp.classList.toggle('on', lit.has(lamp.dataset.led!)));
+  // a low pass above the band of the flow measured cannot act: its key is greyed
+  for (const kilohertz of [30, 80, 220]) {
+    const key = svg.querySelector(`[data-norcy-key="low-pass-${kilohertz}"]`);
+    const dead = !lowPassInBand(kilohertz, instrument.readingRate);
+    key?.classList.toggle('norcy-dead', dead);
+    key?.setAttribute('aria-disabled', String(dead));
+  }
   // the jacks say what they carry
   const picks: Record<string, string> = {
     'input-high': instrument.input === 'source' ? 'SOURCE' : 'METERS',

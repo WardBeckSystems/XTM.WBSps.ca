@@ -43,7 +43,7 @@ export interface KnobSpecification {
   readout: string;
   /** the tooltip */
   title: string;
-  /** dim: nothing takes this control now (held) */
+  /** dim and dead: nothing takes this control now (held) */
   held?: boolean;
   /** no Tap: the range does nothing */
   off?: boolean;
@@ -53,7 +53,7 @@ export interface KnobSpecification {
 export function knobHtml(knob: KnobSpecification): string {
   return `<div class="xv-knob${knob.held ? ' xv-held' : ''}" title="${escapeMarkup(knob.title)}"><div class="xv-dial">${silk(knob.minimum, knob.maximum)}`
     + `<div class="wr-pan" style="--rot:${knobAngle(knob.value, knob.minimum, knob.maximum)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(knob.cap, !!knob.wings)}</span>`
-    + `<input type="range" class="wr-mix-pan" ${knob.attributes} data-def="${knob.defaultValue}" min="${knob.minimum}" max="${knob.maximum}" step="${knob.step}" value="${knob.value}" aria-label="${escapeMarkup(knob.label)}"${knob.off ? ' disabled' : ''}></div></div>`
+    + `<input type="range" class="wr-mix-pan" ${knob.attributes} data-def="${knob.defaultValue}" min="${knob.minimum}" max="${knob.maximum}" step="${knob.step}" value="${knob.value}" aria-label="${escapeMarkup(knob.label)}"${knob.off || knob.held ? ' disabled' : ''}></div></div>`
     + `<span class="xv-lbl">${escapeMarkup(knob.label)}</span>${dotName(knob.readout, 6, 'xv-read')}</div>`;
 }
 

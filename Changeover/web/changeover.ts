@@ -13,11 +13,13 @@ import { tapBase } from '../../src/core/tap-base';
 export const SIDES = ['primary', 'secondary'] as const;
 export type Side = (typeof SIDES)[number];
 /** The failure conditions, in the order of the lamps: [word of the API (Application Programming Interface), name on the face]. */
-export const CONDITIONS = [['lost', 'LOST'], ['silence', 'SILENT'], ['frozen', 'FROZEN'], ['low_level', 'LOW'], ['clipping', 'CLIP'], ['phase', 'PHASE']] as const;
+export const CONDITIONS = [['lost', 'LOST'], ['silence', 'SILENT'], ['frozen', 'FROZEN'], ['low_level', 'LOW'], ['clipping', 'CLIP'], ['phase', 'PHASE'], ['video_lost', 'V LOST'], ['black', 'BLACK'], ['video_frozen', 'V FROZE'], ['ancillary_lost', 'A LOST']] as const;
 
 export interface SourceReply {
   audio: string; video: string; ancillary: string; label: string; channels: number; dbfs: number[];
   faults: Record<string, boolean>; severity: number; assigned: boolean;
+  /** the mean luma of the picture, per cent; null or absent when no picture is probed */
+  luma?: number | null;
 }
 export interface ConditionReply { on: boolean; 'hold_s': number; threshold?: number }
 /** GET /api/changeover. */

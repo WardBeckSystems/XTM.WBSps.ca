@@ -1,6 +1,6 @@
 {
   "name": "xtm.wbsps.ca",
-  "version": "26.12.26-2",
+  "version": "26.12.26-4",
   "description": "A standalone, broadcast-accurate implementation of the **Ward-Beck Systems XTM-4 Extended Range Test Meter** paired with the **POD-22 Stereo Loudness Meter** in a unified equipment rack.",
   "main": "sw.js",
   "type": "module",
@@ -17,6 +17,7 @@
     "test:modular": "node tools/modular-check.mjs",
     "test:wbs-whole": "node tools/check-wbs-whole.mjs",
     "test:ntp": "node tools/check-ntp-receipts.mjs",
+    "test:pool-kinds": "node tools/check-pool-kinds.mjs",
     "test:tap-base": "node tools/check-tap-base.mjs",
     "test:tap-choice": "node tools/check-tap-choice.mjs",
     "test:pipeline-domains": "node tools/check-pipeline-domains.mjs",
@@ -62,6 +63,7 @@
     "test:rewindle-undo": "node tools/check-rewindle-undo.mjs",
     "test:recent-changes": "node tools/check-recent-changes.mjs",
     "test:route-undo": "node tools/check-route-undo.mjs",
+    "test:sa141-route": "node tools/check-sa141-route.mjs",
     "test:discovery-receive": "node tools/check-discovery-receive.mjs",
     "test:true-peak": "node tools/check-true-peak.mjs",
     "test:page-messages": "node tools/check-page-messages.mjs",

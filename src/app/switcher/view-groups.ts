@@ -88,7 +88,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['FILTERS', ['filters', 'echo', 'shuffler', 'changeover']],
   ['DYNAMICS', ['compressor', 'level', 'trim']],
   // the second row
-  ['INTERCOM', ['coms', 'crew']],
+  ['INTERCOM', ['coms', 'telephone', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
   // STREAM DECK first (user, 2026-12-25: "stream deck should be the first in the logic")
   ['LOGIC', ['streamdeck', 'logic', 'touchpanel', 'remote']],
@@ -97,7 +97,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)"), WEB RTC (XTM #91)
   // and CODEC: transports of programme audio; discovery left for NMOS. SIGNAL MAP (XTM #107) shut off here for now: only
   // the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
-  ['MOIP', ['ndi', 'webrtc', 'codec']],
+  ['MOIP', ['ndi', 'webrtc', 'codec', 'transportstream']],
   // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
   // CINEMA first (user, 2026-12-25: "cinema should be the first in the monitoring")
   ['MONITORING', ['cinema', 'monitoring', 'ifb', 'loudspeakers', 'crossover']],

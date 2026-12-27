@@ -84,8 +84,8 @@ function html(): string {
         <div class="vms-col">
           ${readout('AVG LUMA', 'data-vms-avg', 'the average luma of the picture, % (0 = black, 100 = white)')}
           ${readout('LOW · HIGH', 'data-vms-lohi', 'the lowest and highest average luma since RESET, %')}
-          ${readout('EDITS', 'data-vms-edits', 'the cuts counted since RESET')}
-          ${readout('EDIT TEMPO', 'data-vms-tempo', 'cuts a minute, over the last 40')}
+          ${readout('EDITS · EST', 'data-vms-edits', 'ESTIMATE: cuts counted since RESET from jumps of the average luma; dissolves, and cuts between pictures of equal brightness, are missed')}
+          ${readout('TEMPO · EST', 'data-vms-tempo', 'ESTIMATE: cuts a minute over the last 40, from the estimated EDITS')}
           ${readout('LEGAL', 'data-vms-legal', 'the share of samples below black (64) and above white (940), %')}
         </div>
       </div>

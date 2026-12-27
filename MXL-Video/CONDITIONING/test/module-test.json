@@ -9,7 +9,9 @@
       "models": [
         "X725",
         "X726",
-        "X727"
+        "X727",
+        "X728",
+        "X729"
       ]
     }
   ],
@@ -26,6 +28,22 @@
         "cc",
         "frc",
         "links"
+      ]
+    },
+    {
+      "path": "/api/conditioning/dynamic_range",
+      "keys": [
+        "units",
+        "presets",
+        "sources"
+      ]
+    },
+    {
+      "path": "/api/conditioning/scaler",
+      "keys": [
+        "units",
+        "presets",
+        "sources"
       ]
     }
   ]
