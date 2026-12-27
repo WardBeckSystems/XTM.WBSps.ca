@@ -260,8 +260,8 @@ class StandInServer:
                 raise ftplib.error_perm('550 no such file')
             take(server.files[asked])
 
-        # a mock that takes ftplib.FTP's names: what is not given here does nothing
-        session = mock.Mock(sock=None, storbinary=store, rename=rename, retrbinary=retrieve,
+        # a mock with ftplib.FTP_TLS's names only: a method it does not have fails, one not given here does nothing
+        session = mock.Mock(spec=ftplib.FTP_TLS, sock=None, storbinary=store, rename=rename, retrbinary=retrieve,
                             size=lambda name: len(server.files[path(name)]))
         session.cwd.side_effect = change_folder
         return session
