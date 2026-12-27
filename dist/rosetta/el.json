@@ -1483,7 +1483,8 @@
   "not routed": "χωρίς δρομολόγηση",
   "no meter": "χωρίς μετρητή",
   "messages": "μηνύματα",
-  "not listed": "εκτός λίστας"
+  "not listed": "εκτός λίστας",
+  "schematic": "σχηματικό"
  },
  "sentences": {
   "# Hz to LINE #": "Δρομολόγηση: # Hz → ΓΡΑΜΜΗ #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Νέα ανάγνωση του φακέλου της βιβλιοθήκης ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Δέκτες (οι ροές Δίκτυο και MoIP, μεταγωγέας CH # / CH #)",
   "Receivers: the flow each one listens to": "Δέκτες: η ροή που ακούει ο καθένας",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Τόνοι αναφοράς (το POD-#: τέσσερις τόνοι αναφοράς για ευθυγράμμιση με πρότυπα ακουστότητας, και ο μετρητής φάσης)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Τόνοι αναφοράς (το POD-#: τέσσερις τόνοι αναφοράς για ευθυγράμμιση με πρότυπα ακουστότητας)",
   "Release notes and every download on GitHub": "Σημειώσεις έκδοσης και όλες οι λήψεις στο GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Αφαίρεση ψηφιακών εισόδων #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Αφαίρεση ψηφιακών εισόδων #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · γράφει εδώ και #d · η εγγραφή σταμάτησε",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · γράφει εδώ και #d · η εγγραφή σταμάτησε",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · γράφει εδώ και #d · η εγγραφή σταμάτησε",
-  "Skip to the view keys": "Μετάβαση στα πλήκτρα προβολών"
+  "Skip to the view keys": "Μετάβαση στα πλήκτρα προβολών",
+  "API REFERENCE": "ΑΝΑΦΟΡΑ API",
+  "export: all # entries": "εξαγωγή: όλες οι # καταχωρίσεις",
+  "export: the # entries shown": "εξαγωγή: οι # καταχωρίσεις που εμφανίζονται",
+  "Back to the schematic": "Πίσω στο σχηματικό",
+  "Download the entries shown as a CSV file": "Λήψη των εμφανιζόμενων καταχωρίσεων ως αρχείο CSV",
+  "Download the entries shown as a JSON file": "Λήψη των εμφανιζόμενων καταχωρίσεων ως αρχείο JSON",
+  "Open the API reference: every control, storage key and Tap address": "Άνοιγμα της αναφοράς API: κάθε χειριστήριο, κλειδί αποθήκευσης και διεύθυνση Tap"
  }
 }

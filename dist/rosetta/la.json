@@ -1483,7 +1483,8 @@
   "not routed": "sine via",
   "no meter": "sine metro",
   "messages": "nuntii",
-  "not listed": "non in indice"
+  "not listed": "non in indice",
+  "schematic": "schema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz ad LINEAM #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Capsellam bibliothecae iterum lege ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Receptores (fluxus Retis et MoIP, director CH # / CH #)",
   "Receivers: the flow each one listens to": "Receptores: fluxus quem quisque auscultat",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Toni referentiae (POD-#: quattuor toni referentiae ad normas sonoritatis alineandas, et index phasis)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Toni referentiae (POD-#: quattuor toni referentiae ad normas sonoritatis alineandas)",
   "Release notes and every download on GitHub": "Notae editionum et omnia depromenda in GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Introitus digitales #-# (#-#-A#) remove",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Introitus digitales #-# (#-#-A#) (#) remove",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · scribit iam #d · scriptio sistita",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · scribit iam #d · scriptio sistita",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · scribit iam #d · scriptio sistita",
-  "Skip to the view keys": "Ad claves conspectuum transi"
+  "Skip to the view keys": "Ad claves conspectuum transi",
+  "API REFERENCE": "INDEX API",
+  "export: all # entries": "exportatio: omnia # inscripta",
+  "export: the # entries shown": "exportatio: # inscripta ostensa",
+  "Back to the schematic": "Redi ad schema",
+  "Download the entries shown as a CSV file": "Inscripta ostensa ut documentum CSV depromere",
+  "Download the entries shown as a JSON file": "Inscripta ostensa ut documentum JSON depromere",
+  "Open the API reference: every control, storage key and Tap address": "Indicem API aperire: omne instrumentum, clavis repositorii et inscriptio Tap"
  }
 }

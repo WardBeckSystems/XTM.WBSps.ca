@@ -1483,7 +1483,8 @@
   "not routed": "без маршруту",
   "no meter": "немає вимірювача",
   "messages": "повідомлення",
-  "not listed": "немає в списку"
+  "not listed": "немає в списку",
+  "schematic": "схема"
  },
  "sentences": {
   "# Hz to LINE #": "Маршрут: # Hz → ЛІНІЯ #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Перечитати теку бібліотеки ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Приймачі (потоки мережі й MoIP, маршрутизатор CH # / CH #)",
   "Receivers: the flow each one listens to": "Приймачі: потік, який слухає кожен",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Опорні тони (POD-#: чотири опорні тони для вирівнювання за стандартами гучності та фазометр)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Опорні тони (POD-#: чотири опорні тони для вирівнювання за стандартами гучності)",
   "Release notes and every download on GitHub": "Примітки до випуску й усі завантаження на GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Прибрати цифрові входи #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Прибрати цифрові входи #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · пише вже #d · запис зупинено",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · пише вже #d · запис зупинено",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · пише вже #d · запис зупинено",
-  "Skip to the view keys": "Перейти до клавіш видів"
+  "Skip to the view keys": "Перейти до клавіш видів",
+  "API REFERENCE": "ДОВІДНИК API",
+  "export: all # entries": "експорт: усі записи (#)",
+  "export: the # entries shown": "експорт: показані записи (#)",
+  "Back to the schematic": "Назад до схеми",
+  "Download the entries shown as a CSV file": "Завантажити показані записи як файл CSV",
+  "Download the entries shown as a JSON file": "Завантажити показані записи як файл JSON",
+  "Open the API reference: every control, storage key and Tap address": "Відкрити довідник API: кожен елемент керування, ключ сховища й адреса Tap"
  }
 }

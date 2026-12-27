@@ -1483,7 +1483,8 @@
   "not routed": "betg dirigì",
   "no meter": "nagin mesirader",
   "messages": "messadis",
-  "not listed": "betg en la glista"
+  "not listed": "betg en la glista",
+  "schematic": "schema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz a LINGIA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Leger danovamain l'ordinatur da la biblioteca ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Retschaviders (ils flux Rait e MoIP, router CH # / CH #)",
   "Receivers: the flow each one listens to": "Retschaviders: il flux che mintgin tadla",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Tuns da referenza (il POD-#: quatter tuns da referenza per allinear a normas d'intensitad dal tun, ed il mesirader da fasa)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Tuns da referenza (il POD-#: quatter tuns da referenza per allinear a normas d'intensitad dal tun)",
   "Release notes and every download on GitHub": "Notas da la versiun e mintga telechargiament sin GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Allontanar las entradas digitalas #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Allontanar las entradas digitalas #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · scriva dapi #d · scriver fermà",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · scriva dapi #d · scriver fermà",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · scriva dapi #d · scriver fermà",
-  "Skip to the view keys": "Siglir a las tastas da vistas"
+  "Skip to the view keys": "Siglir a las tastas da vistas",
+  "API REFERENCE": "REFERENZA API",
+  "export: all # entries": "export: tut las # endataziuns",
+  "export: the # entries shown": "export: las # endataziuns mussadas",
+  "Back to the schematic": "Enavos al schema",
+  "Download the entries shown as a CSV file": "Telechargiar las endataziuns mussadas sco datoteca CSV",
+  "Download the entries shown as a JSON file": "Telechargiar las endataziuns mussadas sco datoteca JSON",
+  "Open the API reference: every control, storage key and Tap address": "Avrir la referenza API: mintga element da cumond, clav d'arcun ed adressa dal Tap"
  }
 }

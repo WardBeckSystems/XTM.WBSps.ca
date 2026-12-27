@@ -1483,7 +1483,8 @@
   "not routed": "ikke routet",
   "no meter": "ingen måler",
   "messages": "beskeder",
-  "not listed": "ikke på listen"
+  "not listed": "ikke på listen",
+  "schematic": "diagram"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz til LINJE #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Læs biblioteksmappen igen ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Modtagere (Netværks- og MoIP-flows, router CH # / CH #)",
   "Receivers: the flow each one listens to": "Modtagere: flowet, hver enkelt lytter til",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Referencetoner (POD-#: fire referencetoner til justering efter loudness-standarder, og fasemåleren)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Referencetoner (POD-#: fire referencetoner til justering efter loudness-standarder)",
   "Release notes and every download on GitHub": "Udgivelsesnoter og alle downloads på GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Fjern digitale indgange #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Fjern digitale indgange #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · har skrevet i #d · skrivning stoppet",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · har skrevet i #d · skrivning stoppet",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · har skrevet i #d · skrivning stoppet",
-  "Skip to the view keys": "Gå til visningstasterne"
+  "Skip to the view keys": "Gå til visningstasterne",
+  "API REFERENCE": "API-REFERENCE",
+  "export: all # entries": "eksport: alle # poster",
+  "export: the # entries shown": "eksport: de # viste poster",
+  "Back to the schematic": "Tilbage til diagrammet",
+  "Download the entries shown as a CSV file": "Download de viste poster som en CSV-fil",
+  "Download the entries shown as a JSON file": "Download de viste poster som en JSON-fil",
+  "Open the API reference: every control, storage key and Tap address": "Åbn API-referencen: hver kontrol, lagernøgle og Tap-adresse"
  }
 }

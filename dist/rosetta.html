@@ -32,7 +32,7 @@
 <script>
   const get = (f) => fetch(f, { cache: 'no-cache' }).then((r) => r.json());
   Promise.all([get('rosetta.json'), get('rosetta/languages.json').catch(() => ({ languages: [] }))]).then(async ([d, all]) => {
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // the column of the language the console shows now (the MXL logo turns it); the page's own words in it too
     let now = 'en'; try { now = localStorage.getItem('xtm.lang') || 'en'; } catch (e) {}
     // the EBU five beside the English, and the language shown when it is one of the others: each its own file (rosetta/<code>.json)

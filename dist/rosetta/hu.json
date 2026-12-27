@@ -1483,7 +1483,8 @@
   "not routed": "nincs útvonal",
   "no meter": "nincs mérő",
   "messages": "üzenetek",
-  "not listed": "nincs a listán"
+  "not listed": "nincs a listán",
+  "schematic": "kapcsolási rajz"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → VONAL #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "A könyvtármappa újraolvasása ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Vevők (a hálózati és a MoIP folyamok, router CH # / CH #)",
   "Receivers: the flow each one listens to": "Vevők: a folyam, amelyet mindegyik hallgat",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Referenciahangok (a POD-#: négy referenciahang a hangosságszabványokhoz igazításhoz, és a fázismérő)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Referenciahangok (a POD-#: négy referenciahang a hangosságszabványokhoz igazításhoz)",
   "Release notes and every download on GitHub": "Kiadási megjegyzések és minden letöltés a GitHubon",
   "Remove Digital inputs #-# (#-#-A#)": "#-# digitális bemenet eltávolítása (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "#-# digitális bemenet eltávolítása (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · #d óta ír · az írás leállt",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · #d óta ír · az írás leállt",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · #d óta ír · az írás leállt",
-  "Skip to the view keys": "Ugrás a nézetgombokhoz"
+  "Skip to the view keys": "Ugrás a nézetgombokhoz",
+  "API REFERENCE": "API-REFERENCIA",
+  "export: all # entries": "exportálás: mind a # bejegyzés",
+  "export: the # entries shown": "exportálás: a megjelenített # bejegyzés",
+  "Back to the schematic": "Vissza a kapcsolási rajzhoz",
+  "Download the entries shown as a CSV file": "A megjelenített bejegyzések letöltése CSV-fájlként",
+  "Download the entries shown as a JSON file": "A megjelenített bejegyzések letöltése JSON-fájlként",
+  "Open the API reference: every control, storage key and Tap address": "Az API-referencia megnyitása: minden kezelőszerv, tárolókulcs és Tap-cím"
  }
 }

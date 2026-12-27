@@ -1483,7 +1483,8 @@
   "not routed": "չուղղորդված",
   "no meter": "չափիչ չկա",
   "messages": "հաղորդագրություններ",
-  "not listed": "ցանկում չկա"
+  "not listed": "ցանկում չկա",
+  "schematic": "սխեմա"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz դեպի ԳԻԾ #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Կրկին կարդալ գրադարանի թղթապանակը ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Ընդունիչներ (Ցանց և MoIP հոսքերը, երթուղիչի CH # / CH #)",
   "Receivers: the flow each one listens to": "Ընդունիչներ. հոսքը, որը լսում է յուրաքանչյուրը",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Հենակետային տոներ (POD-#. չորս հենակետային տոն՝ բարձրաձայնության ստանդարտներին հավասարեցնելու համար, և փուլաչափը)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Հենակետային տոներ (POD-#. չորս հենակետային տոն՝ բարձրաձայնության ստանդարտներին հավասարեցնելու համար)",
   "Release notes and every download on GitHub": "Թողարկման նշումներ և բոլոր ներբեռնումները GitHub-ում",
   "Remove Digital inputs #-# (#-#-A#)": "Հեռացնել թվային մուտքերը #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Հեռացնել թվային մուտքերը #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · գրում է արդեն # օր · գրառումը կանգ է առել",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · գրում է արդեն # օր · գրառումը կանգ է առել",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · գրում է արդեն # օր · գրառումը կանգ է առել",
-  "Skip to the view keys": "Անցնել տեսքերի ստեղներին"
+  "Skip to the view keys": "Անցնել տեսքերի ստեղներին",
+  "API REFERENCE": "API ՏԵՂԵԿԱՏՈՒ",
+  "export: all # entries": "արտահանում՝ բոլոր # գրառումները",
+  "export: the # entries shown": "արտահանում՝ ցուցադրված # գրառումները",
+  "Back to the schematic": "Վերադառնալ սխեմային",
+  "Download the entries shown as a CSV file": "Ներբեռնել ցուցադրված գրառումները որպես CSV ֆայլ",
+  "Download the entries shown as a JSON file": "Ներբեռնել ցուցադրված գրառումները որպես JSON ֆայլ",
+  "Open the API reference: every control, storage key and Tap address": "Բացել API տեղեկատուն՝ բոլոր կառավարիչները, պահուստի բանալիները և Tap հասցեները"
  }
 }

@@ -1483,7 +1483,8 @@
   "not routed": "non routé",
   "no meter": "pas de mesure",
   "messages": "messages",
-  "not listed": "non répertorié"
+  "not listed": "non répertorié",
+  "schematic": "schéma"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz vers LIGNE #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Relire le dossier de la bibliothèque ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Récepteurs (les flux Réseau et MoIP, routeur CH # / CH #)",
   "Receivers: the flow each one listens to": "Récepteurs : le flux que chacun écoute",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Tonalités de référence (le POD-# : quatre tonalités de référence pour s'aligner sur les normes de loudness, et le phasemètre)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Tonalités de référence (le POD-# : quatre tonalités de référence pour s'aligner sur les normes de loudness)",
   "Release notes and every download on GitHub": "Notes de version et tous les téléchargements sur GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Retirer les entrées numériques #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Retirer les entrées numériques #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · en écriture depuis # j · écriture arrêtée",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · en écriture depuis # j · écriture arrêtée",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · en écriture depuis # j · écriture arrêtée",
-  "Skip to the view keys": "Aller aux touches de vues"
+  "Skip to the view keys": "Aller aux touches de vues",
+  "API REFERENCE": "RÉFÉRENCE DE L'API",
+  "export: all # entries": "export : toutes les entrées (#)",
+  "export: the # entries shown": "export : les # entrées affichées",
+  "Back to the schematic": "Retour au schéma",
+  "Download the entries shown as a CSV file": "Télécharger les entrées affichées dans un fichier CSV",
+  "Download the entries shown as a JSON file": "Télécharger les entrées affichées dans un fichier JSON",
+  "Open the API reference: every control, storage key and Tap address": "Ouvrir la référence de l'API : chaque commande, clé de stockage et adresse du Tap"
  }
 }

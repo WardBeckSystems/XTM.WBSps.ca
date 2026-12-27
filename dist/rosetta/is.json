@@ -1483,7 +1483,8 @@
   "not routed": "ekki beint",
   "no meter": "enginn mælir",
   "messages": "skilaboð",
-  "not listed": "ekki á lista"
+  "not listed": "ekki á lista",
+  "schematic": "skýringarmynd"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz í LÍNA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Lesa safnmöppuna aftur ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Viðtæki (Net- og MoIP-flæðin, beinir CH # / CH #)",
   "Receivers: the flow each one listens to": "Viðtæki: flæðið sem hvert þeirra hlustar á",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Viðmiðunartónar (POD-#: fjórir viðmiðunartónar til að stilla eftir hljóðstyrksstöðlum, og fasamælirinn)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Viðmiðunartónar (POD-#: fjórir viðmiðunartónar til að stilla eftir hljóðstyrksstöðlum)",
   "Release notes and every download on GitHub": "Útgáfuupplýsingar og öll niðurhöl á GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Fjarlægja stafræn inntök #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Fjarlægja stafræn inntök #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · skrifar í #d · ritun stöðvuð",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · skrifar í #d · ritun stöðvuð",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · skrifar í #d · ritun stöðvuð",
-  "Skip to the view keys": "Fara í sýnarhnappana"
+  "Skip to the view keys": "Fara í sýnarhnappana",
+  "API REFERENCE": "API-UPPFLETTIRIT",
+  "export: all # entries": "útflutningur: allar # færslur",
+  "export: the # entries shown": "útflutningur: # færslur sem sjást",
+  "Back to the schematic": "Til baka í skýringarmyndina",
+  "Download the entries shown as a CSV file": "Sækja sýndar færslur sem CSV-skrá",
+  "Download the entries shown as a JSON file": "Sækja sýndar færslur sem JSON-skrá",
+  "Open the API reference: every control, storage key and Tap address": "Opna API-uppflettiritið: hver stýring, geymslulykill og Tap-vistfang"
  }
 }

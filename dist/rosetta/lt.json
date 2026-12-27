@@ -1483,7 +1483,8 @@
   "not routed": "nenukreipta",
   "no meter": "nėra matuoklio",
   "messages": "pranešimai",
-  "not listed": "nėra sąraše"
+  "not listed": "nėra sąraše",
+  "schematic": "schema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINIJA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Iš naujo nuskaityti bibliotekos aplanką ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Imtuvai (tinklo ir MoIP srautai, komutatoriaus CH # / CH #)",
   "Receivers: the flow each one listens to": "Imtuvai: srautas, kurio klausosi kiekvienas",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Atskaitos tonai (POD-#: keturi atskaitos tonai derinti pagal garsumo standartus ir fazių matuoklis)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Atskaitos tonai (POD-#: keturi atskaitos tonai derinti pagal garsumo standartus)",
   "Release notes and every download on GitHub": "Leidimo pastabos ir visi atsisiuntimai GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Pašalinti skaitmeninius įėjimus #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Pašalinti skaitmeninius įėjimus #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · rašoma jau #d · rašymas sustojo",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · rašoma jau #d · rašymas sustojo",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · rašoma jau #d · rašymas sustojo",
-  "Skip to the view keys": "Pereiti prie rodinių klavišų"
+  "Skip to the view keys": "Pereiti prie rodinių klavišų",
+  "API REFERENCE": "API ŽINYNAS",
+  "export: all # entries": "eksportas: visi # įrašai",
+  "export: the # entries shown": "eksportas: rodomi # įrašai",
+  "Back to the schematic": "Atgal į schemą",
+  "Download the entries shown as a CSV file": "Atsisiųsti rodomus įrašus kaip CSV failą",
+  "Download the entries shown as a JSON file": "Atsisiųsti rodomus įrašus kaip JSON failą",
+  "Open the API reference: every control, storage key and Tap address": "Atverti API žinyną: kiekvienas valdiklis, saugyklos raktas ir Tap adresas"
  }
 }

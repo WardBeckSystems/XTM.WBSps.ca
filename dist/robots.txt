@@ -1,0 +1,6 @@
+# Ward-Beck Systems XTM (https://wbsps.ca/). Every crawler may read everything.
+# The Ward-Beck Systems archive: https://wardbecksystems.github.io/WBSps.ca/
+User-agent: *
+Allow: /
+
+Sitemap: https://wbsps.ca/sitemap.xml

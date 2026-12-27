@@ -1483,7 +1483,8 @@
   "not routed": "ni usmerjeno",
   "no meter": "ni merilnika",
   "messages": "sporočila",
-  "not listed": "ni na seznamu"
+  "not listed": "ni na seznamu",
+  "schematic": "shema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINIJA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Znova preberi mapo knjižnice ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Sprejemniki (tokova Omrežje in MoIP, usmerjevalnik CH # / CH #)",
   "Receivers: the flow each one listens to": "Sprejemniki: tok, ki ga posluša vsak od njih",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Referenčni toni (POD-#: štirje referenčni toni za uravnavo na standarde glasnosti in fazni merilnik)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Referenčni toni (POD-#: štirje referenčni toni za uravnavo na standarde glasnosti)",
   "Release notes and every download on GitHub": "Opombe ob izdaji in vsi prenosi na GitHubu",
   "Remove Digital inputs #-# (#-#-A#)": "Odstrani digitalne vhode #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Odstrani digitalne vhode #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · zapisuje že #d · zapisovanje ustavljeno",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · zapisuje že #d · zapisovanje ustavljeno",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · zapisuje že #d · zapisovanje ustavljeno",
-  "Skip to the view keys": "Preskoči na tipke pogledov"
+  "Skip to the view keys": "Preskoči na tipke pogledov",
+  "API REFERENCE": "REFERENCA API",
+  "export: all # entries": "izvoz: vsi vnosi (#)",
+  "export: the # entries shown": "izvoz: prikazani vnosi (#)",
+  "Back to the schematic": "Nazaj na shemo",
+  "Download the entries shown as a CSV file": "Prenesi prikazane vnose kot datoteko CSV",
+  "Download the entries shown as a JSON file": "Prenesi prikazane vnose kot datoteko JSON",
+  "Open the API reference: every control, storage key and Tap address": "Odpri referenco API: vsak kontrolnik, ključ shrambe in naslov Tap"
  }
 }

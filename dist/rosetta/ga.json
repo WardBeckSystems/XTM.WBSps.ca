@@ -1483,7 +1483,8 @@
   "not routed": "gan ródú",
   "no meter": "gan mhéadar",
   "messages": "teachtaireachtaí",
-  "not listed": "gan liostú"
+  "not listed": "gan liostú",
+  "schematic": "léaráid"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz chuig LÍNE #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Léigh fillteán na leabharlainne arís ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Glacadóirí (na sreabhthaí Líonra agus MoIP, ródaire CH # / CH #)",
   "Receivers: the flow each one listens to": "Glacadóirí: an sreabhadh a éisteann gach ceann leis",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Toin Tagartha (an POD-#: ceithre thon tagartha le hailíniú le caighdeáin treise, agus an méadar pas)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Toin Tagartha (an POD-#: ceithre thon tagartha le hailíniú le caighdeáin treise)",
   "Release notes and every download on GitHub": "Nótaí eisiúna agus gach íoslódáil ar GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Bain Ionchuir dhigiteacha #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Bain Ionchuir dhigiteacha #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · ag scríobh le #d · scríobh stoptha",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · ag scríobh le #d · scríobh stoptha",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · ag scríobh le #d · scríobh stoptha",
-  "Skip to the view keys": "Téigh go dtí eochracha na n-amharc"
+  "Skip to the view keys": "Téigh go dtí eochracha na n-amharc",
+  "API REFERENCE": "TAGAIRT API",
+  "export: all # entries": "easpórtáil: gach iontráil (#)",
+  "export: the # entries shown": "easpórtáil: na hiontrálacha a thaispeántar (#)",
+  "Back to the schematic": "Ar ais go dtí an léaráid",
+  "Download the entries shown as a CSV file": "Íoslódáil na hiontrálacha a thaispeántar mar chomhad CSV",
+  "Download the entries shown as a JSON file": "Íoslódáil na hiontrálacha a thaispeántar mar chomhad JSON",
+  "Open the API reference: every control, storage key and Tap address": "Oscail an tagairt API: gach rialtán, eochair stórála agus seoladh Tap"
  }
 }

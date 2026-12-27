@@ -1483,7 +1483,8 @@
   "not routed": "yönlendirilmedi",
   "no meter": "ölçer yok",
   "messages": "mesajlar",
-  "not listed": "listede yok"
+  "not listed": "listede yok",
+  "schematic": "şema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → HAT #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Kitaplık klasörünü yeniden oku ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Alıcılar (Ağ ve MoIP akışları, yönlendirici CH # / CH #)",
   "Receivers: the flow each one listens to": "Alıcılar: her birinin dinlediği akış",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Referans Tonlar (POD-#: ses yüksekliği standartlarına hizalamak için dört referans tonu ve faz ölçeri)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Referans Tonlar (POD-#: ses yüksekliği standartlarına hizalamak için dört referans tonu)",
   "Release notes and every download on GitHub": "Sürüm notları ve tüm indirmeler GitHub'da",
   "Remove Digital inputs #-# (#-#-A#)": "Dijital girişleri kaldır: #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Dijital girişleri kaldır: #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · # gündür yazıyor · yazma durdu",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · # gündür yazıyor · yazma durdu",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · # gündür yazıyor · yazma durdu",
-  "Skip to the view keys": "Görünüm tuşlarına geç"
+  "Skip to the view keys": "Görünüm tuşlarına geç",
+  "API REFERENCE": "API BAŞVURUSU",
+  "export: all # entries": "dışa aktar: # girişin tümü",
+  "export: the # entries shown": "dışa aktar: gösterilen # giriş",
+  "Back to the schematic": "Şemaya dön",
+  "Download the entries shown as a CSV file": "Gösterilen girişleri CSV dosyası olarak indir",
+  "Download the entries shown as a JSON file": "Gösterilen girişleri JSON dosyası olarak indir",
+  "Open the API reference: every control, storage key and Tap address": "API başvurusunu aç: her denetim, depolama anahtarı ve Tap adresi"
  }
 }

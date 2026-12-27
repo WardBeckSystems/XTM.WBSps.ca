@@ -1483,7 +1483,8 @@
   "not routed": "non instradato",
   "no meter": "nessun misuratore",
   "messages": "messaggi",
-  "not listed": "non in elenco"
+  "not listed": "non in elenco",
+  "schematic": "schema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz verso LINEA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Rileggi la cartella della libreria ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Ricevitori (i flussi Rete e MoIP, router CH # / CH #)",
   "Receivers: the flow each one listens to": "Ricevitori: il flusso che ognuno ascolta",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Toni di riferimento (il POD-#: quattro toni di riferimento per allinearsi agli standard di loudness, e il fasometro)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Toni di riferimento (il POD-#: quattro toni di riferimento per allinearsi agli standard di loudness)",
   "Release notes and every download on GitHub": "Note di rilascio e tutti i download su GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Rimuovi Ingressi digitali #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Rimuovi Ingressi digitali #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · in scrittura da # g · scrittura ferma",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · in scrittura da # g · scrittura ferma",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · in scrittura da # g · scrittura ferma",
-  "Skip to the view keys": "Vai ai tasti delle viste"
+  "Skip to the view keys": "Vai ai tasti delle viste",
+  "API REFERENCE": "RIFERIMENTO API",
+  "export: all # entries": "esporta: tutte le # voci",
+  "export: the # entries shown": "esporta: le # voci mostrate",
+  "Back to the schematic": "Torna allo schema",
+  "Download the entries shown as a CSV file": "Scarica le voci mostrate come file CSV",
+  "Download the entries shown as a JSON file": "Scarica le voci mostrate come file JSON",
+  "Open the API reference: every control, storage key and Tap address": "Apri il riferimento API: ogni comando, chiave di archiviazione e indirizzo del Tap"
  }
 }

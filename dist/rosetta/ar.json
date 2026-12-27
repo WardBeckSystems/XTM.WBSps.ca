@@ -1483,7 +1483,8 @@
   "not routed": "غير موجَّه",
   "no meter": "لا يوجد مقياس",
   "messages": "رسائل",
-  "not listed": "غير مدرج"
+  "not listed": "غير مدرج",
+  "schematic": "مخطط"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz إلى خط #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "إعادة قراءة مجلد المكتبة ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "المستقبلات (تدفقات الشبكة و MoIP، قناة الموجه CH # / CH #)",
   "Receivers: the flow each one listens to": "المستقبلات: التدفق الذي يستمع إليه كل منها",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "النغمات المرجعية (الـ POD-#: أربع نغمات مرجعية للمعايرة على معايير الجهارة، ومقياس الطور)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "النغمات المرجعية (الـ POD-#: أربع نغمات مرجعية للمعايرة على معايير الجهارة)",
   "Release notes and every download on GitHub": "ملاحظات الإصدار وكل التنزيلات على GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "إزالة المداخل الرقمية #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "إزالة المداخل الرقمية #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · يكتب منذ #d · توقفت الكتابة",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · يكتب منذ #d · توقفت الكتابة",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · يكتب منذ #d · توقفت الكتابة",
-  "Skip to the view keys": "انتقل إلى مفاتيح العروض"
+  "Skip to the view keys": "انتقل إلى مفاتيح العروض",
+  "API REFERENCE": "مرجع API",
+  "export: all # entries": "تصدير: كل المدخلات #",
+  "export: the # entries shown": "تصدير: المدخلات المعروضة #",
+  "Back to the schematic": "العودة إلى المخطط",
+  "Download the entries shown as a CSV file": "تنزيل المدخلات المعروضة كملف CSV",
+  "Download the entries shown as a JSON file": "تنزيل المدخلات المعروضة كملف JSON",
+  "Open the API reference: every control, storage key and Tap address": "فتح مرجع API: كل عنصر تحكم ومفتاح تخزين وعنوان Tap"
  }
 }

@@ -1483,7 +1483,8 @@
   "not routed": "net geroutet",
   "no meter": "kee Messgerät",
   "messages": "Messagen",
-  "not listed": "net gelëscht"
+  "not listed": "net gelëscht",
+  "schematic": "Schaltplang"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz op LEITUNG #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "De Bibliothéiksdossier nei aliesen ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Empfänger (d'Network- an d'MoIP-Flëss, Router CH # / CH #)",
   "Receivers: the flow each one listens to": "Empfänger: de Floss, deen all eenzelen nolauschtert",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Referenztéin (de POD-#: véier Referenztéin, fir op Lautheetsnormen auszeriichten, an de Phasemiesser)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Referenztéin (de POD-#: véier Referenztéin, fir op Lautheetsnormen auszeriichten)",
   "Release notes and every download on GitHub": "Versiounsnotizen an all Download op GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Digital Agäng #-# (#-#-A#) ewechhuelen",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Digital Agäng #-# (#-#-A#) (#) ewechhuelen",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · schreift zënter #d · Schreiwen gestoppt",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · schreift zënter #d · Schreiwen gestoppt",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · schreift zënter #d · Schreiwen gestoppt",
-  "Skip to the view keys": "Bei d’Usiichtstaste sprangen"
+  "Skip to the view keys": "Bei d’Usiichtstaste sprangen",
+  "API REFERENCE": "API-REFERENZ",
+  "export: all # entries": "Export: all # Entréeën",
+  "export: the # entries shown": "Export: déi # ugewisen Entréeën",
+  "Back to the schematic": "Zréck op de Schaltplang",
+  "Download the entries shown as a CSV file": "Déi ugewisen Entréeën als CSV-Fichier eroflueden",
+  "Download the entries shown as a JSON file": "Déi ugewisen Entréeën als JSON-Fichier eroflueden",
+  "Open the API reference: every control, storage key and Tap address": "API-Referenz opmaachen: all Bedéienelement, Späicherschlëssel an Tap-Adress"
  }
 }

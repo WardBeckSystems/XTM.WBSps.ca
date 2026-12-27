@@ -1483,7 +1483,8 @@
   "not routed": "nesmerované",
   "no meter": "bez merača",
   "messages": "správy",
-  "not listed": "nie je v zozname"
+  "not listed": "nie je v zozname",
+  "schematic": "schéma"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINKA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Znova načítať priečinok knižnice ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Prijímače (toky Sieť a MoIP, router CH # / CH #)",
   "Receivers: the flow each one listens to": "Prijímače: tok, ktorý každý z nich počúva",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Referenčné tóny (POD-#: štyri referenčné tóny na nastavenie podľa noriem hlasitosti a fázový merač)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Referenčné tóny (POD-#: štyri referenčné tóny na nastavenie podľa noriem hlasitosti)",
   "Release notes and every download on GitHub": "Poznámky k vydaniu a všetky súbory na stiahnutie na GitHube",
   "Remove Digital inputs #-# (#-#-A#)": "Odstrániť digitálne vstupy #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Odstrániť digitálne vstupy #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · zapisuje už #d · zápis sa zastavil",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · zapisuje už #d · zápis sa zastavil",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · zapisuje už #d · zápis sa zastavil",
-  "Skip to the view keys": "Prejsť na klávesy pohľadov"
+  "Skip to the view keys": "Prejsť na klávesy pohľadov",
+  "API REFERENCE": "REFERENCIA API",
+  "export: all # entries": "export: všetky položky (#)",
+  "export: the # entries shown": "export: zobrazené položky (#)",
+  "Back to the schematic": "Späť na schému",
+  "Download the entries shown as a CSV file": "Stiahnuť zobrazené položky ako súbor CSV",
+  "Download the entries shown as a JSON file": "Stiahnuť zobrazené položky ako súbor JSON",
+  "Open the API reference: every control, storage key and Tap address": "Otvoriť referenciu API: každý ovládací prvok, kľúč úložiska a adresa Tapu"
  }
 }

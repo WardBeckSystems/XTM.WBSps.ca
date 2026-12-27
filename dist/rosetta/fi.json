@@ -1483,7 +1483,8 @@
   "not routed": "ei reititetty",
   "no meter": "ei mittaria",
   "messages": "viestit",
-  "not listed": "ei luettelossa"
+  "not listed": "ei luettelossa",
+  "schematic": "kaavio"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINJA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Lue kirjastokansio uudelleen ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Vastaanottimet (Network- ja MoIP-virrat, reitittimen CH # / CH #)",
   "Receivers: the flow each one listens to": "Vastaanottimet: virta, jota kukin kuuntelee",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Referenssiäänet (POD-#: neljä referenssiääntä äänekkyysstandardeihin kohdistamiseen sekä vaihemittari)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Referenssiäänet (POD-#: neljä referenssiääntä äänekkyysstandardeihin kohdistamiseen)",
   "Release notes and every download on GitHub": "Julkaisutiedot ja kaikki lataukset GitHubissa",
   "Remove Digital inputs #-# (#-#-A#)": "Poista digitaaliset tulot #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Poista digitaaliset tulot #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · kirjoitus käynnissä # vrk · kirjoitus pysähtynyt",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · kirjoitus käynnissä # vrk · kirjoitus pysähtynyt",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · kirjoitus käynnissä # vrk · kirjoitus pysähtynyt",
-  "Skip to the view keys": "Siirry näkymänäppäimiin"
+  "Skip to the view keys": "Siirry näkymänäppäimiin",
+  "API REFERENCE": "API-VIITEOPAS",
+  "export: all # entries": "vienti: kaikki # merkintää",
+  "export: the # entries shown": "vienti: näytetyt # merkintää",
+  "Back to the schematic": "Takaisin kaavioon",
+  "Download the entries shown as a CSV file": "Lataa näytetyt merkinnät CSV-tiedostona",
+  "Download the entries shown as a JSON file": "Lataa näytetyt merkinnät JSON-tiedostona",
+  "Open the API reference: every control, storage key and Tap address": "Avaa API-viiteopas: jokainen säädin, tallennusavain ja Tap-osoite"
  }
 }

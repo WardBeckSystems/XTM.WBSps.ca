@@ -1483,7 +1483,8 @@
   "not routed": "nerutat",
   "no meter": "fără instrument de măsură",
   "messages": "mesaje",
-  "not listed": "nu este în listă"
+  "not listed": "nu este în listă",
+  "schematic": "schemă"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz către LINIE #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Recitește dosarul bibliotecii ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Receptoare (fluxurile rețea și MoIP, router CH # / CH #)",
   "Receivers: the flow each one listens to": "Receptoare: fluxul pe care îl ascultă fiecare",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Tonuri de referință (POD-#: patru tonuri de referință pentru aliniere la standardele de loudness și fazmetrul)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Tonuri de referință (POD-#: patru tonuri de referință pentru aliniere la standardele de loudness)",
   "Release notes and every download on GitHub": "Note de versiune și toate descărcările pe GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Elimină intrările digitale #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Elimină intrările digitale #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · scrie de #d · scriere oprită",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · scrie de #d · scriere oprită",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · scrie de #d · scriere oprită",
-  "Skip to the view keys": "Salt la tastele de vizualizare"
+  "Skip to the view keys": "Salt la tastele de vizualizare",
+  "API REFERENCE": "REFERINȚĂ API",
+  "export: all # entries": "export: toate cele # intrări",
+  "export: the # entries shown": "export: cele # intrări afișate",
+  "Back to the schematic": "Înapoi la schemă",
+  "Download the entries shown as a CSV file": "Descarcă intrările afișate ca fișier CSV",
+  "Download the entries shown as a JSON file": "Descarcă intrările afișate ca fișier JSON",
+  "Open the API reference: every control, storage key and Tap address": "Deschide referința API: fiecare comandă, cheie de stocare și adresă Tap"
  }
 }

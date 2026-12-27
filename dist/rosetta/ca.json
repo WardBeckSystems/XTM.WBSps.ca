@@ -1483,7 +1483,8 @@
   "not routed": "sense encaminar",
   "no meter": "sense mesurador",
   "messages": "missatges",
-  "not listed": "no és a la llista"
+  "not listed": "no és a la llista",
+  "schematic": "esquema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz cap a LÍNIA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Torna a llegir la carpeta de la biblioteca ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Receptors (els fluxos de Xarxa i MoIP, CH # / CH # de l'encaminador)",
   "Receivers: the flow each one listens to": "Receptors: el flux que escolta cadascun",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Tons de referència (el POD-#: quatre tons de referència per alinear-se a les normes de sonoritat, i el mesurador de fase)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Tons de referència (el POD-#: quatre tons de referència per alinear-se a les normes de sonoritat)",
   "Release notes and every download on GitHub": "Notes de la versió i totes les baixades a GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Elimina les entrades digitals #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Elimina les entrades digitals #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · escriu des de fa # d · escriptura aturada",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · escriu des de fa # d · escriptura aturada",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · escriu des de fa # d · escriptura aturada",
-  "Skip to the view keys": "Salta a les tecles de vistes"
+  "Skip to the view keys": "Salta a les tecles de vistes",
+  "API REFERENCE": "REFERÈNCIA DE L'API",
+  "export: all # entries": "exporta: totes les entrades (#)",
+  "export: the # entries shown": "exporta: les # entrades mostrades",
+  "Back to the schematic": "Torna a l'esquema",
+  "Download the entries shown as a CSV file": "Baixa les entrades mostrades com a fitxer CSV",
+  "Download the entries shown as a JSON file": "Baixa les entrades mostrades com a fitxer JSON",
+  "Open the API reference: every control, storage key and Tap address": "Obre la referència de l'API: cada control, clau d'emmagatzematge i adreça del Tap"
  }
 }

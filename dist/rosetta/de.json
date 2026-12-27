@@ -1483,7 +1483,8 @@
   "not routed": "nicht geroutet",
   "no meter": "kein Messgerät",
   "messages": "Meldungen",
-  "not listed": "nicht gelistet"
+  "not listed": "nicht gelistet",
+  "schematic": "Schaltplan"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz auf LEITUNG #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Bibliotheksordner neu einlesen ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Empfänger (die Netzwerk- und MoIP-Flows, Kreuzschiene CH # / CH #)",
   "Receivers: the flow each one listens to": "Empfänger: der Flow, den jeder hört",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Bezugstöne (der POD-#: vier Bezugstöne zum Einmessen auf Lautheitsnormen, und der Phasenmesser)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Bezugstöne (der POD-#: vier Bezugstöne zum Einmessen auf Lautheitsnormen)",
   "Release notes and every download on GitHub": "Release Notes und alle Downloads auf GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Digitaleingänge #-# (#-#-A#) entfernen",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Digitaleingänge #-# (#-#-A#) (#) entfernen",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · schreibt seit # d · Schreiben gestoppt",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · schreibt seit # d · Schreiben gestoppt",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · schreibt seit # d · Schreiben gestoppt",
-  "Skip to the view keys": "Zu den Ansichtstasten springen"
+  "Skip to the view keys": "Zu den Ansichtstasten springen",
+  "API REFERENCE": "API-REFERENZ",
+  "export: all # entries": "Export: alle # Einträge",
+  "export: the # entries shown": "Export: die # angezeigten Einträge",
+  "Back to the schematic": "Zurück zum Schaltplan",
+  "Download the entries shown as a CSV file": "Die angezeigten Einträge als CSV-Datei herunterladen",
+  "Download the entries shown as a JSON file": "Die angezeigten Einträge als JSON-Datei herunterladen",
+  "Open the API reference: every control, storage key and Tap address": "API-Referenz öffnen: jedes Bedienelement, jeder Speicherschlüssel und jede Tap-Adresse"
  }
 }

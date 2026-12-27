@@ -1483,7 +1483,8 @@
   "not routed": "marsruutimata",
   "no meter": "mõõdikut pole",
   "messages": "sõnumid",
-  "not listed": "pole loendis"
+  "not listed": "pole loendis",
+  "schematic": "skeem"
  },
  "sentences": {
   "# Hz to LINE #": "Suuna # Hz → LIIN #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Loe klipikogu kaust uuesti ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Vastuvõtjad (Võrgu ja MoIP vood, ruuteri CH # / CH #)",
   "Receivers: the flow each one listens to": "Vastuvõtjad: voog, mida igaüks kuulab",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Võrdlustoonid (POD-#: neli võrdlustooni valjusstandarditega joondamiseks ja faasimõõtur)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Võrdlustoonid (POD-#: neli võrdlustooni valjusstandarditega joondamiseks)",
   "Release notes and every download on GitHub": "Väljalaskemärkmed ja kõik allalaadimised GitHubis",
   "Remove Digital inputs #-# (#-#-A#)": "Eemalda digitaalsisendid #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Eemalda digitaalsisendid #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · kirjutab juba # p · kirjutamine peatunud",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · kirjutab juba # p · kirjutamine peatunud",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · kirjutab juba # p · kirjutamine peatunud",
-  "Skip to the view keys": "Liigu vaadete klahvide juurde"
+  "Skip to the view keys": "Liigu vaadete klahvide juurde",
+  "API REFERENCE": "API TEATMIK",
+  "export: all # entries": "eksport: kõik # kirjet",
+  "export: the # entries shown": "eksport: kuvatud # kirjet",
+  "Back to the schematic": "Tagasi skeemile",
+  "Download the entries shown as a CSV file": "Laadi kuvatud kirjed alla CSV-failina",
+  "Download the entries shown as a JSON file": "Laadi kuvatud kirjed alla JSON-failina",
+  "Open the API reference: every control, storage key and Tap address": "Ava API teatmik: iga juhtelement, talletusvõti ja Tapi aadress"
  }
 }

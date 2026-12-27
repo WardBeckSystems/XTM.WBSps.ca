@@ -1483,7 +1483,8 @@
   "not routed": "није усмерено",
   "no meter": "нема мерача",
   "messages": "поруке",
-  "not listed": "није на списку"
+  "not listed": "није на списку",
+  "schematic": "шема"
  },
  "sentences": {
   "# Hz to LINE #": "Рута: # Hz → ЛИНИЈА #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Поново прочитај фасциклу библиотеке ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Пријемници (мрежни и MoIP токови, рутер CH # / CH #)",
   "Receivers: the flow each one listens to": "Пријемници: ток који сваки од њих слуша",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Референтни тонови (POD-#: четири референтна тона за поравнање са стандардима гласноће и фазни мерач)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Референтни тонови (POD-#: четири референтна тона за поравнање са стандардима гласноће)",
   "Release notes and every download on GitHub": "Белешке о издању и сва преузимања на GitHub-у",
   "Remove Digital inputs #-# (#-#-A#)": "Уклони дигиталне улазе #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Уклони дигиталне улазе #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · уписује већ #d · упис заустављен",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · уписује већ #d · упис заустављен",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · уписује већ #d · упис заустављен",
-  "Skip to the view keys": "Прескочи на тастере приказа"
+  "Skip to the view keys": "Прескочи на тастере приказа",
+  "API REFERENCE": "API РЕФЕРЕНЦА",
+  "export: all # entries": "извоз: сви уноси (#)",
+  "export: the # entries shown": "извоз: приказани уноси (#)",
+  "Back to the schematic": "Назад на шему",
+  "Download the entries shown as a CSV file": "Преузми приказане уносе као CSV датотеку",
+  "Download the entries shown as a JSON file": "Преузми приказане уносе као JSON датотеку",
+  "Open the API reference: every control, storage key and Tap address": "Отвори API референцу: свака контрола, кључ складишта и Tap адреса"
  }
 }

@@ -2391,6 +2391,9 @@
    "en": "scan"
   },
   {
+   "en": "schematic"
+  },
+  {
    "en": "science"
   },
   {
@@ -5082,7 +5085,7 @@
   "Read the library folder again ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)",
   "Receivers: the flow each one listens to",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)",
   "Release notes and every download on GitHub",
   "Remove Digital inputs #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)",
@@ -5321,6 +5324,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped",
-  "Skip to the view keys"
+  "Skip to the view keys",
+  "API REFERENCE",
+  "export: all # entries",
+  "export: the # entries shown",
+  "Back to the schematic",
+  "Download the entries shown as a CSV file",
+  "Download the entries shown as a JSON file",
+  "Open the API reference: every control, storage key and Tap address"
  ]
 }

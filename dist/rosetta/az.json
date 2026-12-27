@@ -1483,7 +1483,8 @@
   "not routed": "yönləndirilməyib",
   "no meter": "ölçü cihazı yoxdur",
   "messages": "mesajlar",
-  "not listed": "siyahıda yoxdur"
+  "not listed": "siyahıda yoxdur",
+  "schematic": "sxem"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → XƏTT #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Kitabxana qovluğunu yenidən oxu ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Qəbuledicilər (şəbəkə və MoIP axınları, marşrutlaşdırıcı CH # / CH #)",
   "Receivers: the flow each one listens to": "Qəbuledicilər: hər birinin dinlədiyi axın",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "İstinad tonları (POD-#: səs ucalığı standartlarına düzləndirmək üçün dörd istinad tonu və faza ölçəni)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "İstinad tonları (POD-#: səs ucalığı standartlarına düzləndirmək üçün dörd istinad tonu)",
   "Release notes and every download on GitHub": "Buraxılış qeydləri və bütün yükləmələr GitHub-da",
   "Remove Digital inputs #-# (#-#-A#)": "Rəqəmsal girişləri sil: #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Rəqəmsal girişləri sil: #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · # gündür yazır · yazma dayanıb",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · # gündür yazır · yazma dayanıb",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · # gündür yazır · yazma dayanıb",
-  "Skip to the view keys": "Görünüş düymələrinə keç"
+  "Skip to the view keys": "Görünüş düymələrinə keç",
+  "API REFERENCE": "API MƏLUMAT KİTABÇASI",
+  "export: all # entries": "ixrac: bütün # qeyd",
+  "export: the # entries shown": "ixrac: göstərilən # qeyd",
+  "Back to the schematic": "Sxemə qayıt",
+  "Download the entries shown as a CSV file": "Göstərilən qeydləri CSV faylı kimi endir",
+  "Download the entries shown as a JSON file": "Göstərilən qeydləri JSON faylı kimi endir",
+  "Open the API reference: every control, storage key and Tap address": "API məlumat kitabçasını aç: hər idarəetmə, yaddaş açarı və Tap ünvanı"
  }
 }

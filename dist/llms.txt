@@ -1,0 +1,28 @@
+# Ward-Beck Systems XTM (wbsps.ca)
+
+> wbsps.ca is a live broadcast audio console that runs in the web browser: the Ward-Beck Systems XTM-4 Extended Range Test Meter and the POD-22 Stereo Loudness Meter in one equipment rack, with further audio modules. It meters the sound from the visitor's own computer. The history of Ward-Beck Systems (documents, drawings and equipment records) is kept separately, in the WBSps archive on GitHub.
+
+To learn about Ward-Beck Systems equipment and its history, read the archive. The pages on wbsps.ca are the working application and its design references.
+
+## Archive
+
+- [WBSps archive](https://wardbecksystems.github.io/WBSps.ca/): the Ward-Beck Systems archive, as web pages
+- [Archive repository](https://github.com/WardBeckSystems/WBSps.ca): the source files of the archive
+- [WardBeckSystems on GitHub](https://github.com/WardBeckSystems): the archive, the application and the module repositories
+- [Application repository](https://github.com/WardBeckSystems/XTM.WBSps.ca): the source code of wbsps.ca (Apache License, Version 2.0)
+
+## Application
+
+- [XTM console](https://wbsps.ca/): the live meters and audio modules
+- [Control library](https://wbsps.ca/controls.html): the knobs, keys and lamps the modules are built from
+- [Rosetta Stone](https://wbsps.ca/rosetta.html): the words of the console in its languages
+- [Operating system audio bridge](https://wbsps.ca/os-audio-bridge.html): how to feed a computer's own sound output into the meters
+
+## Optional
+
+- [XTM-4 series styleguide](https://wbsps.ca/styleguide.html): interface and meter specification
+- [M600 series styleguide](https://wbsps.ca/styleguide-m600.html)
+- [Rotary control and module styleguide](https://wbsps.ca/styleguide-dr-knob.html)
+- [Dark blue baked enamel finish styleguide](https://wbsps.ca/styleguide-dark-blue-enamel.html)
+- [McCurdy meter dial logo styleguide](https://wbsps.ca/styleguide-mccurdy-meter-logo.html)
+- [McCurdy ATS-100 dual panel meters](https://wbsps.ca/mccurdy_ats_dual_meters.html)

@@ -1483,7 +1483,8 @@
   "not routed": "არ არის მარშრუტიზებული",
   "no meter": "მზომი არ არის",
   "messages": "შეტყობინებები",
-  "not listed": "სიაში არ არის"
+  "not listed": "სიაში არ არის",
+  "schematic": "სქემა"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → ხაზი #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "ბიბლიოთეკის საქაღალდის ხელახლა წაკითხვა ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "მიმღებები (ქსელი და MoIP ნაკადები, როუტერის CH # / CH #)",
   "Receivers: the flow each one listens to": "მიმღებები: ნაკადი, რომელსაც თითოეული უსმენს",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "საყრდენი ტონები (POD-#: ოთხი საყრდენი ტონი ხმამაღლობის სტანდარტებზე გასასწორებლად და ფაზომეტრი)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "საყრდენი ტონები (POD-#: ოთხი საყრდენი ტონი ხმამაღლობის სტანდარტებზე გასასწორებლად)",
   "Release notes and every download on GitHub": "გამოშვების შენიშვნები და ყველა ჩამოსატვირთი GitHub-ზე",
   "Remove Digital inputs #-# (#-#-A#)": "ციფრული შესასვლელების #-# (#-#-A#) მოშორება",
   "Remove Digital inputs #-# (#-#-A#) (#)": "ციფრული შესასვლელების #-# (#-#-A#) მოშორება (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · # დღეა წერს · ჩაწერა შეჩერდა",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · # დღეა წერს · ჩაწერა შეჩერდა",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · # დღეა წერს · ჩაწერა შეჩერდა",
-  "Skip to the view keys": "ხედების ღილაკებზე გადასვლა"
+  "Skip to the view keys": "ხედების ღილაკებზე გადასვლა",
+  "API REFERENCE": "API ცნობარი",
+  "export: all # entries": "ექსპორტი: ყველა # ჩანაწერი",
+  "export: the # entries shown": "ექსპორტი: ნაჩვენები # ჩანაწერი",
+  "Back to the schematic": "სქემაზე დაბრუნება",
+  "Download the entries shown as a CSV file": "ნაჩვენები ჩანაწერების ჩამოტვირთვა CSV ფაილად",
+  "Download the entries shown as a JSON file": "ნაჩვენები ჩანაწერების ჩამოტვირთვა JSON ფაილად",
+  "Open the API reference: every control, storage key and Tap address": "API ცნობარის გახსნა: ყველა მართვის ელემენტი, საცავის გასაღები და Tap მისამართი"
  }
 }

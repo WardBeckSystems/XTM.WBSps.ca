@@ -1483,7 +1483,8 @@
   "not routed": "mhux indirizzat",
   "no meter": "l-ebda miter",
   "messages": "messaġġi",
-  "not listed": "mhux fil-lista"
+  "not listed": "mhux fil-lista",
+  "schematic": "skema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz lejn LINJA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Aqra mill-ġdid il-folder tal-librerija ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Riċevituri (il-flussi Network u MoIP, router CH # / CH #)",
   "Receivers: the flow each one listens to": "Riċevituri: il-fluss li jisma' kull wieħed",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Ref Tones (il-POD-#: erba' toni ta' referenza biex tallinja ma' standards tal-loudness, u l-meter tal-fażi)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Ref Tones (il-POD-#: erba' toni ta' referenza biex tallinja ma' standards tal-loudness)",
   "Release notes and every download on GitHub": "Noti tar-rilaxx u kull download fuq GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Neħħi d-dħul diġitali #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Neħħi d-dħul diġitali #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · ilu jikteb #d · waqaf jikteb",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · ilu jikteb #d · waqaf jikteb",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · ilu jikteb #d · waqaf jikteb",
-  "Skip to the view keys": "Aqbeż għall-keys tal-veduti"
+  "Skip to the view keys": "Aqbeż għall-keys tal-veduti",
+  "API REFERENCE": "REFERENZA TAL-API",
+  "export: all # entries": "esportazzjoni: l-entrati kollha (#)",
+  "export: the # entries shown": "esportazzjoni: l-entrati murija (#)",
+  "Back to the schematic": "Lura għall-iskema",
+  "Download the entries shown as a CSV file": "Niżżel l-entrati murija bħala fajl CSV",
+  "Download the entries shown as a JSON file": "Niżżel l-entrati murija bħala fajl JSON",
+  "Open the API reference: every control, storage key and Tap address": "Iftaħ ir-referenza tal-API: kull kontroll, ċavetta tal-ħażna u indirizz tat-Tap"
  }
 }

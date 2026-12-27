@@ -1483,7 +1483,8 @@
   "not routed": "bez trasy",
   "no meter": "brak miernika",
   "messages": "komunikaty",
-  "not listed": "nie ma na liście"
+  "not listed": "nie ma na liście",
+  "schematic": "schemat"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINIA #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Wczytaj ponownie folder biblioteki ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Odbiorniki (przepływy źródeł Sieć i MoIP, krosownica CH # / CH #)",
   "Receivers: the flow each one listens to": "Odbiorniki: przepływ, którego słucha każdy z nich",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Tony odniesienia (POD-#: cztery tony odniesienia do wyrównania według norm głośności oraz miernik fazy)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Tony odniesienia (POD-#: cztery tony odniesienia do wyrównania według norm głośności)",
   "Release notes and every download on GitHub": "Informacje o wydaniu i wszystkie pliki do pobrania na GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Usuń wejścia cyfrowe #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Usuń wejścia cyfrowe #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · zapis trwa #d · zapis zatrzymany",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · zapis trwa #d · zapis zatrzymany",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · zapis trwa #d · zapis zatrzymany",
-  "Skip to the view keys": "Przejdź do klawiszy widoków"
+  "Skip to the view keys": "Przejdź do klawiszy widoków",
+  "API REFERENCE": "DOKUMENTACJA API",
+  "export: all # entries": "eksport: wszystkie wpisy (#)",
+  "export: the # entries shown": "eksport: wyświetlane wpisy (#)",
+  "Back to the schematic": "Powrót do schematu",
+  "Download the entries shown as a CSV file": "Pobierz wyświetlane wpisy jako plik CSV",
+  "Download the entries shown as a JSON file": "Pobierz wyświetlane wpisy jako plik JSON",
+  "Open the API reference: every control, storage key and Tap address": "Otwórz dokumentację API: każdy element sterujący, klucz pamięci i adres Tapa"
  }
 }

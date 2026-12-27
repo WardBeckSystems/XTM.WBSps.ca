@@ -1483,7 +1483,8 @@
   "not routed": "inte routad",
   "no meter": "ingen mätare",
   "messages": "meddelanden",
-  "not listed": "inte i listan"
+  "not listed": "inte i listan",
+  "schematic": "schema"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz till LINJE #",
@@ -2074,7 +2075,7 @@
   "Read the library folder again ()": "Läs biblioteksmappen igen ()",
   "Receivers (the Network and MoIP flows, router CH # / CH #)": "Mottagare (Nätverks- och MoIP-flödena, router CH # / CH #)",
   "Receivers: the flow each one listens to": "Mottagare: flödet var och en lyssnar på",
-  "Ref Tones (the POD-#: four reference tones to align to loudness standards, and the phase meter)": "Referenstoner (POD-#: fyra referenstoner för linjering mot ljudstyrkestandarder, och fasmätaren)",
+  "Ref Tones (the POD-#: four reference tones to align to loudness standards)": "Referenstoner (POD-#: fyra referenstoner för linjering mot ljudstyrkestandarder)",
   "Release notes and every download on GitHub": "Versionsnyheter och alla nedladdningar på GitHub",
   "Remove Digital inputs #-# (#-#-A#)": "Ta bort digitala ingångar #-# (#-#-A#)",
   "Remove Digital inputs #-# (#-#-A#) (#)": "Ta bort digitala ingångar #-# (#-#-A#) (#)",
@@ -2313,6 +2314,13 @@
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-rack-m#b-# · domain-wbs-dmf-# · skrivit i #d · skrivning stoppad",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets · domain-wbs-dmf-# · skrivit i #d · skrivning stoppad",
   "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped": "wbs-sprockets-play · domain-wbs-dmf-# · skrivit i #d · skrivning stoppad",
-  "Skip to the view keys": "Hoppa till vyknapparna"
+  "Skip to the view keys": "Hoppa till vyknapparna",
+  "API REFERENCE": "API-REFERENS",
+  "export: all # entries": "export: alla # poster",
+  "export: the # entries shown": "export: de # visade posterna",
+  "Back to the schematic": "Tillbaka till schemat",
+  "Download the entries shown as a CSV file": "Ladda ner de visade posterna som en CSV-fil",
+  "Download the entries shown as a JSON file": "Ladda ner de visade posterna som en JSON-fil",
+  "Open the API reference: every control, storage key and Tap address": "Öppna API-referensen: varje reglage, lagringsnyckel och Tap-adress"
  }
 }
