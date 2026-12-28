@@ -10,5 +10,6 @@ more modular but local so threads do the chunks").
   local_ci.py   the checks of .github/workflows/ci.yml as chunks, run here on the deploy's own build: no waiting for
                 GitHub before the upload
   changed_views.py  the short check of a minor revision: the views the change touched
+  prune.py      removes from the server the hashed assets no build of the last 30 days used
   upload.py     the FTPS upload in lanes: several connections at once, the root entry files last, in order
 """
