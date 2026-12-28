@@ -12,6 +12,7 @@
  *
  * Why a separate file: the key is one job. Used by: src/app/settings-drawer.ts (the start-up hook of SETTINGS).
  */
+import { fetchConfirmed } from '../core/tap-confirm';
 import { key } from '../modules/wbs-module';
 import { tapBase } from '../core/tap-base';
 
@@ -53,7 +54,7 @@ async function read(): Promise<boolean | null> {
  */
 async function write(on: boolean): Promise<{ on: boolean | null; why?: string }> {
   try {
-    const response = await fetch(`${tapBase()}/api/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_mode: on }) });
+    const response = await fetchConfirmed(`${tapBase()}/api/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_mode: on }) });
     const reply = await response.json().catch(() => ({}));
     if (!response.ok) return { on: !on, why: `TEST MODE not switched: ${reply.error ?? reply.refused ?? `HTTP ${response.status}`}` };
     return { on: reply.test_mode === true };
