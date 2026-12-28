@@ -135,6 +135,10 @@ jobs:
       - name: The names on the M456 set (none covers another, none cut; Tap blocked)
         if: ${{ !cancelled() && matrix.part == 'pages' }}
         run: npm run test:set-labels -- --dir /tmp/build
+      # X728 is on the second tab of the CONDITIONING bay, which the module test does not show (XTM#281)
+      - name: The SCALER face holds its controls and sends the frame rate (Tap stubbed)
+        if: ${{ !cancelled() && matrix.part == 'pages' }}
+        run: npm run test:scaler-face -- --dir /tmp/build
       - name: Circuit boards (hold every module in every view; XTM#164)
         if: ${{ !cancelled() && matrix.part == 'boards' }}
         run: npm run test:module-pcb -- --dir /tmp/build --looks wbs-ca
