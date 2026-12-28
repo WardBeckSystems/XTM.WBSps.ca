@@ -2,7 +2,8 @@
 # Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 """
 Checks that a deploy with a failed check, pull or push ends with a failure, never with DEPLOYED (security M12), that
-nothing goes up without a green run of the checks (XTM (Ward-Beck XTM console) #181), and
+nothing goes up without a green run of the checks (XTM (Ward-Beck XTM console) #181), that deploy() calls its steps in
+order, and
 that deploy.py takes no password on the command line and never falls back to plain FTP (File Transfer Protocol)
 (security L1).
 
@@ -174,6 +175,85 @@ def check_red_run_stops_before_the_build():
         assert not bumped.called and not connected.called
 
 
+def run_deploy(dry_run: bool, refused_at_upload: bool = False) -> tuple[list[str], str, str]:
+    """deploy() in a temporary folder, with the build, the checks, the network and this computer's Audio Tap stood in.
+    Returns (the steps in the order they ran, the build's commit message, what stopped it)."""
+    steps: list[str] = []
+
+    def gate(sha, ignore_ci, **options):
+        steps.append('gate')
+        if refused_at_upload and steps.count('gate') == 2:
+            sys.exit('stand-in: red, nothing uploaded')
+        return ''
+
+    def build(options, stage, pool, version):
+        steps.append('build')
+        stage.mkdir(parents=True)
+        (stage / 'index.html').write_text('built')
+
+    def checks(options, stage, scratch, pool, started_at):
+        steps.append('checks')
+        pool.close()
+        return 'from the checks\n'
+
+    with tempfile.TemporaryDirectory(prefix='check-deploy-') as folder:
+        base = Path(folder)
+
+        def send(options, remote_target, reconnect):
+            assert (base / 'dist' / 'index.html').read_text() == 'built', 'the tested build is not dist/'
+            steps.append(f'send to {remote_target}')
+
+        options = mock.Mock(ignore_ci=None, dry_run=dry_run, remote_ci=False, no_local_ci=False, no_bump=True, threads=1,
+                            password='stand-in', remote_dir='/XTM', no_verify=False, ci_wait=0,
+                            message_file=base / 'message.txt')
+        replacements = {'HERE': base, 'head_commit': lambda: '0123456789abcdef', 'ci_gate': gate,
+                     'get_current_version': lambda folder: '26.1.1', 'clear_previous_builds': mock.Mock(),
+                     'build_site': build, 'check_build': checks, 'add_samples': mock.Mock(),
+                     'connect': mock.Mock(), 'send_release': send,
+                     'check_live_sites': lambda script: steps.append('live sites') or True,
+                     'refresh_local_tap': lambda build_folder: steps.append('local Audio Tap')}
+        live = [False]
+        stopped = ''
+        with mock.patch.multiple(deploy, **replacements), mock.patch('builtins.print'):
+            try:
+                deploy.deploy(options, live)
+            except SystemExit as exit_request:
+                stopped = str(exit_request.code)
+        message = options.message_file.read_text() if options.message_file.exists() else ''
+        assert live[0] is (base / 'dist' / 'index.html').exists(), (live, steps)
+    return steps, message, stopped
+
+
+def check_deploy_runs_its_steps():
+    before_upload = ['gate', 'build', 'checks', 'gate']
+    steps, message, stopped = run_deploy(dry_run=False)
+    assert steps == before_upload + ['send to /XTM', 'live sites', 'local Audio Tap'], steps
+    assert message == 'from the checks\n' and not stopped, (message, stopped)
+    # a dry run takes the build and sends nothing
+    steps, message, stopped = run_deploy(dry_run=True)
+    assert steps == ['gate', 'build', 'checks'] and message == 'from the checks\n' and not stopped, (steps, stopped)
+    # CI (continuous integration) turned red during the build
+    steps, message, stopped = run_deploy(dry_run=False, refused_at_upload=True)
+    assert steps == before_upload and not message and 'nothing uploaded' in stopped, (steps, message, stopped)
+
+
+def check_build_stops_a_refused_build():
+    """check_build() itself: it returns the golden gate's lines, and ends the deploy when that gate stops."""
+    options = mock.Mock(full=False, golden_ok=None, minor=None, no_local_ci=True, no_perf=True, ignore_ci=None)
+    for gate, stops in ((mock.Mock(return_value='golden lines\n'), False),
+                        (mock.Mock(side_effect=SystemExit('a face differs')), True)):
+        with tempfile.TemporaryDirectory(prefix='check-deploy-') as folder:
+            scratch = Path(folder)
+            stopped = message = ''
+            with mock.patch.object(deploy, 'golden_gate', gate), mock.patch('builtins.print'):
+                try:
+                    message = deploy.check_build(options, scratch / 'dist', scratch,
+                                                 deploy.Pool(1, scratch / 'chunks', ROOT), 0.0)
+                except SystemExit as exit_request:
+                    stopped = str(exit_request.code)
+            assert gate.called and bool(stopped) is stops and message == ('' if stops else 'golden lines\n'), (message, stopped)
+
+
 def check_minor_by_itself():
     for small, state, ignore_ci, minor in ((True, 'success', None, True), (True, 'running', None, False),
                                            (True, 'failed', None, False), (True, 'failed', 'why', True),
@@ -312,6 +392,8 @@ if __name__ == '__main__':
     check_live_sites()
     check_ci_gate()
     check_red_run_stops_before_the_build()
+    check_deploy_runs_its_steps()
+    check_build_stops_a_refused_build()
     check_minor_by_itself()
     check_failed_checks_stop_the_upload()
     check_no_password_option_and_no_plain_ftp()
