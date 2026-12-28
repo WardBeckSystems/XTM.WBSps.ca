@@ -441,7 +441,7 @@ export const panelAngle = (travel: number, knob?: Pick<PanelKnob, 'arc'>) => {
 /** Changes a leading hyphen into a true minus sign (the style guide). */
 const minus = (text: string) => text.replace(/^-/, '−');
 /** Gives the space of a knob on the panel (with its legends), in millimetres from its centre. */
-const knobReach = (knob: PanelKnob) => Math.max(knob.d / 2 + 5.2, (knob.scaleRadius ?? 0) + 2.6);
+const knobReach = (knob: PanelKnob) => knob.trimmer ? knob.d / 2 + 0.8 : Math.max(knob.d / 2 + 5.2, (knob.scaleRadius ?? 0) + 2.6);
 
 /**
  * Gives the path of the ribbed edge of an Elma skirt: `ribCount` small round ribs around a circle of radius `radius`, with grooves
@@ -520,7 +520,19 @@ export function elmaKnobSvg(cap: Cap = 'black', wings = false): string {
  * Gives the transform of the moving part of panel knob `knob` at place `travel` (0 … 1): a knob turns on its arc, a fader's cap
  * slides along its travel. Why: insert-rack.ts moves it while it is dragged; one rule for both.
  */
-export const knobXf = (travel: number, knob: PanelKnob) => (knob.fader ? `translate(0 ${((0.5 - travel) * knob.fader).toFixed(2)})` : `rotate(${panelAngle(travel, knob).toFixed(1)})`);
+export const knobXf = (travel: number, knob: PanelKnob) => (knob.fader ? `translate(0 ${((0.5 - travel) * knob.fader).toFixed(2)})`
+  : knob.trimmer ? `rotate(${trimmerAngle(travel, knob.trimmer.turns).toFixed(1)})` : `rotate(${panelAngle(travel, knob).toFixed(1)})`);
+
+/** Gives the angle of the screw slot of a trimmer at position `travel`: upright at the centre, `turns` turns from end to end. */
+export const trimmerAngle = (travel: number, turns: number) => (Math.max(0, Math.min(1, travel)) - 0.5) * turns * 360;
+
+/** Draws a trimmer: the bush, the brass screw head and its slot (class ir-rot, turned by knobXf). */
+function trimmerSvg(knob: PanelKnob, travel: number): string {
+  const radius = knob.d / 2, reach = knobReach(knob);
+  const scaled = (factor: number) => (radius * factor).toFixed(2);
+  return `<svg viewBox="${-reach} ${-reach} ${2 * reach} ${2 * reach}" aria-hidden="true"><circle class="ir-trim-bush" r="${scaled(1)}"/><circle class="ir-trim-head" r="${scaled(0.74)}"/>`
+    + `<g class="ir-rot" transform="${knobXf(travel, knob)}"><rect class="ir-trim-slot" x="${scaled(-0.13)}" y="${scaled(-0.74)}" width="${scaled(0.26)}" height="${scaled(1.48)}"/></g></svg>`;
+}
 
 /** Gives the margin each side of a fader's cap, in millimetres: room for its scale, or a hair. Why: a row of 31 faders is tight. */
 export const faderSide = (knob: PanelKnob) => (knob.scale.length ? 6 : 0.3);
@@ -543,6 +555,7 @@ function faderSvg(knob: PanelKnob, travel: number): string {
 
 function panelKnobSvg(knob: PanelKnob, travel: number): string {
   if (knob.fader) return faderSvg(knob, travel);
+  if (knob.trimmer) return trimmerSvg(knob, travel);
   const radius = knob.d / 2, reach = knobReach(knob), legendRadius = knob.scaleRadius ?? radius + 3.5;
   const at = (angle: number, ringRadius: number) => { const radians = (angle * Math.PI) / 180; return [ringRadius * Math.sin(radians), -ringRadius * Math.cos(radians)].map((coordinate) => coordinate.toFixed(2)); };
   const tickCount = knob.ticks ?? 11;
@@ -663,7 +676,7 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
         const size = millimetres(2 * knobReach(item));
         // a fader: as wide as its cap and scale, as tall as its travel and cap
         const sizeStyle = item.fader ? `width:${millimetres(item.d + 2 * faderSide(item))};height:${millimetres(item.fader + item.d * 0.62 + 1.2)}` : `width:${size};height:${size}`;
-        return `<div class="ir-p ir-knob ir-pknob${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(item.label)}" aria-valuemin="${item.min}" aria-valuemax="${item.max}" aria-valuenow="${knobValue}" title="${escapeMarkup(`${item.label} ${fmtOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, toT(item, knobValue))}</div>`;
+        return `<div class="ir-p ir-knob ir-pknob${item.trimmer ? ' ir-trimmer' : ''}${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(item.label)}" aria-valuemin="${item.min}" aria-valuemax="${item.max}" aria-valuenow="${knobValue}" title="${escapeMarkup(`${item.label} ${fmtOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, toT(item, knobValue))}</div>`;
       }
       case 'push': {
         const on = item.value === undefined ? !!settings[item.key] : settings[item.key] === item.value;
@@ -680,7 +693,7 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
       case 'wire':
         return wire(item);
       case 'html':
-        return `<div class="ir-p ir-html" style="${placeAt(item.at)};width:${millimetres(item.w)}">${html?.[item.key] ?? ''}</div>`;
+        return `<div class="ir-p ir-html" data-ir-slot="${escapeMarkup(item.key)}" style="${placeAt(item.at)};width:${millimetres(item.w)}">${html?.[item.key] ?? ''}</div>`;
       case 'vu':
         if (item.square) return `<div class="ir-p ir-vusq" data-ir-vu="${escapeMarkup(item.meter)}" style="${placeAt(item.at)};width:calc(100cqw * ${(item.w / panel.w).toFixed(5)});height:calc(100cqw * ${(item.w / panel.w).toFixed(5)})">${squareVuSvg()}</div>`;
         // The size comes from the width of the panel only (never its height): the same VU on each module (vuSize).

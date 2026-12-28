@@ -79,6 +79,8 @@ export interface KnobTurn {
   start?(): void;
   /** The hand let go; `moved`: it turned. */
   end?(moved: boolean): void;
+  /** The control's reset for a finger's double tap on the touch bar. Left out: the second tap sets the value. */
+  reset?(): void;
 }
 
 /** True when the turn is fine now: Shift or Control (⌘), or another finger resting. Why: the law's fine mode. */
@@ -102,6 +104,7 @@ export function knobDrag(pointerEvent: PointerEvent, knobElement: Element, turn:
       read: () => held,
       write: (place) => { const change = place - held; held = place; turn.start?.(); turn.to(place, change); },
       settle: () => turn.end?.(true),
+      reset: turn.reset,
     }, pointerEvent);
     return;
   }
