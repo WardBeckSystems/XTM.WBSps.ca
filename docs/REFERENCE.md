@@ -35245,8 +35245,6 @@ issue 263). The page is deployed ahead of the Tap releases, and such a view woul
   view says itself.
 - The words are an attribute of the view's element, drawn by css/components/newer-tap.css over its top edge. Thus a
   view that draws itself again keeps them, and no module repository needs code for this.
-- An endpoint that no Audio Tap serves (no release and not the main branch) says NOT AVAILABLE YET instead: a newer
-  Tap would not help. A view with such a flag takes it off when a Tap serves the endpoint.
 - The answer is not kept: after the Tap is replaced, the words go away without a reload.
 
 A view that calls a new endpoint needs one line in NEEDS.
