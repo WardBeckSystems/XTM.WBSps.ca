@@ -352,6 +352,7 @@ The folders of `src/views/xtm/` (the XTM-4 panel). Each file starts with a comme
 
 ## Reference documents
 
+- [docs/CAPTURE.md](docs/CAPTURE.md): CAPTURE: the automation editor, its research and what is built
 - [docs/LOGIC.md](docs/LOGIC.md): LOGIC — design research (2026-12-10)
 - [docs/MODULE-PCB.md](docs/MODULE-PCB.md): The PCB of every module: one standard
 - [docs/PERFORMANCE.md](docs/PERFORMANCE.md): Performance plan
