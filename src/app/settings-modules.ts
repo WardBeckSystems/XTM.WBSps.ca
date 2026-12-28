@@ -588,12 +588,13 @@ function definitions(): Definition[] {
     // two modules (user, 2026-12-17: "this needs to be two modules"): the look, the labels and the magnifier here, 2
     // wide; the line, the soft start and the TEST MODE in the next one (M5213).
     // FIND is gone from the rack (user, 2026-12-13: "this is not needed"): the footer's FIND searches, Escape closes.
-    { no: 'M5211', name: 'THEME', foot: 'THEME', units: 2, find: 'theme console look style skin tape style masking labels handwritten magnifier hover lens zoom', page: 'CONSOLE',
-      also: [['THEME', 'theme console look style skin'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom'], ['PEPPERMINT', 'peppermint christmas elf gremlin candy cane']],
+    { no: 'M5211', name: 'THEME', foot: 'THEME', units: 2, find: 'theme console look style skin mxl language french german dutch ukrainian rosetta tape style masking labels handwritten magnifier hover lens zoom', page: 'CONSOLE',
+      also: [['THEME', 'theme console look style skin'], ['LANGUAGE', 'mxl language french german dutch ukrainian rosetta'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom'], ['PEPPERMINT', 'peppermint christmas elf gremlin candy cane']],
       fill: (body, moduleElement) => {
         moduleElement.classList.add('set-meter');
         return [
           column(body, 'THEME', (column) => choice(column, $('selectConsoleBackground'), 'Theme', true, true)),
+          column(body, 'LANGUAGE', (column) => choice(column, $('selectLanguage'), 'MXL language', true, true)),
           column(body, 'TAPE', (column) => {
             const key = $('tapeStyleKeys');
             if (!key) return false;

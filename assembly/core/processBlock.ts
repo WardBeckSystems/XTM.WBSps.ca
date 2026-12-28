@@ -6,13 +6,13 @@ import { peakToDbfs } from "./peakToDbfs";
 import { truePeakLeft, truePeakRight } from "./truePeak";
 import { vuNeedleLeft, vuNeedleRight } from "../../VU.WBSps.ca/assembly/state";
 import { processVuSample } from "../../VU.WBSps.ca/assembly/processVuSample";
-import { kShelfL } from "../../Loudness.WBSps.ca/assembly/kweighting/kShelfL";
-import { kShelfR } from "../../Loudness.WBSps.ca/assembly/kweighting/kShelfR";
-import { kHighPassL } from "../../Loudness.WBSps.ca/assembly/kweighting/kHighPassL";
-import { kHighPassR } from "../../Loudness.WBSps.ca/assembly/kweighting/kHighPassR";
+import { weightingShelfLeft } from "../../Loudness.WBSps.ca/assembly/kweighting/weightingShelfLeft";
+import { weightingShelfRight } from "../../Loudness.WBSps.ca/assembly/kweighting/weightingShelfRight";
+import { weightingHighPassLeft } from "../../Loudness.WBSps.ca/assembly/kweighting/weightingHighPassLeft";
+import { weightingHighPassRight } from "../../Loudness.WBSps.ca/assembly/kweighting/weightingHighPassRight";
 import { integrateLoudness } from "../../Loudness.WBSps.ca/assembly/integrateLoudness";
 import { powerToLufs } from "../../Loudness.WBSps.ca/assembly/powerToLufs";
-import { msM_L, msM_R, msS_L, msS_R } from "../../Loudness.WBSps.ca/assembly/state";
+import { momentaryMeanSquareLeft, momentaryMeanSquareRight, shortTermMeanSquareLeft, shortTermMeanSquareRight } from "../../Loudness.WBSps.ca/assembly/state";
 import { ppmEnvelopeLeft, ppmEnvelopeRight } from "../../PPM.WBSps.ca/assembly/state";
 import { processPpmSample } from "../../PPM.WBSps.ca/assembly/processPpmSample";
 import { ppmEnvelopeToDecibels } from "../../PPM.WBSps.ca/assembly/ppmEnvelopeToDecibels";
@@ -75,12 +75,12 @@ export function processBlock(requestedSampleCount: i32): void {
     if (truePeakRightSample > truePeakRightMaximum) truePeakRightMaximum = truePeakRightSample;
 
     // 2. K-Weighting Stage 1: High Shelf
-    const shelvedLeft: f64 = kShelfL(<f64>rawInputLeft);
-    const shelvedRight: f64 = kShelfR(<f64>rawInputRight);
+    const shelvedLeft: f64 = weightingShelfLeft(<f64>rawInputLeft);
+    const shelvedRight: f64 = weightingShelfRight(<f64>rawInputRight);
 
     // 3. K-Weighting Stage 2: High Pass RLB (Revised Low-frequency B-weighting)
-    const weightedLeft: f64 = kHighPassL(shelvedLeft);
-    const weightedRight: f64 = kHighPassR(shelvedRight);
+    const weightedLeft: f64 = weightingHighPassLeft(shelvedLeft);
+    const weightedRight: f64 = weightingHighPassRight(shelvedRight);
 
     weightedSumOfSquaresLeft += weightedLeft * weightedLeft;
     weightedSumOfSquaresRight += weightedRight * weightedRight;
@@ -116,10 +116,10 @@ export function processBlock(requestedSampleCount: i32): void {
   const blockSeconds: f64 = (<f64>sampleCount) / sampleRate;
   integrateLoudness(blockMeanSquareLeft, blockMeanSquareRight, blockSeconds, hasSignal);
 
-  const loudnessMomentary: f64 = powerToLufs(msM_L + msM_R);
-  const loudnessShortTerm: f64 = powerToLufs(msS_L + msS_R);
-  const loudnessMomentaryLeft: f64 = powerToLufs(msM_L);
-  const loudnessMomentaryRight: f64 = powerToLufs(msM_R);
+  const loudnessMomentary: f64 = powerToLufs(momentaryMeanSquareLeft + momentaryMeanSquareRight);
+  const loudnessShortTerm: f64 = powerToLufs(shortTermMeanSquareLeft + shortTermMeanSquareRight);
+  const loudnessMomentaryLeft: f64 = powerToLufs(momentaryMeanSquareLeft);
+  const loudnessMomentaryRight: f64 = powerToLufs(momentaryMeanSquareRight);
 
   // Write out 22 telemetry floats directly into the WASM output array
   unchecked(outputTelemetry[0] = <f32>vuNeedleLeft);

@@ -30,6 +30,15 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Golden (`--golden`) | Each showing module's model, number of keys, lit keys and dot-matrix text, taken twice 1 s apart, against [test/golden/vbconditioning.json](test/golden/vbconditioning.json) |
 | `/api/conditioning` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys (GET only) |
 
+X728 is on the second tab of the bay, which the checks above do not show. Its own test opens that tab on a built XTM,
+with a stand-in for the Tap's scaler (CI runs it): every key and knob is on its module, and the RATE ring and preset 1
+send and say the frame rate, also with a Tap that has no rate setting.
+
+```sh
+npx vite build --outDir /tmp/build --emptyOutDir
+npm run test:scaler-face -- --dir /tmp/build
+```
+
 Exit 0: each check passed or was skipped. A failure shows the reason below the summary table. A meant change of the
 face: write the snapshot again with `--bless` and commit it with the change.
 

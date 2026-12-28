@@ -13,6 +13,7 @@
  *
  * Used by: src/app.ts.
  */
+import { fetchConfirmed } from '../core/tap-confirm';
 import { servedByTap, tapBase } from '../core/tap-base';
 import { escapeMarkup } from '../core/escape-markup';
 
@@ -55,7 +56,7 @@ async function read(): Promise<SiteUpdate | null> {
 /** Sends one choice to the Tap: {do: now | later | never}. Why: the keys of the prompt. */
 async function send(what: 'now' | 'later' | 'never'): Promise<SiteUpdate | null> {
   try {
-    const response = await fetch(`${tapBase()}/api/site/update`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: what }) });
+    const response = await fetchConfirmed(`${tapBase()}/api/site/update`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: what }) });
     return response.ok ? ((await response.json()) as SiteUpdate) : null;
   } catch { return null; }
 }

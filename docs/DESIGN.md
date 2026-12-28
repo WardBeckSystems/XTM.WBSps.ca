@@ -540,8 +540,10 @@ APK.audio keeps its own buckets.
 4. **The theme survives a reload.** The address carries it (`#data/mxl`), and it wins over the host's own skin. On
    wbsps.ca with no theme in the address, the viewer's last theme (`xtm.mode`) opens; the brand domains
    (Ward-Beck.ca, McCurdyRadio.*, MediaExchangeLayer.com) keep theirs (2026-12-06).
-5. **Every logo push is a full reset** to that theme as it starts: its saved meter forgotten (MXL: its housing,
-   sweep and COS φ range too). The logos never cycle meter styles (2026-12-06).
+5. **A footer logo changes the look only** (XTM#334): a push never resets or cycles a meter scale or the MXL language.
+   A change of theme still shows that theme's own meter, and English outside MXL. Each theme keeps its own
+   saved meter; Settings holds the meter movement, the theme and the MXL (Media eXchange Layer) language. (The logo on
+   a meter's own dial is not a footer logo: a click on it still selects the next meter style or MXL housing.)
 6. **The control library** (styleguide.html § 06, `controls.html`, `src/styleguide/controls.ts`): every control
    element by name, a live demo drawn by the app's own CSS and builders, its stylesheet and builder, its states; a
    theme picker puts it in any of the seven. A new control gets its row there (2026-12-07).
@@ -678,9 +680,8 @@ The Rosetta Stone is its own repository, [Rosetta.WBSps.ca](https://github.com/W
 `rosetta.json`, `rosetta/` and `rosetta.html` to it.
 
 `Rosetta.WBSps.ca/rosetta.json` is the word list: every word of the console beside its French, German, Dutch and Ukrainian
-(user, 2026-12-06). In the MXL theme the MXL logo pushed again turns all the text to the next language
-(English → Français → Deutsch → Nederlands → Українська); coming into MXL from another theme starts in English, and
-the other themes are always English. `Rosetta.WBSps.ca/web/rosetta.ts` does it word by word, the longest phrase first, keeping the
+(user, 2026-12-06). In the MXL theme all the text is in the language chosen in Settings (MXL LANGUAGE;
+`src/app/language-setting.ts`), and the other themes are always English. The MXL logo does not change the language (XTM#334). `Rosetta.WBSps.ca/web/rosetta.ts` does it word by word, the longest phrase first, keeping the
 original's case: page text, titles and aria labels (kept up by a MutationObserver), canvas text, and the dot-matrix
 screens (`renderDotMatrix` keeps each screen's English and draws it again in place; Ukrainian capitals are in the 5x7
 font, accents fold to their letter). Names joined by `.` `-` `_` `/` `@` (APK.audio, wbs-coms-line1), model numbers and
@@ -689,10 +690,9 @@ lists them.
 
 Every language of the EBU list, each in each country it is spoken in, is an address (user, 2026-12-06: "I would like
 each of these to be a part of the URL"): `xtm.wbsps.ca/fr-CA`, `/de-CH`, `/ar-EG` … opens MXL in that language, and
-each push of the logo writes the language shown into the address (`history.replaceState`; English with no address of
-its own is the bare address). `Rosetta.WBSps.ca/web/locales.ts` lists the 43 languages and their countries. The logo steps
-only the EBU five (`CYCLE`: en fr de nl uk; user: "EBU 5 only"), from any other language back to English; the other
-38 are reached by their address. The next language stays in the country when it is spoken there (en-CA → fr-CA). The
+each change of the language writes the language shown into the address (`history.replaceState`; English with no address of
+its own is the bare address). `Rosetta.WBSps.ca/web/locales.ts` lists the 43 languages and their countries; Settings
+lists all of them. The chosen language stays in the country when it is spoken there (en-CA → fr-CA). The
 first five keep their words in `rosetta.json`; the other 38 are `Rosetta.WBSps.ca/rosetta/<code>.json` (`{code, name, dir,
 words: {english: translation}}`), fetched when first shown. A word a file lacks shows in English:
 `node Rosetta.WBSps.ca/tools/check-rosetta.mjs` (part of `npm run build`) lists what each lacks and writes `Rosetta.WBSps.ca/rosetta/languages.json`
@@ -701,9 +701,6 @@ their own text (the layout is not mirrored); dot-matrix screens draw them right 
 scripts (Greek, Cyrillic, Armenian, Georgian, Hebrew, Arabic, Tifinagh, Ł Ø Æ …) are in `font-5x7-world.ts`.
 `public/.htaccess` serves the app at `/<ll>-<CC>` (and sends `/<ll>-<CC>/` there); the service worker serves its stored
 page for it.
-
-**The logo cycle** steps the EBU five only (English, French, German, Dutch, Ukrainian; `CYCLE` in
-`Rosetta.WBSps.ca/web/locales.ts`); the other languages open by their address (/es-ES …).
 
 **Names** (`"name": true` in `rosetta.json`): products, companies, systems, people (Ward-Beck, Linux, Dante,
 Bluetooth, Bit Spitter) stay as written in the Latin-letter languages and are spelt in Cyrillic in Ukrainian
@@ -924,7 +921,7 @@ never scraped as tallies (`data-is07-skip`).
   card shows without scrolling (PPM Ballistics Standard / Scale at y 348 of 1020).
 - **Settings is controls only:** the testimonials card left it for the foot of the GUIDES side bar
   (`src/app/testimonials.ts`). A **Theme** row heads Display for Meters (the six themes, short names), the same as a
-  footer logo pushed (`switchOrCycleTab`).
+  footer logo pushed (`switchOrCycleTab`), and an **MXL Language** row below it.
 - **Nothing is kept until ALLOW MEMORY:** a guard first in `index.html`'s head sends every `localStorage` call (the
   page's and every module repo's) to `sessionStorage` until memory is allowed, unanswered as well as SESSION ONLY (#172:
   ZOOM, theme and route used to survive an unanswered visit). Unanswered, what an older visit kept is copied into the

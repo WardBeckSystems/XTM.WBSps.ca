@@ -141,8 +141,8 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
     <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button></div>${pictures()}`;
   /** Draws the whole keyboard again. Why: a change of mode (T9, #☺, numbers). */
   const build = () => {
-    keyboardElement.innerHTML = `<div class="dm-kbd${predictive ? ' dm-kbd-t9' : ''}" role="dialog" aria-label="Name ${keyboard.title}">
-      <b class="dm-kbd-title">NAME · ${keyboard.title}</b>
+    keyboardElement.innerHTML = `<div class="dm-kbd${predictive ? ' dm-kbd-t9' : ''}" role="dialog" aria-label="Name ${escapeMarkup(keyboard.title)}">
+      <b class="dm-kbd-title">NAME · ${escapeMarkup(keyboard.title)}</b>
       <div class="dm-kbd-scr" aria-live="polite"></div>
       ${predictive ? '<div class="dm-kbd-names"></div>' : ''}
       ${predictive ? pad() : qwerty()}
@@ -163,7 +163,7 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
     const list = keyboardElement.querySelector<HTMLElement>('.dm-kbd-names');
     if (list) {
       const candidates = matches();
-      list.innerHTML = candidates.slice(0, 12).map((word, index) => `<button type="button" class="dm-kbd-name${index === ci ? ' on' : ''}" data-name="${word}">${word}</button>`).join('');
+      list.innerHTML = candidates.slice(0, 12).map((word, index) => `<button type="button" class="dm-kbd-name${index === ci ? ' on' : ''}" data-name="${escapeMarkup(word)}">${escapeMarkup(word)}</button>`).join('');
     }
   };
   /** Handles a keypad key: the letters of the matching name up to now, else the first letter of the key. ✱ = the next name or letter. */
