@@ -3,7 +3,8 @@
  * The TEST MODE key of SETTINGS (Ward-Beck-Audio-Tap#10, docs/INSTALL-PROFILES.md item 11). It is a latching key
  * under the Audio Tap rows. Lit (green): TEST MODE is on, and the Tap's test transmitters (tones on AES67, Bit
  * Spitter, batch, arpeggio, DA outputs, Discovery's wraps) can go on the wire. Out: the Tap holds them all; their
- * settings stay, and come back as they were left when the key goes in again.
+ * settings stay, and come back as they were left when the key goes in again. It holds test signals only: timecode and
+ * clock senders keep sending (Ward-Beck-Audio-Tap#31).
  *
  * - GET /api/profile reads `test_mode` when the key comes on screen (lazy: no poll while it is off screen).
  * - A click sends POST /api/profile {test_mode}. The Tap takes it only from this machine (loopback); otherwise the
@@ -12,13 +13,14 @@
  *
  * Why a separate file: the key is one job. Used by: src/app/settings-drawer.ts (the start-up hook of SETTINGS).
  */
+import { fetchConfirmed } from '../core/tap-confirm';
 import { key } from '../modules/wbs-module';
 import { tapBase } from '../core/tap-base';
 
 /** The tooltip of the key, by state. Why: the key carries no readout; the sentence is its title. */
 const TITLE = {
-  on: 'TEST MODE on: the test transmitters (tones on AES67, Bit Spitter, batch, arpeggio, DA outputs, wrapped streams) can go on the wire. Click to hold them all.',
-  off: 'TEST MODE off: the Tap holds every test transmitter off the wire (their settings stay). Click to bring them back as they were left.',
+  on: 'TEST MODE on: the test transmitters (tones on AES67, Bit Spitter, batch, arpeggio, DA outputs, wrapped streams) can go on the wire. Timecode and clock senders send with TEST MODE on or off. Click to hold the test transmitters.',
+  off: 'TEST MODE off: the Tap holds every test transmitter off the wire (their settings stay). Timecode and clock senders keep sending. Click to bring the test transmitters back as they were left.',
   away: 'NO TAP: start the Ward-Beck Audio Tap to switch TEST MODE',
 };
 
@@ -53,7 +55,7 @@ async function read(): Promise<boolean | null> {
  */
 async function write(on: boolean): Promise<{ on: boolean | null; why?: string }> {
   try {
-    const response = await fetch(`${tapBase()}/api/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_mode: on }) });
+    const response = await fetchConfirmed(`${tapBase()}/api/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_mode: on }) });
     const reply = await response.json().catch(() => ({}));
     if (!response.ok) return { on: !on, why: `TEST MODE not switched: ${reply.error ?? reply.refused ?? `HTTP ${response.status}`}` };
     return { on: reply.test_mode === true };
@@ -78,7 +80,7 @@ export function initialiseTestModeKey(): void {
   show(button, null);
   const refresh = async (): Promise<void> => show(button, await read());
   // Lazy: read the Tap each time the key comes on screen, never while it is off screen.
-  new IntersectionObserver((es) => { if (es.some((entry) => entry.isIntersecting)) void refresh(); }).observe(button);
+  new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) void refresh(); }).observe(button);
   button.addEventListener('click', async () => {
     const was = button.classList.contains('active');
     const response = await write(!was);
