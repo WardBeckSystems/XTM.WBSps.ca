@@ -164,8 +164,8 @@ export class RemotePanelView {
     else if (control.kind === 'switch') body = `<button type="button" class="wbs-key remote-key" ${at} aria-pressed="${value === true}">${value === true ? 'ON' : 'OFF'}</button>`;
     else if (control.kind === 'action') body = `<button type="button" class="wbs-key remote-key" ${at}>GO</button>`;
     else if (control.kind === 'choice') body = control.choices!.map((choice, chosen) => `<button type="button" class="wbs-key remote-key" ${at} data-remote-value="${chosen}" aria-pressed="${value === chosen}">${escapeMarkup(choice)}</button>`).join('');
-    else if (control.kind === 'number' && control.minimum !== undefined && control.maximum !== undefined) body = `<input type="range" ${at} min="${control.minimum}" max="${control.maximum}" step="${control.step ?? 'any'}" value="${escapeMarkup(value)}"><output>${escapeMarkup(value)}</output>`;
-    else if (control.kind === 'number') body = `<button type="button" class="wbs-key remote-key" ${at} data-remote-nudge="-1">−</button><input type="number" ${at} step="${control.step ?? 'any'}" value="${escapeMarkup(value)}"><button type="button" class="wbs-key remote-key" ${at} data-remote-nudge="1">+</button>`;
+    else if (control.kind === 'number' && control.minimum !== undefined && control.maximum !== undefined) body = `<input type="range" ${at} min="${escapeMarkup(control.minimum)}" max="${escapeMarkup(control.maximum)}" step="${escapeMarkup(control.step ?? 'any')}" value="${escapeMarkup(value)}"><output>${escapeMarkup(value)}</output>`;
+    else if (control.kind === 'number') body = `<button type="button" class="wbs-key remote-key" ${at} data-remote-nudge="-1">−</button><input type="number" ${at} step="${escapeMarkup(control.step ?? 'any')}" value="${escapeMarkup(value)}"><button type="button" class="wbs-key remote-key" ${at} data-remote-nudge="1">+</button>`;
     else body = `<input type="text" ${at} value="${escapeMarkup(value)}">`;
     return `<div class="remote-control remote-${control.kind}"><span>${escapeMarkup(control.name)}</span><div>${body}</div></div>`;
   }
