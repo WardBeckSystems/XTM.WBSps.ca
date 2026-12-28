@@ -16,6 +16,7 @@ import { dotNameSvg } from '../../../src/views/xtm/lib/dot-name';
 import { PG_CAP, installPgDefs } from '../../../src/modules/pg-fader';
 import { shownEvery } from '../../../src/modules/visible-loop';
 import { CEILING, FIXTURES, HALF_DEPTH, HALF_WIDTH, HOME_CAMERA, ZONES, defaultFixtures, drawStudio, onLevel, project, type Camera, type Fixture, type Light } from './studio';
+import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The parts of GET /api/lighting that the studio reads. */
 interface LightState {
@@ -135,9 +136,10 @@ class LightingPlacement {
     const screen = this.element.querySelector<HTMLElement>('[data-lp-name]')!;
     if (screen.dataset.dm !== name) { screen.dataset.dm = name; screen.innerHTML = dotNameSvg(name, 8, 'yellow'); }
     const patch = this.state?.patch?.[floor], address = patch?.channels[zone]?.addresses?.[fixture];
-    const words = `${desk?.name ?? `STUDIO ${floor + 1}`}<br>${address === undefined ? 'NO TAP' : `CH ${address} · U ${patch!.universe}`}`;
+    const words = `${escapeMarkup(desk?.name ?? `STUDIO ${floor + 1}`)}<br>${address === undefined ? 'NO TAP' : `CH ${address} · U ${patch!.universe}`}`;
     const patchElement = this.element.querySelector<HTMLElement>('[data-lp-patch]')!;
-    if (patchElement.innerHTML !== words) patchElement.innerHTML = words;
+    // compared with what was written, not with innerHTML: the browser reads &quot; and &#39; back as plain quotes
+    if (patchElement.dataset.words !== words) { patchElement.dataset.words = words; patchElement.innerHTML = words; }
     const hung = this.fixtures()[this.picked]!;
     this.element.querySelector<HTMLElement>('[data-lp-height]')!.textContent = `HEIGHT ${hung.up.toFixed(1)} m`;
     const level = desk?.channels[zone]?.fixtures?.[fixture];

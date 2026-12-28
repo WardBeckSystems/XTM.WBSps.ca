@@ -88,7 +88,7 @@ export interface InsertFace {
    * handles the buttons in them that have data-ir-kind "step" (data-ir-step, -min, -max: one step of the setting) or
    * "tap" (the setting becomes the time between two pushes, in milliseconds).
    */
-  html?: (settings: Record<string, Setting>) => Record<string, string>;
+  html?: (settings: Record<string, Setting>, adjusting?: string) => Record<string, string>;
   /**
    * Gives the text of the face's live dot-matrix screens (elements with data-ir-screen = key, data-ir-cols = cells) from
    * its meters, each frame the lamps are lit. Why: a value that only the DSP knows (the M401F's last howl in Hertz).
@@ -169,6 +169,16 @@ export interface PanelKnob extends KnobControl {
    * "sliders").
    */
   fader?: number;
+  /**
+   * A multi-turn trimmer pot in place of a knob: a screw head `d` millimetres across whose slot turns `turns` times
+   * from end to end. No ticks and no legends. A drag is as many knob sweeps long as it has turns, one notch of the wheel
+   * is one step, and a double-click (a finger: a double tap) centres it. A finger or a pen gets the touch bar, as on
+   * other knobs. `screen`: the key of the panel's `html` part that shows the value while it turns, and for a short time
+   * after the last change (InsertFace.html is given the control's key).
+   *
+   * Why: the user asked for it (XTM#362: "the L and the R should be trim pots with the 10 turn trimmer pot").
+   */
+  trimmer?: { turns: number; screen?: string };
 }
 /** A push key: a latching flag, or (with `value`) one key of an interlocked set over a number (the compressor TIE, `COMP TIE`, on the M467). */
 export interface PanelPush {
