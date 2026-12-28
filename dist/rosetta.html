@@ -25,7 +25,7 @@
 </head>
 <body>
 <h1 id="t">Rosetta Stone</h1>
-<p id="i">Every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme, press the MXL logo again to turn all the text to the next language. Names, model numbers and standards stay as they are.</p>
+<p id="i">Every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme all the text is in the language chosen in Settings (MXL Language). Names, model numbers and standards stay as they are.</p>
 <ul id="langs"></ul>
 <input type="search" id="q" placeholder="Find a word in any language" aria-label="Find a word in any language">
 <table><thead id="h"></thead><tbody id="b"></tbody></table>
@@ -33,7 +33,7 @@
   const get = (f) => fetch(f, { cache: 'no-cache' }).then((r) => r.json());
   Promise.all([get('rosetta.json'), get('rosetta/languages.json').catch(() => ({ languages: [] }))]).then(async ([d, all]) => {
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    // the column of the language the console shows now (the MXL logo turns it); the page's own words in it too
+    // the column of the language the console shows now (chosen in the XTM Settings); the page's own words in it too
     let now = 'en'; try { now = localStorage.getItem('xtm.lang') || 'en'; } catch (e) {}
     // the EBU five beside the English, and the language shown when it is one of the others: each its own file (rosetta/<code>.json)
     const L = [{ code: 'en', name: 'English' }];
@@ -44,11 +44,11 @@
     // every language and its addresses: the console in that language (web/locales.ts)
     document.getElementById('langs').innerHTML = all.languages.map((l) => `<li${l.code === now ? ' class="now"' : ''}><b lang="${l.code}"${l.dir ? ` dir="${l.dir}"` : ''}>${esc(l.name)}</b> ${esc(l.en === l.name ? '' : l.en)}${l.countries.map((c) => `<a href="${l.code}-${c}" target="_top">${l.code}-${c}</a>`).join('')}</li>`).join('');
     const OWN = {
-      en: ['Rosetta Stone', 'Every word of the console beside its French, German, Dutch and Ukrainian, and the language shown. In the MXL theme, press the MXL logo again to turn all the text to the next language. Each language in each of its countries has its own address: open one below. Names, model numbers and standards stay as they are.', 'Find a word in any language'],
-      fr: ['Pierre de Rosette', 'Chaque mot de la console à côté de son français, allemand, néerlandais et ukrainien. Dans le thème MXL, appuyez de nouveau sur le logo MXL pour passer tout le texte à la langue suivante. Les noms, numéros de modèle et normes restent tels quels.', 'Chercher un mot dans toute langue'],
-      de: ['Stein von Rosette', 'Jedes Wort des Pults neben seinem Französisch, Deutsch, Niederländisch und Ukrainisch. Im MXL-Thema schaltet ein erneuter Druck auf das MXL-Logo den ganzen Text in die nächste Sprache. Namen, Modellnummern und Normen bleiben, wie sie sind.', 'Ein Wort in jeder Sprache suchen'],
-      nl: ['Steen van Rosetta', 'Elk woord van de console naast zijn Frans, Duits, Nederlands en Oekraïens. In het MXL-thema zet nogmaals drukken op het MXL-logo alle tekst in de volgende taal. Namen, modelnummers en normen blijven zoals ze zijn.', 'Zoek een woord in elke taal'],
-      uk: ['Розетський камінь', 'Кожне слово пульта поряд із французьким, німецьким, нідерландським і українським. У темі MXL повторне натискання логотипа MXL перемикає весь текст на наступну мову. Назви, номери моделей і стандарти лишаються як є.', 'Знайти слово будь-якою мовою'],
+      en: ['Rosetta Stone', 'Every word of the console beside its French, German, Dutch and Ukrainian, and the language shown. In the MXL theme all the text is in the language chosen in Settings (MXL Language). Each language in each of its countries has its own address: open one below. Names, model numbers and standards stay as they are.', 'Find a word in any language'],
+      fr: ['Pierre de Rosette', 'Chaque mot de la console à côté de son français, allemand, néerlandais et ukrainien. Dans le thème MXL, tout le texte est dans la langue choisie dans les réglages (MXL Langue). Les noms, numéros de modèle et normes restent tels quels.', 'Chercher un mot dans toute langue'],
+      de: ['Stein von Rosette', 'Jedes Wort des Pults neben seinem Französisch, Deutsch, Niederländisch und Ukrainisch. Im MXL-Thema erscheint der ganze Text in der Sprache, die in den Einstellungen gewählt ist (MXL Sprache). Namen, Modellnummern und Normen bleiben, wie sie sind.', 'Ein Wort in jeder Sprache suchen'],
+      nl: ['Steen van Rosetta', 'Elk woord van de console naast zijn Frans, Duits, Nederlands en Oekraïens. In het MXL-thema staat alle tekst in de taal die bij de instellingen is gekozen (MXL Taal). Namen, modelnummers en normen blijven zoals ze zijn.', 'Zoek een woord in elke taal'],
+      uk: ['Розетський камінь', 'Кожне слово пульта поряд із французьким, німецьким, нідерландським і українським. У темі MXL весь текст подано мовою, вибраною в налаштуваннях (MXL Мова). Назви, номери моделей і стандарти лишаються як є.', 'Знайти слово будь-якою мовою'],
     };
     const own = OWN[now] || OWN.en;
     document.documentElement.lang = now;
