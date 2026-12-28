@@ -12359,6 +12359,29 @@
      "set": true
     },
     {
+     "path": "sprockets/av",
+     "first": "sprockets/av",
+     "label": "SPROCKETS · A/V REC",
+     "rpc": [
+      "GetSprocketsAv",
+      "SetSprocketsAv"
+     ],
+     "kind": "bool",
+     "get": true,
+     "set": true
+    },
+    {
+     "path": "sprockets/av_alarm",
+     "first": "sprockets/av_alarm",
+     "label": "SPROCKETS · A/V ALARM",
+     "rpc": [
+      "GetSprocketsAvAlarm"
+     ],
+     "kind": "bool",
+     "get": true,
+     "set": false
+    },
+    {
      "path": "sprockets/in",
      "first": "sprockets/in",
      "label": "SPROCKETS · IN",
