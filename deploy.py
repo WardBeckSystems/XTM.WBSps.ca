@@ -56,6 +56,8 @@ Usage:
   python3 deploy.py --dry-run --no-bump  # build and test the modules only, upload nothing
   python3 deploy.py --golden-ok "why"    # the faces changed on purpose: deploy, the reason goes in the commit message
   python3 deploy.py --ignore-ci "why"    # the checks are not green: deploy anyway, the reason goes in the commit message
+  python3 deploy.py --prune-dry-run      # deploy, and only list the old assets that would be removed
+  python3 deploy.py --no-prune           # deploy and remove nothing from the server
   python3 deploy.py --drive-only         # only keep the current dist/ on Google Drive, as a new release folder
   python3 deploy.py --help
 """
@@ -86,7 +88,7 @@ from deploylib.gates import (CI_REPOSITORY, CI_WORKFLOW, ci_gate, golden_gate, h
 from deploylib.local_ci import source_chunks, build_chunks, alone_chunks  # noqa: E402
 from deploylib.samples import add_samples  # noqa: E402
 from deploylib.version import bump_version, get_current_version, read_build_stamp, update_index_html_version  # noqa: E402
-from deploylib import changed_views, unchanged  # noqa: E402
+from deploylib import changed_views, prune, unchanged  # noqa: E402
 
 
 def verify_site(url, expected_text="Ward-Beck Systems"):
@@ -196,6 +198,11 @@ def main():
     parser.add_argument("--lanes", type=int, default=4, metavar="N", help="FTPS connections uploading at once (default 4)")
     parser.add_argument("--all-files", action="store_true",
                         help="Upload every file, also those the server's deploy-manifest.json says it has (deploylib/unchanged.py)")
+    parser.add_argument("--no-prune", action="store_true",
+                        help=f"Remove no old assets from the server (by default those no build of the last {prune.KEEP_DAYS} days used go: "
+                             "deploylib/prune.py)")
+    parser.add_argument("--prune-dry-run", action="store_true",
+                        help="Upload as usual, but only list the old assets that would be removed (--dry-run lists none: it does not connect)")
     parser.add_argument("--remote-ci", action="store_true",
                         help="Upload only when GitHub's CI on HEAD is success (waits for it), also when every check runs here")
     parser.add_argument("--no-local-ci", action="store_true",
@@ -242,18 +249,19 @@ def main():
             print(f"Version back to v{before[0]}; dist/ not changed.", file=sys.stderr)
 
 
-def deploy(options, live):
-    """Bump, build, test, upload, verify. Sets live[0] when the new version counts (upload started, or a dry run passed)."""
-
-    # 0. CI on HEAD (#181): red stops here, before the build; it is asked again before the upload
+def ci_before_build(options) -> tuple[str, str]:
+    """CI (continuous integration) on HEAD (#181): red stops here, before the build. Returns HEAD and the
+    commit-message lines of an overridden run."""
     head = head_commit()
     if not head:
         sys.exit("❌ Stopped: no git HEAD here, so CI cannot be checked.")
     print(f"CI gate: {CI_REPOSITORY} {CI_WORKFLOW} on HEAD {head[:10]}...", flush=True)
     success_required = options.remote_ci or options.no_local_ci
-    ci_message = ci_gate(head, options.ignore_ci, report_only=options.dry_run, success_required=success_required)
+    return head, ci_gate(head, options.ignore_ci, report_only=options.dry_run, success_required=success_required)
 
-    # 1. Version Increment Step
+
+def set_release_version(options) -> str:
+    """Bumps the version (unless --no-bump) and prints what this deploy is. Returns the version."""
     if options.no_bump:
         active_version = get_current_version(HERE)
         version_summary = f"v{active_version} (bump skipped via --no-bump)"
@@ -272,26 +280,22 @@ def deploy(options, live):
     print(f" FTP Account   : {options.user}")
     print(f" Local Source  : {HERE}")
     print("-" * 68)
+    return active_version
 
-    # 2. Build TypeScript & WebAssembly before deployment, in a scratch folder: dist/ takes it when the tests pass
-    if not options.dry_run:
-        clear_previous_builds(HERE)
-    scratch = Path(tempfile.mkdtemp(prefix="xtm-deploy-"))   # kept when the deploy stops: the log and the screenshots
-    stage = scratch / "dist"
-    # the chunks (deploylib/): the source checks start now, beside the build
-    pool = Pool(options.threads, scratch / "chunks", HERE)
-    chunks_started_at = time.time()
-    print(f"\nChunks on {options.threads} threads (logs: {scratch / 'chunks'}):", flush=True)
+
+def build_site(options, stage: Path, pool: Pool, version: str) -> None:
+    """Builds TypeScript and WebAssembly into `stage`, a scratch folder (dist/ takes it when the checks pass), with
+    the assets. The source checks start on `pool` beside the build. A build that fails ends the deploy."""
     if not options.no_local_ci:
         for chunk in source_chunks():
             pool.submit(chunk)
-    print(f"\nExecuting TypeScript + WebAssembly build (npm run build) for v{active_version}...")
+    print(f"\nExecuting TypeScript + WebAssembly build (npm run build) for v{version}...")
     build_run = subprocess.run(["npm", "run", "build", "--", "--outDir", str(stage), "--emptyOutDir"], cwd=str(HERE), capture_output=True, text=True)
     if build_run.returncode != 0:
         pool.close()
         print(f"Build failed:\n{build_run.stderr}\n{build_run.stdout}", file=sys.stderr)
         sys.exit(1)
-    print(f"✔ Build successful: ready for the module tests (v{active_version}).")
+    print(f"✔ Build successful: ready for the module tests (v{version}).")
 
     print("Copying assets to the build's assets/...")
     assets_folder = HERE / "assets"
@@ -305,6 +309,10 @@ def deploy(options, live):
     else:
         print("  ⚠ Warning: 'assets' folder not found, skipping asset copy.")
 
+
+def check_build(options, stage: Path, scratch: Path, pool: Pool, started_at: float) -> str:
+    """Runs the checks on the build and ends the deploy when one stops the upload. Closes `pool`. Returns the lines
+    for the build's commit message."""
     # stored test results (tools/proofs.mjs): a check whose files did not change since it last passed is not run again;
     # --full asks for every check and reuses nothing
     proofs = ' --proofs --no-reuse' if options.full else ' --proofs'
@@ -364,7 +372,7 @@ def deploy(options, live):
     if counted:
         reused, ran, not_passed = (sum(column) for column in zip(*counted))
         print(f"Test proofs: reused {reused}, run {ran}, failed {not_passed}.", flush=True)
-    print(f"Chunks: {len(results) - len(failed)} of {len(results)} pass in {time.time() - chunks_started_at:.0f}s.", flush=True)
+    print(f"Chunks: {len(results) - len(failed)} of {len(results)} pass in {time.time() - started_at:.0f}s.", flush=True)
     if golden['stop']:
         print(golden['stop'], file=sys.stderr)
     refusal = upload_refusal(failed, golden['stop'], options.ignore_ci)
@@ -377,37 +385,37 @@ def deploy(options, live):
                     f"Short check: {changed_views.describe(short) if short else 'none (--no-local-ci)'}\n")
     if others:
         message += f"Local checks failed, uploaded anyway: {options.ignore_ci}\nChecks: {', '.join(result.name for result in others)}\n"
-    if not options.dry_run and not ci_message:
-        # last word before anything is sent: catch HEAD's CI turning red meanwhile, and wait for it where it must be success
-        print("\nCI gate before the upload" + (f" (waits up to {options.ci_wait:g} min for a run still going)" if success_required else "") + "...", flush=True)
-        ci_message = ci_gate(head, options.ignore_ci, wait_minutes=options.ci_wait, success_required=success_required)
-    message += ci_message
-    if options.message_file:
-        options.message_file.write_text(message, encoding="utf-8")
+    return message
 
-    def take_build():
-        """The tested build becomes dist/, and the new version counts from here on."""
-        live[0] = True
-        shutil.rmtree(HERE / "dist", ignore_errors=True)
-        shutil.copytree(stage, HERE / "dist")
-        add_samples(HERE / "dist")
-        shutil.rmtree(scratch, ignore_errors=True)
 
-    if options.dry_run:
-        take_build()
-        print("\n✔ [DRY RUN] Build verified. Skipping FTP upload and remote verification.")
-        print(f" Active version in package.json and dist/version.json: v{active_version}")
-        return
+def ci_before_upload(options, head: str, ci_message: str) -> str:
+    """The last word before anything is sent: catches HEAD's CI turning red meanwhile, and waits for it where it must
+    be success. A dry run is not asked, nor is a run already overridden (`ci_message`); a run that passed is asked again."""
+    if options.dry_run or ci_message:
+        return ci_message
+    success_required = options.remote_ci or options.no_local_ci
+    print("\nCI gate before the upload" + (f" (waits up to {options.ci_wait:g} min for a run still going)" if success_required else "") + "...", flush=True)
+    return ci_gate(head, options.ignore_ci, wait_minutes=options.ci_wait, success_required=success_required)
 
-    upload_started_at = time.time()
 
+def take_build(stage: Path, scratch: Path, live: list) -> None:
+    """The tested build becomes dist/, and the new version counts from here on."""
+    live[0] = True
+    shutil.rmtree(HERE / "dist", ignore_errors=True)
+    shutil.copytree(stage, HERE / "dist")
+    add_samples(HERE / "dist")
+    shutil.rmtree(scratch, ignore_errors=True)
+
+
+def open_server(options):
+    """The first FTPS connection, before anything is sent. No password or no connection ends the deploy."""
     if not options.password:
         print("❌ Error: No FTP password provided. Set FTP_USER_PASS in the environment or in docker/.env.", file=sys.stderr)
         sys.exit(1)
 
     print(f"\nConnecting to {options.host}:{options.port} via FTPS (TLS)...")
     try:
-        ftp = connect(options.host, options.port, options.user, options.password)
+        return connect(options.host, options.port, options.user, options.password)
     except Exception as tls_error:
         hint = (f"\n   The certificate does not match {options.host!r}: connect by the name on the certificate "
                 "(FTP_HOST / --host, e.g. diggory.varialhosting.com)."
@@ -415,53 +423,71 @@ def deploy(options, live):
         print(f"❌ FTPS failed: {tls_error}{hint}\n   Nothing uploaded; the password was not sent.", file=sys.stderr)
         sys.exit(2)
 
+
+def remote_folder(options, ftp) -> str:
+    """--remote-dir, else XTM/ when the account root has one (the account is wbsps.ca's), else the account root."""
+    if options.remote_dir is not None:
+        return options.remote_dir
+    listing = []
+    try:
+        listing = ftp.nlst()
+    except Exception:
+        pass
+
+    if 'XTM' in listing:
+        print("Auto-detected target folder: '/XTM' (inside Wbsps.ca)")
+        return '/XTM'
+    print("Auto-detected target folder: '/' (already inside XTM)")
+    return '/'
+
+
+def release_entries() -> list:
+    """What goes up from dist/: collect_upload_files' list."""
+    return collect_upload_files(str(HERE / "dist"))
+
+
+def send_release(options, remote_target: str, reconnect) -> None:
+    """Sends dist/ to `remote_target` in lanes, Google Drive beside them, the entry files last."""
+    release_folder = HERE / "dist"
+    # Drive beside the site's lanes: the Drive copy runs in its own thread while the lanes send the assets; the list
+    # (drive-files.json) is written when both are done and goes up with the entry files, last (see the top of this file)
+    import threading
+    drive = {'folder': None}
+    def to_drive():
+        drive['folder'] = None if options.no_drive else keep_on_drive(release_folder)
+    drive_thread = threading.Thread(target=to_drive, name='drive')
+    drive_thread.start()
+    def before_last():
+        drive_thread.join()
+        write_drive_list(release_folder, drive['folder'])
+    entries = release_entries()
+    if not any(entry[0] == '.' and entry[1] == 'drive-files.json' for entry in entries):
+        entries.append(('.', 'drive-files.json', str(release_folder / 'drive-files.json')))
+    print(f"\nDeploying {len(entries)} files from '{release_folder}' to '{remote_target}' on {options.lanes} FTPS lanes...")
+    files_uploaded, bytes_uploaded = unchanged.upload_changed(
+        entries, ('drive-files.json',) + LAST_FILES, remote_target, options.lanes, reconnect, ensure_remote_directory,
+        store_with_retry, before_last, all_files=options.all_files)
+    print(f"✔ Completed '{remote_target}': {len(files_uploaded)} files ({bytes_uploaded:,} bytes)")
+
+
+def upload_build(options, stage: Path, scratch: Path, live: list) -> str:
+    """Connects, makes the tested build dist/, and uploads it. Any failure ends the deploy. Returns the server folder."""
+    upload_started_at = time.time()
+    ftp = open_server(options)
+
     def reconnect():
         return connect(options.host, options.port, options.user, options.password, quiet=True)
 
     try:
-
-        # Auto-detect target directory:
-        # If the account root contains 'XTM' directory or path says Wbsps.ca, deploy into XTM/
-        remote_target = options.remote_dir
-        if remote_target is None:
-            listing = []
-            try:
-                listing = ftp.nlst()
-            except Exception:
-                pass
-
-            if 'XTM' in listing:
-                remote_target = '/XTM'
-                print("Auto-detected target folder: '/XTM' (inside Wbsps.ca)")
-            else:
-                remote_target = '/'
-                print("Auto-detected target folder: '/' (already inside XTM)")
-
-        take_build()
-        release_folder = HERE / "dist"
+        remote_target = remote_folder(options, ftp)
+        take_build(stage, scratch, live)
         try:
             ftp.quit()
         except Exception:
             pass
-        # Drive beside the site's lanes: the Drive copy runs in its own thread while the lanes send the assets; the list
-        # (drive-files.json) is written when both are done and goes up with the entry files, last (see the top of this file)
-        import threading
-        drive = {'folder': None}
-        def to_drive():
-            drive['folder'] = None if options.no_drive else keep_on_drive(release_folder)
-        drive_thread = threading.Thread(target=to_drive, name='drive')
-        drive_thread.start()
-        def before_last():
-            drive_thread.join()
-            write_drive_list(release_folder, drive['folder'])
-        entries = collect_upload_files(str(release_folder))
-        if not any(entry[0] == '.' and entry[1] == 'drive-files.json' for entry in entries):
-            entries.append(('.', 'drive-files.json', str(release_folder / 'drive-files.json')))
-        print(f"\nDeploying {len(entries)} files from '{release_folder}' to '{remote_target}' on {options.lanes} FTPS lanes...")
-        files_uploaded, bytes_uploaded = unchanged.upload_changed(
-            entries, ('drive-files.json',) + LAST_FILES, remote_target, options.lanes, reconnect, ensure_remote_directory,
-            store_with_retry, before_last, all_files=options.all_files)
-        print(f"✔ Completed '{remote_target}': {len(files_uploaded)} files ({bytes_uploaded:,} bytes)")
+        # before the first file: what this build and the one on the server use (deploylib/prune.py)
+        prune.record(release_entries(), remote_target, reconnect, ensure_remote_directory, store_with_retry)
+        send_release(options, remote_target, reconnect)
         ftp = reconnect()
 
         # wbsps.ca itself serves XTM/ through the account root's .htaccess (wbsps-root.htaccess)
@@ -477,14 +503,28 @@ def deploy(options, live):
     except Exception as upload_error:
         print(f"\n❌ Deployment failed: {upload_error}", file=sys.stderr)
         sys.exit(1)
+    return remote_target
 
-    # Verification cycle
+
+def clear_old_assets(options, remote_target: str) -> None:
+    """Removes the server's assets that no build of the last prune.KEEP_DAYS days used. Never fails the deploy."""
+    def reconnect():
+        return connect(options.host, options.port, options.user, options.password, quiet=True)
+    action = prune.LIST if options.prune_dry_run else prune.KEEP if options.no_prune else prune.REMOVE
+    if options.no_verify and action == prune.REMOVE:
+        print("Old assets kept: the live sites were not checked (--no-verify).", flush=True)
+        action = prune.KEEP
+    prune.settle(release_entries(), remote_target, reconnect, ensure_remote_directory, store_with_retry, action=action)
+
+
+def verify_release(options, version: str) -> None:
+    """Checks the live sites after the upload, and puts the release into this computer's Audio Tap."""
     sites_pass = options.no_verify or check_live_sites(HERE.parent / "tools" / "smoke_test.py")
 
     refresh_local_tap(HERE / "dist")
 
     if not sites_pass:
-        print(f"\n❌ Deployment check failed: v{active_version} is uploaded, but the live sites did not pass the check "
+        print(f"\n❌ Deployment check failed: v{version} is uploaded, but the live sites did not pass the check "
               "(see the lines above).", file=sys.stderr)
         sys.exit(CHECK_AFTER_UPLOAD_FAILED)
 
@@ -492,6 +532,38 @@ def deploy(options, live):
     print(" Hosted Deployment Complete!")
     print(" Live URLs: https://xtm.wbsps.ca/ | https://ward-beck.ca/")
     print("=" * 68)
+
+
+def deploy(options, live):
+    """Bump, build, test, upload, verify. Sets live[0] when the new version counts (upload started, or a dry run passed)."""
+    head, ci_message = ci_before_build(options)
+    version = set_release_version(options)
+
+    if not options.dry_run:
+        clear_previous_builds(HERE)
+    scratch = Path(tempfile.mkdtemp(prefix="xtm-deploy-"))   # kept when the deploy stops: the log and the screenshots
+    stage = scratch / "dist"
+    # the chunks (deploylib/): the source checks start now, beside the build
+    pool = Pool(options.threads, scratch / "chunks", HERE)
+    chunks_started_at = time.time()
+    print(f"\nChunks on {options.threads} threads (logs: {scratch / 'chunks'}):", flush=True)
+    build_site(options, stage, pool, version)
+    message = check_build(options, stage, scratch, pool, chunks_started_at)
+
+    message += ci_before_upload(options, head, ci_message)
+    if options.message_file:
+        options.message_file.write_text(message, encoding="utf-8")
+
+    if options.dry_run:
+        take_build(stage, scratch, live)
+        print("\n✔ [DRY RUN] Build verified. Skipping FTP upload and remote verification.")
+        print(f" Active version in package.json and dist/version.json: v{version}")
+        return
+
+    remote_target = upload_build(options, stage, scratch, live)
+    verify_release(options, version)   # a failed check of the live sites ends here: nothing is removed then
+    clear_old_assets(options, remote_target)
+
 
 if __name__ == '__main__':
     main()
