@@ -28,6 +28,7 @@ import { queryDrawerControls } from './app/dom-refs';
 import { initialiseSettingsDrawer } from './app/settings-drawer';
 import { initialiseTestimonials } from './app/testimonials';
 import { initialiseRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
+import { initialiseLanguageSetting } from './app/language-setting';
 import { initialiseVfdMetric } from './app/vfd-metric';
 import { initialiseLikeDials } from './app/like-dials';
 import { initialisePodExtendedRange, initialisePodScaleAndHold, initialisePodDecay, initialisePodColors, initialiseRelativeNeedle } from './app/pod22-options';
@@ -545,7 +546,8 @@ export async function initialiseApplication(): Promise<void> {
   initialiseNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
   initialiseBrowserUnzoom(); // browser zoom does not grow the footer or the menus
   initialiseTestimonials();
-  initialiseRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
+  initialiseRosetta(); // the MXL theme shows the language chosen in Settings (Rosetta.WBSps.ca/rosetta.json)
+  initialiseLanguageSetting();
 
   initialiseVfdMetric(context);
   initialiseLikeDials();
