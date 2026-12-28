@@ -159,7 +159,6 @@
       setApkRacks("2p");
       setApkLayout(true);
       setMode("apk");
-      if (typeof window.resetModeMeter === "function") window.resetModeMeter();
       // the address names both racks (src/app/switcher/ follows it: #vbptz+b=vbccu/apk)
       var address = "#" + pair[0] + "+b=" + pair[1] + "/apk";
       if (location.hash === address) window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -187,12 +186,11 @@
       if (!isApkLayout() || apkRacks() === "2p") { next = "apk"; setApkRacks("2"); }
       setApkLayout(true);
       setMode(next);
-      if (typeof window.resetModeMeter === "function") window.resetModeMeter();
       return;
     }
-    // a push that changes the theme is a full reset to it as it starts (user, 2026-12-06: "each logo push shall yield a
-    // full reset … starting theme"); the theme's own logo pushed again cycles its meter scales (user, 2026-12-06:
-    // "clicking these logoes does not cycle the meters scales anymore")
+    // A logo changes the look only: no push resets or cycles the meter scale or the language, which are chosen in
+    // Settings (XTM#334). Why: a click on a badge changed what the operator reads on air. Each theme keeps its own
+    // meter scale, and the themes other than MXL are in English.
     var isCurrent = !isApkLayout() && (
       (targetMode === 'wbs-ca' && document.body.classList.contains('theme-wbs-ca')) ||
       (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark')) ||
@@ -201,16 +199,12 @@
       (targetMode === 'leitch' && document.body.classList.contains('theme-leitch')) ||
       (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
       (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
-    // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time
-    // you press the MXL logo all the text should change languages … FRENCH, GERMAN, DUTCH", "UKRAINIAN")
-    if (isCurrent && targetMode === 'mxl' && typeof window.cycleLanguage === 'function') { window.cycleLanguage(); return; }
-    // LEITCH's logo pushed again: the plates' next colour (grey, cerulean, baby blue, cream: css/themes/leitch.css)
-    if (isCurrent && targetMode === 'leitch') { cycleLeitchPlate(); return; }
-    if (isCurrent) { cycleWardBeckStyle(); return; }
+    // LEITCH's logo pushed again: the plates' next colour (grey, cerulean, baby blue, cream: css/themes/leitch.css).
+    // (Not from the Theme row of Settings, which names its plate: no event.)
+    if (isCurrent && targetMode === 'leitch' && event) { cycleLeitchPlate(); return; }
+    if (isCurrent) return;
     setApkLayout(false);
-    if (targetMode === 'mxl' && typeof window.resetLanguage === 'function') window.resetLanguage();
     setMode(targetMode);
-    if (typeof window.resetModeMeter === "function") window.resetModeMeter();
   }
 
   // the LEITCH plates, round; the cerulean (LEITCHclocks.com) is the plain one; kept per browser
@@ -233,15 +227,6 @@
     var next = LEITCH_PLATES[(LEITCH_PLATES.indexOf(now) + 1) % LEITCH_PLATES.length];
     setLeitchPlate(next);
     try { localStorage.setItem("xtm.leitch.plate", next); } catch (problem) {}
-  }
-
-  function cycleWardBeckStyle() {
-    var select = document.getElementById("selectMeterStyle");
-    if (!select) return;
-    var styles = ["fisam", "pimson", "wbs_m405", "mccurdy_vu", "standard_vu", "mxl_square"];
-    var currentIndex = styles.indexOf(select.value);
-    select.value = styles[(currentIndex + 1) % styles.length];
-    select.dispatchEvent(new Event("change"));
   }
 
   function toggleMode() {

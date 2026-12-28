@@ -9,6 +9,7 @@
  * Read: GET /api/modules when the face comes on screen (no poll). Written: POST /api/modules (this machine only).
  * Used by: settings-modules.ts. Rules: tap-choice.ts. Keys: Faders.WBSps.ca/web/faders.css (.mf-wink).
  */
+import { fetchConfirmed } from '../core/tap-confirm';
 import { tapBase } from '../core/tap-base';
 import { readTapVersion } from '../core/tap-version';
 import { onShown } from '../modules/visible-loop';
@@ -31,7 +32,7 @@ async function read(): Promise<Answer | string> {
 /** Sends the choice. Gives the words for the face. */
 async function write(modules: string[]): Promise<{ ok: boolean; says: string }> {
   try {
-    const response = await fetch(`${tapBase()}/api/modules`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modules }) });
+    const response = await fetchConfirmed(`${tapBase()}/api/modules`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modules }) });
     const reply = await response.json().catch(() => ({})) as { error?: string; restart_needed?: boolean };
     if (response.status === 403) return { ok: false, says: 'NOT CHANGED: only on the computer that runs the Tap' };
     if (!response.ok) return { ok: false, says: `NOT CHANGED: ${reply.error ?? `HTTP ${response.status}`}` };

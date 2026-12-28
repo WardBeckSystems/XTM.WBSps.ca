@@ -8,6 +8,8 @@
 .xv-cond .xv-k1 { --xv-cols: 1; }
 .xv-cond .xv-k2 { --xv-cols: 2; }
 .xv-cond .xv-k3 { --xv-cols: 3; }
+/* SCALER: the four crop knobs in one row, so that the RATE ring leaves room for the presets */
+.xv-cond .xv-k4 { --xv-cols: 4; }
 .xv-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; touch-action: none; }
 .xv-knob .wr-pan { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
 .xv-knob .wr-pan .wr-elma { width: 40px; height: 40px; display: block; pointer-events: none; }

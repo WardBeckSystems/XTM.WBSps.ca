@@ -15,6 +15,7 @@ import './telephone.css';
 import { setDotName, fitDots } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu } from '../../src/views/xtm/lib/dot-select';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
+import { escapeMarkup } from '../../src/core/escape-markup';
 import { telephone, LINES, type LineReply } from './telephone';
 
 /** The segments of a meter and the level of its foot, decibels relative to full scale. */
@@ -176,7 +177,7 @@ export class TelephoneView {
       const drawn = inserts.map((insert) => `${insert.slot}.${insert.place}.${insert.module}`).join();
       if (chain.dataset.drawn !== drawn) {
         chain.dataset.drawn = drawn;
-        chain.innerHTML = inserts.map((insert) => `<button type="button" class="wbs-key" data-tel-insert="${insert.place}" data-tel-slot="${insert.slot}" title="${insert.slot.startsWith('send') ? 'Send' : 'Caller'} chain: ${insert.module} in or out">${INSERT_NAMES[insert.module] ?? insert.module}</button>`).join('');
+        chain.innerHTML = inserts.map((insert) => `<button type="button" class="wbs-key" data-tel-insert="${insert.place}" data-tel-slot="${escapeMarkup(insert.slot)}" title="${insert.slot.startsWith('send') ? 'Send' : 'Caller'} chain: ${escapeMarkup(insert.module)} in or out">${escapeMarkup(INSERT_NAMES[insert.module] ?? insert.module)}</button>`).join('');
       }
       chain.querySelectorAll('button').forEach((button, place) => lit(button, online && !!inserts[place]?.on));
     });

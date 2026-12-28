@@ -474,11 +474,11 @@ export class DiscoveryView {
 
     this.element.querySelector('#dvWild')!.innerHTML = rackModule('WILD', wild.map((heard) => {
       const rowKey = `wild|${heard.key}`;
-      const st = heard.state ? `<span class="dv-state dv-state-${heard.state}" title="${heard.state === 'W' ? 'Waiting out the SAP time-out' : 'Announced by this TAP'}">${heard.state}</span>` : '';
+      const st = heard.state ? `<span class="dv-state dv-state-${escapeMarkup(heard.state)}" title="${heard.state === 'W' ? 'Waiting out the SAP time-out' : 'Announced by this TAP'}">${escapeMarkup(heard.state)}</span>` : '';
       // Show → only for a stream that the other side does not have (never a double).
       const go = heard.translatable ? `<button type="button" class="dv-go" data-wrap="${escapeMarkup(heard.key)}" title="Wrap: announce it on ${heard.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
       return `<div class="dv-row${openClass(rowKey)}${heard.multicast_ip ? ' dv-live' : ''}" data-row="${escapeMarkup(rowKey)}"><span class="dv-strip"${tint(heard)}>
-        <span class="dv-pill dv-pill-${heard.protocol}">${PILL[heard.protocol] ?? heard.protocol}</span>
+        <span class="dv-pill dv-pill-${escapeMarkup(heard.protocol)}">${escapeMarkup(PILL[heard.protocol] ?? heard.protocol)}</span>
         <span class="dv-name" title="${escapeMarkup(heard.name)}">${escapeMarkup(heard.name)}</span>${st}<span class="dv-acts">${go}${receiveKeyOf(heard)}</span>
         ${details(heard, undefined, heard.error ? `<b class="dv-sub dv-err">${escapeMarkup(heard.error)}</b>` : '')}
       </span>${KEY}</div>`;
