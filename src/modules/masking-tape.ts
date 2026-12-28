@@ -192,7 +192,7 @@ export function maskingTape(store: TapeStore | null, id: string, fallback: strin
   const own = id && store?.text[id] ? ' mtape-own' : '';
   const edit = id ? ` data-mtape="${escapeMarkup(id)}" data-num="${escapeMarkup(fallback)}" role="button" tabindex="0" title="Click: write on it, colour it or draw on it"` : '';
   const tc = colourName(colour);
-  return `<span class="mtape${own}${options.cls ? ` ${options.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(colour) ? ' data-dark=""' : ''}${options.attributes ?? ''} style="${style}"><span class="mtape-text">${letters(text)}</span>${
+  return `<span class="mtape${own}${options.cls ? ` ${options.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(colour) ? ' data-dark=""' : ''}${options.attributes ?? ''} style="${escapeMarkup(style)}"><span class="mtape-text">${letters(text)}</span>${
     ink ? `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d="${escapeMarkup(ink)}"/></svg>` : ''}</span>`;
 }
 

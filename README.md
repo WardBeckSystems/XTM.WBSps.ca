@@ -264,7 +264,7 @@ The tests are in [TEST.md](TEST.md).
 | `assembly/` | The AssemblyScript meter engine (WebAssembly). |
 | `public/` | Static files served beside `index.html`: icons, the WebAssembly builds, guides, `testimonials.json`, `microphones.json`. |
 | `docs/` | DEPLOY, SDK, REFERENCE, DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, MODULE-PCB, CTRL-CLICK, PERFORMANCE, SPORTS-PLAN and `companions/`. |
-| `deploylib/` | The parts of `deploy.py`: parallel checks, changed views, upload. |
+| `deploylib/` | The parts of `deploy.py`: version, gates, parallel checks, changed views, Google Drive, FTPS (FTP over TLS) upload. |
 | `Lab-Bench/`, `Performers/`, `Meter-sACN/`, `Norcy-Analyzer/`, `MXL-Video/` | Modules kept in this repository. Some have their own README. |
 | `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-looks.mjs` (each control in the same place in each look), `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
 | `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or bucket (see `.gitmodules`). |
@@ -352,6 +352,7 @@ The folders of `src/views/xtm/` (the XTM-4 panel). Each file starts with a comme
 
 ## Reference documents
 
+- [docs/CAPTURE.md](docs/CAPTURE.md): CAPTURE: the automation editor, its research and what is built
 - [docs/LOGIC.md](docs/LOGIC.md): LOGIC — design research (2026-12-10)
 - [docs/MODULE-PCB.md](docs/MODULE-PCB.md): The PCB of every module: one standard
 - [docs/PERFORMANCE.md](docs/PERFORMANCE.md): Performance plan
