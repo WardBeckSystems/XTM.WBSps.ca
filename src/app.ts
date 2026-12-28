@@ -28,6 +28,7 @@ import { queryDrawerControls } from './app/dom-refs';
 import { initialiseSettingsDrawer } from './app/settings-drawer';
 import { initialiseTestimonials } from './app/testimonials';
 import { initialiseRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
+import { initialiseLanguageSetting } from './app/language-setting';
 import { initialiseVfdMetric } from './app/vfd-metric';
 import { initialiseLikeDials } from './app/like-dials';
 import { initialisePodExtendedRange, initialisePodScaleAndHold, initialisePodDecay, initialisePodColors, initialiseRelativeNeedle } from './app/pod22-options';
@@ -544,9 +545,9 @@ export async function initialiseApplication(): Promise<void> {
   initialiseSettingsDrawer();
   initialiseNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
   initialiseBrowserUnzoom(); // browser zoom does not grow the footer or the menus
-  initialiseNewerTapNotices(); // a view whose endpoint this Tap lacks says so (XTM issue 263)
   initialiseTestimonials();
-  initialiseRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
+  initialiseRosetta(); // the MXL theme shows the language chosen in Settings (Rosetta.WBSps.ca/rosetta.json)
+  initialiseLanguageSetting();
 
   initialiseVfdMetric(context);
   initialiseLikeDials();
@@ -609,6 +610,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseMemberTouch();
   initialiseLedRings();
   initialiseLowerUnitSwitcher();
+  initialiseNewerTapNotices(); // a view whose endpoint this Tap lacks says so (XTM issue 263); after the switcher, which makes the video buckets' stages
   initialiseTapNeeded(); // the keys of the groups that need a Tap are dim until one answers (#311)
   initialiseSkinny(); // the three rows of a tall, narrow window
   initialiseRackRatio();

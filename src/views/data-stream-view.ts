@@ -998,7 +998,7 @@ export class DataStreamView {
         const group = groupKey.dataset.txGroup!;
         setDotName(groupKey, (TRANSMITTER_GROUPS[group] ?? group).toUpperCase(), 8, 'yellow');
         groupKey.addEventListener('click', () => openDotKeyboard({
-          title: escapeMarkup(`${group} GROUP NAME`), value: TRANSMITTER_GROUPS[group] ?? '', max: 8, words: Object.values(TRANSMITTER_GROUPS),
+          title: `${group} GROUP NAME`, value: TRANSMITTER_GROUPS[group] ?? '', max: 8, words: Object.values(TRANSMITTER_GROUPS),
           done: (value) => {
             if (value) TRANSMITTER_GROUPS[group] = value; else delete TRANSMITTER_GROUPS[group];
             try { localStorage.setItem(TRANSMITTER_GROUPS_KEY, JSON.stringify(TRANSMITTER_GROUPS)); } catch {}
@@ -1014,7 +1014,7 @@ export class DataStreamView {
           if (nameKey) {
             const id = nameKey.dataset.txName!;
             openDotKeyboard({
-              title: escapeMarkup(`${String(flows.find((flow) => flow.flow_id === id)?.label ?? id).split(' · ')[0]} NAME`), value: TRANSMITTER_NAMES[id] ?? '', max: 16,
+              title: `${String(flows.find((flow) => flow.flow_id === id)?.label ?? id).split(' · ')[0]} NAME`, value: TRANSMITTER_NAMES[id] ?? '', max: 16,
               words: Object.values(TRANSMITTER_NAMES),
               done: (value) => {
                 if (value) TRANSMITTER_NAMES[id] = value; else delete TRANSMITTER_NAMES[id];

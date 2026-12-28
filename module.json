@@ -467,7 +467,8 @@
       "guide": [
         "WATCH a green lamp: that node is locked.",
         "WATCH the offset: near 0 is good.",
-        "WATCH a red lamp: that node lost lock."
+        "WATCH a red lamp: that node lost lock.",
+        "WATCH SLIPS and PPM: breaks and drift."
       ]
     },
     {
