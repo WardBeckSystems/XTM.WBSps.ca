@@ -33,7 +33,7 @@ declare namespace __AdaptedExports {
    */
   export function resetLoudness(): void;
   /**
-   * assembly/core/initDsp/initDsp
+   * assembly/core/initDsp/initialiseDsp
    * @param requestedSampleRate `f64`
    * @param referenceLevelDecibels `f64`
    * @param peakTrim `f64`
