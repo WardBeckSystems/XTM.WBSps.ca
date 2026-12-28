@@ -10,5 +10,5 @@
 
 /* APK.audio parks the top panel out of sight (apk-layout.css); in the METERS bucket it is on show
  * (user, 2026-12-25: "the meters in the panel dont show up"). */
-html.xtm-apk #meterPanelStage > #visualizerStage { position: static !important; width: 100%; opacity: 1; z-index: auto; pointer-events: auto; }
+html.xtm-apk #meterPanelStage > #visualizerStage { position: relative !important; width: 100%; opacity: 1; z-index: auto; pointer-events: auto; }
 html.xtm-apk #meterPanelStage > #pod22Wrap { display: block !important; width: 100%; }

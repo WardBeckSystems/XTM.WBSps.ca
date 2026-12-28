@@ -109,7 +109,7 @@ html.xtm-apk.xtm-apk-three .apk-side[data-seg="1"] { border-top: var(--apk-band-
    with the XTM meter and the POD-22 shown"): drawn as in the other layouts, no taller than about a third of the window,
    centred; the metal bands move down two rows with the racks */
 html.xtm-apk.xtm-apk-meters-on #visualizerStage {
-  position: static !important; width: min(100%, calc(24vh * 3200 / 430)); opacity: 1; z-index: auto; pointer-events: auto;
+  position: relative !important; width: min(100%, calc(24vh * 3200 / 430)); opacity: 1; z-index: auto; pointer-events: auto;
   grid-area: vis; justify-self: center;
 }
 html.xtm-apk.xtm-apk-meters-on #pod22Wrap { display: block !important; grid-area: pod; width: min(100%, calc(24vh * 3200 / 430)); justify-self: center; }
