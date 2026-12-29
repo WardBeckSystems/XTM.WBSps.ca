@@ -31,8 +31,8 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | `/api/conditioning` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys (GET only) |
 
 X728 is on the second tab of the bay, which the checks above do not show. Its own test opens that tab on a built XTM,
-with a stand-in for the Tap's scaler (CI runs it): every key and knob is on its module, and the RATE ring and preset 1
-send and say the frame rate, also with a Tap that has no rate setting.
+with a stand-in for the Tap's scaler (CI runs it): every key and knob is on its module, and the RATE and SCAN rings and preset 1
+send and say the frame rate, also with a Tap that has no rate or scan setting.
 
 ```sh
 npx vite build --outDir /tmp/build --emptyOutDir

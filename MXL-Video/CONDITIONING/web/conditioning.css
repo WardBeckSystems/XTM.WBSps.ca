@@ -47,3 +47,6 @@
 .xv-scaler .xv-presets { gap: 2px; }
 .xv-scaler .xv-presets .wbs-key { min-width: 1.8em; }
 .xv-scaler .wbs-mod-grp { margin-top: 0.4em; }
+/* RATE and SCAN share a row: a ring each would push the crop knobs and the presets off the module */
+.xv-scaler .xv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.xv-scaler .xv-pair .wbs-key { min-width: 0; padding-inline: 2px; }

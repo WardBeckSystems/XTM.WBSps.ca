@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * X728 SCALER 1, 2 of the CONDITIONING BUCKET (XTM.WBSps.ca#272): aspect ratio, crop, scaling and frame rate of one MXL (Media
- * eXchange Layer) video flow. RATIO, RASTER and RATE rings (the INPUT ring is behind the bottom screw), X / Y / WIDTH / HEIGHT knobs, ENGAGE and six presets
+ * X728 SCALER 1, 2 of the CONDITIONING BUCKET (XTM.WBSps.ca#272): aspect ratio, crop, scaling, frame rate and scan of one MXL (Media
+ * eXchange Layer) video flow. RATIO, RASTER, RATE and SCAN rings (the INPUT ring is behind the bottom screw), X / Y / WIDTH / HEIGHT knobs, ENGAGE and six presets
  * (STORE, then a number). The Tap's apps/x-conditioning runs the pipeline; GET / POST /api/conditioning/scaler.
  *
  * Why a separate file: the scaler is the Tap's own function, with its own route and state.
@@ -16,6 +16,15 @@ import { escapeMarkup } from '../../../src/core/escape-markup';
 const RATES: StepOpt[] = ([['source', 'AS INPUT'], ['24000/1001', '23.98'], ['24/1', '24'], ['25/1', '25'], ['30000/1001', '29.97'], ['30/1', '30'], ['50/1', '50'], ['60000/1001', '59.94'], ['60/1', '60']] as const)
   .map(([rate, label]): StepOpt => [rate, label, rate === 'source' ? 'the frame rate of the input' : `${label} pictures a second`, [label]]);
 
+/** The SCAN ring: progressive or interlaced output (the Tap's keys). */
+const SCANS: StepOpt[] = [['source', 'AS INPUT', 'the scan of the input', ['AS INPUT']], ['progressive', 'PROGRESSIVE', 'whole pictures', ['PROG']], ['interlaced', 'INTERLACED', 'two fields a frame; the rate is in fields: 50 or 59.94', ['INTERL']]];
+
+/** A preset's scan as the SCAN ring names it; nothing when the Tap (an older one) gives none. */
+const scanText = (scan: string | undefined): string => {
+  const state = SCANS.find(([value]) => value === scan);
+  return state ? `, scan ${state[1]}` : '';
+};
+
 /** A preset's rate as the RATE ring names it; nothing when the Tap (an older one) gives none. */
 const rateText = (rate: string | undefined): string => {
   const state = RATES.find(([value]) => value === rate);
@@ -29,6 +38,8 @@ interface ScalerUnit {
   ratio: string;
   raster: string;
   rate: string;
+  /** Absent from an older Tap. */
+  scan?: string;
   left: number;
   top: number;
   width: number;
@@ -44,7 +55,7 @@ interface ScalerUnit {
 /** GET /api/conditioning/scaler. */
 interface ScalerReply {
   units: ScalerUnit[];
-  presets: ({ ratio: string; raster: string; rate: string } | null)[];
+  presets: ({ ratio: string; raster: string; rate: string; scan?: string } | null)[];
   sources: { flow_id: string; label: string; width: number; height: number }[];
   ratios: string[];
   rasters: string[];
@@ -100,8 +111,8 @@ export class ScalerPanel {
       `<button type="button" class="wbs-key${on ? ' active' : ''}" ${attributes} aria-pressed="${on}" title="${escapeMarkup(title)}"${enabled ? '' : ' disabled'}>${label}</button>`;
     const presets = Array.from({ length: 6 }, (_, preset) => {
       const stored = this.reply?.presets[preset] ?? null;
-      return key(`data-sc-preset="${preset + 1}" data-sc-unit="${position}"`, String(preset + 1), !!stored && stored.ratio === unit?.ratio && stored.raster === unit.raster && stored.rate === unit.rate,
-        stored ? `preset ${preset + 1}: ${stored.ratio} at ${stored.raster}${rateText(stored.rate)}` : `preset ${preset + 1}: empty`, !!unit && (this.storing || !!stored));
+      return key(`data-sc-preset="${preset + 1}" data-sc-unit="${position}"`, String(preset + 1), !!stored && stored.ratio === unit?.ratio && stored.raster === unit.raster && stored.rate === unit.rate && stored.scan === unit.scan,
+        stored ? `preset ${preset + 1}: ${stored.ratio} at ${stored.raster}${rateText(stored.rate)}${scanText(stored.scan)}` : `preset ${preset + 1}: empty`, !!unit && (this.storing || !!stored));
     }).join('');
     const state = !this.reply ? '' : unit?.fault || (unit?.running ? (unit.latency_milliseconds === null ? 'RUNNING' : `${unit.latency_milliseconds}MS LATE`) : unit?.engaged ? 'STARTING' : 'BYPASSED');
     const sizes = unit?.source ? `: ${unit.width} x ${unit.height} to ${unit.output_width} x ${unit.output_height}` : ': pick an input first (bottom screw)';
@@ -113,7 +124,8 @@ export class ScalerPanel {
         <div class="wbs-mod-grp" data-title="SCALE"><div class="xv-keys">${key(`data-sc-engage="${position}"`, 'ENGAGE', !!unit?.engaged, `ENGAGE: cut and scale to a new flow${sizes}`)}</div></div>
         ${stepHtml('RATIO', `sc${position}-ratio`, `SCALER ${position + 1} aspect ratio`, true)}
         ${stepHtml('RASTER', `sc${position}-raster`, `SCALER ${position + 1} output raster`, true)}
-        ${stepHtml('RATE', `sc${position}-rate`, `SCALER ${position + 1} output frame rate`, true)}
+        <div class="xv-pair">${stepHtml('RATE', `sc${position}-rate`, `SCALER ${position + 1} output frame rate`, true)}
+        ${stepHtml('SCAN', `sc${position}-scan`, `SCALER ${position + 1} output scan`, true)}</div>
         <div class="wbs-mod-grp" data-title="CROP"><div class="xv-knobs xv-k4">${knobs}</div></div>
         <div class="wbs-mod-grp" data-title="PRESET"><div class="xv-keys xv-presets">${presets}${key('data-sc-store="1"', 'STORE', this.storing, 'STORE: then push a number')}</div></div>
       </div>
@@ -132,8 +144,8 @@ export class ScalerPanel {
 
   /** The states of the ring `id` (sc0-input, sc1-ratio …); undefined for a ring that is not the scaler's. */
   stepOptions(id: string): StepOpt[] | undefined {
-    const ring = /^sc\d-(input|ratio|raster|rate)$/.exec(id)?.[1];
-    return ring === 'input' ? this.inputs() : ring === 'ratio' ? RATIOS : ring === 'raster' ? RASTERS : ring === 'rate' ? RATES : undefined;
+    const ring = /^sc\d-(input|ratio|raster|rate|scan)$/.exec(id)?.[1];
+    return ring === 'input' ? this.inputs() : ring === 'ratio' ? RATIOS : ring === 'raster' ? RASTERS : ring === 'rate' ? RATES : ring === 'scan' ? SCANS : undefined;
   }
 
   stepAttributes(id: string, pick: string): Record<string, string> {
@@ -145,7 +157,7 @@ export class ScalerPanel {
   paint(): void {
     for (const position of [0, 1]) {
       const unit = this.reply?.units[position];
-      for (const [ring, current, lit] of [['input', unit?.input ?? '', !!unit?.source], ['ratio', unit?.ratio ?? '16:9', false], ['raster', unit?.raster ?? 'source', false], ['rate', unit?.rate ?? 'source', false]] as const) {
+      for (const [ring, current, lit] of [['input', unit?.input ?? '', !!unit?.source], ['ratio', unit?.ratio ?? '16:9', false], ['raster', unit?.raster ?? 'source', false], ['rate', unit?.rate ?? 'source', false], ['scan', unit?.scan ?? 'source', false]] as const) {
         const id = `sc${position}-${ring}`;
         const group = this.stage.querySelector(`.dm-step[data-step="${id}"]`);
         if (group) paintStep(group, this.stepOptions(id)!, current, (pick) => this.stepAttributes(id, pick), lit);
