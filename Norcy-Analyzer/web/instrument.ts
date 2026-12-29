@@ -17,7 +17,7 @@
  *             steps the source from START to STOP, ten steps a decade, and logs what the analyzer reads at each.
  *
  * Levels: the XTM's alignment, +4 dBu (decibels relative to 0.775 volts) at −18 dBFS (decibels relative to full scale,
- * a sine's peak at full scale being 0), the engine's toneCalDb and referenceLevelDecibels; so full scale is +22 dBu,
+ * a sine's peak at full scale being 0), the engine's toneCalibrationDecibels and referenceLevelDecibels; so full scale is +22 dBu,
  * 9.76 volts.
  *
  * Why: the user's photo of a 1970s audio analyzer (plan section 6): a working analyzer in the ANALYZERS bucket. Why a
@@ -46,7 +46,7 @@ export interface SweepPoint { frequencyHertz: number; value: number; unit: Unit;
 /** The samples measured at a time (about a third of a second at 48 kilohertz). */
 const BLOCK = 16384;
 /** The XTM's alignment: +4 dBu at −18 dBFS, unless the engine holds another. */
-const alignment = () => ({ calibration: Number.isFinite(audio.toneCalDb) ? audio.toneCalDb : -18, reference: Number.isFinite(audio.referenceLevelDecibels) && !audio.isReferenceDigital ? audio.referenceLevelDecibels : 4 });
+const alignment = () => ({ calibration: Number.isFinite(audio.toneCalibrationDecibels) ? audio.toneCalibrationDecibels : -18, reference: Number.isFinite(audio.referenceLevelDecibels) && !audio.isReferenceDigital ? audio.referenceLevelDecibels : 4 });
 /** Gives dBu of a root mean square (full scale 1). */
 export const decibelsUnloadedOf = (rootMeanSquare: number) => { const { calibration, reference } = alignment(); return 20 * Math.log10(Math.max(1e-12, rootMeanSquare * Math.SQRT2)) - calibration + reference; };
 /** Gives volts of dBu. */

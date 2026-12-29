@@ -189,7 +189,7 @@ export function stopCurrentSource(engine: XtmAudioEngine): void {
       if (old && old !== engine.stream) old.getTracks().forEach(track => track.stop());
       engine.parkedStreams.set(key, engine.stream);
     } else {
-      if (engine.sourceType === 'system' && engine.tabInfo) engine.tabInfo.live = false;
+      if (engine.sourceType === 'system' && engine.tabInformation) engine.tabInformation.live = false;
       engine.stream.getTracks().forEach(track => track.stop());
     }
     engine.stream = null;
