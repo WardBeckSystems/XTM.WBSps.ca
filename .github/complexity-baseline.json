@@ -1,0 +1,17 @@
+{
+ "ruff C901 | deploy.py | check_build": [
+  20
+ ],
+ "ruff C901 | deploy.py | main": [
+  11
+ ],
+ "ruff C901 | deploylib/version.py | bump_version": [
+  11
+ ],
+ "ruff C901 | tools/deploy-tui.py | draw": [
+  18
+ ],
+ "ruff C901 | tools/deploy-tui.py | read_items": [
+  16
+ ]
+}
