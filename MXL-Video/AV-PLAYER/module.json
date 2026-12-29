@@ -1,0 +1,132 @@
+{
+  "modules": [
+    {
+      "model": "X793",
+      "name": "A/V Cue",
+      "does": "SHOWS THE CUED FILE AND THE COUNTDOWN",
+      "view": "avplayer",
+      "archive": null,
+      "from": "new",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-player/src",
+        "crate": "wbs-x-player"
+      },
+      "engine": {
+        "plugin": "avplayer",
+        "device": "player"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "outs": [
+          "state",
+          "countdown"
+        ]
+      },
+      "guide": [
+        "PUSH a file on the X795.",
+        "WATCH the CUED screen say OPENING.",
+        "WATCH it say READY.",
+        "WATCH the red REMAINING screen count down."
+      ]
+    },
+    {
+      "model": "X794",
+      "name": "A/V Deck",
+      "does": "PLAYS PICTURE AND SOUND ON ONE FRAME",
+      "view": "avplayer",
+      "archive": null,
+      "from": "new",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-player/src",
+        "crate": "wbs-x-player"
+      },
+      "engine": {
+        "plugin": "avplayer",
+        "device": "player"
+      },
+      "io": {
+        "in": "none",
+        "out": "video and audio",
+        "outs": [
+          "MXL video",
+          "MXL audio",
+          "engine audio"
+        ]
+      },
+      "guide": [
+        "PUSH PLAY to start the cued file.",
+        "PUSH NEXT for the next file.",
+        "PUSH STOP for black and silence.",
+        "PUSH AUTO, LOOP or REPEAT.",
+        "WATCH the lit keys."
+      ]
+    },
+    {
+      "model": "X795",
+      "name": "A/V Playlist",
+      "does": "HOLDS THE FILES AND CUES THEM",
+      "view": "avplayer",
+      "archive": null,
+      "from": "new",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-player/src",
+        "crate": "wbs-x-player"
+      },
+      "engine": {
+        "plugin": "avplayer",
+        "device": "player"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "outs": [
+          "playlist"
+        ]
+      },
+      "guide": [
+        "PUSH FILES to see the folder.",
+        "PUSH a file to add it.",
+        "PUSH FILES again.",
+        "PUSH a file to cue it.",
+        "WATCH the yellow name."
+      ]
+    },
+    {
+      "model": "X796",
+      "name": "A/V Loop",
+      "does": "LOOPS A SHORT CLIP HELD IN MEMORY",
+      "view": "avplayer",
+      "archive": null,
+      "from": "new",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-player/src",
+        "crate": "wbs-x-player"
+      },
+      "engine": {
+        "plugin": "avplayer",
+        "device": "player"
+      },
+      "io": {
+        "in": "none",
+        "out": "video and audio",
+        "outs": [
+          "MXL video",
+          "MXL audio",
+          "engine audio"
+        ]
+      },
+      "guide": [
+        "PUSH the FILE screen to pick.",
+        "PUSH LOAD to hold it.",
+        "PUSH PLAY to loop it.",
+        "PUSH STOP to end.",
+        "WATCH the red countdown."
+      ]
+    }
+  ]
+}

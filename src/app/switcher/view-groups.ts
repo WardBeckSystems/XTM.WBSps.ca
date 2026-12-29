@@ -8,7 +8,7 @@
 
 import type { LowerUnitMode } from './view-table';
 import { SHOW_VIEWS } from '../../core/shows';
-import { PROTOCOL_BUCKETS, videoMode, VIDEO_BUCKETS } from '../video-buckets';
+import { PLAYOUT_BUCKETS, PROTOCOL_BUCKETS, videoMode, VIDEO_BUCKETS } from '../video-buckets';
 import { BENCH_GROUP, BENCH_STAGES } from '../bench-buckets';
 import { PERFORMER_GROUP, PERFORMER_MODES } from '../performer-buckets';
 import IS04_CARD from '../../../NMOS-IS-04.WBSps.ca/module.json?menu';
@@ -120,7 +120,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
   // PAGING and the cart wall beside CAPTURE, a group of their own (user, 2026-12-13: "paging and the cart wall should be
   // beside the capture with a group called playout")
-  ['PLAYOUT', ['carousel', 'paging', 'carts', 'crowd', 'laff']],
+  ['PLAYOUT', ['carousel', 'paging', 'carts', 'crowd', 'laff', 'vbavplayer']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
   ['SUMMING', ['summing', 'summingfx', 'gca']],
@@ -140,7 +140,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
   ['TURRETS', ['speaker']],
   // the MXL VIDEO buckets (XTM #185), PTZ (Pan-Tilt-Zoom) first; shown in every look; OBS (Open Broadcaster Software) with them (user, 2026-12-24: "all the OSB buckets should be under video")
-  ['VIDEO', ['obs', ...VIDEO_BUCKETS.filter((bucket) => !PROTOCOL_BUCKETS.includes(bucket.id)).map((bucket) => videoMode(bucket.id))]],
+  ['VIDEO', ['obs', ...VIDEO_BUCKETS.filter((bucket) => !PROTOCOL_BUCKETS.includes(bucket.id) && !PLAYOUT_BUCKETS.includes(bucket.id)).map((bucket) => videoMode(bucket.id))]],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
   // SCHEMATIC first (user, 2026-12-26: "documentation should start in the schematic then have a button to the API
