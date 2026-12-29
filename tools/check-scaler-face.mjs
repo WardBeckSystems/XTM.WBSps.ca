@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The test of the X728 SCALER face (XTM.WBSps.ca#281): every key and knob is on its module, and the RATE ring and the
+ * The test of the X728 SCALER face (XTM.WBSps.ca#281): every key and knob is on its module, and the RATE and SCAN rings and the
  * presets say and send the frame rate.
  *
  * Why: X728 is on the second tab of the CONDITIONING bay, so the module test and its golden snapshot never measure it.
@@ -30,8 +30,8 @@ import { serve, startChrome } from './check-looks.mjs';
 
 const sleep = (milliseconds) => new Promise((wake) => setTimeout(wake, milliseconds));
 const SIZES = [{ width: 1600, height: 1000 }, { width: 1900, height: 1050 }];
-/** Keys and knobs of one SCALER: ENGAGE, BACK and NEXT of three rings, four knobs, six presets and STORE. */
-const CONTROLS = 18;
+/** Keys and knobs of one SCALER: ENGAGE, BACK and NEXT of four rings, four knobs, six presets and STORE. */
+const CONTROLS = 20;
 
 const { values: options } = parseArgs({ options: { dir: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
 if (options.help || !options.dir || !existsSync(join(options.dir, 'index.html'))) {
@@ -45,9 +45,10 @@ if (options.help || !options.dir || !existsSync(join(options.dir, 'index.html'))
  */
 function standIn(hasRate) {
   const rate = (value) => (hasRate ? { rate: value } : {});
-  const unit = () => ({ input: 'camera', engaged: false, ratio: '16:9', raster: 'source', ...rate('source'), left: 0, top: 0, width: 1920, height: 1080,
+  const scan = (value) => (hasRate ? { scan: value } : {});
+  const unit = () => ({ input: 'camera', engaged: false, ratio: '16:9', raster: 'source', ...rate('source'), ...scan('source'), left: 0, top: 0, width: 1920, height: 1080,
     source: { width: 1920, height: 1080, label: 'CAMERA' }, output_width: 1920, output_height: 1080, running: false, latency_milliseconds: null, fault: '' });
-  const reply = { units: [unit(), unit()], presets: [{ ratio: '16:9', raster: 'source', ...rate('50/1') }, null, null, null, null, null],
+  const reply = { units: [unit(), unit()], presets: [{ ratio: '16:9', raster: 'source', ...rate('50/1'), ...scan('source') }, null, null, null, null, null],
     sources: [{ flow_id: 'camera', label: 'CAMERA', width: 1920, height: 1080 }], ratios: [], rasters: [] };
   window.scalerPosts = [];
   const pageFetch = window.fetch.bind(window);
@@ -113,7 +114,7 @@ async function runCase(chrome, address, size, hasRate) {
   expect('the keys and knobs of each', seen.controls, [CONTROLS, CONTROLS]);
   expect('the list of keys and knobs off their module', seen.outside, []);
   expect('the RATE screen', seen.rate, 'AS INPUT');
-  expect('the title of preset 1', seen.title, `preset 1: 16:9 at source${hasRate ? ', rate 50' : ''}`);
+  expect('the title of preset 1', seen.title, `preset 1: 16:9 at source${hasRate ? ', rate 50, scan AS INPUT' : ''}`);
   // an older Tap gives no rate: the preset is the one in use
   expect('preset 1 lit', seen.lit, !hasRate);
 
@@ -128,6 +129,11 @@ async function runCase(chrome, address, size, hasRate) {
     seen = await state();
     expect('the request of the third BACK', seen.posts.at(-1), { unit: 'sc1', set: { rate: '50/1' } });
     expect('preset 1 lit at its rate', seen.lit, true);
+  }
+  if (hasRate) {
+    await press('[data-step="sc0-scan"] [data-step-dir="-1"]');
+    seen = await state();
+    expect('the request of BACK on the SCAN ring', seen.posts.at(-1), { unit: 'sc1', set: { scan: 'interlaced' } });
   }
   await chrome.send('Target.disposeBrowserContext', { browserContextId });
   return problems;
