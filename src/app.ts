@@ -53,6 +53,7 @@ import { initialiseKeyboardShortcuts } from './app/keyboard-shortcuts';
 import { initialiseUpdateCheck } from './app/update-check';
 import { initialiseGoogleLink } from './app/google-link';
 import { startTapVersionCheck } from './core/tap-version';
+import './core/hand-on-control';
 import { registerServiceWorker } from './app/service-worker';
 import { initialiseProgressiveWebAppInstall, initialisePopApp } from './app/pwa-install';
 import { initialiseTimeModule } from './time';
