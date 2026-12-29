@@ -16,6 +16,9 @@ export interface LineReply {
   send: string[]; left_out: string[]; receive_flow: string;
   registration: string; call: string; caller: string; on_air: boolean; held: boolean; error: string; last_end: string;
   caller_decibels: number; send_decibels: number;
+  /** the codec of the connected call, the callers who ring behind it, and the preset keys that hold something
+   * (all missing from an Audio Tap of before them) */
+  codec?: string | null; waiting?: string[]; presets?: string[];
 }
 export interface InsertReply { module: string; on: boolean }
 /** GET /api/telephone. */

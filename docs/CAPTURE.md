@@ -11,7 +11,8 @@ operate it is in its [manual](https://github.com/WardBeckSystems/AudioAutomation
 
 ## Where it stands
 
-State of the `main` branches on 2026-12-27.
+State of the `main` branches on 2026-12-28. Checked against a fake Audio Tap in headless Chrome; not on a desk, with real
+audio or with a control surface.
 
 **Name and place.** The design calls it CAPTURE. It is built as **AUTOMATION**, directly after SPROCKETS in the
 **RECORDING** drop-up (which was itself called CAPTURE until 2026-12-23): SPROCKETS, AUTOMATION, STATEBASE, LOGGING
@@ -35,29 +36,25 @@ SPROCKETS owns time and audio; CAPTURE owns what was done to the console.
 
 | Step of the order of work | State |
 |---|---|
-| 1. Event list and journal in the Tap, keyframes, chase (#347) | The event list, the journal in the browser and the chase on locate are built. They record only while the editor is open. A journal in the Audio Tap is not on `main`. Periodic keyframes are not built: the exported EDL file has one, at second 0, with the first recorded value of each track, and the chase does not use it. |
+| 1. Event list and journal, keyframes, chase (#347) | Built: the editor's event list and journal in the browser, chase on locate, and the Audio Tap's command journal beside the audio, which TAKES loads with **TAP LOG** and plays back (moves of the console, rack modules, router, matrix and parameters; other commands are listed only). The journal has one keyframe, at the start. The Tap does not journal what is changed inside it without a request (LOGIC, hardware control surfaces, network control protocols). |
 | 2. The bucket: TRANSPORT, EDL, TAKES | Built. |
-| 3. `OFF`, `READ`, `WRITE`, `TOUCH`, pass, Abort, start presets (#348) | Built in the editor. The console strips have TOUCH, LATCH, OFF and SAFE only. |
-| 4. `LATCH`, both offsets, window, null readout | LATCH and both offsets are built. A write window and a null readout are not. |
-| 5. Editing modules, versions, undo | Built. |
+| 3. `OFF`, `READ`, `WRITE`, `TOUCH`, pass, Abort, start presets (#348) | Built, in the editor and on the console strips. |
+| 4. `LATCH`, both offsets, window, null readout | LATCH and both offsets are built, the offset as a trim layer that can be folded in. A write window and a null readout are not. |
+| 5. Editing modules, versions, undo | Built. A kept pass saves a version by itself. |
 | 6. Intercom, turrets, key panels | Recorded and played back through the Tap; talk keys only when armed. |
-| 7. Found notes and chords, `.mid` export, MTC (MIDI (Musical Instrument Digital Interface) Time Code), MMC (MIDI Machine Control) | Notes, chords, the `.mid` export and MTC out are built. MMC is not. Listening for notes is started by hand (NOTES), not by RECORD. |
-| 8. The full-screen pop-out | A window of its own is built. |
+| 7. Found notes and chords, `.mid` export, MTC (MIDI (Musical Instrument Digital Interface) Time Code), MMC (MIDI Machine Control) | Notes (listened for while RECORD is on), chords, the `.mid` export and MTC out are built. MMC is not. |
+| 8. The full-screen pop-out | Built: POP OUT gives a window of its own, FULL SCREEN fills the screen. |
 
-Not on `main` either:
+Every pass notes its time of day, so the exported time codes and the `.mid` file line up with the SPROCKETS audio files
+after a stop or a locate too.
+
+Not built:
 
 - **Per-strip arm** (change 5 below). There is no arm step: with RECORD on, a control put into WRITE is written at once.
-- The **time of day** of a take, so its time codes count from zero and do not yet match the time code of the SPROCKETS
-  audio files.
+- **AES31-3** export: its syntax needs the standard, which has not been bought.
 - **Live note and control change output** on a MIDI port, and **following incoming MTC**.
 - A `.mid` file written **beside each take** by itself: MIDI is a key in TAKES that downloads the file.
 - Parts of the snapshot rules (see [Snapshots and console recalls](#snapshots-and-console-recalls)).
-
-Draft pull requests open on 2026-12-27 change some of the above:
-[Audio Tap #151](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/pull/151) (a command journal in the Tap),
-[AudioAutomation #1](https://github.com/WardBeckSystems/AudioAutomation.WBSps.ca/pull/1) (time of day of a take),
-[AudioAutomation #2](https://github.com/WardBeckSystems/AudioAutomation.WBSps.ca/pull/2) (modes by group or named set) and
-[M470F Faders #6](https://github.com/WardBeckSystems/M470F-Faders.WBSps.ca/pull/6) (strip keys for all modes).
 
 ## The pieces
 
@@ -126,9 +123,11 @@ Built today:
 - Playback moves the recorded control values and never recalls a snapshot, so a preset changed since then does not alter
   the take.
 
+- Playback honours the Tap's recall safes, as well as the editor's own SAFE.
+
 Not built: a scope change or a change of safes as an event; marking the control changes a recall caused as its own;
-recording a venue recall's page settings with the recall; a keyframe that names its snapshot; playback honouring the
-Tap's snapshot safes and scope (the player checks only its own SAFE).
+recording a venue recall's page settings with the recall; a keyframe that names its snapshot; playback honouring a
+snapshot's scope.
 
 ## Every feature of the manual, weighed
 

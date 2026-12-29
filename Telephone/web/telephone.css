@@ -21,6 +21,8 @@
 
 .tel-dial { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
 .tel-mod .wbs-mod-grp { display: flex; flex-direction: column; gap: 2px; }
+.tel-mod .wbs-mod-grp.tel-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 2fr; }
+.tel-presets::before { grid-column: 1 / -1; }
 .tel-mod .wbs-mod-grp.tel-chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tel-chain::before { grid-column: 1 / -1; }
 .tel-mod .wbs-key { font-size: 0.55rem; min-height: 20px; padding: 0 1px; }
