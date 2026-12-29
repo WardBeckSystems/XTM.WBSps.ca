@@ -9,7 +9,7 @@
  */
 
 import type { XtmAudioEngine } from '../../audio-engine';
-import type { BrowserTabInfo } from '../../../../WebRouter/src';
+import type { BrowserTabInformation } from '../../../../WebRouter/src';
 import { takeParked } from '../graph';
 
 /** True for a track label that is only an internal capture id, not a name for a person. Why: such a label is not shown. */
@@ -21,7 +21,7 @@ const isOpaqueLabel = (label: string) => !label || /^(web-contents-media-stream|
  *
  * Why: the BROWSER rack and the router show what is shared.
  */
-function describeSharedSurface(stream: MediaStream): BrowserTabInfo {
+function describeSharedSurface(stream: MediaStream): BrowserTabInformation {
   const videoTrack = stream.getVideoTracks()[0];
   const audioTrack = stream.getAudioTracks()[0];
   const vs: any = videoTrack?.getSettings?.() || {};
@@ -195,14 +195,14 @@ async function connectSystemAudioOnce(
 }
 
 /** Makes a shared tab (new or parked) the source that plays, and tells the status listener. */
-function attachTab(engine: XtmAudioEngine, stream: MediaStream, tabInformation: BrowserTabInfo): void {
+function attachTab(engine: XtmAudioEngine, stream: MediaStream, tabInformation: BrowserTabInformation): void {
   engine.stream = stream;
   engine.isSystemAudio = true;
   engine.activeDeviceId = null;
   engine.sourceType = 'system';
   engine.setupAudioGraph(stream);
   tabInformation.live = true;
-  engine.tabInfo = tabInformation;
+  engine.tabInformation = tabInformation;
   if (engine.onStatusChange) engine.onStatusChange({ type: 'system', label: `${tabInformation.surface === 'browser' ? 'Browser Tab' : tabInformation.surface === 'window' ? 'Window' : 'Screen'}: ${tabInformation.title}`, info: tabInformation });
 }
 
@@ -216,9 +216,9 @@ function attachTab(engine: XtmAudioEngine, stream: MediaStream, tabInformation: 
 export function stopSystemAudio(engine: XtmAudioEngine): void {
   const tabStream = engine.tabStream();
   if (!tabStream) return;
-  const tabInformation: BrowserTabInfo | undefined = (tabStream as any).__wbsTabInfo;
+  const tabInformation: BrowserTabInformation | undefined = (tabStream as any).__wbsTabInfo;
   if (tabInformation) tabInformation.live = false;
-  if (engine.tabInfo) engine.tabInfo.live = false;
+  if (engine.tabInformation) engine.tabInformation.live = false;
   if (engine.parkedStreams.get('system') === tabStream) engine.parkedStreams.delete('system');
   const playing = engine.stream === tabStream;
   // STOP in a pop-out ends the share itself, not only this window's copy.

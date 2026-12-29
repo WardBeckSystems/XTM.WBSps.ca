@@ -43,7 +43,7 @@ import { connectMxlFlow, type MxlFlowFeed } from './engine/sources/mxl-flow';
 import * as testGen from '../../Generators.WBSps.ca/web/sources/test-generator';
 import * as pod33Gen from '../../Generators.WBSps.ca/web/sources/pod33-generator';
 import { configureGenerators } from '../../Generators.WBSps.ca/web/host';
-import type { Pod33Config, BitBuddyConfig } from '../../Generators.WBSps.ca/web/sources/pod33-generator';
+import type { Pod33Settings, BitBuddySettings } from '../../Generators.WBSps.ca/web/sources/pod33-generator';
 import { resumeAudio } from './engine/autoplay';
 import * as graph from './engine/graph';
 
@@ -110,7 +110,7 @@ export class XtmAudioEngine {
   testOsc: OscillatorNode | AudioBufferSourceNode | null = null;
   testGain: GainNode | null = null;
   testType: string = 'none'; // 'sine1k', 'sine400', 'pink', 'sweep'
-  toneCalDb: number = -18;   // default: -18 dBFS (the 0 VU reference alignment)
+  toneCalibrationDecibels: number = -18;   // default: -18 dBFS (the 0 VU reference alignment)
   sweepTimer: any = null;
 
   // The VU physics (ANSI (American National Standards Institute) C16.5-1942: an electromechanical second-order ordinary differential equation).
@@ -153,7 +153,7 @@ export class XtmAudioEngine {
   /** The listeners of each metered block (L, R, sample rate). */
   readonly blockTaps = new Set<(left: Float32Array, right: Float32Array, rate: number) => void>();
   /** The shared browser tab, window or screen (connectSystemAudio sets it). */
-  tabInfo: import('../../WebRouter/src').BrowserTabInfo | null = null;
+  tabInformation: import('../../WebRouter/src').BrowserTabInformation | null = null;
   onDevicesChange: ((devices: MediaDeviceInfo[], activeId?: string | null) => void) | null = null;
 
   // The coefficients that calculateCoefficients() computes: VU biquad, PPM, K-weighting shelf and high-pass, LUFS (Loudness Units relative to Full Scale).
@@ -229,12 +229,12 @@ export class XtmAudioEngine {
   startTestGenerator(type = 'sine1k'): void { testGen.startTestGenerator(this, type); }
 
   /** Starts the WBS (Ward-Beck Systems) POD-33 tone generator. Why: the POD-33 is the reference tone of `TEST GEN`. */
-  startPod33Generator(configuration?: Pod33Config): void { pod33Gen.startPod33Generator(this, configuration); }
+  startPod33Generator(configuration?: Pod33Settings): void { pod33Gen.startPod33Generator(this, configuration); }
   /** Stops the POD-33. */
   stopPod33Generator(): void { pod33Gen.stopPod33Generator(this); }
 
   /** Starts the WBS M452S Bit Spitter (the Bit Buddy) generator. Why: the generator racks. */
-  startBitBuddyGenerator(configuration?: BitBuddyConfig): void { pod33Gen.startBitBuddyGenerator(this, configuration); }
+  startBitBuddyGenerator(configuration?: BitBuddySettings): void { pod33Gen.startBitBuddyGenerator(this, configuration); }
   /** Stops the Bit Buddy / Bit Spitter. */
   stopBitBuddyGenerator(): void { pod33Gen.stopBitBuddyGenerator(this); }
 

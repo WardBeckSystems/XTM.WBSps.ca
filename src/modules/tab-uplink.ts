@@ -12,4 +12,4 @@
  */
 
 export { TabUplink, sharedTabUplink, TAB_PATH } from '../../WebRouter/src/tab-uplink';
-export type { BrowserTabInfo } from '../../WebRouter/src/types';
+export type { BrowserTabInformation } from '../../WebRouter/src/types';
