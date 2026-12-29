@@ -5,9 +5,11 @@
  * Why: issue XTM.WBSps.ca#266 of the XTM (Ward-Beck XTM console): a SIP (Session Initiation Protocol) line in and out,
  * one mono channel each way, with the common keys.
  *
- * A module, top to bottom: the line lamp and the yellow name, the red screen of the number or the caller, two bar
+ * A module, top to bottom: the line lamp and the yellow name, the red screen of the number or the caller, the screen of
+ * the codec and of the callers who wait, two bar
  * meters (CALLER, SEND), the keys ANSWER / HOLD / ON AIR / DROP, the number with DIAL (during a call: keypad tones),
- * the send sources (a source that carries the caller shows LEFT OUT), the caller chain and send chain keys, the account.
+ * the preset keys A to D with STORE (STORE, then a letter, keeps the name, the send sources and the chains), the send
+ * sources (a source that carries the caller shows LEFT OUT), the caller chain and send chain keys, the account.
  *
  * The Tap runs the lines (apps/telephone, /api/telephone); without it the modules stay drawn, unlit.
  */
@@ -22,6 +24,8 @@ import { telephone, LINES, type LineReply } from './telephone';
 const SEGMENTS = 14, METER_FOOT_DECIBELS = -42;
 /** The send sources a face shows. */
 const SOURCES = 4;
+/** The preset keys of a line. */
+const PRESETS = ['A', 'B', 'C', 'D'];
 /** The names on the chain keys, by module number of the Audio Tap's inserts. */
 const INSERT_NAMES: Record<string, string> = { M425: 'GAIN', M464V: 'HPF', M466S: 'NOISE', M406L: 'LEVEL', M466L: 'LIMIT', 'AEC-1': 'ECHO' };
 
@@ -38,9 +42,11 @@ function moduleHtml(index: number): string {
   return `<section class="wbs-mod tel-mod" data-tel-line="${index}" data-rack-units="2" style="--rack-units:2" aria-label="M447 Telephone line ${index + 1}">${top}
     <div class="tel-name"><span class="ir-lamp ir-lamp-green" data-tel-lamp><i></i></span>${input('label', `LINE ${index + 1}`)}</div>
     <span class="dm-name" data-tel-screen></span>
+    <span class="dm-name" data-tel-information></span>
     ${meter('caller', 'CALLER')}${meter('send', 'SEND')}
     <div class="wbs-keys" style="--wbs-keys:2">${key('ANSWER', 'answer', 'Answer the call, off air')}${key('HOLD', 'hold', 'Cut the line both ways')}${key('ON AIR', 'on_air', 'Put the caller on the receive flow')}${key('DROP', 'drop', 'End the call')}</div>
     <div class="tel-dial">${input('number', 'NUMBER', 'tel')}${key('DIAL', 'dial', 'Dial the number; during a call, send its keys as tones')}</div>
+    <div class="wbs-mod-grp tel-presets" data-title="PRESETS">${PRESETS.map((name) => `<button type="button" class="wbs-key" aria-pressed="false" data-tel-preset="${name}" title="Preset ${name}: recall, or store after STORE">${name}</button>`).join('')}${key('STORE', 'store', 'Keep this name, these send sources and chains on a preset key')}</div>
     <div class="wbs-mod-grp" data-title="SEND (MIX-MINUS)">${sources}</div>
     <div class="wbs-mod-grp tel-chain" data-title="CHAIN" data-tel-chain></div>
     <details class="tel-account"><summary>ACCOUNT</summary>${input('exchange', 'EXCHANGE')}${input('user', 'USER')}${input('password', 'PASSWORD', 'password')}
@@ -69,6 +75,9 @@ function screenOf(line: LineReply): [string, 'green' | 'red'] {
 
 /** The view. Why: the XTM (src/app.ts) mounts it on INTERCOM ▸ TELEPHONE. */
 export class TelephoneView {
+  /** the lines whose STORE waits for a letter */
+  private storing = new Set<number>();
+
   constructor(private element: HTMLElement) {}
 
   build(): this {
@@ -121,12 +130,18 @@ export class TelephoneView {
     else if (action === 'on_air') telephone.set({ line: number, on_air: !line.on_air });
     else if (action === 'auto') telephone.set({ line: number, answer_by_itself: !line.answer_by_itself });
     else if (action === 'dial') this.dial(index);
+    else if (action === 'store') {
+      if (!this.storing.delete(index)) this.storing.add(index);
+      this.paint();
+    }
     else if (action === 'save') {
       const password = this.field(index, 'password');
       telephone.set({ line: number, exchange: this.field(index, 'exchange').value, user: this.field(index, 'user').value, ...(password.value ? { password: password.value } : {}) });
       // the page does not keep the password
       password.value = '';
     }
+    const preset = target.closest<HTMLElement>('[data-tel-preset]')?.dataset.telPreset;
+    if (preset) telephone.set(this.storing.delete(index) ? { line: number, store_preset: preset } : { line: number, recall_preset: preset });
     const insert = target.closest<HTMLElement>('[data-tel-insert]');
     if (insert) telephone.set({ chain: { slot: insert.dataset.telSlot, index: Number(insert.dataset.telInsert), on: insert.getAttribute('aria-pressed') !== 'true' } });
     const source = target.closest<HTMLElement>('[data-tel-source]');
@@ -150,6 +165,11 @@ export class TelephoneView {
       if (!line) return;
       const [words, colour] = telephone.refused ? [telephone.refused.toUpperCase(), 'red' as const] : screenOf(line);
       setDotName(element.querySelector('[data-tel-screen]'), online ? fitDots(words.toUpperCase(), 14) : 'NO TAP', 14, online ? colour : 'red');
+      const waiting = line.waiting?.length ?? 0;
+      const information = [line.codec ?? '', waiting ? `+${waiting} WAIT` : ''].filter(Boolean).join(' ');
+      setDotName(element.querySelector('[data-tel-information]'), online ? fitDots(information.toUpperCase() || '-', 18) : '-', 18, online && information ? 'green' : 'red');
+      lit(element.querySelector('[data-tel="store"]'), this.storing.has(index));
+      element.querySelectorAll<HTMLElement>('[data-tel-preset]').forEach((button) => lit(button, online && !!line.presets?.includes(button.dataset.telPreset ?? '')));
       const lamp = element.querySelector('[data-tel-lamp]')!;
       lamp.classList.toggle('lit', online && (line.registration === 'registered' || line.call !== 'idle'));
       lamp.classList.toggle('tel-wink', line.call === 'ringing');
@@ -189,7 +209,7 @@ export class TelephoneView {
     const action = (element as HTMLElement).closest<HTMLElement>('[data-tel]')?.dataset.tel;
     const index = this.indexOf(element);
     const line = telephone.reply.lines[index];
-    if (!action || !line || action === 'dial' || action === 'save') return null;
+    if (!action || !line || action === 'dial' || action === 'save' || action === 'store') return null;
     const [name, value, wanted] = ({
       answer: ['ANSWER', line.call, { answer: true }], drop: ['DROP', line.call, { drop: true }],
       hold: ['HOLD', String(line.held), { hold: !line.held }], on_air: ['ON AIR', String(line.on_air), { on_air: !line.on_air }],
