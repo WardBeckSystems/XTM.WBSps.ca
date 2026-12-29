@@ -18,6 +18,7 @@
 import { renderDotMatrix, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './dot-matrix';
 import { DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF } from './dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './dot-select';
+import { escapeMarkup } from '../../../core/escape-markup';
 
 /** One state: its value, its name in the list, what it does (title), its two screen rows. Why: the ring and the list use it. */
 export type StepOpt = readonly [value: string, label: string, title?: string, screen?: readonly [string, string?]];
@@ -84,7 +85,7 @@ export function paintStep(group: Element, options: readonly StepOpt[], current: 
     screen.dataset.dm = current;
     screen.classList.toggle('dm-lit', lit);
     screen.title = option ? `${option[1]}${option[2] ? ` · ${option[2]}` : ''}` : '';
-    screen.innerHTML = `<span class="dm-sr">${option?.[1] ?? ''}</span>${screenSvg(option, lit, group.classList.contains('dm-step-one'))}`;
+    screen.innerHTML = `<span class="dm-sr">${escapeMarkup(option?.[1])}</span>${screenSvg(option, lit, group.classList.contains('dm-step-one'))}`;
   }
   group.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((stepKey) => {
     const to = ringStep(options, current, +stepKey.dataset.stepDir! as 1 | -1);
