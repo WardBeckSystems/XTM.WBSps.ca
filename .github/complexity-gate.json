@@ -1,0 +1,5 @@
+{
+ "skip": {
+  "Performers/wireless/Cargo.toml": "it cannot be built from a fresh clone: LikeDotAudio/APK.softapp.DATATYPE.wireless.CSV revision 235ab6df, pinned here and by the SOUNDbase and PDF parsers, is no longer on GitHub (XTM issue 300); remove this entry when the pins are moved"
+ }
+}

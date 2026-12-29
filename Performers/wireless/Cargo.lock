@@ -34,7 +34,7 @@ dependencies = [
 [[package]]
 name = "apkaudio-wireless-csv"
 version = "2.0.0"
-source = "git+https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.CSV?rev=5f5ccd535a2a048c0286f2b5ef68392a26251647#5f5ccd535a2a048c0286f2b5ef68392a26251647"
+source = "git+https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.CSV?rev=235ab6df3eaf8cad3d8b5a01bbc01cb9aa0806bb#235ab6df3eaf8cad3d8b5a01bbc01cb9aa0806bb"
 dependencies = [
  "apkaudio-wireless-kernel",
  "csv",
@@ -54,7 +54,7 @@ dependencies = [
 [[package]]
 name = "apkaudio-wireless-kernel"
 version = "2.0.0"
-source = "git+https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.CSV?rev=5f5ccd535a2a048c0286f2b5ef68392a26251647#5f5ccd535a2a048c0286f2b5ef68392a26251647"
+source = "git+https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.CSV?rev=235ab6df3eaf8cad3d8b5a01bbc01cb9aa0806bb#235ab6df3eaf8cad3d8b5a01bbc01cb9aa0806bb"
 
 [[package]]
 name = "apkaudio-wireless-soundbase"
