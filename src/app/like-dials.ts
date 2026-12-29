@@ -19,7 +19,7 @@
  * Used by: src/app.ts (initialiseLikeDials), src/views/xtm-view.ts (renderLikeBars).
  */
 import { METER_CENTRES_LEFT, METER_WIDTH, METER_HEIGHT, METER_CENTRE_TOP } from '../views/xtm/layout/wbs-layout';
-import { Pod22Micro, pairFrame, type ChannelLevels } from '../../POD22.WBSps.ca/web/pod22-micro';
+import { Pod22Micro, pairFrame, type ChannelLevels } from '../../SUB MODULE - POD22.WBSps.ca/web/pod22-micro';
 import type { XtmModel } from '../models/xtm-model';
 import { inputAssignment, inputCaption } from './input-assign';
 import { registerApiHover } from './api-hover';

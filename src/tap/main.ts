@@ -19,27 +19,27 @@ import '../../css/base/reset.css';
 import '../../css/components/panel-hardware.css';
 import '../../css/components/wbs-modules.css';
 import '../../css/components/dot-name.css';
-import '../../WebRouter/src/web-router.css';
-import '../../Generators.WBSps.ca/web/generators-bitset.css';
-import '../../Generators.WBSps.ca/web/arpeggio.css';
-import '../../Ward-Beck-OBS-Plugin/web/obs.css';
+import '../../SUB MODULE - WebRouter/src/web-router.css';
+import '../../SUB MODULE - Generators.WBSps.ca/web/generators-bitset.css';
+import '../../SUB MODULE - Generators.WBSps.ca/web/arpeggio.css';
+import '../../SUB MODULE - Ward-Beck-OBS-Plugin/web/obs.css';
 import '../../css/themes/wbs-ca.css';
 import './cbc.css';
 import './tap.css';
 import { installLocalNetworkFetch } from '../core/local-network';
 import { initialiseRackRatio } from '../app/rack-ratio';
-import { transmit8Module, Transmit8 } from '../../WebRouter/src/tx8';
-import { SoundFace } from '../../WebRouter/src/sound-face';
-import { ProfileFace } from '../../WebRouter/src/profile-face';
-import { BitSpitterSetPanel } from '../../Generators.WBSps.ca/web/views/bit-spitter-set-panel';
-import { ArpeggioPanel } from '../../Generators.WBSps.ca/web/views/arpeggio-panel';
+import { transmit8Module, Transmit8 } from '../../SUB MODULE - WebRouter/src/tx8';
+import { SoundFace } from '../../SUB MODULE - WebRouter/src/sound-face';
+import { ProfileFace } from '../../SUB MODULE - WebRouter/src/profile-face';
+import { BitSpitterSetPanel } from '../../SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-set-panel';
+import { ArpeggioPanel } from '../../SUB MODULE - Generators.WBSps.ca/web/views/arpeggio-panel';
 import { CbcChecks } from './cbc-checks';
 import { CbcApps } from './cbc-apps';
 import { initialiseRackKeys } from './pages';
 import { mountSacnTapFace } from '../../Meter-sACN/web';
 import { racks } from '../audio/engine/racks';
 import { patchRack } from '../modules/rack-patch';
-import { ObsChannelMeterPoller, installObsVuDefs, renderObsMeterModules } from '../../Ward-Beck-OBS-Plugin/web/meters';
+import { ObsChannelMeterPoller, installObsVuDefs, renderObsMeterModules } from '../../SUB MODULE - Ward-Beck-OBS-Plugin/web/meters';
 
 /**
  * Builds the two racks into the stage, mounts the faces and starts the fit and the rack keys.

@@ -11,7 +11,7 @@ import { mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, pl
 import { blockDiagramSvg, DIAGRAM_WIDTH, TITLE_BLOCK_ROOM, SYSTEM_BLOCKS, INTERCOM_BLOCKS, type BlockDiagram } from './xtm/lib/flow-blocks';
 import { panelSheet, crewSheet } from './schematic-crew';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
-import { CHANNELS } from '../../Faders.WBSps.ca/web/faders';
+import { CHANNELS } from '../../SUB MODULE - Faders.WBSps.ca/web/faders';
 
 /** A JSON (JavaScript Object Notation) answer of the TAP. */
 export type Json = Record<string, any>;

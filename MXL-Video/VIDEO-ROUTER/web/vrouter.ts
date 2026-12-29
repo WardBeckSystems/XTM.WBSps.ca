@@ -59,7 +59,7 @@ export interface FabricState { agent: string; ok: boolean; error: string | null;
 
 /**
  * The STATEBASE key of the monitors' yellow names: { "<receiver id>": "NAME" } (XTM#196). The `.names` rule of
- * Statebase.WBSps.ca/web/statebase.ts shares it with every window and machine, and the whole-console .WBS carries it
+ * SUB MODULE - Statebase.WBSps.ca/web/statebase.ts shares it with every window and machine, and the whole-console .WBS carries it
  * (scribble). The Tap keeps a copy too (`alias`, vrouter.json) for its own salvo names and the API (Application Programming Interface); STATEBASE wins here.
  */
 export const NAMES_KEY = 'xtm.vrouter.names';

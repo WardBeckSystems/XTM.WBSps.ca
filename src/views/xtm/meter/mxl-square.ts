@@ -27,8 +27,8 @@ import { mxlVariant, mxlGain, type MxlVariant } from './mxl-variants';
 import type { FaceContext } from '../faces/face-types';
 import { pickNeedle, squareNeedle } from './needle-pick';
 import { zeroScrewAttributes, zeroScrewTitle, zeroSlotOpen } from './zero-adjust';
-import { renderVuScale } from '../../../../VU.WBSps.ca/web/faces/vu-scale';
-import { renderPpmFace } from '../../../../PPM.WBSps.ca/web/faces/index';
+import { renderVuScale } from '../../../../SUB MODULE - VU.WBSps.ca/web/faces/vu-scale';
+import { renderPpmFace } from '../../../../SUB MODULE - PPM.WBSps.ca/web/faces/index';
 
 /** The turn of the ±45° law, so that rest is horizontal (left) and full scale is vertical (the quadrants). */
 export const TURN = -45;

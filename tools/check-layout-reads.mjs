@@ -29,7 +29,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
 import { parseAst } from 'rolldown/parseAst';
 
-const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = resolve(dirname(decodeURIComponent(new URL(import.meta.url).pathname)), '..');
 
 /** Properties whose read forces a layout. */
 const READ_PROPERTIES = new Set(['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft', 'clientWidth', 'clientHeight',

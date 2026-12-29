@@ -27,19 +27,19 @@ const MODULES = resolve(options.modules ?? '../WBSps.ca/Github.WardBeckSystems/M
 
 /** the faces the plugins draw: id → the face's file (its export is named by the id) */
 const FACES = {
-  M404: 'Filters.WBSps.ca/web/M404.ts', M462: 'Filters.WBSps.ca/web/M462.ts', M462A: 'Filters.WBSps.ca/web/M462A.ts',
-  M462B: 'Filters.WBSps.ca/web/M462B.ts', M402B: 'Filters.WBSps.ca/web/M402B.ts', M464: 'Filters.WBSps.ca/web/M464.ts',
-  M406B: 'Compressor.WBSps.ca/web/M406B.ts', M466: 'Compressor.WBSps.ca/web/M466.ts', M467: 'Compressor.WBSps.ca/web/M467.ts',
+  M404: 'SUB MODULE - Filters.WBSps.ca/web/M404.ts', M462: 'SUB MODULE - Filters.WBSps.ca/web/M462.ts', M462A: 'SUB MODULE - Filters.WBSps.ca/web/M462A.ts',
+  M462B: 'SUB MODULE - Filters.WBSps.ca/web/M462B.ts', M402B: 'SUB MODULE - Filters.WBSps.ca/web/M402B.ts', M464: 'SUB MODULE - Filters.WBSps.ca/web/M464.ts',
+  M406B: 'SUB MODULE - Compressor.WBSps.ca/web/M406B.ts', M466: 'SUB MODULE - Compressor.WBSps.ca/web/M466.ts', M467: 'SUB MODULE - Compressor.WBSps.ca/web/M467.ts',
 };
 
 /** the newer modules' faces: id → [file, export]; an export in lower case is a factory called with (id, labels) */
 const CORE_FACES = {
-  M466C: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466C'], M466L: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466L'],
-  M466D: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466D'], M466S: ['Filters.WBSps.ca/web/M466S.ts', 'M466S'],
-  M464V: ['Variable-Filter.WBSps.ca/web/M464V.ts', 'm464v'], M462P: ['Parametric-EQ.WBSps.ca/web/M462P.ts', 'm462p'],
-  M402G: ['Graphic-EQ.WBSps.ca/web/M402G.ts', 'm402g'], M404F: ['FIR-Filter.WBSps.ca/web/M404F.ts', 'makeFirFilterFace'],
-  M467E: ['Expander.WBSps.ca/web/M467E.ts', 'makeExpanderFace'], M466R: ['RMS-Limiter.WBSps.ca/web/M466R.ts', 'm466r'],
-  M406L: ['Leveler.WBSps.ca/web/M406L.ts', 'makeLevelerFace'],
+  M466C: ['SUB MODULE - Compressor.WBSps.ca/web/M466parts.ts', 'M466C'], M466L: ['SUB MODULE - Compressor.WBSps.ca/web/M466parts.ts', 'M466L'],
+  M466D: ['SUB MODULE - Compressor.WBSps.ca/web/M466parts.ts', 'M466D'], M466S: ['SUB MODULE - Filters.WBSps.ca/web/M466S.ts', 'M466S'],
+  M464V: ['SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts', 'm464v'], M462P: ['SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts', 'm462p'],
+  M402G: ['SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts', 'm402g'], M404F: ['SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts', 'makeFirFilterFace'],
+  M467E: ['SUB MODULE - Expander.WBSps.ca/web/M467E.ts', 'makeExpanderFace'], M466R: ['SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts', 'm466r'],
+  M406L: ['SUB MODULE - Leveler.WBSps.ca/web/M406L.ts', 'makeLevelerFace'],
   M466X: ['Multiband-Limiter/web/M466X.ts', 'm466x'],
 };
 const CORE_DIRECTORY = resolve('../Ward-Beck-Plugin-Core/modules/faces');

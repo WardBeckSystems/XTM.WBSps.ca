@@ -9,7 +9,7 @@ import { type ShowOnAir, makeShowCurrent, showsOnAir } from '../../core/shows';
 import { PLACE_KEY, GROUPS } from './view-groups';
 import { placementPicked } from '../../modules/venue/current';
 import { type LowerUnitMode, STAGES } from './view-table';
-import { bankTo } from '../../../Channels.WBSps.ca/web/channels';
+import { bankTo } from '../../../SUB MODULE - Channels.WBSps.ca/web/channels';
 import { popOut, POPOUT } from './panel-windows';
 import { twoRacks, QUAD_SECOND_RACK_KEY } from './window-layout';
 import { CONSOLE_BANKED, bankPage, banksOnScreenSoon } from './view-catalogue';

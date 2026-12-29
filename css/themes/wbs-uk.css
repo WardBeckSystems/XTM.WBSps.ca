@@ -247,12 +247,12 @@ body.theme-wbs-uk .rc-gen-pk {
   background: #1e293b;
 }
 
-/* ═════ from Generators.WBSps.ca/web/generators-bitset.css ═════ */
+/* ═════ from SUB MODULE - Generators.WBSps.ca/web/generators-bitset.css ═════ */
 body.theme-wbs-uk .rc-pod33-panel .rc-pod-grp::before {
   color: #b4500e;
 }
 
-/* ═════ from WebRouter/src/web-router.css ═════ */
+/* ═════ from SUB MODULE - WebRouter/src/web-router.css ═════ */
 body.theme-wbs-uk .wr-rack {
   background: #dcd9cb;
   border-color: #8c897b;
@@ -1307,7 +1307,7 @@ body.theme-wbs-uk :is(.coms-stn .coms-grille, .wr-speaker-deco) {
 body.theme-wbs-uk .wr-speaker-deco { display: block; flex: 1; align-self: stretch; min-width: 60px; min-height: 120px; }
 
 /* the fader strips' meter is the vertical VU (user, 2026-12-09: "in the Ward Beck.ca mode and the Mccurdy.ca mode these
-   Vertical vu meters should be the vertical vu needle meter"; Faders.WBSps.ca/web/strip-meter.ts reads --strip-meter) */
+   Vertical vu meters should be the vertical vu needle meter"; SUB MODULE - Faders.WBSps.ca/web/strip-meter.ts reads --strip-meter) */
 body.theme-wbs-uk { --strip-meter: vu; }
 body.theme-wbs-uk .strip-bars { display: none; }
 body.theme-wbs-uk .strip-vu { display: block; }

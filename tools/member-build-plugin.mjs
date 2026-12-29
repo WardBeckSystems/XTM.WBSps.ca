@@ -9,7 +9,7 @@
  *    (getElementById('…Stage'), ['…Stage', …] or a constant that holds it); the Generators and the CBC (Canadian Broadcasting Corporation) set by NO_STAGE.
  *  - import.meta.glob of a dropped view's repository (`WEB RTC`, `CODEC`, the MXL (Media eXchange Layer) VIDEO buckets) globs nothing, as a build
  *    without that clone does.
- *  - Rosetta.WBSps.ca/web/locales.ts: LANGUAGES and CYCLE keep only the recipe's languages; dist/rosetta/<code>.json
+ *  - SUB MODULE - Rosetta.WBSps.ca/web/locales.ts: LANGUAGES and CYCLE keep only the recipe's languages; dist/rosetta/<code>.json
  *    of the others go.
  *  - index.html: the buckets not chosen are off the footer and the side menus (a <style>), the looks not chosen are
  *    not in the THEME choice, and window.XTM_MEMBER_BUILD names the recipe (the BUILD panel shows it).
@@ -28,9 +28,9 @@ import { resolve, sep } from 'node:path';
 import { stageViews } from './member-recipe.mjs';
 
 /** import() lines of src/app.ts that name no stage: the views their code builds (one build fills three TONES tabs). */
-const NO_STAGE = { '../Generators.WBSps.ca/web': ['generators', 'reftones', 'arpeggio'], './tap/cbc-bucket': ['cbc'] };
+const NO_STAGE = { '../SUB MODULE - Generators.WBSps.ca/web': ['generators', 'reftones', 'arpeggio'], './tap/cbc-bucket': ['cbc'] };
 /** import.meta.glob patterns of a view's repository: the view that needs it. */
-const GLOBS = [['/WebRTC.WBSps.ca/web/', 'webrtc'], ['/Codec-Link.WBSps.ca/web/', 'codec']];
+const GLOBS = [['/SUB MODULE - WebRTC.WBSps.ca/web/', 'webrtc'], ['/SUB MODULE - Codec-Link.WBSps.ca/web/', 'codec']];
 /** The MXL VIDEO buckets' folders by view (src/app/video-buckets.ts). */
 const VIDEO_FOLDER = {
   vbptz: 'PTZ', vbccu: 'CCU', vbvmix: 'VISION-MIXER', vbvrouter: 'VIDEO-ROUTER', vbmv: 'MULTIVIEWER', vbreplay: 'REPLAY',
@@ -110,10 +110,10 @@ export function memberBuild(root, recipe) {
         code = withoutViews.code;
         this.info?.(`member build: ${withoutViews.gone.length} view imports left out of src/app.ts`);
       }
-      if (recipe.languages && is(id, '/Rosetta.WBSps.ca/web/locales.ts')) {
+      if (recipe.languages && is(id, '/SUB MODULE - Rosetta.WBSps.ca/web/locales.ts')) {
         const at = code.indexOf(LANG_ANCHOR);
         const end = at < 0 ? -1 : closeOf(code, at + LANG_ANCHOR.length - 1);
-        if (end < 0 || !code.includes(CYCLE_ANCHOR)) this.error('member build: LANGUAGES or CYCLE changed in Rosetta.WBSps.ca/web/locales.ts; tools/member-build-plugin.mjs must follow it');
+        if (end < 0 || !code.includes(CYCLE_ANCHOR)) this.error('member build: LANGUAGES or CYCLE changed in SUB MODULE - Rosetta.WBSps.ca/web/locales.ts; tools/member-build-plugin.mjs must follow it');
         const keep = JSON.stringify(recipe.languages);
         code = code.slice(0, end + 1) + `.filter((l) => ${keep}.includes(l.code))` + code.slice(end + 1);
         code = code.replace(CYCLE_ANCHOR, `${CYCLE_ANCHOR}.filter((c) => ${keep}.includes(c))`);

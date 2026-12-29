@@ -10,8 +10,8 @@
 
 import type { XtmModel } from '../models/xtm-model';
 import type { XtmAudioEngine } from '../audio/audio-engine';
-import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
-import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
+import type { Pod22View } from '../../SUB MODULE - POD22.WBSps.ca/web/pod22-view';
+import type { DbfsView } from '../../SUB MODULE - Loudness.WBSps.ca/web/dbfs-view';
 import type { WbsConsoleConfiguration } from './config-types';
 
 /** Gives the console section (power, mode, inputs, filter, tone level) from the model. Why: the meter's front panel goes into the profile. */

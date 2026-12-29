@@ -32,18 +32,18 @@ import {
 } from './engine/types';
 import * as context from './engine/context';
 import { calculateCoefficients } from './engine/coefficients';
-import * as vu from '../../VU.WBSps.ca/web/ballistics/vu';
-import * as ppm from '../../PPM.WBSps.ca/web/ballistics/ppm';
-import type { PpmTypeInput } from '../../PPM.WBSps.ca/web/ballistics/ppm-standards';
+import * as vu from '../../SUB MODULE - VU.WBSps.ca/web/ballistics/vu';
+import * as ppm from '../../SUB MODULE - PPM.WBSps.ca/web/ballistics/ppm';
+import type { PpmTypeInput } from '../../SUB MODULE - PPM.WBSps.ca/web/ballistics/ppm-standards';
 import * as soundCard from './engine/sources/soundcard';
 import { connectSystemAudio, stopSystemAudio } from './engine/sources/system-audio';
 import { connectMxlFlow, type MxlFlowFeed } from './engine/sources/mxl-flow';
 // The generators' sources and host from their own files, not the repo's index: the index also exports the GENERATORS
 // view and its panels (~70 KiB), which then rode along in a chunk preloaded at launch (XTM #243, launch JS gate)
-import * as testGen from '../../Generators.WBSps.ca/web/sources/test-generator';
-import * as pod33Gen from '../../Generators.WBSps.ca/web/sources/pod33-generator';
-import { configureGenerators } from '../../Generators.WBSps.ca/web/host';
-import type { Pod33Settings, BitBuddySettings } from '../../Generators.WBSps.ca/web/sources/pod33-generator';
+import * as testGen from '../../SUB MODULE - Generators.WBSps.ca/web/sources/test-generator';
+import * as pod33Gen from '../../SUB MODULE - Generators.WBSps.ca/web/sources/pod33-generator';
+import { configureGenerators } from '../../SUB MODULE - Generators.WBSps.ca/web/host';
+import type { Pod33Settings, BitBuddySettings } from '../../SUB MODULE - Generators.WBSps.ca/web/sources/pod33-generator';
 import { resumeAudio } from './engine/autoplay';
 import * as graph from './engine/graph';
 
@@ -51,7 +51,7 @@ import * as graph from './engine/graph';
 configureGenerators({ ensureAudioGraph: graph.ensureAudioGraph, resumeAudio });
 import * as chain from './engine/signal-chain';
 import * as reference from './engine/reference';
-import { resetLoudness } from '../../Loudness.WBSps.ca/web/dsp/loudness';
+import { resetLoudness } from '../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
 import { processWasmBlock } from './engine/wasm-levels';
 import { processJavaScriptBlock } from './engine/js-levels';
 import { createTruePeakState, type TruePeakState } from './engine/true-peak';
@@ -153,7 +153,7 @@ export class XtmAudioEngine {
   /** The listeners of each metered block (L, R, sample rate). */
   readonly blockTaps = new Set<(left: Float32Array, right: Float32Array, rate: number) => void>();
   /** The shared browser tab, window or screen (connectSystemAudio sets it). */
-  tabInformation: import('../../WebRouter/src').BrowserTabInformation | null = null;
+  tabInformation: import('../../SUB MODULE - WebRouter/src').BrowserTabInformation | null = null;
   onDevicesChange: ((devices: MediaDeviceInfo[], activeId?: string | null) => void) | null = null;
 
   // The coefficients that calculateCoefficients() computes: VU biquad, PPM, K-weighting shelf and high-pass, LUFS (Loudness Units relative to Full Scale).

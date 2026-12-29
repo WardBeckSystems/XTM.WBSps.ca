@@ -3,13 +3,13 @@
  * The state of the sound server, from the TAP's GET /api/sound: one read each 5 s for the whole page.
  *
  * Why a separate file: two parts read the same state (XTM.WBSps.ca#50). The NO SOUND prompt (src/app/no-sound.ts)
- * shows the fix commands. The sound-server face (WebRouter/src/sound-face.ts) shows the state. Both listen here, so
+ * shows the fix commands. The sound-server face (SUB MODULE - WebRouter/src/sound-face.ts) shows the state. Both listen here, so
  * the page sends one request, not two.
  * - The read runs while one or more parts listen and the browser tab shows.
  * - A new listener gets the last state at once (or null before the first answer).
  * - null: no TAP, or a TAP without /api/sound (an older TAP).
  *
- * Used by: src/app/no-sound.ts, WebRouter/src/sound-face.ts.
+ * Used by: src/app/no-sound.ts, SUB MODULE - WebRouter/src/sound-face.ts.
  */
 import { PAGE_ID } from './page-id';
 import { tapBase } from './tap-base';

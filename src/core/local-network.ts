@@ -25,7 +25,7 @@
  * - A page that a Tap served (tap-base.ts servedByTap) calls only its own origin. It needs no Local Network Access, so
  *   it never checks the permission and never shows the prompt (#47).
  *
- * Used by: src/main.ts (installLocalNetworkFetch). WebRouter/src/web-router.ts imports onTapLink from here.
+ * Used by: src/main.ts (installLocalNetworkFetch). SUB MODULE - WebRouter/src/web-router.ts imports onTapLink from here.
  */
 
 import { onTapLink, noFlow, flowless, fromFlow } from './tap-flow';

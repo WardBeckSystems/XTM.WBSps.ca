@@ -17,7 +17,7 @@
  * Used by: src/app.ts.
  */
 
-import { onLanguage } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { onLanguage } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { escapeMarkup } from '../core/escape-markup';
 
 /** One quote from testimonials.json. `in` holds translations by language code. Why: the card reads this shape. */
@@ -57,7 +57,7 @@ export function initialiseTestimonials(): void {
     const quote = list[quoteIndex];
     if (!quote) return;
     const who = [quote.by, quote.where].filter(Boolean).map(escapeMarkup).join(', ');
-    // Show the translation into the current language (MXL (Media eXchange Layer), chosen in Settings; Rosetta.WBSps.ca/web/rosetta.ts) when there is one.
+    // Show the translation into the current language (MXL (Media eXchange Layer), chosen in Settings; SUB MODULE - Rosetta.WBSps.ca/web/rosetta.ts) when there is one.
     // The tooltip then shows the original words.
     const said = quote.in?.[document.documentElement.lang as keyof NonNullable<Quote['in']>];
     fig.innerHTML = `<blockquote class="quote-text notranslate"${said ? ` title="${escapeMarkup(quote.quote)}"` : ''}>${escapeMarkup(said ?? quote.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;

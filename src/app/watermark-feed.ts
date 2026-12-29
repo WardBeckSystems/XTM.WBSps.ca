@@ -6,7 +6,7 @@
  * Why it is a separate file: more than one part shares one feed. A watch is one input to the decoder:
  * - an MXL (Media eXchange Layer) or receiver flow (with Nielsen's licensed PCM (Pulse-Code Modulation) decoder, when it is installed beside the Tap), or
  * - an HLS (HTTP (HyperText Transfer Protocol) Live Streaming) stream (Nielsen ID3 tags).
- * The detections show as markers on the loudness scope (Loudness.WBSps.ca/web/dbfs/watermark-marks.ts). The data tab
+ * The detections show as markers on the loudness scope (SUB MODULE - Loudness.WBSps.ca/web/dbfs/watermark-marks.ts). The data tab
  * selects the inputs (src/views/watermark-box.ts). src/modules/nielsen-rack.ts also uses it.
  */
 

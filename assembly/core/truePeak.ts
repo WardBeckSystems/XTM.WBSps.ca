@@ -5,7 +5,7 @@
 //
 // Why: issue #116 (DSP (Digital Signal Processing) audit 1.1). Delivery rules limit true peak, not sample peak; the sample
 // peak under-reads inter-sample overs by up to about 3 decibels. The same table is in src/audio/engine/true-peak.ts (the JavaScript path) and
-// MXL-Explorer.WBSps.ca/rust/src/truepeak.rs (the Tap), so the three paths read alike.
+// SUB MODULE - MXL-Explorer.WBSps.ca/rust/src/truepeak.rs (the Tap), so the three paths read alike.
 
 /** The 48 coefficients of BS.1770-4 Annex 2, phase after phase (phase, tap at TRUE_PEAK_COEFFICIENTS[phase * 12 + tap]). */
 const TRUE_PEAK_COEFFICIENTS: StaticArray<f64> = [

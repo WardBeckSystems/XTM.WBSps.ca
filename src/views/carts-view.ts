@@ -10,15 +10,15 @@
  *
  * Why: the user asked for it (user, 2026-12-06: "I would like a rack under tones that plays these carts").
  * Why a separate file: this file joins three module repositories into one view. app.ts uses it.
- * The TAP plays the carts (Cart-Library.WBSps.ca/rust, /api/carts). Without the TAP, the rack shows but no lamp is lit.
+ * The TAP plays the carts (SUB MODULE - Cart-Library.WBSps.ca/rust, /api/carts). Without the TAP, the rack shows but no lamp is lit.
  */
 
 import { patchRack } from '../modules/rack-patch';
-import { carts, MODS } from '../../PL400.WBSps.ca/web/carts';
-import { pl400Html, paintPl400 } from '../../PL400.WBSps.ca/web/PL400';
-import { libraryHtml, paintLibrary, libraryClick } from '../../Cart-Library.WBSps.ca/web/LIBRARY';
-import { loops, folders, MODULE_COUNT as LOOP_MODS } from '../../Loop-Player.WBSps.ca/web/loops';
-import { pl800Html, paintPl800 } from '../../Loop-Player.WBSps.ca/web/PL800';
+import { carts, MODS } from '../../SUB MODULE - PL400.WBSps.ca/web/carts';
+import { pl400Html, paintPl400 } from '../../SUB MODULE - PL400.WBSps.ca/web/PL400';
+import { libraryHtml, paintLibrary, libraryClick } from '../../SUB MODULE - Cart-Library.WBSps.ca/web/LIBRARY';
+import { loops, folders, MODULE_COUNT as LOOP_MODS } from '../../SUB MODULE - Loop-Player.WBSps.ca/web/loops';
+import { pl800Html, paintPl800 } from '../../SUB MODULE - Loop-Player.WBSps.ca/web/PL800';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './xtm/lib/dot-select';
 import { shownFrames } from '../modules/visible-loop';
 

@@ -16,7 +16,7 @@
 import { renderDotMatrix, fitDots, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './dot-matrix';
 
 export { fitDots };
-import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
+import { onLanguage } from '../../../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { DOMAIN_SHAPES } from '../../../core/domains';
 import { escapeMarkup } from '../../../core/escape-markup';
 
@@ -243,7 +243,7 @@ export function setDotName(element: Element | null, text: string, columns = 16, 
 /**
  * Tells the page that a screen got a fault or lost it: the event 'dm-alarm' on window, with the screen as its detail.
  *
- * Why: the rack report of the TAP (NMOS-BCP-008.WBSps.ca/web/rack-report.ts) sends the alarms on screen when they
+ * Why: the rack report of the TAP (SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report.ts) sends the alarms on screen when they
  * change, and does not look for them at each tick (#87).
  */
 const alarmChanged = (element: HTMLElement): void => { window.dispatchEvent(new CustomEvent('dm-alarm', { detail: element })); };

@@ -4,22 +4,22 @@ import { inputBufferL, inputBufferR, outputTelemetry } from "./buffers";
 import { sampleRate, calGain } from "./state";
 import { peakToDbfs } from "./peakToDbfs";
 import { truePeakLeft, truePeakRight } from "./truePeak";
-import { vuNeedleLeft, vuNeedleRight } from "../../VU.WBSps.ca/assembly/state";
-import { processVuSample } from "../../VU.WBSps.ca/assembly/processVuSample";
-import { weightingShelfLeft } from "../../Loudness.WBSps.ca/assembly/kweighting/weightingShelfLeft";
-import { weightingShelfRight } from "../../Loudness.WBSps.ca/assembly/kweighting/weightingShelfRight";
-import { weightingHighPassLeft } from "../../Loudness.WBSps.ca/assembly/kweighting/weightingHighPassLeft";
-import { weightingHighPassRight } from "../../Loudness.WBSps.ca/assembly/kweighting/weightingHighPassRight";
-import { integrateLoudness } from "../../Loudness.WBSps.ca/assembly/integrateLoudness";
-import { powerToLufs } from "../../Loudness.WBSps.ca/assembly/powerToLufs";
-import { momentaryMeanSquareLeft, momentaryMeanSquareRight, shortTermMeanSquareLeft, shortTermMeanSquareRight } from "../../Loudness.WBSps.ca/assembly/state";
-import { ppmEnvelopeLeft, ppmEnvelopeRight } from "../../PPM.WBSps.ca/assembly/state";
-import { processPpmSample } from "../../PPM.WBSps.ca/assembly/processPpmSample";
-import { ppmEnvelopeToDecibels } from "../../PPM.WBSps.ca/assembly/ppmEnvelopeToDecibels";
-import { ppmDecibelsToFraction } from "../../PPM.WBSps.ca/assembly/ppmDecibelsToFraction";
-import { phaseCorrelation } from "../../Phase.WBSps.ca/assembly/state";
-import { processPhaseSample } from "../../Phase.WBSps.ca/assembly/processPhaseSample";
-import { updatePhaseCorrelation } from "../../Phase.WBSps.ca/assembly/updatePhaseCorrelation";
+import { vuNeedleLeft, vuNeedleRight } from "../../SUB MODULE - VU.WBSps.ca/assembly/state";
+import { processVuSample } from "../../SUB MODULE - VU.WBSps.ca/assembly/processVuSample";
+import { weightingShelfLeft } from "../../SUB MODULE - Loudness.WBSps.ca/assembly/kweighting/weightingShelfLeft";
+import { weightingShelfRight } from "../../SUB MODULE - Loudness.WBSps.ca/assembly/kweighting/weightingShelfRight";
+import { weightingHighPassLeft } from "../../SUB MODULE - Loudness.WBSps.ca/assembly/kweighting/weightingHighPassLeft";
+import { weightingHighPassRight } from "../../SUB MODULE - Loudness.WBSps.ca/assembly/kweighting/weightingHighPassRight";
+import { integrateLoudness } from "../../SUB MODULE - Loudness.WBSps.ca/assembly/integrateLoudness";
+import { powerToLufs } from "../../SUB MODULE - Loudness.WBSps.ca/assembly/powerToLufs";
+import { momentaryMeanSquareLeft, momentaryMeanSquareRight, shortTermMeanSquareLeft, shortTermMeanSquareRight } from "../../SUB MODULE - Loudness.WBSps.ca/assembly/state";
+import { ppmEnvelopeLeft, ppmEnvelopeRight } from "../../SUB MODULE - PPM.WBSps.ca/assembly/state";
+import { processPpmSample } from "../../SUB MODULE - PPM.WBSps.ca/assembly/processPpmSample";
+import { ppmEnvelopeToDecibels } from "../../SUB MODULE - PPM.WBSps.ca/assembly/ppmEnvelopeToDecibels";
+import { ppmDecibelsToFraction } from "../../SUB MODULE - PPM.WBSps.ca/assembly/ppmDecibelsToFraction";
+import { phaseCorrelation } from "../../SUB MODULE - Phase.WBSps.ca/assembly/state";
+import { processPhaseSample } from "../../SUB MODULE - Phase.WBSps.ca/assembly/processPhaseSample";
+import { updatePhaseCorrelation } from "../../SUB MODULE - Phase.WBSps.ca/assembly/updatePhaseCorrelation";
 
 /**
  * High-speed DSP (Digital Signal Processing) block executed over linear WASM (WebAssembly) memory.

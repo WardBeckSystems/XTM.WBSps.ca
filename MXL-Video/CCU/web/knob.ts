@@ -4,7 +4,7 @@
  * installKnobLaw), the silkscreen scale round it, the label silk under it and its dot-matrix readout.
  *
  * Why: issue #185's rules: Elma double-wing for any gain (M.GAIN, R G B GAIN, SATURATION), orange for time (SHUTTER),
- * the plain barrel for the rest; the same markup as the CINEMA bucket's knobs (Cinema-Processor.WBSps.ca/web), so the
+ * the plain barrel for the rest; the same markup as the CINEMA bucket's knobs (SUB MODULE - Cinema-Processor.WBSps.ca/web), so the
  * page-wide knob law, Control + click and the double tap all work on it.
  */
 import { elmaKnobSvg } from '../../../src/modules/insert-rack';

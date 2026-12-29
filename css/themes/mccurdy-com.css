@@ -137,7 +137,7 @@ body.theme-mccurdy .rc-pipeline-graph {
   --pg-clock: #b45309;
 }
 
-/* ═════ from WebRouter/src/web-router.css ═════ */
+/* ═════ from SUB MODULE - WebRouter/src/web-router.css ═════ */
 body.theme-mccurdy .wr-rack {
   background: #e5e1d5;
   border-color: #b5b1a6;
@@ -911,7 +911,7 @@ body.theme-mccurdy :is(.wbs-mod, .wbs-spacer):nth-child(7n+0) { --mc-y: -241px; 
 /* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
 body.theme-mccurdy :is(.pool-win, .sm-menu) { --pool-bg: #f8f6ef; --pool-head: linear-gradient(#efece2, #e1dccf); --pool-line: #cbc6b7; --pool-ink: #1e3a5f; --pool-sub: #55524a; --pool-on: #b91c1c; --pool-on-ink: #fff; --pool-box: rgba(30, 58, 95, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
 
-/* ═════ TIME FRAME (Time-Frame.WBSps.ca/web/time-frame.css): on the McCurdy wood, burgundy bands, amber dots ═════ */
+/* ═════ TIME FRAME (SUB MODULE - Time-Frame.WBSps.ca/web/time-frame.css): on the McCurdy wood, burgundy bands, amber dots ═════ */
 :is(body.theme-mccurdy, body.theme-mccurdy-light) {
   --tf-accent: #9b2335;
   --tf-ink-dots: yellow;

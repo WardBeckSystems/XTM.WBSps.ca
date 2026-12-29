@@ -17,11 +17,11 @@
 
 import { InsertRack, type InsertFace } from '../modules/insert-rack';
 import { editTape } from '../modules/masking-tape';
-import { REVERB_FACES, REVERB_TAPES, taped, m465m, m465t, wheelDrag } from '../../Reverb.WBSps.ca/web';
-import { m426 } from '../../Pitch-Shifter.WBSps.ca/web/M426';
-import { m465e } from '../../Multi-Tap-Echo.WBSps.ca/web/M465E';
-import { m427 } from '../../Flanger.WBSps.ca/web/M427';
-import { m428 } from '../../Frequency-Shifter.WBSps.ca/web/M428';
+import { REVERB_FACES, REVERB_TAPES, taped, m465m, m465t, wheelDrag } from '../../SUB MODULE - Reverb.WBSps.ca/web';
+import { m426 } from '../../SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426';
+import { m465e } from '../../SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E';
+import { m427 } from '../../SUB MODULE - Flanger.WBSps.ca/web/M427';
+import { m428 } from '../../SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428';
 
 /** Gives the id of copy `k` of model `m` (M426, M426.2 …). */
 const nth = (model: string, copy: number) => (copy === 1 ? model : `${model}.${copy}`);

@@ -2,7 +2,7 @@
 /**
  * The shows that are declared, as the menus need them: each has a bucket and a menu item of its own (user,
  * 2026-12-25: "each show instantiated should get its own bucket and its own menu item with the name of the type of show
- * it is"). The show itself lives in Timer.WBSps.ca/web/sports/game.ts; this file only reads what it kept, so that the
+ * it is"). The show itself lives in SUB MODULE - Timer.WBSps.ca/web/sports/game.ts; this file only reads what it kept, so that the
  * footer need not load the sports.
  */
 

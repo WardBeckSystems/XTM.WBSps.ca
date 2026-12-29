@@ -10,7 +10,7 @@
  * - A listener gets the Tap's version and the alarm (or null: no Tap).
  * - No read while the browser tab is hidden.
  *
- * Used by: src/app.ts (startTapVersionCheck), WebRouter/src/profile-face.ts (onTapVersion: the alarm on its screen).
+ * Used by: src/app.ts (startTapVersionCheck), SUB MODULE - WebRouter/src/profile-face.ts (onTapVersion: the alarm on its screen).
  */
 import { servedByTap, tapBase } from './tap-base';
 import { onTapLink } from './tap-flow';

@@ -5,7 +5,7 @@
  * Why it is a separate file: it makes plain records from the levels, with no state. telemetry-log.ts keeps the
  * logs. Used by: telemetry-log.ts.
  */
-import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
+import { measuredPhase } from '../../SUB MODULE - Phase.WBSps.ca/web/dsp/phase-reading';
 
 /**
  * Gives one telemetry record (the time, the levels in dBFS, LUFS (Loudness Units relative to Full Scale), LRA (Loudness Range) and phase) as text with fixed decimals.

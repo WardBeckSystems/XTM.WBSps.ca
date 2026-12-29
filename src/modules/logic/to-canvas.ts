@@ -3,7 +3,7 @@
  * Blocks that another view puts on the LOGIC canvas: the TO LOGIC key of the TOUCH PANEL BUILDER.
  *
  * Why a separate file: Blockly is big and loads only when LOGIC shows. This file holds the blocks until then and does
- * not import Blockly. Used by: Touch-Panel-Builder.WBSps.ca/web/index.ts, index.ts (it takes them).
+ * not import Blockly. Used by: SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/index.ts, index.ts (it takes them).
  */
 
 /** The blocks that wait, as Blockly JSON (JavaScript Object Notation). */

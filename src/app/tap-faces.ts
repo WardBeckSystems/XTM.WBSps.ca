@@ -22,7 +22,7 @@ export function initialiseTapFaces(): void {
   row.className = 'drawer-row tap-faces';
   row.style.cssText = 'margin-bottom:10px;gap:6px;align-items:flex-start;justify-content:center;';
   anchor.after(row);
-  void Promise.all([import('../../WebRouter/src/sound-face'), import('../../WebRouter/src/profile-face')])
+  void Promise.all([import('../../SUB MODULE - WebRouter/src/sound-face'), import('../../SUB MODULE - WebRouter/src/profile-face')])
     .then(([soundFaceModule, profileFaceModule]) => {
       new soundFaceModule.SoundFace(row);
       new profileFaceModule.ProfileFace(row);

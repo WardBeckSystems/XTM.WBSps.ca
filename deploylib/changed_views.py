@@ -49,7 +49,7 @@ def stage_views(repository: Path) -> list[str]:
 def module_repositories(repository: Path) -> dict[str, list[str]]:
     """Each module repository (a folder with test/module-test.json) and the views it lists."""
     out: dict[str, list[str]] = {}
-    for parent in ('', 'Placements.WBSps.ca/'):
+    for parent in ('', 'SUB MODULE - Placements.WBSps.ca/'):
         modules_file = repository / parent / '.gitmodules'
         if not modules_file.is_file():
             continue
@@ -127,15 +127,15 @@ def describe(chosen: Plan) -> str:
 
 
 def self_test() -> None:
-    modules = {'Trim.WBSps.ca': ['trim'], 'Placements.WBSps.ca': ['places'], 'Placements.WBSps.ca/Places/Arena': ['arena'], 'Quiet.WBSps.ca': []}
+    modules = {'SUB MODULE - Trim.WBSps.ca': ['trim'], 'SUB MODULE - Placements.WBSps.ca': ['places'], 'SUB MODULE - Placements.WBSps.ca/Places/Arena': ['arena'], 'Quiet.WBSps.ca': []}
     views = ['trim', 'places', 'arena', 'data']
-    assert plan_for(['Trim.WBSps.ca/src/face.ts'], modules, views) == Plan(['Trim.WBSps.ca'], ['trim'], False, ['wbs-ca'])
-    assert plan_for(['Placements.WBSps.ca/Places/Arena/a.ts'], modules, views).module_views == ['arena']
+    assert plan_for(['SUB MODULE - Trim.WBSps.ca/src/face.ts'], modules, views) == Plan(['SUB MODULE - Trim.WBSps.ca'], ['trim'], False, ['wbs-ca'])
+    assert plan_for(['SUB MODULE - Placements.WBSps.ca/Places/Arena/a.ts'], modules, views).module_views == ['arena']
     assert plan_for(['src/app/main.ts', 'css/themes/wbs-uk.css'], modules, views) == Plan([], [], True, ['wbs-ca', 'wbs-uk'])
     assert plan_for(['css/themes/mccurdy-ca.css'], modules, views).looks == ['mccurdy-dark', 'wbs-ca']
     assert plan_for(['Quiet.WBSps.ca/src/a.ts'], modules, views).every_view
     assert plan_for(['css/themes/gone.css'], modules, views, frozenset(['css/themes/gone.css'])) == Plan([], [], True, ['wbs-ca'])
-    assert plan_for(['README.md', 'tools/x.mjs', 'Trim.WBSps.ca/README.md'], modules, views) == Plan([], [], False, ['wbs-ca'])
+    assert plan_for(['README.md', 'tools/x.mjs', 'SUB MODULE - Trim.WBSps.ca/README.md'], modules, views) == Plan([], [], False, ['wbs-ca'])
     repository = Path(__file__).resolve().parent.parent
     assert 'trim' in stage_views(repository)
     chunks = view_chunks(repository, Path('/build'), Plan([], [], True, ['wbs-ca']))

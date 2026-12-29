@@ -5,7 +5,7 @@
  * Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
  */
 
-import { bankKeyLabel, bankTo, BANKS, bankLabel } from '../../../Channels.WBSps.ca/web/channels';
+import { bankKeyLabel, bankTo, BANKS, bankLabel } from '../../../SUB MODULE - Channels.WBSps.ca/web/channels';
 import { openDotMenu } from '../../views/xtm/lib/dot-select';
 import { bankPage } from './view-catalogue';
 import type { Switcher } from './context';

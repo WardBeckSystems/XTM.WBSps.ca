@@ -197,7 +197,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
 .wbs-sel:disabled { opacity: 0.4; cursor: default; }
 /* The same group as dot-matrix art (user, 2026-12-05: "i want to see the list as dot matrix art … and a selector"):
    a red screen a line instead of the white strip, the key beside it the selector; the line picked turns green, screen
-   and key, like the M475A's INPUT list. Its markup: Generators.WBSps.ca/web/views/quads.ts strip(). */
+   and key, like the M475A's INPUT list. Its markup: SUB MODULE - Generators.WBSps.ca/web/views/quads.ts strip(). */
 .wbs-sels.wbs-sels-dm::before, .wbs-sels-dm .wbs-sel + .wbs-sel::before { display: none; }
 .wbs-sels-dm .wbs-sel { padding: 0 calc(var(--wbs-keycol, 24px) + 2px) 0 0; }
 .wbs-sels-dm .wbs-sel > .dm-name {
@@ -273,7 +273,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
    note"): full colour, nothing glows */
 .wbs-mod-grp.ir-idle .wbs-sel.active::after, .wbs-mod-grp.ir-idle .wbs-key.active { box-shadow: none; }
 
-/* Phase: Phase.WBSps.ca/web/phase.css (imported after this file in css/xtm.css) */
+/* Phase: SUB MODULE - Phase.WBSps.ca/web/phase.css (imported after this file in css/xtm.css) */
 /* Timing: the CLOCK module (from the data tab); the module's top names it, so its first legend goes */
 .tm-timing .rc-moved-mod > .wbs-mod-top + .rc-telemetry-box > .rc-telemetry-box-title { display: none; }
 .tm-timing .rc-moved-mod .rc-telemetry-item { align-items: stretch; text-align: left; }

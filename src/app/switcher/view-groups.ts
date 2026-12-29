@@ -11,18 +11,18 @@ import { SHOW_VIEWS } from '../../core/shows';
 import { PLAYOUT_BUCKETS, PROTOCOL_BUCKETS, videoMode, VIDEO_BUCKETS } from '../video-buckets';
 import { BENCH_GROUP, BENCH_STAGES } from '../bench-buckets';
 import { PERFORMER_GROUP, PERFORMER_MODES } from '../performer-buckets';
-import IS04_CARD from '../../../NMOS-IS-04.WBSps.ca/module.json?menu';
-import IS05_CARD from '../../../NMOS-IS-05.WBSps.ca/module.json?menu';
-import IS07_CARD from '../../../NMOS-IS-07.WBSps.ca/module.json?menu';
-import IS12_CARD from '../../../NMOS-IS-12.WBSps.ca/module.json?menu';
-import BCP008_CARD from '../../../NMOS-BCP-008.WBSps.ca/module.json?menu';
-import EMBER_CARD from '../../../Ember-Plus.WBSps.ca/module.json?menu';
-import SNMP_CARD from '../../../SNMP.WBSps.ca/module.json?menu';
-import ST2138_CARD from '../../../SMPTE-ST2138.WBSps.ca/module.json?menu';
-import MIDI_CARD from '../../../MIDI.WBSps.ca/module.json?menu';
-import OSC_CARD from '../../../OSC.WBSps.ca/module.json?menu';
-import AES70_CARD from '../../../AES70.WBSps.ca/module.json?menu';
-import MOS_CARD from '../../../MOS.WBSps.ca/module.json?menu';
+import IS04_CARD from '../../../SUB MODULE - NMOS-IS-04.WBSps.ca/module.json?menu';
+import IS05_CARD from '../../../SUB MODULE - NMOS-IS-05.WBSps.ca/module.json?menu';
+import IS07_CARD from '../../../SUB MODULE - NMOS-IS-07.WBSps.ca/module.json?menu';
+import IS12_CARD from '../../../SUB MODULE - NMOS-IS-12.WBSps.ca/module.json?menu';
+import BCP008_CARD from '../../../SUB MODULE - NMOS-BCP-008.WBSps.ca/module.json?menu';
+import EMBER_CARD from '../../../SUB MODULE - Ember-Plus.WBSps.ca/module.json?menu';
+import SNMP_CARD from '../../../SUB MODULE - SNMP.WBSps.ca/module.json?menu';
+import ST2138_CARD from '../../../SUB MODULE - SMPTE-ST2138.WBSps.ca/module.json?menu';
+import MIDI_CARD from '../../../SUB MODULE - MIDI.WBSps.ca/module.json?menu';
+import OSC_CARD from '../../../SUB MODULE - OSC.WBSps.ca/module.json?menu';
+import AES70_CARD from '../../../SUB MODULE - AES70.WBSps.ca/module.json?menu';
+import MOS_CARD from '../../../SUB MODULE - MOS.WBSps.ca/module.json?menu';
 
 /**
  * The footer's drop-ups, INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT · SPORTS · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · TURRETS · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
@@ -165,7 +165,7 @@ const DISCOVERY_TAB_CARDS: [string, { modules: { model: string; name: string; do
 ];
 /** Views that no Audio Tap serves yet: no tab and no key, and FIND says so (XTM (Ward-Beck XTM console) issue 263).
  *  MIDI (Musical Instrument Digital Interface) 2.0 has no Tap yet. When a Tap serves /api/midi2, the MIDI 2.0 tab
- *  (MIDI.WBSps.ca/web/midi2) comes back to src/views/discovery-view.ts and its name leaves this list. */
+ *  (SUB MODULE - MIDI.WBSps.ca/web/midi2) comes back to src/views/discovery-view.ts and its name leaves this list. */
 export const NOT_AVAILABLE_YET = ['MIDI 2.0'];
 /** A tab's modules, without those of a view that is not available yet. */
 const discoveryTabModules = (tab: string) => (DISCOVERY_TAB_CARDS.find(([tabName]) => tab === tabName || tab.startsWith(`${tabName} `))?.[1].modules ?? [])

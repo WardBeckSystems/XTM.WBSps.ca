@@ -4,7 +4,7 @@
  * … the QWERTY keyboard should show up with Square white keys … to name the channels of the intercom").
  *
  * Why: names on modules come from the user, and many panels have no text field. One keyboard serves all screens.
- * Used by: the faces of COMS, NDI (Network Device Interface), Cart-Library, Distribution, PLACE.STAGE, PreMix and Stream-Deck, WebRouter/src/rx8.ts,
+ * Used by: the faces of COMS, NDI (Network Device Interface), Cart-Library, Distribution, PLACE.STAGE, PreMix and Stream-Deck, SUB MODULE - WebRouter/src/rx8.ts,
  * modules/venue/view.ts, views/data-stream-view.ts, styleguide/controls.ts.
  *
  * QWERTY:

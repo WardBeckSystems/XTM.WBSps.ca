@@ -32,7 +32,7 @@ import { THEMES as MODES, TAIL } from './theme-css-plugin.mjs';
 import { VIEW_CSS } from './view-css-plugin.mjs';
 import { readPage } from './page-parts.mjs';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(decodeURIComponent(new URL(import.meta.url).pathname)), '..');
 const postcss = createRequire(path.join(root, 'package.json'))('postcss');
 
 /** theme file → the classes its selectors may use (the clock popup carries its own class) */
@@ -139,10 +139,10 @@ const LETTERING = /(-lbl|-label|-silk|-hd|-head|legend|\[data-title\]|wbs-mod-do
 const WRITTEN_COLOUR = /^(#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|(white|black|gr[ae]y|red|green|blue|orange|yellow|amber)\b)/i;
 /** The sheets that paint their own plate, so that the lettering contrasts with that plate, or that code colours by data. */
 const OWN_PLATE = new Set([
-  'Compressor.WBSps.ca/web/M406K.css', 'Generators.WBSps.ca/web/arpeggio.css', 'Generators.WBSps.ca/web/views/ot157.css',
-  'Loudness.WBSps.ca/web/hud.css', 'M460-Router.WBSps.ca/web/m460-router.css', 'Monitor.WBSps.ca/web/mccurdy-amplifiers.css',
-  'Sprockets.WBSps.ca/web/sprockets.css', 'Studio-Clock.WBSps.ca/web/clocks.css', 'Timer.WBSps.ca/web/speaker.css',
-  'WebRouter/src/sa141.css', 'WebRouter/src/web-router.css', 'css/components/clock-popup.css', 'css/components/insert-rack.css',
+  'SUB MODULE - Compressor.WBSps.ca/web/M406K.css', 'SUB MODULE - Generators.WBSps.ca/web/arpeggio.css', 'SUB MODULE - Generators.WBSps.ca/web/views/ot157.css',
+  'SUB MODULE - Loudness.WBSps.ca/web/hud.css', 'SUB MODULE - M460-Router.WBSps.ca/web/m460-router.css', 'SUB MODULE - Monitor.WBSps.ca/web/mccurdy-amplifiers.css',
+  'SUB MODULE - Sprockets.WBSps.ca/web/sprockets.css', 'SUB MODULE - Studio-Clock.WBSps.ca/web/clocks.css', 'SUB MODULE - Timer.WBSps.ca/web/speaker.css',
+  'SUB MODULE - WebRouter/src/sa141.css', 'SUB MODULE - WebRouter/src/web-router.css', 'css/components/clock-popup.css', 'css/components/insert-rack.css',
   'css/components/mccurdy-selector.css', 'css/components/module-board.css',
 ]);
 // every tracked sheet, the modules' own repositories too: most are imported by their code, not by css/xtm.css

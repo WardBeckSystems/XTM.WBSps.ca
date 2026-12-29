@@ -7,7 +7,7 @@
  */
 
 import { type LowerUnitMode, MODES, STAGES } from './view-table';
-import { BANK, BANKS, setBanksOnScreen } from '../../../Channels.WBSps.ca/web/channels';
+import { BANK, BANKS, setBanksOnScreen } from '../../../SUB MODULE - Channels.WBSps.ca/web/channels';
 import { domainOfBucket, DOMAIN_SHAPES } from '../../core/domains';
 import { GROUPS } from './view-groups';
 
@@ -31,7 +31,7 @@ export const CONSOLE_PAIR: readonly LowerUnitMode[] = ['fadersroute', 'faders'];
 export const CONSOLE_BANKED: readonly LowerUnitMode[] = [...CONSOLE_PAIR, 'consoleeq'];
 /** A console strip's order, top to bottom, for racks stacked one over the other (user, 2026-12-14: `"EQ, compression, routing, then faders"`) */
 export const STRIP_ORDER: readonly LowerUnitMode[] = ['consoleeq', 'compressor', 'fadersroute', 'faders'];
-/** channels to a bank (Channels.WBSps.ca/web/channels.ts BANK) */
+/** channels to a bank (SUB MODULE - Channels.WBSps.ca/web/channels.ts BANK) */
 const BANK_WIDTH = BANK;
 const consoleStage = (view: LowerUnitMode) => document.getElementById(STAGES[view].ids[0]!);
 /**

@@ -6,14 +6,14 @@
  * Why: GPU (Graphics Processing Unit) audit 3.8 (XTM.WBSps.ca#115; user, 2026-12-13: "I would like to offload some of the website rendering to
  * the gpu"). A `shadowBlur` on the set's canvas ran a blur for each lit speaker, box and ring in each frame (the venue
  * set 17-65 ms/s of the main thread, `#stage` 91 milliseconds of CPU (Central Processing Unit) a frame). A picture is only copied by the GPU. The same
- * way as the POD-22 glow (POD22.WBSps.ca/web/pod22/dom.ts glowUrl / bloomOf).
+ * way as the POD-22 glow (SUB MODULE - POD22.WBSps.ca/web/pod22/dom.ts glowUrl / bloomOf).
  *
  * A picture holds what the old code drew: the shape with its shadow, in the same order. It is placed on a whole pixel
  * and its shape is rounded (a box: to a pixel, and the caller strokes its edge again where it is; a ring of a column:
  * to half a pixel), so a picture serves every frame until the shape changes. A picture is an ImageBitmap (of an
  * OffscreenCanvas): the GPU keeps it as a texture (a small canvas was copied again in each frame: measured).
  *
- * Used by: set.ts, set-labels.ts, sport.ts, pick-floor.ts, coms-gear.ts, meter-column.ts, PLACE.STAGE.WBSps.ca/web/set.ts.
+ * Used by: set.ts, set-labels.ts, sport.ts, pick-floor.ts, coms-gear.ts, meter-column.ts, SUB MODULE - PLACE.STAGE.WBSps.ca/web/set.ts.
  */
 
 /** A 2D context of a picture: of an OffscreenCanvas, or of a canvas where there is none. */
@@ -108,7 +108,7 @@ export interface TextBox { text: string; left: number; top: number; right: numbe
 let log: TextBox[] | null = null;
 /**
  * Runs `draw` and gives the texts that it wrote with textPicture.
- * Why: a set keeps its other names off them (set-labels.ts), and Placements.WBSps.ca/tools/check-set-labels.mjs reads them.
+ * Why: a set keeps its other names off them (set-labels.ts), and SUB MODULE - Placements.WBSps.ca/tools/check-set-labels.mjs reads them.
  */
 export function written(draw: () => void): TextBox[] {
   const was = log, mine: TextBox[] = [];

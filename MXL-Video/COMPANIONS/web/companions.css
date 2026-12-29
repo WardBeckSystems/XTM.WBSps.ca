@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* The COMPANIONS rack (MXL-Video/COMPANIONS/web/index.ts). The materials and the wink keys are the console's
-   (Faders.WBSps.ca/web/faders.css); here only the layout. */
+   (SUB MODULE - Faders.WBSps.ca/web/faders.css); here only the layout. */
 .cp-mod { display: flex; flex-direction: column; gap: 3px; }
 .cp-mod .wbs-mod-grp, .cp-screen { flex: 0 0 auto; }
 .cp-screen { display: block; cursor: pointer; }

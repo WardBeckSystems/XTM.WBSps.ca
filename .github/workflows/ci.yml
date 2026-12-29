@@ -57,7 +57,7 @@ jobs:
       - name: Themes
         run: npm run check:themes
       - name: Languages
-        run: node Rosetta.WBSps.ca/tools/check-rosetta.mjs
+        run: node SUB\ MODULE\ -\ Rosetta.WBSps.ca/tools/check-rosetta.mjs
       - name: Build
         id: build
         run: npx vite build --outDir /tmp/build --emptyOutDir

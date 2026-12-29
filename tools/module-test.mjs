@@ -167,8 +167,8 @@ async function main() {
   const SITE = resolve(XTM, '..');
   const TAP = join(SITE, 'Ward-Beck-Audio-Tap');
   const paths = (directory) => git(join(XTM, directory), 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((line) => join(directory, line.split(' ')[1]));
-  // the place repositories live in Placements.WBSps.ca/Places (user, 2026-12-14): its submodules count as module repositories too
-  const all = [...paths('.'), ...paths('Placements.WBSps.ca')];
+  // the place repositories live in SUB MODULE - Placements.WBSps.ca/Places (user, 2026-12-14): its submodules count as module repositories too
+  const all = [...paths('.'), ...paths('SUB MODULE - Placements.WBSps.ca')];
   const base = (repository) => repository.split('/').pop();
   let repositories;
   if (options.all) repositories = all;

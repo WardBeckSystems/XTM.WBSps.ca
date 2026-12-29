@@ -8,11 +8,11 @@
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
-import { VU_AVERAGE_SCALE, vuDecibelsOf, vuStep } from '../../../VU.WBSps.ca/web/ballistics/vu';
-import { ppmDecibelsToFraction, ppmEnvelopeToDecibels, ppmStep } from '../../../PPM.WBSps.ca/web/ballistics/ppm';
-import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
-import { highPassFilterStep, shelfFilterStep } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
-import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
+import { VU_AVERAGE_SCALE, vuDecibelsOf, vuStep } from '../../../SUB MODULE - VU.WBSps.ca/web/ballistics/vu';
+import { ppmDecibelsToFraction, ppmEnvelopeToDecibels, ppmStep } from '../../../SUB MODULE - PPM.WBSps.ca/web/ballistics/ppm';
+import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../SUB MODULE - Phase.WBSps.ca/web/dsp/phase-correlation';
+import { highPassFilterStep, shelfFilterStep } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/k-weighting';
+import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
 import { referenceCalibrationGain } from './reference';
 import { rmsDecibelsOf } from './block-rms';
 import { truePeakStep } from './true-peak';

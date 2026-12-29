@@ -10,7 +10,7 @@
  *
  * Why a separate file: the Generators faces (Bit Spitter set, arpeggio, batch), the Distribution face and the
  * Discovery view show the same alarm, and a module face must not import another module's face (docs/DOCUMENTATION.md
- * §4). Used by: Generators.WBSps.ca/web/views/*-panel.ts, Distribution.WBSps.ca/web/index.ts,
+ * §4). Used by: SUB MODULE - Generators.WBSps.ca/web/views/*-panel.ts, SUB MODULE - Distribution.WBSps.ca/web/index.ts,
  * src/views/discovery-view.ts.
  */
 import { setDotAlarm, clearDotAlarm } from './dot-name';

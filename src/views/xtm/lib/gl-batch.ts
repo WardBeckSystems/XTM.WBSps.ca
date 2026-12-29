@@ -5,7 +5,7 @@
  * Why: the user asked for it (user, 2026-12-13: "I would like to offload some of the website rendering to the gpu").
  * A 2D canvas face that draws thousands of dots, lines or faces in each frame records each one on the page's main
  * thread, and the GPU (Graphics Processing Unit) process then draws each path again. This renderer sends one buffer for each frame, and the GPU
- * draws all of it. A separate file, because every canvas face can use it. Used by: Visualizers.WBSps.ca/web/sphere.ts.
+ * draws all of it. A separate file, because every canvas face can use it. Used by: SUB MODULE - Visualizers.WBSps.ca/web/sphere.ts.
  *
  * Each batch is drawn as a 2D canvas draws one path: a pixel that two shapes of the batch cover is painted only one
  * time (the stencil test). So overlapping dots do not get brighter than on the 2D canvas. The context has MSAA,

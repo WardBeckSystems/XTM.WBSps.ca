@@ -10,7 +10,7 @@
  * plays them 150 milliseconds behind, block after block, in its own AudioContext (apart from the meters' one). Its own watchdog:
  * a read that hangs is cut after 2.5 s, and 3 s with no samples starts again from the live end of the flow.
  *
- * Used by: Timer.WBSps.ca/web/index.ts (UDT-5701 LISTEN).
+ * Used by: SUB MODULE - Timer.WBSps.ca/web/index.ts (UDT-5701 LISTEN).
  */
 
 import { tapBase } from '../core/tap-base';

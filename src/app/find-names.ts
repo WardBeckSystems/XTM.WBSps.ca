@@ -7,7 +7,7 @@
  *
  * The file also carries the row that FIND wants opened to the view that draws it (the view may not be built yet).
  * Why a separate file: it has no page in it, so tools/check-find-names.mjs tests it in Node.
- * Used by: src/app/lower-unit-switcher.ts (FIND), src/views/discovery-view.ts, NMOS-IS-05.WBSps.ca/web.
+ * Used by: src/app/lower-unit-switcher.ts (FIND), src/views/discovery-view.ts, SUB MODULE - NMOS-IS-05.WBSps.ca/web.
  */
 
 /** Where a found name opens. */

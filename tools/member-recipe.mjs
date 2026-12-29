@@ -17,7 +17,7 @@
  * when not chosen. The Tap always has its `core` feature (host/Cargo.toml).
  *
  * Reads:   the recipe; src/app/switcher/view-groups.ts (GROUP_LIST, VENUES, SPORT_COLUMNS), src/app/switcher/view-table.ts (STAGES), src/app/video-buckets.ts,
- *          public/module-cards.json, .gitmodules and each repository's test/module-test.json, Rosetta.WBSps.ca/rosetta/
+ *          public/module-cards.json, .gitmodules and each repository's test/module-test.json, SUB MODULE - Rosetta.WBSps.ca/rosetta/
  *          languages.json, the Tap's host/Cargo.toml ($WBS_TAP, default ../Ward-Beck-Audio-Tap)
  * Writes:  nothing (stdout)
  * Status:  active
@@ -179,7 +179,7 @@ export function resolveRecipe(recipe, root = HERE, { themes } = {}) {
   }
   let languages = null;
   if (recipe.languages?.length) {
-    const codes = JSON.parse(read(resolve(root, 'Rosetta.WBSps.ca/rosetta/languages.json'))).languages.map((language) => language.code);
+    const codes = JSON.parse(read(resolve(root, 'SUB MODULE - Rosetta.WBSps.ca/rosetta/languages.json'))).languages.map((language) => language.code);
     for (const language of recipe.languages) if (!codes.includes(language)) bad.push(`language ${language}`);
     languages = [...new Set(['en', ...recipe.languages])];
   }

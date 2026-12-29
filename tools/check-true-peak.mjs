@@ -5,7 +5,7 @@
  * Why: the core meter's note said "True Peak" but it measured the sample peak. The done-when of the issue: a 0 dBFS
  * sine at fs/4 with 45 degree phase (samples at +-1.0, crest between them at +3.01 decibels) reads +3.0 +- 0.1 decibels true peak while
  * the sample peak reads 0.0 +- 0.1 dBFS, in the WASM (WebAssembly) core (public/meter-dsp.wasm) and in the JavaScript path
- * (src/audio/engine/true-peak.ts). The Rust twin is tested in MXL-Explorer.WBSps.ca/rust/src/truepeak.rs.
+ * (src/audio/engine/true-peak.ts). The Rust twin is tested in SUB MODULE - MXL-Explorer.WBSps.ca/rust/src/truepeak.rs.
  *
  * Usage: npm run build:wasm && node tools/check-true-peak.mjs (Node 22.6+ strips the TypeScript types).
  */

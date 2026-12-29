@@ -27,7 +27,7 @@ const posix = (path) => path.split(sep).join('/');
 
 /** Every module repository: the XTM's submodules and the placement repositories. */
 export function modulePaths() {
-  return ['', 'Placements.WBSps.ca/'].flatMap((parent) => existsSync(join(ROOT, parent, '.gitmodules'))
+  return ['', 'SUB MODULE - Placements.WBSps.ca/'].flatMap((parent) => existsSync(join(ROOT, parent, '.gitmodules'))
     ? [...readText(join(ROOT, parent, '.gitmodules')).matchAll(/^\s*path\s*=\s*(\S+)/gm)].map((match) => parent + match[1]) : [])
     .filter((path) => existsSync(join(ROOT, path, '.git'))).sort();
 }

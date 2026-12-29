@@ -7,7 +7,7 @@
  * changed.
  *
  * Read: GET /api/modules when the face comes on screen (no poll). Written: POST /api/modules (this machine only).
- * Used by: settings-modules.ts. Rules: tap-choice.ts. Keys: Faders.WBSps.ca/web/faders.css (.mf-wink).
+ * Used by: settings-modules.ts. Rules: tap-choice.ts. Keys: SUB MODULE - Faders.WBSps.ca/web/faders.css (.mf-wink).
  */
 import { fetchConfirmed } from '../core/tap-confirm';
 import { tapBase } from '../core/tap-base';

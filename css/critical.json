@@ -75,7 +75,7 @@
    ":is(.wbs-mod-top,.dv-m498-top)>span:first-child",
    "#dbfsStage .wbs-mod-top>span:first-child"
   ],
-  "Loudness.WBSps.ca/web/scope-toolbar.css": [
+  "SUB MODULE - Loudness.WBSps.ca/web/scope-toolbar.css": [
    ".scope-tabs-group",
    ".scope-tab-btn",
    ".scope-tab-btn:hover",
@@ -97,7 +97,7 @@
    ".selected .dm-name .dm-run,[data-on=\"1\"] .dm-name .dm-run,.dm-name:hover .dm-run,:focus-visible>.dm-name .dm-run",
    "select.dm-hidden-select"
   ],
-  "Loudness.WBSps.ca/web/hud.css": [
+  "SUB MODULE - Loudness.WBSps.ca/web/hud.css": [
    ".dbfs-hover-hud",
    ".dbfs-canvas-wrapper:hover .dbfs-hover-hud,.dbfs-canvas-wrapper.hovering .dbfs-hover-hud,.dbfs-hover-hud:hover",
    ".hud-header",
@@ -203,7 +203,7 @@
    ".xtm-sidebar-body .drawer-card",
    "html.xtm-popout .xtm-sidebar,html.xtm-tiny .xtm-sidebar,body:not(.xtm-settings-page) .xtm-sidebar"
   ],
-  "Loudness.WBSps.ca/web/lufs-glow.css": [
+  "SUB MODULE - Loudness.WBSps.ca/web/lufs-glow.css": [
    ".console-viewport"
   ],
   "css/components/consent-banner.css": [
@@ -519,7 +519,7 @@
    ".fv-pick.on .footer-view-led",
    ".footer-view-menu:not(.inline) .fv-cols"
   ],
-  "Loudness.WBSps.ca/web/dbfs-modules.css": [
+  "SUB MODULE - Loudness.WBSps.ca/web/dbfs-modules.css": [
    "#dbfsStage",
    "#dbfsStage>.dbfs-vu-mod",
    "#dbfsStage>.dbfs-vu-mod .ir-panel-grp",

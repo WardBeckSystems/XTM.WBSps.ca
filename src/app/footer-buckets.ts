@@ -11,7 +11,7 @@
  *   whole console) in the named console in the TAP (config/consoles.ts). The hiding is one <style> of
  *   data-group rules, so a footer drawn again stays as picked.
  *
- * Used by: settings-modules.ts (the M5218 face, on the METERS tab after M5217). Keys: Faders.WBSps.ca/web/faders.css (.mf-wink).
+ * Used by: settings-modules.ts (the M5218 face, on the METERS tab after M5217). Keys: SUB MODULE - Faders.WBSps.ca/web/faders.css (.mf-wink).
  */
 import { viewGroups } from './lower-unit-switcher';
 import { consoleName, saveConsole } from '../config/consoles';

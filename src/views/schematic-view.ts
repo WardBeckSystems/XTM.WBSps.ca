@@ -41,7 +41,7 @@
  * (user, 2026-12-13: "should be a full page experience like the schematics").
  */
 
-import { INPUTS, OUTPUTS, RACK_COLUMNS, OUT_SPEAKERS, OUT_CUE } from '../../WebRouter/src/kit';
+import { INPUTS, OUTPUTS, RACK_COLUMNS, OUT_SPEAKERS, OUT_CUE } from '../../SUB MODULE - WebRouter/src/kit';
 import { shownEvery, isShown } from '../modules/visible-loop';
 import { showDocumentationPage } from './documentation-pages';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';

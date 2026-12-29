@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-places.mjs: checks the placements, a file each (Placements.WBSps.ca/Places/<KEY>/*.json, their order and
+ * check-places.mjs: checks the placements, a file each (SUB MODULE - Placements.WBSps.ca/Places/<KEY>/*.json, their order and
  * columns in its index.json; drawn by src/modules/venue/pick.ts, mixed by the TAP's /api/sports, /api/places).
  *
  *   every field   a unique key (a-z 0-9), a name of 12 letters or fewer, a column the catalogue has, what it is,
@@ -14,7 +14,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 
-const PLACEMENTS_DIRECTORY = 'Placements.WBSps.ca', INDEX = JSON.parse(readFileSync(`${PLACEMENTS_DIRECTORY}/index.json`, 'utf8'));
+const PLACEMENTS_DIRECTORY = 'SUB MODULE - Placements.WBSps.ca', INDEX = JSON.parse(readFileSync(`${PLACEMENTS_DIRECTORY}/index.json`, 'utf8'));
 // a folder per placement: Places/<KEY>/<rack>.<key>.json (the PLACE.* folders beside them are the place repositories)
 const all = readdirSync(`${PLACEMENTS_DIRECTORY}/Places`).filter((folder) => !folder.startsWith('PLACE.')).flatMap((folder) => readdirSync(`${PLACEMENTS_DIRECTORY}/Places/${folder}`).filter((fileName) => /^(venue|sports|places)\..*\.json$/.test(fileName)).map((fileName) => ({ fileName, placement: JSON.parse(readFileSync(`${PLACEMENTS_DIRECTORY}/Places/${folder}/${fileName}`, 'utf8')) })));
 const MICROPHONES = new Set(['Shotgun', 'Ambience condenser', 'Radio lavalier', 'Boundary', 'MEMS capsule', 'Desk dynamic', 'Line in (DI)', 'Line in (radio / comms)', 'Small-diaphragm condenser', 'Measurement condenser', 'Vocal dynamic', 'Large-diaphragm condenser', 'Hydrophone', 'Instrument dynamic', 'Parabolic dish', 'Infrasound sensor', 'Commentary headset', 'Handheld reporter', 'Gooseneck condenser']);

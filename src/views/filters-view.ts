@@ -16,11 +16,11 @@
  */
 
 import { InsertRack, type InsertFace } from '../modules/insert-rack';
-import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
-import { m464v } from '../../Variable-Filter.WBSps.ca/web';
-import { m462p } from '../../Parametric-EQ.WBSps.ca/web';
-import { makeFirFilterFace, wireImport } from '../../FIR-Filter.WBSps.ca/web';
-import { MCCURDY_FACES } from '../../Filters.WBSps.ca/web/McCurdy';
+import { FILTER_FACES } from '../../SUB MODULE - Filters.WBSps.ca/web';
+import { m464v } from '../../SUB MODULE - Variable-Filter.WBSps.ca/web';
+import { m462p } from '../../SUB MODULE - Parametric-EQ.WBSps.ca/web';
+import { makeFirFilterFace, wireImport } from '../../SUB MODULE - FIR-Filter.WBSps.ca/web';
+import { MCCURDY_FACES } from '../../SUB MODULE - Filters.WBSps.ca/web/McCurdy';
 
 /** Gives the id of copy `k` of model `m` (M464V, M464V.2 …). */
 const nth = (model: string, copy: number) => (copy === 1 ? model : `${model}.${copy}`);

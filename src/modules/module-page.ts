@@ -16,7 +16,7 @@
  * load on the first hold.
  * Used by: src/app.ts (initialiseModulePage).
  */
-import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { englishText } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { showRackPage } from '../app/rack-ratio';
 import { board, findHeld, heldOf } from './board-parts';
 import { layMeterSpots, spotAt } from './meter-spots';

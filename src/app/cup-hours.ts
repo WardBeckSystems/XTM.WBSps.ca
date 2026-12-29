@@ -13,7 +13,7 @@
  *
  * Used by: src/views/xtm-view.ts (cupShelf, beside the donate cup), src/app.ts (initCupHours).
  */
-import { peppermintBrings } from '../../Peppermint.WBSps.ca/web';
+import { peppermintBrings } from '../../SUB MODULE - Peppermint.WBSps.ca/web';
 
 const KEY = 'xtm.cupHours.sec';
 const TICK = 15_000, IDLE = 5 * 60_000, SHOWN = 12;

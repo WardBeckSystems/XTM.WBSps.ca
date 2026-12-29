@@ -8,16 +8,16 @@
  * Used by: views/xtm/shell/build-shell.ts.
  */
 import { DISPLAY_WINDOW, BUTTON_LEFT, BUTTON_WIDTH } from '../layout/wbs-layout';
-import { MC_PHASE_WINDOW } from '../../../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
+import { MC_PHASE_WINDOW } from '../../../../SUB MODULE - Phase.WBSps.ca/web/skins/mccurdy/phase-window';
 import { renderMcCurdyCenter } from '../skins/mccurdy/center';
-import { renderPhaseLedRow } from '../../../../Phase.WBSps.ca/web/skins/wbs/phase-leds';
+import { renderPhaseLedRow } from '../../../../SUB MODULE - Phase.WBSps.ca/web/skins/wbs/phase-leds';
 import { renderCenterPlate } from '../skins/wbs/center-plate';
 import { renderButtons } from '../skins/wbs/buttons';
 import { renderVintageWbsCenter } from '../skins/wbs/vintage-center';
 import { renderMonitorKnob, HP_KNOB } from '../controls/monitor-knob';
 import { renderDeskClock } from '../controls/desk-clock';
-import { renderMxlPhaseMeter } from '../../../../Phase.WBSps.ca/web/mxl-phase';
-import { renderMxlLissajous } from '../../../../Phase.WBSps.ca/web/mxl-lissajous';
+import { renderMxlPhaseMeter } from '../../../../SUB MODULE - Phase.WBSps.ca/web/mxl-phase';
+import { renderMxlLissajous } from '../../../../SUB MODULE - Phase.WBSps.ca/web/mxl-lissajous';
 import { registerApiHover } from '../../../app/api-hover';
 import { consoleApi } from './console-api';
 
@@ -28,8 +28,8 @@ let hovering = false;
  * The transform of the VFD in the MXL theme.
  * - MXL has a wider plain blue plate (user, 2026-12-05: "the left and right can compress together. and lisajouse goes
  *   center square 2RU tall").
- * - The Lissajous meter (Phase.WBSps.ca/web/mxl-lissajous.ts) stands in the middle, with the full height of the unit.
- * - PHASE, the COS φ meter (Phase.WBSps.ca/web/mxl-phase.ts), has the same size, at its left (user, 2026-12-05:
+ * - The Lissajous meter (SUB MODULE - Phase.WBSps.ca/web/mxl-lissajous.ts) stands in the middle, with the full height of the unit.
+ * - PHASE, the COS φ meter (SUB MODULE - Phase.WBSps.ca/web/mxl-phase.ts), has the same size, at its left (user, 2026-12-05:
  *   "phase the same height and width as the others").
  * - At its right, the VFD at 0.68 is above the Audio Flux Capacitor.
  * - MONITOR and HP stand in the black margin at the left of the meters (css/themes/mxl.css). The keys are in a column

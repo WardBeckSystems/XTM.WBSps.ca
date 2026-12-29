@@ -7,7 +7,7 @@
  * it on its board. A separate file, with no code of the panel in it: the faces load at launch or with their view, the
  * panel only on the first hold.
  *
- * Used by: module-page.ts, module-board.ts, insert-rack.ts, Faders.WBSps.ca/web and LTC.WBSps.ca/web.
+ * Used by: module-page.ts, module-board.ts, insert-rack.ts, SUB MODULE - Faders.WBSps.ca/web and SUB MODULE - LTC.WBSps.ca/web.
  */
 
 /** The boards that a face can add to. */

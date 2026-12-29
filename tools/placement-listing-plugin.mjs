@@ -8,12 +8,12 @@
  * This module is built from the files at build time and holds only the four values.
  *
  * What it does:
- *  - Reads Placements.WBSps.ca/index.json (the columns and the order of each rack) and Places/<KEY>/<rack>.<key>.json.
+ *  - Reads SUB MODULE - Placements.WBSps.ca/index.json (the columns and the order of each rack) and Places/<KEY>/<rack>.<key>.json.
  *  - Gives `export default { sports: { columns, fields }, places: { columns, fields } }`, each field
  *    `{ key, name, col, what }`, in the order of index.json.
  *  - Watches the files it read, so the development server makes the list again when a placement file changes.
  *
- * Reads:   Placements.WBSps.ca/index.json, Placements.WBSps.ca/Places/<KEY>/{sports,places}.*.json
+ * Reads:   SUB MODULE - Placements.WBSps.ca/index.json, SUB MODULE - Placements.WBSps.ca/Places/<KEY>/{sports,places}.*.json
  * Writes:  nothing (the module is in the bundle)
  * Related: src/modules/venue/pick-list.ts (the reader), src/modules/venue/pick-field.ts (the full fields, lazy),
  *          src/virtual-placement-listing.d.ts (its type)
@@ -29,7 +29,7 @@ const RESOLVED = '\0' + VIRTUAL_MODULE_ID;
  * Why: vite.config.ts gives its own folder, as for themeCss.
  */
 export function placementListing(root) {
-  const placementsDirectory = join(root, 'Placements.WBSps.ca');
+  const placementsDirectory = join(root, 'SUB MODULE - Placements.WBSps.ca');
   return {
     name: 'wbs-placement-listing',
     resolveId(id) { return id === VIRTUAL_MODULE_ID ? RESOLVED : null; },

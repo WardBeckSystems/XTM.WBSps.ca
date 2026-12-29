@@ -4,7 +4,7 @@
  * (4 phases x 12 taps), the largest |x| of the four phases and the sample itself, per channel.
  *
  * Why: issue #116 (DSP (Digital Signal Processing) audit 1.1). Delivery rules limit true peak; the sample peak under-reads inter-sample overs by
- * up to about 3 decibels. The JS twin of assembly/core/truePeak.ts and MXL-Explorer.WBSps.ca/rust/src/truepeak.rs.
+ * up to about 3 decibels. The JS twin of assembly/core/truePeak.ts and SUB MODULE - MXL-Explorer.WBSps.ca/rust/src/truepeak.rs.
  * No imports, so Node runs it in tools/check-true-peak.mjs.
  *
  * Used by: src/audio/engine/js-levels.ts.

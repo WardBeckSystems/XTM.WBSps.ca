@@ -61,7 +61,7 @@ const PG_CAP_ART = (() => {
  * Where unity is on the travel of the P&G fader (0 bottom … 1 top): its −15 mark, with 0 at the top.
  *
  * Why: user, 2026-12-16: "across all things 0 is the top and -15 is unity and the starting point". The same place as in
- * the taper of the console (Faders.WBSps.ca/web/faders.ts FADER_TAPER) and of the MIDI (Musical Instrument Digital Interface) layer (map.rs TAPER).
+ * the taper of the console (SUB MODULE - Faders.WBSps.ca/web/faders.ts FADER_TAPER) and of the MIDI (Musical Instrument Digital Interface) layer (map.rs TAPER).
  */
 export const PG_UNITY = 0.6315;
 /** The cap of one fader: a copy (<use>) of the symbol. Why: each fader puts this into its markup. */

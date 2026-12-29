@@ -11,8 +11,8 @@
  * Used by: src/app.ts (cinemaStage).
  */
 
-import { CinemaView, cinema, plays, BANDS, type RackPart } from '../../Cinema-Processor.WBSps.ca/web';
-import { GROUPS, cinemaChainModuleHtml, fader } from '../../B-Chain-EQ.WBSps.ca/web/M419B';
+import { CinemaView, cinema, plays, BANDS, type RackPart } from '../../SUB MODULE - Cinema-Processor.WBSps.ca/web';
+import { GROUPS, cinemaChainModuleHtml, fader } from '../../SUB MODULE - B-Chain-EQ.WBSps.ca/web/M419B';
 import { knobDragT, wheelT } from '../modules/knob-drag';
 import { toT, fromT } from '../modules/insert-rack';
 import { knobXf } from '../modules/insert-panel';

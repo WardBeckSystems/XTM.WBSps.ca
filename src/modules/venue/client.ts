@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The client of a place (ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE, CONCERT HALL, OPEN FIELD; in the TAP:
- * PLACE.STAGE.WBSps.ca/rust/venues, /api/<place>). A place has sixteen positions, each one a receiver. Where a
+ * SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/<place>). A place has sixteen positions, each one a receiver. Where a
  * position stands is its pan. How tall it stands is its level (−60 off … +10 decibels). It has one M477 MASTER, 2.0 / 4.0 / 5.1.
  *
  * The client polls ten times each second while the place shows. A change shows at once and goes to the TAP. The next

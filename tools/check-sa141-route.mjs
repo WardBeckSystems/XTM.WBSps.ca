@@ -1,10 +1,10 @@
 /* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-sa141-route.mjs: the routing of the M488 SA141 reel tape switcher (WebRouter/src/sa141-route.ts) follows the
+ * check-sa141-route.mjs: the routing of the M488 SA141 reel tape switcher (SUB MODULE - WebRouter/src/sa141-route.ts) follows the
  * McCurdy 1977 block diagram (issue 247 of the XTM (Ward-Beck XTM console)). Run: node tools/check-sa141-route.mjs
  */
 import assert from 'node:assert/strict';
-import { routesOf, programmeFlow } from '../WebRouter/src/sa141-route.ts';
+import { routesOf, programmeFlow } from '../SUB MODULE - WebRouter/src/sa141-route.ts';
 
 const panel = { telco: false, cartFlow: 'cart', tapeFlow: 'tape', channelFlows: ['one', 'two'], inputSelect: 1, selector: 2,
   programmeGain: -6, power: true, line: 1, lineOutputs: [3, 4], telcoOutput: 7 };

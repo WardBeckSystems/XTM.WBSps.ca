@@ -5,7 +5,7 @@
  * fader held still would look let go. The browser's storage carries it, to the editor in its frame or window.
  */
 
-/** The same key as AudioAutomation.WBSps.ca/web/main.ts. */
+/** The same key as SUB MODULE - AudioAutomation.WBSps.ca/web/main.ts. */
 const STORAGE = 'xtm.automation.hand.v1';
 const CONTROL = 'input[type="range"], [role="slider"]';
 

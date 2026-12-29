@@ -15,7 +15,7 @@
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = resolve(dirname(decodeURIComponent(new URL(import.meta.url).pathname)), '..');
 const flush = globalThis.setImmediate;
 
 // The virtual clock. tap-flow.ts reads Date.now and sets timers; this clock owns both.

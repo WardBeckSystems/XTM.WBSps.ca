@@ -9,7 +9,7 @@
  * another module (docs/DOCUMENTATION.md §4), so the shell holds the setting.
  * CM-10 reads levels up to about −6 dBFS, so a ceiling above that marks nothing there. This file imports nothing, so that
  * tools/check-level-window.mjs tests it in Node.
- * Used by: Scanalyzers.WBSps.ca/CM-6.WBSps.ca/web, Scanalyzers.WBSps.ca/web/index.ts, Visualizers.WBSps.ca/web/faceball.ts.
+ * Used by: SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-6.WBSps.ca/web, SUB MODULE - Scanalyzers.WBSps.ca/web/index.ts, SUB MODULE - Visualizers.WBSps.ca/web/faceball.ts.
  */
 
 /** The ends of the scale, in dBFS. Why: the spectrum of CM-6 goes from −96 to 0. */

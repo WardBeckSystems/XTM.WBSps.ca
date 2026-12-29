@@ -19,7 +19,7 @@
  */
 
 import { ShownTimer } from '../visible-loop';
-import { timer } from '../../../Timer.WBSps.ca/web/timer';
+import { timer } from '../../../SUB MODULE - Timer.WBSps.ca/web/timer';
 
 /** The ticks of the face: 60, the hours longer. */
 const TICKS = Array.from({ length: 60 }, (_, index) => {

@@ -1,5 +1,5 @@
 {
- "A566.WBSps.ca/web/a566-module.ts": {
+ "SUB MODULE - A566.WBSps.ca/web/a566-module.ts": {
   "Array.from({ length: BUSES }, (_, busIndex) => `<button type=\"button\" class=\"mf-wink${channel.buses[busIndex] ? ' lit' : ''}\" data-am-key=\"bus${busIndex + 1}\" aria-pressed=\"${!!channel.buses[busIndex]}\" title=\"BUS ${busIndex + 1}\"${off()}><span class=\"mf-lens\"></span></button>`)": 1,
   "Array.from({ length: BUSES }, (_, busIndex) => `<span class=\"mf-silk\">${busIndex + 1}</span>`)": 1,
   "ELMA_KNOB": 1,
@@ -28,12 +28,12 @@
   "rotation": 1,
   "step": 1
  },
- "A566.WBSps.ca/web/index.ts": {
+ "SUB MODULE - A566.WBSps.ca/web/index.ts": {
   "a566FocusHtml()": 1,
   "a566Html(moduleIndex + 1)": 1,
   "channel.ch": 2
  },
- "AES70.WBSps.ca/web/index.ts": {
+ "SUB MODULE - AES70.WBSps.ca/web/index.ts": {
   "MODEL": 1,
   "count": 1,
   "name": 1,
@@ -41,7 +41,7 @@
   "object.number": 1,
   "top": 2
  },
- "ANC.WBSps.ca/web/captions-face.ts": {
+ "SUB MODULE - ANC.WBSps.ca/web/captions-face.ts": {
   "action": 1,
   "dotName(fault && reply?.state !== 'download' ? fault : stateWords, SCREEN_COLUMNS, '', fault ? 'red' : ink)": 1,
   "dotName(reply ? LANGUAGE_NAMES[reply.lang] ?? reply.lang : ' ', SCREEN_COLUMNS, '', 'red')": 1,
@@ -55,7 +55,7 @@
   "on": 1,
   "reply.dbfs": 1
  },
- "ANC.WBSps.ca/web/index.ts": {
+ "SUB MODULE - ANC.WBSps.ca/web/index.ts": {
   "captionsHtml()": 1,
   "chatHtml()": 1,
   "data": 1,
@@ -104,7 +104,7 @@
   "two(receiver.caption)": 1,
   "two(receiver.text)": 1
  },
- "ANC.WBSps.ca/web/scte.ts": {
+ "SUB MODULE - ANC.WBSps.ca/web/scte.ts": {
   "ELMA_KNOB": 1,
   "angle": 1,
   "breaksHtml()": 1,
@@ -172,7 +172,7 @@
   "values": 1,
   "word": 7
  },
- "AudioAutomation.WBSps.ca/web/panels/edit.ts": {
+ "SUB MODULE - AudioAutomation.WBSps.ca/web/panels/edit.ts": {
   "action": 1,
   "field": 2,
   "keyButton('cancel', 'CANCEL', 'Drop the trim')": 2,
@@ -209,7 +209,7 @@
   "timeRow('target', 'TARGET')": 1,
   "timeRow('to', 'TO')": 1
  },
- "AudioAutomation.WBSps.ca/web/panels/snapshots.ts": {
+ "SUB MODULE - AudioAutomation.WBSps.ca/web/panels/snapshots.ts": {
   "action": 1,
   "key('BACK', 'Fire the cue before this one', 'back')": 1,
   "key('CUE', 'Add the chosen snapshot to the end of the cue list', 'cue')": 1,
@@ -219,7 +219,7 @@
   "key('STORE', 'The Audio Tap stores the console as a new snapshot', 'store')": 1,
   "name": 1
  },
- "AudioAutomation.WBSps.ca/web/panels/takes.ts": {
+ "SUB MODULE - AudioAutomation.WBSps.ca/web/panels/takes.ts": {
   "action": 2,
   "field('COMMENT', 'comment', 'A note that is saved with the take')": 1,
   "field('PROJECT', 'project', 'The show or project of this take')": 1,
@@ -237,7 +237,7 @@
   "name": 2,
   "title": 2
  },
- "AudioAutomation.WBSps.ca/web/panels/transport.ts": {
+ "SUB MODULE - AudioAutomation.WBSps.ca/web/panels/transport.ts": {
   "Array.from({ length: REGISTER_COUNT }, (_unused, register) => `<button type=\"button\" class=\"wbs-key au-register\" data-action=\"register\" data-register=\"${register + 1}\">${register + 1}</button>`)": 1,
   "action": 2,
   "extra": 1,
@@ -264,7 +264,7 @@
   "register": 2,
   "tooltip": 1
  },
- "B-Chain-EQ.WBSps.ca/web/M419B.ts": {
+ "SUB MODULE - B-Chain-EQ.WBSps.ca/web/M419B.ts": {
   "dotName(view.selected, 4, 'bce-scr', view.played(view.selected) ? 'green' : 'red')": 1,
   "group.id": 1,
   "group.title": 2,
@@ -272,7 +272,7 @@
   "keys": 1,
   "panelHtml({ id }, PANEL, settings, html)": 1
  },
- "Browser.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Browser.WBSps.ca/web/index.ts": {
   "GUIDE": 1,
   "LEVEL_MAXIMUM": 1,
   "LEVEL_MINIMUM": 1,
@@ -300,7 +300,7 @@
   "two(sourceName, playing ? 'green' : 'red')": 1,
   "two(title, shared ? 'yellow' : 'red')": 1
  },
- "Browser.WBSps.ca/web/jitsi/index.ts": {
+ "SUB MODULE - Browser.WBSps.ca/web/jitsi/index.ts": {
   "cells": 1,
   "dotName((this.labels[returnFlow] || returnFlow.replace(/^wbs-(flow-)?/, '') || 'NONE').toUpperCase(), WIDE, '', returnFlow ? 'yellow' : 'red')": 1,
   "dotName(participant?.name.toUpperCase() || ' ', 7, '', colour)": 1,
@@ -314,7 +314,7 @@
   "name": 1,
   "on": 1
  },
- "CLD.WBSps.ca/web/index.ts": {
+ "SUB MODULE - CLD.WBSps.ca/web/index.ts": {
   "MARKS": 1,
   "dotName(inName, 8, '', heard ? 'green' : 'red')": 1,
   "dotName(screenText, 7, '', tap.live ? 'green' : 'red')": 1,
@@ -323,37 +323,37 @@
   "outputs": 1,
   "state.enable": 1
  },
- "COMS.WBSps.ca/Microcom-Simulator/src/mc3/core/app.ts": {
+ "SUB MODULE - COMS.WBSps.ca/SUB MODULE - Microcom-Simulator/src/mc3/core/app.ts": {
   "names": 1
  },
- "COMS.WBSps.ca/web/anc-log.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/anc-log.ts": {
   "dotNameSvg(row.text, COLUMNS, row.ink)": 1,
   "style": 1
  },
- "COMS.WBSps.ca/web/anc-screen.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/anc-screen.ts": {
   "columns": 1,
   "id": 2,
   "new Date(line.at * 1000).toLocaleTimeString([], { hour12: false })": 1,
   "style": 1
  },
- "COMS.WBSps.ca/web/mc3.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/mc3.ts": {
   "index": 1,
   "label": 1
  },
- "COMS.WBSps.ca/web/panels/ifb-panel.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/ifb-panel.ts": {
   "ifbNumber": 1,
   "place": 1
  },
- "COMS.WBSps.ca/web/panels/line-cells.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/line-cells.ts": {
   "box(left + cellWidth * place, top, left + cellWidth * (place + 1), bottom)": 1,
   "cellIndex": 1,
   "kind": 2,
   "panelNumber": 2
  },
- "COMS.WBSps.ca/web/panels/line-panel.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/line-panel.ts": {
   "lineNumber": 2
  },
- "COMS.WBSps.ca/web/panels/matrix-panel.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/matrix-panel.ts": {
   "Boolean(crosspoint.on)": 1,
   "ROUTER_NAME[source]": 1,
   "decibelsText(crosspoint.db)": 1,
@@ -367,7 +367,7 @@
   "source": 3,
   "title": 1
  },
- "COMS.WBSps.ca/web/panels/panel-parts.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/panel-parts.ts": {
   "box(left, top, right, bottom)": 3,
   "colour": 1,
   "dots": 2,
@@ -380,30 +380,30 @@
   "viewBoxHeight": 2,
   "viewBoxWidth": 1
  },
- "COMS.WBSps.ca/web/panels/rack-extras.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/rack-extras.ts": {
   "key": 1,
   "to": 1,
   "venuePickerHtml()": 1
  },
- "COMS.WBSps.ca/web/panels/receivers.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/receivers.ts": {
   "box(left, top, right, bottom)": 1,
   "cueSlot(kind, panelNumber)": 1,
   "receiverSlot(kind, panelNumber)": 1
  },
- "COMS.WBSps.ca/web/panels/super-panel.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/super-panel.ts": {
   "SUPER_PANELS": 1,
   "cellIndex": 1,
   "groupId": 1,
   "lineNumber": 1,
   "superPanel": 1
  },
- "COMS.WBSps.ca/web/panels/tally-panel.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/tally-panel.ts": {
   "box(4.3, 118, 36.3, 54)": 1
  },
- "COMS.WBSps.ca/web/panels/test-meters.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/test-meters.ts": {
   "pointIndex": 1
  },
- "COMS.WBSps.ca/web/panels/turret-panel.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/turret-panel.ts": {
   "WBS_LOGO_PATH": 1,
   "box(141, 4.6, 160, -1.2)": 1,
   "box(9, 101, 93, 70)": 1,
@@ -411,15 +411,15 @@
   "timers": 1,
   "turretNumber": 1
  },
- "COMS.WBSps.ca/web/panels/wide-panel.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/panels/wide-panel.ts": {
   "panelNumber": 1
  },
- "COMS.WBSps.ca/web/view/rack-view.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/view/rack-view.ts": {
   "index": 1,
   "lineNumber": 1,
   "parts": 1
  },
- "COMS.WBSps.ca/web/view/view-state.ts": {
+ "SUB MODULE - COMS.WBSps.ca/web/view/view-state.ts": {
   "attributes": 1,
   "dim": 2,
   "face": 2,
@@ -433,7 +433,7 @@
   "slot": 1,
   "units": 1
  },
- "Captioner.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Captioner.WBSps.ca/web/index.ts": {
   "action": 3,
   "dotNameSvg(row.text, columns, row.ink)": 1,
   "dotNameSvg(who, WINDOW_COLUMNS, 'red')": 1,
@@ -447,14 +447,14 @@
   "style": 1,
   "title": 1
  },
- "Carousel-Player.WBSps.ca/web/big-label.ts": {
+ "SUB MODULE - Carousel-Player.WBSps.ca/web/big-label.ts": {
   "colour": 2,
   "field": 1,
   "name": 2,
   "swatch('AUTO', '')": 1,
   "swatch(name, colour)": 1
  },
- "Carousel-Player.WBSps.ca/web/card.ts": {
+ "SUB MODULE - Carousel-Player.WBSps.ca/web/card.ts": {
   "SLOTS": 1,
   "action": 1,
   "classes": 1,
@@ -476,7 +476,7 @@
   "tabs": 1,
   "text": 1
  },
- "Carousel-Player.WBSps.ca/web/drum.ts": {
+ "SUB MODULE - Carousel-Player.WBSps.ca/web/drum.ts": {
   "angle": 1,
   "carousel": 1,
   "label": 1,
@@ -485,7 +485,7 @@
   "slot": 3,
   "slots": 1
  },
- "Carousel-Player.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Carousel-Player.WBSps.ca/web/index.ts": {
   "argument": 1,
   "clock(player.remaining(side))": 1,
   "maskingTape(null, '', name, { seed: cart?.identifier ?? name, colour: cart?.colour })": 1,
@@ -496,7 +496,7 @@
   "side": 6,
   "squareVuSvg(sqvuNeedle(), 'crop')": 1
  },
- "Cart-Library.WBSps.ca/web/LIBRARY.ts": {
+ "SUB MODULE - Cart-Library.WBSps.ca/web/LIBRARY.ts": {
   "COLUMNS": 1,
   "attributes": 2,
   "key('ADD', 'data-cl-add', 'ADD the picked file at the end of the playlist', false, !!ui.libraryPick)": 1,
@@ -561,7 +561,7 @@
   "top": 3,
   "word": 3
  },
- "Channel-Shuffler.WBSps.ca/web/M468S.ts": {
+ "SUB MODULE - Channel-Shuffler.WBSps.ca/web/M468S.ts": {
   "Array.from({ length: MATRIX_SIZE }, (_, outputIndex) => silk(outputIndex + 1, ''))": 1,
   "axis": 1,
   "head": 1,
@@ -573,7 +573,7 @@
   "rows": 1,
   "what": 2
  },
- "Channels.WBSps.ca/web/channels.ts": {
+ "SUB MODULE - Channels.WBSps.ca/web/channels.ts": {
   "Array.from({ length: Math.ceil(BANKS / per) }, (_, dotIndex) => bankDot(dotIndex * per, bank, per))": 1,
   "bankLabel(bank)": 1,
   "domain": 2,
@@ -583,7 +583,7 @@
   "on": 1,
   "shown": 1
  },
- "Cinema-Processor.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Cinema-Processor.WBSps.ca/web/index.ts": {
   "MODEL": 1,
   "MODULE_ID": 5,
   "PAIRS.map(pairHtml)": 1,
@@ -628,7 +628,7 @@
   "top": 2,
   "value": 1
  },
- "Codec-Link.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Codec-Link.WBSps.ca/web/index.ts": {
   "MODEL": 1,
   "bars(link.n)": 1,
   "codec.state.links.map(linkHtml)": 1,
@@ -650,13 +650,13 @@
   "two(fromText(link), receiveStats.live ? 'green' : 'red')": 1,
   "two(to, transmitStats.live ? 'green' : 'red')": 1
  },
- "Compressor.WBSps.ca/web/M406K-look.ts": {
+ "SUB MODULE - Compressor.WBSps.ca/web/M406K-look.ts": {
   "colour": 1,
   "flutes": 1,
   "name": 1,
   "outline": 1
  },
- "Compressor.WBSps.ca/web/M406K.ts": {
+ "SUB MODULE - Compressor.WBSps.ca/web/M406K.ts": {
   "METER_FULL_SCALE": 1,
   "METER_LENGTH": 4,
   "cap": 1,
@@ -666,13 +666,13 @@
   "rotation": 1,
   "scale": 3
  },
- "Computer.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Computer.WBSps.ca/web/index.ts": {
   "coreIndex": 1,
   "id": 1,
   "label": 1,
   "title": 1
  },
- "Crossover.WBSps.ca/web/M418.ts": {
+ "SUB MODULE - Crossover.WBSps.ca/web/M418.ts": {
   "VIEW_HEIGHT": 2,
   "VIEW_WIDTH": 2,
   "curveSvg(settings)": 1,
@@ -684,7 +684,7 @@
   "vertical(0)": 2,
   "wayNumber": 1
  },
- "DTMFtones.WBSps.ca/web/dtmf.ts": {
+ "SUB MODULE - DTMFtones.WBSps.ca/web/dtmf.ts": {
   "CSS.escape(event.key.toUpperCase())": 1,
   "CSS.escape(sign)": 1,
   "does": 1,
@@ -709,7 +709,7 @@
   "top('DTMFI', 'INTERNATIONAL')": 1,
   "top('DTMFM', 'T9 MESSAGE')": 1
  },
- "DTMFtones.WBSps.ca/web/tone-listener.ts": {
+ "SUB MODULE - DTMFtones.WBSps.ca/web/tone-listener.ts": {
   "COMPUTER": 1,
   "GENERATOR": 1,
   "OFF": 1,
@@ -717,7 +717,7 @@
   "top('DTMFD', 'TONE DETECTOR')": 1,
   "top('DTMFT', 'T9 DETECTION')": 1
  },
- "Distribution.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Distribution.WBSps.ca/web/index.ts": {
   "DA_IDS.map(moduleHtml)": 1,
   "amplifier[field]": 1,
   "dotName(`PORT ${amplifier.port}`, 11, '', 'green')": 1,
@@ -735,7 +735,7 @@
   "outputs": 1,
   "where": 1
  },
- "Echo.WBSps.ca/web/CTC1.ts": {
+ "SUB MODULE - Echo.WBSps.ca/web/CTC1.ts": {
   "VIEW_HEIGHT": 1,
   "VIEW_WIDTH": 1,
   "centre": 2,
@@ -744,7 +744,7 @@
   "room": 3,
   "speakersApart": 1
  },
- "Ember-Plus.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts": {
   "KEY": 1,
   "TYPES[argument.type]": 1,
   "argument.type": 1,
@@ -775,18 +775,18 @@
   "tools": 1,
   "valueHtml": 2
  },
- "Expander.WBSps.ca/web/M467E.ts": {
+ "SUB MODULE - Expander.WBSps.ca/web/M467E.ts": {
   "dotName(labels.text[id] || id, 8, 'ex-dm', 'yellow')": 1,
   "id": 1
  },
- "FIR-Filter.WBSps.ca/web/M404F.ts": {
+ "SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts": {
   "dotName(latency, 10, 'fir-dm')": 1,
   "dotName(what, 10, 'fir-dm')": 1,
   "id": 1,
   "settings.delay_ms": 1,
   "settings.latency_ms": 1
  },
- "Faders.WBSps.ca/web/M470F.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/M470F.ts": {
   "AUXILIARY_DETENTS": 1,
   "ELMA_GAIN": 3,
   "FADER_SCALE": 1,
@@ -853,17 +853,17 @@
   "winkKey('data-mf-key=\"mic\"', false, 'amber', 'MIC', 'TRANSDUCER: pick this channel\\'s microphone (maker, model, type, pattern) from the microphone list').replace(' disabled', '')": 1,
   "winkRow('M1', wink('data-mf-key=\"m1\"', channel.m1, 'MASTER 1 (left)', true), wink('data-mf-key=\"m2\"', channel.m2, 'MASTER 2 (right)', 'green'), 'M2')": 1
  },
- "Faders.WBSps.ca/web/automation-keys.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/automation-keys.ts": {
   "identifier": 1,
   "keys": 1,
   "lettering": 1,
   "title": 1,
   "value": 1
  },
- "Faders.WBSps.ca/web/console-inserts.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/console-inserts.ts": {
   "channel": 2
  },
- "Faders.WBSps.ca/web/gca.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/gca.ts": {
   "Array.from({ length: GROUP_CONTROL_AMPLIFIERS }, (_, amplifierIndex) => m470gHtml(amplifierIndex + 1))": 1,
   "FADER_SCALE": 1,
   "PG_CAP": 1,
@@ -873,7 +873,7 @@
   "pgCapAttr(gcaNames.col[String(amplifierNumber)])": 1,
   "strips": 1
  },
- "Faders.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/index.ts": {
   "channelNumber": 1,
   "match[2]": 1,
   "mods": 1,
@@ -881,7 +881,7 @@
   "winked.channelNumber": 1,
   "winked.keyName": 1
  },
- "Faders.WBSps.ca/web/insert-return.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/insert-return.ts": {
   "attribute": 1,
   "destination": 1,
   "kind": 1,
@@ -891,7 +891,7 @@
   "screw": 1,
   "winkKey('data-mf-key=\"ins\"', !!owner.ins, 'red', 'INS', title)": 1
  },
- "Faders.WBSps.ca/web/mic-panel.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts": {
   "(renderPatterns as (bodyDrawing: string, patternDrawings: string[], options?: object) => string)(body, pattern ? [pattern] : [], { idPrefix: `mtape${channelNumber}` })": 1,
   "drawing(channelNumber, microphone)": 1,
   "id": 1,
@@ -902,7 +902,7 @@
   "stepHtml('PATTERN', 'pattern', `${name} polar pattern`)": 1,
   "title": 1
  },
- "Faders.WBSps.ca/web/strip-keys.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/strip-keys.ts": {
   "attributes": 2,
   "colour": 1,
   "firstKey": 1,
@@ -911,7 +911,7 @@
   "rightSilk": 1,
   "secondKey": 1
  },
- "Faders.WBSps.ca/web/strip-meter.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/strip-meter.ts": {
   "Array.from({ length: Math.max(1, channels) }, (_, barIndex) => `<div class=\"wr-mix-meter\" data-meter-ch=\"${barIndex}\"></div>`)": 1,
   "barIndex": 1,
   "className": 1,
@@ -921,7 +921,7 @@
   "title": 1,
   "vuMeterSvg()": 1
  },
- "Faders.WBSps.ca/web/summing.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/summing.ts": {
   "AUXILIARY_MAXIMUM": 1,
   "AUXILIARY_OFF": 1,
   "Array.from({ length: GROUPS }, (_, groupIndex) => m473Html(groupIndex + 1))": 1,
@@ -959,7 +959,7 @@
   "winkKey(`data-mf-key=\"am${masterNumber}\"`, master.on, 'green', 'ON', `AUX ${masterNumber} ON`)": 1,
   "winkRow('M1', wink('data-mf-key=\"m1\"', group.m1, 'MASTER 1 (left)', true), wink('data-mf-key=\"m2\"', group.m2, 'MASTER 2 (right)', 'green'), 'M2')": 1
  },
- "Faders.WBSps.ca/web/tape-stack.ts": {
+ "SUB MODULE - Faders.WBSps.ca/web/tape-stack.ts": {
   "channelNumber": 2,
   "maskingTape(names, String(channelNumber), name, { cls: 'mf-name', attributes: ` data-mf-name=\"${channelNumber}\"` })": 1,
   "maskingTape(one, 'u', '', { cls: 'mf-name mf-under', seed: `${channelNumber}.${tape.flow}` }).replace(/ data-mtape=\"[^\"]*\"| role=\"button\"| tabindex=\"0\"| title=\"[^\"]*\"/g, '')": 1,
@@ -967,17 +967,17 @@
   "strips": 1,
   "tapeCount": 1
  },
- "Filters.WBSps.ca/web/McCurdy.ts": {
+ "SUB MODULE - Filters.WBSps.ca/web/McCurdy.ts": {
   "model": 1
  },
- "Frequency-Shifter.WBSps.ca/web/M428.ts": {
+ "SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts": {
   "by": 1,
   "dotName(by === 1 ? '1' : by === 0.1 ? '.1' : '.01', 3, 'fs-dm')": 1,
   "id": 1,
   "step(id, -by)": 1,
   "step(id, by)": 1
  },
- "Generators.WBSps.ca/web/views/arpeggio-panel.ts": {
+ "SUB MODULE - Generators.WBSps.ca/web/views/arpeggio-panel.ts": {
   "Array.from({ length: TRACKS }, (_, trackIndex) => `<div class=\"rc-arp-vu\" data-meter-ch=\"${trackIndex}\" title=\"CH ${trackIndex + 1} level\"></div>`)": 1,
   "Array.from({ length: TRACKS }, (_, trackIndex) => channel(trackIndex))": 1,
   "CAP[wave]": 1,
@@ -996,15 +996,15 @@
   "value": 2,
   "wave": 1
  },
- "Generators.WBSps.ca/web/views/bit-set-panel.ts": {
+ "SUB MODULE - Generators.WBSps.ca/web/views/bit-set-panel.ts": {
   "quads([[ring('LEVEL dBFS')], [ring('SAMPLE RATE')], [ring('TONE'), ring('VALIDITY')], [ring('CHANNEL B')]])": 1,
   "quads([[ring('SOURCE')], [ring('LINE FAULT')], [ring('CHANNEL STATUS')], [ring('DATA')]])": 1,
   "spitterMeter('wbs-flow-bit-spitter', [0, 1])": 1
  },
- "Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts": {
+ "SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts": {
   "quarterLines": 1
  },
- "Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts": {
+ "SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts": {
   "MODEL": 2,
   "action": 1,
   "pairIndex": 1,
@@ -1013,7 +1013,7 @@
   "quads([groupsOf('pattern'), groupsOf('fault'), ...bottom])": 1,
   "spitterMeter(flowId(channelCount), channelCount === 1 ? [0] : [2 * pairIndex, 2 * pairIndex + 1])": 1
  },
- "Generators.WBSps.ca/web/views/generators-view.ts": {
+ "SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts": {
   "DAEMON": 1,
   "knob.key": 1,
   "label": 2,
@@ -1027,7 +1027,7 @@
   "this.bitSet8.html()": 1,
   "this.shepard.html()": 1
  },
- "Generators.WBSps.ca/web/views/ot157-panel.ts": {
+ "SUB MODULE - Generators.WBSps.ca/web/views/ot157-panel.ts": {
   "WINDOW.height": 2,
   "WINDOW.left": 5,
   "WINDOW.top": 1,
@@ -1058,7 +1058,7 @@
   "size": 1,
   "top": 5
  },
- "Generators.WBSps.ca/web/views/quads.ts": {
+ "SUB MODULE - Generators.WBSps.ca/web/views/quads.ts": {
   "aria": 1,
   "channel": 1,
   "columns": 1,
@@ -1070,7 +1070,7 @@
   "screens": 1,
   "title": 1
  },
- "Generators.WBSps.ca/web/views/shepard-panel.ts": {
+ "SUB MODULE - Generators.WBSps.ca/web/views/shepard-panel.ts": {
   "channelIndex": 1,
   "direction": 4,
   "does": 1,
@@ -1078,10 +1078,10 @@
   "model": 1,
   "panelHtml({ id: `SHEP-${direction}` }, PANEL, {})": 1
  },
- "Graphic-EQ.WBSps.ca/web/M402G.ts": {
+ "SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts": {
   "curveSvg(bands, 15)": 1
  },
- "LTC.WBSps.ca/web/CDD.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/CDD.ts": {
   "cddHtml(0)": 1,
   "cddHtml(1)": 1,
   "classes": 1,
@@ -1095,7 +1095,7 @@
   "picked[driveIndex]": 2,
   "returnPick(driveIndex, drive)": 1
  },
- "LTC.WBSps.ca/web/MXL.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/MXL.ts": {
   "choice": 2,
   "keyTitle": 1,
   "ltc.online": 1,
@@ -1104,7 +1104,7 @@
   "subcarrierHtml()": 1,
   "tcSplitHtml('data-mxl=\"tai\"')": 1
  },
- "LTC.WBSps.ca/web/NRC.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/NRC.ts": {
   "announcerHtml(markClock)": 1,
   "colour": 1,
   "data": 1,
@@ -1116,7 +1116,7 @@
   "name": 2,
   "title": 1
  },
- "LTC.WBSps.ca/web/SKOTEL.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/SKOTEL.ts": {
   "MARK": 1,
   "MODE_NAME[mode]": 1,
   "MODE_NAME[state.mode]": 2,
@@ -1143,7 +1143,7 @@
   "wheel(state, bankIndex * 2)": 1,
   "wheelIndex": 4
  },
- "LTC.WBSps.ca/web/TCR.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/TCR.ts": {
   "bitsSvg()": 2,
   "key": 1,
   "lamp('colour', 'CF', 'colour frame (bit 11)')": 2,
@@ -1167,7 +1167,7 @@
   "tcSplitHtml(`data-tcr-screen=\"${readerIndex}\"`)": 1,
   "title": 1
  },
- "LTC.WBSps.ca/web/index.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/index.ts": {
   "MODEL": 3,
   "NAMES[reference]": 3,
   "always(rate.key, reference)": 1,
@@ -1190,18 +1190,18 @@
   "tag(rate)": 3,
   "text": 1
  },
- "LTC.WBSps.ca/web/nrc-announcer.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/nrc-announcer.ts": {
   "nextSentence(clock)": 1,
   "on": 1
  },
- "LTC.WBSps.ca/web/readers.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/readers.ts": {
   "SINGLE_READERS.map(singleReaderHtml)": 1,
   "tcrHtml()": 1
  },
- "LTC.WBSps.ca/web/tc-split.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/tc-split.ts": {
   "attribute": 1
  },
- "LTC.WBSps.ca/web/tcr-page.ts": {
+ "SUB MODULE - LTC.WBSps.ca/web/tcr-page.ts": {
   "face('B - A', 'green')": 1,
   "face(readerIndex ? 'RECEIVER 2' : 'RECEIVER 1', 'green')": 1,
   "readerIndex": 8,
@@ -1276,11 +1276,11 @@
   "slotOf(device.id)": 1,
   "traces": 1
  },
- "Leveler.WBSps.ca/web/M406L.ts": {
+ "SUB MODULE - Leveler.WBSps.ca/web/M406L.ts": {
   "dotName(labels.text[id] || id, 8, 'lv-dm', 'yellow')": 1,
   "id": 1
  },
- "Long-Delay.WBSps.ca/web/M423.ts": {
+ "SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts": {
   "by": 1,
   "dotName(`TAP ${selected}${off ? ' OFF' : ''}`, 9, 'ldl-dm')": 1,
   "highest": 1,
@@ -1300,7 +1300,7 @@
   "text": 1,
   "title": 2
  },
- "Long-Delay.WBSps.ca/web/gang-delay.ts": {
+ "SUB MODULE - Long-Delay.WBSps.ca/web/gang-delay.ts": {
   "FOLLOWS[gang.follow[index]!]![1]": 1,
   "by": 1,
   "dotName(text, columns, 'ldl-dm')": 1,
@@ -1316,23 +1316,23 @@
   "screen('rate')": 1,
   "title": 2
  },
- "Loop-Player.WBSps.ca/web/PL800.ts": {
+ "SUB MODULE - Loop-Player.WBSps.ca/web/PL800.ts": {
   "channels": 1,
   "moduleIndex": 11,
   "player.loop": 1,
   "rowIndex": 2,
   "rows": 1
  },
- "Loudness.WBSps.ca/web/dbfs/init-canvas.ts": {
+ "SUB MODULE - Loudness.WBSps.ca/web/dbfs/init-canvas.ts": {
   "DBFS_TEMPLATE": 1,
   "panelHtml({ id: 'DBFSVU' }, DBFS_VU_PANEL, {})": 1
  },
- "Loudness.WBSps.ca/web/dbfs/mark-parts.ts": {
+ "SUB MODULE - Loudness.WBSps.ca/web/dbfs/mark-parts.ts": {
   "key": 3,
   "name": 1,
   "title": 1
  },
- "Loudness.WBSps.ca/web/dbfs/ntp-receipt-card.ts": {
+ "SUB MODULE - Loudness.WBSps.ca/web/dbfs/ntp-receipt-card.ts": {
   "badge": 1,
   "iso(receipt.ledger.t1ClientTx)": 1,
   "iso(receipt.ledger.t2ServerRx)": 1,
@@ -1348,23 +1348,23 @@
   "receipt.status": 1,
   "stratum": 1
  },
- "Loudness.WBSps.ca/web/dbfs/template.ts": {
+ "SUB MODULE - Loudness.WBSps.ca/web/dbfs/template.ts": {
   "markRowsHtml()": 1
  },
- "Loudness.WBSps.ca/web/dbfs/watermark-card.ts": {
+ "SUB MODULE - Loudness.WBSps.ca/web/dbfs/watermark-card.ts": {
   "index": 1,
   "rows": 1,
   "when.toLocaleTimeString()": 1,
   "where": 1
  },
- "M460-Router.WBSps.ca/web/controls.ts": {
+ "SUB MODULE - M460-Router.WBSps.ca/web/controls.ts": {
   "angle": 1,
   "compactClass": 1,
   "options.capTone": 1,
   "options.dataAttributes": 1,
   "sizeClass": 1
  },
- "M460-Router.WBSps.ca/web/index.ts": {
+ "SUB MODULE - M460-Router.WBSps.ca/web/index.ts": {
   "channelIndex": 2,
   "descriptor.identifier": 1,
   "extraClass": 1,
@@ -1378,7 +1378,7 @@
   "stripsMarkup": 1,
   "units": 2
  },
- "M460-Router.WBSps.ca/web/m460-strip.ts": {
+ "SUB MODULE - M460-Router.WBSps.ca/web/m460-strip.ts": {
   "busButtons": 1,
   "channel.channelNumber": 7,
   "channel.variant": 3,
@@ -1410,7 +1410,7 @@
   "variant": 2,
   "variantButtons": 1
  },
- "M460-Router.WBSps.ca/web/master-buses.ts": {
+ "SUB MODULE - M460-Router.WBSps.ca/web/master-buses.ts": {
   "assignedChannels": 1,
   "cards": 1,
   "interruptControls": 1,
@@ -1429,7 +1429,7 @@
   "slotIndex": 1,
   "talkbackKnob": 1
  },
- "M460-Router.WBSps.ca/web/router-matrix.ts": {
+ "SUB MODULE - M460-Router.WBSps.ca/web/router-matrix.ts": {
   "activeCount": 1,
   "cells": 1,
   "channel.channelNumber": 2,
@@ -1449,7 +1449,7 @@
   "snapshotControls": 1,
   "toneClass": 1
  },
- "MIDI.WBSps.ca/web/index.ts": {
+ "SUB MODULE - MIDI.WBSps.ca/web/index.ts": {
   "Array.from({ length: 16 }, (_, lampIndex) => `<button type=\"button\" class=\"midi-lamp\" data-midi-ch=\"${lampIndex + 1}\" title=\"Channel ${lampIndex + 1}: click for it alone\"><i class=\"ir-led ir-led-green\"></i><span>${lampIndex + 1}</span></button>`)": 1,
   "MODEL": 3,
   "channel": 1,
@@ -1463,7 +1463,7 @@
   "selectRow('midiOut', 'Output')": 1,
   "selectRow(id, label)": 1
  },
- "MIDI.WBSps.ca/web/midi2.ts": {
+ "SUB MODULE - MIDI.WBSps.ca/web/midi2.ts": {
   "MODEL": 1,
   "body": 1,
   "device.bucket_identifier": 1,
@@ -1474,7 +1474,7 @@
   "name": 1,
   "top": 1
  },
- "MOS.WBSps.ca/web/index.ts": {
+ "SUB MODULE - MOS.WBSps.ca/web/index.ts": {
   "MODEL": 1,
   "['lower', 'upper', 'query'].map(lamp)": 1,
   "clock": 1,
@@ -1494,7 +1494,7 @@
   "status.counts[name]": 1,
   "top": 4
  },
- "MXL-Explorer.WBSps.ca/web/index.ts": {
+ "SUB MODULE - MXL-Explorer.WBSps.ca/web/index.ts": {
   "channel": 1,
   "domain.active_count": 1,
   "domain.flow_count": 1,
@@ -2421,7 +2421,7 @@
   "wink('MUTE', 'data-vl-mute', 'volume to nothing, and back', 'red')": 1,
   "wink('UP', `data-vl-volume-step=\"${VOLUME_STEP}\"`, 'volume 5 % up')": 1
  },
- "Matrix-Mixer.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Matrix-Mixer.WBSps.ca/web/index.ts": {
   "Array.from({ length: OUTPUTS }, (_, output) => `<span class=\"mtx-silk${output + 1 === selectedOutput ? ' on' : ''}\">${output + 1}</span>`)": 1,
   "Array.from({ length: OUTPUTS }, (_, output) => { const crosspoint = matrix.state.xp[input]![output]!; const on = isIn(input + 1, output + 1); const leftOut = returnOf(output + 1)?.leaves_out.find((left) => left.n === input + 1)?.why; const title = `IN ${input + 1} › OUT ${output + 1}: ${on ? 'ON' : leftOut ?? 'off'}, ${levelText(crosspoint.db)}${crosspoint.ms > 0 ? `, ${crosspoint.ms.toFixed(1)} ms` : ''}`; return `<button type=\"button\" class=\"mtx-xp${on ? ' lit' : ''}${leftOut ? ' left-out' : ''}${input + 1 === selectedInput && output + 1 === selectedOutput ? ' sel' : ''}${crosspoint.ms > 0 ? ' late' : ''}\" data-mtx-xp=\"${input + 1},${output + 1}\" aria-pressed=\"${on}\" title=\"${escapeMarkup(title)}\"></button>`; })": 1,
   "ELMA_GAIN": 1,
@@ -2469,7 +2469,7 @@
  "Meter-sACN/web/index.ts": {
   "sacnKeyHtml()": 1
  },
- "Microphones.Like.audio/drawings/render.js": {
+ "SUB MODULE - Microphones.Like.audio/drawings/render.js": {
   "carried(body.attributes)": 1,
   "carried(patternDrawing.attributes)": 1,
   "escapeAttribute(bodyName)": 1,
@@ -2495,7 +2495,7 @@
   "size": 1,
   "uniqueIds(body.inner, `${prefix}b-`)": 1
  },
- "Monitor.WBSps.ca/web/bluetooth-view.ts": {
+ "SUB MODULE - Monitor.WBSps.ca/web/bluetooth-view.ts": {
   "address": 1,
   "chunk": 1,
   "chunkIndex": 1,
@@ -2518,7 +2518,7 @@
   "tool('trust', '✔', 'Trust', !!chosen?.trusted, on && !!chosen)": 1,
   "word": 1
  },
- "Monitor.WBSps.ca/web/headphones-module.ts": {
+ "SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts": {
   "ICON(phones.kind)": 1,
   "attributes": 1,
   "channel": 1,
@@ -2534,7 +2534,7 @@
   "value": 1,
   "wheelArt()": 1
  },
- "Monitor.WBSps.ca/web/mccurdy-amplifiers.ts": {
+ "SUB MODULE - Monitor.WBSps.ca/web/mccurdy-amplifiers.ts": {
   "AMP100_WIDTH": 1,
   "AMP400_WIDTH": 1,
   "BAR_TOP": 2,
@@ -2578,7 +2578,7 @@
   "wordmarkBox(80, 8, 'AMP-100M', 1.15)": 1,
   "wordmarkBox(AMP400_WIDTH / 2, 4, 'AMP-400', 1.35)": 1
  },
- "Monitor.WBSps.ca/web/wheel.ts": {
+ "SUB MODULE - Monitor.WBSps.ca/web/wheel.ts": {
   "Array.from({ length: 12 }, (_, tickIndex) => `<line x1=\"0\" y1=\"-31\" x2=\"0\" y2=\"-28\" transform=\"rotate(${tickIndex * 30})\" stroke=\"#7d848b\" stroke-width=\"0.8\"/>`)": 1,
   "Array.from({ length: LEDS }, (_, lampIndex) => { const [horizontal, vertical] = pointAt(45, ledAngle(lampIndex)).split(','); return `<circle cx=\"${horizontal}\" cy=\"${vertical}\" r=\"2.1\"/>`; })": 1,
   "horizontal": 1,
@@ -2587,14 +2587,14 @@
   "vertical": 1,
   "wornArt(id)": 1
  },
- "Multi-Tap-Echo.WBSps.ca/web/M465E.ts": {
+ "SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts": {
   "id": 1
  },
  "Multiband-Limiter/web/M466X.ts": {
   "dotName(labels.text[id] || id, 8, 'xl-dm', 'yellow')": 1,
   "id": 1
  },
- "NDI.WBSps.ca/web/index.ts": {
+ "SUB MODULE - NDI.WBSps.ca/web/index.ts": {
   "Array.from({ length: Math.ceil(barCount / 2) }, (_, pair) => `<span class=\"rc-tx-pair\">${[2 * pair, 2 * pair + 1].filter((channel) => channel < barCount).map((channel) => `<div class=\"rc-tx-bar\" data-meter-ch=\"${channel}\"></div>`).join('')}</span>`)": 1,
   "bars(`rx${receiver.n}`, receiver.channels)": 1,
   "bars(`tx${transmitter.n}`, transmitter.channels)": 1,
@@ -2618,7 +2618,7 @@
   "video.enable": 1,
   "videoHtml(receiver)": 1
  },
- "NMOS-BCP-008.WBSps.ca/web/index.ts": {
+ "SUB MODULE - NMOS-BCP-008.WBSps.ca/web/index.ts": {
   "WORD[Number(status) || 0]": 1,
   "WORD[keyStatus]": 1,
   "attribute": 1,
@@ -2637,10 +2637,10 @@
   "reset": 1,
   "total": 1
  },
- "NMOS-BCP-008.WBSps.ca/web/rack-report.ts": {
+ "SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report.ts": {
   "slot": 1
  },
- "NMOS-Explorer.WBSps.ca/web/index.ts": {
+ "SUB MODULE - NMOS-Explorer.WBSps.ca/web/index.ts": {
   "channel": 1,
   "dotName(item.label, NODE_COLUMNS, '', on ? 'green' : 'red')": 1,
   "dotName(row.label, RESOURCE_COLUMNS, '', on ? 'green' : 'red')": 1,
@@ -2656,13 +2656,13 @@
   "pager('resources')": 1,
   "top": 3
  },
- "NMOS-IS-04.WBSps.ca/web/index.ts": {
+ "SUB MODULE - NMOS-IS-04.WBSps.ca/web/index.ts": {
   "MODEL": 2,
   "kind": 3,
   "nmosFields({ ...opened.json, 'read from': (opened.from ?? []).join(', ') })": 1,
   "removeHost": 1
  },
- "NMOS-IS-04.WBSps.ca/web/nmos-module.ts": {
+ "SUB MODULE - NMOS-IS-04.WBSps.ca/web/nmos-module.ts": {
   "KEY": 1,
   "all": 1,
   "attribute": 2,
@@ -2678,16 +2678,16 @@
   "rows": 1,
   "tag": 1
  },
- "NMOS-IS-04.WBSps.ca/web/toolkit.ts": {
+ "SUB MODULE - NMOS-IS-04.WBSps.ca/web/toolkit.ts": {
   "optionIndex": 1
  },
- "NMOS-IS-05.WBSps.ca/web/index.ts": {
+ "SUB MODULE - NMOS-IS-05.WBSps.ca/web/index.ts": {
   "MODEL": 2,
   "kind": 2,
   "name": 1,
   "nmosFields({ master_enable: parameters.master_enable, ...(parameters.sender_id !== undefined ? { sender_id: parameters.sender_id } : {}), ...(parameters.receiver_id !== undefined ? { receiver_id: parameters.receiver_id } : {}), ...legs(parameters.transport_params), ...(parameters.activation?.mode ? { activation: parameters.activation.mode } : {}) })": 1
  },
- "NMOS-IS-07.WBSps.ca/web/index.ts": {
+ "SUB MODULE - NMOS-IS-07.WBSps.ca/web/index.ts": {
   "chunk": 1,
   "chunkIndex": 1,
   "extra": 1,
@@ -2701,7 +2701,7 @@
   "to": 1,
   "transports": 1
  },
- "NMOS-IS-12.WBSps.ca/web/index.ts": {
+ "SUB MODULE - NMOS-IS-12.WBSps.ca/web/index.ts": {
   "KEY": 2,
   "chunk": 1,
   "chunkIndex": 1,
@@ -2797,7 +2797,7 @@
   "maskId": 2,
   "path": 1
  },
- "OSC.WBSps.ca/web/index.ts": {
+ "SUB MODULE - OSC.WBSps.ca/web/index.ts": {
   "MODEL": 1,
   "clock": 1,
   "count": 1,
@@ -2808,7 +2808,7 @@
   "subscriberIndex": 1,
   "top": 3
  },
- "P160.WBSps.ca/web/FADER.ts": {
+ "SUB MODULE - P160.WBSps.ca/web/FADER.ts": {
   "Array.from({ length: channels }, (_, channel) => `<i title=\"${escapeMarkup(channelName(channel, channels))}\"></i>`)": 1,
   "FADER_TICKS": 1,
   "PG_CAP": 2,
@@ -2825,18 +2825,18 @@
   "receiverScrew(`${id}.duck`, `DUCKER ${pod.duck_in_label || 'nothing'}`)": 1,
   "receiverSlotOpen(`${id}.duck`)": 1
  },
- "P160.WBSps.ca/web/POD16.ts": {
+ "SUB MODULE - P160.WBSps.ca/web/POD16.ts": {
   "dim": 1,
   "id": 2,
   "panelHtml({ id }, POD16_PANEL, values, { in1: pick('in1'), in2: pick('in2'), manual })": 1,
   "receiverScrew(id, said, !!state.error)": 1,
   "receiverSlotOpen(id)": 1
  },
- "P160.WBSps.ca/web/index.ts": {
+ "SUB MODULE - P160.WBSps.ca/web/index.ts": {
   "P160_IDS.map(pairHtml)": 1,
   "id": 1
  },
- "P160.WBSps.ca/web/kit.ts": {
+ "SUB MODULE - P160.WBSps.ca/web/kit.ts": {
   "attributes": 1,
   "field": 1,
   "id": 1,
@@ -2844,7 +2844,7 @@
   "name": 1,
   "options": 1
  },
- "PL400.WBSps.ca/web/PL400.ts": {
+ "SUB MODULE - PL400.WBSps.ca/web/PL400.ts": {
   "Array.from({ length: CARTS }, (_, cartIndex) => cartHtml(module, player, cartIndex))": 1,
   "cart.loop": 1,
   "cartIndex": 4,
@@ -2853,7 +2853,7 @@
   "module": 8,
   "place": 1
  },
- "POD22.WBSps.ca/web/pod22-micro.ts": {
+ "SUB MODULE - POD22.WBSps.ca/web/pod22-micro.ts": {
   "BAR_WIDTH": 1,
   "MARK_FONT": 1,
   "SEGMENT_HEIGHT": 1,
@@ -2871,7 +2871,7 @@
   "this.svgWidth": 3,
   "top": 2
  },
- "POD22.WBSps.ca/web/pod22/svg-shell.ts": {
+ "SUB MODULE - POD22.WBSps.ca/web/pod22/svg-shell.ts": {
   "(() => { let slots = ''; for (let position = view.lowestPosition; position <= view.highestPosition; position++) { const label = view.SCALE[position - view.lowestPosition] ?? ''; slots += slot(view.segmentCentre(position), 136, 32, 54, 1, position, `Right ${label}`); } return slots; })()": 1,
   "(() => { let slots = ''; for (let position = view.lowestPosition; position <= view.highestPosition; position++) { const label = view.SCALE[position - view.lowestPosition] ?? ''; slots += slot(view.segmentCentre(position), 38, 32, 54, 0, position, `Left ${label}`); } return slots; })()": 1,
   "EXTENDED_RANGE_HEADERS": 1,
@@ -2889,23 +2889,23 @@
   "view.WIDTH": 2,
   "width": 1
  },
- "PPM.WBSps.ca/web/faces/alt-face.ts": {
+ "SUB MODULE - PPM.WBSps.ca/web/faces/alt-face.ts": {
   "colour": 1,
   "face.caption": 1,
   "face.fmt(engraved)": 1,
   "ink": 1
  },
- "PPM.WBSps.ca/web/faces/mccurdy-pgm.ts": {
+ "SUB MODULE - PPM.WBSps.ca/web/faces/mccurdy-pgm.ts": {
   "ink": 1,
   "size": 1,
   "text": 1
  },
- "PPM.WBSps.ca/web/faces/wbs-type2.ts": {
+ "SUB MODULE - PPM.WBSps.ca/web/faces/wbs-type2.ts": {
   "colour": 1,
   "ink": 4,
   "numeral": 2
  },
- "Paging-Router.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Paging-Router.WBSps.ca/web/index.ts": {
   "dotName(line, 8, '', 'red')": 1,
   "dotName(name, 8, '', 'red')": 1,
   "dotName(station.name, 8, '', 'yellow')": 1,
@@ -2929,7 +2929,7 @@
   "this.zones()": 1,
   "zone.n": 1
  },
- "Parametric-EQ.WBSps.ca/web/M462P.ts": {
+ "SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts": {
   "by": 1,
   "curveSvg(bands, 18, selectedBand)": 1,
   "dotName(name, 14, 'peq-dm')": 1,
@@ -2937,7 +2937,7 @@
   "step(id, -1)": 1,
   "step(id, 1)": 1
  },
- "Peppermint.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Peppermint.WBSps.ca/web/index.ts": {
   "Array.from({ length: 8 }, (_, swirlIndex) => `<path d=\"M0 0 Q20 -10 46 -14 A48 48 0 0 1 40 26 Q18 12 0 0Z\" fill=\"#d4142a\" transform=\"rotate(${swirlIndex * 45})\"/>`)": 1,
   "BULBS[(swagIndex * 3 + bulbIndex) % BULBS.length]": 1,
   "bulbs": 1,
@@ -2965,7 +2965,7 @@
   "title": 1,
   "units": 2
  },
- "Phase.WBSps.ca/web/mxl-lissajous.ts": {
+ "SUB MODULE - Phase.WBSps.ca/web/mxl-lissajous.ts": {
   "ID": 3,
   "WHITE": 3,
   "axisLabel(centreHorizontal + diagonal * LABEL_REACH, centreVertical - diagonal * LABEL_REACH, 'R')": 1,
@@ -2989,7 +2989,7 @@
   "traces": 1,
   "variant.name": 1
  },
- "Phase.WBSps.ca/web/mxl-phase.ts": {
+ "SUB MODULE - Phase.WBSps.ca/web/mxl-phase.ts": {
   "ID": 2,
   "WHITE": 2,
   "centreHousingBack(ID, geometry, isPowered, 'PHASE', true)": 1,
@@ -3007,23 +3007,23 @@
   "needle": 1,
   "variant.name": 1
  },
- "Phase.WBSps.ca/web/phase-meter.ts": {
+ "SUB MODULE - Phase.WBSps.ca/web/phase-meter.ts": {
   "VU_RED": 1,
   "colourOf(correlation)": 1,
   "ink": 3,
   "label": 1
  },
- "Phase.WBSps.ca/web/skins/mccurdy/phase-window.ts": {
+ "SUB MODULE - Phase.WBSps.ca/web/skins/mccurdy/phase-window.ts": {
   "MC_PHASE_OFF": 1,
   "segmentIndex": 1,
   "segments": 1
  },
- "Phase.WBSps.ca/web/skins/wbs/phase-leds.ts": {
+ "SUB MODULE - Phase.WBSps.ca/web/skins/wbs/phase-leds.ts": {
   "centreHorizontal": 2,
   "centreVertical": 2,
   "lampIndex": 1
  },
- "Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/faces.ts": {
+ "SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/faces.ts": {
   "attributes": 1,
   "demoScrew()": 1,
   "lost": 1,
@@ -3034,14 +3034,14 @@
   "popOutKeyHtml()": 1,
   "positionNumber": 5
  },
- "Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/index.ts": {
   "knobKey": 1,
   "masterHtml(masterNumber, masterNumber === 1)": 1,
   "masterNumber": 2,
   "positionHtml(1)": 1,
   "setHtml()": 1
  },
- "Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers.ts": {
+ "SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/loudspeakers.ts": {
   "DIM[0]": 1,
   "DIM[1]": 1,
   "ELMA_GAIN": 2,
@@ -3090,7 +3090,7 @@
   "zone.level_db": 1,
   "zone.n": 17
  },
- "Placements.WBSps.ca/editor/editor.js": {
+ "SUB MODULE - Placements.WBSps.ca/editor/editor.js": {
   "across": 1,
   "escapeHtml(across + width / 2)": 2,
   "escapeHtml(choice)": 1,
@@ -3135,11 +3135,11 @@
   "stroke": 6,
   "strokeWidth": 3
  },
- "PreMix.WBSps.ca/web/M450.ts": {
+ "SUB MODULE - PreMix.WBSps.ca/web/M450.ts": {
   "panelHtml({ id: `M450.${radioNumber}` }, radioPanel(), values, html)": 1,
   "radioNumber": 5
  },
- "PreMix.WBSps.ca/web/M457.ts": {
+ "SUB MODULE - PreMix.WBSps.ca/web/M457.ts": {
   "attributes": 1,
   "empty": 1,
   "id": 2,
@@ -3149,11 +3149,11 @@
   "panelHtml({ id }, inputPanel(inputNumber, first + inputNumber), values, html)": 1,
   "selectAttributes": 1
  },
- "PreMix.WBSps.ca/web/M457A.ts": {
+ "SUB MODULE - PreMix.WBSps.ca/web/M457A.ts": {
   "channel.toUpperCase()": 2,
   "panelHtml({ id: 'M457A' }, masterPanel(channel), values, html)": 1
  },
- "PreMix.WBSps.ca/web/index.ts": {
+ "SUB MODULE - PreMix.WBSps.ca/web/index.ts": {
   "MIXERS.map(mixerModulesHtml)": 1,
   "bus": 2,
   "channel": 1,
@@ -3161,14 +3161,14 @@
   "inputIndex": 1,
   "masterModulesHtml()": 1
  },
- "PreMix.WBSps.ca/web/radiomix.ts": {
+ "SUB MODULE - PreMix.WBSps.ca/web/radiomix.ts": {
   "Array.from({ length: RADIO_COUNT }, (_, index) => radioModuleHtml(index + 1))": 1
  },
- "RMS-Limiter.WBSps.ca/web/M466R.ts": {
+ "SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts": {
   "dotName(labels.text[id] || id, 8, 'rl-dm', 'yellow')": 1,
   "id": 1
  },
- "RPC.WBSps.ca/web/index.ts": {
+ "SUB MODULE - RPC.WBSps.ca/web/index.ts": {
   "MODEL": 2,
   "calls": 1,
   "client.id": 1,
@@ -3213,7 +3213,7 @@
   "units": 2,
   "which": 2
  },
- "RTA.WBSps.ca/web/CM-14.ts": {
+ "SUB MODULE - RTA.WBSps.ca/web/CM-14.ts": {
   "VIEW_HEIGHT": 1,
   "VIEW_WIDTH": 1,
   "X0": 1,
@@ -3225,7 +3225,7 @@
   "name": 1,
   "top": 2
  },
- "Reverb.WBSps.ca/web/DLY1K.ts": {
+ "SUB MODULE - Reverb.WBSps.ca/web/DLY1K.ts": {
   "by": 1,
   "dotName(digits[digitIndex], 1, 'dly-dm')": 1,
   "id": 2,
@@ -3237,7 +3237,7 @@
   "step(id, by, '+')": 1,
   "unit": 1
  },
- "Reverb.WBSps.ca/web/M465M.ts": {
+ "SUB MODULE - Reverb.WBSps.ca/web/M465M.ts": {
   "ART_HEIGHT": 2,
   "ART_WIDTH": 2,
   "CSS.escape(id)": 1,
@@ -3269,7 +3269,7 @@
   "unitHorizontal": 1,
   "vertical": 4
  },
- "SMPTE-ST2138.WBSps.ca/web/index.ts": {
+ "SUB MODULE - SMPTE-ST2138.WBSps.ca/web/index.ts": {
   "KEY": 2,
   "MODEL": 3,
   "chunk": 1,
@@ -3281,7 +3281,7 @@
   "label": 1,
   "name": 1
  },
- "SNMP.WBSps.ca/web/index.ts": {
+ "SUB MODULE - SNMP.WBSps.ca/web/index.ts": {
   "CSS.escape(id)": 1,
   "DAEMON": 1,
   "KEY('walk', 'WALK', source.state === 'walking', 'Read the whole tree again')": 1,
@@ -3292,7 +3292,7 @@
   "on": 1,
   "tree.total": 1
  },
- "Scanalyzers.WBSps.ca/CM-6.WBSps.ca/web/level-scale.ts": {
+ "SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-6.WBSps.ca/web/level-scale.ts": {
   "SCALE_BOTTOM_DECIBELS": 1,
   "SCALE_TOP_DECIBELS": 1,
   "decibels": 1,
@@ -3303,7 +3303,7 @@
   "name": 2,
   "percentDown(decibels)": 1
  },
- "Scanalyzers.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Scanalyzers.WBSps.ca/web/index.ts": {
   "bass": 1,
   "beatNumber": 1,
   "box": 1,
@@ -3327,17 +3327,17 @@
   "slow": 1,
   "this.slot(moduleEntry)": 1
  },
- "Scanalyzers.WBSps.ca/web/kit.ts": {
+ "SUB MODULE - Scanalyzers.WBSps.ca/web/kit.ts": {
   "renderDotMatrix(shown, 0, 0, 1, DOT_MATRIX_ON, DOT_MATRIX_OFF)": 1
  },
- "Signal-Presence.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Signal-Presence.WBSps.ca/web/index.ts": {
   "[1, 2, 3, 4, 5, 6, 7, 8].map(moduleHtml)": 1,
   "caption": 2,
   "condition": 2,
   "moduleNumber": 4,
   "stepHtml(title, key, `M458S ${moduleNumber} ${title}`)": 1
  },
- "Sprockets.WBSps.ca/web/FILM.ts": {
+ "SUB MODULE - Sprockets.WBSps.ca/web/FILM.ts": {
   "Array.from({ length: Math.ceil(STRIP_WIDTH / (PERFORATION_PIXELS * 2)) + 1 }, (_, perforationIndex) => `<rect x=\"${STRIP_LEFT + perforationIndex * PERFORATION_PIXELS * 2}\" y=\"${rowTop}\" width=\"${PERFORATION_PIXELS * 0.9}\" height=\"6\" rx=\"1.5\" fill=\"#1a1006\"/>`)": 1,
   "Array.from({ length: Math.min(film.offset_perfs, VIEW_PERFORATIONS) + 1 }, (_, perforationIndex) => `<line x1=\"${RECORD_HEAD_LEFT + perforationIndex * PERFORATION_PIXELS}\" y1=\"${top + height + 18}\" x2=\"${RECORD_HEAD_LEFT + perforationIndex * PERFORATION_PIXELS}\" y2=\"${top + height + (perforationIndex % film.perfs_per_frame ? 22 : 26)}\" stroke=\"#fde68a\" stroke-width=\"1\"/>`)": 1,
   "Array.from({ length: trackCount }, (_, lane) => `<path data-film-mag=\"${lane}\" d=\"\"/>`)": 1,
@@ -3427,13 +3427,13 @@
   "vertical": 2,
   "viewerSvg(trackCount, play)": 1
  },
- "Sprockets.WBSps.ca/web/M411.ts": {
+ "SUB MODULE - Sprockets.WBSps.ca/web/M411.ts": {
   "dotMatrix(name, 8)": 1,
   "maskingTape(tapes, `TRK${track.n}`, '', { cls: 'lb-tape' })": 1,
   "squareVuSvg()": 1,
   "track.n": 1
  },
- "Sprockets.WBSps.ca/web/TRANSPORT.ts": {
+ "SUB MODULE - Sprockets.WBSps.ca/web/TRANSPORT.ts": {
   "OTHER": 1,
   "attributes": 1,
   "className": 1,
@@ -3442,7 +3442,7 @@
   "html": 1,
   "troubles": 1
  },
- "Sprockets.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Sprockets.WBSps.ca/web/index.ts": {
   "Array.from({ length: channelCount }, (_, channel) => `<button type=\"button\" class=\"${track.ch === channel + 1 ? 'lb-on' : ''}\" data-lb-pick-ch=\"${channel + 1}\">${channel + 1}</button>`)": 1,
   "Array.from({ length: meterCount }, (_, channel) => `<i class=\"${selected(channel) ? 'lb-sel' : ''}\" data-lb-c=\"${channel + 1}\" title=\"${escapeMarkup(title(channel))}\"><b></b></i>`)": 1,
   "body": 1,
@@ -3467,18 +3467,18 @@
   "transport": 1,
   "units": 2
  },
- "Sprockets.WBSps.ca/web/kit.ts": {
+ "SUB MODULE - Sprockets.WBSps.ca/web/kit.ts": {
   "attribute": 1,
   "label": 1,
   "renderDotMatrix(padded, 0, 0, 1, DOT_MATRIX_ON, DOT_MATRIX_OFF)": 1,
   "rest": 1,
   "routed": 1
  },
- "Statebase.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Statebase.WBSps.ca/web/index.ts": {
   "Array.from({ length: ROWS }, (_, rowIndex) => `<div class=\"sb-row\" data-sb-row=\"${rowIndex}\"><span class=\"sb-n\"></span><span class=\"sb-k\"></span></div>`)": 1,
   "rowIndex": 1
  },
- "Status.WBSps.ca/web/m524a.ts": {
+ "SUB MODULE - Status.WBSps.ca/web/m524a.ts": {
   "Array.from({ length: SUB_GROUPS }, (_, subGroupIndex) => row(`S${SUB_GROUPS - subGroupIndex}`, 'sg', SUB_GROUPS - subGroupIndex))": 1,
   "blocks": 1,
   "className": 2,
@@ -3513,7 +3513,7 @@
   "rows": 1,
   "subLabel": 1
  },
- "Status.WBSps.ca/web/m526.ts": {
+ "SUB MODULE - Status.WBSps.ca/web/m526.ts": {
   "cell.channel": 1,
   "cell.row": 1,
   "cellHtml(cell, 1)": 1,
@@ -3524,7 +3524,7 @@
   "place": 2,
   "why": 2
  },
- "Stream-Deck.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Stream-Deck.WBSps.ca/web/index.ts": {
   "MODEL": 2,
   "columns": 1,
   "deck.reply.page": 1,
@@ -3550,13 +3550,13 @@
   "wheelArt('sdWheel')": 1,
   "wheelArt(`sdKnob${knobIndex}`)": 1
  },
- "Studio-Clock.WBSps.ca/web/analog.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/analog.ts": {
   "ANALOG_ID": 4,
   "BIG.face": 1,
   "dialHtml(BIG)": 1,
   "handsHtml(BIG)": 1
  },
- "Studio-Clock.WBSps.ca/web/apk4483.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/apk4483.ts": {
   "CENTRE": 22,
   "down": 1,
   "fill[0]": 1,
@@ -3574,7 +3574,7 @@
   "tip": 1,
   "up": 1
  },
- "Studio-Clock.WBSps.ca/web/box.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/box.ts": {
   "centre": 1,
   "digit(-6, windowIndex * 2 + sideIndex)": 1,
   "digits": 1,
@@ -3582,7 +3582,7 @@
   "turn.spin": 1,
   "turn.tilt": 1
  },
- "Studio-Clock.WBSps.ca/web/clk1.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/clk1.ts": {
   "CENTRE": 15,
   "MCCURDY_BADGE.cast": 1,
   "MCCURDY_BADGE.name": 1,
@@ -3596,11 +3596,11 @@
   "numerals": 1,
   "tip": 1
  },
- "Studio-Clock.WBSps.ca/web/clock-list.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/clock-list.ts": {
   "key": 1,
   "wallMatch[1]": 1
  },
- "Studio-Clock.WBSps.ca/web/desk.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/desk.ts": {
   "ANALOG_ID": 1,
   "AT": 3,
   "HOLE": 6,
@@ -3620,7 +3620,7 @@
   "lit(22, 208)": 1,
   "pinHtml(SMALL)": 1
  },
- "Studio-Clock.WBSps.ca/web/driver.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/driver.ts": {
   "angle": 1,
   "digit(0, digitIndex)": 1,
   "digits": 1,
@@ -3631,7 +3631,7 @@
   "screw(940, 42, 38)": 1,
   "vertical": 1
  },
- "Studio-Clock.WBSps.ca/web/dtd.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/dtd.ts": {
   "definitions": 1,
   "digitIndex": 1,
   "digits": 1,
@@ -3653,7 +3653,7 @@
   "segmentName": 1,
   "vertical": 2
  },
- "Studio-Clock.WBSps.ca/web/dtd5200v.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/dtd5200v.ts": {
   "DIGIT_SCALE": 1,
   "across": 1,
   "back()": 1,
@@ -3674,7 +3674,7 @@
   "top": 5,
   "up": 1
  },
- "Studio-Clock.WBSps.ca/web/hands.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/hands.ts": {
   "add": 1,
   "badge(MCCURDY_BADGE, logoLeft + logoWidth + gap)": 1,
   "badge(WARD_BECK_BADGE, logoLeft)": 1,
@@ -3700,7 +3700,7 @@
   "screws": 1,
   "ticks": 1
  },
- "Studio-Clock.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/index.ts": {
   "Array.from({ length: WALLS }, (_, wallIndex) => wall14Html(wallIndex + 1))": 1,
   "action": 1,
   "analogHtml()": 1,
@@ -3733,7 +3733,7 @@
   "up": 2,
   "words[up ? 0 : 1]": 1
  },
- "Studio-Clock.WBSps.ca/web/led.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/led.ts": {
   "LED_ID": 2,
   "barIndex": 1,
   "bars": 1,
@@ -3743,7 +3743,7 @@
   "digitIndex": 1,
   "segment": 1
  },
- "Studio-Clock.WBSps.ca/web/parliament.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/parliament.ts": {
   "CENTRE": 27,
   "String(digitIndex * 10).padStart(2, '0')": 1,
   "at(digitIndex, 124)": 1,
@@ -3784,12 +3784,12 @@
   "use()": 1,
   "value": 1
  },
- "Studio-Clock.WBSps.ca/web/reader.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/reader.ts": {
   "pick(receiver)": 1,
   "receiver": 12,
   "tcSplitHtml(`data-stc-tc=\"${receiver}\"`)": 1
  },
- "Studio-Clock.WBSps.ca/web/rear.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/rear.ts": {
   "GLOW_STEPS": 1,
   "[9, 39, 68][buttonIndex]": 1,
   "across": 6,
@@ -3823,7 +3823,7 @@
   "tape(560, 245, 120, [source.label, `${source.rate} · ${offsetName(source)}`], -4, 9)": 1,
   "trim": 1
  },
- "Studio-Clock.WBSps.ca/web/spg.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/spg.ts": {
   "across": 6,
   "dip(47, 222, 76, [52, 70, 88, 106], [true, false, true, true], 13, 9)": 1,
   "dip(57, 138, 56, [63, 79, 95], [false, false, true], 12, 8)": 1,
@@ -3869,7 +3869,7 @@
   "top": 4,
   "width": 1
  },
- "Studio-Clock.WBSps.ca/web/udc.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/udc.ts": {
   "digitIndex": 1,
   "digitSvg(horizontal, digitIndex)": 1,
   "front": 1,
@@ -3887,7 +3887,7 @@
   "vertical": 1,
   "words": 3
  },
- "Studio-Clock.WBSps.ca/web/wall14.ts": {
+ "SUB MODULE - Studio-Clock.WBSps.ca/web/wall14.ts": {
   "CENTRE": 49,
   "across": 2,
   "down": 2,
@@ -3933,7 +3933,7 @@
   "top": 1,
   "type": 1
  },
- "Time-Frame.WBSps.ca/web/compare.ts": {
+ "SUB MODULE - Time-Frame.WBSps.ca/web/compare.ts": {
   "does": 2,
   "dotLine('', COLUMNS).repeat(lines)": 1,
   "face": 3,
@@ -3960,7 +3960,7 @@
   "window('cmp', 2)": 1,
   "window('rx', 3)": 1
  },
- "Time-Frame.WBSps.ca/web/frame.ts": {
+ "SUB MODULE - Time-Frame.WBSps.ca/web/frame.ts": {
   "body": 1,
   "card.index": 2,
   "card.kind": 1,
@@ -4022,18 +4022,18 @@
   "this.card(card)": 1,
   "this.panel()": 1
  },
- "Time-Frame.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Time-Frame.WBSps.ca/web/index.ts": {
   "this.compare.html()": 1,
   "this.frame.html()": 1
  },
- "Time-Frame.WBSps.ca/web/look.ts": {
+ "SUB MODULE - Time-Frame.WBSps.ca/web/look.ts": {
   "attribute": 1,
   "columns": 1,
   "id": 1,
   "lampHtml(tone, on, id)": 1,
   "tone": 1
  },
- "Timer.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Timer.WBSps.ca/web/index.ts": {
   "BLANK": 1,
   "SCREEN_COLUMNS": 2,
   "above": 1,
@@ -4066,7 +4066,7 @@
   "scoreboardModulesHtml()": 1,
   "sideKeys": 1
  },
- "Timer.WBSps.ca/web/obs-bridge.ts": {
+ "SUB MODULE - Timer.WBSps.ca/web/obs-bridge.ts": {
   "PART_NAMES[part]": 1,
   "kind": 1,
   "label": 1,
@@ -4080,7 +4080,7 @@
   "title": 1,
   "units": 2
  },
- "Timer.WBSps.ca/web/scoreboard.ts": {
+ "SUB MODULE - Timer.WBSps.ca/web/scoreboard.ts": {
   "action": 1,
   "boardCabinetHtml()": 1,
   "boardPart('clock', '', 4, 'sb-clock')": 1,
@@ -4129,7 +4129,7 @@
   "top(model)": 2,
   "width": 1
  },
- "Timer.WBSps.ca/web/speaker.ts": {
+ "SUB MODULE - Timer.WBSps.ca/web/speaker.ts": {
   "colour": 7,
   "colour.toUpperCase()": 3,
   "index": 2,
@@ -4144,7 +4144,7 @@
   "timeText(speaker.seconds * 1000).trim()": 1,
   "timeText(speaker.yellow * 1000).trim()": 1
  },
- "Timer.WBSps.ca/web/sports/faces.ts": {
+ "SUB MODULE - Timer.WBSps.ca/web/sports/faces.ts": {
   "Array.from({ length: columns }, (_, index) => `<th class=\"${index === game.period - 1 ? 'sp-current' : ''}\">${golf ? index + 1 : index === columns - 1 ? 'EE' : index + 1}</th>`)": 1,
   "PODIUM_COLOURS[index % PODIUM_COLOURS.length]": 1,
   "VENUE_ICONS[each]": 1,
@@ -4347,11 +4347,11 @@
   "value": 1,
   "videoWriterHtml(game)": 1
  },
- "Timer.WBSps.ca/web/sports/view.ts": {
+ "SUB MODULE - Timer.WBSps.ca/web/sports/view.ts": {
   "controllerHtml()": 1,
   "crewRoomsHtml()": 1
  },
- "Touch-Panel-Builder.WBSps.ca/web/index.ts": {
+ "SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/index.ts": {
   "MODEL": 1,
   "action": 2,
   "body": 3,
@@ -4394,7 +4394,7 @@
   "wheelArt('tpWheel')": 1,
   "wheelArt(escapeMarkup(`tp-${control.id}`))": 1
  },
- "Transfer-Function.WBSps.ca/web/CM-15.ts": {
+ "SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts": {
   "MY0": 1,
   "PY1": 1,
   "VIEW_HEIGHT": 2,
@@ -4457,21 +4457,21 @@
   "stepHtml('PROGRAMME', 'program_number', 'PROGRAMME')": 1,
   "title": 2
  },
- "Trim.WBSps.ca/web/M425.ts": {
+ "SUB MODULE - Trim.WBSps.ca/web/M425.ts": {
   "by": 1,
   "dotName(selectionName(selection), 5, 'trm-dm')": 1,
   "id": 1,
   "step(id, -1)": 1,
   "step(id, 1)": 1
  },
- "VU.WBSps.ca/web/faces/fisam.ts": {
+ "SUB MODULE - VU.WBSps.ca/web/faces/fisam.ts": {
   "VU_RED": 1,
   "ink": 1,
   "pivotHorizontal": 12,
   "pivotVertical": 11,
   "topVertical": 7
  },
- "VU.WBSps.ca/web/faces/mccurdy-vu.ts": {
+ "SUB MODULE - VU.WBSps.ca/web/faces/mccurdy-vu.ts": {
   "colour": 3,
   "faceTop": 2,
   "percent": 1,
@@ -4482,7 +4482,7 @@
   "topVertical": 41,
   "vuValue": 2
  },
- "VU.WBSps.ca/web/faces/pimson.ts": {
+ "SUB MODULE - VU.WBSps.ca/web/faces/pimson.ts": {
   "VU_RED": 1,
   "faceTop": 2,
   "ink": 1,
@@ -4491,13 +4491,13 @@
   "tipVertical": 31,
   "topVertical": 3
  },
- "VU.WBSps.ca/web/faces/vu-scale.ts": {
+ "SUB MODULE - VU.WBSps.ca/web/faces/vu-scale.ts": {
   "colour": 1,
   "ink": 2,
   "percent": 1,
   "vuValue": 2
  },
- "VU.WBSps.ca/web/faces/wbs-m405.ts": {
+ "SUB MODULE - VU.WBSps.ca/web/faces/wbs-m405.ts": {
   "ORANGE_NEEDLE": 4,
   "VU_RED": 1,
   "colour": 1,
@@ -4509,7 +4509,7 @@
   "topVertical": 2,
   "vuValue": 2
  },
- "VU.WBSps.ca/web/skins/mccurdy/vu-badge.ts": {
+ "SUB MODULE - VU.WBSps.ca/web/skins/mccurdy/vu-badge.ts": {
   "badgeFill": 1,
   "badgeHeight": 1,
   "badgeInk": 4,
@@ -4517,16 +4517,16 @@
   "badgeWidth": 1,
   "centreHorizontal": 2
  },
- "Visualizers.WBSps.ca/web/examiner.ts": {
+ "SUB MODULE - Visualizers.WBSps.ca/web/examiner.ts": {
   "dotName('', SCREEN_COLUMNS)": 1,
   "row.id": 1,
   "row.label": 1,
   "row.title": 1
  },
- "Visualizers.WBSps.ca/web/screen.ts": {
+ "SUB MODULE - Visualizers.WBSps.ca/web/screen.ts": {
   "id": 1
  },
- "Ward-Beck-OBS-Plugin/web/index.ts": {
+ "SUB MODULE - Ward-Beck-OBS-Plugin/web/index.ts": {
   "REPOSITORY_URL": 1,
   "dotName(offer, 12, '', 'red')": 1,
   "dotName(version || 'RELEASES', 12, 'obs-ver', version ? 'green' : 'red')": 1,
@@ -4535,12 +4535,12 @@
   "plugin": 1,
   "rows": 1
  },
- "Ward-Beck-OBS-Plugin/web/meters.ts": {
+ "SUB MODULE - Ward-Beck-OBS-Plugin/web/meters.ts": {
   "cells": 1,
   "ch.channel": 1,
   "squareVuSvg(undefined, 'crop')": 1
  },
- "WebRTC.WBSps.ca/web/index.ts": {
+ "SUB MODULE - WebRTC.WBSps.ca/web/index.ts": {
   "TOP(RECEIVER_MODEL)": 3,
   "TOP(TRANSMITTER_MODEL)": 1,
   "bars(0)": 1,
@@ -4566,7 +4566,7 @@
   "two(session.flow.replace(/^wbs-webrtc-/, 'RTC ').toUpperCase(), session.live ? 'green' : 'red')": 1,
   "two(session.video_flow ? 'MXL VIDEO' : '', session.live ? 'green' : 'red')": 1
  },
- "WebRouter/src/ams81.ts": {
+ "SUB MODULE - WebRouter/src/ams81.ts": {
   "AMS_HIGHEST": 1,
   "AMS_SCALE": 1,
   "ELMA_GAIN": 1,
@@ -4589,12 +4589,12 @@
   "value": 1,
   "vertical": 1
  },
- "WebRouter/src/hw-outputs.ts": {
+ "SUB MODULE - WebRouter/src/hw-outputs.ts": {
   "head": 1,
   "index": 1,
   "rows": 1
  },
- "WebRouter/src/m498.ts": {
+ "SUB MODULE - WebRouter/src/m498.ts": {
   "IN_COLOURS[index]": 2,
   "IN_COLOURS[row]": 1,
   "channel.name": 5,
@@ -4606,7 +4606,7 @@
   "pick": 1,
   "who": 3
  },
- "WebRouter/src/output-module.ts": {
+ "SUB MODULE - WebRouter/src/output-module.ts": {
   "IN_COLOURS[index]": 1,
   "OUTPUTS[column].name": 2,
   "SHORT_OUT[index]": 2,
@@ -4625,7 +4625,7 @@
   "pod33LowHertz": 1,
   "tag": 1
  },
- "WebRouter/src/profile-face.ts": {
+ "SUB MODULE - WebRouter/src/profile-face.ts": {
   "COLUMNS": 1,
   "INK[lamp]": 1,
   "LEGEND[lamp]": 1,
@@ -4633,7 +4633,7 @@
   "profile": 1,
   "profile.toUpperCase()": 1
  },
- "WebRouter/src/receiver.ts": {
+ "SUB MODULE - WebRouter/src/receiver.ts": {
   "classes": 1,
   "escapeHtml([stream.name, stream.age, routeMarks].filter(Boolean).join(' · '))": 1,
   "escapeHtml(currentId)": 1,
@@ -4643,20 +4643,20 @@
   "escapeHtml(tip)": 1,
   "optionHtml(stream)": 2
  },
- "WebRouter/src/router/api-card.ts": {
+ "SUB MODULE - WebRouter/src/router/api-card.ts": {
   "flow": 2
  },
- "WebRouter/src/router/meters.ts": {
+ "SUB MODULE - WebRouter/src/router/meters.ts": {
   "IN_TAB": 1
  },
- "WebRouter/src/router/receivers.ts": {
+ "SUB MODULE - WebRouter/src/router/receivers.ts": {
   "option(device)": 1,
   "option(device, '▶ ' + device.label.replace(/^monitor of /i, ''))": 1,
   "pick.line": 1,
   "receiveModules()": 1,
   "rowIndex": 6
  },
- "WebRouter/src/router/rendering.ts": {
+ "SUB MODULE - WebRouter/src/router/rendering.ts": {
   "HARDWARE_OUTPUT_MODULE": 1,
   "IN_POD33": 1,
   "M498_FOOT": 1,
@@ -4679,7 +4679,7 @@
   "this.renderOutputCell(OUTPUTS[outputIndex], outputIndex)": 1,
   "top": 1
  },
- "WebRouter/src/router/wires.ts": {
+ "SUB MODULE - WebRouter/src/router/wires.ts": {
   "className": 2,
   "colour": 3,
   "lead": 1,
@@ -4687,7 +4687,7 @@
   "path": 2,
   "rowMiddle": 1
  },
- "WebRouter/src/rx8.ts": {
+ "SUB MODULE - WebRouter/src/rx8.ts": {
   "aliasHtml('data-rx8-alias', line, `RX ${line + 1}`)": 2,
   "ams81Modules(receive8Slot(line), `RX ${line + 1}`, `wbs-rx${line + 1}`, true)": 1,
   "attribute": 1,
@@ -4700,7 +4700,7 @@
   "value": 3,
   "who": 2
  },
- "WebRouter/src/sa141.ts": {
+ "SUB MODULE - WebRouter/src/sa141.ts": {
   "CARD.height": 2,
   "CARD.left": 2,
   "CARD.top": 2,
@@ -4759,13 +4759,13 @@
   "top": 3,
   "words": 1
  },
- "WebRouter/src/sound-face.ts": {
+ "SUB MODULE - WebRouter/src/sound-face.ts": {
   "COLUMNS": 1,
   "INK[lamp]": 1,
   "LEGEND[lamp]": 1,
   "lamp": 2
  },
- "WebRouter/src/tx8.ts": {
+ "SUB MODULE - WebRouter/src/tx8.ts": {
   "GROUP": 2,
   "NAME_COLUMNS": 1,
   "TX8": 2,
@@ -4774,7 +4774,7 @@
   "group": 1,
   "line": 3
  },
- "WebRouter/src/vu-meter.ts": {
+ "SUB MODULE - WebRouter/src/vu-meter.ts": {
   "ARC_RADIUS": 4,
   "PIVOT_VERTICAL": 3,
   "boxHeight": 1,

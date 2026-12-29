@@ -11,7 +11,7 @@
  * Rerun:   safe
  * Needs:   Node 22+, the XTM's node_modules (rolldown)
  * Usage:   node tools/check-no-made-up-levels.mjs
- * Related: Phase.WBSps.ca/test/check-phase-reading.mjs
+ * Related: SUB MODULE - Phase.WBSps.ca/test/check-phase-reading.mjs
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

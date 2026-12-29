@@ -5,13 +5,13 @@
  * Why a separate file: the ids come from the face lists of six module repositories. data-stream-view.ts loads this file
  * with import() when the Audio Tap first lists its flows, so that those lists stay out of the launch JavaScript.
  */
-import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
-import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
-import { TRIM_FACES } from '../../Trim.WBSps.ca/web';
-import { SHUFFLER_FACES } from '../../Channel-Shuffler.WBSps.ca/web';
-import { LONG_DELAY_FACES } from '../../Long-Delay.WBSps.ca/web';
-import { GANG_DELAY_FACES } from '../../Long-Delay.WBSps.ca/web/gang-delay';
-import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
+import { FILTER_FACES } from '../../SUB MODULE - Filters.WBSps.ca/web';
+import { ECHO_FACES } from '../../SUB MODULE - Echo.WBSps.ca/web';
+import { TRIM_FACES } from '../../SUB MODULE - Trim.WBSps.ca/web';
+import { SHUFFLER_FACES } from '../../SUB MODULE - Channel-Shuffler.WBSps.ca/web';
+import { LONG_DELAY_FACES } from '../../SUB MODULE - Long-Delay.WBSps.ca/web';
+import { GANG_DELAY_FACES } from '../../SUB MODULE - Long-Delay.WBSps.ca/web/gang-delay';
+import { COMPRESSOR_FACES } from '../../SUB MODULE - Compressor.WBSps.ca/web';
 
 /** Meter modules have no DSP (Digital Signal Processing) and no flow, so they have no place here. */
 export const RACK_FACE_IDS: string[] = [...FILTER_FACES, ...COMPRESSOR_FACES, ...ECHO_FACES, ...TRIM_FACES, ...SHUFFLER_FACES, ...LONG_DELAY_FACES, ...GANG_DELAY_FACES]

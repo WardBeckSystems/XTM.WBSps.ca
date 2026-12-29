@@ -10,7 +10,7 @@
  *
  * A field is data, and the drawing comes from the data (nothing by hand): its size, its sound (room, hall, late, quieter
  * with distance), its floor as shapes in metres around the listener (x across, z ahead), its sixteen home marks and who
- * stands on them. The TAP does the mix (PLACE.STAGE.WBSps.ca/rust/venues, /api/sports, /api/places). The picked field
+ * stands on them. The TAP does the mix (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/sports, /api/places). The picked field
  * goes to the TAP, and the TAP keeps where the marks of each field moved. tools/check-places.mjs checks the files.
  *
  * pick-field.ts holds the data and pick-floor.ts the drawing of the floor; this file re-exports them. This file holds

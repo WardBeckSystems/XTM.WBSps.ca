@@ -43,19 +43,19 @@ const RAV2SAP_URL = `${import.meta.env.BASE_URL}docs/RAVENNA-2-SAP-Guide-v1.3.pd
 import { isShown, putVar, shownEvery } from '../modules/visible-loop';
 import { openDotMenu } from './xtm/lib/dot-select';
 import { keyRefused, paintRefused, refusedOf } from './xtm/lib/refused-key';
-import { Is04View } from '../../NMOS-IS-04.WBSps.ca/web';
-import { Is05View } from '../../NMOS-IS-05.WBSps.ca/web';
-import { Is07View } from '../../NMOS-IS-07.WBSps.ca/web';
-import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
-import { Bcp008View } from '../../NMOS-BCP-008.WBSps.ca/web';
-import { EmberView } from '../../Ember-Plus.WBSps.ca/web';
-import { SnmpView } from '../../SNMP.WBSps.ca/web';
-import { MidiView } from '../../MIDI.WBSps.ca/web';
-import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
-import { OscView } from '../../OSC.WBSps.ca/web';
-import { Aes70View } from '../../AES70.WBSps.ca/web';
+import { Is04View } from '../../SUB MODULE - NMOS-IS-04.WBSps.ca/web';
+import { Is05View } from '../../SUB MODULE - NMOS-IS-05.WBSps.ca/web';
+import { Is07View } from '../../SUB MODULE - NMOS-IS-07.WBSps.ca/web';
+import { Is12View } from '../../SUB MODULE - NMOS-IS-12.WBSps.ca/web';
+import { Bcp008View } from '../../SUB MODULE - NMOS-BCP-008.WBSps.ca/web';
+import { EmberView } from '../../SUB MODULE - Ember-Plus.WBSps.ca/web';
+import { SnmpView } from '../../SUB MODULE - SNMP.WBSps.ca/web';
+import { MidiView } from '../../SUB MODULE - MIDI.WBSps.ca/web';
+import { St2138View } from '../../SUB MODULE - SMPTE-ST2138.WBSps.ca/web';
+import { OscView } from '../../SUB MODULE - OSC.WBSps.ca/web';
+import { Aes70View } from '../../SUB MODULE - AES70.WBSps.ca/web';
 import { watchNewerTap } from '../app/newer-tap';
-import { MosView } from '../../MOS.WBSps.ca/web';
+import { MosView } from '../../SUB MODULE - MOS.WBSps.ca/web';
 import { escapeMarkup } from '../core/escape-markup';
 
 /** The address of the TAP. */
@@ -187,32 +187,32 @@ export class DiscoveryView {
             <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
           </section>
-          <!-- NMOS IS-04 and IS-05: a tab each (NMOS-IS-04.WBSps.ca/web: everything found, the NMOS toolkit;
-               NMOS-IS-05.WBSps.ca/web: every sender and receiver's connection) -->
+          <!-- NMOS IS-04 and IS-05: a tab each (SUB MODULE - NMOS-IS-04.WBSps.ca/web: everything found, the NMOS toolkit;
+               SUB MODULE - NMOS-IS-05.WBSps.ca/web: every sender and receiver's connection) -->
           <div class="dv-rack nmos-bay" id="dvIs04" aria-label="NMOS IS-04"></div>
           <div class="dv-rack nmos-bay" id="dvIs05" aria-label="NMOS IS-05"></div>
-          <!-- NMOS IS-07: a tab of its own (NMOS-IS-07.WBSps.ca/web: every lamp and key a tally event) -->
+          <!-- NMOS IS-07: a tab of its own (SUB MODULE - NMOS-IS-07.WBSps.ca/web: every lamp and key a tally event) -->
           <section class="dv-rack" id="dvIs07" aria-label="NMOS IS-07 tallies"></section>
-          <!-- NMOS IS-12: a tab of its own (NMOS-IS-12.WBSps.ca/web: every module an IS-12 device, and a controller) -->
+          <!-- NMOS IS-12: a tab of its own (SUB MODULE - NMOS-IS-12.WBSps.ca/web: every module an IS-12 device, and a controller) -->
           <div class="dv-rack is12-bay" id="dvIs12" aria-label="NMOS IS-12"></div>
-          <!-- NMOS BCP-008: a tab of its own (NMOS-BCP-008.WBSps.ca/web: traffic-light status, GENERATOR and MONITOR) -->
+          <!-- NMOS BCP-008: a tab of its own (SUB MODULE - NMOS-BCP-008.WBSps.ca/web: traffic-light status, GENERATOR and MONITOR) -->
           <div class="dv-rack b8-bay" id="dvBcp008" aria-label="NMOS BCP-008"></div>
-          <!-- EMBER+: a tab of its own (Ember-Plus.WBSps.ca/web: the WBS Ember tree, an Ember+ viewer and tester) -->
+          <!-- EMBER+: a tab of its own (SUB MODULE - Ember-Plus.WBSps.ca/web: the WBS Ember tree, an Ember+ viewer and tester) -->
           <div class="dv-rack em-bay" id="dvEmber" aria-label="EMBER+"></div>
-          <!-- SNMP: a tab of its own (SNMP.WBSps.ca/web: the MIBs received, a module each, and the TAP's agent; an
+          <!-- SNMP: a tab of its own (SUB MODULE - SNMP.WBSps.ca/web: the MIBs received, a module each, and the TAP's agent; an
                install option of the TAP) -->
           <div class="dv-rack snmp-bay" id="dvSnmp" aria-label="SNMP"></div>
-          <!-- SMPTE ST 2138 (Catena): a tab of its own (SMPTE-ST2138.WBSps.ca/web: every module a device in a slot, the
+          <!-- SMPTE ST 2138 (Catena): a tab of its own (SUB MODULE - SMPTE-ST2138.WBSps.ca/web: every module a device in a slot, the
                TAP's test tool at /ST2138) -->
           <div class="dv-rack st2138-bay" id="dvSt2138" aria-label="SMPTE ST 2138"></div>
-          <!-- MIDI: a tab of CONTROL (MIDI.WBSps.ca/web: the TAP's MIDI layer, CC or HUI, and the MIDI ANALYZER) -->
+          <!-- MIDI: a tab of CONTROL (SUB MODULE - MIDI.WBSps.ca/web: the TAP's MIDI layer, CC or HUI, and the MIDI ANALYZER) -->
           <div class="dv-rack midi-bay" id="dvMidi" aria-label="MIDI"></div>
-          <!-- OSC: a tab of CONTROL (OSC.WBSps.ca/web: Open Sound Control, one more protocol of the tree: the TAP's OSC
+          <!-- OSC: a tab of CONTROL (SUB MODULE - OSC.WBSps.ca/web: Open Sound Control, one more protocol of the tree: the TAP's OSC
                SERVER on :9017, TRY · SEND and the MONITOR) -->
           <div class="dv-rack osc-bay" id="dvOsc" aria-label="OSC"></div>
-          <!-- AES70: a tab of CONTROL (AES70.WBSps.ca/web: every parameter an AES70 object on :9018) -->
+          <!-- AES70: a tab of CONTROL (SUB MODULE - AES70.WBSps.ca/web: every parameter an AES70 object on :9018) -->
           <div class="dv-rack aes70-bay" id="dvAes70" aria-label="AES70"></div>
-          <!-- MOS: a tab of CONTROL (MOS.WBSps.ca/web: the Media Object Server protocol both ways, the TAP a MOS device
+          <!-- MOS: a tab of CONTROL (SUB MODULE - MOS.WBSps.ca/web: the Media Object Server protocol both ways, the TAP a MOS device
                and a newsroom system: LINK, RUNNING ORDERS, OBJECTS and the MONITOR) -->
           <div class="dv-rack mos-bay" id="dvMos" aria-label="MOS"></div>
         </div>

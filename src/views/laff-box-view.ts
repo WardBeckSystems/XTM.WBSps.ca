@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The LAFF BOX rack, after Charlie Douglass's Laff Box (user, 2026-12-23, with a photograph of it), ten module widths: eight modules of four keys, then SPEED and CLUTCH. A key
- * sounds while it is held. The TAP plays it (Cart-Library.WBSps.ca/rust/src/laff.rs, /api/laff). Which file each key
+ * sounds while it is held. The TAP plays it (SUB MODULE - Cart-Library.WBSps.ca/rust/src/laff.rs, /api/laff). Which file each key
  * plays is in `.sweet.wbs.json` of the Laff Box folder; a click on a key's screen picks another.
  */
 import { patchRack } from '../modules/rack-patch';

@@ -36,7 +36,7 @@ import { inventory, onInventory, readIs12, readIs12Device, readPanel, readParame
 import { addProgram, deleteProgram, edited, learnMidi, log, onEngine, onFire, panic, programs, readEngine, renameProgram, setMode, tap, type Mode, type Program } from './engine';
 import { examples, learnedBlock, midiForGroup } from './examples';
 import { dotNameSvg, fitDots } from '../../views/xtm/lib/dot-name';
-import { wheelArt } from '../../../Monitor.WBSps.ca/web';
+import { wheelArt } from '../../../SUB MODULE - Monitor.WBSps.ca/web';
 import { knobDrag, wheelNotches } from '../knob-drag';
 import { takeBlocks } from './to-canvas';
 import { FieldPanel } from './field-panel';

@@ -8,7 +8,7 @@
  * pretends to feed signals to all the mters", "to simulate an event").
  *
  * Why a separate file: meter-column.ts draws the meters; this file only makes the pretended levels. meter-column.ts
- * re-exports all items of this file. Used by: set.ts, view.ts and PLACE.STAGE.WBSps.ca/web (through meter-column.ts).
+ * re-exports all items of this file. Used by: set.ts, view.ts and SUB MODULE - PLACE.STAGE.WBSps.ca/web (through meter-column.ts).
  */
 
 /** True while the DEMO runs. */

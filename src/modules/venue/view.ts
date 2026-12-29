@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The rack of a place in MIX (ARENA, STADIUM, STUDIO …): the place eight units wide, the picked POSITION, and the
- * MASTER. It is the rack of the STAGE (PLACE.STAGE.WBSps.ca/web/index.ts) with one master. The TAP does the mix
- * (PLACE.STAGE.WBSps.ca/rust/venues).
+ * MASTER. It is the rack of the STAGE (SUB MODULE - PLACE.STAGE.WBSps.ca/web/index.ts) with one master. The TAP does the mix
+ * (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues).
  *
  * Why: the user asked for it (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio").
  * Why a separate file: this is the control of the rack (clicks, knobs, the editor); faces.ts and set.ts draw. Used by:

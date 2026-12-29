@@ -25,10 +25,10 @@ import { InsertRack, type InsertFace } from '../modules/insert-rack';
 import { tapeStore } from '../modules/masking-tape';
 import { setDotName } from './xtm/lib/dot-name';
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
-import { M466L } from '../../Compressor.WBSps.ca/web/M466parts';
-import { makeLevelerFace } from '../../Leveler.WBSps.ca/web/M406L';
-import { makeExpanderFace } from '../../Expander.WBSps.ca/web/M467E';
-import { m466r } from '../../RMS-Limiter.WBSps.ca/web/M466R';
+import { M466L } from '../../SUB MODULE - Compressor.WBSps.ca/web/M466parts';
+import { makeLevelerFace } from '../../SUB MODULE - Leveler.WBSps.ca/web/M406L';
+import { makeExpanderFace } from '../../SUB MODULE - Expander.WBSps.ca/web/M467E';
+import { m466r } from '../../SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R';
 import { m466x } from '../../Multiband-Limiter/web/M466X';
 
 /** The yellow labels of the LEVEL rack. Why: one store, the same in every window (the statebase). */

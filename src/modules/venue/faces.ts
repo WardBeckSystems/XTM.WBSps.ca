@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The faces of the rack of a place: ten modules (as on the STAGE, PLACE.STAGE.WBSps.ca/web/faces.ts, with one master).
+ * The faces of the rack of a place: ten modules (as on the STAGE, SUB MODULE - PLACE.STAGE.WBSps.ca/web/faces.ts, with one master).
  *
  *   M456   The place, eight units wide. The set (set.ts) fills the face, and its name is at the foot.
  *   M456B  POSITION: the picked position. Its yellow name, a red input selector, a red WHAT (what stands there,

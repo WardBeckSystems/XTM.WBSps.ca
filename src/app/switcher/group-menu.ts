@@ -7,7 +7,7 @@
  */
 
 import { domainSvg } from '../../core/domains';
-import { clockListing } from '../../../Studio-Clock.WBSps.ca/web/clock-list';
+import { clockListing } from '../../../SUB MODULE - Studio-Clock.WBSps.ca/web/clock-list';
 import { GROUPS, ROW2, VENUES, SPORT_COLUMNS } from './view-groups';
 import { MODES } from './view-table';
 import { pickList, listing } from '../../modules/venue/pick-list';

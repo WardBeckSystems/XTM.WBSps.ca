@@ -6,7 +6,7 @@
  * changed, the show should be loaded up"). Since 2026-12-12, each place is a MICROCOM production, and its show is
  * always there ("all the panels for all the events and the turrets always defined in the space"). When the place on
  * the map changes (the PLACEMENT key, a field picked in SPORTS or PLACES, a pick in a different window), its production
- * comes up on the MICROCOM III screen (COMS.WBSps.ca/web/mc3.ts showVenue). Nothing is written. The venue of MASTER
+ * comes up on the MICROCOM III screen (SUB MODULE - COMS.WBSps.ca/web/mc3.ts showVenue). Nothing is written. The venue of MASTER
  * CONTROL is the pick of the operator (the MASTER CONTROL screen of the module).
  *
  * Why a separate file: it joins the placement and the intercom. Used by: src/app.ts (initialiseIntercomShows).
@@ -39,7 +39,7 @@ function check(): void {
   try { was = localStorage.getItem(LOADED_KEY) || ''; } catch { /* None. */ }
   if (was === id) return;
   try { localStorage.setItem(LOADED_KEY, id); } catch { /* A private window. */ }
-  void import('../../../COMS.WBSps.ca/web/mc3').then((mc3) => console.info(`[intercom] ${mc3.showVenue(rack, key)}`));
+  void import('../../../SUB MODULE - COMS.WBSps.ca/web/mc3').then((mc3) => console.info(`[intercom] ${mc3.showVenue(rack, key)}`));
 }
 
 /** Starts to follow the place on the map. Why: src/app.ts calls it one time at start. */

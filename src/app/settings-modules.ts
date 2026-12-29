@@ -37,7 +37,7 @@ import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
 import { meterSample, type Tab as MeterTab } from './meters-preview';
 import { mountSacnKey } from '../../Meter-sACN/web';
-import { mountPeppermintKeys } from '../../Peppermint.WBSps.ca/web';
+import { mountPeppermintKeys } from '../../SUB MODULE - Peppermint.WBSps.ca/web';
 import { footerBucketsFace } from './footer-buckets';
 import { onTapVersion } from '../core/tap-version';
 import { tapBase } from '../core/tap-base';
@@ -931,7 +931,7 @@ export function showDownloads(): void {
 
 /**
  * Puts INPUT and `SYS` AUDIO in the BROWSER rack (INPUTS), after the WEB BROWSER RECEIVER, and keeps them there.
- * Why: the rack draws its bay again (Browser.WBSps.ca/web/index.ts render sets its innerHTML); these two are this
+ * Why: the rack draws its bay again (SUB MODULE - Browser.WBSps.ca/web/index.ts render sets its innerHTML); these two are this
  * file's, so a watch puts them back after each draw (and in a bay of their own before the rack's first build).
  */
 function homeInputs(mods: HTMLElement[]): HTMLElement | null {

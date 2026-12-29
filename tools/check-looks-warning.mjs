@@ -10,7 +10,7 @@
  * each colour of the module's plate. Not against --dbfs-bg: the plate covers it (British Ward Beck: navy in the
  * token, cream on the screen). The thin edges of the letters are left out, the strongest tenth of the ink counts.
  *
- * Related: tools/check-looks.mjs (runs it), Loudness.WBSps.ca/web/dbfs/hud-readout.ts (draws the warning)
+ * Related: tools/check-looks.mjs (runs it), SUB MODULE - Loudness.WBSps.ca/web/dbfs/hud-readout.ts (draws the warning)
  */
 
 /** The least contrast of the warning. Why 4.5: WCAG AA for small text. */

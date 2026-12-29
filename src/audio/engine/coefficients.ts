@@ -8,11 +8,11 @@
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
-import { computeVuCoefficients } from '../../../VU.WBSps.ca/web/ballistics/vu';
-import { computeDefaultPpmCoefficients } from '../../../PPM.WBSps.ca/web/ballistics/ppm';
-import { computePhaseAlpha } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
-import { computeLoudnessWeightingCoefficients } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
-import { computeLufsTimeConstants } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
+import { computeVuCoefficients } from '../../../SUB MODULE - VU.WBSps.ca/web/ballistics/vu';
+import { computeDefaultPpmCoefficients } from '../../../SUB MODULE - PPM.WBSps.ca/web/ballistics/ppm';
+import { computePhaseAlpha } from '../../../SUB MODULE - Phase.WBSps.ca/web/dsp/phase-correlation';
+import { computeLoudnessWeightingCoefficients } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/k-weighting';
+import { computeLufsTimeConstants } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
 
 /**
  * Gives the rate of the samples the meters get: the MXL (Media eXchange Layer) feed's rate while a feed meters, else the context's rate

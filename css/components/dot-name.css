@@ -37,7 +37,7 @@ select.dm-hidden-select { display: none !important; }
 .dm-select.dm-disabled { cursor: default; opacity: 0.6; outline: none; }
 /* A screen that says NO TAP opens SETTINGS at DOWNLOADS (src/app/no-tap.ts, #151): the same at rest, the hand and the ring of a link */
 [data-no-tap], .dm-select.dm-disabled[data-no-tap] { cursor: pointer; touch-action: manipulation; }
-/* a face with no Tap can turn the presses off (the M475A, Monitor.WBSps.ca/web/monitor.css): not this one */
+/* a face with no Tap can turn the presses off (the M475A, SUB MODULE - Monitor.WBSps.ca/web/monitor.css): not this one */
 [data-no-tap] { pointer-events: auto !important; }
 .dm-select.dm-disabled[data-no-tap]:focus-visible { outline: 2px solid var(--focus-ring, #38bdf8); outline-offset: 1px; }
 /* a NO TAP in plain text: the way to the download on a line under it (a dot screen scrolls it, dot-name.ts) */

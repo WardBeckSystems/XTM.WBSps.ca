@@ -37,18 +37,18 @@ import {
 import type { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
-import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
-import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
+import { PhaseMeter } from '../../SUB MODULE - Phase.WBSps.ca/web/phase-meter';
+import { measuredPhase } from '../../SUB MODULE - Phase.WBSps.ca/web/dsp/phase-reading';
 import { readMixSources, type MixSourceMap } from './mix-sources';
 import { watchNewerTap } from '../app/newer-tap';
 import { tapBase } from '../core/tap-base';
-import { ComputerModule } from '../../Computer.WBSps.ca/web';
-import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
+import { ComputerModule } from '../../SUB MODULE - Computer.WBSps.ca/web';
+import { Pod22Rack8 } from '../../SUB MODULE - POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
 import { flashCopyResult } from './copy-flash';
-import { FluxCapacitor } from '../../Audio-Flux-Capacitor.WBSps.ca/web/flux-capacitor';
-import { drawQuadFlux } from '../../Audio-Flux-Capacitor.WBSps.ca/web/quad-flux';
-import { type MeterArt } from '../../WebRouter/src';
+import { FluxCapacitor } from '../../SUB MODULE - Audio-Flux-Capacitor.WBSps.ca/web/flux-capacitor';
+import { drawQuadFlux } from '../../SUB MODULE - Audio-Flux-Capacitor.WBSps.ca/web/quad-flux';
+import { type MeterArt } from '../../SUB MODULE - WebRouter/src';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { tapAt } from '../core/tap-base';
@@ -265,7 +265,7 @@ export class DataStreamView {
     // Their code loads and they are built with the first show of the data tab, not at launch (XTM#292).
     const eyeColumn = this.container?.querySelector('.rc-eye-col');
     if (eyeColumn && this.container) {
-      const load = () => import('../../Visualizers.WBSps.ca/web');
+      const load = () => import('../../SUB MODULE - Visualizers.WBSps.ca/web');
       mountLater(this.container, () => load().then((loaded) => this.placeVisualizers(eyeColumn, loaded.mountVisualizers(eyeColumn))), load);
     }
     const clockModule = model(moduleSection('CLOCK', ...boxes), 'M319');

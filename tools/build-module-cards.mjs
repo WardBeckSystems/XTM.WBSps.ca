@@ -99,8 +99,8 @@ export function isDevice(glob, id) {
 
 /** The submodules that draw no module face, each with its reason: they need no module.json. */
 export const NO_FACE = {
-  'Microphones.Like.audio': 'the microphones and their patterns: the faces that use it (M470R) are in other repos',
-  'Rosetta.WBSps.ca': 'the languages: words for all faces, no face of its own',
+  'SUB MODULE - Microphones.Like.audio': 'the microphones and their patterns: the faces that use it (M470R) are in other repos',
+  'SUB MODULE - Rosetta.WBSps.ca': 'the languages: words for all faces, no face of its own',
 };
 
 /** Reads every module.json. Gives the joined cards, and the repositories with none or with one that cannot be read. */

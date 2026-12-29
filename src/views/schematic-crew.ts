@@ -14,12 +14,12 @@ import { cut, svgText, inkLine } from './schematic-ink';
 import type { Drawn } from './schematic-mixer';
 import { crewEdited, crewGroups, crewNames, productionNow } from '../core/crew';
 import { placeNow } from '../modules/venue/intercom-show';
-import { buildVenues } from '../../COMS.WBSps.ca/Microcom-Simulator/src/local/demo';
-import { Profile } from '../../COMS.WBSps.ca/Microcom-Simulator/src/local/profile';
-import { KEY_LABELS, TERMINALS, FacilityConfiguration } from '../../COMS.WBSps.ca/Microcom-Simulator/src/local/config';
-import { VENUES, CREW_PORT, FRONT_ROW } from '../../COMS.WBSps.ca/Microcom-Simulator/src/local/venues';
-import { keyTarget } from '../../COMS.WBSps.ca/web/keys';
-import { LINES } from '../../COMS.WBSps.ca/web/coms';
+import { buildVenues } from '../../SUB MODULE - COMS.WBSps.ca/SUB MODULE - Microcom-Simulator/src/local/demo';
+import { Profile } from '../../SUB MODULE - COMS.WBSps.ca/SUB MODULE - Microcom-Simulator/src/local/profile';
+import { KEY_LABELS, TERMINALS, FacilityConfiguration } from '../../SUB MODULE - COMS.WBSps.ca/SUB MODULE - Microcom-Simulator/src/local/config';
+import { VENUES, CREW_PORT, FRONT_ROW } from '../../SUB MODULE - COMS.WBSps.ca/SUB MODULE - Microcom-Simulator/src/local/venues';
+import { keyTarget } from '../../SUB MODULE - COMS.WBSps.ca/web/keys';
+import { LINES } from '../../SUB MODULE - COMS.WBSps.ca/web/coms';
 import { escapeMarkup } from '../core/escape-markup';
 
 /** The programming of all productions, made once. Why: it is the same for the life of the window. */

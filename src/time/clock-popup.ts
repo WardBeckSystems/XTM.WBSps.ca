@@ -9,7 +9,7 @@
  * Used by: time-module.ts.
  */
 
-import { CLOCK_LIST, type ClockEntry } from '../../Studio-Clock.WBSps.ca/web/clock-list';
+import { CLOCK_LIST, type ClockEntry } from '../../SUB MODULE - Studio-Clock.WBSps.ca/web/clock-list';
 import type { ClockOptions, ClockTheme, SweepMode } from './types';
 import { renderCompleteClockSvg, computeClockTime, updateClockHandsDom } from './clock-renderer';
 import { renderClockWindowHtml } from './clock-window-template';
@@ -368,7 +368,7 @@ export class ClockModalController {
     this.leitchFit.observe(stage);
     if (this.leitchView) { this.leitchView.show(clock); requestAnimationFrame(fit); return; }
     const want = clock;
-    void import('../../Studio-Clock.WBSps.ca/web').then((moduleElement) => {
+    void import('../../SUB MODULE - Studio-Clock.WBSps.ca/web').then((moduleElement) => {
       if (this.leitch !== want || !host!.isConnected) return;
       this.leitchView = new moduleElement.ClocksView(host!, want).build();
       requestAnimationFrame(fit);

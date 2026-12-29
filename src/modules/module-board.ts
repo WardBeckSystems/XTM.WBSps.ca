@@ -32,7 +32,7 @@ import { pcbOf, screen } from './deep-panel';
 import { installKnobDefs, moveVane, vuSvg } from './insert-panel';
 import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
 import { onShown, shownFrames } from './visible-loop';
-import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { onLanguage, rosetta } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { mountPod22SacnOut } from '../../Meter-sACN/web';
 import { escapeMarkup } from '../core/escape-markup';
 

@@ -12,7 +12,7 @@
 
 import { squareVuSvg, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
-import { renderMcCurdyVuBadge } from '../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
+import { renderMcCurdyVuBadge } from '../../SUB MODULE - VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import type { At, Cap, Control, InsertFace, KnobControl, KnobLook, Panel, PanelKnob, PanelVu, PanelWire, Setting } from './insert-face';
 import { escapeMarkup } from '../core/escape-markup';
 

@@ -6,7 +6,7 @@
  *
  * Why: the user asked for it (user, 2026-12-09: "and this only one set of inputs").
  * Why a separate file: the client of each place and the pickers share the set. Used by: client.ts, pick.ts and
- * PLACE.STAGE.WBSps.ca/web/stage.ts.
+ * SUB MODULE - PLACE.STAGE.WBSps.ca/web/stage.ts.
  */
 
 /** The localStorage key of the shared set. */

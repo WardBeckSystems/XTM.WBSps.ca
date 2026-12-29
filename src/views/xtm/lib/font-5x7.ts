@@ -3,10 +3,10 @@
  * The 5 × 7 dot-matrix font: Latin, digits, signs, pictographs and the Ukrainian capitals.
  *
  * Why: all red, green and yellow dot-matrix screens draw text with this one font. The other scripts are in
- * Rosetta.WBSps.ca/web/font-5x7-world.ts.
+ * SUB MODULE - Rosetta.WBSps.ca/web/font-5x7-world.ts.
  * Used by: views/xtm/lib/dot-matrix.ts, views/xtm/lib/dot-keyboard.ts, and the COMS face.
  */
-import { FONT_5X7_WORLD, DOT_SAME_WORLD } from '../../../../Rosetta.WBSps.ca/web/font-5x7-world';
+import { FONT_5X7_WORLD, DOT_SAME_WORLD } from '../../../../SUB MODULE - Rosetta.WBSps.ca/web/font-5x7-world';
 /** The glyphs: 7 rows, 5 bits in each row (MSB (Most Significant Byte) = left column). Why: the dot screens draw each character from its glyph. */
 export const FONT_5X7: Record<string, readonly number[]> = {
   // Special characters and pictographs, for names (user, 2026-12-04: "a few special characters … an extension that has emojis")
@@ -49,7 +49,7 @@ export const FONT_5X7: Record<string, readonly number[]> = {
   q: [0,0,13,19,15,1,1],
   s: [0,0,14,16,14,1,30], t: [8,8,28,8,8,9,6], u: [0,0,17,17,17,19,13], v: [0,0,17,17,17,10,4],
   w: [0,0,17,17,21,21,10], x: [0,0,17,10,4,10,17], y: [0,0,17,17,15,1,14], z: [0,0,31,2,4,8,31],
-  // The Ukrainian capitals (the Rosetta Stone, Rosetta.WBSps.ca/web/rosetta.ts). А В Е І К М Н О Р С Т Х use the Latin glyphs (DOT_SAME).
+  // The Ukrainian capitals (the Rosetta Stone, SUB MODULE - Rosetta.WBSps.ca/web/rosetta.ts). А В Е І К М Н О Р С Т Х use the Latin glyphs (DOT_SAME).
   'Б': [31,16,16,30,17,17,30], 'Г': [31,16,16,16,16,16,16], 'Ґ': [1,31,16,16,16,16,16], 'Д': [6,10,10,10,10,31,17],
   'Є': [14,17,16,28,16,17,14], 'Ж': [21,21,21,14,21,21,21], 'З': [14,17,1,6,1,17,14], 'И': [17,17,19,21,25,17,17],
   'Ї': [10,0,14,4,4,4,14], 'Й': [10,4,17,19,21,25,17], 'Л': [7,9,9,9,9,9,17], 'П': [31,17,17,17,17,17,17],
@@ -62,7 +62,7 @@ export const DOT_SAME: Record<string, string> = { 'А': 'A', 'В': 'B', 'Е': 'E
 /**
  * Gives a character that the font has: the character, its Latin look-alike, or the letter without its accent
  * (É → E, Ü → U; ß → S). The other scripts of the Rosetta Stone (Greek, Armenian, Georgian, Hebrew, Arabic,
- * Tifinagh …) are in Rosetta.WBSps.ca/web/font-5x7-world.ts.
+ * Tifinagh …) are in SUB MODULE - Rosetta.WBSps.ca/web/font-5x7-world.ts.
  * Why: a name in any language must show on a dot screen.
  */
 export const dotChar = (character: string): string => {

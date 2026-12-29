@@ -10,5 +10,5 @@
  * Used by: NMOS-IS-05.WBSps.ca, NMOS-IS-07.WBSps.ca, NMOS-IS-12.WBSps.ca and NMOS-BCP-008.WBSps.ca (web/index.ts).
  */
 
-export { nmosModule, nmosRow, nmosFields, setFoot } from '../../NMOS-IS-04.WBSps.ca/web/nmos-module';
-export { mountToolkit } from '../../NMOS-IS-04.WBSps.ca/web/toolkit';
+export { nmosModule, nmosRow, nmosFields, setFoot } from '../../SUB MODULE - NMOS-IS-04.WBSps.ca/web/nmos-module';
+export { mountToolkit } from '../../SUB MODULE - NMOS-IS-04.WBSps.ca/web/toolkit';

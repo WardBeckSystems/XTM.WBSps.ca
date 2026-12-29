@@ -10,10 +10,10 @@
  * position, with VU ballistics, and the peak stays 1.5 s.
  *
  * demo.ts holds the DEMO (the pretended event). This file re-exports it, so the old imports stay correct.
- * Used by: the venue kit (set.ts, view.ts, faces.ts) and the STAGE (PLACE.STAGE.WBSps.ca/web).
+ * Used by: the venue kit (set.ts, view.ts, faces.ts) and the STAGE (SUB MODULE - PLACE.STAGE.WBSps.ca/web).
  */
 
-import { segmentColor } from '../../../POD22.WBSps.ca/web/pod22/colors';
+import { segmentColor } from '../../../SUB MODULE - POD22.WBSps.ca/web/pod22/colors';
 import { glowPicture, reach, surface, frozen, drop, type DrawingContext } from './glow-pics';
 
 /** The sixteen segments of the AMS-81, bottom first: [label, lit from (VU decibels, 0 VU = −18 dBFS), POD-22 segment p (its colour)]. */

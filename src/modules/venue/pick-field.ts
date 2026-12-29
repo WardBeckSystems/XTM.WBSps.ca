@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The data of the picked places: the shapes of a floor, a field, its patch list, and the catalogue of each rack that
- * is read from the placement files (Placements.WBSps.ca/Places/<KEY>/*.json, index.json, shows/*.json).
+ * is read from the placement files (SUB MODULE - Placements.WBSps.ca/Places/<KEY>/*.json, index.json, shows/*.json).
  *
  * Why: the user asked for it (user, 2026-12-09: "each of these placements is a `JSON` file", "in their own repository",
  * "a single file that explains the `mic` types and the channel names like a patch list").
@@ -10,8 +10,8 @@
  * PLACE.SPORTS and PLACE.PLACES).
  */
 
-import type { IntercomShow } from '../../../COMS.WBSps.ca/web/mc3';
-import INDEX from '../../../Placements.WBSps.ca/index.json';
+import type { IntercomShow } from '../../../SUB MODULE - COMS.WBSps.ca/web/mc3';
+import INDEX from '../../../SUB MODULE - Placements.WBSps.ca/index.json';
 
 /** A point on the floor in metres: across (+ right), ahead (+ away from the camera, the front of the listener). */
 export type FloorPoint = [number, number];
@@ -87,7 +87,7 @@ export interface PatchRow {
 /** One placement file: a field with its rack and its patch list. */
 type PlacementFile = Omit<Field, 'home' | 'patch'> & { rack: string; patch: PatchRow[] };
 /** All placement files, read at build time. */
-const FILES = import.meta.glob<PlacementFile>('../../../Placements.WBSps.ca/Places/*/{venue,sports,places}.*.json', { eager: true, import: 'default' });
+const FILES = import.meta.glob<PlacementFile>('../../../SUB MODULE - Placements.WBSps.ca/Places/*/{venue,sports,places}.*.json', { eager: true, import: 'default' });
 /** Gives the catalogue of a rack from the placement files, in the order of index.json. Why: the drop-up and the rack list the fields from it. */
 export function catalogue(rack: 'sports' | 'places'): Catalogue {
   const ix = (INDEX as unknown as Record<string, { columns: string[]; order: string[] }>)[rack]!;
@@ -98,12 +98,12 @@ export function catalogue(rack: 'sports' | 'places'): Catalogue {
   return { columns: ix.columns, fields };
 }
 
-/** The show files of the sports that have their own racks (Placements.WBSps.ca/shows). */
-const SHOWS = import.meta.glob<{ key: string; intercom: IntercomShow }>('../../../Placements.WBSps.ca/shows/*.json', { eager: true, import: 'default' });
+/** The show files of the sports that have their own racks (SUB MODULE - Placements.WBSps.ca/shows). */
+const SHOWS = import.meta.glob<{ key: string; intercom: IntercomShow }>('../../../SUB MODULE - Placements.WBSps.ca/shows/*.json', { eager: true, import: 'default' });
 /** Gives the intercom show of a placement by its rack and key (tools/intercom-shows.mjs in Placements.WBSps.ca), or null. */
 export function showOf(rack: string, key: string): IntercomShow | null {
   return (Object.values(FILES).find((f) => f.rack === rack && f.key === key) as { intercom?: IntercomShow } | undefined)?.intercom
-    // The sports with their own racks (HOCKEY, TENNIS …): only their show (Placements.WBSps.ca/shows).
+    // The sports with their own racks (HOCKEY, TENNIS …): only their show (SUB MODULE - Placements.WBSps.ca/shows).
     ?? Object.values(SHOWS).find((f) => f.key === key)?.intercom ?? null;
 }
 

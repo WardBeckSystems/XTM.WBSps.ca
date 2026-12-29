@@ -30,7 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 NO_RANGE = 1_000_000_000
 def manufacturer_identifier():
     """Gives the three bytes of the manufacturer identifier, from the one constant that the Tap's MIDI layer holds."""
-    source = (ROOT / "MIDI.WBSps.ca" / "rust" / "src" / "midi2_node.rs").read_text()
+    source = (ROOT / "SUB MODULE - MIDI.WBSps.ca" / "rust" / "src" / "midi2_node.rs").read_text()
     found = re.search(r"MANUFACTURER_IDENTIFIER: \[u8; 3\] = \[([^\]]+)\]", source)
     if not found:
         raise SystemExit("midi2_profiles.py: no MANUFACTURER_IDENTIFIER in MIDI.WBSps.ca rust/src/midi2_node.rs")

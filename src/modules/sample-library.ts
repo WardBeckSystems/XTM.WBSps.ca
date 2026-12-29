@@ -12,7 +12,7 @@
  *
  * localStorage `xtm.samples` names another copy of the published library (a test).
  *
- * Used by: Carousel-Player.WBSps.ca/web (the shell holds it, so that any module can use it).
+ * Used by: SUB MODULE - Carousel-Player.WBSps.ca/web (the shell holds it, so that any module can use it).
  */
 
 /** The published library. */

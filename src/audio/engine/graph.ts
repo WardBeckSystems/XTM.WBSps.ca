@@ -15,7 +15,7 @@ import { METER_BLOCK_FRAMES, WORKLET_PROCESSOR_NAME } from './worklet-source';
 import { syncMeterPause, wireMeterPort } from './meter-port';
 import { initialiseWorklet, tuneMeterRate } from './context';
 import { HIGH_PASS_ON_HERTZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
-import { clearLufsAccumulators } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
+import { clearLufsAccumulators } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
 import { createCurrentLevels } from './types';
 import { tapChannels } from './surround';
 import { inserts } from './inserts';

@@ -9,15 +9,15 @@
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
-import { vuDecibelsOf } from '../../../VU.WBSps.ca/web/ballistics/vu';
+import { vuDecibelsOf } from '../../../SUB MODULE - VU.WBSps.ca/web/ballistics/vu';
 import { blockRmsDecibels } from './block-rms';
-import { phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
+import { phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../SUB MODULE - Phase.WBSps.ca/web/dsp/phase-correlation';
 import {
   LUFS_ABSOLUTE_GATE_ENERGY,
   accumulateIntegrated,
   integratedLufs,
   pushShortTerm
-} from '../../../Loudness.WBSps.ca/web/dsp/loudness';
+} from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
 
 /** Meters one block with the WASM DSP. Gives true when it did, false when the WASM is not ready. Why: the engine then uses the JavaScript path. */
 export function processWasmBlock(engine: XtmAudioEngine, inputLeft: Float32Array, inputRight: Float32Array): boolean {

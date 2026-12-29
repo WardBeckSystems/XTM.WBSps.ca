@@ -9,7 +9,7 @@
  */
 
 import type { XtmAudioEngine } from '../../audio-engine';
-import type { BrowserTabInformation } from '../../../../WebRouter/src';
+import type { BrowserTabInformation } from '../../../../SUB MODULE - WebRouter/src';
 import { takeParked } from '../graph';
 
 /** True for a track label that is only an internal capture id, not a name for a person. Why: such a label is not shown. */

@@ -5,7 +5,7 @@
  * Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
  */
 
-import { clockAt } from '../../../Studio-Clock.WBSps.ca/web/clock-list';
+import { clockAt } from '../../../SUB MODULE - Studio-Clock.WBSps.ca/web/clock-list';
 import { ONLY } from '../rack-ratio';
 import { type LowerUnitMode, STAGES } from './view-table';
 
@@ -23,7 +23,7 @@ export const PANEL = (PORT_PANEL || (/\/(M494\.[1-8]|M7880\.[1-8]|M7886\.[1-8])\
 /** the view each lone panel lives in */
 const PANEL_VIEW: Record<string, string> = { M494: 'coms', M7880: 'coms', M7886: 'coms' };
 /** One clock alone at its own address (user, 2026-12-17: "each of these clocks needs a URL"): leitchclocks.com/DTD-5200,
- *  /M752C-V, ?clock=… (Studio-Clock.WBSps.ca/web/clock-list.ts); the clocks view draws only it (ClocksView). */
+ *  /M752C-V, ?clock=… (SUB MODULE - Studio-Clock.WBSps.ca/web/clock-list.ts); the clocks view draws only it (ClocksView). */
 export const CLOCK_SOLO = PANEL ? undefined : clockAt(location.pathname, location.search);
 export const POPOUT = new URLSearchParams(location.search).has('popout') || !!PANEL || !!CLOCK_SOLO;
 if (CLOCK_SOLO) {

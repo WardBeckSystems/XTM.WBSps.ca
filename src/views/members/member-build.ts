@@ -17,7 +17,7 @@
  */
 import { viewGroups } from '../../app/lower-unit-switcher';
 import { currentBucketNames } from '../../app/nmos-menu';
-import { LANGUAGES } from '../../../Rosetta.WBSps.ca/web/locales';
+import { LANGUAGES } from '../../../SUB MODULE - Rosetta.WBSps.ca/web/locales';
 import { consoleName, saveConsole } from '../../config/consoles';
 import { isMember } from '../donate-cup';
 import { escapeMarkup } from '../../core/escape-markup';

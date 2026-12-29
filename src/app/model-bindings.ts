@@ -14,7 +14,7 @@ import { captureAllowed, captureByInputKey, onAudioNotice } from './audio-notice
 import { onTapDownload } from './no-tap';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
-import { getMeterKey } from '../../VU.WBSps.ca/web/settings/meter-style';
+import { getMeterKey } from '../../SUB MODULE - VU.WBSps.ca/web/settings/meter-style';
 import { nextMxlVariant, nextMxlSweep, nextMxlCosineScale } from '../views/xtm/meter/mxl-variants';
 import { assignInput, inputAssignment, inputChoices, openInputPicker, selectAssignedInput } from './input-assign';
 import { openDotMenu } from '../views/xtm/lib/dot-select';

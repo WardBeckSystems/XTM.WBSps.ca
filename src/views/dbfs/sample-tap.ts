@@ -5,7 +5,7 @@
  * Why a separate file: the scope reads raw samples, and the meters do not. This file keeps that audio graph in
  * one place. The tap reads after the trim and the HPF (High-Pass Filter), at the same point as the meters. The tap is made the first
  * time SAMPLES shows. It connects again when the audio context changes.
- * Users: meter-ring.ts and Loudness.WBSps.ca/web/dbfs/sample-scope.ts.
+ * Users: meter-ring.ts and SUB MODULE - Loudness.WBSps.ca/web/dbfs/sample-scope.ts.
  */
 
 /** The number of samples that each read gives, for each channel. Why: the scope sizes its trace to this number. */

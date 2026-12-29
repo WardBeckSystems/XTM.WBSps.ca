@@ -10,7 +10,7 @@
  *   quiet    with no change, the page sends nothing (the keep-alive is 10 s)
  *
  * Why: before #87 a look each 3 seconds ran over the whole page with getBoundingClientRect (up to 243 milliseconds a look), and slot
- * B was a copy of slot A. Runs NMOS-BCP-008.WBSps.ca/web/rack-report.ts in jsdom, with a fake IntersectionObserver
+ * B was a copy of slot A. Runs SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report.ts in jsdom, with a fake IntersectionObserver
  * and a fake fetch (nothing goes to the Tap).
  *
  * Usage: node tools/check-rack-report.mjs   Exit 1 on any fault.
@@ -58,7 +58,7 @@ Object.defineProperty(domWindow.HTMLElement.prototype, 'offsetParent', { get() {
 const posts = [];
 globalThis.fetch = async (url, requestOptions) => { posts.push(JSON.parse(requestOptions.body).rack); return { ok: true }; };
 
-const out = await build({ input: 'NMOS-BCP-008.WBSps.ca/web/rack-report.ts', write: false, output: { format: 'esm' }, logLevel: 'silent' });
+const out = await build({ input: 'SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report.ts', write: false, output: { format: 'esm' }, logLevel: 'silent' });
 const { startRackReport } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;

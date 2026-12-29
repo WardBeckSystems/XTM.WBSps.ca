@@ -11,7 +11,7 @@
  * The keyboard:
  * - Enter or Space on a model number opens its circuit board (src/modules/module-page.ts).
  * - The Menu key (or Shift+F10) is a right-click. Thus the picker of an INPUT key opens from the keyboard.
- * - A routing grid is one Tab stop; the arrows move inside it (WebRouter/src/grid-keys.ts).
+ * - A routing grid is one Tab stop; the arrows move inside it (SUB MODULE - WebRouter/src/grid-keys.ts).
  *
  * Used by: src/app.ts.
  */

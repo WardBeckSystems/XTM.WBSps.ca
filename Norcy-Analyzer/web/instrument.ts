@@ -25,7 +25,7 @@
  */
 
 import { audio } from '../../src/audio/audio-engine';
-import { startSineTone } from '../../Generators.WBSps.ca/web/dsp/sine';
+import { startSineTone } from '../../SUB MODULE - Generators.WBSps.ca/web/dsp/sine';
 import { measure, type FilterPick, type Reading, lowPassInBand } from './measure';
 
 /** What the ANALYZER readout shows. */

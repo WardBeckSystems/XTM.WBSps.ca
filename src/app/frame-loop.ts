@@ -91,7 +91,7 @@ export function startFrameLoop(context: AppContext, recorder: TelemetryRecorder)
 }
 
 /**
- * Changes the LUFS glow class of the viewport, and makes the glow layers the first time (Loudness.WBSps.ca/web/lufs-glow.css).
+ * Changes the LUFS glow class of the viewport, and makes the glow layers the first time (SUB MODULE - Loudness.WBSps.ca/web/lufs-glow.css).
  *
  * Why: the user asked to move drawing to the GPU (Graphics Processing Unit) (user, 2026-12-13: "I would like to offload some of the website
  * rendering to the gpu"). The glow was the viewport's own background and box-shadow, with a 0.25 s transition. Each

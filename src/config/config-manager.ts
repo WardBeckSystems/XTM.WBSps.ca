@@ -15,8 +15,8 @@
 
 import type { XtmModel } from '../models/xtm-model';
 import type { XtmAudioEngine } from '../audio/audio-engine';
-import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
-import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
+import type { Pod22View } from '../../SUB MODULE - POD22.WBSps.ca/web/pod22-view';
+import type { DbfsView } from '../../SUB MODULE - Loudness.WBSps.ca/web/dbfs-view';
 import { CONFIGURATION_STORAGE_KEY, type StorageConsentState, type WbsConsoleConfiguration } from './config-types';
 import { readConsent, writeConsent, clearConsent } from './consent';
 import { storageGetWith, storageSetWith, storageRemoveBoth } from './config-storage';

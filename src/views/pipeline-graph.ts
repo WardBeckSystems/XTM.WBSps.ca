@@ -28,7 +28,7 @@ import { domainCardsFirst, startsNextRack } from './pipeline-domains';
 import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { onShown, shownEvery } from '../modules/visible-loop';
 import { fitTexts, forgetFittedTexts, type TextRoom } from './text-fit';
-import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { onLanguage, rosetta } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { servedByTap, tapBase } from '../core/tap-base';
 import { escapeMarkup } from '../core/escape-markup';
 

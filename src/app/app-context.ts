@@ -10,10 +10,10 @@
 import { xtmModel } from '../models/xtm-model';
 import { audio as audioEngine } from '../audio/audio-engine';
 import type { XtmView } from '../views/xtm-view';
-import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
-import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
+import type { Pod22View } from '../../SUB MODULE - POD22.WBSps.ca/web/pod22-view';
+import type { DbfsView } from '../../SUB MODULE - Loudness.WBSps.ca/web/dbfs-view';
 import type { DataStreamView } from '../views/data-stream-view';
-import type { WebRouter } from '../../WebRouter/src';
+import type { WebRouter } from '../../SUB MODULE - WebRouter/src';
 import { configurationManager } from '../config/config-manager';
 
 /** The type of the XTM (Ward-Beck XTM console) model. Why: the feature files type their `model` argument without the import of the instance. */

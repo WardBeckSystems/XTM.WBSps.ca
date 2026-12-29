@@ -5,7 +5,7 @@
  * an object, a refusal), not the heartbeats or the plain ACKs (acknowledgements).
  *
  * Why: the user asked for it (user, 2026-12-20: "mos events should show up on the timeline"). The loudness chart draws
- * them (Loudness.WBSps.ca/web/dbfs/mos-marks.ts); a module does not import another module, so the feed is here.
+ * them (SUB MODULE - Loudness.WBSps.ca/web/dbfs/mos-marks.ts); a module does not import another module, so the feed is here.
  */
 
 import { isShown } from '../modules/visible-loop';

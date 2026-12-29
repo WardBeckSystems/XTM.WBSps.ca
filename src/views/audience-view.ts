@@ -2,7 +2,7 @@
 /**
  * The AUDIENCE rack, ten module widths (user, 2026-12-23): the audience loader, five loop players, two laugh players
  * and two hoots-and-hollers players, each player with its audio flux capacitor. The TAP plays them
- * (Cart-Library.WBSps.ca/rust/src/crowd.rs, /api/crowd). Which file each key plays is in `.sweet.wbs.json` of the
+ * (SUB MODULE - Cart-Library.WBSps.ca/rust/src/crowd.rs, /api/crowd). Which file each key plays is in `.sweet.wbs.json` of the
  * audience folder.
  *
  * Why a separate file: the view draws the modules and sends the clicks; app.ts uses it.

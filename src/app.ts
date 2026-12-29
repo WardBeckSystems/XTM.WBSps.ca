@@ -6,16 +6,16 @@
  * Each feature lives in src/app/; this file only wires them up in order.
  */
 
-import { initialisePeppermint } from '../Peppermint.WBSps.ca/web';
+import { initialisePeppermint } from '../SUB MODULE - Peppermint.WBSps.ca/web';
 import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
 import { audio } from './audio/audio-engine';
 import { XtmView } from './views/xtm-view';
-import { Pod22View } from '../POD22.WBSps.ca/web/pod22-view';
-import { Pod22Rack8 } from '../POD22.WBSps.ca/web/pod22-micro';
-import { DbfsView } from '../Loudness.WBSps.ca/web/dbfs-view';
+import { Pod22View } from '../SUB MODULE - POD22.WBSps.ca/web/pod22-view';
+import { Pod22Rack8 } from '../SUB MODULE - POD22.WBSps.ca/web/pod22-micro';
+import { DbfsView } from '../SUB MODULE - Loudness.WBSps.ca/web/dbfs-view';
 import { DataStreamView } from './views/data-stream-view';
-import { WebRouter, type MeterArt } from '../WebRouter/src';
+import { WebRouter, type MeterArt } from '../SUB MODULE - WebRouter/src';
 import { MC_BEZEL } from './views/xtm/layout/mccurdy-layout';
 import { METER_CENTRES_LEFT, METER_CENTRE_TOP, PIVOT_TOP, SCALE_RADIUS } from './views/xtm/layout/wbs-layout';
 import { mxlSquareGeometry } from './views/xtm/meter/mxl-square';
@@ -27,7 +27,7 @@ import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
 import { initialiseSettingsDrawer } from './app/settings-drawer';
 import { initialiseTestimonials } from './app/testimonials';
-import { initialiseRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
+import { initialiseRosetta } from '../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { initialiseLanguageSetting } from './app/language-setting';
 import { initialiseVfdMetric } from './app/vfd-metric';
 import { initialiseLikeDials } from './app/like-dials';
@@ -40,13 +40,13 @@ import { initialiseAudioNotice } from './app/audio-notice';
 import { isPopOut } from './audio/engine/sources/system-audio';
 import { bindAudioCallbacks, initialiseDeviceScan, initialiseDeviceSelector } from './app/device-selector';
 import { initialiseInputMonitor } from './app/input-monitor';
-import { initialiseMeterStyle, applyModeMeter, getMeterForMode } from '../VU.WBSps.ca/web/settings/meter-style';
+import { initialiseMeterStyle, applyModeMeter, getMeterForMode } from '../SUB MODULE - VU.WBSps.ca/web/settings/meter-style';
 import { initialiseLampMemory } from './app/lamp-memory';
 import { applyModeLamp, applyModePpmLamp } from './app/lamp-mode';
 import { initialiseNeedleOptions } from './app/needle-options';
 import { initialiseFilterTerm } from './app/filter-term';
-import { initialisePpmStandard } from '../PPM.WBSps.ca/web/settings/ppm-standard';
-import { initialiseScopeOptions } from '../Loudness.WBSps.ca/web/settings/scope-options';
+import { initialisePpmStandard } from '../SUB MODULE - PPM.WBSps.ca/web/settings/ppm-standard';
+import { initialiseScopeOptions } from '../SUB MODULE - Loudness.WBSps.ca/web/settings/scope-options';
 import { initialiseConsentBanner } from './app/consent-banner';
 import { restoreSavedConfiguration, initialiseWbsProfileFiles, initialiseAutoSave } from './app/wbs-profile';
 import { initialiseKeyboardShortcuts } from './app/keyboard-shortcuts';
@@ -80,9 +80,9 @@ import { initialiseSiteUpdate } from './app/site-update';
 import { initialiseReplaceTapPrompt, initialiseRestartPrompt } from './app/version-prompt';
 import { initialiseCupHours } from './app/cup-hours';
 import { watchBays } from './modules/wbs-module';
-import { startRackReport } from '../NMOS-BCP-008.WBSps.ca/web/rack-report';
+import { startRackReport } from '../SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report';
 // the HP knob and soft start need the headphones' file only; the MONITOR view loads with its first show (#100)
-import { bindSoftStart, hpStatus } from '../Monitor.WBSps.ca/web/headphones-module';
+import { bindSoftStart, hpStatus } from '../SUB MODULE - Monitor.WBSps.ca/web/headphones-module';
 import { registerXtmFaceApi } from './app/xtm-face-api';
 import { wireRecentChanges } from './app/recent-changes';
 import { inserts } from './audio/engine/inserts';
@@ -104,7 +104,7 @@ export async function initialiseApplication(): Promise<void> {
   // ?tcr: the M752R reader popped out, a big dot-matrix screen and nothing else; /tcrc: the two receivers compared.
   // Its code loads only at such an address (XTM#292); tcr-page.ts decides which page it is.
   if (/\/tcrc?\/?$/.test(location.pathname) || /[?&]tcrc?(=|&|$)/.test(location.search)) {
-    const page = await import('../LTC.WBSps.ca/web/tcr-page');
+    const page = await import('../SUB MODULE - LTC.WBSps.ca/web/tcr-page');
     if (page.TCRC_PAGE) { page.mountTcrcPage(); return; }
     if (page.TCR_PAGE) { page.mountTcrPage(); return; }
   }
@@ -273,7 +273,7 @@ export async function initialiseApplication(): Promise<void> {
     // One build fills three tabs (GENERATORS, `REF` TONES, ARPEGGIO): it runs the first time any of them shows (#39)
     // its code is loaded then too (#100): one load, kept, for the three tabs
     let built: Promise<unknown> | null = null;
-    const loadGenerators = () => import('../Generators.WBSps.ca/web/views/generators-view'); // the view alone (#243)
+    const loadGenerators = () => import('../SUB MODULE - Generators.WBSps.ca/web/views/generators-view'); // the view alone (#243)
     const buildGenerators = () => built ??= loadGenerators().then((loaded) => {
       new loaded.GeneratorsView(generatorsStageElement, webRouter, null, // no CBC (Canadian Broadcasting Corporation) test tools (user, 2026-11-30)
         // the M452Ss' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
@@ -298,60 +298,60 @@ export async function initialiseApplication(): Promise<void> {
   const filtersStageElement = document.getElementById('filtersStage');
   mountLazy(filtersStageElement, () => import('./views/filters-view'), (loaded, element) => new loaded.FiltersView(element).build());
   const compressorStageElement = document.getElementById('compressorStage');
-  mountLazy(compressorStageElement, () => import('../Compressor.WBSps.ca/web'), (loaded, element) => new loaded.CompressorView(element).build());
+  mountLazy(compressorStageElement, () => import('../SUB MODULE - Compressor.WBSps.ca/web'), (loaded, element) => new loaded.CompressorView(element).build());
   const echoStageElement = document.getElementById('echoStage');
   // The ECHO tab: M705E and M705C, then rack 2, the M401F feedback suppressors (their own repository: handed in here, XTM#120).
-  mountLazy(echoStageElement, () => Promise.all([import('../Echo.WBSps.ca/web'), import('../Feedback-Suppressor.WBSps.ca/web/M401F')]), ([loaded, faces], element) => new loaded.EchoView(element, faces.makeFeedbackSuppressorFaces(10)).build());
+  mountLazy(echoStageElement, () => Promise.all([import('../SUB MODULE - Echo.WBSps.ca/web'), import('../SUB MODULE - Feedback-Suppressor.WBSps.ca/web/M401F')]), ([loaded, faces], element) => new loaded.EchoView(element, faces.makeFeedbackSuppressorFaces(10)).build());
   const trimStageElement = document.getElementById('trimStage');
-  mountLazy(trimStageElement, () => import('../Trim.WBSps.ca/web'), (loaded, element) => new loaded.TrimView(element).build());
+  mountLazy(trimStageElement, () => import('../SUB MODULE - Trim.WBSps.ca/web'), (loaded, element) => new loaded.TrimView(element).build());
   const shufflerStageElement = document.getElementById('shufflerStage');
-  mountLazy(shufflerStageElement, () => import('../Channel-Shuffler.WBSps.ca/web'), (loaded, element) => new loaded.ShufflerView(element).build());
+  mountLazy(shufflerStageElement, () => import('../SUB MODULE - Channel-Shuffler.WBSps.ca/web'), (loaded, element) => new loaded.ShufflerView(element).build());
   const levelStageElement = document.getElementById('levelStage');
   mountLazy(levelStageElement, () => import('./views/level-view'), (loaded, element) => new loaded.LevelView(element).build());
   const reverbStageElement = document.getElementById('reverbStage');
   mountLazy(reverbStageElement, () => import('./views/reverb-view'), (loaded, element) => new loaded.ReverbRackView(element).build());
   const longdelayStageElement = document.getElementById('longdelayStage');
-  mountLazy(longdelayStageElement, () => import('../Long-Delay.WBSps.ca/web'), (loaded, element) => new loaded.LongDelayView(element).build());
-  mountLazy(document.getElementById('dtmfStage'), () => import('../DTMFtones.WBSps.ca/web/dtmf'), (loaded, element) => new loaded.DtmfView(element).build());
+  mountLazy(longdelayStageElement, () => import('../SUB MODULE - Long-Delay.WBSps.ca/web'), (loaded, element) => new loaded.LongDelayView(element).build());
+  mountLazy(document.getElementById('dtmfStage'), () => import('../SUB MODULE - DTMFtones.WBSps.ca/web/dtmf'), (loaded, element) => new loaded.DtmfView(element).build());
   const gangdelayStageElement = document.getElementById('gangdelayStage');
-  mountLazy(gangdelayStageElement, () => import('../Long-Delay.WBSps.ca/web/gang-delay'), (loaded, element) => new loaded.GangDelayView(element).build());
+  mountLazy(gangdelayStageElement, () => import('../SUB MODULE - Long-Delay.WBSps.ca/web/gang-delay'), (loaded, element) => new loaded.GangDelayView(element).build());
   const radioFadersStageElement = document.getElementById('p160Stage');
-  mountLazy(radioFadersStageElement, () => import('../P160.WBSps.ca/web'), (loaded, element) => new loaded.P160View(element).build());
-  mountLazy(document.getElementById('radiomixStage'), () => import('../PreMix.WBSps.ca/web/radiomix'), (loaded, element) => new loaded.RadioMixView(element).build());
+  mountLazy(radioFadersStageElement, () => import('../SUB MODULE - P160.WBSps.ca/web'), (loaded, element) => new loaded.P160View(element).build());
+  mountLazy(document.getElementById('radiomixStage'), () => import('../SUB MODULE - PreMix.WBSps.ca/web/radiomix'), (loaded, element) => new loaded.RadioMixView(element).build());
   const premixStageElement = document.getElementById('premixStage');
-  mountLazy(premixStageElement, () => import('../PreMix.WBSps.ca/web'), (loaded, element) => new loaded.PremixView(element).build());
+  mountLazy(premixStageElement, () => import('../SUB MODULE - PreMix.WBSps.ca/web'), (loaded, element) => new loaded.PremixView(element).build());
   // The M460 rack: its strips, matrix and master as rack modules, with the Tap's audio only (user, 2026-12-20)
-  mountLazy(document.getElementById('m460Stage'), () => import('../M460-Router.WBSps.ca/web'), (router, stage) => router.mountM460Router(stage, { rack: { tapBase: tapBase() } }));
+  mountLazy(document.getElementById('m460Stage'), () => import('../SUB MODULE - M460-Router.WBSps.ca/web'), (router, stage) => router.mountM460Router(stage, { rack: { tapBase: tapBase() } }));
   const stageStageElement = document.getElementById('stageStage');
-  mountLazy(stageStageElement, () => import('../Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web'), (loaded, element) => new loaded.StageView(element).build());
+  mountLazy(stageStageElement, () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web'), (loaded, element) => new loaded.StageView(element).build());
   // the places (PLACE.<NAME>.WBSps.ca): each view's code with its first show (#100); a literal import() each, so vite
   // makes one chunk per place
   const placeViews: [string, () => Promise<new (element: HTMLElement) => { build(): unknown }>][] = [
-    ['arenaStage', () => import('../Placements.WBSps.ca/Places/PLACE.ARENA.WBSps.ca/web').then((loaded) => loaded.ArenaView)],
-    ['stadiumStage', () => import('../Placements.WBSps.ca/Places/PLACE.STADIUM.WBSps.ca/web').then((loaded) => loaded.StadiumView)],
-    ['studioStage', () => import('../Placements.WBSps.ca/Places/PLACE.STUDIO.WBSps.ca/web').then((loaded) => loaded.StudioView)],
-    ['gatheringStage', () => import('../Placements.WBSps.ca/Places/PLACE.GATHERING.WBSps.ca/web').then((loaded) => loaded.GatheringView)],
-    ['audienceStage', () => import('../Placements.WBSps.ca/Places/PLACE.STUDIOAUDIENCE.WBSps.ca/web').then((loaded) => loaded.StudioAudienceView)],
-    ['concerthallStage', () => import('../Placements.WBSps.ca/Places/PLACE.CONCERTHALL.WBSps.ca/web').then((loaded) => loaded.ConcertHallView)],
-    ['openfieldStage', () => import('../Placements.WBSps.ca/Places/PLACE.OPENFIELD.WBSps.ca/web').then((loaded) => loaded.OpenFieldView)],
-    ['bobsleighStage', () => import('../Placements.WBSps.ca/Places/PLACE.BOBSLEIGH.WBSps.ca/web').then((loaded) => loaded.BobsleighView)],
-    ['tennisStage', () => import('../Placements.WBSps.ca/Places/PLACE.TENNIS.WBSps.ca/web').then((loaded) => loaded.TennisView)],
-    ['pingpongStage', () => import('../Placements.WBSps.ca/Places/PLACE.PINGPONG.WBSps.ca/web').then((loaded) => loaded.PingPongView)],
-    ['hockeyStage', () => import('../Placements.WBSps.ca/Places/PLACE.HOCKEY.WBSps.ca/web').then((loaded) => loaded.HockeyView)],
-    ['boxingStage', () => import('../Placements.WBSps.ca/Places/PLACE.BOXING.WBSps.ca/web').then((loaded) => loaded.BoxingView)],
-    ['swimmingStage', () => import('../Placements.WBSps.ca/Places/PLACE.SWIMMING.WBSps.ca/web').then((loaded) => loaded.SwimmingView)],
-    ['sportsStage', () => import('../Placements.WBSps.ca/Places/PLACE.SPORTS.WBSps.ca/web').then((loaded) => loaded.SportsView)],
-    ['placesStage', () => import('../Placements.WBSps.ca/Places/PLACE.PLACES.WBSps.ca/web').then((loaded) => loaded.PlacesView)],
+    ['arenaStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.ARENA.WBSps.ca/web').then((loaded) => loaded.ArenaView)],
+    ['stadiumStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STADIUM.WBSps.ca/web').then((loaded) => loaded.StadiumView)],
+    ['studioStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STUDIO.WBSps.ca/web').then((loaded) => loaded.StudioView)],
+    ['gatheringStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.GATHERING.WBSps.ca/web').then((loaded) => loaded.GatheringView)],
+    ['audienceStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STUDIOAUDIENCE.WBSps.ca/web').then((loaded) => loaded.StudioAudienceView)],
+    ['concerthallStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.CONCERTHALL.WBSps.ca/web').then((loaded) => loaded.ConcertHallView)],
+    ['openfieldStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.OPENFIELD.WBSps.ca/web').then((loaded) => loaded.OpenFieldView)],
+    ['bobsleighStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.BOBSLEIGH.WBSps.ca/web').then((loaded) => loaded.BobsleighView)],
+    ['tennisStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.TENNIS.WBSps.ca/web').then((loaded) => loaded.TennisView)],
+    ['pingpongStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.PINGPONG.WBSps.ca/web').then((loaded) => loaded.PingPongView)],
+    ['hockeyStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.HOCKEY.WBSps.ca/web').then((loaded) => loaded.HockeyView)],
+    ['boxingStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.BOXING.WBSps.ca/web').then((loaded) => loaded.BoxingView)],
+    ['swimmingStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.SWIMMING.WBSps.ca/web').then((loaded) => loaded.SwimmingView)],
+    ['sportsStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.SPORTS.WBSps.ca/web').then((loaded) => loaded.SportsView)],
+    ['placesStage', () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.PLACES.WBSps.ca/web').then((loaded) => loaded.PlacesView)],
     // the M718P Paging Router (#122)
-    ['pagingStage', () => import('../Paging-Router.WBSps.ca/web').then((loaded) => loaded.PagingView)],
+    ['pagingStage', () => import('../SUB MODULE - Paging-Router.WBSps.ca/web').then((loaded) => loaded.PagingView)],
   ];
   for (const [id, load] of placeViews) mountLazy(document.getElementById(id), load, (ViewClass, element) => new ViewClass(element).build());
   const fadersStageElement = document.getElementById('fadersStage');
-  mountLazy(fadersStageElement, () => import('../Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element).build());
+  mountLazy(fadersStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element).build());
   const fadersRouteStageElement = document.getElementById('fadersRouteStage');
-  mountLazy(fadersRouteStageElement, () => import('../Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element, true).build());
+  mountLazy(fadersRouteStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element, true).build());
   const statebaseStageElement = document.getElementById('statebaseStage');
-  mountLazy(statebaseStageElement, () => import('../Statebase.WBSps.ca/web'), (loaded, element) => new loaded.StatebaseView(element).build());
+  mountLazy(statebaseStageElement, () => import('../SUB MODULE - Statebase.WBSps.ca/web'), (loaded, element) => new loaded.StatebaseView(element).build());
   // LOGIC (docs/LOGIC.md): Blockly is big, so it is loaded the first time LOGIC shows
   const logicStageElement = document.getElementById('logicStage');
   if (logicStageElement) {
@@ -362,14 +362,14 @@ export async function initialiseApplication(): Promise<void> {
     });
   }
   const summingStageElement = document.getElementById('summingStage');
-  mountLazy(summingStageElement, () => import('../Faders.WBSps.ca/web/summing'), (loaded, element) => new loaded.SummingView(element).build());
+  mountLazy(summingStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web/summing'), (loaded, element) => new loaded.SummingView(element).build());
   const consoleEqualiserElement = document.getElementById('consoleEqStage');
-  mountLazy(consoleEqualiserElement, () => import('../Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.ConsoleEqualiserView(element).build());
-  mountLazy(document.getElementById('gcaStage'), () => import('../Faders.WBSps.ca/web/gca'), (loaded, element) => new loaded.GcaView(element).build());
+  mountLazy(consoleEqualiserElement, () => import('../SUB MODULE - Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.ConsoleEqualiserView(element).build());
+  mountLazy(document.getElementById('gcaStage'), () => import('../SUB MODULE - Faders.WBSps.ca/web/gca'), (loaded, element) => new loaded.GcaView(element).build());
   const summingEffectsElement = document.getElementById('summingFxStage');
-  mountLazy(summingEffectsElement, () => import('../Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.SummingEffectsView(element).build());
+  mountLazy(summingEffectsElement, () => import('../SUB MODULE - Faders.WBSps.ca/web/console-inserts'), (loaded, element) => new loaded.SummingEffectsView(element).build());
   const a566StageElement = document.getElementById('a566Stage');
-  mountLazy(a566StageElement, () => import('../A566.WBSps.ca/web'), (loaded, element) => new loaded.A566View(element).build());
+  mountLazy(a566StageElement, () => import('../SUB MODULE - A566.WBSps.ca/web'), (loaded, element) => new loaded.A566View(element).build());
   // TELEPHONE (INTERCOM, XTM #266): the M447, four SIP (Session Initiation Protocol) telephone lines
   mountLazy(document.getElementById('telephoneStage'), () => import('../Telephone/web'), (loaded, element) => new loaded.TelephoneView(element).build());
   // TRANSPORT STREAM (MOIP, XTM #268): the M448 transport stream input
@@ -377,29 +377,29 @@ export async function initialiseApplication(): Promise<void> {
   // CHANGEOVER (FILTERS, XTM #269): the M445 A/V automatic changeover
   mountLazy(document.getElementById('changeoverStage'), () => import('../Changeover/web'), (loaded, element) => new loaded.ChangeoverView(element).build());
   // MATRIX (MIXERS, XTM #131): the M826 Matrix Mixer, 16 flows in × 16 out (Matrix-Mixer.WBSps.ca)
-  mountLazy(document.getElementById('matrixStage'), () => import('../Matrix-Mixer.WBSps.ca/web'), (loaded, element) => new loaded.MatrixView(element).build());
+  mountLazy(document.getElementById('matrixStage'), () => import('../SUB MODULE - Matrix-Mixer.WBSps.ca/web'), (loaded, element) => new loaded.MatrixView(element).build());
   const schematicStageElement = document.getElementById('schematicStage');
   mountLazy(schematicStageElement, () => import('./views/schematic-view'), (loaded, element) => new loaded.SchematicView(element, webRouter).build());
   const ltcStageElement = document.getElementById('ltcStage');
-  mountLazy(ltcStageElement, () => import('../LTC.WBSps.ca/web'), (loaded, element) => new loaded.LtcView(element).build());
+  mountLazy(ltcStageElement, () => import('../SUB MODULE - LTC.WBSps.ca/web'), (loaded, element) => new loaded.LtcView(element).build());
   // CAROUSEL: the overnight cart player (Carousel-Player.WBSps.ca)
-  mountLazy(document.getElementById('carouselStage'), () => import('../Carousel-Player.WBSps.ca/web'), (loaded, element) => new loaded.CarouselView(element).build());
-  // TIMECODE READERS (ANALYZERS): the M752R readers (LTC.WBSps.ca/web/readers.ts)
-  mountLazy(document.getElementById('tcReadersStage'), () => import('../LTC.WBSps.ca/web'), (loaded, element) => new loaded.ReadersView(element).build());
+  mountLazy(document.getElementById('carouselStage'), () => import('../SUB MODULE - Carousel-Player.WBSps.ca/web'), (loaded, element) => new loaded.CarouselView(element).build());
+  // TIMECODE READERS (ANALYZERS): the M752R readers (SUB MODULE - LTC.WBSps.ca/web/readers.ts)
+  mountLazy(document.getElementById('tcReadersStage'), () => import('../SUB MODULE - LTC.WBSps.ca/web'), (loaded, element) => new loaded.ReadersView(element).build());
   const presenceStageElement = document.getElementById('presenceStage');
-  mountLazy(presenceStageElement, () => import('../Signal-Presence.WBSps.ca/web'), (loaded, element) => new loaded.PresenceView(element).build());
+  mountLazy(presenceStageElement, () => import('../SUB MODULE - Signal-Presence.WBSps.ca/web'), (loaded, element) => new loaded.PresenceView(element).build());
   // `NORCY`: the M439 audio analyzer (`NORCY`'s 1120 AUDIO ANALYZER), measured in the browser (Norcy-Analyzer)
   mountLazy(document.getElementById('meterPanelStage'), () => import('./views/meter-panel'), (loaded, element) => loaded.installMeterPanel(element));
   mountLazy(document.getElementById('meterBunchStage'), () => import('./views/meter-bunch'), (loaded, element) => loaded.installMeterBunch(element));
   mountLazy(document.getElementById('analyzerStage'), () => import('../Norcy-Analyzer/web'), (analyzerModule, stage) => new analyzerModule.NorcyView(stage).build());
   const timerStageElement = document.getElementById('timerStage');
-  mountLazy(timerStageElement, () => import('../Timer.WBSps.ca/web'), (loaded, element) => new loaded.TimerView(element).build());
-  mountLazy(document.getElementById('updownStage'), () => import('../Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element, undefined, true).build());
-  mountLazy(document.getElementById('clocksStage'), () => import('../Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element).build());
-  mountLazy(document.getElementById('clocks2Stage'), () => import('../Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element).build());
-  mountLazy(document.getElementById('scteStage'), () => import('../ANC.WBSps.ca/web/scte'), (loaded, element) => new loaded.ScteView(element).build());
-  mountLazy(document.getElementById('speakerStage'), () => import('../Timer.WBSps.ca/web/speaker'), (loaded, element) => new loaded.SpeakerView(element).build());
-  mountLazy(document.getElementById('timeframeStage'), () => import('../Time-Frame.WBSps.ca/web'), (loaded, element) => new loaded.TimeFrameView(element).build());
+  mountLazy(timerStageElement, () => import('../SUB MODULE - Timer.WBSps.ca/web'), (loaded, element) => new loaded.TimerView(element).build());
+  mountLazy(document.getElementById('updownStage'), () => import('../SUB MODULE - Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element, undefined, true).build());
+  mountLazy(document.getElementById('clocksStage'), () => import('../SUB MODULE - Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element).build());
+  mountLazy(document.getElementById('clocks2Stage'), () => import('../SUB MODULE - Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element).build());
+  mountLazy(document.getElementById('scteStage'), () => import('../SUB MODULE - ANC.WBSps.ca/web/scte'), (loaded, element) => new loaded.ScteView(element).build());
+  mountLazy(document.getElementById('speakerStage'), () => import('../SUB MODULE - Timer.WBSps.ca/web/speaker'), (loaded, element) => new loaded.SpeakerView(element).build());
+  mountLazy(document.getElementById('timeframeStage'), () => import('../SUB MODULE - Time-Frame.WBSps.ca/web'), (loaded, element) => new loaded.TimeFrameView(element).build());
   // the hidden `IMS` `LANTIME` M4000 rack (#m4000): from the private IMS-M4000.WBSps.ca clone when this build has it
   const lantimeStageElement = document.getElementById('m4000Stage');
   const lantimeModules = Object.values(import.meta.glob<{ 'ImsView': new (element: HTMLElement) => { build(): unknown } }>('../IMS-M4000.WBSps.ca/web/index.ts'))[0];
@@ -428,59 +428,59 @@ export async function initialiseApplication(): Promise<void> {
     stereo: (canvas, flow) => dataView.drawStereoEyeFor(canvas, flow),
   } : undefined).build());
   const comsStageElement = document.getElementById('comsStage');
-  mountLazy(comsStageElement, () => import('../COMS.WBSps.ca/web'), (loaded, element) => new loaded.ComsView(element).build());
+  mountLazy(comsStageElement, () => import('../SUB MODULE - COMS.WBSps.ca/web'), (loaded, element) => new loaded.ComsView(element).build());
   const distributionStageElement = document.getElementById('distributionStage');
-  mountLazy(distributionStageElement, () => import('../Distribution.WBSps.ca/web'), (loaded, element) => new loaded.DistributionView(element).build());
+  mountLazy(distributionStageElement, () => import('../SUB MODULE - Distribution.WBSps.ca/web'), (loaded, element) => new loaded.DistributionView(element).build());
   const cldStageElement = document.getElementById('cldStage');
-  mountLazy(cldStageElement, () => import('../CLD.WBSps.ca/web'), (loaded, element) => new loaded.CldView(element).build());
+  mountLazy(cldStageElement, () => import('../SUB MODULE - CLD.WBSps.ca/web'), (loaded, element) => new loaded.CldView(element).build());
   const ancStageElement = document.getElementById('ancStage');
-  mountLazy(ancStageElement, () => import('../ANC.WBSps.ca/web'), (loaded, element) => new loaded.AncView(element).build());
+  mountLazy(ancStageElement, () => import('../SUB MODULE - ANC.WBSps.ca/web'), (loaded, element) => new loaded.AncView(element).build());
   const ndiStageElement = document.getElementById('ndiStage');
-  mountLazy(ndiStageElement, () => import('../NDI.WBSps.ca/web'), (loaded, element) => new loaded.NdiView(element).build());
+  mountLazy(ndiStageElement, () => import('../SUB MODULE - NDI.WBSps.ca/web'), (loaded, element) => new loaded.NdiView(element).build());
   const mxlexplorerStageElement = document.getElementById('mxlexplorerStage');
-  mountLazy(mxlexplorerStageElement, () => import('../MXL-Explorer.WBSps.ca/web'), (loaded, element) => new loaded.MxlExplorerView(element).build());
+  mountLazy(mxlexplorerStageElement, () => import('../SUB MODULE - MXL-Explorer.WBSps.ca/web'), (loaded, element) => new loaded.MxlExplorerView(element).build());
   const nmosexplorerStageElement = document.getElementById('nmosexplorerStage');
-  mountLazy(nmosexplorerStageElement, () => import('../NMOS-Explorer.WBSps.ca/web'), (loaded, element) => new loaded.NmosExplorerView(element).build());
+  mountLazy(nmosexplorerStageElement, () => import('../SUB MODULE - NMOS-Explorer.WBSps.ca/web'), (loaded, element) => new loaded.NmosExplorerView(element).build());
   // SIGNAL MAP, XTM #107, the MOIP (Media over IP) view, IP (Internet Protocol): the map of /api/graph
   mountLazy(document.getElementById('signalmapStage'), () => import('./views/graph-view'), (loaded, element) => new loaded.GraphView(element).build());
   // `CH PATH` (CONSOLE): one channel's whole signal path from the Tap's session descriptions, opened from the M526 glass
   // SNAPSHOTS: the Tap keeps them; the page adds its own monitor and meter routes (the router's outputs are the Tap's)
-  mountLazy(document.getElementById('snapshotsStage'), () => Promise.all([import('./views/snapshots-view'), import('../WebRouter/src/kit')]), ([snapshotModule, kit], stage) => new snapshotModule.SnapshotsView(stage, {
+  mountLazy(document.getElementById('snapshotsStage'), () => Promise.all([import('./views/snapshots-view'), import('../SUB MODULE - WebRouter/src/kit')]), ([snapshotModule, kit], stage) => new snapshotModule.SnapshotsView(stage, {
     router: () => (window as any).xtmWebRouter, skip: kit.isRouterColumn,
   }).build());
   mountLazy(document.getElementById('channelPathStage'), () => import('./views/channel-path-view'), (pathModule, stage) => new pathModule.ChannelPathView(stage).build());
   // WEB RTC (Real-Time Communication) (MOIP, XTM #91): from the WebRTC.WBSps.ca clone when this build has it (the switcher drops its key if not)
-  const webrtc = Object.values(import.meta.glob<{ WebRtcView: new (element: HTMLElement) => { build(): unknown } }>('../WebRTC.WBSps.ca/web/index.ts'))[0];
+  const webrtc = Object.values(import.meta.glob<{ WebRtcView: new (element: HTMLElement) => { build(): unknown } }>('../SUB MODULE - WebRTC.WBSps.ca/web/index.ts'))[0];
   if (webrtc) mountLazy(document.getElementById('webrtcStage'), webrtc, (loaded, element) => new loaded.WebRtcView(element).build());
   // CODEC (MOIP, XTM #123): ten M429 Codec Link modules, from the Codec-Link.WBSps.ca clone when this build has it
-  const codecLink = Object.values(import.meta.glob<{ CodecView: new (element: HTMLElement) => { build(): unknown } }>('../Codec-Link.WBSps.ca/web/index.ts'))[0];
+  const codecLink = Object.values(import.meta.glob<{ CodecView: new (element: HTMLElement) => { build(): unknown } }>('../SUB MODULE - Codec-Link.WBSps.ca/web/index.ts'))[0];
   if (codecLink) mountLazy(document.getElementById('codecStage'), codecLink, (loaded, element) => new loaded.CodecView(element).build());
   // a turret page (:789n) or a line page (:788n) sends its microphone as the WebRTC backup leg of its PCM (Pulse-Code Modulation) (XTM #91 step 5)
-  const backupLeg = Object.values(import.meta.glob<{ openBackupLeg: (panel: string) => () => void }>('../WebRTC.WBSps.ca/web/backup-leg.ts'))[0];
+  const backupLeg = Object.values(import.meta.glob<{ openBackupLeg: (panel: string) => () => void }>('../SUB MODULE - WebRTC.WBSps.ca/web/backup-leg.ts'))[0];
   if (backupLeg && PANEL) void backupLeg().then((loaded) => loaded.openBackupLeg(PANEL));
   // BROWSER, first in INPUTS: the shared tab (the router's `CH` 2 is the same one) and this browser's microphone and headphones
   const browserStageElement = document.getElementById('browserStage');
-  mountLazy(browserStageElement, () => import('../Browser.WBSps.ca/web'), (loaded, element) => new loaded.BrowserView(element, audio).build());
+  mountLazy(browserStageElement, () => import('../SUB MODULE - Browser.WBSps.ca/web'), (loaded, element) => new loaded.BrowserView(element, audio).build());
   const streamdeckStageElement = document.getElementById('streamdeckStage');
-  mountLazy(streamdeckStageElement, () => import('../Stream-Deck.WBSps.ca/web'), (loaded, element) => new loaded.StreamDeckView(element).build());
+  mountLazy(streamdeckStageElement, () => import('../SUB MODULE - Stream-Deck.WBSps.ca/web'), (loaded, element) => new loaded.StreamDeckView(element).build());
   // TOUCH PANEL BUILDER, beside LOGIC: the controls that start its programs
   mountLazy(document.getElementById('remoteStage'), () => import('./views/remote-panel-view'), (loaded, element) => new loaded.RemotePanelView(element).build());
-  mountLazy(document.getElementById('crewStage'), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.CrewView(stage).build());
+  mountLazy(document.getElementById('crewStage'), () => import('../SUB MODULE - Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.CrewView(stage).build());
   const touchpanelStageElement = document.getElementById('touchpanelStage');
-  mountLazy(touchpanelStageElement, () => import('../Touch-Panel-Builder.WBSps.ca/web'), (loaded, element) => new loaded.TouchPanelView(element).build());
+  mountLazy(touchpanelStageElement, () => import('../SUB MODULE - Touch-Panel-Builder.WBSps.ca/web'), (loaded, element) => new loaded.TouchPanelView(element).build());
   const rpcStageElement = document.getElementById('rpcStage');
-  mountLazy(rpcStageElement, () => import('../RPC.WBSps.ca/web'), (loaded, element) => new loaded.RpcView(element).build());
-  // the OBS (Open Broadcaster Software) bucket: the plugin's download and the link (Ward-Beck-OBS-Plugin/web)
+  mountLazy(rpcStageElement, () => import('../SUB MODULE - RPC.WBSps.ca/web'), (loaded, element) => new loaded.RpcView(element).build());
+  // the OBS (Open Broadcaster Software) bucket: the plugin's download and the link (SUB MODULE - Ward-Beck-OBS-Plugin/web)
   // The OBS bucket, and in its first bay the Timer's OBS graphics (M830T, M830K, M830S; user, 2026-12-21):
   // the shell joins the two, because a module repository imports no other (tools/modular-check.mjs).
-  mountLazy(document.getElementById('obsStage'), () => Promise.all([import('../Ward-Beck-OBS-Plugin/web'), import('../Timer.WBSps.ca/web/obs-bridge')]),
+  mountLazy(document.getElementById('obsStage'), () => Promise.all([import('../SUB MODULE - Ward-Beck-OBS-Plugin/web'), import('../SUB MODULE - Timer.WBSps.ca/web/obs-bridge')]),
     ([obs, bridge], stage) => new bridge.ObsGraphicBridge(new obs.ObsView(stage).build().graphicBay).build());
-  // the SPORTS racks (Timer.WBSps.ca/web/sports): the S750 SPORTS CONTROLLER and the GAME rack
-  mountLazy(document.getElementById('sportsControlStage'), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.SportsControllerView(stage).build());
-  for (let slot = 1; slot <= SHOW_SLOTS; slot++) mountLazy(document.getElementById(`showStage${slot}`), () => import('../Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.ShowView(stage, slot).build());
-  mountLazy(document.getElementById('automationStage'), () => import('../AudioAutomation.WBSps.ca/web/bucket'), (loaded, element) => loaded.buildAutomationBucket(element));
+  // the SPORTS racks (SUB MODULE - Timer.WBSps.ca/web/sports): the S750 SPORTS CONTROLLER and the GAME rack
+  mountLazy(document.getElementById('sportsControlStage'), () => import('../SUB MODULE - Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.SportsControllerView(stage).build());
+  for (let slot = 1; slot <= SHOW_SLOTS; slot++) mountLazy(document.getElementById(`showStage${slot}`), () => import('../SUB MODULE - Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.ShowView(stage, slot).build());
+  mountLazy(document.getElementById('automationStage'), () => import('../SUB MODULE - AudioAutomation.WBSps.ca/web/bucket'), (loaded, element) => loaded.buildAutomationBucket(element));
   const sprocketsStageElement = document.getElementById('sprocketsStage');
-  mountLazy(sprocketsStageElement, () => import('../Sprockets.WBSps.ca/web'), (loaded, element) => new loaded.SprocketsView(element).build());
+  mountLazy(sprocketsStageElement, () => import('../SUB MODULE - Sprockets.WBSps.ca/web'), (loaded, element) => new loaded.SprocketsView(element).build());
   const scanalyzersStageElement = document.getElementById('scanalyzersStage');
   mountLazy(scanalyzersStageElement, () => import('./views/scanalyzers-view'), (loaded, element) => new loaded.ScanalyzersRackView(element).build());
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
@@ -489,7 +489,7 @@ export async function initialiseApplication(): Promise<void> {
   const loudspeakersElement = document.getElementById('loudspeakersStage');
   // the PA (Public Address) zones, then in the same unit the `GEQ` bucket: the M417 Ambient Compensator (#121: the programme follows the
   // crowd), then three M402G (Graphic-EQ.WBSps.ca, #126), ten modules wide
-  mountLazy(loudspeakersElement, () => Promise.all([import('../Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers'), import('../Graphic-EQ.WBSps.ca/web'), import('../Ambient-Compensator.WBSps.ca/web/M417')]), ([loaded, graphic, ambient], element) => {
+  mountLazy(loudspeakersElement, () => Promise.all([import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/loudspeakers'), import('../SUB MODULE - Graphic-EQ.WBSps.ca/web'), import('../SUB MODULE - Ambient-Compensator.WBSps.ca/web/M417')]), ([loaded, graphic, ambient], element) => {
     const [zones, equalizers] = [document.createElement('div'), document.createElement('div')];
     zones.style.display = equalizers.style.display = 'contents';
     element.append(zones, equalizers);
@@ -502,12 +502,12 @@ export async function initialiseApplication(): Promise<void> {
   // noise (Cinema-Processor.WBSps.ca), and the M419B B-Chain EQs (B-Chain-EQ.WBSps.ca), put together by the shell
   mountLazy(document.getElementById('cinemaStage'), () => import('./views/cinema-view'), (loaded, element) => loaded.mountCinema(element));
   const ifbStageElement = document.getElementById('ifbStage');
-  mountLazy(ifbStageElement, () => import('../COMS.WBSps.ca/web'), (loaded, element) => {
+  mountLazy(ifbStageElement, () => import('../SUB MODULE - COMS.WBSps.ca/web'), (loaded, element) => {
     element.innerHTML = '<div class="wbs-bay coms-ifb-bay"><div class="coms-ifbs" style="display: contents"></div></div>';
     new loaded.ComsView(element.querySelector<HTMLElement>('.coms-ifbs')!, { part: 'ifb' }).build();
   });
   const monitorStageElement = document.getElementById('monitorStage');
-  mountLazy(monitorStageElement, () => import('../Monitor.WBSps.ca/web'), (loaded, element) => new loaded.MonitorView(element, { links: webRouter?.monitorLinks() }).build());
+  mountLazy(monitorStageElement, () => import('../SUB MODULE - Monitor.WBSps.ca/web'), (loaded, element) => new loaded.MonitorView(element, { links: webRouter?.monitorLinks() }).build());
   bindSoftStart(document.getElementById('chkSoftStart') as HTMLInputElement | null);
   const loggingStageElement = document.getElementById('loggingStage');
   mountLazy(loggingStageElement, () => import('./views/logging-view'), (loaded, element) => new loaded.LoggingView(element).build());
@@ -547,7 +547,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
   initialiseBrowserUnzoom(); // browser zoom does not grow the footer or the menus
   initialiseTestimonials();
-  initialiseRosetta(); // the MXL theme shows the language chosen in Settings (Rosetta.WBSps.ca/rosetta.json)
+  initialiseRosetta(); // the MXL theme shows the language chosen in Settings (SUB MODULE - Rosetta.WBSps.ca/rosetta.json)
   initialiseLanguageSetting();
 
   initialiseVfdMetric(context);

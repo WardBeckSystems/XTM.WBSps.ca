@@ -30,14 +30,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The modules that have a typed API: repository → schema files (rust/schema/): the GET reply, then the POST body. Why: #22
  *  types one module at a time; a module joins here when its crate has types.rs, body.rs and the two schemas. */
 const SCHEMAS = {
-  'Faders.WBSps.ca': ['faders.schema.json', 'faders-post.schema.json'],
-  'COMS.WBSps.ca': ['coms.schema.json', 'coms-post.schema.json'],
-  'PreMix.WBSps.ca': ['premix.schema.json', 'premix-post.schema.json'],
-  'CLD.WBSps.ca': ['cld.schema.json', 'cld-post.schema.json'],
-  'ANC.WBSps.ca': ['captions.schema.json', 'captions-post.schema.json'],
-  'Captioner.WBSps.ca': ['c303.schema.json', 'c303-post.schema.json'],
-  'Timer.WBSps.ca': ['timer.schema.json', 'timer-post.schema.json'],
-  'A566.WBSps.ca': ['a566.schema.json', 'a566-post.schema.json'],
+  'SUB MODULE - Faders.WBSps.ca': ['faders.schema.json', 'faders-post.schema.json'],
+  'SUB MODULE - COMS.WBSps.ca': ['coms.schema.json', 'coms-post.schema.json'],
+  'SUB MODULE - PreMix.WBSps.ca': ['premix.schema.json', 'premix-post.schema.json'],
+  'SUB MODULE - CLD.WBSps.ca': ['cld.schema.json', 'cld-post.schema.json'],
+  'SUB MODULE - ANC.WBSps.ca': ['captions.schema.json', 'captions-post.schema.json'],
+  'SUB MODULE - Captioner.WBSps.ca': ['c303.schema.json', 'c303-post.schema.json'],
+  'SUB MODULE - Timer.WBSps.ca': ['timer.schema.json', 'timer-post.schema.json'],
+  'SUB MODULE - A566.WBSps.ca': ['a566.schema.json', 'a566-post.schema.json'],
 };
 
 /** The copyright line of every generated file. Why: each source file carries it (tools/stamp-copyright.mjs). */

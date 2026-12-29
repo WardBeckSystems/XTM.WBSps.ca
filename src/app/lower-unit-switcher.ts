@@ -79,7 +79,7 @@
  * - streamdeck: the STREAM DECK rack: pages of keys and knobs bound to any control, on screen and pushed to an Elgato
  *               Stream Deck + XL (Stream-Deck.WBSps.ca)
  * - obs:        the OBS (Open Broadcaster Software) bucket: M830 OBS PLUGIN (the download that ties the console into OBS) and M830L OBS LINK
- *               (Ward-Beck-OBS-Plugin/web)
+ *               (SUB MODULE - Ward-Beck-OBS-Plugin/web)
  * - rpc:        the RPC (Remote Procedure Call) rack: XML-RPC / JSON-RPC gets and sets of every IS-12 parameter on :9016 (RPC.WBSps.ca)
  * - ndi:        the NDI (Network Device Interface) rack: four NDI audio transmitters (MXL flow out) and four receivers (into the MXL pool) (NDI.WBSps.ca)
  * - mxlexplorer: MXL DOMAIN EXPLORER: each MXL domain on the Tap's machine, its flows, their state and loudness

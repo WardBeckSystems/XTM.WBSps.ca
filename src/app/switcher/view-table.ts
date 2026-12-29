@@ -101,7 +101,7 @@ export const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> =
   webrtc: { ids: ['webrtcStage'], display: 'block' },
   codec: { ids: ['codecStage'], display: 'block' },
   streamdeck: { ids: ['streamdeckStage'], display: 'block' },
-  // the SPORTS racks (Timer.WBSps.ca/web/sports, docs/SPORTS-PLAN.md): the S750 controller, and the game picked
+  // the SPORTS racks (SUB MODULE - Timer.WBSps.ca/web/sports, docs/SPORTS-PLAN.md): the S750 controller, and the game picked
   sportscontrol: { ids: ['sportsControlStage'], display: 'block' },
   ...(Object.fromEntries(SHOW_VIEWS.map((view, index) => [view, { ids: [`showStage${index + 1}`], display: 'block' }])) as Record<ShowView, { ids: string[]; display: string }>),
   touchpanel: { ids: ['touchpanelStage'], display: 'block' },
@@ -168,7 +168,7 @@ export const warmOnIntent = (): void => {
 
 /**
  * Puts the class xtm-faders-both on <html> while the faders and their routing both show (APK, quadrants), and takes it
- * off when not. Faders.WBSps.ca/web/faders.css hides the ROUTE / FADER page key with it.
+ * off when not. SUB MODULE - Faders.WBSps.ca/web/faders.css hides the ROUTE / FADER page key with it.
  *
  * Why: that rule was html:has(#fadersStage:not([style*=…])):has(#fadersRouteStage…), which made Chrome check the whole
  * document again on each change of a style attribute anywhere (a meter bar, a fader) (#76). The class changes only here.
@@ -208,9 +208,9 @@ export function showStage(stage: HTMLElement, shown: boolean, display: string): 
  *  meinberg2: the phone's GNSS, its 1PPS and the comparison with NTP (user, 2026-12-16), in the same repository. */
 const HIDDEN: readonly LowerUnitMode[] = Object.keys(import.meta.glob('../../../IMS-M4000.WBSps.ca/web/index.ts')).length ? ['m4000', 'meinberg2'] : [];
 /** WEB RTC (XTM #91) is in the build only when its module repository is (WebRTC.WBSps.ca); without it, no key and no view. */
-const HAS_WEBRTC = Object.keys(import.meta.glob('../../../WebRTC.WBSps.ca/web/index.ts')).length > 0;
+const HAS_WEBRTC = Object.keys(import.meta.glob('../../../SUB MODULE - WebRTC.WBSps.ca/web/index.ts')).length > 0;
 /** CODEC (M429, XTM #123) is in the build only when its module repository is (Codec-Link.WBSps.ca). */
-const HAS_CODEC = Object.keys(import.meta.glob('../../../Codec-Link.WBSps.ca/web/index.ts')).length > 0;
+const HAS_CODEC = Object.keys(import.meta.glob('../../../SUB MODULE - Codec-Link.WBSps.ca/web/index.ts')).length > 0;
 /** The views of a member's own build (XTM #184; vite.config.ts defines it from the recipe). Not defined: every view. */
 declare const __WBS_VIEWS__: readonly string[] | undefined;
 export const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((mode) => ((mode !== 'm4000' && mode !== 'meinberg2') || HIDDEN.includes(mode)) && (mode !== 'webrtc' || HAS_WEBRTC) && (mode !== 'codec' || HAS_CODEC) && (typeof __WBS_VIEWS__ === 'undefined' || __WBS_VIEWS__.includes(mode) || (SHOW_VIEWS.includes(mode as ShowView) && __WBS_VIEWS__.includes('sportscontrol'))));

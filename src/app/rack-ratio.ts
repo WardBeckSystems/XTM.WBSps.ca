@@ -3,7 +3,7 @@
  * The fit of The Rack: the module ratio, the zoom, the rows, the tabs and the reveal of the modules.
  *
  * Why it is a separate file: all the racks of all the views use one fit. Used by: src/app.ts, lower-unit-switcher.ts,
- * src/modules/rack-patch.ts (swapPiece), src/views/pipeline-graph.ts and COMS.WBSps.ca/web/index.ts. The blank panels
+ * src/modules/rack-patch.ts (swapPiece), src/views/pipeline-graph.ts and SUB MODULE - COMS.WBSps.ca/web/index.ts. The blank panels
  * are in rack-blanks.ts.
  *
  * The module ratio (user, 2026-12-03):

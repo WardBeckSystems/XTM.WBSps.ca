@@ -7,7 +7,7 @@
  * modules/deep-panel.ts, styleguide/controls.ts, and the faces of COMS, Sprockets and Scanalyzers.
  */
 import { dotGlyph } from './font-5x7';
-import { rosettaDots, onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
+import { rosettaDots, onLanguage } from '../../../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { escapeMarkup } from '../../../core/escape-markup';
 
 /**
@@ -124,7 +124,7 @@ export function dotPaths(pathsByColour: Record<string, string>, radius: number, 
   return paths;
 }
 
-// When the language changes (Rosetta.WBSps.ca/web/rosetta.ts), draw each screen on the page again in it, at its place.
+// When the language changes (SUB MODULE - Rosetta.WBSps.ca/web/rosetta.ts), draw each screen on the page again in it, at its place.
 onLanguage(() => {
   document.querySelectorAll<SVGGElement>('g.dm-text[data-dm]').forEach((group) => {
     try {

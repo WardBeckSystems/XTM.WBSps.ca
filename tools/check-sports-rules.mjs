@@ -1,5 +1,5 @@
 /**
- * Tests the rules of the sports games (Timer.WBSps.ca/web/sports/game.ts).
+ * Tests the rules of the sports games (SUB MODULE - Timer.WBSps.ca/web/sports/game.ts).
  *
  *   score      stops at 199 and at 0
  *   clock      a countdown reaches 0 and stops
@@ -20,7 +20,7 @@ const kept = new Map();
 globalThis.localStorage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)) };
 globalThis.window = new EventTarget();
 const bundled = join(mkdtempSync(join(tmpdir(), 'sports-')), 'game.mjs');
-await build({ input: new URL('../Timer.WBSps.ca/web/sports/game.ts', import.meta.url).pathname, output: { file: bundled }, logLevel: 'silent' });
+await build({ input: decodeURIComponent(new URL('../SUB MODULE - Timer.WBSps.ca/web/sports/game.ts', import.meta.url).pathname), output: { file: bundled }, logLevel: 'silent' });
 const rules = await import(bundled);
 
 test('score: stops at 199 and at 0', () => {

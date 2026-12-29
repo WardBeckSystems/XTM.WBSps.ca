@@ -1,11 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 import { sampleRate, peakSensTrim } from "./state";
 import { setRefLevel } from "./setRefLevel";
-import { setVuBallistics } from "../../VU.WBSps.ca/assembly/setVuBallistics";
-import { VU_DEFAULT_F0, VU_DEFAULT_ZETA } from "../../VU.WBSps.ca/assembly/constants";
-import { updatePpmDecay } from "../../PPM.WBSps.ca/assembly/updatePpmDecay";
-import { setPhaseSmoothing } from "../../Phase.WBSps.ca/assembly/setPhaseSmoothing";
-import { initialiseBs1770Filters } from "../../Loudness.WBSps.ca/assembly/kweighting/initialiseBs1770Filters";
+import { setVuBallistics } from "../../SUB MODULE - VU.WBSps.ca/assembly/setVuBallistics";
+import { VU_DEFAULT_F0, VU_DEFAULT_ZETA } from "../../SUB MODULE - VU.WBSps.ca/assembly/constants";
+import { updatePpmDecay } from "../../SUB MODULE - PPM.WBSps.ca/assembly/updatePpmDecay";
+import { setPhaseSmoothing } from "../../SUB MODULE - Phase.WBSps.ca/assembly/setPhaseSmoothing";
+import { initialiseBs1770Filters } from "../../SUB MODULE - Loudness.WBSps.ca/assembly/kweighting/initialiseBs1770Filters";
 import { resetTruePeak } from "./truePeak";
 
 /**

@@ -359,7 +359,7 @@ const sourceName = (label: string): string => {
 
 /** What the TAP and the user say about the flows (filled by routes()). */
 const KNOWLEDGE = noKnowledge();
-/** Gives the console channels whose M470R has a microphone chosen (kept in this browser by Faders.WBSps.ca/web/mic-panel.ts). */
+/** Gives the console channels whose M470R has a microphone chosen (kept in this browser by SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts). */
 const channelMicrophoneNumbers = (): Set<number> => {
   try { return new Set(Object.keys(JSON.parse(localStorage.getItem('xtm.faders.mics') || '{}')).map(Number)); } catch { return new Set(); }
 };

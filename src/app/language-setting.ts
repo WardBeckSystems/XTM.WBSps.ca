@@ -5,10 +5,10 @@
  * Why: the MXL logo no longer changes the language (XTM (Ward-Beck XTM console) #334: a click on a badge changed what the operator reads on
  * air), so it is chosen here. Used by: src/app.ts.
  */
-import { setLocale, onLanguage } from '../../Rosetta.WBSps.ca/web/rosetta';
-import { LANGUAGES, parseLocale, pathLocale } from '../../Rosetta.WBSps.ca/web/locales';
+import { setLocale, onLanguage } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
+import { LANGUAGES, parseLocale, pathLocale } from '../../SUB MODULE - Rosetta.WBSps.ca/web/locales';
 
-/** The locale kept in this browser (the key that Rosetta.WBSps.ca/web/rosetta.ts writes). */
+/** The locale kept in this browser (the key that SUB MODULE - Rosetta.WBSps.ca/web/rosetta.ts writes). */
 const storedLocale = () => { try { return parseLocale(localStorage.getItem('xtm.locale')); } catch { return null; } };
 
 /** Fills the list of #selectLanguage and applies a choice. Why: src/app.ts calls it one time, before Settings draws its faces. */

@@ -17,7 +17,7 @@
  * coms-gear.ts.
  */
 
-import { loadMicrophones, microphoneCatalogue, chosenOf, setMicrophone, patternName, type Chosen } from '../../../Faders.WBSps.ca/web/mic-panel';
+import { loadMicrophones, microphoneCatalogue, chosenOf, setMicrophone, patternName, type Chosen } from '../../../SUB MODULE - Faders.WBSps.ca/web/mic-panel';
 import { PROPERTIES, type Property } from './props';
 import { escapeMarkup } from '../../core/escape-markup';
 

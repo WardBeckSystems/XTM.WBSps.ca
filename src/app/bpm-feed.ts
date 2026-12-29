@@ -5,7 +5,7 @@
  *
  * Why it is a separate file: two parts share one feed. The BPM module of the Logging rack selects the flow
  * (src/views/bpm-module.ts). The minute sparkles of the loudness scope burst on the beat of the tempo at their own
- * minute (Loudness.WBSps.ca/web/dbfs/minute-markers.ts, bpmAt).
+ * minute (SUB MODULE - Loudness.WBSps.ca/web/dbfs/minute-markers.ts, bpmAt).
  */
 
 import { isShown } from '../modules/visible-loop';

@@ -15,7 +15,7 @@
  *   SETTINGS   Each control of the module, with its exact value. The user can type the value.
  *
  * Why a separate file: insert-rack.ts draws the bucket; this file draws the parts of the board, and loads with it.
- * Used by: insert-rack.ts (on the first hold), module-board.ts (screen, pcbOf) and Faders.WBSps.ca/web (pcbOf).
+ * Used by: insert-rack.ts (on the first hold), module-board.ts (screen, pcbOf) and SUB MODULE - Faders.WBSps.ca/web (pcbOf).
  */
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';

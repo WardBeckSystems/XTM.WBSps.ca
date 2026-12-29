@@ -37,7 +37,7 @@ import { box } from './props';
 import { glowPicture, reach } from './glow-pics';
 import type { Label } from './set-labels';
 import { patchOf } from './pick';
-import { coms, LINES } from '../../../COMS.WBSps.ca/web/coms';
+import { coms, LINES } from '../../../SUB MODULE - COMS.WBSps.ca/web/coms';
 import { shows } from './layers';
 import type { GearStore } from './editor';
 

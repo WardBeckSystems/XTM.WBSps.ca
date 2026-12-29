@@ -117,7 +117,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 
-const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = resolve(dirname(decodeURIComponent(new URL(import.meta.url).pathname)), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
 const BUDGET = { firstFrameMs: 1500, domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, tabBuiltMs: 300, mainJsKB: 1200, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, switchStyleMaxMs: 50, idleStyleMsPerMin: 2000, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05, idleFrameMs: 8 };
@@ -905,7 +905,7 @@ async function runMatrix() {
   const rounds = Math.max(1, Number(options.repeat) || 3);
   const out = mkdtempSync(join(tmpdir(), 'xtm-perf-matrix-'));
   temporaryPaths.push(out);
-  const self = new URL(import.meta.url).pathname;
+  const self = decodeURIComponent(new URL(import.meta.url).pathname);
   const pass = ['--scenario', options.scenario, '--hash', options.hash, '--to', options.to, '--size', options.size, '--wait', options.wait, '--idle', options.idle, '--rounds', options.rounds, '--clicks', options.clicks, '--draw', String(drawSeconds), ...(options['before-draw'] ? ['--before-draw', options['before-draw']] : []), ...(options['draw-profile'] ? ['--draw-profile'] : []), ...(options['budget-file'] ? ['--budget-file', options['budget-file']] : [])];
   const results = new Map(); // key → [run json]
   const key = (cell, buildLabel) => `${buildLabel ?? ''}|${cell.gpu}|${cell.tap}|${cell.core}`;

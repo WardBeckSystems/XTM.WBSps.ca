@@ -10,7 +10,7 @@
  */
 
 import { InsertRack, type InsertFace } from '../modules/insert-rack';
-import { makeCrossoverFace } from '../../Crossover.WBSps.ca/web';
+import { makeCrossoverFace } from '../../SUB MODULE - Crossover.WBSps.ca/web';
 
 /** The CROSSOVER rack: M418, M418.2, M418.3. */
 export const CROSSOVER_FACES: InsertFace[] = [...[1, 2, 3].map((copy) => makeCrossoverFace(copy === 1 ? 'M418' : `M418.${copy}`))];

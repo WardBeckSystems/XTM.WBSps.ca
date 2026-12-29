@@ -72,7 +72,7 @@ export function mergedProof(owner, text, records) {
 /** view → the module repository whose test/module-test.json lists it (the first by name): where its look results are kept. */
 export function viewOwners(root = ROOT) {
   const owners = {};
-  const paths = ['', 'Placements.WBSps.ca/'].flatMap((parent) => {
+  const paths = ['', 'SUB MODULE - Placements.WBSps.ca/'].flatMap((parent) => {
     const file = join(root, parent, '.gitmodules');
     return existsSync(file) ? [...readFileSync(file, 'utf8').matchAll(/^\s*path\s*=\s*(\S+)/gm)].map((match) => parent + match[1]) : [];
   });

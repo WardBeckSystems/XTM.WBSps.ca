@@ -19,7 +19,7 @@
  *   each change, when its view next asks (XTM (Ward-Beck XTM console) #42).
  * - A GET that the flow does not answer in FLOW_WAIT_MILLISECONDS asks the plain way, one at a time (plainQueued).
  *
- * Used by: src/core/local-network.ts (the fetch hook). WebRouter/src/web-router.ts imports onTapLink through
+ * Used by: src/core/local-network.ts (the fetch hook). SUB MODULE - WebRouter/src/web-router.ts imports onTapLink through
  * local-network.ts.
  */
 import { PAGE_ID } from './page-id.ts';

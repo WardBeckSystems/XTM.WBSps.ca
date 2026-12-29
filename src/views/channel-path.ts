@@ -14,7 +14,7 @@
  *   plugin/src/path.rs).
  * - GET /api/aes67: the transmitters, each with its SDP text: the outputs of a flow, and the application and domain
  *   that made it (`a=x-wbs-app`, `a=x-wbs-domain`, core/plugin/src/shape.rs) when the Tap prints them.
- * - The strip of the channel (GET /api/faders through Faders.WBSps.ca/web/faders.ts): only the flow that is patched
+ * - The strip of the channel (GET /api/faders through SUB MODULE - Faders.WBSps.ca/web/faders.ts): only the flow that is patched
  *   into it, the first hop to read.
  *
  * Pure (no DOM (Document Object Model)): the view (channel-path-view.ts) draws the hops as module faces.

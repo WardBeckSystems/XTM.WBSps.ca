@@ -21,9 +21,9 @@ import { escapeMarkup } from '../src/core/escape-markup.ts';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SHARED = 'src/core/escape-markup.ts';
 /** Pages served without a build. */
-const STAND_ALONE = ['Placements.WBSps.ca/editor/editor.js', 'Rosetta.WBSps.ca/rosetta.html', 'SMPTE-ST2138.WBSps.ca/web/st2138.html'];
+const STAND_ALONE = ['SUB MODULE - Placements.WBSps.ca/editor/editor.js', 'SUB MODULE - Rosetta.WBSps.ca/rosetta.html', 'SUB MODULE - SMPTE-ST2138.WBSps.ca/web/st2138.html'];
 /** Not the shell's code: built output, third-party files, a repository the XTM (Ward-Beck XTM console) only reads, and the build tools. */
-const SKIPPED = /(^|\/)(dist|vendor|node_modules|tools)\/|^Microphones\.Like\.audio\//;
+const SKIPPED = /(^|\/)(dist|vendor|node_modules|tools)\/|^SUB MODULE - Microphones\.Like\.audio\//;
 /** A hand-written escape: a character table or a replacement that makes a character reference. */
 const OWN_ESCAPE = /['"]<['"]\s*:\s*['"]&lt;|\.replace(?:All)?\([^\n]*['"`]&(?:amp|lt|quot|#39|#\$\{)/;
 

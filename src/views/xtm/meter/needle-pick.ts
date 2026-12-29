@@ -9,7 +9,7 @@
  * Why a separate file: the round shell (meter-shell.ts) and the MXL (Media eXchange Layer) square (mxl-square.ts) pick from one place.
  */
 import type { NeedleParts } from '../lib/needle';
-import { PIMSON_STYLE, FISAM_STYLE } from '../../../../VU.WBSps.ca/web/faces/index';
+import { PIMSON_STYLE, FISAM_STYLE } from '../../../../SUB MODULE - VU.WBSps.ca/web/faces/index';
 
 /** The needle colours. */
 export const NEEDLE_COLORS: Record<string, string> = { black: '#141414', white: '#f4f4ef', orange: '#f97316', red: '#dc2626' };

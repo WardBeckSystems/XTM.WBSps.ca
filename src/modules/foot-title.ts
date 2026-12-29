@@ -9,10 +9,10 @@
  * (css/components/wbs-modules.css .wbs-mod-does).
  *
  * Why a separate file: all racks use the same layout after they fit.
- * Used by: src/app/rack-ratio.ts and Browser.WBSps.ca/web/index.ts.
+ * Used by: src/app/rack-ratio.ts and SUB MODULE - Browser.WBSps.ca/web/index.ts.
  */
 
-import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { englishText } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { escapeMarkup } from '../core/escape-markup';
 
 
@@ -97,7 +97,7 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
   const widths = shown.map((title) => title.parentElement!.offsetWidth);
   // The text as it was last written. A module that writes its title again writes plain text, also into a split title
   // (the class stays, the halves are gone). Keep the English text: the page can show a translation
-  // (Rosetta.WBSps.ca/web/rosetta.ts), and the spans get the translation when they go in.
+  // (SUB MODULE - Rosetta.WBSps.ca/web/rosetta.ts), and the spans get the translation when they go in.
   const texts = shown.map((title) => (title.querySelector(':scope > .does-l') && title.dataset.does ? title.dataset.does : englishText(title).trim()));
   const keys = shown.map((title, titleIndex) => keyOf(title, texts[titleIndex]!, widths[titleIndex]!, look));
   const titles: HTMLElement[] = [], plain: string[] = [], titleKeys: string[] = [];

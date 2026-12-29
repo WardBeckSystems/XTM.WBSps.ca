@@ -10,7 +10,7 @@
  */
 import type { ApiTarget } from '../../../app/api-hover';
 import type { XtmModel } from '../../../models/xtm-model';
-import type { WebRouter } from '../../../../WebRouter/src';
+import type { WebRouter } from '../../../../SUB MODULE - WebRouter/src';
 
 /** Gives a level as text with its sign, in decibels. */
 const decibelsText = (decibels: number) => `${decibels > 0 ? '+' : ''}${decibels} dB`;

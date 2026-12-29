@@ -40,7 +40,7 @@ body.theme-leitch .rc-studio-needle-tip {
   fill: #ff4a3a;
 }
 
-/* ═════ from WebRouter/src/web-router.css ═════ */
+/* ═════ from SUB MODULE - WebRouter/src/web-router.css ═════ */
 body.theme-leitch .wr-meter-bezel {
   fill: #0d1117;
   stroke: #21262d;
@@ -743,7 +743,7 @@ body.theme-leitch .u57-mod { display: flex; flex-direction: column; gap: 6px; }
 body.theme-leitch [data-homage] { position: relative; visibility: hidden; }
 body.theme-leitch [data-homage]::after { content: attr(data-homage); visibility: visible; position: absolute; right: 0; top: 0; white-space: nowrap; }
 
-/* ═════ TIME FRAME (Time-Frame.WBSps.ca/web/time-frame.css): the M752F and M752N as Leitch gear ═════ */
+/* ═════ TIME FRAME (SUB MODULE - Time-Frame.WBSps.ca/web/time-frame.css): the M752F and M752N as Leitch gear ═════ */
 /* charcoal panels, cerulean bands and OK key, red dots on black glass, charcoal domes with white legends */
 body.theme-leitch {
   --tf-accent: var(--leitch-blue, #229ed9);

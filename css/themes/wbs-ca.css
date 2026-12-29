@@ -201,12 +201,12 @@ body.theme-wbs-ca .rc-gen-pk {
   background: #1e293b;
 }
 
-/* ═════ from Generators.WBSps.ca/web/generators-bitset.css ═════ */
+/* ═════ from SUB MODULE - Generators.WBSps.ca/web/generators-bitset.css ═════ */
 body.theme-wbs-ca .rc-pod33-panel .rc-pod-grp::before {
   color: #b4500e;
 }
 
-/* ═════ from WebRouter/src/web-router.css ═════ */
+/* ═════ from SUB MODULE - WebRouter/src/web-router.css ═════ */
 body.theme-wbs-ca .wr-rack {
   background: #dcd9cb;
   border-color: #8c897b;
@@ -1261,7 +1261,7 @@ body.theme-wbs-ca :is(.coms-stn .coms-grille, .wr-speaker-deco) {
 body.theme-wbs-ca .wr-speaker-deco { display: block; flex: 1; align-self: stretch; min-width: 60px; min-height: 120px; }
 
 /* the fader strips' meter is the vertical VU (user, 2026-12-09: "in the Ward Beck.ca mode and the Mccurdy.ca mode these
-   Vertical vu meters should be the vertical vu needle meter"; Faders.WBSps.ca/web/strip-meter.ts reads --strip-meter) */
+   Vertical vu meters should be the vertical vu needle meter"; SUB MODULE - Faders.WBSps.ca/web/strip-meter.ts reads --strip-meter) */
 body.theme-wbs-ca { --strip-meter: vu; }
 body.theme-wbs-ca .strip-bars { display: none; }
 body.theme-wbs-ca .strip-vu { display: block; }
@@ -1312,7 +1312,7 @@ body.theme-wbs-ca .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: c
 /* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
 body.theme-wbs-ca :is(.pool-win, .sm-menu) { --pool-bg: #edeae0; --pool-head: linear-gradient(#dcd9cb, #c6c3b3); --pool-line: #b5b2a2; --pool-ink: #2a2b2a; --pool-sub: #4f5560; --pool-on: #c2410c; --pool-on-ink: #fff; --pool-box: rgba(42, 43, 42, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
 
-/* ═════ TIME FRAME (Time-Frame.WBSps.ca/web/time-frame.css): engraved on the aluminium, black windows, green dots ═════ */
+/* ═════ TIME FRAME (SUB MODULE - Time-Frame.WBSps.ca/web/time-frame.css): engraved on the aluminium, black windows, green dots ═════ */
 body.theme-wbs-ca {
   --tf-accent: #b4500e;
   --tf-ink-dots: green;

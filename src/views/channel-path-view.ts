@@ -5,7 +5,7 @@
  *
  * Why: user, 2026-12-20: "clicking a single digit should bring up that channel in a bucket by itself", "so selecting
  * 1. open up the WHOLE signal path based on the SDP", and a rack of the real modules. A channel number on the M526
- * CHANNEL STATUS glass (Status.WBSps.ca/web/m526.ts) opens it; BACK on its first plate, Escape or any footer key goes
+ * CHANNEL STATUS glass (SUB MODULE - Status.WBSps.ca/web/m526.ts) opens it; BACK on its first plate, Escape or any footer key goes
  * back (src/app/lower-unit-switcher.ts keeps the bucket that showed before).
  *
  * - The faces are the modules' own renderers: the M470F of the channel (faderModuleHtml), the M473 sub-groups (m473Html) and
@@ -30,11 +30,11 @@ import { tapBase } from '../core/tap-base';
 import { DOMAIN_SHAPES, domainSvg } from '../core/domains';
 import { dotName, twoLines, type DotColour } from './xtm/lib/dot-name';
 import { viewOfName } from '../app/lower-unit-switcher';
-import { faders, CHANNELS } from '../../Faders.WBSps.ca/web/faders';
-import { faderModuleHtml, chName } from '../../Faders.WBSps.ca/web/M470F';
-import { m473Html, m479Html } from '../../Faders.WBSps.ca/web/summing';
-import { StripMeters } from '../../Faders.WBSps.ca/web/strip-meter';
-import { CONSOLE_EQUALISER_FACES } from '../../Faders.WBSps.ca/web/console-inserts';
+import { faders, CHANNELS } from '../../SUB MODULE - Faders.WBSps.ca/web/faders';
+import { faderModuleHtml, chName } from '../../SUB MODULE - Faders.WBSps.ca/web/M470F';
+import { m473Html, m479Html } from '../../SUB MODULE - Faders.WBSps.ca/web/summing';
+import { StripMeters } from '../../SUB MODULE - Faders.WBSps.ca/web/strip-meter';
+import { CONSOLE_EQUALISER_FACES } from '../../SUB MODULE - Faders.WBSps.ca/web/console-inserts';
 import { PATH_CHANNEL_KEY } from './channel-path-key';
 import { channelPath, sdpAddress, type PathGraph, type PathHop, type Sender, type PathStrip } from './channel-path';
 import { escapeMarkup } from '../core/escape-markup';

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-route-undo.mjs: checks the route undo of WebRouter/src/web-router.ts (XTM (Ward-Beck XTM console) issue 321).
+ * check-route-undo.mjs: checks the route undo of SUB MODULE - WebRouter/src/web-router.ts (XTM (Ward-Beck XTM console) issue 321).
  *
  *   line         after a route the line on screen names it and has the UNDO key
  *   three steps  three changes are undone in turn, by the key and by Control+Z
@@ -36,7 +36,7 @@ dom.window.Element.prototype.checkVisibility = () => true;
 
 // The list of the placements is made by vite (tools/placement-listing-plugin.mjs); the router does not read it.
 const noListing = { name: 'no-listing', resolveId: (source) => (source.startsWith('virtual:') ? `\0${source}` : null), load: (moduleName) => (moduleName.startsWith('\0virtual:') ? 'export default {};' : null) };
-const out = await build({ input: 'WebRouter/src/web-router.ts', plugins: [noListing, menuCard()], write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty', '.svg': 'dataurl' }, logLevel: 'silent' });
+const out = await build({ input: 'SUB MODULE - WebRouter/src/web-router.ts', plugins: [noListing, menuCard()], write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty', '.svg': 'dataurl' }, logLevel: 'silent' });
 const { WebRouter } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;

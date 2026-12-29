@@ -14,9 +14,9 @@
  */
 
 import { InsertRack, type InsertFace } from '../modules/insert-rack';
-import { ScanalyzersView } from '../../Scanalyzers.WBSps.ca/web';
-import { cm14 } from '../../RTA.WBSps.ca/web/CM-14';
-import { cm15 } from '../../Transfer-Function.WBSps.ca/web/CM-15';
+import { ScanalyzersView } from '../../SUB MODULE - Scanalyzers.WBSps.ca/web';
+import { cm14 } from '../../SUB MODULE - RTA.WBSps.ca/web/CM-14';
+import { cm15 } from '../../SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15';
 
 /** Rack 3: CM-14, CM-14.2, CM-15. */
 export const MEASURE_FACES: InsertFace[] = [cm14('CM-14', true), cm14('CM-14.2'), cm15('CM-15')];

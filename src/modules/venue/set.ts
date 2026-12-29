@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A place in perspective, with the same rules as the set of the STAGE (PLACE.STAGE.WBSps.ca/web/set.ts): where a
+ * A place in perspective, with the same rules as the set of the STAGE (SUB MODULE - PLACE.STAGE.WBSps.ca/web/set.ts): where a
  * position stands is its pan, and how tall it stands is its level. Each place (PLACE.ARENA.WBSps.ca,
  * PLACE.STADIUM.WBSps.ca, PLACE.STUDIO.WBSps.ca …) gives its geometry and draws its own floor. This file draws the
  * speakers and the columns, and handles the pointer.
@@ -30,9 +30,9 @@ import { drawProperty, type Property } from './props';
 import { drawComsGear, watchComsGear, type GearHit, type GearSay } from './coms-gear';
 import { wheelNotches } from '../knob-drag';
 import { shows, bankOf, bankRange } from './layers';
-import { faders } from '../../../Faders.WBSps.ca/web/faders';
+import { faders } from '../../../SUB MODULE - Faders.WBSps.ca/web/faders';
 import type { GearStore } from './editor';
-import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
+import { names as faderTapes } from '../../../SUB MODULE - Faders.WBSps.ca/web/M470F';
 import { floorNames, labelsNear, labelsOut, type Box, type Label } from './set-labels';
 import { glowBox, held, textPicture, written, type TextBox } from './glow-pics';
 import { drawWallOnSet } from './wall-clock';
@@ -411,7 +411,7 @@ export class PlaceSet {
       labelsNear(context, 'zones', zoneNames, pixelRatio, canvasWidth, canvasHeight, boxes);
       labelsNear(context, 'names', gearSay.names, pixelRatio, canvasWidth, canvasHeight, boxes);
     });
-    // What the set says and where, for Placements.WBSps.ca/tools/check-set-labels.mjs.
+    // What the set says and where, for SUB MODULE - Placements.WBSps.ca/tools/check-set-labels.mjs.
     (canvas as HTMLCanvasElement & { xtmTexts?: TextBox[] }).xtmTexts = [...floorTexts, ...texts];
     this.tell();
     if (this.drag?.moved) {

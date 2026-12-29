@@ -19,7 +19,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 
-const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = resolve(dirname(decodeURIComponent(new URL(import.meta.url).pathname)), '..');
 
 /**
  * Returns the faults of one CSS text: one string per rule that breaks a rule above.
@@ -58,7 +58,7 @@ function argument(line, at) {
 /**
  * Returns the CSS files to check: those git tracks in the XTM (not dist/) and in each module repository it holds.
  *
- * Why: the module repositories keep their own CSS (Faders.WBSps.ca/web/faders.css), and dist/ is a build of the same rules.
+ * Why: the module repositories keep their own CSS (SUB MODULE - Faders.WBSps.ca/web/faders.css), and dist/ is a build of the same rules.
  */
 function cssFiles() {
   const listFiles = (directory) => {
