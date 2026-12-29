@@ -36,6 +36,7 @@ const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>>
   '#vbvlcStage': ['THE VLC REMOTE', '/api/vlc'],
   '#vblightplaceStage': ['LIGHTING PLACEMENT', '/api/lighting'],
   '#vbcompanionsStage': ['COMPANIONS', '/api/companions'],
+  '#vbavplayerStage': ['THE A/V PLAYER', '/api/avplayer'],
   // only X728 and X729 of this bucket: its other units are served by the release
   '#vbconditioningStage': ['X728 SCALER AND X729 DYNAMIC RANGE', '/api/conditioning/scaler'],
   '#telephoneStage': ['TELEPHONE', '/api/telephone'],

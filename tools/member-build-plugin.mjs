@@ -36,6 +36,7 @@ const VIDEO_FOLDER = {
   vbptz: 'PTZ', vbccu: 'CCU', vbvmix: 'VISION-MIXER', vbvrouter: 'VIDEO-ROUTER', vbmv: 'MULTIVIEWER', vbreplay: 'REPLAY',
   vbconditioning: 'CONDITIONING', vbgateways: 'GATEWAYS', vbtsig: 'TEST-SIGNALS', vbgfx: 'GRAPHICS', vbtally: 'TALLY',
   vbencode: 'ENCODE', vbvmeasure: 'VIDEO-MEASURE', vblighting: 'LIGHTING', vblightplace: 'LIGHTING-PLACEMENT', vbvlc: 'VLC-REMOTE', vbcompanions: 'COMPANIONS',
+  vbavplayer: 'AV-PLAYER',
 };
 const LANG_ANCHOR = 'export const LANGUAGES: Language[] = [';
 const CYCLE_ANCHOR = "export const CYCLE = ['en', 'fr', 'de', 'nl', 'uk']";
