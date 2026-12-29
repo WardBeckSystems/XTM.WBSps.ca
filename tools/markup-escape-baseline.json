@@ -177,10 +177,12 @@
   "field": 2,
   "keyButton('cancel', 'CANCEL', 'Drop the trim')": 2,
   "keyButton('clear', 'CLEAR', 'Take away the moves in the range')": 1,
+  "keyButton('clear-trim', 'NO TRIM', 'Clear trim: take the trim layer of the selected tracks away')": 1,
   "keyButton('copy', 'COPY', 'The range of the first selected track onto the others')": 1,
   "keyButton('cut-time', 'CUT TIME', 'Remove the time from FROM to TO; later moves come earlier')": 1,
   "keyButton('extract', 'EXTRACT', 'Keep only the range')": 1,
   "keyButton('file', 'TAKE FILE', 'Choose another saved take to merge from')": 1,
+  "keyButton('fold-trim', 'FOLD', 'Fold trim: write the trim layer of the selected tracks into their moves')": 1,
   "keyButton('insert-time', 'ADD TIME', 'Put in empty time at FROM, as long as FROM to TO')": 1,
   "keyButton('merge', 'MERGE', 'The range of the selected tracks out of the chosen take')": 1,
   "keyButton('modify', 'MODIFY', 'Keep the amount for the new selection')": 1,
@@ -229,6 +231,7 @@
   "key('NEW', 'Start a new, empty take in this project', 'new')": 1,
   "key('OTIO', 'Export the markers as OpenTimelineIO', 'otio')": 1,
   "key('SAVE', 'Save as a new version; nothing is written over', 'save')": 1,
+  "key('TAP LOG', 'Load the commands that the Audio Tap journalled while SPROCKETS recorded', 'journal')": 1,
   "key('TEXT', 'Export the edit decision list to read', 'text')": 1,
   "label": 2,
   "name": 2,
@@ -240,6 +243,7 @@
   "extra": 1,
   "key('abort', 'ABORT', 'Discard this pass: press twice', 'au-abort')": 1,
   "key('add-cue', 'CUE', 'Add a cue marker at this time')": 1,
+  "key('full-screen', 'FULL SCREEN', 'The editor over the whole screen; press again, or Escape, to leave')": 1,
   "key('grab-zero', 'GRAB ZERO', 'Make this time the local zero')": 1,
   "key('local-zero', 'LOCAL ZERO', 'Show every time counted from the local zero')": 1,
   "key('locate', 'LOCATE', 'Go to the typed time code')": 1,
@@ -851,10 +855,10 @@
  },
  "Faders.WBSps.ca/web/automation-keys.ts": {
   "identifier": 1,
+  "keys": 1,
   "lettering": 1,
   "title": 1,
-  "value": 1,
-  "written().has(identifier)": 1
+  "value": 1
  },
  "Faders.WBSps.ca/web/console-inserts.ts": {
   "channel": 2
@@ -1280,7 +1284,7 @@
   "by": 1,
   "dotName(`TAP ${selected}${off ? ' OFF' : ''}`, 9, 'ldl-dm')": 1,
   "highest": 1,
-  "id": 1,
+  "id": 3,
   "key": 1,
   "lowest": 1,
   "milliseconds": 1,
