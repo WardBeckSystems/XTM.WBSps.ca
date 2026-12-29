@@ -264,7 +264,8 @@
   "stepHtml('INPUT', `sc${position}-input`, `SCALER ${position + 1} input flow`, true)": 1,
   "stepHtml('RASTER', `sc${position}-raster`, `SCALER ${position + 1} output raster`, true)": 1,
   "stepHtml('RATE', `sc${position}-rate`, `SCALER ${position + 1} output frame rate`, true)": 1,
-  "stepHtml('RATIO', `sc${position}-ratio`, `SCALER ${position + 1} aspect ratio`, true)": 1
+  "stepHtml('RATIO', `sc${position}-ratio`, `SCALER ${position + 1} aspect ratio`, true)": 1,
+  "stepHtml('SCAN', `sc${position}-scan`, `SCALER ${position + 1} output scan`, true)": 1
  },
  "MXL-Video/ENCODE/web/index.ts": {
   "FAILOVER.max": 1,
