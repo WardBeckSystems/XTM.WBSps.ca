@@ -4,6 +4,7 @@
  * check-lab-readings.mjs: checks the instrument screens of the LAB TEST BENCH (Lab-Bench/web/lab-readings.ts, issue 293).
  *
  *   headlines   each kind's large values are filled from the questions its command files ask, in either spelling
+ *   panel       the front panel's keys light and its knobs show from the answers, and stay dark with none
  *   trace       an oscilloscope's waveform is drawn at its volts per division and offset, with each maker's offset sign
  *   age         each screen says how old its values are
  *   refresh     a snapshot is taken again after REFRESH_MILLISECONDS, not while one runs, and not while hidden
@@ -29,7 +30,7 @@ const check = (good, what) => { if (!good) { console.log(`FAIL ${what}`); bad++;
 
 const device = (id, model, maker = 'Test') => ({ id, maker, model, serial: '1', firmware: '1', host: '127.0.0.1', link: 'scpi', device: '', through: 'LAN' });
 localStorage.setItem('xtm.bench.devices', JSON.stringify([device('load', '6060B'), device('scope', '54622D'), device('rigol', 'DS1054Z', 'RIGOL TECHNOLOGIES'), device('meter', '34401A'),
-  device('counter', '53230A'), device('spectrum', 'N9010B'), device('network', 'E5071C'), device('supply', '6632B')]));
+  device('counter', '53230A'), device('spectrum', 'N9010B'), device('network', 'E5071C'), device('supply', '6632B'), device('generator', '33220A'), device('lcr', '4263A')]));
 
 const answered = (group, question, value) => ({ group, name: group, question, value });
 const SNAPSHOTS = {
@@ -47,6 +48,10 @@ const SNAPSHOTS = {
     answered('Get_Bwidth_Resolution', 'BWIDth:RESolution?', '3000'), answered('marker', ':CALCulate:MARKer1:X?', '1.5E9'), answered('marker', ':CALCulate:MARKer1:Y?', '-42')],
   network: [answered('Read_Frequency_Range', ':SENSe:FREQuency:STARt?', '3E5'), answered('Read_Frequency_Range', ':SENSe:FREQuency:STOP?', '8.5E9')],
   supply: [answered('Get_Outp_Stat', 'OUTPut:STATe?', '1'), answered('Get_Volt', ':VOLTage?', '5')],
+  generator: [answered('shape', 'FUNCtion?', 'SQU'), answered('frequency', ':SOURce:FREQuency?', '+1.0E+03'), answered('amplitude', 'VOLTage?', '2'), answered('offset', 'VOLTage:OFFSet?', '0.25'),
+    answered('load', 'OUTPut:LOAD?', '+9.9E+37'), answered('am', 'AM:STATe?', '0'), answered('fm', 'FM:STATe?', '1'), answered('sweep', 'SWEep:STATe?', '0'), answered('burst', 'BURSt:STATe?', '0'),
+    answered('trigger', 'TRIGger:SOURce?', 'BUS'), answered('output', 'OUTPut?', '0'), answered('duty', 'FUNCtion:SQUare:DCYCle?', '50')],
+  lcr: [answered('primary', ':CALCulate1:FORMat?', 'CS'), answered('secondary', ':CALCulate2:FORMat?', 'D'), answered('frequency', ':SOURce:FREQuency?', '+1.000E+03'), answered('level', ':SOURce:VOLTage?', '0.6')],
 };
 
 /** The pretend host: each instrument's snapshot, and every snapshot asked. */
@@ -187,6 +192,37 @@ await settle();
 check(raced.text('.bench-age') === 'READ 14 S AGO', `READ ALL with an answer on its way: ${raced.text('.bench-age')}`);
 await raced.turn();
 check(raced.text('.bench-age') === 'READ 2 S AGO', `READ ALL: ${raced.text('.bench-age')}`);
+
+/** The lit keys of one group of a screen's panel, and what a knob shows. */
+const lit = (view, group) => [...view.stage.querySelectorAll(`[data-group="${group}"] i.lit`)].map((key) => key.textContent).join();
+const knob = (view, group, name) => view.stage.querySelector(`[data-group="${group}"] [data-knob="${name}"] output`)?.textContent;
+/** Draws a screen of `kind` alone, each host as new, and checks its panel: lit keys, then knobs. */
+async function panel(kind, id, keys, knobs, readings = SNAPSHOTS[id]) {
+  document.body.replaceChildren();
+  Object.assign(host.get(id), { running: false, done: 0, total: 0, readings: [], next: readings, fault: undefined, gate: undefined });
+  const view = await screen(kind);
+  for (const [group, wanted] of Object.entries(keys)) check(lit(view, group) === wanted, `panel ${kind} ${group}: lit '${lit(view, group)}', not '${wanted}'`);
+  for (const [path, wanted] of Object.entries(knobs)) {
+    const cut = path.lastIndexOf('|');
+    const shows = knob(view, path.slice(0, cut), path.slice(cut + 1));
+    check(shows === wanted, `panel ${kind} ${path}: ${shows}, not ${wanted}`);
+  }
+  return view;
+}
+
+await panel('FUNCTION GENERATOR', 'generator',
+  { 'WAVEFORM/SHAPE': 'SQUARE', 'LEVEL/LOAD': 'HIGH Z', 'MODULATION/TYPE': 'FM', 'SWEEP BURST/MODE': 'CONTINUOUS', 'SWEEP BURST/TRIGGER': 'MANUAL', 'OUTPUTS/CH 1': 'OFF' },
+  { 'FREQUENCY/SET|FREQUENCY': '1 kHz', 'LEVEL/SET|AMPLITUDE': '2 V', 'LEVEL/SET|OFFSET': '250 mV', 'FREQUENCY/PULSE|DUTY': '50 %', 'FREQUENCY/SET|PHASE': '—' });
+await panel('ELECTRONIC LOAD', 'load',
+  { 'MODE/CONSTANT': 'CURRENT', 'INPUT/INPUT': 'ON', 'DYNAMIC/TRANSIENT': 'OFF' }, { 'SET/LEVEL|SET': '1.5 A' },
+  [answered('mode', 'MODE?', 'CURR'), answered('level', 'CURR?', '1.5'), answered('measured', 'MEAS:CURR?', '1.4'), answered('input', 'INP:STAT?', '1'), answered('transient', 'TRAN:STAT?', '0')]);
+await panel('MULTIMETER', 'meter', { 'VOLTS AMPS/FUNCTION': 'AC V', 'OHMS/FUNCTION': '' }, {}, [answered('function', 'SENSe:FUNCtion?', '"VOLT:AC"')]);
+await panel('OSCILLOSCOPE', 'scope', {}, { 'VERTICAL 1-2/CH 1|VOLTS / DIV': '1 V', 'VERTICAL 1-2/CH 1|POSITION': '1 V', 'VERTICAL 1-2/CH 2|VOLTS / DIV': '—' });
+await panel('LCR METER', 'lcr', { 'MEASURE/PART': 'C', 'MEASURE/SECOND': 'D', 'TEST SIGNAL/FREQUENCY': '1 kHz', 'LEVEL/VOLTS': '0.6 V', 'MODEL/CIRCUIT': 'SERIES' }, {});
+await panel('DC POWER SUPPLY', 'supply', { 'SELECTED OUTPUT/OUTPUT': 'ON' }, { 'SELECTED OUTPUT/SET|VOLTAGE': '5 V', 'SELECTED OUTPUT/SET|CURRENT': '—' });
+// nothing answered: every key dark, every knob a dash
+const silent = await panel('ELECTRONIC LOAD', 'load', {}, {}, []);
+check(!silent.stage.querySelector('.bench-panel i.lit') && [...silent.stage.querySelectorAll('.bench-panel output')].every((value) => value.textContent === '—'), 'panel with no answers: something is lit or shown');
 
 console.log(bad ? `${bad} faults` : 'lab readings: all checks pass');
 process.exit(bad ? 1 : 0);

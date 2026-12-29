@@ -97,6 +97,7 @@
   "fitted": 1,
   "legend": 1,
   "line": 1,
+  "panelHtml(kind, [], shown)": 1,
   "rules": 1,
   "slotOf(device.id)": 1,
   "traces": 1
