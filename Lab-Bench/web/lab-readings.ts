@@ -2,7 +2,8 @@
 /**
  * What a bench category's bucket shows once instruments of its kind are connected (user, 2026-12-24: "run all the nabs
  * and gets and try and draw the data on the screen buckets", "map them to display this"): a screen for each instrument,
- * its headline values large and every value below, from the lab host's snapshot.
+ * its headline values large, its front panel's keys and knobs set from what was read (lab-panel.ts), and every value
+ * below, from the lab host's snapshot.
  *
  * A snapshot is taken again while the screen shows, and each screen says how old its values are (issue 293). The age
  * counts from the asking, so it never makes a value look newer than it is; a snapshot found already running has no known
@@ -10,6 +11,7 @@
  */
 import { allDevices, deviceKind, deviceName, slotOf, type BenchDevice } from '../../src/app/bench-devices';
 import './lab-bench.css';
+import { panelHtml } from './lab-panel';
 import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The host's API (Application Programming Interface), on the loopback only. */
@@ -140,6 +142,7 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
       <button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}">${escapeMarkup(deviceName(device))}</button>
       <div class="bench-heads">${(HEADLINES[kind] ?? []).map(([legend]) => `<div><span>${legend}</span><output>—</output></div>`).join('')}</div>${
         kind === 'OSCILLOSCOPE' ? '<div class="bench-trace"><div class="bench-trace-none">NO WAVEFORM</div></div>' : ''}
+      <div class="bench-panel">${panelHtml(kind, [], shown)}</div>
       <div class="bench-progress" role="status">NOT READ YET</div><div class="bench-age"></div><ul class="bench-values"></ul></section>`).join('')}</div></div>`;
   const card = (device: BenchDevice): HTMLElement => stage.querySelector<HTMLElement>(`[data-device="${CSS.escape(device.id)}"]`)!;
   const followed = new Map<string, Followed>(devices.map((device) => [device.id, { underWay: false, since: null, askings: 0, taken: null, settled: 0, drawn: '', complete: false }]));
@@ -175,6 +178,7 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
     });
     const trace = home.querySelector('.bench-trace');
     if (trace) trace.innerHTML = traceHtml(snapshot.readings, /rigol/i.test(device.maker) ? -1 : 1);
+    home.querySelector('.bench-panel')!.innerHTML = panelHtml(kind, snapshot.readings, shown);
     home.querySelector('.bench-values')!.innerHTML = snapshot.readings.map((reading) =>
       `<li title="${escapeMarkup(reading.group)}"><span>${escapeMarkup(reading.name || reading.group)}</span><b>${escapeMarkup(
         waveformChannel(reading) ? `${waveformPoints(reading.value).length} POINTS` : reading.value)}</b></li>`).join('');
