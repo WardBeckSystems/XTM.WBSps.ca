@@ -34,6 +34,6 @@ export function flowOptions(key: string, skip: (flow: RackFlow) => boolean, curr
   const signature = all.map((flow) => `${flow.id}\u0001${flow.label}\u0001${flow.channels}\u0001${flow.domain}\u0001${flow.rate}`).join('\u0002');
   return sharedOptions(key, () => all.filter((flow) => !skip(flow)).map((flow) => ({
     value: flow.id,
-    html: `<option value="${escapeMarkup(flow.id)}" title="${escapeMarkup(title(flow))}">${escapeMarkup(look.prefix ?? '')}${escapeMarkup(flow.label)} (${flow.channels})</option>`,
+    html: `<option value="${escapeMarkup(flow.id)}" title="${escapeMarkup(title(flow))}">${escapeMarkup(look.prefix ?? '')}${escapeMarkup(flow.label)} (${Number(flow.channels)})</option>`,
   })), signature, current, not);
 }

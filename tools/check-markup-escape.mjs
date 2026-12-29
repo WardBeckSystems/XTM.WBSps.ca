@@ -13,7 +13,8 @@
  * tools/markup-escape-baseline.json by file and text. A value that is not in the list, or one more copy of it, fails.
  * The list is what was there when the check was added: it is not a proof that each entry is safe.
  *
- * Only the files of this repository are read, not the module repositories.
+ * The TypeScript and JavaScript files of this repository and of the module repositories that are checked out
+ * (git submodules, also nested) are read. A submodule that is not checked out is not read.
  *
  * Usage:
  *     node tools/check-markup-escape.mjs            check
@@ -28,8 +29,8 @@ import { parseSync } from 'rolldown/utils';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE = join(ROOT, 'tools/markup-escape-baseline.json');
-/** Built output, third-party files, the build tools, and the AssemblyScript sources (they make no markup). */
-const SKIPPED = /(^|\/)(dist|vendor|node_modules|tools|assembly)\/|\.d\.ts$/;
+/** Built output, third-party files, the build tools, tests, demonstrations, and the AssemblyScript sources (they make no markup). */
+const SKIPPED = /(^|\/)(dist|vendor|node_modules|tools|assembly|test|tests|demo)\/|\.d\.ts$|\.min\.js$|\.test\./;
 /** A template is markup when its own text opens or closes a tag, or writes a quoted attribute. */
 const MARKUP = /<\/?[a-zA-Z]|[a-z-]=["']/;
 const ARITHMETIC = new Set(['-', '*', '/', '%', '**', '<', '>', '<=', '>=', '==', '===', '!=', '!==', 'in', 'instanceof', '&', '|', '^', '<<', '>>', '>>>']);
@@ -107,7 +108,7 @@ assert.deepEqual(valuesOf('sample.ts', 'const a = `<p title="${name}">${escapeMa
 assert.deepEqual(valuesOf('sample.ts', 'const a = `value=\'${name}\'`, b = `<p>${[escapeMarkup(one)].join(separator)}</p>`;'), { name: 1, separator: 1 });
 assert.deepEqual(valuesOf('sample.ts', 'const plain = `${name} is here`;'), {});
 
-const files = execFileSync('git', ['-C', ROOT, 'ls-files', '-z', '*.ts'], { encoding: 'utf8', maxBuffer: 1 << 26 })
+const files = execFileSync('git', ['-C', ROOT, 'ls-files', '--recurse-submodules', '-z', '*.ts', '*.js', '*.mjs'], { encoding: 'utf8', maxBuffer: 1 << 26 })
   .split('\0').filter((file) => file && !SKIPPED.test(file) && existsSync(join(ROOT, file)));
 const now = {};
 for (const file of files.sort()) {
