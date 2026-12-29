@@ -26,7 +26,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 |---|---|
 | Links | Each link in the Markdown files of this folder goes to a file that git tracks, and each `#anchor` goes to a heading |
 | `cargo test -p wbs-x-conditioning` | The Tap plugin's own tests, in the Audio Tap's checkout |
-| Browser | The headless XTM opens at `#vbconditioning/mxl` (the MXL look: the video buckets close in any other look). The page must wear the MXL look; the VIDEO key `vbconditioning` shows the stage `#vbconditioningStage` with at least 3 modules, each model above, and no part spilling out of its module. The page never reaches the Tap (house rule): the face shows its no-Tap state |
+| Browser | The headless XTM opens at `#vbconditioning/mxl` (the MXL look). The page must wear the MXL look; the VIDEO key `vbconditioning` shows the stage `#vbconditioningStage` with at least 3 modules, each model above, and no part spilling out of its module. The page never reaches the Tap (house rule): the face shows its no-Tap state |
 | Golden (`--golden`) | Each showing module's model, number of keys, lit keys and dot-matrix text, taken twice 1 s apart, against [test/golden/vbconditioning.json](test/golden/vbconditioning.json) |
 | `/api/conditioning` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys (GET only) |
 
@@ -52,4 +52,7 @@ face: write the snapshot again with `--bless` and commit it with the change.
 4. Stop the Tap: within a few seconds the face's screens say NO TAP and its keys do nothing.
 5. Switch to another look (for example Ward-Beck.ca): VIDEO goes, and the address steps back to ROUTER.
 
-Last test by hand: not recorded. Not yet tried against real gear.
+Tried 2026-12-28 on a test host: the built faces in headless Chrome drove a sealed test Audio Tap, the real
+mxl-color-corrector 1.2.5 and mxl-frame-rate-converter 1.0.0 with live MXL flows from mxl-test-player 1.3.4, and APPLY
+restarted both containers. MOTION was not tried: it needs a supported GPU
+([XTM#388](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/388)). Not yet tried against real cameras.
