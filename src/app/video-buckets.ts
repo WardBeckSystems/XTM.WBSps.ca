@@ -29,10 +29,13 @@ export const VIDEO_BUCKETS = [
   { id: 'lightplace', folder: 'LIGHTING-PLACEMENT', name: 'LIGHTING PLACEMENT', does: 'the rig in a studio in three dimensions, lit at its levels' },
   { id: 'vlc', folder: 'VLC-REMOTE', name: 'VLC REMOTE', does: 'the keys and playlist of a VLC media player' },
   { id: 'companions', folder: 'COMPANIONS', name: 'COMPANIONS', does: 'plugins of Bitfocus Companion, run by the Tap' },
+  { id: 'avplayer', folder: 'AV-PLAYER', name: 'A/V PLAYER', does: 'picture and sound playlist: cue, play, next, countdown, loop' },
 ] as const;
 export type VideoBucketId = (typeof VIDEO_BUCKETS)[number]['id'];
 /** The buckets that are mounted as these are, but stand under NMOS (Networked Media Open Specifications), not VIDEO. */
 export const PROTOCOL_BUCKETS: readonly VideoBucketId[] = ['vlc', 'companions'];
+/** The buckets that stand under PLAYOUT, not VIDEO (XTM.WBSps.ca#284). */
+export const PLAYOUT_BUCKETS: readonly VideoBucketId[] = ['avplayer'];
 /** The lower unit's mode of a video bucket. Why a prefix: no clash with an audio mode of the same word (TALLY, MV). */
 export type VideoMode = `vb${VideoBucketId}`;
 export const videoMode = (id: VideoBucketId): VideoMode => `vb${id}`;
@@ -65,7 +68,7 @@ export function initialiseVideoBuckets(): void {
       key.dataset.view = videoMode(bucket.id);
       key.setAttribute('role', 'menuitemradio');
       key.setAttribute('aria-checked', 'false');
-      key.title = `${bucket.name}: ${bucket.does}${PROTOCOL_BUCKETS.includes(bucket.id) ? '' : ' (MXL VIDEO)'}`;
+      key.title = `${bucket.name}: ${bucket.does}${[...PROTOCOL_BUCKETS, ...PLAYOUT_BUCKETS].includes(bucket.id) ? '' : ' (MXL VIDEO)'}`;
       key.dataset.does = bucket.does;
       key.hidden = !load;
       key.innerHTML = '<span class="footer-view-led"></span><span class="footer-view-name"></span>';
