@@ -41,7 +41,7 @@
  * (user, 2026-12-13: "should be a full page experience like the schematics").
  */
 
-import { INPUTS, OUTPUTS, RACK_COLS, OUT_SPEAKERS, OUT_CUE } from '../../WebRouter/src/kit';
+import { INPUTS, OUTPUTS, RACK_COLUMNS, OUT_SPEAKERS, OUT_CUE } from '../../WebRouter/src/kit';
 import { shownEvery, isShown } from '../modules/visible-loop';
 import { showDocumentationPage } from './documentation-pages';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
@@ -530,11 +530,11 @@ export class SchematicView {
 
     // ── The router's two racks, the meters' 4 × 1, the monitors (user, 2026-12-13, the SIGNAL FLOW sheet "is missing
     // parts": "the two routers", "the 4×1 selector that feeds the main XTM metering") ──
-    // Each rack an M498 (BUS A) and eight one-output modules, each an 8 × 1 selector (kit.ts RACK_COLS): rack 1 `MTR` 1-4 +
+    // Each rack an M498 (BUS A) and eight one-output modules, each an 8 × 1 selector (kit.ts RACK_COLUMNS): rack 1 `MTR` 1-4 +
     // RTR (Right Top Rear) 1-4, rack 2 RTR 5-12. The contacts and the IN n are this page's router, live.
     const rowHeight = 34, rackHeight = 70 + 8 * rowHeight, rackLeft = 1440, rackWidth = 380;
     const rackPins = (columns: number[]): Pin[] => [{ id: 'a', side: 'l', top: 44 }, ...columns.map((column, columnIndex) => ({ id: `c${column}`, side: 'r' as Side, top: 70 + columnIndex * rowHeight }))];
-    RACK_COLS.forEach((columns, rackIndex) => {
+    RACK_COLUMNS.forEach((columns, rackIndex) => {
       add(`rack${rackIndex + 1}`, rackLeft, 110 + rackIndex * (rackHeight + 40), rackWidth, rackHeight, rackPins(columns), (block) => this.rackSvg(block, columns, rackIndex + 1));
       placedWires.push({ from: ['rin', 'bus'], to: [`rack${rackIndex + 1}`, 'a'], arrow: true, jog: 40 });
     });
@@ -543,7 +543,7 @@ export class SchematicView {
     const meterSelection = this.meterInput();
     const selectorTop = 110 + 70 - 30;
     add('sel4', 1920, selectorTop, 200, 4 * rowHeight + 70, [0, 1, 2, 3].map((contactIndex) => ({ id: `i${contactIndex}`, side: 'l' as Side, top: 30 + contactIndex * rowHeight })).concat([{ id: 'o', side: 'r', top: 30 + Math.round(1.5 * rowHeight) }]), (block) => this.selectorSvg(block, meterSelection));
-    [0, 1, 2, 3].forEach((contactIndex) => placedWires.push({ from: ['rack1', `c${RACK_COLS[0]![contactIndex]}`], to: ['sel4', `i${contactIndex}`], arrow: true, jog: 30 + (3 - contactIndex) * 8 }));
+    [0, 1, 2, 3].forEach((contactIndex) => placedWires.push({ from: ['rack1', `c${RACK_COLUMNS[0]![contactIndex]}`], to: ['sel4', `i${contactIndex}`], arrow: true, jog: 30 + (3 - contactIndex) * 8 }));
     add('meters', 2200, selectorTop + 20, 290, 110, [{ id: 'i', side: 'l', top: 61 }], (block) => this.boxSvg(block, ['XTM-4 METERS', 'THE FACE · THE METER BRIDGE'], '', '', ['VU · PPM · BAR, AS THE THEME', 'LOUDNESS · PHASE OF THE SAME INPUT']));
     placedWires.push({ from: ['sel4', 'o'], to: ['meters', 'i'], arrow: true });
     // The monitors: `HW` 1 SPEAKERS and `HW` 2 CUE / HP, each chosen on its M475A, to the sound card.
@@ -557,8 +557,8 @@ export class SchematicView {
     // ── The M419 Cinema Processor's 7.2.4: AROUND the `RX LINES` (the owner's decision on XTM #148, 2026-12-14: "draw
     // it accordingly"). A receive line's AMS-81 takes 8 channels, the 7.2.4 has 13 (the heights and LFE2 would drop),
     // so the flow passes under the `RX LINES` block, whole, to its own AES67 transmitter (wbs-aes67 on_demand). The
-    // Tap's receivers refuse it (wbs-receivers `AROUND_RX`), the receive-line pickers do not list it (WebRouter
-    // `AROUND_RX`). ──
+    // Tap's receivers refuse it (wbs-receivers `AROUND_RECEIVERS`), the receive-line pickers do not list it (WebRouter
+    // `AROUND_RECEIVERS`). ──
     const cinemaTop = generatorTop + 560;
     add('cinema', 640, cinemaTop, 300, 150, [{ id: 'i', side: 'l', top: 40 }, { id: 'o', side: 'r', top: 125, label: 'wbs-cinema-out', sub: '13 CH  7.2.4' }], (block) =>
       this.boxSvg(block, ['M419 CINEMA PROCESSOR', 'MONITORING ▸ CINEMA'], '/api/cinema', '', ['L R C LFE1 LSS RSS LRS RRS', 'LTF RTF LTR RTR LFE2', 'METERED ON ITS OWN BARS']));
