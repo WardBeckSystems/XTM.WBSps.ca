@@ -25,6 +25,7 @@
 import { CONSENT_KEY, CONFIGURATION_STORAGE_KEY } from './config-types';
 import { holdsMarkup, withKeptSecret, withoutSecret } from './config-safety';
 import { tapBase } from '../core/tap-base';
+import { fetchConfirmed } from '../core/tap-confirm';
 
 /** The local TAP's address. Why: the TAP's saved state comes from, and goes back to, its /api/settings. */
 const TAP = tapBase();
@@ -175,12 +176,13 @@ export function safeTapSettings(whole: WholeTap | null | undefined, refused: str
 /**
  * Sends the TAP its files with POST /api/settings. Gives '' when it worked, else the error text.
  *
- * Why: the import restores the tap section. The TAP restarts itself to load the files.
+ * Why: the import restores the tap section. The TAP restarts itself to load the files. A TAP holds the request of a
+ * hosted page until a person confirms it on the TAP's own page (core/tap-confirm.ts).
  */
 export async function restoreTap(whole: WholeTap | undefined): Promise<string> {
   if (!whole?.files || !Object.keys(whole.files).length) return '';
   try {
-    const response = await fetch(`${TAP}/api/settings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: whole.files }) });
+    const response = await fetchConfirmed(`${TAP}/api/settings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: whole.files }) });
     const answer = await response.json().catch(() => ({}));
     return response.ok && !answer.error ? '' : String(answer.error || response.status);
   } catch {

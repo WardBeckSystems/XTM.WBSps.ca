@@ -7,7 +7,8 @@
  * confirm, asks GET /api/confirm/<identifier> each second, and gives the caller the answer that the route gave.
  * A Tap without confirmation, and a page that a Tap served, never answer 428: the caller sees its answer at once.
  *
- * Used by: site-update.ts, version-prompt.ts, test-mode-key.ts, tap-choice-face.ts and COMPANIONS.
+ * Used by: site-update.ts, version-prompt.ts, test-mode-key.ts, tap-choice-face.ts, config-whole.ts (the restore of a
+ * console file), the profile keys of WebRouter (profile-face.ts) and COMPANIONS.
  */
 
 /** What the Tap says about a held request. */
