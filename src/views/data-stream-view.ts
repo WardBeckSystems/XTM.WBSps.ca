@@ -38,7 +38,7 @@ import type { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
 import { PhaseMeter } from '../../SUB MODULE - Phase.WBSps.ca/web/phase-meter';
-import { cm16Module } from '../../SUB MODULE - Phase.WBSps.ca/web/CM-16';
+import { t760Module } from '../../SUB MODULE - Phase.WBSps.ca/web/T760';
 import { measuredPhase } from '../../SUB MODULE - Phase.WBSps.ca/web/dsp/phase-reading';
 import { readMixSources, type MixSourceMap } from './mix-sources';
 import { watchNewerTap } from '../app/newer-tap';
@@ -256,8 +256,8 @@ export class DataStreamView {
       whenMounted(document.querySelector(selector.split(' ')[0]!), find);
     };
     // Three modules wide. The M439 audio analyzer is a whole row, so the meter starts the row under it.
-    // CM-16 LISSAJOUS stands beside the phase meter (user, 2026-12-30: "the lissajous should be with the phase").
-    if (phaseModule) later('#analyzerStage .norcy-bay', (bay) => bay.append(phaseModule!, cm16Module()));
+    // T760 LISSAJOUS stands beside the phase meter (user, 2026-12-30: "the lissajous should be with the phase").
+    if (phaseModule) later('#analyzerStage .norcy-bay', (bay) => bay.append(phaseModule!, t760Module()));
     const deck = this.container?.querySelector('.rc-top-monitoring-deck');
     // Nielsen goes in the ANALYZERS data tab (user, 2026-12-07; it was in the Logging rack).
     deck?.appendChild(model(moduleSection('NIELSEN', wm), 'M458N'));
