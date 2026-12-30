@@ -25,6 +25,9 @@ body.theme-wireframe:not(#wf):not(#wf) svg :is(stop) { stop-color: #000 !importa
 
 /* a dot matrix: only the lit dots are drawn; the unlit ones are not seen (user, 2026-12-22: "the dot matrix that are off should not be seen") */
 body.theme-wireframe:not(#wf):not(#wf) .dm-dots:not(.dm-lit) { display: none !important; }
+/* nor the dots between two characters: the rule above for the drawings strokes every path white, and painted them as a
+   vertical line in each cell, in editable windows too (user, 2026-12-30) */
+body.theme-wireframe:not(#wf):not(#wf) .dm-gap { display: none !important; }
 
 /* no glass over a line drawing: the sheen and the chamber shadows would be outlines across the meter (user, 2026-12-23) */
 body.theme-wireframe:not(#wf):not(#wf) .xt-glass { display: none !important; }
