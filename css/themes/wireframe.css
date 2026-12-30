@@ -323,6 +323,5 @@ body.theme-wireframe:not(#wf):not(#wf) .p22-flux { background: radial-gradient(c
 /* a lit lamp or lit square key is solid: every fill is stripped above, so lit and dark looked the same (user, 2026-12-30: "i cant see if these are enabled or not") */
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.ir-led.lit, button.ir-led[aria-pressed="true"]) { background-color: var(--wf-ink, #fff) !important; border-color: var(--wf-ink, #fff) !important; }
 /* the names of the sub groups and masters stand on their keys, black on a lit one (user, 2026-12-30: "black text on top of the button"). Half a name column, the gap and half a key: 23px */
-body.theme-wireframe:not(#wf):not(#wf) .mf-winks > .mf-silk { position: relative; z-index: 3; pointer-events: none; transform: translateX(23px); }
+body.theme-wireframe:not(#wf):not(#wf) .mf-winks > .mf-silk { position: relative; z-index: 3; pointer-events: none; transform: translateX(23px); mix-blend-mode: difference; /* ink on black stays ink, ink on the ink of a lit key is black */ }
 body.theme-wireframe:not(#wf):not(#wf) .mf-winks > .mf-wink + .mf-wink + .mf-silk { transform: translateX(-23px); }
-body.theme-wireframe:not(#wf):not(#wf):not(#wf) .wbs-mod .mf-winks > :is(.mf-silk:has(+ .mf-wink.lit), .mf-wink.lit + .mf-wink.lit + .mf-silk, .mf-wink:not(.lit) + .mf-wink.lit + .mf-silk) { color: #000 !important; }
