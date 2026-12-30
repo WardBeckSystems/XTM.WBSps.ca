@@ -85,14 +85,15 @@ function tap(url, method) {
 }
 
 // ---- in the page
-/** The modules with a name that show now (one for each name), as marks on them; `all` also those of a tab not shown. */
-const FIND = `(stage)=>{
+/** The modules with a name that show now (one for each name), as marks on them; `all` also those of a tab not shown.
+ * `again` marks them all anew, also the names seen before: a view that redraws a module takes its mark off. */
+const FIND = `(stage,again)=>{
   const M='.wbs-mod:not(.rack-blank,.rack-gap,.ir-pcb,.cp-head,.cp-plate-mod),.dv-m498:not(.rack-blank),.dbfs-frame-graph,.wr-grid th:has(> .dv-m498-top)',T=':scope > :is(.wbs-mod-top,.dv-m498-top) > span:last-child:not(:first-child)';
   const s=document.getElementById(stage),out=[],none=[];
-  const seen=window.PCB_SEEN??=new Set();
+  const seen=again?new Set():window.PCB_SEEN??=new Set();
   document.querySelectorAll('[data-pcb-test]').forEach(e=>delete e.dataset.pcbTest);
   // (the console meters have no name: the places to hold on them are laid at a Tab, src/modules/meter-spots.ts)
-  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true}));
+  if(stage==='dbfsStage')document.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true}));
   for(const m of stage==='dbfsStage'?document.querySelectorAll('.mp-spot'):[])if(m.offsetWidth&&!seen.has(m.ariaLabel)){seen.add(m.ariaLabel);m.dataset.pcbTest=out.length;out.push(m.dataset.model+' | '+m.ariaLabel)}
   for(const m of s.querySelectorAll(M)){
     if(m.parentElement.closest(M)||!m.offsetWidth)continue;
@@ -181,7 +182,10 @@ try {
             if (only && !only.some((part) => name.split(' | ').includes(part))) continue;
             count++;
             boardOpen = true;
-            await page.run(`(async()=>{const n=document.querySelector('[data-pcb-test="${controlIndex}"]');window.PCB_WAS=[...document.querySelectorAll('#'+${stage}+' [data-rack-at]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join(' ');
+            let mark = controlIndex;
+            if (!(await page.run(`!!document.querySelector('[data-pcb-test="${mark}"]')`))) mark = (await page.run(`(${FIND})(${stage},true)`)).out.indexOf(name);
+            if (mark < 0) { boardOpen = false; say(name, 'the module is gone after the board before it closed'); continue; }
+            await page.run(`(async()=>{const n=document.querySelector('[data-pcb-test="${mark}"]');window.PCB_WAS=[...document.querySelectorAll('#'+${stage}+' [data-rack-at]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join(' ');
               const r=n.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,button:0,pointerId:1},spot=n.matches('.mp-spot');
               // (the pointer goes through the place on a meter: to what lies under it, not to the logo)
               const under=spot&&[.12,.3,.7,.9].flatMap(a=>[.5,.2,.8].map(b=>[r.x+r.width*a,r.y+r.height*b])).find(([x,y])=>!document.elementFromPoint(x,y)?.closest('.xtm-btn'));if(under)[o.clientX,o.clientY]=under;

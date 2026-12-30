@@ -90,7 +90,12 @@ let turn = 0;
 
 /** Gives the module of the open board as its view drew it last. */
 function now(opened: Pick<Open, 'moduleElement' | 'stage' | 'place'>): HTMLElement {
-  if (opened.moduleElement.isConnected || !opened.place || !opened.stage) return opened.moduleElement;
+  if (opened.moduleElement.isConnected || !opened.stage) return opened.moduleElement;
+  // a module over its bucket (wide, or in no rack) has no place: its view's redraw is found again by its name
+  if (!opened.place) {
+    const wanted = nameOf(opened.moduleElement)?.textContent;
+    return (opened.moduleElement = [...opened.stage.querySelectorAll<HTMLElement>(MODULE)].find((candidate) => nameOf(candidate)?.textContent === wanted) ?? opened.moduleElement);
+  }
   const piece = opened.stage.querySelector<HTMLElement>(`[data-rack-at^="${opened.place.at},"]`);
   const modules = piece ? (piece.matches(MODULE) ? [piece] : [...piece.querySelectorAll<HTMLElement>(MODULE)]) : [];
   return (opened.moduleElement = modules[Math.max(0, opened.place.part)] ?? opened.moduleElement);
@@ -320,6 +325,12 @@ function layout(opened: Open): void {
   Object.assign(opened.host.style, { left: `${pieceBox.left - at.left + REFERENCE_WIDTH * stageZoom}px`, top: `${pieceBox.top - at.top}px` });
 }
 
+/** Puts the focus on a module's name. */
+function focusName(name: HTMLElement): void {
+  if (name.tabIndex < 0) name.tabIndex = -1;
+  name.focus({ preventScroll: true });
+}
+
 /** Closes the board: the bucket is as it was, nothing is asked any more, the focus is on the name again. */
 export function closeBoard(): void {
   const opened = open;
@@ -335,7 +346,11 @@ export function closeBoard(): void {
   if (opened.stage && opened.place) pinPiece(opened.stage, null);
   if ((location.hash.split('/')[2] ?? '').toLowerCase() === opened.id) boardAddress(null);
   const name = nameOf(now(opened));
-  if (name && (had || document.activeElement === document.body)) { if (name.tabIndex < 0) name.tabIndex = -1; name.focus({ preventScroll: true }); }
+  if (name && (had || document.activeElement === document.body)) {
+    focusName(name);
+    // the view may draw the module again just after the board closes: the focus then follows the new name
+    setTimeout(() => { const redrawn = nameOf(now(opened)); if (!open && redrawn && document.activeElement === document.body) focusName(redrawn); }, 80);
+  }
 }
 
 /** Opens the board of `mod`, or closes it when it is open. Why: a hold on the name in slot 1 closes it. */
