@@ -419,8 +419,8 @@ function dataChecks(specification, XTM, dry) {
   if (dry) return skip(`would run: ${list.join(' ; ')}`);
   const bad = [];
   for (const column of list) {
-    // The script's path may hold spaces (the SUB MODULE - folders): it ends at its .mjs or .js, the arguments follow.
-    const [, bin, options = '', script = '', rest = ''] = /^(\S+)((?:\s+-\S+)*)(?:\s+(.*?\.m?js))?(.*)$/.exec(column) ?? [];
+    // The script's path may hold spaces (the SUB MODULE - folders): it ends at its .mjs, .js or .ts, the arguments follow.
+    const [, bin, options = '', script = '', rest = ''] = /^(\S+)((?:\s+-\S+)*)(?:\s+(.*?\.(?:m?js|ts)))?(.*)$/.exec(column) ?? [];
     const argumentList = [...options.split(/\s+/), script, ...rest.split(/\s+/)].filter(Boolean);
     if (bin !== 'node') { bad.push(`${column}: only node scripts`); continue; }
     const path = spawnSync(process.execPath, argumentList, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
