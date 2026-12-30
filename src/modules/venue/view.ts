@@ -2,7 +2,7 @@
 /**
  * The rack of a place in MIX (ARENA, STADIUM, STUDIO …): the place eight units wide, the picked POSITION, and the
  * MASTER. It is the rack of the STAGE (SUB MODULE - PLACE.STAGE.WBSps.ca/web/index.ts) with one master. The TAP does the mix
- * (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues).
+ * (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues).
  *
  * Why: the user asked for it (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio").
  * Why a separate file: this is the control of the rack (clicks, knobs, the editor); faces.ts and set.ts draw. Used by:

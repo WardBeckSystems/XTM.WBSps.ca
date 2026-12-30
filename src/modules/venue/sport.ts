@@ -9,7 +9,7 @@
  *   and the level.
  * - A position is late by its distance across the real size of the venue (343 m/s, shown while it moves).
  * - The outdoor sports are quieter with distance. The indoor sports are in their room.
- * The TAP does the other half: SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues pan.rs Sport (with the same sizes).
+ * The TAP does the other half: SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues pan.rs Sport (with the same sizes).
  *
  * Why a separate file: the sport repositories import the shared drawing and pan from here. Used by: pick.ts and the
  * faces of PLACE.BOBSLEIGH, BOXING, HOCKEY, PINGPONG, SWIMMING and TENNIS.
