@@ -6535,22 +6535,6 @@ NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, s
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| N700 · IS-04 NODES |  | button | BACK | The page before | 1 |
-| N700 · IS-04 NODES |  | button | NEXT | The next page | 1 |
-| N700 · IS-04 RESOURCES |  | button | DEVICES-- | The devices of the open node | 1 |
-| N700 · IS-04 RESOURCES |  | button | SOURCES-- | The sources of the open node | 1 |
-| N700 · IS-04 RESOURCES |  | button | FLOWS-- | The flows of the open node | 1 |
-| N700 · IS-04 RESOURCES |  | button | SENDERS-- | The senders of the open node | 1 |
-| N700 · IS-04 RESOURCES |  | button | RECEIVERS-- | The receivers of the open node | 1 |
-| N700 · IS-04 RESOURCES | FIND | button | FIND | FIND | 1 |
-| N700 · IS-04 RESOURCES |  | button | BACK | The page before | 1 |
-| N700 · IS-04 RESOURCES |  | button | NEXT | The next page | 1 |
-| N700 · IS-04 RESOURCE |  | button | NODE | It names no node | 1 |
-| N700 · IS-04 RESOURCE |  | button | DEVICE | It names no device | 1 |
-| N700 · IS-04 RESOURCE |  | button | SOURCE | It names no source | 1 |
-| N700 · IS-04 RESOURCE |  | button | FLOW | It names no flow | 1 |
-| N700 · IS-04 RESOURCE |  | button | SENDER | It names no sender | 1 |
-| N700 · IS-04 RESOURCE |  | button | BACK | The resource before | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -12965,58 +12949,6 @@ CAROUSEL: the overnight cart player, two decks with cross fades
 | M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
 | M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
 | M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
-| M749 · CAROUSEL 1 |  | button | LOAD A |  | 1 |
-| M749 · CAROUSEL 1 |  | button | START A |  | 1 |
-| M749 · CAROUSEL 1 |  | button | UNLOAD A |  | 1 |
-| M749 · CAROUSEL 1 |  | button | LOAD B |  | 1 |
-| M749 · CAROUSEL 1 |  | button | START B |  | 1 |
-| M749 · CAROUSEL 1 |  | button | UNLOAD B |  | 1 |
-| M749 · CAROUSEL 1 |  | text box | data-cr-files |  | 1 |
-| M749 · CAROUSEL 1 |  | button | START |  | 1 |
-| M749 · CAROUSEL 1 |  | button | STOP |  | 1 |
-| M749 · CAROUSEL 1 |  | button | ADVANCE |  | 1 |
-| M749 · CAROUSEL 1 |  | button | NEXT |  | 1 |
-| M749 · CAROUSEL 1 |  | button | PLAYLIST |  | 1 |
-| M749 · CAROUSEL 1 |  | button | SPEAKER |  | 1 |
-| M749 · CAROUSEL 2 |  | button | LOAD A |  | 1 |
-| M749 · CAROUSEL 2 |  | button | START A |  | 1 |
-| M749 · CAROUSEL 2 |  | button | UNLOAD A |  | 1 |
-| M749 · CAROUSEL 2 |  | button | LOAD B |  | 1 |
-| M749 · CAROUSEL 2 |  | button | START B |  | 1 |
-| M749 · CAROUSEL 2 |  | button | UNLOAD B |  | 1 |
-| M749 · CAROUSEL 2 |  | text box | data-cr-files |  | 1 |
-| M749 · CAROUSEL 2 |  | button | START |  | 1 |
-| M749 · CAROUSEL 2 |  | button | STOP |  | 1 |
-| M749 · CAROUSEL 2 |  | button | ADVANCE |  | 1 |
-| M749 · CAROUSEL 2 |  | button | NEXT |  | 1 |
-| M749 · CAROUSEL 2 |  | button | PLAYLIST |  | 1 |
-| M749 · CAROUSEL 2 |  | button | SPEAKER |  | 1 |
-| M749 · CAROUSEL 3 |  | button | LOAD A |  | 1 |
-| M749 · CAROUSEL 3 |  | button | START A |  | 1 |
-| M749 · CAROUSEL 3 |  | button | UNLOAD A |  | 1 |
-| M749 · CAROUSEL 3 |  | button | LOAD B |  | 1 |
-| M749 · CAROUSEL 3 |  | button | START B |  | 1 |
-| M749 · CAROUSEL 3 |  | button | UNLOAD B |  | 1 |
-| M749 · CAROUSEL 3 |  | text box | data-cr-files |  | 1 |
-| M749 · CAROUSEL 3 |  | button | START |  | 1 |
-| M749 · CAROUSEL 3 |  | button | STOP |  | 1 |
-| M749 · CAROUSEL 3 |  | button | ADVANCE |  | 1 |
-| M749 · CAROUSEL 3 |  | button | NEXT |  | 1 |
-| M749 · CAROUSEL 3 |  | button | PLAYLIST |  | 1 |
-| M749 · CAROUSEL 3 |  | button | SPEAKER |  | 1 |
-| M749 · CAROUSEL 4 |  | button | LOAD A |  | 1 |
-| M749 · CAROUSEL 4 |  | button | START A |  | 1 |
-| M749 · CAROUSEL 4 |  | button | UNLOAD A |  | 1 |
-| M749 · CAROUSEL 4 |  | button | LOAD B |  | 1 |
-| M749 · CAROUSEL 4 |  | button | START B |  | 1 |
-| M749 · CAROUSEL 4 |  | button | UNLOAD B |  | 1 |
-| M749 · CAROUSEL 4 |  | text box | data-cr-files |  | 1 |
-| M749 · CAROUSEL 4 |  | button | START |  | 1 |
-| M749 · CAROUSEL 4 |  | button | STOP |  | 1 |
-| M749 · CAROUSEL 4 |  | button | ADVANCE |  | 1 |
-| M749 · CAROUSEL 4 |  | button | NEXT |  | 1 |
-| M749 · CAROUSEL 4 |  | button | PLAYLIST |  | 1 |
-| M749 · CAROUSEL 4 |  | button | SPEAKER |  | 1 |
 | M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
 | M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
 | M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
@@ -13089,69 +13021,69 @@ PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M718P · PAGESTATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
-| M718P · PAGESTATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
-| M718P · PAGESTATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
-| M718P · PAGESTATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
-| M718P · PAGESTATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
-| M718P · PAGESTATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
-| M718P · PAGESTATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
-| M718P · PAGESTATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
-| M718P · PAGESTATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
-| M718P · PAGESTATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGESTATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGESTATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGESTATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGESTATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGESTATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
-| M718P · PAGINGZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
-| M718P · STOREDMESSAGES |  | button | BACK | BACK: the message before | 1 |
-| M718P · STOREDMESSAGES |  | button | NEXT | NEXT: the next message | 1 |
-| M718P · STOREDMESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · STOREDMESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · STOREDMESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · STOREDMESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
+| M718P · PAGE STATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
+| M718P · PAGE STATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
+| M718P · PAGE STATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
+| M718P · PAGE STATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
+| M718P · PAGE STATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
+| M718P · PAGE STATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
+| M718P · PAGE STATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
+| M718P · PAGE STATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
+| M718P · PAGE STATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
+| M718P · PAGE STATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGE STATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGE STATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGE STATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGE STATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGE STATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
+| M718P · PAGING ZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
+| M718P · STORED MESSAGES |  | button | BACK | BACK: the message before | 1 |
+| M718P · STORED MESSAGES |  | button | NEXT | NEXT: the next message | 1 |
+| M718P · STORED MESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · STORED MESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · STORED MESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · STORED MESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -13242,35 +13174,8 @@ PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by 
 
 CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each
 
-Pages: carts 2.
-
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M748L · CART LIBRARY | PLAYLIST | button | Playlist : the list, NO TAP: get the Ward-Beck Audio Tap for | NO TAP | 1 |
-| M748L · CART LIBRARY | PLAYLIST | button | BACK | The playlist before | 1 |
-| M748L · CART LIBRARY | PLAYLIST | button | NEXT | The next playlist | 1 |
-| M748L · CART LIBRARY | PLAYLIST | button | SAVE | SAVE: every playlist kept | 1 |
-| M748L · CART LIBRARY | PLAYLIST | button | SAVE AS | SAVE AS: a copy under a new name | 1 |
-| M748L · CART LIBRARY | PLAYLIST | button | DELETE | DELETE: press twice | 1 |
-| M748L · CART LIBRARY | PLAYLIST | button | MATCH | MATCH: each cart starts at -23 LUFS (Loudness Units relative to Full Scale), its peak at or under -1 dBFS (lit: on) | 1 |
-| M748L · CART LIBRARY | LIBRARY 1/1 | button | NO TAP | Start the Ward-Beck Audio Tap: it holds the library | 1 |
-| M748L · CART LIBRARY | LIBRARY 1/1 | button | ◀ | The page before | 1 |
-| M748L · CART LIBRARY | LIBRARY 1/1 | button | ▶ | The next page | 1 |
-| M748L · CART LIBRARY | LIBRARY 1/1 | button | ADD | ADD the picked file at the end of the playlist | 1 |
-| M748L · CART LIBRARY | LIBRARY 1/1 | button | RESCAN | Read the library folder again () | 1 |
-| M748L · CART LIBRARY | TRACKS 1/1 | button | ◀ | The page before | 1 |
-| M748L · CART LIBRARY | TRACKS 1/1 | button | ▶ | The next page | 1 |
-| M748L · CART LIBRARY | TRACKS 1/1 | button | UP | Move the picked track up | 1 |
-| M748L · CART LIBRARY | TRACKS 1/1 | button | DOWN | Move the picked track down | 1 |
-| M748L · CART LIBRARY | TRACKS 1/1 | button | REMOVE | Take the picked track out of the playlist | 1 |
-| PL400 · CARTPLAYER |  | button | PL400 #1: the next four tracks | The next four tracks (now 1-4 of 0) | 4 |
-| PL400 · CARTPLAYER |  | button | PL400 #1 cart 1: empty: click to pick a track |  | 16 |
-| PL400 · CARTPLAYER |  | button | 1 | an empty cart | 16 |
-| PL400 · CARTPLAYER |  | button | LOOP | LOOP: at its end the cart starts again | 16 |
-| PL800 · LOOP PLAYER |  | button | RESCAN the loop library | RESCAN the loop library (the TAP's ~/Music/Loops) | 5 |
-| PL800 · LOOP PLAYER |  | button | PL800 #1 row 1: empty: click to pick a file |  | 40 |
-| PL800 · LOOP PLAYER |  | button | PLAY | PLAY: every file from its first sample, together; again to stop | 5 |
-| PL800 · LOOP PLAYER |  | button | LOOP | LOOP: the group starts again without a seam; off while playing: it ends this pass | 5 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -13369,12 +13274,12 @@ AUDIENCE: the audience and its size, loop players, laughs, hoots and hollers
 | AU100 · AUDIENCE | SIZE | button | LARGE |  | 1 |
 | AU100 · AUDIENCE | SIZE | button | ARENA |  | 1 |
 | AU100 · AUDIENCE |  | button | RESCAN | Read the audience folders and .sweet.wbs.json again | 1 |
-| AU200 · LOOPPLAYER |  | button | empty: click to pick a file |  | 5 |
-| AU200 · LOOPPLAYER |  | button | PLAY | PLAY: loops until pushed again | 5 |
+| AU200 · LOOP PLAYER |  | button | empty: click to pick a file |  | 5 |
+| AU200 · LOOP PLAYER |  | button | PLAY | PLAY: loops until pushed again | 5 |
 | AU300 · LAUGHS |  | button | empty: click to pick a file |  | 8 |
 | AU300 · LAUGHS |  | button | PLAY | PLAY once; again to stop | 8 |
-| AU400 · HOOTS ANDHOLLERS |  | button | empty: click to pick a file |  | 8 |
-| AU400 · HOOTS ANDHOLLERS |  | button | PLAY | PLAY once; again to stop | 8 |
+| AU400 · HOOTS AND HOLLERS |  | button | empty: click to pick a file |  | 8 |
+| AU400 · HOOTS AND HOLLERS |  | button | PLAY | PLAY once; again to stop | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -13467,11 +13372,6 @@ LAFF BOX: eight modules of four keys, SPEED and CLUTCH
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| LB100 · LAFF KEYS |  | button | Key 1: empty: click to pick a file |  | 32 |
-| LB100 · LAFF KEYS |  | button | Play key 1, empty |  | 32 |
-| LB200 · SPEED | SPEED | knob | Speed, per cent |  | 1 |
-| LB200 · SPEED |  | button | RESCAN | Read the folder and .sweet.wbs.json again | 1 |
-| LB300 · CLUTCH |  | button | Clutch |  | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -13649,98 +13549,13 @@ A/V PLAYER: picture and sound playlist: cue, play, next, countdown, loop
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
 | M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
-| X794 · A/V DECK | TRANSPORT | button | PLAY | PLAY: the cued file starts on the next frame | 1 |
-| X794 · A/V DECK | TRANSPORT | button | NEXT | NEXT: the next file now | 1 |
-| X794 · A/V DECK | TRANSPORT | button | STOP | STOP: black and silence | 1 |
-| X794 · A/V DECK | MODE | button | AUTO | AUTO: the next file follows with no gap | 1 |
-| X794 · A/V DECK | MODE | button | LOOP | LOOP: the file on air starts again with no gap | 1 |
-| X794 · A/V DECK | MODE | button | REPEAT | REPEAT: the playlist starts again after its last file | 1 |
-| X794 · A/V DECK | MODE | button | MATCH | MATCH: each file plays at -23 LUFS | 1 |
-| X794 · A/V DECK | FORMAT | button | - | - | 1 |
-| X795 · A/V PLAYLIST |  | button | data-playout-row |  | 8 |
-| X795 · A/V PLAYLIST | LIST | button | FILES | FILES: show the media folder; a press adds a file | 1 |
-| X795 · A/V PLAYLIST | LIST | button | ALL | ALL: add every file of the media folder | 1 |
-| X795 · A/V PLAYLIST | LIST | button | REMOVE | REMOVE: while lit, a press on an entry takes it out | 1 |
-| X795 · A/V PLAYLIST | PAGE | button | BACK | the eight before | 1 |
-| X795 · A/V PLAYLIST | PAGE | button | NEXT | the eight after | 1 |
-| X795 · A/V PLAYLIST | PAGE | button | SCAN | SCAN: read the media folder again | 1 |
-| X796 · A/V LOOP | FILE | button | - | - | 1 |
-| X796 · A/V LOOP | FILE | button | LOAD | LOAD: hold this file whole in memory | 1 |
-| X796 · A/V LOOP | LOOP | button | PLAY | PLAY: loop the file from memory | 1 |
-| X796 · A/V LOOP | LOOP | button | STOP | STOP the loop | 1 |
 
 ### SPROCKETS
 
 SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over
 
-Pages: MAG WRITER.
-
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M411 · SPROCKETS Recorder · Player |  | button | INPUT | INPUT: each M411 its own (click to choose one flow for all) | 1 |
-| M411 · SPROCKETS Recorder · Player |  | button | one track fewer | tracks: an M411 each; the film as wide as they need (16 mm: 1, 35 mm: 6, 70 mm: 24, wide: 64) | 1 |
-| M411 · SPROCKETS Recorder · Player |  | button | one track more | tracks: an M411 each; the film as wide as they need (16 mm: 1, 35 mm: 6, 70 mm: 24, wide: 64) | 1 |
-| M411 · SPROCKETS Recorder · Player |  | button | OUTPUT | OUTPUT: the PLAY head, (8 channels) | 1 |
-| M411 · Timecode · Capture |  | button | 24 fps | 24 fps | 4 |
-| M411 · Timecode · Capture |  | button | 29.97 fps | 29.97 fps | 1 |
-| M411 · Timecode · Capture |  | button | IN: mark the timecode now (again: clear) | IN: mark the timecode now (again: clear) | 1 |
-| M411 · Timecode · Capture |  | button | OUT: mark the timecode now (again: clear) | OUT: mark the timecode now (again: clear) | 1 |
-| M411 · Timecode · Capture |  | button | ENABLE CAPTURE | ENABLE CAPTURE | 1 |
-| M411 · Timecode · Capture |  | button | A/V REC: audio and video start and stop on one frame boundar | A/V REC: audio and video start and stop on one frame boundary | 1 |
-| M411 · Timecode · Capture |  | text box | IN timecode |  | 1 |
-| M411 · Timecode · Capture |  | text box | OUT timecode |  | 1 |
-| M411 · Timecode · Capture |  | list | BIN: the folder the files go to, a folder per day in it |  Choices: OTHER FOLDER…. | 1 |
-| M411 · Timecode · Capture |  | list | BIN: the folder the files go to, a folder per day in it | OTHER FOLDER… | 1 |
-| M411 · Timecode · Capture |  | button | OUTPUT | OUTPUT: the files, into the BIN (click to see) | 1 |
-| M411 · Record· Play |  | button | OUTPUT | OUTPUT: the PLAY head, | 1 |
-| M411 · Recorder · TRK 1 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
-| M411 · Recorder · TRK 1 |  | button | ARM | ARM | 1 |
-| M411 · Recorder · TRK 1 |  | knob | GAIN | GAIN 0 dB | 1 |
-| M411 · Recorder · TRK 1 |  | button | SCRATCH | SCRATCH | 1 |
-| M411 · Recorder · TRK 1 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
-| M411 · Recorder · TRK 1 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 1 (click to see) | 1 |
-| M411 · Recorder · TRK 2 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
-| M411 · Recorder · TRK 2 |  | button | ARM | ARM | 1 |
-| M411 · Recorder · TRK 2 |  | knob | GAIN | GAIN 0 dB | 1 |
-| M411 · Recorder · TRK 2 |  | button | SCRATCH | SCRATCH | 1 |
-| M411 · Recorder · TRK 2 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
-| M411 · Recorder · TRK 2 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 2 (click to see) | 1 |
-| M411 · Recorder · TRK 3 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
-| M411 · Recorder · TRK 3 |  | button | ARM | ARM | 1 |
-| M411 · Recorder · TRK 3 |  | knob | GAIN | GAIN 0 dB | 1 |
-| M411 · Recorder · TRK 3 |  | button | SCRATCH | SCRATCH | 1 |
-| M411 · Recorder · TRK 3 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
-| M411 · Recorder · TRK 3 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 3 (click to see) | 1 |
-| M411 · Recorder · TRK 4 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
-| M411 · Recorder · TRK 4 |  | button | ARM | ARM | 1 |
-| M411 · Recorder · TRK 4 |  | knob | GAIN | GAIN 0 dB | 1 |
-| M411 · Recorder · TRK 4 |  | button | SCRATCH | SCRATCH | 1 |
-| M411 · Recorder · TRK 4 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
-| M411 · Recorder · TRK 4 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 4 (click to see) | 1 |
-| M411 · Recorder · TRK 5 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
-| M411 · Recorder · TRK 5 |  | button | ARM | ARM | 1 |
-| M411 · Recorder · TRK 5 |  | knob | GAIN | GAIN 0 dB | 1 |
-| M411 · Recorder · TRK 5 |  | button | SCRATCH | SCRATCH | 1 |
-| M411 · Recorder · TRK 5 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
-| M411 · Recorder · TRK 5 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 5 (click to see) | 1 |
-| M411 · Recorder · TRK 6 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
-| M411 · Recorder · TRK 6 |  | button | ARM | ARM | 1 |
-| M411 · Recorder · TRK 6 |  | knob | GAIN | GAIN 0 dB | 1 |
-| M411 · Recorder · TRK 6 |  | button | SCRATCH | SCRATCH | 1 |
-| M411 · Recorder · TRK 6 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
-| M411 · Recorder · TRK 6 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 6 (click to see) | 1 |
-| M411 · Recorder · TRK 7 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
-| M411 · Recorder · TRK 7 |  | button | ARM | ARM | 1 |
-| M411 · Recorder · TRK 7 |  | knob | GAIN | GAIN 0 dB | 1 |
-| M411 · Recorder · TRK 7 |  | button | SCRATCH | SCRATCH | 1 |
-| M411 · Recorder · TRK 7 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
-| M411 · Recorder · TRK 7 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 7 (click to see) | 1 |
-| M411 · Recorder · TRK 8 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
-| M411 · Recorder · TRK 8 |  | button | ARM | ARM | 1 |
-| M411 · Recorder · TRK 8 |  | knob | GAIN | GAIN 0 dB | 1 |
-| M411 · Recorder · TRK 8 |  | button | SCRATCH | SCRATCH | 1 |
-| M411 · Recorder · TRK 8 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
-| M411 · Recorder · TRK 8 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 8 (click to see) | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -20583,10 +20398,6 @@ Ref Tones (the POD-33: four reference tones to align to loudness standards)
 | POD-33A · ASCENDING |  | knob | LEVEL of the loudest voice (dBFS), OFF stops the tone | LEVEL of the loudest voice (dBFS), OFF stops the tone OFF | 1 |
 | POD-33D · DESCENDING |  | knob | SPEED (seconds for one octave) | SPEED (seconds for one octave) 60 | 1 |
 | POD-33D · DESCENDING |  | knob | LEVEL of the loudest voice (dBFS), OFF stops the tone | LEVEL of the loudest voice (dBFS), OFF stops the tone OFF | 1 |
-| M446 · OSCILLATOR |  | knob | RANGE | RANGE: ×100 | 1 |
-| M446 · OSCILLATOR |  | knob | FREQUENCY | FREQUENCY: 10.00 (1000 Hz) | 1 |
-| M446 · OSCILLATOR |  | knob | OUTPUT LEVEL | OUTPUT LEVEL: 0 dBu | 1 |
-| M446 · OSCILLATOR |  | knob | TRIM | TRIM: +0.00 dB | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -21328,22 +21139,8 @@ Pages: SPEAKER 2.
 
 OBS: the console's sound cards and control in OBS Studio, and the OBS plugin to download (M830 / M830L)
 
-Pages: OBS 2, OBS 3.
-
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M830K · OBS CLOCK |  | button | PERIOD | PERIOD: touch to pick the stream it takes | 1 |
-| M830K · OBS CLOCK |  | button | HOME | HOME: touch to pick the stream it takes | 1 |
-| M830K · OBS CLOCK |  | button | HOME PENALTY 1 | HOME PENALTY 1: touch to pick the stream it takes | 2 |
-| M830K · OBS CLOCK |  | button | VISITOR | VISITOR: touch to pick the stream it takes | 1 |
-| M830K · OBS CLOCK |  | button | VISITOR PENALTY 1 | VISITOR PENALTY 1: touch to pick the stream it takes | 2 |
-| M830S · OBS SCOREBOARD |  | button | GAME CLOCK | GAME CLOCK: touch to pick the stream it takes | 1 |
-| M830S · OBS SCOREBOARD |  | button | HOME | HOME: touch to pick the stream it takes | 1 |
-| M830S · OBS SCOREBOARD |  | button | HOME PENALTY 1 | HOME PENALTY 1: touch to pick the stream it takes | 2 |
-| M830S · OBS SCOREBOARD |  | button | PERIOD | PERIOD: touch to pick the stream it takes | 1 |
-| M830S · OBS SCOREBOARD |  | button | HORN | HORN: touch to pick the stream it takes | 1 |
-| M830S · OBS SCOREBOARD |  | button | VISITOR | VISITOR: touch to pick the stream it takes | 1 |
-| M830S · OBS SCOREBOARD |  | button | VISITOR PENALTY 1 | VISITOR PENALTY 1: touch to pick the stream it takes | 2 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -22885,21 +22682,21 @@ GRAPHICS: CG, clock and timer graphics, prompter (MXL VIDEO)
 | X770 · CG · OGRAF | ON AIR | button | CLEAR | CLEAR: off air; again: the layer is freed | 1 |
 | X770 · CG · OGRAF | BROWSER SOURCE | button | the mxl-browser-source this module drives | the mxl-browser-source this module drives: click to type its address (host:port) | 1 |
 | X770 · CG · OGRAF |  | button | the settings | the settings: the browser source's address | 1 |
-| X771 · CLOCKTIMER GFX | FACE | button | X771 FACE: the list |  | 1 |
-| X771 · CLOCKTIMER GFX | FACE | button | BACK |  | 1 |
-| X771 · CLOCKTIMER GFX | FACE | button | NEXT |  | 1 |
-| X771 · CLOCKTIMER GFX | ZONE | button | X771 ZONE: the list |  | 1 |
-| X771 · CLOCKTIMER GFX | ZONE | button | BACK |  | 1 |
-| X771 · CLOCKTIMER GFX | ZONE | button | NEXT |  | 1 |
-| X771 · CLOCKTIMER GFX | STYLE | button | X771 STYLE: the list |  | 1 |
-| X771 · CLOCKTIMER GFX | STYLE | button | BACK |  | 1 |
-| X771 · CLOCKTIMER GFX | STYLE | button | NEXT |  | 1 |
-| X771 · CLOCKTIMER GFX | UDT RUN | button | TIMER A | RUN / STOP the UP/DOWN TIMER A | 1 |
-| X771 · CLOCKTIMER GFX | UDT RUN | button | TIMER B | RUN / STOP the UP/DOWN TIMER B | 1 |
-| X771 · CLOCKTIMER GFX | OUTPUT | button | PAGE | PAGE: the browser source shows this Tap's clock page | 1 |
-| X771 · CLOCKTIMER GFX | BROWSER SOURCE | button | the mxl-browser-source this module drives | the mxl-browser-source this module drives: click to type its address (host:port) | 1 |
-| X771 · CLOCKTIMER GFX | TAP AT | button | the address the browser source loads this Tap's pages from | the address the browser source loads this Tap's pages from: click to type it | 1 |
-| X771 · CLOCKTIMER GFX |  | button | the settings | the settings: the browser source's address | 1 |
+| X771 · CLOCK / TIMER GFX | FACE | button | X771 FACE: the list |  | 1 |
+| X771 · CLOCK / TIMER GFX | FACE | button | BACK |  | 1 |
+| X771 · CLOCK / TIMER GFX | FACE | button | NEXT |  | 1 |
+| X771 · CLOCK / TIMER GFX | ZONE | button | X771 ZONE: the list |  | 1 |
+| X771 · CLOCK / TIMER GFX | ZONE | button | BACK |  | 1 |
+| X771 · CLOCK / TIMER GFX | ZONE | button | NEXT |  | 1 |
+| X771 · CLOCK / TIMER GFX | STYLE | button | X771 STYLE: the list |  | 1 |
+| X771 · CLOCK / TIMER GFX | STYLE | button | BACK |  | 1 |
+| X771 · CLOCK / TIMER GFX | STYLE | button | NEXT |  | 1 |
+| X771 · CLOCK / TIMER GFX | UDT RUN | button | TIMER A | RUN / STOP the UP/DOWN TIMER A | 1 |
+| X771 · CLOCK / TIMER GFX | UDT RUN | button | TIMER B | RUN / STOP the UP/DOWN TIMER B | 1 |
+| X771 · CLOCK / TIMER GFX | OUTPUT | button | PAGE | PAGE: the browser source shows this Tap's clock page | 1 |
+| X771 · CLOCK / TIMER GFX | BROWSER SOURCE | button | the mxl-browser-source this module drives | the mxl-browser-source this module drives: click to type its address (host:port) | 1 |
+| X771 · CLOCK / TIMER GFX | TAP AT | button | the address the browser source loads this Tap's pages from | the address the browser source loads this Tap's pages from: click to type it | 1 |
+| X771 · CLOCK / TIMER GFX |  | button | the settings | the settings: the browser source's address | 1 |
 | X772 · PROMPTER | NAME | button | the script's name | the script's name: click to type it | 1 |
 | X772 · PROMPTER | SCRIPT | button | X772 SCRIPT: the list |  | 1 |
 | X772 · PROMPTER | SCRIPT | button | BACK |  | 1 |
@@ -23515,7 +23312,7 @@ Pages: CONSOLE 2, METERS.
 | M5211 · THEME | THEME | button | Theme: the list | Ward-Beck.ca | 1 |
 | M5211 · THEME | THEME | button | BACK | BACK: Generic Bland | 1 |
 | M5211 · THEME | THEME | button | NEXT | NEXT: Ward-Beck.com | 1 |
-| M5211 · THEME | THEME | list | Ward-Beck.ca Ward-Beck.com McCurdyRadio.ca McCurdyRadio.com  |  Choices: Ward-Beck.ca, Ward-Beck.com, McCurdyRadio.ca, McCurdyRadio.com, MXL, APK.audio, British Ward Beck, LEITCHclocks.com, LEITCHclocks.com (cream plate), LEITCHclocks.com (baby blue plate), LEITCHclocks.com (grey plate), WIREFRAME (Ward-Beck.ca as lines), Generic Bland. | 1 |
+| M5211 · THEME | THEME | list | Ward-Beck.ca Ward-Beck.com McCurdyRadio.ca McCurdyRadio.com  |  Choices: Ward-Beck.ca, Ward-Beck.com, McCurdyRadio.ca, McCurdyRadio.com, MXL, APK.audio, British Ward Beck, LEITCHclocks.com, LEITCHclocks.com (cream plate), LEITCHclocks.com (baby blue plate), LEITCHclocks.com (grey plate), Like.audio (Ward-Beck.ca as lines), Generic Bland. | 1 |
 | M5211 · THEME | THEME | button | SELECT | SELECT: the one shown is in use | 1 |
 | M5211 · THEME | LANGUAGE | button | MXL language: the list | English | 1 |
 | M5211 · THEME | LANGUAGE | button | BACK | BACK: Turkish | 1 |
@@ -24196,13 +23993,11 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 |  |  | button | CAROUSEL | CAROUSEL: the overnight cart player, two decks with cross fades | 1 |
 |  |  | button | PAGING | PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by priority (1 = life safety), a queue, a chime and stored messages | 1 |
 |  |  | button | carts | CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each | 1 |
-|  |  | button | carts 2 | carts 2 | 1 |
 |  |  | button | audience | AUDIENCE: the audience and its size, loop players, laughs, hoots and hollers | 1 |
 |  |  | button | laff box | LAFF BOX: eight modules of four keys, SPEED and CLUTCH | 1 |
 |  |  | button | a/v player | A/V PLAYER: picture and sound playlist: cue, play, next, countdown, loop | 1 |
 |  |  | button | RECORDING |  | 1 |
 |  |  | button | SPROCKETS | SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over | 1 |
-|  |  | button | MAG WRITER | SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over | 1 |
 |  |  | button | AUTOMATION | AUTOMATION: the console, routing, intercom and module moves recorded against time code, played back and edited; POP OUT gives it a window of its own | 1 |
 |  |  | button | STATE-A-BASE | STATE-A-BASE: the console's one copy of names and picks in the TAP (want / get), the pipe of changes growing | 1 |
 |  |  | button | logging | Logging (telemetry export and the TAP's log) | 1 |
@@ -24238,7 +24033,6 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 |  |  | button | ANNOUNCER 1 | INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets | 8 |
 |  |  | button | VIDEO | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | OBS | OBS: the console's sound cards and control in OBS Studio, and the OBS plugin to download (M830 / M830L) | 1 |
-|  |  | button | OBS 2 | OBS 2 | 2 |
 |  |  | button | ptz | PTZ: robotic cameras: select, joystick, lens, ped / dolly, presets (MXL VIDEO) | 1 |
 |  |  | button | ccu | CCU: camera shading: iris, black, gain, gamma, shutter, RGB (MXL VIDEO) | 1 |
 |  |  | button | vision mixer | VISION MIXER: the production switcher: buses, M/E, keyers, DSK, aux (MXL VIDEO) | 1 |
