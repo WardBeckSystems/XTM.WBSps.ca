@@ -1,9 +1,7 @@
 # Each link of each module card is public on GitHub and has its path. It asks the GitHub API twice for each link, so it
-# runs one time a day and not on each push: on each push it used up the limit that every run shares (#261).
+# runs by hand only and not on each push: on each push it used up the limit that every run shares (#261).
 name: Module card links
 on:
-  schedule:
-    - cron: '17 7 * * *'
   workflow_dispatch:
 permissions:
   contents: read

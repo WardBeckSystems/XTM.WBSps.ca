@@ -28,16 +28,14 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   There is no plain FTP (File Transfer Protocol): when FTPS fails, the deploy stops and the password is not sent.
   The password comes only from FTP_USER_PASS (environment or .env file). No option takes it: a command line is
   visible to every user of the computer in the process list.
-- Nothing goes up without a green run of the checks (XTM (Ward-Beck XTM console) #181). Before anything is built or
-  uploaded, GitHub is asked for the latest ci.yml (CI: continuous integration) run of HEAD
-  (gh run list --commit <sha> --workflow ci.yml), and asked again just before the upload. A red or cancelled run stops
-  the deploy with the run's URL (Uniform Resource Locator), also when the checks here pass. A run that is still going,
-  or no run, does not stop a deploy that runs every check here. A deploy that does not run them all needs that run to
-  be success: --no-local-ci waits for it (up to --ci-wait minutes, default 30), and a small change is a minor revision
-  by itself only when it is success already (else every check runs here). --minor "why", typed by a person, is the
-  override for the checks a minor revision skips. --remote-ci asks for success on a full deploy too.
-  --ignore-ci "why" uploads anyway, past a GitHub run or a check here that is not green; the reason goes in the build's
-  commit message (--message-file). A dry run only reports the GitHub state.
+- The checks on this computer decide (user, 2026-12-30: "eliminate as much git hub ci as possible"): a full deploy
+  runs every one of them and does not ask GitHub. Only a deploy that does not run them all asks for GitHub's ci.yml
+  (CI: continuous integration) run of HEAD, started by hand: --no-local-ci waits for its success (up to --ci-wait
+  minutes, default 30). A small change is a minor revision by itself only when that run is success already (else every
+  check runs here). --minor "why", typed by a person, is the override for the checks a minor revision skips.
+  --remote-ci asks for success on a full deploy too.
+  --ignore-ci "why" uploads anyway, past a check that is not green; the reason goes in the build's commit message
+  (--message-file). A dry run only reports the state.
 - Google Drive first, then the site (user, 2026-12-17: "deploy the site on google drive then connect it to the FTPS"):
   1. the tested build goes to its own folder on Drive, releases/<date> <time> v<version>/, and is compared there.
      Nothing there is ever overwritten or deleted.
@@ -250,9 +248,12 @@ def main():
 
 
 def ci_before_build(options) -> tuple[str, str]:
-    """CI (continuous integration) on HEAD (#181): red stops here, before the build. Returns HEAD and the
-    commit-message lines of an overridden run."""
+    """CI (continuous integration) on HEAD: asked only when not every check runs here (--no-local-ci, --remote-ci).
+    Then red stops here, before the build. Returns HEAD and the commit-message lines of an overridden run.
+    Why: the checks on this machine decide (user, 2026-12-30: "eliminate as much git hub ci as possible")."""
     head = head_commit()
+    if not (options.remote_ci or options.no_local_ci):
+        return head, ''
     if not head:
         sys.exit("❌ Stopped: no git HEAD here, so CI cannot be checked.")
     print(f"CI gate: {CI_REPOSITORY} {CI_WORKFLOW} on HEAD {head[:10]}...", flush=True)

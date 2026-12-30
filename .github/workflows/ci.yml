@@ -4,10 +4,8 @@
 # then the module cards last: their wording faults fail the run, but never stop the build or the faces (#178, #182).
 # The Rust half of each module is tested in the Audio Tap's CI; there is no Tap here, so --no-rust --no-api.
 name: CI
+# By hand only: the deploy runs these checks on its own computer (deploylib/local_ci.py).
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 # main: the run that has started goes to its end and only the newest one waits behind it; a push replaces the waiting run,
 # so the queue stays two deep (XTM#261: 50 runs waited on 2026-12-26, a verdict came a day late). Before, each push had
