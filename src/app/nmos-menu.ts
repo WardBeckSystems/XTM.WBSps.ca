@@ -1,12 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The NMOS (Networked Media Open Specifications) bucket of the menus: discovery and the protocols, under sub-headings.
+ * The NMOS (Networked Media Open Specifications) bucket of the menus: NMOS discovery and the protocols, under sub-headings.
  *
  * Why: user, 2026-12-26: "all things NMOS should have their own group. NMOS should be a main menu item. All the discovery
- * and all the protocols should be within that group." It took the place of the PROTOCOLS bucket, and discovery left MOIP
- * (Media over Internet Protocol).
+ * and all the protocols should be within that group." It took the place of the PROTOCOLS bucket. The DISCOVERY view
+ * (SAP (Session Announcement Protocol) and RAVENNA) is in MOIP (Media over Internet Protocol) again (user, 2026-12-29).
  *
- * The keys of this bucket are of two kinds: the keys of views (DISCOVERY, the explorer, RPC (Remote Procedure Call), the
+ * The keys of this bucket are of two kinds: the keys of views (the explorer, RPC (Remote Procedure Call), the
  * remotes) and the keys of the tabs of the discovery view, which are made and remade as that view lays itself out. So
  * each key is given a place in the order below, and goes there however late it is made. Its keys: MIDI (Musical
  * Instrument Digital Interface), OSC (Open Sound Control), MOS (Media Object Server), SNMP (Simple Network Management
@@ -26,7 +26,7 @@ type Entry = TabEntry | ViewEntry;
 
 /** The sub-headings and what stands under each, in the order shown. */
 const SECTIONS: readonly [string, readonly Entry[]][] = [
-  ['DISCOVERY', [{ view: 'discovery' }, { tab: 'NMOS IS-04' }, { view: 'nmosexplorer' }]],
+  ['DISCOVERY', [{ tab: 'NMOS IS-04' }, { view: 'nmosexplorer' }]],
   ['STANDARDS', [{ tab: 'NMOS IS-05' }, { tab: 'NMOS IS-07' }, { tab: 'NMOS IS-12' }, { tab: 'NMOS BCP-008' }]],
   ['CONTROL', [{ tab: 'EMBER+' }, { tab: 'SNMP' }, { tab: 'SMPTE ST 2138' }, { tab: 'AES70' }, { tab: 'OSC' }, { tab: 'MOS' }, { tab: 'MIDI' }, { view: 'rpc' }]],
   ['SOFTWARE', [{ view: 'vbvlc' }, { view: 'vbcompanions' }]],

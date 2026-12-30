@@ -95,9 +95,10 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the stand-alone mixers (the `AUTOFADER`, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
   // NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)"), WEB RTC (XTM #91)
-  // and CODEC: transports of programme audio; discovery left for NMOS. SIGNAL MAP (XTM #107) shut off here for now: only
+  // and CODEC: transports of programme audio. DISCOVERY first, with its RAV2SAP tab: everything SAP (Session Announcement
+  // Protocol) and RAVENNA is here (user, 2026-12-29: "all the SAP and ravenna should be in the MOIP group"). SIGNAL MAP (XTM #107) shut off here for now: only
   // the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
-  ['MOIP', ['ndi', 'webrtc', 'codec', 'transportstream']],
+  ['MOIP', ['discovery', 'ndi', 'webrtc', 'codec', 'transportstream']],
   // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
   // CINEMA first (user, 2026-12-25: "cinema should be the first in the monitoring")
   ['MONITORING', ['cinema', 'monitoring', 'ifb', 'loudspeakers', 'crossover']],
@@ -108,7 +109,7 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // NMOS (user, 2026-12-26: "all things NMOS should have their own group. NMOS should be a main menu item. All the
   // discovery and all the protocols should be within that group"): the DISCOVERY bay and its protocol tabs, the NMOS
   // EXPLORER, RPC (Remote Procedure Call) and the remotes of the old PROTOCOLS bucket; sub-headings and order: nmos-menu.ts
-  ['NMOS', ['discovery', 'nmosexplorer', 'rpc', ...PROTOCOL_BUCKETS.map(videoMode)]],
+  ['NMOS', ['nmosexplorer', 'rpc', ...PROTOCOL_BUCKETS.map(videoMode)]],
   // the DAs and the transmitters (MONITORING its own drop-up now)
   ['OUTPUTS', ['distribution', 'mxl']],
   // the electronics bench's test gear, in the APK.audio look only (bench-buckets.ts)
