@@ -32,29 +32,28 @@ function mark(group: SVGGElement): void {
   if (screen.classList.contains('dm-edit') !== editable) screen.classList.toggle('dm-edit', editable);
 }
 
-/** Watches the page and marks the screens as they are drawn. */
+/**
+ * Watches the page and marks the screens as they are drawn.
+ *
+ * Why: a screen is marked in the observer's own turn, before the page is painted. Players and node lists draw their
+ * screens again at every poll, and a mark that waits for a timer shows each of them plain for a moment.
+ */
 export function markEditableScreens(): void {
-  const waiting = new Set<Element>();
-  let asked = false;
-  const run = () => {
-    asked = false;
-    for (const element of waiting) if (element.isConnected) element.querySelectorAll<SVGGElement>('.dm-text').forEach(mark);
-    waiting.clear();
-  };
-  const ask = (element: Element) => {
-    waiting.add(element);
-    if (!asked) { asked = true; setTimeout(run, 30); }
+  const markAll = (elements: Set<Element>) => {
+    for (const element of elements) if (element.isConnected) element.querySelectorAll<SVGGElement>('.dm-text').forEach(mark);
   };
   new MutationObserver((changes) => {
+    const touched = new Set<Element>();
     for (const change of changes) {
       if (change.type === 'attributes') {
         // a rack patched in place writes a screen's class again, without the mark (rack-patch.ts)
         const target = change.target as Element;
-        if (change.attributeName !== 'class') ask(target);
-        else if (target instanceof SVGSVGElement && !target.classList.contains('dm-edit') && target.parentElement) ask(target.parentElement);
+        if (change.attributeName !== 'class') touched.add(target);
+        else if (target instanceof SVGSVGElement && !target.classList.contains('dm-edit') && target.parentElement) touched.add(target.parentElement);
       }
-      else change.addedNodes.forEach((node) => { if (node instanceof Element) ask(node.closest('svg')?.parentElement ?? node); });
+      else change.addedNodes.forEach((node) => { if (node instanceof Element) touched.add(node.closest('svg')?.parentElement ?? node); });
     }
+    markAll(touched);
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled', 'aria-disabled', 'role', 'tabindex'] });
-  ask(document.body);
+  markAll(new Set([document.body]));
 }
