@@ -18,18 +18,18 @@ declare namespace __AdaptedExports {
     get value(): ArrayLike<number>
   };
   /**
-   * PPM.WBSps.ca/assembly/setPpmType/setPpmType
+   * SUB MODULE - PPM.WBSps.ca/assembly/setPpmType/setPpmType
    * @param type `i32`
    */
   export function setPpmType(type: number): void;
   /**
-   * VU.WBSps.ca/assembly/setVuBallistics/setVuBallistics
+   * SUB MODULE - VU.WBSps.ca/assembly/setVuBallistics/setVuBallistics
    * @param naturalFrequency `f64`
    * @param damping `f64`
    */
   export function setVuBallistics(naturalFrequency: number, damping: number): void;
   /**
-   * Loudness.WBSps.ca/assembly/resetLoudness/resetLoudness
+   * SUB MODULE - Loudness.WBSps.ca/assembly/resetLoudness/resetLoudness
    */
   export function resetLoudness(): void;
   /**

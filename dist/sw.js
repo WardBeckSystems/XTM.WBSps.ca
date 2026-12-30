@@ -182,7 +182,7 @@ const isHashedAsset = (url) => /\/assets\/[^/]+-[A-Za-z0-9_-]{6,}\.[a-z0-9]+$/.t
 // Only the app's own page (scope root or scope/index.html); any other page is left to the network.
 const isPage = (request, url) => {
   const root = new URL('./', self.registration.scope).pathname;
-  // the console in a language (/fr-CA, Rosetta.WBSps.ca/web/locales.ts) is the same page
+  // the console in a language (/fr-CA, SUB MODULE - Rosetta.WBSps.ca/web/locales.ts) is the same page
   return url.pathname === root || url.pathname === root + 'index.html' || /^[a-z]{2,3}-[A-Za-z]{2}$/.test(url.pathname.slice(root.length));
 };
 
