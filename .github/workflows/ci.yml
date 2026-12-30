@@ -115,7 +115,7 @@ jobs:
       # too (XTM#303). The Tap keeps it in its core/ submodule, Ward-Beck-Module-Core, which is public: the one file, from its main branch.
       - name: The Audio Tap's domain shapes (core/plugin/src/shape.rs)
         if: ${{ !cancelled() && matrix.part == 'units' }}
-        run: curl --fail --silent --show-error --location --retry 3 --create-dirs --output ../Ward-Beck-Audio-Tap/core/plugin/src/shape.rs https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Module-Core/main/plugin/src/shape.rs
+        run: curl --fail --silent --show-error --location --retry 3 --create-dirs --output "../SUB MODULE - ONLINE - Ward-Beck-Audio-Tap/SUB MODULE - core/plugin/src/shape.rs" https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Module-Core/main/plugin/src/shape.rs
       # The whole npm test list but the module cards (package.json test:units; the cards run last, in the cards job): the
       # meter maths, the layout reads (#40), no made-up readings (#165), the page-wide :has() rules (#76) ... (#182)
       - name: npm test (every check of the list, Tap stubbed)

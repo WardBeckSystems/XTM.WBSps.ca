@@ -165,7 +165,7 @@ async function main() {
   if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs wants a whole number, 1 or more'); return 2; }
   const XTM = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const SITE = resolve(XTM, '..');
-  const TAP = join(SITE, 'Ward-Beck-Audio-Tap');
+  const TAP = join(SITE, 'SUB MODULE - ONLINE - Ward-Beck-Audio-Tap');
   const paths = (directory) => git(join(XTM, directory), 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((line) => join(directory, line.split(' ')[1]));
   // the place repositories live in SUB MODULE - Placements.WBSps.ca/Places (user, 2026-12-14): its submodules count as module repositories too
   const all = [...paths('.'), ...paths('SUB MODULE - Placements.WBSps.ca')];

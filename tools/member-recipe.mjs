@@ -112,7 +112,7 @@ export function moduleRepositories(root = HERE) {
 }
 
 /** The Tap's plugin crates (host/Cargo.toml feature `plugins`) and its `core`, or null without the Tap's checkout. */
-export function tapFeatures(tap = process.env.WBS_TAP || resolve(HERE, '../Ward-Beck-Audio-Tap')) {
+export function tapFeatures(tap = process.env.WBS_TAP || resolve(HERE, '../SUB MODULE - ONLINE - Ward-Beck-Audio-Tap')) {
   const cargoFile = resolve(tap, 'host/Cargo.toml');
   if (!existsSync(cargoFile)) return null;
   const feats = readFileSync(cargoFile, 'utf8').split('[features]')[1] ?? '';

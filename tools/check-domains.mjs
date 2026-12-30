@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
-const shapePath = join(here, '..', 'Ward-Beck-Audio-Tap', 'core', 'plugin', 'src', 'shape.rs');
+const shapePath = join(here, '..', 'SUB MODULE - ONLINE - Ward-Beck-Audio-Tap', 'SUB MODULE - core', 'plugin', 'src', 'shape.rs');
 if (!existsSync(shapePath)) {
   // continuous integration puts the file there (.github/workflows/ci.yml): a skip there would be a silent pass (#303)
   if (process.env.CI) { console.error(`check-domains: ${shapePath} is missing`); process.exit(1); }

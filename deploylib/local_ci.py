@@ -28,7 +28,7 @@ def source_chunks() -> list[Chunk]:
         Chunk('api-types', ['node tools/gen-types.mjs --check']),
         Chunk('types', ['node_modules/.bin/tsc --noEmit']),
         Chunk('themes', ['npm run -s check:themes']),
-        Chunk('languages', ['node SUB MODULE - Rosetta.WBSps.ca/tools/check-rosetta.mjs']),
+        Chunk('languages', ['node "SUB MODULE - Rosetta.WBSps.ca/tools/check-rosetta.mjs"']),
     ]
 
 
