@@ -13,7 +13,7 @@
  * Used by: most module faces (through src/views/xtm/lib/dot-name), dot-step.ts, dot-select.ts, dot-keyboard.ts,
  * styleguide/controls.ts and many views in `src`.
  */
-import { renderDotMatrix, fitDots, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './dot-matrix';
+import { renderDotMatrix, fitDots, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS, DOT_MATRIX_LIT } from './dot-matrix';
 
 export { fitDots };
 import { onLanguage } from '../../../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
@@ -113,11 +113,12 @@ export function inkOf(colour: DotColour): [string, string] {
  */
 const tails = new Map<string, string>();
 /** Gives the id of the pattern of unlit cells in colour `off`, and makes it the first time. Why: east() fills with it. */
-function tailPattern(off: string): string {
+function tailPattern(off: string, filled = false): string {
   // A page that replaced its body (a pop-out page) lost #dm-defs: the pattern is made again.
-  let id = tails.get(off);
+  const key = filled ? `filled ${off}` : off;
+  let id = tails.get(key);
   if (id && (typeof document === 'undefined' || document.getElementById(id))) return id;
-  if (!id) { id = `dm-tail-${tails.size}`; tails.set(off, id); }
+  if (!id) { id = `dm-tail-${tails.size}`; tails.set(key, id); }
   if (typeof document === 'undefined') return id;
   let definitions: Element | null = document.getElementById('dm-defs');
   if (!definitions) {
@@ -130,14 +131,17 @@ function tailPattern(off: string): string {
   }
   // one cell: 5 × 7 dots, the cell pitch PITCH wide and 9.1 tall, from x −0.8 (the left edge of the view box)
   definitions.insertAdjacentHTML('beforeend', `<pattern id="${id}" patternUnits="userSpaceOnUse" x="-0.8" y="-0.8" width="${PITCH}" height="9.1">`
-    + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}</g></pattern>`);
+    + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${filled ? between(off) : ''}</g></pattern>`);
   return id;
 }
+/** The dots of the column between two cells, lit. Why: a lit field (an editable window) has no dark bars (user, 2026-12-30: "vertical lines here?"). */
+const between = (colour: string): string => `<path fill="none" stroke="${colour}" stroke-width="${(2 * DOT_MATRIX_RADIUS * DOT_MATRIX_LIT).toFixed(2)}" stroke-linecap="round" d="${Array.from({ length: 7 }, (_, row) => `M5.1 ${(row * DOT_MATRIX_TALL).toFixed(2)}h0.01`).join('')}"/>`;
 /** Gives the rectangle of unlit cells east of `columns` cells. Why: the view box ends there; a wider screen shows this rectangle. */
 const east = (columns: number, off: string, on: string): string => {
-  const rectangle = (name: string, colour: string) => `<rect class="${name}" x="${(columns * PITCH - 0.4).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(colour)})"/>`;
+  // The lit field starts one column earlier, so that the column after the last text cell is filled too.
+  const rectangle = (name: string, colour: string, filled = false) => `<rect class="${name}" x="${(columns * PITCH - (filled ? 1.5 : 0.4)).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(colour, filled)})"/>`;
   // The second one is lit: an editable window shows it instead (bits inverted, css/components/dot-name.css).
-  return rectangle('dm-east', off) + rectangle('dm-east-inverted', on);
+  return rectangle('dm-east', off) + rectangle('dm-east-inverted', on, true);
 };
 
 /**

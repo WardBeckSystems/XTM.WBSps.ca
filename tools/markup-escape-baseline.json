@@ -6245,8 +6245,11 @@
   "pathsByColour[colour]": 1
  },
  "src/views/xtm/lib/dot-name.ts": {
+  "Array.from({ length: 7 }, (_, row) => `M5.1 ${(row * DOT_MATRIX_TALL).toFixed(2)}h0.01`)": 1,
   "PITCH": 1,
+  "between(off)": 1,
   "className": 1,
+  "colour": 1,
   "columns": 2,
   "dotNameSvg(line, columns, colour, aligns[index])": 1,
   "dotNameSvg(line.slice(0, columns), columns, 'yellow')": 1,
@@ -6260,7 +6263,7 @@
   "renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
   "renderDotMatrix(run, 0, 0, 1, on, 'transparent', DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
   "renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
-  "tailPattern(colour)": 1,
+  "tailPattern(colour, filled)": 1,
   "viewBox": 2
  },
  "src/views/xtm/lib/dot-step.ts": {

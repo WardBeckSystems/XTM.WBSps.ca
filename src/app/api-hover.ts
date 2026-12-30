@@ -20,11 +20,9 @@
  * The steps of a hover (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
  * read it better... a zoom in, then after the alternate text, then below all that the API call out window"):
  * 1. At once: the control glows (the legend colour of the theme).
- * 2. After ZOOM_MILLISECONDS: a lens shows the control and the controls around it at 5 × (user: "I LOVE the zoom … extended to
- *    all the buttons around it … like 3 X the size"). This is for targets smaller than 1/20 of the window: keys, knobs,
- *    meters, screens. Nothing under it moves. The lens is live (user: "when mouse over the animation should scale up as
- *    well"): canvases, needles, lamps and words follow the real ones in each frame. A target too big for 5 × (a meter:
- *    user, "hover over should 10X these") gets a loupe: 10 × the area under the pointer, which follows the pointer.
+ * 2. After ZOOM_MILLISECONDS, in a menu only: the whole item under the pointer, its words and its key, larger, over its own
+ *    place (user, 2026-12-30: "it should only amplify in the menues the whole text its over … a window zoomed in means
+ *    nothing"; before, a lens showed a cut-out of the page at 5 ×). Nothing outside a menu is enlarged.
  * 3. After TEXT_MILLISECONDS: the alternate text (title or aria-label), in large text, in a card under the control. The browser's own
  *    tooltip does not show.
  * 4. After API_MILLISECONDS: the API call-out comes below the text (when a rack tells what the control is). The card moves so
@@ -103,16 +101,16 @@ let lit: HTMLElement | null = null;
 let heldTitle: string | null = null;
 /** The titles of its parents, also removed. Why: a module's own title shows as a browser tooltip over the lens. */
 const heldUp: [Element, string][] = [];
-/** The lens element, or null. */
+/** The enlarged copy of a menu item, or null. */
 let lens: HTMLElement | null = null;
-/** The lens: its magnification and its size in pixels. */
-// 5 × (user, 2026-12-06: "larger": the zoom, not the lens).
-const LENS_MAGNIFICATION = 5, LENS_PIXELS = 420;
-/** The loupe over a big target (the face of a meter): its magnification and its size in pixels. */
-const LOUPE_MAGNIFICATION = 10, LOUPE_PIXELS = 520;
-/** The pointer position, the frame request of the live lens, and the function that moves the loupe with the pointer. */
-let pointerHorizontal = 0, pointerVertical = 0, live = 0;
-let follow: ((horizontalPosition: number, verticalPosition: number) => void) | null = null;
+/** How much larger a menu item is shown. */
+const LENS_MAGNIFICATION = 2.5;
+/** The space around the item in the copy, pixels. Why: the dot of a key stands just outside its box. */
+const LENS_MARGIN = 8;
+/** The items of the menus: the keys at the foot, the lists beside the racks, the drop menus and their lists. */
+const MENU_ITEMS = '.footer-view-btn, .apk-side-key, .dm-opt, .footer-view-menu button, .dm-menu button, [role^="menuitem"], [role="option"]';
+/** The pointer position. Why: the card moves its COPY CURL key under it. */
+let pointerHorizontal = 0, pointerVertical = 0;
 /** The card element, or null. */
 let card: HTMLElement | null = null;
 /** The element in its steps now, or null. */
@@ -163,8 +161,6 @@ function hide(): void {
   card = null;
   lens?.remove();
   lens = null;
-  cancelAnimationFrame(live);
-  follow = null;
   heldUp.splice(0).forEach(([titledElement, title]) => titledElement.setAttribute('title', title));
   if (lit) {
     lit.classList.remove('hv-glow', 'hv-zoom');
@@ -178,89 +174,26 @@ function hide(): void {
 /** Gives the text of a control: its title, else its aria-label. */
 const alternativeTextOf = (element: Element) => (element.getAttribute('title') || element.getAttribute('aria-label') || '').trim();
 
-/** The big targets that are meters (the meter bridge). They get the loupe, though they are too big for the lens. */
-const METERS = '.xtm-master-panel, [data-hv-loupe]';
-
 /**
- * Shows the lens: a copy of the control and the controls around it, at LENS_MAGNIFICATION, with the control at its centre, over
- * the page.
+ * Shows the menu item `at`, whole and larger, over its own place.
  *
- * Why: step 2 of the hover. The lens takes no pointer events: the pointer stays on the real control, and a move to
- * the next control moves the lens. The copy keeps its place in the page structure (its ancestors copied shallow, with
- * display: contents), so that all the theme rules still apply. The canvases are painted from the real ones.
+ * Why: step 2 of the hover. The copy takes no pointer events: the pointer stays on the real item. It keeps its place in
+ * the page structure (its ancestors copied shallow, with display: contents), so that all the theme rules still apply.
  */
 function showLens(at: HTMLElement): void {
   const bounds = at.getBoundingClientRect();
-  // Large enough for the whole control at 3 × (a meter is wider than a key), but never larger than the window.
-  const whole = Math.min(Math.max(LENS_PIXELS, Math.max(bounds.width, bounds.height) * LENS_MAGNIFICATION * 1.3), 900, innerWidth - 8, innerHeight - 8);
-  // LENS_MAGNIFICATION when the whole control fits. When it is too big (the face of a meter), use the loupe: LOUPE_MAGNIFICATION at the pointer.
-  const loupe = at.matches(METERS) || (whole * 0.85) / Math.max(1, bounds.width, bounds.height) < LENS_MAGNIFICATION;
-  const box = loupe ? Math.min(LOUPE_PIXELS, innerWidth - 8, innerHeight - 8) : whole;
-  const magnification = loupe ? LOUPE_MAGNIFICATION : LENS_MAGNIFICATION, need = box / magnification;
-  const inside = (value: number, minimum: number, maximum: number) => Math.min(maximum, Math.max(minimum, value));
-  const cx = loupe ? inside(pointerHorizontal, bounds.left, bounds.right) : bounds.left + bounds.width / 2, centerVertical = loupe ? inside(pointerVertical, bounds.top, bounds.bottom) : bounds.top + bounds.height / 2;
-  // Find the smallest ancestor that holds the area that the lens shows.
-  let source: Element = at;
-  while (source.parentElement && source.parentElement !== document.body) {
-    const sourceBounds = source.getBoundingClientRect();
-    if (sourceBounds.width >= need * 1.5 && sourceBounds.height >= need * 1.5) break;
-    source = source.parentElement;
-  }
-  // Copy an HTML (HyperText Markup Language) box. An SVG (Scalable Vector Graphics) element has no layout size of its own.
-  while (!(source instanceof HTMLElement) && source.parentElement) source = source.parentElement;
-  if (!(source instanceof HTMLElement)) return;
-  const sourceBounds = source.getBoundingClientRect();
-  at.setAttribute('data-hv-at', '');
-  const copy = source.cloneNode(true) as HTMLElement;
-  at.removeAttribute('data-hv-at');
-  // What the page hides stays hidden in the copy. A rule by id (APK.audio's #pod22Wrap { display: none }, the XTM-4
-  // meters drawn hidden in #visualizerStage with opacity 0) does not apply when the ids are removed (user, 2026-12-06:
-  // "i see some xtm 4 and pod 22").
-  const hide = (real: Element, twin: Element) => {
-    const cs = getComputedStyle(real);
-    if (cs.display === 'none') { (twin as HTMLElement).style.setProperty('display', 'none', 'important'); return; }
-    // Hidden but in place: opacity 0 keeps its space, so the copy keeps it too.
-    if (cs.opacity === '0') { (twin as HTMLElement).style.setProperty('visibility', 'hidden', 'important'); return; }
-    if (cs.visibility === 'hidden') (twin as HTMLElement).style.setProperty('visibility', 'hidden', 'important');
-    for (let childIndex = 0; childIndex < real.children.length; childIndex++) if (twin.children[childIndex]) hide(real.children[childIndex], twin.children[childIndex]);
-  };
-  hide(source, copy);
+  if (!bounds.width || !bounds.height) return;
+  const magnification = Math.min(LENS_MAGNIFICATION, (innerWidth - 16) / (bounds.width + 2 * LENS_MARGIN), (innerHeight - 16) / (bounds.height + 2 * LENS_MARGIN));
+  const width = (bounds.width + 2 * LENS_MARGIN) * magnification, height = (bounds.height + 2 * LENS_MARGIN) * magnification;
+  const copy = at.cloneNode(true) as HTMLElement;
+  copy.removeAttribute('id');
   copy.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
-  const reals = source.querySelectorAll('canvas'), fakes = copy.querySelectorAll('canvas');
-  const paint = () => reals.forEach((real, childIndex) => {
-    const fake = fakes[childIndex];
-    if (!fake) return;
-    if (fake.width !== real.width || fake.height !== real.height) { fake.width = real.width; fake.height = real.height; }
-    try { const graphics = fake.getContext('2d'); graphics?.clearRect(0, 0, fake.width, fake.height); graphics?.drawImage(real, 0, 0); } catch { /* A tainted canvas. */ }
-  });
-  paint();
-  // Keep the rest live: when the page changes a needle's transform, a lamp's class or a screen's words, the copy follows.
-  const hidden = new Set<Element>();
-  copy.querySelectorAll('[style*="important"]').forEach((element) => hidden.add(element));
-  const realAll = [source, ...source.querySelectorAll('*')], twinAll = [copy, ...copy.querySelectorAll('*')];
-  const pairs = realAll.map((element, childIndex) => [element, twinAll[childIndex]] as const).slice(1).filter(([, twin]) => twin && !hidden.has(twin) && !(twin instanceof HTMLCanvasElement));
-  const sync = () => {
-    for (const [element, twin] of pairs) {
-      const transform = element.getAttribute('transform');
-      if (transform !== twin.getAttribute('transform')) { if (transform === null) twin.removeAttribute('transform'); else twin.setAttribute('transform', transform); }
-      const st = element.getAttribute('style') ?? '';
-      if (st !== (twin.getAttribute('style') ?? '')) twin.setAttribute('style', st);
-      const cl = element.getAttribute('class') ?? '';
-      if (cl !== (twin.getAttribute('class') ?? '')) twin.setAttribute('class', cl);
-      if (!element.firstElementChild && element.textContent !== twin.textContent) twin.textContent = element.textContent;
-    }
-  };
-  let frame = 0;
-  const tick = () => { if (!lens) return; paint(); if (++frame % 2 === 0) sync(); live = requestAnimationFrame(tick); };
-  cancelAnimationFrame(live);
-  live = requestAnimationFrame(tick);
-  // The rack can be drawn smaller than its layout (the rack-ratio zoom). Copy at layout size and include that ratio.
-  const scale = sourceBounds.width / Math.max(1, source.offsetWidth), zoom = magnification * scale;
-  Object.assign(copy.style, { position: 'absolute', margin: '0', width: `${source.offsetWidth}px`, height: `${source.offsetHeight}px`,
-    transform: `scale(${zoom})`, scale: 'none', zoom: '1' });
-  // Copy the ancestors (shallow), so that the theme's selectors match.
+  // The menu can be drawn smaller than its layout. Copy at layout size and include that ratio.
+  const zoom = magnification * (bounds.width / Math.max(1, at.offsetWidth));
+  Object.assign(copy.style, { position: 'absolute', left: `${LENS_MARGIN * magnification}px`, top: `${LENS_MARGIN * magnification}px`, margin: '0', width: `${at.offsetWidth}px`, height: `${at.offsetHeight}px`,
+    transform: `scale(${zoom})`, transformOrigin: '0 0', scale: 'none', zoom: '1' });
   let inner: HTMLElement = copy;
-  for (let ancestor = source.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+  for (let ancestor = at.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
     const shell = ancestor.cloneNode(false) as HTMLElement;
     shell.removeAttribute('id');
     shell.style.display = 'contents';
@@ -269,35 +202,16 @@ function showLens(at: HTMLElement): void {
   }
   lens = document.createElement('div');
   lens.className = 'hv-lens';
-  const left = Math.min(Math.max(4, cx - box / 2), innerWidth - box - 4), top = Math.min(Math.max(4, centerVertical - box / 2), innerHeight - box - 4);
-  Object.assign(lens.style, { left: `${left}px`, top: `${top}px`, width: `${box}px`, height: `${box}px` });
-  // Put the control's point in the copy (layout pixels) where the control is. Then the lens centres it.
-  const ox = (cx - sourceBounds.left) / scale, originVertical = (centerVertical - sourceBounds.top) / scale;
-  copy.style.transformOrigin = `${ox}px ${originVertical}px`;
-  copy.style.left = `${cx - left - ox}px`;
-  copy.style.top = `${centerVertical - top - originVertical}px`;
-  copy.style.translate = `${box / 2 - (cx - left)}px ${box / 2 - (centerVertical - top)}px`;
-
+  const inside = (value: number, maximum: number) => Math.min(Math.max(4, value), Math.max(4, maximum));
+  Object.assign(lens.style, { left: `${inside(bounds.left + bounds.width / 2 - width / 2, innerWidth - width - 10)}px`,
+    top: `${inside(bounds.top + bounds.height / 2 - height / 2, innerHeight - height - 10)}px`, width: `${width}px`, height: `${height}px` });
+  // The colour of the menu that the item stands on: most items have none of their own.
+  for (let ancestor: Element | null = at; ancestor; ancestor = ancestor.parentElement) {
+    const colour = getComputedStyle(ancestor).backgroundColor;
+    if (colour && colour !== 'transparent' && !/, 0\)$/.test(colour)) { lens.style.backgroundColor = colour; break; }
+  }
   lens.appendChild(inner);
   document.body.appendChild(lens);
-  // Measure, do not calculate: the racks are zoomed and transformed. Move the copied control to the middle.
-  const twin = copy.matches('[data-hv-at]') ? copy : copy.querySelector('[data-hv-at]');
-  let me = twin?.getBoundingClientRect();
-  // Make it exactly X times the size on the screen.
-  if (me && me.width > 0 && Math.abs(me.width / bounds.width - magnification) / magnification > 0.05) {
-    copy.style.transform = `scale(${(zoom * magnification * bounds.width) / me.width})`;
-    me = twin!.getBoundingClientRect();
-  }
-  if (!me) return;
-  // Move the point of interest (the middle of the control; for the loupe, the pointer) to the middle of the lens.
-  const aim = (horizontalPosition: number, verticalPosition: number) => {
-    const twinBounds = twin!.getBoundingClientRect(), twinScale = twinBounds.width / Math.max(1, bounds.width);
-    const dx = left + box / 2 - (twinBounds.left + (horizontalPosition - bounds.left) * twinScale), offsetVertical = top + box / 2 - (twinBounds.top + (verticalPosition - bounds.top) * twinScale);
-    const [translateHorizontal, ty] = (copy.style.translate || '0px 0px').split(' ').map(parseFloat);
-    copy.style.translate = `${(translateHorizontal || 0) + dx}px ${(ty || 0) + offsetVertical}px`;
-  };
-  aim(cx, centerVertical);
-  if (loupe) follow = (horizontalPosition, verticalPosition) => aim(inside(horizontalPosition, bounds.left, bounds.right), inside(verticalPosition, bounds.top, bounds.bottom));
 }
 
 /**
@@ -397,16 +311,15 @@ function install(): void {
   document.addEventListener('pointerover', (pointerEvent) => {
     const element = pointerEvent.target as Element;
     if (card?.contains(element)) return;
+    const item = element.closest<HTMLElement>(MENU_ITEMS);
     const hit = target(element);
-    if (hit?.at === over) return;
-    over = hit?.at ?? null;
+    // The whole menu item is what the pointer is over, also when a part of it has its own words.
+    const found = item ?? hit?.at ?? null;
+    if (found === over) return;
+    over = found;
     hide();
-    if (!hit) return;
-    const at = hit.at as HTMLElement;
-    const bounds = at.getBoundingClientRect();
-    // A control, not a whole module, gets the lens. A control is smaller than 1/20 of the window: a key, a knob, a
-    // meter, a screen. A larger element only glows and shows its text.
-    const small = bounds.width * bounds.height < (innerWidth * innerHeight) / 20 && bounds.height > 0 && bounds.width < innerWidth / 4;
+    if (!found) return;
+    const at = found as HTMLElement;
     const text = alternativeTextOf(at);
     // 1. The control glows. Remove its title, so that the browser's own tooltip does not cover the steps.
     lit = at;
@@ -417,18 +330,18 @@ function install(): void {
       if (titleText !== null) { heldUp.push([ancestor, titleText]); ancestor.removeAttribute('title'); }
     }
     const still = () => over === at && at.isConnected;
-    // 2. The lens: the control and the controls around it.
-    if (lensOn && (small || at.matches(METERS))) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MILLISECONDS));
+    // 2. In a menu: the whole item, larger.
+    if (lensOn && item) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MILLISECONDS));
     // 3. The alternate text, in large text, under the control.
     timers.push(window.setTimeout(() => { if (still()) showText(at, text); }, TEXT_MILLISECONDS));
     // 4. The API call-out under the text. Resolve it at that time, so that the value is current.
-    if (hit.api) timers.push(window.setTimeout(() => {
+    if (hit?.api) timers.push(window.setTimeout(() => {
       if (!still()) return;
       const now = resolve(at);
       if (now) show(at, now.target);
     }, API_MILLISECONDS));
   });
-  document.addEventListener('pointermove', (pointerEvent) => { pointerHorizontal = pointerEvent.clientX; pointerVertical = pointerEvent.clientY; follow?.(pointerHorizontal, pointerVertical); }, { passive: true });
+  document.addEventListener('pointermove', (pointerEvent) => { pointerHorizontal = pointerEvent.clientX; pointerVertical = pointerEvent.clientY; }, { passive: true });
   document.addEventListener('pointerout', (pointerEvent) => {
     const to = pointerEvent.relatedTarget as Node | null;
     if (over && !over.contains(to) && !card?.contains(to)) { over = null; hide(); }

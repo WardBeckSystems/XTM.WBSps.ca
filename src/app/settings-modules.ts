@@ -604,7 +604,7 @@ function definitions(): Definition[] {
             column.append(key);
             return true;
           }),
-          column(body, 'MAGNIFIER', (column) => toggle(column, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters')),
+          column(body, 'MAGNIFIER', (column) => toggle(column, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover enlarges a menu item')),
         ].some(Boolean);
       } },
     { no: 'M5213', name: 'LINE', foot: 'LINE TEST MODE', find: 'line input output hardware test mode transmitters tones keyboard shortcuts keys rack report bcp-008 status', page: 'CONSOLE',

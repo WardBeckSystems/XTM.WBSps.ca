@@ -1167,7 +1167,10 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     if (group) openGroup(group);
     else if (at?.matches('.pool-kind')) zoomTo(at);
   });
-  canvas.addEventListener('dblclick', (pointerEvent) => { const unitVertical = (pointerEvent.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (unitVertical && !blocked(unitVertical) && !picked.length) choose(unitVertical); });
+  canvas.addEventListener('dblclick', (pointerEvent) => {
+    // The FLOW view names its flows in words, not in spots.
+    const named = (pointerEvent.target as Element).closest<SVGElement>('[data-flow]')?.dataset.flow;
+    const unitVertical = named ?? (pointerEvent.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (unitVertical && !blocked(unitVertical) && !picked.length) choose(unitVertical); });
   canvas.addEventListener('keydown', (keyboardEvent) => { const unitVertical = (keyboardEvent.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (unitVertical && keyboardEvent.key === 'Enter') show(unitVertical); });
   canvas.addEventListener('wheel', (wheelEvent) => {
     if (!svg) return;
@@ -1179,7 +1182,9 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     setView({ x: pointerHorizontal - ((pointerHorizontal - view.x) * write) / view.w, y: pointerVertical - ((pointerVertical - view.y) * home) / view.h, w: write, h: home });
   }, { passive: false });
   let drag: { horizontal: number; vertical: number; value: typeof view } | null = null;
-  canvas.addEventListener('pointerdown', (pointerEvent) => { if ((pointerEvent.target as Element).closest('.pool-dot, .pool-net-dot')) return; moved = false; drag = { horizontal: pointerEvent.clientX, vertical: pointerEvent.clientY, value: view }; canvas.setPointerCapture(pointerEvent.pointerId); });
+  // A press on a spot, a flow's name or "+ n more" is not a drag: a captured pointer gives the click to the canvas, and the
+  // names of the FLOW view never got it (user, 2026-12-30: "i cant select something from the flow").
+  canvas.addEventListener('pointerdown', (pointerEvent) => { if ((pointerEvent.target as Element).closest('.pool-dot, .pool-net-dot, [data-flow], [data-block]')) return; moved = false; drag = { horizontal: pointerEvent.clientX, vertical: pointerEvent.clientY, value: view }; canvas.setPointerCapture(pointerEvent.pointerId); });
   canvas.addEventListener('pointermove', (element) => {
     if (!drag || !svg) return;
     if (!moved && Math.hypot(element.clientX - drag.horizontal, element.clientY - drag.vertical) < 4) return; // a click, not yet a drag
