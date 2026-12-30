@@ -32280,8 +32280,8 @@ diagonal, wide stereo fills the circle, and out of phase lies along the side axi
 
 It has the housing of the PHASE meter (centred in mxl-phase.ts: the DIN square, or the round dial of its size), the
 full height of the unit, in its middle; PHASE is at its left, the VFD (Vacuum Fluorescent Display), knobs and keys at
-its right (shell/center-console.ts). The trace is the engine's lissajousBlock points (web/dsp/lissajous-points.ts). A
-slow gain keeps its size steady (the loudest point at 0.8 of the circle, at most about +40 decibels). The beam is a connected
+its right (shell/center-console.ts). The trace is the engine's lissajousBlock points (web/dsp/lissajous-points.ts). The scale
+is fixed: the ring is where the two channels added reach 0 dBFS (decibels relative to full scale). The beam is a connected
 curve through consecutive samples; its last frames stay on the glass, wider and dimmer, as the phosphor of a scope. The
 ring is a hard limit: the beam runs along it, red (web/dsp/lissajous-trace.ts).
 Why: the MXL (Media eXchange Layer) theme shows the stereo image. Used by: the XTM (Ward-Beck XTM console)
