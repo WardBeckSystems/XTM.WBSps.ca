@@ -166,7 +166,7 @@ async function main() {
   const XTM = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const SITE = resolve(XTM, '..');
   const TAP = join(SITE, 'SUB MODULE - ONLINE - Ward-Beck-Audio-Tap');
-  const paths = (directory) => git(join(XTM, directory), 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((line) => join(directory, line.split(' ')[1]));
+  const paths = (directory) => git(join(XTM, directory), 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((line) => join(directory, line.slice(line.indexOf(' ') + 1)));
   // the place repositories live in SUB MODULE - Placements.WBSps.ca/Places (user, 2026-12-14): its submodules count as module repositories too
   const all = [...paths('.'), ...paths('SUB MODULE - Placements.WBSps.ca')];
   const base = (repository) => repository.split('/').pop();
@@ -419,7 +419,9 @@ function dataChecks(specification, XTM, dry) {
   if (dry) return skip(`would run: ${list.join(' ; ')}`);
   const bad = [];
   for (const column of list) {
-    const [bin, ...argumentList] = column.split(/\s+/);
+    // The script's path may hold spaces (the SUB MODULE - folders): it ends at its .mjs or .js, the arguments follow.
+    const [, bin, script = '', rest = ''] = /^(\S+)(?:\s+(.*?\.m?js))?(?:\s+(.*))?$/.exec(column) ?? [];
+    const argumentList = [script, ...rest.split(/\s+/)].filter(Boolean);
     if (bin !== 'node') { bad.push(`${column}: only node scripts`); continue; }
     const path = spawnSync(process.execPath, argumentList, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
     if (path.status !== 0) bad.push(`${column}: exit ${path.status}: ${`${path.stdout}${path.stderr}`.trim().split('\n').slice(-3).join(' | ')}`);
