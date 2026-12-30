@@ -115,7 +115,7 @@ body.theme-wireframe:not(#wf):not(#wf) .dv-m498 .dv-strip::before, body.theme-wi
 /* the strip of unlit dots that runs on to the right edge of a screen (src/views/xtm/lib/dot-name.ts): emptied and
    outlined by the rules above, its left edge stood as a line (user, 2026-12-23: "what is with the vertical line on the
    right of the dot matrix?") */
-body.theme-wireframe:not(#wf):not(#wf) svg rect.dm-east { display: none !important; }
+body.theme-wireframe:not(#wf):not(#wf) svg :is(rect.dm-east, rect.dm-east-inverted) { display: none !important; }
 
 /* the Laff Box: its keys are round, and its SPEED knob, all paint, is a ring with a skirt and a pointer (user,
    2026-12-23: "should be circles here... and the speed needs to be a themed knob"). The key keeps its size and place

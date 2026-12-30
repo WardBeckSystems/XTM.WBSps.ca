@@ -17,6 +17,7 @@
  * Used by: src/app.ts (#membersStage), src/app/module-pop.ts (ADD TO CONSOLE). Style: members.css.
  */
 
+import { canHost, hostModules } from './member-live';
 import './members.css';
 import { viewGroups } from '../../app/lower-unit-switcher';
 import { dotName } from '../xtm/lib/dot-name';
@@ -239,6 +240,7 @@ export class MembersView {
     };
     const rows = monitor.rows.map((row) => `<div class="mb-arow" style="--n:${row.slots.length}">${row.slots.map((model) => {
       const url = model ? liveSource(model) : '';
+      if (model && canHost(this.cards.get(model)?.view)) return `<div class="mb-alive" data-model="${escapeMarkup(model)}" data-view="${escapeMarkup(this.cards.get(model)!.view!)}"></div>`;
       return url ? `<iframe class="mb-live" src="${escapeMarkup(url)}" title="${escapeMarkup(model!)}" loading="eager" allow="autoplay; microphone; fullscreen; clipboard-write"></iframe>` : '<div class="mb-aempty"></div>';
     }).join('')}</div>`).join('');
     return rows;
@@ -318,6 +320,7 @@ export class MembersView {
   }
 
   private render(): void {
+    queueMicrotask(() => hostModules(this.root)); // the live modules of a console window, once its slots are drawn
     if (publishedConsoleName() && SOLO < 0) { this.root.innerHTML = this.folded ? this.foldedHtml() : this.launcherHtml(); return; }
     if (!isMember() && !publishedConsoleName()) {
       this.root.innerHTML = `<div class="mb-lock"><div class="mb-lock-card"><b>PRESERVATIONALISTS</b><p>The console layout is for the preservationalists of the WBSps preservation society: fill the coffee cup beside the 5.1 meters.</p></div></div>`;

@@ -51,7 +51,7 @@ export const ONLY = ((query) => {
   return model ? { stage: '', from: -1, to: -1, across: 0, part: -1, model } : null;
 })(new URLSearchParams(location.search));
 /** The model number on a module's face (the right end of its top strip). */
-const modelOf = (module: Element): string => (module.querySelector(':scope > .wbs-mod-top > span:last-child, :scope > .dv-m498-top > span:last-child')?.textContent ?? '').trim().toUpperCase();
+export const modelOf = (module: Element): string => (module.querySelector(':scope > .wbs-mod-top > span:last-child, :scope > .dv-m498-top > span:last-child')?.textContent ?? '').trim().toUpperCase();
 /** Gives the place of the piece in `all` that holds the module of model `model`, and which part of it; null: none. */
 function placeOfModel(all: Piece[][], model: string): { at: number; part: number } | null {
   let at = 0;

@@ -52,6 +52,14 @@ export interface RackModule {
 
 /** The shared rack state and its poll. Why: all faces read one copy, and one poll goes to the TAP. */
 class Racks {
+  /**
+   * The console whose window this is ('': the ordinary racks). A console's modules are its own in the Tap
+   * (`M466@Pauline`), each with its own input, output and settings (user, 2026-12-30). The faces keep their ids.
+   */
+  console = '';
+  /** Gives the id that the Tap knows face `id` by. */
+  private tapId(id: string): string { return this.console ? `${id}@${this.console}` : id; }
+
   /** The modules by rack id, as the TAP last gave them. */
   modules: Record<string, RackModule> = {};
   /** The flows as the TAP gives them. */
@@ -112,13 +120,13 @@ class Racks {
 
   /** Gives the module when it receives a flow (null: no flow, or no TAP). Why: an idle face shows no meters. */
   live(id: string): RackModule | null {
-    const rackModule = this.modules[id];
+    const rackModule = this.modules[this.tapId(id)];
     return rackModule && rackModule.source ? rackModule : null;
   }
 
   /** Gives the module's settings, or the panel's defaults while the TAP does not know it. Why: a face always has values to draw. */
   settingsOf(id: string, initialSettings?: Record<string, number | boolean | string>): Record<string, number | boolean | string> {
-    const rackModule = this.modules[id];
+    const rackModule = this.modules[this.tapId(id)];
     if (!rackModule) return initialSettings ? { ...inserts.defaultsOf(id), ...initialSettings } : inserts.defaultsOf(id);
     // The KEY level of a keyed module shows beside its settings on the panel.
     // The face's initial values fill a control that a Tap older than the face does not send.
@@ -133,8 +141,8 @@ class Racks {
 
   /** Sends a change with POST /api/racks, keeps the answer and polls again. Why: the TAP's answer is the new state. */
   private send(id: string, body: Record<string, unknown>): void {
-    void fetch(`${DAEMON}/api/racks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...body }) })
-      .then(async (response) => { if (response.ok) { this.modules[id] = await response.json(); this.stamp++; } })
+    void fetch(`${DAEMON}/api/racks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: this.tapId(id), ...body }) })
+      .then(async (response) => { if (response.ok) { this.modules[this.tapId(id)] = await response.json(); this.stamp++; } })
       .catch(() => {})
       .finally(() => { this.shape = ''; void this.poll(true); });
   }
@@ -144,7 +152,7 @@ class Racks {
    * (InsertFace.init). Why: the face's source list.
    */
   receive(id: string, flow: string, initialSettings?: Record<string, number | boolean | string>): void {
-    this.send(id, !this.modules[id] && initialSettings ? { settings: initialSettings, source: flow } : { source: flow });
+    this.send(id, !this.modules[this.tapId(id)] && initialSettings ? { settings: initialSettings, source: flow } : { source: flow });
   }
 
   /** Keys the module from `flow` (empty: itself, the default). Why: the KEY list of a keyed module. */
@@ -154,7 +162,7 @@ class Racks {
 
   /** Changes some controls of the module, and shows them at once. Gives null, or the reason it did not. Why: the face's knobs and keys. */
   set(id: string, changes: Record<string, number | boolean | string>): string | null {
-    const rackModule = this.modules[id];
+    const rackModule = this.modules[this.tapId(id)];
     if (!rackModule) return 'no TAP';
     // The KEY level belongs to the module (POST {id, key_db}). The rest are the settings of its DSP.
     const { key_db: keyDecibels, ...rest } = changes;

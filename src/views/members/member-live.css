@@ -1,0 +1,8 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The live modules of a console window (member-live.ts): the boxes around a module are gone, the rest of them hidden. */
+/* a module three modules wide takes three modules of its row (--mb-units, member-live.ts) */
+.mb-arow.mb-arow:has(.mb-alive) { display: flex; }
+.mb-arow:has(.mb-alive) > * { flex: var(--mb-units, 1) 1 0; min-width: 0; }
+.mb-path > :is(.wbs-mod, .dv-m498, .rack-blank, section, div, header, nav):not(.mb-keep, .mb-path, .mb-placed, [role="dialog"], [role="listbox"], [role="menu"], [popover]) { display: none !important; }
+.mb-placed.mb-placed:not(#mb-alive) { position: fixed !important; margin: 0 !important; z-index: 60; visibility: visible !important; opacity: 1 !important; content-visibility: visible !important; }
+.mb-afull.mb-afull { z-index: 61; }
