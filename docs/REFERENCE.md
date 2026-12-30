@@ -6535,6 +6535,22 @@ NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, s
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| N700 · IS-04 NODES |  | button | BACK | The page before | 1 |
+| N700 · IS-04 NODES |  | button | NEXT | The next page | 1 |
+| N700 · IS-04 RESOURCES |  | button | DEVICES-- | The devices of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | SOURCES-- | The sources of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | FLOWS-- | The flows of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | SENDERS-- | The senders of the open node | 1 |
+| N700 · IS-04 RESOURCES |  | button | RECEIVERS-- | The receivers of the open node | 1 |
+| N700 · IS-04 RESOURCES | FIND | button | FIND | FIND | 1 |
+| N700 · IS-04 RESOURCES |  | button | BACK | The page before | 1 |
+| N700 · IS-04 RESOURCES |  | button | NEXT | The next page | 1 |
+| N700 · IS-04 RESOURCE |  | button | NODE | It names no node | 1 |
+| N700 · IS-04 RESOURCE |  | button | DEVICE | It names no device | 1 |
+| N700 · IS-04 RESOURCE |  | button | SOURCE | It names no source | 1 |
+| N700 · IS-04 RESOURCE |  | button | FLOW | It names no flow | 1 |
+| N700 · IS-04 RESOURCE |  | button | SENDER | It names no sender | 1 |
+| N700 · IS-04 RESOURCE |  | button | BACK | The resource before | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -11112,6 +11128,29 @@ SPORTS: every Olympic field of play, picked from the columns; the angle is where
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| M456 · HOCKEY |  | button | POP OUT | Open this bucket in a window of its own, to fill a screen | 1 |
+| M456 · HOCKEY |  | button | CHANNELS | CHANNELS: the channels: every position, its column and what stands there. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | OUTPUTS | OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | INTERCOM | INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | TURRETS | TURRETS: the M7886 announcer turrets and their headsets. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | LABELS | LABELS: the names on the set: the columns, the speakers, the zones and the gear. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | ARROWS | ARROWS: the arrows from a name that moved out of the crowd to its item. Lit while shown | 1 |
+| M456 · HOCKEY |  | button | 1-24 | CHANNELS 1-24: show these 24 channels on the set. Lit while shown | 6 |
+| M456 · HOCKEY |  | button | DEMO | DEMO: pretend an event on every meter (nothing is sent) | 1 |
+| M456B · POSITION |  | button | POS 1 | POS 1 | 1 |
+| M456B · POSITION |  | list | POSITION 1 source | Start the Ward-Beck Audio Tap: it does the mixing Choices: no TAP. | 1 |
+| M456B · POSITION |  | list | POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for L | no TAP · Start the Ward-Beck Audio Tap: it does the mixing | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there |  Choices: NONE. | 1 |
+| M456B · POSITION |  | list | POSITION 1: what stands there | NONE | 1 |
+| M456B · POSITION |  | button | the position before | the position before | 1 |
+| M456B · POSITION |  | button | the next position | the next position | 1 |
+| M456B · POSITION |  | knob | LEVEL (how tall it stands) | LEVEL (how tall it stands) 0.0 dB | 1 |
+| M456B · POSITION |  | knob | PAN: left … right | PAN: left … right 0.00 | 1 |
+| M456B · POSITION |  | knob | PUSH: F front, closer … B back, away | PUSH: F front, closer … B back, away 0.00 | 1 |
+| M456B · POSITION |  | knob | PICK: C ceiling … F floor | PICK: C ceiling … F floor 0.00 | 1 |
+| M456B · POSITION |  | button | the position ON (off: it stands but is not heard) | the position ON (off: it stands but is not heard) | 1 |
+| M477 · RETURN |  | button | FORMAT 2.0 | FORMAT 2.0 | 3 |
+| M477 · RETURN |  | knob | RETURN LEVEL | RETURN LEVEL 0.0 dB | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -12949,6 +12988,58 @@ CAROUSEL: the overnight cart player, two decks with cross fades
 | M458S · SIGNALPRESENCE | RETURN | button | M458S 1 RETURN: the list | RETURN 2 s · this long without the fault before the alarm clears | 8 |
 | M458S · SIGNALPRESENCE | RETURN | button | BACK | BACK: RETURN 1 s | 8 |
 | M458S · SIGNALPRESENCE | RETURN | button | NEXT | NEXT: RETURN 3 s | 8 |
+| M749 · CAROUSEL 1 |  | button | LOAD A |  | 1 |
+| M749 · CAROUSEL 1 |  | button | START A |  | 1 |
+| M749 · CAROUSEL 1 |  | button | UNLOAD A |  | 1 |
+| M749 · CAROUSEL 1 |  | button | LOAD B |  | 1 |
+| M749 · CAROUSEL 1 |  | button | START B |  | 1 |
+| M749 · CAROUSEL 1 |  | button | UNLOAD B |  | 1 |
+| M749 · CAROUSEL 1 |  | text box | data-cr-files |  | 1 |
+| M749 · CAROUSEL 1 |  | button | START |  | 1 |
+| M749 · CAROUSEL 1 |  | button | STOP |  | 1 |
+| M749 · CAROUSEL 1 |  | button | ADVANCE |  | 1 |
+| M749 · CAROUSEL 1 |  | button | NEXT |  | 1 |
+| M749 · CAROUSEL 1 |  | button | PLAYLIST |  | 1 |
+| M749 · CAROUSEL 1 |  | button | SPEAKER |  | 1 |
+| M749 · CAROUSEL 2 |  | button | LOAD A |  | 1 |
+| M749 · CAROUSEL 2 |  | button | START A |  | 1 |
+| M749 · CAROUSEL 2 |  | button | UNLOAD A |  | 1 |
+| M749 · CAROUSEL 2 |  | button | LOAD B |  | 1 |
+| M749 · CAROUSEL 2 |  | button | START B |  | 1 |
+| M749 · CAROUSEL 2 |  | button | UNLOAD B |  | 1 |
+| M749 · CAROUSEL 2 |  | text box | data-cr-files |  | 1 |
+| M749 · CAROUSEL 2 |  | button | START |  | 1 |
+| M749 · CAROUSEL 2 |  | button | STOP |  | 1 |
+| M749 · CAROUSEL 2 |  | button | ADVANCE |  | 1 |
+| M749 · CAROUSEL 2 |  | button | NEXT |  | 1 |
+| M749 · CAROUSEL 2 |  | button | PLAYLIST |  | 1 |
+| M749 · CAROUSEL 2 |  | button | SPEAKER |  | 1 |
+| M749 · CAROUSEL 3 |  | button | LOAD A |  | 1 |
+| M749 · CAROUSEL 3 |  | button | START A |  | 1 |
+| M749 · CAROUSEL 3 |  | button | UNLOAD A |  | 1 |
+| M749 · CAROUSEL 3 |  | button | LOAD B |  | 1 |
+| M749 · CAROUSEL 3 |  | button | START B |  | 1 |
+| M749 · CAROUSEL 3 |  | button | UNLOAD B |  | 1 |
+| M749 · CAROUSEL 3 |  | text box | data-cr-files |  | 1 |
+| M749 · CAROUSEL 3 |  | button | START |  | 1 |
+| M749 · CAROUSEL 3 |  | button | STOP |  | 1 |
+| M749 · CAROUSEL 3 |  | button | ADVANCE |  | 1 |
+| M749 · CAROUSEL 3 |  | button | NEXT |  | 1 |
+| M749 · CAROUSEL 3 |  | button | PLAYLIST |  | 1 |
+| M749 · CAROUSEL 3 |  | button | SPEAKER |  | 1 |
+| M749 · CAROUSEL 4 |  | button | LOAD A |  | 1 |
+| M749 · CAROUSEL 4 |  | button | START A |  | 1 |
+| M749 · CAROUSEL 4 |  | button | UNLOAD A |  | 1 |
+| M749 · CAROUSEL 4 |  | button | LOAD B |  | 1 |
+| M749 · CAROUSEL 4 |  | button | START B |  | 1 |
+| M749 · CAROUSEL 4 |  | button | UNLOAD B |  | 1 |
+| M749 · CAROUSEL 4 |  | text box | data-cr-files |  | 1 |
+| M749 · CAROUSEL 4 |  | button | START |  | 1 |
+| M749 · CAROUSEL 4 |  | button | STOP |  | 1 |
+| M749 · CAROUSEL 4 |  | button | ADVANCE |  | 1 |
+| M749 · CAROUSEL 4 |  | button | NEXT |  | 1 |
+| M749 · CAROUSEL 4 |  | button | PLAYLIST |  | 1 |
+| M749 · CAROUSEL 4 |  | button | SPEAKER |  | 1 |
 | M419 · CINEMA PROCESSOR | INPUT | button | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUG | click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH) | 1 |
 | M419 · CINEMA PROCESSOR | MODE | button | PASSIVE | PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference | 1 |
 | M419 · CINEMA PROCESSOR | MODE | button | STEERED | STEERED: what leaks is cancelled, each source in its own channel | 1 |
@@ -13021,69 +13112,69 @@ PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by 
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
-| M718P · PAGE STATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
-| M718P · PAGE STATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
-| M718P · PAGE STATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
-| M718P · PAGE STATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
-| M718P · PAGE STATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
-| M718P · PAGE STATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
-| M718P · PAGE STATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
-| M718P · PAGE STATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
-| M718P · PAGE STATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
-| M718P · PAGE STATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · PAGE STATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
-| M718P · PAGE STATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · PAGE STATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · PAGE STATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
-| M718P · PAGE STATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
-| M718P · PAGING ZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
-| M718P · STORED MESSAGES |  | button | BACK | BACK: the message before | 1 |
-| M718P · STORED MESSAGES |  | button | NEXT | NEXT: the next message | 1 |
-| M718P · STORED MESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
-| M718P · STORED MESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
-| M718P · STORED MESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
-| M718P · STORED MESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
+| M718P · PAGESTATION 1 |  | button | STN 1 | STATION 1: STN 1. Click to name it | 1 |
+| M718P · PAGESTATION 1 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 1 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 1 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 1 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 1 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 1 |  | button | TALK | TALK (held): STN 1 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 2 |  | button | STN 2 | STATION 2: STN 2. Click to name it | 1 |
+| M718P · PAGESTATION 2 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 2 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 2 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 2 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 2 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 2 |  | button | TALK | TALK (held): STN 2 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 3 |  | button | STN 3 | STATION 3: STN 3. Click to name it | 1 |
+| M718P · PAGESTATION 3 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 3 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 3 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 3 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 3 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 3 |  | button | TALK | TALK (held): STN 3 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 4 |  | button | STN 4 | STATION 4: STN 4. Click to name it | 1 |
+| M718P · PAGESTATION 4 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 4 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 4 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 4 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 4 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 4 |  | button | TALK | TALK (held): STN 4 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 5 |  | button | STN 5 | STATION 5: STN 5. Click to name it | 1 |
+| M718P · PAGESTATION 5 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 5 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 5 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 5 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 5 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 5 |  | button | TALK | TALK (held): STN 5 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 6 |  | button | STN 6 | STATION 6: STN 6. Click to name it | 1 |
+| M718P · PAGESTATION 6 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 6 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 6 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 6 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 6 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 6 |  | button | TALK | TALK (held): STN 6 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 7 |  | button | STN 7 | STATION 7: STN 7. Click to name it | 1 |
+| M718P · PAGESTATION 7 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 7 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 7 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 7 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 7 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 7 |  | button | TALK | TALK (held): STN 7 to ALL at priority 3 | 1 |
+| M718P · PAGESTATION 8 |  | button | SAFETY | STATION 8: SAFETY. Click to name it | 1 |
+| M718P · PAGESTATION 8 |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · PAGESTATION 8 |  | button | - | MIC: none. Click to pick the flow it pages from | 1 |
+| M718P · PAGESTATION 8 |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · PAGESTATION 8 |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · PAGESTATION 8 |  | button | CHIME | CHIME: two notes before the page | 1 |
+| M718P · PAGESTATION 8 |  | button | TALK | TALK (held): SAFETY to ALL at priority 1 | 1 |
+| M718P · PAGINGZONES |  | button | CLEAR | CLEAR: ends every page, playing or waiting | 1 |
+| M718P · STOREDMESSAGES |  | button | BACK | BACK: the message before | 1 |
+| M718P · STOREDMESSAGES |  | button | NEXT | NEXT: the next message | 1 |
+| M718P · STOREDMESSAGES |  | button | ALL | ZONES ALL: click to pick a group | 1 |
+| M718P · STOREDMESSAGES |  | button | PRIORITY 1 | PRIORITY 1: life safety, cuts every other page at once | 1 |
+| M718P · STOREDMESSAGES |  | button | PRIORITY 2 | PRIORITY 2: waits for higher pages (1 is the highest) | 3 |
+| M718P · STOREDMESSAGES |  | button | PLAY | PLAY: the message once, chime first, to its zones | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -13174,8 +13265,35 @@ PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by 
 
 CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each
 
+Pages: carts 2.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| M748L · CART LIBRARY | PLAYLIST | button | Playlist : the list, NO TAP: get the Ward-Beck Audio Tap for | NO TAP | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | BACK | The playlist before | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | NEXT | The next playlist | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | SAVE | SAVE: every playlist kept | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | SAVE AS | SAVE AS: a copy under a new name | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | DELETE | DELETE: press twice | 1 |
+| M748L · CART LIBRARY | PLAYLIST | button | MATCH | MATCH: each cart starts at -23 LUFS (Loudness Units relative to Full Scale), its peak at or under -1 dBFS (lit: on) | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | NO TAP | Start the Ward-Beck Audio Tap: it holds the library | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | ◀ | The page before | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | ▶ | The next page | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | ADD | ADD the picked file at the end of the playlist | 1 |
+| M748L · CART LIBRARY | LIBRARY 1/1 | button | RESCAN | Read the library folder again () | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | ◀ | The page before | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | ▶ | The next page | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | UP | Move the picked track up | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | DOWN | Move the picked track down | 1 |
+| M748L · CART LIBRARY | TRACKS 1/1 | button | REMOVE | Take the picked track out of the playlist | 1 |
+| PL400 · CARTPLAYER |  | button | PL400 #1: the next four tracks | The next four tracks (now 1-4 of 0) | 4 |
+| PL400 · CARTPLAYER |  | button | PL400 #1 cart 1: empty: click to pick a track |  | 16 |
+| PL400 · CARTPLAYER |  | button | 1 | an empty cart | 16 |
+| PL400 · CARTPLAYER |  | button | LOOP | LOOP: at its end the cart starts again | 16 |
+| PL800 · LOOP PLAYER |  | button | RESCAN the loop library | RESCAN the loop library (the TAP's ~/Music/Loops) | 5 |
+| PL800 · LOOP PLAYER |  | button | PL800 #1 row 1: empty: click to pick a file |  | 40 |
+| PL800 · LOOP PLAYER |  | button | PLAY | PLAY: every file from its first sample, together; again to stop | 5 |
+| PL800 · LOOP PLAYER |  | button | LOOP | LOOP: the group starts again without a seam; off while playing: it ends this pass | 5 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -13274,12 +13392,12 @@ AUDIENCE: the audience and its size, loop players, laughs, hoots and hollers
 | AU100 · AUDIENCE | SIZE | button | LARGE |  | 1 |
 | AU100 · AUDIENCE | SIZE | button | ARENA |  | 1 |
 | AU100 · AUDIENCE |  | button | RESCAN | Read the audience folders and .sweet.wbs.json again | 1 |
-| AU200 · LOOP PLAYER |  | button | empty: click to pick a file |  | 5 |
-| AU200 · LOOP PLAYER |  | button | PLAY | PLAY: loops until pushed again | 5 |
+| AU200 · LOOPPLAYER |  | button | empty: click to pick a file |  | 5 |
+| AU200 · LOOPPLAYER |  | button | PLAY | PLAY: loops until pushed again | 5 |
 | AU300 · LAUGHS |  | button | empty: click to pick a file |  | 8 |
 | AU300 · LAUGHS |  | button | PLAY | PLAY once; again to stop | 8 |
-| AU400 · HOOTS AND HOLLERS |  | button | empty: click to pick a file |  | 8 |
-| AU400 · HOOTS AND HOLLERS |  | button | PLAY | PLAY once; again to stop | 8 |
+| AU400 · HOOTS ANDHOLLERS |  | button | empty: click to pick a file |  | 8 |
+| AU400 · HOOTS ANDHOLLERS |  | button | PLAY | PLAY once; again to stop | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -13372,6 +13490,11 @@ LAFF BOX: eight modules of four keys, SPEED and CLUTCH
 
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| LB100 · LAFF KEYS |  | button | Key 1: empty: click to pick a file |  | 32 |
+| LB100 · LAFF KEYS |  | button | Play key 1, empty |  | 32 |
+| LB200 · SPEED | SPEED | knob | Speed, per cent |  | 1 |
+| LB200 · SPEED |  | button | RESCAN | Read the folder and .sweet.wbs.json again | 1 |
+| LB300 · CLUTCH |  | button | Clutch |  | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -13549,13 +13672,98 @@ A/V PLAYER: picture and sound playlist: cue, play, next, countdown, loop
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1k Hz | 1k Hz 0 | 8 |
 | M419B · B-CHAIN EQ HEIGHTS |  | knob | 1.25k Hz | 1.25k Hz 0 | 6 |
 | M419B · B-CHAIN EQ HEIGHTS |  | button | FLAT (the shown output's 31 faders to 0) | FLAT (the shown output's 31 faders to 0) | 1 |
+| X794 · A/V DECK | TRANSPORT | button | PLAY | PLAY: the cued file starts on the next frame | 1 |
+| X794 · A/V DECK | TRANSPORT | button | NEXT | NEXT: the next file now | 1 |
+| X794 · A/V DECK | TRANSPORT | button | STOP | STOP: black and silence | 1 |
+| X794 · A/V DECK | MODE | button | AUTO | AUTO: the next file follows with no gap | 1 |
+| X794 · A/V DECK | MODE | button | LOOP | LOOP: the file on air starts again with no gap | 1 |
+| X794 · A/V DECK | MODE | button | REPEAT | REPEAT: the playlist starts again after its last file | 1 |
+| X794 · A/V DECK | MODE | button | MATCH | MATCH: each file plays at -23 LUFS | 1 |
+| X794 · A/V DECK | FORMAT | button | - | - | 1 |
+| X795 · A/V PLAYLIST |  | button | data-playout-row |  | 8 |
+| X795 · A/V PLAYLIST | LIST | button | FILES | FILES: show the media folder; a press adds a file | 1 |
+| X795 · A/V PLAYLIST | LIST | button | ALL | ALL: add every file of the media folder | 1 |
+| X795 · A/V PLAYLIST | LIST | button | REMOVE | REMOVE: while lit, a press on an entry takes it out | 1 |
+| X795 · A/V PLAYLIST | PAGE | button | BACK | the eight before | 1 |
+| X795 · A/V PLAYLIST | PAGE | button | NEXT | the eight after | 1 |
+| X795 · A/V PLAYLIST | PAGE | button | SCAN | SCAN: read the media folder again | 1 |
+| X796 · A/V LOOP | FILE | button | - | - | 1 |
+| X796 · A/V LOOP | FILE | button | LOAD | LOAD: hold this file whole in memory | 1 |
+| X796 · A/V LOOP | LOOP | button | PLAY | PLAY: loop the file from memory | 1 |
+| X796 · A/V LOOP | LOOP | button | STOP | STOP the loop | 1 |
 
 ### SPROCKETS
 
 SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over
 
+Pages: MAG WRITER.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| M411 · SPROCKETS Recorder · Player |  | button | INPUT | INPUT: each M411 its own (click to choose one flow for all) | 1 |
+| M411 · SPROCKETS Recorder · Player |  | button | one track fewer | tracks: an M411 each; the film as wide as they need (16 mm: 1, 35 mm: 6, 70 mm: 24, wide: 64) | 1 |
+| M411 · SPROCKETS Recorder · Player |  | button | one track more | tracks: an M411 each; the film as wide as they need (16 mm: 1, 35 mm: 6, 70 mm: 24, wide: 64) | 1 |
+| M411 · SPROCKETS Recorder · Player |  | button | OUTPUT | OUTPUT: the PLAY head, (8 channels) | 1 |
+| M411 · Timecode · Capture |  | button | 24 fps | 24 fps | 4 |
+| M411 · Timecode · Capture |  | button | 29.97 fps | 29.97 fps | 1 |
+| M411 · Timecode · Capture |  | button | IN: mark the timecode now (again: clear) | IN: mark the timecode now (again: clear) | 1 |
+| M411 · Timecode · Capture |  | button | OUT: mark the timecode now (again: clear) | OUT: mark the timecode now (again: clear) | 1 |
+| M411 · Timecode · Capture |  | button | ENABLE CAPTURE | ENABLE CAPTURE | 1 |
+| M411 · Timecode · Capture |  | button | A/V REC: audio and video start and stop on one frame boundar | A/V REC: audio and video start and stop on one frame boundary | 1 |
+| M411 · Timecode · Capture |  | text box | IN timecode |  | 1 |
+| M411 · Timecode · Capture |  | text box | OUT timecode |  | 1 |
+| M411 · Timecode · Capture |  | list | BIN: the folder the files go to, a folder per day in it |  Choices: OTHER FOLDER…. | 1 |
+| M411 · Timecode · Capture |  | list | BIN: the folder the files go to, a folder per day in it | OTHER FOLDER… | 1 |
+| M411 · Timecode · Capture |  | button | OUTPUT | OUTPUT: the files, into the BIN (click to see) | 1 |
+| M411 · Record· Play |  | button | OUTPUT | OUTPUT: the PLAY head, | 1 |
+| M411 · Recorder · TRK 1 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 1 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 1 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 1 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 1 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 1 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 1 (click to see) | 1 |
+| M411 · Recorder · TRK 2 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 2 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 2 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 2 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 2 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 2 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 2 (click to see) | 1 |
+| M411 · Recorder · TRK 3 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 3 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 3 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 3 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 3 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 3 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 3 (click to see) | 1 |
+| M411 · Recorder · TRK 4 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 4 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 4 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 4 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 4 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 4 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 4 (click to see) | 1 |
+| M411 · Recorder · TRK 5 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 5 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 5 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 5 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 5 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 5 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 5 (click to see) | 1 |
+| M411 · Recorder · TRK 6 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 6 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 6 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 6 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 6 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 6 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 6 (click to see) | 1 |
+| M411 · Recorder · TRK 7 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 7 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 7 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 7 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 7 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 7 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 7 (click to see) | 1 |
+| M411 · Recorder · TRK 8 |  | button | INPUT | INPUT: start the Ward-Beck Audio Tap (click to choose) | 1 |
+| M411 · Recorder · TRK 8 |  | button | ARM | ARM | 1 |
+| M411 · Recorder · TRK 8 |  | knob | GAIN | GAIN 0 dB | 1 |
+| M411 · Recorder · TRK 8 |  | button | SCRATCH | SCRATCH | 1 |
+| M411 · Recorder · TRK 8 |  | button | ------ | Click: write on it, colour it or draw on it | 1 |
+| M411 · Recorder · TRK 8 |  | button | OUTPUT | OUTPUT: wbs-sprockets CH 8 (click to see) | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -20398,6 +20606,10 @@ Ref Tones (the POD-33: four reference tones to align to loudness standards)
 | POD-33A · ASCENDING |  | knob | LEVEL of the loudest voice (dBFS), OFF stops the tone | LEVEL of the loudest voice (dBFS), OFF stops the tone OFF | 1 |
 | POD-33D · DESCENDING |  | knob | SPEED (seconds for one octave) | SPEED (seconds for one octave) 60 | 1 |
 | POD-33D · DESCENDING |  | knob | LEVEL of the loudest voice (dBFS), OFF stops the tone | LEVEL of the loudest voice (dBFS), OFF stops the tone OFF | 1 |
+| M446 · OSCILLATOR |  | knob | RANGE | RANGE: ×100 | 1 |
+| M446 · OSCILLATOR |  | knob | FREQUENCY | FREQUENCY: 10.00 (1000 Hz) | 1 |
+| M446 · OSCILLATOR |  | knob | OUTPUT LEVEL | OUTPUT LEVEL: 0 dBu | 1 |
+| M446 · OSCILLATOR |  | knob | TRIM | TRIM: +0.00 dB | 1 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -21139,8 +21351,22 @@ Pages: SPEAKER 2.
 
 OBS: the console's sound cards and control in OBS Studio, and the OBS plugin to download (M830 / M830L)
 
+Pages: OBS 2, OBS 3.
+
 | Module | Group | Kind | Name | What it does | Count |
 |---|---|---|---|---|---|
+| M830K · OBS CLOCK |  | button | PERIOD | PERIOD: touch to pick the stream it takes | 1 |
+| M830K · OBS CLOCK |  | button | HOME | HOME: touch to pick the stream it takes | 1 |
+| M830K · OBS CLOCK |  | button | HOME PENALTY 1 | HOME PENALTY 1: touch to pick the stream it takes | 2 |
+| M830K · OBS CLOCK |  | button | VISITOR | VISITOR: touch to pick the stream it takes | 1 |
+| M830K · OBS CLOCK |  | button | VISITOR PENALTY 1 | VISITOR PENALTY 1: touch to pick the stream it takes | 2 |
+| M830S · OBS SCOREBOARD |  | button | GAME CLOCK | GAME CLOCK: touch to pick the stream it takes | 1 |
+| M830S · OBS SCOREBOARD |  | button | HOME | HOME: touch to pick the stream it takes | 1 |
+| M830S · OBS SCOREBOARD |  | button | HOME PENALTY 1 | HOME PENALTY 1: touch to pick the stream it takes | 2 |
+| M830S · OBS SCOREBOARD |  | button | PERIOD | PERIOD: touch to pick the stream it takes | 1 |
+| M830S · OBS SCOREBOARD |  | button | HORN | HORN: touch to pick the stream it takes | 1 |
+| M830S · OBS SCOREBOARD |  | button | VISITOR | VISITOR: touch to pick the stream it takes | 1 |
+| M830S · OBS SCOREBOARD |  | button | VISITOR PENALTY 1 | VISITOR PENALTY 1: touch to pick the stream it takes | 2 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1: the label (click to name it), NO TAP: get the Ward- |  | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 SILENT: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
 | M458S · SIGNALPRESENCE |  | button | M458S 1 CLIP: its settings | Start the Ward-Beck Audio Tap: it runs the detectors · click: its THRESHOLD, HOLD and RETURN | 8 |
@@ -22682,21 +22908,21 @@ GRAPHICS: CG, clock and timer graphics, prompter (MXL VIDEO)
 | X770 · CG · OGRAF | ON AIR | button | CLEAR | CLEAR: off air; again: the layer is freed | 1 |
 | X770 · CG · OGRAF | BROWSER SOURCE | button | the mxl-browser-source this module drives | the mxl-browser-source this module drives: click to type its address (host:port) | 1 |
 | X770 · CG · OGRAF |  | button | the settings | the settings: the browser source's address | 1 |
-| X771 · CLOCK / TIMER GFX | FACE | button | X771 FACE: the list |  | 1 |
-| X771 · CLOCK / TIMER GFX | FACE | button | BACK |  | 1 |
-| X771 · CLOCK / TIMER GFX | FACE | button | NEXT |  | 1 |
-| X771 · CLOCK / TIMER GFX | ZONE | button | X771 ZONE: the list |  | 1 |
-| X771 · CLOCK / TIMER GFX | ZONE | button | BACK |  | 1 |
-| X771 · CLOCK / TIMER GFX | ZONE | button | NEXT |  | 1 |
-| X771 · CLOCK / TIMER GFX | STYLE | button | X771 STYLE: the list |  | 1 |
-| X771 · CLOCK / TIMER GFX | STYLE | button | BACK |  | 1 |
-| X771 · CLOCK / TIMER GFX | STYLE | button | NEXT |  | 1 |
-| X771 · CLOCK / TIMER GFX | UDT RUN | button | TIMER A | RUN / STOP the UP/DOWN TIMER A | 1 |
-| X771 · CLOCK / TIMER GFX | UDT RUN | button | TIMER B | RUN / STOP the UP/DOWN TIMER B | 1 |
-| X771 · CLOCK / TIMER GFX | OUTPUT | button | PAGE | PAGE: the browser source shows this Tap's clock page | 1 |
-| X771 · CLOCK / TIMER GFX | BROWSER SOURCE | button | the mxl-browser-source this module drives | the mxl-browser-source this module drives: click to type its address (host:port) | 1 |
-| X771 · CLOCK / TIMER GFX | TAP AT | button | the address the browser source loads this Tap's pages from | the address the browser source loads this Tap's pages from: click to type it | 1 |
-| X771 · CLOCK / TIMER GFX |  | button | the settings | the settings: the browser source's address | 1 |
+| X771 · CLOCKTIMER GFX | FACE | button | X771 FACE: the list |  | 1 |
+| X771 · CLOCKTIMER GFX | FACE | button | BACK |  | 1 |
+| X771 · CLOCKTIMER GFX | FACE | button | NEXT |  | 1 |
+| X771 · CLOCKTIMER GFX | ZONE | button | X771 ZONE: the list |  | 1 |
+| X771 · CLOCKTIMER GFX | ZONE | button | BACK |  | 1 |
+| X771 · CLOCKTIMER GFX | ZONE | button | NEXT |  | 1 |
+| X771 · CLOCKTIMER GFX | STYLE | button | X771 STYLE: the list |  | 1 |
+| X771 · CLOCKTIMER GFX | STYLE | button | BACK |  | 1 |
+| X771 · CLOCKTIMER GFX | STYLE | button | NEXT |  | 1 |
+| X771 · CLOCKTIMER GFX | UDT RUN | button | TIMER A | RUN / STOP the UP/DOWN TIMER A | 1 |
+| X771 · CLOCKTIMER GFX | UDT RUN | button | TIMER B | RUN / STOP the UP/DOWN TIMER B | 1 |
+| X771 · CLOCKTIMER GFX | OUTPUT | button | PAGE | PAGE: the browser source shows this Tap's clock page | 1 |
+| X771 · CLOCKTIMER GFX | BROWSER SOURCE | button | the mxl-browser-source this module drives | the mxl-browser-source this module drives: click to type its address (host:port) | 1 |
+| X771 · CLOCKTIMER GFX | TAP AT | button | the address the browser source loads this Tap's pages from | the address the browser source loads this Tap's pages from: click to type it | 1 |
+| X771 · CLOCKTIMER GFX |  | button | the settings | the settings: the browser source's address | 1 |
 | X772 · PROMPTER | NAME | button | the script's name | the script's name: click to type it | 1 |
 | X772 · PROMPTER | SCRIPT | button | X772 SCRIPT: the list |  | 1 |
 | X772 · PROMPTER | SCRIPT | button | BACK |  | 1 |
@@ -23993,11 +24219,13 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 |  |  | button | CAROUSEL | CAROUSEL: the overnight cart player, two decks with cross fades | 1 |
 |  |  | button | PAGING | PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by priority (1 = life safety), a queue, a chime and stored messages | 1 |
 |  |  | button | carts | CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each | 1 |
+|  |  | button | carts 2 | carts 2 | 1 |
 |  |  | button | audience | AUDIENCE: the audience and its size, loop players, laughs, hoots and hollers | 1 |
 |  |  | button | laff box | LAFF BOX: eight modules of four keys, SPEED and CLUTCH | 1 |
 |  |  | button | a/v player | A/V PLAYER: picture and sound playlist: cue, play, next, countdown, loop | 1 |
 |  |  | button | RECORDING |  | 1 |
 |  |  | button | SPROCKETS | SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over | 1 |
+|  |  | button | MAG WRITER | SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over | 1 |
 |  |  | button | AUTOMATION | AUTOMATION: the console, routing, intercom and module moves recorded against time code, played back and edited; POP OUT gives it a window of its own | 1 |
 |  |  | button | STATE-A-BASE | STATE-A-BASE: the console's one copy of names and picks in the TAP (want / get), the pipe of changes growing | 1 |
 |  |  | button | logging | Logging (telemetry export and the TAP's log) | 1 |
@@ -24033,6 +24261,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 |  |  | button | ANNOUNCER 1 | INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets | 8 |
 |  |  | button | VIDEO | Needs the Ward-Beck Audio Tap | 1 |
 |  |  | button | OBS | OBS: the console's sound cards and control in OBS Studio, and the OBS plugin to download (M830 / M830L) | 1 |
+|  |  | button | OBS 2 | OBS 2 | 2 |
 |  |  | button | ptz | PTZ: robotic cameras: select, joystick, lens, ped / dolly, presets (MXL VIDEO) | 1 |
 |  |  | button | ccu | CCU: camera shading: iris, black, gain, gamma, shutter, RGB (MXL VIDEO) | 1 |
 |  |  | button | vision mixer | VISION MIXER: the production switcher: buses, M/E, keyers, DSK, aux (MXL VIDEO) | 1 |
@@ -32175,7 +32404,7 @@ rail is around the floor, and the seats rise around the rail.
                             own direction.
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
-The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/arena) to wbs-arena-mix. The rack, the faces and the hand are
+The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/arena) to wbs-arena-mix. The rack, the faces and the hand are
 the venue kit (src/modules/venue). This file is the place: its shape and its floor.
 
 Why: the user asked for it (user, 2026-12-06: "like stage I would like arena").
@@ -32195,7 +32424,7 @@ the start house at the top (far), around the big curve where the listener stands
                             the run while it plays, it glides: you hear the sled come and go.
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
-The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/bobsleigh) to wbs-bobsleigh-mix. The rack, the faces and the
+The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/bobsleigh) to wbs-bobsleigh-mix. The rack, the faces and the
 hand are the venue kit (src/modules/venue, with sport.ts, the common part of the sports). This file is the place.
 
 Why: the user asked for it (user, 2026-12-08: "I would like a bob slaigh run").
@@ -32216,7 +32445,7 @@ and faces the far side.
   how tall it stands        How loud (flat = OFF … +10 decibels). In the ring, it stands on the canvas.
 
 Home positions: the two boxers, the two corners, ringside, then the crowd around the arena.
-The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/boxing) to wbs-boxing-mix. The rack, the faces and the hand are
+The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/boxing) to wbs-boxing-mix. The rack, the faces and the hand are
 the venue kit (src/modules/venue, with sport.ts, the common part of the sports). This file is the place.
 
 Why: the user asked for it (user, 2026-12-08: "a gaggle of sports venues").
@@ -32237,7 +32466,7 @@ stalls; you can turn around in it.
   how tall it stands        How loud (flat = OFF … +10 decibels). The lit core in it is its meter.
 
 Positions 1-12 start as the orchestra (strings at the lip, winds behind, brass and timpani at the back), 13-16 as the
-audience. The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/concerthall, a long warm hall reverb) to
+audience. The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/concerthall, a long warm hall reverb) to
 wbs-concerthall-mix. The rack, the faces and the hand are the venue kit (src/modules/venue). This file is the place.
 
 Why: the user asked for it (user, 2026-12-08: "a concert hall so orchestra on stage then audience").
@@ -32258,7 +32487,7 @@ room; you can turn around in it.
                             of the room.
   how tall it stands        How loud (flat = OFF … +10 decibels). The lit core in it is its meter.
 
-Positions 1-3 start as the presenters, 4-16 as the audience. The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues,
+Positions 1-3 start as the presenters, 4-16 as the audience. The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues,
 /api/gathering) to wbs-gathering-mix. The rack, the faces and the hand are the venue kit (src/modules/venue). This
 file is the place.
 
@@ -32280,7 +32509,7 @@ rise all around. The listener is at centre ice and faces the far boards.
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
 Home positions: the faceoff, the wingers and the defence, the goalies in their creases, the benches, then the crowd.
-The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/hockey) to wbs-hockey-mix. The rack, the faces and the hand are
+The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/hockey) to wbs-hockey-mix. The rack, the faces and the hand are
 the venue kit (src/modules/venue, with sport.ts, the common part of the sports). This file is the place.
 
 Why: the user asked for it (user, 2026-12-08: "a gaggle of sports venues").
@@ -32301,7 +32530,7 @@ and faces FRONT.
                             glides.
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
-The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/openfield) to wbs-openfield-mix. The rack, the faces and the
+The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/openfield) to wbs-openfield-mix. The rack, the faces and the
 hand are the venue kit (src/modules/venue). This file is the place.
 
 Why: the user asked for it (user, 2026-12-08: "another placement called open field").
@@ -32321,7 +32550,7 @@ behind them. The listener is in the chair of the umpire at the side of the table
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
 Home positions: the two players at the ends of the table, the umpire, the coaches, then the crowd around the
-barriers. The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/pingpong) to wbs-pingpong-mix. The rack, the faces
+barriers. The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/pingpong) to wbs-pingpong-mix. The rack, the faces
 and the hand are the venue kit (src/modules/venue, with sport.ts, the common part of the sports). This file is the
 place.
 
@@ -32339,7 +32568,7 @@ cockpits and ship bridges, dispatch and control rooms, hearing aids and clinics,
 Mars, and the maps of microphones (the sensors of a city, the hydrophones of a harbour).
 
 The places are data (Placements.WBSps.ca, one file each). The picked place of the venue kit draws and mixes them
-(src/modules/venue/pick.ts; SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues of the TAP, /api/places → wbs-places-mix). On a map,
+(src/modules/venue/pick.ts; SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues of the TAP, /api/places → wbs-places-mix). On a map,
 the microphones are wired or come in by radio: they are never heard late because of their distance.
 
 Why: the user asked for it (user, 2026-12-09: "I would like other places", "a place and a sports placements … that
@@ -32355,7 +32584,7 @@ SPORTS (the SPORTS drop-up of the footer): each Olympic field of play, summer an
 Games dropped, in one rack. The user picks the field from the columns of the drop-up.
 
 The fields are data (Placements.WBSps.ca, one file for each field of play: sports that share a venue share the
-file). The picked place of the venue kit draws and mixes them (src/modules/venue/pick.ts; SUB MODULE - PLACE.STAGE.WBSps.ca/rust/
+file). The picked place of the venue kit draws and mixes them (src/modules/venue/pick.ts; SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/
 venues of the TAP, /api/sports → wbs-sports-mix).
 
 Why: the user asked for it (user, 2026-12-09: "I would like each of these microphone venues created", "a place and
@@ -32376,7 +32605,7 @@ listener is on the centre spot and faces the FRONT end.
                             moves). When it moves while it plays, its delay glides: you hear it walk.
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
-The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/stadium) to wbs-stadium-mix. The rack, the faces and the hand
+The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/stadium) to wbs-stadium-mix. The rack, the faces and the hand
 are the venue kit (src/modules/venue). This file is the place.
 
 Why: the user asked for it (user, 2026-12-06: "and stadium").
@@ -32412,7 +32641,7 @@ ON IT. it's a mix module that is 8 modules wide"; "the 3d space is where and how
 is is how loud it is"; "needs 2 more M477"). This file builds the rack and sends the user's clicks, drags and wheel
 turns.
 
-Other files: stage.ts is the Tap client (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/stage, /api/stage), set.ts draws the set,
+Other files: stage.ts is the Tap client (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/stage, /api/stage), set.ts draws the set,
 faces.ts draws the modules. Without the Tap, the rack is dim.
 ```
 
@@ -32448,7 +32677,7 @@ limiter.rs). The lamps follow `lim_gr_db` on each frame.
 The keys are at the right edge, each with its name on its left (user, 2026-12-12: "on the right with text on the
 left of the button").
 
-Tap: SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues zones.rs, /api/<place> {zone: n, …}. The placement on the map is the place.
+Tap: SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues zones.rs, /api/<place> {zone: n, …}. The placement on the map is the place.
 The face imports the Elma knob and the wink key through the XTM shell (src/modules/elma-knob.ts, src/modules/wink.ts).
 ```
 
@@ -32483,7 +32712,7 @@ The names `n`, `x`, `y`, `z`, `level_db`, `dbfs` and `out_dbfs` of a position an
 ### SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/stage.ts
 
 ```text
-The Tap client of the STAGE. The Tap does the mixing (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/stage, /api/stage; API (Application
+The Tap client of the STAGE. The Tap does the mixing (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/stage, /api/stage; API (Application
 Programming Interface)).
 
 - Sixteen positions on the set, each a receiver. Where a position stands is its pan (x across −1 … 1, y depth 0
@@ -32507,7 +32736,7 @@ panels on its walls. The monitors are on the console below the glass.
                             wall it is in the room, with the room all around (4.0 / 5.1: the surrounds carry it).
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
-The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/studio) to wbs-studio-mix. The rack, the faces and the hand are
+The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/studio) to wbs-studio-mix. The rack, the faces and the hand are
 the venue kit (src/modules/venue). This file is the place.
 
 Why: the user asked for it (user, 2026-12-06: "and studio").
@@ -32528,7 +32757,7 @@ risers; you can turn around in it.
   how tall it stands        How loud (flat = OFF … +10 decibels). The lit core in it is its meter.
 
 Positions 1-4 start as the microphones of the hosts on the set, 5-16 as the seats of the audience. The object at each is
-its WHAT. The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/audience) to wbs-audience-mix. The rack, the faces
+its WHAT. The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/audience) to wbs-audience-mix. The rack, the faces
 and the hand are the venue kit (src/modules/venue). This file is the place.
 
 Why: the user asked for it (user, 2026-12-06: "then there is a studio audience", "yes seperate field").
@@ -32549,7 +32778,7 @@ microphone on the wire) and faces the far stands.
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
 Home positions: eight swimmers in the middle of a race, one in each lane, the starter at the end, then the stands.
-Drag a swimmer down the lane. The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/swimming) to wbs-swimming-mix.
+Drag a swimmer down the lane. The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/swimming) to wbs-swimming-mix.
 The rack, the faces and the hand are the venue kit (src/modules/venue, with sport.ts, the common part of the
 sports). This file is the place.
 
@@ -32569,7 +32798,7 @@ around. The listener is at the net (the ear of the umpire) and faces the far bas
   how tall it stands        How loud (flat = OFF … +10 decibels).
 
 Home positions: the two players behind the baselines, the umpire in the chair, four line judges, then the crowd.
-The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/tennis) to wbs-tennis-mix. The rack, the faces and the hand are
+The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/tennis) to wbs-tennis-mix. The rack, the faces and the hand are
 the venue kit (src/modules/venue, with sport.ts, the common part of the sports). This file is the place.
 
 Why: the user asked for it (user, 2026-12-08: "I would like tennis").
@@ -38671,7 +38900,7 @@ Used by: src/modules/knob-drag.ts (installKnobLaw starts it; knobDrag opens it f
 
 ```text
 The client of a place (ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE, CONCERT HALL, OPEN FIELD; in the TAP:
-SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/<place>). A place has sixteen positions, each one a receiver. Where a
+SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/<place>). A place has sixteen positions, each one a receiver. Where a
 position stands is its pan. How tall it stands is its level (−60 off … +10 decibels). It has one M477 MASTER, 2.0 / 4.0 / 5.1.
 
 The client polls ten times each second while the place shows. A change shows at once and goes to the TAP. The next
@@ -38916,7 +39145,7 @@ from").
 
 A field is data, and the drawing comes from the data (nothing by hand): its size, its sound (room, hall, late, quieter
 with distance), its floor as shapes in metres around the listener (x across, z ahead), its sixteen home marks and who
-stands on them. The TAP does the mix (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/sports, /api/places). The picked field
+stands on them. The TAP does the mix (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/sports, /api/places). The picked field
 goes to the TAP, and the TAP keeps where the marks of each field moved. tools/check-places.mjs checks the files.
 
 pick-field.ts holds the data and pick-floor.ts the drawing of the floor; this file re-exports them. This file holds
@@ -39001,7 +39230,7 @@ ping pong", "a gaggle of sports venues"). All sports share this:
   and the level.
 - A position is late by its distance across the real size of the venue (343 m/s, shown while it moves).
 - The outdoor sports are quieter with distance. The indoor sports are in their room.
-The TAP does the other half: SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues pan.rs Sport (with the same sizes).
+The TAP does the other half: SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues pan.rs Sport (with the same sizes).
 
 Why a separate file: the sport repositories import the shared drawing and pan from here. Used by: pick.ts and the
 faces of PLACE.BOBSLEIGH, BOXING, HOCKEY, PINGPONG, SWIMMING and TENNIS.
@@ -39012,7 +39241,7 @@ faces of PLACE.BOBSLEIGH, BOXING, HOCKEY, PINGPONG, SWIMMING and TENNIS.
 ```text
 The rack of a place in MIX (ARENA, STADIUM, STUDIO …): the place eight units wide, the picked POSITION, and the
 MASTER. It is the rack of the STAGE (SUB MODULE - PLACE.STAGE.WBSps.ca/web/index.ts) with one master. The TAP does the mix
-(SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues).
+(SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues).
 
 Why: the user asked for it (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio").
 Why a separate file: this is the control of the rack (clicks, knobs, the editor); faces.ts and set.ts draw. Used by:
