@@ -30,7 +30,8 @@ export interface BrandBadge {
 /** The McCurdy Radio badge: chrome on navy enamel. */
 export const MCCURDY_BADGE: BrandBadge = { cast: 'mccurdy-badge.svg', flat: 'mccurdy-badge-flat.svg', name: 'McCurdy Radio' };
 
-/** The Ward-Beck.ca badge: the WBS logo in chrome on Ward-Beck orange enamel. */
+/** The Ward-Beck.ca badge. Cast: the WBS logo in chrome on orange enamel (the opening screen turns it green). Flat: dark grey
+ * letters on cream in an orange ring (user, 2026-12-30: the Ward-Beck.ca scheme). */
 export const WARD_BECK_BADGE: BrandBadge = { cast: 'wbs-ca-badge.svg', flat: 'wbs-ca-badge-flat.svg', name: 'Ward-Beck.ca' };
 
 /**
