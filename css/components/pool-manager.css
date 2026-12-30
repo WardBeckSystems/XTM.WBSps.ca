@@ -144,3 +144,13 @@
 .pool-net-dot circle { fill: currentColor; opacity: 0.7; }
 .pool-net-dot text { font-size: 9px; fill: currentColor; }
 .pool-net-dot:hover text, .pool-net-dot:focus-visible text { font-weight: 800; }
+
+/* The picked flow, in the list and on the map: a small glow that pulses (user, 2026-12-29). The glow is drawn still;
+   only its opacity moves (a moving filter paints at every frame). */
+@keyframes pool-glow { 50% { opacity: 0.45; } }
+.pool-svg .pool-focus, .sm-list .dm-opt.pool-focus { filter: drop-shadow(0 0 5px var(--pool-glow, #7dffb0)) drop-shadow(0 0 2px var(--pool-glow, #7dffb0)); animation: pool-glow 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pool-svg .pool-focus, .sm-list .dm-opt.pool-focus { animation: none; } }
+/* who sends (>) and takes (<) the picked flow, on dotted lines under its name (flow-users.ts) */
+.pool-users { margin: 0 0 4px 30px; padding: 0; list-style: none; border-left: 1px dotted currentColor; font-size: 0.9em; opacity: 0.85; }
+.pool-users li { display: flex; gap: 6px; padding: 2px 6px 2px 0; }
+.pool-users li::before { content: ''; flex: none; align-self: center; width: 12px; border-top: 1px dotted currentColor; }

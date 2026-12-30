@@ -16,7 +16,7 @@
 .vr-run { margin-top: auto; margin-bottom: 16px; } /* clear of the module's name at the foot */
 .vr-run .wbs-key { min-height: 34px; font-size: 0.8rem; letter-spacing: 0.08em; }
 /* TAKE armed: the pick is not what the monitor takes */
-.vr-take.active { animation: vr-armed 1s steps(2, start) infinite; }
+.vr-take.active { animation: vr-armed 1s ease-in-out infinite; }
 @keyframes vr-armed { to { filter: brightness(1.35); } }
 
 /* X741: eight square salvo keys; the one waiting for its TAI time blinks */
@@ -32,3 +32,5 @@
 .vr-fab-rows { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-height: 0; }
 .vr-fab-row.wbs-dim { opacity: 0.35; }
 .vr-mirror { font-size: 0.6rem; }
+/* a blink stops for a user who asks for less motion (docs/MASTER-GUIDE.md) */
+@media (prefers-reduced-motion: reduce) { .vr-take.active, .vr-salvo.vr-wait { animation: none; } }

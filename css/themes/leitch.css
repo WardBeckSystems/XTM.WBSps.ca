@@ -795,6 +795,11 @@ body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leit
      faces), and the two stood one over the other (user, 2026-12-20: "double top row screws"); a spacer keeps the painted one */
   --leitch-top-screw: none; }
 body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-spacer { width: 24px; }
+/* The top screw stands in the chrome bar, as the bottom one does (user, 2026-12-29: "i see the screw at the bottom inside
+   the extra thick metal... then the top not so much"): painted there, and the plain screw of the top row unseen. A top
+   row with a key in place of its screw keeps the key. GREY has no bar. */
+html:not([data-leitch-plate="grey"]) body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod:has(> .wbs-mod-top > i.wbs-screw) { --leitch-top-screw: var(--wbs-screw); }
+html:not([data-leitch-plate="grey"]) body.theme-leitch .wbs-mod > .wbs-mod-top > i.wbs-screw { visibility: hidden; }
 
 /* The name at the foot stands on the plate just above the chrome bar, where it can be read (user, 2026-12-25: the names
    fell on the bar); the face's parts end above it. GREY has no bar: its names stay on the screw's line. The clock in its

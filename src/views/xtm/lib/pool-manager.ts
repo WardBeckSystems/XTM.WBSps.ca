@@ -27,6 +27,7 @@ import type { DotChoice } from './dot-select';
 import { buildStreamManager, streamFamilies, type Ticks } from './stream-manager';
 import { tapBase } from '../../../core/tap-base';
 import { idOf } from './flow-list';
+import { flowUsers } from './flow-users';
 import { blockDiagramSvg, DIAGRAM_WIDTH, SYSTEM_BLOCKS } from './flow-blocks';
 import { drawMachines, readMachines, type Machine } from './network-streams';
 import { CAMERA_SETTINGS_KEY, kindOfFlow, noKnowledge, readVideo } from './pool-kinds';
@@ -992,6 +993,7 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     selected = unitVertical;
     svg?.querySelectorAll('.pool-sel').forEach((selected) => selected.classList.remove('pool-sel'));
     svg?.querySelector(`[data-v="${CSS.escape(unitVertical)}"]`)?.classList.add('pool-sel');
+    focusOn(unitVertical);
     const source = spots.get(unitVertical), camera = byValue.get(unitVertical);
     if (!source || !camera) { detail.innerHTML = '<p class="pool-none">click a spot</p>'; return; }
     const match = camera.label.match(/\(([^()]*)\)\s*$/)?.[1];
@@ -1048,8 +1050,40 @@ export function buildPoolManager(windowElement: HTMLElement, choices: DotChoice[
     });
     return `<div class="pool-path">${steps.join('<b>↓</b>')}</div>`;
   };
+  /**
+   * Makes the picked flow glow in the list of names and on the map (user, 2026-12-29: "when a channel is selected, the
+   * flow map and the name and map should focus on it and pulse it with a small glow"). On the FLOW view a block that
+   * hides the name among its "+ n more" opens first.
+   */
+  const focusOn = (unitVertical: string) => {
+    const chosen = byValue.get(unitVertical);
+    const onMap = () => svg?.querySelectorAll<SVGElement>(`[data-flow="${CSS.escape(unitVertical)}"], [data-v="${CSS.escape(unitVertical)}"]`);
+    if (by === 'flow' && chosen && !onMap()?.length) {
+      const block = SYSTEM_BLOCKS.layers.flatMap((layer) => layer.blocks).find((candidate) => candidate.kinds?.includes(kindOf(chosen)));
+      if (block) { openBlock = block.name; draw(); }
+    }
+    windowElement.querySelectorAll('.pool-focus').forEach((element) => element.classList.remove('pool-focus'));
+    onMap()?.forEach((element) => element.classList.add('pool-focus'));
+    const row = windowElement.querySelector<HTMLElement>(`.pool-sm .dm-opt[data-value="${CSS.escape(unitVertical)}"]`);
+    row?.classList.add('pool-focus');
+    void usersUnder(unitVertical, row);
+    row?.scrollIntoView({ block: 'nearest' });
+  };
+  /** Draws who sends (`>`) and who takes (`<`) the picked flow, on dotted lines under its name. */
+  const usersUnder = async (unitVertical: string, row: HTMLElement | null) => {
+    windowElement.querySelectorAll('.pool-users').forEach((element) => element.remove());
+    if (!row) return;
+    const { transmitters, receivers } = await flowUsers(idOf(unitVertical));
+    if (unitVertical !== selected || !row.isConnected) return; // another name was picked meanwhile
+    windowElement.querySelectorAll('.pool-users').forEach((element) => element.remove());
+    const list = document.createElement('ul');
+    list.className = 'pool-users';
+    const line = (mark: string, kind: string, name: string) => `<li title="${kind}"><b>${mark}</b>${escapeMarkup(name)}</li>`;
+    list.innerHTML = [...transmitters.map((name) => line('&gt;', 'transmitter', name)), ...receivers.map((name) => line('&lt;', 'receiver', name))].join('') || '<li><b>·</b>nothing sends or takes it</li>';
+    (row.closest('.sm-row') ?? row).after(list);
+  };
   const centre = (unitVertical: string) => {
-    const device = svg?.querySelector<SVGGraphicsElement>(`[data-v="${CSS.escape(unitVertical)}"]`);
+    const device = svg?.querySelector<SVGGraphicsElement>(`[data-v="${CSS.escape(unitVertical)}"], [data-flow="${CSS.escape(unitVertical)}"]`);
     if (!device || !svg) return;
     const bubble = device.getBoundingClientRect(), source = svg.getBoundingClientRect();
     const pointerHorizontal = view.x + ((bubble.left + bubble.width / 2 - source.left) / source.width) * view.w, pointerVertical = view.y + ((bubble.top + bubble.height / 2 - source.top) / source.height) * view.h;

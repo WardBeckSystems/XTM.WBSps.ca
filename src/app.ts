@@ -6,7 +6,6 @@
  * Each feature lives in src/app/; this file only wires them up in order.
  */
 
-import { initialisePeppermint } from '../SUB MODULE - Peppermint.WBSps.ca/web';
 import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
 import { audio } from './audio/audio-engine';
@@ -93,6 +92,7 @@ import { initialiseFlatLook } from './app/flat-look';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
+import { markEditableScreens } from './app/editable-screens';
 import { tapBase } from './core/tap-base';
 import { installComputerLink } from './views/system-meters';
 import { loadPublishedConsole } from './views/members/console-page';
@@ -643,13 +643,13 @@ export async function initialiseApplication(): Promise<void> {
   initialiseKeysAndGestures(); // FIND 'keys': every key and hidden gesture on one page (#333)
   initialiseDotSelects();
   initialiseNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
-  initialiseCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here; Peppermint brings it (cup-hours.ts)
+  initialiseCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here (cup-hours.ts)
   initialiseReplaceTapPrompt(); // a Tap too old for this page: REPLACE THE TAP (version-prompt.ts)
   void initialiseRestartPrompt(); // after a REFRESH to a new version: RESTART THE TAP (version-prompt.ts)
   initialiseSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
+  markEditableScreens(); // an editable or selectable screen draws its bits inverted (editable-screens.ts)
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initialiseMetersPreview();
-  initialisePeppermint(); // PEPPERMINT: the Christmas gremlin (Peppermint.WBSps.ca): screen-only tricks, 1 December - 6 January
 
   // Auto-detect local XMXL (cross-machine Media eXchange Layer; EBU (European Broadcasting Union) DMF (Dynamic Media Facility (EBU)) shared-memory) instances across loopback
   startXmxlDiscoveryLoop(4000);

@@ -157,3 +157,13 @@ select.dm-hidden-select { display: none !important; }
 .dm-key-alarm.dm-alarm { position: absolute; inset: 0; z-index: 2; padding: 1px 2px; gap: 1px; align-items: center; justify-content: center; pointer-events: none; }
 .dm-key-alarm.dm-alarm .dm-alarm-line { width: auto; max-width: 100%; height: calc(50% - 0.5px); }
 .dm-key-alarm.dm-alarm .dm-alarm-line svg { display: block; }
+
+/* A window that the user can edit or pick from draws its bits inverted (user, 2026-12-29: "in all windows that are user
+   editable or a selection it should be bit inverted"): the letters are the blank dots, and every other dot is lit.
+   src/app/editable-screens.ts marks each such screen with dm-edit. Read-outs do not change. */
+.dm-east-inverted { display: none; }
+.dm-edit .dm-text > .dm-dots:not(.dm-lit) { stroke: var(--dm-ink) !important; stroke-width: var(--dm-wide) !important; }
+.dm-edit .dm-text > .dm-dots.dm-lit { stroke: var(--dm-paper, #0a0606) !important; stroke-width: var(--dm-wide) !important; filter: none !important; }
+.dm-edit .dm-east { display: none; }
+.dm-edit .dm-east-inverted { display: inline; }
+.dm-edit .dm-text > .dm-gap { stroke: var(--dm-ink); stroke-width: var(--dm-wide); }

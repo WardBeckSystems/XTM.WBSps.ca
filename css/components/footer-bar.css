@@ -556,3 +556,7 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 }
 .views-nav.fv-page > .footer-view-menu.open:not(.inline) { position: static; max-height: none; overflow: visible; }
 .footer-view-btn.fv-said > .footer-view-name { flex: 1 1 0; min-width: 0; text-align: left; }
+/* a list in columns that also has numbered tabs (CLOCKS: CLOCK 2 …) is a grid, and its columns, a grid item of no minimum,
+   let it shrink to one column's width with a side scroll (user, 2026-12-29: "the clock menu goes thin"): as wide as they are */
+.footer-view-menu.inline .fv-group.open > .fv-group-list.fv-has-cols.fv-rows { width: max-content; }
+.footer-view-menu.inline .fv-group.open > .fv-group-list.fv-has-cols.fv-rows .fv-col { max-width: 200px; }

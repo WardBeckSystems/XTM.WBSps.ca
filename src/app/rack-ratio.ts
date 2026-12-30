@@ -164,7 +164,7 @@ function keepAtoms(bay: Element, key: string, pieces: Piece[]): void {
 /**
  * The classes of the page (on <html> or <body>) that no piece of a rack changes its size or its showing by. Why: a fit
  * and the reading of the pieces are done again when the page's classes change, and these come and go during use (a drag
- * of the racks, a member's screen clearing, Peppermint's cane, the notice of a new version): XTM.WBSps.ca#352.
+ * of the racks, a member's screen clearing, the notice of a new version): XTM.WBSps.ca#352.
  */
 const CLASSES_THAT_FIT_NOTHING = /^(rack-panning|xtm-clean|xtm-place-demo|xtm-panel-boot|pep-.*|from-google|from-site|has-new-version|tap-has-keys|rel-needle-on)$/;
 /** Gives the classes of the page that a fit can depend on. */

@@ -12,6 +12,23 @@
      </div>
    Rules: modules side by side, no gaps, no padding, no titles or details, never a scroll bar (fit the bay). */
 
+/* The health colours and motions of every module (docs/MASTER-GUIDE.md): one colour for each health; a pulse is in
+   progress, a blink wants an act, a fast blink is a hard fault. */
+:root { --health-nominal: #39ff6e; --health-caution: #ffd21f; --health-degraded: #ff8a00; --health-dead: #ff3b2f; }
+.health-pulse { animation: health-pulse 1s ease-in-out infinite; }
+.health-blink { animation: health-off 0.5s steps(1, end) infinite; }
+.health-fast-blink { animation: health-off 0.25s steps(1, end) infinite; }
+@keyframes health-pulse { 50% { opacity: 0.35; } }
+@keyframes health-off { 50% { opacity: 0.12; } }
+@media (prefers-reduced-motion: reduce) { .health-pulse, .health-blink, .health-fast-blink { animation: none; } }
+
+/* A field that the user types in draws inverted too: dark letters on a lit field, as an editable dot screen
+   (docs/MASTER-GUIDE.md: "Can I change it?"). One rule for every module, so no module draws its own. */
+.routing-unit :where(input:not([type]), input[type="text"], input[type="number"], input[type="search"], input[type="password"], textarea):where(:not(:disabled, [readonly])) {
+  background-color: #e6e4da; color: #0a0606; caret-color: #0a0606;
+}
+.routing-unit :where(input, textarea)::placeholder { color: #5c5a52; }
+
 .wbs-bay {
   /* theme tokens: css/skins/data-themes.css (--wbs-rail-*, --wbs-bay-bg, --wbs-plate, --wbs-ink, --wbs-legend) */
   box-sizing: border-box; display: flex; gap: 0; align-items: stretch; justify-content: flex-start; /* modules always from the left of the rack, the room over on the right */

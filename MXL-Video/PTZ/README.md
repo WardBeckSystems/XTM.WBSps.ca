@@ -13,7 +13,7 @@ reaches the console as MXL flows through the GATEWAYS bucket; PTZ drives the hea
 | X710 | CAMERA SELECT | 8 latching keys (one lit), yellow label each (dot keyboard), tally lamp red PGM / green PVW, BANK ring past 8, ADD (type the address), SCAN (a /24), DEL (press twice), MODEL ring of the selected camera |
 | X711 | JOYSTICK | pan / tilt stick (deflection = speed, let go = stop, arrows while focused), RATE 0.1 … 2× (orange), STOP |
 | X712 | LENS | ZOOM rocker (speed) + ZOOM position 0 … 100 %, FOCUS + AF, IRIS f/1.8 … f/15.8 + AUTO |
-| X713 | PED / DOLLY | two centre-detent speed faders; only for a head that has them, else the screen says so |
+| X713 | PED / DOLLY | two centre-detent speed faders, always shown; DMX key (sACN out, 8 slots a camera: PAN TILT ZOOM FOCUS PED DOLLY IRIS TALLY) and its UNIVERSE/ADDRESS screen |
 | X714 | PRESETS | 6 keys (press = fly to, hold 1 s = store, lit = stored), SAVE, FLY 0 … 10 s (orange), PATH, LOOK-AT ring + AIM |
 
 X715 and X716 are kept for this bucket.

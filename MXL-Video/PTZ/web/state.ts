@@ -56,6 +56,8 @@ export interface PtzStatus {
   freed_port: number | null;
   event: string | null;
   cameras: Record<string, PtzCamera>;
+  /** the DMX (Digital Multiplex lighting control) output of the bucket; a Tap before it gives none */
+  dmx?: { enabled: boolean; universe: number; address: number; destination: string };
   /** the camera models the Tap knows */
   models?: string[];
 }

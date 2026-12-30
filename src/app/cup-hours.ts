@@ -7,13 +7,11 @@
  * - An hour of use: the tab shows, and the user did something in the last 5 minutes. Counted each 15 s, kept in
  *   localStorage xtm.cupHours.sec, so the hours add up over the visits. Nothing leaves the browser.
  * - The cups stand in a row on top of the POD-22 strip (on a rail of no height before it), at its right over the donate cup; past 12 the row ends in +N.
- * - A new hour: Peppermint pops up by the row and puts the cup down (Peppermint.WBSps.ca peppermintBrings), when he is
- *   visiting; otherwise the cup drops in alone.
+ * - A new hour: the cup drops in. (Peppermint, who brought it, is on ice: user, 2026-12-29.)
  * - window.xtmCupHours.add(h) adds h hours (a test).
  *
  * Used by: src/views/xtm-view.ts (cupShelf, beside the donate cup), src/app.ts (initCupHours).
  */
-import { peppermintBrings } from '../../SUB MODULE - Peppermint.WBSps.ca/web';
 
 const KEY = 'xtm.cupHours.sec';
 const TICK = 15_000, IDLE = 5 * 60_000, SHOWN = 12;
@@ -31,18 +29,16 @@ function paint(fresh = false): void {
   const shownCount = Math.min(hourCount, SHOWN);
   shelf.innerHTML = Array.from({ length: shownCount }, (_, cupIndex) => `<span class="ch-cup${fresh && cupIndex === shownCount - 1 ? ' ch-new' : ''}">${MUG}</span>`).join('')
     + (hourCount > SHOWN ? `<span class="ch-more">+${hourCount - SHOWN}</span>` : '');
-  const title = hourCount === 0 ? 'The coffee counter: a cup for every hour here (Peppermint brings them)' : `${hourCount} hour${hourCount === 1 ? '' : 's'} here: a coffee cup for each (Peppermint brings them)`;
+  const title = hourCount === 0 ? 'The coffee counter: a cup for every hour here' : `${hourCount} hour${hourCount === 1 ? '' : 's'} here: a coffee cup for each`;
   shelf.title = title; shelf.setAttribute('aria-label', title);
   shelf.hidden = hourCount === 0;
 }
 
-/** A new hour: Peppermint brings the cup, or it drops in alone. */
-function arrive(hourCount: number): void {
+/** A new hour: the cup drops in. */
+function arrive(): void {
   if (!shelf?.isConnected) { paint(); return; }
   shelf.hidden = false;
-  const box = shelf.getBoundingClientRect();
-  const left = box.left + Math.min(hourCount, SHOWN) * 13 - 6;
-  if (!peppermintBrings(left, box.top, `hour ${hourCount}! ☕`, () => paint(true))) paint(true);
+  paint(true);
 }
 
 /** The row of cups on top of the POD-22's wrapper. Why: the XTM view makes it beside the donate cup. */
@@ -69,10 +65,10 @@ export function initialiseCupHours(): void {
     if (document.hidden || Date.now() - last > IDLE) return;
     const before = read(), after = before + elapsed / 1000;
     write(after);
-    if (hours(after) > hours(before)) arrive(hours(after));
+    if (hours(after) > hours(before)) arrive();
   }, TICK);
   (window as unknown as { xtmCupHours?: object }).xtmCupHours = {
-    add: (hourCount = 1) => { const before = read(); write(before + hourCount * 3600); arrive(hours(before + hourCount * 3600)); },
+    add: (hourCount = 1) => { const before = read(); write(before + hourCount * 3600); arrive(); },
     hours: () => hours(),
   };
 }

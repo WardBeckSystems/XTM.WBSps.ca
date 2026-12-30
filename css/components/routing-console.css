@@ -209,7 +209,7 @@
 .rc-aes67-addr { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.75; }
 .rc-aes67-tx.on .rc-aes67-addr { opacity: 1; }
 .rc-aes67-led { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, currentColor 30%, transparent); flex: 0 0 auto; }
-.rc-aes67-tx.on .rc-aes67-led { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+.rc-aes67-tx.on .rc-aes67-led { background: var(--health-nominal, #22c55e); box-shadow: 0 0 6px #22c55e; }
 .rc-aes67-tx.fault .rc-aes67-led { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 .rc-aes67-btn {
   border: 1px solid currentColor;
@@ -470,7 +470,7 @@
 }
 
 .rc-led-dot.lit-green {
-  background: #22c55e;
+  background: var(--health-nominal, #22c55e);
   box-shadow: 0 0 6px #22c55e;
 }
 
@@ -499,12 +499,12 @@
   display: inline-block;
 }
 
-.rc-led-indicator.lit-green { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-.rc-led-indicator.lit-red { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
-.rc-led-indicator.lit-amber { background: #eab308; box-shadow: 0 0 6px #eab308; }
+.rc-led-indicator.lit-green { background: var(--health-nominal, #22c55e); box-shadow: 0 0 6px #22c55e; }
+.rc-led-indicator.lit-red { background: var(--health-dead, #ef4444); box-shadow: 0 0 6px #ef4444; }
+.rc-led-indicator.lit-amber { background: var(--health-caution, #eab308); box-shadow: 0 0 6px #eab308; }
 .rc-led-indicator.lit-cyan { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
 .rc-led-indicator.lit-pulse {
-  background: #f97316;
+  background: var(--health-degraded, #f97316);
   box-shadow: 0 0 8px #f97316;
   animation: rcPulse 0.5s infinite alternate;
 }

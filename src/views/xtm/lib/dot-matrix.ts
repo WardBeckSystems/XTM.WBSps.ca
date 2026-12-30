@@ -21,7 +21,9 @@ import { escapeMarkup } from '../../../core/escape-markup';
 export function renderDotMatrix(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   // The group keeps the English text and the position, so that a language change draws it again at the same place (below).
   const at = escapeMarkup(JSON.stringify([text, left, top, pitch, onColor, offColor, tall, rf]));
-  return `<g class="dm-text" data-dm="${at}">${dotsOf(text, left, top, pitch, onColor, offColor, tall, rf)}</g>`;
+  // --dm-ink and --dm-wide: an editable window draws its bits inverted with them (css/components/dot-name.css).
+  const inverted = escapeMarkup(`--dm-ink:${onColor};--dm-wide:${(2 * rf * pitch * DOT_MATRIX_LIT).toFixed(2)}px${/^#0[0-9a-f]/i.test(onColor) ? ';--dm-paper:#dfe6e2' : ''}`);
+  return `<g class="dm-text" style="${inverted}" data-dm="${at}">${dotsOf(text, left, top, pitch, onColor, offColor, tall, rf)}</g>`;
 }
 
 /**
@@ -84,6 +86,8 @@ function dotsOf(text: string, left: number, top: number, pitch: number, onColor:
 /** Draws the dots of a line: one path for each colour. Why: dotsOf calls it when the cache does not have the line. */
 function drawDots(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   const pathsByColour: Record<string, string> = {};
+  // The dots of the column between two characters. They show only where the window is inverted, so that the field has no dark bars.
+  let gaps = '';
   // The cells of a screen are fixed (user, 2026-12-24: "8 wide.... how is 4 and 5 there?": GONE became PARTIE on a
   // 4-cell row, with smaller dots than the row above). A translation longer than the cells is shortened (fitDots), and
   // every row keeps the same cells.
@@ -94,6 +98,7 @@ function drawDots(text: string, left: number, top: number, pitch: number, onColo
     const char = text[ci] ?? ' ';
     const glyph = dotGlyph(char);
     const cx = left + ci * pitch * 6.2;
+    if (ci < text.length - 1 && offColor !== 'transparent') for (let row = 0; row < 7; row++) gaps += `M${(cx + 5.1 * pitch).toFixed(1)} ${(top + row * pitch * tall).toFixed(2)}h0.01`;
     for (let row = 0; row < 7; row++) {
       const rowBits = glyph[row] ?? 0;
       for (let column = 0; column < 5; column++) {
@@ -104,7 +109,7 @@ function drawDots(text: string, left: number, top: number, pitch: number, onColo
       }
     }
   }
-  return dotPaths(pathsByColour, pitch * rf, onColor);
+  return dotPaths(pathsByColour, pitch * rf, onColor) + (gaps && `<path class="dm-gap" fill="none" stroke="none" stroke-linecap="round" d="${gaps}"/>`);
 }
 
 /**

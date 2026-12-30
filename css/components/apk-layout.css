@@ -76,7 +76,7 @@ html.xtm-apk .apk-side-b { grid-area: sb; border-top: var(--apk-band-h) solid tr
 .apk-side-item.on { color: #f4902c; }
 /* the names as the footer shows them (capitals), not the view ids */
 .apk-side-item { text-transform: uppercase; }
-.apk-side .footer-view-led.lit-green { background: #f4902c; box-shadow: 0 0 6px #f4902c; }
+.apk-side .footer-view-led.lit-green { background: var(--health-degraded, #f4902c); box-shadow: 0 0 6px #f4902c; }
 .apk-side .footer-view-led { flex: 0 0 auto; }
 .apk-side-key::before { flex: 0 0 auto; }
 .apk-side-group.on > .apk-side-key::before { background: #f4902c; box-shadow: 0 0 6px #f4902c; }
@@ -218,6 +218,6 @@ html.xtm-apk.xtm-apk-pod-on .like-inputs {
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 8px rgba(34, 197, 94, 0.35);
 }
 .like-input-btn.active .like-input-led {
-  background: #4ade80; box-shadow: 0 0 6px #22c55e, 0 0 2px #bbf7d0;
+  background: var(--health-nominal, #4ade80); box-shadow: 0 0 6px #22c55e, 0 0 2px #bbf7d0;
 }
 .like-input-btn.active .like-input-cap { color: #bbf7d0; opacity: 1; }

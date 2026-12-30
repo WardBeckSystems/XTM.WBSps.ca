@@ -36,9 +36,9 @@
 .ir-lamps { display: flex; justify-content: space-around; gap: 2px; margin: 2px 0; }
 .ir-lamp { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 800 0.5rem/1 ui-monospace, monospace; color: var(--wbs-legend, #ea580c); }
 .ir-lamp i { width: 10px; height: 10px; border-radius: 50%; background: #2a2e33; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
-.ir-lamp-green.lit i { background: #4ade80; box-shadow: 0 0 4px 1px rgba(34, 197, 94, 0.7); }
-.ir-lamp-amber.lit i { background: #fbbf24; box-shadow: 0 0 4px 1px rgba(245, 158, 11, 0.7); }
-.ir-lamp-red.lit i { background: #ef4444; box-shadow: 0 0 4px 1px rgba(239, 68, 68, 0.7); }
+.ir-lamp-green.lit i { background: var(--health-nominal, #4ade80); box-shadow: 0 0 4px 1px rgba(34, 197, 94, 0.7); }
+.ir-lamp-amber.lit i { background: var(--health-caution, #fbbf24); box-shadow: 0 0 4px 1px rgba(245, 158, 11, 0.7); }
+.ir-lamp-red.lit i { background: var(--health-dead, #ef4444); box-shadow: 0 0 4px 1px rgba(239, 68, 68, 0.7); }
 .ir-foot { margin-top: auto; display: flex; padding-top: 4px; }
 .ir-foot .wbs-key { flex: 1 1 auto; }
 

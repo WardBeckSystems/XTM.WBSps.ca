@@ -129,7 +129,7 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
 
 /** Tells if the list is open from `anchor`. Why: a second click on the anchor closes the list. */
 export const dotMenuOpenFrom = (anchor: Element) => !!menu && menuAnchor === anchor;
-export { close as closeDotMenu };
+export { close as closeDotMenu, open as openSelectList };
 
 /** Gives the options of a <select> as choices, with their groups. Why: the red list draws them. */
 function choicesOf(select: HTMLSelectElement): DotChoice[] {

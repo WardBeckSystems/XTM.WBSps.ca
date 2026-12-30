@@ -130,6 +130,7 @@ export function buildStreamManager(menu: HTMLElement, choices: DotChoice[], curr
     button.type = 'button';
     const on = entry.value === current;
     button.className = `dm-opt ${className}${on ? ' dm-on' : ''}`;
+    button.dataset.value = entry.value;
     button.setAttribute('role', 'option');
     button.setAttribute('aria-selected', String(on));
     button.disabled = !!entry.disabled;

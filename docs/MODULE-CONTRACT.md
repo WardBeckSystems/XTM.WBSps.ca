@@ -255,6 +255,10 @@ file is larger than 1.5 MB, or when the page asks another origin. The self-test 
 18. **Each control is a parameter** (`wbs_plugin::params`, [LOGIC.md](LOGIC.md) §5). The API, LOGIC, the protocols and
     the MIDI 2.0 profile read this list. Mark a control that can take signal off air with `on_air()`.
 
+19. **A module behaves as the master guide says** ([MASTER-GUIDE.md](MASTER-GUIDE.md); user, 2026-12-29): states, states
+    of states, lists and lists of lists (`src/modules/module-behaviour.ts`). `node tools/check-behaviour.mjs` fails when a
+    module moves away from it.
+
 ## Where a job runs
 
 The work of a module runs where its deadline permits (GPU (graphics processing unit) Offload Audit, 2026-12-13

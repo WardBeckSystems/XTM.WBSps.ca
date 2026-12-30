@@ -32,7 +32,8 @@ const RACK2: InsertFace[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((copy) => taped(
 /** Rack 3: two M465E (two units each), three M427, three M428: ten units. */
 const RACK3: InsertFace[] = [
   ...[1, 2].map((copy) => taped(m465e(nth('M465E', copy), copy === 1))),
-  ...[1, 2, 3].map((copy) => taped(m427(nth('M427', copy)))),
+  // the flangers start their own tab, apart from the delays before them
+  ...[1, 2, 3].map((copy) => taped(m427(nth('M427', copy), copy === 1))),
   ...[1, 2, 3].map((copy) => taped(m428(nth('M428', copy)))),
 ];
 
@@ -47,6 +48,8 @@ export class ReverbRackView {
   constructor(private element: HTMLElement) {}
   /** Draws the racks and opens the tape editor on a click on a tape. Why: the tapes are not controls of InsertRack. */
   build(): this {
+    // the tabs' names (user, 2026-12-29: "reverb 2 should be called pitch shifters. then delays", "flangers", "then PLATES")
+    this.element.dataset.rackPageNames = 'REVERB|PITCH SHIFTERS|DELAYS|FLANGERS|PLATES';
     new InsertRack(this.element, REVERB_VIEW_FACES, 'FX').build();
     // the M465M's handwheels go round under the pointer (the rack's knobs drag up / down)
     this.element.addEventListener('pointerdown', (pointerEvent) => { wheelDrag(pointerEvent); }, true);

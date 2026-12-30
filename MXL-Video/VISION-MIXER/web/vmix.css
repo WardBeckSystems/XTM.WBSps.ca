@@ -52,7 +52,7 @@
 
 /* X735: a slot with something in it has a small mark; the macro recording blinks */
 .wbs-key.vm-stored::after { content: ''; position: absolute; right: 3px; top: 3px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.8; }
-.wbs-key.vm-rec { animation: vm-rec 0.8s steps(2, jump-none) infinite; }
+.wbs-key.vm-rec { animation: vm-rec 1s ease-in-out infinite; }
 @keyframes vm-rec { 50% { filter: brightness(0.5); } }
 
 .vm-dsk { display: flex; flex-direction: column; gap: 4px; }
@@ -91,3 +91,5 @@
 .vm-bank { align-items: center; }
 .vm-fx-rings { flex: 0 0 108px; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .vm-fx-rings > * { min-width: 0; min-height: 0; }
+/* a blink stops for a user who asks for less motion (docs/MASTER-GUIDE.md) */
+@media (prefers-reduced-motion: reduce) { .wbs-key.vm-rec { animation: none; } }

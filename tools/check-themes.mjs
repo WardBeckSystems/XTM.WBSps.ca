@@ -54,7 +54,7 @@ const THEMES = {
  * Lower it when you take one out. 45 since British Ward Beck (2026-12-13): its file's html:has(> body.theme-wbs-uk),
  * a child argument, and only one theme loads at a time. 46 since LEITCHclocks.com (2026-12-17): the same in its file.
  */
-const HAS_MAXIMUM = 47;
+const HAS_MAXIMUM = 48;
 /** A compound selector that is a big subtree. Why: a :has() with a descendant argument there restyles a big part of the page. */
 const BIG = /(^|[\s>+~,(])(html|body|footer|\.routing-unit|\.wbs-bay|\.wbs-rack|\.routing-console-rack|#[A-Za-z0-9]+Stage)(?=[.#[:]|$)[^\s>+~,]*:has\(\s*(?!>)/;
 /**

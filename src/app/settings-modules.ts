@@ -37,7 +37,6 @@ import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
 import { meterSample, type Tab as MeterTab } from './meters-preview';
 import { mountSacnKey } from '../../Meter-sACN/web';
-import { mountPeppermintKeys } from '../../SUB MODULE - Peppermint.WBSps.ca/web';
 import { footerBucketsFace } from './footer-buckets';
 import { onTapVersion } from '../core/tap-version';
 import { tapBase } from '../core/tap-base';
@@ -589,7 +588,7 @@ function definitions(): Definition[] {
     // wide; the line, the soft start and the TEST MODE in the next one (M5213).
     // FIND is gone from the rack (user, 2026-12-13: "this is not needed"): the footer's FIND searches, Escape closes.
     { no: 'M5211', name: 'THEME', foot: 'THEME', units: 2, find: 'theme console look style skin mxl language french german dutch ukrainian rosetta tape style masking labels handwritten magnifier hover lens zoom', page: 'CONSOLE',
-      also: [['THEME', 'theme console look style skin'], ['LANGUAGE', 'mxl language french german dutch ukrainian rosetta'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom'], ['PEPPERMINT', 'peppermint christmas elf gremlin candy cane']],
+      also: [['THEME', 'theme console look style skin'], ['LANGUAGE', 'mxl language french german dutch ukrainian rosetta'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom']],
       fill: (body, moduleElement) => {
         moduleElement.classList.add('set-meter');
         return [
@@ -606,8 +605,6 @@ function definitions(): Definition[] {
             return true;
           }),
           column(body, 'MAGNIFIER', (column) => toggle(column, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters')),
-          // PEPPERMINT, the Christmas gremlin, and candy cane mode (Peppermint.WBSps.ca; user, 2026-12-19)
-          column(body, 'PEPPERMINT', (column) => { const box = document.createElement('div'); column.append(box); mountPeppermintKeys(box); return true; }),
         ].some(Boolean);
       } },
     { no: 'M5213', name: 'LINE', foot: 'LINE TEST MODE', find: 'line input output hardware test mode transmitters tones keyboard shortcuts keys rack report bcp-008 status', page: 'CONSOLE',
@@ -945,7 +942,8 @@ function homeInputs(mods: HTMLElement[]): HTMLElement | null {
       if (mods.some((moduleElement) => moduleElement.parentElement !== own)) own.append(...mods);
       return;
     }
-    const receiver = bay.querySelector<HTMLElement>('.bw-rx');
+    // after the space that follows the receiver, when the rack draws one
+    const receiver = bay.querySelector<HTMLElement>('.bw-inputs-space') ?? bay.querySelector<HTMLElement>('.bw-rx');
     if (mods[0]!.parentElement !== bay || (receiver && mods[0]!.previousElementSibling !== receiver)) { if (receiver) receiver.after(...mods); else bay.prepend(...mods); }
     st.querySelector(':scope > .set-in-bay')?.remove();
   };

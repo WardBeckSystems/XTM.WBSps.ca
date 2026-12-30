@@ -14,7 +14,8 @@
  *                       (press twice) and the MODEL ring of the selected camera
  *   X711 JOYSTICK       the pan / tilt stick (deflection = speed, let go = stop), RATE (orange), STOP
  *   X712 LENS           ZOOM rocker + ZOOM position, FOCUS + AF, IRIS (f/1.8 … f/15.8) + AUTO IRIS
- *   `X713 PED / DOLLY`  two centre-detent speed faders; only for a head that has them, else its screen says so
+ *   `X713 PED / DOLLY`  two centre-detent speed faders, for a head with them and for a DMX (Digital Multiplex lighting
+ *                       control) rig; DMX: the output over sACN, its patch on the screen (click to type it)
  *   X714 PRESETS        6 keys (press = recall, hold 1 s = store, lit = stored), SAVE, FLY (orange, 0 … 10 s), PATH,
  *                       LOOK-AT (a PLACEMENT position) and AIM
  *
@@ -123,6 +124,8 @@ const pedestalHtml = () => `<section class="wbs-mod ptz-mod ptz-ped" data-ptz-mo
     <div class="wbs-mod-grp" data-title="PED"><div class="ptz-fader" data-ptz-fader="ped" tabindex="0" role="slider" aria-label="PED: up and down speed" title="Drag up or down from the centre: the pedestal rises or falls, faster the further. Let go: stop."><i class="ptz-detent"></i><span class="ptz-puck"></span></div></div>
     <div class="wbs-mod-grp" data-title="DOLLY"><div class="ptz-fader" data-ptz-fader="dolly" tabindex="0" role="slider" aria-label="DOLLY: in and out speed" title="Drag up (in) or down (out) from the centre: faster the further. Let go: stop."><i class="ptz-detent"></i><span class="ptz-puck"></span></div></div>
   </div>
+  <div class="wbs-mod-grp" data-title="DMX"><div class="wbs-keys" style="--wbs-keys:1">${key('data-ptz-act="dmx"', 'DMX', 'Also send this bucket as DMX (sACN): 8 slots a camera: PAN TILT ZOOM FOCUS PED DOLLY speeds, IRIS, TALLY')}</div>
+    <span class="dm-name ptz-scr" data-ptz-dmx-patch role="button" tabindex="0" style="--dm-cols:8" aria-label="DMX UNIVERSE AND ADDRESS"></span></div>
   <div class="wbs-mod-does">PED / DOLLY</div>
 </section>`;
 
@@ -258,6 +261,7 @@ class PtzBucket {
     if (model) { const driven = ptz.selectedCamera; if (driven) ptz.bucket({ camera: driven.n, model }).catch((error) => this.fault(String(error))); return; }
     const name = target.closest<HTMLElement>('[data-ptz-name]')?.dataset.ptzName;
     if (name) { this.rename(+name); return; }
+    if (target.closest('[data-ptz-dmx-patch]')) { this.patchDmx(); return; }
     const select = target.closest<HTMLElement>('[data-ptz-sel]')?.dataset.ptzSel;
     if (select) { ptz.bucket({ select: +select }).catch((error) => this.fault(String(error))); return; }
     const action = target.closest<HTMLElement>('[data-ptz-act]')?.dataset.ptzAct;
@@ -266,6 +270,7 @@ class PtzBucket {
     if (action === 'save') { this.save = !this.save; this.paint(); return; }
     if (action === 'add') { this.addCamera(); return; }
     if (action === 'scan') { this.scanCameras(); return; }
+    if (action === 'dmx') { ptz.bucket({ dmx: { enabled: !ptz.status?.dmx?.enabled } }).catch((error) => this.fault(String(error))); return; }
     if (!camera) return;
     if (action === 'stop') void ptz.post(`/api/ptz/${camera.n}/move`, { stop: true }).then(() => ptz.poll()).catch((error) => this.fault(String(error)));
     else if (action === 'af') void ptz.move({ autofocus: !camera.autofocus }).then(() => ptz.poll());
@@ -282,6 +287,19 @@ class PtzBucket {
     const [horizontal, vertical] = currentPlacement.xy(this.look);
     const height = currentPlacement.z?.(this.look) ?? 0;
     ptz.post(`/api/ptz/${camera.n}/look_at`, { x: horizontal, y: vertical, z: height }).then(() => ptz.poll()).catch((error) => this.fault(String(error)));
+  }
+
+  /** DMX patch: the keyboard takes UNIVERSE/ADDRESS (`201/1`). */
+  private patchDmx(): void {
+    const output = ptz.status?.dmx;
+    openDotKeyboard({
+      title: 'DMX UNIVERSE/ADDRESS', value: output ? `${output.universe}/${output.address}` : '201/1', max: 9,
+      done: (patch) => {
+        const found = /^\s*(\d+)\s*(?:\/\s*(\d+))?\s*$/.exec(patch);
+        if (!found) { if (patch) this.fault('TYPE UNIVERSE/ADDRESS'); return; }
+        ptz.bucket({ dmx: { universe: +found[1]!, address: +(found[2] ?? 1) } }).catch((error) => this.fault(String(error)));
+      },
+    });
   }
 
   /** ADD: the keyboard takes the camera's address; the new camera is then the selected one. */
@@ -400,12 +418,14 @@ class PtzBucket {
     this.knob('iris', camera?.iris);
     this.lamp('af', !!camera?.autofocus);
     this.lamp('autoiris', !!camera?.autoiris);
-    // `PED / DOLLY`: shown only for a head that has them (#192)
+    // `PED / DOLLY`: the faders always stand (user, 2026-12-29: a DMX rig takes them too); the screen says what takes them
     const axes = camera?.axes === true;
-    this.find('[data-ptz-faders]')!.hidden = !axes;
+    const output = ptz.status?.dmx;
+    this.lamp('dmx', !!output?.enabled);
+    setDotName(this.find('[data-ptz-dmx-patch]'), output ? `${output.universe}/${output.address}` : '--', 8, output?.enabled ? 'green' : 'red');
     // two rows of eight: the pedestal height (H) over the track position (X), millimetres; or why there are no faders
     const millimetres = (value: number | null) => (value == null ? '--' : value.toFixed(0));
-    setDotName(this.find('[data-ptz-axes]'), !camera ? 'NO CAMERA' : camera.axes === null ? 'ASKING' : axes ? `H:${millimetres(camera.ped_mm)} X:${millimetres(camera.dolly_mm)}` : 'NO PED NO DOLLY', 8, 'red', 2);
+    setDotName(this.find('[data-ptz-axes]'), !camera ? 'NO CAMERA' : camera.axes === null ? 'ASKING' : axes ? `H:${millimetres(camera.ped_mm)} X:${millimetres(camera.dolly_mm)}` : output?.enabled ? 'DMX ONLY' : 'NO PED NO DOLLY', 8, 'red', 2);
     // PRESETS
     for (let presetNumber = 1; presetNumber <= 6; presetNumber++) {
       const presetKey = this.find(`[data-ptz-pre="${presetNumber}"]`)!;

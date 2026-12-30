@@ -134,8 +134,11 @@ function tailPattern(off: string): string {
   return id;
 }
 /** Gives the rectangle of unlit cells east of `columns` cells. Why: the view box ends there; a wider screen shows this rectangle. */
-const east = (columns: number, off: string): string =>
-  `<rect class="dm-east" x="${(columns * PITCH - 0.4).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(off)})"/>`;
+const east = (columns: number, off: string, on: string): string => {
+  const rectangle = (name: string, colour: string) => `<rect class="${name}" x="${(columns * PITCH - 0.4).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(colour)})"/>`;
+  // The second one is lit: an editable window shows it instead (bits inverted, css/components/dot-name.css).
+  return rectangle('dm-east', off) + rectangle('dm-east-inverted', on);
+};
 
 /**
  * Gives the inside of a screen: an SVG (Scalable Vector Graphics) `cols` characters wide. A longer name scrolls in it.
@@ -163,14 +166,14 @@ export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour =
   // taller, the dots smaller and spaced (DOT_MATRIX_TALL, DOT_MATRIX_RADIUS): 7 rows at 1.25 make 9.1 (user, 2026-12-12)
   const viewBox = `-0.8 -0.8 ${width.toFixed(1)} 9.1`;
   if (shownText.length <= columns) {
-    return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off)}</svg>`;
+    return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off, on)}</svg>`;
   }
   // The unlit dots stay (the screen). The lit dots move: name, gap, name again, so the loop has no jump.
   const run = shownText + ' '.repeat(GAP) + shownText;
   const shift = (shownText.length + GAP) * PITCH;
   const duration = (shownText.length + GAP) * 0.28;
   return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">`
-    + renderDotMatrix(' '.repeat(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS) + east(columns, off)
+    + renderDotMatrix(' '.repeat(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS) + east(columns, off, on)
     // The phase comes from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"). A screen that is
     // drawn again (at the next poll of a view) continues from where it was. It does not start again.
     // The inner <svg> clips the run to the `cols` cells: a wider screen does not show the name twice east of them.
@@ -182,7 +185,7 @@ export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour =
 export function dotRow(text: string, columns = 16, colour: DotColour = 'red'): string {
   const [on, off] = inkOf(colour);
   const width = columns * PITCH - 1.2 + 1.6;
-  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off)}</svg></span>`;
+  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off, on)}</svg></span>`;
 }
 
 /** Gives a dot-matrix name as an element. Why: the text stays readable for screen readers and as the tooltip. */

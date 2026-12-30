@@ -61,7 +61,7 @@ export function buildLaunchAddress(switcher: Switcher): void {
   // all the LEITCH URLS"): leitchclocks.com, leitchtechnology.com/.ca and #leitch, when no view is named
   if (leitchSite() && !MODES.includes(head()[0].split('-')[0] as LowerUnitMode)) {
     const look = location.hash.slice(1).split('/').filter((part, partIndex) => partIndex > 0 || !MODES.includes(part as LowerUnitMode));
-    history.replaceState(null, '', `${location.pathname}${location.search}#clocks+b=clocks2-2/${look.filter(Boolean).join('/') || 'leitch'}`);
+    history.replaceState(null, '', `${location.pathname}${location.search}#clocks+b=clocks2/${look.filter(Boolean).join('/') || 'leitch'}`);
   }
   // an address that names no view and no rack opens the view last shown, under the address's own look (#326)
   if (!POPOUT && !leitchSite() && !apkTheme() && head().length === 1 && !MODES.includes(head()[0].split('-')[0] as LowerUnitMode)) {

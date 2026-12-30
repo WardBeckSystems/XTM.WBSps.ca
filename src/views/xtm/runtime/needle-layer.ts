@@ -176,19 +176,28 @@ export class NeedleLayer {
     // only of a new box: the settling frames below call this in each frame, and a write of the same box still made the
     // next frame's read lay the page out again (XTM.WBSps.ca#237).
     let placed = '';
-    const boxNow = (): string => {
+    // Two boxes: the glass above is an SVG with the panel's view box, so it takes the element's box and centres itself
+    // as the panel does. The needle layers are HTML in percent of the drawing, so they take the box of the drawing: the
+    // SVG centres its view box in an element of another shape (the tiny size), and layers on the whole element cut the
+    // needles outside the meter windows (user, 2026-12-29: "the mask layer for the panel leaves the needle and pivot
+    // exposed").
+    const boxNow = (): { layer: string; top: string } => {
       // In the container's own CSS pixels (a scaled ancestor scales both rects alike).
       const panelBox = panel.getBoundingClientRect(), containerBox = container.getBoundingClientRect();
       const scale = containerBox.width ? container.offsetWidth / containerBox.width : 1;
-      const style = `left:${(panelBox.left - containerBox.left) * scale - container.clientLeft}px;top:${(panelBox.top - containerBox.top) * scale - container.clientTop}px;`
-        + `width:${panelBox.width * scale}px;height:${panelBox.height * scale}px`;
-      return style;
+      const styleOf = (box: { left: number; top: number; width: number; height: number }) =>
+        `left:${(box.left - containerBox.left) * scale - container.clientLeft}px;top:${(box.top - containerBox.top) * scale - container.clientTop}px;`
+        + `width:${box.width * scale}px;height:${box.height * scale}px`;
+      const drawnScale = Math.min(panelBox.width / VIEW_WIDTH, panelBox.height / VIEW_HEIGHT);
+      const width = VIEW_WIDTH * drawnScale, height = VIEW_HEIGHT * drawnScale;
+      const drawn = { left: panelBox.left + (panelBox.width - width) / 2, top: panelBox.top + (panelBox.height - height) / 2, width, height };
+      return { layer: styleOf(drawn), top: styleOf(panelBox) };
     };
-    const write = (style: string) => {
-      if (style === placed) return;
-      placed = style;
-      layer.style.cssText = style;
-      top.style.cssText = style;
+    const write = (boxes: { layer: string; top: string }) => {
+      if (boxes.layer + boxes.top === placed) return;
+      placed = boxes.layer + boxes.top;
+      layer.style.cssText = boxes.layer;
+      top.style.cssText = boxes.top;
     };
     const place = () => write(boxNow());
     // Not measured here: the panel's SVG was just replaced, so a read now would lay out the whole new page inside the
@@ -209,7 +218,7 @@ export class NeedleLayer {
       animationFrame = performance.now() < until ? requestAnimationFrame(settle) : 0;
     };
     const follow = () => { until = performance.now() + 600; if (!animationFrame) animationFrame = requestAnimationFrame(settle); };
-    const onResize = (resize: Event) => { if (resize.isTrusted) follow(); else measure(() => { const style = boxNow(); mutate(() => write(style)); }); };
+    const onResize = (resize: Event) => { if (resize.isTrusted) follow(); else measure(() => { const boxes = boxNow(); mutate(() => write(boxes)); }); };
     addEventListener('resize', onResize);
     addEventListener('xtm-member', follow);
     this.unplace = () => { removeEventListener('resize', onResize); removeEventListener('xtm-member', follow); cancelAnimationFrame(animationFrame); until = 0; };

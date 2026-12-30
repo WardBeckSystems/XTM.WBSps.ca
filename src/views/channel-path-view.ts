@@ -29,6 +29,9 @@ import { InsertRack } from '../modules/insert-rack';
 import { tapBase } from '../core/tap-base';
 import { DOMAIN_SHAPES, domainSvg } from '../core/domains';
 import { dotName, twoLines, type DotColour } from './xtm/lib/dot-name';
+import { openDotMenu, openSelectList } from './xtm/lib/dot-select';
+import { flowOptions } from '../modules/flow-options';
+import { pathStory } from './channel-path-story';
 import { viewOfName } from '../app/lower-unit-switcher';
 import { faders, CHANNELS } from '../../SUB MODULE - Faders.WBSps.ca/web/faders';
 import { faderModuleHtml, chName } from '../../SUB MODULE - Faders.WBSps.ca/web/M470F';
@@ -83,6 +86,10 @@ export class ChannelPathView {
   private built = '';
   /** A build was asked for while the bucket was hidden. */
   private owed = false;
+  /** The hops of the last build, in the order of their pieces. */
+  private hops: PathHop[] = [];
+  /** The hidden picker behind the source browser (right click on a SOURCE piece). */
+  private sourcePicker: HTMLSelectElement | null = null;
   /** The meters of the faces, each with where its levels come from. */
   private meterSets: { meters: StripMeters; levels: (key: string) => number[] | null }[] = [];
   /** The ids of the console equaliser faces. */
@@ -104,6 +111,11 @@ export class ChannelPathView {
     shownEvery(this.element, 2000, () => void this.poll());
     onShown(this.element, (shown) => { if (shown) { this.channel = savedChannel(); void this.poll(); if (this.owed) this.render(); } });
     this.element.addEventListener('click', (clickEvent) => this.click(clickEvent));
+    this.element.addEventListener('contextmenu', (menuEvent) => this.browseSource(menuEvent));
+    this.element.addEventListener('keydown', (keyEvent) => {
+      const screen = (keyEvent.target as HTMLElement).closest<HTMLElement>('[data-cp-channels]');
+      if (screen && (keyEvent.key === 'Enter' || keyEvent.key === ' ')) { keyEvent.preventDefault(); this.pickChannel(screen); }
+    });
     shownFrames(this.element, () => this.paintMeters());
     void this.poll();
     this.render();
@@ -130,6 +142,9 @@ export class ChannelPathView {
    */
   private click(clickEvent: Event): void {
     const target = clickEvent.target as HTMLElement;
+    const channelScreen = target.closest<HTMLElement>('[data-cp-channels]');
+    if (channelScreen) { clickEvent.stopPropagation(); this.pickChannel(channelScreen); return; }
+    if (target.closest('[data-cp-sdp]')) { clickEvent.stopPropagation(); this.tellStory(); return; }
     if (target.closest('[data-cp-back]')) { clickEvent.stopPropagation(); window.dispatchEvent(new CustomEvent('xtm-channel-path-back')); return; }
     // the model number on a face's top opens its circuit board, as in every bucket (tools/check-module-pcb.mjs)
     if (target.closest('.wbs-mod-top, .dv-m498-top')) return;
@@ -138,6 +153,66 @@ export class ChannelPathView {
     clickEvent.stopPropagation();
     const bank = piece.dataset.cpBank === undefined ? undefined : +piece.dataset.cpBank;
     window.dispatchEvent(new CustomEvent('xtm-rack-swap', { detail: { from: 'channelpath', to: piece.dataset.cpGo, page: bank ?? 0, ...(bank === undefined ? {} : { bank }) } }));
+  }
+
+  /**
+   * Opens the list of the channels; a pick shows that channel's path.
+   * Why: user, 2026-12-29: "i should be able to choose from the channel browser".
+   */
+  private pickChannel(screen: HTMLElement): void {
+    const choices = Array.from({ length: CHANNELS }, (_, index) => {
+      const number = index + 1, first = index - (index % BANK_WIDTH) + 1;
+      return { value: String(number), label: `CH ${number}${faders.online ? ` · ${chName(number)}` : ''}`, group: `CH ${first} – ${first + BANK_WIDTH - 1}` };
+    });
+    openDotMenu(screen, choices, String(this.channel), (value) => {
+      this.channel = +value;
+      try { localStorage.setItem(PATH_CHANNEL_KEY, value); } catch { /* the choice is not kept */ }
+      this.render();
+    }, undefined, 'channel');
+  }
+
+  /**
+   * A right click on a SOURCE piece opens the browser of flows; a pick patches that flow into the channel.
+   * Why: user, 2026-12-29: "if I right click the source button, I want the browser to come up".
+   */
+  private browseSource(menuEvent: Event): void {
+    const piece = (menuEvent.target as HTMLElement).closest<HTMLElement>('.cp-piece');
+    if (!piece || !faders.online) return;
+    // the first piece is the head plate; the pieces after it are the hops
+    const index = [...(piece.parentElement?.children ?? [])].indexOf(piece);
+    if (this.hops[index - 1]?.role !== 'source') return;
+    menuEvent.preventDefault();
+    this.sourcePicker?.remove();
+    const select = document.createElement('select');
+    const current = faders.ch(this.channel).flow ?? '';
+    const { options } = flowOptions('faders-ch', () => false, current, { title: (flow) => `${flow.domain} · ${flow.channels} ch · ${flow.id}` });
+    select.hidden = true;
+    select.dataset.opts = 'faders-ch';
+    select.dataset.mfCh = String(this.channel);
+    select.innerHTML = `<option value="">CH ${this.channel} —</option>${options}`;
+    select.value = current;
+    const channel = this.channel;
+    select.addEventListener('change', () => faders.set({ ch: channel, flow: select.value }));
+    document.body.appendChild(select);
+    this.sourcePicker = select;
+    openSelectList(select, piece);
+  }
+
+  /**
+   * Shows the path in words, hop by hop, with what each hop inherits from the one before.
+   * Why: user, 2026-12-29: "i want an SDP button here that explains the flow --- and the signal inheritance".
+   */
+  private tellStory(): void {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'cp-story';
+    const steps = pathStory(this.channel, this.hops).map((step) => `<li><b>${escapeMarkup(step.name)}</b><i>${escapeMarkup(step.role)}</i><dl>${step.facts.map(([label, text]) => `<dt>${escapeMarkup(label)}</dt><dd>${escapeMarkup(text)}</dd>`).join('')}</dl></li>`).join('');
+    dialog.innerHTML = `<header><b>CH ${this.channel} · SDP</b><button type="button" aria-label="close">✕</button></header><p>SDP (Session Description Protocol): the path in signal order. A fact that a hop does not declare itself comes from the hop before.</p><ol>${steps}</ol>`;
+    dialog.addEventListener('close', () => dialog.remove());
+    // Escape closes this window only: it is not BACK
+    dialog.addEventListener('keydown', (keyEvent) => keyEvent.stopPropagation());
+    dialog.addEventListener('click', (clickEvent) => { if (clickEvent.target === dialog || (clickEvent.target as Element).closest('button')) dialog.close(); });
+    document.body.appendChild(dialog);
+    dialog.showModal();
   }
 
   /** Gives the strip of the channel as the path reads it, or null without the Tap. */
@@ -157,6 +232,7 @@ export class ChannelPathView {
     installPgDefs();
     if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
     const hops = this.asked ? channelPath(this.channel, this.strip(), this.graph, this.senders, this.equaliserIds) : [];
+    this.hops = hops;
     const pieces = [this.headHtml(hops), ...hops.map((hop) => this.pieceHtml(hop))];
     const html = `<div class="wbs-bay cp-bay" data-shows-channel="${this.channel}">${pieces.join('')}</div>`;
     if (html === this.built && this.element.querySelector('.cp-bay')) { this.paintPlates(); return; }
@@ -178,8 +254,8 @@ export class ChannelPathView {
       does: 'SIGNAL PATH',
       cls: 'cp-head',
       attrs: { 'aria-label': `CH PATH: channel ${this.channel}`, title: `The signal path of CH ${this.channel}, hop by hop from the Tap's SDPs (GET /api/graph, /api/aes67). BACK or Escape: the bucket before.` },
-      body: `<div class="cp-head-screen">${dotName(`CH ${this.channel}`, PLATE_COLUMNS, '', 'green')}${name ? dotName(name, PLATE_COLUMNS, '', 'yellow') : ''}</div><p class="cp-words">${escapeMarkup(said)}</p><p class="cp-words cp-legend">SOURCE → INSERTS → FADER → BUSES · SUB GROUPS → OUTPUTS</p>`,
-      groups: [{ cols: 1, keys: [{ label: 'BACK', title: 'BACK: the bucket that showed before (Escape too)', attrs: { 'data-cp-back': '' } }] }],
+      body: `<div class="cp-head-screen" data-cp-channels role="button" tabindex="0" aria-haspopup="listbox" title="Pick the channel">${dotName(`CH ${this.channel}`, PLATE_COLUMNS, '', 'green')}${name ? dotName(name, PLATE_COLUMNS, '', 'yellow') : ''}</div><p class="cp-words">${escapeMarkup(said)}</p><p class="cp-words cp-legend">SOURCE → INSERTS → FADER → BUSES · SUB GROUPS → OUTPUTS</p>`,
+      groups: [{ cols: 1, keys: [{ label: 'BACK', title: 'BACK: the bucket that showed before (Escape too)', attrs: { 'data-cp-back': '' } }, { label: 'SDP', title: 'SDP (Session Description Protocol): the path in words, and what each hop inherits', attrs: { 'data-cp-sdp': '' } }] }],
     });
   }
 
