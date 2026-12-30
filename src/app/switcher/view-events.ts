@@ -8,7 +8,8 @@
 import { type ShowOnAir, makeShowCurrent, showsOnAir } from '../../core/shows';
 import { PLACE_KEY, GROUPS } from './view-groups';
 import { placementPicked } from '../../modules/venue/current';
-import { type LowerUnitMode, STAGES } from './view-table';
+import { type LowerUnitMode, STAGES, MODES } from './view-table';
+import { installBucketTabKey } from './bucket-tab-key';
 import { bankTo } from '../../../SUB MODULE - Channels.WBSps.ca/web/channels';
 import { popOut, POPOUT } from './panel-windows';
 import { twoRacks, QUAD_SECOND_RACK_KEY } from './window-layout';
@@ -19,6 +20,7 @@ import type { Switcher } from './context';
 
 /** Makes the keys and events that change a view: shows, the console, the channel path, pop-outs and placement. Why: initialiseLowerUnitSwitcher calls the parts in order. */
 export function buildViewEvents(switcher: Switcher): void {
+  installBucketTabKey(switcher, MODES);
   const { tabPending, pageOf, lightNow, focusGroupKey, pageFor, menu, isOpen, groups, slotOf, setSlot, leftOut, extra } = switcher;
   // A show on the air is the whole console: each push of its menu key goes on to the next of its placement, its
   // channels on the console, its crew, its intercom and its own desk, and round (user, 2026-12-25: "i want to cycle the

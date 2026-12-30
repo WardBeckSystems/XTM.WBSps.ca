@@ -1405,7 +1405,6 @@
   "elmaKnobSvg('black')": 1,
   "key": 1,
   "label": 1,
-  "meetingModule.html()": 1,
   "microphone.on": 1,
   "monitor.on": 1,
   "saved.mute": 1,
@@ -1433,7 +1432,8 @@
   "field('server', server, server.replace(/^https?:\\/\\//, ''), 'Jitsi Meet server')": 1,
   "index": 2,
   "name": 1,
-  "on": 1
+  "on": 1,
+  "this.number": 2
  },
  "SUB MODULE - CLD.WBSps.ca/web/index.ts": {
   "MARKS": 1,

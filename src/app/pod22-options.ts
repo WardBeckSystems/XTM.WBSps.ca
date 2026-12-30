@@ -11,7 +11,7 @@ import { type AppContext, saveApplicationConfiguration } from './app-context';
 import type { DrawerControls } from './dom-refs';
 
 /**
- * Restores the extended 22-LED range check box from localStorage (default on) and connects it to the POD-22 view.
+ * Restores the extended 22-LED range check box from localStorage (default off) and connects it to the POD-22 view.
  *
  * Why: the user selects the range of the POD-22 bars, and the page keeps it.
  */
@@ -20,7 +20,7 @@ export function initialisePodExtendedRange(context: AppContext): void {
   const extendedLed22Checkbox = document.getElementById('chkExtendedLed22') as HTMLInputElement | null;
   if (extendedLed22Checkbox && podView) {
     const savedExtended = localStorage.getItem('xtm_extended_led22');
-    const isExtended = savedExtended !== null ? savedExtended === 'true' : true;
+    const isExtended = savedExtended === 'true';
     extendedLed22Checkbox.checked = isExtended;
     podView.setExtendedRange(isExtended);
 

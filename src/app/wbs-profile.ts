@@ -18,6 +18,24 @@ export function restoreSavedConfiguration(context: AppContext): void {
   if (dbfsView) {
     configurationManager.loadSavedConfiguration(model, audio, podView, dbfsView);
   }
+  switchOffExtendedRangeOnce(podView);
+}
+
+/**
+ * Switches the extended range of the POD-22 off one time in each browser; a later choice of the user stays.
+ *
+ * Why: the user asked for it (user, 2026-12-29: "shut off the extended trange at the bottom"), and a saved console
+ * holds it on.
+ */
+function switchOffExtendedRangeOnce(podView: AppContext['podView']): void {
+  try {
+    if (localStorage.getItem('xtm.pod22.standard-range')) return;
+    localStorage.setItem('xtm.pod22.standard-range', '1');
+    localStorage.setItem('xtm_extended_led22', 'false');
+  } catch { return; }
+  podView.setExtendedRange(false);
+  const checkbox = document.getElementById('chkExtendedLed22') as HTMLInputElement | null;
+  if (checkbox) { checkbox.checked = false; checkbox.dispatchEvent(new Event('change')); }
 }
 
 /**

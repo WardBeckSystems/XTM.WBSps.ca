@@ -138,6 +138,25 @@ export async function initialiseApplication(): Promise<void> {
       dataView.drawEyeFor(canvas, lit ? inputFlowId(inputAssignment(lit)) ?? '' : '', 2);
     });
   }
+  // the wireframe look's Audio Flux Capacitor, at the left of the POD-22 where the INFINITE SILENCE segments of the
+  // extended range stand (user, 2026-12-29: "it should be where the infinate silance vu meter pods meters are")
+  const podWrapElement = document.getElementById('pod22Wrap');
+  if (dataView && podWrapElement) {
+    const eye = document.createElement('canvas');
+    eye.className = 'p22-flux';
+    eye.width = eye.height = 440;
+    eye.setAttribute('role', 'img');
+    eye.setAttribute('aria-label', 'Audio Flux Capacitor of the selected input');
+    podWrapElement.append(eye);
+    dataView.watchEyes(eye);
+    shownEvery(podWrapElement, 50, () => {
+      // the extended range has its INFINITE SILENCE segments where the eye stands
+      eye.hidden = podView.extendedLed22;
+      if (eye.hidden) return;
+      const lit = model.power ? model.getSelectedInput() : 0;
+      dataView.drawEyeFor(eye, lit ? inputFlowId(inputAssignment(lit)) ?? '' : '', 2);
+    });
+  }
   const nielsenElement = document.getElementById('nielsenStage');
   if (nielsenElement && dataView) dataView.watchEyes(nielsenElement);
   mountLazy(nielsenElement, () => import('./modules/nielsen-rack'), (loaded, element) => new loaded.NielsenRack(element, dataView).build());

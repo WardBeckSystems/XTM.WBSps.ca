@@ -312,3 +312,8 @@ body.theme-wireframe:not(#wf):not(#wf) .wbs-mod .wr-tapface-lamp:not(.on) > b { 
 /* The black seam between modules belongs only where the faces have metal edges (user, 2026-12-25: "since there is no
    metal in this bucket"). A wireframe has no metal anywhere. */
 body.theme-wireframe:not(#wf):not(#wf), body.theme-wireframe:not(#wf):not(#wf) :is(.meter-unit.routing-unit, #routerStage, #hardwareStage) { --wbs-seam: linear-gradient(transparent 0 100%); }
+/* the Audio Flux Capacitor at the left of the POD-22 (app.ts; user, 2026-12-29): as tall as the bars' strip, left of the
+   first segment of the standard range. The extended range has segments there, so it hides the eye. */
+body.theme-wireframe:not(#wf):not(#wf) .p22-flux:not([hidden]) { display: block; position: absolute; z-index: 2; left: 0; top: 0; width: 13.5%; aspect-ratio: 434 / 192; object-fit: contain; pointer-events: none; }
+/* a small eye draws nothing in silence: its dial stays as two rings */
+body.theme-wireframe:not(#wf):not(#wf) .p22-flux { background: radial-gradient(circle closest-side, transparent 24%, color-mix(in srgb, var(--wf-ink) 35%, transparent) 25% 28%, transparent 29% 92%, color-mix(in srgb, var(--wf-ink) 35%, transparent) 93% 97%, transparent 98%); }
