@@ -166,8 +166,13 @@ def check_ci_gate():
 
 
 def check_red_run_stops_before_the_build():
-    options = mock.Mock(ignore_ci=None, dry_run=False, remote_ci=False, no_local_ci=False)
-    with mock.patch.object(gates, 'ci_state', return_value=('failed', 'failure', 'url')), \
+    # a full deploy runs every check here and does not ask GitHub
+    with mock.patch.object(deploy, 'head_commit', return_value='head'), mock.patch.object(deploy, 'ci_gate') as asked:
+        assert deploy.ci_before_build(mock.Mock(remote_ci=False, no_local_ci=False)) == ('head', '') and not asked.called
+        assert deploy.ci_before_upload(mock.Mock(dry_run=False, remote_ci=False, no_local_ci=False), 'head', '') == '' and not asked.called
+    # one that asks (--remote-ci) stops on a red run; the clean-up is stood in, so a fault here cannot remove a running deploy
+    options = mock.Mock(ignore_ci=None, dry_run=False, remote_ci=True, no_local_ci=False)
+    with mock.patch.object(gates, 'ci_state', return_value=('failed', 'failure', 'url')), mock.patch.object(deploy, 'clear_previous_builds'), \
             mock.patch.object(deploy, 'bump_version') as bumped, mock.patch.object(deploy, 'connect') as connected:
         try:
             deploy.deploy(options, [False])
@@ -206,7 +211,7 @@ def run_deploy(dry_run: bool, refused_at_upload: bool = False) -> tuple[list[str
             assert (base / 'dist' / 'index.html').read_text() == 'built', 'the tested build is not dist/'
             steps.append(f'send to {remote_target}')
 
-        options = mock.Mock(ignore_ci=None, dry_run=dry_run, remote_ci=False, no_local_ci=False, no_bump=True, threads=1,
+        options = mock.Mock(ignore_ci=None, dry_run=dry_run, remote_ci=True, no_local_ci=False, no_bump=True, threads=1,
                             password='stand-in', remote_dir='/XTM', no_verify=False, ci_wait=0,
                             message_file=base / 'message.txt')
         replacements = {'HERE': base, 'head_commit': lambda: '0123456789abcdef', 'ci_gate': gate,
