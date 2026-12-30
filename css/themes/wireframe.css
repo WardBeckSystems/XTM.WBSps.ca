@@ -320,3 +320,9 @@ body.theme-wireframe:not(#wf):not(#wf), body.theme-wireframe:not(#wf):not(#wf) :
 body.theme-wireframe:not(#wf):not(#wf) .p22-flux:not([hidden]) { display: block; position: absolute; z-index: 2; left: 0; top: 0; width: 13.5%; aspect-ratio: 434 / 192; object-fit: contain; pointer-events: none; }
 /* a small eye draws nothing in silence: its dial stays as two rings */
 body.theme-wireframe:not(#wf):not(#wf) .p22-flux { background: radial-gradient(circle closest-side, transparent 24%, color-mix(in srgb, var(--wf-ink) 35%, transparent) 25% 28%, transparent 29% 92%, color-mix(in srgb, var(--wf-ink) 35%, transparent) 93% 97%, transparent 98%); }
+/* a lit lamp or lit square key is solid: every fill is stripped above, so lit and dark looked the same (user, 2026-12-30: "i cant see if these are enabled or not") */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.ir-led.lit, button.ir-led[aria-pressed="true"]) { background-color: var(--wf-ink, #fff) !important; border-color: var(--wf-ink, #fff) !important; }
+/* the names of the sub groups and masters stand on their keys, black on a lit one (user, 2026-12-30: "black text on top of the button"). Half a name column, the gap and half a key: 23px */
+body.theme-wireframe:not(#wf):not(#wf) .mf-winks > .mf-silk { position: relative; z-index: 3; pointer-events: none; transform: translateX(23px); }
+body.theme-wireframe:not(#wf):not(#wf) .mf-winks > .mf-wink + .mf-wink + .mf-silk { transform: translateX(-23px); }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) .wbs-mod .mf-winks > :is(.mf-silk:has(+ .mf-wink.lit), .mf-wink.lit + .mf-wink.lit + .mf-silk, .mf-wink:not(.lit) + .mf-wink.lit + .mf-silk) { color: #000 !important; }
