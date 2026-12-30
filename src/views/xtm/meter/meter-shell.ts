@@ -79,7 +79,10 @@ export function renderMeterShell(id: number, centreLeft: number, centreTop: numb
   const arc = makeArc(polar);
   const isWbsCa = typeof document !== 'undefined' && (document.body?.classList.contains('theme-wbs-ca') || document.body?.classList.contains('theme-wbs-uk'));
   const activeLamp = (isWbsCa && dialLamp === 'amber') ? 'amber_bottom' : dialLamp;
-  const { fill: fillGrad, ink } = dialPalette(isPpm, isPowered, activeLamp, dialBackground);
+  const { fill: fillGrad, ink: dialInk } = dialPalette(isPpm, isPowered, activeLamp, dialBackground);
+  // The wireframe look prints in white, or in Like.audio's ink (--like-ink). It is written in the drawing itself, so
+  // that the copies of this meter (<use>, out of the theme's reach) print the same and not dark on black.
+  const ink = typeof document !== 'undefined' && document.body?.classList.contains('theme-wireframe') ? 'var(--like-ink, #ffffff)' : dialInk;
   const context: FaceContext = { polar: polar, arc, ink, isFisam, isSifam: isFisam, left: left, top: top };
   // The vertical VUs of the panel kit use this face (user, 2026-12-07: "the vertical meter … should match the creme"):
   // its fill, and if a lamp glows, for the card of insert-rack.ts (css/components/insert-rack.css).

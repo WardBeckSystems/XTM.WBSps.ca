@@ -66,6 +66,8 @@
     var likeOn = apkOn === "true" && document.documentElement.classList.contains("xtm-apk-pod");
     document.querySelectorAll(".apk-btn").forEach(function (button) { button.setAttribute("aria-pressed", String(button.classList.contains("like-btn") ? likeOn : apkOn === "true" && !likeOn)); });
 
+    paintLikeInk();
+
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : "#07080a")))));
@@ -119,6 +121,7 @@
     try { localStorage.setItem("xtm.apk", on ? "1" : "0"); } catch (problem) {}
     var pod = document.documentElement.classList.contains("xtm-apk-pod");
     document.querySelectorAll(".apk-btn").forEach(function (button) { button.setAttribute("aria-pressed", String(on && (button.classList.contains("like-btn") ? pod : !pod))); });
+    paintLikeInk();
     // the switcher lays the racks out again (src/app/switcher/: leaving APK.audio gives the meters + LOUDNESS)
     window.dispatchEvent(new Event("xtm-apk-layout"));
   }
@@ -144,6 +147,27 @@
     if (APK_RACK_SETS.indexOf(apkSet) > 0 || apkSet === "2p") setApkRacks(apkSet);
   } catch (problem) {}
 
+  // Like.audio's ink (user, 2026-12-29: the white of the bars and the text "gets shuffled from white to orange green blue
+  // violet grey and cream"): each push of its logo in Like.audio takes the next one; kept per browser. The wireframe
+  // theme reads --like-ink, the POD-22 and the loudness chart read data-like-ink. Red and yellow overload stay.
+  var LIKE_INKS = ["#ffffff", "#ff9a30", "#4ade80", "#60a5fa", "#c084fc", "#a8adb5", "#f5e9c8"]; // white, orange, green, blue, violet, grey, cream
+  function likeInkPlace() {
+    var place = 0;
+    try { place = Number(localStorage.getItem("xtm.like.ink")) || 0; } catch (problem) {}
+    return place % LIKE_INKS.length;
+  }
+  function paintLikeInk() {
+    var page = document.documentElement;
+    if (isApkLayout() && page.classList.contains("xtm-apk-pod")) {
+      var ink = LIKE_INKS[likeInkPlace()];
+      page.setAttribute("data-like-ink", ink);
+      page.style.setProperty("--like-ink", ink);
+    } else {
+      page.removeAttribute("data-like-ink");
+      page.style.removeProperty("--like-ink");
+    }
+  }
+
   // Like.audio's video pairs, top rack over bottom (video-buckets.ts modes: vb + the bucket's id)
   var LIKE_VIDEO_PAIRS = [["vbptz", "vbccu"], ["vbvmix", "vbtally"], ["vbreplay", "vbvrouter"]];
   function switchOrCycleTab(targetMode, event) {
@@ -156,6 +180,7 @@
       var at = -1;
       if (wasLike) for (var position = 0; position < LIKE_VIDEO_PAIRS.length; position++) if (LIKE_VIDEO_PAIRS[position][0] === topNow) at = position;
       var pair = LIKE_VIDEO_PAIRS[(at + 1) % LIKE_VIDEO_PAIRS.length];
+      if (wasLike) { try { localStorage.setItem("xtm.like.ink", String((likeInkPlace() + 1) % LIKE_INKS.length)); } catch (problem) {} }
       setApkRacks("2p");
       setApkLayout(true);
       // (user, 2026-12-29: Like.audio is the wireframe look; its address name stays "wireframe")
