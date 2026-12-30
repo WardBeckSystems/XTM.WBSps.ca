@@ -138,6 +138,8 @@ Many modules have their own repository, which is a submodule here. For the desig
 - [docs/MODULE-CONTRACT.md](docs/MODULE-CONTRACT.md): the markup of each module.
 - [docs/METERS.md](docs/METERS.md): the meters.
 - [docs/CTRL-CLICK.md](docs/CTRL-CLICK.md): Ctrl / ⌘ + click.
+- [docs/MASTER-GUIDE.md](docs/MASTER-GUIDE.md): states, colour before pulse before blink, lists and data entry.
+- [docs/LIGHTING-AS-RECEIVERS.md](docs/LIGHTING-AS-RECEIVERS.md): design: venues, universes and lights as receivers.
 
 ---
 

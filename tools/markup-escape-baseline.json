@@ -1952,6 +1952,9 @@
   "title": 1,
   "value": 1
  },
+ "SUB MODULE - Faders.WBSps.ca/web/aux-pan.ts": {
+  "strip.stereo": 1
+ },
  "SUB MODULE - Faders.WBSps.ca/web/console-inserts.ts": {
   "channel": 2
  },
