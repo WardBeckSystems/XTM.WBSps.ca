@@ -68,7 +68,7 @@ const THEMES: [string, string, string[]][] = [
   ['mccurdy-light', 'McCurdyRadio.com', ['theme-mccurdy']],
   ['wbs-uk', 'British Ward Beck', ['theme-wbs-uk']],
   ['leitch', 'LEITCHclocks.com', ['theme-leitch']],
-  ['wireframe', 'WIREFRAME', ['theme-wireframe']],
+  ['wireframe', 'Like.audio', ['theme-wireframe']],
   ['autocad', 'GENERIC BLAND', ['theme-autocad']],
 ];
 /** All the theme classes. Why: a theme change removes each of them first. */

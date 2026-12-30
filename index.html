@@ -224,7 +224,10 @@
   // like APK audio")
   var leitchSite = linkSkin === "leitch" || (!linkSkin && /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname));
   try { document.documentElement.classList.toggle("xtm-apk-layout", leitchSite || linkSkin === "apk" || (!linkSkin && localStorage.getItem("xtm.apk") === "1")); } catch (e) {}
-  applyMode(xtmBootSkin());
+  // Like.audio as this browser left it, or an older link to it in orange, opens in the wireframe look
+  var bootSkin = xtmBootSkin();
+  var likeLayout = document.documentElement.classList.contains("xtm-apk-layout") && document.documentElement.classList.contains("xtm-apk-pod");
+  applyMode(likeLayout && bootSkin === "apk" ? "wireframe" : bootSkin);
 </script>
 <!-- include: html/panels/guide-modal.html -->
 

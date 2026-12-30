@@ -147,7 +147,7 @@
   // Like.audio's video pairs, top rack over bottom (video-buckets.ts modes: vb + the bucket's id)
   var LIKE_VIDEO_PAIRS = [["vbptz", "vbccu"], ["vbvmix", "vbtally"], ["vbreplay", "vbvrouter"]];
   function switchOrCycleTab(targetMode, event) {
-    // Like.audio: APK.audio's orange, its two racks, the POD-22 over them, and the MXL VIDEO buckets in them (XTM #186:
+    // Like.audio: the wireframe look, APK.audio's two racks, the POD-22 over them, and the MXL VIDEO buckets in them (XTM #186:
     // "the Like.audio key opens the MXL VIDEO buckets, PTZ first"); pushed again, the next pair (the APK footer-pair
     // rule): PTZ over CCU → VISION MIXER over TALLY → REPLAY over VIDEO ROUTER → round
     if (targetMode === "like") {
@@ -158,9 +158,10 @@
       var pair = LIKE_VIDEO_PAIRS[(at + 1) % LIKE_VIDEO_PAIRS.length];
       setApkRacks("2p");
       setApkLayout(true);
-      setMode("apk");
+      // (user, 2026-12-29: Like.audio is the wireframe look; its address name stays "wireframe")
+      setMode("wireframe");
       // the address names both racks (src/app/switcher/ follows it: #vbptz+b=vbccu/apk)
-      var address = "#" + pair[0] + "+b=" + pair[1] + "/apk";
+      var address = "#" + pair[0] + "+b=" + pair[1] + "/wireframe";
       if (location.hash === address) window.dispatchEvent(new HashChangeEvent("hashchange"));
       else location.hash = address;
       return;
