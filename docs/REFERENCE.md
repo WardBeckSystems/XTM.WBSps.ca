@@ -32229,6 +32229,16 @@ phase-correlation.ts (it re-exports it), and through it the XTM (Ward-Beck XTM c
 and wasm-levels.ts.
 ```
 
+### SUB MODULE - Phase.WBSps.ca/web/dsp/lissajous-trace.ts
+
+```text
+Turns the samples of one frame into the path data of the Lissajous beam, inside a circular hard limit.
+
+Why: the beam is one vector that moves from sample to sample, so the path is a connected curve (Catmull-Rom), not dots.
+The circle is a wall (user, 2026-12-29): the beam cannot pass it, it runs along it, and those segments are given apart so
+that they are drawn red. Used by: ../mxl-lissajous.ts.
+```
+
 ### SUB MODULE - Phase.WBSps.ca/web/dsp/phase-correlation.ts
 
 ```text
@@ -32271,8 +32281,9 @@ diagonal, wide stereo fills the circle, and out of phase lies along the side axi
 It has the housing of the PHASE meter (centred in mxl-phase.ts: the DIN square, or the round dial of its size), the
 full height of the unit, in its middle; PHASE is at its left, the VFD (Vacuum Fluorescent Display), knobs and keys at
 its right (shell/center-console.ts). The trace is the engine's lissajousBlock points (web/dsp/lissajous-points.ts). A
-slow gain keeps its size steady (the loudest point at 0.8 of the circle, at most about +40 decibels). Its last frames
-stay on the glass, dimmer in each frame, as the phosphor of a scope.
+slow gain keeps its size steady (the loudest point at 0.8 of the circle, at most about +40 decibels). The beam is a connected
+curve through consecutive samples; its last frames stay on the glass, wider and dimmer, as the phosphor of a scope. The
+ring is a hard limit: the beam runs along it, red (web/dsp/lissajous-trace.ts).
 Why: the MXL (Media eXchange Layer) theme shows the stereo image. Used by: the XTM (Ward-Beck XTM console)
 src/views/xtm/shell/center-console.ts and
 src/views/xtm-view.ts.
@@ -34144,7 +34155,7 @@ The bridges in the OBS (Open Broadcaster Software) bucket to the graphics of the
   M830S  OBS SCOREBOARD  the arena board, each part from the stream it takes (scoreboard.ts)
 
 They draw what the main tab draws, from the same clients (timer.ts, scoreboard.ts), so the two never disagree.
-Used by: SUB MODULE - Ward-Beck-OBS-Plugin/web/index.ts (ObsView).
+Used by: Ward-Beck-OBS-Plugin/web/index.ts (ObsView).
 ```
 
 ### SUB MODULE - Timer.WBSps.ca/web/scoreboard.ts
@@ -34237,7 +34248,7 @@ that the Tap sends its score as a stream of its own and writes its sounds into a
 ### SUB MODULE - Timer.WBSps.ca/web/sports/profiles.ts
 
 ```text
-The SPORT PROFILES: one entry for each sport that has a place (SUB MODULE - Placements.WBSps.ca/Places), 90 in all. Each says how
+The SPORT PROFILES: one entry for each sport that has a place (Placements.WBSps.ca/Places), 90 in all. Each says how
 its game is kept: its architecture (which controller and board it gets), its periods and clock, who is on its sheet,
 its eight keys and the game events it can trigger on (docs/SPORTS-PLAN.md sections 3 and 5).
 
