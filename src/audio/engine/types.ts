@@ -34,7 +34,7 @@ export interface PpmStateChannel {
 }
 
 /** The count of points of the Lissajous trace in each block. Why: the trace's buffer has a fixed size. */
-export const LISSAJOUS_POINTS = 768;
+export const LISSAJOUS_POINTS = 1024;
 
 /** The state of the phase correlation: the smoothed sums, the correlation, the LED, LEAD / LAG and the Lissajous trace. */
 export interface PhaseCorrelationState {
