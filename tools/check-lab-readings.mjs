@@ -29,8 +29,9 @@ let bad = 0;
 const check = (good, what) => { if (!good) { console.log(`FAIL ${what}`); bad++; } };
 
 const device = (id, model, maker = 'Test') => ({ id, maker, model, serial: '1', firmware: '1', host: '127.0.0.1', link: 'scpi', device: '', through: 'LAN' });
-localStorage.setItem('xtm.bench.devices', JSON.stringify([device('load', '6060B'), device('scope', '54622D'), device('rigol', 'DS1054Z', 'RIGOL TECHNOLOGIES'), device('meter', '34401A'),
-  device('counter', '53230A'), device('spectrum', 'N9010B'), device('network', 'E5071C'), device('supply', '6632B'), device('generator', '33220A'), device('lcr', '4263A')]));
+// the meter is on USB (Universal Serial Bus), the counter on a GPIB (General Purpose Interface Bus) board: both are queried like the rest
+localStorage.setItem('xtm.bench.devices', JSON.stringify([device('load', '6060B'), device('scope', '54622D'), device('rigol', 'DS1054Z', 'RIGOL TECHNOLOGIES'), { ...device('meter', '34401A'), link: 'usb' },
+  { ...device('counter', '53230A'), link: 'gpib' }, device('spectrum', 'N9010B'), device('network', 'E5071C'), device('supply', '6632B'), device('generator', '33220A'), device('lcr', '4263A')]));
 
 const answered = (group, question, value) => ({ group, name: group, question, value });
 const SNAPSHOTS = {

@@ -51,7 +51,7 @@ export function mount(stage: HTMLElement, slot: number): void {
     }
     const facts: [string, string][] = [['KIND', deviceKind(device)], ['MAKER', device.maker], ['MODEL', device.model], ['SERIAL', device.serial], ['FIRMWARE', device.firmware],
       ['THROUGH', device.through], ['ADDRESS', [device.host, device.device].filter(Boolean).join(' · ')]];
-    const queries = ['scpi', 'vxi11', 'serial'].includes(device.link);
+    const queries = ['scpi', 'vxi11', 'serial', 'usb', 'gpib'].includes(device.link);
     stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeMarkup(device.model)}</div>
         <dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeMarkup(value)}</dd>`).join('')}</dl>${device.link === 'serial'
           ? `<form class="bench-ask bench-name"><input name="alias" maxlength="40" autocomplete="off" spellcheck="false" value="${escapeMarkup(device.alias ?? '')}" placeholder="A NAME FOR THIS METER" aria-label="A name for this meter" /><button type="submit" class="wbs-key bench-key">NAME</button></form>

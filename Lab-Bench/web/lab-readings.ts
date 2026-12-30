@@ -131,7 +131,7 @@ interface Followed {
 }
 
 /** The instruments of one category. */
-export const devicesOfKind = (kind: string): BenchDevice[] => allDevices().filter((device) => deviceKind(device) === kind && ['scpi', 'vxi11', 'serial'].includes(device.link));
+export const devicesOfKind = (kind: string): BenchDevice[] => allDevices().filter((device) => deviceKind(device) === kind && ['scpi', 'vxi11', 'serial', 'usb', 'gpib'].includes(device.link));
 
 /** Draws a screen for each instrument of `kind` on `stage`, takes a snapshot of each, and takes it again while the screen shows. */
 export function mountReadings(stage: HTMLElement, kind: string): void {
