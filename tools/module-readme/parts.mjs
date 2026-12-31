@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDevice } from '../build-module-cards.mjs';
 import { fold, json, table } from './render.mjs';
-import { manualEntries, manualText } from './manual.mjs';
+import { manualEntries, manualText, STEPS_IN_MANUAL } from './manual.mjs';
 import { shortName } from '../module-name.mjs';
 import { crates, dataHooks, files, firstSentence, rustItems, rustLatency, typescriptExports, usedBy } from './source.mjs';
 
@@ -84,11 +84,10 @@ export function made({ xtm, dir: directory, path, repo: repository, card, facts,
   byModel.board = picture('pcb.png') ? `${held?.model ? HOLD[held.model] ?? `Hold the model number ${held.model}` : 'Hold the name at the foot'} for 0.6 s: the board opens.\n\n${image('pcb.png', 'The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT', 'width="100%"')}` : '';
 
   // how to use
-  const steps = (card) => card.guide.map((step, index) => `${index + 1}. ${step}`).join('\n');
   const guided = cards.filter((card) => card.guide?.length);
   if (guided.length) {
     const tap = guided.some((card) => card.engine) ? ` The [Ward-Beck Audio Tap](${GITHUB}${TAP_REPOSITORY}) must run on the same computer.` : '';
-    byModel.use = `Open the XTM at ${list(unique(guided.map((card) => `[#${viewOf(card)}](${LIVE}#${viewOf(card)})`)))}.${tap}\n\n${unique(guided.map(steps)).map((text) => (several ? `**${list(guided.filter((card) => steps(card) === text).map(cardName))}**\n\n${text}` : text)).join('\n\n')}`;
+    byModel.use = `Open the XTM at ${list(unique(guided.map((card) => `[#${viewOf(card)}](${LIVE}#${viewOf(card)})`)))}.${tap}\n\n${STEPS_IN_MANUAL}`;
   }
   // the controls, only while no person wrote them: the names that the face gives them
   const named = cards.map((card) => [card, (faceOf(card)?.controls ?? []).filter((key) => key.label)]).filter(([, key]) => key.length);

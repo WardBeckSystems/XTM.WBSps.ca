@@ -77,7 +77,7 @@ devices name a flow today). The card names the device; the board meters those fl
 
 ## The short steps of a card
 
-Simplified Technical English. For **How to use** in the README. The GUIDE board shows the manual, not these steps.
+Simplified Technical English. In `module.json` only. The README, the GUIDE board and the help show the manual, not these steps.
 
 - 3 to 7 steps. One action in a step. 8 words at most.
 - Start with the verb: PICK, SET, TURN, PUSH, HOLD, WATCH.
@@ -192,7 +192,7 @@ text that a person wrote stays.
 | **Front** | `docs/front.png`: the module alone, close up | *made* |
 | **In its bucket** | `docs/bucket.png`: the whole bucket around it | *made* |
 | **Its board** | `docs/pcb.png`: the hold panel | *made* |
-| **How to use** | The steps of the guide | *made* |
+| **How to use** | Where to open the module. The steps are in the manual | *made* |
 | **Controls** | Each key, knob and screen | by hand, kept |
 | **Ins and outs** | Audio flows in and out with channels and rate; NMOS, OSC / RPC names where it has them | *made* |
 | **API** | Each route (GET / POST), with an example body and answer | *made* |

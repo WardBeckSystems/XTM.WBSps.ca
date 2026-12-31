@@ -39,10 +39,16 @@ export function manualEntries(directory) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).modules : [];
 }
 
+/** The last line of **How to use**: the README has its steps one time, in the manual. */
+export const STEPS_IN_MANUAL = 'The steps of each job are in the [Manual](#manual).';
+/** The made part **How to use** of a README: its first paragraph (where to open the module) stays, the steps are in the manual. */
+const withoutSteps = (readme) => readme.replace(/(<!-- made:use -->\n[^\n]*)\n[\s\S]*?(<!-- \/made:use -->)/, (_, opening, end) => `${opening}\n\n${STEPS_IN_MANUAL}\n${end}`);
+
 const BLOCK = /## Manual\n\n<!-- made:manual -->\n[\s\S]*?<!-- \/made:manual -->\n?/;
-/** Puts the manual into a README: in its old place, else before the first heading of the second level. Nothing else changes. */
-export function withManual(readme, text) {
-  if (!text) return readme;
+/** Puts the manual into a README: in its old place, else before the first heading of the second level. Then **How to use** names it. Nothing else changes. */
+export function withManual(page, text) {
+  if (!text) return page;
+  const readme = withoutSteps(page);
   const block = `## Manual\n\n<!-- made:manual -->\n${text}\n<!-- /made:manual -->\n`;
   if (BLOCK.test(readme)) return readme.replace(BLOCK, () => block);
   let fenced = false, inside = false, offset = 0; // inside: in a made part of a tool, which can have headings
