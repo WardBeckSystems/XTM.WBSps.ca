@@ -259,6 +259,10 @@ file is larger than 1.5 MB, or when the page asks another origin. The self-test 
 19. **A module behaves as the master guide says** ([MASTER-GUIDE.md](MASTER-GUIDE.md); user, 2026-12-29): states, states
     of states, lists and lists of lists (`src/modules/module-behaviour.ts`). `node tools/check-behaviour.mjs` fails when a
     module moves away from it.
+    Colour says the function, inverted dots say error or offline (`setSign`, `data-sign`), and a leading `:` says that
+    a window can be changed (XTM #428). A module paints no health colour, inverts no window and draws no `:` of its
+    own. A key that is on for only some of its parts is partly on: `litOf` and `aria-pressed="mixed"`
+    (`src/modules/partly-lit.ts`, XTM #409). `npm run test:window-signs` and `npm run test:partly-lit` hold both.
 
 20. **A listen key and a talk key are held keys** ([MASTER-GUIDE.md](MASTER-GUIDE.md) §6): a tap latches, a hold is
     momentary. Use `tapOrHold` of `src/core/tap-or-hold.ts`; write no press, release or timer code of your own for

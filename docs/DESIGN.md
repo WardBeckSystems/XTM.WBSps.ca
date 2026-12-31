@@ -20,19 +20,30 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
 3. **If it glows, it goes.** Lit (green) means live and on screen. The selected input glows everywhere it shows: its
    key, its ring, the big eye. Nothing glows for decoration. Screens are green while their stream is live, blue for
    Bluetooth.
-4. **Faults are seen across the room.** A fault is two lines of big, bright, blinking yellow dot matrix
-   (`setDotAlarm`, `src/views/xtm/lib/dot-name.ts`); the explanation only as its tooltip. A screen reader announces
-   it once per alarm (its text a `role="alert"` node, never re-inserted while it blinks).
-   A module whose Tap is away says **NO TAP** on its name screen (the M475A in yellow, the Bluetooth radio in blue; the
+4. **Faults are seen across the room.** A fault is two lines of big dot matrix, inverted and blinking, in the colour
+   of the function of its face (`setDotAlarm`, `src/views/xtm/lib/dot-name.ts`; the sign `error`); the explanation
+   only as its tooltip. A screen reader announces it once per alarm (its text a `role="alert"` node, never re-inserted
+   while it blinks).
+   A module whose Tap is away says **NO TAP** on its name screen, inverted and steady (the sign `offline`; the
    sentence only as a tooltip; XTM#54); an alarm still wins over it.
    A press on any screen that says NO TAP opens SETTINGS at DOWNLOADS, with the key of this computer's system lit (no
-   key on a phone or an unknown system); it looks the same at rest. `src/app/no-tap.ts` finds these screens in every
+   key on a phone or an unknown system). `src/app/no-tap.ts` finds these screens in every
    view, so a module only writes NO TAP and never its own link (#151).
    A key that the Tap refuses (409 `{"refused"}`, for example TEST MODE off) carries the alarm on the key itself:
    **TEST MODE** over the key until the Tap refuses nothing (`keyRefused` / `paintRefused`,
    `src/views/xtm/lib/refused-key.ts`; Ward-Beck-Audio-Tap #10).
 5. **No needless content.** No headers, subtitles, status lines or details text. A control that lived in a header
    moves onto a module.
+6. **Colour says the function; inverted dots say error or offline; a leading `:` says it can be changed** (XTM #428,
+   owner, 2026-12-31). Colour guides the eye: input, equalizer, dynamics, effects, auxiliary, group, main, monitor,
+   communication, system. One table: `src/core/functions.ts` and `css/components/function-colours.css`
+   (`data-function`, `--function-*`). A window is inverted only while it is in error or offline (`data-sign`), and
+   keeps its colour, so it still says where the fault is. A window that can be changed starts with `:`, two extra
+   columns of dots; a window without it is a read-out. Yellow no longer means a label of the user. The full rule is
+   [MASTER-GUIDE.md](MASTER-GUIDE.md) section 1; `npm run test:window-signs` holds it.
+7. **Partly on has its own look** (XTM #409). A key or a lamp that is on for only some of its parts is lit with its
+   upper left corner cut away, says PARTLY in its tooltip, and has `aria-pressed="mixed"`
+   (`src/modules/partly-lit.ts`; [MASTER-GUIDE.md](MASTER-GUIDE.md) section 2).
 
 ## 2. Modules
 
@@ -43,8 +54,9 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    or slotted. Ward-Beck is Canadian.
 4. **Keys are wink switches.** Out: two shutter blades meeting at a slit, the legend etched grey. Latched: the
    shutters open on the green core, the legend white. One look at a row of keys says what is in.
-5. **Screens are red dot matrix.** Pickers, names and values sit on red 5 × 7 dot-matrix screens, never under 10 px a
-   character. A long one-of-N list becomes a **setting ring**: a two-row screen with BACK / NEXT that loop round, a
+5. **Screens are dot matrix, in the colour of their function** (red before XTM #428; section 1 rule 6). Pickers,
+   names and values sit on 5 × 7 dot-matrix screens, never under 10 px a character. One that can be changed starts
+   with `:`. A long one-of-N list becomes a **setting ring**: a two-row screen with BACK / NEXT that loop round, a
    click on the screen for the whole list (`dot-step.ts`). A nameable screen opens a QWERTY of square white keys
    when clicked (`dot-keyboard.ts`). A pick of ten or more streams opens as the **STREAM MANAGER**
    (`stream-manager.ts`, user, 2026-12-06): families (same first 4–6 characters) under a heading that folds; an
