@@ -10,6 +10,8 @@
  */
 import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
+import { menuCard } from './menu-card-plugin.mjs';
+import { placementListing } from './placement-listing-plugin.mjs';
 
 /** Stands in for an observer that jsdom does not have. */
 class Observer { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }
@@ -51,7 +53,7 @@ export async function load(exports) {
     input: entry, write: false, platform: 'browser', logLevel: 'silent', output: { format: 'esm', codeSplitting: false },
     moduleTypes: { '.css': 'empty', '.wasm': 'empty', '.png': 'empty', '.webp': 'empty', '.svg': 'text' },
     transform: { define: { __BUILD_STAMP__: '"0.0.0"', __APP_VERSION__: '"0.0.0"', 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false' } },
-    plugins: [{ name: 'stand-in-page', resolveId: (id) => (id === entry ? id : null), load: (id) => (id === entry ? { code: exports, moduleType: 'ts' } : null) }],
+    plugins: [{ name: 'stand-in-page', resolveId: (id) => (id === entry ? id : null), load: (id) => (id === entry ? { code: exports, moduleType: 'ts' } : null) }, menuCard(), placementListing(process.cwd())],
   });
   return import(`data:text/javascript;base64,${Buffer.from(output.output[0].code).toString('base64')}`);
 }

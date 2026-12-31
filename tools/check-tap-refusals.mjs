@@ -5,6 +5,12 @@
  *
  *   SITE UPDATE  the prompt stays with the reason, its keys work again, and Close puts it away
  *   COMPANIONS   the screen shows the reason of the Tap, else the number of its answer
+ *   TEST MODE    the key keeps its state, and its tooltip has the reason; else its tooltip names the timecode and clock
+ *                senders, which TEST MODE does not hold
+ *   RESTART TAP  the prompt says that the Tap did not restart, and why
+ *   TAP MODULES  the line says NOT CHANGED with the reason, and APPLY works again
+ *   PROFILE      the screen says REFUSED with the reason, and the profile stays
+ *   IMPORT       the import of a whole setup gets the reason
  *
  * Why: the Tap holds some requests of a hosted page until a person confirms them (src/core/tap-confirm.ts, answer 428).
  * A prompt that goes away, or a bare number, reads as if the request ran. A stand-in answers here, never a Tap.
@@ -13,6 +19,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { json, load, openPage, until } from './stand-in-page.mjs';
 
 const TAP = 'http://localhost:8467';
@@ -20,6 +27,11 @@ openPage('', `${TAP}/`);
 const page = await load(`
   export { initialiseSiteUpdate } from './src/app/site-update';
   export { companions } from './MXL-Video/COMPANIONS/web/companions';
+  export { initialiseTestModeKey } from './src/app/test-mode-key';
+  export { initialiseRestartPrompt } from './src/app/version-prompt';
+  export { tapChoiceFace } from './src/app/tap-choice-face';
+  export { restoreTap } from './src/config/config-whole';
+  export { ProfileFace } from './SUB MODULE - WebRouter/src/profile-face';
 `);
 
 /** What was sent: `POST /path body`. */
@@ -78,5 +90,87 @@ test('COMPANIONS: the reason of the Tap is on the screen', async () => {
     await page.companions.ask('import');
     assert.equal(page.companions.refusal, words);
     assert.equal(page.companions.tap, tap);
+  }
+});
+
+test('every caller that a Tap can hold is tested here', () => {
+  const callers = execFileSync('grep', ['-rl', '--include=*.ts', '--exclude-dir=node_modules', '--exclude-dir=dist', 'await fetchConfirmed(', 'src', 'MXL-Video', 'Telephone', 'Lab-Bench', 'SUB MODULE - WebRouter/src'], { encoding: 'utf8' }).trim().split('\n').sort();
+  assert.deepEqual(callers, ['MXL-Video/COMPANIONS/web/companions.ts', 'SUB MODULE - WebRouter/src/profile-face.ts', 'src/app/site-update.ts', 'src/app/tap-choice-face.ts', 'src/app/test-mode-key.ts', 'src/app/version-prompt.ts', 'src/config/config-whole.ts']);
+});
+
+test('TEST MODE: a refusal keeps the state and says why', async () => {
+  document.body.innerHTML = '<div class="drawer-row"><button id="btnOpenMxlTab"></button></div>';
+  for (const [on, other] of [[true, 'off'], [false, 'on']]) {
+    document.querySelector('.test-mode-key')?.closest('.drawer-row').remove();
+    answer({ '/api/profile': { test_mode: on } }, NOT_CONFIRMED);
+    page.initialiseTestModeKey();
+    const button = document.querySelector('.test-mode-key');
+    assert.ok(await until(() => !button.disabled), 'the key does not read the Tap');
+    const lit = () => button.getAttribute('aria-pressed') === 'true';
+    assert.equal(lit(), on);
+    // TEST MODE holds test signals only: an operator who holds them must not think that the timecode stops
+    assert.match(button.title, on ? /^TEST MODE on: .*Timecode and clock senders send with TEST MODE on or off\./ : /^TEST MODE off: .*Timecode and clock senders keep sending\./);
+    button.click();
+    assert.ok(await until(() => button.title === 'TEST MODE not switched: refused on the <b>Tap</b>'), button.title);
+    assert.equal(lit(), on, `the key went ${other}`);
+    assert.deepEqual(sent, [`POST /api/profile {"test_mode":${!on}}`]);
+    answer({}, NO_WORDS);
+    button.click();
+    assert.ok(await until(() => button.title === 'TEST MODE not switched: HTTP 500'), button.title);
+    answer({}, () => json({ test_mode: !on }));
+    button.click();
+    assert.ok(await until(() => lit() === !on), 'the key does not follow the Tap');
+  }
+});
+
+test('RESTART TAP: a refusal says that nothing restarted', async () => {
+  document.body.innerHTML = '';
+  sessionStorage.setItem('xtm.restartTap', '1');
+  answer({ '/api/version': {} }, NOT_CONFIRMED);
+  await page.initialiseRestartPrompt();
+  prompt().querySelector('[data-vp="0"]').click();
+  assert.ok(await until(() => prompt()?.textContent.includes('THE TAP DID NOT RESTART')), prompt()?.textContent);
+  assert.ok(prompt().textContent.includes('refused on the <b>Tap</b>'));
+  assert.deepEqual(sent, ['POST /api/processes/upgrade']);
+});
+
+test('TAP MODULES: a refusal says NOT CHANGED, and APPLY works again', async () => {
+  document.body.innerHTML = '<div></div>';
+  const catalogue = [{ process: 'timer', bucket: 'CLOCK', views: [], needs: [] }, { process: 'gate', bucket: 'CLOCK', views: [], needs: [] }];
+  answer({ '/api/modules': { catalogue, costs: {}, asked: ['timer'], fixed_by_environment: false } }, NOT_CONFIRMED);
+  page.tapChoiceFace(document.querySelector('div'));
+  const line = () => document.querySelector('.tc-says').textContent, apply = document.querySelector('.tc-apply');
+  assert.ok(await until(() => document.querySelector('[data-tc-toggle="gate"]')), line());
+  document.querySelector('[data-tc-toggle="gate"]').click();
+  for (const [reply, words] of [[NOT_CONFIRMED, 'NOT CHANGED: refused on the <b>Tap</b>'], [NO_WORDS, 'NOT CHANGED: HTTP 500'], [NO_TAP, 'NOT CHANGED: no Audio Tap answers']]) {
+    answer({}, reply);
+    apply.click();
+    assert.ok(await until(() => line() === words), line());
+    assert.equal(sent.length, 1);
+    assert.equal(apply.disabled, false);
+  }
+});
+
+test('PROFILE: a refusal is on the screen, and the profile stays', async () => {
+  document.body.innerHTML = '<div></div>';
+  answer({ '/api/profile': { profile: 'local', gates: {}, test_mode: false } }, NOT_CONFIRMED);
+  const face = new page.ProfileFace(document.querySelector('div'));
+  const key = (profile) => document.querySelector(`[data-profile-key="${profile}"]`);
+  assert.ok(await until(() => !key('full').disabled), 'the keys do not read the Tap');
+  key('full').click();
+  const says = () => document.querySelector('[data-profile-screen]').outerHTML;
+  assert.ok(await until(() => says().includes('REFUSED: refused on the')), says().slice(0, 400));
+  assert.deepEqual(sent, ['POST /api/profile {"profile":"full"}']);
+  assert.equal(key('local').getAttribute('aria-pressed'), 'true');
+  assert.equal(key('full').getAttribute('aria-pressed'), 'false');
+  face.dispose();
+});
+
+test('IMPORT: the import of a whole setup gets the reason', async () => {
+  for (const [reply, words] of [[NOT_CONFIRMED, 'refused on the <b>Tap</b>'], [NO_WORDS, '500'], [() => json({}), ''], [NO_TAP, /^the TAP is not running/]]) {
+    answer({}, reply);
+    const reason = await page.restoreTap({ files: { 'tap.json': '{}' } });
+    if (words instanceof RegExp) assert.match(reason, words); else assert.equal(reason, words);
+    assert.equal(sent.length, 1);
   }
 });

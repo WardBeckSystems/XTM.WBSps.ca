@@ -5,6 +5,7 @@
  * (src/app/newer-tap.ts).
  *
  *   words     only the answer 404 writes them; an answer takes them away; no Tap and a fault write nothing
+ *   order     the page watches after the switcher made the stages of the video buckets
  *   left out  a Tap that leaves modules out by choice gets words that do not say it is too old
  *
  * Why: the console is deployed ahead of the Tap, and a view with no words looks empty. A stand-in answers, never a Tap.
@@ -13,6 +14,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { json, load, openPage, until } from './stand-in-page.mjs';
 
 const window = openPage('<section id="changeoverStage"></section><section id="telephoneStage"></section>');
@@ -58,6 +60,13 @@ test('a Tap of before /api/version is an old Tap', async () => {
 test('a Tap that leaves modules out is not called too old', async () => {
   const words = await wordsOf('#telephoneStage', { '/api/version': [{ tap_version: '99.0', modules: { hidden_views: ['telephone'] } }] });
   assert.equal(words, 'TELEPHONE: NOT IN THIS AUDIO TAP. The Tap that runs has no /api/telephone: its choice of modules leaves it out, or it needs a newer Tap.');
+});
+
+test('the page watches after its stages exist', () => {
+  // the switcher makes the stages of the video buckets; a watch before it finds none of them, and says nothing
+  const source = readFileSync(new URL('../src/app.ts', import.meta.url), 'utf8');
+  const [stages, watch] = ['initialiseLowerUnitSwitcher', 'initialiseNewerTapNotices'].map((name) => source.search(new RegExp(`^\\s*${name}\\(\\);`, 'm')));
+  assert.ok(stages > 0 && watch > stages, `the stages at ${stages}, the watch at ${watch}`);
 });
 
 test.after(() => window.close());
