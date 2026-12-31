@@ -5260,6 +5260,9 @@
   "rail.volts": 1,
   "rows": 1
  },
+ "src/modules/board-guide.ts": {
+  "steps": 1
+ },
  "src/modules/deep-panel.ts": {
   "SCREEN_COLUMNS": 1,
   "className": 2,
