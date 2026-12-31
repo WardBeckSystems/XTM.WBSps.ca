@@ -39,6 +39,7 @@ import { initialiseAudioNotice } from './app/audio-notice';
 import { isPopOut } from './audio/engine/sources/system-audio';
 import { bindAudioCallbacks, initialiseDeviceScan, initialiseDeviceSelector } from './app/device-selector';
 import { initialiseInputMonitor } from './app/input-monitor';
+import { startPageInputReports } from './app/page-input-report';
 import { initialiseMeterStyle, applyModeMeter, getMeterForMode } from '../SUB MODULE - VU.WBSps.ca/web/settings/meter-style';
 import { initialiseLampMemory } from './app/lamp-memory';
 import { applyModeLamp, applyModePpmLamp } from './app/lamp-mode';
@@ -602,6 +603,7 @@ export async function initialiseApplication(): Promise<void> {
   // The frame loop starts before the device scan: until the scan answers, it draws the needles at rest.
   // Why: the scan can wait ~2 s on a loaded Tap, and still needles look broken (#101). Do not move it after the scan.
   startFrameLoop(context, recorder);
+  startPageInputReports(context);
   await initialiseDeviceScan(context, references);
   initialiseDeviceSelector(context, references, sync);
 

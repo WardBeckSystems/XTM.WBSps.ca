@@ -36,6 +36,7 @@
     "test:meter-worklet": "node tools/check-meter-worklet.mjs",
     "test:meter-rms": "node tools/check-meter-rms.mjs",
     "test:no-made-up-levels": "node tools/check-no-made-up-levels.mjs",
+    "test:page-input": "node tools/check-page-input.mjs",
     "test:clock-popup": "node tools/check-clock-popup.mjs",
     "test:sound-clients": "node tools/check-sound-clients.mjs",
     "test:bay-fit": "node tools/check-bay-fit.mjs",
