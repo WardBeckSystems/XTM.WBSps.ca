@@ -51,6 +51,11 @@ export function merge(rows: ImportRow[]): number {
   return taken;
 }
 
+/** The performer whose microphone is `flow`, so that a face can name who it hears. */
+export function performerOfMicrophone(flow: string): Performer | undefined {
+  return flow ? groups().flatMap((group) => group.performers).find((performer) => performer.microphone === flow) : undefined;
+}
+
 /** The flow identifiers that performers use. The POOL MANAGER puts them in its PERFORMERS bubble. */
 export function performerFlows(): Set<string> {
   return new Set(groups().flatMap((group) => group.performers.flatMap((performer) =>
