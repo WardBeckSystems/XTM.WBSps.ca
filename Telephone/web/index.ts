@@ -189,8 +189,12 @@ export class TelephoneView {
       this.field(index, 'password').placeholder = line.password_set ? 'PASSWORD (kept)' : 'PASSWORD';
       element.querySelectorAll<HTMLElement>('[data-tel-source]').forEach((screen) => {
         const id = line.send[Number(screen.dataset.telSource)] ?? '';
-        const label = line.left_out.includes(id) ? 'LEFT OUT' : reply.flows.find((flow) => flow.id === id)?.label || id || '-';
-        setDotName(screen, online ? fitDots(label.toUpperCase(), 18) : '-', 18, id && !line.left_out.includes(id) ? 'green' : 'red');
+        // the Tap refuses a source of more than 64 channels, and names it in the error of the line
+        const refused = !!id && line.error.includes(`${id}: `);
+        const label = line.left_out.includes(id) ? 'LEFT OUT' : refused ? 'REFUSED' : reply.flows.find((flow) => flow.id === id)?.label || id || '-';
+        const usualTitle = (screen.dataset.telUsualTitle ??= screen.title);
+        screen.title = refused ? line.error : usualTitle;
+        setDotName(screen, online ? fitDots(label.toUpperCase(), 18) : '-', 18, id && !refused && !line.left_out.includes(id) ? 'green' : 'red');
       });
       const chain = element.querySelector<HTMLElement>('[data-tel-chain]')!;
       const inserts = ['caller', 'send'].flatMap((way) => (reply.chains.chains?.[`${way}${index + 1}`] ?? []).map((insert, place) => ({ ...insert, slot: `${way}${index + 1}`, place })));
