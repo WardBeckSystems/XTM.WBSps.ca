@@ -29,6 +29,27 @@ layout and not on the page of the Audio Tap; open it in the footer at RECORDING,
 
 Not tested against a real Audio Tap or a real recording: a stand-in answers in the tests.
 
+## Routes with and without a view
+
+With a view: `/api/catalogue` (state, list, one asset, life cycle state, lineage, place; change and add of a title and
+a description; hold and lift), `/api/catalogue/takes`, `/api/catalogue/stacks` (the stack of a member, compare),
+`/api/catalogue/notes`, `/api/catalogue/unregistered`, `/api/catalogue/tiers` (read), `/api/import` (state and
+quarantine, read), `/api/ledger` (state, read), `/api/proxies/picture`, `/api/recording-player` (load, play, stop,
+match, choose, unload).
+
+No view yet:
+
+- `/api/catalogue`: the other data types (people, subjects, dates, rights …) as edits; remove; a change of the life
+  cycle state; the history of changes; the correction down the lineage with its preview; `clip_parts` (to make a cue);
+  `archive`; the export and the import of the whole catalogue.
+- `/api/catalogue/ebucore`, `/categories`, `/music`, `/alike`, `/adm`; the write-back profiles and the sidecars.
+- `/api/catalogue/stacks`: to make a stack, the proposals, roles and the current member, the offset by hand.
+- `/api/catalogue/tiers`: the rules and the moves. `/api/import`: to start an import, the upload, and what leaves the
+  quarantine. `/api/ledger`: the history of an asset and the start of a check.
+- `/api/recording-player`: seek, loop, players 3 and 4, a virtual clip by its record.
+- `/api/audio-profiles`, `/api/proxies` (the listening proxy), `/api/delivery`, `/api/as-run`, `/api/mos/assets`,
+  `/api/sprockets/asset`, `/api/sprockets/declaration`.
+
 ## Manual
 
 <!-- made:manual -->
