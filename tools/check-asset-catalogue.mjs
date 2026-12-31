@@ -250,7 +250,7 @@ test('one asset: its record, with a name only when that person agreed', async ()
   assert.ok(says('people-1').startsWith('CONTRIBUTOR: NAME NOT AGREED +1'), says('people-1'));
   assert.ok(!document.body.innerHTML.includes(SECRET_NAME), 'the name of a person who did not agree is on the page');
   assert.ok(says('formats').startsWith('WAVE 48000 HZ 24 BIT 2 CH'), says('formats'));
-  assert.ok(says('loudness').startsWith('-23.0 LUFS PEAK -1.2 DBTP'), says('loudness'));
+  assert.ok(says('loudness').startsWith('-23.0 LUFS PEAK -1.2 TP'), says('loudness'));
   assert.ok(says('state').startsWith('approved'));
   assert.ok(says('hold').startsWith('NOT HELD'));
   assert.equal(says('place'), 'hot: 2026-12-30 21-00-00.wav');
@@ -398,7 +398,7 @@ test('store: import, quarantine, ledger and tiers are read; SET HOLD asks who an
   assert.equal(says('ledger'), 'READY');
   assert.equal(says('checked'), 'CHECKED 2026-12-30');
   assert.equal(screen('problems').dataset.dm, '2 MISMATCHES');
-  assert.ok(says('tiers').startsWith('2 TIERS, 1 AWAY'));
+  assert.ok(says('tiers').startsWith('2 TIERS 1 AWAY'));
   press('quarantine-list');
   assert.ok(document.querySelector('.dm-menu').textContent.includes('bad.wav: the sample rate is 44100'));
   document.body.click();
