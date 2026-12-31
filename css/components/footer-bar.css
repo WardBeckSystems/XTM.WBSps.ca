@@ -30,6 +30,14 @@
 .show-state-mark[data-show-state="rehearse"] { background: #7a4b00; border-color: #ffb020; color: #ffe2a8; }
 .show-state-mark[data-show-state="on_air"] { background: #b91c1c; border-color: #ef4444; color: #fff; }
 .show-state-mark[data-not-shared]::after { content: 'NOT SHARED'; display: block; font-weight: 600; }
+/* CLOCK PTP under the console state (#447; src/app/clock-line.ts): the clock that the computer follows. Built when a
+   Tap first gives it. Red while the clock fell below its first source */
+.clock-line {
+  cursor: pointer; padding: 1px 3px; border: 1px solid #3f3f46; border-radius: 3px; background: none; color: #8b9096;
+  font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap; text-align: center;
+}
+.clock-line[hidden] { display: none; }
+.clock-line[data-fallen] { background: #b91c1c; border-color: #ef4444; color: #fff; }
 /* CHECK: CUT L (#436): a listening check of the monitor is on. Amber and lit, so that it is seen from each view */
 .monitor-check-mark { padding: 1px 3px; background: #f59e0b; color: #111; box-shadow: 0 0 6px rgba(245, 158, 11, 0.7); }
 .monitor-check-mark[aria-busy="true"] { opacity: 0.6; }

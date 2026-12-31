@@ -68,6 +68,24 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
    lines are in the TAP's log (LOGGING). */
 .routing-unit .tm-timing .tm-clock-mod { --rack-units: 2; }
 .tm-timing .tm-clock-mod .rc-telemetry-item strong.dm-name { box-sizing: border-box; width: 100%; padding: 3px 4px; }
+/* CLOCK SOURCES on the M319 (#447; src/views/clock-sources-box.ts): the sources in order, the one in use lit */
+.clock-sources-box[hidden] { display: none; }
+.clock-source-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; font: 700 0.6rem ui-monospace, monospace; }
+.clock-source-place { flex: none; width: 1.2em; text-align: right; opacity: 0.75; }
+.clock-source-name { flex: 1; padding: 2px 4px; background: #0a0606; color: #7f1d1d; text-align: left; }
+.clock-source-row[data-clock-state="in_use"] .clock-source-name { color: #ff4a3d; text-shadow: 0 0 4px rgba(255, 74, 61, 0.6); }
+.clock-source-row[data-clock-state="ready"] .clock-source-name { color: #d97706; }
+.clock-source-state { flex: none; min-width: 8em; text-align: left; }
+.clock-source-row[data-clock-state="lost"] .clock-source-state { color: #b91c1c; font-weight: 800; }
+.clock-source-key {
+  flex: none; min-width: 44px; min-height: 24px; cursor: pointer; padding: 2px 6px; border: 1px solid #52525b; border-radius: 3px;
+  background: #e7e5e4; color: #111; font: 800 0.55rem ui-monospace, monospace;
+}
+.clock-source-key[aria-pressed="true"] { background: #f59e0b; border-color: #b45309; }
+.clock-source-key[data-learned] { border-color: #b45309; }
+.clock-source-return { margin-top: 4px; }
+.clock-source-alarm { margin-top: 4px; padding: 2px 4px; background: #b91c1c; color: #fff; font: 800 0.6rem ui-monospace, monospace; }
+.clock-source-note { margin-top: 4px; font: 600 0.55rem ui-monospace, monospace; opacity: 0.75; }
 /* PTP's clocks read at the module's size: bigger type, the whole table without a scroll bar */
 /* PTP − NTP is one module wide: each leader's name, value, plot and histogram stacked */
 /* PTP-RX (one per clock) and NTP-RX: a narrow module, GM / HEARD (SYNC / NRC) lamps,

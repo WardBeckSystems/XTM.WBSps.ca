@@ -924,12 +924,14 @@
       "model": "M319",
       "name": "Clock",
       "purpose": "The M319 Clock tells which clock the console follows. Look here first when streams click, drift or lose lock.",
-      "works": "The Audio Tap follows a PTP (Precision Time Protocol) grandmaster when it hears one. Without PTP it uses the clock of the computer, which NTP (Network Time Protocol) keeps right. CLOCK MASTER shows which of the two is in use. The other three lines are fixed texts; they do not measure.",
+      "works": "The console has one clock: the clock of the computer. The time service of the computer steers it from a PTP (Precision Time Protocol) grandmaster, from an NTP (Network Time Protocol) server, or from nothing. The Audio Tap reads the time service each 2 s and works out which source is in use; it sets no clock itself. CLOCK MASTER names PTP only when the computer follows it. A grandmaster that is only heard shows as PTP heard, not followed. The footer shows the same in short: CLOCK PTP, CLOCK NETWORK TIME or CLOCK INTERNAL, and it turns red when the clock fell below its first source. The first source is the best one that was in use for a minute, or the one that you chose with FIRST. With an older Audio Tap there is no list and no footer line, and CLOCK MASTER says PTP heard. The other two lines are fixed texts; they do not measure.",
       "controls": [
-        {"name": "CLOCK MASTER", "does": "Shows the PTP domain and the identity of the grandmaster, or system clock (NTP).", "match": ["#rcClockMaster"]},
+        {"name": "CLOCK MASTER", "does": "Shows the clock that the computer follows: the PTP domain and the identity of the grandmaster, system clock (NTP), or INTERNAL when it follows nothing.", "match": ["#rcClockMaster"]},
+        {"name": "CLOCK SOURCES", "does": "Lists the sources in order. The one in use is lit. Each shows IN USE, READY, LOST or NOT USED. INTERNAL is always last.", "match": [".clock-source-row"]},
+        {"name": "FIRST", "does": "Makes this source the one that should be in use. A lower source is then an alarm. Use it when PTP was removed on purpose.", "match": ["[data-clock-first]"]},
+        {"name": "RETURN", "does": "Returns to the first source. It shows only when the clock list is installed on the computer of the Audio Tap and a source is held. The change of clock can be heard.", "match": ["[data-clock-return]"]},
         {"name": "SAMPLING CLOCK", "does": "Names the sample rate of the console, 48,000 Hz. This text does not change.", "match": ["[data-dm^='48,000']"]},
-        {"name": "SHM DOMAIN", "does": "Names the folder of the shared memory of the flows. This text does not change.", "match": ["[data-dm^='/dev/shm']"]},
-        {"name": "BUFFER OVERRUNS", "does": "Always shows 0 Overruns / 0 Drops. Do not use it to judge the system.", "match": ["[data-dm^='0 Overruns']"]}
+        {"name": "SHM DOMAIN", "does": "Names the folder of the shared memory of the flows. This text does not change.", "match": ["[data-dm^='/dev/shm']"]}
       ],
       "tasks": [
         {
@@ -944,7 +946,9 @@
       ],
       "faults": [
         {"sign": "CLOCK MASTER shows a dash.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."},
-        {"sign": "CLOCK MASTER shows system clock (NTP), but the plant has PTP.", "cause": "The PTP packets do not arrive at this computer.", "remedy": "Check the network port and the multicast settings of the switch."},
+        {"sign": "CLOCK MASTER shows system clock (NTP), but the plant has PTP.", "cause": "The PTP packets do not arrive at this computer, or its time service does not follow PTP.", "remedy": "Check the network port and the multicast settings of the switch. If the screen says PTP heard, not followed, set up the time service of the computer to follow PTP."},
+        {"sign": "The footer shows CLOCK NETWORK TIME or CLOCK INTERNAL in red.", "cause": "The first source is lost. The row of that source says LOST, and the red line says why.", "remedy": "Bring the source back. If you removed it on purpose, press FIRST on the source in use."},
+        {"sign": "RETURN answers NOT DONE.", "cause": "The source to return to is not ready.", "remedy": "Wait until its row says READY, then press RETURN again."},
         {"sign": "CLOCK MASTER shows the wrong grandmaster.", "cause": "Another device won the election in this domain.", "remedy": "Correct the priority of your grandmaster, or remove the other device."}
       ]
     },
