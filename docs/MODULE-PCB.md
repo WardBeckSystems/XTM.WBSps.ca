@@ -180,6 +180,31 @@ and what to do when something is wrong. One source, three places, the same words
 A control that the closed face does not show has `where` ("In the drawer under the bottom screw"). `match` tells the help
 how to find a control whose label is not its name.
 
+## The revision of each module
+
+The deploy gives every module its revision (`tools/module-revisions.mjs`, called by `deploylib/revisions.py`). Nobody writes
+one by hand. The GUIDE board shows it under the steps, and the module catalogue of PRESERVATIONALISTS shows it in one line.
+
+| On the board | Meaning |
+|---|---|
+| REVISION | Goes up when the module's own files change. A change of shared code does not count: it has its own revision (`shared`). |
+| SINCE | The hours since the deploy gave the revision. The browser works them out. A module older than the ledger starts with the last commit of its files. |
+| BUILT | The site version of the first deploy that carried it. Its commit is in the hint. |
+| STRENGTH | The points that are proven for this revision, of five. |
+| SURVIVED | The later deploys without a new revision. |
+
+The five points: BUILD (a deploy built it), TESTS (`rust` or `checks` of `module-test.mjs`), FACE (the golden snapshot),
+TAP (`api` of `module-test.mjs`, with a running Tap) and TIME (it survived 5 later deploys). Only a stored pass of exactly
+these files gives a point. A skipped check gives none, and a failure takes the point away. A new revision starts at zero.
+
+- Each card is one module, so a variant has its own revision. The own files of a card: the head of `tools/module-revisions.mjs`.
+  `node tools/module-revisions.mjs files M462` lists them.
+- The ledger is `public/module-revisions.json`, with the earlier revisions of each module. A deploy that stops, and a dry
+  run, put it back.
+- A deploy stops when a module changed and has no new revision. No option passes this.
+- The engines of the Audio Tap are not counted yet: a change there gives no new revision here.
+- A face that the XTM draws itself needs its files in `SHELL_FACES` of `tools/module-revisions.mjs`, unless `core` names them.
+
 ## The README of each module repo
 
 The same headings in the same order. The parts marked *made* are written by `tools/module-readme.mjs` between markers; the
