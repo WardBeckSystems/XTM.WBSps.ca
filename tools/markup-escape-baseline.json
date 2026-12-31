@@ -2153,7 +2153,8 @@
  "SUB MODULE - Faders.WBSps.ca/web/insert-return.ts": {
   "attribute": 1,
   "button": 1,
-  "channelReturnHtml(channel, point, options)": 1,
+  "channelReturnsHtml(channel)": 1,
+  "channelReturnsHtml(faders.ch(channelNumber))": 1,
   "destination": 1,
   "flowAttribute": 1,
   "kind": 1,

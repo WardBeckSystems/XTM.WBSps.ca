@@ -10,14 +10,18 @@
 }
 .recent-changes-key:is(:hover, [aria-expanded="true"]) { color: #ff7700; border-color: #ff7700; }
 /* NOT KEPT under CHANGES, only while memory is not allowed (#327): the column is no wider than CHANGES */
-.footer-changes-column { display: flex; flex: none; flex-direction: column; align-items: stretch; gap: 2px; }
+.footer-changes-column { display: grid; flex: none; grid-template-columns: auto auto; align-items: stretch; row-gap: 2px; }
+.footer-changes-column > * { grid-column: 1; }
 .not-kept-mark {
   cursor: pointer; padding: 1px 0; border: 0; border-radius: 3px; background: #7a4b00; color: #ffe2a8;
   font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap;
 }
 .not-kept-mark[hidden] { display: none; }
-/* The console state under CHANGES (src/app/show-state-mark.ts, #399): the strictest state of the shows. REHEARSE is
-   amber and ON AIR red. NOT SHARED, on its own line, while no Audio Tap holds the shows */
+/* The console state beside CHANGES (src/app/show-state-mark.ts, #399): the strictest state of the shows. REHEARSE is
+   amber and ON AIR red. NOT SHARED, on its own line, while no Audio Tap holds the shows. It stands in a column of its
+   own: under the other marks it made the footer 30 px taller, so every rack had less height and its controls moved
+   (tools/check-looks.mjs, the deploy gate of 2026-12-31) */
+.footer-changes-column > .show-state-mark { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-left: 3px; }
 .show-state-mark {
   padding: 1px 3px; border: 1px solid #3f3f46; border-radius: 3px; color: #8b9096;
   font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap; text-align: center;
