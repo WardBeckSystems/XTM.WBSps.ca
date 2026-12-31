@@ -233,6 +233,18 @@ Each M470F has a yellow name screen over its foot keys (dot keyboard, localStora
 for column) in the other bucket: up top when the faders are at the bottom, and the other way round; FADER there puts that
 bucket back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 
+**AUX SENDS** (XTM #431): a bucket of its own (view `auxiliarysends`, stage `auxiliarySendsStage`, group CONSOLE), so
+the channel faders never change their job. Eight M470S strips a bank, each with one fader: the send of its channel to
+the auxiliary bus that the M479S picks (`data-mf-send`, never `data-mf="lvl"`; it writes only `{ch, aux, …}` and never
+moves the map). The face is read from across the room: a band and the caps in `--function-auxiliary` (fallback
+`#b9a3ff`), `A3` on each cap, a screen `AUX 3`, and a scale of its own class (`send-scale`, true decibels, 0 three
+quarters up) that every look shows. The picked bus is a view of one window (`sessionStorage`
+`xtm.window.auxiliarysends.v1`, never in a `.WBS` file). The SENDS key of the M470B sends `xtm-auxiliary-sends`;
+`src/app/switcher/auxiliary-sends-turn.ts` (pure) picks the bucket: with one bucket it turns, with two the other bucket
+turns and FADERS stays, and SENDS on the lit key gives the bucket back. The view is in `CONSOLE_BANKED`, so its bank
+moves with FADERS; `keepLastView` leaves it out, so a new start never opens on it. A touch on the printed `A3` of an
+M470R or `AUX 3` of an M479 (`data-auxiliary-open`) opens it on that bus.
+
 **Pinned strips** (XTM #441): one to four strips stay in a PINS bucket at the right end of the console bucket while
 the banks change. The PIN key of the M470B fills it (a list: the pinned strips, then the channels of that bank). The
 bucket is a stage of its own (`pinnedStage`), not a view: no menu key, no address. `src/app/switcher/pinned-dock.ts`

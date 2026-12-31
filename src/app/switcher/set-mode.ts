@@ -39,10 +39,10 @@ export function buildSetMode(switcher: Switcher): void {
     // the view asked by the address is up: the loudness stage hidden at first paint (index.html) is the switcher's again
     document.documentElement.classList.remove('xtm-boot-view');
   };
-  /** Keeps the view on screen for the next launch. SETTINGS and a single channel's path are steps aside, not places to
-   *  come back to; a pop-out is a window of one view. */
+  /** Keeps the view on screen for the next launch. SETTINGS, a single channel's path and the auxiliary sends bucket (#431: a new start
+   *  never opens on the send faders) are steps aside, not places to come back to; a pop-out is a window of one view. */
   const keepLastView = (): void => {
-    if (POPOUT || switcher.currentMode === 'settings' || switcher.currentMode === 'channelpath') return;
+    if (POPOUT || switcher.currentMode === 'settings' || switcher.currentMode === 'channelpath' || switcher.currentMode === 'auxiliarysends') return;
     const shown = `${switcher.currentMode}${switcher.currentPage ? `-${tabId(switcher.currentMode, switcher.currentPage)}` : ''}`;
     try { if (localStorage.getItem(LAST_VIEW_KEY) !== shown) localStorage.setItem(LAST_VIEW_KEY, shown); } catch { /* private window */ }
   };

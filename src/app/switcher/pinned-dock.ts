@@ -21,7 +21,7 @@ import { pinnedLayout } from '../rack-lay';
 import { pinnedChannels, PINNED_STRIPS_EVENT } from '../../core/pinned-strips';
 
 /** The stages that can hold the pins at their right, the first that shows wins: FADERS, FADER ROUTE, the console equalisers. */
-const HOST_STAGES = ['fadersStage', 'fadersRouteStage', 'consoleEqStage'];
+const HOST_STAGES = ['fadersStage', 'fadersRouteStage', 'auxiliarySendsStage', 'consoleEqStage'];
 /** Below this width of the window there is no PINS bucket: a bank needs the whole width. */
 const SMALLEST_WINDOW = 700;
 
