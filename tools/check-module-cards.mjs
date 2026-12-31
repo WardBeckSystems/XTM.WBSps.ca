@@ -111,7 +111,7 @@ export function cardFaults(card, { lineage, here, root = ROOT }) {
     const target = card[key];
     if (target == null || (key === 'archive' && target === 'unpublished')) continue;
     if (typeof target === 'string') { if (!lineage[target]) out.push(`${key} ${target} is not in ${LINEAGE}`); }
-    else if (!(GITHUB.test(target.repo ?? '') && text(target.path) && !target.page) && !(/^https:\/\/(www\.)?wbsps\.ca\/./.test(target.page ?? '') && !target.repo)) out.push(`"${key}" is not a key of ${LINEAGE}, { repo: "owner/name", path } or { page: "https://wbsps.ca/…" }`);
+    else if (!(GITHUB.test(target.repo ?? '') && (target.path === undefined || text(target.path)) && !target.page) && !(/^https:\/\/(www\.)?wbsps\.ca\/./.test(target.page ?? '') && !target.repo)) out.push(`"${key}" is not a key of ${LINEAGE}, { repo: "owner/name", path } (no path: the repository itself) or { page: "https://wbsps.ca/…" }`);
   }
   if ('homage' in card && !text(card.homage)) out.push('"homage" is not a text');
   if (card.archive && card.from) out.push('both "archive" and "from": a card of an archive module descends from no other');
@@ -404,7 +404,9 @@ async function selfTest() {
     ['an archive key that is not there', one({ archive: 'M1' }), 'archive M1 is not in'],
     ['the folder of a product', one({ archive: { repo: 'a/b', path: 'POD16' } }), null],
     ['a product without a public document', one({ archive: 'unpublished' }), null],
-    ['an archive that is no target', one({ archive: { repo: 'a/b' } }), '"archive" is not a key'],
+    ['the repository of a product', one({ archive: { repo: 'a/b' } }), null],
+    ['an archive that is no target', one({ archive: { path: 'POD16' } }), '"archive" is not a key'],
+    ['a product repository that is gone', await linkFaults(linksOf([{ ...ok, core: null, archive: { repo: 'a/gone' } }], {}), ask({ 'a/b': good })), 'dead link: a/gone'],
     ['a product folder that is gone', await linkFaults(linksOf([{ ...ok, core: null, archive: { repo: 'a/b', path: 'y' } }], {}), ask({ 'a/b': good })), 'a/b has no y'],
     ['a dead page', await pageFaults([{ ...ok, archive: { page: 'https://wbsps.ca/x.html' } }], async () => 404), 'dead page'],
     ['one of two device globs that names nothing', engineFaults([{ ...ok, engine: { plugin: 'a566', device: ['ch*', 'bus*'] } }], [{ name: 'a566', devices: [{ id: 'ch1' }] }]), 'no device bus*'],

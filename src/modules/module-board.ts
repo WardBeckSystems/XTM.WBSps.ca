@@ -63,8 +63,11 @@ interface Archive { code: string; href: string; from: boolean; key?: string }
 function archiveFor(card: Card | null, lineage: Lineage | null, model: string): Archive | null {
   const at = (archive: NonNullable<Card['archive']>, from: boolean): Archive => {
     if (typeof archive === 'string') return { code: archive, href: lineage?.modules[archive]?.github || lineage?.modules[archive]?.site || '', from, key: archive };
-    const href = 'page' in archive ? archive.page : `https://github.com/${archive.repo}/tree/main/${archive.path}`;
-    return { code: decodeURIComponent(href.split(/[?#]/)[0]!.replace(/\/$/, '').split('/').pop()!).replace(/\.html?$/, ''), href, from };
+    // No path (module.json may leave it out): the repository itself is the document of the product, and the model is the first part of its name (POD16.Stereo-Audio-Fader).
+    const repositoryItself = 'repo' in archive && !archive.path;
+    const href = 'page' in archive ? archive.page : `https://github.com/${archive.repo}${archive.path ? `/tree/main/${archive.path}` : ''}`;
+    const last = decodeURIComponent(href.split(/[?#]/)[0]!.replace(/\/$/, '').split('/').pop()!);
+    return { code: repositoryItself ? last.split('.')[0]! : last.replace(/\.html?$/, ''), href, from };
   };
   if (card?.archive === 'unpublished') return { code: 'NOT PUBLISHED YET', href: '', from: false };
   if (card?.archive) return at(card.archive, false);
