@@ -156,9 +156,13 @@ export function channelPath(channel: number, strip: PathStrip | null, graph: Pat
     climb(strip.flow, 0);
   }
 
-  // 2. The insert sends of the strip (wbs-faders-<kind>-<n>: the `EQ`, the COMPRESSOR, the INSERT point) and what takes them.
+  // 2. The insert sends of the strip (wbs-faders-<kind>-<n>: the INSERT points, the `EQ`, the COMPRESSOR) and what takes
+  // them, in the order of the signal; the POST FADER INSERT (postins) comes after the M470F (user, 2026-12-31).
   const sendPattern = new RegExp(`^wbs-faders-(?!g)([a-z]+)-${channel}$`);
-  for (const send of graph.nodes.filter((node) => sendPattern.test(node.id))) {
+  const order = ['preeqins', 'filt', 'comp', 'ins', 'postins'];
+  const kindOf = (node: PathNode): string => sendPattern.exec(node.id)![1]!;
+  const sends = graph.nodes.filter((node) => sendPattern.test(node.id)).sort((first, second) => order.indexOf(kindOf(first)) - order.indexOf(kindOf(second)));
+  const sendHops = (send: PathNode): void => {
     hops.push(flowHop('insert', send));
     if (!tellsHop(send)) hops.push({ kind: 'gap', role: 'insert', title: 'NO SDP', why: `${send.id}: its hop tells no input and no step.`, hard: true });
     const takers = fedBy.get(send.id) ?? [];
@@ -170,10 +174,12 @@ export function channelPath(channel: number, strip: PathStrip | null, graph: Pat
       if (moduleId && equaliserIds.has(moduleId)) hops.push({ kind: 'equaliser', role: 'insert', moduleId, node });
       else hops.push(flowHop('insert', node));
     }
-  }
+  };
+  sends.filter((send) => kindOf(send) !== 'postins').forEach(sendHops);
 
-  // 3. The strip itself.
+  // 3. The strip itself, then what is after its fader.
   hops.push({ kind: 'fader', role: 'fader', channel });
+  sends.filter((send) => kindOf(send) === 'postins').forEach(sendHops);
 
   // 4. The buses whose hop names the strip, and what their hops name and feed.
   const stripLine = new RegExp(`^M470F (?:CH|ST) ${channel}:\\s*(.*)$`);
