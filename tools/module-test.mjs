@@ -118,6 +118,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { readCheckCommand } from './check-command.mjs';
 import { brokenLinks } from './module-links.mjs';
 import { findModule, shortName } from './module-name.mjs';
 import { createProofs } from './proofs.mjs';
@@ -420,10 +421,8 @@ function dataChecks(specification, XTM, dry) {
   if (dry) return skip(`would run: ${list.join(' ; ')}`);
   const bad = [];
   for (const column of list) {
-    // The script's path may hold spaces (the SUB MODULE - folders): it ends at its .mjs, .js or .ts, the arguments follow.
-    const [, bin, options = '', script = '', rest = ''] = /^(\S+)((?:\s+-\S+)*)(?:\s+(.*?\.(?:m?js|ts)))?(.*)$/.exec(column) ?? [];
-    const argumentList = [...options.split(/\s+/), script, ...rest.split(/\s+/)].filter(Boolean);
-    if (bin !== 'node') { bad.push(`${column}: only node scripts`); continue; }
+    const { program, argumentList } = readCheckCommand(column);
+    if (program !== 'node') { bad.push(`${column}: only node scripts`); continue; }
     const path = spawnSync(process.execPath, argumentList, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
     if (path.status !== 0) bad.push(`${column}: exit ${path.status}: ${`${path.stdout}${path.stderr}`.trim().split('\n').slice(-3).join(' | ')}`);
   }
