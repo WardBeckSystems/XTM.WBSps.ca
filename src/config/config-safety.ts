@@ -12,8 +12,22 @@ const SECRETS: Record<string, { field: string; sentTo: string[] }> = {
   'xtm.vlc': { field: 'password', sentTo: ['host', 'port'] },
 };
 
-/** An HTML tag opening, or a quote followed by an event handler attribute that leaves an attribute's value. */
-const MARKUP = /<[a-z!/?]|["'][^"'<>=]*[\s/"']on[a-z]+\s*=/i;
+/** The opening of an HTML tag. */
+const TAG = /<[a-z!/?]/i;
+/** An event handler attribute, with what stands before it. */
+const HANDLER = /[\s/"']on[a-z]+\s*=/i;
+
+/**
+ * Tells if a text opens a tag, or has a quote with an event handler attribute anywhere after it.
+ *
+ * Why: a quote ends the attribute that a page puts the text in, and other attributes can stand before the handler.
+ * The handler is searched from the first quote on, once, so that a long text with many quotes stays quick.
+ */
+function marksUp(text: string): boolean {
+  if (TAG.test(text)) return true;
+  const quote = text.search(/["']/);
+  return quote >= 0 && HANDLER.test(text.slice(quote));
+}
 
 /** Gives the object in a JSON (JavaScript Object Notation) text, or null when the text is not an object. */
 function objectOf(text: string): Record<string, unknown> | null {
@@ -37,10 +51,10 @@ export function holdsMarkup(value: unknown): boolean {
       const parsed: unknown = JSON.parse(value);
       if (parsed !== value) return holdsMarkup(parsed);
     } catch { /* a plain text */ }
-    return MARKUP.test(value);
+    return marksUp(value);
   }
   if (!value || typeof value !== 'object') return false;
-  return Object.entries(value).some(([name, inner]) => MARKUP.test(name) || holdsMarkup(inner));
+  return Object.entries(value).some(([name, inner]) => marksUp(name) || holdsMarkup(inner));
 }
 
 /** Gives the setting's text with no password in it. Why: the export must not put a password into the file. */

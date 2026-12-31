@@ -73,6 +73,8 @@ for (const [key, value] of [
   ['xtm.crew.groups.v1', [{ name: '<img src=x onerror=alert(1)>' }]],
   ['xtm.crew.groups.v1', '[{"name":"\\u003cimg src=x onerror=alert(1)>"}]'],
   ['xtm.sports.v1', { people: [{ id: 'a" autofocus onfocus="alert(1)' }] }],
+  ['xtm.sports.v1', { people: [{ id: 'a" tabindex=1 onfocus="alert(1)' }] }],
+  ['xtm.sports.v1', { people: [{ id: 'a"onfocus="alert(1)' }] }],
   ['xtm.<svg>', 1],
 ]) {
   restore({ selectors: { [key]: value } });
@@ -80,6 +82,8 @@ for (const [key, value] of [
 }
 restore({ selectors: { 'xtm.faders.names': { 1: 'HOST "A" <- on', 2: "TERRY'S ON=AIR" } } });
 check(written.size === 1, 'a name with quotes was refused');
+restore({ selectors: { 'xtm.faders.names': { 1: '" '.repeat(120000) } } });
+check(written.size === 1, 'a long name with many quotes was refused');
 // the TAP's files of a shared file are checked too: the TAP gives their names back to the pages
 const refusedFiles = [];
 const safe = wbsWhole.safeTapSettings({ files: { 'crew.json': { name: '<img src=x onerror=alert(1)>' }, 'router.json': { names: ['STUDIO <- A'] } } }, refusedFiles);
