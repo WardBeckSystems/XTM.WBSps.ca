@@ -517,6 +517,9 @@ body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark {
    Ward-Beck.com's screens light green: every red dot-matrix screen (dot-name.ts DM_RED: the router's input names, the
    pickers, the rings, the keyboard), its list and its hover ring. Yellow (a user's label), blue and black stay. */
 body.theme-wbs-dark .dm-dots[fill="#ff3b2f"] { fill: #39ff6e; stroke: #39ff6e; }
+/* an inverted window takes its ink from --dm-ink, and the column between two lit cells from its own stroke */
+body.theme-wbs-dark .dm-text[style*="--dm-ink:#ff3b2f"] { --dm-ink: #39ff6e !important; }
+body.theme-wbs-dark #dm-defs path[stroke="#ff3b2f"]:not(.dm-dots) { stroke: #39ff6e; }
 body.theme-wbs-dark .dm-dots[fill="rgba(255, 255, 255, 0.055)"] { fill: rgba(57, 255, 110, 0.08); stroke: rgba(57, 255, 110, 0.08); }
 /* the intercom's key strips too, lit and unlit (user, 2026-12-12: "when the DOTS are green the bg should be green not
    red faint green not off red"): COMS screen() draws its off dots #2a0907 on a #0d0302 window */
