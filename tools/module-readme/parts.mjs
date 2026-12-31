@@ -62,7 +62,7 @@ export function made({ xtm, dir: directory, path, repo: repository, card, facts,
 
   // what it is
   const arch = (card) => {
-    const at = (key) => (key.repo ? `[${key.path.split('/').pop()}](${GITHUB}${key.repo}/tree/main/${key.path})` : key.page ? `[${key.page.split('/').filter(Boolean).pop()}](https://wbsps.ca/${key.page.replace(/^\//, '')})` : lineage[key]?.github ? `[${key}](${lineage[key].github})` : key === 'unpublished' ? 'no public document' : key);
+    const at = (key) => (key.repo ? (key.path ? `[${key.path.split('/').pop()}](${GITHUB}${key.repo}/tree/main/${key.path})` : `[${key.repo.split('/').pop().split('.')[0]}](${GITHUB}${key.repo})`) : key.page ? `[${key.page.split('/').filter(Boolean).pop()}](https://wbsps.ca/${key.page.replace(/^\//, '')})` : lineage[key]?.github ? `[${key}](${lineage[key].github})` : key === 'unpublished' ? 'no public document' : key);
     return card.archive ? at(card.archive) : card.from ? `new; from ${at(card.from)}` : 'new module';
   };
   const coreLink = (card) => (card.core ? `[${card.core.crate ?? card.core.path}](${GITHUB}${card.core.repo}/${/\.\w+$/.test(card.core.path) ? 'blob' : 'tree'}/main/${card.core.path})` : '–');

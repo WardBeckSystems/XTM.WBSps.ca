@@ -15,6 +15,8 @@ export interface StreamReply {
 }
 /** One programme of the tables. */
 export interface ProgramReply { number: number; streams: { packet_identifier: number; coding: string | null; language: string | null }[] }
+/** One splice cue of SCTE (Society of Cable Telecommunications Engineers) 35 that came in. */
+export interface CueReply { summary: string; error: string; splice_time_text: string | null; seconds_to_splice: number | null; time_of_day: string }
 /** The settings, as POST takes them. */
 export interface SettingsReply {
   enabled: boolean; address: string; second_address: string; real_time_protocol: boolean; forward_error_correction: boolean;
@@ -24,6 +26,8 @@ export interface SettingsReply {
 export interface TransportStreamReply {
   online: boolean; locked: boolean; error: string; settings: SettingsReply; programs: ProgramReply[]; streams: StreamReply[];
   counters: Record<string, number>; protection: Record<string, number>;
+  /** absent: a Tap from before the cues */
+  cues?: { cues: number; damaged: number; heartbeats: number; last: string; recent: CueReply[] };
 }
 
 /** The state with no Tap. Why: the face draws before the Tap answers. */

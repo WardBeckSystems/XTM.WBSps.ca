@@ -6,7 +6,9 @@ TELEPHONE. The lines run in the Ward-Beck Audio Tap (`apps/telephone`, `/api/tel
 A module a line:
 
 - **ACCOUNT**: the exchange (host or host:port), the user and the password; SAVE registers. AUTO ANS answers callers
-  by itself. The Tap keeps the password in a file only its user can read and never sends it back.
+  by itself. SECURE encrypts the line: SIP over TLS (port 5061 when no port is given) with the certificate of the
+  exchange checked, and SRTP audio; a secure line makes and takes no plain call. The key is dark and off with an
+  Audio Tap of before the secure lines. The Tap keeps the password in a file only its user can read and never sends it back.
 - **ANSWER** (off air), **HOLD** (silent both ways), **ON AIR** (the caller goes onto the flow `wbs-telephone-<line>`),
   **DROP**.
 - A line has one call; up to three more callers ring behind it and the second screen counts them (**+2 WAIT**). The
@@ -20,8 +22,8 @@ A module a line:
 - **CHAIN**: gain, high-pass, noise reduction, leveler and limiter on the caller; echo canceller and limiter on the
   send. Their settings are changed through the API (Application Programming Interface).
 
-Not encrypted (no TLS (Transport Layer Security), no SRTP (Secure Real-time Transport Protocol)): use a trusted
-network only. The codecs are Opus, G.722 and G.711, as the far side allows.
+A line is plain until SECURE is lit (TLS (Transport Layer Security) and SRTP (Secure Real-time Transport Protocol)): use a plain
+line on a trusted network only. A secure line is encrypted as far as the exchange. The codecs are Opus, G.722 and G.711, as the far side allows.
 
 ## Manual
 
@@ -61,6 +63,7 @@ Each line registers with a telephone exchange by SIP (Session Initiation Protoco
 | 17 | **USER and PASSWORD** | In ACCOUNT, which starts closed. Take the name and the password of the line. The password is not shown again. |
 | 18 | **SAVE** | In ACCOUNT, which starts closed. Registers the line with this account. |
 | 19 | **AUTO ANS** | In ACCOUNT, which starts closed. Answers each caller by itself, off air. |
+| 20 | **SECURE** | In ACCOUNT, which starts closed. Encrypts the line: the signalling goes over TLS (port 5061 when EXCHANGE names no port) with the certificate of the exchange checked, and the audio is SRTP. A lit line makes and takes no plain call. |
 
 #### How to connect a line to the exchange
 
@@ -100,17 +103,27 @@ Each line registers with a telephone exchange by SIP (Session Initiation Protoco
 
 **Result:** A push on A brings these settings back at the next programme.
 
+#### How to encrypt a line
+
+1. Open ACCOUNT.
+2. Type the name of the exchange in EXCHANGE, as its certificate has it.
+3. Push SECURE.
+4. Wait for the line screen.
+
+**Result:** The key is lit and the screen shows READY. The signalling and the audio of the line are encrypted as far as the exchange.
+
 #### If something is wrong
 
 | What you see or hear | Why | What to do |
 |---|---|---|
 | The screen stays at REGISTERING. | The address, the user or the password is wrong, or the network blocks the exchange. | Correct ACCOUNT and push SAVE. Then ask the network department to permit SIP. |
+| SECURE is lit and the screen shows a certificate fault. | The certificate of the exchange has another name, is out of date, or is from an authority that the Audio Tap does not trust. | Type the name that the certificate has. For a private authority, read the part on secure lines in the README of the Tap telephone. |
 | The caller hears nothing. | No SEND flow is picked, or the only flow shows LEFT OUT. | Pick a flow without the caller in it. |
 | CALLER moves, but the fader has no sound. | ON AIR is off, so the flow of the line is silent. | Push ON AIR. |
 | A screen shows NO TAP. | The Audio Tap does not run on this computer. It does all the work of this module. | Start the Ward-Beck Audio Tap. |
 
 #### Good to know
 
-- The calls are not encrypted. Do not use the line for secret talks.
+- A line is not encrypted until SECURE is lit. A secure line is encrypted as far as the exchange, not to the caller.
 - Each line has one call. Three more callers can ring behind it.
 <!-- /made:manual -->
