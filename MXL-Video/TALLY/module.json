@@ -329,11 +329,12 @@
           "faders"
         ],
         "outs": [
-          "ATEM preview and cut, through X750"
+          "ATEM preview and cut, through X750",
+          "VISION MIXER preview and cut"
         ]
       },
       "guide": [
-        "PICK the ATEM of X750 under SHOTS.",
+        "PICK the ATEM of X750 or the VISION MIXER under SHOTS.",
         "PICK the camera of each microphone.",
         "PICK the WIDE shot and the SLATE.",
         "SET MIN SHOT and HOLD under TIMES.",

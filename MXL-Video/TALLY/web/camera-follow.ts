@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * X754 CAMERA FOLLOW: an automatic camera director (WardBeckSystems/WBSps.ca-Site-building-tools#197). With AUTO on, a
- * switcher of X750 BLACKMAGIC follows the person who talks. The Tap's plugin (apps/x-camera-follow,
+ * switcher of X750 BLACKMAGIC, or the MXL (Media eXchange Layer) VISION MIXER, follows the person who talks. The Tap's plugin (apps/x-camera-follow,
  * /api/camera-follow) does the work and holds the rules; this face shows and sets it.
  *
  * AUTO: the key, and below it who has the shot or why AUTO went off. MICROPHONES: each A566 input with its lamp (it
@@ -23,6 +23,8 @@ export interface CameraFollowMicrophone {
   talking: boolean | null; open: boolean | null; input: number; fader: number;
 }
 export interface CameraFollowState {
+  /** A Tap before the VISION MIXER choice does not send it: then it is the ATEM. */
+  mixer?: 'atem' | 'vision-mixer';
   auto: boolean; phase: string; stopped: string | null; error: string; device: number; mix_effect: number; connected: boolean; switcher: string | null;
   program: number | null; preview: number | null; target: number | null; shot_seconds: number | null; inputs: { source: number; name: string; short: string }[];
   wide: number; slate: number; minimum_shot_seconds: number; hold_seconds: number; wide_every_seconds: number; two_talkers_wide: boolean;
@@ -46,6 +48,12 @@ export function inputName(state: CameraFollowState, source: number | null): stri
   if (source === null) return '-';
   if (source === 0) return 'NONE';
   return state.inputs.find((input) => input.source === source)?.short || String(source);
+}
+
+/** The words on the switcher key. */
+export function switcherWords(state: CameraFollowState): string {
+  if (state.mixer === 'vision-mixer') return `VISION MIXER ME ${state.mix_effect}`;
+  return state.device ? `ATEM ${state.device} ME ${state.mix_effect}` : 'NO SWITCHER';
 }
 
 /** The line below the AUTO key. */
@@ -75,7 +83,7 @@ export function cameraFollowHtml(state: CameraFollowState): string {
       <span class="tsl-note" data-cf-state></span></div>
     <div class="wbs-mod-grp tsl-list" data-title="MICROPHONES"><ul class="tsl-inputs">${microphones}</ul></div>
     <div class="wbs-mod-grp" data-title="SHOTS"><div class="wbs-keys cf-keys">
-      ${key(state.device ? `ATEM ${state.device} ME ${state.mix_effect}` : 'NO ATEM', 'data-cf-device', 'the switcher of X750 BLACKMAGIC and its mix effect', state.connected)}
+      ${key(switcherWords(state), 'data-cf-device', 'the switcher and its mix effect: an ATEM of X750 BLACKMAGIC, or the VISION MIXER', state.connected)}
       ${key(`WIDE ${inputName(state, state.wide)}`, 'data-cf-shot="wide"', 'the wide shot', state.wide !== 0)}
       ${key(`SLATE ${inputName(state, state.slate)}`, 'data-cf-shot="slate"', 'the slate: no microphone is open', state.slate !== 0)}
       ${key('TWO WIDE', 'data-cf-two', 'two people who talk together: the wide shot', state.two_talkers_wide)}</div></div>
@@ -187,9 +195,13 @@ export class CameraFollow {
     for (let device = 1; device <= DEVICES; device++) {
       for (let mixEffect = 1; mixEffect <= MIX_EFFECTS; mixEffect++) choices.push({ value: `${device} ${mixEffect}`, label: `ATEM ${device} ME ${mixEffect}`, group: `X750 DEVICE ${device}` });
     }
-    openDotMenu(anchor, choices, `${state.device} ${state.mix_effect}`, (value) => {
-      const [device, mixEffect] = value.split(' ').map(Number);
-      this.send({ device, mix_effect: mixEffect });
+    for (let mixEffect = 1; mixEffect <= MIX_EFFECTS; mixEffect++) choices.push({ value: `vision ${mixEffect}`, label: `VISION MIXER ME ${mixEffect}`, group: 'MXL VISION MIXER' });
+    const current = state.mixer === 'vision-mixer' ? `vision ${state.mix_effect}` : `${state.device} ${state.mix_effect}`;
+    openDotMenu(anchor, choices, current, (value) => {
+      const [device, mixEffect] = value.split(' ');
+      // a Tap before the VISION MIXER choice refuses `mixer`, so the ATEM is sent without it
+      if (device === 'vision') this.send({ mixer: 'vision-mixer', mix_effect: +mixEffect });
+      else this.send(state.mixer ? { mixer: 'atem', device: +device, mix_effect: +mixEffect } : { device: +device, mix_effect: +mixEffect });
     }, this.section, 'SWITCHER');
   }
 
