@@ -33,7 +33,8 @@ class Revisions:
         return self
 
     def __exit__(self, *_failure) -> None:
-        if self.uploaded:
+        now = self.ledger.read_bytes() if self.ledger.is_file() else None
+        if self.uploaded or now == self.before:
             return
         if self.before is None:
             self.ledger.unlink(missing_ok=True)
