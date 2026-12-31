@@ -19,6 +19,9 @@ export interface LineReply {
   /** the codec of the connected call, the callers who ring behind it, and the preset keys that hold something
    * (all missing from an Audio Tap of before them) */
   codec?: string | null; waiting?: string[]; presets?: string[];
+  /** the line is encrypted (signalling and audio), and the Tap has a file of certificate authorities of its own to trust
+   * (both missing from an Audio Tap of before the secure lines) */
+  secure?: boolean; trusted_certificates?: boolean;
 }
 export interface InsertReply { module: string; on: boolean }
 /** GET /api/telephone. */

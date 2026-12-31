@@ -50,7 +50,7 @@ function moduleHtml(index: number): string {
     <div class="wbs-mod-grp" data-title="SEND (MIX-MINUS)">${sources}</div>
     <div class="wbs-mod-grp tel-chain" data-title="CHAIN" data-tel-chain></div>
     <details class="tel-account"><summary>ACCOUNT</summary>${input('exchange', 'EXCHANGE')}${input('user', 'USER')}${input('password', 'PASSWORD', 'password')}
-      <div class="wbs-keys" style="--wbs-keys:2">${key('SAVE', 'save', 'Register with this account')}${key('AUTO ANS', 'auto', 'Answer callers without the operator')}</div></details>
+      <div class="wbs-keys" style="--wbs-keys:3">${key('SAVE', 'save', 'Register with this account')}${key('AUTO ANS', 'auto', 'Answer callers without the operator')}${key('SECURE', 'secure', 'Encrypt the signalling (TLS, port 5061) and the audio (SRTP); the line then makes and takes no plain call')}</div></details>
     <div class="wbs-mod-does">TELEPHONE</div>
   </section>`;
 }
@@ -129,6 +129,7 @@ export class TelephoneView {
     else if (action === 'hold') telephone.set({ line: number, hold: !line.held });
     else if (action === 'on_air') telephone.set({ line: number, on_air: !line.on_air });
     else if (action === 'auto') telephone.set({ line: number, answer_by_itself: !line.answer_by_itself });
+    else if (action === 'secure') telephone.set({ line: number, secure: !line.secure });
     else if (action === 'dial') this.dial(index);
     else if (action === 'store') {
       if (!this.storing.delete(index)) this.storing.add(index);
@@ -182,6 +183,10 @@ export class TelephoneView {
       lit(element.querySelector('[data-tel="hold"]'), line.held);
       lit(element.querySelector('[data-tel="on_air"]'), line.on_air && !line.held);
       lit(element.querySelector('[data-tel="auto"]'), line.answer_by_itself);
+      // an Audio Tap of before the secure lines has no such setting: the key stays dark and does nothing there
+      const secure = element.querySelector<HTMLButtonElement>('[data-tel="secure"]')!;
+      lit(secure, !!line.secure);
+      secure.disabled = !online || line.secure === undefined;
       for (const name of ['label', 'exchange', 'user'] as const) {
         const field = this.field(index, name);
         if (document.activeElement !== field && !(field.closest('details')?.open && field.value)) field.value = line[name];
@@ -218,7 +223,8 @@ export class TelephoneView {
       answer: ['ANSWER', line.call, { answer: true }], drop: ['DROP', line.call, { drop: true }],
       hold: ['HOLD', String(line.held), { hold: !line.held }], on_air: ['ON AIR', String(line.on_air), { on_air: !line.on_air }],
       auto: ['AUTO ANSWER', String(line.answer_by_itself), { answer_by_itself: !line.answer_by_itself }],
+      secure: ['SECURE', String(!!line.secure), { secure: !line.secure }],
     } as Record<string, [string, string, Record<string, unknown>]>)[action]!;
-    return { module: `M447 LINE ${index + 1}`, does: 'One telephone line: the caller never hears their own voice', control: name, value, method: 'POST', path: '/api/telephone', body: { line: index + 1, ...wanted }, parameter: action === 'auto' ? undefined : `telephone/${index + 1}/${action}` };
+    return { module: `M447 LINE ${index + 1}`, does: 'One telephone line: the caller never hears their own voice', control: name, value, method: 'POST', path: '/api/telephone', body: { line: index + 1, ...wanted }, parameter: action === 'auto' || action === 'secure' ? undefined : `telephone/${index + 1}/${action}` };
   }
 }
