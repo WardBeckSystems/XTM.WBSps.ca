@@ -16,7 +16,7 @@ import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
 
 const page = new JSDOM(`<!doctype html><button id="btnSettingsNotKept" hidden>NOT KEPT</button><span id="consentStatusText"></span>
-  <div id="wbsConsentBanner"></div><button id="btnConsentAllow">ALLOW MEMORY</button><button id="btnResetConsent">CHANGE</button>`, { url: 'http://localhost:5173/' }).window;
+  <div id="wbsConsentBanner"></div><button id="btnConsentAllow">ALLOW MEMORY</button><button id="btnResetConsent">CHANGE</button><button id="btnForgetKept">FORGET</button>`, { url: 'http://localhost:5173/' }).window;
 for (const name of ['window', 'document', 'localStorage', 'sessionStorage', 'Element']) globalThis[name] = page[name];
 /** Replaces the modules that need the whole console. */
 const replacements = {
@@ -31,7 +31,7 @@ const replacements = {
 const bundle = await build({ input: 'src/app/consent-banner.ts', plugins: [replacements], write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty' }, logLevel: 'silent' });
 const { allowMemory, initialiseConsentBanner, onConsent } = await import(`data:text/javascript;base64,${Buffer.from(bundle.output[0].code).toString('base64')}`);
 
-const [mark, status, allow, change] = ['btnSettingsNotKept', 'consentStatusText', 'btnConsentAllow', 'btnResetConsent'].map((name) => document.getElementById(name));
+const [mark, status, allow, change, forget] = ['btnSettingsNotKept', 'consentStatusText', 'btnConsentAllow', 'btnResetConsent', 'btnForgetKept'].map((name) => document.getElementById(name));
 const consent = () => localStorage.getItem('wbs_storage_consent');
 let heard = 0;
 onConsent(() => { heard++; });
@@ -66,6 +66,24 @@ test('ALLOW MEMORY on the key under the cup does the same', () => {
   allowMemory();
   shows(true);
   change.click();
+});
+
+test('FORGET needs two presses, then answers SESSION ONLY (the storage guard empties the disk) and hides', () => {
+  allowMemory();
+  assert.equal(forget.hidden, false);
+  forget.click();
+  assert.equal(forget.textContent, 'PRESS AGAIN');
+  assert.equal(consent(), 'allowed', 'one press changes nothing');
+  forget.dispatchEvent(new window.Event('blur'));
+  assert.equal(forget.textContent, 'FORGET', 'the first press is dropped when the key loses the focus');
+  forget.click();
+  forget.click();
+  assert.equal(consent(), 'session_only');
+  assert.match(status.textContent, /SESSION ONLY/);
+  assert.equal(forget.hidden, true);
+  shows(false);
+  change.click();
+  assert.equal(forget.hidden, false, 'asked again: an older visit can have left settings');
 });
 
 test('an answer in another window shows here at once', () => {

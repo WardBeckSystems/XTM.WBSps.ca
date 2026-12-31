@@ -932,7 +932,9 @@ never scraped as tallies (`data-is07-skip`).
   back, only the keys the guard sent to the session (`src/config/consent.ts` → `window.wbsSessionOnly`). Only the
   consent choice and LOGIC's programs (`xtm.logic.*`) stay on the disk, and the ALLOW MEMORY card says so. A list the
   user clears goes from the session and the disk (`window.wbsForget`).
-  ALLOW MEMORY is on the key under the cup and in SETTINGS ▸ CONSOLE MEMORY, where NOT KEPT leads (#304). An answer
+  ALLOW MEMORY is on the key under the cup and in SETTINGS ▸ CONSOLE MEMORY, where NOT KEPT leads (#304). CHANGE asks
+  again and stops the keeping; FORGET (two presses, beside it) answers SESSION ONLY, which takes the kept settings and
+  the kept CHANGES list off the disk in every open window, and each window keeps its own until it closes. An answer
   counts at once in every open window: the guard follows it, and what the answering window wrote stays. The key under
   the cup names every offer it holds, memory too. Check: `npm run test:storage-guard`.
 - **Every hidden gesture says itself** (`src/app/gesture-hints.ts`, the one list): pointer over or focus on a thing
