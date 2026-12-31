@@ -2130,7 +2130,7 @@
         "in2": "wbs-coms-mic2",
         "in1_label": "M7886 Announcer 1 Mic",
         "in2_label": "M7886 Announcer 2 Mic",
-        "…": "22 more keys"
+        "…": "28 more keys"
        },
        "POD16.2": {
         "id": "POD16.2",
@@ -2138,7 +2138,7 @@
         "in2": "wbs-coms-mic4",
         "in1_label": "M7886 Announcer 3 Mic",
         "in2_label": "M7886 Announcer 4 Mic",
-        "…": "22 more keys"
+        "…": "28 more keys"
        },
        "POD16.3": {
         "id": "POD16.3",
@@ -2146,7 +2146,7 @@
         "in2": "wbs-coms-mic6",
         "in1_label": "M7886 Announcer 5 Mic",
         "in2_label": "M7886 Announcer 6 Mic",
-        "…": "22 more keys"
+        "…": "28 more keys"
        },
        "POD16.4": {
         "id": "POD16.4",
@@ -2154,7 +2154,7 @@
         "in2": "wbs-coms-mic8",
         "in1_label": "M7886 Announcer 7 Mic",
         "in2_label": "M7886 Announcer 8 Mic",
-        "…": "22 more keys"
+        "…": "28 more keys"
        },
        "POD16.5": {
         "id": "POD16.5",
@@ -2162,7 +2162,7 @@
         "in2": "",
         "in1_label": "",
         "in2_label": "",
-        "…": "22 more keys"
+        "…": "28 more keys"
        }
       },
       "time_range": [
@@ -2193,7 +2193,7 @@
         "mode": "log",
         "manual": true,
         "select": 1,
-        "…": "19 more keys"
+        "…": "25 more keys"
        },
        "same": false
       },
@@ -2212,7 +2212,7 @@
         "mode": "log",
         "manual": true,
         "select": 1,
-        "…": "19 more keys"
+        "…": "25 more keys"
        },
        "same": false
       }
@@ -2385,6 +2385,97 @@
      "max": 10,
      "unit": "s",
      "step": 0.01,
+     "get": true,
+     "set": true,
+     "at": [
+      "1 … 5"
+     ]
+    },
+    {
+     "path": "pods/<n>/time_out",
+     "first": "pods/1/time_out",
+     "label": "POD16 · FADE TIME OUT (0: as FADE TIME)",
+     "rpc": [
+      "GetPods1TimeOut",
+      "SetPods1TimeOut"
+     ],
+     "kind": "number",
+     "min": 0,
+     "max": 10,
+     "unit": "s",
+     "step": 0.01,
+     "get": true,
+     "set": true,
+     "at": [
+      "1 … 5"
+     ]
+    },
+    {
+     "path": "pods/<n>/delay_in",
+     "first": "pods/1/delay_in",
+     "label": "POD16 · DELAY IN",
+     "rpc": [
+      "GetPods1DelayIn",
+      "SetPods1DelayIn"
+     ],
+     "kind": "number",
+     "min": 0,
+     "max": 10,
+     "unit": "s",
+     "step": 0.01,
+     "get": true,
+     "set": true,
+     "at": [
+      "1 … 5"
+     ]
+    },
+    {
+     "path": "pods/<n>/delay_out",
+     "first": "pods/1/delay_out",
+     "label": "POD16 · DELAY OUT",
+     "rpc": [
+      "GetPods1DelayOut",
+      "SetPods1DelayOut"
+     ],
+     "kind": "number",
+     "min": 0,
+     "max": 10,
+     "unit": "s",
+     "step": 0.01,
+     "get": true,
+     "set": true,
+     "at": [
+      "1 … 5"
+     ]
+    },
+    {
+     "path": "pods/<n>/release",
+     "first": "pods/1/release",
+     "label": "POD16 · RELEASE (0: never)",
+     "rpc": [
+      "GetPods1Release",
+      "SetPods1Release"
+     ],
+     "kind": "number",
+     "min": 0,
+     "max": 3600,
+     "unit": "s",
+     "step": 0.1,
+     "get": true,
+     "set": true,
+     "at": [
+      "1 … 5"
+     ]
+    },
+    {
+     "path": "pods/<n>/rehearse",
+     "first": "pods/1/rehearse",
+     "label": "POD16 · REHEARSE",
+     "rpc": [
+      "GetPods1Rehearse",
+      "SetPods1Rehearse"
+     ],
+     "kind": "bool",
      "get": true,
      "set": true,
      "at": [
