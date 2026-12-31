@@ -194,7 +194,9 @@ Necessary:
 - Node.js 24, Google Chrome or Chromium, `gh` (GitHub command line), and `rsync`.
 - A `.env` file with `FTP_HOST`, `FTP_USER_NAME` and `FTP_USER_PASS`. FTP is the File Transfer Protocol. Use the
   host name that is on the server's TLS (Transport Layer Security) certificate. Git ignores this file. Do not commit it.
-- Optional, for the Google Drive copy: `rclone`, and the variables `XTM_DRIVE_REMOTE` and `XTM_DRIVE_KEY`.
+- Optional, for the Google Drive copy: `rclone`, and the variables `XTM_DRIVE_REMOTE` and `XTM_DRIVE_KEY`, in the
+  environment or in the same `.env` file. With no key, or when `rclone` cannot log in, the deploy still works: the
+  list `drive-files.json` is empty, the site serves itself, and SETTINGS says so under the version.
 
 A clone of the XTM alone lacks the files that the checks read from its parent folder. In a clean clone, run these
 commands in the folder that holds `XTM.WBSps.ca` (the same files that `.github/workflows/ci.yml` fetches):
@@ -233,7 +235,7 @@ used (`deploylib/prune.py`). `--prune-dry-run` only lists them. `--no-prune` rem
 | Stop message about | What to do |
 |---|---|
 | A face that differs from its golden snapshot | If you made the change on purpose, add `--golden-ok "reason"`. |
-| The module revisions | A module changed during the deploy, or a submodule is not checked out. Deploy again ([the revision of each module](MODULE-PCB.md#the-revision-of-each-module)). |
+| The module revisions | A file of a module changed while the deploy ran. Deploy again ([the revision of each module](MODULE-PCB.md#the-revision-of-each-module)). A changed module alone never stops a deploy: the deploy gives it its new revision. |
 | A failed check | Read the log that the message names. Correct the fault. |
 | CI that is red, or not a success with checks skipped | Open the run that the message names. Correct the fault. To upload anyway, add `--ignore-ci "reason"`. |
 | The certificate | Set `FTP_HOST` to the name on the certificate. |

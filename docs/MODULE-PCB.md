@@ -202,9 +202,16 @@ results of the whole repository of the module; FACE needs a snapshot that shows 
   `node tools/module-revisions.mjs files M462` lists them.
 - The ledger is `public/module-revisions.json`, with the earlier revisions of each module. A deploy that stops, and a dry
   run, put it back.
-- A deploy stops when a module changed and has no new revision. No option passes this.
+- The deploy gives the new revisions by itself, before the build. So a changed module never stops a deploy. After the
+  checks the deploy looks again: it stops only when a file of a module changed while it ran (the build would not be the
+  revision that the ledger names). No option passes this.
+- What the tool cannot read is a note in the log and stops nothing: a repository that is not checked out (its modules
+  keep their revisions), a card with no file of its own, two cards with one key.
+- Between two deploys the ledger in the repository is the one of the last deploy. No check of `npm test` compares it
+  with the files, so a commit that changes a module needs no change of the ledger.
 - The engines of the Audio Tap are not counted yet: a change there gives no new revision here.
-- A face that the XTM draws itself needs its files in `SHELL_FACES` of `tools/module-revisions.mjs`, unless `core` names them.
+- A face that the XTM draws itself needs its files in `SHELL_FACES` of `tools/module-revisions.mjs`, unless `core` names
+  them. Until then its revision follows its card only, and the deploy says so in a note.
 
 ## The README of each module repo
 
