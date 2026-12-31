@@ -76,6 +76,18 @@ function checkTool(folder) {
   assert.ok(trim.includes('<!-- made:blocks -->'), 'the block diagrams stay');
   assert.ok(trim.includes('\nnode tools/module-test.mjs Trim.WBSps.ca\n'), 'the test command has no space in the name');
   assert.ok(/^ {2}"av": \{/m.test(sprockets) && sprockets.includes('\n{"av":false}\n'), 'the API part shows `av`');
+  // Sprockets is a plugin of the Tap that also builds alone; Trim is a crate with no host
+  assert.ok(sprockets.includes('It builds there, and alone in a clone of this repository.') && !sprockets.includes('not alone'), 'a plugin that builds alone says so');
+  assert.ok(sprockets.includes('\ncargo test --manifest-path rust/Cargo.toml\n') && sprockets.includes('\ncargo test -p wbs-sprockets\n'), 'both test commands');
+  assert.ok(sprockets.includes('**As a Tap plugin**: `wbs-sprockets`') && !sprockets.includes('depends on no host'), 'a plugin is not called a crate with no host');
+  assert.ok(!trim.includes('member of the workspace') && trim.includes('depends on no host'), 'a crate with no host');
+  const manifest = join(folder, paths[1], 'rust/Cargo.toml'), manifestText = readFileSync(manifest, 'utf8');
+  writeFileSync(manifest, manifestText.replace(/^edition = .*$/m, 'edition.workspace = true'));
+  assert.equal(run().status, 0);
+  const bound = readFileSync(readme(1), 'utf8');
+  assert.ok(bound.includes('It builds there, not alone.') && !bound.includes('and alone in a clone'), 'a crate that needs the workspace says so');
+  writeFileSync(manifest, manifestText);
+  assert.equal(run().status, 0);
   writeFileSync(readme(0), trim.replace('<!-- made:test -->\n', '<!-- made:test -->\nold\n'));
   const stale = run('--check');
   assert.equal(stale.status, 1, 'an old README fails');
