@@ -223,6 +223,18 @@ pub struct Param {
 - `faders/tone_off` is an action parameter, so LOGIC, a control surface and each control protocol can press it. It
   closes the channels (CH ON off) and the sub-group inputs with tone. It never stops a generator.
 
+**THE RECEIPTS OF THE TALLIES (2026-12-31, #451).**
+- A tally that has a receiver that can confirm has a second tally, `<path>/received`: true while each such receiver
+  confirmed the value that the tally has now. Each receiver has its own, `<path>/received/<receiver>`. LOGIC reads
+  them as any tally ("when tally", "tally is on"), and each control protocol can subscribe to them.
+- The states are `none`, `cannot`, `waiting`, `received` and `not_received` (`GET /api/is07/receipts`). The wait is 1
+  second at the start. A receipt for an old value does not count, and a receipt has no receipt of its own.
+- The proof is `sent`, `taken` or `shown`. TSL OUT and sACN are `sent` only. A WebSocket receiver is `taken` (its
+  pong). A tally lamp that reports its light, TALLY IN and the ON AIR screen are `shown`.
+- `tally/device/<n>/receipt` says the receipt of tally lamp n in one word: `sent`, `waiting`, `shown` or
+  `not_received`.
+- A LOGIC program is not a receiver yet: what it reads is not confirmed.
+
 **THE ON-AIR TALLIES OF THE CONSOLE (2026-12-31, #401).**
 - `faders/<n>/on_air` (n = 1 to 128), `faders/group/<n>/on_air` (n = 1 to 8) and `faders/on_air` are read-only
   boolean parameters. The Faders engine works them out at each change: a strip is on air when it has a source and its
