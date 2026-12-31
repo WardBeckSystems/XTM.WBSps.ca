@@ -846,7 +846,7 @@ function definitions(): Definition[] {
         let ok = false;
         column(body, 'LOCAL COOKIE', (column) => {
           mirror(column, $('consentStatusText'), 8, (text) => (/allow/i.test(text) ? 'ALLOWED' : /session/i.test(text) ? 'SESSION ONLY' : /not asked/i.test(text) ? 'NOT ASKED' : text));
-          ok = keys(column, [[$('btnConsentAllow'), 'ALLOW MEMORY'], [$('btnResetConsent'), 'CHANGE']]);
+          ok = keys(column, [[$('btnConsentAllow'), 'ALLOW MEMORY'], [$('btnResetConsent'), 'CHANGE'], [$('btnForgetKept'), '']]);
         });
         column(body, '.WBS', (column) => {
           keys(column, [[$('btnExportWbs'), 'EXPORT'], [$('btnImportWbs'), 'IMPORT']]);

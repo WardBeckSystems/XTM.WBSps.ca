@@ -122,6 +122,25 @@ test('an answer in another window counts here at once, and its settings stay (#3
   assert.deepEqual([...disk.keys()], ['wbs_storage_consent']);
 });
 
+test('CHANGE leaves the kept settings on the disk; FORGET (SESSION ONLY) removes them in every window (#304)', () => {
+  const disk = new Map([['wbs_storage_consent', 'allowed'], ['xtm.theme', 'dark'], ['xtm.recent.changes', '[]'], ['xtm.logic.prog', 'p'], ['xtm.audio.notice', '1']]);
+  const left = guardTab(disk), right = guardTab(disk);
+  disk.delete('wbs_storage_consent'); // CHANGE in the left window (src/config/consent.ts clearConsent)
+  left.wbsSessionOnly(true, true);
+  right.hear('wbs_storage_consent');
+  assert.equal(disk.get('xtm.theme'), 'dark', 'CHANGE alone removes nothing');
+  left.localStorage.setItem('wbs_storage_consent', 'session_only'); // FORGET in the left window (writeConsent)
+  left.wbsSessionOnly(true);
+  assert.deepEqual([...disk.keys()].sort(), ['wbs_storage_consent', 'xtm.audio.notice', 'xtm.logic.prog']);
+  assert.equal(left.localStorage.getItem('xtm.theme'), 'dark', 'this window keeps its settings until it closes');
+  right.hear('wbs_storage_consent');
+  assert.equal(right.localStorage.getItem('xtm.theme'), 'dark');
+  right.localStorage.setItem('xtm.zoom', '2');
+  assert.equal(disk.has('xtm.zoom'), false, 'nothing more is kept');
+  const next = guardTab(disk); // the next visit
+  assert.equal(next.localStorage.getItem('xtm.theme'), null);
+});
+
 test('the automation editor has the guard of index.html, before its script', () => {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const page = assemblePage(readFileSync(new URL('../automation.html', import.meta.url), 'utf8'), root);

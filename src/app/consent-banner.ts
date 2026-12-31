@@ -7,7 +7,8 @@
  * effect: until ALLOW MEMORY, the storage guard first in index.html sends every localStorage write to the session, so
  * nothing is kept but the consent itself and LOGIC's programs (xtm.logic.*), as the card says (#172). ALLOW MEMORY is a
  * line in the card of the key under the coffee cup (src/views/install-key.ts), and a key beside CHANGE in SETTINGS ▸
- * CONSOLE MEMORY, where the NOT KEPT mark leads (#304). An answer shows at once in every window.
+ * CONSOLE MEMORY, where the NOT KEPT mark leads (#304). An answer shows at once in every window. FORGET, in the same
+ * place, takes what is kept off the computer: CHANGE only stops the keeping.
  *
  * Why it is a separate file: the consent is one job, and src/app.ts starts it. Used by: src/app.ts.
  */
@@ -41,6 +42,24 @@ export function allowMemory(): void {
   if (appContext) saveApplicationConfiguration(appContext);
   showConsent();
 }
+/** The words of the FORGET key, and of its second press. */
+const FORGET_WORDS = 'FORGET';
+const FORGET_CONFIRM_WORDS = 'PRESS AGAIN';
+/**
+ * Makes `forgetButton` the FORGET key: the second press answers SESSION ONLY, and the storage guard then takes every kept
+ * setting off the disk, in every open window. This window keeps its settings until it closes.
+ *
+ * Why (#304): CHANGE stops the keeping but leaves what an older visit kept on the disk, and no key removed it.
+ */
+function connectForgetKey(forgetButton: HTMLElement, afterForget: () => void): void {
+  forgetButton.addEventListener('click', () => {
+    if (forgetButton.textContent !== FORGET_CONFIRM_WORDS) { forgetButton.textContent = FORGET_CONFIRM_WORDS; return; }
+    forgetButton.textContent = FORGET_WORDS;
+    configurationManager.setConsent('session_only');
+    afterForget();
+  });
+  forgetButton.addEventListener('blur', () => { forgetButton.textContent = FORGET_WORDS; });
+}
 /** Calls `fn` when the consent changes. Gives the stop. */
 export function onConsent(listener: () => void): () => void {
   consentListeners.add(listener);
@@ -59,6 +78,7 @@ export function initialiseConsentBanner(context: AppContext): void {
   const consentAllowButton = document.getElementById('btnConsentAllow');
   const consentSessionButton = document.getElementById('btnConsentSession');
   const resetConsentButton = document.getElementById('btnResetConsent');
+  const forgetButton = document.getElementById('btnForgetKept');
   const consentStatusText = document.getElementById('consentStatusText');
   const notKeptMark = document.getElementById('btnSettingsNotKept');
   // the mark opens SETTINGS at CONSOLE MEMORY, with the focus on ALLOW MEMORY: the press on that key is the answer
@@ -84,6 +104,8 @@ export function initialiseConsentBanner(context: AppContext): void {
     if (consentBanner) consentBanner.style.display = 'none'; // asked in the card under the cup, not on arrival
     if (notKeptMark) notKeptMark.hidden = state === 'allowed';
     if (consentAllowButton) consentAllowButton.hidden = state === 'allowed';
+    // SESSION ONLY has nothing on the disk to forget
+    if (forgetButton) { forgetButton.hidden = state === 'session_only'; forgetButton.textContent = FORGET_WORDS; }
     consentListeners.forEach((listener) => listener());
   }
 
@@ -104,6 +126,8 @@ export function initialiseConsentBanner(context: AppContext): void {
       updateConsentUi();
     });
   }
+
+  if (forgetButton) connectForgetKey(forgetButton, updateConsentUi);
 
   showConsent = updateConsentUi;
   // answered in another window: the storage guard has followed it already
