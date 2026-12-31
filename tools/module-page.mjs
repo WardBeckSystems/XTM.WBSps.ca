@@ -3,7 +3,7 @@
 /**
  * module-page.mjs: one headless page of a build for tools/module-test.mjs: serves the folder, opens the address, waits,
  * runs a script in the page, takes a picture, and says which files of the build the page asked for (for the test proofs).
- * The Audio Tap of this computer is never reached (tools/check-looks.mjs NO_TAP, and its ports blocked in the page).
+ * The Audio Tap of this computer is never reached (tools/no-tap.mjs, and its ports blocked in the page).
  *
  * Usage: node tools/module-page.mjs <address> --serve <folder> [--size WxH] [--wait <milliseconds>] [--block PATTERN]... --eval JS --out FILE.png
  * Prints: `eval: <JSON>` and `requests: <JSON list of paths>`
@@ -13,6 +13,7 @@ import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { startChrome } from './check-looks.mjs';
+import { TAP_PORTS } from './no-tap.mjs';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
 const sleep = (milliseconds) => new Promise((wake) => setTimeout(wake, milliseconds));
@@ -39,7 +40,7 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await send('Page.enable'); await send('Network.enable');
   await send('Network.setBypassServiceWorker', { bypass: true });
-  await send('Network.setBlockedURLs', { urls: [8467, 9000, 9012, 9013, 9014, 9015, 9016, 9017].map((port) => `*:${port}*`).concat(options.block ?? []) });
+  await send('Network.setBlockedURLs', { urls: TAP_PORTS.map((port) => `*:${port}*`).concat(options.block ?? []) });
   await send('Page.navigate', { url: `${base}${positionals[0]}` });
   await sleep(Number(options.wait));
   const evaluation = await send('Runtime.evaluate', { expression: options.eval, returnByValue: true, awaitPromise: true });

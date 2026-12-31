@@ -111,6 +111,7 @@
  */
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { tied } from './check-looks.mjs';
+import { NO_TAP } from './no-tap.mjs';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -250,7 +251,8 @@ const [windowWidth, windowHeight] = options.size.split('x').map(Number);
 childProcesses.push(spawn('python3', ['-m', 'http.server', String(serverPort), '--bind', '127.0.0.1', '--directory', buildDirectory], { stdio: 'ignore' }));
 const profile = mkdtempSync(join(tmpdir(), 'xtm-perf-profile-'));
 temporaryPaths.push(profile);
-const chromeArguments = ['--headless=new', ...(options.gpu ? GPU_ARGUMENTS : ['--disable-gpu']), ...(options.core === 'on' ? ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] : []), '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${debuggingPort}`, `--window-size=${windowWidth},${windowHeight}`];
+// --live-read is the one run that may read the live Tap: Fetch (below) lets only its GETs through.
+const chromeArguments = [...(liveRead ? [] : [NO_TAP]), '--headless=new', ...(options.gpu ? GPU_ARGUMENTS : ['--disable-gpu']), ...(options.core === 'on' ? ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] : []), '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${debuggingPort}`, `--window-size=${windowWidth},${windowHeight}`];
 const [chromeCommand, ...chromeLeadingArguments] = tied(chromeBinary); // (it ends with this process, also when this is killed)
 childProcesses.push(spawn(chromeCommand, [...chromeLeadingArguments, ...chromeArguments, 'about:blank'], { stdio: 'ignore', env: chromeEnvironment }));
 

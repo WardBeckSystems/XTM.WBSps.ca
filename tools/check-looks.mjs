@@ -62,6 +62,7 @@ import { parseArgs } from 'node:util';
 import { warning } from './check-looks-warning.mjs';
 import { THEMES } from './theme-css-plugin.mjs';
 import { createProofs, viewOwners } from './proofs.mjs';
+import { NO_TAP } from './no-tap.mjs';
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '../..');
 /** The look that the others are compared with. */
@@ -194,21 +195,20 @@ export function serve(buildDirectory, api) {
   return new Promise((resolveServer) => { server.listen(0, '127.0.0.1', () => resolveServer(server)); });
 }
 
-// The Audio Tap on this machine is live: its ports (the Tap, Ember+, NMOS (Networked Media Open Specifications), ST 2138, RPC (Remote Procedure Call)) are shut in Chrome itself, for the
-// pages and their workers (2026-12-17: pages of tests had POSTed to it).
-export const NO_TAP = `--host-resolver-rules=${[8467, 9000, 9012, 9013, 9014, 9015, 9016, 9017].map((pathDirectory) => `MAP *:${pathDirectory} ~NOTFOUND`).join(',')}`;
-
 /** The command of `bin` that ends when this process ends, also when this process is killed (setpriv of Linux). */
 export const tied = (bin) => ((process.env.PATH ?? '').split(':').some((pathDirectory) => existsSync(join(pathDirectory, 'setpriv'))) ? ['setpriv', '--pdeathsig', 'KILL', bin] : [bin]);
 
-/** Starts Chrome and gives { send(method, parameters, session), on(listener), close() }. */
-export async function startChrome() {
+/**
+ * Starts Chrome and gives { send(method, parameters, session), on(listener), close() }. The Audio Tap on this machine is
+ * live: its ports are `shut` for the pages and their workers (2026-12-17: pages of tests had POSTed to it).
+ */
+export async function startChrome(shut = NO_TAP) {
   const profile = mkdtempSync(join(tmpdir(), 'xtm-looks-'));
   const bins = process.env.CHROME ? [process.env.CHROME] : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
   const bin = bins.find((binaryName) => binaryName.includes('/') ? existsSync(binaryName) : (process.env.PATH ?? '').split(':').some((pathDirectory) => existsSync(join(pathDirectory, binaryName))));
   if (!bin) throw new Error('no Chrome or Chromium: set CHROME');
   const [command, ...commandPrefix] = tied(bin);
-  const child = spawn(command, [...commandPrefix, NO_TAP, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling',
+  const child = spawn(command, [...commandPrefix, shut, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling',
     '--force-device-scale-factor=1', `--window-size=${SIZE.width},${SIZE.height}`, `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const gone = new Promise((resolveExit) => { child.once('exit', resolveExit); });
   const close = async () => {

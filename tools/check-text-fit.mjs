@@ -17,6 +17,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { NO_TAP } from './no-tap.mjs';
 
 const source = stripTypeScriptTypes(readFileSync(new URL('../src/views/text-fit.ts', import.meta.url), 'utf8')).replace(/^export /gm, '');
 
@@ -73,7 +74,7 @@ const inPage = `(() => {
 })()`;
 
 const profile = mkdtempSync(join(tmpdir(), 'check-text-fit-'));
-const chrome = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+const chrome = spawn(process.env.CHROME ?? 'google-chrome', [NO_TAP, '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
 let buffered = '', sequence = 0;
 const waiting = new Map();
 chrome.stdio[4].on('data', (chunk) => {
