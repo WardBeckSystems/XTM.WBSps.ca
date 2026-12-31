@@ -5,7 +5,7 @@
  *
  * - One watch finds each screen that says NO TAP, in all views and all module repositories: a dot screen (data-dm), a dot alarm
  *   (data-dm-alarm) and a line of text. Thus a module only writes NO TAP, and needs no code for the link.
- * - The screen keeps its look. It gets a place in the Tab order, and a name for a screen reader.
+ * - The screen gets the sign `offline` (inverted dots, XTM (Ward-Beck XTM console) #428), a place in the Tab order, and a name for a screen reader.
  * - When the Tap comes back, the screen shows a different text. The link goes away, and the screen gets its own role,
  *   name and press back.
  * - A press on the link reaches nothing else. The listeners of the first gesture (input-assign.ts, model-bindings.ts,
@@ -15,6 +15,7 @@
  */
 import { mySystem, showDownloads } from './settings-modules';
 import { setNoTapWords } from '../views/xtm/lib/dot-name';
+import { setSign } from '../modules/module-behaviour';
 
 /** NO TAP at the start of a text, not NO TAPE. The pickers write "no TAP". */
 const NO_TAP = /^\s*no tap(?![a-z])/i;
@@ -68,6 +69,8 @@ function link(screen: HTMLElement): void {
   element.removeAttribute('aria-haspopup');
   links.set(element, { screen, had, set: now() });
   element.dataset.noTap = '';
+  // no Tap is offline, not an error: the window inverts and stays steady (XTM #428)
+  setSign(screen, 'offline');
   // a line of text (not a dot screen, which scrolls the words itself): the words on a line under it
   if (!screen.matches('.dm-name, .dm-alarm, [data-dm], [data-dm-alarm]') && !screen.querySelector('svg, .dm-name')) screen.dataset.noTapSay = SAY;
 }
@@ -80,6 +83,8 @@ function tidy(): void {
     links.delete(element);
     delete element.dataset.noTap;
     delete linkState.screen.dataset.noTapSay;
+    // a fault that came in the meantime keeps its own sign (dot-name.ts setDotAlarm)
+    if (!linkState.screen.dataset.dmAlarm) setSign(linkState.screen, 'plain');
     // An attribute that the view wrote in the meantime is newer: it stays.
     KEPT.forEach((attribute, attributeIndex) => {
       const value = linkState.had[attributeIndex]!;

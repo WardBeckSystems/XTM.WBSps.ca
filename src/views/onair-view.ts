@@ -16,6 +16,7 @@
 import './onair/onair.css';
 import { escapeMarkup } from '../core/escape-markup';
 import { boardSource } from '../modules/board-parts';
+import { setSign } from '../modules/module-behaviour';
 import { onShown, ShownTimer } from '../modules/visible-loop';
 import { dotName } from './xtm/lib/dot-name';
 import { openDotMenu, type DotChoice } from './xtm/lib/dot-select';
@@ -55,9 +56,9 @@ const shell = () => `<div class="wbs-bay"><section class="wbs-mod onair-mod" ari
   <div class="wbs-mod-does">ON AIR SCREEN</div>
 </section></div>`;
 
-/** A window that a touch or Enter opens a list from: orange nothing picked, green answering, red not answering. */
-const pickWindow = (act: string, legend: string, value: string, state: 'none' | 'flowing' | 'dead') =>
-  `<button type="button" class="onair-pick" data-act="${act}" data-dm-state="${state}" aria-label="${legend}: ${escapeMarkup(value)}"><small>${legend}</small>${dotName(value, 14)}</button>`;
+/** A window that a touch or Enter opens a list from. `away`: its source does not answer, so it carries the sign `offline` (XTM (Ward-Beck XTM console) #428). */
+const pickWindow = (act: string, legend: string, value: string, away = false) =>
+  `<button type="button" class="onair-pick" data-act="${act}"${away ? ' data-sign="offline"' : ''} aria-label="${legend}: ${escapeMarkup(value)}"><small>${legend}</small>${dotName(value, 14)}</button>`;
 
 export class OnAirView {
   private layout = safeLayout(this.stored());
@@ -115,10 +116,10 @@ export class OnAirView {
   private drawPicks(): void {
     const tile = this.pick, lamp = tile?.kind === 'lamp' ? tile : null;
     const known = lamp ? readSource(lamp.source, this.answers, microphoneChannels()).known : false;
-    const source = lamp ? pickWindow('source', 'DRIVEN BY', sourceLabel(lamp.source), lamp.source === 'none' ? 'none' : known ? 'flowing' : 'dead')
-      + pickWindow('touch', 'A TOUCH', TOUCHES[lamp.touch], lamp.touch === 'nothing' ? 'none' : 'flowing')
-      + pickWindow('ink', 'COLOUR', INKS[lamp.ink], 'flowing') : '';
-    this.element.querySelector('.onair-picks')!.innerHTML = source + pickWindow('width', 'WIDTH', `${this.layout.width} WIDE`, 'flowing');
+    const source = lamp ? pickWindow('source', 'DRIVEN BY', sourceLabel(lamp.source), lamp.source !== 'none' && !known)
+      + pickWindow('touch', 'A TOUCH', TOUCHES[lamp.touch])
+      + pickWindow('ink', 'COLOUR', INKS[lamp.ink]) : '';
+    this.element.querySelector('.onair-picks')!.innerHTML = source + pickWindow('width', 'WIDTH', `${this.layout.width} WIDE`);
     for (const act of ['name', 'remove']) this.element.querySelector<HTMLButtonElement>(`[data-act="${act}"]`)!.disabled = !tile;
   }
 
@@ -134,8 +135,7 @@ export class OnAirView {
     // the source window follows the Tap while its tile is picked
     const lamp = this.editing && this.pick?.kind === 'lamp' ? this.pick : null;
     const sourceWindow = lamp && lamp.source !== 'none' ? this.element.querySelector<HTMLElement>('[data-act="source"]') : null;
-    const state = sourceWindow && readSource(lamp!.source, this.answers, microphones).known ? 'flowing' : 'dead';
-    if (sourceWindow && sourceWindow.dataset.dmState !== state) sourceWindow.dataset.dmState = state;
+    if (sourceWindow) setSign(sourceWindow, readSource(lamp!.source, this.answers, microphones).known ? 'plain' : 'offline');
   }
 
   /* ------------------------------------------------------------ edit mode */

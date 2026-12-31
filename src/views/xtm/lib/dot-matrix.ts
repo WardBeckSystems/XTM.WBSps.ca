@@ -21,7 +21,7 @@ import { escapeMarkup } from '../../../core/escape-markup';
 export function renderDotMatrix(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   // The group keeps the English text and the position, so that a language change draws it again at the same place (below).
   const at = escapeMarkup(JSON.stringify([text, left, top, pitch, onColor, offColor, tall, rf]));
-  // --dm-ink and --dm-wide: an editable window draws its bits inverted with them (css/components/dot-name.css).
+  // --dm-ink and --dm-wide: a window in error or offline draws its bits inverted with them (css/components/function-colours.css).
   const inverted = escapeMarkup(`--dm-ink:${onColor};--dm-wide:${(2 * rf * pitch * DOT_MATRIX_LIT).toFixed(2)}px${/^#0[0-9a-f]/i.test(onColor) ? ';--dm-paper:#dfe6e2' : ''}`);
   return `<g class="dm-text" style="${inverted}" data-dm="${at}">${dotsOf(text, left, top, pitch, onColor, offColor, tall, rf)}</g>`;
 }
@@ -109,7 +109,26 @@ function drawDots(text: string, left: number, top: number, pitch: number, onColo
       }
     }
   }
-  return dotPaths(pathsByColour, pitch * rf, onColor) + (gaps && `<path class="dm-gap" fill="none" stroke="none" stroke-linecap="round" d="${gaps}"/>`);
+  return dotPaths(pathsByColour, pitch * rf, onColor) + (gaps && `<path class="dm-gap" fill="none" stroke="none" stroke-linecap="round" d="${gaps}"/>`)
+    + (offColor !== 'transparent' && offColor !== 'none' ? leadDots(left, top, pitch, onColor, tall, rf) : '');
+}
+
+/** How many columns of dots the sign `:` takes left of the first cell: one of dots, one blank (XTM #428). */
+export const DOT_MATRIX_LEAD_COLUMNS = 2;
+
+/**
+ * Gives the sign `:` of a window that can be changed (XTM #428): two lit dots in a column of their own, two columns left
+ * of the first cell at `left`. It is in each line of a screen from the first draw, hidden; src/app/editable-screens.ts
+ * shows it and makes the view box wider (css/components/dot-name.css).
+ *
+ * Why: the `:` of the font takes a whole cell, which costs one letter in each window. This sign costs no letter. It is
+ * drawn and never typed, so it is in no name, no tooltip and no text for a screen reader. It is in the first draw
+ * because an element that comes later stops the update in place of a module (src/modules/patch-in-place.ts).
+ */
+export function leadDots(left: number, top: number, pitch: number, onColor: string, tall = 1, rf = 0.38): string {
+  const column = (left - DOT_MATRIX_LEAD_COLUMNS * pitch).toFixed(1);
+  const dots = [2, 4].map((row) => `M${column} ${(top + row * pitch * tall).toFixed(2)}h0.01`).join('');
+  return `<path class="dm-dots dm-lit dm-lead" fill="${onColor}" stroke="${onColor}" stroke-width="${(2 * pitch * rf * DOT_MATRIX_LIT).toFixed(2)}" stroke-linecap="round" d="${dots}"/>`;
 }
 
 /**

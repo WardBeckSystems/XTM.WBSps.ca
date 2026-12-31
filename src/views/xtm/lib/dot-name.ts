@@ -13,13 +13,14 @@
  * Used by: most module faces (through src/views/xtm/lib/dot-name), dot-step.ts, dot-select.ts, dot-keyboard.ts,
  * styleguide/controls.ts and many views in `src`.
  */
-import { renderDotMatrix, fitDots, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS, DOT_MATRIX_LIT } from './dot-matrix';
+import { renderDotMatrix, fitDots, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS } from './dot-matrix';
 
 export { fitDots };
 import { onLanguage } from '../../../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { DOMAIN_SHAPES } from '../../../core/domains';
 import { escapeMarkup } from '../../../core/escape-markup';
 import { signalTypeAttribute, type SignalType } from '../../../core/signal-types';
+import { setSign } from '../../../modules/module-behaviour';
 
 /**
  * The cache of drawn screens (user, 2026-12-11: "render one, copy it paste it"). The same name on the same screen is
@@ -46,7 +47,10 @@ function putDots(host: HTMLElement, key: string, html: () => string): void {
   });
 }
 
-/** Red, lit dots: the default colour of a name. */
+/**
+ * Red, lit dots: the ink of a name where no function is declared. Under a data-function the lit dots take the colour
+ * of that function (src/core/functions.ts, XTM #428).
+ */
 export const DOT_MATRIX_RED = '#ff3b2f';
 /** Red, unlit dots: neutral, not red (user, 2026-12-12: `remove the red bg from the red dots`), so a small screen is
  *  black with red dots, not a red haze. */
@@ -60,8 +64,8 @@ export const DOT_MATRIX_BLUE = '#3aa8ff';
 /** Blue, unlit dots. */
 export const DOT_MATRIX_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
 /**
- * Yellow: a label of the user (user, 2026-12-05: "IF IT's YELLOW dot matrix it is a user label"). Two big blinking
- * lines of yellow are a fault that needs help (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING").
+ * Yellow: the ink of a label screen where no function is declared. Yellow meant "a label of the user" from 2026-12-05
+ * to 2026-12-31; now the sign `:` says that a window can be changed, and the colour says the function (XTM #428).
  */
 export const DOT_MATRIX_YELLOW = '#ffd21f';
 /** Yellow, unlit dots. */
@@ -79,7 +83,8 @@ const GAP = 3; // the blank characters between the end of a scrolling name and i
 
 
 /**
- * The colour of a dot screen. Why: each colour has a meaning (red = name, green = live, yellow = user label or fault).
+ * The colour of a dot screen. Red and yellow take the colour of the function of their face; green is a live setting.
+ * A fault is never a colour: it is the sign `error` or `offline` (inverted dots, src/modules/module-behaviour.ts).
  * `domain:<NAME>` lights the dots in the colour of a domain (src/core/domains.ts: CONSOLE, MONITORING …), the colour of
  * a bucket (user, 2026-12-20: "a group that is on screen should be colour coded for what monitor bucket it is in", "Its
  * bucket's domain colour").
@@ -114,12 +119,11 @@ export function inkOf(colour: DotColour): [string, string] {
  */
 const tails = new Map<string, string>();
 /** Gives the id of the pattern of unlit cells in colour `off`, and makes it the first time. Why: east() fills with it. */
-function tailPattern(off: string, filled = false): string {
+function tailPattern(off: string): string {
   // A page that replaced its body (a pop-out page) lost #dm-defs: the pattern is made again.
-  const key = filled ? `filled ${off}` : off;
-  let id = tails.get(key);
+  let id = tails.get(off);
   if (id && (typeof document === 'undefined' || document.getElementById(id))) return id;
-  if (!id) { id = `dm-tail-${tails.size}`; tails.set(key, id); }
+  if (!id) { id = `dm-tail-${tails.size}`; tails.set(off, id); }
   if (typeof document === 'undefined') return id;
   let definitions: Element | null = document.getElementById('dm-defs');
   if (!definitions) {
@@ -132,32 +136,12 @@ function tailPattern(off: string, filled = false): string {
   }
   // one cell: 5 × 7 dots, the cell pitch PITCH wide and 9.1 tall, from x −0.8 (the left edge of the view box)
   definitions.insertAdjacentHTML('beforeend', `<pattern id="${id}" patternUnits="userSpaceOnUse" x="-0.8" y="-0.8" width="${PITCH}" height="9.1">`
-    + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${filled ? between(off) : ''}</g></pattern>`);
+    + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}</g></pattern>`);
   return id;
 }
-/**
- * The ink of an inverted window by its state (user, 2026-12-30: "chosen and problematic should be red solid with cut out
- * text. regular selections should be orange if not selected, green if connected and flowing and red if dead"). Each is a
- * shade no theme recolours by its `fill`.
- */
-export const DOT_STATE_INK = { none: '#ff9a1f', flowing: '#35f56a', dead: '#ff2a1f' } as const;
-export type DotState = keyof typeof DOT_STATE_INK;
-/** Gives the fill of the lit field east of the cells for `state`. Why: a theme's rules for dots must not grey or recolour it. */
-export function stateTail(state: DotState): string {
-  const ink = DOT_STATE_INK[state];
-  const id = tailPattern(ink, true);
-  document.getElementById(id)?.querySelectorAll<SVGPathElement>('path').forEach((path) => path.style.setProperty('stroke', ink, 'important'));
-  return `url(#${id})`;
-}
-/** The dots of the column between two cells, lit. Why: a lit field (an editable window) has no dark bars (user, 2026-12-30: "vertical lines here?"). */
-const between = (colour: string): string => `<path fill="none" stroke="${colour}" stroke-width="${(2 * DOT_MATRIX_RADIUS * DOT_MATRIX_LIT).toFixed(2)}" stroke-linecap="round" d="${Array.from({ length: 7 }, (_, row) => `M5.1 ${(row * DOT_MATRIX_TALL).toFixed(2)}h0.01`).join('')}"/>`;
 /** Gives the rectangle of unlit cells east of `columns` cells. Why: the view box ends there; a wider screen shows this rectangle. */
-const east = (columns: number, off: string, on: string): string => {
-  // The lit field starts one column earlier, so that the column after the last text cell is filled too.
-  const rectangle = (name: string, colour: string, filled = false) => `<rect class="${name}" x="${(columns * PITCH - (filled ? 1.5 : 0.4)).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(colour, filled)})"/>`;
-  // The second one is lit: an editable window shows it instead (bits inverted, css/components/dot-name.css).
-  return rectangle('dm-east', off) + rectangle('dm-east-inverted', on, true);
-};
+const east = (columns: number, off: string): string =>
+  `<rect class="dm-east" x="${(columns * PITCH - 0.4).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(off)})"/>`;
 
 /**
  * Gives the inside of a screen: an SVG (Scalable Vector Graphics) `cols` characters wide. A longer name scrolls in it.
@@ -185,14 +169,14 @@ export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour =
   // taller, the dots smaller and spaced (DOT_MATRIX_TALL, DOT_MATRIX_RADIUS): 7 rows at 1.25 make 9.1 (user, 2026-12-12)
   const viewBox = `-0.8 -0.8 ${width.toFixed(1)} 9.1`;
   if (shownText.length <= columns) {
-    return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off, on)}</svg>`;
+    return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off)}</svg>`;
   }
   // The unlit dots stay (the screen). The lit dots move: name, gap, name again, so the loop has no jump.
   const run = shownText + ' '.repeat(GAP) + shownText;
   const shift = (shownText.length + GAP) * PITCH;
   const duration = (shownText.length + GAP) * 0.28;
   return `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}" aria-hidden="true">`
-    + renderDotMatrix(' '.repeat(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS) + east(columns, off, on)
+    + renderDotMatrix(' '.repeat(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS) + east(columns, off)
     // The phase comes from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"). A screen that is
     // drawn again (at the next poll of a view) continues from where it was. It does not start again.
     // The inner <svg> clips the run to the `cols` cells: a wider screen does not show the name twice east of them.
@@ -204,7 +188,7 @@ export function dotNameSvg(text: string, screenColumns = 16, colour: DotColour =
 export function dotRow(text: string, columns = 16, colour: DotColour = 'red'): string {
   const [on, off] = inkOf(colour);
   const width = columns * PITCH - 1.2 + 1.6;
-  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off, on)}</svg></span>`;
+  return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off)}</svg></span>`;
 }
 
 /**
@@ -274,8 +258,10 @@ export function setDotName(element: Element | null, text: string, columns = 16, 
 const alarmChanged = (element: HTMLElement): void => { window.dispatchEvent(new CustomEvent('dm-alarm', { detail: element })); };
 
 /**
- * Shows a fault on a screen: two lines of big, bright, blinking yellow (user, 2026-12-04: "TWO LINES OF BIG BRIGHT
- * YELLOW BLINKING I NEED HELP" … "PUT IT IN THE DOT MATRIX").
+ * Shows a fault on a screen: two lines of big letters, inverted and blinking, in the colour of the function of the face
+ * (XTM #428; before, two lines of blinking yellow: user, 2026-12-04, "PUT IT IN THE DOT MATRIX").
+ * - The screen carries the sign `error`. A fault that says NO TAP carries `offline`: the Tap is not there, which is
+ *   steady and no error of this control.
  * - The head of the fault (before its ':') shows in capitals, its words on two lines of `cols`.
  * - The whole message is the tooltip.
  * - It draws again only when the message changes, so the blink continues.
@@ -300,7 +286,8 @@ export function setDotAlarm(element: Element | null, message: string, columns = 
   }
   host.classList.add('dm-alarm');
   host.style.setProperty('--dm-cols', String(columns));
-  host.innerHTML = `<span class="dm-sr" role="alert">${escapeMarkup(message)}</span>` + lines.map((line) => `<span class="dm-alarm-line">${dotNameSvg(line.slice(0, columns), columns, 'yellow')}</span>`).join('');
+  host.innerHTML = `<span class="dm-sr" role="alert">${escapeMarkup(message)}</span>` + lines.map((line) => `<span class="dm-alarm-line">${dotNameSvg(line.slice(0, columns), columns, 'red')}</span>`).join('');
+  setSign(host, /^\s*no tap(?![a-z])/i.test(message) ? 'offline' : 'error');
   alarmChanged(host);
 }
 
@@ -310,6 +297,7 @@ export function clearDotAlarm(element: Element | null): void {
   if (!host?.dataset.dmAlarm) return;
   delete host.dataset.dmAlarm;
   host.classList.remove('dm-alarm');
+  setSign(host, 'plain');
   host.removeAttribute('title');
   host.textContent = '';
   alarmChanged(host);
