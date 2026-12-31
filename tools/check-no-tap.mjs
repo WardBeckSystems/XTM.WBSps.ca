@@ -78,15 +78,22 @@ async function watch() {
   return Date.now() - start;
 }
 
+/** Waits until the page has loaded, at most 30 seconds: on a busy computer that takes longer than the asks. */
+async function loaded(titled) {
+  for (const start = Date.now(); Date.now() - start < 30_000; await sleep(100)) if (await titled()) return true;
+  return false;
+}
+
 /** Opens the page in the Chrome of module-readme (its server and its Chrome), then gives what was asked. */
 async function askWith(shut) {
   asked.clear();
   const page = await startPage(folder, shut);
   try {
     await page.send('Page.navigate', { url: `${page.origin}/index.html` });
+    const load = await loaded(async () => await page.evaluate('return document.title;').catch(() => '') === 'asks');
     const took = await watch();
     if (patience === 30_000) patience = Math.max(4000, 2 * took);
-    check(await page.evaluate('return document.title;') === 'asks', 'module-readme/page.mjs: the page did not load');
+    check(load, 'module-readme/page.mjs: the page did not load');
   } finally { await page.close(); }
   return [...asked];
 }
@@ -97,9 +104,9 @@ async function askShared(shut) {
   const page = await startPage(folder, shut), chrome = await startChrome(shut);
   try {
     await chrome.send('Target.createTarget', { url: `${page.origin}/index.html` });
+    const load = await loaded(async () => (await chrome.send('Target.getTargets')).targetInfos.some((target) => target.title === 'asks'));
     await watch();
-    const { targetInfos } = await chrome.send('Target.getTargets');
-    check(targetInfos.some((target) => target.title === 'asks'), 'check-looks.mjs: the page did not load');
+    check(load, 'check-looks.mjs: the page did not load');
   } finally { await chrome.close(); await page.close(); }
   return [...asked];
 }
