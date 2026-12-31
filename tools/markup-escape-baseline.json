@@ -98,17 +98,22 @@
  },
  "Lab-Bench/web/lab-readings.ts": {
   "CSS.escape(device.id)": 1,
-  "DIVISIONS_ACROSS": 1,
-  "DIVISIONS_UP": 1,
-  "channel": 1,
-  "fitted": 1,
+  "emptyPicture(kind)": 1,
   "legend": 1,
-  "line": 1,
   "panelHtml(kind, [], shown)": 1,
   "panelHtml(kind, snapshot.readings, shown)": 1,
-  "rules": 1,
-  "slotOf(device.id)": 1,
-  "traceHtml(snapshot.readings, /rigol/i.test(device.maker) ? -1 : 1)": 1,
+  "pictureHtml(kind, snapshot.readings, device.maker)": 1,
+  "slotOf(device.id)": 1
+ },
+ "Lab-Bench/web/lab-traces.ts": {
+  "DIVISIONS_ACROSS": 1,
+  "channel": 1,
+  "label": 1,
+  "line": 3,
+  "lines": 1,
+  "mark": 1,
+  "rows": 1,
+  "rules(rows)": 1,
   "traces": 1
  },
  "MXL-Video/AV-PLAYER/web/index.ts": {
