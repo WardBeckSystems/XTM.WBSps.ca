@@ -53,7 +53,7 @@ const CLOCK_SCREW = 'clocks/M752C-*/TOP SCREW', CLOCK_WIND_FOUR = 'clocks/M752C-
 export const CORE: CoreProgram[] = [
   {
     name: 'TURRET TALKBACK', where: 'COMS.WBSps.ca web/view/held-keys.ts · src/core/tap-or-hold.ts · TAP POST /api/coms',
-    // On only while the key is held (user, 2026-12-12: "talkback is not latching, momentary"; XTM issue 405).
+    // On only while the key is held (user, 2026-12-12: "talkback is not latching, momentary"; XTM (Ward-Beck XTM console) issue 405).
     ws: workspace(
       hat(when(TALKBACK_KEY, 'on'), post('/api/coms', '{"stn": {"n": *, "talkback": true}}')),
       hat(when(TALKBACK_KEY, 'off'), post('/api/coms', '{"stn": {"n": *, "talkback": false}}')),
