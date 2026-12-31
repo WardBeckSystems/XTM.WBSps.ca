@@ -42,6 +42,7 @@ const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>>
   // only X728 and X729 of this bucket: its other units are served by the release
   '#vbconditioningStage': ['X728 SCALER AND X729 DYNAMIC RANGE', '/api/conditioning/scaler'],
   '#telephoneStage': ['TELEPHONE', '/api/telephone'],
+  '#assetsStage': ['THE ASSET CATALOGUE', '/api/catalogue'],
   // the stage holds the input and the output module; no release has either endpoint
   '#transportStreamStage': ['TRANSPORT STREAM', '/api/transport-stream'],
   '#changeoverStage': ['THE A/V CHANGEOVER', '/api/changeover'],
