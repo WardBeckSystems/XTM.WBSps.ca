@@ -13,7 +13,7 @@
  *   so the same WebAssembly runs on this thread.
  *
  * The racks place modules (`place`): a module on a row, in or out, with its settings. The chains are made from the
- * places in rack order (FILTERS before DYNAMICS). The bench (response, transfer) measures a module's curves for the
+ * places in rack order (FILTERS before DYNAMICS). The bench (response) measures a module's curves for the
  * deep panel on a private copy that nobody hears.
  *
  * Used by: src/app.ts, src/modules/insert-rack.ts, src/modules/deep-panel.ts, racks.ts, graph.ts, sources/mxl-flow.ts.
@@ -238,29 +238,6 @@ export class Inserts {
       for (let sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++) { realPart += out[sampleIndex]! * Math.cos(angularStep * sampleIndex); imaginaryPart -= out[sampleIndex]! * Math.sin(angularStep * sampleIndex); }
       return 20 * Math.log10(Math.max(1e-9, Math.hypot(realPart, imaginaryPart) / impulseHeight));
     });
-  }
-
-  /**
-   * Gives the in → out level (dBFS, a 1 kHz tone) of `model` at `settings`, at each of `levels` dBFS.
-   *
-   * Why: the deep panel draws the transfer curve. Each level runs until the slowest release settles (0.4 s, plus
-   * three times the longest release, the `RLS` knob), so that the curve is the module's steady state.
-   */
-  async transfer(model: string, settings: Place['settings'], levels: number[]): Promise<number[] | null> {
-    const out: number[] = [];
-    const releaseSeconds = Object.entries(settings).filter(([key, value]) => /rls_s$/.test(key) && typeof value === 'number').map(([, value]) => value as number);
-    const blockCount = Math.ceil(((0.4 + 3 * Math.min(5, Math.max(0, ...releaseSeconds))) * 48000) / 128), tail = 24;
-    for (const level of levels) {
-      const amplitude = 10 ** (level / 20) * Math.SQRT2;
-      let sumOfSquares = 0, squaredCount = 0, sampleTime = 0;
-      const ok = await this.run(model, settings, blockCount, (io, blockIndex) => {
-        if (blockIndex >= 0) { for (let sampleIndex = 0; sampleIndex < 128; sampleIndex++) { const sample = amplitude * Math.sin((2 * Math.PI * 1000 * (sampleTime + sampleIndex)) / 48000); io[sampleIndex] = sample; io[128 + sampleIndex] = sample; } sampleTime += 128; }
-        else if (-1 - blockIndex >= blockCount - tail) { for (let sampleIndex = 0; sampleIndex < 128; sampleIndex++) { sumOfSquares += io[sampleIndex]! * io[sampleIndex]!; squaredCount++; } }
-      });
-      if (!ok) return null;
-      out.push(10 * Math.log10(Math.max(1e-12, sumOfSquares / Math.max(1, squaredCount))));
-    }
-    return out;
   }
 
   /** Gives the meters of module `id` (M466 gain reduction, M467 gate), from the path that runs it. Why: the faces draw them. */
