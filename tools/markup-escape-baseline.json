@@ -7,6 +7,7 @@
   "channel": 1,
   "className": 1,
   "conditions": 1,
+  "html()": 1,
   "key('-', 'data-co-up', 'Move up: a higher priority', 'co-name')": 1,
   "key('AUTO', 'data-co-auto', 'AUTO: the failure conditions take the source', 'co-auto')": 1,
   "key('ON', 'data-co-on', 'Use this condition')": 1,
@@ -65,6 +66,7 @@
   "address": 1,
   "attributes": 1,
   "body": 1,
+  "html()": 1,
   "key('SCAN', 'data-lab-verb=\"scan\"', 'SCAN the network, the GPIB gateway and USB for instruments')": 1,
   "key('■', 'data-lab-verb=\"stop\"', `STOP ${stack.id}`)": 1,
   "key('▶', 'data-lab-verb=\"start\"', `START ${stack.id}`)": 1,
@@ -74,6 +76,7 @@
   "link(`${REPOSITORY}#update`, 'UPDATE THE DRIVER')": 1,
   "link(`${REPOSITORY}#update`, 'UPDATE')": 1,
   "link(`${REPOSITORY}/archive/refs/heads/main.zip`, 'DOWNLOAD THE INSTALLER')": 1,
+  "listHtml(rows, none)": 1,
   "moduleHtml(1, 'ETHERNET', '<ul class=\"bench-list\" data-lab-list=\"ethernet\"></ul>')": 1,
   "moduleHtml(1, 'GPIB', `<ul class=\"bench-list\" data-lab-list=\"gpib\"></ul>${link(`${REPOSITORY}#gpib-driver`, 'GET THE DRIVER')}${link(`${REPOSITORY}#update`, 'UPDATE THE DRIVER')}`)": 1,
   "moduleHtml(2, 'HOST', `<div class=\"bench-host\" role=\"status\">LOOKING FOR THE LAB HOST</div> <div class=\"bench-links\">${link(`${REPOSITORY}/archive/refs/heads/main.zip`, 'DOWNLOAD THE INSTALLER')}${link(`${REPOSITORY}#install`, 'INSTALL')}${link(`${REPOSITORY}#update`, 'UPDATE')}</div> <div class=\"bench-label bench-risk\">TESTING AND MEASUREMENT EQUIPMENT · DOWNLOAD AT YOUR OWN RISK</div>`)": 1,
@@ -81,6 +84,7 @@
   "moduleHtml(2, 'USB', '<ul class=\"bench-list\" data-lab-list=\"usb\"></ul>')": 1,
   "moduleHtml(3, 'INSTRUMENTS', `<ul class=\"bench-list\" data-lab-list=\"instruments\"></ul><div class=\"bench-all\" data-lab=\"instruments\">${key('SCAN', 'data-lab-verb=\"scan\"', 'SCAN the network, the GPIB gateway and USB for instruments')}</div>`)": 1,
   "name": 1,
+  "rows": 1,
   "slotOf(device.id)": 1,
   "units": 2,
   "words": 1
@@ -98,8 +102,10 @@
   "legend": 1,
   "line": 1,
   "panelHtml(kind, [], shown)": 1,
+  "panelHtml(kind, snapshot.readings, shown)": 1,
   "rules": 1,
   "slotOf(device.id)": 1,
+  "traceHtml(snapshot.readings, /rigol/i.test(device.maker) ? -1 : 1)": 1,
   "traces": 1
  },
  "MXL-Video/AV-PLAYER/web/index.ts": {
@@ -122,6 +128,7 @@
   "group('REMAINING', screen('data-playout-loop-remaining', 'the time left of this turn of the loop'))": 1,
   "group('REMAINING', screen('data-playout-remaining', 'the time left of the file on air'))": 1,
   "group('TRANSPORT', keys(3, wink('PLAY', 'data-playout-command=\"play\"', 'PLAY: the cued file starts on the next frame', 'green') + wink('NEXT', 'data-playout-command=\"next\"', 'NEXT: the next file now') + wink('STOP', 'data-playout-command=\"stop\"', 'STOP: black and silence', 'red')))": 1,
+  "html()": 1,
   "inner": 2,
   "label": 2,
   "list": 1,
@@ -146,6 +153,7 @@
   "camera?.n": 1,
   "cameraNumber": 8,
   "dotName((camera?.link.cc || 'NONE').replace(/^https?:\\/\\//, ''), 10)": 1,
+  "dotName(CONTROLS[controlKey]!.format(value), 6, 'xv-read')": 1,
   "dotName(camera?.link.visca || 'NONE', 10)": 1,
   "dotName(label, 8, '', 'yellow')": 1,
   "id": 1,
@@ -201,6 +209,7 @@
   "attributes": 2,
   "colour": 1,
   "columns": 1,
+  "html()": 1,
   "inner": 3,
   "label": 2,
   "library": 1,
@@ -213,6 +222,7 @@
  },
  "MXL-Video/CONDITIONING/web/dynamic.ts": {
   "attributes": 1,
+  "dotName(knob.show(+range.value), 6, 'xv-read')": 1,
   "dotName(state, 12, 'xv-state', unit?.running && !unit.fault && !warned ? 'green' : 'red')": 1,
   "id": 1,
   "key('data-dr-store=\"1\"', 'STORE', this.storing, 'STORE: then push a number')": 1,
@@ -238,6 +248,7 @@
   "dotName((links?.cc ?? '').replace(/^https?:\\/\\//, '') || 'NONE', 12, '', this.state?.cc_up ? 'green' : 'red')": 1,
   "dotName((links?.frc ?? '').replace(/^https?:\\/\\//, '') || 'NONE', 12, '', this.state?.frc_up ? 'green' : 'red')": 1,
   "dotName(`${this.state?.read_offset_grains ?? 1} GRAINS`, 12)": 1,
+  "dotName(control.format(value), 6, 'xv-read')": 1,
   "dotName(label, 8, '', 'yellow')": 1,
   "dotName(this.online === false ? '' : state, 12, 'xv-state', live ? 'green' : 'red')": 1,
   "id": 2,
@@ -253,6 +264,9 @@
   "stepHtml('REFERENCE', `${unit}-ref`, `FRAME SYNC ${unitIndex + 1} reference`, true)": 1,
   "stepHtml('TARGET RATE', 'frc-rate', 'FRAME RATE target rate (at the converter\\'s restart)', true)": 1,
   "this.applyKey()": 1,
+  "this.correctorHtml(unitIndex)": 1,
+  "this.frameRateHtml()": 1,
+  "this.frameSyncHtml(unitIndex)": 1,
   "this.head('X725', unit, settings?.name ?? '', `FS ${unitIndex + 1}`, state, frameSync?.live?.state === 'running')": 1,
   "this.head('X726', unit, settings?.name ?? '', `CC ${unitIndex + 1}`, state, corrector?.live?.state === 'running')": 1,
   "this.head('X727', 'frc', settings?.name ?? '', 'FRC', conversion, !!live && live.input_state === 'running')": 1,
@@ -265,6 +279,8 @@
   "this.lamp('deinterlace', 'DEINT', !!live?.deinterlace, live?.deinterlace ? `DEINTERLACE: ${live.deinterlace.replace(/_/g, ' ')}` : 'DEINTERLACE: progressive input, none needed')": 1,
   "this.lamp('gpu', 'GPU', !!live?.gpu, live?.gpu ? `GPU: ${live.gpu}` : 'GPU: none, blends instead of motion')": 1,
   "this.lamp('restart', 'RESTART', !!converter?.restart, 'RESTART: a TARGET RATE or DELAY waits for the converter\\'s restart')": 1,
+  "this.range.html()": 1,
+  "this.scaler.html()": 1,
   "this.screw('frc', ` <div class=\"wbs-mod-grp\" data-title=\"COLOUR CORRECTOR\"><span class=\"xv-scr\" data-cd-link=\"cc\" role=\"button\" tabindex=\"0\" title=\"the mxl-color-corrector's address: click to type\">${dotName((links?.cc ?? '').replace(/^https?:\\/\\//, '') || 'NONE', 12, '', this.state?.cc_up ? 'green' : 'red')}</span></div> <div class=\"wbs-mod-grp\" data-title=\"FRAME RATE CONVERTER\"><span class=\"xv-scr\" data-cd-link=\"frc\" role=\"button\" tabindex=\"0\" title=\"the mxl-frame-rate-converter's address: click to type\">${dotName((links?.frc ?? '').replace(/^https?:\\/\\//, '') || 'NONE', 12, '', this.state?.frc_up ? 'green' : 'red')}</span></div> <div class=\"wbs-mod-grp\" data-title=\"READ OFFSET\">${dotName(`${this.state?.read_offset_grains ?? 1} GRAINS`, 12)}</div> <div class=\"xv-keys\">${this.key('data-cd-resend=\"1\"', 'RESEND', false, 'send every unit again (after a function restarted)')}</div>`)": 1,
   "this.screw(unit, stepHtml('CC CHANNEL', `${unit}-ch`, `COLOUR CORRECT ${unitIndex + 1} corrector channel`, true))": 1,
   "this.screw(unit, stepHtml('CC CHANNEL', `${unit}-ch`, `FRAME SYNC ${unitIndex + 1} corrector channel`, true))": 1,
@@ -286,6 +302,7 @@
  },
  "MXL-Video/CONDITIONING/web/scaler.ts": {
   "attributes": 1,
+  "dotName(this.knobValue(+range.value), 6, 'xv-read')": 1,
   "dotName(this.reply ? state : 'NO TAP', 12, 'xv-state', unit?.running && !unit.fault ? 'green' : 'red')": 1,
   "id": 1,
   "key": 1,
@@ -355,9 +372,11 @@
   "button.dataset.gwDir": 1,
   "dotName('', 16)": 1,
   "dotName('', columns)": 1,
+  "html(state)": 1,
   "key.dataset.gwKey": 1,
   "key.dataset.gwSet": 1,
   "key.dataset.gwV": 1,
+  "knobSvg(talker, { cap: 'orange' })": 1,
   "lamp('CONNECTED', 'connected', 'the far end is connected')": 1,
   "lamp('LISTEN', 'listen', 'someone hears the talker')": 1,
   "lamp('LOSS P', 'loss_p', 'packets lost on leg P since the second before')": 1,
@@ -405,6 +424,7 @@
  "MXL-Video/GRAPHICS/web/index.ts": {
   "attributes": 3,
   "colour": 1,
+  "html()": 1,
   "id": 2,
   "key('CLEAR', 'data-gfx-act=\"clear\"', 'CLEAR: off air; again: the layer is freed')": 1,
   "key('HOME', 'data-gfx-pr=\"home\"', 'HOME: back to the top')": 1,
@@ -419,6 +439,7 @@
   "key('TIMER A', 'data-gfx-timer=\"A\"', 'RUN / STOP the UP/DOWN TIMER A')": 1,
   "key('TIMER B', 'data-gfx-timer=\"B\"', 'RUN / STOP the UP/DOWN TIMER B')": 1,
   "key('UPPER', 'data-gfx-pr=\"uppercase\"', 'UPPER: all capitals')": 1,
+  "knobSvg(value / SPEED.maximum, { cap: 'orange' })": 1,
   "label": 1,
   "lamp('data-gfx-lamp=\"clock\"', 'PAGE', 'green')": 1,
   "lamp('data-gfx-lamp=\"onair\"', 'ON AIR', 'red')": 1,
@@ -459,6 +480,7 @@
   "action": 1,
   "address": 1,
   "colour": 1,
+  "dotNameSvg(name, 8, 'yellow')": 1,
   "label": 1,
   "model": 1,
   "patch!.universe": 1,
@@ -468,7 +490,8 @@
   "wink('bump', 'red', 'BUMP', 'full while held')": 1,
   "wink('floor', 'amber', 'STUDIO', 'the next studio')": 1,
   "wink('hang', 'red', 'RE-HANG', 'every fixture of this studio back where it hung at first')": 1,
-  "wink('look', 'white', 'FRONT', 'look from the cameras again')": 1
+  "wink('look', 'white', 'FRONT', 'look from the cameras again')": 1,
+  "words": 1
  },
  "MXL-Video/LIGHTING/web/index.ts": {
   "Array.from({ length: 24 }, (_, fixture) => fader(String(fixture + 1), `data-lx-fixture=\"${fixture}\" data-lx-floor=\"${floor}\" data-lx-ch=\"${channel}\"`, `floor ${floor + 1} ${name} fixture ${fixture + 1}`, bumpKey(`${floor}/${channel}/${fixture}`, `${name} ${fixture + 1}`) + '<span class=\"lx-patch\" data-lx-patch></span>'))": 1,
@@ -477,8 +500,17 @@
   "address": 1,
   "attributes": 2,
   "below": 1,
+  "breakout(floor, channel, CHANNEL_NAMES[channel]!)": 1,
+  "bumpKey(`${floor}/${channel}/${fixture}`, `${name} ${fixture + 1}`)": 1,
   "channel": 6,
   "channelIndex": 1,
+  "dotNameSvg(drawn, 4, 'yellow')": 1,
+  "dotNameSvg(floor.name.slice(0, 8), 8, 'yellow')": 1,
+  "dotNameSvg(heading, 16, 'yellow')": 1,
+  "dotNameSvg(text, 15, 'yellow')": 1,
+  "dotNameSvg(text, 8, 'yellow')": 1,
+  "dotNameSvg(text, 8, seconds.fading ? 'green' : 'red')": 1,
+  "dotNameSvg(text, 8, seconds?.enabled ? 'green' : 'red')": 1,
   "fader('MASTER', 'data-lx-master=\"1\"', 'lighting master')": 1,
   "fader(channelName, `data-lx-floor=\"${floor}\" data-lx-ch=\"${index}\"`, `floor ${floor + 1} ${channelName}`, bumpKey(`${floor}/${index}`, channelName) + kelvinKnob(floor, index, channelName), zoneKey(floor, index, channelName))": 1,
   "fixture": 1,
@@ -487,6 +519,7 @@
   "head": 1,
   "index": 4,
   "knob.dataset.lxKelvin": 1,
+  "knobSvg((kelvin - KELVIN.minimum) / (KELVIN.maximum - KELVIN.minimum), { cap: 'black' })": 1,
   "label": 1,
   "ledKey('BACK', 'data-lx-act=\"back\"', 'CUE BACK: fade to the cue before the live one')": 1,
   "ledKey('GO', 'data-lx-act=\"go\"', 'CUE GO: fade to the armed scene', true)": 1,
@@ -506,6 +539,7 @@
   "top('X780')": 1,
   "top('X781')": 2,
   "top('X782')": 1,
+  "words": 1,
   "zone": 2,
   "zone.split('/')[0]": 1
  },
@@ -515,6 +549,7 @@
   "className": 1,
   "head": 1,
   "heads": 1,
+  "html()": 1,
   "index": 2,
   "key('AUDIO BARS', 'data-mv-bars', 'AUDIO BARS on the tile')": 1,
   "key('BACK', 'data-mv-page=\"-1\"', 'the sources before')": 1,
@@ -545,12 +580,14 @@
  },
  "MXL-Video/PTZ/web/index.ts": {
   "Array.from({ length: 6 }, (_, presetIndex) => key(`data-ptz-pre=\"${presetIndex + 1}\"`, String(presetIndex + 1), `Preset ${presetIndex + 1}: press to go there, hold 1 s to store where the camera is`, 'ptz-pre-key'))": 1,
+  "Array.from({ length: BANK }, (_, rowIndex) => cameraRow(this.bank + rowIndex + 1))": 1,
   "action": 1,
   "attributes": 2,
   "cameraNumber": 7,
   "className": 1,
   "columns": 1,
   "id": 4,
+  "joystickHtml()": 1,
   "key('data-ptz-act=\"add\"', 'ADD', 'Add a camera: type its network address')": 1,
   "key('data-ptz-act=\"af\"', 'AF', 'Auto focus: lit while the camera focuses itself')": 1,
   "key('data-ptz-act=\"aim\"', 'AIM', 'Aim the camera at the LOOK-AT position of the placement')": 1,
@@ -568,15 +605,19 @@
   "knobHtml(KNOB_BY_ID.get('rate')!)": 1,
   "knobHtml(KNOB_BY_ID.get('zoom')!)": 1,
   "label": 1,
+  "lensHtml()": 1,
   "model": 1,
+  "pedestalHtml()": 1,
   "presetIndex": 1,
   "presetNumber": 1,
+  "presetsHtml()": 1,
   "screen('data-ptz-pt', 16)": 1,
   "screen('data-ptz-say=\"fly\"', 5)": 1,
   "screen('data-ptz-say=\"focus\"', 5)": 1,
   "screen('data-ptz-say=\"iris\"', 6)": 1,
   "screen('data-ptz-say=\"rate\"', 5)": 1,
   "screen('data-ptz-say=\"zoom\"', 5)": 1,
+  "selectHtml()": 1,
   "stepHtml('BANK', 'bank', 'CAMERA BANK', true)": 1,
   "stepHtml('LOOK-AT', 'look', 'LOOK-AT POSITION')": 1,
   "stepHtml('MODEL', 'model', 'CAMERA MODEL', true)": 1,
@@ -612,6 +653,7 @@
   "key('data-xr-key=\"mark_out\"', 'OUT', 'MARK OUT at the position')": 1,
   "key('data-xr-key=\"to_air\"', 'TO AIR', 'From IN at the SPEED lit: the replay rolls; the VISION MIXER bucket takes it to air', 'xr-red')": 1,
   "key('data-xr-play', 'PLAY', 'PLAY / PAUSE at the SPEED lit')": 1,
+  "key(`data-xr-angle=\"${index + 1}\"`, String(index + 1), `ANGLE ${index + 1}: ${camera}`)": 1,
   "key(`data-xr-rec=\"${channel.n}\"`, 'REC', `REC: record camera ${channel.n}`, 'xr-rec')": 1,
   "key(`data-xr-speed=\"${speed}\"`, speed, `Play at ${speed} %`)": 1,
   "label": 1,
@@ -656,6 +698,7 @@
   "key('TALLY', 'data-bm-tally', 'its programme and preview light the TALLY MASTER', device.tally)": 1,
   "key(`${place + 1} ${output.label}`, `data-bm-output=\"${place + 1}\"`, output.locked ? 'locked by another' : 'click to type the input', false)": 1,
   "key(`CLIP ${deck.clip}`, 'data-bm-clip', 'click to type the clip to go to')": 1,
+  "markup": 1,
   "on": 1,
   "one.kind": 1,
   "outputs": 1,
@@ -681,6 +724,7 @@
   "lamp(display.left, 'left')": 1,
   "lamp(display.right, 'right')": 1,
   "lamp(display.text_lamp, 'text')": 1,
+  "markup": 1,
   "name": 1,
   "on": 1,
   "route.number": 1,
@@ -695,6 +739,7 @@
   "destination": 11,
   "destination.n": 8,
   "devices": 1,
+  "html()": 1,
   "key('LIVE', 'data-tl-mode=\"live\"', 'LIVE: programme red, preset green')": 1,
   "key('REH', 'data-tl-mode=\"reh\"', 'REHEARSAL: programme amber, nothing red goes out')": 1,
   "key('TEST ALL', 'data-tl-test', 'TEST ALL: every lamp lit while latched')": 1,
@@ -740,6 +785,7 @@
   "lamps": 1,
   "light(lamp.left)": 1,
   "light(lamp.right)": 1,
+  "markup": 1,
   "on": 1,
   "picked": 1,
   "safe": 2
@@ -748,7 +794,9 @@
   "attributes": 1,
   "className": 1,
   "dotName('', columns)": 1,
+  "html()": 1,
   "kind": 2,
+  "knobSvg(target, { cap: 'orange' })": 1,
   "led('GENERATE', 'data-ts-key=\"avgen.generate\"', 'flashes and beeps, a known A/V sync test signal (off: black and silence)')": 1,
   "led('LOOP', 'data-ts-key=\"player.loop\"', 'plays the clip again and again')": 1,
   "led('MUTE', 'data-ts-key=\"avgen.muted\"', 'the beeps silent')": 1,
@@ -781,6 +829,7 @@
   "Array.from({ length: LISTED }, (_, number) => screen(`data-vms-alarm=\"${number}\"`, 'an alarm: its source, then its condition'))": 1,
   "CONDITIONS.map(condition)": 1,
   "attributes": 2,
+  "html()": 1,
   "id": 2,
   "key('RESET', 'data-vms-reset', 'RESET: EDITS, TEMPO, LOW and HIGH start again')": 1,
   "key('SPLIT', 'data-vms-split', 'SPLIT: the vectorscope beside the mode')": 1,
@@ -819,6 +868,7 @@
  "MXL-Video/VIDEO-ROUTER/web/index.ts": {
   "attributes": 1,
   "className": 1,
+  "html()": 1,
   "index": 12,
   "key('BACK', 'data-vr-fpage=\"-1\"', 'the hosts before')": 1,
   "key('BACK', 'data-vr-page=\"-1\"', 'the sources before')": 1,
@@ -828,6 +878,7 @@
   "key('NEXT', 'data-vr-page=\"1\"', 'the next sources')": 1,
   "key('STORE', 'data-vr-arm=\"store\"', 'STORE, then a salvo key: keep every MXL route there')": 1,
   "key('TAKE', 'data-vr-take', 'TAKE: route the SOURCE to the DESTINATION (IS-05, now)', 'vr-take')": 1,
+  "knobSvg(sched / SCHEDULE.maximum, { cap: 'orange', ticks: 7 })": 1,
   "model": 1,
   "panelX740": 1,
   "panelX741": 1,
@@ -844,6 +895,7 @@
   "attributes": 1,
   "className": 1,
   "edits": 1,
+  "elmaKnobSvg(KNOBS[name]!.time ? 'orange' : 'black')": 1,
   "key('AUTO', 'data-af-take=\"auto\"', 'the follow takes by AUTO at the M/E RATE')": 1,
   "key('AUTO-FOLLOW', 'data-af-auto', 'AUTO-FOLLOW: a talking announcer\\'s camera goes to PST, then to PGM after the HOLD-OFF; off: the lamps only, the director cuts')": 1,
   "key('CUT', 'data-af-take=\"cut\"', 'the follow takes by CUT')": 1,
@@ -898,9 +950,11 @@
   "dsk(2)": 1,
   "eight('data-vm-macro', 'MACRO')": 1,
   "eight('data-vm-preset', 'ME PRESET')": 1,
+  "elmaKnobSvg(kind === 'clip' || kind === 'gain' || kind.startsWith('box-') || kind === 'rule-on_db' || kind === 'rule-off_db' || (kind.startsWith('chroma-') && kind !== 'chroma-latency') ? 'black' : 'orange', kind === 'gain')": 1,
   "four('data-vm-edit', 'EDIT KEY')": 1,
   "four('data-vm-keyon', 'KEY ON')": 1,
   "four('data-vm-keytie', 'KEY TIE')": 1,
+  "html()": 1,
   "index": 3,
   "key('AUTO', 'data-vm-auto', 'AUTO: PST to PGM at the RATE')": 1,
   "key('AUTO', `data-vm-dskauto=\"${keyerNumber}\"`, `DSK ${keyerNumber} AUTO: on / off at its RATE`)": 1,
@@ -995,6 +1049,7 @@
   "group('PLAY MODE', transport('SHUFFLE', 'pl_random', 'SHUFFLE: files in any order') + transport('LOOP', 'pl_loop', 'LOOP the playlist') + transport('REPEAT', 'pl_repeat', 'REPEAT this file') + transport('FULL', 'fullscreen', 'FULL SCREEN on the VLC computer'), 4)": 1,
   "group('SEEK', ['-60', '-10', '+10', '+60'].map((seconds) => wink(`${seconds} S`, `data-vl-seek=\"${seconds}\"`, `move ${seconds} seconds`)).join(''), 4)": 1,
   "group('TRANSPORT', transport('PREV', 'pl_previous', 'PREVIOUS file') + transport('PLAY', 'pl_forceresume', 'PLAY', 'green') + transport('PAUSE', 'pl_pause', 'PAUSE and resume') + transport('STOP', 'pl_stop', 'STOP', 'red') + transport('NEXT', 'pl_next', 'NEXT file'), 5)": 1,
+  "html()": 1,
   "inner": 1,
   "label": 2,
   "link": 1,
@@ -1014,7 +1069,13 @@
   "wink('UP', `data-vl-volume-step=\"${VOLUME_STEP}\"`, 'volume 5 % up')": 1
  },
  "Meter-sACN/web/index.ts": {
-  "sacnKeyHtml()": 1
+  "dotNameSvg(text, 10, colour)": 1,
+  "dotNameSvg(text, 8, on ? 'green' : 'red')": 1,
+  "dotNameSvg(universes.slice(0, 8), 8, 'yellow')": 1,
+  "meterListHtml()": 1,
+  "sacnKeyHtml()": 3,
+  "stepHtml('METER', 'meter', 'SACN METER LIST')": 1,
+  "stepHtml(TITLES[setting]!, setting, `SACN ${TITLES[setting]}`)": 1
  },
  "Multiband-Limiter/web/M466X.ts": {
   "dotName(labels.text[id] || id, 8, 'xl-dm', 'yellow')": 1,
@@ -1071,6 +1132,7 @@
   "middle": 4,
   "name": 1,
   "path": 1,
+  "plotSvg(instrument)": 1,
   "position": 1,
   "readout": 3,
   "readoutSvg('analyzer', 'ANALYZER', 190, 5, true)": 1,
@@ -1104,6 +1166,9 @@
   "Array.from({ length: AUXILIARIES + 1 }, (_, number) => `<option value=\"${number}\"${number === performer.auxiliary ? ' selected' : ''}>${number ? `AUX ${number}` : 'NONE'}</option>`)": 1,
   "Array.from({ length: AUXILIARIES }, (_, number) => option(number + 1, `AUX ${number + 1}`, performer.auxiliary))": 1,
   "accept": 1,
+  "bayHtml(SOURCES.map(({ source, title, accept, help }) => moduleHtml(source, 2, `${source} IMPORT`, `<b class=\"performer-title\">${title}</b><p>${help}</p> <button type=\"button\" class=\"wbs-key performer-key\" data-performer-import>IMPORT</button> <input type=\"file\" data-source=\"${source}\" accept=\"${accept}\" hidden><p role=\"status\"></p>`)).join(''))": 1,
+  "bayHtml(moduleHtml('EDITOR', 10, 'PERFORMERS AND GROUPS', `<div class=\"performer-editor\"> <input data-new-group maxlength=\"24\" placeholder=\"new group, then Enter\" aria-label=\"New group\"${all.length >= GROUP_SLOTS ? ' disabled' : ''}> <table><thead><tr><th>PERFORMER</th><th>GROUP</th><th>MICROPHONE</th><th>IN-EAR FROM</th><th>IN-EAR MHz</th><th></th></tr></thead>${rows}</table></div>`))": 1,
+  "bayHtml(moduleHtml('GROUP', 2, group.name, ` <label>GROUP NAME<input data-group-name value=\"${escapeMarkup(group.name)}\" maxlength=\"24\"></label> <label>NEW PERFORMER<input data-new-performer maxlength=\"40\" placeholder=\"name, then Enter\"></label> <button type=\"button\" class=\"wbs-key performer-key\" data-remove-group>REMOVE GROUP</button>`) + performersHtml(group, flows) + moduleHtml('M495', 2, 'STEREO MONITOR', `<b class=\"performer-title\">${tied.length ? tied.map((number) => `AUX ${number}`).join(' · ') : 'NO AUX TIED'}</b> <p>NOT CONNECTED: the Audio Tap has no monitor engine for performers yet.</p>`))": 1,
   "body": 1,
   "help": 1,
   "microphoneOptions(flows, performer.microphone)": 1,
@@ -1152,7 +1217,8 @@
  "SUB MODULE - A566.WBSps.ca/web/index.ts": {
   "a566FocusHtml()": 1,
   "a566Html(moduleIndex + 1)": 1,
-  "channel.ch": 2
+  "channel.ch": 2,
+  "dotNameSvg(name, 8, 'yellow')": 1
  },
  "SUB MODULE - AES70.WBSps.ca/web/index.ts": {
   "MODEL": 1,
@@ -1170,6 +1236,7 @@
   "dotName(reply ? reply.src_label || reply.src || 'NO INPUT' : 'NO TAP', SCREEN_COLUMNS, '', hears ? 'green' : 'red')": 1,
   "dotName(row.tc, TIME_COLUMNS, '', row.heard ? 'green' : 'red')": 1,
   "dotName(row.text, ROW_COLUMNS, '', row.heard ? 'green' : 'red')": 1,
+  "html": 1,
   "key(!!reply?.enable, 'enable', 'CAPTION', reply?.enable ? 'Writing what is said: press to stop' : `Write what is said, on this machine${model && !model.here ? `. The first time it downloads the model (${model.mb} MB)` : ''}`)": 1,
   "key(!!reply?.send, 'send', 'SEND', reply?.refused || (reply?.send ? `Sending ST 2110-40 to ${reply.dest}: press to stop` : `Send the captions to the network too, ST 2110-40 to ${reply?.dest ?? ''}`))": 1,
   "label": 1,
@@ -1295,6 +1362,7 @@
  },
  "SUB MODULE - AudioAutomation.WBSps.ca/web/panels/edit.ts": {
   "action": 1,
+  "face": 1,
   "field": 2,
   "keyButton('cancel', 'CANCEL', 'Drop the trim')": 2,
   "keyButton('clear', 'CLEAR', 'Take away the moves in the range')": 1,
@@ -1331,6 +1399,7 @@
   "timeRow('to', 'TO')": 1
  },
  "SUB MODULE - AudioAutomation.WBSps.ca/web/panels/snapshots.ts": {
+  "FACE": 1,
   "action": 1,
   "key('BACK', 'Fire the cue before this one', 'back')": 1,
   "key('CUE', 'Add the chosen snapshot to the end of the cue list', 'cue')": 1,
@@ -1341,6 +1410,7 @@
   "name": 1
  },
  "SUB MODULE - AudioAutomation.WBSps.ca/web/panels/takes.ts": {
+  "FACE": 1,
   "action": 2,
   "field('COMMENT', 'comment', 'A note that is saved with the take')": 1,
   "field('PROJECT', 'project', 'The show or project of this take')": 1,
@@ -1400,6 +1470,7 @@
   "LEVEL_MINIMUM": 1,
   "body": 1,
   "does": 2,
+  "dotName(levelText(monitor.saved.level), 6, '', 'red')": 1,
   "dotName(line || ' ', SCREEN_COLUMNS, '', colour)": 1,
   "dotName(out, SCREEN_COLUMNS, '', 'red')": 1,
   "dotName(state.text, SCREEN_COLUMNS, '', state.colour)": 2,
@@ -1408,6 +1479,7 @@
   "elmaKnobSvg('black')": 1,
   "half('hp', 'R9110 / HEADPHONE', this.headphoneHtml())": 1,
   "half('mic', 'WEB BROWSER MIC', this.microphoneHtml())": 1,
+  "html.replace('\\u0001LVDOT', dotName(levelText(level), 6, '', 'red')).replace('\\u0001ROT', `${knobAngle(level).toFixed(1)}deg`).replace('\\u0001LV', String(level))": 1,
   "key": 1,
   "label": 1,
   "microphone.on": 1,
@@ -1458,7 +1530,10 @@
  },
  "SUB MODULE - COMS.WBSps.ca/web/anc-screen.ts": {
   "columns": 1,
+  "dotNameSvg(message, +element.dataset.comsAncCols!, 'red')": 1,
   "id": 2,
+  "key('', 'THE GROUP')": 1,
+  "key(person.name, person.name)": 1,
   "new Date(line.at * 1000).toLocaleTimeString([], { hour12: false })": 1,
   "style": 1
  },
@@ -1467,6 +1542,8 @@
   "label": 1
  },
  "SUB MODULE - COMS.WBSps.ca/web/panels/ifb-panel.ts": {
+  "frame.pick(`ifb${ifbNumber}` as ReceiverSlot, `IFB ${ifbNumber} PROGRAM`)": 1,
+  "frame.pick(`ret${ifbNumber}` as ReceiverSlot, `IFB ${ifbNumber} RETURN`)": 1,
   "ifbNumber": 1,
   "place": 1
  },
@@ -1476,6 +1553,9 @@
   "kind": 2,
   "panelNumber": 2
  },
+ "SUB MODULE - COMS.WBSps.ca/web/panels/line-face.ts": {
+  "frame.pick(`line${lineNumber}` as ReceiverSlot, `LINE ${lineNumber} RX`)": 1
+ },
  "SUB MODULE - COMS.WBSps.ca/web/panels/line-panel.ts": {
   "lineNumber": 2
  },
@@ -1484,6 +1564,7 @@
   "ROUTER_NAME[source]": 1,
   "decibelsText(crosspoint.db)": 1,
   "destination": 3,
+  "frame.pick('program', 'PROGRAM (CUE)')": 1,
   "group": 2,
   "groupStart": 2,
   "groups": 1,
@@ -1491,6 +1572,7 @@
   "routerNo(source)": 1,
   "rowsOf(part)": 1,
   "source": 3,
+  "table(SOURCE_GROUPS.slice(3), 'the turrets and the router')": 1,
   "title": 1
  },
  "SUB MODULE - COMS.WBSps.ca/web/panels/panel-parts.ts": {
@@ -1518,27 +1600,45 @@
  },
  "SUB MODULE - COMS.WBSps.ca/web/panels/super-panel.ts": {
   "SUPER_PANELS": 1,
+  "ancLogHtml(box(1.2, 126.5, 39.44, 15))": 1,
   "cellIndex": 1,
+  "frame.pick('op', 'OPERATOR MIC')": 1,
+  "frame.pick('prod', 'PRODUCER MIC')": 1,
+  "frame.pick(`line${superLineNumber}` as ReceiverSlot, `LINE ${superLineNumber} RX`)": 1,
   "groupId": 1,
   "lineNumber": 1,
   "superPanel": 1
  },
  "SUB MODULE - COMS.WBSps.ca/web/panels/tally-panel.ts": {
-  "box(4.3, 118, 36.3, 54)": 1
+  "box(4.3, 118, 36.3, 54)": 1,
+  "numbers(3.2, 24, 37.4, 9.5, [fed(turretNumber, 1)], `M755.${turretNumber}`, fedColour(turretNumber, 1))": 1
  },
  "SUB MODULE - COMS.WBSps.ca/web/panels/test-meters.ts": {
   "pointIndex": 1
  },
  "SUB MODULE - COMS.WBSps.ca/web/panels/turret-panel.ts": {
   "WBS_LOGO_PATH": 1,
+  "ancScreen(`stn${turretNumber}`, box(4, 18.5, TURRET_WIDTH - 4, 6), 20)": 1,
   "box(141, 4.6, 160, -1.2)": 1,
   "box(9, 101, 93, 70)": 1,
+  "c304Html(`stn${turretNumber}`, box(9, 67.5, 93, 56.5))": 1,
+  "credentials(turretNumber, name, source)": 1,
+  "numbers(92, 54, 157, 23, [''], `STN${turretNumber}.tape`).replace('class=\"coms-nums\"', 'class=\"coms-nums coms-nums4\"')": 1,
+  "receiverHit('STN', turretNumber, 138, 117.5, 152, 105)": 1,
   "row": 1,
+  "screenTall(100, 127, 160, 118, name || `TURRET ${turretNumber}`, `M7886 turret ${turretNumber}${name ? `: ${name}` : ''} (click: name it)`, 16) .replace('class=\"coms-screen coms-yellow\"', `class=\"coms-screen coms-yellow coms-name\" data-coms-name=\"STN${turretNumber}\" data-coms-max=\"16\" role=\"button\" tabindex=\"0\"`)": 1,
   "timers": 1,
   "turretNumber": 1
  },
+ "SUB MODULE - COMS.WBSps.ca/web/panels/turret-stations.ts": {
+  "frame.pick(`stn${turretNumber}` as ReceiverSlot, `ANNOUNCER ${turretNumber} MIC`)": 1
+ },
  "SUB MODULE - COMS.WBSps.ca/web/panels/wide-panel.ts": {
   "panelNumber": 1
+ },
+ "SUB MODULE - COMS.WBSps.ca/web/view/paint.ts": {
+  "drawn.firstElementChild!.innerHTML": 1,
+  "screenTall(0, 0, 0, 0, count, '', 9, 'red')": 1
  },
  "SUB MODULE - COMS.WBSps.ca/web/view/rack-view.ts": {
   "index": 1,
@@ -1562,6 +1662,7 @@
  "SUB MODULE - Captioner.WBSps.ca/web/index.ts": {
   "action": 3,
   "dotNameSvg(row.text, columns, row.ink)": 1,
+  "dotNameSvg(text, columns, ink)": 1,
   "dotNameSvg(who, WINDOW_COLUMNS, 'red')": 1,
   "id": 2,
   "key('enable', 'CAPTION')": 1,
@@ -1614,8 +1715,15 @@
  "SUB MODULE - Carousel-Player.WBSps.ca/web/index.ts": {
   "argument": 1,
   "clock(player.remaining(side))": 1,
+  "drumSvg(this.number, player.carts)": 1,
   "maskingTape(null, '', name, { seed: cart?.identifier ?? name, colour: cart?.colour })": 1,
   "number": 2,
+  "pushKey('advance', 'ADVANCE')": 1,
+  "pushKey('list', 'PLAYLIST')": 1,
+  "pushKey('next', 'NEXT')": 1,
+  "pushKey('speaker', 'SPEAKER', player.speaker)": 1,
+  "pushKey('start', 'START', player.running)": 1,
+  "pushKey('stop', 'STOP')": 1,
   "pushKey(`load:${side}`, `LOAD ${letter}`, !!deck.sound && !deck.source)": 1,
   "pushKey(`play:${side}`, `START ${letter}`, !!deck.source)": 1,
   "pushKey(`unload:${side}`, `UNLOAD ${letter}`)": 1,
@@ -1625,6 +1733,8 @@
  "SUB MODULE - Cart-Library.WBSps.ca/web/LIBRARY.ts": {
   "COLUMNS": 1,
   "attributes": 2,
+  "dotNameSvg(fitted, COLUMNS, 'green').replace('<svg ', '<svg class=\"dm-g\" ')": 1,
+  "dotNameSvg(fitted, COLUMNS, 'red').replace('<svg ', '<svg class=\"dm-r\" ')": 1,
   "key('ADD', 'data-cl-add', 'ADD the picked file at the end of the playlist', false, !!ui.libraryPick)": 1,
   "key('BACK', 'data-cl-step=\"-1\"', 'The playlist before', false, state.playlists.length > 1)": 1,
   "key('DELETE', 'data-cl-delete', armed ? 'Press again to throw this playlist away' : 'DELETE: press twice', armed, state.playlists.length > 1)": 1,
@@ -1664,15 +1774,22 @@
   "rows": 1,
   "what": 2
  },
+ "SUB MODULE - Channels.WBSps.ca/docs/example.ts": {
+  "channelsHtml(0)": 1,
+  "channelsHtml(bank)": 1
+ },
  "SUB MODULE - Channels.WBSps.ca/web/channels.ts": {
   "Array.from({ length: Math.ceil(BANKS / per) }, (_, dotIndex) => bankDot(dotIndex * per, bank, per))": 1,
+  "bankDot(+button.dataset.bankKey!, +banks.dataset.mfBank!, +(banks.dataset.mfPer || 1))": 2,
+  "bankDot(+button.dataset.bankKey!, +banksModule.dataset.mfBank!, +(banksModule.dataset.mfPer || 1))": 1,
   "bankLabel(bank)": 1,
   "domain": 2,
   "dotName(name || label, DOT_COLUMNS, '', domain ? `domain:${domain}` : 'red')": 1,
   "ink": 1,
   "label": 1,
   "on": 1,
-  "shown": 1
+  "shown": 1,
+  "was": 1
  },
  "SUB MODULE - Cinema-Processor.WBSps.ca/web/index.ts": {
   "MODEL": 1,
@@ -1742,8 +1859,10 @@
   "two(to, transmitStats.live ? 'green' : 'red')": 1
  },
  "SUB MODULE - Compressor.WBSps.ca/web/M406K-look.ts": {
+  "DEFINITIONS": 1,
   "colour": 1,
   "flutes": 1,
+  "knobSymbol(name, colour)": 1,
   "name": 1,
   "outline": 1
  },
@@ -1758,6 +1877,7 @@
   "scale": 3
  },
  "SUB MODULE - Computer.WBSps.ca/web/index.ts": {
+  "computerFace().trim()": 1,
   "coreIndex": 1,
   "id": 1,
   "label": 1,
@@ -1829,9 +1949,15 @@
  "SUB MODULE - Echo.WBSps.ca/web/CTC1.ts": {
   "VIEW_HEIGHT": 1,
   "VIEW_WIDTH": 1,
+  "box(speakerLeft)": 1,
+  "box(speakerRight)": 1,
   "centre": 2,
   "className": 1,
   "distance": 1,
+  "line(speakerLeft, earLeft, 'ctc-near')": 1,
+  "line(speakerLeft, earRight, 'ctc-cross')": 1,
+  "line(speakerRight, earLeft, 'ctc-cross')": 1,
+  "line(speakerRight, earRight, 'ctc-near')": 1,
   "room": 3,
   "speakersApart": 1
  },
@@ -1863,6 +1989,8 @@
   "target": 1,
   "test.elements": 1,
   "test.took_ms": 1,
+  "this.renderProperties(this.at(this.pick), open)": 1,
+  "this.rowModules('EMBER+ PROVIDERS', rows, 'Listening…')": 1,
   "tools": 1,
   "valueHtml": 2
  },
@@ -1945,6 +2073,7 @@
   "winkRow('M1', wink('data-mf-key=\"m1\"', channel.m1, 'MASTER 1 (left)', true), wink('data-mf-key=\"m2\"', channel.m2, 'MASTER 2 (right)', 'green'), 'M2')": 1
  },
  "SUB MODULE - Faders.WBSps.ca/web/automation-keys.ts": {
+  "html": 1,
   "identifier": 1,
   "keys": 1,
   "lettering": 1,
@@ -2023,6 +2152,7 @@
   "FADER_SCALE": 1,
   "NO_TAP_WHY": 1,
   "PG_CAP": 1,
+  "SQVU_DEFINITIONS": 1,
   "attribute": 1,
   "automationKeys(groupIdentifier(groupNumber))": 1,
   "auxiliaryHtml": 1,
@@ -2096,6 +2226,7 @@
   "spitterMeter('wbs-flow-bit-spitter', [0, 1])": 1
  },
  "SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts": {
+  "quads(quarters)": 1,
   "quarterLines": 1
  },
  "SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts": {
@@ -2105,10 +2236,13 @@
   "pairName(channelCount, pairIndex)": 2,
   "quads([ [{ html: stepHtml('CHANNELS', 'bsset-size', 'Bit Spitter flows', true) }], [{ html: stepHtml('NETWORK', 'bsset-q', 'Flow quality', true) }], [{ html: `<div class=\"wbs-mod-grp\" data-title=\"FLOW\"><div class=\"bs-flow-keys\"><button type=\"button\" class=\"wbs-key\" data-bsset-act=\"active\" title=\"The flow plays\">ACTIVE</button>` + `<button type=\"button\" class=\"wbs-key\" data-bsset-act=\"tx\" title=\"Its AES67 transmitter on the network\">TX</button></div></div>` }], [], ])": 1,
   "quads([groupsOf('pattern'), groupsOf('fault'), ...bottom])": 1,
-  "spitterMeter(flowId(channelCount), channelCount === 1 ? [0] : [2 * pairIndex, 2 * pairIndex + 1])": 1
+  "spitterMeter(flowId(channelCount), channelCount === 1 ? [0] : [2 * pairIndex, 2 * pairIndex + 1])": 1,
+  "spitterMeter(flowId(this.selectedSize), Array.from({ length: this.selectedSize }, (_, channelIndex) => channelIndex))": 1,
+  "this.body()": 1
  },
  "SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts": {
   "DAEMON": 1,
+  "chinHtml(podTapes, `ref${referenceIndex}`, `REF ${referenceIndex + 1}`, 'wr-sq-tag')": 1,
   "knob.key": 1,
   "label": 2,
   "panelHtml({ id: `POD${referenceIndex}` }, POD_PANEL, podSettings({ ...router.pod33Configuration, ...(router.pod33Outputs?.[referenceIndex] ?? {}) }), { scope: `<canvas class=\"rc-pod-scope\" data-pod-scope=\"${referenceIndex}\" aria-label=\"REF ${referenceIndex + 1} scope\"></canvas>` })": 1,
@@ -2119,6 +2253,7 @@
   "this.batch.html()": 1,
   "this.bitSet.html()": 1,
   "this.bitSet8.html()": 1,
+  "this.renderHtml()": 1,
   "this.shepard.html()": 1
  },
  "SUB MODULE - Generators.WBSps.ca/web/views/ot157-panel.ts": {
@@ -2156,6 +2291,8 @@
   "aria": 1,
   "channel": 1,
   "columns": 1,
+  "dotNameSvg(fitted, columns, 'green').replace('<svg ', '<svg class=\"dm-g\" ')": 1,
+  "dotNameSvg(fitted, columns, 'red').replace('<svg ', '<svg class=\"dm-r\" ')": 1,
   "flow": 1,
   "group.html": 1,
   "label": 1,
@@ -2266,6 +2403,7 @@
   "NAMES[reference]": 3,
   "always(rate.key, reference)": 1,
   "cddRackHtml()": 1,
+  "dotNameSvg(text, 2, ink).replace('<svg', `<svg data-ff=\"${text}\"`)": 1,
   "frames": 1,
   "generatorHtml(rate, reference)": 1,
   "lamp": 1,
@@ -2298,6 +2436,9 @@
  "SUB MODULE - LTC.WBSps.ca/web/tcr-page.ts": {
   "face('B - A', 'green')": 1,
   "face(readerIndex ? 'RECEIVER 2' : 'RECEIVER 1', 'green')": 1,
+  "face(subtitle.toUpperCase(), ink)": 1,
+  "face(tc, ink)": 1,
+  "face(text, ink)": 1,
   "readerIndex": 8,
   "side(0)": 1,
   "side(1)": 1
@@ -2376,6 +2517,10 @@
  },
  "SUB MODULE - Loudness.WBSps.ca/web/dbfs/template.ts": {
   "markRowsHtml()": 1
+ },
+ "SUB MODULE - Loudness.WBSps.ca/web/dbfs/view-settings.ts": {
+  "ICON_DOCK": 1,
+  "ICON_UNDOCK": 1
  },
  "SUB MODULE - Loudness.WBSps.ca/web/dbfs/watermark-card.ts": {
   "index": 1,
@@ -2487,16 +2632,23 @@
   "row.dir": 1,
   "selectRow('midiIn', 'Input')": 1,
   "selectRow('midiOut', 'Output')": 1,
-  "selectRow(id, label)": 1
+  "selectRow(id, label)": 1,
+  "stepHtml(title, id, title)": 1,
+  "this.row(row)": 1
  },
  "SUB MODULE - MIDI.WBSps.ca/web/midi2.ts": {
   "MODEL": 1,
+  "all.slice(0, 200).map(line)": 1,
   "body": 1,
   "device.bucket_identifier": 1,
   "device.module_identifier": 1,
   "device.unique": 2,
   "devices.map(line)": 1,
   "does": 2,
+  "module('analyzer', 'ANALYZER', '<div><button type=\"button\" class=\"wbs-key dv-key\" data-midi2=\"clear\">CLEAR</button></div><pre data-midi2-log></pre>')": 1,
+  "module('browser', 'BROWSER', `<div><button type=\"button\" class=\"wbs-key dv-key\" data-midi2=\"discover\">DISCOVER</button> <button type=\"button\" class=\"wbs-key dv-key\" data-midi2=\"control\" aria-pressed=\"false\">CONTROL</button></div> <label class=\"midi2-field\">FIND<input data-midi2-find spellcheck=\"false\" autocomplete=\"off\"></label><div data-midi2-count></div><div data-midi2-list></div>`)": 1,
+  "module('generator', 'GENERATOR', `<label class=\"midi2-field\">TO<input data-midi2-to placeholder=\"a device in the BROWSER, or empty: all\" spellcheck=\"false\"></label> <div><button type=\"button\" class=\"wbs-key dv-key\" data-midi2=\"inquiry\">DISCOVERY</button> <button type=\"button\" class=\"wbs-key dv-key\" data-midi2=\"profiles\">PROFILES</button> <button type=\"button\" class=\"wbs-key dv-key\" data-midi2=\"state\">GET STATE</button></div> <label class=\"midi2-field\">MESSAGE<textarea data-midi2-bytes rows=\"4\" spellcheck=\"false\"></textarea></label> <div><button type=\"button\" class=\"wbs-key dv-key\" data-midi2=\"send\">SEND</button></div><div data-midi2-sent></div>`)": 1,
+  "module('tree', 'TREE', '<div data-midi2-tree></div>')": 1,
   "name": 1,
   "top": 1
  },
@@ -2512,15 +2664,24 @@
   "link.waiting": 1,
   "model": 1,
   "name.toUpperCase()": 1,
+  "objectRow(object, false)": 1,
+  "objectRow(object, true)": 1,
+  "options": 1,
+  "orderRow(line, '')": 1,
+  "orderRow(line, line.ncs ?? '')": 1,
   "peer.websocket": 1,
   "row.dir": 1,
   "row.id": 1,
   "row.n": 1,
   "state": 1,
   "status.counts[name]": 1,
+  "this.peerRow(peer)": 1,
+  "this.row(row)": 1,
   "top": 4
  },
  "SUB MODULE - MXL-Explorer.WBSps.ca/web/index.ts": {
+  "Array.from({ length: Math.ceil(Math.max(channels, 2) / 2) }, (_, pair) => `<span class=\"rc-tx-pair\">${[2 * pair, 2 * pair + 1].filter((channel) => channel < Math.max(channels, 2)).map((channel) => `<div class=\"rc-tx-bar\" data-meter-ch=\"${channel}\"></div>`).join('')}</span>`)": 1,
+  "bayHtml()": 1,
   "channel": 1,
   "domain.active_count": 1,
   "domain.flow_count": 1,
@@ -2616,7 +2777,7 @@
   "names?.[channel]": 1,
   "on": 1,
   "phones.kind": 1,
-  "this.inputKeys()": 1,
+  "this.inputKeys()": 2,
   "this.sink": 1,
   "value": 1,
   "wheelArt()": 1
@@ -2647,6 +2808,8 @@
   "mark": 2,
   "model": 3,
   "model.toLowerCase()": 1,
+  "moduleHtml('M431', 'AMP-400', 2, amplifier400Face(), 'M431 McCURDY AMP-400: four monitor channels; CHANNEL n picks its flow, the knob is its level (fully left: off), the jack sends it to the headphones', 'McCURDY AMP-400')": 1,
+  "moduleHtml('M432', 'AMP-100M', 1, amplifier100Face(), 'M432 McCURDY AMP-100M: a stereo monitor; the wordmark picks its flow, POWER plays it, the knob is the volume; the bars show its level (0 = −18 dBFS), PHASE its correlation', 'McCURDY AMP-100M')": 1,
   "number": 5,
   "panelHeight": 1,
   "panelLeft": 1,
@@ -2714,19 +2877,28 @@
   "light(status).replace('b8-light', 'b8-light b8-tall')": 1,
   "light(status, true)": 1,
   "liveDevices": 1,
+  "moduleHtml('gen', 'GENERATOR')": 1,
+  "moduleHtml('mon', 'MONITOR')": 1,
   "monitor.looked": 1,
   "name": 3,
   "openHeard.m.oid": 1,
   "reset": 1,
+  "this.pager('gen', list.length)": 1,
+  "this.pager('mon', heard.length)": 1,
+  "this.row(`data-b8-gen=\"${escapeMarkup(monitor.key)}\"`, this.openGenerator === monitor.key, monitor.props['3p1'] ?? 0, monitor.label, monitor.props['3p2'] || monitor.sub, (monitor.forced ?? []).length > 0)": 1,
+  "this.row(`data-b8-mon=\"${escapeMarkup(id)}\"`, this.openMonitor === id, properties['3p1'] ?? 0, properties['1p6'] || entry.m.label || entry.m.role, properties['3p2'] || entry.device)": 1,
   "total": 1
  },
  "SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report.ts": {
   "slot": 1
  },
  "SUB MODULE - NMOS-Explorer.WBSps.ca/web/index.ts": {
+  "Array.from({ length: Math.ceil(Math.max(channels, 2) / 2) }, (_, pair) => `<span class=\"rc-tx-pair\">${[2 * pair, 2 * pair + 1].filter((channel) => channel < Math.max(channels, 2)).map((channel) => `<div class=\"rc-tx-bar\" data-meter-ch=\"${channel}\"></div>`).join('')}</span>`)": 1,
+  "bayHtml()": 1,
   "channel": 1,
   "dotName(item.label, NODE_COLUMNS, '', item.dead ? 'red' : 'green')": 1,
   "dotName(row.label, RESOURCE_COLUMNS, '', lit ? 'green' : 'red')": 1,
+  "html": 1,
   "item.lamp": 1,
   "kind": 5,
   "kind.toUpperCase()": 1,
@@ -2743,6 +2915,8 @@
   "MODEL": 2,
   "kind": 3,
   "nmosFields({ ...opened.json, 'read from': (opened.from ?? []).join(', ') })": 1,
+  "nmosModule(MODEL, 'IS-04 APIS', apis, 'Listening…')": 1,
+  "nmosModule(MODEL, label, rows, reply.reading ? 'Reading…' : this.find ? `Nothing finds “${escapeMarkup(this.find)}”` : 'None found', { kind, page: list.page, pages: list.pages, total: list.total }, { kind, list: this.groups[kind], group: list.group ?? null, subs: this.subs[kind], sub: list.sub ?? null })": 1,
   "removeHost": 1
  },
  "SUB MODULE - NMOS-IS-04.WBSps.ca/web/nmos-module.ts": {
@@ -2768,13 +2942,18 @@
   "MODEL": 2,
   "kind": 2,
   "name": 1,
-  "nmosFields({ master_enable: parameters.master_enable, ...(parameters.sender_id !== undefined ? { sender_id: parameters.sender_id } : {}), ...(parameters.receiver_id !== undefined ? { receiver_id: parameters.receiver_id } : {}), ...legs(parameters.transport_params), ...(parameters.activation?.mode ? { activation: parameters.activation.mode } : {}) })": 1
+  "nmosFields({ master_enable: parameters.master_enable, ...(parameters.sender_id !== undefined ? { sender_id: parameters.sender_id } : {}), ...(parameters.receiver_id !== undefined ? { receiver_id: parameters.receiver_id } : {}), ...legs(parameters.transport_params), ...(parameters.activation?.mode ? { activation: parameters.activation.mode } : {}) })": 1,
+  "nmosModule(MODEL, `IS-05 ${kind.toUpperCase()}`, rows, 'None found', { kind, page: list.page ?? 0, pages: list.pages ?? 1, total: list.total ?? 0 })": 1,
+  "section('ACTIVE', opened.active)": 1,
+  "section('STAGED', opened.staged)": 1
  },
  "SUB MODULE - NMOS-IS-07.WBSps.ca/web/index.ts": {
   "chunk": 1,
   "chunkIndex": 1,
   "extra": 1,
   "first": 1,
+  "first.innerHTML": 1,
+  "html": 1,
   "mark": 1,
   "name": 1,
   "pressed": 1,
@@ -2797,6 +2976,8 @@
   "picked.oid": 1,
   "propertyRows": 1,
   "removeButton": 1,
+  "this.rackModules('HEARD', heard, 'Listening…')": 1,
+  "this.rackModules('MODULES', mine, 'No modules')": 1,
   "tools": 1,
   "valueHtml": 1
  },
@@ -2809,6 +2990,7 @@
   "subscriber.left_s": 1,
   "subscriber.sent": 1,
   "subscriberIndex": 1,
+  "this.row(row)": 1,
   "top": 3
  },
  "SUB MODULE - P160.WBSps.ca/web/FADER.ts": {
@@ -2847,6 +3029,9 @@
   "name": 1,
   "options": 1
  },
+ "SUB MODULE - PL400.WBSps.ca/docs/example.ts": {
+  "pl400Html(0)": 1
+ },
  "SUB MODULE - PL400.WBSps.ca/web/PL400.ts": {
   "Array.from({ length: CARTS }, (_, cartIndex) => cartHtml(module, player, cartIndex))": 1,
   "cart.loop": 1,
@@ -2867,12 +3052,16 @@
   "left": 3,
   "position": 1,
   "row": 1,
+  "svg": 2,
   "this.labels": 2,
   "this.labels[row]": 1,
   "this.scaleNumberColor(position)": 1,
   "this.segmentMiddle(position)": 1,
   "this.svgWidth": 3,
   "top": 2
+ },
+ "SUB MODULE - POD22.WBSps.ca/web/pod22-view.ts": {
+  "this.buildShell()": 2
  },
  "SUB MODULE - POD22.WBSps.ca/web/pod22/svg-shell.ts": {
   "(() => { let slots = ''; for (let position = view.lowestPosition; position <= view.highestPosition; position++) { const label = view.SCALE[position - view.lowestPosition] ?? ''; slots += slot(view.segmentCentre(position), 136, 32, 54, 1, position, `Right ${label}`); } return slots; })()": 1,
@@ -2943,7 +3132,11 @@
  "SUB MODULE - Peppermint.WBSps.ca/web/index.ts": {
   "Array.from({ length: 8 }, (_, swirlIndex) => `<path d=\"M0 0 Q20 -10 46 -14 A48 48 0 0 1 40 26 Q18 12 0 0Z\" fill=\"#d4142a\" transform=\"rotate(${swirlIndex * 45})\"/>`)": 1,
   "BULBS[(swagIndex * 3 + bulbIndex) % BULBS.length]": 1,
+  "ELF": 2,
+  "PATTERN_DEFINITIONS": 1,
   "bulbs": 1,
+  "html": 1,
+  "lightsSvg(start, Math.max(0, Math.min(WIDTH, horizontal)), vertical)": 1,
   "pathData": 1,
   "pick(PROMPTER)": 1
  },
@@ -2991,13 +3184,18 @@
   "geometry.turn": 2,
   "label(cosine)": 1,
   "needle": 1,
+  "tickLine(polar, angle, SCALE_RADIUS, SCALE_RADIUS + 26, colourOf(cosine), '4.4')": 1,
   "variant.name": 1
  },
  "SUB MODULE - Phase.WBSps.ca/web/phase-meter.ts": {
   "VU_RED": 1,
   "colourOf(correlation)": 1,
   "ink": 3,
-  "label": 1
+  "label": 1,
+  "oldNeedle.innerHTML": 1,
+  "phaseScale(pivotHorizontal, pivotVertical, this.#span, ink)": 1,
+  "phaseScale(pivotHorizontal, pivotVertical, this.#span, ink, turn)": 1,
+  "tickLine(polar, angleOf(correlation), SCALE_RADIUS, SCALE_RADIUS + 24, colourOf(correlation), '4.2')": 1
  },
  "SUB MODULE - Phase.WBSps.ca/web/skins/mccurdy/phase-window.ts": {
   "MC_PHASE_OFF": 1,
@@ -3023,8 +3221,10 @@
  "SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/index.ts": {
   "knobKey": 1,
   "masterHtml(masterNumber, masterNumber === 1)": 1,
+  "masterHtml(masterNumber, masterNumber === this.set.master)": 1,
   "masterNumber": 2,
   "positionHtml(1)": 1,
+  "positionHtml(positionNumber)": 1,
   "setHtml()": 1
  },
  "SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/loudspeakers.ts": {
@@ -3035,9 +3235,11 @@
   "LEVEL[1]": 1,
   "RMS_THRESHOLD_RANGE[0]": 1,
   "RMS_THRESHOLD_RANGE[1]": 1,
+  "SQVU_DEFINITIONS": 1,
   "THRESHOLD_RANGE[0]": 1,
   "THRESHOLD_RANGE[1]": 1,
   "ambientKey(zone, online)": 1,
+  "bays": 1,
   "colour": 1,
   "dimAngle(zone.dim_db ?? -20)": 1,
   "disabledAttribute": 3,
@@ -3077,6 +3279,7 @@
   "zone.n": 17
  },
  "SUB MODULE - Placements.WBSps.ca/editor/editor.js": {
+  "(data.floor ?? []).map(shape)": 1,
   "across": 1,
   "escapeHtml(across + width / 2)": 2,
   "escapeHtml(choice)": 1,
@@ -3105,19 +3308,24 @@
   "escapeHtml(patchRow.y)": 1,
   "escapeHtml(radius)": 2,
   "escapeHtml(rowGroup)": 1,
+  "fileNames.map(link)": 1,
   "fill": 7,
-  "html": 1,
+  "html": 3,
   "lineAcross": 2,
+  "marks": 1,
   "options(AT, patchRow.at)": 1,
   "options(MICROPHONES, patchRow.mic)": 1,
   "options(PATTERNS, patchRow.pattern)": 1,
+  "out.map(escapeHtml)": 1,
   "points(floorShape.pts)": 4,
   "rackName": 1,
   "rackName.toUpperCase()": 1,
   "radius": 2,
+  "reach": 1,
   "roundedRectangle(floorShape.r)": 1,
   "roundedRectangle(outerRadius)": 1,
   "rowIndex": 3,
+  "stands": 1,
   "stroke": 6,
   "strokeWidth": 3
  },
@@ -3181,6 +3389,7 @@
   "dotName(shownResult, 20, '', 'green')": 1,
   "dotName(status ? `:${status.port}` : ':----', 10, '', status?.serving ? 'green' : 'red')": 1,
   "dotName(where, 10, '', 'red')": 1,
+  "html": 1,
   "id": 3,
   "idle": 15,
   "moduleRows": 1,
@@ -3218,6 +3427,8 @@
   "legend((+digits / 1000) * SPEED_OF_SOUND * FEET_PER_METRE)": 1,
   "legend((+digits / 1000) * SPEED_OF_SOUND)": 1,
   "legend(distanceOf(milliseconds))": 1,
+  "ring(18.2, 'm', (milliseconds) => (milliseconds / 1000) * SPEED_OF_SOUND)": 1,
+  "ring(22.2, 'ft', (milliseconds) => (milliseconds / 1000) * SPEED_OF_SOUND * FEET_PER_METRE)": 1,
   "sign": 2,
   "step(id, -by, '−')": 1,
   "step(id, by, '+')": 1,
@@ -3265,7 +3476,9 @@
   "empty": 1,
   "index": 1,
   "label": 1,
-  "name": 1
+  "name": 1,
+  "this.rackModules('HEARD', heard, 'Listening…')": 1,
+  "this.rackModules('SLOTS', mine, 'Not served')": 1
  },
  "SUB MODULE - SNMP.WBSps.ca/web/index.ts": {
   "CSS.escape(id)": 1,
@@ -3275,6 +3488,7 @@
   "head": 1,
   "keys": 1,
   "label": 1,
+  "modules": 1,
   "on": 1,
   "tree.total": 1
  },
@@ -3293,6 +3507,7 @@
   "bass": 1,
   "beatNumber": 1,
   "box": 1,
+  "dotMatrix(text, columns)": 1,
   "faceBallFace()": 1,
   "flex": 1,
   "historyCanvas": 1,
@@ -3348,6 +3563,7 @@
   "dotMatrix(film.feet, 8)": 1,
   "dotMatrix(film.offset_frames, 7)": 1,
   "dotMatrix(film.offset_ms.toFixed(1), 7)": 1,
+  "dotMatrix(footage, 8)": 1,
   "film.film_fps": 1,
   "film.offset_perfs": 1,
   "film.tracks": 1,
@@ -3426,7 +3642,16 @@
   "dotMatrix('--:--:--:--')": 1,
   "files": 1,
   "html": 1,
+  "over('lb-cut', 52, 50, 77.28, 30, '<b>NEXT CUT</b><span data-lb-cut>--:--</span><small data-lb-free></small><i class=\"lb-burns\" title=\"the cue marks: motor at 8 s, changeover at 1 s\"><i data-lb-burn=\"8\"></i><i data-lb-burn=\"1\"></i></i>')": 1,
+  "over('lb-field lb-bin', 18, 57, 77.28, 50.5, `<select data-lb-bin aria-label=\"BIN: the folder the files go to, a folder per day in it\" title=\"${escapeMarkup(state.folder)}\"${sprockets.online ? '' : ' disabled'}>${[...new Set([state.folder, ...(state.folders ?? [])].filter(Boolean))].map((folder) => `<option value=\"${escapeMarkup(folder)}\"${folder === state.folder ? ' selected' : ''}>${escapeMarkup(folder)}</option>`).join('')}<option value=\"${OTHER}\">OTHER FOLDER…</option></select>`)": 1,
+  "over('lb-field', 18, 69.5, 77.28, 62.5, `<input type=\"text\" class=\"lb-tcin\" data-lb-tcin=\"out\" value=\"${escapeMarkup(state.out)}\" placeholder=\"--:--:--:--\" spellcheck=\"false\" aria-label=\"OUT timecode\"${sprockets.online ? '' : ' disabled'}>`)": 1,
+  "over('lb-field', 18, 85.5, 77.28, 78.5, `<input type=\"text\" class=\"lb-tcin\" data-lb-tcin=\"in\" value=\"${escapeMarkup(state.in)}\" placeholder=\"--:--:--:--\" spellcheck=\"false\" aria-label=\"IN timecode\"${sprockets.online ? '' : ' disabled'}>`)": 1,
+  "over('lb-files', 4, 17, 77.28, 2, `<ol>${troubles}${on ? '' : '<li class=\"lb-err\">needs the Ward-Beck Audio Tap</li>'}${files}</ol>`)": 1,
+  "over('lb-tc', 4, 124, 77.28, 108, `<span data-lb-tc>${dotMatrix('--:--:--:--')}</span>`, 'title=\"UTC as timecode at the rate below: this machine\\'s clock kept by NTP\"')": 1,
   "troubles": 1
+ },
+ "SUB MODULE - Sprockets.WBSps.ca/web/film-trace.ts": {
+  "html": 1
  },
  "SUB MODULE - Sprockets.WBSps.ca/web/index.ts": {
   "Array.from({ length: channelCount }, (_, channel) => `<button type=\"button\" class=\"${track.ch === channel + 1 ? 'lb-on' : ''}\" data-lb-pick-ch=\"${channel + 1}\">${channel + 1}</button>`)": 1,
@@ -3435,8 +3660,11 @@
   "channel": 3,
   "className": 1,
   "dim": 1,
+  "dotMatrix(label)": 1,
   "face": 1,
   "film": 1,
+  "flowList(flows, (id) => id === state.film?.input, 'data-lb-pick-input')": 1,
+  "flowList(flows, (id) => id === track.flow, 'data-lb-pick-flow')": 1,
   "head": 1,
   "heads": 1,
   "io.inBand": 1,
@@ -3491,6 +3719,7 @@
   "kind": 1,
   "label": 3,
   "lit": 1,
+  "m524aHtml(+module.dataset.m524a!)": 1,
   "number": 1,
   "pick.A": 1,
   "pick.B": 1,
@@ -3522,6 +3751,7 @@
   "dotName(line || ' ', KEY_COLUMNS, '', 'green')": 1,
   "dotName(line || ' ', KEY_COLUMNS, '', 'red')": 1,
   "dotName(listedPage.name, 8, '', isCurrent ? 'green' : 'red')": 1,
+  "dotName(text, columns, '', knob ? 'green' : 'red')": 1,
   "idle": 4,
   "keyIndex": 1,
   "keys": 1,
@@ -3590,7 +3820,7 @@
   "ANALOG_ID": 1,
   "AT": 3,
   "HOLE": 6,
-  "OWN_DIAL()": 1,
+  "OWN_DIAL()": 2,
   "SMALL.face": 1,
   "VIEW_BOX": 2,
   "attributes": 1,
@@ -3650,6 +3880,7 @@
   "digits": 1,
   "dips": 1,
   "down": 1,
+  "dtd5200VerticalHtml()": 1,
   "front()": 1,
   "left": 1,
   "name": 2,
@@ -3993,6 +4224,7 @@
   "channelIndex": 4,
   "digit": 1,
   "dotName(line, 18, '', 'red')": 1,
+  "dotNameSvg(text, SCREEN_COLUMNS, 'red', 'right')": 1,
   "dualTimerFaceHtml(this.selected, this.dim)": 1,
   "extraClass": 2,
   "functionKeys": 1,
@@ -4019,6 +4251,10 @@
  },
  "SUB MODULE - Timer.WBSps.ca/web/obs-bridge.ts": {
   "PART_NAMES[part]": 1,
+  "dotNameSvg(text, COLUMNS, 'red', 'right')": 1,
+  "graphicModule('M830K', 3, 'clock', 'OBS Clock', screenHtml('clock', 'TIME OF DAY') + ELEMENT_PARTS.map(elementHtml).join(''), 'the time of day, the period, the scores and the penalties, for OBS')": 1,
+  "graphicModule('M830S', 4, 'scoreboard', 'OBS Scoreboard', boardCabinetHtml(), 'the arena scoreboard, each part from its stream, for OBS')": 1,
+  "graphicModule('M830T', 3, 'counter', 'OBS Counter', screenHtml('0', 'TIMER A') + screenHtml('1', 'TIMER B'), 'the counts of timer A and timer B, for OBS')": 1,
   "kind": 1,
   "label": 1,
   "model": 3,
@@ -4067,6 +4303,7 @@
   "ledText('00', 2)": 1,
   "ledText('1', 1)": 1,
   "ledText('20:00', 4, 2)": 1,
+  "ledText(text, Number(element.dataset.sbWidth) || 2, Number(element.dataset.sbColon ?? -1))": 1,
   "model": 5,
   "name": 8,
   "penalty.id": 2,
@@ -4083,6 +4320,8 @@
  "SUB MODULE - Timer.WBSps.ca/web/speaker.ts": {
   "colour": 7,
   "colour.toUpperCase()": 3,
+  "dotName(state.showNext ? `NEXT ${next?.name ?? 'NONE'}` : `${state.up ? 'UP' : 'DN'} ${state.status === 'RUN' || state.status === 'READY' ? speakerNow().name : state.status}`, 18, '', 'red')": 1,
+  "dotNameSvg(state.typed ? state.typed.padStart(4, ' ').replace(/(..)$/, ':$1') : count.trim(), 6, lamp === 'over' ? 'red' : lamp === 'yellow' ? 'yellow' : lamp === 'green' ? 'green' : 'red', 'right')": 1,
   "index": 2,
   "keys": 1,
   "lamps": 1,
@@ -4091,6 +4330,7 @@
   "name": 1,
   "rows": 1,
   "small": 1,
+  "speakerModulesHtml()": 1,
   "timeText(speaker.red * 1000).trim()": 1,
   "timeText(speaker.seconds * 1000).trim()": 1,
   "timeText(speaker.yellow * 1000).trim()": 1
@@ -4300,7 +4540,10 @@
  },
  "SUB MODULE - Timer.WBSps.ca/web/sports/view.ts": {
   "controllerHtml()": 1,
-  "crewRoomsHtml()": 1
+  "crewRoomsHtml()": 1,
+  "fresh.innerHTML": 1,
+  "html": 1,
+  "html()": 1
  },
  "SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/index.ts": {
   "MODEL": 1,
@@ -4319,8 +4562,11 @@
   "dotName(line, wide, '', colour)": 1,
   "dotName(listedPage.name, 8, '', on ? 'green' : 'red')": 1,
   "dotName(text, 8, '', colour)": 1,
+  "dotName(text, this.letters(control), '', 'green')": 1,
   "dotName(this.edit ? 'PICK ONE' : 'EDIT', 8)": 1,
   "focus": 1,
+  "group('PAGES', `<div class=\"tp-list\">${list}</div>`)": 1,
+  "group('PANEL', keys(1, key('edit', 'EDIT', this.edit ? 'Editing. Push to use the panel' : 'Edit the panel', this.edit)) + keys(2, key('new', 'NEW', 'A new page', false, !this.edit), key('del', 'DEL', 'Delete this page (asks first)', false, !this.edit || pages.length < 2)) + keys(1, key('full', 'FULL', 'The glass on the whole screen (Esc ends it)')))": 1,
   "idle": 2,
   "keyCount": 1,
   "keyHtmls": 1,
@@ -4382,6 +4628,7 @@
   "pivotVertical": 8,
   "shadowAcross": 23,
   "shadowDown": 23,
+  "tickLine(project, angle, SCALE_RADIUS, SCALE_RADIUS + 22, colour, '3.2')": 1,
   "topVertical": 41,
   "vuValue": 2
  },
@@ -4398,6 +4645,7 @@
   "colour": 1,
   "ink": 2,
   "percent": 1,
+  "tickLine(project, angle, SCALE_RADIUS, SCALE_RADIUS + 24, colour, '4.2')": 1,
   "vuValue": 2
  },
  "SUB MODULE - VU.WBSps.ca/web/faces/wbs-m405.ts": {
@@ -4408,6 +4656,7 @@
   "percent": 1,
   "pivotHorizontal": 32,
   "pivotVertical": 10,
+  "tickLine(project, angle, SCALE_RADIUS, SCALE_RADIUS + 24, colour, '4.2')": 1,
   "tipVertical": 31,
   "topVertical": 2,
   "vuValue": 2
@@ -4426,6 +4675,9 @@
   "row.label": 1,
   "row.title": 1
  },
+ "SUB MODULE - Visualizers.WBSps.ca/web/index.ts": {
+  "markup()": 1
+ },
  "SUB MODULE - Visualizers.WBSps.ca/web/screen.ts": {
   "id": 1
  },
@@ -4439,6 +4691,7 @@
   "rows": 1
  },
  "SUB MODULE - Ward-Beck-OBS-Plugin/web/meters.ts": {
+  "SQVU_DEFINITIONS": 1,
   "cells": 1,
   "ch.channel": 1,
   "squareVuSvg(undefined, 'crop')": 1
@@ -4534,7 +4787,8 @@
   "LEGEND[lamp]": 1,
   "lamp": 2,
   "profile": 1,
-  "profile.toUpperCase()": 1
+  "profile.toUpperCase()": 1,
+  "profileFace()": 1
  },
  "SUB MODULE - WebRouter/src/receiver.ts": {
   "classes": 1,
@@ -4544,6 +4798,7 @@
   "escapeHtml(domain)": 1,
   "escapeHtml(stream.id)": 1,
   "escapeHtml(tip)": 1,
+  "optionHtml(currentStream)": 1,
   "optionHtml(stream)": 2
  },
  "SUB MODULE - WebRouter/src/router/api-card.ts": {
@@ -4557,7 +4812,10 @@
   "option(device, '▶ ' + device.label.replace(/^monitor of /i, ''))": 1,
   "pick.line": 1,
   "receiveModules()": 1,
-  "rowIndex": 6
+  "receiverPickerHtml(all, this.announcedStreams, this.mxlStreams, current, (id) => marks(rowIndex, id)).replace(/<option value=\"\">[^<]*<\\/option>/, (firstOption) => firstOption + receiverGroup)": 1,
+  "rowIndex": 6,
+  "this.receiverOptions(IN_SOUNDCARD)": 1,
+  "this.receiverOptions(rowIndex)": 1
  },
  "SUB MODULE - WebRouter/src/router/rendering.ts": {
   "HARDWARE_OUTPUT_MODULE": 1,
@@ -4579,15 +4837,18 @@
   "part(1, RACK_COLUMNS[0])": 1,
   "part(2, RACK_COLUMNS[1])": 1,
   "partNumber": 2,
+  "this.meterPair('wrRef', referenceIndex)": 1,
   "this.renderOutputCell(OUTPUTS[outputIndex], outputIndex)": 1,
   "top": 1
  },
  "SUB MODULE - WebRouter/src/router/wires.ts": {
   "className": 2,
   "colour": 3,
+  "fanScreens(wrap, relative, (rowIndex) => this.isInputLive(rowIndex))": 1,
   "lead": 1,
   "leadEnd": 1,
   "path": 2,
+  "paths": 1,
   "rowMiddle": 1
  },
  "SUB MODULE - WebRouter/src/rx8.ts": {
@@ -4600,6 +4861,7 @@
   "label": 1,
   "line": 21,
   "receive8Slot(line)": 1,
+  "receiverPickerHtml(all, this.host.streams(), this.host.mxl(), this.choice[line], () => '')": 1,
   "value": 3,
   "who": 2
  },
@@ -4625,6 +4887,7 @@
   "lineLegend(0, 90, 369, 'OFF')": 1,
   "lineLegend(1, 63, 347, '1')": 1,
   "lineLegend(2, 117, 347, '2')": 1,
+  "maskingTape(reelTapes, reel, `TAPE ${panel.inputSelect + 1}`, { className: 'mc-sa-tape' })": 1,
   "outerLeft": 1,
   "outerTop": 1,
   "pick": 1,
@@ -4666,7 +4929,8 @@
   "COLUMNS": 1,
   "INK[lamp]": 1,
   "LEGEND[lamp]": 1,
-  "lamp": 2
+  "lamp": 2,
+  "soundFace()": 1
  },
  "SUB MODULE - WebRouter/src/tx8.ts": {
   "GROUP": 2,
@@ -4675,7 +4939,8 @@
   "bank": 1,
   "first": 7,
   "group": 1,
-  "line": 3
+  "line": 3,
+  "transmit8Module(second)": 1
  },
  "SUB MODULE - WebRouter/src/vu-meter.ts": {
   "ARC_RADIUS": 4,
@@ -4711,6 +4976,9 @@
   "windowRadius": 1,
   "windowWidth": 1,
   "wy": 1
+ },
+ "SUB MODULE - WebRouter/src/web-router.ts": {
+  "this.renderHtml()": 1
  },
  "Telephone/web/index.ts": {
   "'<i></i>'.repeat(SEGMENTS)": 1,
@@ -4789,6 +5057,15 @@
   "stepHtml('PROGRAMME', 'program_number', 'PROGRAMME')": 1,
   "title": 2
  },
+ "html/boot/skin-stylesheet.js": {
+  "map[theme]": 1,
+  "theme": 1,
+  "window.XTM_CRITICAL_CSS": 1,
+  "window.XTM_TAIL_CSS": 1
+ },
+ "html/tail/guide-modal.js": {
+  "title": 1
+ },
  "microphones/render.ts": {
   "FAINT_OPACITY": 1,
   "content": 1,
@@ -4818,6 +5095,7 @@
   "badge.name": 1
  },
  "src/app/cup-hours.ts": {
+  "Array.from({ length: shownCount }, (_, cupIndex) => `<span class=\"ch-cup${fresh && cupIndex === shownCount - 1 ? ' ch-new' : ''}\">${MUG}</span>`)": 1,
   "MUG": 1
  },
  "src/app/footer-buckets.ts": {
@@ -4825,7 +5103,8 @@
   "group": 3
  },
  "src/app/led-ring.ts": {
-  "markup": 1
+  "markup": 1,
+  "ringSvg(centreAngle)": 1
  },
  "src/app/like-dials.ts": {
   "inputNumber": 1
@@ -4858,27 +5137,33 @@
   "name": 1
  },
  "src/app/rack-blanks.ts": {
+  "BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(count)": 1,
   "side": 1
  },
  "src/app/settings-modules.ts": {
   "LOUDNESS_NAME": 1,
   "dotNameSvg(line.slice(0, 8), 8, 'green').replace('<svg ', '<svg class=\"dm-g\" ')": 1,
   "dotNameSvg(line.slice(0, 8), 8, 'red').replace('<svg ', '<svg class=\"dm-r\" ')": 1,
+  "knobSvg(fractionOf(value), { cap, ticks: ticks() })": 1,
   "lineSvg(first, second)": 1,
-  "page": 1
+  "page": 1,
+  "stepHtml('', select.id, aria)": 1
  },
  "src/app/site-update.ts": {
   "body": 1
  },
  "src/app/sound-clients.ts": {
+  "content.body": 1,
   "group.count": 1,
   "line": 1
  },
  "src/app/switcher/find.ts": {
+  "groupKey('FIND')": 1,
   "name": 1,
   "target.view": 1
  },
  "src/app/switcher/group-menu.ts": {
+  "groupKey(name)": 1,
   "list": 1,
   "name": 2,
   "shapeStyle(name)": 1,
@@ -4922,6 +5207,8 @@
  },
  "src/app/tap-choice-face.ts": {
   "held": 2,
+  "line(bucket, all, '', true).replace('tc-name', `tc-name${bucket === shown ? ' tc-shown' : ''}${part ? ' tc-part' : ''}`)": 1,
+  "line(name, picked.has(name) || !!held, held, false)": 1,
   "name": 3,
   "name.toUpperCase()": 1,
   "on": 1
@@ -4932,7 +5219,13 @@
  "src/app/tap-needed.ts": {
   "name": 2
  },
+ "src/app/test-mode-key.ts": {
+  "key({ label: 'TEST MODE', className: 'test-mode-key', attributes: { style: 'width:100%;height:24px;font-size:11px' } })": 1
+ },
  "src/app/testimonials.ts": {
+  "li(person, false)": 1,
+  "li(person, true)": 1,
+  "pad": 2,
   "title(person)": 2,
   "who": 1
  },
@@ -4942,6 +5235,9 @@
  "src/app/version-prompt.ts": {
   "keyIndex": 1,
   "words": 1
+ },
+ "src/app/view-wait.ts": {
+  "dotName(text, text.length)": 1
  },
  "src/core/domains.ts": {
   "PART[petal]": 1,
@@ -4993,7 +5289,9 @@
  "src/modules/dymo-glyphs.ts": {
   "DYMO_VIEW": 1,
   "code(character)": 1,
-  "path": 4
+  "dymoDefinitions()": 1,
+  "path": 4,
+  "symbol(glyph, widen(DYMO_GLYPHS[glyph]))": 2
  },
  "src/modules/eq-curve.ts": {
   "HEIGHT": 2,
@@ -5003,14 +5301,24 @@
   "mark": 1,
   "path": 1
  },
+ "src/modules/foot-title.ts": {
+  "halvesHtml(halves[titleIndex]!)": 1,
+  "halvesHtml(layout.halves)": 1
+ },
  "src/modules/insert-panel.ts": {
   "Array.from({ length: 24 }, (_, ribIndex) => { const angle = (ribIndex * Math.PI) / 12, sine = Math.sin(angle), negativeCosine = -Math.cos(angle); return `M${scaled(40.5 * sine)} ${scaled(40.5 * negativeCosine)}L${scaled(33 * sine)} ${scaled(33 * negativeCosine)}`; })": 1,
   "Array.from({ length: 8 }, (_, fluteIndex) => segment(angle + (fluteIndex / 8) * 2 * Math.PI, 12.1, 15.4))": 1,
   "Array.from({ length: tickCount }, (_, tickIndex) => segment(angleOf(tickIndex / (tickCount - 1)), 16.2, 19.6))": 1,
   "Array.from({ length: tickCount }, (_, tickIndex) => { const angle = panelAngle(tickIndex / (tickCount - 1), knob), [innerHorizontal, innerVertical] = at(angle, tickInner), [outerHorizontal, outerVertical] = at(angle, tickOuter); return `M${innerHorizontal} ${innerVertical}L${outerHorizontal} ${outerVertical}`; })": 1,
   "Array.from({ length: tickCount }, (_, tickIndex) => { const tickPosition = ((0.5 - tickIndex / (tickCount - 1)) * travelLength).toFixed(2); return `M${(-capWidth / 2 - 1.4).toFixed(2)} ${tickPosition}h0.9`; })": 1,
+  "KNOB_DEFINITIONS": 1,
+  "SQVU_DEFINITIONS": 1,
+  "UK_DEFINITIONS": 1,
   "UK_FLUTE": 1,
   "UK_RADIUS": 1,
+  "VU_DEFINITIONS": 1,
+  "VU_DIAL_DEFINITIONS": 1,
+  "VU_SCALE": 1,
   "VU_VIEW": 3,
   "WBS_LOGO_PATH": 1,
   "body": 2,
@@ -5057,12 +5365,14 @@
   "knobXf(travel, knob)": 2,
   "label(100, 379, '-20', 11)": 1,
   "label(102, 151, '+1', 14)": 1,
+  "label(139, 'Sek.', 14)": 1,
   "label(82, 182, 'VU', 10, ' letter-spacing=\"0.5\"')": 1,
   "label(89, 79, '+3', 14)": 1,
   "label(98, 117, '+2', 14)": 1,
   "label(98, 183, '0', 15)": 1,
   "label(98, 305, '-5', 13)": 1,
   "label(98, 351, '-10', 12)": 1,
+  "label(reverberationPosition(+seconds), legend, legend.length > 1 ? 15 : 18)": 1,
   "lamp": 1,
   "legend": 1,
   "legends": 3,
@@ -5088,6 +5398,12 @@
   "pointer(0.78)": 1,
   "pointer(0.9)": 1,
   "positionOf(value)": 1,
+  "radialGradient('ir-cap-grey', ['#ffffff', '#cbd5e1', '#8b95a3'], 0.52)": 1,
+  "radialGradient('ir-cap-ice', ['#e6f6ff', '#8fd3ff', '#3f8fc4'], 0.52)": 1,
+  "radialGradient('ir-cap-purple', ['#d6a6ff', '#8a3fd9', '#4a1785'], 0.52)": 1,
+  "radialGradient('ir-skirt', ['#3c4047', '#1d1f23', '#0b0c0e'], 0.52)": 1,
+  "radialGradient('ir-skirt-grey', ['#f1f5f9', '#b6bec8', '#6b7684'], 0.52)": 1,
+  "radialGradient(`ir-cap-${capName}`, CAPS[capName], 0.52)": 1,
   "ribbedEdge(10.4)": 1,
   "ribbedEdge(radius, Math.max(18, Math.round(radius * 5)))": 1,
   "ribs": 3,
@@ -5104,7 +5420,10 @@
   "rule(112, 256, 1.5)": 1,
   "rule(112, 279, 1.5)": 1,
   "rule(113, 325, 1.4)": 1,
+  "rule(139, 112, 1.6)": 1,
   "rule(94, 74, 2.2)": 1,
+  "rule(reverberationPosition(+seconds), 106, 2.2)": 1,
+  "rule(reverberationPosition(seconds), 114, 1.6)": 1,
   "scale": 3,
   "scaled(-0.074)": 1,
   "scaled(-0.118)": 1,
@@ -5198,9 +5517,11 @@
   "keyLost": 1,
   "keyOptionsHtml": 1,
   "keyPick": 1,
+  "knobSvg(travel, control, control.kind === 'steps' ? control.legends.length : undefined)": 1,
   "lampKey": 1,
   "lamps": 1,
   "lost": 1,
+  "markup": 1,
   "moduleIdHtml(moduleIds.get(face.id))": 3,
   "optionsAttribute": 1,
   "optionsHtml": 1,
@@ -5216,6 +5537,7 @@
  },
  "src/modules/logic/index.ts": {
   "COLUMNS": 1,
+  "bay([ module({ model: 'M5200', does: 'COMPUTER', className: 'lg-progmod', body: `<div class=\"wbs-mod-grp\"><div class=\"wbs-sels wbs-sels-dm lg-progs\" role=\"tablist\" aria-label=\"Programs\"></div></div> <div class=\"lg-wheel\" role=\"slider\" tabindex=\"0\" aria-label=\"Programs: a page of five a detent\" aria-valuemin=\"1\" aria-valuemax=\"1\" aria-valuenow=\"1\">${wheelArt('lgWheel')}</div>` }), controlModule, // Ten modules in the rack: BLOCKS takes the space that the M5200, CONTROL and LOG (2) leave. module({ model: 'M5205', does: 'LOGIC BLOCKS', className: 'lg-blocks', attributes: { 'data-rack-units': '6', style: '--rack-units:6' }, body: '<div class=\"lg-canvas\" aria-label=\"Block canvas\"></div>' }), module({ model: 'M5205', does: 'LOGIC LOG', className: 'lg-side', attributes: { 'data-rack-units': '2', style: '--rack-units:2' }, body: '<div class=\"lg-status\" role=\"status\" aria-live=\"polite\"></div><ol class=\"lg-log\" aria-label=\"What fired and what was written\"></ol>' }), ]).replace('<div class=\"wbs-bay\"', '<div class=\"wbs-bay lg-bay\"')": 1,
   "dotNameSvg(fitDots(dotMatrixText(text), COLUMNS), COLUMNS, 'green').replace('<svg ', '<svg class=\"dm-g\" ')": 1,
   "dotNameSvg(fitDots(dotMatrixText(text), COLUMNS), COLUMNS, 'red').replace('<svg ', '<svg class=\"dm-r\" ')": 1,
   "line.kind": 1,
@@ -5223,6 +5545,7 @@
   "on": 2,
   "screen('')": 1,
   "screen(program.name)": 1,
+  "this.programsHtml = html": 1,
   "wheelArt('lgWheel')": 1
  },
  "src/modules/masking-tape.ts": {
@@ -5230,10 +5553,13 @@
   "INK_VIEW": 2,
   "[...word].map(characterHtml)": 1,
   "chinTapeHtml(store, id, fallback, always)": 1,
+  "chinTapeHtml(store, id, fallback, chin.hasAttribute('data-chin-always'))": 1,
   "className": 1,
   "edit": 1,
   "glyph": 1,
+  "letters(store.text[id] ?? label.dataset.num ?? '')": 1,
   "letters(text)": 1,
+  "maskingTape(store, id, fallback, { className: 'mtape-chin' })": 1,
   "options.attributes": 1,
   "options.className": 1,
   "own": 1,
@@ -5241,6 +5567,7 @@
  },
  "src/modules/module-board.ts": {
   "(stages.includes('*') ? stages : stages.length ? ['*', ...stages] : ['*']).map(box)": 1,
+  "Array.from({ length: channelCount || 2 }, (_, channelIndex) => `<span${channelCount ? '' : ' class=\"off\"'}><i></i><b>${channelCount ? side.first + channelIndex + 1 : ''}</b></span>`)": 1,
   "PAGES": 2,
   "body": 1,
   "cell": 1,
@@ -5250,6 +5577,7 @@
   "end('in')": 1,
   "end('out')": 1,
   "head": 1,
+  "html": 1,
   "io": 1,
   "key": 2,
   "keysHtml(card, archive)": 1,
@@ -5278,15 +5606,20 @@
   "vuSvg()": 1
  },
  "src/modules/nielsen-rack.ts": {
+  "SQVU_DEFINITIONS": 1,
   "decoderIndex": 4,
   "dotName(last ? last.code : '—', 10, '', fresh ? 'green' : 'red')": 1,
   "dotName(name, 10, '', id ? 'green' : 'red')": 1,
   "dotName(state, 10, '', state === 'NO DECODER' ? 'yellow' : state === 'IDLE' || state === 'NO TAP' ? 'red' : 'green')": 1,
+  "html": 1,
   "mods": 1,
   "squareVuSvg(undefined, 'crop')": 1,
   "watch?.found": 1
  },
  "src/modules/pg-fader.ts": {
+  "Array.from({ length: 34 }, () => { const left = 3 + random() * 74.5, top = 6 + random() * 114, radius = 0.35 + random() * random() * 1.6; return `<circle cx=\"${left.toFixed(1)}\" cy=\"${top.toFixed(1)}\" r=\"${radius.toFixed(2)}\" opacity=\"${(0.25 + random() * 0.5).toFixed(2)}\"/>`; })": 1,
+  "PG_CAP_ART": 1,
+  "PG_CAP_DEFINITIONS": 1,
   "bevel": 1,
   "body": 4,
   "grime": 1,
@@ -5294,9 +5627,15 @@
   "ribs": 1,
   "top": 2
  },
+ "src/modules/rack-patch.ts": {
+  "html": 2,
+  "newSelect.innerHTML": 1
+ },
  "src/modules/square-vu.ts": {
   "INK": 4,
+  "LETTERS": 1,
   "RED": 1,
+  "SCALE": 1,
   "WINDOW": 2,
   "body": 3,
   "className": 1,
@@ -5306,16 +5645,53 @@
   "fromTop": 1,
   "id": 1,
   "left": 4,
+  "needles": 1,
   "rotation": 1,
+  "screw(305, 'x1=\"-9\" x2=\"9\"')": 1,
+  "screw(95, 'y1=\"-9\" y2=\"9\"')": 1,
   "shadow": 1,
   "slot": 1,
   "strokeWidth": 1,
   "text": 1,
+  "textAt(113, 170, '0', -43)": 1,
+  "textAt(120, 84, '-7', -25)": 1,
+  "textAt(124, 160, '20', -37)": 1,
+  "textAt(143, 147, '40', -27)": 1,
+  "textAt(147, 75, '-5', -16.5)": 1,
+  "textAt(170, 136, '60', -15)": 1,
+  "textAt(178, 69, '-3', -6.5)": 1,
+  "textAt(201, 68, '-2')": 1,
+  "textAt(203, 132, '80')": 1,
+  "textAt(225, 70, '-1', 8.5)": 1,
+  "textAt(236, 137, '100', 15)": 1,
+  "textAt(253, 77, '0', 18)": 1,
+  "textAt(279, 88, '+1', 26.5, RED)": 1,
+  "textAt(307, 105, '+2', 36, RED)": 1,
   "textAt(315, 84, 'VU', 31, RED)": 1,
+  "textAt(331, 125, '+3', 45, RED)": 1,
+  "textAt(68, 122, '-20', -45)": 1,
   "textAt(93, 75, 'VU', -29)": 1,
+  "textAt(95, 98, '-10', -34)": 1,
+  "tick(100.8, 131.6, 91.9, 120.8, 2.6)": 1,
+  "tick(112.8, 122.7, 102.7, 107.8, 3.2)": 1,
+  "tick(134.1, 110.6, 126.5, 94.3, 3.2)": 1,
+  "tick(155.7, 102.4, 150.6, 85.2, 3.2)": 1,
+  "tick(182.3, 97, 180.3, 79.1, 3.2)": 1,
+  "tick(201.4, 96, 201.5, 78, 3.2)": 1,
+  "tick(223.1, 97.7, 225.7, 79.9, 3.2)": 1,
+  "tick(235.6, 100.1, 238.8, 86.5, 2.6)": 1,
+  "tick(248.2, 103.6, 253.8, 86.5, 3.4)": 1,
+  "tick(258.4, 107.4, 262.2, 98.1, 2.8, RED)": 1,
+  "tick(269.6, 112.4, 275.8, 99.9, 3.2, RED)": 1,
+  "tick(291.7, 125.8, 299.9, 114.5, 3.2, RED)": 1,
+  "tick(310.3, 141.7, 320.2, 131.8, 3.4, RED)": 1,
+  "tick(89.7, 141.7, 77, 129, 3.2)": 1,
   "toLeft": 1,
   "toTop": 1,
   "top": 3
+ },
+ "src/modules/tape-fit.ts": {
+  "fit.text.innerHTML": 1
  },
  "src/modules/tape-style.ts": {
   "sample(TAPE_SAMPLE[style], style)": 1,
@@ -5367,8 +5743,9 @@
  },
  "src/modules/venue/view.ts": {
   "knobKey": 1,
-  "masterHtml(this.client, this.place)": 1,
+  "masterHtml(this.client, this.place)": 2,
   "positionHtml(this.client, this.properties, 1, this.depth())": 1,
+  "positionHtml(this.client, this.properties, position, this.depth())": 1,
   "setHtml(this.place, this.title)": 1
  },
  "src/modules/venue/wall-clock.ts": {
@@ -5418,12 +5795,18 @@
   "mixStrip(0, false)": 1,
   "module({ model: 'M451', label: 'VTR 1', does: 'MONITOR', width: 150, groups: [{ columns: 2, keys: [{ label: 'PFL' }, { label: 'ON', on: true }] }] })": 1,
   "panelHtml({ id: 'M457' }, { width: 34, top: 32, bottom: 0, items: [ { ...knob, key: 'outer', label: 'outer ring', diameter: 22, scale: [[-15, '-15'], [0, '0'], [15, '+15']] }, { ...knob, key: 'inner', label: 'inner cap', diameter: 11, onRing: true, scale: [] }] }, { outer: 0, inner: 6 })": 1,
+  "plate(stepHtml('SCALE', 'cl'), 150)": 1,
   "position": 1,
+  "renderMcCurdyRangeSwitch(0, 0, false)": 1,
   "renderMcCurdyRangeSwitch(0, 0, true)": 1,
+  "renderMcCurdyToggleSwitch({ angleDegrees: -24 })": 1,
   "renderMcCurdyToggleSwitch({ angleDegrees: 24 })": 1,
   "renderSevenSegment('42', { left: 4, top: 4, width: 52, height: 32 })": 1,
   "renderWbsM405AcPilot(0, 0, false)": 1,
+  "renderWbsM405AcPilot(0, 0, true)": 1,
   "renderWbsM405FilterToggle(0, 0, false)": 1,
+  "renderWbsM405FilterToggle(0, 0, true)": 1,
+  "renderWbsSlottedScrew(0, 0, 15)": 1,
   "renderWbsSlottedScrew(0, 0, 75)": 1,
   "rot": 1,
   "row.demo": 1,
@@ -5435,6 +5818,7 @@
   "width": 2
  },
  "src/tap/cbc-apps.ts": {
+  "appFace(applicationName, port, label)": 1,
   "applicationName": 1,
   "body": 1,
   "flowKey": 2,
@@ -5457,6 +5841,7 @@
   "screenHtml('probe', 'MEDIA')": 1
  },
  "src/tap/cbc-checks.ts": {
+  "CHECKS.map(checkFace)": 1,
   "check.model": 1,
   "check.name": 4,
   "extra": 1,
@@ -5484,6 +5869,7 @@
   "transmit8Module(0)": 1
  },
  "src/tap/pages.ts": {
+  "html": 1,
   "page": 1,
   "rackNames": 1
  },
@@ -5506,7 +5892,8 @@
   "clock.key": 1,
   "clock.model": 1,
   "clock.name": 1,
-  "clock.what": 1
+  "clock.what": 1,
+  "renderCompleteClockSvg(this.options)": 1
  },
  "src/time/clock-renderer.ts": {
   "options.theme": 1,
@@ -5555,7 +5942,8 @@
   "this.screenHtml(`${number}:${key}`, slot.track ? (slot.ready || slot.error ? slot.name : 'LOADING') : '', what, slot.playing)": 1
  },
  "src/views/bpm-module.ts": {
-  "dotName('---', 5, 'bpm-screen')": 1
+  "dotName('---', 5, 'bpm-screen')": 1,
+  "options": 1
  },
  "src/views/carts-view.ts": {
   "Array.from({ length: LOOP_MODS }, (_, moduleIndex) => pl800Html(moduleIndex, moduleIndex === 2))": 1,
@@ -5563,6 +5951,7 @@
   "libraryHtml()": 1
  },
  "src/views/channel-path-view.ts": {
+  "SQVU_DEFINITIONS": 1,
   "bankOf(channel)": 1,
   "bankOf(hop.channel)": 1,
   "domainSvg(domain)": 2,
@@ -5592,15 +5981,19 @@
   "this.channel": 3
  },
  "src/views/data-stream-view.ts": {
+  "(() => { // Four transmitters in a module, one above the other, full height (user, 2026-12-06: \"rebuild the // transmitters page … remove all Audio flux capacitors from the transmitter modules … put 4 `tx` per module now\"). // Each has its micro POD-22 bars (pairs as a set, any channel count) and its yellow name. const half = (flow: any, flowIndex: number) => `<div class=\"rc-tx-half${flow.idle ? ' idle' : ''}\" data-flow-ring=\"${escapeMarkup(flow.flow_id)}\" title=\"${escapeMarkup(`${flow.label}\\n${flow.idle ? (flow.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GENERATOR_PANELS[flow.flow_id] ? 'Click to open its generator' : 'Click to show in the Audio Flux Capacitor'}\\nThe meter: its details (TX, SDP, ID, the standards)`)}\"> <div class=\"wbs-mod-meter rc-tx-meter\" data-tx-pop=\"${flowIndex}\" aria-expanded=\"false\">${ // One bar for each channel, for each count (also mono and stereo; no VU, because four in a module leave no space). `<div class=\"rc-tx-bars\" data-tx-bars=\"${escapeMarkup(flow.flow_id)}\">${Array.from({ length: Math.ceil((flow.channel_count || 2) / 2) }, (_, pairIndex) => `<span class=\"rc-tx-pair\">${[2 * pairIndex, 2 * pairIndex + 1].filter((channelIndex) => channelIndex < (flow.channel_count || 2)).map((channelIndex) => `<div class=\"rc-tx-bar\" data-meter-ch=\"${channelIndex}\"></div>`).join('')}</span>`).join('')}</div>`}</div> <!-- the name on yellow dot matrix, the user's to give (user, 2026-12-05: \"the label of the transmitter should be yellow dot so it can be edited\"); where it comes from in silkscreen under it (user, 2026-12-06: \"their origin comes from a silkscreened output\") --> <div class=\"rc-tx-line\"><span class=\"rc-flow-ring-name\" id=\"rcFlowName${flowIndex}\" data-tx-name=\"${escapeMarkup(flow.flow_id)}\" role=\"button\" tabindex=\"0\" title=\"Name this transmitter\"></span>${this.aes67For(flow.flow_id) ? `<button type=\"button\" class=\"wbs-key rc-tx-on\" data-aes67-tx=\"${escapeMarkup(flow.flow_id)}\" aria-pressed=\"false\" aria-label=\"Send ${escapeMarkup(flow.label)}\">ON</button>` : ''}</div> <span class=\"rc-tx-silk\" id=\"rcFlowSilk${flowIndex}\"></span> <!-- the transmitter's details pop out over its half (from its meter) --> <div class=\"rc-tx-pop\" id=\"rcTxPop${flowIndex}\" hidden> <div class=\"wbs-keys rc-flow-ring-head${this.aes67For(flow.flow_id) ? ' rc-aes67-tx' : ''}\" style=\"--wbs-keys:${this.aes67For(flow.flow_id) ? 3 : 1}\"${this.aes67For(flow.flow_id) ? ` data-aes67=\"${escapeMarkup(flow.flow_id)}\"` : ''}> ${this.aes67For(flow.flow_id) ? ` <button type=\"button\" class=\"wbs-key rc-aes67-btn\" data-aes67-tx=\"${escapeMarkup(flow.flow_id)}\" title=\"AES67 on the network (SAP + Bonjour)\">TX</button> <button type=\"button\" class=\"wbs-key\" data-aes67-sdp=\"${escapeMarkup(flow.flow_id)}\" title=\"Copy AES67 SDP (ts-refclk names the PTP leader)\" aria-label=\"Copy AES67 SDP for ${escapeMarkup(flow.label)}\">SDP</button>` : ''} <button type=\"button\" class=\"wbs-key\" data-flow-copy=\"${escapeMarkup(flow.flow_id)}\" title=\"Copy MXL flow ID ${escapeMarkup(flow.flow_id)}\\n\\n${escapeMarkup(this.connectionInformation(flow))}\" aria-label=\"Copy MXL flow ID for ${escapeMarkup(flow.label)}\">ID</button> </div> <div class=\"wbs-keys rc-brands\" style=\"--wbs-keys:2\" data-brands=\"${escapeMarkup(flow.flow_id)}\" aria-label=\"Standards ${escapeMarkup(flow.label)} is on\">${DataStreamView.BRANDS.map(([brand, letters]) => `<span class=\"wbs-key\" data-brand=\"${brand}\">${letters}</span>`).join('')}</div> </div></div>`; const out: string[] = []; // A module with less than four keeps each transmitter in its quarter. The rest stay empty. Nothing stretches. const empty = '<div class=\"rc-tx-half rc-tx-empty\" aria-hidden=\"true\"></div>'; // By group (user, 2026-12-06: \"MXL67 should be by Group\"). A group starts a module. Its first module shows its // name on a yellow screen (the user can change it), with the transmitters under it. const groups = new Map<string, number[]>(); flows.forEach((flow, flowIndex) => { const group = transmitterGroup(flow.flow_id, flow.label); groups.set(group, [...(groups.get(group) ?? []), flowIndex]); }); // The tabs have the names of their groups. lower-unit-switcher.ts pairs a tab with the source rack of its first // group in two racks. Until the first layout of the rack, there is one tab for each group (then rack-ratio.ts // names the tabs by the groups on each). const stage = grid.closest<HTMLElement>('.meter-unit'); if (stage && !stage.dataset.rackPageGroups) { stage.dataset.rackPageNames = [...groups.keys()].map((group) => (TRANSMITTER_GROUPS[group] ?? group).toUpperCase()).join('|'); stage.dataset.rackPageGroups = [...groups.keys()].join('|'); } // The first module of a group gives its name to the rack (rack-ratio.ts data-rack-group). The next group fills // the space that it leaves. A tab has the names of the groups on it. for (const [group, flowIndexes] of groups) { for (let quadStart = 0; quadStart < flowIndexes.length; quadStart += 4) { const four = flowIndexes.slice(quadStart, quadStart + 4); const tag = quadStart === 0 ? (html: string) => html.replace(/^(\\s*<\\w+)/, `$1 data-rack-group=\"${escapeMarkup(group)}\" data-rack-group-name=\"${escapeMarkup((TRANSMITTER_GROUPS[group] ?? group).toUpperCase())}\"`) : (html: string) => html; out.push(tag(wbsModule({ model: String(flows[four[0]].label).split(' · ')[0], // The number of the first (the numbers of the others are in their titles). className: `rc-tx-mod rc-tx-quad${four.every((flowIndex) => flows[flowIndex].idle) ? ' idle' : ''}`, body: `<span class=\"rc-tx-group${quadStart ? ' rc-tx-group-more' : ''}\" data-tx-group=\"${escapeMarkup(group)}\" role=\"button\" tabindex=\"0\" title=\"${escapeMarkup(`${group}: name this group`)}\"></span>` + four.map((flowIndex) => half(flows[flowIndex], flowIndex)).join('') + empty.repeat(4 - four.length), }))); } } return out.join(''); })()": 1,
   "Array.from({ length: Math.ceil((flow.channel_count || 2) / 2) }, (_, pairIndex) => `<span class=\"rc-tx-pair\">${[2 * pairIndex, 2 * pairIndex + 1].filter((channelIndex) => channelIndex < (flow.channel_count || 2)).map((channelIndex) => `<div class=\"rc-tx-bar\" data-meter-ch=\"${channelIndex}\"></div>`).join('')}</span>`)": 1,
   "CSS.escape(flow.flow_id)": 3,
   "brand": 1,
   "channelIndex": 1,
+  "empty.repeat(4 - four.length)": 1,
   "flowIndex": 4,
+  "half(flows[flowIndex], flowIndex)": 1,
   "http": 2,
   "letters": 1,
   "model": 1,
-  "quantum": 1
+  "quantum": 1,
+  "this.renderHtml()": 1
  },
  "src/views/discovery-view.ts": {
   "CSS.escape(ann.dataset.ann!)": 1,
@@ -5630,6 +6023,10 @@
   "on.line": 2,
   "openClass(rowKey)": 3,
   "packetTimeHue": 1,
+  "rackModule('CREATED', [], 'Nothing sending', tab, true)": 1,
+  "rackModule('WILD', wild.map((heard) => { const rowKey = `wild|${heard.key}`; const st = heard.state ? `<span class=\"dv-state dv-state-${escapeMarkup(heard.state)}\" title=\"${heard.state === 'W' ? 'Waiting out the SAP time-out' : 'Announced by this TAP'}\">${escapeMarkup(heard.state)}</span>` : ''; // Show → only for a stream that the other side does not have (never a double). const go = heard.translatable ? `<button type=\"button\" class=\"dv-go\" data-wrap=\"${escapeMarkup(heard.key)}\" title=\"Wrap: announce it on ${heard.protocol === 'sap' ? 'RAVENNA' : 'SAP'}\">→</button>` : ''; return `<div class=\"dv-row${openClass(rowKey)}${heard.multicast_ip ? ' dv-live' : ''}\" data-row=\"${escapeMarkup(rowKey)}\"><span class=\"dv-strip\"${tint(heard)}> <span class=\"dv-pill dv-pill-${escapeMarkup(heard.protocol)}\">${escapeMarkup(PILL[heard.protocol] ?? heard.protocol)}</span> <span class=\"dv-name\" title=\"${escapeMarkup(heard.name)}\">${escapeMarkup(heard.name)}</span>${st}<span class=\"dv-acts\">${go}${receiveKeyOf(heard)}</span> ${details(heard, undefined, heard.error ? `<b class=\"dv-sub dv-err\">${escapeMarkup(heard.error)}</b>` : '')} </span>${KEY}</div>`; }), reply.listening ? 'Listening…' : '', '', false, 'M5353')": 1,
+  "rackModule('WRAPPED', wrapped.map((wrappedStream) => { const rowKey = `wrapped|${wrappedStream.id}`; // Lit = on the wire. Dashed = wanted but held back (a double). const key = (side: string, label: string) => { const live = side === 'sap' ? wrappedStream.on_sap : side === 'ravenna' ? wrappedStream.on_ravenna : wrappedStream.on_nmos; const held = wrappedStream[side] && !live; return `<button type=\"button\" class=\"wbs-key dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}\" data-ann=\"${escapeMarkup(wrappedStream.id)}|${side}\" aria-pressed=\"${wrappedStream[side]}\"${held && wrappedStream.double ? ` title=\"${escapeMarkup(wrappedStream.double)}\"` : ''}>${label}</button>`; }; return `<div class=\"dv-row${openClass(rowKey)}${wrappedStream.on_sap || wrappedStream.on_ravenna || wrappedStream.on_nmos ? ' dv-live' : ''}\" data-row=\"${escapeMarkup(rowKey)}\"><span class=\"dv-strip\"${tint(wrappedStream)}> <span class=\"dv-name\" title=\"${escapeMarkup(wrappedStream.name)}\">${escapeMarkup(wrappedStream.name)}</span>${wrappedStream.auto ? '<span class=\"dv-gst\">auto</span>' : ''} <span class=\"dv-keys\">${key('sap', 'SAP')}${key('ravenna', 'RAV')}${key('nmos', 'NMOS')}<button type=\"button\" class=\"dv-x\" data-rm=\"${escapeMarkup(wrappedStream.id)}\" aria-label=\"Remove ${escapeMarkup(wrappedStream.name)}\">×</button></span> ${details(wrappedStream, undefined, (wrappedStream.double ? `<b class=\"dv-sub dv-dup\">${escapeMarkup(wrappedStream.double)}</b>` : '') + (wrappedStream.error ? `<b class=\"dv-sub dv-err\">${escapeMarkup(wrappedStream.error)}</b>` : ''))} </span>${KEY}</div>`; }), '', '', true)": 1,
+  "rackModule(TONES.has(family) ? `TONES · ${family}` : family, families.get(family)!.map(mineHtml), '', familyIndex ? '' : tab, true)": 1,
   "rate": 1,
   "receiveKeyOf(heard)": 1,
   "side": 1,
@@ -5641,10 +6038,14 @@
   "wrappedStream[side]": 1
  },
  "src/views/donate-cup.ts": {
+  "CUP": 1,
+  "FAN_ART": 2,
   "TITLE": 1,
+  "donateWays()": 1,
   "name": 2
  },
  "src/views/install-key.ts": {
+  "ICON": 1,
   "RELEASES": 2,
   "tap.file": 1,
   "tap.os": 1
@@ -5691,16 +6092,22 @@
   "rows": 1,
   "side": 1,
   "slotIndex": 1,
+  "this.activeHtml()": 1,
   "this.activeRows(monitor)": 2,
   "this.face(model)": 1,
+  "this.foldedHtml()": 1,
+  "this.launcherHtml()": 1,
+  "this.monitorHtml(monitor, SOLO)": 1,
   "this.monitorHtml(monitor, monitorIndex)": 1,
-  "this.pickerHtml()": 1,
-  "this.savedHtml()": 1,
+  "this.pickerHtml()": 3,
+  "this.savedHtml()": 3,
   "used": 2
  },
  "src/views/meter-bunch.ts": {
   "'LR'[side]": 1,
+  "Array.from({ length: Math.ceil((flow?.channel_count ?? step) / step) }, (_, group) => `<option value=\"${group * step}\">CH ${group * step + 1}${step > 1 ? `-${group * step + 2}` : ''}</option>`)": 1,
   "Array.from({ length: width }, (_, side) => `<div class=\"mb-vu\" data-mb-side=\"${side}\">${squareVuSvg(undefined, 'crop')}<span>${width > 1 ? 'LR'[side] : 'MONO'}</span></div>`)": 1,
+  "SQVU_DEFINITIONS": 1,
   "index": 4,
   "side": 1,
   "squareVuSvg(undefined, 'crop')": 1
@@ -5721,18 +6128,27 @@
   "key('standard', 'STANDARD', 'the standard screen again')": 1,
   "key('window', 'OWN WINDOW', 'this screen alone in a window of its own, any size')": 1,
   "legend": 2,
+  "pickWindow('width', 'WIDTH', `${this.layout.width} WIDE`, 'flowing')": 1,
   "rows": 1,
+  "shell()": 1,
+  "source": 1,
   "state": 1
  },
  "src/views/onair/onair-face.ts": {
+  "INSIDE[tile.kind](tile)": 1,
   "ring": 1,
   "second": 1
+ },
+ "src/views/pdf-pages.ts": {
+  "svg": 1
  },
  "src/views/pipeline-graph.ts": {
   "CARD_WIDTH": 1,
   "NODE_HEIGHT": 1,
   "TOP": 1,
   "body.replace(/url\\(#/g, 'url(#p2').replace(/href=\"#/g, 'href=\"#p2')": 1,
+  "button('meter', 'red', 'METER', this.isClipped(node))": 1,
+  "button(receiverSlot, 'yellow', `${receiverSlot.toUpperCase()} RX`, this.holds(receiverSlot, node))": 1,
   "cap": 1,
   "cardBottom": 2,
   "curve(from, to)": 1,
@@ -5750,6 +6166,7 @@
   "listenerName": 1,
   "lit": 1,
   "lost": 1,
+  "markup": 1,
   "message": 1,
   "more": 1,
   "more.count": 1,
@@ -5775,18 +6192,22 @@
   "body": 1,
   "head": 1,
   "more": 1,
-  "schematicAddress()": 1
+  "schematicAddress()": 1,
+  "tableHtml(shown[order]!)": 1
  },
  "src/views/remote-panel-view.ts": {
   "at": 8,
   "body": 1,
   "chosen": 1,
   "control.kind": 1,
-  "index": 2
+  "index": 2,
+  "this.drawn = markup": 1
  },
  "src/views/schematic-crew.ts": {
   "height": 1,
+  "inkLine(left, top + 24, left + width, top + 24)": 1,
   "left": 1,
+  "svgText(left + 8, top + 17, escapeMarkup(title), 'sc-tiny sc-bold')": 1,
   "top": 1,
   "width": 1
  },
@@ -5800,8 +6221,12 @@
  "src/views/schematic-intercom.ts": {
   "boxTop": 1,
   "columnLeft": 2,
+  "dot(columnLeft - 8, rowTop, 1.6)": 1,
+  "inkLine(columnLeft, matrixBottom + 236 + farIndex * 34, columnLeft, boxTop - 2, 'sc-ink', ' marker-end=\"url(#sc-arrow)\"')": 1,
   "matrixBottom": 1,
-  "rowTop": 1
+  "rowTop": 1,
+  "svgText(columnLeft, boxTop + 15, farEnd, 'sc-micro sc-bold', 'middle')": 1,
+  "svgText(matrixLeft - 44, matrixTop - 70, 'M712M MATRIX', 'sc-tiny sc-bold')": 1
  },
  "src/views/schematic-lists.ts": {
   "at.x": 1,
@@ -5815,7 +6240,10 @@
   "blockWidth": 2,
   "cardHeight": 1,
   "cardWidth": 1,
-  "sheetTop": 1
+  "inkLine(bandLeft, sheetTop + headHeight, bandLeft + bandWidth, sheetTop + headHeight)": 1,
+  "sheetTop": 1,
+  "svgText(at.x + 10, at.y + 20, escapeMarkup(logicCard.name), 'sc-title')": 1,
+  "svgText(at.x + 10, at.y + 36, escapeMarkup(cut(logicCard.sub, 90)), 'sc-micro sc-mono')": 1
  },
  "src/views/schematic-mixer.ts": {
   "athleteLeft": 1,
@@ -5828,10 +6256,37 @@
   "columnRadius": 6,
   "consoleLeft": 2,
   "contactLeft": 2,
+  "dot(chosenLeft, busTop - 10, 2)": 1,
+  "dot(meterLeft, busTop, 2)": 1,
+  "dot(returnLeft, signalEnd, 2)": 1,
+  "dot(rightLegLeft, busTop - 10, 2)": 1,
+  "dot(stripLeft, busTop - 10, 2)": 1,
   "footLeft": 4,
   "footTop": 4,
   "groupTop": 1,
   "height": 1,
+  "inkLine(busStart, top + 6, busEnd, top + 6, 'sc-api sc-apibus')": 1,
+  "inkLine(busStart, top, busEnd, top, 'sc-api sc-apibus')": 1,
+  "inkLine(left + 8, rowCentre + 9, left + 20, rowCentre + 9)": 1,
+  "inkLine(left - 7, centreTop - 8, left + 1, centreTop + 4)": 1,
+  "inkLine(left, top + 12, left, top + 18)": 1,
+  "inkLine(left, top + 16, left, top + 18)": 1,
+  "inkLine(left, top + headHeight, left + width, top + headHeight)": 1,
+  "inkLine(left, top - 18, left, top + 18)": 2,
+  "inkLine(left, top - 18, left, top - 12)": 1,
+  "inkLine(left, top - 18, left, top - 16)": 1,
+  "inkLine(listenerLeft - 12, listenerTop, listenerLeft + 12, listenerTop)": 1,
+  "inkLine(listenerLeft - 16, listenerTop, listenerLeft + 16, listenerTop)": 1,
+  "inkLine(listenerLeft, listenerTop - 12, listenerLeft, listenerTop + 12)": 1,
+  "inkLine(listenerLeft, listenerTop - 8, listenerLeft, listenerTop + 8)": 1,
+  "inkLine(meterLeft, busTop, meterLeft + 13, busTop)": 1,
+  "inkLine(returnLeft, signalEnd + 96, returnLeft, signalEnd + 4, 'sc-ink', ' marker-end=\"url(#sc-arrow)\"')": 1,
+  "inkLine(slotCentre + 14, busTop, slotCentre + 20, busTop)": 1,
+  "inkLine(slotCentre - 20, busTop, slotCentre - 14, busTop)": 1,
+  "inkLine(slotLeft, busTop, meterLeft + 50, busTop)": 1,
+  "inkLine(stripLeft, boxBottom, stripLeft, inputTop)": 1,
+  "inkLine(stripLeft, railTop + 22, stripLeft, boxTop - 1, 'sc-ink', ' marker-end=\"url(#sc-arrow)\"')": 1,
+  "inkLine(stripLeft, signalEnd, returnLeft, signalEnd)": 1,
   "left": 12,
   "listenerLeft": 6,
   "listenerTop": 6,
@@ -5844,6 +6299,23 @@
   "rowCentre": 1,
   "signalEnd": 1,
   "slotCentre": 1,
+  "svgText(athleteLeft + 20, athleteTop + 4, `${athlete.channel} ${escapeMarkup(athlete.name)}`, 'sc-micro')": 1,
+  "svgText(busEnd, top - 10, escapeMarkup(note || `GET ${api} = STATUS · POST ${api} {…} = SET`), 'sc-url', 'end')": 1,
+  "svgText(busStart - 26, top + 8, 'API', 'sc-ref', 'middle')": 1,
+  "svgText(busStart, top - 10, `EXTERNAL CONTROL · ${escapeMarkup(DAEMON_URL + api)}`, 'sc-url')": 1,
+  "svgText(circleLeft, circleTop + 4, String(position.positionNumber), 'sc-tiny sc-bold', 'middle')": 1,
+  "svgText(consoleLeft + 70, (athletesTop + rowTop) / 2 + 4, 'CONSOLE', 'sc-title', 'middle')": 1,
+  "svgText(consoleLeft + 70, top + (rowTop - top) / 2, 'CONSOLE', 'sc-title', 'middle')": 1,
+  "svgText(left + 17, centreTop - 5, escapeMarkup(name), 'sc-tiny sc-bold')": 1,
+  "svgText(left + 24, top + 8, INSERT_NAMES[insertKind]!, 'sc-tiny', 'middle')": 1,
+  "svgText(left + 24, top - 2, escapeMarkup(cut(name.toUpperCase(), 8)), 'sc-tiny sc-bold', 'middle')": 1,
+  "svgText(left, top + 4, escapeMarkup(cut(control.value.toUpperCase(), 7)), 'sc-ref', 'middle')": 1,
+  "svgText(listenerLeft + 10, listenerTop + 20, 'CENTRE · 0 ms', 'sc-micro')": 1,
+  "svgText(listenerLeft + 14, listenerTop + 16, 'CENTRE · 0 ms', 'sc-micro')": 1,
+  "svgText(listenerLeft, listenerTop + 22, 'LISTENER · MASTER · 0 ms', 'sc-micro', 'middle')": 1,
+  "svgText(slotCentre, busTop + 4, escapeMarkup(cut(control.value.toUpperCase(), 6)), 'sc-ref', 'middle')": 1,
+  "svgText(stripLeft, railTop + 18, escapeMarkup(strip.source), 'sc-tiny sc-bold', 'middle')": 1,
+  "svgText(turretLeft + 85, rowCentre + 4, escapeMarkup(talker.box!), 'sc-tiny sc-bold', 'middle')": 1,
   "tableHeight": 1,
   "top": 5,
   "turretLeft": 1,
@@ -5854,12 +6326,17 @@
   "boxWidth": 2,
   "fromLeft": 1,
   "fromTop": 1,
+  "inkLine(rackBox.left + boxWidth + 14, outputTop, rackBox.left + boxWidth + 40, outputTop, 'sc-ink', ' marker-end=\"url(#sc-arrow)\"')": 1,
+  "inkLine(rackBox.left - 10, inputTop, rackBox.left, inputTop, 'sc-ink sc-faint')": 1,
+  "inkLine(rackBox.left - 58, inputTop, rackBox.left, inputTop, 'sc-ink sc-faint', ' marker-end=\"url(#sc-arrow)\"')": 1,
   "inputTop": 3,
   "jogLeft": 1,
   "outputTop": 1,
   "rackBox.height": 1,
   "rackBox.left": 3,
-  "rackBox.top": 1
+  "rackBox.top": 1,
+  "svgText(rackBox.left + boxWidth / 2, rackBox.top + 22, escapeMarkup(rack.name), 'sc-title', 'middle')": 1,
+  "svgText(rackBox.left - 66, inputTop + 3, escapeMarkup(cut(input.flow, 30)), 'sc-tiny sc-mono', 'end')": 1
  },
  "src/views/schematic-signal-map.ts": {
   "BOX": 2,
@@ -5869,10 +6346,14 @@
   "boxLeft": 2,
   "group": 1,
   "hoverOf(node)": 1,
+  "lamp(boxLeft + 10, boxTop, on)": 2,
   "left": 2,
   "pathData": 1,
   "ps": 1,
   "radius": 1,
+  "svgText(boxLeft + 20, boxTop + 4, escapeMarkup(cut((node.label || node.id).toUpperCase(), NAME)), `sc-line${faultNumbers.length ? ' sc-bold' : ''}`)": 1,
+  "svgText(boxLeft + 20, boxTop + 4, escapeMarkup(cut(`${node.label}${label ? ` · ${label.toUpperCase()}` : ''}`, NAME)), 'sc-line sc-bold')": 1,
+  "svgText(left, top + 16.5, String(faultNumber), 'sc-ref sc-bold', 'middle')": 1,
   "top": 2
  },
  "src/views/schematic-view.ts": {
@@ -5883,6 +6364,11 @@
   "block.left": 4,
   "block.top": 4,
   "block.width": 3,
+  "borderLine(left + 290, secondRule, left + 290, top + height)": 1,
+  "borderLine(left + width - 110, secondRule, left + width - 110, top + height)": 1,
+  "borderLine(left, firstRule, left + width, firstRule)": 1,
+  "borderLine(left, secondRule, left + width, secondRule)": 1,
+  "borderLine(signatureRight, firstRule, signatureRight, secondRule)": 1,
   "boxHeight": 1,
   "boxTop": 1,
   "boxWidth": 1,
@@ -5890,6 +6376,7 @@
   "busLeft": 7,
   "busStart": 1,
   "busTop": 2,
+  "cached?.svg": 1,
   "className": 2,
   "common[0]": 2,
   "contactLeft": 1,
@@ -5902,11 +6389,21 @@
   "endLeft": 3,
   "endTop": 3,
   "height": 3,
+  "ink": 2,
+  "inkLine(block.left, pinTop, contactLeft - 3, pinTop)": 1,
+  "inkLine(lineStart, lineTop, resistorLeft, lineTop)": 1,
+  "inkLine(outputLeft, outputTop, block.left + block.width, outputTop)": 1,
+  "inkLine(outputLeft, outputTop, contactLeft + 4, wiperTop, 'sc-ink sc-wiper')": 1,
+  "inkLine(resistorLeft + 32, lineTop, terminalLeft - 12, lineTop)": 1,
+  "inkLine(selectorLeft - 18, contactTop, selectorLeft - 6, contactTop)": 1,
+  "inkLine(selectorLeft - 2, contactTop, selectorLeft, contactTop)": 1,
+  "inkLine(terminalLeft, lineTop, block.left + block.width + 14, lineTop)": 1,
   "jogLeft": 1,
   "last": 1,
   "left": 5,
   "lineEnd": 1,
   "lineTop": 19,
+  "markup": 1,
   "meterLeft": 3,
   "moduleHeight": 1,
   "moduleLeft": 1,
@@ -5925,13 +6422,48 @@
   "rowTop": 1,
   "selectorLeft": 1,
   "sheetIndex": 1,
+  "signature(left + 85, firstRule + 58, 80)": 1,
   "startLeft": 4,
   "startTop": 5,
   "svg": 1,
+  "svgText((left + 290 + left + width - 110) / 2, secondRule + 30, `DATE ${yearMark()}`, 'sc-ref', 'middle')": 1,
+  "svgText(1040, 74, 'ROUTER', 'sc-head')": 1,
+  "svgText(1280, 700, `${sheetIndex + 1} ${escapeMarkup(SHEETS[sheetIndex].name)}`, 'sc-head', 'middle')": 1,
+  "svgText(1440, 74, 'ROUTER BUCKETS', 'sc-head')": 1,
+  "svgText(1920, 74, 'METERS · MONITORS', 'sc-head')": 1,
+  "svgText(560, 74, 'NETWORK · TAP', 'sc-head')": 1,
+  "svgText(60, 74, 'SOURCES', 'sc-head')": 1,
+  "svgText(aroundBlock.left + aroundBlock.width / 2, detourTop + 16, escapeMarkup(wire.label), 'sc-ref', 'middle')": 1,
+  "svgText(block.left + 6, pinTop - 5, `IN ${+pin.id.slice(1) + 1}`, 'sc-ref')": 1,
+  "svgText(busLeft + 8, block.top + busTop - 8, 'BUS A', 'sc-pin')": 1,
+  "svgText(left + 124, top + 33, 'WARD-BECK SYSTEMS', 'sc-tb-name')": 1,
+  "svgText(left + 16, secondRule + 33, field('dwg', drawingNumberText), 'sc-tb-no sc-edit\" data-tb=\"dwg', 'start')": 1,
+  "svgText(left + 8, lineTop - 6, 'A', 'sc-ref', 'middle')": 1,
+  "svgText(left + 85, firstRule + 15, 'ENGINEERED BY', 'sc-ref', 'middle')": 1,
+  "svgText(left + width - 16, top + 33, `SHEET ${sheetNumber} / ${SHEETS.length}`, 'sc-tb-sheet', 'end')": 1,
+  "svgText(left + width - 55, secondRule + 33, `ISS.${field('iss', '1')}`, 'sc-tb-no sc-edit\" data-tb=\"iss', 'middle')": 1,
+  "svgText(left + width / 2, top + 14, String(sheetIndex + 1), 'sc-ref sc-tabt', 'middle')": 1,
+  "svgText(left + width / 2, top + 27, escapeMarkup(cut(sheetEntry.name, Math.max(4, Math.floor(width / 7)))), 'sc-tiny sc-tabt', 'middle')": 1,
+  "svgText(potLeft + 19, lineTop + 28, `LEVEL ${Math.round(level * 100)}%`, 'sc-ref', 'middle')": 1,
+  "svgText(potLeft + 19, lineTop - 34, 'M475 MONITOR', 'sc-micro sc-bold sc-under', 'middle')": 1,
+  "svgText(railLeft, outputsTop - 40, 'AoIP NETWORK', 'sc-sub', 'middle')": 1,
+  "svgText(this.railLeft, railStart - 10, 'AoIP NETWORK', 'sc-sub', 'middle')": 1,
+  "svgText(titleCentre, firstRule + 28, field('model', 'XTM'), 'sc-tb-t sc-edit\" data-tb=\"model', 'middle')": 1,
+  "svgText(titleCentre, firstRule + 54, field('title', first ? 'SIGNAL FLOW' : SHEETS[this.sheetIndex].name), 'sc-tb-t sc-edit\" data-tb=\"title', 'middle')": 1,
+  "svgText(titleCentre, firstRule + 80, field('kind', first ? 'SCHEMATIC' : SHEETS[this.sheetIndex].kind ?? (SHEETS[this.sheetIndex].key === 'routing' ? 'MIXER ROUTING' : SHEETS[this.sheetIndex].key === 'outputs' ? 'SELECTORS · LEVELS' : 'MIXER · EXTERNAL CONTROL')), 'sc-tb-t sc-edit\" data-tb=\"kind', 'middle')": 1,
   "terminalLeft": 2,
+  "this.boxSvg(block, ['ROUTER INPUTS'], `CH 1 … ${INPUTS.length}`, '')": 1,
+  "this.cache.get(this.sheetIndex)?.svg": 1,
+  "this.drawn?.body": 1,
+  "this.inner(true)": 1,
+  "this.notes()": 2,
+  "this.paper(pen, clean)": 2,
   "this.railLeft": 4,
   "this.sheetHeight": 4,
+  "this.sheetStrip()": 2,
   "this.sheetWidth": 4,
+  "this.titleBlock()": 2,
+  "this.wireSvg(wire)": 1,
   "top": 3,
   "width": 3,
   "wiperLeft": 2
@@ -5988,6 +6520,7 @@
   "dotMatrixTwoLines(String(value ?? '—'))": 1,
   "dotMatrixTwoLines(server.name)": 1,
   "drop": 2,
+  "flowRows(shown, notShown)": 1,
   "key": 1,
   "label(key)": 2,
   "optionIndex": 1,
@@ -6016,6 +6549,7 @@
   "row('stratum', st.stratum ?? last.stratum, 5)": 1,
   "row('vendor', clock.vendor || '—', 7)": 1,
   "row('zone', ntp.timezone)": 1,
+  "rows": 2,
   "source.toUpperCase()": 1,
   "standby(ntp.probes?.[server.name])": 1,
   "state": 1,
@@ -6023,6 +6557,11 @@
  },
  "src/views/watermark-box.ts": {
   "watch.found": 1
+ },
+ "src/views/xtm-view.ts": {
+  "renderMcRangeDigits(mccurdyText)": 1,
+  "renderVfd(vfd)": 1,
+  "this.buildShell(model)": 2
  },
  "src/views/xtm/controls/desk-clock.ts": {
   "CLOCK_HEIGHT": 1,
@@ -6033,7 +6572,7 @@
   "REST.pitch": 1,
   "REST.yaw": 1,
   "face": 1,
-  "faceSvg(face)": 1
+  "faceSvg(face)": 2
  },
  "src/views/xtm/controls/desk-faces.ts": {
   "Array.from({ length: 12 }, (_, index) => { const [pointLeft, pointTop] = at(10.6, (index * Math.PI) / 6); return `<circle cx=\"${oneDecimal(pointLeft)}\" cy=\"${oneDecimal(9 + pointTop)}\" r=\"${index % 3 === 0 ? 1.1 : 0.6}\"/>`; })": 1,
@@ -6253,6 +6792,7 @@
  "src/views/xtm/lib/dot-matrix.ts": {
   "at": 1,
   "colour": 2,
+  "dotsOf(text, left, top, pitch, on, off, tall ?? 1, rf ?? 0.38)": 1,
   "dotsOf(text, left, top, pitch, onColor, offColor, tall, rf)": 1,
   "gaps": 1,
   "inverted": 1,
@@ -6269,11 +6809,13 @@
   "dotNameSvg(line.slice(0, columns), columns, 'yellow')": 1,
   "dotNameSvg(text, columns, colour)": 1,
   "dotNameSvg(text, columns, colour, align)": 1,
-  "east(columns, off, on)": 2,
+  "east(columns, off, on)": 3,
   "fit": 2,
+  "html()": 1,
   "id": 1,
   "name": 1,
   "renderDotMatrix(' ', 0, 0, 1, off, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
+  "renderDotMatrix(' '.repeat(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
   "renderDotMatrix(align === 'right' ? shownText.padStart(columns) : shownText.padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
   "renderDotMatrix(run, 0, 0, 1, on, 'transparent', DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
   "renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
@@ -6283,6 +6825,8 @@
  "src/views/xtm/lib/dot-step.ts": {
   "aria": 2,
   "id": 1,
+  "renderDotMatrix(centre(firstRow), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
+  "renderDotMatrix(centre(secondRow), 0, ROW, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)": 1,
   "screenSvg(option, lit, group.classList.contains('dm-step-one'))": 1,
   "title": 1
  },
@@ -6304,8 +6848,18 @@
   "top": 4,
   "weight": 1,
   "width": 1,
+  "words(across + 14, 150, block.name, 21, ink, 800)": 1,
+  "words(across + 14, 182, block.lines[0] ?? '', 17, ink, 500)": 1,
+  "words(across + 30, down + 31, `${block.name}${named.length ? ` (${named.length})` : ''}`, 21, ink, 800)": 1,
   "words(across + 40, namesTop + row * 22, flow.name.slice(0, 34), 16, layer.colour, 700)": 1,
-  "words(across + 40, namesTop + shown * 22, `+ ${named.length - shown} more`, 15, ink, 500)": 1
+  "words(across + 40, namesTop + shown * 22, `+ ${named.length - shown} more`, 15, ink, 500)": 1,
+  "words(across + columnWidth / 2, top + 40, layer.name, 27, layer.colour, 800, ' text-anchor=\"middle\"')": 1,
+  "words(left + 20, 102, 'CONTROL', 24, '#b45309', 800)": 1,
+  "words(left, 60, diagram.title, 32, ink, 800)": 1
+ },
+ "src/views/xtm/lib/lazy-options.ts": {
+  "html": 1,
+  "list.html.get(value)": 1
  },
  "src/views/xtm/lib/needle.ts": {
   "caneCrook(pivotLeft, pivotTop, parts.body)": 1,
@@ -6323,6 +6877,7 @@
   "CSS.escape(unitVertical)": 6,
   "cameraKey(unitVertical, kindOf(camera))": 1,
   "className": 1,
+  "drawn.body": 1,
   "flow": 1,
   "head": 1,
   "inner": 2,
@@ -6330,6 +6885,8 @@
   "key('pool-fall', 'CASCADE', fall, pickedCount)": 1,
   "key('pool-new', 'NEW CHANNELS', fresh, pickedCount)": 1,
   "kind": 1,
+  "line('&gt;', 'transmitter', name)": 1,
+  "line('&lt;', 'receiver', name)": 1,
   "mark": 1,
   "pickedCount": 1,
   "steps": 1
@@ -6388,6 +6945,7 @@
   "bloomRadiusVertical": 1,
   "centreLeft": 1,
   "fillGrad": 1,
+  "gradient.replace(`id=\"${id}\"`, `id=\"ir-face-${id}\"`)": 1,
   "id": 9,
   "ink": 1,
   "left": 5,
@@ -6484,7 +7042,7 @@
   "firstPoint.y": 1,
   "fourthPoint.x": 1,
   "fourthPoint.y": 1,
-  "generateShatterInner(centreLeft, centreTop, id)": 1,
+  "generateShatterInner(centreLeft, centreTop, id)": 2,
   "id": 5,
   "microPath": 2,
   "opacity": 1,
@@ -6501,6 +7059,9 @@
   "SLOT_CLASS": 2,
   "meter": 2,
   "restingSlotDegrees": 1
+ },
+ "src/views/xtm/runtime/needle-layer.ts": {
+  "source.innerHTML": 1
  },
  "src/views/xtm/shell/build-shell.ts": {
   "CHANNEL_A_FRAME": 1,
