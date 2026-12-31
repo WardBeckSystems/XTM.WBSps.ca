@@ -44,5 +44,8 @@
 .onair-pick small { font: 700 10px ui-monospace, monospace; }
 .onair-pick .dm-name { display: block; box-sizing: border-box; width: 100%; max-width: 100%; height: 30px; overflow: hidden; }
 .onair-pick .dm-name svg { width: 100%; height: 100%; }
-.onair-baseline { border-collapse: collapse; font-size: 11px; }
-.onair-baseline th, .onair-baseline td { border: 1px solid currentColor; padding: 2px 6px; text-align: left; }
+/* On the board's IN, one unit wide: a block for each lamp, its name over its source, connection, signal and level. Many lamps scroll. */
+.onair-baseline { margin: 0; max-height: 300px; overflow: hidden auto; scrollbar-width: thin; font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+.onair-baseline dt { padding-top: 4px; border-top: 1px solid currentColor; font-size: 13px; font-weight: 800; }
+.onair-baseline dd { margin: 0; }
+.onair-baseline dd + dt { margin-top: 6px; }

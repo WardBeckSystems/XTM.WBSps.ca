@@ -515,6 +515,8 @@ body.theme-leitch .ir-pcb.wbs-mod::after {
 body.theme-leitch .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #f2f2ee; }
 /* the white silk legends: boxed, as OPERATION MODE and LINE VOLTAGE are on the back */
 body.theme-leitch .ir-pcb .wbs-mod-top > span:first-child { border: 1px solid #f2f2ee; padding: 0 4px; font-size: 11px; letter-spacing: 0.12em; }
+/* one unit wide: the boxed name closes up, so that it stands whole beside OUT */
+body.theme-leitch .ir-pcb:is(.pcb-in, .pcb-out) .wbs-mod-top > span:first-child { letter-spacing: 0.04em; }
 /* the back carries the model number alone, not the brand of the front */
 body.theme-leitch .ir-pcb .wbs-mod-top > span:first-child::before { content: none; }
 /* the foot: MADE IN CANADA silk, with the red DIP switch bank before it (eight white rockers, some up, some down) */

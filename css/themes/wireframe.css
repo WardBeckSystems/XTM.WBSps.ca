@@ -194,7 +194,7 @@ body.theme-wireframe:not(#wf):not(#wf) svg #wbs_vintage_knob_pointer polygon { f
 body.theme-wireframe:not(#wf):not(#wf) svg circle[id^="xphase_led_"][data-lit] { fill: var(--wf-ink, #fff) !important; }
 /* the screw at the foot of a module is drawn as a circle, as the one at its top (user, 2026-12-23: "no bottom scews") */
 @media not all and (pointer: coarse) and (max-height: 500px) {
-  body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E") !important; background-position: center bottom 6px !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; }
+  body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod, .ir-pcb) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E") !important; background-position: center bottom 6px !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; }
 }
 
 /* the silkscreen lines of a module face (the elbows from knob to knob) are drawn as backgrounds: keep them */
@@ -227,8 +227,8 @@ html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .meter-unit,
 html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) :is(.wbs-mod, .meter-unit, .routing-unit, .ir-mod):hover :is([class*="screw"], [class*="legend"], [class*="silk"], [class*="placard"], [class*="caption"], [class*="-lbl"], [class*="-label"], .wbs-mod-top, .wbs-mod-does, .dv-m498-top, small, .stc-status, .u57-above, .sg-aux-hd, .pgf-scale, .mod-id) { opacity: 0.4 !important; filter: drop-shadow(0 0 5px #bfe1ff) !important; }
 html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:hover :is(button, button *, b, span:not([class])) { color: rgba(190, 225, 255, 0.45) !important; text-shadow: 0 0 6px #bfe1ff !important; }
 /* the foot screw is a background: it goes too, and comes back as a ghost */
-html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod) { background-image: none !important; }
-html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod):hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23bfe1ff' stroke-opacity='0.4'/%3E%3C/svg%3E") !important; }
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod, .ir-pcb) { background-image: none !important; }
+html.xtm-clean body.theme-wireframe:not(#wf):not(#wf) .wbs-mod:not(.vn-set, .st-set, .wbs-mod .wbs-mod, .ir-pcb):hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='none' stroke='%23bfe1ff' stroke-opacity='0.4'/%3E%3C/svg%3E") !important; }
 
 /* no metal round the meters and the POD-22: not the chassis, not the bezels, not the face windows, not the frame lines of
    the two units (user, 2026-12-24: "in wirefgrame the metal around the meters and the pod 22 shoul dbe gone") */

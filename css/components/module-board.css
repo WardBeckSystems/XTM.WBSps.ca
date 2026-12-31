@@ -18,6 +18,9 @@
 }
 .ir-pcb .wbs-mod-top { display: flex; justify-content: space-between; font: 800 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: #fff; }
 .ir-pcb .wbs-mod-top span:last-child { color: #f4f7f2; opacity: 0.85; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: 8px; }
+/* IN and OUT are one unit wide: the word of the side stays whole, the name of the module gives way. */
+.ir-pcb .wbs-mod-top > .pcb-side { flex: none; }
+.ir-pcb .wbs-mod-top > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; }
 .ir-pcb-foot { margin-top: auto; text-align: center; font: 800 12px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.1em; color: #fff; }
 .ir-pcb text { color: #fff; }
 /* the curve */

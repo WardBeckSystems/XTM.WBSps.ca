@@ -312,13 +312,17 @@ export class OnAirView {
     return true;
   }
 
-  /** The circuit board's IN: for each lamp the baseline of every module, connection, signal on and level. */
+  /**
+   * The circuit board's IN: for each lamp the baseline of every module, connection, signal on and level.
+   * Why a block for each lamp: IN is one unit wide (175 pixels), and a table of five columns went past its edge.
+   */
   private baseline(): string {
-    const rows = this.layout.tiles.filter((tile) => tile.kind === 'lamp').map((tile) => {
+    const blocks = this.layout.tiles.filter((tile) => tile.kind === 'lamp').map((tile) => {
       const found = readSource(tile.source, this.answers, microphoneChannels());
-      const cells = [tile.name, sourceLabel(tile.source), found.known ? 'CONNECTED' : 'NOT CONNECTED', found.lit ? 'SIGNAL ON' : 'OFF', found.level === null ? 'NO LEVEL' : `${found.level.toFixed(1)} dBFS`];
-      return `<tr>${cells.map((cell) => `<td>${escapeMarkup(cell)}</td>`).join('')}</tr>`;
+      const signal = found.lit ? 'SIGNAL ON' : 'OFF', level = found.level === null ? 'NO LEVEL' : `${found.level.toFixed(1)}\u00a0dBFS`;
+      const lines = [sourceLabel(tile.source), found.known ? 'CONNECTED' : 'NOT CONNECTED', `${signal} · ${level}`];
+      return `<dt>${escapeMarkup(tile.name)}</dt>${lines.map((line) => `<dd>${escapeMarkup(line)}</dd>`).join('')}`;
     }).join('');
-    return `<table class="onair-baseline"><tr><th>LAMP</th><th>SOURCE</th><th>CONNECTION</th><th>SIGNAL</th><th>LEVEL</th></tr>${rows}</table>`;
+    return `<dl class="onair-baseline">${blocks}</dl>`;
   }
 }
