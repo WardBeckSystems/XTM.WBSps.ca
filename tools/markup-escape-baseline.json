@@ -5705,6 +5705,29 @@
   "side": 1,
   "squareVuSvg(undefined, 'crop')": 1
  },
+ "src/views/onair-view.ts": {
+  "CSS.escape(tileKey)": 1,
+  "act": 3,
+  "anchor.dataset.act": 1,
+  "dotName(value, 14)": 1,
+  "key('add-clock', '+ CLOCK', 'add a clock')": 1,
+  "key('add-lamp', '+ LAMP', 'add a lamp')": 1,
+  "key('add-text', '+ TEXT', 'add a line of words')": 1,
+  "key('add-warning', '+ WARNING', 'add a warning line')": 1,
+  "key('done', 'DONE', 'end editing: the screen is live')": 1,
+  "key('edit', 'HOLD TO EDIT', 'hold, or push Enter, to change this screen')": 1,
+  "key('name', 'NAME', 'name the picked tile')": 1,
+  "key('remove', 'REMOVE', 'remove the picked tile')": 1,
+  "key('standard', 'STANDARD', 'the standard screen again')": 1,
+  "key('window', 'OWN WINDOW', 'this screen alone in a window of its own, any size')": 1,
+  "legend": 2,
+  "rows": 1,
+  "state": 1
+ },
+ "src/views/onair/onair-face.ts": {
+  "ring": 1,
+  "second": 1
+ },
  "src/views/pipeline-graph.ts": {
   "CARD_WIDTH": 1,
   "NODE_HEIGHT": 1,
