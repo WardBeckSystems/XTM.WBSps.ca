@@ -23,6 +23,7 @@ import { viewGroups } from '../../app/lower-unit-switcher';
 import { dotName } from '../xtm/lib/dot-name';
 import { openDotKeyboard } from '../xtm/lib/dot-keyboard';
 import { consoleName, listConsoles, openConsole, saveConsole, NAME_MAXIMUM, type ConsoleRow } from '../../config/consoles';
+import { savedWords } from '../../config/console-conflict';
 import { isMember } from '../donate-cup';
 import { openMemberBuild } from './member-build';
 import { consoleLink, consoleSlug, publishedConsoleName, readLayout, writeLayout } from './console-page';
@@ -150,7 +151,7 @@ export async function addToConsole(model: string, say: (text: string) => void): 
   window.dispatchEvent(new Event(BUILD_EVENT));
   say(`ADDING ${model} TO ${name}…`);
   const saveError = await saveConsole(name);
-  say(saveError || `${model} ADDED TO ${name}`);
+  say(saveError || `${model} ADDED TO ${consoleName() || name}`);
 }
 
 /** Where the catalogue puts its pick: a slot, or a whole row (a rack loaded into it). */
@@ -303,7 +304,7 @@ export class MembersView {
 
   private savedHtml(): string {
     if (!this.saved.length) return '<p class="mb-note">NO SAVED CONSOLES IN THIS TAP</p>';
-    return this.saved.map((saved) => `<button type="button" class="wbs-key mb-open${this.armed === `open:${saved.name}` ? ' armed' : ''}" data-open="${escapeMarkup(saved.name)}" title="${escapeMarkup(`OPEN ${saved.name}: the whole console comes back (the page reloads); press twice`)}">${this.armed === `open:${saved.name}` ? 'OPEN?' : escapeMarkup(saved.name)}</button>`).join('');
+    return this.saved.map((saved) => `<button type="button" class="wbs-key mb-open${this.armed === `open:${saved.name}` ? ' armed' : ''}" data-open="${escapeMarkup(saved.name)}" title="${escapeMarkup(`OPEN ${saved.name}: the whole console comes back (the page reloads); press twice. Saved ${savedWords(saved)}`)}">${this.armed === `open:${saved.name}` ? 'OPEN?' : escapeMarkup(saved.name)}</button>`).join('');
   }
 
   /** One monitor: its name and SHOW over it, its two rows of slots in its own shape. */
@@ -521,7 +522,7 @@ export class MembersView {
     this.status(`SAVING ${name}…`);
     const saveError = await saveConsole(name);
     this.render();
-    this.status(saveError || `${name} SAVED`);
+    this.status(saveError || `${consoleName() || name} SAVED`);
     void this.refreshSaved();
   }
 

@@ -39,8 +39,13 @@ const GROUPS: [string, RegExp][] = [
   ['look', /theme|skin|lamp|mode|knob|needle|mccurdy|mxl|lang|rosetta/i],
   ['selectors', /./],
 ];
-/** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), caches. Why: these must not go into the file or come back from it. */
-const SKIP = (key: string) => key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
+/**
+ * The saved console that this browser's settings came from: its name and its revision (config/consoles.ts).
+ * Why here: it is about this browser, so it must not go into a console or come back from one (SKIP).
+ */
+export const CONSOLE_BASE_KEY = 'xtm.console.base';
+/** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), the base of the console, caches. Why: these must not go into the file or come back from it. */
+const SKIP = (key: string) => key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || key === CONSOLE_BASE_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
 /** The greatest length of a stored value that goes into the file (512 KiB). Why: big caches must not fill the file. */
 const BIG = 512 * 1024;
 /**
