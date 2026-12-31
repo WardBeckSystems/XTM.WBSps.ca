@@ -115,7 +115,7 @@ export function storePanel(shared: Shared): Panel {
     paintImport();
     paintLedger();
     const list = tiers?.tiers ?? [], away = list.filter((tier) => !tier.connected).length;
-    show(screenIn(element, 'tiers'), !tiers ? '-' : list.length ? `${list.length} TIER${list.length === 1 ? '' : 'S'}${away ? `, ${away} AWAY` : ''}` : 'NO TIER', !tiers || !list.length ? 'off' : away ? 'caution' : 'nominal');
+    show(screenIn(element, 'tiers'), !tiers ? '-' : list.length ? `${list.length} TIER${list.length === 1 ? '' : 'S'}${away ? ` ${away} AWAY` : ''}` : 'NO TIER', !tiers || !list.length ? 'off' : away ? 'caution' : 'nominal');
     const lifecycle = shared.picked?.lifecycle;
     show(screenIn(element, 'held'), !lifecycle ? 'PICK AN ASSET' : lifecycle.held ? `HELD ${lifecycle.holds.length}` : 'NOT HELD', !lifecycle ? 'off' : lifecycle.held ? 'caution' : 'nominal');
     if (lifecycle?.held) screenIn(element, 'held')!.title = `HELD: ${lifecycle.reason ?? 'no reason given'}`;

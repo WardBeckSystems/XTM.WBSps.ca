@@ -49,7 +49,7 @@ export function findPanel(shared: Shared): Panel {
       const answer = await ask<TakesReply>(`/api/catalogue/takes?${query}`);
       if (answer.error) { shared.say(answer.error, 'dead'); return; }
       count = answer.body.count ?? 0;
-      rows = (answer.body.takes ?? []).map((take) => ({
+      rows = (Array.isArray(answer.body.takes) ? answer.body.takes : []).map((take) => ({
         uuid: take.uuid, audition: take.audition ?? null, reasons: (take.reasons ?? []).map(reasonWords),
         words: `${Math.round(take.grade * 100)}% ${take.title ?? short(take.uuid)}`,
       }));
@@ -57,9 +57,9 @@ export function findPanel(shared: Shared): Panel {
       const answer = await ask<AssetsReply>(`/api/catalogue?assets=${offset}&limit=${TAKE_ROWS}`);
       if (answer.error) { shared.say(answer.error, 'dead'); return; }
       count = shared.assets;
-      rows = (answer.body.assets ?? []).map((asset) => ({
+      rows = (Array.isArray(answer.body.assets) ? answer.body.assets : []).map((asset) => ({
         uuid: asset.uuid, audition: null, words: `${short(asset.uuid)} ${asset.role}`,
-        reasons: ['NO QUESTION: THE LAST CHANGED FIRST', `CHANGED ${asset.changed_at}`, `REVISION ${asset.revision}`],
+        reasons: ['NO QUESTION: NEWEST FIRST', `CHANGED ${asset.changed_at}`, `REVISION ${asset.revision}`],
       }));
     }
     shared.paint();
