@@ -26,6 +26,7 @@ npm run test:module-pcb -- --dir /tmp/build --looks wbs-ca
 | Check | What it checks |
 |---|---|
 | `npm run test:units` | The list of unit checks in [package.json](package.json), for example the module imports, meter maths and layout. |
+| `node tools/check-download-links.mjs --online` | Each download link of the pages and documents answers 200. Run it before a deploy. `test:units` checks only the names. |
 | `npm run test:module-cards` | Each module face has a card, and each guide obeys its rule. |
 | `gen-types.mjs --check` | The TypeScript API types agree with the Rust JSON (JavaScript Object Notation) schemas. |
 | `tsc --noEmit` | The types of `src/` and of each module face. |

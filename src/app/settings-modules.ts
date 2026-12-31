@@ -484,6 +484,7 @@ const HOW: Record<string, { command: string; information: string[] }> = {
       'No installation. In PowerShell, or unzip it and double-click WARD-BECK-TAP.bat.',
       'It starts the Tap from the folder and opens its text screen: http://localhost:8467/',
       'Close the text screen with Q; the Tap that the file started stops with it.',
+      'To remove it: quit with Q, then delete the folder.',
     ],
   },
 };
