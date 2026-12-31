@@ -23,7 +23,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { build } from 'rolldown';
-import { assignRevisions, emptyLedger, ledgerText, readNow, recordProofs, revisionFaults, revisionKey, shareFiles, withoutVersion } from './module-revisions.mjs';
+import { assignRevisions, emptyLedger, ledgerText, readNow, inGolden, recordProofs, revisionFaults, revisionKey, shareFiles, withoutVersion } from './module-revisions.mjs';
 
 const scratch = mkdtempSync(join(tmpdir(), 'check-module-revisions-'));
 const write = (path, text) => { mkdirSync(dirname(join(scratch, path)), { recursive: true }); writeFileSync(join(scratch, path), text); };
@@ -72,7 +72,7 @@ function checkLedger() {
 
   // what is not the module
   write(`${TRIM}/README.md`, 'a document');
-  write(`${TRIM}/test/golden/trim.json`, '{}');
+  write(`${TRIM}/test/golden/trim.json`, '{"view": "trim", "modules": [{"model": "M425"}]}');
   write(`${TRIM}/rust/Cargo.toml`, '[package]\nname = "trim"\nversion = "1.0.1"\n');
   assert.deepEqual(revisionFaults(ledger, readNow(scratch)), []);
 
@@ -119,6 +119,11 @@ function checkStrength(ledger) {
   recordProofs(ledger, now, '9', results({ rust: 'pass', checks: 'fail' }));
   assert.deepEqual(proven(), { build: '7', golden: '2026-12-31' });
   assert.deepEqual(ledger.modules[M1].revisions[0].proven, { build: '7' });
+  // a pass of the repository is no proof of a face that no snapshot shows
+  recordProofs(ledger, now, '9', (owner, part) => (owner === PAIR && part === 'golden' ? { status: 'pass', date: '2026-12-31' } : null));
+  assert.deepEqual(ledger.modules[M1].revisions[0].proven, { build: '7' });
+  const snapshots = [{ view: 'trim', modules: [{ model: 'DA 3' }] }];
+  assert.deepEqual([['DA', 'trim'], ['DA', 'other'], ['M1', 'trim'], [null, 'trim']].map(([model, view]) => inGolden({ model, view }, snapshots)), [true, false, false, false]);
 }
 
 async function checkPage(ledger) {
