@@ -81,3 +81,23 @@ test('a side panel lists a footer key by its name as text', async () => {
   assert.equal(item.textContent, NAME);
   assert.ok(item.querySelector('.footer-view-led.lit-green'));
 });
+
+test('the crew sheet and the panel sheet show the production, the groups and the crew as text', async () => {
+  const page = openPage('https://example.test/');
+  const { crewSheet, panelSheet } = await load('src/views/schematic-crew.ts', {
+    '../core/crew': `const NAME = ${JSON.stringify(NAME)};
+      export const productionNow = () => ({ key: 'a', name: NAME }), crewEdited = () => true, crewNames = () => ({ a: NAME });
+      export const crewGroups = () => [{ name: NAME, room: 'main', positions: [{ seat: 'a', mnemonic: NAME, title: NAME }] }];`,
+    '../modules/venue/intercom-show': 'export const placeNow = () => [0, 0];',
+    '../../SUB MODULE - COMS.WBSps.ca/SUB MODULE - Microcom-Simulator/src/local/venues':
+      `export const VENUES = [{ rack: 0, key: 0, name: ${JSON.stringify(NAME)} }], CREW_PORT = 35, FRONT_ROW = [0];`,
+    '../../SUB MODULE - COMS.WBSps.ca/SUB MODULE - Microcom-Simulator/src/local/demo':
+      `export const buildVenues = () => [[{ mnemonic: Array(64).fill(${JSON.stringify(NAME)}), desc: Array(64).fill(${JSON.stringify(NAME)}), term: Array(64).fill(0), keys: [] }]];`,
+    '../../SUB MODULE - COMS.WBSps.ca/web/keys': `export const keyTarget = () => ${JSON.stringify(NAME)};`,
+  });
+  for (const sheet of [crewSheet(), panelSheet()]) {
+    page.document.body.innerHTML = `<svg>${sheet.body}</svg>`;
+    assertOnlyText(page.document.body);
+    assert.ok(page.document.querySelector('.sc-head').textContent.endsWith(NAME));
+  }
+});

@@ -50,7 +50,7 @@ export function panelSheet(): Drawn {
   const columns = 6, width = 390, gap = 16, left = 90, rowHeight = 14;
   const mostKeys = Math.max(...panelPorts.map((port) => keysOf(port).length));
   const height = 34 + Math.ceil(mostKeys / 2) * rowHeight;
-  let markup = svgText(left, 74, `PANEL ASSIGNMENTS · PRODUCTION ${number + 1} · ${name}`, 'sc-head');
+  let markup = svgText(left, 74, `PANEL ASSIGNMENTS · PRODUCTION ${number + 1} · ${escapeMarkup(name)}`, 'sc-head');
   panelPorts.forEach((port, index) => {
     const panelLeft = left + (index % columns) * (width + gap), panelTop = 100 + Math.floor(index / columns) * (height + gap);
     markup += box(panelLeft, panelTop, width, height, cut(`PORT ${port} · ${mnemonic(port)} · ${role(port).toUpperCase()} · ${TERMINALS[configuration.term[port]!]![3]}`, 56));
@@ -84,7 +84,7 @@ export function panelSheet(): Drawn {
 export function crewSheet(): Drawn {
   const { number, name } = production(), names = crewNames(), crewProduction = productionNow().name;
   const width = 770, gap = 30, left = 90, rowHeight = 20, height = 34 + 4 * rowHeight;
-  let markup = svgText(left, 74, `CREW AND GROUPS · PRODUCTION ${number + 1} · ${crewProduction}`, 'sc-head');
+  let markup = svgText(left, 74, `CREW AND GROUPS · PRODUCTION ${number + 1} · ${escapeMarkup(crewProduction)}`, 'sc-head');
   let port = CREW_PORT;
   crewGroups().forEach((group, groupIndex) => {
     const groupLeft = left + (groupIndex % 3) * (width + gap), groupTop = 100 + Math.floor(groupIndex / 3) * (height + gap);
