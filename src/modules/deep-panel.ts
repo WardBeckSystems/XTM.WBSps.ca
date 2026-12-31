@@ -10,14 +10,16 @@
  *              module", "two drives, input drive and output drive", "the drive and out on the output module").
  *              IN = GAIN and DRIVE IN (a soft clip), before the module. OUT = DRIVE OUT and OUTPUT, after the module
  *              (Ward-Beck-Plugin-Core inserts `Pre`; pre_gain_db, pre_drive, out_drive, out_db). The RECEIVER is on IN.
- *   the curve  A measurement, not a formula. The DSP (Digital Signal Processing) of the module runs on a private copy (inserts.response /
- *              .transfer). It shows the frequency response (FILTERS) or the in → out levels (DYNAMICS).
+ *   the curve  FILTERS: a measurement. The DSP (Digital Signal Processing) of the module runs on a private copy
+ *              (inserts.response) and shows the frequency response. DYNAMICS: the chart of dynamics/chart.ts (the gain
+ *              law at the module's settings, what it does now, its sidechain).
  *   SETTINGS   Each control of the module, with its exact value. The user can type the value.
  *
  * Why a separate file: insert-rack.ts draws the bucket; this file draws the parts of the board, and loads with it.
  * Used by: insert-rack.ts (on the first hold), module-board.ts (screen, pcbOf) and SUB MODULE - Faders.WBSps.ca/web (pcbOf).
  */
 import { inserts, modelOf } from '../audio/engine/inserts';
+import { changedSidechain, dynamicsHtml, paintDynamics } from './dynamics/chart';
 import { racks } from '../audio/engine/racks';
 import { boardChanged, type Extra } from './board-parts';
 import type { Control, InsertFace, KnobControl, PanelItem, Setting } from './insert-face';
@@ -40,14 +42,15 @@ const OUT_CONTROLS: KnobControl[] = [
   { kind: 'knob', key: 'out_db', label: 'OUTPUT', minimum: -20, maximum: 20, step: 0.5, unit: 'dB', cap: 'white', fmt: (value) => `${value > 0 ? '+' : ''}${value.toFixed(1)}` },
 ];
 /**
- * What CIRCUIT measures of a module: its frequency response when it shapes the frequency, its levels in → out when it
- * shapes the level, else nothing: the signal path has the room (a flat line says nothing; user, 2026-12-17). The
- * category of the DSP is that of its bucket, so the modules of other buckets have their name here.
+ * Says if CIRCUIT measures the module's frequency response: when it shapes the frequency. A module that shapes the
+ * level has the dynamics chart (dynamics/chart.ts); else nothing: the signal path has the room (a flat line says
+ * nothing; user, 2026-12-17). The category of the DSP is that of its bucket, so the modules of other buckets have their
+ * name here.
  */
-const curveOf = (model: string): 'response' | 'transfer' | null => {
+const hasResponse = (model: string): boolean => {
   const category = inserts.modules.find((candidate) => candidate.id === model)?.category;
-  if (category === 'DYNAMICS' || model === 'M467E' || model === 'M466R') return 'transfer'; // the expander, the RMS (Root Mean Square) limiter
-  return (category === 'FILTERS' && model !== 'M466S') || model === 'M418' || model === 'M401F' ? 'response' : null; // not the noise reduction; the crossover, the notches of the feedback suppressor
+  // not the noise reduction; the crossover, the notches of the feedback suppressor
+  return (category === 'FILTERS' && model !== 'M466S') || model === 'M418' || model === 'M401F';
 };
 /** All knobs of the preamp. Why: the SETTINGS list leaves them out, and insert-rack.ts reads them. */
 export const PREAMPLIFIER_CONTROLS: KnobControl[] = [...IN_CONTROLS, ...OUT_CONTROLS];
@@ -135,14 +138,15 @@ export function insertExtra(face: InsertFace, knob: (knobControl: KnobControl, v
   return {
     stages: ['GAIN', 'DRIVE', '*', 'DRIVE', 'OUTPUT'],
     parts() {
-      const settings = racks.settingsOf(id), live = !!racks.live(id), controlsByKey = controls(face), what = curveOf(model), isTransfer = what === 'transfer';
+      const settings = racks.settingsOf(id), liveModule = racks.live(id), live = !!liveModule, controlsByKey = controls(face);
+      const chart = dynamicsHtml(model, settings, liveModule, !!face.keyed);
       const moduleInformation = inserts.modules.find((candidate) => candidate.id === model);
       const knobs = (knobControls: KnobControl[]) => `<div class="ir-knobs ir-deep-pre${live ? '' : ' ir-idle'}">${knobControls.map((knobControl) => knob(knobControl, typeof settings[knobControl.key] === 'number' ? (settings[knobControl.key] as number) : 0)).join('')}</div>`;
       const keys = Object.keys(settings).filter((key) => !PREAMPLIFIER_CONTROLS.some((control) => control.key === key) && !Array.isArray(settings[key])); // (a list for each channel: the face sets it)
       return {
         in: `${knobs(IN_CONTROLS)}<div class="ir-deep-rx">${receiverHtml()}</div>`,
-        circuit: !what ? undefined : `<div class="ir-deep-graph"><b>${isTransfer ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b><em>${escapeMarkup(moduleInformation ? `${moduleInformation.name} · ${yearMark(moduleInformation.year)}` : face.label)}</em></div>
-          <svg class="ir-deep-plot" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${what}">${grid(isTransfer)}<path class="ir-deep-line" d=""/></svg>`,
+        circuit: chart || (!hasResponse(model) ? undefined : `<div class="ir-deep-graph"><b>FREQUENCY RESPONSE</b><em>${escapeMarkup(moduleInformation ? `${moduleInformation.name} · ${yearMark(moduleInformation.year)}` : face.label)}</em></div>
+          <svg class="ir-deep-plot" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="response">${grid()}<path class="ir-deep-line" d=""/></svg>`),
         settings: `${live ? '' : '<p class="pcb-note">PICK its RECEIVER to set it.</p>'}<table>${keys.map((key) => row(id, key, settings[key], controlsByKey.get(key), live)).join('')}</table>`,
         out: knobs(OUT_CONTROLS),
       };
@@ -153,39 +157,57 @@ export function insertExtra(face: InsertFace, knob: (knobControl: KnobControl, v
       return { online: racks.online, in: liveModule ? liveModule.in_dbfs : null, out: modelOf(id) === 'M418' ? undefined : liveModule ? liveModule.out_dbfs : null, from: liveModule?.source_label || liveModule?.source || '', to: liveModule?.out_label || liveModule?.out_flow || '' };
     },
     drawn: (root) => paintCurve(root, id),
+    paint: (root) => paintDynamics(root, racks.settingsOf(id), racks.online, racks.live(id)),
     wire(root) {
       wire(root);
       // A typed value, a picked word, an IN / OUT key.
       root.addEventListener('change', (changeEvent) => { const field = (changeEvent.target as HTMLElement).closest<HTMLInputElement | HTMLSelectElement>('input[data-deep-key], select[data-deep-key]'); if (field) { field.blur(); set(field); } });
       root.addEventListener('click', (clickEvent) => { const field = (clickEvent.target as HTMLElement).closest<HTMLButtonElement>('button[data-deep-key]'); if (field) set(field); });
+      wireSidechain(root, id);
     },
     closed() { off(); closed(); },
   };
 }
+/** Starts the keys of the sidechain of the dynamics chart: its IN key and its bands. */
+function wireSidechain(root: HTMLElement, id: string): void {
+  const send = (event: Event, selector: string) => {
+    const field = (event.target as HTMLElement).closest<HTMLElement>(selector), sidechain = racks.live(id)?.sidechain;
+    const next = field && sidechain ? changedSidechain(sidechain, field) : null;
+    if (!next) return;
+    field!.blur();
+    racks.sidechain(id, next);
+    boardChanged();
+  };
+  root.addEventListener('change', (changeEvent) => send(changeEvent, 'input[data-dyn-band]'));
+  root.addEventListener('click', (clickEvent) => send(clickEvent, 'button[data-dyn-side], button[data-dyn-band]'));
+}
+
+/**
+ * Gives the board of a meter module (the M466M, the M406M): the dynamics chart of the module `followed` that it shows.
+ */
+export function followerExtra(followed: InsertFace): Extra {
+  const id = followed.id, off = racks.onChange(boardChanged);
+  return {
+    parts: () => ({ circuit: dynamicsHtml(modelOf(id), racks.settingsOf(id), racks.live(id), !!followed.keyed) || undefined }),
+    paint: (root) => paintDynamics(root, racks.settingsOf(id), racks.online, racks.live(id)),
+    wire: (root) => wireSidechain(root, id),
+    closed: off,
+  };
+}
+
 /** Sends the value of a SETTINGS row to its module. */
 function set(field: HTMLInputElement | HTMLSelectElement | HTMLButtonElement): void {
   const value = deepValue(field);
   if (value) { racks.set(value[0], { [value[1]]: value[2] }); boardChanged(); }
 }
 
-/**
- * The axes of the curve. Response: 20 Hertz … 20 kHz across (log), ±24 decibels up. Transfer: −60 … 0 dBFS, in across and
- * out up.
- */
+/** The axes of the frequency response: 20 Hertz … 20 kHz across (log), ±24 decibels up. */
 const FREQUENCIES = Array.from({ length: 160 }, (_, pointIndex) => 20 * 1000 ** (pointIndex / 159));
-const LEVELS = Array.from({ length: 21 }, (_, levelIndex) => -60 + levelIndex * 3);
 const frequencyAcross = (frequency: number) => (Math.log10(frequency / 20) / 3) * 600;
 const responseUp = (decibels: number) => 150 - (decibels / 24) * 140;
-const levelAcross = (decibels: number) => ((decibels + 60) / 60) * 600;
-const levelUp = (decibels: number) => 300 - ((decibels + 60) / 60) * 300;
 
-/** Gives the grid of the curve: transfer (DYNAMICS) or response. */
-function grid(isTransfer: boolean): string {
-  if (isTransfer) {
-    const levelMarks = [-60, -48, -36, -24, -12, 0];
-    return `<g class="ir-deep-grid">${levelMarks.map((level) => `<line x1="${levelAcross(level)}" y1="0" x2="${levelAcross(level)}" y2="300"/><line x1="0" y1="${levelUp(level)}" x2="600" y2="${levelUp(level)}"/><text x="${levelAcross(level) + 3}" y="296">${level}</text><text x="3" y="${levelUp(level) - 3}">${level}</text>`).join('')}`
-      + `<line class="ir-deep-unity" x1="0" y1="300" x2="600" y2="0"/></g>`;
-  }
+/** Gives the grid of the frequency response. */
+function grid(): string {
   const frequencyMarks = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
   const responseMarks = [-24, -12, 0, 12, 24];
   return `<g class="ir-deep-grid">${frequencyMarks.map((mark) => `<line x1="${frequencyAcross(mark)}" y1="0" x2="${frequencyAcross(mark)}" y2="300"/><text x="${frequencyAcross(mark) + 3}" y="296">${mark >= 1000 ? `${mark / 1000}k` : mark}</text>`).join('')}`
@@ -205,11 +227,10 @@ export function paintCurve(root: HTMLElement, id: string): void {
   const go = async () => {
     busy = true;
     const settings = racks.settingsOf(id), model = modelOf(id);
-    const isTransfer = svg.dataset.deepCurve === 'transfer';
-    const curve = isTransfer ? await inserts.transfer(model, settings, LEVELS) : await inserts.response(model, settings, FREQUENCIES);
+    const curve = await inserts.response(model, settings, FREQUENCIES);
     const path = svg.querySelector('.ir-deep-line');
     if (path && curve) {
-      const points = isTransfer ? curve.map((output, pointIndex) => [levelAcross(LEVELS[pointIndex]!), levelUp(Math.max(-60, Math.min(0, output)))]) : curve.map((output, pointIndex) => [frequencyAcross(FREQUENCIES[pointIndex]!), responseUp(Math.max(-24, Math.min(24, output)))]);
+      const points = curve.map((output, pointIndex) => [frequencyAcross(FREQUENCIES[pointIndex]!), responseUp(Math.max(-24, Math.min(24, output)))]);
       path.setAttribute('d', points.map(([across, up], pointIndex) => `${pointIndex ? 'L' : 'M'}${across!.toFixed(1)} ${up!.toFixed(1)}`).join(''));
     }
     busy = false;

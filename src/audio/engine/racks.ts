@@ -16,6 +16,7 @@
  */
 
 import { inserts } from './inserts';
+import type { Sidechain } from '../../modules/dynamics/sidechain';
 import { ShownTimer } from '../../modules/visible-loop';
 import { tapBase } from '../../core/tap-base';
 import { namedFlows } from './flow-names';
@@ -38,7 +39,9 @@ export interface RackModule {
   key_label?: string;
   key_dbfs?: number[];
   /** The KEY level, decibels (−20 … +20). It belongs to the module, not to its DSP. */
-  key_db?: number;
+  'key_db'?: number;
+  /** The two bands before the detector of a keyed module (null or absent: none, or a Tap older than them). */
+  sidechain?: Sidechain | null;
   channels: number;
   rate: number;
   settings: Record<string, number | boolean | string>;
@@ -113,7 +116,7 @@ class Racks {
       this.busy = false;
     }
     // Draw again only when more than the meters changed. A knob that the user turns keeps its element.
-    const shape = JSON.stringify(Object.values(this.modules).map((rackModule) => [rackModule.id, rackModule.on, rackModule.source, rackModule.source_label, rackModule.key, rackModule.key_label, rackModule.key_db, rackModule.channels, rackModule.out_label, rackModule.error, rackModule.settings]))
+    const shape = JSON.stringify(Object.values(this.modules).map((rackModule) => [rackModule.id, rackModule.on, rackModule.source, rackModule.source_label, rackModule.key, rackModule.key_label, rackModule.key_db, rackModule.sidechain, rackModule.channels, rackModule.out_label, rackModule.error, rackModule.settings]))
       + this.raw.map((flow) => flow.id + flow.channels).join();
     if (full && shape !== this.shape) { this.shape = shape; this.emit(); }
   }
@@ -158,6 +161,15 @@ class Racks {
   /** Keys the module from `flow` (empty: itself, the default). Why: the KEY list of a keyed module. */
   key(id: string, flow: string): void {
     this.send(id, { key: flow });
+  }
+
+  /** Sets the sidechain of a keyed module, and shows it at once. Why: the keys of the dynamics chart. */
+  sidechain(id: string, sidechain: Sidechain): void {
+    const rackModule = this.modules[this.tapId(id)];
+    if (!rackModule) return;
+    rackModule.sidechain = sidechain;
+    this.stamp++;
+    this.send(id, { sidechain });
   }
 
   /** Changes some controls of the module, and shows them at once. Gives null, or the reason it did not. Why: the face's knobs and keys. */

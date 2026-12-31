@@ -5267,16 +5267,13 @@
   "dotNameSvg(line, columns, editable ? 'green' : 'red')": 1,
   "field": 2,
   "frequencyAcross(mark)": 3,
-  "grid(isTransfer)": 1,
+  "grid()": 1,
   "id": 1,
   "input": 1,
   "key": 1,
   "knob(knobControl, typeof settings[knobControl.key] === 'number' ? (settings[knobControl.key] as number) : 0)": 1,
   "knobControl?.step": 1,
   "knobs(IN_CONTROLS)": 1,
-  "level": 2,
-  "levelAcross(level)": 3,
-  "levelUp(level)": 2,
   "mark": 2,
   "maximum": 1,
   "minimum": 1,
@@ -5287,8 +5284,7 @@
   "row(id, key, settings[key], controlsByKey.get(key), live)": 1,
   "setting": 1,
   "shown": 1,
-  "svg": 1,
-  "what": 1
+  "svg": 1
  },
  "src/modules/dymo-glyphs.ts": {
   "DYMO_VIEW": 1,
