@@ -36,7 +36,7 @@ const NAME_LETTERS = 40;
 
 /** The view that each kind of source comes from: a touch can open it. */
 const VIEW_OF: Record<string, string> = {
-  air: 'vbtally', tally: 'vbtally', lamp: 'vbtally', mic: 'coms', turret: 'coms', talkback: 'coms', channel: 'faders',
+  air: 'vbtally', tally: 'vbtally', lamp: 'vbtally', venue: 'sports', mic: 'coms', turret: 'coms', talkback: 'coms', channel: 'faders',
   phone: 'telephone', 'phone-air': 'telephone', line: 'telephone', alarm: 'presence', detector: 'presence',
 };
 const ARROWS: Record<string, [across: number, down: number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

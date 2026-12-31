@@ -81,9 +81,11 @@ export function paintLamp(element: HTMLElement, tile: Tile, answers: Answers, mi
   const found = readSource(tile.source, answers, microphones), now = performance.now();
   timers.note(tile.key, found.known, found.lit, now);
   element.classList.toggle('lit', found.lit);
+  // a rehearsal is amber whatever colour the tile has: it must never look like ON AIR
+  element.classList.toggle('onair-rehearse', !!found.rehearse);
   element.classList.toggle('health-blink', found.blink);
   element.classList.toggle('unknown', tile.source !== 'none' && !found.known);
-  element.setAttribute('aria-label', `${tile.name}: ${found.lit ? 'ON' : found.known ? 'OFF' : 'NOT KNOWN'}`);
+  element.setAttribute('aria-label', `${tile.name}: ${found.rehearse ? 'REHEARSE' : found.lit ? 'ON' : found.known ? 'OFF' : 'NOT KNOWN'}`);
   write(element.querySelector('.onair-words'), tile.source === 'none' ? 'NO SOURCE' : found.words);
   write(element.querySelector('.onair-time'), timers.shown(tile.key, now));
 }

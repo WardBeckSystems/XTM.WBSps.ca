@@ -7,19 +7,28 @@
  * OUTPUTS: sACN ON and universe; MQTT ON, broker, user and password; the fail-safe state. LAMPS: each with its two
  * lights, what it follows, battery, signal and STALE; a click picks it for IDENTIFY, FOLLOW, BRIGHT and REMOVE.
  *
+ * A lamp can be the ON AIR light of a venue (XTM issue 450): VENUE gives the picked lamp the next venue of the list.
+ * Each venue with a lamp has a line: its state, its lamps, and NOT PROVEN when a lamp did not confirm. These show only
+ * when the Tap's answer has `venues` (an older Tap has not).
+ *
  * A Tap without /api/tally/lamps (an older one): the module is not shown.
  */
 
 import { tapBase } from '../../../src/core/tap-base';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
+import { venueWords, nextVenue, type LampVenue } from './lamp-venues';
 
 export interface LampDevice { number: number; name: string; follow: string; brightness: number; state: string; left: string; right: string; heard_seconds: number; battery_volts: number | null; signal_decibel_milliwatts: number | null; stale: boolean; low_battery: boolean }
 export interface LampsState {
   sacn: { on: boolean; universe: number; error: string };
   mqtt: { on: boolean; host: string; port: number; username: string; password_set: boolean; connected: boolean; error: string };
   fail_safe: 'off' | 'programme';
+  /** The fail state of the ON AIR lights of the venues; missing in an older Tap. */
+  venue_fail_safe?: 'off' | 'programme';
   lamps: LampDevice[];
+  /** Each venue that has a lamp; `state` is '' until the Tap has read it. Missing in an older Tap. */
+  venues?: LampVenue[];
 }
 
 const ROUTE = '/api/tally/lamps';
@@ -47,15 +56,17 @@ export function lampsHtml(state: LampsState, picked: number): string {
   const lamps = state.lamps.map((lamp) => `<li><button type="button" class="tsl-display${lamp.number === picked ? ' tsl-picked' : ''}" data-lamp-pick="${lamp.number}" aria-pressed="${lamp.number === picked}">
       <span class="tsl-name">${lamp.number}</span>${light(lamp.left)}<span class="tsl-text">${escapeMarkup(`${lamp.follow} · ${lamp.state}`.toUpperCase())}</span>${light(lamp.right)}
       <span class="tsl-source${lamp.stale || lamp.low_battery ? ' tsl-fault' : ''}">${escapeMarkup(healthWords(lamp))}</span></button></li>`).join('');
+  const venues = (state.venues ?? []).map((venue) => `<li class="tsl-note tsl-venue${venue.unproven.length || !venue.state ? ' tsl-fault' : ''}" data-show-state="${escapeMarkup(venue.state)}">${escapeMarkup(venueWords(venue))}</li>`).join('');
+  const venueKeys = state.venues ? `${key('VENUE', 'data-lamp-venue', 'make the picked lamp the ON AIR light of a venue: each press gives it the next venue')}${key(`V FAIL ${state.venue_fail_safe === 'off' ? 'OFF' : 'PGM'}`, 'data-lamp-venue-fail', 'what the ON AIR light of a venue shows when it lost the Tap during a show: PGM stays red, OFF goes dark. It is never red after a rehearsal')}` : '';
   const fault = sacn.error || (mqtt.on && !mqtt.connected ? mqtt.error || 'connecting' : '');
   return `<div class="wbs-mod-grp" data-title="OUTPUTS"><div class="wbs-keys tsl-keys">
       ${key('SACN', 'data-lamp-sacn', 'send sACN', sacn.on)}${key(`U ${sacn.universe}`, 'data-lamp-universe', 'the sACN universe, click to type it')}${key(`FAIL ${state.fail_safe === 'off' ? 'OFF' : 'PGM'}`, 'data-lamp-fail', 'what a lamp that lost the Tap shows')}
       ${key('MQTT', 'data-lamp-mqtt', 'send MQTT', mqtt.on)}${key('BROKER', 'data-lamp-host', `${mqtt.host || 'no broker'}:${mqtt.port}`)}${key('LOGIN', 'data-lamp-login', mqtt.password_set ? `${mqtt.username}: a password is set` : 'no password')}
     </div><span class="tsl-note${fault ? ' tsl-fault' : ''}">${escapeMarkup(fault || (mqtt.connected ? 'BROKER CONNECTED' : ''))}</span></div>
-    <div class="wbs-mod-grp tsl-list" data-title="LAMPS"><ul>${lamps || '<li class="tsl-note">NONE YET: ADD</li>'}</ul></div>
+    <div class="wbs-mod-grp tsl-list" data-title="LAMPS"><ul>${venues}${lamps || '<li class="tsl-note">NONE YET: ADD</li>'}</ul></div>
     <div class="wbs-mod-grp" data-title="LAMP ${picked || '-'}"><div class="wbs-keys tsl-keys">
-      ${key('ADD', 'data-lamp-add', 'a new lamp that follows a tally master lamp or a TSL display')}${key('IDENTIFY', 'data-lamp-identify', 'blink the picked lamp white for five seconds')}${key('FOLLOW', 'data-lamp-follow', 'what the picked lamp follows: lamp 1 … 16, or display screen.index')}
-      ${key('BRIGHT', 'data-lamp-bright', 'brightness of the picked lamp, 0 … 100')}${key('REMOVE', 'data-lamp-remove', 'take the picked lamp away')}
+      ${key('ADD', 'data-lamp-add', 'a new lamp that follows a tally master lamp, a TSL display or a venue (venue arena)')}${key('IDENTIFY', 'data-lamp-identify', 'blink the picked lamp white for five seconds')}${key('FOLLOW', 'data-lamp-follow', 'what the picked lamp follows: lamp 1 … 16, or display screen.index')}
+      ${key('BRIGHT', 'data-lamp-bright', 'brightness of the picked lamp, 0 … 100')}${key('REMOVE', 'data-lamp-remove', 'take the picked lamp away')}${venueKeys}
     </div></div>`;
 }
 
@@ -120,7 +131,9 @@ export class TallyLamps {
       if (!free) return;
       this.picked = free;
       this.type(`LAMP ${free} FOLLOWS`, `lamp ${Math.min(free, 16)}`, (follow) => this.send({ lamp: free, follow: follow.toLowerCase() }));
-    } else if (!lamp) return;
+    } else if (data.lampVenueFail !== undefined) this.send({ venue_fail_safe: state.venue_fail_safe === 'off' ? 'programme' : 'off' });
+    else if (!lamp) return;
+    else if (data.lampVenue !== undefined) this.send({ lamp: lamp.number, follow: nextVenue(lamp.follow) });
     else if (data.lampIdentify !== undefined) this.send({ identify: lamp.number });
     else if (data.lampFollow !== undefined) this.type(`LAMP ${lamp.number} FOLLOWS`, lamp.follow, (follow) => { if (follow) this.send({ lamp: lamp.number, follow: follow.toLowerCase() }); });
     else if (data.lampBright !== undefined) this.type(`LAMP ${lamp.number} BRIGHTNESS`, String(lamp.brightness), (typed) => { if (typed !== '') this.send({ lamp: lamp.number, brightness: +typed }); });

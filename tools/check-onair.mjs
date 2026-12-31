@@ -10,7 +10,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canToggle, defaultLayout, endpointsOf, noAnswers, placed, readSource, safeLayout, sourceChoices, warnings } from '../src/views/onair/onair-state.ts';
+import { canToggle, defaultLayout, endpointsOf, isSource, noAnswers, placed, readSource, safeLayout, sourceChoices, sourceLabel, VENUE_NAMES, warnings } from '../src/views/onair/onair-state.ts';
 
 const line = (change) => ({ call: 'idle', caller: '', on_air: false, held: false, error: '', caller_decibels: -120, ...change });
 
@@ -43,6 +43,32 @@ test('telephone: ringing blinks; on air only when connected, on air and not held
   assert.equal(readSource('line:1', answers, []).blink, true);
   assert.equal(readSource('phone-air', answers, []).lit, false);
   assert.equal(readSource('phone', answers, []).lit, true);
+});
+
+test('venue: its ON AIR light is lit for the whole show, amber in REHEARSE, dark OFF AIR, not known with no answer (#450)', () => {
+  const shows = (states) => ({ ...noAnswers(), shows: { shows: [], ended: [], venue_states: Object.entries(states).map(([name, state]) => ({ name, state, on_air: state === 'on_air', shows: [] })) } });
+  const answers = shows({ arena: 'on_air', studio: 'rehearse', stage: 'off_air' });
+  // every microphone is closed (no faders, no intercom in the answers): the light of the arena is lit all the same
+  const arena = readSource('venue:arena', answers, []);
+  assert.deepEqual([arena.lit, arena.known, arena.words, arena.rehearse], [true, true, 'ON AIR', false]);
+  const studio = readSource('venue:studio', answers, []);
+  assert.deepEqual([studio.lit, studio.words, studio.rehearse], [true, 'REHEARSE', true], 'REHEARSE is amber, never red');
+  const stage = readSource('venue:stage', answers, []);
+  assert.deepEqual([stage.lit, stage.known], [false, true]);
+  // the Tap did not answer: not lit and not known, the tile shows NO ANSWER and never a false ON AIR
+  const silent = readSource('venue:arena', noAnswers(), []);
+  assert.deepEqual([silent.lit, silent.known, silent.words], [false, false, 'NO ANSWER']);
+  // a Tap from before the venues answers no `venue_states`: not known
+  assert.equal(readSource('venue:arena', { ...noAnswers(), shows: { shows: [], ended: [] } }, []).known, false);
+  assert.deepEqual(endpointsOf('venue:arena'), ['shows']);
+  assert.equal(sourceLabel('venue:concerthall'), 'VENUE CONCERTHALL');
+  assert.equal(isSource('venue'), false);
+  assert.equal(isSource('venue:nowhere'), false);
+  assert.equal(isSource('venue:3'), false);
+  assert.deepEqual(sourceChoices().filter((choice) => choice.group === 'VENUE').map((choice) => choice.value), VENUE_NAMES.map((name) => `venue:${name}`));
+  assert.equal(safeLayout(JSON.stringify({ width: 6, tiles: [{ key: 'a', kind: 'lamp', source: 'venue:arena' }] })).tiles[0].source, 'venue:arena');
+  // a lamp of the other sources is never a rehearsal
+  assert.equal(readSource('tally', { ...noAnswers(), tally: { lamps: [{ n: 1, colour: 'red', name: 'CAM 1' }] } }, []).rehearse, false);
 });
 
 test('warnings: a silent Tap and a dead air alarm have words', () => {

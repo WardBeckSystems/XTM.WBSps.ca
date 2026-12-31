@@ -17,6 +17,7 @@ import type { TelephoneReply } from '../../../Telephone/web/telephone';
 import type { Coms as IntercomState } from '../../../SUB MODULE - COMS.WBSps.ca/web/api-types';
 import type { Faders } from '../../../SUB MODULE - Faders.WBSps.ca/web/api-types';
 import type { PresenceState } from '../../../SUB MODULE - Signal-Presence.WBSps.ca/web/presence';
+import type { TapShows } from '../../core/shows';
 
 /** What the Audio Tap answered. Null: it did not answer (or nothing on the screen asks for it). */
 export interface Answers {
@@ -25,13 +26,15 @@ export interface Answers {
   intercom: IntercomState | null;
   faders: Faders | null;
   presence: PresenceState | null;
+  /** The shows and the state of each venue (XTM (Ward-Beck XTM console) issue 450). */
+  shows: TapShows | null;
 }
 export type Endpoint = keyof Answers;
 /** The path of each answer. */
 export const PATHS: Record<Endpoint, string> = {
-  tally: '/api/tally', telephone: '/api/telephone', intercom: '/api/coms', faders: '/api/faders', presence: '/api/signal-presence',
+  tally: '/api/tally', telephone: '/api/telephone', intercom: '/api/coms', faders: '/api/faders', presence: '/api/signal-presence', shows: '/api/shows',
 };
-export const noAnswers = (): Answers => ({ tally: null, telephone: null, intercom: null, faders: null, presence: null });
+export const noAnswers = (): Answers => ({ tally: null, telephone: null, intercom: null, faders: null, presence: null, shows: null });
 
 /** A console fader at or under this level is closed, decibels. */
 const FADER_CLOSED_DECIBELS = -80;
@@ -46,10 +49,12 @@ export interface Reading {
   blink: boolean;
   /** The level in dBFS (decibels relative to full scale), or null when the Tap gives none. */
   level: number | null;
+  /** True when the lamp is lit for a rehearsal: it is amber then, whatever colour the tile has, and never red. */
+  rehearse?: boolean;
 }
 
 /** One thing that is lit: its words and, when known, its level. */
-interface Hit { words: string; level: number | null; blink?: boolean }
+interface Hit { words: string; level: number | null; blink?: boolean; rehearse?: boolean }
 
 const reading = (known: boolean, hits: Hit[]): Reading => ({
   lit: hits.length > 0,
@@ -57,6 +62,7 @@ const reading = (known: boolean, hits: Hit[]): Reading => ({
   words: hits.length ? hits.map((hit) => hit.words).join(' · ') : known ? '' : 'NO ANSWER',
   blink: hits.some((hit) => hit.blink),
   level: hits.reduce<number | null>((found, hit) => (hit.level === null ? found : Math.max(found ?? -Infinity, hit.level)), null),
+  rehearse: hits.length > 0 && hits.every((hit) => hit.rehearse),
 });
 
 /** True when `number` names no item, or names this one. */
@@ -105,6 +111,26 @@ function detectorHits(answers: Answers, number: number | null): Hit[] {
   });
 }
 
+/**
+ * The venues that can have an ON AIR light, as the Audio Tap names them (its apps/shows/src/venues.rs, and
+ * SUB MODULE - Timer.WBSps.ca/web/sports/profiles.ts VENUES; tools/check-onair.mjs checks that the lists are the same).
+ */
+export const VENUE_NAMES = ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'concerthall', 'openfield'] as const;
+
+/**
+ * The ON AIR light of a venue: lit for the whole time that a show of the venue is ON AIR, also with every microphone
+ * closed; amber in REHEARSE, never red; dark OFF AIR. The Tap works the state out from its shows.
+ */
+function venueHits(answers: Answers, name: string | null): Hit[] {
+  const venue = answers.shows?.venue_states?.find((candidate) => candidate.name === name);
+  if (venue?.state === 'on_air') return [{ words: 'ON AIR', level: null }];
+  if (venue?.state === 'rehearse') return [{ words: 'REHEARSE', level: null, rehearse: true }];
+  return [];
+}
+
+/** True when the answer holds the state of venue `name`. A Tap from before the venues has none: the lamp is not known. */
+const venueKnown = (answers: Answers, name: string | null): boolean => !!answers.shows?.venue_states?.some((candidate) => candidate.name === name);
+
 /** One kind of source: what it asks the Tap for, its name in the list and what is lit. */
 interface Kind {
   group: string;
@@ -112,7 +138,11 @@ interface Kind {
   needs: Endpoint[];
   /** How many numbered items it has (0: none, the kind is one source). */
   count: number;
-  hits: (answers: Answers, number: number | null, microphones: readonly number[]) => Hit[];
+  /** The names of its items, for a kind whose items have names and no numbers (`venue:arena`). */
+  names?: readonly string[];
+  hits: (answers: Answers, number: number | null, microphones: readonly number[], name: string | null) => Hit[];
+  /** For a kind that is not known just because the Tap answered: tells if its item is in the answer. */
+  known?: (answers: Answers, name: string | null) => boolean;
 }
 
 const KINDS: Record<string, Kind> = {
@@ -122,6 +152,7 @@ const KINDS: Record<string, Kind> = {
     hits: (answers) => [...tallyHits(answers, null), ...turretHits(answers, null, (station) => !!station.program, 'ANNOUNCER'), ...telephoneHits(answers, null, true)],
   },
   tally: { group: 'ON AIR', label: 'TALLY RED', needs: ['tally'], count: 0, hits: tallyHits },
+  venue: { group: 'VENUE', label: 'VENUE', needs: ['shows'], count: 0, names: VENUE_NAMES, hits: (answers, _number, _microphones, name) => venueHits(answers, name), known: venueKnown },
   lamp: { group: 'TALLY LAMP', label: 'LAMP', needs: ['tally'], count: 16, hits: tallyHits },
   'phone-air': { group: 'ON AIR', label: 'CALLER ON AIR', needs: ['telephone'], count: 0, hits: (answers) => telephoneHits(answers, null, true) },
   mic: {
@@ -138,13 +169,15 @@ const KINDS: Record<string, Kind> = {
 };
 
 /** A source key: `mic`, or a kind and its number (`turret:3`). */
-function parsed(source: string): { kind: Kind; number: number | null } | null {
-  const [name = '', digits] = source.split(':');
-  const kind = KINDS[name];
+function parsed(source: string): { kind: Kind; number: number | null; name: string | null } | null {
+  const [kindName = '', item] = source.split(':');
+  const kind = KINDS[kindName];
   if (!kind) return null;
-  const number = digits === undefined ? null : Number(digits);
+  // a kind with named items takes one of its names after the colon
+  if (kind.names) return item !== undefined && kind.names.includes(item) ? { kind, number: null, name: item } : null;
+  const number = item === undefined ? null : Number(item);
   const fits = number === null ? kind.count === 0 : Number.isInteger(number) && number >= 1 && number <= kind.count;
-  return fits ? { kind, number } : null;
+  return fits ? { kind, number, name: null } : null;
 }
 
 export const isSource = (source: string): boolean => parsed(source) !== null;
@@ -154,13 +187,14 @@ export const endpointsOf = (source: string): Endpoint[] => parsed(source)?.kind.
 export function sourceLabel(source: string): string {
   const found = parsed(source);
   if (!found) return 'NOTHING';
+  if (found.name !== null) return `${found.kind.label} ${found.name.toUpperCase()}`;
   return found.number === null ? found.kind.label : `${found.kind.label} ${found.number}`;
 }
 
 /** Every source that can be picked, with the heading of its group. */
 export function sourceChoices(): { value: string; group: string; label: string; needs: Endpoint[] }[] {
   return Object.entries(KINDS).flatMap(([name, kind]) => {
-    const keys = kind.count ? Array.from({ length: kind.count }, (_, index) => `${name}:${index + 1}`) : [name];
+    const keys = kind.names ? kind.names.map((item) => `${name}:${item}`) : kind.count ? Array.from({ length: kind.count }, (_, index) => `${name}:${index + 1}`) : [name];
     return keys.map((value) => ({ value, group: kind.group, label: sourceLabel(value), needs: kind.needs }));
   });
 }
@@ -172,8 +206,8 @@ export function sourceChoices(): { value: string; group: string; label: string; 
 export function readSource(source: string, answers: Answers, microphones: readonly number[]): Reading {
   const found = parsed(source);
   if (!found || !found.kind.needs.length) return { lit: false, known: false, words: '', blink: false, level: null };
-  const known = found.kind.needs.every((endpoint) => answers[endpoint] !== null);
-  return reading(known, found.kind.hits(answers, found.number, microphones));
+  const known = found.kind.needs.every((endpoint) => answers[endpoint] !== null) && (found.kind.known?.(answers, found.name) ?? true);
+  return reading(known, found.kind.hits(answers, found.number, microphones, found.name));
 }
 
 /** The warning line: the alarms that are up now, and the Tap when it does not answer. */
