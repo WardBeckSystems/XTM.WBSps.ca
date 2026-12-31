@@ -3428,6 +3428,28 @@
   "html": 1,
   "troubles": 1
  },
+ "SUB MODULE - Sprockets.WBSps.ca/web/audio-definition-model.ts": {
+  "index": 2,
+  "label": 1,
+  "name": 1,
+  "option('', 'not said', row.dialogue)": 1,
+  "option(OBJECT, 'object', row.kind)": 1,
+  "option(kind, kind.replace(/_/g, ' '), row.dialogue)": 1,
+  "option(layout.pack, `bed ${layout.name.replace(/_.*/, '')} (${layout.channels})`, row.kind)": 1,
+  "rows": 1,
+  "size": 1,
+  "text('first', first!, 5)": 1,
+  "text('language', 'LANGUAGE', 4)": 1,
+  "text('name', 'NAME', 14)": 1,
+  "text('performer', 'PERFORMER', 14)": 1,
+  "text('role', 'ROLE', 8)": 1,
+  "text('second', second!, 5)": 1,
+  "text('tracks', row.kind === OBJECT ? 'TRACK' : 'TRACKS', 8)": 1,
+  "this.editorHtml(shown)": 1,
+  "this.fileHtml(shown)": 1,
+  "this.rowHtml(row, index, shown.layouts)": 1,
+  "undeclared": 1
+ },
  "SUB MODULE - Sprockets.WBSps.ca/web/index.ts": {
   "Array.from({ length: channelCount }, (_, channel) => `<button type=\"button\" class=\"${track.ch === channel + 1 ? 'lb-on' : ''}\" data-lb-pick-ch=\"${channel + 1}\">${channel + 1}</button>`)": 1,
   "Array.from({ length: meterCount }, (_, channel) => `<i class=\"${selected(channel) ? 'lb-sel' : ''}\" data-lb-c=\"${channel + 1}\" title=\"${escapeMarkup(title(channel))}\"><b></b></i>`)": 1,
