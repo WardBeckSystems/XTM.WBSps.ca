@@ -272,6 +272,12 @@ export class InsertRack {
       (root) => { mine.root = root; this.boards = mine; this.wire(root); }, () => { if (this.boards === mine) this.boards = null; }); // (asked twice, the first one closes: not the second)
   }
 
+  /** Gives what a meter module adds to its circuit board: the dynamics chart of the module that it follows. */
+  private async followerExtra(face: InsertFace): Promise<Extra> {
+    const { followerExtra } = await import('./deep-panel');
+    return followerExtra(this.faces.find((candidate) => candidate.id === face.follows) ?? { id: face.follows!, label: '', groups: [] });
+  }
+
   /**
    * Draws the rack and starts its listeners and its lazy loops.
    *
@@ -285,13 +291,13 @@ export class InsertRack {
     onShown(this.seen, (on) => { if (on && this.owed) { this.owed = false; this.render(); } });
     racks.watch(this.seen); // Lazy: the poll runs only while the rack is on screen.
     void inserts.whenReady().then(() => this.render()); // The defaults of the panels.
-    // The circuit board of a module (hold its model number). A meter next to a module has none of its own settings.
+    // The circuit board of a module (hold its model number). A meter next to a module shows the chart of that module.
     const face = (id?: string) => this.faces.find((candidate) => candidate.id === id), address = (face: InsertFace) => faceId(face.id).toLowerCase();
     boardSource({
       root: this.rackElement,
       of: (moduleElement) => {
         const found = face(moduleElement.dataset.irFace);
-        return found && !found.own?.standalone ? { id: address(found), model: found.model ?? modelOf(found.id), copy: +(/\.(\d+)$/.exec(found.id)?.[1] ?? 1), open: found.follows ? undefined : () => this.extra(found) } : null;
+        return found && !found.own?.standalone ? { id: address(found), model: found.model ?? modelOf(found.id), copy: +(/\.(\d+)$/.exec(found.id)?.[1] ?? 1), open: found.follows ? () => this.followerExtra(found) : () => this.extra(found) } : null;
       },
       // (the id of the DSP opens it too: a link from before the face had its own number)
       find: (id) => this.rackElement.querySelector<HTMLElement>(`[data-ir-face="${CSS.escape((this.faces.find((candidate) => address(candidate) === id) ?? this.faces.find((candidate) => candidate.id.toLowerCase() === id))?.id ?? '')}"]`),

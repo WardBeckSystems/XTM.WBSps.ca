@@ -33,7 +33,7 @@ The module goes to slot 1. The boards fill the rest of the bucket, always in thi
 |---|---|---|---|
 | 1 | **IN** | 1 | One bar for each input channel. The flow's name on a screen. GAIN and DRIVE stay here where the module has them |
 | 2 | **GUIDE** | 2 | What the module is for and its jobs, a job on a page, from `manual.json`. See The manual below |
-| 3 | **CIRCUIT** | 3 | The measured curve (filters, dynamics), else the module's signal path: in → stages → out. A key turns it to the BACK END: card edge, rails, straps |
+| 3 | **CIRCUIT** | 3 | Filters: the measured response. Dynamics: the chart (transfer curve, operating point, gain reduction, sidechain; src/modules/dynamics, checked by tools/check-dynamics-laws.mjs). Else the module's signal path: in → stages → out. A key turns it to the BACK END: card edge, rails, straps |
 | 4 | **SETTINGS** | 2 | Each setting, its exact value and range. A module with none gives its space to CIRCUIT |
 | 5 | **OUT** | 1 | One bar for each output channel. DRIVE and OUTPUT stay here where the module has them |
 
