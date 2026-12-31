@@ -11,7 +11,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/AV-PLAYER": {
@@ -26,7 +27,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/CCU": {
@@ -41,7 +43,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/COMPANIONS": {
@@ -56,7 +59,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/CONDITIONING": {
@@ -71,7 +75,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/ENCODE": {
@@ -86,7 +91,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/GATEWAYS": {
@@ -101,7 +107,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/GRAPHICS": {
@@ -116,7 +123,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 1,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/LIGHTING": {
@@ -131,7 +139,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/LIGHTING-PLACEMENT": {
@@ -146,7 +155,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/MULTIVIEWER": {
@@ -161,7 +171,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/PTZ": {
@@ -169,14 +180,15 @@
    "lists": 0,
    "listsOfLists": 0,
    "rings": 3,
-   "nameKeyboards": 3,
+   "nameKeyboards": 4,
    "contract": false
   },
   "debts": {
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/REPLAY": {
@@ -191,7 +203,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/TALLY": {
@@ -206,7 +219,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/TEST-SIGNALS": {
@@ -221,7 +235,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/VIDEO-MEASURE": {
@@ -236,7 +251,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/VIDEO-ROUTER": {
@@ -251,7 +267,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/VISION-MIXER": {
@@ -266,7 +283,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "MXL-Video/VLC-REMOTE": {
@@ -281,7 +299,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - A566.WBSps.ca": {
@@ -296,7 +315,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - AES70.WBSps.ca": {
@@ -311,7 +331,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 1,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Ambient-Compensator.WBSps.ca": {
@@ -326,7 +347,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - ANC.WBSps.ca": {
@@ -341,7 +363,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 2,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 2
   }
  },
  "SUB MODULE - Audio-Flux-Capacitor.WBSps.ca": {
@@ -356,7 +379,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - AudioAutomation.WBSps.ca": {
@@ -371,7 +395,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 6,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - B-Chain-EQ.WBSps.ca": {
@@ -386,7 +411,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Browser.WBSps.ca": {
@@ -401,7 +427,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 3
   }
  },
  "SUB MODULE - Captioner.WBSps.ca": {
@@ -416,7 +443,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - Carousel-Player.WBSps.ca": {
@@ -431,7 +459,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 3,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Cart-Library.WBSps.ca": {
@@ -446,7 +475,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Channel-Shuffler.WBSps.ca": {
@@ -461,7 +491,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Channels.WBSps.ca": {
@@ -476,7 +507,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 1,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Cinema-Processor.WBSps.ca": {
@@ -491,7 +523,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - CLD.WBSps.ca": {
@@ -506,7 +539,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - Codec-Link.WBSps.ca": {
@@ -521,7 +555,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - Compressor.WBSps.ca": {
@@ -536,7 +571,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Computer.WBSps.ca": {
@@ -551,7 +587,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - COMS.WBSps.ca": {
@@ -566,7 +603,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 1,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Crossover.WBSps.ca": {
@@ -581,7 +619,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - DIST.WBSps.ca": {
@@ -596,7 +635,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Distribution.WBSps.ca": {
@@ -611,7 +651,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - DTMFtones.WBSps.ca": {
@@ -626,7 +667,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 2,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Echo.WBSps.ca": {
@@ -641,7 +683,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Ember-Plus.WBSps.ca": {
@@ -656,7 +699,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 3,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Expander.WBSps.ca": {
@@ -671,22 +715,24 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Faders.WBSps.ca": {
   "has": {
-   "lists": 3,
+   "lists": 4,
    "listsOfLists": 0,
    "rings": 3,
    "nameKeyboards": 0,
-   "contract": false
+   "contract": true
   },
   "debts": {
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Feedback-Suppressor.WBSps.ca": {
@@ -701,7 +747,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Filters.WBSps.ca": {
@@ -716,7 +763,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - FIR-Filter.WBSps.ca": {
@@ -731,7 +779,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Flanger.WBSps.ca": {
@@ -746,7 +795,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Frequency-Shifter.WBSps.ca": {
@@ -761,7 +811,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Generators.WBSps.ca": {
@@ -776,7 +827,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Graphic-EQ.WBSps.ca": {
@@ -791,7 +843,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Leveler.WBSps.ca": {
@@ -806,7 +859,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Long-Delay.WBSps.ca": {
@@ -821,7 +875,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Loop-Player.WBSps.ca": {
@@ -836,7 +891,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Loudness.WBSps.ca": {
@@ -851,7 +907,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - LTC.WBSps.ca": {
@@ -866,7 +923,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - M460-Router.WBSps.ca": {
@@ -881,7 +939,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 2,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - Matrix-Mixer.WBSps.ca": {
@@ -896,7 +955,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - MIDI.WBSps.ca": {
@@ -911,7 +971,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 3,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Monitor.WBSps.ca": {
@@ -926,7 +987,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - MOS.WBSps.ca": {
@@ -941,7 +1003,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 8,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Multi-Tap-Echo.WBSps.ca": {
@@ -956,7 +1019,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - MXL-Explorer.WBSps.ca": {
@@ -971,7 +1035,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - NDI.WBSps.ca": {
@@ -986,7 +1051,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - NMOS-BCP-008.WBSps.ca": {
@@ -1001,7 +1067,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - NMOS-Explorer.WBSps.ca": {
@@ -1016,7 +1083,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - NMOS-IS-04.WBSps.ca": {
@@ -1031,7 +1099,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 2,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - NMOS-IS-05.WBSps.ca": {
@@ -1046,7 +1115,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - NMOS-IS-07.WBSps.ca": {
@@ -1061,7 +1131,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - NMOS-IS-12.WBSps.ca": {
@@ -1076,7 +1147,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 3,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - OSC.WBSps.ca": {
@@ -1091,7 +1163,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 4,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - P160.WBSps.ca": {
@@ -1106,7 +1179,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Paging-Router.WBSps.ca": {
@@ -1121,7 +1195,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Parametric-EQ.WBSps.ca": {
@@ -1136,7 +1211,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Peppermint.WBSps.ca": {
@@ -1151,7 +1227,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Phase.WBSps.ca": {
@@ -1166,7 +1243,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Pitch-Shifter.WBSps.ca": {
@@ -1181,7 +1259,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - PL400.WBSps.ca": {
@@ -1196,7 +1275,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Placements.WBSps.ca": {
@@ -1211,7 +1291,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 6,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - POD22.WBSps.ca": {
@@ -1226,7 +1307,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - PPM.WBSps.ca": {
@@ -1241,7 +1323,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - PreMix.WBSps.ca": {
@@ -1256,7 +1339,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Reverb.WBSps.ca": {
@@ -1271,7 +1355,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - RMS-Limiter.WBSps.ca": {
@@ -1286,7 +1371,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - RPC.WBSps.ca": {
@@ -1301,7 +1387,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - RTA.WBSps.ca": {
@@ -1316,7 +1403,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Scanalyzers.WBSps.ca": {
@@ -1331,7 +1419,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-1.WBSps.ca": {
@@ -1346,7 +1435,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-2.WBSps.ca": {
@@ -1361,7 +1451,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-3.WBSps.ca": {
@@ -1376,7 +1467,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-4.WBSps.ca": {
@@ -1391,7 +1483,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-5.WBSps.ca": {
@@ -1406,7 +1499,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-6.WBSps.ca": {
@@ -1421,7 +1515,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-7.WBSps.ca": {
@@ -1436,7 +1531,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Signal-Presence.WBSps.ca": {
@@ -1451,7 +1547,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - SMPTE-ST2138.WBSps.ca": {
@@ -1466,7 +1563,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 2,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - SNMP.WBSps.ca": {
@@ -1481,7 +1579,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 3,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Sprockets.WBSps.ca": {
@@ -1496,7 +1595,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 3,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Statebase.WBSps.ca": {
@@ -1511,7 +1611,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Status.WBSps.ca": {
@@ -1526,7 +1627,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - Stream-Deck.WBSps.ca": {
@@ -1541,7 +1643,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - Studio-Clock.WBSps.ca": {
@@ -1556,7 +1659,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Time-Frame.WBSps.ca": {
@@ -1571,7 +1675,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Timer.WBSps.ca": {
@@ -1580,13 +1685,14 @@
    "listsOfLists": 0,
    "rings": 0,
    "nameKeyboards": 0,
-   "contract": false
+   "contract": true
   },
   "debts": {
    "browserPrompts": 0,
    "nativeTextFields": 28,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Touch-Panel-Builder.WBSps.ca": {
@@ -1601,7 +1707,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - Transfer-Function.WBSps.ca": {
@@ -1616,7 +1723,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Trim.WBSps.ca": {
@@ -1631,7 +1739,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Variable-Filter.WBSps.ca": {
@@ -1646,7 +1755,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Visualizers.WBSps.ca": {
@@ -1661,7 +1771,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - VU.WBSps.ca": {
@@ -1676,7 +1787,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 0
   }
  },
  "SUB MODULE - Ward-Beck-OBS-Plugin": {
@@ -1691,7 +1803,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  },
  "SUB MODULE - WebRouter": {
@@ -1706,7 +1819,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 3
   }
  },
  "SUB MODULE - WebRTC.WBSps.ca": {
@@ -1721,7 +1835,8 @@
    "browserPrompts": 0,
    "nativeTextFields": 0,
    "otherBlinkTimes": 0,
-   "blinkFilesWithNoReducedMotion": 0
+   "blinkFilesWithNoReducedMotion": 0,
+   "ownStateColours": 1
   }
  }
 }

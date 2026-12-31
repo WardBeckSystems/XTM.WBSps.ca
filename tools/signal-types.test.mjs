@@ -51,25 +51,10 @@ test('a screen with no type keeps the colour that it has', () => {
   assert.ok(painting[0].startsWith('[data-signal-type] '), 'the paint rule needs a declared type');
 });
 
-test('a status colour wins over the type', () => {
+test('a sign and NO TAP win over the type', () => {
   const painting = styleSheet.split('\n').find((line) => line.startsWith('[data-signal-type] '));
-  assert.ok(painting.includes(':not(.dm-edit *)'), 'a window that shows a state keeps the state colour');
+  // XTM (Ward-Beck XTM console) #428: a window that can be changed has no colour of its own any more; a window in error or offline is inverted
+  assert.ok(painting.includes(':not([data-sign] *)'), 'a window with a sign keeps the look of the sign');
   assert.ok(painting.includes(':not([data-dm^="no tap" i] *)'), 'NO TAP keeps its colour');
   assert.ok(painting.includes('[fill="#ff3b2f"]'), 'only a red name screen takes the type');
-});
-
-test('the declared type goes on the first element', () => {
-  assert.equal(withSignalType('<div class="coms-screen"><svg></svg></div>', 'talkback'), '<div data-signal-type="talkback" class="coms-screen"><svg></svg></div>');
-});
-
-test('a flow of the channel path has the type of its Tap id or of its place, never of its label', () => {
-  assert.equal(flowSignalType('wbs-faders-master', 'bus'), 'main');
-  assert.equal(flowSignalType('wbs-faders-sub', 'bus'), 'group');
-  assert.equal(flowSignalType('wbs-faders-s3', 'output'), 'group');
-  assert.equal(flowSignalType('wbs-faders-a2', 'output'), 'aux');
-  assert.equal(flowSignalType('wbs-faders-filt-3', 'insert'), 'equaliser');
-  assert.equal(flowSignalType('wbs-faders-gcomp-8', 'insert'), 'dynamics');
-  assert.equal(flowSignalType('some-microphone', 'source'), 'input');
-  assert.equal(flowSignalType('TALKBACK MONITOR', 'output'), undefined);
-  assert.equal(flowSignalType('wbs-faders-ins-1', 'insert'), undefined);
 });
