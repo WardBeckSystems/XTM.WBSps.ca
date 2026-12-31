@@ -15,7 +15,7 @@
 
 import { patchRack } from '../modules/rack-patch';
 import { carts, MODS } from '../../SUB MODULE - PL400.WBSps.ca/web/carts';
-import { pl400Html, paintPl400 } from '../../SUB MODULE - PL400.WBSps.ca/web/PL400';
+import { pl400Html, paintPl400, pl400Command } from '../../SUB MODULE - PL400.WBSps.ca/web/PL400';
 import { libraryHtml, paintLibrary, libraryClick } from '../../SUB MODULE - Cart-Library.WBSps.ca/web/LIBRARY';
 import { loops, folders, MODULE_COUNT as LOOP_MODS } from '../../SUB MODULE - Loop-Player.WBSps.ca/web/loops';
 import { pl800Html, paintPl800 } from '../../SUB MODULE - Loop-Player.WBSps.ca/web/PL800';
@@ -101,7 +101,7 @@ export class CartsView {
     });
   }
 
-  /** Handles a click: a cart pick, PLAY, LOOP or a screw. Why: each click becomes one command to the TAP. */
+  /** Handles a click: a cart pick, or a key of a player. Why: each click becomes one command to the TAP. */
   private click(clickEvent: Event): void {
     if (libraryClick(clickEvent, () => this.render())) return;
     const target = clickEvent.target as HTMLElement;
@@ -138,10 +138,8 @@ export class CartsView {
     if (button.dataset.pl8Play) { void loops.send({ play: +button.dataset.pl8Play }); return; }
     if (button.dataset.pl8Loop) { void loops.send({ loop: +button.dataset.pl8Loop }); return; }
     if (button.dataset.pl8Rescan) { void loops.send({ rescan: true }); return; }
-    const id = (button.dataset.plPlay ?? button.dataset.plLoop)?.split(':').map(Number);
-    if (button.dataset.plPlay && id) { void carts.send({ play: id }); return; }
-    if (button.dataset.plLoop && id) { void carts.send({ loop: id }); return; }
-    if (button.dataset.plScrew) void carts.send({ screw: +button.dataset.plScrew });
+    const command = pl400Command(button);
+    if (command) void carts.send(command);
   }
 }
 
