@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 """
-Ward-Beck Systems XTM-4 — FTP Deployment Script
+Ward-Beck Systems XTM (Ward-Beck XTM console) — FTP Deployment Script
 ==============================================
 Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
 - Automatically loads credentials from docker/.env or local environment.
@@ -28,6 +28,8 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   There is no plain FTP (File Transfer Protocol): when FTPS fails, the deploy stops and the password is not sent.
   The password comes only from FTP_USER_PASS (environment or .env file). No option takes it: a command line is
   visible to every user of the computer in the process list.
+- Every module gets its revision here, from a hash of its own files (deploylib/revisions.py, tools/module-revisions.mjs):
+  before the build, and checked after it. A changed module without a new revision stops the deploy; no option passes it.
 - The checks on this computer decide (user, 2026-12-30: "eliminate as much git hub ci as possible"): a full deploy
   runs every one of them and does not ask GitHub. Only a deploy that does not run them all asks for GitHub's ci.yml
   (CI: continuous integration) run of HEAD, started by hand: --no-local-ci waits for its success (up to --ci-wait
@@ -84,6 +86,7 @@ from deploylib.ftps import (LAST_FILES, collect_upload_files, connect, ensure_re
 from deploylib.gates import (CI_REPOSITORY, CI_WORKFLOW, ci_gate, golden_gate, head_commit, minor_by_itself,  # noqa: E402
                              performance_check, upload_refusal)
 from deploylib.local_ci import source_chunks, build_chunks, alone_chunks  # noqa: E402
+from deploylib.revisions import Revisions  # noqa: E402
 from deploylib.samples import add_samples  # noqa: E402
 from deploylib.version import bump_version, get_current_version, read_build_stamp, update_index_html_version  # noqa: E402
 from deploylib import changed_views, prune, unchanged  # noqa: E402
@@ -537,6 +540,12 @@ def verify_release(options, version: str) -> None:
 
 def deploy(options, live):
     """Bump, build, test, upload, verify. Sets live[0] when the new version counts (upload started, or a dry run passed)."""
+    with Revisions(HERE) as revisions:
+        deploy_steps(options, live, revisions)
+
+
+def deploy_steps(options, live, revisions):
+    """The steps of deploy(). `revisions`: the module revisions, put back when this ends before the upload is done."""
     head, ci_message = ci_before_build(options)
     version = set_release_version(options)
 
@@ -548,8 +557,10 @@ def deploy(options, live):
     pool = Pool(options.threads, scratch / "chunks", HERE)
     chunks_started_at = time.time()
     print(f"\nChunks on {options.threads} threads (logs: {scratch / 'chunks'}):", flush=True)
+    revisions.assign(version)
     build_site(options, stage, pool, version)
     message = check_build(options, stage, scratch, pool, chunks_started_at)
+    revisions.settle(version, stage)
 
     message += ci_before_upload(options, head, ci_message)
     if options.message_file:
@@ -562,6 +573,7 @@ def deploy(options, live):
         return
 
     remote_target = upload_build(options, stage, scratch, live)
+    revisions.uploaded = True
     verify_release(options, version)   # a failed check of the live sites ends here: nothing is removed then
     clear_old_assets(options, remote_target)
 

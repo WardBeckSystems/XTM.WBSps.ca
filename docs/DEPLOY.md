@@ -237,6 +237,7 @@ used (`deploylib/prune.py`). `--prune-dry-run` only lists them. `--no-prune` rem
 | Stop message about | What to do |
 |---|---|
 | A face that differs from its golden snapshot | If you made the change on purpose, add `--golden-ok "reason"`. |
+| The module revisions | A module changed during the deploy, or a submodule is not checked out. Deploy again ([the revision of each module](MODULE-PCB.md#the-revision-of-each-module)). |
 | A failed check | Read the log that the message names. Correct the fault. |
 | CI that is red, or not a success with checks skipped | Open the run that the message names. Correct the fault. To upload anyway, add `--ignore-ci "reason"`. |
 | The certificate | Set `FTP_HOST` to the name on the certificate. |

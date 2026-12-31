@@ -43,6 +43,8 @@ assert set(os.environ['STAND_IN_OPTIONS'].split()) <= set(sys.argv), sys.argv
 Path('uploaded').write_text('yes')
 Path('dist/version.json').write_text('{"version": "26.1.1"}')
 Path('dist/assets/new-hash.js').write_text('new')
+Path('public').mkdir()
+Path('public/module-revisions.json').write_text('{}')
 Path(sys.argv[sys.argv.index('--message-file') + 1]).write_text('')
 status = int(os.environ.get('STAND_IN_STATUS', '0'))
 if status == 0:
@@ -97,7 +99,7 @@ def run_script(break_it=None, status: int = 0, options: tuple[str, ...] = ()) ->
         pushed = 'Build 26.1.1 (deployed)' in git(base / 'xtm.git', environment, 'log', '--format=%s', 'main')
         # a new hashed asset goes into the build's commit with the changed files
         held = git(base / 'xtm.git', environment, 'ls-tree', '-r', '--name-only', 'main')
-        completed.stdout += ''.join(f'BUILD HOLDS {name}\n' for name in held.split() if name.startswith('dist/assets/new'))
+        completed.stdout += ''.join(f'BUILD HOLDS {name}\n' for name in held.split() if name.startswith(('dist/assets/new', 'public/')))
         return completed.returncode, completed.stdout + completed.stderr, (xtm / 'uploaded').exists(), pushed
 
 
@@ -127,6 +129,7 @@ def check_script():
     status, output, ran, pushed = run_script()
     assert status == 0 and 'DEPLOYED 26.1.1' in output and ran and pushed, output
     assert 'BUILD HOLDS dist/assets/new-hash.js' in output, output
+    assert 'BUILD HOLDS public/module-revisions.json' in output, output
     for broken in (break_pull, break_push, break_autostash):
         status, output, ran, pushed = run_script(broken)
         assert status != 0 and not ran and 'DEPLOY FAILED' in output and 'DEPLOYED' not in output, (broken.__name__, output)
@@ -204,11 +207,18 @@ def run_deploy(dry_run: bool, refused_at_upload: bool = False) -> tuple[list[str
         pool.close()
         return 'from the checks\n'
 
+    class StandInRevisions(deploy.Revisions):
+        def _run(self, action, version):
+            steps.append(f'{action} revisions')
+            self.ledger.parent.mkdir(exist_ok=True)
+            self.ledger.write_text(f'{action} {version}')
+
     with tempfile.TemporaryDirectory(prefix='check-deploy-') as folder:
         base = Path(folder)
 
         def send(options, remote_target, reconnect):
             assert (base / 'dist' / 'index.html').read_text() == 'built', 'the tested build is not dist/'
+            assert (base / 'dist' / 'module-revisions.json').read_text() == 'settle 26.1.1', 'the build has not the last revisions'
             steps.append(f'send to {remote_target}')
 
         options = mock.Mock(ignore_ci=None, dry_run=dry_run, remote_ci=True, no_local_ci=False, no_bump=True, threads=1,
@@ -217,7 +227,7 @@ def run_deploy(dry_run: bool, refused_at_upload: bool = False) -> tuple[list[str
         replacements = {'HERE': base, 'head_commit': lambda: '0123456789abcdef', 'ci_gate': gate,
                      'get_current_version': lambda folder: '26.1.1', 'clear_previous_builds': mock.Mock(),
                      'build_site': build, 'check_build': checks, 'add_samples': mock.Mock(),
-                     'connect': mock.Mock(), 'send_release': send,
+                     'connect': mock.Mock(), 'send_release': send, 'Revisions': StandInRevisions,
                      'check_live_sites': lambda script: steps.append('live sites') or True,
                      'refresh_local_tap': lambda build_folder: steps.append('local Audio Tap')}
         live = [False]
@@ -229,17 +239,19 @@ def run_deploy(dry_run: bool, refused_at_upload: bool = False) -> tuple[list[str
                 stopped = str(exit_request.code)
         message = options.message_file.read_text() if options.message_file.exists() else ''
         assert live[0] is (base / 'dist' / 'index.html').exists(), (live, steps)
+        # new revisions stay only when the build went up
+        assert (base / 'public' / 'module-revisions.json').exists() is any(step.startswith('send') for step in steps), steps
     return steps, message, stopped
 
 
 def check_deploy_runs_its_steps():
-    before_upload = ['gate', 'build', 'checks', 'gate']
+    before_upload = ['gate', 'assign revisions', 'build', 'checks', 'settle revisions', 'gate']
     steps, message, stopped = run_deploy(dry_run=False)
     assert steps == before_upload + ['send to /XTM', 'live sites', 'local Audio Tap'], steps
     assert message == 'from the checks\n' and not stopped, (message, stopped)
     # a dry run takes the build and sends nothing
     steps, message, stopped = run_deploy(dry_run=True)
-    assert steps == ['gate', 'build', 'checks'] and message == 'from the checks\n' and not stopped, (steps, stopped)
+    assert steps == before_upload[:-1] and message == 'from the checks\n' and not stopped, (steps, stopped)
     # CI (continuous integration) turned red during the build
     steps, message, stopped = run_deploy(dry_run=False, refused_at_upload=True)
     assert steps == before_upload and not message and 'nothing uploaded' in stopped, (steps, message, stopped)
@@ -539,6 +551,7 @@ def check_old_assets_stay_after_a_failed_check():
                 mock.patch.object(deploy, 'clear_previous_builds'), mock.patch.object(deploy, 'build_site'), \
                 mock.patch.object(deploy, 'check_build', return_value=''), mock.patch.object(deploy, 'Pool'), \
                 mock.patch.object(deploy.tempfile, 'mkdtemp', return_value='unused'), \
+                mock.patch.object(deploy, 'Revisions'), \
                 mock.patch.object(deploy, 'ci_before_upload', return_value=''), \
                 mock.patch.object(deploy, 'upload_build', return_value='/XTM'), \
                 mock.patch.object(deploy, 'check_live_sites', return_value=sites_pass), \
