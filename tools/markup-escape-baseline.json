@@ -2866,6 +2866,7 @@
   "names?.[channel]": 1,
   "on": 1,
   "phones.kind": 1,
+  "stepHtml('DIM DEPTH', 'dim-depth', 'DIM depth', true).replace('class=\"wbs-mod-grp dm-step', 'hidden class=\"wr-hp-depth wbs-mod-grp dm-step')": 1,
   "this.inputKeys()": 2,
   "this.sink": 1,
   "value": 1,
@@ -2916,6 +2917,25 @@
   "units": 2,
   "wordmarkBox(80, 8, 'AMP-100M', 1.15)": 1,
   "wordmarkBox(AMP400_WIDTH / 2, 4, 'AMP-400', 1.35)": 1
+ },
+ "SUB MODULE - Monitor.WBSps.ca/web/preselect-row.ts": {
+  "number": 2,
+  "place": 1,
+  "place.toUpperCase()": 1
+ },
+ "SUB MODULE - Monitor.WBSps.ca/web/room-module.ts": {
+  "checkKeys": 1,
+  "dotName(trim.replace(' dB', ''), 3, '', 'red')": 1,
+  "dotName(words, 6, '', on ? 'green' : 'red')": 1,
+  "dotName(words, 8, '', on ? 'green' : 'red')": 1,
+  "hearRows": 1,
+  "index": 1,
+  "key": 2,
+  "legend": 1,
+  "loudspeakerRows": 1,
+  "number": 5,
+  "place": 6,
+  "place.toUpperCase()": 3
  },
  "SUB MODULE - Monitor.WBSps.ca/web/wheel.ts": {
   "Array.from({ length: 12 }, (_, tickIndex) => `<line x1=\"0\" y1=\"-31\" x2=\"0\" y2=\"-28\" transform=\"rotate(${tickIndex * 30})\" stroke=\"#7d848b\" stroke-width=\"0.8\"/>`)": 1,
