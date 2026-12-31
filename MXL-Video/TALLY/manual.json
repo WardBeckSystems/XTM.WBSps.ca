@@ -64,6 +64,14 @@
             "[data-tl-test]",
             "TEST ALL"
           ]
+        },
+        {
+          "name": "TEST",
+          "does": "Lights the picked lamp while you hold the key. All that the lamp feeds follows: TSL OUT, its camera key and the lamp devices. The lamp is red, and amber while its show is in REHEARSE. The real state is back when you let go. The Audio Tap ends the test by itself if the page closes. The key shows only with an Audio Tap that has it.",
+          "match": [
+            "[data-tl-test-lamp]",
+            "TEST"
+          ]
         }
       ],
       "tasks": [

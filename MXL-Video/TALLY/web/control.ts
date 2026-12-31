@@ -17,9 +17,14 @@ import { escapeMarkup } from '../../../src/core/escape-markup';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 
 export interface TslInput { number: number; name: string; on: boolean; protocol: 'udp' | 'tcp'; port: number; priority: number; packets: number; error: string }
-export interface TslDisplay { screen: number; index: number; text: string; left: string; text_lamp: string; right: string; source: string; stale: boolean; picture: string }
+export interface TslDisplay { screen: number; index: number; text: string; left: string; text_lamp: string; right: string; source: string; stale: boolean; picture: string;
+  /** A TEST lies over the display (XTM (Ward-Beck XTM console) issue 449); missing in an older Tap, whose TEST lasts three seconds */
+  test?: boolean }
 export interface TslRoute { number: number; destination: number; address: number; screen: number; receiver: string; show: string; display: string; error: string }
 export interface TslState { inputs: TslInput[]; outputs: TslRoute[]; displays: Record<string, TslDisplay>; dropped: number }
+
+import { heldTestKey } from '../../../src/core/held-test';
+import type { HeldKey } from '../../../src/core/tap-or-hold';
 
 const ROUTE = '/api/tally/tsl';
 
@@ -47,7 +52,9 @@ export function controlHtml(state: TslState, picked: string): string {
   return `<div class="wbs-mod-grp" data-title="TSL IN"><ul class="tsl-inputs">${inputs}</ul></div>
     <div class="wbs-mod-grp tsl-list" data-title="DISPLAYS${state.dropped ? ` (${state.dropped} REFUSED)` : ''}"><ul>${displays || '<li class="tsl-note">NONE YET: turn an input ON</li>'}</ul></div>
     <div class="wbs-mod-grp" data-title="DISPLAY ${escapeMarkup(display ? picked : '-')}"><div class="wbs-keys tsl-keys">
-      ${key('TEST', 'data-tsl-test', 'red on all three lamps with TEST, for three seconds')}${key('RELEASE', 'data-tsl-release', 'end the value set by hand or by IS-12')}
+      ${display?.test === undefined
+    ? key('TEST', 'data-tsl-test', 'red on all three lamps with TEST, for three seconds')
+    : key('TEST', 'data-tsl-test data-tsl-held', 'red on all three lamps with TEST while this key is held; a value set by hand is back when you let go', display.test)}${key('RELEASE', 'data-tsl-release', 'end the value set by hand or by IS-12')}
       ${key('TEXT', 'data-tsl-text', 'set the text by hand')}${key('PICTURE', 'data-tsl-picture', 'the IS-04 sender that this display stands for: a route by receiver follows it')}
       ${key('ROUTE', 'data-tsl-route', 'send out: destination and address, then an IS-05 receiver to follow (or none)')}
     </div></div>
@@ -91,6 +98,13 @@ export class TslControl {
     body.innerHTML = markup;
     this.shown = markup;
     body.querySelector('.tsl-list ul')!.scrollTop = scrolled;
+  }
+
+  /** Gives the held TEST key at `target`, for `tapOrHold`: null on an older Tap, whose TEST is a click of three seconds. */
+  testKeyAt(target: Element): HeldKey | null {
+    const display = this.picked;
+    if (!display || !this.state || !target.closest('[data-tsl-held]')) return null;
+    return heldTestKey({ name: `tsl/${display}/test`, route: ROUTE, body: (on, holder) => ({ test: display, on, holder }), answered: (reply) => { if ((reply as TslState | null)?.inputs) this.paint(reply as TslState); } });
   }
 
   private type(title: string, value: string, done: (typed: string) => void): void {

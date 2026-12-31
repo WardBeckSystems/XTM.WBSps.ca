@@ -49,6 +49,7 @@ Each lamp follows one source of the vision mixer. Red means on programme and gre
 | 6 | **LIVE** | Uses red for programme. It takes the followed shows from REHEARSE to OFF AIR. A show that is ON AIR stays ON AIR. |
 | 7 | **REH** | Uses amber for programme. No red goes out. It takes the followed shows from OFF AIR to REHEARSE. A show that is ON AIR stays ON AIR. |
 | 8 | **TEST ALL** | Lights each lamp while it is lit. The lamps are red in LIVE and amber in REH. |
+| 9 | **TEST** | Lights the picked lamp while you hold the key. All that the lamp feeds follows: TSL OUT, its camera key and the lamp devices. The lamp is red, and amber while its show is in REHEARSE. The real state is back when you let go. The Audio Tap ends the test by itself if the page closes. The key shows only with an Audio Tap that has it. |
 
 #### How to give a camera its tally
 
@@ -236,3 +237,23 @@ POST /api/tally   {"mode": "live"|"reh"} | {"test": true} | {"lamp": 1, "source"
 - `web/camera-follow.ts`: X754, the client of `/api/camera-follow` (the Tap's `apps/x-camera-follow` holds the rules).
 - `module.json`: one entry per module.
 - `INTEGRATION.md`: the lines this bucket needs in shared files.
+
+## TEST of one outgoing tally (XTM #449)
+
+One press sends a tally by hand, to prove the lamp or relay at the far end. Each TEST key is held: the tally is on
+only while the key is down.
+
+| Module | Key | While it is held |
+|---|---|---|
+| X738 TALLY MASTER | TEST | The picked lamp is red (amber in rehearsal), and all that it feeds follows. |
+| X749 TALLY LAMPS | TEST | The picked lamp device shows programme in red (amber, with the state `rehearse`, in rehearsal). TEST wins over IDENTIFY. |
+| X749 TALLY LAMPS | WALK | Not held: one press starts a walk in the Audio Tap. Each lamp device is tested in number order for 2 seconds. Then the module lists the lamps that were not received: those that never reported, or whose reports stopped. The key reads STOP while the walk runs. |
+| X748 TSL CONTROL | TEST | The picked display shows three red lamps and TEST. A value set by hand is back when you let go. With an older Audio Tap the key is a press that lasts three seconds. |
+
+The Audio Tap lays the test over the real state. The real state is back at once when you let go, also when it changed
+during the test. The page repeats the hold each second; if the page closes or the network fails, the Audio Tap ends the
+test 3 seconds later. A restart of the Audio Tap ends every test. A test of LOGIC or of a control protocol, with one
+request and no repeat, lasts 10 seconds.
+
+Not built yet: a second press while the show of the tally is ON AIR (XTM #400), and the receipt beside the key (XTM
+#451).

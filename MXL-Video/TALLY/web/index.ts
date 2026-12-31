@@ -7,7 +7,8 @@
  *                               ring (the PTZ (Pan-Tilt-Zoom) camera whose key that lamp lights); the SHOW ring (the
  *                               show whose state the lamp follows: amber while that show is in REHEARSE, #399); LIVE / REH
  *                               (they move the followed shows between OFF AIR and REHEARSE);
- *                               TEST ALL (every lamp lit while it is latched)
+ *                               TEST ALL (every lamp lit while it is latched); TEST (the picked lamp lit while the
+ *                               key is held, #449: the Tap ends it by itself)
  *   X739 TSL OUT (× 8)          per destination: its yellow name, ON (the lamp: packets going out), TSL (Television
  *                               Systems Limited tally protocol) 3.1 / 5, UDP (User Datagram Protocol) / TCP
  *                               (Transmission Control Protocol), the first ADDRESS, HOST and PORT (click a screen to type)
@@ -33,6 +34,8 @@ import { Blackmagic } from './blackmagic';
 import { CameraFollow } from './camera-follow';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 import { SHOW_SLOTS, sharedShows } from '../../../src/core/shows';
+import { tapOrHold, type HeldKey } from '../../../src/core/tap-or-hold';
+import { heldTestKey, holdsTest } from '../../../src/core/held-test';
 
 /** The bucket: its id (#tally), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'tally', title: 'TALLY', order: 110 };
@@ -66,8 +69,8 @@ function html(): string {
     ${stepHtml('SOURCE', 'map', 'LAMP SOURCE', true)}
     ${stepHtml('CAMERA', 'cam', 'LAMP PTZ CAMERA', true)}
     ${stepHtml('SHOW', 'show', 'LAMP SHOW', true)}
-    <div class="wbs-mod-grp" data-title="MODE"><div class="wbs-keys tl-big" style="--wbs-keys:3">
-      ${key('LIVE', 'data-tl-mode="live"', 'LIVE: programme red, preset green. It takes the followed shows from REHEARSE to OFF AIR; a show that is ON AIR stays')}${key('REH', 'data-tl-mode="reh"', 'REHEARSAL: programme amber, nothing red goes out. It takes the followed shows from OFF AIR to REHEARSE; a show that is ON AIR stays')}${key('TEST ALL', 'data-tl-test', 'TEST ALL: every lamp lit while latched')}
+    <div class="wbs-mod-grp" data-title="MODE"><div class="wbs-keys tl-big" style="--wbs-keys:4">
+      ${key('LIVE', 'data-tl-mode="live"', 'LIVE: programme red, preset green. It takes the followed shows from REHEARSE to OFF AIR; a show that is ON AIR stays')}${key('REH', 'data-tl-mode="reh"', 'REHEARSAL: programme amber, nothing red goes out. It takes the followed shows from OFF AIR to REHEARSE; a show that is ON AIR stays')}${key('TEST ALL', 'data-tl-test', 'TEST ALL: every lamp lit while latched')}${key('TEST', 'data-tl-test-lamp hidden', 'TEST: the picked lamp is lit while this key is held, and all that the lamp feeds follows. The real state is back when you let go')}
     </div></div>
     <div class="wbs-mod-does">TALLY MASTER</div>
   </section>`;
@@ -122,10 +125,12 @@ class Tally {
   mount(): void {
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.tl-bay')!;
-    this.root.addEventListener('click', (clickEvent) => this.click(clickEvent));
     tally.onChange(() => this.paint());
     const control = new TslControl(this.find('.tsl-control:not(.tally-lamps):not(.blackmagic):not(.camera-follow)')!);
     const lamps = new TallyLamps(this.find('.tally-lamps')!);
+    // the held TEST keys (#449), before the click code: `tapOrHold` stops their clicks
+    tapOrHold(this.root, (target) => this.testKeyAt(target) ?? control.testKeyAt(target) ?? lamps.testKeyAt(target));
+    this.root.addEventListener('click', (clickEvent) => this.click(clickEvent));
     const blackmagic = new Blackmagic(this.find('.blackmagic')!);
     const cameraFollow = new CameraFollow(this.find('.camera-follow')!);
     new ShownTimer(POLL_MILLISECONDS, () => { tally.poll(); control.poll(); lamps.poll(); blackmagic.poll(); cameraFollow.poll(); }).watch(this.root);
@@ -137,6 +142,13 @@ class Tally {
 
   private send(body: Record<string, unknown>): void {
     tally.set(body).then((error) => { if (error) setDotAlarm(this.find('[data-tl-state]'), `REFUSED: ${error}`, 12); });
+  }
+
+  /** Gives the held TEST key of the picked lamp at `target`, for `tapOrHold`. */
+  private testKeyAt(target: Element): HeldKey | null {
+    const lamp = ui.lamp;
+    if (!tally.state || !target.closest('[data-tl-test-lamp]')) return null;
+    return heldTestKey({ name: `tally/lamp/${lamp}/test`, route: '/api/tally', body: (on, holder) => ({ test_lamp: lamp, on, holder }), answered: (reply) => { if ((reply as TallyState | null)?.lamps) tally.take(reply as TallyState, true); else this.paint(); } });
   }
 
   /** A screen to type on. */
@@ -210,6 +222,14 @@ class Tally {
     if (showRing && state.shows) { showRing.setAttribute('data-title', `LAMP ${ui.lamp} SHOW`); paintStep(showRing, showOptions(), String(state.shows[ui.lamp - 1] ?? 0), (pick) => ({ 'tl-step': pick }), !!state.shows[ui.lamp - 1]); }
     for (const modeKey of this.findAll('[data-tl-mode]')) lit(modeKey, modeKey.dataset.tlMode === state.mode);
     lit(this.find('[data-tl-test]'), state.test);
+    // a Tap from before the TEST of one lamp answers no `test` in a lamp: the key stays hidden
+    const testKey = this.find('[data-tl-test-lamp]');
+    const pickedLamp = state.lamps[ui.lamp - 1];
+    if (testKey) {
+      testKey.hidden = pickedLamp?.test === undefined;
+      this.find('.tl-big')?.style.setProperty('--wbs-keys', testKey.hidden ? '3' : '4');
+      lit(testKey, pickedLamp?.test === true || holdsTest(`tally/lamp/${ui.lamp}/test`));
+    }
     for (const destination of state.dests) {
       setDotName(this.find(`[data-tl-dname="${destination.n}"]`), destination.name, 8, 'yellow');
       lit(this.find(`[data-tl-on="${destination.n}"]`), destination.on);
