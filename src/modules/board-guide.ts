@@ -20,10 +20,14 @@ export function turnGuide(host: HTMLElement, by: number): void {
   const task = tasks[shown.page];
   if (!task) return;
   const steps = task.steps.map((step) => `<li>${escapeMarkup(step)}</li>`).join('');
-  host.querySelector('.pcb-guide-text')!.innerHTML = `<p class="pcb-does">${escapeMarkup(task.heading)}</p><ol class="pcb-steps">${steps}</ol><p class="pcb-result"><b>Result:</b> ${escapeMarkup(task.result)}</p>`;
+  const text = host.querySelector<HTMLElement>('.pcb-guide-text')!;
+  text.classList.remove('pcb-tight');
+  text.innerHTML = `<p class="pcb-does">${escapeMarkup(task.heading)}</p><ol class="pcb-steps">${steps}</ol><p class="pcb-result"><b>Result:</b> ${escapeMarkup(task.result)}</p>`;
   const keys = host.querySelector<HTMLElement>('.pcb-guide .pcb-pages')!;
   keys.hidden = tasks.length < 2;
   keys.querySelector('b')!.textContent = `${shown.page + 1}/${tasks.length}`;
+  // a long job in smaller letters, so that it does not go over the keys
+  text.classList.toggle('pcb-tight', text.scrollHeight > text.clientHeight + 1);
 }
 
 /** Reads the manual of `face` and puts it on the GUIDE board in `host`. */
