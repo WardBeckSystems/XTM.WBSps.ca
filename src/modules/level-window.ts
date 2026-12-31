@@ -7,7 +7,7 @@
  * at the bottom of the scale and the ceiling at the top, so nothing is removed and nothing is highlighted.
  * Why: CM-6 WATERFALL sets the two lines and CM-10 4D FACE BALL uses the same ones (issue 341). A module does not import
  * another module (docs/DOCUMENTATION.md §4), so the shell holds the setting.
- * CM-10 reads levels up to about −6 dBFS, so a ceiling above that marks nothing there. This file imports nothing, so that
+ * CM-10 reads each level that CM-6 shows (the loudest band of a moment, with no limit at the top). This file imports nothing, so that
  * tools/check-level-window.mjs tests it in Node.
  * Used by: SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-6.WBSps.ca/web, SUB MODULE - Scanalyzers.WBSps.ca/web/index.ts, SUB MODULE - Visualizers.WBSps.ca/web/faceball.ts.
  */
