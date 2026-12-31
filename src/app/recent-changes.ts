@@ -17,7 +17,6 @@
  * Used by: app.ts (wires the key, and passes on the answer to the memory question) and WebRouter (routes).
  */
 
-import { readConsent } from '../config/consent';
 import { tapBase } from '../core/tap-base';
 import { clientName, formatValue, type Change } from './rewindle';
 import {
@@ -133,9 +132,7 @@ function lineOf(change: RecentChange): HTMLElement {
 function keptNote(): string {
   if (storageRefused()) return 'NOT KEPT: the storage of this browser is full or blocked. The list ends with this window.';
   if (keptBetweenVisits()) return `Kept in this browser: the last ${KEPT_COUNT} changes, up to ${KEPT_DAYS} days.`;
-  // SETTINGS has no key that allows memory: the key under the coffee cup has it, while nobody answered the question.
-  const way = readConsent() === 'session_only' ? 'CHANGE in SETTINGS (CONSOLE MEMORY), then ALLOW MEMORY,' : 'ALLOW MEMORY,';
-  return `NOT KEPT: the last ten, for this window only. ${way} on the key under the coffee cup, keeps them for days.`;
+  return 'NOT KEPT: the last ten, for this window only. ALLOW MEMORY in SETTINGS (press NOT KEPT) keeps them for days.';
 }
 
 /** Gives a paragraph of the panel. */

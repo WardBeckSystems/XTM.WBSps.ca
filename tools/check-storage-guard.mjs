@@ -60,7 +60,10 @@ function guardTab(disk) {
     clear() { this.entries.clear(); }
     get length() { return this.entries.size; }
   }
-  const window = { localStorage: new Storage(disk), sessionStorage: new Storage(new Map()) };
+  const listeners = [];
+  const window = { localStorage: new Storage(disk), sessionStorage: new Storage(new Map()), addEventListener: (_name, listener) => listeners.push(listener) };
+  /** Brings the news of a write by another window. */
+  window.hear = (key) => listeners.forEach((listener) => listener({ key }));
   new Function('window', 'Storage', guardSource)(window, Storage);
   return window;
 }
@@ -93,6 +96,29 @@ test('ALLOW MEMORY moves only the guarded keys back; SESSION ONLY moves off the 
   disk.set('wbs_storage_consent', 'session_only');
   const nextTab = guardTab(disk);
   assert.equal(nextTab.localStorage.getItem('xtm.zoom'), 'z');
+  assert.deepEqual([...disk.keys()], ['wbs_storage_consent']);
+});
+
+test('an answer in another window counts here at once, and its settings stay (#304)', () => {
+  const disk = new Map();
+  const left = guardTab(disk), right = guardTab(disk);
+  left.localStorage.setItem('xtm.theme', 'left');
+  right.localStorage.setItem('xtm.theme', 'right');
+  right.localStorage.setItem('xtm.zoom', '2');
+  right.hear('xtm.other');
+  assert.equal(disk.size, 0, 'other news allows nothing');
+  left.wbsSessionOnly(false);
+  disk.set('wbs_storage_consent', 'allowed');
+  right.hear('wbs_storage_consent');
+  assert.deepEqual(Object.fromEntries(disk), { 'xtm.theme': 'left', wbs_storage_consent: 'allowed', 'xtm.zoom': '2' });
+  right.localStorage.setItem('xtm.later', '1');
+  assert.equal(disk.get('xtm.later'), '1');
+  disk.delete('wbs_storage_consent'); // CHANGE in the left window
+  right.hear('wbs_storage_consent');
+  right.localStorage.setItem('xtm.after', '1');
+  assert.equal(disk.has('xtm.after'), false, 'nothing more is kept');
+  disk.set('wbs_storage_consent', 'session_only');
+  right.hear('wbs_storage_consent');
   assert.deepEqual([...disk.keys()], ['wbs_storage_consent']);
 });
 

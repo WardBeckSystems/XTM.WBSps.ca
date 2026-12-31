@@ -35601,8 +35601,8 @@ No banner asks on arrival any more (user, 2026-12-17: "every time i go to a doma
 are overwhelming"; each family domain has its own storage, so each asked again). A page starts SESSION ONLY in
 effect: until ALLOW MEMORY, the storage guard first in index.html sends every localStorage write to the session, so
 nothing is kept but the consent itself and LOGIC's programs (xtm.logic.*), as the card says (#172). ALLOW MEMORY is a
-line in the card of the key under the coffee cup (src/views/install-key.ts). Settings keeps ALLOW, SESSION ONLY and
-RESET.
+line in the card of the key under the coffee cup (src/views/install-key.ts), and a key beside CHANGE in SETTINGS ▸
+CONSOLE MEMORY, where the NOT KEPT mark leads (#304). An answer shows at once in every window.
 
 Why it is a separate file: the consent is one job, and src/app.ts starts it. Used by: src/app.ts.
 ```
@@ -36500,8 +36500,8 @@ Why: the operator could not find a change made yesterday. The list was kept for 
 
 - Memory allowed: the browser's localStorage keeps the last 200 changes, at most 7 days old, for every window.
 - Memory not allowed (not asked, or SESSION ONLY): sessionStorage keeps the last ten, for this window only. The storage
-  guard first in index.html sends localStorage there too. This file also asks for the consent itself, because the
-  guard of an open window does not hear that another window took the permission back.
+  guard first in index.html sends localStorage there too. This file also asks for the consent itself: a write between
+  the answer in another window and its news here must not reach the disk.
 - Storage full or refused: the list stays in this window, and `storageRefused` lets the list say so.
 
 Why it is a separate file: it is one job (the storage). recent-changes.ts reads the sources and draws the list.

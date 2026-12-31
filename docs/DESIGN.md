@@ -931,7 +931,9 @@ never scraped as tallies (`data-is07-skip`).
   session and left on the disk; choosing SESSION ONLY moves it off the disk; ALLOW MEMORY moves the session's settings
   back, only the keys the guard sent to the session (`src/config/consent.ts` → `window.wbsSessionOnly`). Only the
   consent choice and LOGIC's programs (`xtm.logic.*`) stay on the disk, and the ALLOW MEMORY card says so. A list the
-  user clears goes from the session and the disk (`window.wbsForget`). The key under
+  user clears goes from the session and the disk (`window.wbsForget`).
+  ALLOW MEMORY is on the key under the cup and in SETTINGS ▸ CONSOLE MEMORY, where NOT KEPT leads (#304). An answer
+  counts at once in every open window: the guard follows it, and what the answering window wrote stays. The key under
   the cup names every offer it holds, memory too. Check: `npm run test:storage-guard`.
 - **Every hidden gesture says itself** (`src/app/gesture-hints.ts`, the one list): pointer over or focus on a thing
   with a hold, right-click, double-click, Ctrl / Shift click, wheel, drag or key adds its line to the tooltip and the
