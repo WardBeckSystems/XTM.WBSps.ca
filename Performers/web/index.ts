@@ -7,6 +7,7 @@ import { tapBase } from '../../src/core/tap-base';
 import { SOURCES, readReport, type Source } from './import';
 import { CHANGED, GROUP_SLOTS, groups, merge, newPerformer, save, type PerformerGroup } from './store';
 import './performers.css';
+import { STATUS_CHANGED, statusText } from './declare';
 import { ask } from '../../src/app/ask';
 import { escapeMarkup } from '../../src/core/escape-markup';
 
@@ -16,6 +17,18 @@ const AUXILIARIES = 8;
 const moduleHtml = (maker: string, units: number, name: string, body: string): string =>
   `<section class="wbs-mod ir-mod performer-mod" data-rack-units="${units}" style="--rack-units:${units}" aria-label="${escapeMarkup(name)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(maker)}</span></div>${body}<div class="wbs-mod-does">${escapeMarkup(name)}</div></section>`;
+/** What the DECLARE switch does, said beside it. */
+const DECLARE_WARNING = 'DECLARE sends the name, and the microphone model, unencrypted to every device on the network. It is stated, not signed, not verified.';
+const declareSwitch = (performer: PerformerGroup['performers'][number], place: number): string =>
+  `<input type="checkbox" data-field="declare" data-place="${place}" title="${DECLARE_WARNING}" aria-label="Declare ${escapeMarkup(performer.name)} on the network"${performer.declare === true ? ' checked' : ''}>`;
+const declareNotes = (): string => `<p>${DECLARE_WARNING}</p><p data-declare-status role="status">${statusText()}</p>`;
+/** Keeps the status line of `stage` current. */
+function showDeclareStatus(stage: HTMLElement): void {
+  window.addEventListener(STATUS_CHANGED, () => {
+    const line = stage.querySelector('[data-declare-status]');
+    if (line) line.textContent = statusText();
+  });
+}
 const bayHtml = (modules: string): string => `<div class="wbs-bay ir-bay performer-bay">${modules}</div>`;
 
 /** Draws the IMPORT bucket on `stage`. */
@@ -66,6 +79,7 @@ function performersHtml(group: PerformerGroup, flows: [string, string][]): strin
       <label>IN-EAR FROM<select data-field="auxiliary" data-place="${place}">${option(0, 'NONE', performer.auxiliary)}${
         Array.from({ length: AUXILIARIES }, (_, number) => option(number + 1, `AUX ${number + 1}`, performer.auxiliary)).join('')}</select></label>
       <span>${escapeMarkup(performer.earFrequency)}</span>
+      <label class="performer-declare">DECLARE ON NETWORK${declareSwitch(performer, place)}</label>
       <button type="button" class="wbs-key performer-key" data-remove="${place}">REMOVE</button>`);
   }).join('');
 }
@@ -83,7 +97,7 @@ export function mountEditor(stage: HTMLElement): void {
   const draw = (): void => {
     const all = groups();
     const rows = all.map((group, slot) => `<tbody data-slot="${slot}"><tr class="performer-group-row">
-      <th colspan="5"><input data-group-name value="${escapeMarkup(group.name)}" maxlength="24" aria-label="Group name"></th>
+      <th colspan="6"><input data-group-name value="${escapeMarkup(group.name)}" maxlength="24" aria-label="Group name"></th>
       <th><button type="button" class="wbs-key performer-key" data-remove-group>REMOVE GROUP</button></th></tr>${
       group.performers.map((performer, place) => `<tr data-place="${place}">
         <td><input data-field="name" value="${escapeMarkup(performer.name)}" maxlength="40" aria-label="Performer"></td>
@@ -93,11 +107,13 @@ export function mountEditor(stage: HTMLElement): void {
         <td><select data-field="auxiliary" aria-label="In-ear from">${Array.from({ length: AUXILIARIES + 1 }, (_, number) =>
           `<option value="${number}"${number === performer.auxiliary ? ' selected' : ''}>${number ? `AUX ${number}` : 'NONE'}</option>`).join('')}</select></td>
         <td><input data-field="earFrequency" value="${escapeMarkup(performer.earFrequency)}" maxlength="16" placeholder="MHz" aria-label="In-ear frequency"></td>
+        <td>${declareSwitch(performer, place)}</td>
         <td><button type="button" class="wbs-key performer-key" data-remove>REMOVE</button></td></tr>`).join('')}
-      <tr><td colspan="6"><input data-new-performer maxlength="40" placeholder="new performer, then Enter" aria-label="New performer"></td></tr></tbody>`).join('');
+      <tr><td colspan="7"><input data-new-performer maxlength="40" placeholder="new performer, then Enter" aria-label="New performer"></td></tr></tbody>`).join('');
     stage.innerHTML = bayHtml(moduleHtml('EDITOR', 10, 'PERFORMERS AND GROUPS', `<div class="performer-editor">
       <input data-new-group maxlength="24" placeholder="new group, then Enter" aria-label="New group"${all.length >= GROUP_SLOTS ? ' disabled' : ''}>
-      <table><thead><tr><th>PERFORMER</th><th>GROUP</th><th>MICROPHONE</th><th>IN-EAR FROM</th><th>IN-EAR MHz</th><th></th></tr></thead>${rows}</table></div>`));
+      ${declareNotes()}
+      <table><thead><tr><th>PERFORMER</th><th>GROUP</th><th>MICROPHONE</th><th>IN-EAR FROM</th><th>IN-EAR MHz</th><th>DECLARE ON NETWORK</th><th></th></tr></thead>${rows}</table></div>`));
   };
   stage.addEventListener('change', (changeEvent) => {
     const control = changeEvent.target as HTMLInputElement, text = control.value.trim(), all = groups();
@@ -113,6 +129,7 @@ export function mountEditor(stage: HTMLElement): void {
     else if (field === 'group') all[Number(text)]?.performers.push(...group.performers.splice(place, 1));
     else if (field === 'auxiliary') group.performers[place]!.auxiliary = Number(text);
     else if (field === 'name') { if (text) group.performers[place]!.name = text; }
+    else if (field === 'declare') group.performers[place]!.declare = control.checked;
     else if (field === 'microphone' || field === 'microphoneFrequency' || field === 'earFrequency') group.performers[place]![field] = text;
     save(all);
   });
@@ -127,6 +144,7 @@ export function mountEditor(stage: HTMLElement): void {
     save(all);
   });
   window.addEventListener(CHANGED, draw);
+  showDeclareStatus(stage);
   draw();
   void inputFlows().then((found) => { if (found.length) { flows = found; draw(); } });
 }
@@ -141,7 +159,7 @@ export function mountGroup(stage: HTMLElement, slot: number): void {
     stage.innerHTML = bayHtml(moduleHtml('GROUP', 2, group.name, `
         <label>GROUP NAME<input data-group-name value="${escapeMarkup(group.name)}" maxlength="24"></label>
         <label>NEW PERFORMER<input data-new-performer maxlength="40" placeholder="name, then Enter"></label>
-        <button type="button" class="wbs-key performer-key" data-remove-group>REMOVE GROUP</button>`)
+        <button type="button" class="wbs-key performer-key" data-remove-group>REMOVE GROUP</button>${declareNotes()}`)
       + performersHtml(group, flows)
       + moduleHtml('M495', 2, 'STEREO MONITOR', `<b class="performer-title">${tied.length ? tied.map((number) => `AUX ${number}`).join(' · ') : 'NO AUX TIED'}</b>
         <p>NOT CONNECTED: the Audio Tap has no monitor engine for performers yet.</p>`));
@@ -155,7 +173,8 @@ export function mountGroup(stage: HTMLElement, slot: number): void {
     const { field, place } = control.dataset;
     if (field) change((group) => {
       const performer = group.performers[Number(place)]!;
-      if (field === 'microphone') performer.microphone = text; else performer.auxiliary = Number(text);
+      if (field === 'declare') performer.declare = control.checked;
+      else if (field === 'microphone') performer.microphone = text; else performer.auxiliary = Number(text);
     });
     else if ('groupName' in control.dataset && text) change((group) => { group.name = text.toUpperCase(); });
     else if ('newPerformer' in control.dataset && text) change((group) => { group.performers.push(newPerformer(text)); });
@@ -167,6 +186,7 @@ export function mountGroup(stage: HTMLElement, slot: number): void {
     else void ask('Remove this group and its performers?', 'REMOVE').then((yes) => { if (yes) change((_, all) => { all.splice(slot, 1); }); });
   });
   window.addEventListener(CHANGED, draw);
+  showDeclareStatus(stage);
   draw();
   void inputFlows().then((found) => { if (found.length) { flows = found; draw(); } });
 }

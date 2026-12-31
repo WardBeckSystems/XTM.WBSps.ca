@@ -9,6 +9,7 @@ import { setKeyName } from './menu-key-name';
 import { mountLater } from './lazy-mount';
 import { CHANGED, GROUP_SLOTS, groups } from '../../Performers/web/store';
 import '../../Performers/web/performers-group.css';
+import { startDeclarations } from '../../Performers/web/declare';
 
 export const PERFORMER_GROUP = 'PERFORMERS';
 export type PerformerMode = 'performerimport' | 'performereditor' | `performer${number}`;
@@ -53,6 +54,8 @@ export function initialisePerformerBuckets(): void {
       mountLater(stage, () => load().then((faces) => (tool === 'import' ? faces.mountImport(stage) : tool === 'editor' ? faces.mountEditor(stage) : faces.mountGroup(stage, place - 2))), load);
     }
   });
+  // a switched-on declaration is sent from any view, also while no PERFORMERS bucket was opened
+  startDeclarations();
   window.addEventListener(CHANGED, nameKeys);
   nameKeys();
   // the side panel's keys are copies made after this: name them when the page has settled

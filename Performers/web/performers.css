@@ -5,6 +5,7 @@
 .performer-mod label, .performer-mod p, .performer-mod span { font: 800 0.6rem/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0 4px; }
 .performer-mod label { display: flex; flex-direction: column; gap: 2px; }
 .performer-mod select, .performer-mod input { min-width: 0; width: 100%; font-size: 0.65rem; }
+.performer-mod input[type="checkbox"] { width: auto; align-self: center; }
 .performer-title { font-size: 0.8rem; }
 .performer-mod .performer-key { min-height: 22px; height: auto; margin: 0 6px; font-size: 0.6rem; }
 .performer-editor { flex: 1 1 0; min-height: 0; overflow: auto; padding: 0 8px; font-size: 0.9rem; }

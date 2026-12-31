@@ -19,6 +19,7 @@
     "test:wbs-whole": "node tools/check-wbs-whole.mjs",
     "test:ntp": "node tools/check-ntp-receipts.mjs",
     "test:pool-kinds": "node tools/check-pool-kinds.mjs",
+    "test:declarations": "node tools/check-declarations.mjs",
     "test:tap-base": "node tools/check-tap-base.mjs",
     "test:tap-confirm": "node tools/check-tap-confirm.mjs",
     "test:tap-choice": "node tools/check-tap-choice.mjs",

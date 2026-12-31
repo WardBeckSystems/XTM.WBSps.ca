@@ -6,7 +6,7 @@
  */
 import type { ImportRow } from './import';
 
-export interface Performer { name: string; microphone: string; auxiliary: number; microphoneFrequency: string; earFrequency: string }
+export interface Performer { name: string; microphone: string; auxiliary: number; microphoneFrequency: string; earFrequency: string; declare?: boolean }
 export interface PerformerGroup { name: string; performers: Performer[] }
 
 /** The number of group buckets that the footer holds. */
