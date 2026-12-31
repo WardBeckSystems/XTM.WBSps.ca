@@ -32,7 +32,7 @@ The module goes to slot 1. The boards fill the rest of the bucket, always in thi
 | # | Board | Units | Holds |
 |---|---|---|---|
 | 1 | **IN** | 1 | One bar for each input channel. The flow's name on a screen. GAIN and DRIVE stay here where the module has them |
-| 2 | **GUIDE** | 2 | The steps. See the rule below |
+| 2 | **GUIDE** | 2 | What the module is for and its jobs, a job on a page, from `manual.json`. See The manual below |
 | 3 | **CIRCUIT** | 3 | The measured curve (filters, dynamics), else the module's signal path: in → stages → out. A key turns it to the BACK END: card edge, rails, straps |
 | 4 | **SETTINGS** | 2 | Each setting, its exact value and range. A module with none gives its space to CIRCUIT |
 | 5 | **OUT** | 1 | One bar for each output channel. DRIVE and OUTPUT stay here where the module has them |
@@ -75,9 +75,9 @@ devices name a flow today). The card names the device; the board meters those fl
 - A device that does audio and names no flow is a fault in its `devices()`: fix it there, so that BCP-008 and the signal
   map are right too.
 
-## The guide: steps, not sentences
+## The short steps of a card
 
-Simplified Technical English. On the board, in the README, from one source.
+Simplified Technical English. For **How to use** in the README. The GUIDE board shows the manual, not these steps.
 
 - 3 to 7 steps. One action in a step. 8 words at most.
 - Start with the verb: PICK, SET, TURN, PUSH, HOLD, WATCH.
@@ -159,12 +159,13 @@ Each module repo gets one file, `module.json`. The board, the README and the che
 
 ## The manual: `manual.json`
 
-The guide on the board is 3 to 7 short steps. The manual is the whole story of a module: what it is for, how it works,
-each control, how-to tasks from start to end, and what to do when something is wrong. One source, two places, the same words
-in the same order (`src/modules/manual-text.ts` gives the order to both):
+The manual is the whole story of a module: what it is for, how it works, each control, how-to tasks from start to end,
+and what to do when something is wrong. One source, three places, the same words in the same order
+(`src/modules/manual-text.ts` gives the order to all):
 
 - **The README** of the repository, under **Manual**, before the pictures (*made*, between `<!-- made:manual -->`). The modules
   that the XTM draws itself are in [MANUAL.md](MANUAL.md).
+- **The GUIDE board** (`src/modules/board-guide.ts`): what the module is for, then a how-to task on each page.
 - **The help in the console.** Put the pointer on a module and press `?`, or push MANUAL in the footer (a `?` comes on each
   module) or MANUAL on the GUIDE board. The panel stands beside the module, and the module stays live. Each control has the
   number of its line. A step lights the control that it names. The hover card of a control has the same line too.

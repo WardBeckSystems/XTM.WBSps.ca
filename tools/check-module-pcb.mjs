@@ -7,7 +7,7 @@
  *   a name of its own there (one hold with the pointer in each view, then the keyboard: a hold takes 0.6 s). On each:
  *   - the boards are IN, GUIDE, CIRCUIT, SETTINGS, OUT, in this order, nine units wide (no SETTINGS: CIRCUIT has five),
  *   - they have the height of the module beside them, and none lies over another or past the window,
- *   - GUIDE has a title, and 3 to 7 steps of at most 8 words when the module has a card,
+ *   - GUIDE has the purpose and each job of the manual, 2 steps or more, and no page of it goes over its keys,
  *   - CIRCUIT has the keys ARCHIVE, CODE, BACK END and CLOSE; ARCHIVE and CODE are links, or they are off,
  *   - SETTINGS shows whole rows, on every page of it, and no key cuts its name,
  *   - nothing on it is cut off, and no text on it is smaller than 9 pixels on the screen,
@@ -120,11 +120,18 @@ const LOOK = `async()=>{
     if(!m)bad('the module is not in slot 1');else{const r=m.getBoundingClientRect();if(Math.abs(r.right-rs[0].left)>14*z)bad('the module ends '+(rs[0].left-r.right).toFixed(1)+' px before IN');if(Math.abs(r.bottom-rs[0].bottom)>14*z)bad('the boards end '+(rs[0].bottom-r.bottom).toFixed(1)+' px under the module')}
     if(rs.at(-1).right>innerWidth+1)bad('OUT ends past the window');
   }
-  if(!h.querySelector('.pcb-does')?.textContent.trim()&&h.querySelector('.pcb-steps'))bad('GUIDE has no title');
-  const steps=[...h.querySelectorAll('.pcb-steps li')].map(l=>l.textContent);
-  if(steps.length&&(steps.length<3||steps.length>7))bad(steps.length+' steps');
-  // (the card rule, check-module-cards.mjs words(): a sign alone, ▲ ▸ +, is not a word)
-  steps.filter(s=>s.split(/\\s+/).filter(w=>/[\\p{L}\\p{N}]/u.test(w)).length>8).forEach(s=>bad('a long step: '+s));
+  // GUIDE: the words of the manual, every page of it
+  for(let i=0;i<40&&!h.querySelector('.pcb-guide-text')?.textContent;i++)await new Promise(r=>setTimeout(r,50));
+  const guide=h.querySelector('.pcb-guide'),turn=guide.querySelector('.pcb-pages:not([hidden]) [data-pcb-page="1"]');
+  if(h.querySelector('.pcb-steps')&&!guide.querySelector('.pcb-purpose').textContent.trim())bad('GUIDE does not say what the module is for');
+  for(let i=0,n=turn?+turn.previousElementSibling.textContent.split('/')[1]:1;i<n&&h.querySelector('.pcb-steps');i++){
+    const steps=guide.querySelectorAll('.pcb-steps li').length,name=guide.querySelector('.pcb-does').textContent;
+    if(!/^How to ./.test(name)||steps<2)bad('GUIDE page '+(i+1)+': '+name+', '+steps+' steps');
+    const foot=(turn??guide.querySelector('[data-pcb-key=manual]')).getBoundingClientRect().top,end=guide.querySelector('.pcb-result').getBoundingClientRect().bottom;
+    if(end>foot+1)bad('GUIDE page '+(i+1)+': the text goes '+(end-foot).toFixed(0)+' px over the keys: '+name);
+    if(guide.querySelector('[data-pcb-key=manual]').getBoundingClientRect().bottom>guide.getBoundingClientRect().bottom+1)bad('GUIDE page '+(i+1)+': MANUAL is past the board');
+    if(turn)turn.click();
+  }
   const ks=[...h.querySelectorAll('.pcb-circuit .pcb-keys > *')],kt=ks.map(k=>k.querySelector('b').textContent).join(' ');
   if(kt!=='ARCHIVE CODE BACK END CLOSE')bad('the keys are '+kt);
   for(const k of ks.slice(0,2))if(k.matches('a')?!/^https:\\/\\/github\\.com\\/.|^https:\\/\\/[\\w.-]+\\/./.test(k.href):!k.disabled)bad(k.textContent+' is no link and not off');
