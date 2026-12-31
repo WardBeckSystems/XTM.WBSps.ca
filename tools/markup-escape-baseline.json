@@ -5308,6 +5308,9 @@
   "name.toUpperCase()": 1,
   "parts": 1
  },
+ "src/core/functions.ts": {
+  "name": 1
+ },
  "src/core/signal-types.ts": {
   "type": 1
  },
