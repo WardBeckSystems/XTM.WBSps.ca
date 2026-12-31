@@ -30,7 +30,7 @@ The X738 shows who is on air. It has 16 lamps that follow the vision mixer, and 
 
 #### How it works
 
-Each lamp follows one source of the vision mixer. Red means on programme and green means on preview. In rehearsal, amber replaces red, so nobody thinks that the studio is on air. The X739 modules send the same lamps to other equipment. A lamp can also light the tally of a PTZ camera.
+Each lamp follows one source of the vision mixer. Red means on programme and green means on preview. In rehearsal, amber replaces red, so nobody thinks that the studio is on air. Each lamp follows the state of one show, or of all shows. The X739 modules send the same lamps to other equipment. A lamp can also light the tally of a PTZ camera.
 
 #### On the face
 
@@ -40,9 +40,10 @@ Each lamp follows one source of the vision mixer. Red means on programme and gre
 | 2 | **Lamps 1 to 16** | Show the tally and the name of the source. Push a lamp to pick it for the two rings. |
 | 3 | **SOURCE** | Picks the mixer source that lights the picked lamp. Lamp 1 starts with source 1, and so on. |
 | 4 | **LAMP PTZ** | Picks the PTZ camera that gets the tally of the picked lamp, or NONE. It starts at NONE. |
-| 5 | **LIVE** | Uses red for programme. |
-| 6 | **REH** | Uses amber for programme. No red goes out. |
-| 7 | **TEST ALL** | Lights each lamp while it is lit. The lamps are red in LIVE and amber in REH. |
+| 5 | **LAMP SHOW** | Picks the show that the picked lamp follows, or CONSOLE for all shows. The lamp is amber while that show is in REHEARSE. It starts at CONSOLE. |
+| 6 | **LIVE** | Uses red for programme. It takes the followed shows from REHEARSE to OFF AIR. A show that is ON AIR stays ON AIR. |
+| 7 | **REH** | Uses amber for programme. No red goes out. It takes the followed shows from OFF AIR to REHEARSE. A show that is ON AIR stays ON AIR. |
+| 8 | **TEST ALL** | Lights each lamp while it is lit. The lamps are red in LIVE and amber in REH. |
 
 #### How to give a camera its tally
 
@@ -76,7 +77,7 @@ Each lamp follows one source of the vision mixer. Red means on programme and gre
 |---|---|---|
 | The state screen shows NO MIXER. | The vision mixer has not given its tallies. | Start the vision mixer of the console and make one cut. |
 | All lamps are lit. | TEST ALL is on. | Push TEST ALL to put it out. |
-| The lamp is amber on air. | REH is lit. | Push LIVE. |
+| The lamp is amber on air. | The show that the lamp follows is in REHEARSE. | Put the show ON AIR on the S750, or push LIVE. |
 | The wrong camera lights. | The lamp has the wrong SOURCE or the wrong camera. | Push the lamp and correct the two rings. |
 
 ### X739 TSL Output

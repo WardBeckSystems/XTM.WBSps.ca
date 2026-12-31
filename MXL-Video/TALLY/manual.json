@@ -4,7 +4,7 @@
       "model": "X738",
       "name": "Tally Master",
       "purpose": "The X738 shows who is on air. It has 16 lamps that follow the vision mixer, and it sends their state to the cameras and to the TSL outputs. Use it to say which source lights which lamp.",
-      "works": "Each lamp follows one source of the vision mixer. Red means on programme and green means on preview. In rehearsal, amber replaces red, so nobody thinks that the studio is on air. The X739 modules send the same lamps to other equipment. A lamp can also light the tally of a PTZ camera.",
+      "works": "Each lamp follows one source of the vision mixer. Red means on programme and green means on preview. In rehearsal, amber replaces red, so nobody thinks that the studio is on air. Each lamp follows the state of one show, or of all shows. The X739 modules send the same lamps to other equipment. A lamp can also light the tally of a PTZ camera.",
       "controls": [
         {
           "name": "State",
@@ -35,20 +35,25 @@
           ]
         },
         {
+          "name": "LAMP SHOW",
+          "does": "Picks the show that the picked lamp follows, or CONSOLE for all shows. The lamp is amber while that show is in REHEARSE. It starts at CONSOLE.",
+          "match": [
+            "[data-step=\"show\"]"
+          ]
+        },
+        {
           "name": "LIVE",
-          "does": "Uses red for programme.",
+          "does": "Uses red for programme. It takes the followed shows from REHEARSE to OFF AIR. A show that is ON AIR stays ON AIR.",
           "match": [
             "[data-tl-mode=\"live\"]",
-            "LIVE: programme red, preset green",
             "LIVE"
           ]
         },
         {
           "name": "REH",
-          "does": "Uses amber for programme. No red goes out.",
+          "does": "Uses amber for programme. No red goes out. It takes the followed shows from OFF AIR to REHEARSE. A show that is ON AIR stays ON AIR.",
           "match": [
             "[data-tl-mode=\"reh\"]",
-            "REHEARSAL: programme amber, nothing red goes out",
             "REH"
           ]
         },
@@ -105,8 +110,8 @@
         },
         {
           "sign": "The lamp is amber on air.",
-          "cause": "REH is lit.",
-          "remedy": "Push LIVE."
+          "cause": "The show that the lamp follows is in REHEARSE.",
+          "remedy": "Put the show ON AIR on the S750, or push LIVE."
         },
         {
           "sign": "The wrong camera lights.",

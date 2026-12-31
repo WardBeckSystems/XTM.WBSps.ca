@@ -24484,6 +24484,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.schematic | `xtm.schematic.pos` | src/views/schematic-view.ts |
 | xtm.schematic | `xtm.schematic.sheet` | src/views/schematic-view.ts |
 | xtm.schematic | `xtm.schematic.title` | src/views/schematic-view.ts |
+| xtm.shows | `xtm.shows.v1` | src/core/shows.ts |
 | xtm.speaker | `xtm.speaker.v1` | SUB MODULE - Timer.WBSps.ca/web/speaker.ts |
 | xtm.sports | `xtm.sports.v1` | SUB MODULE - Timer.WBSps.ca/web/sports/game.ts, src/core/crew.ts, src/core/shows.ts |
 | xtm.sprockets | `xtm.sprockets` | SUB MODULE - Sprockets.WBSps.ca/web/M411.ts, src/views/schematic-racks.ts |
@@ -24837,6 +24838,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/shepard` | GET |  | SUB MODULE - Generators.WBSps.ca/web/views/shepard-panel.ts |
 | `/api/shepard` | POST | { dir: direction, ...knob.set(position) } | SUB MODULE - Generators.WBSps.ca/web/views/shepard-panel.ts |
 | `/api/shepard` | POST | { dir: direction, ...patch } | SUB MODULE - Generators.WBSps.ca/web/views/shepard-panel.ts |
+| `/api/shows` | GET |  | src/core/show-sync.ts, src/core/shows.ts, src/views/onair/onair-state.ts |
+| `/api/shows` | POST |  | src/core/show-sync.ts, src/core/shows.ts, src/views/onair/onair-state.ts |
 | `/api/signal-presence` | GET |  | SUB MODULE - Signal-Presence.WBSps.ca/web/index.ts, SUB MODULE - Signal-Presence.WBSps.ca/web/presence.ts, src/views/onair/onair-state.ts |
 | `/api/signal-presence` | POST | { n: detector.n, ...(key === 'label' ? { label: value } : body(key, value, condition)) } | SUB MODULE - Signal-Presence.WBSps.ca/web/index.ts, SUB MODULE - Signal-Presence.WBSps.ca/web/presence.ts, src/views/onair/onair-state.ts |
 | `/api/signal-presence` | POST | { n: detectorNumber, ...body } | SUB MODULE - Signal-Presence.WBSps.ca/web/index.ts, SUB MODULE - Signal-Presence.WBSps.ca/web/presence.ts, src/views/onair/onair-state.ts |
@@ -25519,7 +25522,9 @@ The TALLY bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#203): who is on
 
   X738 TALLY MASTER (2 wide)  16 lamps (red programme, green preview, amber programme in `REH`) with their yellow source names; a
                               press on a lamp picks it for the SOURCE ring (the source-to-lamp map) and the CAMERA
-                              ring (the PTZ (Pan-Tilt-Zoom) camera whose key that lamp lights); LIVE / REH;
+                              ring (the PTZ (Pan-Tilt-Zoom) camera whose key that lamp lights); the SHOW ring (the
+                              show whose state the lamp follows: amber while that show is in REHEARSE, #399); LIVE / REH
+                              (they move the followed shows between OFF AIR and REHEARSE);
                               TEST ALL (every lamp lit while it is latched)
   X739 TSL OUT (× 8)          per destination: its yellow name, ON (the lamp: packets going out), TSL (Television
                               Systems Limited tally protocol) 3.1 / 5, UDP (User Datagram Protocol) / TCP
@@ -25533,6 +25538,18 @@ no page open to work. Control elements after the signaling editor of SPOG (Like.
 programme / preview per camera); none of its drawing.
 ```
 
+### MXL-Video/TALLY/web/lamp-venues.ts
+
+```text
+The ON AIR lights of the venues on X749 TALLY LAMPS: the words of a venue's line and the venue that the VENUE key
+gives next (XTM (Ward-Beck XTM console) issue 450).
+
+Why a separate file: these are words and rules with no drawing, so that a test can run them
+(tools/check-shows.mjs).
+
+Used by: lamps.ts.
+```
+
 ### MXL-Video/TALLY/web/lamps.ts
 
 ```text
@@ -25542,6 +25559,10 @@ WardBeckSystems/XTM.WBSps.ca#298). Control only; the Tap (apps/x-tally, lamps.rs
 
 OUTPUTS: sACN ON and universe; MQTT ON, broker, user and password; the fail-safe state. LAMPS: each with its two
 lights, what it follows, battery, signal and STALE; a click picks it for IDENTIFY, FOLLOW, BRIGHT and REMOVE.
+
+A lamp can be the ON AIR light of a venue (XTM issue 450): VENUE gives the picked lamp the next venue of the list.
+Each venue with a lamp has a line: its state, its lamps, and NOT PROVEN when a lamp did not confirm. These show only
+when the Tap's answer has `venues` (an older Tap has not).
 
 A Tap without /api/tally/lamps (an older one): the module is not shown.
 ```
@@ -31073,6 +31094,17 @@ dedicated interruptible foldback producer talkback controls with configurable pr
 depth (-12, -18, -24, and full cut).
 ```
 
+### SUB MODULE - M460-Router.WBSps.ca/web/rack-routing.ts
+
+```text
+The routing of the M460 rack in the XTM (Ward-Beck XTM console): its state and its link to the Audio Tap, without its faces.
+
+Why (user, 2026-12-31: "M460 should always be writing" its routes): the routes go to the Tap from the start of the
+console, also when nobody opens the M460 bucket. The rack uses the same state and the same link when it opens.
+
+Why a separate file: the console loads this at its start, and the faces with their CSS (Cascading Style Sheets) only when the bucket opens.
+```
+
 ### SUB MODULE - M460-Router.WBSps.ca/web/router-matrix.ts
 
 ```text
@@ -31764,6 +31796,9 @@ Four carts, top to bottom. Each cart has:
   PLAY               The key of the cart, with its place in the playlist on the cap. Push: the track plays from the
                      start. Push again: it stops. On while it plays. It blinks in the last 10 %.
   LOOP               Latches. At the end, the cart starts again.
+  the match line     MATCH and its gain in decibels, NOT MEASURED, or NO MATCH (WBSps.ca-Site-building-tools#155). PEAK:
+                     the true peak of the file holds it under the wanted loudness.
+COMPARE, under the carts: the four carts are candidates of one sound. One plays at a time, all at one loudness.
 The top screw moves the module on by four tracks in the playlist. After the last track, it goes back to the start.
 Under the top, the audio flux capacitor of the module's stereo flow (user, 2026-12-17: "these all should have audio eyes"),
 drawn by src/views/carts-view.ts.
@@ -34300,6 +34335,14 @@ that the Tap sends its score as a stream of its own and writes its sounds into a
 (rust/src/sports_outputs.rs, /api/sports/outputs). The games live in this page, so this page tells them.
 ```
 
+### SUB MODULE - Timer.WBSps.ca/web/sports/periods.ts
+
+```text
+How a set, an inning and an end close, and how an end is taken back.
+
+Why a separate file: these rules change the score, so they are tested without a page (the tools of the XTM (Ward-Beck XTM console): check-sports-rules.mjs).
+```
+
 ### SUB MODULE - Timer.WBSps.ca/web/sports/profiles.ts
 
 ```text
@@ -34323,6 +34366,26 @@ other texts are escaped where the faces use them (faces.ts).
 Also drops what has the wrong shape (withSavedShape).
 
 Used by: load() of game.ts.
+```
+
+### SUB MODULE - Timer.WBSps.ca/web/sports/show-tap.ts
+
+```text
+The shows of this page joined with the shows of the Audio Tap (XTM (Ward-Beck XTM console) issue 399).
+
+Why: the Tap holds each declared show, its venue and its on-air state, so that every window, LOGIC and every control
+protocol see the same. The game of a show (its score, its clock, its people) stays in this browser (game.ts).
+
+The rules of joining:
+- A Tap that never knew a show: the first page declares its own shows. All are OFF AIR there, so that no light is lit.
+- Later the Tap wins. A show of this page that the Tap ended goes. A show of this page that the Tap does not know is
+  declared to it, but not the automatic first show of a new browser. A show of the Tap that this page does not have
+  gets a new game here.
+- The slot, the venue, the block of banks and the state of each show are the Tap's.
+- What this page changes (a new show, a title, a venue, an ended show, a state) goes to the Tap.
+- No Tap, or a Tap from before the shows: this page works alone, as before (game.ts `setStateAlone`).
+
+Used by: view.ts (the keys). Checked by: tools/check-shows.mjs of the XTM.
 ```
 
 ### SUB MODULE - Timer.WBSps.ca/web/sports/view.ts
@@ -35573,9 +35636,9 @@ Why it is a separate file: the memory question (consent-banner.ts, #152) and "In
 ### src/app/bench-buckets.ts
 
 ```text
-The LAB TEST BENCH buckets: one for each usual instrument of an electronics work bench, shown only in the APK.audio
-look (user, 2026-12-24: "in the APK.audio mode I would like a blank group called LAB TEST BENCH in this group I would
-like buckets for all the average electronics work bench test gear").
+The LAB TEST BENCH buckets: one for each usual instrument of an electronics work bench, shown in every look
+(user, 2026-12-31: "personalities, lap and video should be visible in all themes"; asked for first on 2026-12-24:
+"I would like buckets for all the average electronics work bench test gear").
 
 The list here makes the footer keys and the stages; the faces (Lab-Bench/web) load the first time one shows.
 ```
@@ -36472,7 +36535,7 @@ they did before the registry.
 ### src/app/performer-buckets.ts
 
 ```text
-The PERFORMERS buckets, in the APK (APK.audio (the two-rack APK.audio layout and site)) look: IMPORT, EDITOR, then one bucket for each group of performers.
+The PERFORMERS buckets, in every look: IMPORT, EDITOR, then one bucket for each group of performers.
 Why: user, 2026-12-24: "in the APK mode, I would like to add group called Performers inside is ONE bucket per group
 of performers" and "the performers needs a new bucket called IMPORT".
 The footer keys and stages are made for all the slots at start; a slot with no group hides its keys.
@@ -36634,6 +36697,22 @@ The console memory (the storage permission, .WBS) and the data export are one ME
 "this can be one module").
 
 Why a separate file: one job, the faces. Used by: settings-drawer.ts (start-up).
+```
+
+### src/app/show-state-mark.ts
+
+```text
+The on-air state of the console in the footer, always in view: OFF AIR, REHEARSE (amber) or ON AIR (red).
+
+Why: the console must show ON AIR while any of its shows is ON AIR (XTM (Ward-Beck XTM console) issue 399). The
+state is the strictest state of the shows. It only shows: it refuses no route and no recall (issue 320).
+
+While no Audio Tap holds the shows (no Tap, or a Tap from before the shows) the mark adds NOT SHARED: the state is
+then this browser's own, and no other window, lamp or control protocol sees it.
+
+The mark stays here until the meter bridge exists; the one footer holder of issue 421 takes it then.
+
+Used by: src/app.ts.
 ```
 
 ### src/app/site-update.ts
@@ -37907,6 +37986,22 @@ the strips, tapes and microphones kept in this browser, and, with the Audio Tap,
 routes, equalizers, buses and monitor).
 ```
 
+### src/core/show-sync.ts
+
+```text
+The shows of the Audio Tap in this browser: reads `/api/shows` and keeps the last answer for `shows.ts`.
+
+Why: each show has one on-air state, held by the Tap, so that two windows and every control protocol see the same
+(XTM (Ward-Beck XTM console) issue 399). This file is the only one that asks the Tap for the shows.
+
+- `startShows` reads the Tap each second (each ten seconds while the page is hidden).
+- `postShows` sends one change; the Tap answers with the new list, which is kept at once.
+- No Tap, or a Tap from before the shows (it answers 404): after three reads with no answer the kept answer is
+  taken away, and the page works alone as before. `sharing()` then says `alone`, and the footer says NOT SHARED.
+
+Used by: src/app.ts (start), SUB MODULE - Timer.WBSps.ca/web/sports/game.ts (the changes), src/app/show-state-mark.ts.
+```
+
 ### src/core/shows.ts
 
 ```text
@@ -37914,6 +38009,28 @@ The shows that are declared, as the menus need them: each has a bucket and a men
 2026-12-25: "each show instantiated should get its own bucket and its own menu item with the name of the type of show
 it is"). The show itself lives in SUB MODULE - Timer.WBSps.ca/web/sports/game.ts; this file only reads what it kept, so that the
 footer need not load the sports.
+
+The on-air state of each show (OFF AIR, REHEARSE, ON AIR) is one copy in the Audio Tap (XTM (Ward-Beck XTM console)
+issue 399, `/api/shows`). `show-sync.ts` keeps the Tap's last answer in this browser (`xtm.shows.v1`), and this file
+reads it. With no Tap, or a Tap from before the shows, the page works alone from what the sports kept.
+```
+
+### src/core/signal-types.ts
+
+```text
+The types of signal that a dot-matrix screen can declare, and the colour of each one.
+
+Why: the user asked for it (user, 2026-12-31: "The signal that uses the dot matrix knows what sort of signal it is, so
+when it sends it should also be sending the type of signal it is"). The source that knows the type declares it, with
+the attribute data-signal-type on the screen or on an element that holds it. No code guesses it from the text of a
+name. A screen with no type keeps its colour.
+
+The colour of each type is the token --signal-type-<type> (css/base/tokens.css; a theme can give its own shade). The
+renderer is css/components/dot-name.css: it paints the lit dots of a red name screen. A screen that shows a status
+(a window that the user can pick or edit; a green, yellow, blue or domain screen; NO TAP) keeps the status colour.
+
+Used by: src/views/xtm/lib/dot-name.ts, src/modules/insert-rack.ts, src/views/channel-path.ts and the faces of
+module repositories.
 ```
 
 ### src/core/sound-status.ts
@@ -38124,6 +38241,8 @@ The cost (#85, a trace 2026-12-12: 56 fits in 2.2 s, maximum. 419 milliseconds, 
 - The pitch comes from a calculation (bay-pitch.ts), not from a loop of one write and one layout for each pixel.
   All bays are read together and written together: maximum. 5 forced layouts for each fit, for all bays.
 - A bay with the same signature (modules, size, theme) and no change in it is not measured again.
+- A view that draws its bay again gives the new bay the pitch of the old one at once, before a frame is painted
+  (carryPitch), so that the rows do not move with each change of a value. The next fit checks it.
 - One ResizeObserver watches the bays, not document.body.
 
 Why a separate file: wbs-module.ts writes the module markup; this file fits the bays at run time. wbs-module.ts
@@ -38150,6 +38269,16 @@ Module page that shows the back end of the module", "a set of links of the modul
 - the power rails and the straps, a photo of the back when the archive has one,
 - the page and the repository on the archive site, the console series, and each console that has the module.
 The data is public/module-lineage.json (WBSps.ca tools/module_lineage.py), read on the first hold.
+Used by: module-board.ts.
+```
+
+### src/modules/board-guide.ts
+
+```text
+The GUIDE board: what the module is for and its jobs, one job on a page, in the words of its manual (manual.json).
+
+Why the manual and not the steps of the card (user, 2026-12-31: "fix the guide board to use the manual text"): the
+board, the help and the README then say the same. Some of the short steps of the cards did not fit the module.
 Used by: module-board.ts.
 ```
 
@@ -38693,6 +38822,28 @@ Why a separate file: Blockly is big and loads only when LOGIC shows. This file h
 not import Blockly. Used by: SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/index.ts, index.ts (it takes them).
 ```
 
+### src/modules/manual-match.ts
+
+```text
+Finds the control of a manual entry on the face of a module.
+
+Why apart: the help puts a number on each control, the hover asks the other way round, and tools/check-manuals.mjs
+runs the same rule in a page of the build. It has no import, so the tool can put it into the page as it is.
+Used by: module-manual.ts, tools/check-manuals.mjs.
+```
+
+### src/modules/manual-text.ts
+
+```text
+The manual of a module as an ordered list of parts, from its entry in manual.json.
+
+Why: the README of a module repository and the help over the module must have the same words in the same order (user,
+2026-12-31: "they should be one and the same text and context"). Both draw this list; neither has text of its own.
+
+No import and no TypeScript that needs a compiler: Node.js reads this file as it is (tools/module-readme/manual.mjs).
+Used by: module-manual.ts (the help), tools/module-readme/manual.mjs (the README), tools/check-manuals.mjs.
+```
+
 ### src/modules/masking-tape.ts
 
 ```text
@@ -38791,6 +38942,36 @@ To close: hold the name again, CLOSE or Escape. The focus goes back to the name.
 
 Why a separate file: it loads on the first hold (module-page.ts), with its CSS (Cascading Style Sheets) and the data.
 Used by: module-page.ts.
+```
+
+### src/modules/module-help.ts
+
+```text
+The way into the help: the ? key, the ? on each module, FIND, and the text of the manual in the hover card.
+
+- ? with the pointer on a module (or the focus in it): the manual of that module.
+- ? elsewhere, or MANUAL in FIND: a ? stands on each module of the bucket; a press opens its manual.
+- ? again or Escape: back.
+
+Why a separate file: this is all that loads at launch. The panel and the texts (module-manual.ts) load on the first use.
+Used by: src/app.ts (initialiseModuleHelp).
+```
+
+### src/modules/module-manual.ts
+
+```text
+The help over a module: its manual in a panel beside it, and a number on each control that the manual names.
+
+Why: the user asked for a guide for each module, also in the console, "with feature rich help and overlays", and "they
+should be one and the same text and context" (user, 2026-12-31). So every word comes from the manual.json of the module
+(the build takes it from there: tools/module-manuals-plugin.mjs), which is also the MANUAL part of the README of its repository.
+
+- The module stays live: the user does the steps while the panel shows them.
+- A number on the face and its line in the list light together, from either side.
+- A step that names a control lights that control. A press on a step ticks it off.
+
+Why a separate file: it loads, with its CSS (Cascading Style Sheets) and the text, on the first use of the help.
+Used by: module-help.ts.
 ```
 
 ### src/modules/module-page.ts

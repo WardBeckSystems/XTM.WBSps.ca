@@ -979,6 +979,24 @@ never scraped as tallies (`data-is07-skip`).
   the cap, 4.6:1 at its lightest); chrome keys drawn under 24 px get a clear 24 px pad; `prefers-reduced-motion` stops
   every animation and transition (a scrolling dot-matrix name stays at its start).
 
+## The on-air state of each show is in the Audio Tap (2026-12-31, #399 and #450)
+
+Each show has one of three states: OFF AIR, REHEARSE, ON AIR. The Audio Tap holds them (`/api/shows`, apps/shows), so
+that every window, LOGIC and every control protocol see the same (`shows/<slot>/state`, `shows/console/state`). The
+console state is the strictest state of its shows. Two shows at most are ON AIR.
+
+- `src/core/shows.ts` reads the shows; `src/core/show-sync.ts` asks the Tap each second and posts the changes. The
+  Tap's last answer is in `xtm.shows.v1`, which is not a setting: the .WBS file leaves it out.
+- With no Tap, or a Tap from before the shows, the page works alone with the same rules, and the footer says NOT
+  SHARED beside the state.
+- The game of a show (score, clock, people) stays in the browser. `SUB MODULE - Timer.WBSps.ca/web/sports/show-tap.ts`
+  joins the two: the first page declares its shows, later the Tap wins.
+- Only a show that leaves OFF AIR recalls the console set-up of its venue, and only the first such show. REHEARSE to
+  ON AIR changes nothing on the console.
+- A venue is ON AIR while one of its shows is (`venue/<name>/on_air`, `venue/<name>/state`). An ON AIR light follows
+  the venue and never a fader: X749 TALLY LAMPS (`venue arena`) and the VENUE lamps of the ON AIR SCREEN.
+- The state refuses nothing by itself. What ON AIR guards is the table of #400.
+
 ## Every place is an intercom show (2026-12-10)
 
 User: "this list of places should each be an intercom show … the intercom simulator that is there to connect to the

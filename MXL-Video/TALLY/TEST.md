@@ -39,5 +39,12 @@ face: write the snapshot again with `--bless` and commit it with the change.
    - `GET /api/tally`: the keys `mode`, `map`, `sources`, `lamps`, `dests`
 4. Stop the Tap: within a few seconds the face's screens say NO TAP and its keys do nothing.
 5. Switch to another look (for example Ward-Beck.ca): VIDEO goes, and the address steps back to ROUTER.
+6. On X738, pick lamp 1 and turn the SHOW ring to a show. Put that show in REHEARSE on the S750: make sure that lamp 1
+   is amber on programme and that the other lamps stay red. Push REH: make sure that the shows that are OFF AIR go to
+   REHEARSE, and that a show that is ON AIR stays ON AIR.
+7. On X749, pick a lamp and push VENUE until it follows `venue arena`. Put a show of the arena ON AIR: make sure that
+   the lamp is red with every microphone closed, and that it goes dark only when the show is OFF AIR. Make sure that
+   it is amber in REHEARSE. Pull the network of the lamp during the show: with V FAIL PGM it stays red. Steps 6 and 7
+   are not tested with real lamps.
 
 Last test by hand: not recorded. Not yet tried against real gear.
