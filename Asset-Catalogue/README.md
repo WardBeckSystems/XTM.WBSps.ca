@@ -118,7 +118,7 @@ The Audio Tap sends the record of the picked asset. A change goes back with the 
 | 2 | **Asset screen** | Shows the short identifier, the role and the revision. The tooltip has the whole identifier. |
 | 3 | **TITLE and DESCRIBED** | Each opens the keyboard to change that text. |
 | 4 | **PEOPLE** | Shows two people. A push lists all of them. NAME NOT AGREED stands for a person who did not agree. |
-| 5 | **FORMAT, LOUDNESS, RIGHTS** | Show what was measured or declared. They are LOCKED: a push says why. |
+| 5 | **FORMAT, LOUDNESS, RIGHTS** | Show what was measured or declared. PEAK is the true peak in dBTP. They are LOCKED: a push says why. |
 | 6 | **STATE, HOLD, PLACE** | Show the state of the life cycle, a legal hold with its reason, and the storage tier with the file. |
 | 7 | **FROM and INTO** | Show how many recordings this one was made from, and was made into. A push lists them; a push in the list picks one. |
 

@@ -133,7 +133,7 @@
         },
         {
           "name": "FORMAT, LOUDNESS, RIGHTS",
-          "does": "Show what was measured or declared. They are LOCKED: a push says why.",
+          "does": "Show what was measured or declared. PEAK is the true peak in dBTP. They are LOCKED: a push says why.",
           "match": [
             "[data-ac-screen=\"formats\"]",
             "[data-ac-screen=\"loudness\"]",
