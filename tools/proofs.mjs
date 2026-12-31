@@ -84,9 +84,9 @@ export function viewOwners(root = ROOT) {
 const BUILD_TOOLS = ['vite.config.ts', 'tsconfig.json', 'tools/proofs.mjs', 'tools/build-graph-plugin.mjs', 'tools/theme-css-plugin.mjs',
   'tools/view-css-plugin.mjs', 'tools/placement-listing-plugin.mjs', 'tools/menu-card-plugin.mjs', 'tools/badge-splash-plugin.mjs', 'tools/member-recipe.mjs', 'tools/member-build-plugin.mjs'];
 const KIND_TOOLS = {
-  face: ['tools/module-test.mjs', 'tools/module-page.mjs', 'tools/module-links.mjs', 'tools/check-looks.mjs'],
-  look: ['tools/check-looks.mjs', 'tools/check-looks-warning.mjs', 'tools/check-looks.allow.json'],
-  cards: ['tools/check-module-cards.mjs', 'tools/build-module-cards.mjs', 'tools/check-looks.mjs'],
+  face: ['tools/module-test.mjs', 'tools/check-command.mjs', 'tools/module-page.mjs', 'tools/module-links.mjs', 'tools/check-looks.mjs', 'tools/no-tap.mjs'],
+  look: ['tools/check-looks.mjs', 'tools/check-looks-warning.mjs', 'tools/check-looks.allow.json', 'tools/no-tap.mjs'],
+  cards: ['tools/check-module-cards.mjs', 'tools/build-module-cards.mjs', 'tools/check-looks.mjs', 'tools/no-tap.mjs'],
   source: [],
 };
 /** Files that carry the XTM (Ward-Beck XTM console) version, which each deploy changes: the version is taken out before the hash. */

@@ -4,7 +4,7 @@
  * structure: no instrument is connected and nothing is measured. A mode key lights and names what the screen would
  * show; a knob turns.
  */
-import { elmaKnobSvg, installKnobDefs } from '../../src/modules/insert-rack';
+import { elmaKnobSvg, installKnobDefinitions } from '../../src/modules/insert-rack';
 import { INSTRUMENTS, type Group, type InstrumentId } from './lab-panel-tables';
 import './lab-bench.css';
 import { escapeMarkup } from '../../src/core/escape-markup';
@@ -43,7 +43,7 @@ const moduleHtml = (title: string, units: number, name: string, body: string): s
 
 /** Draws the instrument `id` on `stage`. Its keys light one at a time in their group. */
 export function mount(stage: HTMLElement, id: InstrumentId): void {
-  installKnobDefs();
+  installKnobDefinitions();
   const instrument = INSTRUMENTS[id], screen = instrument.screen;
   const shown = 'graticule' in screen
     ? `<div class="bench-screen">${graticuleSvg(...screen.graticule)}<span class="bench-nothing">NOT CONNECTED</span></div><div class="bench-legend">${escapeMarkup(screen.legend)}</div>`

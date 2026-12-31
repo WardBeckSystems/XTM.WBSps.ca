@@ -25,7 +25,7 @@ import { escapeMarkup } from '../core/escape-markup';
  */
 export const vuSize = (moduleWidth: number): [number, number] => [(22 * moduleWidth) / 55.49, (80 * moduleWidth) / 55.49];
 
-/** The roots that fitVus already watches. */
+/** The roots that fitVuMeters already watches. */
 const vuRoots = new WeakSet<Element>();
 /**
  * Sets each VU under `root` to the size of the VU on a module one unit wide (22/55.49 of its panel). It does this
@@ -34,7 +34,7 @@ const vuRoots = new WeakSet<Element>();
  * Why: the panel of a wide module loses the padding of the module only one time. So its share for each module is
  * wider than on a module one unit wide, and the VU would be too big.
  */
-export function fitVus(root: HTMLElement): void {
+export function fitVuMeters(root: HTMLElement): void {
   // Read all sizes first, then write all VUs: one layout, not one for each VU (#66, a trace 2026-12-11). Skip a module
   // on a different tab or under its mask (rack-ratio.ts). The ResizeObserver below fits it when it shows.
   const fit = () => {
@@ -68,15 +68,15 @@ export function fitVus(root: HTMLElement): void {
 /** Gives a frequency as text: 1k, 12k, 250. */
 const frequencyText = (frequency: number) => (frequency >= 1000 ? `${+(frequency / 1000).toFixed(frequency >= 10000 ? 0 : 1)}k` : `${Math.round(frequency)}`);
 /** Gives the formatter of a knob value: its own `fmt`, or one from its unit. Why: the value under the knob and its tooltip use it. */
-export const fmtOf = (control: KnobControl) => control.fmt ?? ((value: number) => (control.unit === 'Hz' ? frequencyText(value) : `${+value.toFixed(Math.abs(value) < 10 ? 1 : 0)}${control.unit === 'dB' ? '' : control.unit === 's' ? 's' : control.unit ?? ''}`));
+export const formatOf = (control: KnobControl) => control.fmt ?? ((value: number) => (control.unit === 'Hz' ? frequencyText(value) : `${+value.toFixed(Math.abs(value) < 10 ? 1 : 0)}${control.unit === 'dB' ? '' : control.unit === 's' ? 's' : control.unit ?? ''}`));
 
 /** Gives the position 0 … 1 along the travel of the knob for value `value`. Why: the knobs, the drag and the deep view use it. */
-export const toT = (control: KnobControl, value: number) => {
+export const travelOf = (control: KnobControl, value: number) => {
   const travel = control.log ? Math.log(value / control.minimum) / Math.log(control.maximum / control.minimum) : (value - control.minimum) / (control.maximum - control.minimum);
   return control.reverse ? 1 - travel : travel;
 };
-/** Gives the value for position `travel` (0 … 1) along the travel of the knob, rounded to its step. Why: the inverse of toT, for a drag. */
-export const fromT = (control: KnobControl, travel: number) => {
+/** Gives the value for position `travel` (0 … 1) along the travel of the knob, rounded to its step. Why: the inverse of travelOf, for a drag. */
+export const valueAtTravel = (control: KnobControl, travel: number) => {
   if (control.reverse) travel = 1 - travel;
   const value = control.log ? control.minimum * Math.pow(control.maximum / control.minimum, travel) : control.minimum + travel * (control.maximum - control.minimum);
   // Cut to 10 decimals: a multiple of 0.01 else comes out as 0.41000000000000003.
@@ -179,7 +179,7 @@ const VU_SCALE = (() => {
 })();
 
 /**
- * Gives the face of the vertical VU alone (the movement that all modules share). installKnobDefs puts its gradients in
+ * Gives the face of the vertical VU alone (the movement that all modules share). installKnobDefinitions puts its gradients in
  * the page. moveVane moves its `.ir-vu-needle`.
  *
  * Why: it is the meter of the fader strips in the Ward-Beck.ca and McCurdy.ca themes (Faders.WBSps.ca strip-meter.ts).
@@ -360,7 +360,7 @@ const radialGradient = (id: string, [highlight, body, edge]: [string, string, st
   + `<stop offset="0" stop-color="${mixColour(highlight, 255, 0.22)}"/><stop offset="0.2" stop-color="${highlight}"/>`
   + `<stop offset="${bodyAt}" stop-color="${body}"/><stop offset="0.86" stop-color="${edge}"/>`
   + `<stop offset="1" stop-color="${mixColour(edge, 0, 0.55)}"/></radialGradient>`;
-/** The gradients of the knobs and the VU. Why: installKnobDefs puts them in the document one time. */
+/** The gradients of the knobs and the VU. Why: installKnobDefinitions puts them in the document one time. */
 const KNOB_DEFINITIONS = `<svg class="ir-defs" width="0" height="0" aria-hidden="true"><defs>`
   // The moulded Bakelite of the style guide (2026-12-07): skirt #3c4047 → #1d1f23 → #0b0c0e, lit from the top left.
   + radialGradient('ir-skirt', ['#3c4047', '#1d1f23', '#0b0c0e'], 0.52)
@@ -410,13 +410,13 @@ function mcCurdyKnobsWanted(faceId: string): void {
 }
 
 /** Gives the HTML (HyperText Markup Language) of one group control (knob, steps, key or choice) with its value. Why: the faces without a panel and the deep view draw their controls with it. */
-export function ctlHtml(face: InsertFace, control: Control, settings: Record<string, Setting>): string {
+export function controlHtml(face: InsertFace, control: Control, settings: Record<string, Setting>): string {
   const setting = settings[control.key];
   const data = `data-ir-mod="${face.id}" data-ir-key="${control.key}"`;
   switch (control.kind) {
     case 'knob': {
       const knobValue = typeof setting === 'number' ? setting : control.minimum;
-      return `<div class="ir-knob" ${data} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(control.label)}" aria-valuemin="${control.minimum}" aria-valuemax="${control.maximum}" aria-valuenow="${knobValue}" title="${escapeMarkup(control.label)}">${knobSvg(toT(control, knobValue), control)}<span class="ir-legend">${escapeMarkup(control.label)}</span><span class="ir-val">${escapeMarkup(fmtOf(control)(knobValue))}</span></div>`;
+      return `<div class="ir-knob" ${data} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(control.label)}" aria-valuemin="${control.minimum}" aria-valuemax="${control.maximum}" aria-valuenow="${knobValue}" title="${escapeMarkup(control.label)}">${knobSvg(travelOf(control, knobValue), control)}<span class="ir-legend">${escapeMarkup(control.label)}</span><span class="ir-val">${escapeMarkup(formatOf(control)(knobValue))}</span></div>`;
     }
     case 'steps': {
       const stepIndex = typeof setting === 'number' ? setting : 0;
@@ -521,28 +521,28 @@ export function elmaKnobSvg(cap: Cap = 'black', wings = false): string {
  * Gives the transform of the moving part of panel knob `knob` at place `travel` (0 … 1): a knob turns on its arc, a fader's cap
  * slides along its travel. Why: insert-rack.ts moves it while it is dragged; one rule for both.
  */
-export const knobXf = (travel: number, knob: PanelKnob) => (knob.fader ? `translate(0 ${((0.5 - travel) * knob.fader).toFixed(2)})`
+export const knobTransform = (travel: number, knob: PanelKnob) => (knob.fader ? `translate(0 ${((0.5 - travel) * knob.fader).toFixed(2)})`
   : knob.trimmer ? `rotate(${trimmerAngle(travel, knob.trimmer.turns).toFixed(1)})` : `rotate(${panelAngle(travel, knob).toFixed(1)})`);
 
 /** Gives the angle of the screw slot of a trimmer at position `travel`: upright at the centre, `turns` turns from end to end. */
 export const trimmerAngle = (travel: number, turns: number) => (Math.max(0, Math.min(1, travel)) - 0.5) * turns * 360;
 
-/** Draws a trimmer: the bush, the brass screw head and its slot (class ir-rot, turned by knobXf). */
+/** Draws a trimmer: the bush, the brass screw head and its slot (class ir-rot, turned by knobTransform). */
 function trimmerSvg(knob: PanelKnob, travel: number): string {
   const radius = knob.diameter / 2, reach = knobReach(knob);
   const scaled = (factor: number) => (radius * factor).toFixed(2);
   return `<svg viewBox="${-reach} ${-reach} ${2 * reach} ${2 * reach}" aria-hidden="true"><circle class="ir-trim-bush" r="${scaled(1)}"/><circle class="ir-trim-head" r="${scaled(0.74)}"/>`
-    + `<g class="ir-rot" transform="${knobXf(travel, knob)}"><rect class="ir-trim-slot" x="${scaled(-0.13)}" y="${scaled(-0.74)}" width="${scaled(0.26)}" height="${scaled(1.48)}"/></g></svg>`;
+    + `<g class="ir-rot" transform="${knobTransform(travel, knob)}"><rect class="ir-trim-slot" x="${scaled(-0.13)}" y="${scaled(-0.74)}" width="${scaled(0.26)}" height="${scaled(1.48)}"/></g></svg>`;
 }
 
 /** Gives the margin each side of a fader's cap, in millimetres: room for its scale, or a hair. Why: a row of 31 faders is tight. */
 export const faderSide = (knob: PanelKnob) => (knob.scale.length ? 6 : 0.3);
 
-/** Draws a fader: its slot, the scale's ticks and legends on the left, the cap (class ir-rot, moved by knobXf). */
+/** Draws a fader: its slot, the scale's ticks and legends on the left, the cap (class ir-rot, moved by knobTransform). */
 function faderSvg(knob: PanelKnob, travel: number): string {
   // the margin each side: room for the scale on the left (kept on the right too, so the slot is at the centre)
   const travelLength = knob.fader!, capWidth = knob.diameter, capHeight = capWidth * 0.62, half = travelLength / 2 + capHeight / 2 + 0.6, side = faderSide(knob);
-  const positionOf = (value: number) => ((0.5 - toT(knob, value)) * travelLength).toFixed(2);
+  const positionOf = (value: number) => ((0.5 - travelOf(knob, value)) * travelLength).toFixed(2);
   const tickCount = knob.ticks ?? 11;
   const ticks = tickCount > 1 ? `<path d="${Array.from({ length: tickCount }, (_, tickIndex) => { const tickPosition = ((0.5 - tickIndex / (tickCount - 1)) * travelLength).toFixed(2); return `M${(-capWidth / 2 - 1.4).toFixed(2)} ${tickPosition}h0.9`; }).join('')}"/>` : '';
   const legends = knob.scale.map(([value, legend]) => `<text x="${(-capWidth / 2 - 2.6).toFixed(2)}" y="${positionOf(value)}" text-anchor="end">${escapeMarkup(minus(legend))}</text>`).join('');
@@ -550,7 +550,7 @@ function faderSvg(knob: PanelKnob, travel: number): string {
   return `<svg viewBox="${(-capWidth / 2 - side).toFixed(2)} ${(-half).toFixed(2)} ${(capWidth + 2 * side).toFixed(2)} ${(2 * half).toFixed(2)}" aria-hidden="true">`
     + `<g class="ir-ticks">${ticks}</g><g class="ir-scale ir-scale-small">${legends}</g>`
     + `<rect class="ir-fader-slot" x="-0.45" y="${(-travelLength / 2).toFixed(2)}" width="0.9" height="${travelLength.toFixed(2)}" rx="0.45"/>`
-    + `<g class="ir-rot" transform="${knobXf(travel, knob)}"><rect class="ir-fader-cap" x="${(-capWidth / 2).toFixed(2)}" y="${(-capHeight / 2).toFixed(2)}" width="${capWidth.toFixed(2)}" height="${capHeight.toFixed(2)}" rx="0.5" fill="url(#ir-cap-${cap})"/>`
+    + `<g class="ir-rot" transform="${knobTransform(travel, knob)}"><rect class="ir-fader-cap" x="${(-capWidth / 2).toFixed(2)}" y="${(-capHeight / 2).toFixed(2)}" width="${capWidth.toFixed(2)}" height="${capHeight.toFixed(2)}" rx="0.5" fill="url(#ir-cap-${cap})"/>`
     + `<line class="ir-fader-line" x1="${(-capWidth / 2 + 0.4).toFixed(2)}" y1="0" x2="${(capWidth / 2 - 0.4).toFixed(2)}" y2="0"/></g></svg>`;
 }
 
@@ -563,7 +563,7 @@ function panelKnobSvg(knob: PanelKnob, travel: number): string {
   const tickInner = knob.scaleRadius ? legendRadius - 2.4 : radius + 0.6, tickOuter = knob.scaleRadius ? legendRadius - 1.2 : radius + 1.7;
   // One path for the ticks (#65), not one <line> for each tick.
   const ticks = tickCount > 1 ? `<path d="${Array.from({ length: tickCount }, (_, tickIndex) => { const angle = panelAngle(tickIndex / (tickCount - 1), knob), [innerHorizontal, innerVertical] = at(angle, tickInner), [outerHorizontal, outerVertical] = at(angle, tickOuter); return `M${innerHorizontal} ${innerVertical}L${outerHorizontal} ${outerVertical}`; }).join('')}"/>` : '';
-  const legends = knob.scale.map(([value, legend]) => { const [horizontal, vertical] = at(panelAngle(toT(knob, value), knob), legendRadius); return `<text x="${horizontal}" y="${vertical}">${escapeMarkup(minus(legend))}</text>`; }).join('');
+  const legends = knob.scale.map(([value, legend]) => { const [horizontal, vertical] = at(panelAngle(travelOf(knob, value), knob), legendRadius); return `<text x="${horizontal}" y="${vertical}">${escapeMarkup(minus(legend))}</text>`; }).join('');
   const rotation = `transform="rotate(${panelAngle(travel, knob).toFixed(1)})"`;
   const cap = knob.cap ?? 'black';
   const scaled = (fraction: number) => (fraction * radius).toFixed(2);
@@ -638,7 +638,7 @@ export function moveVane(needle: Element, decibels: number): boolean {
  * Moves the pointer of a reverberation time scale toward `seconds` by one frame, as the damper's motor: a steady 3 seconds from
  * minimum to maximum. Returns true while it moves. Why: the M465P's LONG / SHORT turn the motor, not a level.
  */
-export function moveRt(needle: Element, seconds: number): boolean {
+export function moveReverberationTime(needle: Element, seconds: number): boolean {
   const now = performance.now(), to = reverberationPosition(seconds), state = vanes.get(needle) ?? { position: to, speed: 0, time: now };
   const step = ((375 - 74) / 3) * Math.min(0.05, (now - state.time) / 1000);
   state.position += Math.max(-step, Math.min(step, to - state.position));
@@ -677,7 +677,7 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
         const size = millimetres(2 * knobReach(item));
         // a fader: as wide as its cap and scale, as tall as its travel and cap
         const sizeStyle = item.fader ? `width:${millimetres(item.diameter + 2 * faderSide(item))};height:${millimetres(item.fader + item.diameter * 0.62 + 1.2)}` : `width:${size};height:${size}`;
-        return `<div class="ir-p ir-knob ir-pknob${item.trimmer ? ' ir-trimmer' : ''}${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(item.label)}" aria-valuemin="${item.minimum}" aria-valuemax="${item.maximum}" aria-valuenow="${knobValue}" title="${escapeMarkup(`${item.label} ${fmtOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, toT(item, knobValue))}</div>`;
+        return `<div class="ir-p ir-knob ir-pknob${item.trimmer ? ' ir-trimmer' : ''}${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(item.label)}" aria-valuemin="${item.minimum}" aria-valuemax="${item.maximum}" aria-valuenow="${knobValue}" title="${escapeMarkup(`${item.label} ${formatOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, travelOf(item, knobValue))}</div>`;
       }
       case 'push': {
         const on = item.value === undefined ? !!settings[item.key] : settings[item.key] === item.value;
@@ -708,7 +708,7 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
 }
 
 /** Puts the gradients of the knobs and of the VUs into the document, one time. Why: the faces of other racks draw with them too. */
-export function installKnobDefs(): void {
+export function installKnobDefinitions(): void {
   if (!document.getElementById('ir-skirt')) document.body.insertAdjacentHTML('beforeend', KNOB_DEFINITIONS);
   if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFINITIONS);
   if (!document.getElementById('irvu-defs')) document.body.insertAdjacentHTML('beforeend', VU_DIAL_DEFINITIONS);

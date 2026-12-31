@@ -9,6 +9,8 @@
  *  - Build and development server: puts `import "<the repository's css>";` at the top of each file in the repository's web/ folder (VIEW_CSS).
  *    Vite then puts the CSS into the same chunk as the code that makes those elements, and loads it (a <link>) before
  *    the chunk's code runs: the view never shows without its CSS. A chunk that two views share brings it for both.
+ *    A file that a worker of the folder loads gets none in the development server: a worker has no document, so the
+ *    import stops it (the build makes the workers without this plugin).
  *    The module repositories are not changed (no imports between repositories: the XTM (Ward-Beck XTM console) build decides this).
  *  - Build: fails when a VIEW_CSS file is in a chunk that loads at launch (an entry or a chunk it imports statically:
  *    a file of its folder loads at launch; keep that CSS in css/xtm.css or add the file to `skip`), when no file
@@ -22,8 +24,8 @@
  * Related: index.html (xtmCssBeforeTail), tools/theme-css-plugin.mjs (the tail, the themes), tools/check-themes.mjs,
  *          docs/PERFORMANCE.md
  */
-import { readFileSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
 
 /**
  * Each view CSS: the file, and the folder whose code makes its elements. skip: files of that folder that load at
@@ -86,6 +88,31 @@ export const VIEW_CSS = [
 /** The code files the CSS import is put on. Why: not the CSS itself, a worker or a ?url / ?raw import. */
 const CODE = /\.(ts|tsx|js|mjs)$/;
 
+/** A worker that a file starts: `new Worker(new URL('./worker.ts', import.meta.url)`. */
+const WORKER_START = /new\s+(?:Shared)?Worker\(\s*new\s+URL\(\s*['"](\.[^'"]+)['"]/g;
+/** A file beside it that a file loads. An `import type` loads nothing. */
+const LOADED = /(?:^|[;\n])\s*(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s*)?['"](\.[^'"]+)['"]|\bimport\(\s*['"](\.[^'"]+)['"]/g;
+
+/**
+ * Gives the files of `directory` that its workers load: each worker and what it imports, step by step. Only relative
+ * imports count. Why: these run with no document. It is read once, when the server first needs it.
+ */
+export function workerFiles(directory) {
+  const found = new Set();
+  const fileOf = (from, name) => ['', '.ts', '.js', '/index.ts'].map((ending) => resolve(dirname(from), name) + ending).find((path) => CODE.test(path) && existsSync(path));
+  const follow = (path) => {
+    if (!path || found.has(path)) return;
+    found.add(path);
+    for (const [, name, lazyName] of readFileSync(path, 'utf8').matchAll(LOADED)) follow(fileOf(path, name ?? lazyName));
+  };
+  for (const name of readdirSync(directory, { recursive: true })) {
+    if (!CODE.test(name)) continue;
+    const path = join(directory, name);
+    for (const [, workerName] of readFileSync(path, 'utf8').matchAll(WORKER_START)) follow(fileOf(path, workerName));
+  }
+  return found;
+}
+
 /**
  * The plugin. Why: vite.config.ts adds it to the build of the app (and the development server).
  * Takes `root`, the XTM folder (the module repositories are in it), and the options: `partial`, a member build (XTM#184) that leaves views out, so a view CSS imported by
@@ -117,6 +144,7 @@ export function viewCss(root, { partial = false } = {}) {
       if (id.includes('?') || !CODE.test(id)) return null;
       const view = views.find((candidate) => id.startsWith(candidate.directory));
       if (!view || view.skip.has(id)) return null;
+      if (!build && (view.workers ??= workerFiles(view.directory)).has(id)) return null;
       return { code: `import ${JSON.stringify(view.css)};\n${code}`, map: null };
     },
     generateBundle(_, bundle) {

@@ -3,7 +3,7 @@
 /**
  * module-links.mjs: the link check of a module repository where the workspace's qc_links.py is not (a fresh clone, an
  * outside author). Each relative link of the tracked Markdown and HTML (HyperText Markup Language) goes to a path that exists in this letter case.
- * It does not check #anchors or outside hosts; the repository's CI (continuous integration) link workflow does the hosts.
+ * It does not check #anchors, outside hosts or a link that a script fills in (`${…}`); the repository's CI (continuous integration) link workflow does the hosts.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
@@ -21,7 +21,7 @@ export function brokenLinks(root, pages) {
     const text = readFileSync(page, 'utf8').replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
     for (const match of text.matchAll(/\]\(\s*<?([^)\s>]+)>?[^)]*\)|(?:href|src)="([^"]+)"/g)) {
       const link = (match[1] ?? match[2]).split(/[#?]/)[0];
-      if (!link || /^([a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(link)) continue;
+      if (!link || link.includes('${') || /^([a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(link)) continue;
       const target = resolve(dirname(page), decodeURIComponent(link));
       if (relative(root, target).startsWith('..')) continue;
       if (!existsSync(target) || !exact(root, target)) broken.push(`${relative(root, page)} → ${link}`);

@@ -4,7 +4,8 @@
  * module-readme.mjs: the README of each module repository says how to use the module, how to build with it and how to reuse it.
  *
  * Why: the same headings in the same order in each repository (docs/MODULE-PCB.md, "The README of each module repository"; XTM (Ward-Beck XTM console) #167).
- * The tool writes only between its markers (`<!-- made:NAME -->`). The text that a person wrote stays.
+ * The tool writes only between its markers (`<!-- made:NAME -->`). The text that a person wrote stays, and so does a made part of
+ * another tool (made:blocks, the block diagrams).
  *
  * Where the made parts come from:
  *   top, How to use      the cards (module.json of the repository)
@@ -47,6 +48,7 @@ import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import { compose } from './module-readme/render.mjs';
 import { made } from './module-readme/parts.mjs';
+import { findModule, shortName } from './module-name.mjs';
 
 const XTM = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FACTS = join(XTM, 'tools/module-readme/facts.json');
@@ -87,10 +89,13 @@ function moduleRepositories(directory = '.') {
 }
 const all = moduleRepositories();
 for (const repository of [...all]) all.push(...moduleRepositories(repository.path).filter((name) => existsSync(join(CARDS, name.path, 'module.json'))));
-const base = (repository) => repository.path.split('/').pop();
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const cardsOf = (repository) => { const file = join(CARDS, repository.path, 'module.json'); return existsSync(file) ? read(file) : null; };
-let picked = options.all ? all.filter(cardsOf) : positionals.map((path) => all.find((repository) => repository.path === path.replace(/\/$/, '')) ?? all.find((repository) => base(repository).toLowerCase() === path.toLowerCase()) ?? all.find((repository) => base(repository).toLowerCase() === `${path}.wbsps.ca`.toLowerCase()) ?? (() => { console.error(`not a module repo: ${path}`); process.exit(2); })());
+let picked = options.all ? all.filter(cardsOf) : positionals.map((name) => {
+  const path = findModule(all.map((repository) => repository.path), name);
+  if (!path) { console.error(`not a module repo: ${name}`); process.exit(2); }
+  return all.find((repository) => repository.path === path);
+});
 
 const facts = existsSync(FACTS) ? read(FACTS) : { plugins: {}, inserts: {}, cores: {}, faces: {} };
 /** Writes the keys `keep` of the facts, the others as the file has them now. Why: --facts and --shots can run at the same time. */
@@ -143,10 +148,10 @@ for (const repository of picked) {
   const file = join(directory, 'README.md');
   const was = existsSync(file) ? readFileSync(file, 'utf8') : '';
   const parts = made({ xtm: XTM, dir: directory, path: repository.path, repo: repository.repo, card, facts, lineage });
-  const now = compose(was, parts, base(repository));
-  if (compose(now, parts, base(repository)) !== now) { console.error(`${repository.path}: a second run would change it again (a fault of this tool)`); stale++; }
+  const now = compose(was, parts, shortName(repository.path));
+  if (compose(now, parts, shortName(repository.path)) !== now) { console.error(`${repository.path}: a second run would change it again (a fault of this tool)`); stale++; }
   if (was === now) continue;
-  if (options.check) { console.log(`${repository.path}: README.md is out of date (node tools/module-readme.mjs ${base(repository)})`); stale++; continue; }
+  if (options.check) { console.log(`${repository.path}: README.md is out of date (node tools/module-readme.mjs ${shortName(repository.path)})`); stale++; continue; }
   writeFileSync(file, now);
   console.log(`${repository.path}: wrote README.md`);
 }

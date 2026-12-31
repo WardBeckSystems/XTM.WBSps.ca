@@ -7,6 +7,8 @@
  *   view says itself.
  * - The words are an attribute of the view's element, drawn by css/components/newer-tap.css over its top edge. Thus a
  *   view that draws itself again keeps them, and no module repository needs code for this.
+ * - A Tap that was told to leave modules out (GET /api/version `modules`) answers 404 too, however new it is: the words
+ *   then name both reasons.
  * - The answer is not kept: after the Tap is replaced, the words go away without a reload.
  *
  * A view that calls a new endpoint needs one line in NEEDS.
@@ -52,6 +54,14 @@ const NEEDS: Readonly<Record<string, readonly [what: string, endpoint: string]>>
   '.rc-eye-col': ['THE M1 AND M2 SOURCE LIST', '/api/mixmanifest'],
 };
 
+/** Tells if the Tap that runs leaves modules out by choice (tap-modules.ts). */
+async function leavesModulesOut(): Promise<boolean> {
+  try {
+    const response = await fetch(`${tapBase()}/api/version`, { cache: 'no-store' });
+    return response.ok && !!((await response.json()) as { modules?: unknown }).modules;
+  } catch { return false; }
+}
+
 /** Asks the endpoint once, then writes the words on the element or takes them away. */
 async function ask(element: HTMLElement, what: string, endpoint: string): Promise<void> {
   let missing = false;
@@ -59,6 +69,7 @@ async function ask(element: HTMLElement, what: string, endpoint: string): Promis
     missing = (await fetch(`${tapBase()}${endpoint}`, { cache: 'no-store' })).status === 404;
   } catch { /* no Tap: the view says NO TAP */ }
   if (!missing) delete element.dataset.newerTap;
+  else if (await leavesModulesOut()) element.dataset.newerTap = `${what}: NOT IN THIS AUDIO TAP. The Tap that runs has no ${endpoint}: its choice of modules leaves it out, or it needs a newer Tap.`;
   else element.dataset.newerTap = `${what}: NEEDS A NEWER AUDIO TAP. The Tap that runs has no ${endpoint}.`;
 }
 

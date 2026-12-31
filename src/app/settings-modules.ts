@@ -38,6 +38,7 @@ import { onShown } from '../modules/visible-loop';
 import { meterSample, type Tab as MeterTab } from './meters-preview';
 import { mountSacnKey } from '../../Meter-sACN/web';
 import { footerBucketsFace } from './footer-buckets';
+import { onlyHereFace } from './browser-stores-face';
 import { onTapVersion } from '../core/tap-version';
 import { tapBase } from '../core/tap-base';
 import { escapeMarkup } from '../core/escape-markup';
@@ -484,6 +485,7 @@ const HOW: Record<string, { command: string; information: string[] }> = {
       'No installation. In PowerShell, or unzip it and double-click WARD-BECK-TAP.bat.',
       'It starts the Tap from the folder and opens its text screen: http://localhost:8467/',
       'Close the text screen with Q; the Tap that the file started stops with it.',
+      'To remove it: quit with Q, then delete the folder.',
     ],
   },
 };
@@ -837,7 +839,7 @@ function definitions(): Definition[] {
     // whole console as a .WBS file, then the telemetry export; the old names still find it.
     // two modules wide, a column a section with white silk between them, smaller keys (user, 2026-12-14: "make this 2
     // modules with white silkscreen between the sections and smaller buttons")
-    { no: 'M748C', name: 'MEMORY', foot: 'CONSOLE MEMORY', units: 2, find: 'memory storage permission consent local storage change console profile wbs yaml export import save load', page: 'CONSOLE',
+    { no: 'M748C', name: 'MEMORY', foot: 'CONSOLE MEMORY', units: 2, find: 'memory storage permission consent local storage change console profile wbs yaml export import save load only in this browser size lost', page: 'CONSOLE',
       also: [['.WBS', 'console profile memory wbs yaml export import save load']],
       fill: (body, moduleElement) => {
         moduleElement.classList.add('set-silk');
@@ -852,9 +854,10 @@ function definitions(): Definition[] {
           if (fileInput) { const hint = document.createElement('span'); hint.className = 'set-hidden'; hint.append(fileInput); column.append(hint); }
           const says = document.createElement('p');
           says.className = 'set-says';
-          says.textContent = 'saves everything: console, Tap core, intercom';
+          says.textContent = 'saves the settings: console, Tap core, intercom';
           column.append(says);
         });
+        column(body, 'ONLY HERE', onlyHereFace);
         return ok;
       } },
   ];

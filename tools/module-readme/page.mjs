@@ -3,7 +3,7 @@
  * The pictures of the module READMEs, and what each face says about its controls, from a built XTM (Ward-Beck XTM console) in headless Chrome.
  *
  * Why one Chrome for all repositories: a start takes seconds, and each view gets a fresh page in it anyway. The Audio Tap is
- * blocked from the first request, so each run gives the same picture and no sound of this machine is in it. A face that
+ * shut in Chrome itself before the first page (../no-tap.mjs), so each run gives the same picture and no sound of this machine is in it. A face that
  * is empty without a Tap gets the simulated answers of its repository's test/module-test.json (`mock`, see
  * ../module-test.mjs). It clicks nothing.
  *
@@ -17,6 +17,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
+import { NO_TAP, TAP_PORTS } from '../no-tap.mjs';
 
 export const FRONT_HIGH = 1000;
 const WIDE = 1900, HIGH = 1050;
@@ -43,8 +44,8 @@ const controls = (mod) => {
   return out;
 };`;
 
-/** Starts a server of the build and a Chrome. Gives { open, evaluate, shot, close }. */
-export async function startPage(build) {
+/** Starts a server of the build and a Chrome with the ports of the Tap `shut`. Gives { origin, open, evaluate, shot, close }. */
+export async function startPage(build, shut = NO_TAP) {
   const root = resolve(build);
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
@@ -58,7 +59,7 @@ export async function startPage(build) {
   const bin = process.env.CHROME || ['google-chrome', 'chromium', 'chromium-browser'].find((browser) => spawnSync('which', [browser]).status === 0);
   if (!bin) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const profile = mkdtempSync(join(tmpdir(), 'module-readme-chrome-'));
-  const chrome = spawn(bin, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--mute-audio', `--user-data-dir=${profile}`, '--remote-debugging-port=0', `--window-size=${WIDE},${HIGH}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const chrome = spawn(bin, [shut, '--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--mute-audio', `--user-data-dir=${profile}`, '--remote-debugging-port=0', `--window-size=${WIDE},${HIGH}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const port = await new Promise((ok, no) => {
     let errorText = '';
     chrome.stderr.setEncoding('utf8').on('data', (chunk) => { errorText += chunk; const match = /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/.exec(errorText); if (match) ok(match[1]); });
@@ -73,7 +74,7 @@ export async function startPage(build) {
   const send = (method, params = {}) => new Promise((ok, no) => { pending.set(++id, { ok, no }); socket.send(JSON.stringify({ id, method, params })); });
   await send('Page.enable');
   await send('Network.enable');
-  await send('Network.setBlockedURLs', { urls: ['*://localhost:8467/*', '*://127.0.0.1:8467/*', 'ws://localhost:8467/*', 'ws://127.0.0.1:8467/*'] });
+  await send('Network.setBlockedURLs', { urls: TAP_PORTS.map((tapPort) => `*:${tapPort}*`) });
   const evaluate = async (expression) => {
     const result = await send('Runtime.evaluate', { expression: `(async () => { ${FINDER} ${expression} })()`, awaitPromise: true, returnByValue: true });
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
@@ -81,7 +82,7 @@ export async function startPage(build) {
   };
   const size = (scale, high = HIGH) => send('Emulation.setDeviceMetricsOverride', { width: WIDE, height: high, deviceScaleFactor: scale, mobile: false });
   return {
-    evaluate, send, size,
+    origin, evaluate, send, size,
     /** Opens #view/wbs-ca as a bucket in its own window (?popout) on a fresh page, its storage empty, and waits until its stage shows. `mock`: { path: answer } of the Tap. */
     async open(view, { mock, stage, tab, board, whole } = {}) {
       if (hook) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hook });

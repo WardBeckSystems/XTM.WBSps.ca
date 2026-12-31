@@ -118,7 +118,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { readCheckCommand } from './check-command.mjs';
 import { brokenLinks } from './module-links.mjs';
+import { findModule, shortName } from './module-name.mjs';
 import { createProofs } from './proofs.mjs';
 
 const HELP = `usage: node tools/module-test.mjs <Repo>... | --all [options]
@@ -175,7 +177,7 @@ async function main() {
   else {
     // a private module's own clone (git-ignored, not a submodule: IMS-M4000.WBSps.ca) counts when it has its test
     const own = (path) => { const name = path.replace(/\/$/, ''); return existsSync(join(XTM, name, 'test', 'module-test.json')) ? name : undefined; };
-    repositories = positionals.map((path) => all.find((repository) => repository === path.replace(/\/$/, '') || base(repository) === path.replace(/\/$/, '')) ?? all.find((repository) => base(repository).toLowerCase() === `${path}.wbsps.ca`.toLowerCase()) ?? all.find((repository) => base(repository).toLowerCase().startsWith(path.toLowerCase())) ?? own(path));
+    repositories = positionals.map((path) => findModule(all, path) ?? all.find((repository) => shortName(repository).toLowerCase().startsWith(path.toLowerCase())) ?? own(path));
     const bad = positionals.filter((name, index) => !repositories[index]);
     if (!positionals.length || bad.length) { console.error(bad.length ? `not a module repo: ${bad.join(', ')}` : HELP); return 2; }
   }
@@ -419,10 +421,8 @@ function dataChecks(specification, XTM, dry) {
   if (dry) return skip(`would run: ${list.join(' ; ')}`);
   const bad = [];
   for (const column of list) {
-    // The script's path may hold spaces (the SUB MODULE - folders): it ends at its .mjs, .js or .ts, the arguments follow.
-    const [, bin, options = '', script = '', rest = ''] = /^(\S+)((?:\s+-\S+)*)(?:\s+(.*?\.(?:m?js|ts)))?(.*)$/.exec(column) ?? [];
-    const argumentList = [...options.split(/\s+/), script, ...rest.split(/\s+/)].filter(Boolean);
-    if (bin !== 'node') { bad.push(`${column}: only node scripts`); continue; }
+    const { program, argumentList } = readCheckCommand(column);
+    if (program !== 'node') { bad.push(`${column}: only node scripts`); continue; }
     const path = spawnSync(process.execPath, argumentList, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
     if (path.status !== 0) bad.push(`${column}: exit ${path.status}: ${`${path.stdout}${path.stderr}`.trim().split('\n').slice(-3).join(' | ')}`);
   }

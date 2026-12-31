@@ -29,7 +29,7 @@ import { backHtml, type Lineage } from './board-back';
 import { audio } from '../audio/audio-engine';
 import { BoardMeters, pageHeard, type Card, type Parameter, type Side } from './board-meters';
 import { pcbOf, screen } from './deep-panel';
-import { installKnobDefs, moveVane, vuSvg } from './insert-panel';
+import { installKnobDefinitions, moveVane, vuSvg } from './insert-panel';
 import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
 import { onShown, shownFrames } from './visible-loop';
 import { onLanguage, rosetta } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
@@ -366,7 +366,7 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
   if (open?.id === id && now(open) === moduleElement) return;
   closeBoard();
   const mine = ++turn;
-  installKnobDefs();
+  installKnobDefinitions();
   const held = heldOf(moduleElement), text = textOf(name), does = footOf(moduleElement);
   const view = location.hash.slice(1).split(/[/+-]/)[0] ?? '', stage = moduleElement.closest<HTMLElement>('.meter-unit');
   const spot = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(moduleElement) : null;

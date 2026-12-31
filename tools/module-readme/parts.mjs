@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDevice } from '../build-module-cards.mjs';
 import { fold, json, table } from './render.mjs';
+import { shortName } from '../module-name.mjs';
 import { crates, dataHooks, files, firstSentence, rustItems, rustLatency, typescriptExports, usedBy } from './source.mjs';
 
 const GITHUB = 'https://github.com/';
@@ -96,7 +97,7 @@ export function made({ xtm, dir: directory, path, repo: repository, card, facts,
   byModel.build = buildPart({ dir: directory, path, repo: repository, own });
   byModel.reuse = reusePart({ xtm, dir: directory, path, repo: repository, own, cards, facts, inserts, plugins, mine });
   byModel.test = existsSync(join(directory, 'TEST.md'))
-    ? `The tests and the procedure by hand: [TEST.md](TEST.md).${existsSync(join(directory, 'test/module-test.json')) ? ` From the XTM's folder:\n\n\`\`\`sh\nnode tools/module-test.mjs ${path.split('/').pop()}\n\`\`\`` : ''}` : '';
+    ? `The tests and the procedure by hand: [TEST.md](TEST.md).${existsSync(join(directory, 'test/module-test.json')) ? ` From the XTM's folder:\n\n\`\`\`sh\nnode tools/module-test.mjs ${shortName(path)}\n\`\`\`` : ''}` : '';
   return byModel;
 }
 
@@ -271,12 +272,12 @@ function buildPart({ dir: directory, path, repo: repository, own }) {
   const ex = exampleOf(directory, own);
   const library = own.find((card) => ex?.file.startsWith(`${card.dir}/`)) ?? own[0];
   const code = (source, lang) => `\`\`\`${lang}\n${source}\n\`\`\``;
-  if (library?.standalone) out.push('In `Cargo.toml`:', code(`[dependencies]\n${library.name} = { git = "${GITHUB}${repository}" }`, 'toml'));
-  else if (library) out.push(`The crate \`${library.name}\` is a member of the workspace of the [Ward-Beck Audio Tap](${GITHUB}${TAP_REPOSITORY}), where this repo is \`modules/${path.split('/').pop()}\`. It builds there, not alone. Another crate of the workspace uses it with:`, code(`[dependencies]\n${library.name} = { path = "../../${path.split('/').pop()}/${library.dir}" }`, 'toml'));
+  if (library?.standalone && !library.plugin) out.push('In `Cargo.toml`:', code(`[dependencies]\n${library.name} = { git = "${GITHUB}${repository}" }`, 'toml'));
+  else if (library) out.push(`The crate \`${library.name}\` is a member of the workspace of the [Ward-Beck Audio Tap](${GITHUB}${TAP_REPOSITORY}), where this repo is \`modules/${path.split('/').pop()}\`. It builds there, ${library.standalone ? 'and alone in a clone of this repository' : 'not alone'}. Another crate of the workspace uses it with:`, code(`[dependencies]\n${library.name} = { path = "../../${path.split('/').pop()}/${library.dir}" }`, 'toml'));
   else if (ex?.lang === 'rust') { const dependencies = cargoLines(ex.text); if (dependencies) out.push('In `Cargo.toml`:', code(`[dependencies]\n${dependencies}`, 'toml')); }
   if (ex) out.push(`The example [${ex.file}](${ex.file}):`, code(ex.text.replace(/^\/\/ Cargo: .*\n/gm, ''), ex.lang));
   const commands = [];
-  const inTap = own.filter((card) => !card.standalone), alone = own.filter((card) => card.standalone);
+  const inTap = own.filter((card) => card.plugin || !card.standalone), alone = own.filter((card) => card.standalone);
   for (const card of alone) commands.push(`cargo test --manifest-path ${card.dir}/Cargo.toml${ex?.name && ex.file.startsWith(`${card.dir}/`) ? `\ncargo run --manifest-path ${card.dir}/Cargo.toml --example ${ex.name}` : ''}`);
   if (inTap.length) commands.push(`git clone --recurse-submodules ${GITHUB}${TAP_REPOSITORY} && cd Ward-Beck-Audio-Tap\ncargo test ${inTap.map((card) => `-p ${card.name}`).join(' ')}${ex?.name && inTap.includes(library) ? `\ncargo run -p ${library.name} --example ${ex.name}` : ''}`);
   if (existsSync(join(directory, 'web')) || /\.ts$/.test(ex?.file ?? '')) commands.push(`# the face, in the XTM\ngit clone --recurse-submodules ${GITHUB}WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca\nnpm install && npx vite`);
@@ -290,7 +291,7 @@ function reusePart({ xtm, dir: directory, path, repo: repository, own, cards, fa
   const name = path.split('/').pop();
   for (const card of own) {
     if (card.dir.startsWith('plugin')) continue;
-    out.push(card.standalone ? `**As a crate**: \`${card.name}\` depends on no host. Add the Cargo line above to any Rust program.` : `**As a Tap plugin**: \`${card.name}\` plugs into the Audio Tap. Put it in the dependencies of \`host/\`; the host finds its \`plug()\`. Leave it out, and the Tap runs without it.`);
+    out.push(card.standalone && !card.plugin ? `**As a crate**: \`${card.name}\` depends on no host. Add the Cargo line above to any Rust program.` : `**As a Tap plugin**: \`${card.name}\` plugs into the Audio Tap. Put it in the dependencies of \`host/\`; the host finds its \`plug()\`. Leave it out, and the Tap runs without it.`);
   }
 const away = unique(cards.filter((item) => item.core?.crate && item.core.repo !== repository).map((item) => item.core), (item) => item.crate);
   if (away.length) out.push(`**As a crate**: the DSP is ${list(away.map((card) => `[\`${card.crate}\`](${GITHUB}${card.repo}/${/\.\w+$/.test(card.path) ? 'blob' : 'tree'}/main/${card.path})`))}, in ${away.length > 1 ? 'repos of their own' : 'its own repo'}.`);

@@ -29,7 +29,7 @@ import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
 import { setDotName, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { installKnobDefs } from '../../../src/modules/insert-panel';
+import { installKnobDefinitions } from '../../../src/modules/insert-panel';
 import { placement } from '../../../src/modules/venue/current';
 import { ptz, POLL_MILLISECONDS, type PtzCamera } from './state';
 import { bindKnobs, bindSpring, knobFree, knobHtml, paintKnob, throttle, type KnobSpecification } from './controls';
@@ -160,7 +160,7 @@ class PtzBucket {
 
   /** Draws the modules, binds the controls, starts the poll. */
   build(): void {
-    installKnobDefs();
+    installKnobDefinitions();
     this.stage.insertAdjacentHTML('beforeend', selectHtml() + joystickHtml() + lensHtml() + pedestalHtml() + presetsHtml());
     bindKnobs(this.stage, KNOB_BY_ID, (id, value) => this.say(id, value));
     bindSpring(this.find('[data-ptz-stick]')!, { axes: 'xy', send: (horizontal, vertical) => { void ptz.move({ pan_speed: horizontal, tilt_speed: vertical }); } });

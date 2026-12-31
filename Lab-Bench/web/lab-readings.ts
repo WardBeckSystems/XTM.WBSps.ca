@@ -24,7 +24,8 @@ const DIVISIONS_ACROSS = 10, DIVISIONS_UP = 8;
 
 interface Reading { group: string; name: string; question: string; value: string }
 interface Snapshot { running: boolean; done: number; total: number; readings: Reading[]; stopped?: string }
-/** One headline: its legend, the questions whose answer it shows (the first that was answered), and its unit. */
+/** One headline: its legend, the questions whose answer it shows (the first that was answered), and its unit. An answer
+ *  to a question after the first is a reading that the instrument took before this snapshot. */
 type Headline = [string, RegExp | RegExp[], string];
 
 /** The question each value answers is matched, in its short or long spelling. */
@@ -66,6 +67,10 @@ function headlineValue(readings: Reading[], questions: RegExp | RegExp[]): Readi
   }
   return undefined;
 }
+
+/** Tells if a headline shows a reading from before the snapshot, as the question that takes a new one had no answer. */
+const isEarlier = (readings: Reading[], questions: RegExp | RegExp[]): boolean =>
+  Array.isArray(questions) && !headlineValue(readings, questions[0]!) && !!headlineValue(readings, questions);
 
 /** The oscilloscope's waveform groups, `waveform_1` and on: the channel of one, else nothing. */
 const waveformChannel = (reading: Reading): string | undefined =>
@@ -144,7 +149,7 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
     <div class="bench-data-head"><span>${escapeMarkup(kind)} · ${devices.length}</span><button type="button" class="wbs-key bench-key" data-read-all>READ ALL</button></div>
     ${devices.map((device) => `<section class="bench-card" data-device="${escapeMarkup(device.id)}">
       <button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}">${escapeMarkup(deviceName(device))}</button>
-      <div class="bench-heads">${(HEADLINES[kind] ?? []).map(([legend]) => `<div><span>${legend}</span><output>—</output></div>`).join('')}</div>${
+      <div class="bench-heads">${(HEADLINES[kind] ?? []).map(([legend]) => `<div><span>${legend}</span><output>—</output><small hidden>EARLIER READING</small></div>`).join('')}</div>${
         kind === 'OSCILLOSCOPE' ? '<div class="bench-trace"><div class="bench-trace-none">NO WAVEFORM</div></div>' : ''}
       <div class="bench-panel">${panelHtml(kind, [], shown)}</div>
       <div class="bench-progress" role="status">NOT READ YET</div><div class="bench-age"></div><ul class="bench-values"></ul></section>`).join('')}</div></div>`;
@@ -179,6 +184,7 @@ export function mountReadings(stage: HTMLElement, kind: string): void {
     (HEADLINES[kind] ?? []).forEach(([, questions, unit], index) => {
       const found = headlineValue(snapshot.readings, questions);
       home.querySelectorAll('.bench-heads output')[index]!.textContent = found ? shown(found.value, unit) : '—';
+      home.querySelectorAll<HTMLElement>('.bench-heads small')[index]!.hidden = !isEarlier(snapshot.readings, questions);
     });
     const trace = home.querySelector('.bench-trace');
     if (trace) trace.innerHTML = traceHtml(snapshot.readings, /rigol/i.test(device.maker) ? -1 : 1);

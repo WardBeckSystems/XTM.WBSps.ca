@@ -24,7 +24,7 @@ import { stepHtml, paintStep, type StepOption } from '../../../src/views/xtm/lib
 import { openDotMenu, type DotChoice } from '../../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
-import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
+import { knobSvg, installKnobDefinitions } from '../../../src/modules/insert-panel';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
 import { videoRouter, nameOf, type VideoRouterDestination, type VideoRouterState } from './vrouter';
 import { escapeMarkup } from '../../../src/core/escape-markup';
@@ -113,7 +113,7 @@ class VideoRouter {
   constructor(private stage: HTMLElement) {}
 
   mount(): void {
-    installKnobDefs();
+    installKnobDefinitions();
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.vr-bay')!;
     this.root.addEventListener('click', (domEvent) => this.click(domEvent));

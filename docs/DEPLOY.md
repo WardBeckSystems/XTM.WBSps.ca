@@ -88,19 +88,18 @@ Remove: `bash ~/Library/Application\ Support/Ward-Beck/Audio\ Tap/uninstall.sh`
 
 ## 5. Windows
 
-The newest release and the nightly build have different Windows packages. Use the release.
+The Tap for Windows needs no installation.
 
 1. Download
-   [ward-beck-audio-tap-windows-site.zip](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest/download/ward-beck-audio-tap-windows-site.zip)
+   [ward-beck-audio-tap-dos-site.zip](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest/download/ward-beck-audio-tap-dos-site.zip)
    and unpack it.
-2. Right-click `install.ps1`, then select **Run with PowerShell**.
-3. Select a profile and accept the list. Accept the administrator prompt.
-4. Open <http://localhost:8467/>.
+2. Double-click `WARD-BECK-TAP.bat`. It starts the Tap and its text screen; **Q** stops both.
+3. Open <http://localhost:8467/>.
 
-Remove: run `uninstall.ps1`.
+A new Tap runs the `listen` profile: it receives, and sends nothing.
 
-The nightly build has `ward-beck-audio-tap-dos-site.zip` instead. It needs no installation: unpack it and double-click
-`WARD-BECK-TAP.bat`. To remove it, delete the folder.
+Remove: quit with **Q** and delete the folder.
+[What stays, and how to remove an earlier Tap that `install.ps1` installed](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/dos/README.md#remove).
 
 ## 6. Examine an installation
 
@@ -203,9 +202,6 @@ commands in the folder that holds `XTM.WBSps.ca` (the same files that `.github/w
 ```sh
 # tools/qc_links.py and tools/screenshot.mjs: the module tests (private repository)
 git clone --depth 1 https://github.com/WardBeckSystems/WBSps.ca-Site-building-tools.git tools
-# WBSps.ca/styleguide-realistic.html: check:themes
-curl --fail --location --create-dirs -o WBSps.ca/styleguide-realistic.html \
-  https://raw.githubusercontent.com/WardBeckSystems/WBSps.ca/main/WBSps.ca/styleguide-realistic.html
 # optional: without it, test:domains skips its comparison with the Audio Tap
 git clone --depth 1 https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap.git
 ```
@@ -247,7 +243,6 @@ No script was changed. Each line gives a proposed fix.
 
 | # | Problem | Proposed fix |
 |---|---|---|
-| 1 | The release and the nightly build have different Windows packages (`windows` + `install.ps1`, `dos` + `.bat`). The `dos` links to `releases/latest` in the Tap's `README.md` answer 404. | Make the next release, or give both names in the README until then. |
 | 2 | The installer selects `chrony` by default. `linux/README.md` says that it is off. | Make `chrony` not selected, as SNMP (Simple Network Management Protocol) is. |
 | 3 | A new user must select a package, unpack it and run a script. | Publish `.deb`, `.rpm`, `.pkg` and `.msi` packages, or one `get.sh` that selects, verifies and installs. |
 | 4 | macOS and Windows packages are not signed unless the certificate secrets exist. Their computer audio is not tested. | Add the secrets. Test on real computers. Then remove "preview". |

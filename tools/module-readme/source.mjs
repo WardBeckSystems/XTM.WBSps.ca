@@ -107,13 +107,19 @@ export function cargo(file) {
   return { name: get('name'), description: get('description'), standalone: !/workspace\s*=\s*true/.test(text) };
 }
 
-/** The crates of a repository: the folders that hold a Cargo.toml with a library, the first one of `rust/` first. */
+/** Tells if a crate is a plugin of the Audio Tap: its library has the function that the host calls at its start. */
+const plugsIn = (directory) => existsSync(directory) && files(directory, '.rs').some((file) => /^pub fn plug\s*\(/m.test(readFileSync(file, 'utf8')));
+
+/**
+ * The crates of a repository: the folders that hold a Cargo.toml with a library, the first one of `rust/` first.
+ * `plugin`: the Audio Tap has it as a member of its workspace, also when it builds alone.
+ */
 export function crates(directory) {
   const found = [];
   for (const at of ['rust', 'plugin']) {
     const walk = (folder, depth) => {
       if (!existsSync(folder) || depth > 2) return;
-      if (existsSync(join(folder, 'Cargo.toml'))) found.push({ dir: relative(directory, folder), ...cargo(join(folder, 'Cargo.toml')), lib: existsSync(join(folder, 'src/lib.rs')) });
+      if (existsSync(join(folder, 'Cargo.toml'))) found.push({ dir: relative(directory, folder), ...cargo(join(folder, 'Cargo.toml')), lib: existsSync(join(folder, 'src/lib.rs')), plugin: plugsIn(join(folder, 'src')) });
       for (const name of readdirSync(folder)) if (!['target', 'src', 'node_modules', 'xtask'].includes(name) && statSync(join(folder, name)).isDirectory()) walk(join(folder, name), depth + 1);
     };
     walk(join(directory, at), 0);

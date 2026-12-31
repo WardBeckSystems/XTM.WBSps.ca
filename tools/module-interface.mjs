@@ -6,6 +6,9 @@
  * The list is read from the module's own files: imports of the shell (the XTM (Ward-Beck XTM console) src/, css/, assembly/, tools/), imports of
  * other modules, npm packages, its Rust crate's needs, and paths into folders beside the XTM. docs/SDK.md has the format.
  *
+ * A module may declare more than it takes. So the words SUB and --test, which this tool once read from a check command
+ * with a space in its path, stay valid where a module declares them; --write takes them out.
+ *
  * Usage:
  *     node tools/module-interface.mjs --write [<repository>...] [--shell-commit <commit>]
  *     node tools/module-interface.mjs --check [<repository>...]   # exit 1: a module takes something it does not declare
@@ -16,6 +19,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { readCheckCommand } from './check-command.mjs';
 
 export const FORMAT = 1;
 /** The version of what the shell gives a module. Change it when a module must change to work with a new shell. */
@@ -62,7 +66,7 @@ export function takes(path, modules = modulePaths()) {
   }
   const specification = existsSync(join(directory, 'test', 'module-test.json')) ? JSON.parse(readText(join(directory, 'test', 'module-test.json'))) : null;
   for (const command of specification?.checks ?? []) {
-    const script = command.split(/\s+/)[1];
+    const { script } = readCheckCommand(command);
     if (script && !script.startsWith(`${path}/`)) (modules.some((other) => script.startsWith(`${other}/`)) ? others : shell).add(script);
   }
   const sorted = (set) => [...set].sort();

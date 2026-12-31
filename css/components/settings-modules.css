@@ -164,6 +164,11 @@
 .set-mod.set-silk .set-col { padding: 8px 0; }
 .set-mod.set-silk .set-col + .set-col { border-top: 1.5px solid var(--wbs-silk, #f4f4ef); }
 .set-mod.set-silk .set-keys { --set-cols: 2; }
+/* what only this browser keeps, a line for each store (browser-stores-face.ts) */
+.set-mod .set-stores { margin: 0; padding: 0; list-style: none; min-height: 0; overflow: auto; font: 700 0.6rem/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
+.set-mod .set-stores li { display: flex; justify-content: space-between; gap: 6px; }
+.set-mod .set-stores span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.set-mod .set-stores b { flex: none; }
 .set-mod.set-silk .wbs-key { min-height: 26px; height: 26px; padding: 0 4px; font-size: 0.55rem; }
 /* the SETTINGS legends are white silkscreen, the theme's ink, never its orange accent (user, 2026-12-17: "why is there
    silkscreen orange? should be them white"); APK.audio's ink is its own orange */

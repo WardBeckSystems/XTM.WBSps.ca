@@ -180,7 +180,8 @@ text that a person wrote stays.
 
 - Pictures come from headless Chrome with the Tap blocked, in the Ward-Beck.ca look, so every run gives the same picture.
 - Routes and parameters come from a test Tap, never from the live one, and hold no names, addresses or settings of a user.
-- `node tools/module-readme.mjs --check` fails when a README is out of date.
+- `node tools/module-readme.mjs --all --check` fails when a README is out of date. `npm run test:module-readme` tests the tool itself.
+- A made part of another tool (`made:blocks`, the block diagrams) stays directly under the title.
 
 ## The work
 

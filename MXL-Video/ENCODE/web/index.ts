@@ -26,7 +26,7 @@ import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
-import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
+import { elmaKnobSvg, installKnobDefinitions } from '../../../src/modules/insert-panel';
 import { read, send, type EncoderState, type MonitorState, type RecordState, type Route, type EncoderPost, type MonitorPost, type RecordPost } from './api';
 import './encode.css';
 import { escapeMarkup } from '../../../src/core/escape-markup';
@@ -208,7 +208,7 @@ async function press(root: HTMLElement, route: Route, body: EncoderPost | Monito
 
 /** Mounts the bucket into its stage. Why: the MXL VIDEO drop-up calls it the first time the bucket shows. */
 export function mount(stage: HTMLElement): void {
-  installKnobDefs();
+  installKnobDefinitions();
   stage.innerHTML = `<div class="wbs-bay xe-bay" data-xe-bucket aria-label="ENCODE BUCKET">${encoderHtml()}${monitorHtml()}${recordHtml()}</div>`;
   const root = stage.querySelector<HTMLElement>('[data-xe-bucket]')!;
   paint(root);

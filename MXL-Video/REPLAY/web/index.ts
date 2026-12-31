@@ -22,7 +22,7 @@ import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
-import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
+import { elmaKnobSvg, installKnobDefinitions } from '../../../src/modules/insert-panel';
 import { installPgDefinitions, PG_CAP } from '../../../src/modules/pg-fader';
 import { read, send, type ReplayState, type IsoState, type ClipsState, type Route, type ReplayPost, type IsoPost, type ClipsPost } from './api';
 import './replay.css';
@@ -280,7 +280,7 @@ function throttled<ElementType>(call: (value: ElementType) => void): (value: Ele
 
 /** Mounts the bucket into its stage. Why: the MXL VIDEO drop-up calls it the first time the bucket shows. */
 export function mount(stage: HTMLElement): void {
-  installKnobDefs();
+  installKnobDefinitions();
   installPgDefinitions();
   stage.innerHTML = `<div class="wbs-bay xr-bay" data-xr-bucket aria-label="REPLAY / ISO BUCKET">${controlHtml()}${isoHtml()}${clipsHtml()}</div>`;
   const root = stage.querySelector<HTMLElement>('[data-xr-bucket]')!;

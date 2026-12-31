@@ -250,7 +250,7 @@ The tests are in [TEST.md](TEST.md).
 | `src/main.ts`, `src/app.ts` | The start-up: `main.ts` loads the page, `app.ts` makes the buckets and starts each feature of `src/app/`. |
 | `src/app/` | The page shell: the fit of The Bucket (`rack-ratio.ts`, `rack-blanks.ts`), the bucket switcher (`lower-unit-switcher.ts`), the API hover (`api-hover.ts`), the input keys, the settings drawer, the telemetry and the CSV export. See the table below. |
 | `src/audio/` | The Web Audio engine: ballistics, loudness, phase, inserts and sources (sound card, tab, MXL flow). |
-| `src/config/` | The saved configuration: storage, consent and the `.WBS` file of the whole console. |
+| `src/config/` | The saved configuration: storage, consent and the `.WBS` file of the whole console. `browser-stores.ts` lists what the browser keeps, and what cannot be made again. |
 | `src/core/` | Small shared parts: names for form fields, the hook of calls to the local Tap, one stream for all Tap requests (`tap-flow.ts`). |
 | `src/dsp/` | The loader of the WebAssembly meter DSP (`meter-dsp.wasm`). |
 | `src/meters/` | Shell re-exports of the shared meters (for example the micro POD-22), so that module faces do not import a meter repository. |
@@ -311,6 +311,7 @@ The files of `src/app/`:
 | `wbs-profile.ts` | The saved configuration and the `.WBS` file. |
 | `xtm-face-api.ts` | The API cards of the XTM-4 style logo and the McCurdy range switch. |
 | `after-paint.ts` | Runs a task after the browser paints the next frame. |
+| `browser-stores-face.ts` | ONLY HERE on the MEMORY module: what is kept only in this browser, with its size. |
 | `announce.ts` | The spoken messages for a screen reader. |
 | `audio-notice.ts` | The notice before the browser asks for audio capture. |
 | `bench-buckets.ts`, `bench-devices.ts` | The LAB TEST BENCH buckets, and one bucket for each connected instrument. |

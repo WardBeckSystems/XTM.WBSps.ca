@@ -17,4 +17,7 @@ Ethernet and GPIB (General Purpose Interface Bus). The host program is `LAB/mana
 computer at `http://127.0.0.1:8791`.
 
 `SCAN` in LAB MANAGER finds the connected instruments; each gets its own bucket in the group (identity, and queries
-only, ending in `?`).
+only, ending in `?`). An instrument that SCAN does not find is added by its address: `host`, `host:port`, or
+`gpib:board:address` for one on a board of this computer; `FORGET` takes it away. The list says why one did not answer.
+A stack that the host does not start is marked `HELD` with the reason. On a meter's screen, `EARLIER READING` marks a
+value that the instrument took before it was asked.

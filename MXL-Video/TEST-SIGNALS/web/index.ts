@@ -19,7 +19,7 @@ import { dotName, setDotName } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
-import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
+import { knobSvg, installKnobDefinitions } from '../../../src/modules/insert-panel';
 import { tsig, type TsigState } from './tsig';
 import './tsig.css';
 import { escapeMarkup } from '../../../src/core/escape-markup';
@@ -125,7 +125,7 @@ class TsigView {
   constructor(private root: HTMLElement) {}
 
   build(): void {
-    installKnobDefs();
+    installKnobDefinitions();
     this.root.dataset.rackAlign = 'centre';
     this.root.innerHTML = html();
     tsig.onChange(() => this.paint());

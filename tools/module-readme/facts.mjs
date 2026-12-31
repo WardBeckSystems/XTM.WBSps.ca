@@ -72,13 +72,16 @@ const BODIES = {
   '/api/a566': [{ hold: true }],
   '/api/coms': [{ threshold_db: -20 }],
   '/api/paging': [{ station: 1, set: { src: TONE, group: 'ALL' } }, { station: 1, talk: true }, { station: 1, talk: false }],
-  '/api/sprockets': [{ fps: '24' }],
+  '/api/sprockets': [{ fps: '24' }, { capture: false }, { av: false }],
   '/api/signal-presence': [{ n: 1, flow: TONE }, { n: 1, threshold_db: -50 }],
   '/api/matrix': [{ in: 1, flow: TONE }, { out: 1, name: 'MTX 1' }],
   '/api/anc': [{ gen: { enable: true } }],
   '/api/midi/analyzer': [{ pause: true }, { clear: true }],
   '/api/touchpanel': [{ add: { kind: 'button', x: 2, y: 3 } }, { set: { id: 'fader-1', value: -10 } }],
 };
+
+/** The keys of an answer that stay in the example although they stand after the first ones. Why: a reader needs them, and `cut` counts. */
+const KEEP = { '/api/sprockets': ['av'] };
 
 /** The queries of the GET routes that answer nothing without one. */
 const QUERIES = { '/api/microcom/poll': '?id=1', '/api/mxl/explorer/flow': `?domain=domain-wbs-dmf-01&flow=${TONE}`, '/api/anc/panels': '?panel=stn1', '/api/mxlsdk/compare': `?flow=${TONE}` };
@@ -102,9 +105,9 @@ async function askJson(path, body) {
 /**
  * Cuts an answer to what a reader needs: one item of a list, the first keys of an object, three levels, short texts.
  *
- * Why: GET /api/coms is 200 kilobytes. "…" says in words what is cut, so nobody reads the example as the whole answer.
+ * `keep`: keys of the first level that always stay. Why: GET /api/coms is 200 kilobytes. "…" says in words what is cut, so nobody reads the example as the whole answer.
  */
-export function cut(value, depth = 0) {
+export function cut(value, depth = 0, keep = []) {
   const keys = [14, 8, 5][depth] ?? 4;
   if (Array.isArray(value)) {
     if (value.every((item) => typeof item !== 'object' || item === null)) return value.length > 4 ? [...value.slice(0, 2).map((item) => cut(item, depth + 1)), `… ${value.length - 2} more`] : value.map((item) => cut(item, depth + 1));
@@ -114,8 +117,9 @@ export function cut(value, depth = 0) {
   if (value && typeof value === 'object') {
     const pairs = Object.entries(value);
     if (depth >= 3 && pairs.length) return { '…': `${pairs.length} keys` };
-    const out = Object.fromEntries(pairs.slice(0, keys).map(([key, item]) => [key, cut(item, depth + 1)]));
-    if (pairs.length > keys) out['…'] = `${pairs.length - keys} more key${pairs.length - keys > 1 ? 's' : ''}`;
+    const shown = pairs.filter(([key], index) => index < keys || keep.includes(key)), more = pairs.length - shown.length;
+    const out = Object.fromEntries(shown.map(([key, item]) => [key, cut(item, depth + 1)]));
+    if (more) out['…'] = `${more} more key${more > 1 ? 's' : ''}`;
     return out;
   }
   if (typeof value === 'string' && value.length > 70) return `${value.slice(0, 60)} …`;
@@ -174,7 +178,7 @@ async function harvest(out, words) {
       const record = { path: failure.path + (QUERIES[failure.path] ?? ''), get: failure.get, post: failure.post && !READ_ONLY.has(failure.path) };
       if (failure.get) {
         const answer = await askJson(record.path);
-        record.answer = answer.json === null ? undefined : cut(answer.json);
+        record.answer = answer.json === null ? undefined : cut(answer.json, 0, KEEP[failure.path]);
         record.status = answer.status;
         if (answer.json === null) record.type = answer.type;
       }
@@ -201,7 +205,7 @@ async function harvest(out, words) {
       route.examples = [];
       for (const body of bodies.slice(0, 3)) {
         const answer = await askJson(route.path, body);
-        const same = answer.json && route.answer && typeof answer.json === 'object' && Object.keys(answer.json).slice(0, 14).join() === Object.keys(route.answer).filter((key) => key !== '…').join();
+        const same = answer.json && route.answer && typeof answer.json === 'object' && Object.keys(cut(answer.json, 0, KEEP[route.path])).join() === Object.keys(route.answer).join();
         route.examples.push({ body, status: answer.status, error: answer.status >= 400 ? answer.text : undefined, answer: same ? undefined : answer.json === null ? undefined : cut(answer.json, 1), same: !!same });
       }
     }

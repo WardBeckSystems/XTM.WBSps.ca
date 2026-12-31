@@ -50,7 +50,7 @@ import { renderMcCurdyRangeSwitch } from '../views/xtm/controls/mccurdy-range-sw
 import { renderJackSocket } from '../views/xtm/controls/jack-socket';
 import { renderPhaseLedRow } from '../../SUB MODULE - Phase.WBSps.ca/web/skins/wbs/phase-leds';
 import { installFormNames } from '../core/form-names';
-import { panelHtml, installKnobDefs } from '../modules/insert-panel';
+import { panelHtml, installKnobDefinitions } from '../modules/insert-panel';
 installFormNames();
 import { MC_PHASE_WINDOW } from '../../SUB MODULE - Phase.WBSps.ca/web/skins/mccurdy/phase-window';
 import { lookOf } from '../core/looks';
@@ -141,7 +141,7 @@ const GROUPS: [string, Row[]][] = [
     { name: 'Elma knob (pan / aux / sens)', demo: `<div class="cl-row"><div class="wr-pan" style="--rot:-90deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="-0.67"></div><div class="wr-pan" style="--rot:0deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="0"></div><div class="wr-pan" style="--rot:120deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="0.9"></div></div>`,
       css: 'web-router.css (.wr-pan)', builder: 'ELMA_KNOB SUB MODULE - WebRouter/src/ams81.ts', states: '--rot angle' },
     { name: 'Dual concentric knob (M457)', demo: (cell) => {
-        installKnobDefs();
+        installKnobDefinitions();
         const knob = { kind: 'knob' as const, at: [17, 15] as [number, number], minimum: -15, maximum: 15 };
         cell.innerHTML = `<div class="ir-mod" style="width:130px;height:120px;container-type:size;display:flex">${panelHtml({ id: 'M457' }, { width: 34, top: 32, bottom: 0, items: [
           { ...knob, key: 'outer', label: 'outer ring', diameter: 22, scale: [[-15, '-15'], [0, '0'], [15, '+15']] }, { ...knob, key: 'inner', label: 'inner cap', diameter: 11, onRing: true, scale: [] }] }, { outer: 0, inner: 6 })}</div>`;

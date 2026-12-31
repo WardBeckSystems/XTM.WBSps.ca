@@ -63,6 +63,17 @@ for (const [key, value] of Object.entries(NAMES)) check(back.get(key) === JSON.s
 localStorage.setItem('xtm.vlc', '{"host":"127.0.0.1","port":8080,"password":"s3cret","connected":true}');
 const shared = JSON.parse(JSON.stringify(wbsWhole.browserSettings(null)));
 check(!JSON.stringify(shared).includes('s3cret'), 'the VLC password is in the file');
+// no access token either (site-building-tools #141), and what the carousels keep in the TAP is in the file: small, and not a secret
+const REFERENCE = { 'file-1': { uuid: '019b7141-0000-7000-8000-000000000001', sha256: 'a'.repeat(64), bytes: 9, name: 'HORN', type: 'audio/wav' } };
+localStorage.setItem('placements.token', 'github_s3cret');
+localStorage.setItem('xtm.carousel.kept.v1', JSON.stringify(REFERENCE));
+const kept = JSON.parse(JSON.stringify(wbsWhole.browserSettings(null)));
+check(!JSON.stringify(kept).includes('github_s3cret'), 'the token of the placements editor is in the file');
+check(JSON.stringify(kept).includes(REFERENCE['file-1'].uuid), 'the references of the carousels are not in the file');
+const restored = new Map();
+wbsWhole.restoreBrowser({ ...kept, selectors: { ...kept.selectors, 'placements.token': 'of another person' } }, (key, value) => restored.set(key, value), null, () => {});
+check(JSON.stringify(JSON.parse(restored.get('xtm.carousel.kept.v1') ?? '0')) === JSON.stringify(REFERENCE), 'the references of the carousels did not come back');
+check(!restored.has('placements.token'), 'a file wrote an access token');
 const written = new Map(), refused = [];
 const restore = (browser) => { written.clear(); refused.length = 0; wbsWhole.restoreBrowser(browser, (key, value) => written.set(key, value), null, () => {}, (key) => localStorage.getItem(key), refused); };
 restore(shared);

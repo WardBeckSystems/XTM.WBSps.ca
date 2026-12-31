@@ -22,7 +22,8 @@ const link = (address: string, words: string): string => `<a class="bench-label 
 interface Lab { docker: { available: boolean; error: string } }
 interface Usb { devices: { port: string; vendor: string; product: string; maker: string; name: string; instrument: boolean }[] }
 interface Ethernet { ports: { name: string; state: string; address: string; megabits: string }[] }
-interface Stacks { stacks: { id: string; state: string; error: string | null }[] }
+/** `cannot`: why the host does not start a stack that is `held`. */
+interface Stacks { stacks: { id: string; state: string; error: string | null; cannot?: string[] }[] }
 interface Gpib { driver: boolean; boards: { board: string }[] }
 interface Instruments { scanning: boolean; scanned: boolean; instruments: BenchDevice[] }
 
@@ -39,12 +40,29 @@ function html(): string {
   return `<div class="wbs-bay ir-bay bench-bay">${moduleHtml(2, 'HOST', `<div class="bench-host" role="status">LOOKING FOR THE LAB HOST</div>
       <div class="bench-links">${link(`${REPOSITORY}/archive/refs/heads/main.zip`, 'DOWNLOAD THE INSTALLER')}${link(`${REPOSITORY}#install`, 'INSTALL')}${link(`${REPOSITORY}#update`, 'UPDATE')}</div>
       <div class="bench-label bench-risk">TESTING AND MEASUREMENT EQUIPMENT · DOWNLOAD AT YOUR OWN RISK</div>`)}
-    ${moduleHtml(3, 'INSTRUMENTS', `<ul class="bench-list" data-lab-list="instruments"></ul><div class="bench-all" data-lab="instruments">${key('SCAN', 'data-lab-verb="scan"', 'SCAN the network, the GPIB gateway and USB for instruments')}</div>`)}
+    ${moduleHtml(3, 'INSTRUMENTS', `<ul class="bench-list" data-lab-list="instruments"></ul><div class="bench-all" data-lab="instruments">${key('SCAN', 'data-lab-verb="scan"', 'SCAN the network, the GPIB gateway and USB for instruments')}</div>
+      <form class="bench-ask bench-address"><input name="address" maxlength="256" autocomplete="off" spellcheck="false" placeholder="10.0.0.5:5025 OR gpib:0:22" aria-label="The address of an instrument that SCAN does not find" /><button type="submit" class="wbs-key bench-key" title="ADD the instrument at this address">ADD</button></form>
+      <div class="bench-said" role="status" data-lab-said="instruments"></div>`)}
     ${moduleHtml(2, 'USB', '<ul class="bench-list" data-lab-list="usb"></ul>')}
     ${moduleHtml(1, 'ETHERNET', '<ul class="bench-list" data-lab-list="ethernet"></ul>')}
-    ${moduleHtml(2, 'STACKS', '<div class="bench-list bench-stacks" data-lab-stacks></div>')}
+    ${moduleHtml(2, 'STACKS', '<div class="bench-list bench-stacks" data-lab-stacks></div><div class="bench-said" role="status" data-lab-said="stacks"></div>')}
     ${moduleHtml(1, 'GPIB', `<ul class="bench-list" data-lab-list="gpib"></ul>${link(`${REPOSITORY}#gpib-driver`, 'GET THE DRIVER')}${link(`${REPOSITORY}#update`, 'UPDATE THE DRIVER')}`)}</div>`;
 }
+
+/** Says why a stack is held, in the words of the host. */
+const heldBecause = (stack: Stacks['stacks'][number]): string => [stack.cannot ?? [], stack.error ?? []].flat().filter(Boolean).join(' · ') || 'THE HOST GIVES NO REASON';
+/** A stack: its lamp, name, START and STOP. One that is held says why and has no START (issue 97). */
+function stackHtml(stack: Stacks['stacks'][number]): string {
+  const held = stack.state === 'held', id = escapeMarkup(stack.id);
+  const mark = held ? ' · HELD' : stack.state === 'failed' ? ' · FAILED' : '';
+  return `<div class="bench-stack${stack.state === 'running' ? ' lit' : ''}${held ? ' held' : ''}" data-lab="${id}" data-lab-kind="stacks" title="${escapeMarkup(stack.error ?? `${stack.id}: ${stack.state}`)}">
+          <i></i><span>${escapeMarkup(stack.id.replace(/^(PLUGIN|DATATYPE|PROCESSOR|MANAGER)\./, ''))}${mark}${held ? `<small class="bench-why">${escapeMarkup(heldBecause(stack))}</small>` : ''}</span>
+          ${key('▶', `data-lab-verb="start"${held ? ' data-lab-held' : ''}`, held ? `HELD: ${heldBecause(stack)}` : `START ${stack.id}`)}${key('■', 'data-lab-verb="stop"', `STOP ${stack.id}`)}</div>`;
+}
+/** An instrument: the way to its bucket, why it did not answer, and FORGET for one that a person added. */
+const instrumentHtml = (device: BenchDevice): string => `<li class="bench-${lampOf(device)}"><i></i><span><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}" title="OPEN the bucket of this instrument">${escapeMarkup(deviceName(device))} ▸</button>${
+  device.error ? `<small class="bench-why">${escapeMarkup(device.error)}</small>` : ''}</span>${
+  device.manual ? `<button type="button" class="wbs-key bench-key bench-forget" data-lab-forget="${escapeMarkup(device.id)}" title="FORGET this address">FORGET</button>` : ''}</li>`;
 
 /** Draws the manager on `stage` and reads the host while the stage shows. */
 export function mount(stage: HTMLElement): void {
@@ -64,22 +82,34 @@ export function mount(stage: HTMLElement): void {
     if (!answered.scanned && !answered.scanning) void scan();
     if (answered.scanned) takeDevices(answered.instruments);
     // each row is the way to its bucket; drawn again only on a change, so a click is not lost to the next reading
-    const rows = answered.instruments.map((device) => `<li class="bench-${lampOf(device)}"><i></i><button type="button" class="bench-open" data-open-slot="${slotOf(device.id)}" title="OPEN the bucket of this instrument">${escapeMarkup(deviceName(device))} ▸</button></li>`).join('')
+    const rows = answered.instruments.map(instrumentHtml).join('')
       || `<li class="bench-none">${answered.scanning || !answered.scanned ? 'SCANNING…' : 'NO INSTRUMENT FOUND'}</li>`;
     const instrumentList = stage.querySelector<HTMLElement>('[data-lab-list="instruments"]')!;
     if (instrumentList.dataset.drawn !== rows) { instrumentList.innerHTML = rows; instrumentList.dataset.drawn = rows; }
   };
   const scan = (): Promise<Response> => fetch(`${HOST}/instruments/scan`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } });
+  /** Writes what the host said to the last press in the module of `name`. */
+  const say = (name: 'instruments' | 'stacks', words: string): void => { stage.querySelector(`[data-lab-said="${name}"]`)!.textContent = words; };
+  /** Sends a request, says in the module of `name` why it did not run, and reads the host again. Gives true when it ran. */
+  const send = async (name: 'instruments' | 'stacks', path: string, body?: string): Promise<boolean> => {
+    let refused = '';
+    say(name, '');
+    try {
+      const response = await fetch(`${HOST}/${path}`, { method: 'POST', headers: { 'X-Lab-Manager': '1' }, body });
+      if (!response.ok) refused = ((await response.json().catch(() => ({}))) as { error?: string }).error || (response.status === 404 ? 'UPDATE THE HOST' : `THE HOST ANSWERED ${response.status}`);
+    } catch { refused = 'NO LAB HOST ON THIS COMPUTER'; }
+    if (refused) say(name, `NOT DONE: ${refused}`);
+    await poll();
+    return !refused;
+  };
 
   const poll = async (): Promise<void> => {
     try {
       const [lab, usb, ethernet, gpib, repository] = await Promise.all([read<Lab>(''), read<Usb>('/usb'), read<Ethernet>('/ethernet'), read<Gpib>('/gpib'), read<Stacks>('/stacks')]);
       status.textContent = lab.docker.available ? 'LAB HOST · DOCKER READY' : 'LAB HOST · NO DOCKER';
       status.title = lab.docker.error;
-      stage.querySelector('[data-lab-stacks]')!.innerHTML = repository.stacks.map((stack) => `<div class="bench-stack${stack.state === 'running' ? ' lit' : ''}" data-lab="${escapeMarkup(stack.id)}" data-lab-kind="stacks" title="${escapeMarkup(stack.error ?? `${stack.id}: ${stack.state}`)}">
-          <i></i><span>${escapeMarkup(stack.id.replace(/^(PLUGIN|DATATYPE|PROCESSOR|MANAGER)\./, ''))}${stack.state === 'failed' ? ' · FAILED' : ''}</span>
-          ${key('▶', 'data-lab-verb="start"', `START ${stack.id}`)}${key('■', 'data-lab-verb="stop"', `STOP ${stack.id}`)}</div>`).join('');
-      stage.querySelectorAll<HTMLButtonElement>('[data-lab-verb]:not([data-lab-verb="scan"])').forEach((button) => { button.disabled = !lab.docker.available; });
+      stage.querySelector('[data-lab-stacks]')!.innerHTML = repository.stacks.map(stackHtml).join('');
+      stage.querySelectorAll<HTMLButtonElement>('[data-lab-verb]:not([data-lab-verb="scan"], [data-lab-held])').forEach((button) => { button.disabled = !lab.docker.available; });
       list('usb', usb.devices.map((device) => ({ words: `${[device.maker, device.name].filter(Boolean).join(' ') || `${device.vendor}:${device.product}`}${device.instrument ? ' · INSTRUMENT' : ''}`, lit: device.instrument })), 'NOTHING ON USB');
       list('ethernet', ethernet.ports.map((port) => ({ words: `${port.name} · ${port.state.toUpperCase()} · ${port.address}`, lit: port.state === 'up' })), 'NO ETHERNET PORT');
       await readInstruments();
@@ -97,11 +127,19 @@ export function mount(stage: HTMLElement): void {
   stage.addEventListener('click', (clickEvent) => {
     const open = (clickEvent.target as Element).closest<HTMLElement>('[data-open-slot]');
     if (open) { document.getElementById(`btnViewbenchdevice${open.dataset.openSlot}`)?.click(); return; }
+    const forget = (clickEvent.target as Element).closest<HTMLElement>('[data-lab-forget]')?.dataset.labForget;
+    if (forget) { void send('instruments', `instruments/${encodeURIComponent(forget)}/forget`); return; }
     const button = (clickEvent.target as Element).closest<HTMLButtonElement>('[data-lab-verb]');
     const row = button?.closest<HTMLElement>('[data-lab]'), id = row?.dataset.lab;
     if (!button || !row || !id) return;
     if (button.dataset.labVerb === 'scan') { button.disabled = true; void scan().then(poll, poll); return; }
-    void fetch(`${HOST}/${row.dataset.labKind}/${encodeURIComponent(id)}/${button.dataset.labVerb}`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } }).then(poll, poll);
+    void send('stacks', `${row.dataset.labKind}/${encodeURIComponent(id)}/${button.dataset.labVerb}`);
+  });
+  stage.querySelector('.bench-address')!.addEventListener('submit', (submitEvent) => {
+    submitEvent.preventDefault();
+    const field = stage.querySelector<HTMLInputElement>('.bench-address input')!, address = field.value.trim();
+    // the field keeps an address that the host refused, to be put right
+    if (address) void send('instruments', 'instruments/address', address).then((done) => { if (done && field.value.trim() === address) field.value = ''; });
   });
   const shown = (): boolean => stage.offsetParent !== null && !document.hidden;
   void poll();

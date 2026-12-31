@@ -45,7 +45,8 @@
  *          src/app/lazy-mount.ts (cssWait), tools/perf-launch.mjs (criticalCssKB), docs/PERFORMANCE.md
  */
 import { spawn, execFileSync } from 'node:child_process';
-import { NO_TAP, tied } from './check-looks.mjs';
+import { tied } from './check-looks.mjs';
+import { NO_TAP } from './no-tap.mjs';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';

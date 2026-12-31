@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { NO_TAP, TAP_PORTS } from './no-tap.mjs';
 import { readPage } from './page-parts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,7 +28,6 @@ const OUTPUT = join(ROOT, 'docs', 'style-guide');
 const { values: options } = parseArgs({ options: { serve: { type: 'string' }, inventory: { type: 'boolean' } } });
 if (!options.serve) { console.error('give --serve FOLDER (a vite build output)'); process.exit(2); }
 
-const TAP_PORTS = [8467, 9000, 9012, 9013, 9014, 9015, 9016, 9017];
 const HOME_LOOK = 'wbs-dark';
 const LOOKS = [...readPage(ROOT).match(/id="selectConsoleBackground"[\s\S]*?<\/select>/)[0].matchAll(/value="([a-z-]+)"/g)].map((found) => found[1]);
 
@@ -52,7 +52,7 @@ const profile = mkdtempSync(join(tmpdir(), 'knobs-profile-'));
 const serverPort = randomPort(), debugPort = randomPort();
 const children = [
   spawn('python3', ['-m', 'http.server', String(serverPort), '-b', '127.0.0.1', '-d', resolve(options.serve)], { stdio: 'ignore' }),
-  spawn(process.env.CHROME || 'google-chrome', ['--headless=new', '--mute-audio', `--host-resolver-rules=${TAP_PORTS.map((port) => `MAP *:${port} ~NOTFOUND`).join(',')}`,
+  spawn(process.env.CHROME || 'google-chrome', [NO_TAP, '--headless=new', '--mute-audio',
     '--disable-gpu', '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${debugPort}`, 'about:blank'], { stdio: 'ignore' }),
 ];
 const stop = () => { for (const child of children) child.kill('SIGTERM'); };

@@ -39,12 +39,16 @@ const GROUPS: [string, RegExp][] = [
   ['look', /theme|skin|lamp|mode|knob|needle|mccurdy|mxl|lang|rosetta/i],
   ['selectors', /./],
 ];
+/** The access tokens of the page, such as the GitHub token of the placements editor. Why: a console file is made to be shared. */
+const ACCESS_TOKEN = /[._-](token|secret|password)$/i;
 /** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), caches,
- * and the address of the Tap. Why: these must not go into the file or come back from it. A file from another person must not
- * send this page to their Tap. */
-const SKIP = (key: string) => key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || TAP_ADDRESS_KEYS.includes(key) || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
+ * access tokens, and the address of the Tap. Why: these must not go into the file or come back from it. A file from another person
+ * must not send this page to their Tap. */
+const SKIP = (key: string) => ACCESS_TOKEN.test(key) || key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || TAP_ADDRESS_KEYS.includes(key) || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
 /** The greatest length of a stored value that goes into the file (512 KiB). Why: big caches must not fill the file. */
 const BIG = 512 * 1024;
+/** Tells if a stored value goes into the file. Why: the MEMORY module names the settings that are too large. */
+export const fitsConsoleFile = (value: string): boolean => value.length <= BIG;
 /**
  * The page keys that are only a copy of a TAP file, by the TAP file that holds the master.
  *
@@ -81,7 +85,7 @@ function readAll(): Map<string, string> {
         const key = st.key(keyIndex);
         if (key === null || SKIP(key)) continue;
         const value = st.getItem(key);
-        if (value !== null && value.length <= BIG) out.set(key, value);
+        if (value !== null && fitsConsoleFile(value)) out.set(key, value);
       }
     } catch { /* storage blocked */ }
   }
