@@ -22,7 +22,7 @@ const RELEASES = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/release
 export function tapForThisOs(userAgent = navigator.userAgent, platform = (navigator as { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? ''): { os: string; file: string } | null {
   const text = `${platform} ${userAgent}`;
   if (/Android|iPhone|iPad|iPod/i.test(text)) return null;
-  if (/Win/i.test(text)) return { os: 'WINDOWS', file: 'ward-beck-audio-tap-windows.zip' };
+  if (/Win/i.test(text)) return { os: 'WINDOWS', file: 'ward-beck-audio-tap-dos.zip' };
   if (/Mac/i.test(text)) return { os: 'macOS', file: 'ward-beck-audio-tap-macos.zip' };
   if (/Linux|X11|CrOS/i.test(text)) return { os: 'LINUX', file: 'ward-beck-audio-tap-linux.tar.gz' };
   return null;

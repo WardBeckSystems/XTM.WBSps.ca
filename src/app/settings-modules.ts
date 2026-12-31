@@ -478,13 +478,11 @@ const HOW: Record<string, { command: string; information: string[] }> = {
     ],
   },
   WINDOWS: {
-    command: 'cd $env:USERPROFILE\\Downloads\nExpand-Archive ward-beck-audio-tap-windows.zip -DestinationPath . -Force\npowershell -ExecutionPolicy Bypass -File .\\ward-beck-audio-tap-windows\\install.ps1',
+    command: 'cd $env:USERPROFILE\\Downloads\nExpand-Archive ward-beck-audio-tap-dos.zip -DestinationPath . -Force\n.\\ward-beck-audio-tap-dos\\WARD-BECK-TAP.bat',
     information: [
-      'In PowerShell. Or unzip it, right-click install.ps1 › Run with PowerShell.',
-      'It asks what the Tap may do on the network: LISTEN, LOCAL or FULL.',
-      'Windows asks once for administrator rights (UAC): the firewall rule and the browser policy that lets this page reach the Tap.',
-      'Everything else installs for you alone; the Tap starts at once and at each sign-in: http://localhost:8467/',
-      'To remove it: right-click uninstall.ps1 in %LOCALAPPDATA%\\Ward-Beck\\Audio Tap › Run with PowerShell.',
+      'No installation. In PowerShell, or unzip it and double-click WARD-BECK-TAP.bat.',
+      'It starts the Tap from the folder and opens its text screen: http://localhost:8467/',
+      'Close the text screen with Q; the Tap that the file started stops with it.',
     ],
   },
 };
