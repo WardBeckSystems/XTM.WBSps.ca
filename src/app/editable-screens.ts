@@ -12,6 +12,35 @@
  * Used by: app.ts.
  */
 
+import { DOT_STATE_INK, stateTail, type DotState } from '../views/xtm/lib/dot-name';
+import { racks } from '../audio/engine/racks';
+
+/**
+ * Gives the state of the window at `host`: what its view says in data-dm-state; else, for a picker of flows, nothing picked,
+ * a flow the Tap no longer has, or a flow it has; else green where the view draws a live setting, orange otherwise.
+ */
+function stateOf(host: Element): DotState {
+  const said = host.closest<HTMLElement>('[data-dm-state]')?.dataset.dmState;
+  if (said && said in DOT_STATE_INK) return said as DotState;
+  const picker = host.classList.contains('dm-select') ? host.previousElementSibling : null;
+  if (picker instanceof HTMLSelectElement && picker.dataset.flowPick !== undefined) {
+    if (!picker.value) return 'none';
+    return racks.flows.length && !racks.flows.some((flow) => flow.id === picker.value) ? 'dead' : 'flowing';
+  }
+  return (host as HTMLElement).dataset.dmInk === 'green' ? 'flowing' : 'none';
+}
+
+/** Colours the inverted window `screen` by its state. A user label (yellow) and the other inks keep their colour. */
+function paintState(screen: SVGSVGElement, host: Element): void {
+  const ink = (host as HTMLElement).dataset.dmInk ?? 'red';
+  if (ink !== 'red' && ink !== 'green') return;
+  const state = stateOf(host);
+  const tail = screen.querySelector<SVGRectElement>(':scope > rect.dm-east-inverted');
+  const fill = stateTail(state);
+  if (tail && tail.getAttribute('fill') !== fill) tail.setAttribute('fill', fill);
+  for (const name of Object.keys(DOT_STATE_INK)) if (screen.classList.contains(`dm-state-${name}`) !== (name === state)) screen.classList.toggle(`dm-state-${name}`, name === state);
+}
+
 /** The controls a screen can be, or sit in. */
 const CONTROLS = 'button, select, input, textarea, label, summary, a[href], [role="button"], [role="combobox"], [role="textbox"], [role="slider"], [contenteditable="true"]';
 /** The screens that are fields by their kind. */
@@ -30,6 +59,7 @@ function mark(group: SVGGElement): void {
   if (!editable && !control) editable = /^(pointer|text)$/.test(getComputedStyle(host).cursor);
   // written only when it changes: a write is a change that the watch below would see again
   if (screen.classList.contains('dm-edit') !== editable) screen.classList.toggle('dm-edit', editable);
+  if (editable) paintState(screen, host);
 }
 
 /**
@@ -54,6 +84,11 @@ export function markEditableScreens(): void {
       else change.addedNodes.forEach((node) => { if (node instanceof Element) touched.add(node.closest('svg')?.parentElement ?? node); });
     }
     markAll(touched);
-  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled', 'aria-disabled', 'role', 'tabindex'] });
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled', 'aria-disabled', 'role', 'tabindex', 'data-dm-state', 'data-dm-ink'] });
   markAll(new Set([document.body]));
+  // a flow can go away without its window being drawn again
+  window.setInterval(() => document.querySelectorAll<SVGSVGElement>('svg.dm-edit').forEach((screen) => {
+    const host = screen.closest('.dm-name') ?? screen.parentElement;
+    if (host) paintState(screen, host);
+  }), 1000);
 }

@@ -32,8 +32,10 @@ export function flowOptions(key: string, skip: (flow: RackFlow) => boolean, curr
   const all = racks.flows;
   const title = look.title ?? ((flow: RackFlow) => `${flow.domain} · ${flow.channels} ch`);
   const signature = all.map((flow) => `${flow.id}\u0001${flow.label}\u0001${flow.channels}\u0001${flow.domain}\u0001${flow.rate}`).join('\u0002');
-  return sharedOptions(key, () => all.filter((flow) => !skip(flow)).map((flow) => ({
+  const shared = sharedOptions(key, () => all.filter((flow) => !skip(flow)).map((flow) => ({
     value: flow.id,
     html: `<option value="${escapeMarkup(flow.id)}" title="${escapeMarkup(title(flow))}">${escapeMarkup(look.prefix ?? '')}${escapeMarkup(flow.label)} (${Number(flow.channels)})</option>`,
   })), signature, current, not);
+  // a picker of flows: its window shows whether the picked flow is there (editable-screens.ts)
+  return { attribute: `${shared.attribute} data-flow-pick`, options: shared.options };
 }

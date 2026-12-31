@@ -167,3 +167,9 @@ select.dm-hidden-select { display: none !important; }
 .dm-edit .dm-east { display: none; }
 .dm-edit .dm-east-inverted { display: inline; }
 .dm-edit .dm-text > .dm-gap { stroke: var(--dm-ink); stroke-width: var(--dm-wide); }
+/* the state of a window (editable-screens.ts): orange nothing picked, green flowing, red dead */
+.dm-edit.dm-edit.dm-state-none .dm-text { --dm-ink: #ff9a1f !important; }
+.dm-edit.dm-edit.dm-state-flowing .dm-text { --dm-ink: #35f56a !important; }
+.dm-edit.dm-edit.dm-state-dead .dm-text { --dm-ink: #ff2a1f !important; }
+/* dead: one solid red block, the letters cut out of it, with a margin so that they read */
+.dm-edit.dm-state-dead { background: #ff2a1f; padding-block: 3px; box-sizing: border-box; border-radius: 2px; }

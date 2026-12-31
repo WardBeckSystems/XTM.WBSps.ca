@@ -134,6 +134,20 @@ function tailPattern(off: string, filled = false): string {
     + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${filled ? between(off) : ''}</g></pattern>`);
   return id;
 }
+/**
+ * The ink of an inverted window by its state (user, 2026-12-30: "chosen and problematic should be red solid with cut out
+ * text. regular selections should be orange if not selected, green if connected and flowing and red if dead"). Each is a
+ * shade no theme recolours by its `fill`.
+ */
+export const DOT_STATE_INK = { none: '#ff9a1f', flowing: '#35f56a', dead: '#ff2a1f' } as const;
+export type DotState = keyof typeof DOT_STATE_INK;
+/** Gives the fill of the lit field east of the cells for `state`. Why: a theme's rules for dots must not grey or recolour it. */
+export function stateTail(state: DotState): string {
+  const ink = DOT_STATE_INK[state];
+  const id = tailPattern(ink, true);
+  document.getElementById(id)?.querySelectorAll<SVGPathElement>('path').forEach((path) => path.style.setProperty('stroke', ink, 'important'));
+  return `url(#${id})`;
+}
 /** The dots of the column between two cells, lit. Why: a lit field (an editable window) has no dark bars (user, 2026-12-30: "vertical lines here?"). */
 const between = (colour: string): string => `<path fill="none" stroke="${colour}" stroke-width="${(2 * DOT_MATRIX_RADIUS * DOT_MATRIX_LIT).toFixed(2)}" stroke-linecap="round" d="${Array.from({ length: 7 }, (_, row) => `M5.1 ${(row * DOT_MATRIX_TALL).toFixed(2)}h0.01`).join('')}"/>`;
 /** Gives the rectangle of unlit cells east of `columns` cells. Why: the view box ends there; a wider screen shows this rectangle. */
