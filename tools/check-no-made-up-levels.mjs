@@ -25,15 +25,15 @@ const load = async (name) => {
   return import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 };
 /** Levels with a reading on each meter, as an earlier message left them. */
-const moving = () => ({ vu: [0.7, 0.7], ppm: [0.5, 0.5], vuDb: [0, 0], ppmDb: [0, 0], dbfs: [-9, -9, -60, -60], rmsDb: [-18, -18], phaseCorrelation: 1, phaseLed: 7, hasAudio: true });
+const moving = () => ({ vu: [0.7, 0.7], ppm: [0.5, 0.5], vuDecibels: [0, 0], ppmDecibels: [0, 0], dbfs: [-9, -9, -60, -60], rmsDecibels: [-18, -18], phaseCorrelation: 1, phaseLed: 7, hasAudio: true });
 
 test('a stream without a level: the needles rest, and there is no audio', async () => {
   const { applyStreamLevels } = await load('stream-levels');
   for (const streamLevels of [{}, null, { left_vu: null, left_db: 'x', right_db: NaN }]) {
     const levels = moving();
     applyStreamLevels(levels, streamLevels);
-    assert.deepEqual([levels.vu, levels.vuDb, levels.ppm, levels.ppmDb], [[0, 0], [-Infinity, -Infinity], [-0.12, -0.12], [-Infinity, -Infinity]]);
-    assert.deepEqual([levels.dbfs.slice(0, 2), levels.rmsDb, levels.phaseCorrelation, levels.phaseLed, levels.hasAudio], [[-60, -60], [-60, -60], undefined, -1, false]);
+    assert.deepEqual([levels.vu, levels.vuDecibels, levels.ppm, levels.ppmDecibels], [[0, 0], [-Infinity, -Infinity], [-0.12, -0.12], [-Infinity, -Infinity]]);
+    assert.deepEqual([levels.dbfs.slice(0, 2), levels.rmsDecibels, levels.phaseCorrelation, levels.phaseLed, levels.hasAudio], [[-60, -60], [-60, -60], undefined, -1, false]);
   }
 });
 
@@ -41,7 +41,7 @@ test('a level in the stream shows; the other channel rests', async () => {
   const { applyStreamLevels } = await load('stream-levels');
   const levels = moving();
   applyStreamLevels(levels, { left_vu: -3, left_db: -21, left_peak_db: -12 });
-  assert.deepEqual([levels.vuDb, levels.ppmDb, levels.rmsDb, levels.dbfs.slice(0, 2), levels.hasAudio], [[-3, -Infinity], [-12, -Infinity], [-21, -60], [-12, -60], true]);
+  assert.deepEqual([levels.vuDecibels, levels.ppmDecibels, levels.rmsDecibels, levels.dbfs.slice(0, 2), levels.hasAudio], [[-3, -Infinity], [-12, -Infinity], [-21, -60], [-12, -60], true]);
 });
 
 test('each level stream of the device selector uses it', () => {

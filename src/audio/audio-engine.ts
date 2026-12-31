@@ -72,7 +72,7 @@ export type {
  * Why: the engine files take the engine as their first argument, so that all of them share one state.
  */
 export class XtmAudioEngine {
-  ctx: AudioContext | null = null;
+  audioContext: AudioContext | null = null;
   sourceNode: MediaStreamAudioSourceNode | AudioNode | null = null;
   stream: MediaStream | null = null;
   /**
@@ -117,7 +117,7 @@ export class XtmAudioEngine {
   // 300 milliseconds attack / 300 milliseconds release, 1.0 % to 1.5 % overshoot.
   vuStyle: 'pimson' | 'pimsom' | 'simpson' | 'fisam' | 'sifam' = 'pimson';
   vuBallisticPreset: string = 'standard_vu';
-  vuCoeffs: Record<string, VuMovementConfiguration> = createVuMovements();
+  vuMovements: Record<string, VuMovementConfiguration> = createVuMovements();
   vuState: [VuStateChannel, VuStateChannel] = createVuState();
 
   // The PPM physics (IEC (International Electrotechnical Commission) 60268-10 Type IIb Nordic / BBC).
@@ -163,23 +163,23 @@ export class XtmAudioEngine {
   vuB2: number = 0;
   vuA1: number = 0;
   vuA2: number = 0;
-  ppmAttCoeff: number = 0;
-  ppmDecCoeff: number = 0;
+  ppmAttackCoefficient: number = 0;
+  ppmDecayCoefficient: number = 0;
 
-  kShelf_b0: number = 0;
-  kShelf_b1: number = 0;
-  kShelf_b2: number = 0;
-  kShelf_a1: number = 0;
-  kShelf_a2: number = 0;
+  shelfFilterFeedforward0: number = 0;
+  shelfFilterFeedforward1: number = 0;
+  shelfFilterFeedforward2: number = 0;
+  shelfFilterFeedback1: number = 0;
+  shelfFilterFeedback2: number = 0;
 
-  kHp_b0: number = 0;
-  kHp_b1: number = 0;
-  kHp_b2: number = 0;
-  kHp_a1: number = 0;
-  kHp_a2: number = 0;
+  highPassFilterFeedforward0: number = 0;
+  highPassFilterFeedforward1: number = 0;
+  highPassFilterFeedforward2: number = 0;
+  highPassFilterFeedback1: number = 0;
+  highPassFilterFeedback2: number = 0;
 
-  lufsAlphaM: number = 0;
-  lufsAlphaS: number = 0;
+  lufsAlphaMomentary: number = 0;
+  lufsAlphaShortTerm: number = 0;
 
   // The WASM DSP and its result object (one object, used again for each block).
   wasmDsp: WasmDspEngine = new WasmDspEngine();
@@ -264,7 +264,7 @@ export class XtmAudioEngine {
   processAudioBlockBuffers(inputLeft: Float32Array, inputRight: Float32Array): void {
     // The listeners of the metered samples (the SCANALYZERS rack) get the same samples, before the ballistics.
     if (this.blockTaps.size) {
-      const rate = this.mxlFeed ? this.mxlRate : (this.ctx?.sampleRate ?? 48000);
+      const rate = this.mxlFeed ? this.mxlRate : (this.audioContext?.sampleRate ?? 48000);
       this.blockTaps.forEach((listener) => listener(inputLeft, inputRight, rate));
     }
     // Use the WebAssembly DSP. When it is not ready, use the JavaScript DSP.

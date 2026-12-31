@@ -9,7 +9,7 @@
  * a LOGIC block would. The other settings go straight to POST /api/meter-sacn (checked whole by the plugin).
  */
 import { tapBase } from '../../src/core/tap-base';
-import type { StepOpt } from '../../src/views/xtm/lib/dot-step';
+import type { StepOption } from '../../src/views/xtm/lib/dot-step';
 
 /** One network interface of the Tap's machine with an IPv4 (Internet Protocol version 4) address. */
 export interface SacnInterface { name: string; address: string }
@@ -18,8 +18,8 @@ export interface SacnInterface { name: string; address: string }
  * The NETWORK ring of an sACN face: SYSTEM, then each interface of the Tap's machine. A chosen interface that is not
  * there now (or is chosen by its address) stays on the ring, so the screen shows what is set.
  */
-export function interfaceOptions(chosen: string, interfaces: readonly SacnInterface[]): StepOpt[] {
-  const options: StepOpt[] = [['', 'SYSTEM', 'multicast goes out on the interface that the system picks', ['SYSTEM']],
+export function interfaceOptions(chosen: string, interfaces: readonly SacnInterface[]): StepOption[] {
+  const options: StepOption[] = [['', 'SYSTEM', 'multicast goes out on the interface that the system picks', ['SYSTEM']],
     ...interfaces.map(({ name, address }) => [name, `${name} ${address}`, `multicast goes out on ${name} (${address}) only`, [name]] as const)];
   if (chosen && !options.some(([value]) => value === chosen)) options.push([chosen, chosen, `chosen: ${chosen}`, [chosen]]);
   return options;

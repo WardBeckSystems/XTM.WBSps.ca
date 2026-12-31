@@ -21,10 +21,10 @@ import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './dot-select';
 import { escapeMarkup } from '../../../core/escape-markup';
 
 /** One state: its value, its name in the list, what it does (title), its two screen rows. Why: the ring and the list use it. */
-export type StepOpt = readonly [value: string, label: string, title?: string, screen?: readonly [string, string?]];
+export type StepOption = readonly [value: string, label: string, title?: string, screen?: readonly [string, string?]];
 
 /** Gives the state one step in direction `dir` from `cur` (the first state when `cur` is not on the ring). Why: BACK and NEXT. */
-export function ringStep(options: readonly StepOpt[], current: string, direction: 1 | -1): string {
+export function ringStep(options: readonly StepOption[], current: string, direction: 1 | -1): string {
   const index = options.findIndex(([value]) => value === current);
   const optionCount = options.length;
   return options[index < 0 ? 0 : (index + direction + optionCount) % optionCount]![0];
@@ -48,7 +48,7 @@ function pack(label: string): [string, string] {
   return [firstRow, words.slice(wordIndex).join(' ')];
 }
 /** Gives the two rows of a state, in capitals, at most 8 characters each. */
-const rows = (option: StepOpt | undefined): [string, string] => {
+const rows = (option: StepOption | undefined): [string, string] => {
   const [firstRow, secondRow] = option?.[3] ?? pack(option?.[1] ?? '-');
   return [firstRow.toUpperCase().slice(0, COLUMNS), (secondRow ?? '').toUpperCase().slice(0, COLUMNS)];
 };
@@ -56,7 +56,7 @@ const rows = (option: StepOpt | undefined): [string, string] => {
 const centre = (text: string) => text.padStart(Math.floor((COLUMNS + text.length) / 2)).padEnd(COLUMNS);
 
 /** Gives the inside of the screen: two rows of eight (one when `one`), green when `lit`, else red. */
-function screenSvg(option: StepOpt | undefined, lit = false, one = false): string {
+function screenSvg(option: StepOption | undefined, lit = false, one = false): string {
   const [firstRow, secondRow] = rows(option);
   const [on, off] = lit ? [DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF] : [DOT_MATRIX_RED, DOT_MATRIX_RED_OFF];
   const width = COLUMNS * PITCH - 1.2 + 1.6;
@@ -78,7 +78,7 @@ export function stepHtml(title: string, id: string, aria = title, one = false): 
  *
  * Why: the panel calls it at each paint. The screen draws again only when the state or `lit` changes.
  */
-export function paintStep(group: Element, options: readonly StepOpt[], current: string, attributes: (value: string) => Record<string, string>, lit = false): void {
+export function paintStep(group: Element, options: readonly StepOption[], current: string, attributes: (value: string) => Record<string, string>, lit = false): void {
   const option = options.find(([value]) => value === current);
   const screen = group.querySelector<HTMLElement>('.dm-step-scr');
   if (screen && (screen.dataset.dm !== current || screen.classList.contains('dm-lit') !== lit)) {
@@ -102,7 +102,7 @@ export function paintStep(group: Element, options: readonly StepOpt[], current: 
  * Why: a pick goes through the NEXT key (pointed at the pick). Thus the own click handling of the panel makes the
  * change, and the panel needs no second path.
  */
-export function stepScreenClick(clickEvent: Event, optionsOf: (group: HTMLElement) => readonly StepOpt[] | undefined, attributes: (stepGroup: HTMLElement, value: string) => Record<string, string>): boolean {
+export function stepScreenClick(clickEvent: Event, optionsOf: (group: HTMLElement) => readonly StepOption[] | undefined, attributes: (stepGroup: HTMLElement, value: string) => Record<string, string>): boolean {
   const screen = (clickEvent.target as Element).closest<HTMLElement>('.dm-step-scr');
   const group = screen?.closest<HTMLElement>('.dm-step');
   if (!screen || !group) return false;

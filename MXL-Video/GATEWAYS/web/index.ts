@@ -17,9 +17,9 @@
  */
 
 import { dotName, setDotName } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { gateways, type GatewayState } from './gateways';
 import './gateways.css';
@@ -29,7 +29,7 @@ import { escapeMarkup } from '../../../src/core/escape-markup';
 export const bucket = { id: 'gateways', title: 'GATEWAYS', order: 80 };
 
 /** LATENCY of an SRT link, milliseconds (the knob sweeps 20 … 2000; the Tap takes up to 8000). */
-const LATENCY: KnobRange = { min: 20, max: 2000, step: 10, log: true };
+const LATENCY: KnobRange = { minimum: 20, maximum: 2000, step: 10, log: true };
 
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A square LED push button (DESIGN.md §10): the legend above, the LED the state. */
@@ -102,20 +102,20 @@ const partOf = (state: GatewayState, kind: Kind, number: number) => (kind === 'i
 
 /** Gives the ring `step` of module (k, n). */
 /** Gives a ring's states; never empty (a ring of none cannot step): "-" while the Tap or its list is not there. */
-function optionsOf(kind: Kind, number: number, step: string, state: GatewayState | null): StepOpt[] {
+function optionsOf(kind: Kind, number: number, step: string, state: GatewayState | null): StepOption[] {
   const options = ringOf(kind, number, step, state);
   return options.length ? options : [['', '-', 'nothing to pick yet', [state ? '-' : 'NO TAP', '']]];
 }
 /** Gives the ring's states from the state (empty while there is none). */
-function ringOf(kind: Kind, number: number, step: string, state: GatewayState | null): StepOpt[] {
+function ringOf(kind: Kind, number: number, step: string, state: GatewayState | null): StepOption[] {
   if (!state) return [];
-  if (step === 'port') return state.srt_ports.map((port): StepOpt => [String(port), `PORT ${port}`, '', [String(port)]]);
-  if (step === 'format') return state.sdi_formats.map((format): StepOpt => [format, format, format === 'auto' ? 'the input finds its format (inputs only)' : '', [format.replace(/^(HD|4K|8K)/, '').slice(0, 8).toUpperCase(), format.startsWith('4K') ? 'UHD' : format.startsWith('HD') ? 'HD' : '']]);
-  if (step === 'talker') return [['', 'NONE', 'no talker', ['NONE', '']], ...state.intercom.talkers.map((talker): StepOpt => [talker.id, talker.label, talker.id, [talker.label.toUpperCase().slice(0, 8), talker.label.toUpperCase().slice(8, 16)]])];
+  if (step === 'port') return state.srt_ports.map((port): StepOption => [String(port), `PORT ${port}`, '', [String(port)]]);
+  if (step === 'format') return state.sdi_formats.map((format): StepOption => [format, format, format === 'auto' ? 'the input finds its format (inputs only)' : '', [format.replace(/^(HD|4K|8K)/, '').slice(0, 8).toUpperCase(), format.startsWith('4K') ? 'UHD' : format.startsWith('HD') ? 'HD' : '']]);
+  if (step === 'talker') return [['', 'NONE', 'no talker', ['NONE', '']], ...state.intercom.talkers.map((talker): StepOption => [talker.id, talker.label, talker.id, [talker.label.toUpperCase().slice(0, 8), talker.label.toUpperCase().slice(8, 16)]])];
   // SOURCE: an ST 2110 IN takes an SDP, every OUT an MXL video flow
   const part = partOf(state, kind, number) as { direction: string; source: string; source_label: string };
   const sdp = kind === 'st2110' && part.direction !== 'egress';
-  const list = (sdp ? gateways.sdps : gateways.video).map((camera): StepOpt => [camera.value, camera.label, camera.title, [camera.label.slice(0, 8), camera.label.slice(8, 16)]]);
+  const list = (sdp ? gateways.sdps : gateways.video).map((camera): StepOption => [camera.value, camera.label, camera.title, [camera.label.slice(0, 8), camera.label.slice(8, 16)]]);
   if (part.source && !list.some(([port]) => port === part.source)) list.unshift([part.source, part.source_label || part.source, part.source, [(part.source_label || 'SOURCE').toUpperCase().slice(0, 8), 'GONE']]);
   return list.length ? list : [['', 'NONE', sdp ? 'DISCOVERY has no SDP yet' : 'no MXL video flow yet', ['NONE', '']]];
 }
@@ -174,7 +174,7 @@ class GatewayView {
     const typedElement = target.closest<HTMLElement>('[data-gw-type]');
     if (typedElement) {
       const field = typedElement.dataset.gwType!, channel = state.srt[match.number - 1]!;
-      openDotKeyboard({ title: `X761 ${match.number} ${field.toUpperCase()}`, value: field === 'host' ? channel.host : '', max: field === 'host' ? 40 : 32, done: (value) => this.send('srt', match.number, { [field]: value }) });
+      openDotKeyboard({ title: `X761 ${match.number} ${field.toUpperCase()}`, value: field === 'host' ? channel.host : '', maximum: field === 'host' ? 40 : 32, done: (value) => this.send('srt', match.number, { [field]: value }) });
       return;
     }
     if (target.closest('[data-step="source"] .dm-step-scr')) void Promise.all([gateways.videoFlows(), gateways.sdpList()]).then(() => this.paint());
@@ -202,10 +202,10 @@ class GatewayView {
     const match = element && this.moduleOf(element);
     const channel = match && gateways.state?.srt[match.number - 1];
     if (!element || !match || !channel) return;
-    const startFraction = Math.log(channel.latency_ms / LATENCY.min) / Math.log(LATENCY.max / LATENCY.min);
+    const startFraction = Math.log(channel.latency_ms / LATENCY.minimum) / Math.log(LATENCY.maximum / LATENCY.minimum);
     this.turning = { number: match.number, value: channel.latency_ms };
-    knobDragT(domEvent, element, LATENCY, startFraction, (moved) => {
-      const value = Math.round((LATENCY.min * Math.pow(LATENCY.max / LATENCY.min, Math.max(0, Math.min(1, moved)))) / 10) * 10;
+    knobDragTravel(domEvent, element, LATENCY, startFraction, (moved) => {
+      const value = Math.round((LATENCY.minimum * Math.pow(LATENCY.maximum / LATENCY.minimum, Math.max(0, Math.min(1, moved)))) / 10) * 10;
       this.turning = { number: match.number, value };
       this.paintKnob(element.closest('[data-gw-mod]')!, value);
     }, (moved) => {
@@ -221,14 +221,14 @@ class GatewayView {
     const camera = match && gateways.state?.srt[match.number - 1];
     if (!element || !match || !camera) return;
     domEvent.preventDefault();
-    const talker = Math.max(0, Math.min(1, Math.log(camera.latency_ms / LATENCY.min) / Math.log(LATENCY.max / LATENCY.min) + wheelT(domEvent, LATENCY)));
-    this.send('srt', match.number, { latency_ms: Math.round((LATENCY.min * Math.pow(LATENCY.max / LATENCY.min, talker)) / 10) * 10 });
+    const talker = Math.max(0, Math.min(1, Math.log(camera.latency_ms / LATENCY.minimum) / Math.log(LATENCY.maximum / LATENCY.minimum) + wheelTravel(domEvent, LATENCY)));
+    this.send('srt', match.number, { latency_ms: Math.round((LATENCY.minimum * Math.pow(LATENCY.maximum / LATENCY.minimum, talker)) / 10) * 10 });
   }
 
   /** Draws module `mod`'s orange LATENCY knob at `v` milliseconds and its readout. */
   private paintKnob(moduleElement: Element, value: number): void {
     const element = moduleElement.querySelector<HTMLElement>('[data-gw-knob]');
-    const talker = Math.max(0, Math.min(1, Math.log(Math.max(value, LATENCY.min) / LATENCY.min) / Math.log(LATENCY.max / LATENCY.min)));
+    const talker = Math.max(0, Math.min(1, Math.log(Math.max(value, LATENCY.minimum) / LATENCY.minimum) / Math.log(LATENCY.maximum / LATENCY.minimum)));
     if (element && element.dataset.drawn !== String(value)) { element.dataset.drawn = String(value); element.innerHTML = knobSvg(talker, { cap: 'orange' }); }
     setDotName(moduleElement.querySelector('[data-gw-read="latency"] .dm-name'), `${value} MS`, 8);
   }

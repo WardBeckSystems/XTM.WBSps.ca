@@ -16,7 +16,7 @@
 
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { vmeasure, type VmeasureState } from './vmeasure';
 import './video-measure.css';
@@ -168,13 +168,13 @@ class VideoMeasure {
   }
 
   /** The states of ring `id`. */
-  private options(id: string, state: VmeasureState): StepOpt[] {
+  private options(id: string, state: VmeasureState): StepOption[] {
     if (id === 'm-sens') return SENS.map((level) => [String(level), `SENS ${level} %`, `a jump of ${level} % of luma is an edit`, [`SENS ${level}`]] as const);
     if (id === 'p-level') return BLACK_LEVELS.map((level) => [String(level), `BLACK LEVEL ${level} %`, `an average luma below ${level} % is black`, [`< ${level} %`]] as const);
     if (id.startsWith('p-')) return SECONDS.map((seconds) => [String(seconds), `${seconds} S`, `${seconds} seconds`, [`${seconds} S`]] as const);
     if (id === 's-mode') return state.scope.modes.map((mode) => [mode, (MODE_WORDS[mode] ?? [mode, ''])!.join(' ').trim(), mode, MODE_WORDS[mode] ?? [mode.toUpperCase()]] as const);
     const current = id === 'm-source' ? state.meter : state.scope;
-    const options: StepOpt[] = [['', 'NONE', 'unrouted', ['NONE', '']], ...state.sources.map((source) => [source.flow_id, source.label, `${source.flow_id} (domain ${source.domain_id})`, [fitDots(source.label.toUpperCase(), COLUMNS), 'VIDEO']] as const)];
+    const options: StepOption[] = [['', 'NONE', 'unrouted', ['NONE', '']], ...state.sources.map((source) => [source.flow_id, source.label, `${source.flow_id} (domain ${source.domain_id})`, [fitDots(source.label.toUpperCase(), COLUMNS), 'VIDEO']] as const)];
     // routed by someone else to a flow not in the list: still shown
     if (current.source && !state.sources.some((source) => source.flow_id === current.source)) options.push([current.source, current.source_label || current.source, current.source, [fitDots((current.source_label || current.source).toUpperCase(), COLUMNS), 'ROUTED']]);
     return options;
@@ -212,7 +212,7 @@ class VideoMeasure {
     if (data.vmsSplit !== undefined) { this.send('scope', { scope: { layout: state.scope.layout === 'split' ? 'single' : 'split' } }); return; }
     if (data.vmsAddr) {
       const id = data.vmsAddr as 'meter' | 'scope';
-      openDotKeyboard({ title: `${state[id].model} SCOPES AT (HOST:PORT)`, value: state[id].base.replace(/^https?:\/\//, ''), max: 40, done: (value) => {
+      openDotKeyboard({ title: `${state[id].model} SCOPES AT (HOST:PORT)`, value: state[id].base.replace(/^https?:\/\//, ''), maximum: 40, done: (value) => {
         if (value) this.send(id, { [id]: { base: `http://${value.replace(/^https?:\/\//i, '').toLowerCase()}` } });
       } });
     }

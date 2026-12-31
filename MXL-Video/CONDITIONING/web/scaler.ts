@@ -9,15 +9,15 @@
 import { knobHtml, turnArt } from './knob';
 import { tapBase } from '../../../src/core/tap-base';
 import { dotName, setDotAlarm } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The RATE ring: pictures a second of the output (the Tap's keys). */
-const RATES: StepOpt[] = ([['source', 'AS INPUT'], ['24000/1001', '23.98'], ['24/1', '24'], ['25/1', '25'], ['30000/1001', '29.97'], ['30/1', '30'], ['50/1', '50'], ['60000/1001', '59.94'], ['60/1', '60']] as const)
-  .map(([rate, label]): StepOpt => [rate, label, rate === 'source' ? 'the frame rate of the input' : `${label} pictures a second`, [label]]);
+const RATES: StepOption[] = ([['source', 'AS INPUT'], ['24000/1001', '23.98'], ['24/1', '24'], ['25/1', '25'], ['30000/1001', '29.97'], ['30/1', '30'], ['50/1', '50'], ['60000/1001', '59.94'], ['60/1', '60']] as const)
+  .map(([rate, label]): StepOption => [rate, label, rate === 'source' ? 'the frame rate of the input' : `${label} pictures a second`, [label]]);
 
 /** The SCAN ring: progressive or interlaced output (the Tap's keys). */
-const SCANS: StepOpt[] = [['source', 'AS INPUT', 'the scan of the input', ['AS INPUT']], ['progressive', 'PROGRESSIVE', 'whole pictures', ['PROG']], ['interlaced', 'INTERLACED', 'two fields a frame; the rate is in fields: 50 or 59.94', ['INTERL']]];
+const SCANS: StepOption[] = [['source', 'AS INPUT', 'the scan of the input', ['AS INPUT']], ['progressive', 'PROGRESSIVE', 'whole pictures', ['PROG']], ['interlaced', 'INTERLACED', 'two fields a frame; the rate is in fields: 50 or 59.94', ['INTERL']]];
 
 /** A preset's scan as the SCAN ring names it; nothing when the Tap (an older one) gives none. */
 const scanText = (scan: string | undefined): string => {
@@ -61,9 +61,9 @@ interface ScalerReply {
   rasters: string[];
 }
 
-const RATIOS: StepOpt[] = [['16:9', '16:9', 'wide', ['16:9']], ['9:16', '9:16', 'vertical', ['9:16']], ['4:5', '4:5', 'portrait', ['4:5']], ['1:1', '1:1', 'square', ['1:1']], ['free', 'FREE', 'free crop', ['FREE']]];
-const RASTERS: StepOpt[] = ([['source', 'AS INPUT'], ['1920x1080', 'HD 1080'], ['1280x720', 'HD 720'], ['3840x2160', 'UHD'], ['1080x1920', 'VERTICAL'], ['1080x1350', 'PORTRAIT'], ['1080x1080', 'SQUARE']] as const)
-  .map(([raster, label]): StepOpt => [raster, label, raster === 'source' ? 'the size of the input' : raster.replace('x', ' x '), [label]]);
+const RATIOS: StepOption[] = [['16:9', '16:9', 'wide', ['16:9']], ['9:16', '9:16', 'vertical', ['9:16']], ['4:5', '4:5', 'portrait', ['4:5']], ['1:1', '1:1', 'square', ['1:1']], ['free', 'FREE', 'free crop', ['FREE']]];
+const RASTERS: StepOption[] = ([['source', 'AS INPUT'], ['1920x1080', 'HD 1080'], ['1280x720', 'HD 720'], ['3840x2160', 'UHD'], ['1080x1920', 'VERTICAL'], ['1080x1350', 'PORTRAIT'], ['1080x1080', 'SQUARE']] as const)
+  .map(([raster, label]): StepOption => [raster, label, raster === 'source' ? 'the size of the input' : raster.replace('x', ' x '), [label]]);
 /** The knobs: key and label; the range comes from the input's size. */
 const KNOBS = [['left', 'X'], ['top', 'Y'], ['width', 'WIDTH'], ['height', 'HEIGHT']] as const;
 /** The fewest milliseconds between two sends of one knob while it turns. */
@@ -138,12 +138,12 @@ export class ScalerPanel {
     return this.unitHtml(0) + this.unitHtml(1);
   }
 
-  private inputs(): StepOpt[] {
-    return [['', 'NONE', 'no input', ['NONE']], ...(this.reply?.sources ?? []).map((source): StepOpt => [source.flow_id, source.label, `${source.width} x ${source.height}`, [source.label.toUpperCase().slice(0, 12)]])];
+  private inputs(): StepOption[] {
+    return [['', 'NONE', 'no input', ['NONE']], ...(this.reply?.sources ?? []).map((source): StepOption => [source.flow_id, source.label, `${source.width} x ${source.height}`, [source.label.toUpperCase().slice(0, 12)]])];
   }
 
   /** The states of the ring `id` (sc0-input, sc1-ratio …); undefined for a ring that is not the scaler's. */
-  stepOptions(id: string): StepOpt[] | undefined {
+  stepOptions(id: string): StepOption[] | undefined {
     const ring = /^sc\d-(input|ratio|raster|rate|scan)$/.exec(id)?.[1];
     return ring === 'input' ? this.inputs() : ring === 'ratio' ? RATIOS : ring === 'raster' ? RASTERS : ring === 'rate' ? RATES : ring === 'scan' ? SCANS : undefined;
   }

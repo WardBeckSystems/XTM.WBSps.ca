@@ -132,7 +132,7 @@ const BUILD_EVENT = 'xtm-members-build';
 export async function addToConsole(model: string, say: (text: string) => void): Promise<void> {
   const name = consoleName();
   if (!name) {
-    openDotKeyboard({ title: 'ENTER CONSOLE NAME', value: '', max: NAME_MAXIMUM, done: (typed) => { if (typed.trim()) { try { localStorage.setItem('xtm.console.name', typed.trim()); } catch { /* none */ } void addToConsole(model, say); } } });
+    openDotKeyboard({ title: 'ENTER CONSOLE NAME', value: '', maximum: NAME_MAXIMUM, done: (typed) => { if (typed.trim()) { try { localStorage.setItem('xtm.console.name', typed.trim()); } catch { /* none */ } void addToConsole(model, say); } } });
     return;
   }
   let cards = new Map<string, Card>();
@@ -456,7 +456,7 @@ export class MembersView {
       const mn = clicked.closest<HTMLElement>('[data-mname]');
       if (mn) {
         const monitor = this.screens[+mn.dataset.mname!]!;
-        openDotKeyboard({ title: 'MONITOR NAME', value: monitor.name, max: 12, words: ['MAIN', 'LEFT', 'RIGHT', 'CENTRE', 'TOP', ...this.screens.map((otherMonitor) => otherMonitor.name)], done: (typed) => { monitor.name = typed.trim() || monitor.name; this.change(); } });
+        openDotKeyboard({ title: 'MONITOR NAME', value: monitor.name, maximum: 12, words: ['MAIN', 'LEFT', 'RIGHT', 'CENTRE', 'TOP', ...this.screens.map((otherMonitor) => otherMonitor.name)], done: (typed) => { monitor.name = typed.trim() || monitor.name; this.change(); } });
         return;
       }
       if (was && was !== this.armed) this.render();
@@ -512,7 +512,7 @@ export class MembersView {
   }
 
   private nameIt(): void {
-    openDotKeyboard({ title: 'CONSOLE NAME', value: consoleName(), max: NAME_MAXIMUM, words: this.saved.map((saved) => saved.name), done: (typed) => { if (typed.trim()) void this.save(typed.trim()); } });
+    openDotKeyboard({ title: 'CONSOLE NAME', value: consoleName(), maximum: NAME_MAXIMUM, words: this.saved.map((saved) => saved.name), done: (typed) => { if (typed.trim()) void this.save(typed.trim()); } });
   }
 
   private async save(name: string): Promise<void> {

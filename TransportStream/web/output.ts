@@ -12,7 +12,7 @@
  */
 import { setDotName, fitDots } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { transportStreamOutput as output, type OutputReply, type OutputStreamSetting } from './transport-stream-output';
@@ -24,7 +24,7 @@ const CODINGS: readonly [string, string][] = [['mp2', 'MPEG L2'], ['aac', 'AAC']
 const LANGUAGES = ['eng', 'fra', 'spa', 'deu', 'ita', 'por', 'und'];
 /** The screens that the dot keyboard sets: the setting's name, its legend and whether it is a number. */
 const SCREENS: readonly [string, string, boolean][] = [['address', 'ADDRESS', false], ['video_input', 'VIDEO IN', false], ['delay_milliseconds', 'DELAY', true], ['bits_per_second', 'RATE', true]];
-const PROGRAMMES: StepOpt[] = Array.from({ length: 16 }, (_, place) => [String(place + 1), `PROGRAMME ${place + 1}`, 'the programme number', ['PROGRAMME', String(place + 1)]] as const);
+const PROGRAMMES: StepOption[] = Array.from({ length: 16 }, (_, place) => [String(place + 1), `PROGRAMME ${place + 1}`, 'the programme number', ['PROGRAMME', String(place + 1)]] as const);
 
 const key = (label: string, action: string, title: string) => `<button type="button" class="wbs-key" aria-pressed="false" data-ts-out="${action}" title="${title}">${label}</button>`;
 const lamp = (name: string, label: string, colour: string) => `<span class="ir-lamp ir-lamp-${colour}" data-ts-out-lamp="${name}"><i></i>${label}</span>`;
@@ -126,7 +126,7 @@ export function mountOutput(element: HTMLElement): void {
       const screen = SCREENS.find(([name]) => name === data.tsOutPick);
       if (screen) {
         const [name, label, isNumber] = screen;
-        openDotKeyboard({ title: label, value: String(settings[name as 'address']), max: 21, done: (value) => void output.set({ [name]: isNumber ? Number(value) || 0 : value }) });
+        openDotKeyboard({ title: label, value: String(settings[name as 'address']), maximum: 21, done: (value) => void output.set({ [name]: isNumber ? Number(value) || 0 : value }) });
       } else {
         // a coding or a language needs a stream first
         const [kind, row] = data.tsOutPick.split(':');

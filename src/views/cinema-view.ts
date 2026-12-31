@@ -13,7 +13,7 @@
 
 import { CinemaView, cinema, plays, BANDS, type RackPart } from '../../SUB MODULE - Cinema-Processor.WBSps.ca/web';
 import { GROUPS, cinemaChainModuleHtml, fader } from '../../SUB MODULE - B-Chain-EQ.WBSps.ca/web/M419B';
-import { knobDragT, wheelT } from '../modules/knob-drag';
+import { knobDragTravel, wheelTravel } from '../modules/knob-drag';
 import { toT, fromT } from '../modules/insert-rack';
 import { knobXf } from '../modules/insert-panel';
 
@@ -68,14 +68,14 @@ const bchain: RackPart = {
     const knob = faderAt(pointerEvent), at = knob && bandOf(knob);
     if (!knob || !at) return false;
     const bandFader = fader(at.band);
-    knobDragT(pointerEvent, knob, bandFader, toT(bandFader, gains(at.channel)[at.band] ?? 0), (place) => turn(knob, place, false), () => turn(knob, toT(bandFader, gains(at.channel)[at.band] ?? 0), true));
+    knobDragTravel(pointerEvent, knob, bandFader, toT(bandFader, gains(at.channel)[at.band] ?? 0), (place) => turn(knob, place, false), () => turn(knob, toT(bandFader, gains(at.channel)[at.band] ?? 0), true));
     return true;
   },
   wheel(wheelEvent) {
     const knob = faderAt(wheelEvent), at = knob && bandOf(knob);
     if (!knob || !at) return false;
     wheelEvent.preventDefault();
-    const bandFader = fader(at.band), change = wheelT(wheelEvent, bandFader);
+    const bandFader = fader(at.band), change = wheelTravel(wheelEvent, bandFader);
     if (change) turn(knob, toT(bandFader, gains(at.channel)[at.band] ?? 0) + change, true);
     return true;
   },

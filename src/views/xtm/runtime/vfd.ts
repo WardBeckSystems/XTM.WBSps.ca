@@ -30,19 +30,19 @@ function loudnessText(model: XtmModel, levels: MeterFrameTelemetry): string {
   let suffix = 'LU';
 
   if (metric === 'lus') {
-    value = typeof levels.lufs?.s === 'number' ? levels.lufs.s : -60;
+    value = typeof levels.lufs?.shortTerm === 'number' ? levels.lufs.shortTerm : -60;
     suffix = 'S ';
   } else if (metric === 'lum') {
-    value = typeof levels.lufs?.m === 'number' ? levels.lufs.m : -60;
+    value = typeof levels.lufs?.momentary === 'number' ? levels.lufs.momentary : -60;
     suffix = 'M ';
   } else if (metric === 'lui') {
-    value = typeof levels.lufs?.i === 'number' ? levels.lufs.i : -60;
+    value = typeof levels.lufs?.integrated === 'number' ? levels.lufs.integrated : -60;
     suffix = 'I ';
   } else if (metric === 'lra') {
     value = typeof levels.lufs?.lra === 'number' ? levels.lufs.lra : 0;
     suffix = 'RA';
   } else {
-    value = typeof levels.lufs?.i === 'number' ? levels.lufs.i : -60;
+    value = typeof levels.lufs?.integrated === 'number' ? levels.lufs.integrated : -60;
     suffix = 'LU';
   }
 
@@ -59,7 +59,7 @@ function loudnessText(model: XtmModel, levels: MeterFrameTelemetry): string {
 export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: number, signalLost: boolean): VfdFrame {
   const on = model.power;
   if (!on) return { text: '        ', on: VFD_ON, off: VFD_OFF };
-  if (model.flashMsg) return { text: model.flashMsg.padEnd(8).substring(0, 8), on: VFD_ON, off: VFD_OFF };
+  if (model.flashMessage) return { text: model.flashMessage.padEnd(8).substring(0, 8), on: VFD_ON, off: VFD_OFF };
   if (model.mode === 'SET') return { text: model.getDisplayText(), on: VFD_ON, off: VFD_OFF };
   const warnPhase = Math.floor((now % 1600) / 800);
   if (model.noInput && !levels.hasAudio) {

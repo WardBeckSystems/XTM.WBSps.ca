@@ -94,7 +94,7 @@ export class TslControl {
   }
 
   private type(title: string, value: string, done: (typed: string) => void): void {
-    openDotKeyboard({ title, value, max: 40, done });
+    openDotKeyboard({ title, value, maximum: 40, done });
   }
 
   private click(clickEvent: Event): void {

@@ -23,8 +23,8 @@
 import { patchRack } from '../modules/rack-patch';
 import { module } from '../modules/wbs-module';
 import { shownEvery, shownFrames, isShown, onShown } from '../modules/visible-loop';
-import { installPgDefs } from '../modules/pg-fader';
-import { moveDial, SQVU_DEFS } from '../modules/square-vu';
+import { installPgDefinitions } from '../modules/pg-fader';
+import { moveDial, SQVU_DEFINITIONS } from '../modules/square-vu';
 import { InsertRack } from '../modules/insert-rack';
 import { tapBase } from '../core/tap-base';
 import { DOMAIN_SHAPES, domainSvg } from '../core/domains';
@@ -229,8 +229,8 @@ export class ChannelPathView {
   private render(): void {
     if (!isShown(this.element) && this.built) { this.owed = true; return; }
     this.owed = false;
-    installPgDefs();
-    if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
+    installPgDefinitions();
+    if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFINITIONS);
     const hops = this.asked ? channelPath(this.channel, this.strip(), this.graph, this.senders, this.equaliserIds) : [];
     this.hops = hops;
     const pieces = [this.headHtml(hops), ...hops.map((hop) => this.pieceHtml(hop))];
@@ -252,10 +252,10 @@ export class ChannelPathView {
     return module({
       model: 'PATH',
       does: 'SIGNAL PATH',
-      cls: 'cp-head',
-      attrs: { 'aria-label': `CH PATH: channel ${this.channel}`, title: `The signal path of CH ${this.channel}, hop by hop from the Tap's SDPs (GET /api/graph, /api/aes67). BACK or Escape: the bucket before.` },
+      className: 'cp-head',
+      attributes: { 'aria-label': `CH PATH: channel ${this.channel}`, title: `The signal path of CH ${this.channel}, hop by hop from the Tap's SDPs (GET /api/graph, /api/aes67). BACK or Escape: the bucket before.` },
       body: `<div class="cp-head-screen" data-cp-channels role="button" tabindex="0" aria-haspopup="listbox" title="Pick the channel">${dotName(`CH ${this.channel}`, PLATE_COLUMNS, '', 'green')}${name ? dotName(name, PLATE_COLUMNS, '', 'yellow') : ''}</div><p class="cp-words">${escapeMarkup(said)}</p><p class="cp-words cp-legend">SOURCE → INSERTS → FADER → BUSES · SUB GROUPS → OUTPUTS</p>`,
-      groups: [{ cols: 1, keys: [{ label: 'BACK', title: 'BACK: the bucket that showed before (Escape too)', attrs: { 'data-cp-back': '' } }, { label: 'SDP', title: 'SDP (Session Description Protocol): the path in words, and what each hop inherits', attrs: { 'data-cp-sdp': '' } }] }],
+      groups: [{ columns: 1, keys: [{ label: 'BACK', title: 'BACK: the bucket that showed before (Escape too)', attributes: { 'data-cp-back': '' } }, { label: 'SDP', title: 'SDP (Session Description Protocol): the path in words, and what each hop inherits', attributes: { 'data-cp-sdp': '' } }] }],
     });
   }
 
@@ -281,13 +281,13 @@ export class ChannelPathView {
   /** Gives the plate of a hop that has no face of its own in the XTM, a gap, or more hops. Why: every hop shows, none is invented. */
   private plateHtml(hop: Exclude<PathHop, { kind: 'fader' | 'group' | 'auxiliary' | 'equaliser' }>): string {
     if (hop.kind === 'gap') {
-      return `<div class="cp-piece cp-plate${hop.hard ? ' cp-gap' : ' cp-state'}" title="${escapeMarkup(hop.why)}">${module({ model: hop.hard ? 'NO SDP' : 'STATE', does: ROLE_WORDS[hop.role], cls: 'cp-plate-mod', body: `${dotName(hop.title, PLATE_COLUMNS, '', hop.hard ? 'yellow' : 'red')}<p class="cp-words">${escapeMarkup(hop.why)}</p>` })}</div>`;
+      return `<div class="cp-piece cp-plate${hop.hard ? ' cp-gap' : ' cp-state'}" title="${escapeMarkup(hop.why)}">${module({ model: hop.hard ? 'NO SDP' : 'STATE', does: ROLE_WORDS[hop.role], className: 'cp-plate-mod', body: `${dotName(hop.title, PLATE_COLUMNS, '', hop.hard ? 'yellow' : 'red')}<p class="cp-words">${escapeMarkup(hop.why)}</p>` })}</div>`;
     }
     if (hop.kind === 'more') {
-      return `<div class="cp-piece cp-plate cp-more" title="${escapeMarkup(`${hop.why}: ${hop.ids.join(', ')}`)}">${module({ model: `+${hop.ids.length}`, does: ROLE_WORDS[hop.role], cls: 'cp-plate-mod', body: `${dotName(`+${hop.ids.length} MORE`, PLATE_COLUMNS, '', 'red')}<p class="cp-words">${escapeMarkup(hop.why)}</p><p class="cp-words cp-ids">${escapeMarkup(hop.ids.slice(0, 6).join(' · '))}${hop.ids.length > 6 ? ' …' : ''}</p>` })}</div>`;
+      return `<div class="cp-piece cp-plate cp-more" title="${escapeMarkup(`${hop.why}: ${hop.ids.join(', ')}`)}">${module({ model: `+${hop.ids.length}`, does: ROLE_WORDS[hop.role], className: 'cp-plate-mod', body: `${dotName(`+${hop.ids.length} MORE`, PLATE_COLUMNS, '', 'red')}<p class="cp-words">${escapeMarkup(hop.why)}</p><p class="cp-words cp-ids">${escapeMarkup(hop.ids.slice(0, 6).join(' · '))}${hop.ids.length > 6 ? ' …' : ''}</p>` })}</div>`;
     }
     if (hop.kind === 'origin') {
-      return `<div class="cp-piece cp-plate cp-origin" title="${escapeMarkup(`Outside the Tap: ${hop.words}`)}">${module({ model: 'ORIGIN', does: ROLE_WORDS.source, cls: 'cp-plate-mod', body: `${dotName('RECEIVED', PLATE_COLUMNS, '', 'red')}<p class="cp-words">${escapeMarkup(hop.words)}</p>` })}</div>`;
+      return `<div class="cp-piece cp-plate cp-origin" title="${escapeMarkup(`Outside the Tap: ${hop.words}`)}">${module({ model: 'ORIGIN', does: ROLE_WORDS.source, className: 'cp-plate-mod', body: `${dotName('RECEIVED', PLATE_COLUMNS, '', 'red')}<p class="cp-words">${escapeMarkup(hop.words)}</p>` })}</div>`;
     }
     if (hop.kind === 'sender') {
       const { session, address } = sdpAddress(hop.sender.sdp);
@@ -295,7 +295,7 @@ export class ChannelPathView {
       const model = hop.tags?.model || 'AES67';
       const go = viewOfName('mxl') ? ' data-cp-go="mxl"' : '';
       return `<div class="cp-piece cp-plate cp-sender"${go} title="${escapeMarkup(`AES67 transmitter ${hop.sender.flow_id}: its SDP s=${session} c=${address}${hop.tags ? `, a=x-wbs-app ${hop.tags.model} ${hop.tags.name}, a=x-wbs-domain ${hop.tags.domain}` : ', no a=x-wbs-app in its SDP'}. Click: the transmitters`)}">${module({
-        model, does: ROLE_WORDS.output, cls: 'cp-plate-mod',
+        model, does: ROLE_WORDS.output, className: 'cp-plate-mod',
         body: `${domain ? `<i class="cp-gem" aria-hidden="true">${domainSvg(domain)}</i>` : ''}${plateName(session || hop.sender.name, domain ? `domain:${domain}` : hop.sender.running ? 'green' : 'red')}<p class="cp-words">SDP ${escapeMarkup(address || 'no address')}</p><p class="cp-words">${senderWords(hop.sender)}${hop.tags ? '' : ' · NO APP TAG'}</p>`,
       })}</div>`;
     }
@@ -311,7 +311,7 @@ export class ChannelPathView {
     const words = hop.line ? `CH: ${hop.line}` : steps.slice(0, 2).join(' · ') || (node.idle ? 'IDLE by design' : '');
     const go = viewOfName(model);
     return `<div class="cp-piece cp-plate cp-flow"${go ? ` data-cp-go="${escapeMarkup(go)}"` : ''} title="${escapeMarkup(`${node.id}: ${node.label ?? ''}\n${steps.join('\n')}${node.fault ? `\nFAULT: ${node.fault}` : ''}`)}">${module({
-      model, does: ROLE_WORDS[hop.role], cls: 'cp-plate-mod',
+      model, does: ROLE_WORDS[hop.role], className: 'cp-plate-mod',
       body: `${domain ? `<i class="cp-gem" aria-hidden="true">${domainSvg(domain)}</i>` : ''}${plateName(node.label || node.id, node.fault ? 'yellow' : domain ? `domain:${domain}` : 'red')}<p class="cp-words">${escapeMarkup(words)}</p><p class="cp-words cp-ids">${escapeMarkup(node.id)}</p><div class="cp-meter" data-cp-meter="${escapeMarkup(node.id)}" aria-hidden="true"><i></i></div><p class="cp-words cp-level" data-cp-level="${escapeMarkup(node.id)}"></p>`,
     })}</div>`;
   }

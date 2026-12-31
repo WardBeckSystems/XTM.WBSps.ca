@@ -16,20 +16,20 @@ import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The knobs of one key: the Tap's name, the legend, the title and the range. The first row is the everyday four. */
 const KNOBS: readonly { name: string; label: string; title: string; range: KnobRange; row: number }[] = [
-  { name: 'hue', label: 'HUE', title: 'HUE: the colour keyed out, degrees', range: { min: 0, max: 360, step: 1 }, row: 0 },
-  { name: 'range', label: 'RANGE', title: 'RANGE: how far from the HUE is keyed', range: { min: 0, max: 1, step: 0.01 }, row: 0 },
-  { name: 'softness', label: 'SOFT', title: 'SOFTNESS: the width of the edge', range: { min: 0.01, max: 1, step: 0.01 }, row: 0 },
-  { name: 'spill', label: 'SPILL', title: 'SPILL: hues this near the key colour are turned away from it, degrees', range: { min: 0, max: 180, step: 1 }, row: 0 },
-  { name: 'saturation', label: 'SAT', title: 'SATURATION: the least colour that is keyed', range: { min: 0, max: 1, step: 0.01 }, row: 1 },
-  { name: 'brightness', label: 'BRIGHT', title: 'BRIGHTNESS: the darkest that is keyed', range: { min: 0, max: 1, step: 0.01 }, row: 1 },
-  { name: 'spill_saturation', label: 'KEEP', title: 'KEEP: how much colour the spill keeps', range: { min: 0, max: 1, step: 0.01 }, row: 1 },
-  { name: 'matte_left', label: 'LEFT', title: 'GARBAGE MATTE: cut in from the left', range: { min: 0, max: 1, step: 0.01 }, row: 2 },
-  { name: 'matte_top', label: 'TOP', title: 'GARBAGE MATTE: cut in from the top', range: { min: 0, max: 1, step: 0.01 }, row: 2 },
-  { name: 'matte_right', label: 'RIGHT', title: 'GARBAGE MATTE: cut in from the right', range: { min: 0, max: 1, step: 0.01 }, row: 2 },
-  { name: 'matte_bottom', label: 'BOTTOM', title: 'GARBAGE MATTE: cut in from the bottom', range: { min: 0, max: 1, step: 0.01 }, row: 2 },
+  { name: 'hue', label: 'HUE', title: 'HUE: the colour keyed out, degrees', range: { minimum: 0, maximum: 360, step: 1 }, row: 0 },
+  { name: 'range', label: 'RANGE', title: 'RANGE: how far from the HUE is keyed', range: { minimum: 0, maximum: 1, step: 0.01 }, row: 0 },
+  { name: 'softness', label: 'SOFT', title: 'SOFTNESS: the width of the edge', range: { minimum: 0.01, maximum: 1, step: 0.01 }, row: 0 },
+  { name: 'spill', label: 'SPILL', title: 'SPILL: hues this near the key colour are turned away from it, degrees', range: { minimum: 0, maximum: 180, step: 1 }, row: 0 },
+  { name: 'saturation', label: 'SAT', title: 'SATURATION: the least colour that is keyed', range: { minimum: 0, maximum: 1, step: 0.01 }, row: 1 },
+  { name: 'brightness', label: 'BRIGHT', title: 'BRIGHTNESS: the darkest that is keyed', range: { minimum: 0, maximum: 1, step: 0.01 }, row: 1 },
+  { name: 'spill_saturation', label: 'KEEP', title: 'KEEP: how much colour the spill keeps', range: { minimum: 0, maximum: 1, step: 0.01 }, row: 1 },
+  { name: 'matte_left', label: 'LEFT', title: 'GARBAGE MATTE: cut in from the left', range: { minimum: 0, maximum: 1, step: 0.01 }, row: 2 },
+  { name: 'matte_top', label: 'TOP', title: 'GARBAGE MATTE: cut in from the top', range: { minimum: 0, maximum: 1, step: 0.01 }, row: 2 },
+  { name: 'matte_right', label: 'RIGHT', title: 'GARBAGE MATTE: cut in from the right', range: { minimum: 0, maximum: 1, step: 0.01 }, row: 2 },
+  { name: 'matte_bottom', label: 'BOTTOM', title: 'GARBAGE MATTE: cut in from the bottom', range: { minimum: 0, maximum: 1, step: 0.01 }, row: 2 },
 ];
 /** The video latency knob, milliseconds. */
-const LATENCY: KnobRange = { min: 0, max: 500, step: 1 };
+const LATENCY: KnobRange = { minimum: 0, maximum: 500, step: 1 };
 
 /** The key being set on the face. */
 let edit = 1;
@@ -105,7 +105,7 @@ export function chromaClick(target: HTMLElement, root: HTMLElement, state: Visio
   else if (data.ckPick !== undefined) pick(root, send);
   else if (data.ckLink !== undefined) send({ chroma: { link: { enabled: !chroma.enabled } } });
   else if (data.ckHost !== undefined) {
-    openDotKeyboard({ title: 'CASPARCG AMCP', value: chroma.address, max: 40, done: (value) => { if (value) send({ chroma: { link: { address: value.toLowerCase() } } }); } });
+    openDotKeyboard({ title: 'CASPARCG AMCP', value: chroma.address, maximum: 40, done: (value) => { if (value) send({ chroma: { link: { address: value.toLowerCase() } } }); } });
   }
 }
 

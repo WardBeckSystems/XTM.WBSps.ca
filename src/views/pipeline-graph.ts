@@ -570,14 +570,14 @@ export class PipelineGraph {
       if (networkKindOfInstance) {
         if (seen.has(base(name)) || (networkKindOfInstance === 'sap' && heardSap)) continue;
         seen.add(base(name));
-        nodes.push({ id: `loc_${instance.id}`, lane: 3, kind: networkKindOfInstance, live: instance.status === 'online', label: name, sub: `${instance.flows.length} flow${instance.flows.length === 1 ? '' : 's'} · ${instance.latencyMs} ms`, pick: first ? { instance: instance.id, flow: first } : undefined });
+        nodes.push({ id: `loc_${instance.id}`, lane: 3, kind: networkKindOfInstance, live: instance.status === 'online', label: name, sub: `${instance.flows.length} flow${instance.flows.length === 1 ? '' : 's'} · ${instance.latencyMilliseconds} ms`, pick: first ? { instance: instance.id, flow: first } : undefined });
         continue;
       }
       // One domain, one group. CBC (Canadian Broadcasting Corporation) apps name the domain by id ('exercise-4') or by UUID (Universally Unique Identifier) + label.
       const domainOfInstance = instance.port === 8467 && !instance.domainId ? tapDomain : instance.domainLabel || instance.domainId || 'local';
       if (!domainLabel.has(domainOfInstance)) domainLabel.set(domainOfInstance, instance.domainLabel || domainOfInstance);
       if (instance.port !== 8467)
-        nodes.push({ id: `loc_${instance.id}`, lane: 2, kind: 'mxl', live: instance.status === 'online', label: name, sub: `:${instance.port} · ${instance.latencyMs} ms`, title: instance.domainId, domain: domainOfInstance, pick: first ? { instance: instance.id, flow: first } : undefined });
+        nodes.push({ id: `loc_${instance.id}`, lane: 2, kind: 'mxl', live: instance.status === 'online', label: name, sub: `:${instance.port} · ${instance.latencyMilliseconds} ms`, title: instance.domainId, domain: domainOfInstance, pick: first ? { instance: instance.id, flow: first } : undefined });
       for (const instanceFlow of instance.flows) {
         if (seenFlow.has(instanceFlow.flowId)) continue;
         seenFlow.add(instanceFlow.flowId);
@@ -586,10 +586,10 @@ export class PipelineGraph {
         seen.add(base(label));
         // Green: a writer holds it (MXL lock), or its write head moved since the last poll.
         let writing = instanceFlow.active === true;
-        if (!writing && instanceFlow.writeSeq) {
+        if (!writing && instanceFlow.writeSequence) {
           const previousSequence = this.mxlWriteSequence.get(instanceFlow.flowId);
-          this.mxlWriteSequence.set(instanceFlow.flowId, instanceFlow.writeSeq);
-          writing = previousSequence !== undefined && previousSequence !== instanceFlow.writeSeq;
+          this.mxlWriteSequence.set(instanceFlow.flowId, instanceFlow.writeSequence);
+          writing = previousSequence !== undefined && previousSequence !== instanceFlow.writeSequence;
         }
         nodes.push({ id: `locf_${instanceFlow.flowId}`, lane: 2, kind: 'mxl', live: true, writing, label, sub: `${instanceFlow.channelCount}ch · ${instanceFlow.sampleRate / 1000}k`, title: instanceFlow.label, domain: domainOfInstance, pick: { instance: instance.id, flow: instanceFlow.flowId } });
       }

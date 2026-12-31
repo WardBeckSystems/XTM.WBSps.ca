@@ -24,8 +24,8 @@
  */
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { read, send, type EncoderState, type MonitorState, type RecordState, type Route, type EncoderPost, type MonitorPost, type RecordPost } from './api';
 import './encode.css';
@@ -37,7 +37,7 @@ export const bucket = { id: 'encode', title: 'ENCODE', order: 120 };
 const POLL_MILLISECONDS = 500;
 const SETTLE_MILLISECONDS = 1500;
 /** The FAILOVER knob: seconds PRIMARY may be down before AUTO moves. */
-const FAILOVER: KnobRange = { min: 1, max: 30, step: 1 };
+const FAILOVER: KnobRange = { minimum: 1, maximum: 30, step: 1 };
 
 const state: { encoder: EncoderState | null; monitor: MonitorState | null; record: RecordState | null } = { encoder: null, monitor: null, record: null };
 /** The rings that only browse: the place shown (null: follow the Tap). */
@@ -59,7 +59,7 @@ const encoderHtml = () => `<section class="wbs-mod xe-mod" data-xe-mod="enc" dat
   <div class="wbs-mod-grp" data-title="LEG"><div class="wbs-keys" style="--wbs-keys:2">${key('data-xe-leg="primary"', 'PRIMARY', 'Call the PRIMARY address')}${key('data-xe-leg="secondary"', 'SECOND', 'Call the SECONDARY address')}</div></div>
   <div class="wbs-mod-grp" data-title="FAILOVER"><div class="xe-auto">
     ${key('data-xe-auto', 'AUTO', 'AUTO: to SECONDARY when PRIMARY is down the FAILOVER time')}
-    <span class="xe-knob ir-knob" data-xe-knob role="slider" tabindex="0" aria-label="FAILOVER time in seconds" aria-valuemin="${FAILOVER.min}" aria-valuemax="${FAILOVER.max}">${elmaKnobSvg('orange')}</span>
+    <span class="xe-knob ir-knob" data-xe-knob role="slider" tabindex="0" aria-label="FAILOVER time in seconds" aria-valuemin="${FAILOVER.minimum}" aria-valuemax="${FAILOVER.maximum}">${elmaKnobSvg('orange')}</span>
     ${screen('data-xe-fail', 3)}
   </div></div>
   <div class="wbs-mod-grp" data-title="OUT"><div class="wbs-keys" style="--wbs-keys:2">${key('data-xe-drm', 'DRM', 'DRM: SRT AES-256 with the Tap\u2019s passphrase; out: clear')}${key('data-xe-air', 'ON AIR', 'ON AIR: the encoder sends', 'xe-red')}</div></div>
@@ -114,14 +114,14 @@ function alarm(module: Element, name: string, status: { link: { online: boolean;
 function paintFailKnob(module: Element, seconds: number): void {
   const knob = module.querySelector<HTMLElement>('[data-xe-knob]');
   if (!knob) return;
-  const turn = (seconds - FAILOVER.min) / (FAILOVER.max - FAILOVER.min);
+  const turn = (seconds - FAILOVER.minimum) / (FAILOVER.maximum - FAILOVER.minimum);
   knob.style.setProperty('--rot', `${(-135 + 270 * Math.min(1, Math.max(0, turn))).toFixed(1)}deg`);
   knob.dataset.v = String(seconds);
   knob.setAttribute('aria-valuenow', String(seconds));
   setDotName(module.querySelector('[data-xe-fail]'), `${Math.round(seconds)}S`, 3, 'red');
 }
 
-const destinationOptions = (): StepOpt[] => {
+const destinationOptions = (): StepOption[] => {
   const destinations = state.encoder?.dests ?? [];
   return destinations.length ? destinations.map((destination, destinationIndex) => [String(destinationIndex), destination.label, destination.peer || 'listener', [destination.label.slice(0, 8), destinationIndex === state.encoder!.dest ? (state.encoder!.state || '?').slice(0, 8) : '']]) : [['0', 'NO EGRESS', undefined, ['NO', 'EGRESS']]];
 };
@@ -145,8 +145,8 @@ function paintEncoder(root: HTMLElement): void {
   if (performance.now() > handUntil) paintFailKnob(module, encoder?.failover_s ?? 3);
 }
 
-const channelOptions = (): StepOpt[] => [1, 2, 3, 4].map((channel) => [String(channel), `CHANNEL ${channel}`, state.monitor?.channels[channel - 1]?.label, [`CH ${channel}`]]);
-const sourceOptions = (): StepOpt[] => {
+const channelOptions = (): StepOption[] => [1, 2, 3, 4].map((channel) => [String(channel), `CHANNEL ${channel}`, state.monitor?.channels[channel - 1]?.label, [`CH ${channel}`]]);
+const sourceOptions = (): StepOption[] => {
   const sources = state.monitor?.sources ?? [];
   return sources.length ? sources.map((source, sourceIndex) => [String(sourceIndex), source.label, `${source.kind} · ${source.flow}`, [source.label.slice(0, 8), source.kind.toUpperCase()]]) : [['0', 'NO FLOWS', undefined, ['NO', 'FLOWS']]];
 };
@@ -170,7 +170,7 @@ function paintMonitor(root: HTMLElement): void {
   if (!pick) (module.querySelector('[data-xe-take="source"]') as HTMLButtonElement).disabled = true;
 }
 
-const sceneOptions = (): StepOpt[] => {
+const sceneOptions = (): StepOption[] => {
   const scenes = state.record?.scenes ?? [];
   return scenes.length ? scenes.map((scene, sceneIndex) => [String(sceneIndex), scene.name, undefined, [scene.name.slice(0, 8), scene.name.slice(8, 16)]]) : [['0', 'NO SCENES', undefined, ['NO', 'SCENES']]];
 };
@@ -240,24 +240,24 @@ export function mount(stage: HTMLElement): void {
   const encoderModule = knob.closest('.xe-mod')!;
   let timer = 0;
   const turnTo = (seconds: number) => {
-    const whole = Math.min(FAILOVER.max, Math.max(FAILOVER.min, Math.round(seconds)));
+    const whole = Math.min(FAILOVER.maximum, Math.max(FAILOVER.minimum, Math.round(seconds)));
     if (+(knob.dataset.v ?? NaN) === whole) return;
     handUntil = performance.now() + SETTLE_MILLISECONDS;
     paintFailKnob(encoderModule, whole);
     window.clearTimeout(timer);
     timer = window.setTimeout(() => { void press(root, 'x-encoder', { failover_s: whole }); }, 150);
   };
-  const turnOf = () => (+(knob.dataset.v ?? 3) - FAILOVER.min) / (FAILOVER.max - FAILOVER.min);
+  const turnOf = () => (+(knob.dataset.v ?? 3) - FAILOVER.minimum) / (FAILOVER.maximum - FAILOVER.minimum);
   knob.addEventListener('pointerdown', (pointerEvent) => {
     if (pointerEvent.button > 0 || !state.encoder?.link.online) return;
     handUntil = Infinity;
-    knobDragT(pointerEvent, knob, FAILOVER, turnOf(), (turn) => turnTo(FAILOVER.min + turn * (FAILOVER.max - FAILOVER.min)), () => { handUntil = performance.now() + SETTLE_MILLISECONDS; });
+    knobDragTravel(pointerEvent, knob, FAILOVER, turnOf(), (turn) => turnTo(FAILOVER.minimum + turn * (FAILOVER.maximum - FAILOVER.minimum)), () => { handUntil = performance.now() + SETTLE_MILLISECONDS; });
   });
   knob.addEventListener('wheel', (wheelEvent) => {
     if (!state.encoder?.link.online) return;
     wheelEvent.preventDefault();
-    const turnDelta = wheelT(wheelEvent, FAILOVER);
-    if (turnDelta) turnTo(FAILOVER.min + (turnOf() + turnDelta) * (FAILOVER.max - FAILOVER.min));
+    const turnDelta = wheelTravel(wheelEvent, FAILOVER);
+    if (turnDelta) turnTo(FAILOVER.minimum + (turnOf() + turnDelta) * (FAILOVER.maximum - FAILOVER.minimum));
   }, { passive: false });
   knob.addEventListener('keydown', (keyEvent) => {
     const direction = keyEvent.key === 'ArrowUp' || keyEvent.key === 'ArrowRight' ? 1 : keyEvent.key === 'ArrowDown' || keyEvent.key === 'ArrowLeft' ? -1 : 0;

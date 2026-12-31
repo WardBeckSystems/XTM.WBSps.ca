@@ -71,7 +71,7 @@ export interface DotKeyboard {
   /** The name now. */
   value: string;
   /** The number of characters that the screen holds. */
-  max: number;
+  maximum: number;
   /** The names on the panel now (T9 offers these first). */
   words?: string[];
   /**
@@ -110,7 +110,7 @@ export function closeDotKeyboard(): void {
 export function openDotKeyboard(keyboard: DotKeyboard): void {
   closeDotKeyboard();
   const inCase = (text: string) => (keyboard.anyCase ? text : text.toUpperCase());
-  const clean = (text: string) => [...inCase(text)].filter(fits).join('').slice(0, keyboard.max);
+  const clean = (text: string) => [...inCase(text)].filter(fits).join('').slice(0, keyboard.maximum);
   let typedValue = clean(keyboard.value);
   /** The position of the next character (user, 2026-12-09: "this needs left right backspace and a cursor"). */
   let cursor = typedValue.length;
@@ -156,10 +156,10 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
     const screen = keyboardElement.querySelector<HTMLElement>('.dm-kbd-scr')!;
     // The cursor: its character blinks (user, 2026-12-09: "for editing the selected char blinks"). After the end,
     // a _ blinks.
-    const at = Math.min(cursor, keyboard.max - 1);
-    const shown = [...typedValue.padEnd(keyboard.max)].map((character, index) => (index === at ? ' ' : character)).join('');
+    const at = Math.min(cursor, keyboard.maximum - 1);
+    const shown = [...typedValue.padEnd(keyboard.maximum)].map((character, index) => (index === at ? ' ' : character)).join('');
     const blink = ' '.repeat(at) + (typedValue[at] && typedValue[at] !== ' ' ? typedValue[at] : '_');
-    screen.innerHTML = `<svg viewBox="-0.8 -0.8 ${(keyboard.max * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMidYMid meet">${renderDotMatrix(shown, 0, 0, 1, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF)}<g class="dm-kbd-cur">${renderDotMatrix(blink, 0, 0, 1, DOT_MATRIX_RED, 'transparent')}</g></svg>`;
+    screen.innerHTML = `<svg viewBox="-0.8 -0.8 ${(keyboard.maximum * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMidYMid meet">${renderDotMatrix(shown, 0, 0, 1, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF)}<g class="dm-kbd-cur">${renderDotMatrix(blink, 0, 0, 1, DOT_MATRIX_RED, 'transparent')}</g></svg>`;
     const list = keyboardElement.querySelector<HTMLElement>('.dm-kbd-names');
     if (list) {
       const candidates = matches();
@@ -176,7 +176,7 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
       cursor = typedValue.length;
       return paint();
     }
-    if (typedValue.length >= keyboard.max) return;
+    if (typedValue.length >= keyboard.maximum) return;
     typed += character;
     ci = 0;
     const currentCandidates = matches();
@@ -202,7 +202,7 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
     if (character === 'COPY') { void navigator.clipboard?.writeText(typedValue.trim()).catch(() => {}); return; }
     if (character === 'PASTE') {
       void navigator.clipboard?.readText().then((pasted) => {
-        const add = [...inCase(pasted).replace(/\s+/g, ' ')].filter(fits).join('').slice(0, keyboard.max - typedValue.length);
+        const add = [...inCase(pasted).replace(/\s+/g, ' ')].filter(fits).join('').slice(0, keyboard.maximum - typedValue.length);
         typedValue = typedValue.slice(0, cursor) + add + typedValue.slice(cursor); cursor += add.length; typed = spell(typedValue); ci = 0; paint();
       }).catch(() => {});
       return;
@@ -219,7 +219,7 @@ export function openDotKeyboard(keyboard: DotKeyboard): void {
     if (character === 'BKSP') { if (cursor > 0) { typedValue = typedValue.slice(0, cursor - 1) + typedValue.slice(cursor); cursor--; } typed = spell(typedValue); ci = 0; }
     else if (character === 'DEL') { typedValue = typedValue.slice(0, cursor) + typedValue.slice(cursor + 1); typed = spell(typedValue); ci = 0; }
     else if (character === 'CLEAR') { typedValue = ''; cursor = 0; typed = ''; ci = 0; }
-    else if (character.length === 1 && fits(character) && typedValue.length < keyboard.max) { typedValue = typedValue.slice(0, cursor) + inCase(character) + typedValue.slice(cursor); cursor++; typed = spell(typedValue); ci = 0; }
+    else if (character.length === 1 && fits(character) && typedValue.length < keyboard.maximum) { typedValue = typedValue.slice(0, cursor) + inCase(character) + typedValue.slice(cursor); cursor++; typed = spell(typedValue); ci = 0; }
     paint();
   };
   keyboardElement.addEventListener('click', (clickEvent) => {

@@ -54,7 +54,7 @@ import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { tapAt } from '../core/tap-base';
 import { whenMounted, mountLater } from '../app/lazy-mount';
-import { isShown, onShown, putAttr, putText, ShownTimer } from '../modules/visible-loop';
+import { isShown, onShown, putAttribute, putText, ShownTimer } from '../modules/visible-loop';
 import { escapeMarkup } from '../core/escape-markup';
 
 /**
@@ -239,7 +239,7 @@ export class DataStreamView {
       this.phaseMeter = new PhaseMeter(this.meterArt);
       const slot = document.createElement('div');
       slot.className = 'wbs-mod-meter';
-      slot.appendChild(this.phaseMeter.el);
+      slot.appendChild(this.phaseMeter.element);
       phaseModule = model(moduleSection('PHASE', slot), 'M438');
       phaseModule.classList.add('rc-phase-mod');
       phaseModule.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
@@ -988,7 +988,7 @@ export class DataStreamView {
               const tag = quadStart === 0 ? (html: string) => html.replace(/^(\s*<\w+)/, `$1 data-rack-group="${escapeMarkup(group)}" data-rack-group-name="${escapeMarkup((TRANSMITTER_GROUPS[group] ?? group).toUpperCase())}"`) : (html: string) => html;
               out.push(tag(wbsModule({
                 model: String(flows[four[0]].label).split(' · ')[0], // The number of the first (the numbers of the others are in their titles).
-                cls: `rc-tx-mod rc-tx-quad${four.every((flowIndex) => flows[flowIndex].idle) ? ' idle' : ''}`,
+                className: `rc-tx-mod rc-tx-quad${four.every((flowIndex) => flows[flowIndex].idle) ? ' idle' : ''}`,
                 body: `<span class="rc-tx-group${quadStart ? ' rc-tx-group-more' : ''}" data-tx-group="${escapeMarkup(group)}" role="button" tabindex="0" title="${escapeMarkup(`${group}: name this group`)}"></span>`
                   + four.map((flowIndex) => half(flows[flowIndex], flowIndex)).join('') + empty.repeat(4 - four.length),
               })));
@@ -1000,7 +1000,7 @@ export class DataStreamView {
         const group = groupKey.dataset.txGroup!;
         setDotName(groupKey, (TRANSMITTER_GROUPS[group] ?? group).toUpperCase(), 8, 'yellow');
         groupKey.addEventListener('click', () => openDotKeyboard({
-          title: `${group} GROUP NAME`, value: TRANSMITTER_GROUPS[group] ?? '', max: 8, words: Object.values(TRANSMITTER_GROUPS),
+          title: `${group} GROUP NAME`, value: TRANSMITTER_GROUPS[group] ?? '', maximum: 8, words: Object.values(TRANSMITTER_GROUPS),
           done: (value) => {
             if (value) TRANSMITTER_GROUPS[group] = value; else delete TRANSMITTER_GROUPS[group];
             try { localStorage.setItem(TRANSMITTER_GROUPS_KEY, JSON.stringify(TRANSMITTER_GROUPS)); } catch {}
@@ -1016,7 +1016,7 @@ export class DataStreamView {
           if (nameKey) {
             const id = nameKey.dataset.txName!;
             openDotKeyboard({
-              title: `${String(flows.find((flow) => flow.flow_id === id)?.label ?? id).split(' · ')[0]} NAME`, value: TRANSMITTER_NAMES[id] ?? '', max: 16,
+              title: `${String(flows.find((flow) => flow.flow_id === id)?.label ?? id).split(' · ')[0]} NAME`, value: TRANSMITTER_NAMES[id] ?? '', maximum: 16,
               words: Object.values(TRANSMITTER_NAMES),
               done: (value) => {
                 if (value) TRANSMITTER_NAMES[id] = value; else delete TRANSMITTER_NAMES[id];

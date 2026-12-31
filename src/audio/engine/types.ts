@@ -38,19 +38,19 @@ export const LISSAJOUS_POINTS = 1024;
 
 /** The state of the phase correlation: the smoothed sums, the correlation, the LED, LEAD / LAG and the Lissajous trace. */
 export interface PhaseCorrelationState {
-  sL2: number;
-  sR2: number;
-  sLR: number;
+  smoothedLeftSquared: number;
+  smoothedRightSquared: number;
+  smoothedLeftRight: number;
   correlation: number;
   led: number;
   /** LEAD / LAG (phase-correlation.ts phaseSideBlock): the smoothed L·dR, L², dR², the last R, and the side. */
-  sLdR: number;
-  sLL: number;
-  sdR2: number;
-  prevR: number;
+  smoothedLeftByRightChange: number;
+  smoothedLeftSquaredSide: number;
+  smoothedRightChangeSquared: number;
+  previousRight: number;
   side: number;
   /** The Lissajous trace (phase-correlation.ts lissajousBlock): the L, R pairs of the last block, interleaved. */
-  xy: Float32Array;
+  lissajousPairs: Float32Array;
 }
 
 /** The last two inputs and outputs of a biquad filter. */
@@ -65,18 +65,18 @@ export interface BiquadState {
 export interface LufsState {
   stage1: [BiquadState, BiquadState];
   stage2: [BiquadState, BiquadState];
-  meanSquareM_L: number;
-  meanSquareM_R: number;
-  meanSquareS_L: number;
-  meanSquareS_R: number;
+  meanSquareMomentaryLeft: number;
+  meanSquareMomentaryRight: number;
+  meanSquareShortTermLeft: number;
+  meanSquareShortTermRight: number;
   sumEnergy: number;
   blockCount: number;
   /** The short-term values for the LRA (Loudness Range) in LUFS (Loudness Units relative to Full Scale), oldest first: one each 100 milliseconds, at most 5 minutes (EBU (European Broadcasting Union) Tech 3342). */
-  shortTermHist: number[];
+  shortTermHistory: number[];
   /** The same values, sorted from low to high. Why: the LRA percentiles need no full sort (XTM (Ward-Beck XTM console) issue 80). */
   shortTermSorted: number[];
-  /** The sum of the mean-square energies of shortTermHist. Why: the relative gate (−20 LU) of the LRA. */
-  shortTermSumZ: number;
+  /** The sum of the mean-square energies of shortTermHistory. Why: the relative gate (−20 LU) of the LRA. */
+  shortTermSumOfEnergies: number;
   /** The audio time (seconds) since the last short-term value. Why: a value goes into the history each 100 milliseconds, not each block. */
   shortTermAge: number;
   /** The loudness range (LU) from the last value in the history. */
@@ -87,20 +87,20 @@ export interface LufsState {
 export interface CurrentLevelsState {
   vu: [number, number];
   ppm: [number, number];
-  vuDb: [number, number];
-  ppmDb: [number, number];
+  vuDecibels: [number, number];
+  ppmDecibels: [number, number];
   dbfs: [number, number, number, number];
   /** True peak in decibels true peak, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). */
-  tp: [number, number];
+  truePeak: [number, number];
   lufs: {
-    m: number;
-    s: number;
-    i: number;
+    momentary: number;
+    shortTerm: number;
+    integrated: number;
     lra: number;
-    mL: number;
-    mR: number;
+    momentaryLeft: number;
+    momentaryRight: number;
   };
-  rmsDb: [number, number];
+  rmsDecibels: [number, number];
   /** −1 … +1; undefined: the source measures no phase (the level stream of a host). */
   phaseCorrelation: number | undefined;
   phaseLed: number;
@@ -144,7 +144,7 @@ export function createPpmState(): [PpmStateChannel, PpmStateChannel] {
 
 /** Gives the start state of the phase correlation (+1, LAG, an empty trace). */
 export function createPhaseState(): PhaseCorrelationState {
-  return { sL2: 0, sR2: 0, sLR: 0, correlation: 1.0, led: 7, sLdR: 0, sLL: 0, sdR2: 0, prevR: 0, side: 1, xy: new Float32Array(2 * LISSAJOUS_POINTS) };
+  return { smoothedLeftSquared: 0, smoothedRightSquared: 0, smoothedLeftRight: 0, correlation: 1.0, led: 7, smoothedLeftByRightChange: 0, smoothedLeftSquaredSide: 0, smoothedRightChangeSquared: 0, previousRight: 0, side: 1, lissajousPairs: new Float32Array(2 * LISSAJOUS_POINTS) };
 }
 
 /** Gives the start state of the loudness (all zero). */
@@ -152,15 +152,15 @@ export function createLufsState(): LufsState {
   return {
     stage1: [{ x1: 0, x2: 0, y1: 0, y2: 0 }, { x1: 0, x2: 0, y1: 0, y2: 0 }],
     stage2: [{ x1: 0, x2: 0, y1: 0, y2: 0 }, { x1: 0, x2: 0, y1: 0, y2: 0 }],
-    meanSquareM_L: 0,
-    meanSquareM_R: 0,
-    meanSquareS_L: 0,
-    meanSquareS_R: 0,
+    meanSquareMomentaryLeft: 0,
+    meanSquareMomentaryRight: 0,
+    meanSquareShortTermLeft: 0,
+    meanSquareShortTermRight: 0,
     sumEnergy: 0,
     blockCount: 0,
-    shortTermHist: [],
+    shortTermHistory: [],
     shortTermSorted: [],
-    shortTermSumZ: 0,
+    shortTermSumOfEnergies: 0,
     shortTermAge: 0,
     lra: 0
   };
@@ -171,19 +171,19 @@ export function createCurrentLevels(): CurrentLevelsState {
   return {
     vu: [0, 0],       // the deflection: 0.708 = 0 VU, 1.0 = +3 VU
     ppm: [-0.12, -0.12], // the normalized scale: 0 = -12 decibels, 1.0 = +12 decibels
-    vuDb: [-Infinity, -Infinity],
-    ppmDb: [-Infinity, -Infinity],
+    vuDecibels: [-Infinity, -Infinity],
+    ppmDecibels: [-Infinity, -Infinity],
     dbfs: [-60, -60, -60, -60],
-    tp: [-60, -60],
+    truePeak: [-60, -60],
     lufs: {
-      m: -60,
-      s: -60,
-      i: -60,
+      momentary: -60,
+      shortTerm: -60,
+      integrated: -60,
       lra: 0,
-      mL: -60,
-      mR: -60
+      momentaryLeft: -60,
+      momentaryRight: -60
     },
-    rmsDb: [-60, -60],
+    rmsDecibels: [-60, -60],
     phaseCorrelation: 1.0,
     phaseLed: -1,     // 0..7
     phaseSide: 1,

@@ -27,7 +27,7 @@ import { ShownTimer } from '../../../src/modules/visible-loop';
 import { layoutFootTitles } from '../../../src/modules/foot-title';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
 import { setDotName, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { installKnobDefs } from '../../../src/modules/insert-panel';
 import { placement } from '../../../src/modules/venue/current';
@@ -231,20 +231,20 @@ class PtzBucket {
     openDotKeyboard({
       title: `CAMERA ${cameraNumber}`,
       value: ptz.name(cameraNumber),
-      max: 8,
+      maximum: 8,
       words: ptz.cameras.map((camera) => ptz.name(camera.n)),
       done: (name) => ptz.setName(cameraNumber, name),
-      neighbour: (direction) => (ptz.cam(cameraNumber + direction) ? { title: `CAMERA ${cameraNumber + direction}`, value: ptz.name(cameraNumber + direction), max: 8, done: (name) => ptz.setName(cameraNumber + direction, name) } : null),
+      neighbour: (direction) => (ptz.cam(cameraNumber + direction) ? { title: `CAMERA ${cameraNumber + direction}`, value: ptz.name(cameraNumber + direction), maximum: 8, done: (name) => ptz.setName(cameraNumber + direction, name) } : null),
     });
   }
 
   /** The LOOK-AT ring: the placement's positions by name. */
-  private lookOptions(): StepOpt[] {
+  private lookOptions(): StepOption[] {
     const currentPlacement = placement();
     return Array.from({ length: POSITIONS }, (_, positionIndex) => {
       const position = `POS ${positionIndex + 1}`, name = (currentPlacement?.name(positionIndex + 1) || position).toUpperCase();
       // the name over its number; a position with no name of its own shows its number once
-      return [String(positionIndex + 1), name, `Position ${positionIndex + 1} of the placement`, name === position ? [position] : [name.slice(0, 8), position]] as StepOpt;
+      return [String(positionIndex + 1), name, `Position ${positionIndex + 1} of the placement`, name === position ? [position] : [name.slice(0, 8), position]] as StepOption;
     });
   }
 
@@ -284,8 +284,8 @@ class PtzBucket {
   private aim(camera: PtzCamera): void {
     const currentPlacement = placement();
     if (!currentPlacement) { this.fault('NO PLACEMENT: PICK ONE FIRST'); return; }
-    const [horizontal, vertical] = currentPlacement.xy(this.look);
-    const height = currentPlacement.z?.(this.look) ?? 0;
+    const [horizontal, vertical] = currentPlacement.position(this.look);
+    const height = currentPlacement.height?.(this.look) ?? 0;
     ptz.post(`/api/ptz/${camera.n}/look_at`, { x: horizontal, y: vertical, z: height }).then(() => ptz.poll()).catch((error) => this.fault(String(error)));
   }
 
@@ -293,7 +293,7 @@ class PtzBucket {
   private patchDmx(): void {
     const output = ptz.status?.dmx;
     openDotKeyboard({
-      title: 'DMX UNIVERSE/ADDRESS', value: output ? `${output.universe}/${output.address}` : '201/1', max: 9,
+      title: 'DMX UNIVERSE/ADDRESS', value: output ? `${output.universe}/${output.address}` : '201/1', maximum: 9,
       done: (patch) => {
         const found = /^\s*(\d+)\s*(?:\/\s*(\d+))?\s*$/.exec(patch);
         if (!found) { if (patch) this.fault('TYPE UNIVERSE/ADDRESS'); return; }
@@ -305,7 +305,7 @@ class PtzBucket {
   /** ADD: the keyboard takes the camera's address; the new camera is then the selected one. */
   private addCamera(): void {
     openDotKeyboard({
-      title: 'CAMERA ADDRESS', value: '', max: 21,
+      title: 'CAMERA ADDRESS', value: '', maximum: 21,
       done: (address) => {
         if (!address) return;
         ptz.post('/api/ptz', { add: { address: address.toLowerCase() } })
@@ -320,7 +320,7 @@ class PtzBucket {
     let last = '192.168.1.0/24';
     try { last = localStorage.getItem(SUBNET_KEY) || last; } catch { /* a private window: the usual one */ }
     openDotKeyboard({
-      title: 'SCAN NETWORK', value: last, max: 18,
+      title: 'SCAN NETWORK', value: last, maximum: 18,
       done: (subnet) => {
         if (!subnet) return;
         try { localStorage.setItem(SUBNET_KEY, subnet); } catch { /* this window only */ }
@@ -355,16 +355,16 @@ class PtzBucket {
   }
 
   /** The MODEL ring: the camera models the Tap knows. */
-  private modelOptions(): StepOpt[] {
-    return (ptz.status?.models ?? ['standard']).map((model) => [model, MODEL_WORDS[model] ?? model.toUpperCase(), 'The numbers its pan, tilt, focus and iris are sent in', [MODEL_WORDS[model] ?? model]] as StepOpt);
+  private modelOptions(): StepOption[] {
+    return (ptz.status?.models ?? ['standard']).map((model) => [model, MODEL_WORDS[model] ?? model.toUpperCase(), 'The numbers its pan, tilt, focus and iris are sent in', [MODEL_WORDS[model] ?? model]] as StepOption);
   }
 
   /** The BANK ring: 1-8, 9-16 … */
-  private bankOptions(): StepOpt[] {
+  private bankOptions(): StepOption[] {
     const lastCamera = Math.max(BANK, ...ptz.cameras.map((camera) => camera.n));
     return Array.from({ length: Math.ceil(lastCamera / BANK) }, (_, bankIndex) => {
       const first = bankIndex * BANK + 1, last = first + BANK - 1;
-      return [String(bankIndex * BANK), `CAMERAS ${first}-${last}`, '', [`${first}-${last}`]] as StepOpt;
+      return [String(bankIndex * BANK), `CAMERAS ${first}-${last}`, '', [`${first}-${last}`]] as StepOption;
     });
   }
 

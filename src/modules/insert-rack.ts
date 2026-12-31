@@ -347,7 +347,7 @@ export class InsertRack {
     if (kind === 'choice') send = (element as HTMLElement).dataset.irVal;
     else if (kind === 'radio') send = +(element as HTMLElement).dataset.irVal!;
     else if (kind === 'key') { send = !now; range = 'true | false'; }
-    if (control && control.kind === 'knob') range = `${control.min} … ${control.max}${control.unit ? ` ${control.unit}` : ''}${control.log ? ' (log)' : ''}`;
+    if (control && control.kind === 'knob') range = `${control.minimum} … ${control.maximum}${control.unit ? ` ${control.unit}` : ''}${control.log ? ' (log)' : ''}`;
     else if (control && control.kind === 'steps') range = `0 … ${control.legends.length - 1}: ${control.legends.join(' · ')}`;
     else if (control && control.kind === 'choice') range = control.choices.map(([choice]) => choice).join(' | ');
     const label = control?.label ?? (element as HTMLElement).getAttribute('aria-label') ?? key;

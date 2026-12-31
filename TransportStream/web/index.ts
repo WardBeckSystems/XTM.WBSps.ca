@@ -14,7 +14,7 @@
  */
 import './transport-stream.css';
 import { setDotName, fitDots } from '../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { transportStream, type TransportStreamReply } from './transport-stream';
@@ -78,7 +78,7 @@ function lit(element: Element | null, on: boolean): void {
 }
 
 /** The programmes as the ring's states. */
-function programOptions(reply: TransportStreamReply): StepOpt[] {
+function programOptions(reply: TransportStreamReply): StepOption[] {
   const numbers = new Set([0, reply.settings.program, ...reply.programs.map((program) => program.number)]);
   return [...numbers].sort((first, second) => first - second).map((number) => [String(number), number ? `PROGRAMME ${number}` : 'ALL PROGRAMMES', number ? 'one programme' : 'every programme', number ? ['PROGRAMME', String(number)] : ['ALL']] as const);
 }
@@ -128,7 +128,7 @@ export class TransportStreamView {
       void transportStream.set({ packet_identifiers: [...taken] });
     } else if (data.tsScreen) {
       const [name, label, isNumber] = SCREENS.find(([one]) => one === data.tsScreen)!;
-      openDotKeyboard({ title: label, value: String(settings[name as 'address']), max: 21, done: (value) => void transportStream.set({ [name]: isNumber ? Number(value) || 0 : value }) });
+      openDotKeyboard({ title: label, value: String(settings[name as 'address']), maximum: 21, done: (value) => void transportStream.set({ [name]: isNumber ? Number(value) || 0 : value }) });
     } else if (data.ts === 'more') { this.page = (this.page + 1) * ROWS < listed(reply).length ? this.page + 1 : 0; this.paint(); }
     else if (data.ts === 'all') void transportStream.set({ packet_identifiers: null });
     else if (data.ts === 'reset') void transportStream.set({ reset: true });

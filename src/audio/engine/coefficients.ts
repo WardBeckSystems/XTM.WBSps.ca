@@ -22,7 +22,7 @@ import { computeLufsTimeConstants } from '../../../SUB MODULE - Loudness.WBSps.c
  */
 export function meterRate(engine: XtmAudioEngine): number | null {
   if (engine.mxlFeed) return engine.mxlRate;
-  return engine.ctx ? engine.ctx.sampleRate : null;
+  return engine.audioContext ? engine.audioContext.sampleRate : null;
 }
 
 /** Computes the coefficients for the rate of the metered samples (meterRate). It does nothing when there is no rate. */

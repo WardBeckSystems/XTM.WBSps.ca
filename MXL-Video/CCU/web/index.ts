@@ -24,7 +24,7 @@ import { ShownTimer } from '../../../src/modules/visible-loop';
 import { installKnobDefs } from '../../../src/modules/insert-rack';
 import { installKnobLaw } from '../../../src/modules/knob-drag';
 import { dotName, setDotAlarm } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
@@ -133,24 +133,24 @@ class CcuView {
   }
 
   /** The CAM ring's states: the eight cameras by their labels. */
-  private cameraOptions(): StepOpt[] {
-    return Array.from({ length: 8 }, (_, cameraIndex): StepOpt => {
+  private cameraOptions(): StepOption[] {
+    return Array.from({ length: 8 }, (_, cameraIndex): StepOption => {
       const camera = this.state?.cams[cameraIndex];
       return [String(cameraIndex + 1), camera?.name || `CAM ${cameraIndex + 1}`, camera ? `${camera.link.visca ? `VISCA ${camera.link.visca}` : 'no VISCA'} · ${camera.link.cc ? `CC ${camera.link.cc} CH ${camera.link.cc_channel}` : 'no colour corrector'}` : '', [`CAM ${cameraIndex + 1}`, camera?.name ?? '']];
     });
   }
   /** The colour corrector's channels 1-16. */
-  private channelOptions(): StepOpt[] {
-    return Array.from({ length: 16 }, (_, channelIndex): StepOpt => [String(channelIndex + 1), `CH ${channelIndex + 1}`, `the colour corrector's channel ${channelIndex + 1}`, [`CH ${channelIndex + 1}`]]);
+  private channelOptions(): StepOption[] {
+    return Array.from({ length: 16 }, (_, channelIndex): StepOption => [String(channelIndex + 1), `CH ${channelIndex + 1}`, `the colour corrector's channel ${channelIndex + 1}`, [`CH ${channelIndex + 1}`]]);
   }
 
   /** The camera models. */
-  private modelOptions(): StepOpt[] {
-    return MODELS.map(([model, words]): StepOpt => [model, words, model === 'standard' ? 'no model named: the common VISCA exposure and colour commands' : `Sony ${words}: its own VISCA commands`, [words]]);
+  private modelOptions(): StepOption[] {
+    return MODELS.map(([model, words]): StepOption => [model, words, model === 'standard' ? 'no model named: the common VISCA exposure and colour commands' : `Sony ${words}: its own VISCA commands`, [words]]);
   }
 
   /** The states of the ring `step`: cameras, corrector channels or camera models. */
-  private stepOptions(step: HTMLElement): StepOpt[] {
+  private stepOptions(step: HTMLElement): StepOption[] {
     const name = step.dataset.step!;
     return name.startsWith('ch-') ? this.channelOptions() : name.startsWith('model-') ? this.modelOptions() : this.cameraOptions();
   }
@@ -265,7 +265,7 @@ class CcuView {
     const nameKey = at('[data-ccu-name]');
     if (nameKey && +nameKey.dataset.ccuName!) {
       const cam = +nameKey.dataset.ccuName!;
-      openDotKeyboard({ title: `CAM ${cam} NAME`, value: this.state?.cams[cam - 1]?.name ?? '', max: 8, done: (name) => this.post({ cam, name }) });
+      openDotKeyboard({ title: `CAM ${cam} NAME`, value: this.state?.cams[cam - 1]?.name ?? '', maximum: 8, done: (name) => this.post({ cam, name }) });
       return;
     }
     const link = at('[data-ccu-link]');
@@ -273,7 +273,7 @@ class CcuView {
       const cam = +link.dataset.cam!, which = link.dataset.ccuLink as 'visca' | 'cc';
       const now = this.state?.cams[cam - 1]?.link[which] ?? '';
       openDotKeyboard({
-        title: which === 'visca' ? `CAM ${cam} VISCA HOST:PORT` : `CAM ${cam} COLOUR CORRECTOR HOST:PORT`, value: now.replace(/^https?:\/\//, ''), max: 32,
+        title: which === 'visca' ? `CAM ${cam} VISCA HOST:PORT` : `CAM ${cam} COLOUR CORRECTOR HOST:PORT`, value: now.replace(/^https?:\/\//, ''), maximum: 32,
         done: (typed) => {
           const address = typed.trim().toLowerCase();
           this.post({ cam, link: { [which]: which === 'cc' && address && !/^https?:\/\//.test(address) ? `http://${address}` : address } });

@@ -195,7 +195,7 @@ function thanks(): void {
   setTimeout(() => {
     tip.remove();
     void Promise.all([import('./xtm/lib/dot-keyboard'), import('../config/consoles')]).then(([keyboard, consoles]) => keyboard.openDotKeyboard({
-      title: 'ENTER CONSOLE NAME', value: consoles.consoleName(), max: consoles.NAME_MAXIMUM,
+      title: 'ENTER CONSOLE NAME', value: consoles.consoleName(), maximum: consoles.NAME_MAXIMUM,
       done: (name) => { if (name.trim()) void consoles.saveConsole(name.trim()).then((failure) => { if (failure) console.warn('console', failure); }); wall(); },
     }));
   }, 2600);

@@ -24,7 +24,7 @@
  */
 import './meter-sacn.css';
 import { dotNameSvg, setDotAlarm, clearDotAlarm, fitDots } from '../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { watch, setEnabled, setSettings, readFlows, sacnState, universesText, interfaceOptions, type SacnFlow, type SacnState } from './sacn-api';
 import { escapeMarkup } from '../../src/core/escape-markup';
@@ -82,17 +82,17 @@ const NUMBERS: Record<string, { low: number; high: number; name: string; short: 
   max_universes: { low: 1, high: 1024, name: 'UNIVERSE LIMIT', short: 'LIMIT', does: 'the most universes sent; the bars past them are not patched' },
 };
 /** Gives the ring of a number: the one before, this one, the one after, round the ends of the range. */
-const numberOptions = (setting: string, current: number): StepOpt[] => {
+const numberOptions = (setting: string, current: number): StepOption[] => {
   const { low, high, name, short, does } = NUMBERS[setting]!;
   return [current > low ? current - 1 : high, current, current < high ? current + 1 : low]
     .map((value) => [String(value), `${name} ${value}`, `${does}: click to type`, [short, String(value)]] as const);
 };
 /** A ring of percent or priority values, with the current one added when it is between them (set through the API (Application Programming Interface) or IS-12). */
-const stepsOf = (values: readonly number[], current: number, name: string, unit: string, does: string): StepOpt[] =>
+const stepsOf = (values: readonly number[], current: number, name: string, unit: string, does: string): StepOption[] =>
   [...new Set([...values, current])].sort((left, right) => left - right)
     .map((value) => [String(value), `${name} ${value}${unit}`, does, [name, `${value}${unit}`]] as const);
 /** The other rings: setting → its states. */
-const RINGS: Record<string, readonly StepOpt[]> = {
+const RINGS: Record<string, readonly StepOption[]> = {
   mode: [['RGB', 'RGB', '3 channels a fixture: red, green, blue', ['FIXTURE', 'RGB']], ['RGBW', 'RGBW', '4 channels: the white is the grey part', ['FIXTURE', 'RGBW']], ['DIMMER', 'DIMMER', '1 channel: the lamp level only', ['FIXTURE', 'DIMMER']]],
   scale: [['STD', 'STD 41', 'the POD-22 / micro POD-22: 41 fixtures a bar', ['SCALE', 'STD 41']], ['EXT', 'EXT 57', 'the extended range: 57 a bar', ['SCALE', 'EXT 57']], ['WIDE', 'WIDE 16', 'the 5.1 strip bars: 16 a bar', ['SCALE', 'WIDE 16']]],
   law: [['POD-22', 'POD-22', 'RMS bar, PPM hold dot, PK', ['LAW', 'POD-22']], ['VU', 'VU', 'a needle VU as a bar: 300 ms, no dot', ['LAW', 'VU']], ['PPM', 'PPM', 'peak bar, Type II fall', ['LAW', 'PPM']]],
@@ -104,7 +104,7 @@ const RINGS: Record<string, readonly StepOpt[]> = {
 const TITLES: Record<string, string> = { universe: 'UNIVERSE', address: 'ADDRESS', max_universes: 'LIMIT', mode: 'FIXTURE', scale: 'SCALE', law: 'LAW', unlit: 'UNLIT', level: 'LEVEL', colours: 'COLOURS', priority: 'PRIORITY', dest: 'DEST', interface: 'NETWORK' };
 
 /** Gives the ring of a setting. */
-const optionsOf = (setting: string, state: SacnState | null): readonly StepOpt[] => (
+const optionsOf = (setting: string, state: SacnState | null): readonly StepOption[] => (
   setting === 'universe' ? numberOptions(setting, state?.universe ?? 1)
     : setting === 'address' ? numberOptions(setting, state?.address ?? 1)
       : setting === 'max_universes' ? numberOptions(setting, state?.max_universes ?? 64)
@@ -145,7 +145,7 @@ function bindMeterList(root: HTMLElement): () => void {
     const away = (state?.meters ?? []).filter((listed) => !born.some((flow) => flow.flow === listed));
     return [...born, ...away.map((flow) => ({ flow, label: flow, channels: 0 }))];
   };
-  const options = (state: SacnState | null): StepOpt[] => ringFlows(state).map((flow) => [flow.flow, flow.label, flow.channels ? `${flow.label}: ${flow.channels} bar(s)` : `${flow.label}: not there now`,
+  const options = (state: SacnState | null): StepOption[] => ringFlows(state).map((flow) => [flow.flow, flow.label, flow.channels ? `${flow.label}: ${flow.channels} bar(s)` : `${flow.label}: not there now`,
     [fitDots(flow.label.toUpperCase(), 8), state?.meters.includes(flow.flow) ? 'PICKED' : flow.channels ? `${flow.channels} BAR${flow.channels > 1 ? 'S' : ''}` : 'AWAY']] as const);
   const paint = (state: SacnState | null): void => {
     const ring = options(state);
@@ -189,7 +189,7 @@ function bindMeterList(root: HTMLElement): () => void {
 /** Asks for the unicast address on the dot keyboard, then sets it. */
 function askAddress(state: SacnState | null): void {
   openDotKeyboard({
-    title: 'SACN UNICAST ADDRESS', value: state?.dest ?? '', max: 15,
+    title: 'SACN UNICAST ADDRESS', value: state?.dest ?? '', maximum: 15,
     done: (typed) => void setSettings({ dest: typed.trim() }),
   });
 }
@@ -198,7 +198,7 @@ function askAddress(state: SacnState | null): void {
 function askNumber(setting: string, state: SacnState): void {
   const { low, high, name } = NUMBERS[setting]!;
   openDotKeyboard({
-    title: `SACN ${name} ${low}-${high}`, value: String((state as unknown as Record<string, number>)[setting] ?? low), max: String(high).length,
+    title: `SACN ${name} ${low}-${high}`, value: String((state as unknown as Record<string, number>)[setting] ?? low), maximum: String(high).length,
     done: (typed) => {
       const value = Number(typed.trim());
       if (Number.isInteger(value) && value >= low && value <= high) void setSettings({ [setting]: value });

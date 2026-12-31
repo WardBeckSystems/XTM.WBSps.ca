@@ -211,30 +211,30 @@ export const wheelTurn = (wheelEvent: WheelEvent, quantum = 0): number =>
  *
  * Why: the law's stepped knobs move a step for each KNOB_STEP_PIXELS; a smooth one sweeps in KNOB_SWEEP_PIXELS.
  */
-export function knobPositions(range: { min: number; max: number; step?: number; log?: boolean }): number | undefined {
-  if (range.log || !range.step || !(range.max > range.min)) return undefined;
-  const positions = (range.max - range.min) / range.step + 1;
+export function knobPositions(range: { minimum: number; maximum: number; step?: number; log?: boolean }): number | undefined {
+  if (range.log || !range.step || !(range.maximum > range.minimum)) return undefined;
+  const positions = (range.maximum - range.minimum) / range.step + 1;
   return positions <= 12 && Math.abs(positions - Math.round(positions)) < 1e-6 ? Math.round(positions) : undefined;
 }
 
 /** A knob's travel as the panel kit gives it (minimum, maximum, step, log). */
-export interface KnobRange { min: number; max: number; step?: number; log?: boolean }
+export interface KnobRange { minimum: number; maximum: number; step?: number; log?: boolean }
 
 /**
  * Drags a panel-kit knob whose place is `t0` (0 … 1): a smooth one by place, a detented one (knobPositions) by step;
  * `turn(t)` gets the new place either way. Why: most racks turn their knobs by place (toT / fromT); one call each.
  */
-export function knobDragT(pointerEvent: PointerEvent, knobElement: Element, range: KnobRange, startTravel: number, turn: (travel: number) => void, end?: (moved: boolean) => void): void {
+export function knobDragTravel(pointerEvent: PointerEvent, knobElement: Element, range: KnobRange, startTravel: number, turn: (travel: number) => void, end?: (moved: boolean) => void): void {
   const positions = knobPositions(range);
   if (positions) knobDrag(pointerEvent, knobElement, { steps: positions, from: Math.round(startTravel * (positions - 1)), to: (position) => turn(position / (positions - 1)), end });
   else knobDrag(pointerEvent, knobElement, { from: startTravel, to: turn, end });
 }
 
 /** Gives the change of place for a wheel event on a panel-kit knob: a step of a detented one, else wheelTurn. */
-export function wheelT(wheelEvent: WheelEvent, range: KnobRange): number {
+export function wheelTravel(wheelEvent: WheelEvent, range: KnobRange): number {
   const positions = knobPositions(range);
   if (positions) return wheelNotches(wheelEvent) / (positions - 1);
-  return wheelTurn(wheelEvent, range.step && !range.log && range.max > range.min ? range.step / (range.max - range.min) : 0);
+  return wheelTurn(wheelEvent, range.step && !range.log && range.maximum > range.minimum ? range.step / (range.maximum - range.minimum) : 0);
 }
 
 /**

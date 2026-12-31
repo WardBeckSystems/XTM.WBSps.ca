@@ -76,7 +76,7 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    over the top.
 10. **Knobs: one drag law** (user, 2026-12-13, with a picture of the DR knob: every knob poor on a touch screen and
    too quick with the mouse; drag up and down with a finger, more movement for a change). Every knob turns through
-   `src/modules/knob-drag.ts` (`knobDrag`, `knobDragT`, `wheelNotches` / `wheelTurn` / `wheelT`, `installKnobLaw`);
+   `src/modules/knob-drag.ts` (`knobDrag`, `knobDragTravel`, `wheelNotches` / `wheelTurn` / `wheelTravel`, `installKnobLaw`);
    no bucket keeps its own copy. It changes only how the hand maps to the value, never the value or what is stored.
    - **Drag**, mouse, pen and finger alike: up or right turns clockwise, down or left anticlockwise.
    - **200 px for the whole sweep** (it was 160 px in the buckets, 14 px a step on the DR, 3 px a dB on the browser

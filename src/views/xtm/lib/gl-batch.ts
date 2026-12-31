@@ -65,7 +65,7 @@ export function cssRgba(css: string): [number, number, number, number] {
  *
  * Why: a face fills it in each frame without new arrays; the renderer sends it to the GPU in one call.
  */
-export class Tris {
+export class Triangles {
   /** The corners, left then top. */
   a = new Float32Array(4096);
   /** The number of floats used. */
@@ -159,7 +159,7 @@ export function hardwareGl(): boolean {
   return hardware;
 }
 
-/** The wait of an `{ async: true }` GlBatch before its first question to the GPU process (see GlBatch.pending). */
+/** The wait of an `{ asynchronous: true }` GlBatch before its first question to the GPU process (see GlBatch.pending). */
 const ASYNCHRONOUS_FIRST_ASK_MILLISECONDS = 600;
 
 /** The WebGL2 renderer of one canvas. */
@@ -179,7 +179,7 @@ export class GlBatch {
    */
   onLost: ((lost: boolean) => void) | null = null;
   /**
-   * The program while the GPU still makes the context and links it (`{ async: true }`, KHR_parallel_shader_compile), and
+   * The program while the GPU still makes the context and links it (`{ asynchronous: true }`, KHR_parallel_shader_compile), and
    * the time before which it is not asked. Why: a new context's first answer from the GPU process waits for the
    * context to be made: measured 2026-12-13 (GTX 1060, ANGLE GL (Graphics Library)), about 200 milliseconds of the main thread at launch, in the
    * link status read (or in the first COMPLETION_STATUS_KHR read, the next frame). Asked `ASYNCHRONOUS_FIRST_ASK_MILLISECONDS` later, the
@@ -188,9 +188,9 @@ export class GlBatch {
   private pending: WebGLProgram | null = null;
   private askAfter = 0;
 
-  private constructor(readonly cv: HTMLCanvasElement, private gl: WebGL2RenderingContext, private asynchronous = false) {
-    cv.addEventListener('webglcontextlost', (lostEvent) => { lostEvent.preventDefault(); this.lost = true; this.onLost?.(true); });
-    cv.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(); this.onLost?.(false); });
+  private constructor(readonly canvas: HTMLCanvasElement, private gl: WebGL2RenderingContext, private asynchronous = false) {
+    canvas.addEventListener('webglcontextlost', (lostEvent) => { lostEvent.preventDefault(); this.lost = true; this.onLost?.(true); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(); this.onLost?.(false); });
     this.init();
   }
 
@@ -198,16 +198,16 @@ export class GlBatch {
    * Gives the renderer of a canvas, or null when WebGL2 is not available, only in software, or `?gl=0` is in the address.
    *
    * Why: the face then keeps its 2D drawing. `?gl=0` lets a test compare the two on one machine.
-   * `{ async: true }`: the context is made and the program linked in the background; begin() gives false for the first
+   * `{ asynchronous: true }`: the context is made and the program linked in the background; begin() gives false for the first
    * `ASYNCHRONOUS_FIRST_ASK_MILLISECONDS` and until the link is done, and the face draws in 2D meanwhile. A failed link then leaves begin()
    * false for good.
    */
-  static on(canvas: HTMLCanvasElement, options: { async?: boolean } = {}): GlBatch | null {
+  static on(canvas: HTMLCanvasElement, options: { asynchronous?: boolean } = {}): GlBatch | null {
     try {
       if (new URLSearchParams(location.search).get('gl') === '0' || !hardwareGl()) return null;
       const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, stencil: true, depth: false, preserveDrawingBuffer: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
       if (!gl) return null;
-      const batch = new GlBatch(canvas, gl, !!options.async);
+      const batch = new GlBatch(canvas, gl, !!options.asynchronous);
       return batch.prog || batch.pending ? batch : null;
     } catch { return null; }
   }
@@ -262,7 +262,7 @@ export class GlBatch {
       this.use(program);
     }
     if (this.lost || !this.prog || !width || !height) return false;
-    const gl = this.gl, canvas = this.cv;
+    const { gl, canvas } = this;
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     gl.viewport(0, 0, width, height);
     gl.useProgram(this.prog);
@@ -285,7 +285,7 @@ export class GlBatch {
    *
    * Why: the faces draw by colour and level steps; each step is one path on the 2D canvas and one batch here.
    */
-  fill(triangles: Tris, css: string, alpha = 1): void {
+  fill(triangles: Triangles, css: string, alpha = 1): void {
     if (!triangles.n || alpha <= 0 || this.lost || !this.prog) return;
     const gl = this.gl;
     const [red, green, blue, colourAlpha] = cssRgba(css);

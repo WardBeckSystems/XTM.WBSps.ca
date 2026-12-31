@@ -24,7 +24,7 @@ export type Cap = 'green' | 'yellow' | 'amber' | 'orange' | 'red' | 'black' | 'w
 /** The look of a knob. `cap`: the colour of the cap (default black). `ticks`: the number of ticks on the scale, as on the face of the plugin (default 11; 0 = none). */
 export interface KnobLook { cap?: Cap; ticks?: number }
 /** A knob over a number setting. `reverse`: the scale goes from high to low, clockwise (ATTENUATION on the M467, SLOPE on the M466). */
-export interface KnobControl extends KnobLook { kind: 'knob'; key: string; label: string; min: number; max: number; log?: boolean; step?: number; unit?: string; reverse?: boolean; fmt?: (value: number) => string }
+export interface KnobControl extends KnobLook { kind: 'knob'; key: string; label: string; minimum: number; maximum: number; log?: boolean; step?: number; unit?: string; reverse?: boolean; fmt?: (value: number) => string }
 /** A switch with positions 0 … n-1, each with its legend (the cut selectors of the M464 / M404). It has one tick for each position. */
 export interface StepsControl extends KnobLook { kind: 'steps'; key: string; label: string; legends: string[] }
 /** A latching key over a flag setting. */
@@ -55,7 +55,7 @@ export interface InsertFace {
   /** The module starts a new rack (rack-ratio.ts data-rack-break="rack"). 'page': a tab of its own, where a tab holds more racks than one. */
   rackBreak?: boolean | 'page';
   /**
-   * How many modules wide it is (default 1; its panel's `w` that many module widths, 55.49 millimetres each). Why: a module whose
+   * How many modules wide it is (default 1; its panel's `width` that many module widths, 55.49 millimetres each). Why: a module whose
    * function needs more room (the M462P's 32 bands and their curve, 2 wide; DSP audit 2026-12-13: "PEQ / GEQ / MTX may
    * be 2–4 units").
    */
@@ -123,11 +123,11 @@ export interface InsertFace {
 /** A point on a panel in millimetres, as MECHANICAL/<Mxxx>.model.json of the module repository gives its holes: x across from the left edge, y up from the bottom. */
 export type At = [number, number];
 /**
- * A knob on a panel. `d`: the diameter of the skirt. `scale`: the engraved legends at their values. `values` makes it
+ * A knob on a panel. `diameter`: the diameter of the skirt. `scale`: the engraved legends at their values. `values` makes it
  * a switch over a word setting (position i = values[i], HIGH / BOTH / LOW on the M404).
  */
 export interface PanelKnob extends KnobControl {
-  at: At; d: number; scale: [number, string][]; values?: string[];
+  at: At; diameter: number; scale: [number, string][]; values?: string[];
   /**
    * The travel: the degrees from 12 o'clock at the two ends of the scale (default −150 … +150). Example: the gain of the
    * M402B goes from −30 down the left, through 0 at the bottom, to +30 (−330). Its frequency ring is on the bottom arc.
@@ -164,13 +164,13 @@ export interface PanelKnob extends KnobControl {
   /** The legends are one size smaller (the frequency sub-legends). */
   small?: boolean;
   /**
-   * A fader in place of a knob: its travel in millimetres, bottom (minimum) to top (maximum); `d` is its cap's width. Dragged up and
+   * A fader in place of a knob: its travel in millimetres, bottom (minimum) to top (maximum); `diameter` is its cap's width. Dragged up and
    * down as a knob is. Why: a graphic equaliser's bands are faders (the M402G, DSP audit 2026-12-13 issue #126:
    * "sliders").
    */
   fader?: number;
   /**
-   * A multi-turn trimmer pot in place of a knob: a screw head `d` millimetres across whose slot turns `turns` times
+   * A multi-turn trimmer pot in place of a knob: a screw head `diameter` millimetres across whose slot turns `turns` times
    * from end to end. No ticks and no legends. A drag is as many knob sweeps long as it has turns, one notch of the wheel
    * is one step, and a double-click (a finger: a double tap) centres it. A finger or a pen gets the touch bar, as on
    * other knobs. `screen`: the key of the panel's `html` part that shows the value while it turns, and for a short time
@@ -182,13 +182,13 @@ export interface PanelKnob extends KnobControl {
 }
 /** A push key: a latching flag, or (with `value`) one key of an interlocked set over a number (the compressor TIE, `COMP TIE`, on the M467). */
 export interface PanelPush {
-  kind: 'push'; key: string; label: string; at: At; d: number; colour: 'red' | 'white' | 'black' | 'yellow'; value?: number;
+  kind: 'push'; key: string; label: string; at: At; diameter: number; colour: 'red' | 'white' | 'black' | 'yellow'; value?: number;
   /** A square lamp key. Its `legend` lines are printed on the cap. It is lit while meter `lamp` is on (CP ON on the M406M). */
   square?: boolean; legend?: string[]; lamp?: string;
   /** A wink key (SUB MODULE - Faders.WBSps.ca/web/faders.css .mf-wink): its lens shutters part while it is on. The plugin draws a plain key. */
   wink?: boolean;
-  /** A wide key: `w` millimetres wide, `d` millimetres tall (class ir-push-wide). Why: the M7888's stacked TALK and LISTEN fill their column. */
-  w?: number;
+  /** A wide key: `width` millimetres wide, `diameter` millimetres tall (class ir-push-wide). Why: the M7888's stacked TALK and LISTEN fill their column. */
+  width?: number;
 }
 /**
  * A lamp. It is lit while meter `meter` is on (`!meter`: off) and each setting in `when` is on.
@@ -198,22 +198,22 @@ export interface PanelLed { kind: 'led'; label: string; at: At; colour: 'red' | 
 /** The line printed between a lamp and its key. */
 export interface PanelWire { kind: 'wire'; from: At; to: At }
 /** Engraved text. `size`: the letter height in millimetres. `down`: one letter above the next. */
-export interface PanelText { kind: 'text'; at: At; s: string; size?: number; down?: boolean }
+export interface PanelText { kind: 'text'; at: At; text: string; size?: number; down?: boolean }
 /**
- * An edgewise VU (−20 … +3) on meter `meter`. `at`: its centre. `w` × `h`: its size in millimetres.
- * `square`: the small square VU (square-vu.ts), `w` wide and `w` tall, in place of the vertical VU.
+ * An edgewise VU (−20 … +3) on meter `meter`. `at`: its centre. `width` × `height`: its size in millimetres.
+ * `square`: the small square VU (square-vu.ts), `width` wide and `width` tall, in place of the vertical VU.
  */
-/** `rt`: the reverberation time scale of a plate's remote instead of the VU's (minimum, 1 … 5 s, maximum), its pointer at the
- *  setting `rt` names (1: LONG 4.5 s, 0: SHORT 1.8 s), moving as the damper's motor does (the M465P; user, 2026-12-17:
+/** `reverberationTime`: the reverberation time scale of a plate's remote instead of the VU's (minimum, 1 … 5 s, maximum), its pointer at the
+ *  setting `reverberationTime` names (1: LONG 4.5 s, 0: SHORT 1.8 s), moving as the damper's motor does (the M465P; user, 2026-12-17:
  *  "this is the scale", their photo of the plate's remote) */
-export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: string; square?: boolean; rt?: string }
+export interface PanelVu { kind: 'vu'; at: At; width: number; height: number; meter: string; square?: boolean; reverberationTime?: string }
 /**
  * A place on the panel that the module fills with its own markup (`html[key]`, given to panelHtml). Example: the
  * INPUT 1 / 2 receiver pickers of the POD16, red selectors where the legends were (user, 2026-12-06: "actually they
  * should be red selectors").
  */
-export interface PanelSlotIn { kind: 'html'; key: string; at: At; w: number }
+export interface PanelSlotIn { kind: 'html'; key: string; at: At; width: number }
 /** One item on a panel. */
 export type PanelItem = PanelKnob | PanelPush | PanelLed | PanelWire | PanelText | PanelVu | PanelSlotIn;
-/** A front panel. `w`: its width in millimetres. `top` … `bottom`: the band of the panel that shows below the INPUT keys. */
-export interface Panel { w: number; top: number; bottom: number; items: PanelItem[] }
+/** A front panel. `width`: its width in millimetres. `top` … `bottom`: the band of the panel that shows below the INPUT keys. */
+export interface Panel { width: number; top: number; bottom: number; items: PanelItem[] }

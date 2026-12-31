@@ -74,7 +74,7 @@ export function initialiseTestModeKey(): void {
   const row = document.createElement('div');
   row.className = 'drawer-row';
   row.style.marginBottom = '10px';
-  row.innerHTML = key({ label: 'TEST MODE', cls: 'test-mode-key', attrs: { style: 'width:100%;height:24px;font-size:11px' } });
+  row.innerHTML = key({ label: 'TEST MODE', className: 'test-mode-key', attributes: { style: 'width:100%;height:24px;font-size:11px' } });
   anchor.after(row);
   const button = row.querySelector<HTMLButtonElement>('.test-mode-key')!;
   show(button, null);

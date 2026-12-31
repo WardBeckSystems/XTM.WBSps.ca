@@ -189,9 +189,9 @@ export class XtmView {
     return buildShellSvg({
       power: model.power,
       dialLamp: model.dialLamp,
-      dialBackground: model.dialBg,
+      dialBackground: model.dialBackground,
       ppmLamp: model.ppmLamp,
-      ppmDialBackground: model.ppmDialBg,
+      ppmDialBackground: model.ppmDialBackground,
       meterStyle: model.meterStyle,
       ppmStandard: this.ppmStandard
     });
@@ -454,9 +454,9 @@ export class XtmView {
     // The glass cracks after 20 s of continuous large overload.
     // The overload is a needle held in the red: +3 VU, +8 decibels PPM or a 0 dBFS clip.
     const pastZeroPeak = on && levels.hasAudio && (
-      (levels.vuDb && (levels.vuDb[0] >= 3.0 || levels.vuDb[1] >= 3.0)) ||
+      (levels.vuDecibels && (levels.vuDecibels[0] >= 3.0 || levels.vuDecibels[1] >= 3.0)) ||
       (levels.vu && (levels.vu[0] >= 1.0 || levels.vu[1] >= 1.0)) ||
-      (levels.ppmDb && (levels.ppmDb[0] >= 8.0 || levels.ppmDb[1] >= 8.0)) ||
+      (levels.ppmDecibels && (levels.ppmDecibels[0] >= 8.0 || levels.ppmDecibels[1] >= 8.0)) ||
       (levels.ppm && (levels.ppm[0] >= 0.833 || levels.ppm[1] >= 0.833)) ||
       (levels.dbfs && (levels.dbfs[0] >= 0 || levels.dbfs[1] >= 0))
     );
@@ -579,12 +579,12 @@ export class XtmView {
     // A screen reader hears the level that UP and DOWN change: the attenuator's in the McCurdy themes, else the meter's
     // reference level. In POD-33 (tone generator) mode they change the tone's level, so the words come from the display.
     const attenuated = /\btheme-mccurdy/.test(document.body.className);
-    const heardDecibels = attenuated ? model.getMcCurdySensitivityDb() : model.lvlDb(model.mode === 'D' ? model.d.lvl : model.a.lvl);
+    const heardDecibels = attenuated ? model.getMcCurdySensitivityDecibels() : model.levelDecibels(model.mode === 'D' ? model.d.lvl : model.a.lvl);
     const heardWords = model.mode === 'S' ? model.getInputSensText().trim() : `${heardDecibels} dB${attenuated ? `, ${mcMode} range` : ''}`;
     for (const slider of this.knobSliders) describeSlider(slider, heardDecibels, heardWords);
 
     // 11. Turn the pointer and the rotor of the Ward-Beck DR vernier knob (-50 to +30 decibels).
-    const currentSensitivityDecibels = model.mode === 'A' ? model.lvlDb(model.a.lvl) : (model.mode === 'D' ? model.lvlDb(model.d.lvl) : model.getMcCurdySensitivityDb());
+    const currentSensitivityDecibels = model.mode === 'A' ? model.levelDecibels(model.a.lvl) : (model.mode === 'D' ? model.levelDecibels(model.d.lvl) : model.getMcCurdySensitivityDecibels());
     if (this.lastDrKnobDb !== currentSensitivityDecibels) {
       this.lastDrKnobDb = currentSensitivityDecibels;
       const angle = Math.max(-180, Math.min(108, currentSensitivityDecibels * 3.6));
@@ -601,14 +601,14 @@ export class XtmView {
   /** Moves the sensitivity 1 or 2 decibels toward a good level. Why: AUTO RANGE keeps the needles on the scale. */
   private processAutoRange(model: XtmModel, levels: MeterFrameTelemetry): void {
     if (!model.power || !levels.hasAudio) return;
-    const loudestVu = Math.max(levels.vuDb[0], levels.vuDb[1]);
-    const loudestPpm = levels.ppmDb ? Math.max(levels.ppmDb[0], levels.ppmDb[1]) : -99;
+    const loudestVu = Math.max(levels.vuDecibels[0], levels.vuDecibels[1]);
+    const loudestPpm = levels.ppmDecibels ? Math.max(levels.ppmDecibels[0], levels.ppmDecibels[1]) : -99;
     const isPeakHot = (levels.peak && (levels.peak[0] || levels.peak[1])) || loudestPpm > 3.0;
 
     let currentDecibels = model.getActiveReferenceLevel();
     const isMc = typeof document !== 'undefined' && (document.body?.classList.contains('theme-mccurdy') || document.body?.classList.contains('theme-mccurdy-dark'));
     if (isMc) {
-      currentDecibels = model.getMcCurdySensitivityDb();
+      currentDecibels = model.getMcCurdySensitivityDecibels();
     }
 
     // The auto-range rule (ceiling +30 decibels, floor -50 decibels):
@@ -616,12 +616,12 @@ export class XtmView {
     if ((loudestVu > 0.5 || isPeakHot) && currentDecibels < 30) {
       const step = (loudestVu > 2.0 || isPeakHot) ? 2 : 1;
       const targetDecibels = Math.min(30, currentDecibels + step);
-      model.setSensitivityDb(targetDecibels);
+      model.setSensitivityDecibels(targetDecibels);
     } else if (loudestVu < -6.0 && loudestVu > -40.0 && currentDecibels > -50) {
       // If the signal is low (below -6 VU but not silence), decrease the reference level (more gain).
       const step = loudestVu < -12.0 ? 2 : 1;
       const targetDecibels = Math.max(-50, currentDecibels - step);
-      model.setSensitivityDb(targetDecibels);
+      model.setSensitivityDecibels(targetDecibels);
     }
   }
 

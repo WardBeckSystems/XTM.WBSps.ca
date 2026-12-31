@@ -125,7 +125,7 @@ export class CartsView {
       const current = loops.state.modules[moduleIndex]!.files[fileIndex]!.track;
       // the folders first: one pick fills the rows from this one (a stem set of 8 tracks or more); then each file (a
       // multichannel file lays its channels on the next lanes)
-      const folderChoices = folders(loops.state.library).map((folder) => ({ value: `dir:${folder.path}`, label: `▸ ${folder.path.toUpperCase().slice(-17)} ${folder.n}`, title: `${folder.path}: ${folder.n} files on the rows from row ${fileIndex + 1}` }));
+      const folderChoices = folders(loops.state.library).map((folder) => ({ value: `dir:${folder.path}`, label: `▸ ${folder.path.toUpperCase().slice(-17)} ${folder.count}`, title: `${folder.path}: ${folder.count} files on the rows from row ${fileIndex + 1}` }));
       const choices = [{ value: '', label: '— EMPTY —' }, ...folderChoices, ...loops.state.library.map((track) => ({ value: track.path, label: `${track.name.toUpperCase().slice(0, 20)} ${track.ch}CH`, title: track.path }))];
       openDotMenu(pick8, choices, current, (picked) => {
         if (picked.startsWith('dir:')) void loops.send({ assign_folder: [moduleIndex, fileIndex], folder: picked.slice(4) });

@@ -40,7 +40,7 @@ import { servedByTap, tapBase } from '../core/tap-base';
  * The source is https://www.ravenna-network.com/downloads/rav-2-sap/
  */
 const RAV2SAP_URL = `${import.meta.env.BASE_URL}docs/RAVENNA-2-SAP-Guide-v1.3.pdf`;
-import { isShown, putVar, shownEvery } from '../modules/visible-loop';
+import { isShown, putVariable, shownEvery } from '../modules/visible-loop';
 import { openDotMenu } from './xtm/lib/dot-select';
 import { keyRefused, paintRefused, refusedOf } from './xtm/lib/refused-key';
 import { Is04View } from '../../SUB MODULE - NMOS-IS-04.WBSps.ca/web';
@@ -230,7 +230,7 @@ export class DiscoveryView {
       const height = this.element.clientHeight;
       if (!height) return;
       const room = height - (columns.getBoundingClientRect().top - this.element.getBoundingClientRect().top + this.element.scrollTop) - 14;
-      putVar(columns, '--dv-h', `${Math.max(260, room)}px`);
+      putVariable(columns, '--dv-h', `${Math.max(260, room)}px`);
     };
     let animationFrame = 0;
     // After a draw: one frame later, and only when the view shows (isShown reads no layout).

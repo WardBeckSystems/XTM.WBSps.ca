@@ -20,13 +20,13 @@ export function mcRangeText(model: XtmModel): string {
   let rangeValue: number | null = null;
   const isMc = typeof document !== 'undefined' && (document.body?.classList.contains('theme-mccurdy') || document.body?.classList.contains('theme-mccurdy-dark'));
   if (isMc && model.mode !== 'S') {
-    rangeValue = model.getMcCurdySensitivityDb();
+    rangeValue = model.getMcCurdySensitivityDecibels();
   } else if (model.mode === 'A') {
-    rangeValue = model.lvlDb(model.a.lvl);
+    rangeValue = model.levelDecibels(model.a.lvl);
   } else if (model.mode === 'D') {
-    rangeValue = model.lvlDb(model.d.lvl);
+    rangeValue = model.levelDecibels(model.d.lvl);
   } else if (model.mode === 'S') {
-    rangeValue = model.pod33?.read()?.levelDb ?? null;
+    rangeValue = model.pod33?.read()?.levelDecibels ?? null;
   }
   if (rangeValue === null) return '--';
   const magnitude = Math.min(99, Math.abs(Math.round(rangeValue)));

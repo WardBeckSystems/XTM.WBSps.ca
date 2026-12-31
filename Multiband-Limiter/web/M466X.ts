@@ -32,19 +32,19 @@ const CORNERS = [120, 800, 3000, 8000];
 /** Gives the parts of band `number`'s column. */
 function band(number: number, across: number): PanelItem[] {
   return [
-    { kind: 'text', at: [across, 192], s: `BAND ${number}`, size: 2.8 },
-    { kind: 'vu', at: [across, 178], w: 20, h: 20, meter: `needle_${number}`, square: true },
+    { kind: 'text', at: [across, 192], text: `BAND ${number}`, size: 2.8 },
+    { kind: 'vu', at: [across, 178], width: 20, height: 20, meter: `needle_${number}`, square: true },
     { kind: 'led', label: `BAND ${number} LIMIT (1 dB or more)`, at: [across, 164], colour: 'red', meter: `lim_${number}` },
-    { kind: 'knob', key: `threshold_${number}_db`, cap: 'black', label: `THRESHOLD ${number}`, at: [across, 148], d: 12, min: -30, max: 0, step: 0.5, unit: 'dB', scale: [[-30, '-30'], [-15, '-15'], [0, '0']] },
-    { kind: 'text', at: [across, 136], s: 'THLD dB', size: 2 },
-    { kind: 'knob', key: `release_${number}_ms`, cap: 'black', label: `RELEASE ${number}`, at: [across, 122], d: 9, min: 10, max: 1000, log: true, step: 1, unit: 'ms', scale: [[10, '10'], [1000, '1k']] },
-    { kind: 'text', at: [across, 111], s: 'RLS ms', size: 2 },
-    { kind: 'knob', key: `makeup_${number}_db`, cap: 'black', label: `MAKEUP ${number}`, at: [across, 97], d: 9, min: 0, max: 20, step: 0.5, unit: 'dB', scale: [[0, '0'], [20, '20']] },
-    { kind: 'text', at: [across, 86], s: 'MAKEUP dB', size: 2 },
-    { kind: 'push', wink: true, key: `solo_${number}`, label: `SOLO ${number}`, at: [across - 6, 72], d: 7, w: 9, colour: 'yellow' },
-    { kind: 'text', at: [across - 6, 64], s: 'SOLO', size: 2 },
-    { kind: 'push', wink: true, key: `bypass_${number}`, label: `BYPASS ${number}`, at: [across + 6, 72], d: 7, w: 9, colour: 'red' },
-    { kind: 'text', at: [across + 6, 64], s: 'BYP', size: 2 },
+    { kind: 'knob', key: `threshold_${number}_db`, cap: 'black', label: `THRESHOLD ${number}`, at: [across, 148], diameter: 12, minimum: -30, maximum: 0, step: 0.5, unit: 'dB', scale: [[-30, '-30'], [-15, '-15'], [0, '0']] },
+    { kind: 'text', at: [across, 136], text: 'THLD dB', size: 2 },
+    { kind: 'knob', key: `release_${number}_ms`, cap: 'black', label: `RELEASE ${number}`, at: [across, 122], diameter: 9, minimum: 10, maximum: 1000, log: true, step: 1, unit: 'ms', scale: [[10, '10'], [1000, '1k']] },
+    { kind: 'text', at: [across, 111], text: 'RLS ms', size: 2 },
+    { kind: 'knob', key: `makeup_${number}_db`, cap: 'black', label: `MAKEUP ${number}`, at: [across, 97], diameter: 9, minimum: 0, maximum: 20, step: 0.5, unit: 'dB', scale: [[0, '0'], [20, '20']] },
+    { kind: 'text', at: [across, 86], text: 'MAKEUP dB', size: 2 },
+    { kind: 'push', wink: true, key: `solo_${number}`, label: `SOLO ${number}`, at: [across - 6, 72], diameter: 7, width: 9, colour: 'yellow' },
+    { kind: 'text', at: [across - 6, 64], text: 'SOLO', size: 2 },
+    { kind: 'push', wink: true, key: `bypass_${number}`, label: `BYPASS ${number}`, at: [across + 6, 72], diameter: 7, width: 9, colour: 'red' },
+    { kind: 'text', at: [across + 6, 64], text: 'BYP', size: 2 },
   ];
 }
 
@@ -52,30 +52,30 @@ function band(number: number, across: number): PanelItem[] {
 function corner(number: number): PanelItem[] {
   const across = (BANDS[number - 1]! + BANDS[number]!) / 2;
   return [
-    { kind: 'html', key: `corner_${number}`, at: [across, 48], w: 24 },
-    { kind: 'knob', key: `corner_${number}_hz`, cap: 'black', label: `CORNER ${number}`, at: [across, 33], d: 8, min: 20, max: 20000, log: true, step: 1, unit: 'Hz', scale: [[20, '20'], [20000, '20k']] },
+    { kind: 'html', key: `corner_${number}`, at: [across, 48], width: 24 },
+    { kind: 'knob', key: `corner_${number}_hz`, cap: 'black', label: `CORNER ${number}`, at: [across, 33], diameter: 8, minimum: 20, maximum: 20000, log: true, step: 1, unit: 'Hz', scale: [[20, '20'], [20000, '20k']] },
   ];
 }
 
 const PANEL: Panel = {
-  w: PANEL_WIDTH, top: 196, bottom: 20,
+  width: PANEL_WIDTH, top: 196, bottom: 20,
   items: [
     ...BANDS.flatMap((across, index) => band(index + 1, across)),
     ...CORNERS.flatMap((_, index) => corner(index + 1)),
-    { kind: 'html', key: 'label', at: [WHOLE, 190], w: 32 },
-    { kind: 'text', at: [WHOLE, 182], s: 'BANDS', size: 2.3 },
-    ...[3, 4, 5].map((count, index): PanelItem => ({ kind: 'push', key: 'bands', value: count, label: `${count} BANDS`, at: [WHOLE - 10 + 10 * index, 174], d: 8, colour: 'white', square: true, legend: [String(count)] })),
-    { kind: 'knob', key: 'link', cap: 'black', label: 'LINK', at: [WHOLE, 152], d: 11, min: 0, max: 2, step: 1, values: ['mono', 'stereo', 'surround'], scale: [[0, 'MONO'], [1, 'ST'], [2, '5.1']] },
-    { kind: 'text', at: [WHOLE, 140], s: 'LINK', size: 2 },
-    { kind: 'knob', key: 'ceiling_dbtp', cap: 'black', label: 'CEILING', at: [WHOLE, 120], d: 14, min: -12, max: 0, step: 0.1, unit: 'dBTP', scale: [[-12, '-12'], [-6, '-6'], [0, '0']] },
-    { kind: 'text', at: [WHOLE, 106], s: 'CEILING dBTP', size: 2 },
-    { kind: 'knob', key: 'lookahead_ms', cap: 'black', label: 'LOOK-AHEAD', at: [WHOLE, 89], d: 9, min: 0.5, max: 5, step: 0.1, unit: 'ms', scale: [[0.5, '.5'], [5, '5']] },
-    { kind: 'text', at: [WHOLE, 78], s: 'AHEAD ms', size: 2 },
+    { kind: 'html', key: 'label', at: [WHOLE, 190], width: 32 },
+    { kind: 'text', at: [WHOLE, 182], text: 'BANDS', size: 2.3 },
+    ...[3, 4, 5].map((count, index): PanelItem => ({ kind: 'push', key: 'bands', value: count, label: `${count} BANDS`, at: [WHOLE - 10 + 10 * index, 174], diameter: 8, colour: 'white', square: true, legend: [String(count)] })),
+    { kind: 'knob', key: 'link', cap: 'black', label: 'LINK', at: [WHOLE, 152], diameter: 11, minimum: 0, maximum: 2, step: 1, values: ['mono', 'stereo', 'surround'], scale: [[0, 'MONO'], [1, 'ST'], [2, '5.1']] },
+    { kind: 'text', at: [WHOLE, 140], text: 'LINK', size: 2 },
+    { kind: 'knob', key: 'ceiling_dbtp', cap: 'black', label: 'CEILING', at: [WHOLE, 120], diameter: 14, minimum: -12, maximum: 0, step: 0.1, unit: 'dBTP', scale: [[-12, '-12'], [-6, '-6'], [0, '0']] },
+    { kind: 'text', at: [WHOLE, 106], text: 'CEILING dBTP', size: 2 },
+    { kind: 'knob', key: 'lookahead_ms', cap: 'black', label: 'LOOK-AHEAD', at: [WHOLE, 89], diameter: 9, minimum: 0.5, maximum: 5, step: 0.1, unit: 'ms', scale: [[0.5, '.5'], [5, '5']] },
+    { kind: 'text', at: [WHOLE, 78], text: 'AHEAD ms', size: 2 },
     { kind: 'led', label: 'CEILING LIMIT (1 dB or more)', at: [WHOLE, 66], colour: 'red', meter: 'lim' },
-    { kind: 'text', at: [WHOLE, 60], s: 'CEILING', size: 2 },
+    { kind: 'text', at: [WHOLE, 60], text: 'CEILING', size: 2 },
     { kind: 'led', label: 'IN', at: [WHOLE, 46], colour: 'red', meter: 'lamp' },
     { kind: 'wire', from: [WHOLE, 46], to: [WHOLE, 33] },
-    { kind: 'push', key: 'insert', label: 'IN (lit: limiting)', at: [WHOLE, 33], d: 9, colour: 'red' },
+    { kind: 'push', key: 'insert', label: 'IN (lit: limiting)', at: [WHOLE, 33], diameter: 9, colour: 'red' },
   ],
 };
 

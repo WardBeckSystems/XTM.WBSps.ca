@@ -12,7 +12,7 @@
 import { runWall } from './wall-clock';
 import { installKnobDefs, toT, fromT, moveVane, type PanelKnob } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
-import { knobDragT, wheelT } from '../knob-drag';
+import { knobDragTravel, wheelTravel } from '../knob-drag';
 import { shownFrames, isShown, onShown } from '../visible-loop';
 import { setDotName } from '../../views/xtm/lib/dot-name';
 import { openDotKeyboard, type DotKeyboard } from '../../views/xtm/lib/dot-keyboard';
@@ -66,12 +66,12 @@ export class PlaceView {
     sayPlace(this.place.key, {
       name: (position) => this.names.of(this.client.position(position)), level: (position) => this.client.position(position).level_db, setLevel: (position, decibels) => this.client.setPosition(position, { level_db: decibels }),
       online: () => this.client.online,
-      xy: (position) => [this.client.position(position).x, this.client.position(position).y],
-      setXY: (position, across, depth) => { const [clampedAcross, clampedDepth] = this.place.clamp(across, depth); this.client.setPosition(position, { x: clampedAcross, y: clampedDepth }); },
+      position: (position) => [this.client.position(position).x, this.client.position(position).y],
+      setPosition: (position, across, depth) => { const [clampedAcross, clampedDepth] = this.place.clamp(across, depth); this.client.setPosition(position, { x: clampedAcross, y: clampedDepth }); },
       depth: this.depth(),
       // PICK: the height of the position (the microphone and its tower off the floor).
-      z: (position) => this.client.position(position).z ?? 0,
-      setZ: (position, height) => this.client.setPosition(position, { z: Math.max(-1, Math.min(1, height)) }),
+      height: (position) => this.client.position(position).z ?? 0,
+      setHeight: (position, height) => this.client.setPosition(position, { z: Math.max(-1, Math.min(1, height)) }),
       mix: this.client.state.master.out_flow, watch: (element) => this.client.watch(element), onChange: (callback) => this.client.onChange(callback),
     });
     // The flows that the receivers offer: draw them when on screen, else when the view shows next (#66: each hidden place drew again at each poll).
@@ -139,7 +139,7 @@ export class PlaceView {
       const position = +nameElement.dataset.vnName!;
       // The neighbours are one Control+← / → away (or Control+Enter, one number up).
       const keyboardFor = (keyboardPosition: number): DotKeyboard => ({
-        title: `POSITION ${keyboardPosition} NAME`, value: this.names.names[keyboardPosition] ?? '', max: 8, words: Object.values(this.names.names),
+        title: `POSITION ${keyboardPosition} NAME`, value: this.names.names[keyboardPosition] ?? '', maximum: 8, words: Object.values(this.names.names),
         done: (typedName) => { this.names.set(keyboardPosition, typedName); this.render(); placementPicked(); },
         neighbour: (direction) => (keyboardPosition + direction >= 1 && keyboardPosition + direction <= POSITIONS ? keyboardFor(keyboardPosition + direction) : null),
       });
@@ -190,7 +190,7 @@ export class PlaceView {
     const entry = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!entry) return;
     this.dragging = true;
-    knobDragT(pointerEvent, knob, entry.knob, toT(entry.knob, entry.now), (fraction) => this.turn(knob, fraction), () => { this.dragging = false; this.render(); });
+    knobDragTravel(pointerEvent, knob, entry.knob, toT(entry.knob, entry.now), (fraction) => this.turn(knob, fraction), () => { this.dragging = false; this.render(); });
   }
 
   /** Turns a knob with the mouse wheel: 1 % a notch, or a step. */
@@ -200,7 +200,7 @@ export class PlaceView {
     const entry = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!entry) return;
     wheelEvent.preventDefault();
-    const step = wheelT(wheelEvent, entry.knob);
+    const step = wheelTravel(wheelEvent, entry.knob);
     if (step) this.turn(knob, toT(entry.knob, entry.now) + step);
   }
 

@@ -16,9 +16,9 @@
  */
 
 import { dotName, setDotName } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { tsig, type TsigState } from './tsig';
 import './tsig.css';
@@ -28,7 +28,7 @@ import { escapeMarkup } from '../../../src/core/escape-markup';
 export const bucket = { id: 'tsig', title: 'TEST SIGNALS', order: 90 };
 
 /** OFFSET of the generator, in milliseconds (mxl-avsync takes −500 … +500). */
-const OFFSET: KnobRange = { min: -500, max: 500, step: 1 };
+const OFFSET: KnobRange = { minimum: -500, maximum: 500, step: 1 };
 
 /** The top of a module: brand (the theme's), screw, model number. */
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
@@ -86,19 +86,19 @@ const milliseconds = (value: number | null | undefined) => (value == null ? '-- 
 
 /** Gives the ring of setting `k` from the state. */
 /** Gives a ring's states; never empty (a ring of none cannot step): "-" while the Tap or its list is not there. */
-function optionsOf(kind: string, state: TsigState | null): StepOpt[] {
+function optionsOf(kind: string, state: TsigState | null): StepOption[] {
   const options = ringOf(kind, state);
   return options.length ? options : [['', '-', 'nothing to pick yet', [state ? '-' : 'NO TAP', '']]];
 }
 /** Gives the ring's states from the state (empty while there is none). */
-function ringOf(kind: string, state: TsigState | null): StepOpt[] {
+function ringOf(kind: string, state: TsigState | null): StepOption[] {
   if (!state) return [];
-  if (kind === 'pattern') return state.patterns.map((pattern): StepOpt => [pattern.id, pattern.label, `${pattern.group}${pattern.exact ? '' : ' · the nearest SDR picture of the player'}`, pattern.screen]);
-  if (kind === 'format') return state.formats.map((format): StepOpt => [format, format.toUpperCase(), '', [format.replace(/[ip].*/, (match) => match[0]!).toUpperCase(), format.replace(/^\d+[ip]/, '')]]);
-  if (kind === 'audio_channels') return state.audio_channels.map((number): StepOpt => [number, `${number} CHANNELS`, '', [`${number} CH`]]);
-  if (kind === 'clip') return [['', 'PATTERN', 'no clip: the output shows a pattern', ['PATTERN', '']], ...state.player.clips.map((clip): StepOpt => [clip.id, clip.name.toUpperCase(), `${clip.kind} · ${clip.id}`, [clip.name.toUpperCase().slice(0, 8), (clip.kind === 'still' ? 'STILL' : 'CLIP')]])];
+  if (kind === 'pattern') return state.patterns.map((pattern): StepOption => [pattern.id, pattern.label, `${pattern.group}${pattern.exact ? '' : ' · the nearest SDR picture of the player'}`, pattern.screen]);
+  if (kind === 'format') return state.formats.map((format): StepOption => [format, format.toUpperCase(), '', [format.replace(/[ip].*/, (match) => match[0]!).toUpperCase(), format.replace(/^\d+[ip]/, '')]]);
+  if (kind === 'audio_channels') return state.audio_channels.map((number): StepOption => [number, `${number} CHANNELS`, '', [`${number} CH`]]);
+  if (kind === 'clip') return [['', 'PATTERN', 'no clip: the output shows a pattern', ['PATTERN', '']], ...state.player.clips.map((clip): StepOption => [clip.id, clip.name.toUpperCase(), `${clip.kind} · ${clip.id}`, [clip.name.toUpperCase().slice(0, 8), (clip.kind === 'still' ? 'STILL' : 'CLIP')]])];
   // ANALYZE: the MXL video flows (POOL MANAGER), the one analyzed first when the list has lost it
-  const options = tsig.video.map((source): StepOpt => [source.value, source.label, source.title, [source.label.slice(0, 8), source.label.slice(8, 16)]]);
+  const options = tsig.video.map((source): StepOption => [source.value, source.label, source.title, [source.label.slice(0, 8), source.label.slice(8, 16)]]);
   const current = state.avana.source ? `mxl:${state.avana.source}` : '';
   if (current && !options.some(([value]) => value === current)) options.unshift([current, state.avana.source_label || state.avana.source, state.avana.source, [(state.avana.source_label || 'SOURCE').toUpperCase().slice(0, 8), '']]);
   return [['', 'NONE', 'analyzes nothing', ['NONE', '']], ...options];
@@ -145,7 +145,7 @@ class TsigView {
     const state = tsig.state;
     if (target.closest('[data-ts-ident]')) {
       if (!state) return;
-      openDotKeyboard({ title: 'X765 IDENT', value: state.tsg.ident, max: 16, done: (name) => tsig.set({ tsg: { ident: name } }) });
+      openDotKeyboard({ title: 'X765 IDENT', value: state.tsg.ident, maximum: 16, done: (name) => tsig.set({ tsg: { ident: name } }) });
       return;
     }
     // ANALYZE's list is read fresh from the MXL domains when its screen opens
@@ -174,10 +174,10 @@ class TsigView {
   private drag(domEvent: PointerEvent): void {
     const element = (domEvent.target as HTMLElement).closest<HTMLElement>('[data-ts-knob]');
     if (!element || !tsig.state) return;
-    const startFraction = (tsig.state.avgen.offset_ms - OFFSET.min) / (OFFSET.max - OFFSET.min);
+    const startFraction = (tsig.state.avgen.offset_ms - OFFSET.minimum) / (OFFSET.maximum - OFFSET.minimum);
     this.turning = tsig.state.avgen.offset_ms;
-    knobDragT(domEvent, element, OFFSET, startFraction, (value) => {
-      this.turning = Math.round(OFFSET.min + Math.max(0, Math.min(1, value)) * (OFFSET.max - OFFSET.min));
+    knobDragTravel(domEvent, element, OFFSET, startFraction, (value) => {
+      this.turning = Math.round(OFFSET.minimum + Math.max(0, Math.min(1, value)) * (OFFSET.maximum - OFFSET.minimum));
       this.paintKnob(this.turning);
     }, (moved) => {
       const value = this.turning;
@@ -191,14 +191,14 @@ class TsigView {
     const element = (domEvent.target as HTMLElement).closest<HTMLElement>('[data-ts-knob]');
     if (!element || !tsig.state) return;
     domEvent.preventDefault();
-    const fraction = Math.max(0, Math.min(1, (tsig.state.avgen.offset_ms - OFFSET.min) / (OFFSET.max - OFFSET.min) + wheelT(domEvent, OFFSET)));
-    tsig.set({ avgen: { offset_ms: Math.round(OFFSET.min + fraction * (OFFSET.max - OFFSET.min)) } });
+    const fraction = Math.max(0, Math.min(1, (tsig.state.avgen.offset_ms - OFFSET.minimum) / (OFFSET.maximum - OFFSET.minimum) + wheelTravel(domEvent, OFFSET)));
+    tsig.set({ avgen: { offset_ms: Math.round(OFFSET.minimum + fraction * (OFFSET.maximum - OFFSET.minimum)) } });
   }
 
   /** Draws the orange OFFSET knob at `v` milliseconds and its readout. */
   private paintKnob(value: number): void {
     const element = this.query('[data-ts-knob]');
-    const target = (value - OFFSET.min) / (OFFSET.max - OFFSET.min);
+    const target = (value - OFFSET.minimum) / (OFFSET.maximum - OFFSET.minimum);
     if (element && element.dataset.drawn !== String(value)) { element.dataset.drawn = String(value); element.innerHTML = knobSvg(target, { cap: 'orange' }); }
     setDotName(this.query('[data-ts-read="avgen-offset"] .dm-name'), milliseconds(value), 8);
   }

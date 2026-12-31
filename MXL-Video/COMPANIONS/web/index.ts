@@ -68,7 +68,7 @@ function change(field: Field, value: unknown, done: (next: unknown) => void): vo
   if (field.type === 'checkbox') done(!value);
   else if (field.choices?.length) done(field.choices[(field.choices.findIndex((candidate) => candidate.id === value) + 1) % field.choices.length]!.id);
   else if (field.type !== 'static-text') {
-    openDotKeyboard({ title: field.label ?? field.id, value: field.type.startsWith('secret') ? '' : String(value ?? ''), max: 64, anyCase: true, done: (typed) => done(field.type === 'number' ? Number(typed) : typed) });
+    openDotKeyboard({ title: field.label ?? field.id, value: field.type.startsWith('secret') ? '' : String(value ?? ''), maximum: 64, anyCase: true, done: (typed) => done(field.type === 'number' ? Number(typed) : typed) });
   }
 }
 
@@ -145,7 +145,7 @@ export function mount(stage: HTMLElement): void {
     const target = (clickEvent.target as HTMLElement).closest<HTMLElement>('button, [role="button"]');
     if (!target) return;
     const data = target.dataset;
-    if (data.cpSearch !== undefined) openDotKeyboard({ title: 'SEARCH', value: search, max: 24, done: (typed) => { search = typed; page.plugin = 0; paint(); } });
+    if (data.cpSearch !== undefined) openDotKeyboard({ title: 'SEARCH', value: search, maximum: 24, done: (typed) => { search = typed; page.plugin = 0; paint(); } });
     else if (data.cpPlugin !== undefined) {
       const plugin = matches()[page.plugin! * PLUGIN_ROWS + +data.cpPlugin];
       if (plugin) { companions.selected = plugin.id; companions.refusal = ''; pickedAction = ''; page.field = page.action = 0; paint(); void companions.ask('status'); }

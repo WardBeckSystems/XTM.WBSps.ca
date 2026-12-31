@@ -221,7 +221,7 @@ export function selectAssignedInput(context: AppContext, sync: AudioSync, inputN
     // TAP's `REF` flow, as for the Bit Buddy. Once the audio runs the page's copy takes over again.
     // Why: the user, 2026-12-19: "i see the flux capacitor and nothing on the meters"; the flux capacitor drew the TAP's
     // `REF` ring while the meters waited on the page's tone, and the hunt never saw it (reaches: no node, no flow).
-    if (id.startsWith('pod33') && (webRouter as any).daemonOnline && audio.ctx?.state !== 'running') {
+    if (id.startsWith('pod33') && (webRouter as any).daemonOnline && audio.audioContext?.state !== 'running') {
       window.dispatchEvent(new CustomEvent('xtm:meter-flow', { detail: { port: 8467, flowId: referenceFlowId(id) } }));
     }
   } else if (id === 'tab') {

@@ -33,13 +33,13 @@ import '../../css/themes/autocad.css';
 import { key, group, module, SPACER } from '../modules/wbs-module';
 import { dotName, setDotAlarm } from '../views/xtm/lib/dot-name';
 import { keyRefused } from '../views/xtm/lib/refused-key';
-import { stepHtml, paintStep, type StepOpt } from '../views/xtm/lib/dot-step';
+import { stepHtml, paintStep, type StepOption } from '../views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../views/xtm/lib/dot-keyboard';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 import { renderSevenSegment } from '../views/xtm/lib/seven-seg';
 import { maskingTape } from '../modules/masking-tape';
-import { PG_CAP, installPgDefs } from '../modules/pg-fader';
-import { SQVU_DEFS, squareVuSvg } from '../modules/square-vu';
+import { PG_CAP, installPgDefinitions } from '../modules/pg-fader';
+import { SQVU_DEFINITIONS, squareVuSvg } from '../modules/square-vu';
 import { renderMonitorKnob, MONITOR_KNOB, HP_KNOB } from '../views/xtm/controls/monitor-knob';
 import { renderWinkSwitchCluster } from '../views/xtm/skins/wbs/vintage-center';
 import { renderWbsM405FilterToggle, renderWbsM405AcPilot, renderWbsSlottedScrew } from '../views/xtm/controls/wbs-m405-filter';
@@ -89,7 +89,7 @@ const fit = (inner: string, height = 90) => `<svg class="cl-fit" style="height:$
 /** Puts a piece of module face behind a part. Why: the theme's plate must show behind the control. */
 const plate = (inner: string, width = 0) => `<div class="wbs-mod cl-plate"${width ? ` style="--wbs-mod-w:${width}px;--wbs-mod-max:${width}px"` : ''}>${inner}</div>`;
 /** The options of the setting-ring demo. */
-const stepOptions: StepOpt[] = [['vu', 'VU'], ['ppm', 'PPM'], ['din', 'DIN']];
+const stepOptions: StepOption[] = [['vu', 'VU'], ['ppm', 'PPM'], ['din', 'DIN']];
 
 /** The groups of the library and their rows. Why: the table shows the controls by kind. */
 const GROUPS: [string, Row[]][] = [
@@ -98,7 +98,7 @@ const GROUPS: [string, Row[]][] = [
       css: 'css/components/wbs-modules.css (.wbs-key)', builder: 'key() src/modules/wbs-module.ts', states: 'out (shutters at a slit) · latched (green) · pressed · disabled' },
     { name: 'Power key (module name)', demo: plate(`<button class="wbs-key wbs-key-power active">M406</button>`, 110),
       css: 'wbs-modules.css (.wbs-key-power)', builder: 'insert-rack.ts, Generators bit-spitter-batch-panel.ts', states: 'on (green) · off' },
-    { name: 'Key gang with legend', demo: plate(group({ title: 'SOURCE', cols: 2, keys: [{ label: 'A', on: true }, { label: 'B' }, { label: 'C' }, { label: 'D' }] }), 110),
+    { name: 'Key gang with legend', demo: plate(group({ title: 'SOURCE', columns: 2, keys: [{ label: 'A', on: true }, { label: 'B' }, { label: 'C' }, { label: 'D' }] }), 110),
       css: 'wbs-modules.css (.wbs-keys, .wbs-mod-grp[data-title])', builder: 'group() src/modules/wbs-module.ts', states: '--wbs-keys columns' },
     { name: 'Scribble strip with keys', demo: plate(group({ strip: true, keys: [{ label: '1 kHz', on: true }, { label: 'PINK' }, { label: 'SWEEP' }] }), 150),
       css: 'wbs-modules.css (.wbs-sels, .wbs-sel)', builder: 'group({strip:true}) / sel() wbs-module.ts', states: 'active (green) · .live (green ring) · disabled' },
@@ -142,23 +142,23 @@ const GROUPS: [string, Row[]][] = [
       css: 'web-router.css (.wr-pan)', builder: 'ELMA_KNOB SUB MODULE - WebRouter/src/ams81.ts', states: '--rot angle' },
     { name: 'Dual concentric knob (M457)', demo: (cell) => {
         installKnobDefs();
-        const knob = { kind: 'knob' as const, at: [17, 15] as [number, number], min: -15, max: 15 };
-        cell.innerHTML = `<div class="ir-mod" style="width:130px;height:120px;container-type:size;display:flex">${panelHtml({ id: 'M457' }, { w: 34, top: 32, bottom: 0, items: [
-          { ...knob, key: 'outer', label: 'outer ring', d: 22, scale: [[-15, '-15'], [0, '0'], [15, '+15']] }, { ...knob, key: 'inner', label: 'inner cap', d: 11, onRing: true, scale: [] }] }, { outer: 0, inner: 6 })}</div>`;
+        const knob = { kind: 'knob' as const, at: [17, 15] as [number, number], minimum: -15, maximum: 15 };
+        cell.innerHTML = `<div class="ir-mod" style="width:130px;height:120px;container-type:size;display:flex">${panelHtml({ id: 'M457' }, { width: 34, top: 32, bottom: 0, items: [
+          { ...knob, key: 'outer', label: 'outer ring', diameter: 22, scale: [[-15, '-15'], [0, '0'], [15, '+15']] }, { ...knob, key: 'inner', label: 'inner cap', diameter: 11, onRing: true, scale: [] }] }, { outer: 0, inner: 6 })}</div>`;
       },
       css: 'css/components/insert-rack.css (.ir-pknob, .ir-on-ring)', builder: "panelHtml() kind:'knob', the inner one onRing, src/modules/insert-panel.ts; PreMix web/M457.ts", states: 'outer ring (SENSITIVITY, −15 … +15) · inner cap (MIXER LEVEL), each turns by itself' },
     { name: 'P&G fader', demo: (cell) => {
-        installPgDefs();
+        installPgDefinitions();
         cell.innerHTML = `<div class="pgf cl-pgf" style="--pos:.72"><span class="pgf-scale">${[[1, '+10'], [0.72, '0'], [0.4, '−20'], [0, '∞']].map(([position, label]) => `<b style="--at:${position}">${label}</b>`).join('')}</span><i class="pgf-slot"></i>${PG_CAP}<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0.72"></div>`;
         const fader = cell.querySelector<HTMLElement>('.pgf')!;
         fader.querySelector('input')!.addEventListener('input', (inputEvent) => fader.style.setProperty('--pos', (inputEvent.target as HTMLInputElement).value));
       },
-      css: 'css/components/pg-fader.css (.pgf)', builder: 'PG_CAP + installPgDefs() src/modules/pg-fader.ts', states: '--pos 0…1 (drag it); on Ward-Beck.com the R2K taper, FULL and the REF line (--pgf-ref) in place of the dB figures' },
+      css: 'css/components/pg-fader.css (.pgf)', builder: 'PG_CAP + installPgDefinitions() src/modules/pg-fader.ts', states: '--pos 0…1 (drag it); on Ward-Beck.com the R2K taper, FULL and the REF line (--pgf-ref) in place of the dB figures' },
     { name: 'P&G fader cap, by tape colour', demo: (cell) => {
-        installPgDefs();
+        installPgDefinitions();
         cell.innerHTML = `<div class="cl-row">${['', 'masking', 'white', 'yellow', 'red', 'orange', 'green', 'blue', 'violet'].map((capColour) => `<div class="pgf cl-cap"${capColour ? ` data-cap="${capColour}"` : ''} title="${capColour || 'black (no tape colour)'}" style="--pos:.5"><i class="pgf-slot"></i>${PG_CAP}</div>`).join('')}</div>`;
       },
-      css: 'css/components/pg-fader.css (.pgf[data-cap])', builder: 'PG_CAP + pgCapAttr() src/modules/pg-fader.ts', states: 'black · masking · white (black line) · yellow · red · orange · green · blue · violet. Cupped sides, flat ends that fall sharply, three grooves each side, middle line 3 × a groove' },
+      css: 'css/components/pg-fader.css (.pgf[data-cap])', builder: 'PG_CAP + pgCapAttribute() src/modules/pg-fader.ts', states: 'black · masking · white (black line) · yellow · red · orange · green · blue · violet. Cupped sides, flat ends that fall sharply, three grooves each side, middle line 3 × a groove' },
     { name: 'AMS-81 fader strip', demo: `<div class="cl-ams">${mixStrip(0, false)}</div>`,
       css: 'web-router.css (.wr-pg, .wr-mix-fader)', builder: 'mixStrip() SUB MODULE - WebRouter/src/ams81.ts', states: '--pos; .wr-mix-none grey' },
     { name: 'Monitor knob', demo: `<div class="cl-row cl-knobs">${fit(renderMonitorKnob(MONITOR_KNOB), 90)}${fit(renderMonitorKnob(HP_KNOB), 90)}</div>`,
@@ -229,11 +229,11 @@ const GROUPS: [string, Row[]][] = [
         new IntersectionObserver(([entry]) => { on = !!entry?.isIntersecting; if (on) requestAnimationFrame(tick); }).observe(cell);
       },
       css: 'wbs-modules.css (svg.p22m)', builder: 'Pod22Micro / Pod22Rack8 SUB MODULE - POD22.WBSps.ca/web/pod22-micro.ts', states: 'segments lit live · peak' },
-    { name: 'Square VU', demo: `${SQVU_DEFS}<div class="cl-sqvu">${squareVuSvg()}</div>`,
+    { name: 'Square VU', demo: `${SQVU_DEFINITIONS}<div class="cl-sqvu">${squareVuSvg()}</div>`,
       css: 'insert-rack.css (.ir-vusq)', builder: 'squareVuSvg() / moveDial() src/modules/square-vu.ts', states: 'needle angle' },
   ]],
   ['Screws, plates and labels', [
-    { name: 'Module (top · label · foot)', demo: `<div class="cl-mod">${module({ model: 'M451', label: 'VTR 1', does: 'MONITOR', width: 150, groups: [{ cols: 2, keys: [{ label: 'PFL' }, { label: 'ON', on: true }] }] })}${SPACER}</div>`,
+    { name: 'Module (top · label · foot)', demo: `<div class="cl-mod">${module({ model: 'M451', label: 'VTR 1', does: 'MONITOR', width: 150, groups: [{ columns: 2, keys: [{ label: 'PFL' }, { label: 'ON', on: true }] }] })}${SPACER}</div>`,
       css: 'wbs-modules.css (.wbs-mod, .wbs-mod-top, .wbs-mod-label, .wbs-mod-does, .wbs-spacer)', builder: 'module() / SPACER src/modules/wbs-module.ts', states: 'brand by theme (WBS · MXL · none for McCurdy)' },
     { name: 'Robertson screw', demo: plate('<i class="wbs-screw cl-screw"></i>', 60),
       css: 'wbs-modules.css (--wbs-screw)', builder: 'module() wbs-module.ts', states: '—' },

@@ -17,21 +17,21 @@
 export interface MeterFrameTelemetry {
   readonly vu: readonly [left: number, right: number];
   readonly ppm: readonly [left: number, right: number];
-  readonly vuDb: readonly [left: number, right: number];
-  readonly ppmDb: readonly [left: number, right: number];
+  readonly vuDecibels: readonly [left: number, right: number];
+  readonly ppmDecibels: readonly [left: number, right: number];
   readonly dbfs: readonly [chA: number, chB: number, sum: number, diff: number];
   /** True peak in decibels true peak, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). Absent from older frames. */
-  readonly tp?: readonly [left: number, right: number];
+  readonly truePeak?: readonly [left: number, right: number];
   /** Loudness in LUFS (Loudness Units relative to Full Scale): momentary, short-term, integrated, loudness range, and momentary L and R. */
   readonly lufs: {
-    readonly m: number;
-    readonly s: number;
-    readonly i: number;
+    readonly momentary: number;
+    readonly shortTerm: number;
+    readonly integrated: number;
     readonly lra: number;
-    readonly mL?: number;
-    readonly mR?: number;
+    readonly momentaryLeft?: number;
+    readonly momentaryRight?: number;
   };
-  readonly rmsDb: readonly [left: number, right: number];
+  readonly rmsDecibels: readonly [left: number, right: number];
   /** −1 … +1; undefined: the source measures no phase. */
   readonly phaseCorrelation: number | undefined;
   readonly phaseLed: number;

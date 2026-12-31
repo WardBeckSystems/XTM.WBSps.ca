@@ -44,7 +44,7 @@ export async function probeNmosFromHost(): Promise<XmxlInstance[]> {
           domainId: 'nmos-is04',
           domainLabel: 'NMOS IS-04 Broadcast Network',
           status: 'online' as const,
-          latencyMs: 6,
+          latencyMilliseconds: 6,
           lastSeen: Date.now(),
           flows: (node.flows || []).map((flow: any) => {
             const channels = parseInt(flow.tags?.channels?.[0] || '8', 10);
@@ -108,7 +108,7 @@ export async function probeDirectNmos(target: NmosProbeTarget): Promise<XmxlInst
       domainLabel: 'NMOS IS-04 Broadcast Network',
       flows,
       status: 'online' as const,
-      latencyMs: 10,
+      latencyMilliseconds: 10,
       lastSeen: Date.now(),
     };
   } catch (_) {

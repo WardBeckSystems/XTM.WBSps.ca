@@ -26,9 +26,9 @@ export interface WbsKey {
   title?: string;
   on?: boolean;
   /** More classes, for example the hook class of the view. */
-  cls?: string;
+  className?: string;
   /** The data-* and aria-* attributes that the view listens for. */
-  attrs?: Attributes;
+  attributes?: Attributes;
 }
 
 /**
@@ -38,7 +38,7 @@ export interface WbsKey {
 export interface WbsGroup {
   title?: string;
   /** The number of keys across (default 3). A strip is always one column. */
-  cols?: number;
+  columns?: number;
   /** One scribble strip, one line for each key. The label is on the strip, not on the cap. */
   strip?: boolean;
   keys: WbsKey[];
@@ -62,8 +62,8 @@ export interface WbsModule {
   /** The markup that the view draws itself, between the label and the keys. */
   body?: string;
   groups?: WbsGroup[];
-  cls?: string;
-  attrs?: Attributes;
+  className?: string;
+  attributes?: Attributes;
   /** The width of the module in pixels. The default is narrow (M451 / M475). */
   width?: number;
 }
@@ -78,25 +78,25 @@ const attributesHtml = (attributeMap?: Attributes): string =>
 
 /** Gives the HTML of one latching key. Why: group() and views draw keys with it. */
 export function key(keyDefinition: WbsKey): string {
-  return `<button type="button" class="wbs-key${keyDefinition.on ? ' active' : ''}${keyDefinition.cls ? ` ${keyDefinition.cls}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attrs)}>${escapeMarkup(keyDefinition.label)}</button>`;
+  return `<button type="button" class="wbs-key${keyDefinition.on ? ' active' : ''}${keyDefinition.className ? ` ${keyDefinition.className}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attributes)}>${escapeMarkup(keyDefinition.label)}</button>`;
 }
 
 /** Gives the HTML of one line of a scribble strip: the words on the strip and its latching key next to it. Why: group() draws strips with it. */
-export function sel(keyDefinition: WbsKey): string {
-  return `<button type="button" class="wbs-sel${keyDefinition.on ? ' active' : ''}${keyDefinition.cls ? ` ${keyDefinition.cls}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attrs)}><span>${escapeMarkup(keyDefinition.label)}</span></button>`;
+export function selector(keyDefinition: WbsKey): string {
+  return `<button type="button" class="wbs-sel${keyDefinition.on ? ' active' : ''}${keyDefinition.className ? ` ${keyDefinition.className}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attributes)}><span>${escapeMarkup(keyDefinition.label)}</span></button>`;
 }
 
 /** Gives the HTML of one group of keys or one scribble strip. Why: module() draws its groups with it. */
 export function group(groupDefinition: WbsGroup): string {
   const body = groupDefinition.strip
-    ? `<div class="wbs-sels">${groupDefinition.keys.map(sel).join('')}</div>`
-    : `<div class="wbs-keys"${groupDefinition.cols ? ` style="--wbs-keys:${groupDefinition.cols}"` : ''}>${groupDefinition.keys.map(key).join('')}</div>`;
+    ? `<div class="wbs-sels">${groupDefinition.keys.map(selector).join('')}</div>`
+    : `<div class="wbs-keys"${groupDefinition.columns ? ` style="--wbs-keys:${groupDefinition.columns}"` : ''}>${groupDefinition.keys.map(key).join('')}</div>`;
   return `<div class="wbs-mod-grp"${groupDefinition.title ? ` data-title="${escapeMarkup(groupDefinition.title)}"` : ''}>${body}</div>`;
 }
 
 /** Gives the HTML of one module. Why: this is the reference markup of the module contract. */
 export function module(moduleDefinition: WbsModule): string {
-  return `<section class="wbs-mod${moduleDefinition.cls ? ` ${moduleDefinition.cls}` : ''}"${moduleDefinition.width ? ` style="--wbs-mod-w:${moduleDefinition.width}px;--wbs-mod-max:${moduleDefinition.width}px"` : ''}${attributesHtml(moduleDefinition.attrs)}>
+  return `<section class="wbs-mod${moduleDefinition.className ? ` ${moduleDefinition.className}` : ''}"${moduleDefinition.width ? ` style="--wbs-mod-w:${moduleDefinition.width}px;--wbs-mod-max:${moduleDefinition.width}px"` : ''}${attributesHtml(moduleDefinition.attributes)}>
     <div class="wbs-mod-top"><span>${escapeMarkup(moduleDefinition.brand ?? 'WBS')}</span><i class="wbs-screw"></i><span>${escapeMarkup(moduleDefinition.model)}</span></div>
     ${moduleDefinition.does ? `<div class="wbs-mod-does">${escapeMarkup(moduleDefinition.does)}</div>` : ''}
     ${moduleDefinition.meter !== undefined ? `<div class="wbs-mod-meter">${moduleDefinition.meter}</div>` : ''}

@@ -8,7 +8,7 @@
  */
 import type { LampVariant } from './lamp-types';
 
-/** The MXL blue lamp (no bloom, white ink). Why: dialLamp and dialBg "mxl_blue". */
+/** The MXL blue lamp (no bloom, white ink). Why: dialLamp and dialBackground "mxl_blue". */
 export const MXL_BLUE_LAMP: LampVariant = {
   id: 'mxl_blue',
   gradientId: 'xmxl_blue',

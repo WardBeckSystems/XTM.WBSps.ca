@@ -29,32 +29,32 @@ export function processWasmBlock(engine: XtmAudioEngine, inputLeft: Float32Array
   const levels = engine.currentLevels;
   levels.vu[0] = result.vuLeft;
   levels.vu[1] = result.vuRight;
-  levels.vuDb[0] = vuDecibelsOf(result.vuLeft);
-  levels.vuDb[1] = vuDecibelsOf(result.vuRight);
+  levels.vuDecibels[0] = vuDecibelsOf(result.vuLeft);
+  levels.vuDecibels[1] = vuDecibelsOf(result.vuRight);
   levels.ppm[0] = result.ppmFractionLeft;
   levels.ppm[1] = result.ppmFractionRight;
-  levels.ppmDb[0] = result.ppmDecibelsLeft;
-  levels.ppmDb[1] = result.ppmDecibelsRight;
+  levels.ppmDecibels[0] = result.ppmDecibelsLeft;
+  levels.ppmDecibels[1] = result.ppmDecibelsRight;
   levels.dbfs[0] = result.dbfsLeft;
   levels.dbfs[1] = result.dbfsRight;
   levels.dbfs[2] = result.dbfsSum;
   levels.dbfs[3] = result.dbfsDifference;
-  levels.tp[0] = result.truePeakLeft;
-  levels.tp[1] = result.truePeakRight;
+  levels.truePeak[0] = result.truePeakLeft;
+  levels.truePeak[1] = result.truePeakRight;
   // The WASM DSP gives no RMS (Root Mean Square): the raw RMS of the block, the same as the JS path (issue #77).
-  levels.rmsDb[0] = blockRmsDecibels(inputLeft);
-  levels.rmsDb[1] = blockRmsDecibels(inputRight);
-  levels.lufs.m = result.lufsMomentary;
-  levels.lufs.s = result.lufsShortTerm;
-  levels.lufs.mL = result.lufsMomentaryLeft;
-  levels.lufs.mR = result.lufsMomentaryRight;
+  levels.rmsDecibels[0] = blockRmsDecibels(inputLeft);
+  levels.rmsDecibels[1] = blockRmsDecibels(inputRight);
+  levels.lufs.momentary = result.lufsMomentary;
+  levels.lufs.shortTerm = result.lufsShortTerm;
+  levels.lufs.momentaryLeft = result.lufsMomentaryLeft;
+  levels.lufs.momentaryRight = result.lufsMomentaryRight;
   levels.phaseCorrelation = result.phaseCorrelation;
   levels.hasAudio = result.hasAudio;
   levels.peak[0] = result.peakLeft;
   levels.peak[1] = result.peakRight;
 
   levels.phaseLed = phaseLedOf(result.phaseCorrelation, result.hasAudio);
-  levels.phaseSide = phaseSideBlock(engine.phaseState, inputLeft, inputRight, engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000));
+  levels.phaseSide = phaseSideBlock(engine.phaseState, inputLeft, inputRight, engine.mxlFeed ? engine.mxlRate : (engine.audioContext?.sampleRate ?? 48000));
   levels.lissajous = lissajousBlock(engine.phaseState, inputLeft, inputRight);
 
   // The gated integrated loudness and the LRA over time (BS.1770-4).
@@ -64,11 +64,11 @@ export function processWasmBlock(engine: XtmAudioEngine, inputLeft: Float32Array
     accumulateIntegrated(engine.lufsState, blockEnergy);
   }
 
-  levels.lufs.i = integratedLufs(engine.lufsState);
+  levels.lufs.integrated = integratedLufs(engine.lufsState);
 
   // Keep the short-term history for the LRA (loudness range).
   // A value goes in each 100 milliseconds of audio, and the LRA is calculated only then (XTM (Ward-Beck XTM console)#80).
-  const rate = engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000);
+  const rate = engine.mxlFeed ? engine.mxlRate : (engine.audioContext?.sampleRate ?? 48000);
   pushShortTerm(engine.lufsState, result.lufsShortTerm, inputLeft.length / rate);
   levels.lufs.lra = engine.lufsState.lra;
 

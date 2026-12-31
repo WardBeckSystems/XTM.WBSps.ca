@@ -39,8 +39,8 @@ export function startFrameLoop(context: AppContext, recorder: TelemetryRecorder)
     const levels = (audio && audio.getLevels) ? audio.getLevels() : (audio?.currentLevels || {
       vu: [0, 0],
       ppm: [-0.12, -0.12],
-      vuDb: [-Infinity, -Infinity],
-      ppmDb: [-Infinity, -Infinity],
+      vuDecibels: [-Infinity, -Infinity],
+      ppmDecibels: [-Infinity, -Infinity],
       phaseCorrelation: 1.0,
       phaseLed: -1,
       peak: [false, false],
@@ -67,7 +67,7 @@ export function startFrameLoop(context: AppContext, recorder: TelemetryRecorder)
     // Requirement 11: the background glow of the viewport follows the momentary LUFS.
     // More than −24 LUFS: green. −18 LUFS or more: orange. −12 LUFS or more: red.
     if (viewportElement) {
-      const currentLufs = (levels && levels.lufs && typeof levels.lufs.m === 'number') ? levels.lufs.m : -60;
+      const currentLufs = (levels && levels.lufs && typeof levels.lufs.momentary === 'number') ? levels.lufs.momentary : -60;
       const want = !isFinite(currentLufs) || currentLufs <= -24 ? '' : currentLufs >= -12 ? 'lufs-glow-red' : currentLufs >= -18 ? 'lufs-glow-orange' : 'lufs-glow-green';
       if (want !== glow) setGlow(viewportElement, glow, want);
       glow = want;

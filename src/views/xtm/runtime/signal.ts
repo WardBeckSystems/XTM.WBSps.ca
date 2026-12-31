@@ -19,8 +19,8 @@ export const SIGNAL_LOSS_MILLISECONDS = 10000;
 export function hasSignal(levels: MeterFrameTelemetry): boolean {
   return !!(levels && (
     levels.hasAudio ||
-    (levels.ppmDb && ((levels.ppmDb[0] ?? -99) > -55 || (levels.ppmDb[1] ?? -99) > -55)) ||
+    (levels.ppmDecibels && ((levels.ppmDecibels[0] ?? -99) > -55 || (levels.ppmDecibels[1] ?? -99) > -55)) ||
     (levels.dbfs && ((levels.dbfs[0] ?? -99) > -58 || (levels.dbfs[1] ?? -99) > -58)) ||
-    (levels.vuDb && ((levels.vuDb[0] ?? -99) > -55 || (levels.vuDb[1] ?? -99) > -55))
+    (levels.vuDecibels && ((levels.vuDecibels[0] ?? -99) > -55 || (levels.vuDecibels[1] ?? -99) > -55))
   ));
 }

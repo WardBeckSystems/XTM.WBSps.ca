@@ -18,9 +18,9 @@
 
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { graphics, type GraphicsState } from './gfx';
 import { openScriptBox } from './script-box';
@@ -125,7 +125,7 @@ function html(): string {
 }
 
 /** The SPEED knob's range. */
-const SPEED: KnobRange = { min: 0, max: 300, step: 5 };
+const SPEED: KnobRange = { minimum: 0, maximum: 300, step: 5 };
 
 /** The time in `IANA` `zone` ("local": this computer's), `HH`:`MM`:SS. Why: the SHOWS readout of the X771. */
 function timeIn(zone: string): string {
@@ -176,7 +176,7 @@ class Graphics {
   }
 
   /** The states of ring `id` from state `s`. */
-  private options(id: string, state: GraphicsState): StepOpt[] {
+  private options(id: string, state: GraphicsState): StepOption[] {
     const generator = state.cg, clock = state.clock, prompter = state.prompter;
     switch (id) {
       case 'cg-template': return generator.graphics.length ? generator.graphics.map((graphic) => [graphic.id, graphic.name, `${graphic.id}: ${graphic.steps} step(s)`, [fitDots(graphic.name.toUpperCase(), COLUMNS), graphic.steps > 1 ? `${graphic.steps} STEPS` : 'OGRAF']] as const) : [['', 'NO GRAPHICS', 'upload OGraf graphics to the browser source', ['NO', 'GRAPHICS']]];
@@ -235,7 +235,7 @@ class Graphics {
     if (data.gfxText !== undefined) {
       const field = state.cg.fields.find((field) => field.key === state.cg.field);
       if (!field) return;
-      openDotKeyboard({ title: `X770 ${field.label.toUpperCase()}`, value: field.value, max: 64, words: state.cg.fields.map((field) => field.value).filter(Boolean), anyCase: true,
+      openDotKeyboard({ title: `X770 ${field.label.toUpperCase()}`, value: field.value, maximum: 64, words: state.cg.fields.map((field) => field.value).filter(Boolean), anyCase: true,
         done: (value) => this.send('cg', { cg: { value: value } }) });
       return;
     }
@@ -253,11 +253,11 @@ class Graphics {
       return;
     }
     if (data.gfxName !== undefined) {
-      openDotKeyboard({ title: 'X772 SCRIPT NAME', value: state.prompter.script, max: 16, words: state.prompter.scripts, done: (value) => { if (value) this.send('prompter', { prompter: { name: value } }); } });
+      openDotKeyboard({ title: 'X772 SCRIPT NAME', value: state.prompter.script, maximum: 16, words: state.prompter.scripts, done: (value) => { if (value) this.send('prompter', { prompter: { name: value } }); } });
       return;
     }
     if (data.gfxNew !== undefined) {
-      openDotKeyboard({ title: 'X772 NEW SCRIPT', value: '', max: 16, words: state.prompter.scripts, done: (value) => { if (value) this.send('prompter', { prompter: { new: value } }); } });
+      openDotKeyboard({ title: 'X772 NEW SCRIPT', value: '', maximum: 16, words: state.prompter.scripts, done: (value) => { if (value) this.send('prompter', { prompter: { new: value } }); } });
       return;
     }
     if (data.gfxLoad !== undefined) {
@@ -270,7 +270,7 @@ class Graphics {
     if (data.gfxAddr) {
       const id = data.gfxAddr as 'cg' | 'clock' | 'prompter' | 'tap';
       const now = (id === 'tap' ? state.tap_url : state[id].base).replace(/^https?:\/\//, '');
-      openDotKeyboard({ title: id === 'tap' ? 'THIS TAP AT (HOST:PORT)' : `${state[id].model} BROWSER SOURCE (HOST:PORT)`, value: now, max: 40, done: (value) => {
+      openDotKeyboard({ title: id === 'tap' ? 'THIS TAP AT (HOST:PORT)' : `${state[id].model} BROWSER SOURCE (HOST:PORT)`, value: now, maximum: 40, done: (value) => {
         if (!value) return;
         const url = `http://${value.replace(/^https?:\/\//i, '').toLowerCase()}`;
         this.send(id === 'tap' ? 'clock' : id, id === 'tap' ? { tap_url: url } : { [id]: { base: url } });
@@ -285,8 +285,8 @@ class Graphics {
     if (!element || !state) return;
     this.turning = true;
     let last = state.prompter.speed;
-    knobDragT(domEvent, element, SPEED, state.prompter.speed / SPEED.max, (speed) => {
-      const value = Math.round((Math.max(0, Math.min(1, speed)) * SPEED.max) / SPEED.step!) * SPEED.step!;
+    knobDragTravel(domEvent, element, SPEED, state.prompter.speed / SPEED.maximum, (speed) => {
+      const value = Math.round((Math.max(0, Math.min(1, speed)) * SPEED.maximum) / SPEED.step!) * SPEED.step!;
       this.drawKnob(element, value);
       if (value !== last) { last = value; this.send('prompter', { prompter: { speed: value } }); }
     }, () => { this.turning = false; });
@@ -298,14 +298,14 @@ class Graphics {
     const state = graphics.s;
     if (!element || !state) return;
     domEvent.preventDefault();
-    const fraction = Math.max(0, Math.min(1, state.prompter.speed / SPEED.max + wheelT(domEvent, SPEED)));
-    this.send('prompter', { prompter: { speed: Math.round((fraction * SPEED.max) / SPEED.step!) * SPEED.step! } });
+    const fraction = Math.max(0, Math.min(1, state.prompter.speed / SPEED.maximum + wheelTravel(domEvent, SPEED)));
+    this.send('prompter', { prompter: { speed: Math.round((fraction * SPEED.maximum) / SPEED.step!) * SPEED.step! } });
   }
 
   /** Draws the SPEED knob (orange: a time) at `v`, and its readout. */
   private drawKnob(element: HTMLElement, value: number): void {
     const shownValue = value.toFixed(0);
-    if (element.dataset.drawn !== shownValue) { element.dataset.drawn = shownValue; element.innerHTML = knobSvg(value / SPEED.max, { cap: 'orange' }); }
+    if (element.dataset.drawn !== shownValue) { element.dataset.drawn = shownValue; element.innerHTML = knobSvg(value / SPEED.maximum, { cap: 'orange' }); }
     setDotName(this.query('[data-gfx-speed]'), `${shownValue} PX/S`, COLUMNS, 'red');
   }
 

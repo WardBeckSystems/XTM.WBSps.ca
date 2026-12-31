@@ -52,15 +52,15 @@ export function initialiseLampMemory(context: AppContext, controls: DrawerContro
 
   // The background of the VU dial.
   const dialBackgroundKey = 'xtm.dial.bg';
-  const savedDialBackground = lsGet(dialBackgroundKey) || model.dialBg || 'auto';
-  if (savedDialBackground !== model.dialBg) {
-    model.dialBg = savedDialBackground;
+  const savedDialBackground = lsGet(dialBackgroundKey) || model.dialBackground || 'auto';
+  if (savedDialBackground !== model.dialBackground) {
+    model.dialBackground = savedDialBackground;
   }
   if (selectDialBackground) {
-    selectDialBackground.value = model.dialBg || 'auto';
+    selectDialBackground.value = model.dialBackground || 'auto';
     selectDialBackground.addEventListener('change', (changeEvent: any) => {
-      model.dialBg = changeEvent.target.value;
-      lsSet(dialBackgroundKey, model.dialBg);
+      model.dialBackground = changeEvent.target.value;
+      lsSet(dialBackgroundKey, model.dialBackground);
       model.saveEEPROM();
       view.isBuilt = false;
     });
@@ -84,15 +84,15 @@ export function initialiseLampMemory(context: AppContext, controls: DrawerContro
 
   // The background of the PPM dial.
   const ppmDialBackgroundKey = 'xtm.ppmDial.bg';
-  const savedPpmDialBackground = lsGet(ppmDialBackgroundKey) || model.ppmDialBg || 'auto';
-  if (savedPpmDialBackground !== model.ppmDialBg) {
-    model.ppmDialBg = savedPpmDialBackground;
+  const savedPpmDialBackground = lsGet(ppmDialBackgroundKey) || model.ppmDialBackground || 'auto';
+  if (savedPpmDialBackground !== model.ppmDialBackground) {
+    model.ppmDialBackground = savedPpmDialBackground;
   }
   if (selectPpmDialBackground) {
-    selectPpmDialBackground.value = model.ppmDialBg || 'auto';
+    selectPpmDialBackground.value = model.ppmDialBackground || 'auto';
     selectPpmDialBackground.addEventListener('change', (changeEvent: any) => {
-      model.ppmDialBg = changeEvent.target.value;
-      lsSet(ppmDialBackgroundKey, model.ppmDialBg);
+      model.ppmDialBackground = changeEvent.target.value;
+      lsSet(ppmDialBackgroundKey, model.ppmDialBackground);
       model.saveEEPROM();
       view.isBuilt = false;
     });

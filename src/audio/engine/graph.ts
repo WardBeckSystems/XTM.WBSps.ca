@@ -28,7 +28,7 @@ import { inserts } from './inserts';
  */
 function attachMeterProcessor(engine: XtmAudioEngine, audioContext: AudioContext, sink: AudioNode): void {
   const attach = () => {
-    if (engine.ctx !== audioContext || engine.processorNode || !engine.hpfNode) return;
+    if (engine.audioContext !== audioContext || engine.processorNode || !engine.hpfNode) return;
     if (engine.workletLoaded && typeof AudioWorkletNode !== 'undefined') {
       try {
         // Blocks of 1024 frames (about 47 messages each second at 48 kHz), not each render quantum (XTM (Ward-Beck XTM console)#80).
@@ -59,7 +59,7 @@ function attachMeterProcessor(engine: XtmAudioEngine, audioContext: AudioContext
  * Why: the graph stays connected, so that more than one source can sum on the bus.
  */
 export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
-  const audioContext = engine.ctx;
+  const audioContext = engine.audioContext;
   if (!audioContext) return null;
 
   if (!engine.inputGainNode) {
@@ -122,7 +122,7 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
  * Why: each source connector calls it.
  */
 export function setupAudioGraph(engine: XtmAudioEngine, sourceObject: any, isDirectNode: boolean = false): void {
-  const audioContext = engine.ctx;
+  const audioContext = engine.audioContext;
   if (!audioContext) return;
 
   const bus = ensureAudioGraph(engine);
@@ -157,7 +157,7 @@ export function stopCurrentSource(engine: XtmAudioEngine): void {
     engine.mxlFeed.stop();
     engine.mxlFeed = null;
     syncMeterPause(engine); // the graph's own input goes to the meters again
-    if (engine.ctx && engine.ctx.sampleRate !== engine.mxlRate) tuneMeterRate(engine); // back to the context's rate (#77)
+    if (engine.audioContext && engine.audioContext.sampleRate !== engine.mxlRate) tuneMeterRate(engine); // back to the context's rate (#77)
   }
   if (engine.sweepTimer) {
     clearInterval(engine.sweepTimer);

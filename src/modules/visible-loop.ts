@@ -12,7 +12,7 @@
  *   new ShownTimer(milliseconds, function)     An interval that runs while ONE OR MORE of its elements show. function runs at once on show.
  *   new ShownFrames(function)        A requestAnimationFrame loop, the same.
  *   shownEvery / shownFrames   The timer / frame loop of one element.
- *   putVar / putText / putAttr Writes that do nothing when the value is already there.
+ *   putVariable / putText / putAttribute Writes that do nothing when the value is already there.
  *
  * Why a separate file: all racks, views and module faces use the same lazy loops. Used by: src/app.ts, the views,
  * the feeds, the insert racks and almost all module faces (web/).
@@ -203,7 +203,7 @@ export const shownFrames = (element: Element, work: (now: number) => void): (() 
  * Why: the user asked for it (user, 2026-12-04: "Don't draw what we don't need to see over and over"). A frame loop
  * that writes the same value then causes no style or layout work.
  */
-export const putVar = (element: HTMLElement | SVGElement, name: string, value: string): void => { if (element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value); };
+export const putVariable = (element: HTMLElement | SVGElement, name: string, value: string): void => { if (element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value); };
 /**
  * Writes text into the existing text node of the element (its data), not into a new node. It writes only when the
  * text changes.
@@ -216,5 +216,5 @@ export const putText = (element: Element, text: string): void => {
   if (firstChild && firstChild === element.lastChild && firstChild.nodeType === 3) { if ((firstChild as Text).data !== text) (firstChild as Text).data = text; }
   else if (element.textContent !== text) element.textContent = text;
 };
-/** Sets an attribute only when its value changes. Why: the same as putVar, for attributes. */
-export const putAttr = (element: Element, name: string, value: string): void => { if (element.getAttribute(name) !== value) element.setAttribute(name, value); };
+/** Sets an attribute only when its value changes. Why: the same as putVariable, for attributes. */
+export const putAttribute = (element: Element, name: string, value: string): void => { if (element.getAttribute(name) !== value) element.setAttribute(name, value); };
