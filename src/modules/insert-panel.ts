@@ -79,7 +79,8 @@ export const toT = (control: KnobControl, value: number) => {
 export const fromT = (control: KnobControl, travel: number) => {
   if (control.reverse) travel = 1 - travel;
   const value = control.log ? control.minimum * Math.pow(control.maximum / control.minimum, travel) : control.minimum + travel * (control.maximum - control.minimum);
-  return control.step ? Math.round(value / control.step) * control.step : value;
+  // Cut to 10 decimals: a multiple of 0.01 else comes out as 0.41000000000000003.
+  return control.step ? Number((Math.round(value / control.step) * control.step).toFixed(10)) : value;
 };
 
 /** The travel of a group knob, in degrees. */
