@@ -126,7 +126,7 @@ Each choice belongs to this browser only. THEME and LANGUAGE wait for SELECT, so
 |---|---|---|
 | 1 | **THEME** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It has 13 looks and starts at Ward-Beck.ca. |
 | 2 | **SELECT for THEME** | Puts the theme on the screen to use. The key is lit while your choice waits. |
-| 3 | **LANGUAGE** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It starts at English. |
+| 3 | **LANGUAGE** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It starts at English. The language shows in every theme. |
 | 4 | **SELECT for LANGUAGE** | Puts the language on the screen to use. The key is lit while your choice waits. |
 | 5 | **HANDWRITTEN, MYDO and SISTER** | Select how all tape labels look. HANDWRITTEN is lit at the start. |
 | 6 | **ZOOM** | Puts the magnifier on or off. When it is on, a control or a meter grows under the pointer. It is off at the start. |
@@ -495,7 +495,7 @@ Each choice works at once on all VU meters in this browser. The live meter at th
 | No. | Control | What it does |
 |---|---|---|
 | 1 | **Sample meter** | Shows a VU meter with your settings. |
-| 2 | **MOVEMENT** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects the make of the meter: Pimson, Fisam, M405, McCurdy or MXL Square. |
+| 2 | **MOVEMENT** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects the make of the meter: Pimson, Fisam, M405, McCurdy or MXL Square. Your choice shows in every theme. THEME OWN lets each theme show its own meter, and is the start value. |
 | 3 | **BALLISTICS** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets how fast the needle goes up and down. STANDARD, 300 ms, is the start value. |
 | 4 | **LAMP** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the colour of the light behind the dial, with 11 choices. |
 | 5 | **DIAL** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the face of the dial. AUTO follows the lamp and is the start value. |
@@ -526,6 +526,7 @@ Each choice works at once on all VU meters in this browser. The live meter at th
 |---|---|---|
 | The needle is too slow for speech peaks. | BALLISTICS is at SLOW or VINTAGE. | Set BALLISTICS to STANDARD, or use a PPM (Peak Programme Meter). |
 | The lamp changed after you took another theme. | Each theme keeps its own lamp. | Set LAMP again in the new theme. |
+| The meter changed after you pushed a logo. | MOVEMENT is at THEME OWN. | Select a make at MOVEMENT. It then stays in every theme. |
 | The sample meter does not move. | The console has no input. | Pick an input at the M490U Audio Input. |
 
 ### M5216 PPM Settings

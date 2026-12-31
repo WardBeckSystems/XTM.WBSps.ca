@@ -557,14 +557,20 @@ APK.audio keeps its own buckets.
 2. **Every view follows the theme.** No hex colours in view code; use the theme's tokens (canvas code reads them with
    `getComputedStyle`). Each theme is a material: Ward-Beck.ca aluminium and M460 grey, Ward-Beck.com black, MXL
    blue, McCurdy paper and studio blue, British Ward Beck navy slate and anodised aluminium.
-3. **The theme picks the meters** and wins over a saved face (MXL always wears its own).
+3. **The theme picks the meters** and wins over a saved face (MXL always wears its own), until the operator chooses a
+   meter: rule 5.
 4. **The theme survives a reload.** The address carries it (`#data/mxl`), and it wins over the host's own skin. On
    wbsps.ca with no theme in the address, the viewer's last theme (`xtm.mode`) opens; the brand domains
    (Ward-Beck.ca, McCurdyRadio.*, MediaExchangeLayer.com) keep theirs (2026-12-06).
-5. **A footer logo changes the look only** (XTM#334): a push never resets or cycles a meter scale or the MXL language.
-   A change of theme still shows that theme's own meter, and English outside MXL. Each theme keeps its own
-   saved meter; Settings holds the meter movement, the theme and the MXL (Media eXchange Layer) language. (The logo on
-   a meter's own dial is not a footer logo: a click on it still selects the next meter style or MXL housing.)
+5. **A footer logo changes the look only** (XTM#334): a push never changes a meter or a language that the operator
+   chose. The choice is one for every theme: METER MOVEMENT in Settings (or the logo on a meter's own dial, which
+   selects the next movement) and LANGUAGE in Settings. A chosen movement shows in every theme (`xtm.meter.chosen`,
+   `VU.WBSps.ca/web/settings/meter-style.ts`), and a chosen language shows in every theme (`xtm.locale`,
+   `Rosetta.WBSps.ca/web/rosetta.ts`). With nothing chosen, rule 3 holds: each theme shows its own meter (the one an
+   earlier build kept for it, else its default), in English. THEME OWN in METER MOVEMENT takes the choice back.
+   MXL (Media eXchange Layer) is the one look whose meter is part of the look: its square housing shows in MXL also
+   over a chosen movement (user, 2026-12-04), with the shared VU (Volume Unit) engraving, and the chosen movement shows
+   again in the next theme. Check: `node tools/check-built-console.mjs --dir BUILD` (logos).
 6. **The control library** (styleguide.html § 06, `controls.html`, `src/styleguide/controls.ts`): every control
    element by name, a live demo drawn by the app's own CSS and builders, its stylesheet and builder, its states; a
    theme picker puts it in any of the seven. A new control gets its row there (2026-12-07).
@@ -704,8 +710,8 @@ The Rosetta Stone is its own repository, [Rosetta.WBSps.ca](https://github.com/W
 `rosetta.json`, `rosetta/` and `rosetta.html` to it.
 
 `Rosetta.WBSps.ca/rosetta.json` is the word list: every word of the console beside its French, German, Dutch and Ukrainian
-(user, 2026-12-06). In the MXL theme all the text is in the language chosen in Settings (MXL LANGUAGE;
-`src/app/language-setting.ts`), and the other themes are always English. The MXL logo does not change the language (XTM#334). `Rosetta.WBSps.ca/web/rosetta.ts` does it word by word, the longest phrase first, keeping the
+(user, 2026-12-06). All the text is in the language chosen in Settings (LANGUAGE; `src/app/language-setting.ts`), in
+every theme; with none chosen it is English. No logo changes the language (XTM#334): not the MXL logo, and not a change of theme. `Rosetta.WBSps.ca/web/rosetta.ts` does it word by word, the longest phrase first, keeping the
 original's case: page text, titles and aria labels (kept up by a MutationObserver), canvas text, and the dot-matrix
 screens (`renderDotMatrix` keeps each screen's English and draws it again in place; Ukrainian capitals are in the 5x7
 font, accents fold to their letter). Names joined by `.` `-` `_` `/` `@` (APK.audio, wbs-coms-line1), model numbers and
@@ -945,7 +951,7 @@ never scraped as tallies (`data-is07-skip`).
   card shows without scrolling (PPM Ballistics Standard / Scale at y 348 of 1020).
 - **Settings is controls only:** the testimonials card left it for the foot of the GUIDES side bar
   (`src/app/testimonials.ts`). A **Theme** row heads Display for Meters (the six themes, short names), the same as a
-  footer logo pushed (`switchOrCycleTab`), and an **MXL Language** row below it.
+  footer logo pushed (`switchOrCycleTab`), and a **Language** row below it.
 - **Nothing is kept until ALLOW MEMORY:** a guard first in `index.html`'s head sends every `localStorage` call (the
   page's and every module repo's) to `sessionStorage` until memory is allowed, unanswered as well as SESSION ONLY (#172:
   ZOOM, theme and route used to survive an unanswered visit). Unanswered, what an older visit kept is copied into the

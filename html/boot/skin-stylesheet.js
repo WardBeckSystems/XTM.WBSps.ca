@@ -1,6 +1,6 @@
     // Acronyms: MXL (Media eXchange Layer), CSS (Cascading Style Sheets)
     /** The skin the page opens in. Domain self-awareness:
-          a link's skin wins; a language path (/fr-CA) is MXL (the Rosetta Stone speaks only in MXL);
+          a link's skin wins; a language path (/fr-CA) is MXL (user, 2026-12-06; the language itself shows in every theme);
           wbsps.ca opens in the viewer's last skin; mediaexchangelayer.com is MXL (user, 2026-12-05);
           ward-beck.ca / wardbeck.ca the vintage M600 aluminium; ward-beck.com / wardbeck.com / wbsps.ca the modern dark;
           mccurdyradio.com / mccurdy.com the ATS-100 cream; mccurdyradio.ca / mccurdy.ca the McCurdy dark;

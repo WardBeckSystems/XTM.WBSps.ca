@@ -1,9 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The MXL LANGUAGE row of Settings: the language that the console shows in the MXL (Media eXchange Layer) theme.
+ * The LANGUAGE row of Settings: the language that the console shows, in every theme.
  *
- * Why: the MXL logo no longer changes the language (XTM (Ward-Beck XTM console) #334: a click on a badge changed what the operator reads on
- * air), so it is chosen here. Used by: src/app.ts.
+ * Why: no logo changes the language (XTM (Ward-Beck XTM console) #334: a click on a badge changed what the operator reads on
+ * air). The MXL (Media eXchange Layer) logo did it, and later the MXL theme alone showed the chosen language, so a push
+ * on that logo still changed the words. Now the language is chosen here and shows in every theme. Used by: src/app.ts.
  */
 import { setLocale, onLanguage } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { LANGUAGES, parseLocale, pathLocale } from '../../SUB MODULE - Rosetta.WBSps.ca/web/locales';
@@ -23,6 +24,6 @@ export function initialiseLanguageSetting(): void {
     // a country where the language is not spoken becomes its home country (parseLocale)
     setLocale(country ? `${select.value}-${country}` : select.value);
   });
-  // outside MXL the page is in English whatever was chosen: the list keeps the choice
-  onLanguage(() => { if (document.body.classList.contains('theme-mxl')) select.value = document.documentElement.lang.split('-')[0]!; });
+  // the list follows the language that shows (a choice by the address, or in another window)
+  onLanguage(() => { select.value = document.documentElement.lang.split('-')[0]!; });
 }

@@ -14,7 +14,7 @@ import { captureAllowed, captureByInputKey, onAudioNotice } from './audio-notice
 import { onTapDownload } from './no-tap';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
-import { getMeterKey } from '../../SUB MODULE - VU.WBSps.ca/web/settings/meter-style';
+import { chooseMeter, meterChoiceValue } from '../../SUB MODULE - VU.WBSps.ca/web/settings/meter-style';
 import { nextMxlVariant, nextMxlSweep, nextMxlCosineScale } from '../views/xtm/meter/mxl-variants';
 import { assignInput, inputAssignment, inputChoices, openInputPicker, selectAssignedInput } from './input-assign';
 import { openDotMenu } from '../views/xtm/lib/dot-select';
@@ -48,7 +48,7 @@ export function bindModelChange(context: AppContext, controls: DrawerControls, s
     if (selectDialBackground) selectDialBackground.value = changedModel.dialBackground;
     if (selectPpmLampColor) selectPpmLampColor.value = changedModel.ppmLamp;
     if (selectPpmDialBackground) selectPpmDialBackground.value = changedModel.ppmDialBackground;
-    if (selectMeterStyle) selectMeterStyle.value = changedModel.meterStyle;
+    if (selectMeterStyle) selectMeterStyle.value = meterChoiceValue();
 
     sync.syncAudioWithHardwareMode(changedModel);
     saveApplicationConfiguration(context, changedModel);
@@ -144,7 +144,7 @@ export function bindFrontPanel(context: AppContext, sync: AudioSync): void {
       const styles = ['fisam', 'pimson', 'wbs_m405', 'mccurdy_vu', 'standard_vu', 'mxl_square'];
       const currentIndex = styles.indexOf(model.meterStyle);
       model.meterStyle = styles[(currentIndex + 1) % styles.length] as any;
-      try { localStorage.setItem(getMeterKey(), model.meterStyle); } catch {}
+      chooseMeter(model.meterStyle); // the operator's choice, for every theme (XTM#334)
       model.saveEEPROM();
       model.notify();
     } else if (buttonName === 'TOGGLE_LOCKED_EXPANDED') {

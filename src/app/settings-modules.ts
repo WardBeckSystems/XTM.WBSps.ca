@@ -72,7 +72,7 @@ const ROWS: Record<string, Rows> = {
     mxl: ['MXL'], apk: ['APK', 'AUDIO'], 'wbs-uk': ['BRITISH', 'WARDBECK'], leitch: ['LEITCH', 'CLOCKS'],
     'leitch-cream': ['LEITCH', 'CREAM'], 'leitch-baby': ['LEITCH', 'BABY'], 'leitch-grey': ['LEITCH', 'GREY'], wireframe: ['LIKE', '.AUDIO'], autocad: ['GENERIC', 'BLAND'],
   },
-  selectMeterStyle: { pimson: ['PIMSON', '42V400C'], fisam: ['FISAM', 'DIR 14'], wbs_m405: ['M405', 'S4 DIAL'], mccurdy_vu: ['MCCURDY', '0-100%'], mxl_square: ['MXL', 'SQUARE'] },
+  selectMeterStyle: { theme: ['THEME', 'OWN'], pimson: ['PIMSON', '42V400C'], fisam: ['FISAM', 'DIR 14'], wbs_m405: ['M405', 'S4 DIAL'], mccurdy_vu: ['MCCURDY', '0-100%'], mxl_square: ['MXL', 'SQUARE'] },
   selectVuBallistics: {
     standard_vu: ['STANDARD', '300 MS'], console_standard: ['CONSOLE', '200/800'], fast_response: ['FAST', '50/200'], slow_response: ['SLOW', '500/2000'],
     super_slow: ['VINTAGE', '1 S/4 S'], master_console: ['MASTER', '300/1500'], compressor_gr: ['COMP GR', '10/100'],
@@ -594,7 +594,7 @@ function definitions(): Definition[] {
         moduleElement.classList.add('set-meter');
         return [
           column(body, 'THEME', (column) => choice(column, $('selectConsoleBackground'), 'Theme', true, true)),
-          column(body, 'LANGUAGE', (column) => choice(column, $('selectLanguage'), 'MXL language', true, true)),
+          column(body, 'LANGUAGE', (column) => choice(column, $('selectLanguage'), 'Language', true, true)),
           column(body, 'TAPE', (column) => {
             const key = $('tapeStyleKeys');
             if (!key) return false;
