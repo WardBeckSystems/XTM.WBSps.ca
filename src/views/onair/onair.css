@@ -1,0 +1,48 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The ON AIR screen: one wide module whose face is a glass of tiles on a grid. Text scales with its tile, to be read across a room. */
+.onair-mod .onair-glass { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(0, 1fr)); gap: 4px; margin: 4px 6px; padding: 6px; background: #050607; border-radius: 4px; color: #e8ecef; font-family: ui-monospace, monospace; }
+.onair-tile { container-type: size; position: relative; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px; text-align: center; line-height: 1.1; user-select: none; }
+.onair-tile[role='button'] { cursor: pointer; }
+.onair-tile:focus-visible { outline: 3px solid var(--focus-ring, #38bdf8); outline-offset: -3px; }
+.onair-name { font-size: min(42cqh, 12cqw); font-weight: 800; white-space: nowrap; max-width: 100%; overflow: hidden; }
+.onair-words, .onair-time { font-size: min(14cqh, 5cqw); min-height: 1.1em; white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+.onair-time { font-size: min(20cqh, 8cqw); font-variant-numeric: tabular-nums; }
+
+.onair-ink-red { --onair-ink: var(--health-dead, #ff3b2f); --onair-on: #fff; }
+.onair-ink-amber { --onair-ink: var(--health-caution, #ffd21f); --onair-on: #111; }
+.onair-ink-green { --onair-ink: var(--health-nominal, #39ff6e); --onair-on: #111; }
+.onair-ink-white { --onair-ink: #e8ecef; --onair-on: #111; }
+.onair-lamp { border: 2px solid #2a2f34; color: #4a5258; }
+.onair-lamp.unknown { border-style: dashed; }
+.onair-lamp.lit { background: var(--onair-ink); border-color: var(--onair-ink); color: var(--onair-on); }
+.onair-text { color: var(--onair-ink); }
+.onair-text .onair-name { font-size: min(75cqh, 7cqw); }
+
+.onair-clock svg { width: 100%; height: 100%; }
+.onair-ring circle { fill: #232a30; }
+.onair-ring circle.lit { fill: var(--onair-ink); }
+.onair-clock text { fill: #f4f6f8; text-anchor: middle; font-weight: 800; font-variant-numeric: tabular-nums; }
+.onair-clock .onair-hours { font-size: 24px; }
+.onair-clock .onair-seconds { font-size: 11px; fill: var(--onair-ink); }
+.onair-clock .onair-date { font-size: 6px; opacity: 0.6; }
+
+.onair-warning { border: 1px solid #1c2126; }
+.onair-alarms { font-size: min(60cqh, 4cqw); font-weight: 800; white-space: nowrap; max-width: 98%; overflow: hidden; text-overflow: ellipsis; }
+.onair-warning[data-health='dead'] { background: var(--health-dead, #ff3b2f); color: #fff; }
+.onair-warning[data-health='caution'] { background: var(--health-caution, #ffd21f); color: #111; }
+
+.editing .onair-tile { touch-action: none; cursor: move; outline: 1px dashed #6b7680; }
+.editing .onair-tile.picked { outline: 3px solid var(--focus-ring, #38bdf8); outline-offset: -3px; }
+.onair-grip { position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, var(--focus-ring, #38bdf8) 50%); }
+
+.onair-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 0 6px 4px; }
+.onair-bar[hidden] { display: none; }
+.onair-bar .wbs-key.onair-key { flex: none; min-height: 34px; min-width: 64px; padding: 0 8px; }
+.onair-bar .wbs-key:disabled { opacity: 0.4; }
+.onair-picks { display: contents; }
+.onair-pick { display: flex; flex-direction: column; align-items: stretch; width: 250px; min-height: 34px; padding: 2px; background: none; border: 1px solid #555; border-radius: 3px; color: var(--wbs-ink, #e6eaee); cursor: pointer; }
+.onair-pick small { font: 700 10px ui-monospace, monospace; }
+.onair-pick .dm-name { display: block; box-sizing: border-box; width: 100%; max-width: 100%; height: 30px; overflow: hidden; }
+.onair-pick .dm-name svg { width: 100%; height: 100%; }
+.onair-baseline { border-collapse: collapse; font-size: 11px; }
+.onair-baseline th, .onair-baseline td { border: 1px solid currentColor; padding: 2px 6px; text-align: left; }

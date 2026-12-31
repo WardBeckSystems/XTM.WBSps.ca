@@ -1290,6 +1290,30 @@
         "WATCH ON AIR light and the meters."
       ],
       "foot": "STREAM OUT"
+    },
+    {
+      "model": null,
+      "name": "On Air Screen",
+      "does": "CLOCK, ON AIR, MIC, PHONE AND WARNINGS",
+      "view": "onair",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/onair-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "data",
+        "out": "none"
+      },
+      "guide": [
+        "HOLD the edit key to change it.",
+        "PICK a lamp and what drives it.",
+        "PUSH DONE.",
+        "WATCH the lamps and the clock."
+      ]
     }
   ]
 }

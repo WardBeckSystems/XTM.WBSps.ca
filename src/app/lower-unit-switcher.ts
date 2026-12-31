@@ -74,6 +74,7 @@
  * - anc:        the ANC (Ancillary data) rack: M5040G ST 2110-40 ancillary data generator, M5040R receiver (ANC.WBSps.ca)
  * - crew:       CREW: who sits where in the control, replay and acquisitions rooms (Timer.WBSps.ca sports)
  * - remote:     REMOTE: a touch panel built from the tree of a device found on the network (src/views/remote-panel-view.ts)
+ * - onair:      ON AIR SCREEN: clock, ON AIR, microphone and telephone lamps and a warning line (src/views/onair-view.ts)
  * - touchpanel: the TOUCH PANEL BUILDER: pages of controls that the user draws; each is a block of LOGIC
  *               (Touch-Panel-Builder.WBSps.ca)
  * - streamdeck: the STREAM DECK rack: pages of keys and knobs bound to any control, on screen and pushed to an Elgato

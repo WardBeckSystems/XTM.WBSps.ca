@@ -484,6 +484,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(streamdeckStageElement, () => import('../SUB MODULE - Stream-Deck.WBSps.ca/web'), (loaded, element) => new loaded.StreamDeckView(element).build());
   // TOUCH PANEL BUILDER, beside LOGIC: the controls that start its programs
   mountLazy(document.getElementById('remoteStage'), () => import('./views/remote-panel-view'), (loaded, element) => new loaded.RemotePanelView(element).build());
+  // ON AIR SCREEN, with the remotes
+  mountLazy(document.getElementById('onairStage'), () => import('./views/onair-view'), (loaded, element) => new loaded.OnAirView(element).build());
   mountLazy(document.getElementById('crewStage'), () => import('../SUB MODULE - Timer.WBSps.ca/web/sports/view'), (sports, stage) => new sports.CrewView(stage).build());
   const touchpanelStageElement = document.getElementById('touchpanelStage');
   mountLazy(touchpanelStageElement, () => import('../SUB MODULE - Touch-Panel-Builder.WBSps.ca/web'), (loaded, element) => new loaded.TouchPanelView(element).build());

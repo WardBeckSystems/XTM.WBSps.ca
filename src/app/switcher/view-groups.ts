@@ -90,13 +90,14 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the second row
   ['INTERCOM', ['coms', 'telephone', 'crew']],
   // LOGIC: the block canvas over the commands and the API (Application Programming Interface) (docs/LOGIC.md)
+  // ON AIR (the studio screen) lives with the remotes, after REMOTE
   // STREAM DECK first (user, 2026-12-25: "stream deck should be the first in the logic")
-  ['LOGIC', ['streamdeck', 'logic', 'touchpanel', 'remote']],
+  ['LOGIC', ['streamdeck', 'logic', 'touchpanel', 'remote', 'onair']],
   // the stand-alone mixers (the `AUTOFADER`, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'radiomix', 'premix', 'm460', 'a566', 'matrix']],
   // NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK (Software Development Kit)"), WEB RTC (XTM #91)
   // and CODEC: transports of programme audio. DISCOVERY first, with its RAV2SAP tab: everything SAP (Session Announcement
-  // Protocol) and RAVENNA is here (user, 2026-12-29: "all the SAP and ravenna should be in the MOIP group"). SIGNAL MAP (XTM #107) shut off here for now: only
+  // Protocol) and RAVENNA (RAVENNA audio-over-IP technology) is here (user, 2026-12-29: "all the SAP and ravenna should be in the MOIP group"). SIGNAL MAP (XTM #107) shut off here for now: only
   // the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
   ['MOIP', ['discovery', 'ndi', 'webrtc', 'codec', 'transportstream']],
   // the IFB (Interruptible Foldback) feeds a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
