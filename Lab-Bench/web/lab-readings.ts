@@ -30,6 +30,8 @@ type Headline = [string, RegExp | RegExp[], string];
 /** The question each value answers is matched, in its short or long spelling. */
 const HEADLINES: Record<string, Headline[]> = {
   'DC POWER SUPPLY': [['VOLTS', /^:?MEAS[A-Z]*:VOLT/, 'V'], ['AMPS', /^:?MEAS[A-Z]*:CURR/, 'A'], ['SET VOLTS', /^:?(SOUR[A-Z]*:)?VOLT[A-Z]*\?/, 'V'], ['SET AMPS', /^:?(SOUR[A-Z]*:)?CURR[A-Z]*\?/, 'A'], ['OUTPUT', /^:?OUTP[A-Z]*(:STAT[A-Z]*)?\?/, '']],
+  // the standard SCPI (Standard Commands for Programmable Instruments) questions of a radio frequency generator; not yet tried on one
+  'RF SIGNAL GENERATOR': [['CARRIER', /^:?(SOUR[A-Z]*\d*:)?FREQ[A-Z]*(:CW|:FIX[A-Z]*)?\?/, 'Hz'], ['LEVEL', /^:?(SOUR[A-Z]*\d*:)?POW[A-Z]*(:LEV[A-Z]*)?(:IMM[A-Z]*)?(:AMPL[A-Z]*)?\?/, 'dBm'], ['MODULATION', /^:?OUTP[A-Z]*\d*:MOD[A-Z]*(:STAT[A-Z]*)?\?/, ''], ['OUTPUT', /^:?OUTP[A-Z]*\d*(:STAT[A-Z]*)?\?/, '']],
   'ELECTRONIC LOAD': [['VOLTS', /^:?MEAS[A-Z]*:VOLT/, 'V'], ['AMPS', /^:?MEAS[A-Z]*:CURR/, 'A'], ['WATTS', /^:?MEAS[A-Z]*:POW/, 'W'], ['MODE', /^:?MODE\?/, ''], ['INPUT', /^:?INP[A-Z]*(:STAT[A-Z]*)?\?/, '']],
   'FUNCTION GENERATOR': [['SHAPE', /^:?FUNC[A-Z]*\?/, ''], ['FREQUENCY', /^:?FREQ[A-Z]*\?/, 'Hz'], ['AMPLITUDE', /^:?VOLT[A-Z]*\?/, 'V'], ['OFFSET', /^:?VOLT[A-Z]*:OFFS/, 'V'], ['OUTPUT', /^:?OUTP[A-Z]*\?/, '']],
   'OSCILLOSCOPE': [['TIME / DIV', /^:?TIM[A-Z]*:SCAL/, 's'], ['CH 1 / DIV', /^:?CHAN[A-Z]*1:SCAL/, 'V'], ['CH 2 / DIV', /^:?CHAN[A-Z]*2:SCAL/, 'V'], ['V PP', /^:?MEAS[A-Z]*:VPP/, 'V'], ['FREQUENCY', /^:?MEAS[A-Z]*:FREQ/, 'Hz'], ['TRIGGER', /^:?TRIG[A-Z]*:MODE/, '']],
@@ -50,6 +52,8 @@ function shown(value: string, unit: string): string {
   if (value.trim() === '' || !Number.isFinite(number)) return value.replace(/^"|"$/g, '') || '—';
   if (Math.abs(number) >= 9.9e37) return 'OVER';
   if (!unit) return String(number);
+  // dBm (decibels over one milliwatt) is a ratio: it takes no thousands prefix
+  if (unit === 'dBm') return `${Number(number.toPrecision(4))} dBm`;
   const [scale, prefix] = ([[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n']] as const).find(([size]) => Math.abs(number) >= size) ?? [1, ''];
   return `${Number((number / scale).toPrecision(4))} ${prefix}${unit}`;
 }

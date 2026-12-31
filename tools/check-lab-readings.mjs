@@ -31,7 +31,7 @@ const check = (good, what) => { if (!good) { console.log(`FAIL ${what}`); bad++;
 const device = (id, model, maker = 'Test') => ({ id, maker, model, serial: '1', firmware: '1', host: '127.0.0.1', link: 'scpi', device: '', through: 'LAN' });
 // the meter is on USB (Universal Serial Bus), the counter on a GPIB (General Purpose Interface Bus) board: both are queried like the rest
 localStorage.setItem('xtm.bench.devices', JSON.stringify([device('load', '6060B'), device('scope', '54622D'), device('rigol', 'DS1054Z', 'RIGOL TECHNOLOGIES'), { ...device('meter', '34401A'), link: 'usb' },
-  { ...device('counter', '53230A'), link: 'gpib' }, device('spectrum', 'N9010B'), device('network', 'E5071C'), device('supply', '6632B'), device('generator', '33220A'), device('lcr', '4263A')]));
+  { ...device('counter', '53230A'), link: 'gpib' }, device('spectrum', 'N9010B'), device('network', 'E5071C'), device('supply', '6632B'), device('generator', '33220A'), device('lcr', '4263A'), device('radio', 'SMB100A')]));
 
 const answered = (group, question, value) => ({ group, name: group, question, value });
 const SNAPSHOTS = {
@@ -52,6 +52,7 @@ const SNAPSHOTS = {
   generator: [answered('shape', 'FUNCtion?', 'SQU'), answered('frequency', ':SOURce:FREQuency?', '+1.0E+03'), answered('amplitude', 'VOLTage?', '2'), answered('offset', 'VOLTage:OFFSet?', '0.25'),
     answered('load', 'OUTPut:LOAD?', '+9.9E+37'), answered('am', 'AM:STATe?', '0'), answered('fm', 'FM:STATe?', '1'), answered('sweep', 'SWEep:STATe?', '0'), answered('burst', 'BURSt:STATe?', '0'),
     answered('trigger', 'TRIGger:SOURce?', 'BUS'), answered('output', 'OUTPut?', '0'), answered('duty', 'FUNCtion:SQUare:DCYCle?', '50')],
+  radio: [answered('frequency', ':FREQuency:CW?', '+1.0E+09'), answered('level', ':POWer:LEVel?', '-10'), answered('modulation', ':OUTPut:MODulation:STATe?', '0'), answered('output', ':OUTPut:STATe?', '1')],
   lcr: [answered('primary', ':CALCulate1:FORMat?', 'CS'), answered('secondary', ':CALCulate2:FORMat?', 'D'), answered('frequency', ':SOURce:FREQuency?', '+1.000E+03'), answered('level', ':SOURce:VOLTage?', '0.6')],
 };
 
@@ -104,6 +105,8 @@ async function screen(kind) {
 }
 const heads = (view, kind, wanted) => { for (const [legend, value] of Object.entries(wanted)) check(view.head(legend) === value, `${kind} ${legend}: ${view.head(legend)}, not ${value}`); };
 
+const radio = await screen('RF SIGNAL GENERATOR');
+heads(radio, 'radio', { CARRIER: '1 GHz', LEVEL: '-10 dBm', MODULATION: '0', OUTPUT: '1' });
 const load = await screen('ELECTRONIC LOAD');
 heads(load, 'load', { INPUT: '1', VOLTS: '12 V' });
 check(load.text('.bench-age') === 'READ 2 S AGO', `age: ${load.text('.bench-age')}`);
