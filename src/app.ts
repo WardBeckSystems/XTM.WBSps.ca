@@ -10,6 +10,8 @@ import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
 import { startShows } from './core/show-sync';
 import { mountShowStateMark } from './app/show-state-mark';
+import { startTwoPresses } from './core/two-presses';
+import { installPressAgain } from './views/xtm/lib/press-again-key';
 import { audio } from './audio/audio-engine';
 import { XtmView } from './views/xtm-view';
 import { Pod22View } from '../SUB MODULE - POD22.WBSps.ca/web/pod22-view';
@@ -108,6 +110,8 @@ export async function initialiseApplication(): Promise<void> {
   // one on-air state for each show, in the Tap (src/core/show-sync.ts, XTM issue 399)
   startShows();
   mountShowStateMark();
+  installPressAgain();
+  startTwoPresses();
   startRackReport(); // the rack on screen, told to the TAP for its BCP-008 status (NMOS-BCP-008.WBSps.ca)
   // ?tcr: the M752R reader popped out, a big dot-matrix screen and nothing else; /tcrc: the two receivers compared.
   // Its code loads only at such an address (XTM#292); tcr-page.ts decides which page it is.

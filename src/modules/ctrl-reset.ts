@@ -9,11 +9,15 @@
  *
  * - The press does not start a drag: the hook catches it first (capture) and stops it.
  * - The click after it, and the context menu (CONTROL + click on a Mac), do nothing.
+ * - While the show of a strip is ON AIR, a CONTROL + click that would raise its fader to unity takes two presses
+ *   (issue 400, src/core/two-presses.ts). A fader of no strip follows the console. A fader at or above unity, a knob
+ *   and a send fader never ask. A plain double-click is two clicks already, and never asks.
  *
  * Used by: index.html (installControlReset, with the other page-wide hooks).
  */
 
 import { installKnobLaw } from './knob-drag';
+import { mayAct } from '../core/two-presses';
 
 /** What counts as a knob: the panel knobs, the Elma / pan knobs, the monitor knob and any slider. */
 const KNOB = '.ir-knob, .wr-pan, [data-bw-level], .xtm-monitor-knob, input[type="range"]';
@@ -24,6 +28,35 @@ const knobAt = (target: EventTarget | null): HTMLElement | null => {
   if (!knob) return null;
   return knob.matches('input[type="range"]') ? knob : knob.querySelector<HTMLElement>('input[type="range"]') ?? knob;
 };
+
+/** A fader that a reset would raise. */
+export interface RaisedFader {
+  /** The console channel, when the fader is the fader of a channel strip. */
+  channel?: number;
+  /** What it sets, one name for each fader of the page. */
+  target: string;
+  /** The selector of its `.pgf` on the page: found again after the face draws itself again. */
+  selector: string;
+  /** The action in words. */
+  words: string;
+}
+
+/**
+ * Gives the fader that a reset would raise: a `.pgf-range` whose cap is under its unity mark (`data-detents`). Null
+ * for all else: a knob, a send fader (`data-mf-send`), a fader at or above unity (a reset lowers it, or does nothing).
+ * A fader of a channel strip (`.mf-fm[data-strip-meter]`, not the `.sg-fm` of a sub-group) carries its channel, so
+ * that the show of the strip decides; every other fader follows the console.
+ */
+export function raisedFader(knob: HTMLElement): RaisedFader | null {
+  if (!knob.matches('input.pgf-range') || knob.closest('[data-mf-send]')) return null;
+  const unity = Number((knob.dataset.detents ?? '').split(' ')[0] || Number.NaN);
+  if (!Number.isFinite(unity) || !(Number((knob as HTMLInputElement).value) < unity)) return null;
+  const name = knob.getAttribute('aria-label') ?? '';
+  const channel = Number(knob.closest<HTMLElement>('.mf-fm:not(.sg-fm)[data-strip-meter]')?.dataset.stripMeter);
+  const selector = `.pgf:has(> input.pgf-range[aria-label=${JSON.stringify(name)}])`;
+  if (Number.isInteger(channel) && channel >= 1) return { channel, target: `faders/${channel}/level`, selector, words: `CHANNEL ${channel} FADER UP TO UNITY` };
+  return { target: `fader/${name}`, selector, words: `${name.toUpperCase() || 'FADER'} UP TO UNITY` };
+}
 
 /**
  * Starts the hook on the whole page. A second call does nothing.
@@ -43,6 +76,8 @@ export function installControlReset(): void {
     pointerEvent.preventDefault();
     pointerEvent.stopImmediatePropagation();
     eat = true;
+    const raised = raisedFader(knob);
+    if (raised && !mayAct({ row: 'fader_to_unity', root: document.body, event: pointerEvent, ...raised })) return;
     // `unity` on the event: a rack whose double-click sets a send to off (the AUXILIARY sends) sets it to unity (0 decibels) here.
     const doubleClick = new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window, detail: 2 });
     (doubleClick as MouseEvent & { unity?: boolean }).unity = true;

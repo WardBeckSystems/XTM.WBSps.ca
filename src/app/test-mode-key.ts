@@ -10,12 +10,14 @@
  * - A click sends POST /api/profile {test_mode}. The Tap takes it only from this machine (loopback); otherwise the
  *   key keeps its state and says why in its tooltip.
  * - No Tap: the key is disabled, NO TAP in its tooltip.
+ * - While a show is ON AIR, TEST MODE on takes two presses: the first arms the key, PRESS AGAIN (src/core/two-presses.ts).
  *
  * Why a separate file: the key is one job. Used by: src/app/settings-drawer.ts (the start-up hook of SETTINGS).
  */
 import { fetchConfirmed } from '../core/tap-confirm';
 import { key } from '../modules/wbs-module';
 import { tapBase } from '../core/tap-base';
+import { mayAct } from '../core/two-presses';
 
 /** The tooltip of the key, by state. Why: the key carries no readout; the sentence is its title. */
 const TITLE = {
@@ -81,8 +83,10 @@ export function initialiseTestModeKey(): void {
   const refresh = async (): Promise<void> => show(button, await read());
   // Lazy: read the Tap each time the key comes on screen, never while it is off screen.
   new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) void refresh(); }).observe(button);
-  button.addEventListener('click', async () => {
+  button.addEventListener('click', async (clickEvent) => {
     const was = button.classList.contains('active');
+    // TEST MODE on while a show is ON AIR takes two presses (issue 400); off always takes one
+    if (!was && !mayAct({ row: 'test_mode', target: 'profile/test_mode', root: row, selector: '.test-mode-key', words: 'TEST MODE ON', event: clickEvent })) return;
     const response = await write(!was);
     show(button, response.on, response.why);
   });
