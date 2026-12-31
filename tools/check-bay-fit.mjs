@@ -8,6 +8,8 @@
  *   hidden   the modules of a hidden view are not read and their bay gets no pitch
  *   same     a second fit with no change reads no module height
  *   theme    a new theme fits again: a bay with space again goes back to the pitch of the theme
+ *   redraw   a view that draws its bay again gives the new bay the old pitch at once, before a frame (the M419 moved
+ *            with every change, 2026-12-31)
  *
  * Why: before #85, fitBays read each module of the page and wrote the pitch one pixels at a time with a layout after each
  * write. Runs src/modules/bay-fit.ts in jsdom. A module's height is a model: fixed pixels + rows × the pitch of its bay.
@@ -19,7 +21,7 @@ import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body class="theme-a"></body>', { pretendToBeVisual: true });
 const domWindow = dom.window;
-for (const globalName of ['window', 'document', 'Node', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[globalName] = domWindow[globalName];
+for (const globalName of ['window', 'document', 'Node', 'HTMLElement', 'MutationObserver', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[globalName] = domWindow[globalName];
 
 const FULL = 22;
 /** The pitch of a holder: its own --wbs-row, else the pitch of the theme. */
@@ -53,7 +55,7 @@ globalThis.IntersectionObserver = class {
 globalThis.ResizeObserver = class { observe() {} unobserve() {} };
 
 const out = await build({ input: 'src/modules/bay-fit.ts', write: false, output: { format: 'esm' }, logLevel: 'silent' });
-const { fitBays } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
+const { fitBays, watchBays } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;
 /** Prints a fault and counts it. */
@@ -106,6 +108,12 @@ document.body.className = 'theme-b';
 fitBays();
 check(row(fixedBay) === '', `theme: a bay with space goes back to the theme pitch (is ${row(fixedBay)})`);
 check(row(rowsBay) === '18px', `theme: the other bays keep their pitch (is ${row(rowsBay)})`);
+
+watchBays();
+const redrawnView = rowsBay.parentElement;
+redrawnView.innerHTML = rowsBay.outerHTML.replace(/ style="[^"]*"/, '');
+await Promise.resolve(); // the MutationObserver runs; no frame yet
+check(row(redrawnView.firstElementChild) === '18px', `redraw: the new bay has the old pitch before a frame (is '${row(redrawnView.firstElementChild)}')`);
 
 console.log(bad ? `${bad} fault(s)` : 'bay-fit: all checks pass');
 process.exit(bad ? 1 : 0);

@@ -14,6 +14,8 @@
  * - The pitch comes from a calculation (bay-pitch.ts), not from a loop of one write and one layout for each pixel.
  *   All bays are read together and written together: maximum. 5 forced layouts for each fit, for all bays.
  * - A bay with the same signature (modules, size, theme) and no change in it is not measured again.
+ * - A view that draws its bay again gives the new bay the pitch of the old one at once, before a frame is painted
+ *   (carryPitch), so that the rows do not move with each change of a value. The next fit checks it.
  * - One ResizeObserver watches the bays, not document.body.
  *
  * Why a separate file: wbs-module.ts writes the module markup; this file fits the bays at run time. wbs-module.ts
@@ -145,6 +147,36 @@ export function fitBays(root: ParentNode = document): void {
   }
 }
 
+/** Gives the bays in `nodes` (each node that is a bay, and the bays in it). */
+const baysIn = (nodes: NodeList): HTMLElement[] => Array.from(nodes).flatMap((node) => {
+  if (node.nodeType !== 1) return [];
+  const element = node as HTMLElement;
+  return element.matches('.wbs-bay') ? [element] : Array.from(element.querySelectorAll<HTMLElement>('.wbs-bay'));
+});
+
+/**
+ * Gives each new bay of a redraw the pitch of the bay that it replaced (the same place in the order). Returns true when
+ * it gave a pitch.
+ *
+ * Why: the new bay has no pitch of its own. Until the next fit it had the pitch of the theme, and a frame was painted
+ * with taller rows: the M419 moved with every change (user, 2026-12-31: "The M419 shifts height with every change").
+ * The MutationObserver runs before the paint, so the copy is never seen.
+ */
+function carryPitch(record: MutationRecord): boolean {
+  const added = baysIn(record.addedNodes);
+  if (!added.length) return false;
+  let carried = false;
+  baysIn(record.removedNodes).forEach((old, order) => {
+    const pitch = old.style.getPropertyValue('--wbs-row');
+    const next = added[order];
+    if (!pitch || !next) return;
+    next.style.setProperty('--wbs-row', pitch);
+    dirty.add(next);
+    carried = true;
+  });
+  return carried;
+}
+
 /** True after watchBays has started. */
 let watching = false;
 /**
@@ -179,7 +211,10 @@ export function watchBays(): void {
   };
   new MutationObserver((records) => {
     let any = false;
-    for (const record of records) if (inBay(record.target) && (hasElement(record.addedNodes) || hasElement(record.removedNodes))) { mark(record.target as Element); any = true; }
+    for (const record of records) {
+      if (carryPitch(record)) any = true;
+      if (inBay(record.target) && (hasElement(record.addedNodes) || hasElement(record.removedNodes))) { mark(record.target as Element); any = true; }
+    }
     if (any) refit();
   }).observe(document.body, { childList: true, subtree: true });
   refit();
