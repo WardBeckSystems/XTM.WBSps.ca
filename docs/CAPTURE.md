@@ -36,7 +36,7 @@ SPROCKETS owns time and audio; CAPTURE owns what was done to the console.
 
 | Step of the order of work | State |
 |---|---|
-| 1. Event list and journal, keyframes, chase (#347) | Built: the editor's event list and journal in the browser, chase on locate, and the Audio Tap's command journal beside the audio, which TAKES loads with **TAP LOG** and plays back (moves of the console, rack modules, router, matrix and parameters; other commands are listed only). The journal has one keyframe, at the start. The Tap does not journal what is changed inside it without a request (LOGIC, hardware control surfaces, network control protocols). |
+| 1. Event list and journal, keyframes, chase (#347) | Built: the editor's event list and journal in the browser, chase on locate, and the Audio Tap's command journal beside the audio, which TAKES loads with **TAP LOG** and plays back (moves of the console, rack modules, router, matrix and parameters; other commands are listed only). The journal has a keyframe at the start, one for each new audio file and one each ten minutes; the editor takes the state at any time from the nearest one before it. It also holds what is changed inside the Tap without a request (LOGIC, hardware control surfaces, network control protocols), each change one time, with who made it. Not in it: what a module does by itself, such as a ducker. |
 | 2. The bucket: TRANSPORT, EDL, TAKES | Built. |
 | 3. `OFF`, `READ`, `WRITE`, `TOUCH`, pass, Abort, start presets (#348) | Built, in the editor and on the console strips. |
 | 4. `LATCH`, both offsets, window, null readout | LATCH and both offsets are built, the offset as a trim layer that can be folded in. A write window and a null readout are not. |
