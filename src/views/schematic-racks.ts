@@ -46,7 +46,7 @@ export function fadersMixer(answer: JsonObject): Mixer {
         ...(channel.aux ?? []).map((auxiliary: JsonObject) => ({ on: !!auxiliary.on && auxiliary.level_db > -60, text: decibelText(auxiliary.level_db), takenBeforeFader: !!auxiliary.pre }))],
       dbfs: peak(channel.dbfs),
     })),
-    foot: 'AUX SENDS: POST {ch, aux: 1…4, level_db?, pre?, on?}; EACH A PRE / POST SELECTOR (PRE TAPPED ABOVE THE LEVEL POT), THE LEVEL WRITTEN AT THE CROSSING.',
+    foot: 'AUX SENDS: POST {ch, aux: 1…4, level_db?, pre?, on?}; EACH A PRE / POST SELECTOR (PRE TAPPED ABOVE THE LEVEL POT), THE LEVEL WRITTEN AT THE CROSSING. A PRE SEND IS CUT BY CH ON, AND BY THE PRE RULE OF ITS M479: POST {aux_master, pre_rule}.',
   };
 }
 
@@ -56,6 +56,9 @@ export function fadersMixer(answer: JsonObject): Mixer {
  *
  * Why: the user asked for it (user, 2026-12-09: "master bus outputs are M477 and M479 now").
  */
+/** The words of the PRE rule of an M479 (Faders rust/src/before_fader_rule.rs, XTM (Ward-Beck XTM console) #433); the rule of the start has none. */
+const BEFORE_FADER_RULE_WORDS: Record<string, string> = { cut_when_closed: 'PRE SENDS ALSO CUT WHILE THE FADER IS CLOSED', cut_when_open: 'PRE SENDS ALSO CUT WHILE THE FADER IS OPEN' };
+
 function rackBuses(answer: JsonObject, subs: boolean): Bus[] {
   const outputs: JsonObject[] = answer.outs ?? [];
   const outOf = (bus: string, busNumber: number) => outputs.find((output) => output.bus === bus && output.n === busNumber)?.flow;
@@ -64,7 +67,7 @@ function rackBuses(answer: JsonObject, subs: boolean): Bus[] {
     { name: 'M477 MASTER 1', flow: answer.buses?.master?.flow, controls: [], dbfs: peak(answer.buses?.master?.dbfs) },
     { name: 'M477 MASTER 2', flow: answer.buses?.master?.flow, also: '(THE SAME MASTER, ITS 2ND PAIR)', controls: [] },
     ...(subs ? Array.from({ length: 8 }, (_, subIndex) => ({ name: `SUB ${subIndex + 1}`, flow: outOf('sub', subIndex + 1) ?? `${answer.buses?.sub?.flow ?? 'wbs-faders-sub'} CH ${subIndex + 1}`, also: '→ SUMMING M473', controls: [] as Control[], dbfs: peak(answer.buses?.sub?.dbfs?.[subIndex]) })) : []),
-    ...Array.from({ length: 8 }, (_, auxiliaryIndex) => ({ name: `M479 AUX ${auxiliaryIndex + 1}`, flow: outOf('aux', auxiliaryIndex + 1) ?? `${answer.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${auxiliaryIndex + 1}`, body: `{aux_master: ${auxiliaryIndex + 1}}`,
+    ...Array.from({ length: 8 }, (_, auxiliaryIndex) => ({ name: `M479 AUX ${auxiliaryIndex + 1}`, flow: outOf('aux', auxiliaryIndex + 1) ?? `${answer.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${auxiliaryIndex + 1}`, body: `{aux_master: ${auxiliaryIndex + 1}}`, also: BEFORE_FADER_RULE_WORDS[am[auxiliaryIndex]?.pre_rule],
       controls: [pot('level_db', am[auxiliaryIndex]?.level_db ?? 0), keySwitch('on', am[auxiliaryIndex]?.on ?? true)], dbfs: peak(answer.buses?.aux?.dbfs?.[auxiliaryIndex]) })),
   ];
 }
