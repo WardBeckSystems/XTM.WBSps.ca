@@ -830,6 +830,27 @@ body.theme-mccurdy .bt-bay .dv-row .dv-strip.bt-dm-strip {
 /* (#dm-defs inside :where: an id in the :is gave the unlit grey the weight of an id, over the lit ink below) */
 body.theme-mccurdy :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .coms-screen, .wr-hp-name, :where(#dm-defs)) .dm-dots { stroke: rgba(40, 36, 30, 0.07); filter: none !important; }
 body.theme-mccurdy :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .coms-screen, .wr-hp-name) .dm-dots:is([fill="#ff3b2f"], [fill="#39ff6e"], [fill="#3aa8ff"], [fill="#ffd21f"]) { stroke: #161512; stroke-width: 0.92px; }
+/* a screen that declares its type of signal keeps its colour, as a dark ink that reads on the white page */
+body.theme-mccurdy {
+  --signal-type-input: #b3120a;
+  --signal-type-main: #b3120a;
+  --signal-type-vca-master: #b3120a;
+  --signal-type-equaliser: #00695f;
+  --signal-type-group: #00695f;
+  --signal-type-dynamics: #7a1fa2;
+  --signal-type-automixer: #7a1fa2;
+  --signal-type-talkback: #7a1fa2;
+  --signal-type-aux: #2f6b0a;
+  --signal-type-layer-a: #2f6b0a;
+  --signal-type-vca-slave: #2f6b0a;
+  --signal-type-track: #0b46b8;
+  --signal-type-assign: #0b46b8;
+  --signal-type-layer-b: #6e5a00;
+  --signal-type-fader-touch: #6e5a00;
+  --signal-type-stereo-width: #6e5a00;
+  --signal-type-monitor: #a04400;
+  --signal-type-mix-minus: #a04400;
+}
 body.theme-mccurdy .dm-menu { background: #f8f7f2; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(40, 36, 30, 0.35); }
 body.theme-mccurdy .dm-menu :is(b, .dm-opt) { color: #161512; }
 body.theme-mccurdy .dm-menu .dm-opt:is(:hover, :focus-visible) { background: rgba(40, 36, 30, 0.1); }
