@@ -118,7 +118,7 @@
 .sm-tick::before { content: ''; box-sizing: border-box; width: 12px; height: 12px; border: 1px solid var(--pool-sub); border-radius: 2px; }
 .sm-tick:hover::before, .sm-tick:focus-visible::before { border-color: var(--pool-ink); }
 .sm-tick[aria-checked="true"]::before { background: var(--pool-on); border-color: var(--pool-on); }
-.sm-tick[aria-checked="mixed"]::before { background: linear-gradient(135deg, var(--pool-on) 50%, transparent 50%); }
+/* some of them picked: the shared look of "partly on" (css/components/wbs-modules.css, XTM #409) */
 .sm-tick:disabled { visibility: hidden; }
 .pool-dot.pool-picked { stroke: var(--pool-on); stroke-width: 3.5; }
 .pool-ask { flex: none; padding: 10px 12px; border-bottom: 1px solid var(--pool-on); background: color-mix(in srgb, var(--pool-on) 8%, transparent); }

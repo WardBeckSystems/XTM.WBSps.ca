@@ -15,6 +15,7 @@ import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../../SUB MODULE - VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import type { At, Cap, Control, InsertFace, KnobControl, KnobLook, Panel, PanelKnob, PanelVu, PanelWire, Setting } from './insert-face';
 import { escapeMarkup } from '../core/escape-markup';
+import { litClass, pressedOf, type Lit } from './partly-lit';
 
 /**
  * Gives the size [width, height] in millimetres of the vertical VU on a panel that is `moduleWidth` millimetres wide for one module.
@@ -680,12 +681,14 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
         return `<div class="ir-p ir-knob ir-pknob${item.trimmer ? ' ir-trimmer' : ''}${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(item.label)}" aria-valuemin="${item.minimum}" aria-valuemax="${item.maximum}" aria-valuenow="${knobValue}" title="${escapeMarkup(`${item.label} ${formatOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, travelOf(item, knobValue))}</div>`;
       }
       case 'push': {
-        const on = item.value === undefined ? !!settings[item.key] : settings[item.key] === item.value;
+        // 'partly': the key speaks for several things and only some are on (partly-lit.ts, XTM (Ward-Beck XTM console) #409)
+        const on: Lit = item.value === undefined ? (settings[item.key] === 'partly' ? 'partly' : !!settings[item.key]) : settings[item.key] === item.value;
+        const lit = (word: 'active' | 'lit') => { const name = litClass(on, word); return name ? ` ${name}` : ''; };
         const kind = item.value === undefined ? 'data-ir-kind="key"' : `data-ir-kind="radio" data-ir-val="${item.value}"`;
         const lamp = item.lamp !== undefined ? ` data-ir-lamp="${escapeMarkup(item.lamp)}" data-ir-when=""` : '';
-        if (item.wink) return `<button type="button" class="ir-p mf-wink mf-wink-${item.colour}${on ? ' lit' : ''}" ${data(item.key)} ${kind} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.width ?? item.diameter)};height:${millimetres(item.diameter)}"><span class="mf-lens"></span></button>`;
+        if (item.wink) return `<button type="button" class="ir-p mf-wink mf-wink-${item.colour}${lit('lit')}" ${data(item.key)} ${kind} aria-pressed="${pressedOf(on)}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.width ?? item.diameter)};height:${millimetres(item.diameter)}"><span class="mf-lens"></span></button>`;
         const legend = item.legend ? `<span class="ir-push-legend" style="font-size:${millimetres(item.diameter * 0.24)}">${item.legend.map(escapeMarkup).join('<br>')}</span>` : '';
-        return `<button type="button" class="ir-p ir-push ir-push-${item.colour}${item.square ? ' ir-push-sq' : ''}${item.width ? ' ir-push-wide' : ''}${on ? ' active' : ''}" ${data(item.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.width ?? item.diameter)};height:${millimetres(item.diameter)}">${legend}</button>`;
+        return `<button type="button" class="ir-p ir-push ir-push-${item.colour}${item.square ? ' ir-push-sq' : ''}${item.width ? ' ir-push-wide' : ''}${lit('active')}" ${data(item.key)} ${kind}${lamp} aria-pressed="${pressedOf(on)}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.width ?? item.diameter)};height:${millimetres(item.diameter)}">${legend}</button>`;
       }
       case 'led':
         return `<span class="ir-p ir-led ir-led-${item.colour}${item.square ? ' ir-led-sq' : ''}" data-ir-lamp="${escapeMarkup(item.meter ?? '')}" data-ir-when="${escapeMarkup((item.when ?? []).join(','))}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.size ?? 4.6)};height:${millimetres(item.size ?? 4.6)}"></span>`;
