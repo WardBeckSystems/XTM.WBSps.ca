@@ -29,9 +29,14 @@ function openPage(address) {
   return window;
 }
 
-/** Bundles one source file and gives its exports. */
-async function load(input) {
-  const bundle = await build({ input, write: false, output: { format: 'esm', codeSplitting: false }, logLevel: 'silent' });
+/** Bundles one source file and gives its exports. `replacements` gives the text of an imported file in place of the file. */
+async function load(input, replacements = {}) {
+  const plugins = [{
+    name: 'stand-ins',
+    resolveId: (source) => (source in replacements ? `\0${source}` : null),
+    load: (id) => replacements[id.slice(1)] ?? null,
+  }];
+  const bundle = await build({ input, plugins, write: false, output: { format: 'esm', codeSplitting: false }, logLevel: 'silent' });
   return import(`data:text/javascript;base64,${Buffer.from(bundle.output[0].code).toString('base64')}`);
 }
 
@@ -47,4 +52,32 @@ test('the install card shows the name of the page address as text', async () => 
   const card = page.document.querySelector('.pop-app-card');
   assertOnlyText(card);
   assert.equal(card.querySelector('.wbs-cup-title').textContent, NAME.toUpperCase());
+});
+
+test('the pop-out card shows the console name and the model as text', async () => {
+  const page = openPage('https://example.test/');
+  page.document.body.innerHTML = '<div class="wbs-mod-top"><span>WBS</span><span></span></div>';
+  page.document.querySelector('span:last-child').textContent = NAME;
+  (await load('src/app/module-pop.ts', {
+    '../views/donate-cup': 'export const CUP = "", FAN_ART = "", donateWays = () => "", isMember = () => true;',
+    '../config/consoles': `export const consoleName = () => ${JSON.stringify(NAME)};`,
+    './lower-unit-switcher': 'export const popOutRack = () => {}, popOutUrl = () => "";',
+    './rack-ratio': 'export const placeOf = () => ({}), REFERENCE_WIDTH = 1, REFERENCE_HEIGHT = 1;',
+    '../views/members/members-view': 'export const addToConsole = () => {};',
+  })).initialiseModulePop();
+  page.document.querySelector('span').dispatchEvent(new page.MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+  await new Promise((resolve) => { setTimeout(resolve, 700); });
+  const card = page.document.querySelector('.pop-card');
+  assertOnlyText(card);
+  assert.ok(card.querySelector('[data-add]').title.includes(`Add ${NAME} to the console ${NAME}`));
+});
+
+test('a side panel lists a footer key by its name as text', async () => {
+  openPage('https://example.test/');
+  const { sideKeyMarkup } = await load('src/app/switcher/side-key.ts');
+  const item = document.createElement('button');
+  item.innerHTML = sideKeyMarkup(NAME, true);
+  assertOnlyText(item);
+  assert.equal(item.textContent, NAME);
+  assert.ok(item.querySelector('.footer-view-led.lit-green'));
 });

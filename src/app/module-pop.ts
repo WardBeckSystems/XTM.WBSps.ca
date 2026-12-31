@@ -14,6 +14,7 @@
  */
 import { CUP, donateWays, isMember, FAN_ART } from '../views/donate-cup';
 import { consoleName } from '../config/consoles';
+import { escapeMarkup } from '../core/escape-markup';
 import { popOutRack, popOutUrl } from './lower-unit-switcher';
 import { placeOf, REFERENCE_WIDTH, REFERENCE_HEIGHT } from './rack-ratio';
 
@@ -49,8 +50,8 @@ async function float(url: string, width: number, height: number, name: string): 
  * phone's home screen (user, 2026-12-19: "Each Panel should offer to install as an app when the WBS logo is pushed",
  * "POP OUT AS APP ON PHONE"). */
 function appRow(module: boolean, model: string): string {
-  const appKey = (what: string, name: string, title: string) => `<button type="button" class="wbs-key" data-pop="${what}" data-app title="${title}">${name}</button>`;
-  return `<div class="pop-keys">${module ? `<button type="button" class="wbs-key" data-pop="module" data-float title="${model} in a small window on top of everything: move it anywhere on the screen">FLOAT ON TOP</button>` : ''}</div>
+  const appKey = (what: string, name: string, title: string) => `<button type="button" class="wbs-key" data-pop="${what}" data-app title="${escapeMarkup(title)}">${name}</button>`;
+  return `<div class="pop-keys">${module ? `<button type="button" class="wbs-key" data-pop="module" data-float title="${escapeMarkup(model)} in a small window on top of everything: move it anywhere on the screen">FLOAT ON TOP</button>` : ''}</div>
     <div class="wbs-cup-title">AS AN APP</div>
     <div class="pop-keys">${module ? appKey('module', 'THIS MODULE', `${model} as an app of its own: install it on this computer or a phone`) : ''}${appKey('rack', 'THE BUCKET', 'The bucket as an app of its own: install it on this computer or a phone')}</div>`;
 }
@@ -74,7 +75,7 @@ function ask(brand: HTMLElement): void {
     <div class="wbs-cup-title">POP OUT</div>
     <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>
     ${appRow(place !== null, model)}
-    <div class="pop-keys">${`<button type="button" class="wbs-key pop-add" data-add title="${named ? `Add ${model} to the console ${named}, saved in the Tap` : `Add ${model} to a console: name it first`}">ADD TO CONSOLE</button>`}</div>
+    <div class="pop-keys">${`<button type="button" class="wbs-key pop-add" data-add title="${escapeMarkup(named ? `Add ${model} to the console ${named}, saved in the Tap` : `Add ${model} to a console: name it first`)}">ADD TO CONSOLE</button>`}</div>
     <div class="pop-said" role="status"></div>${FAN_ART}`
     : `<div class="pop-ask"><span class="pop-cup" aria-hidden="true">${CUP}</span><div class="wbs-cup-title">BUY A COFFEE CUP FROM THE PRESERVATION SOCIETY?</div></div>
     <div class="pop-ways">${donateWays()}</div>

@@ -12,6 +12,7 @@ import { afterPaint } from '../after-paint';
 import { GROUPS, placeNext, PLACE_VIEWS } from './view-groups';
 import { sidePanelSizes, fitSideKeys, forgetSideKeys } from './side-fit';
 import { headingOfKey } from '../nmos-menu';
+import { sideKeyMarkup } from './side-key';
 import type { Switcher, Row } from './context';
 
 /** Makes the side panels at the right end of each rack. Why: initialiseLowerUnitSwitcher calls the parts in order. */
@@ -131,7 +132,7 @@ export function buildSidePanels(switcher: Switcher): void {
         if (key.dataset.page) listItem.dataset.page = key.dataset.page;
         const on = key.dataset.view === litView && pageOf(key) === litPage;
         listItem.classList.toggle('on', on);
-        listItem.innerHTML = `<span class="footer-view-led${on ? ' lit-green' : ''}"></span><span>${key.querySelector('.footer-view-name')?.textContent ?? key.dataset.view}</span>`;
+        listItem.innerHTML = sideKeyMarkup(key.querySelector('.footer-view-name')?.textContent ?? key.dataset.view!, on);
         list.appendChild(listItem);
       }
       group.classList.add('open');
