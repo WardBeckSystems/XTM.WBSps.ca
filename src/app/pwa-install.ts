@@ -8,6 +8,7 @@
  * browser sends beforeinstallprompt only once, maybe before the view draws the key.
  */
 import { tell as sayInPage } from './ask';
+import { escapeMarkup } from '../core/escape-markup';
 
 /** The browser's held install offer (Android and desktop Chrome), or null. */
 let deferred: { prompt(): void; userChoice: Promise<{ outcome: string }> } | null = null;
@@ -63,7 +64,7 @@ export function initialisePopApp(): void {
   card.setAttribute('aria-label', `Install ${name} as an app`);
   const draw = (): void => {
     const can = canInstallApp();
-    card.innerHTML = `<div class="wbs-cup-title">${name}</div>
+    card.innerHTML = `<div class="wbs-cup-title">${escapeMarkup(name)}</div>
       <div class="pop-keys"><button type="button" class="wbs-key" data-install${can ? '' : ' disabled'}>INSTALL</button>
       <button type="button" class="wbs-key" data-shut>NOT NOW</button></div>
       ${can ? '' : '<div class="pop-said">OR THE BROWSER MENU: INSTALL APP / ADD TO HOME SCREEN</div>'}`;
