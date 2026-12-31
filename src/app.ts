@@ -74,6 +74,7 @@ import { initialiseNoTapLinks } from './app/no-tap';
 import { initialiseTapNeeded } from './app/tap-needed';
 import { initialiseBrowserUnzoom } from './app/browser-unzoom';
 import { initialiseNewerTapNotices } from './app/newer-tap';
+import { initialiseMonitorCheckMark } from './app/monitor-check-mark';
 import { initialiseModulePage } from './modules/module-page';
 import { initialiseModuleHelp } from './modules/module-help';
 import { initialiseModulePop } from './app/module-pop';
@@ -651,6 +652,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseMemberTouch();
   initialiseLedRings();
   initialiseLowerUnitSwitcher();
+  initialiseMonitorCheckMark(); // CHECK: CUT L in the footer while a listening check of the monitor is on (XTM issue 436)
   initialiseNewerTapNotices(); // a view whose endpoint this Tap lacks says so (XTM issue 263); after the switcher, which makes the video buckets' stages
   initialiseTapNeeded(); // the keys of the groups that need a Tap are dim until one answers (#311)
   initialiseSkinny(); // the three rows of a tall, narrow window

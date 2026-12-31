@@ -26,6 +26,9 @@
 .show-state-mark[data-show-state="rehearse"] { background: #7a4b00; border-color: #ffb020; color: #ffe2a8; }
 .show-state-mark[data-show-state="on_air"] { background: #b91c1c; border-color: #ef4444; color: #fff; }
 .show-state-mark[data-not-shared]::after { content: 'NOT SHARED'; display: block; font-weight: 600; }
+/* CHECK: CUT L (#436): a listening check of the monitor is on. Amber and lit, so that it is seen from each view */
+.monitor-check-mark { padding: 1px 3px; background: #f59e0b; color: #111; box-shadow: 0 0 6px rgba(245, 158, 11, 0.7); }
+.monitor-check-mark[aria-busy="true"] { opacity: 0.6; }
 /* The gear: 36 px, grey; orange while open or with an update. Its centre is a lamp (user, 2026-12-17; src/app/google-link.ts):
    green = the page's files come from Google Drive, red = the backup, from the site itself, in every look. No lamp on the
    Tap's own copy. The negative margin keeps the bar as high as before */

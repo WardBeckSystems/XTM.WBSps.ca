@@ -72,6 +72,10 @@ rack
 
 The user must be able to go down: a click on a parent that is not green shows the part that made it so.
 
+A state that changes what the operator hears, and that is easy to leave on, has a mark in the footer too. The
+listening checks of the monitor (MONO, CUT L, CUT R, Ø R) light `CHECK: CUT L` there, from each view, and a press
+clears each check (`src/app/monitor-check-mark.ts`; the NORMAL key of the control room module does the same).
+
 ## 3. A list, and a list of lists
 
 | Size and shape | Control | Code |

@@ -181,6 +181,8 @@
             <!-- the on-air state of the console: the strictest state of its shows (src/app/show-state-mark.ts, #399) -->
             <span class="show-state-mark" id="footerShowState" role="status" data-show-state="off_air" hidden></span>
             <button type="button" class="not-kept-mark" id="btnSettingsNotKept" title="SETTINGS NOT KEPT: this browser forgets them when the page closes. Click to open SETTINGS, where memory is allowed" aria-label="Settings are not kept: open Settings" hidden>NOT KEPT</button>
+            <!-- lit while a listening check of the monitor is on; a press clears each check (#436; src/app/monitor-check-mark.ts) -->
+            <button type="button" class="not-kept-mark monitor-check-mark" id="btnMonitorCheck" aria-label="A listening check of the monitor is on: clear each check" hidden></button>
           </span>
           <!-- Settings drop-up: The Rack's views (loudness is always the default on load) + Settings drawer -->
           <!-- include: html/panels/footer-view-menu.html -->
