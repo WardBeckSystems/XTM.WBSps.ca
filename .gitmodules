@@ -243,7 +243,7 @@
 	url = https://github.com/WardBeckSystems/Time-Frame.WBSps.ca.git
 [submodule "Status.WBSps.ca"]
 	path = SUB MODULE - Status.WBSps.ca
-	url = https://github.com/WardBeckSystems/Status.WBSps.ca.git
+	url = https://github.com/WardBeckSystems/M526-Status-Computer.WBSps.ca.git
 [submodule "Peppermint.WBSps.ca"]
 	path = SUB MODULE - Peppermint.WBSps.ca
 	url = https://github.com/WardBeckSystems/Peppermint.WBSps.ca.git

@@ -113,10 +113,10 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   ['NMOS', ['nmosexplorer', 'rpc', ...PROTOCOL_BUCKETS.map(videoMode)]],
   // the DAs and the transmitters (MONITORING its own drop-up now)
   ['OUTPUTS', ['distribution', 'mxl']],
-  // the electronics bench's test gear, in the APK.audio look only (bench-buckets.ts)
+  // the electronics bench's test gear (bench-buckets.ts)
   [BENCH_GROUP, BENCH_STAGES.map((place) => place.mode)],
   ['KEY PANELS', []],
-  // IMPORT, then a bucket for each group of performers, in the APK.audio look only (performer-buckets.ts)
+  // IMPORT, then a bucket for each group of performers (performer-buckets.ts)
   [PERFORMER_GROUP, PERFORMER_MODES],
   // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],

@@ -39,7 +39,8 @@ import { m473Html, m479Html } from '../../SUB MODULE - Faders.WBSps.ca/web/summi
 import { StripMeters } from '../../SUB MODULE - Faders.WBSps.ca/web/strip-meter';
 import { CONSOLE_EQUALISER_FACES } from '../../SUB MODULE - Faders.WBSps.ca/web/console-inserts';
 import { PATH_CHANNEL_KEY } from './channel-path-key';
-import { channelPath, sdpAddress, type PathGraph, type PathHop, type Sender, type PathStrip } from './channel-path';
+import type { SignalType } from '../core/signal-types';
+import { channelPath, flowSignalType, sdpAddress, type PathGraph, type PathHop, type Sender, type PathStrip } from './channel-path';
 import { escapeMarkup } from '../core/escape-markup';
 
 /** Gives the state words of a transmitter. Why: a transmitter that is on can send silence, or nothing at all (Ward-Beck-Audio-Tap#123). */
@@ -61,10 +62,10 @@ function savedChannel(): number {
   try { const saved = Math.round(+(localStorage.getItem(PATH_CHANNEL_KEY) ?? '')); return saved >= 1 && saved <= CHANNELS ? saved : 1; } catch { return 1; }
 }
 
-/** Gives a name on two dot screens of PLATE_COLUMNS, without the brand and the model before it ("M477 ARENA MAINS": ARENA / MAINS). */
-const plateName = (text: string, colour: DotColour): string => {
+/** Gives a name on two dot screens of PLATE_COLUMNS, without the brand and the model before it ("M477 ARENA MAINS": ARENA / MAINS), in the colour of its type of signal. */
+const plateName = (text: string, colour: DotColour, signalType?: SignalType): string => {
   const [first, second] = twoLines(text.replace(/^Ward-Beck\s+/i, '').replace(/^M\d{3}[A-Z]?\s+/, '').toUpperCase(), PLATE_COLUMNS);
-  return `<div class="cp-name">${dotName(first, PLATE_COLUMNS, '', colour)}${dotName(second, PLATE_COLUMNS, '', colour)}</div>`;
+  return `<div class="cp-name">${dotName(first, PLATE_COLUMNS, '', colour, signalType)}${dotName(second, PLATE_COLUMNS, '', colour, signalType)}</div>`;
 };
 
 /** Gives a face with `inert` on its opening tag: shown live, not worked here. Why: its own bucket works it (the click opens it). */
@@ -287,7 +288,7 @@ export class ChannelPathView {
       return `<div class="cp-piece cp-plate cp-more" title="${escapeMarkup(`${hop.why}: ${hop.ids.join(', ')}`)}">${module({ model: `+${hop.ids.length}`, does: ROLE_WORDS[hop.role], className: 'cp-plate-mod', body: `${dotName(`+${hop.ids.length} MORE`, PLATE_COLUMNS, '', 'red')}<p class="cp-words">${escapeMarkup(hop.why)}</p><p class="cp-words cp-ids">${escapeMarkup(hop.ids.slice(0, 6).join(' · '))}${hop.ids.length > 6 ? ' …' : ''}</p>` })}</div>`;
     }
     if (hop.kind === 'origin') {
-      return `<div class="cp-piece cp-plate cp-origin" title="${escapeMarkup(`Outside the Tap: ${hop.words}`)}">${module({ model: 'ORIGIN', does: ROLE_WORDS.source, className: 'cp-plate-mod', body: `${dotName('RECEIVED', PLATE_COLUMNS, '', 'red')}<p class="cp-words">${escapeMarkup(hop.words)}</p>` })}</div>`;
+      return `<div class="cp-piece cp-plate cp-origin" title="${escapeMarkup(`Outside the Tap: ${hop.words}`)}">${module({ model: 'ORIGIN', does: ROLE_WORDS.source, className: 'cp-plate-mod', body: `${dotName('RECEIVED', PLATE_COLUMNS, '', 'red', 'input')}<p class="cp-words">${escapeMarkup(hop.words)}</p>` })}</div>`;
     }
     if (hop.kind === 'sender') {
       const { session, address } = sdpAddress(hop.sender.sdp);
@@ -312,7 +313,7 @@ export class ChannelPathView {
     const go = viewOfName(model);
     return `<div class="cp-piece cp-plate cp-flow"${go ? ` data-cp-go="${escapeMarkup(go)}"` : ''} title="${escapeMarkup(`${node.id}: ${node.label ?? ''}\n${steps.join('\n')}${node.fault ? `\nFAULT: ${node.fault}` : ''}`)}">${module({
       model, does: ROLE_WORDS[hop.role], className: 'cp-plate-mod',
-      body: `${domain ? `<i class="cp-gem" aria-hidden="true">${domainSvg(domain)}</i>` : ''}${plateName(node.label || node.id, node.fault ? 'yellow' : domain ? `domain:${domain}` : 'red')}<p class="cp-words">${escapeMarkup(words)}</p><p class="cp-words cp-ids">${escapeMarkup(node.id)}</p><div class="cp-meter" data-cp-meter="${escapeMarkup(node.id)}" aria-hidden="true"><i></i></div><p class="cp-words cp-level" data-cp-level="${escapeMarkup(node.id)}"></p>`,
+      body: `${domain ? `<i class="cp-gem" aria-hidden="true">${domainSvg(domain)}</i>` : ''}${plateName(node.label || node.id, node.fault ? 'yellow' : domain ? `domain:${domain}` : 'red', flowSignalType(node.id, hop.role))}<p class="cp-words">${escapeMarkup(words)}</p><p class="cp-words cp-ids">${escapeMarkup(node.id)}</p><div class="cp-meter" data-cp-meter="${escapeMarkup(node.id)}" aria-hidden="true"><i></i></div><p class="cp-words cp-level" data-cp-level="${escapeMarkup(node.id)}"></p>`,
     })}</div>`;
   }
 

@@ -34,6 +34,7 @@ import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { boardChanged, boardSource, type Extra } from './board-parts';
 import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
+import { signalTypeAttribute } from '../core/signal-types';
 import type { Control, InsertFace, PanelKnob, Setting } from './insert-face';
 import { KNOB_WHEEL, knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
 import { formatOf, travelOf, valueAtTravel, knobSvg, controlHtml, oneStep, knobTransform, moveVane, moveReverberationTime, panelHtml, installKnobDefinitions } from './insert-panel';
@@ -199,7 +200,7 @@ function faceHtml(face: InsertFace, adjusting?: string): string {
     ? `<button type="button" class="wbs-key wbs-key-power${settings[face.inKey] ? ' active' : ''}" data-ir-mod="${face.id}" data-ir-key="${face.inKey}" data-ir-kind="key" aria-pressed="${!!settings[face.inKey]}" title="Switch the ${escapeMarkup(faceId(face.id))} in / out">IN</button>`
     : '';
   const units = face.units ?? 1;
-  return `<div class="ir-slot${receiverOpen.has(face.id) ? ' ir-rx-open' : ''}" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}${face.rackBreak ? ` data-rack-break="${face.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${escapeMarkup(`${faceId(face.id).replace('.', ' #')} ${moduleInformation?.name ?? face.label}`)}" title="${escapeMarkup(`${moduleInformation?.name ?? face.label}${moduleInformation ? ` (${moduleInformation.year}|${moduleInformation.year - 1967})` : ''}`)}">
+  return `<div class="ir-slot${receiverOpen.has(face.id) ? ' ir-rx-open' : ''}" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}${face.rackBreak ? ` data-rack-break="${face.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${face.id}"${signalTypeAttribute(face.signalType)} aria-label="${escapeMarkup(`${faceId(face.id).replace('.', ' #')} ${moduleInformation?.name ?? face.label}`)}" title="${escapeMarkup(`${moduleInformation?.name ?? face.label}${moduleInformation ? ` (${moduleInformation.year}|${moduleInformation.year - 1967})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span${face.homage ? ` data-homage="${escapeMarkup(face.homage)}"` : ''}>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
     <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
     ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(face, face.panel, settings, face.html?.(settings, adjusting))}</div>` : `${lamps}${groups}
@@ -210,7 +211,7 @@ function faceHtml(face: InsertFace, adjusting?: string): string {
 /** Gives the HTML of a module with no DSP: only its panel, with its own settings (InsertFace.own.standalone). */
 function standaloneFaceHtml(face: InsertFace, adjusting?: string): string {
   const units = face.units ?? 1;
-  return `<div class="ir-slot" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${escapeMarkup(face.label)}">
+  return `<div class="ir-slot" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}"${signalTypeAttribute(face.signalType)} aria-label="${escapeMarkup(face.label)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
     <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
     <div class="wbs-mod-grp ir-panel-grp">${panelHtml(face, face.panel!, drawnSettings(face), face.html?.(drawnSettings(face), adjusting))}</div>
@@ -220,7 +221,7 @@ function standaloneFaceHtml(face: InsertFace, adjusting?: string): string {
 /** Gives the HTML of a meter module next to another module: only its panel, with its own keys. It is dim while the module that it follows receives nothing. */
 function meterFaceHtml(face: InsertFace, adjusting?: string): string {
   const idle = !racks.live(face.follows!);
-  return `<div class="ir-slot" data-rack-units="1"${face.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}" data-ir-follows="${face.follows}" aria-label="${escapeMarkup(`${faceId(face.id).replace('.', ' #')} ${face.label} of ${faceId(face.follows ?? '')}`)}" title="${escapeMarkup(`${face.label}: ${faceId(face.follows ?? '')}'s meter`)}">
+  return `<div class="ir-slot" data-rack-units="1"${face.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${face.id}"${signalTypeAttribute(face.signalType)} data-ir-follows="${face.follows}" aria-label="${escapeMarkup(`${faceId(face.id).replace('.', ' #')} ${face.label} of ${faceId(face.follows ?? '')}`)}" title="${escapeMarkup(`${face.label}: ${faceId(face.follows ?? '')}'s meter`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
     <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
     ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${(() => { const settings = drawnSettings(face); return panelHtml(face, face.panel, settings, face.html?.(settings, adjusting)); })()}</div>` : ''}
