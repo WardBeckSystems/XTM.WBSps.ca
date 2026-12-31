@@ -79,6 +79,7 @@ A window that the user can type in, pick from or step starts with `:`. A window 
 
 - The `:` is two extra columns of dots at the left edge: one column of dots, one blank. The window grows by the two
   columns, so no name loses a letter.
+- The `:` is the background of the screen (`leadStyle`, `src/app/window-lead.ts`). It adds no element to the page.
 - The `:` is drawn, not typed. It is never part of the name, the alias, the copied text or the text for a screen reader.
 - It stands still while a long name scrolls. It inverts with the window.
 - A control that is disabled, and a window that says NO TAP, have no `:`.

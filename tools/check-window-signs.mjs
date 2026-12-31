@@ -47,7 +47,7 @@ async function load(input) {
 
 const { CONSOLE_FUNCTIONS, LISTEN_FUNCTIONS, FUNCTION_OF_GROUP, FUNCTION_OF_VIEW, functionOfView } = await load('src/core/functions.ts');
 const { dotName, dotRow, setDotName, setDotAlarm, clearDotAlarm } = await load('src/views/xtm/lib/dot-name.ts');
-const { markScreen, widenView, canChange } = await load('src/app/window-lead.ts');
+const { markScreen, widenView, canChange, leadStyle } = await load('src/app/window-lead.ts');
 const { signOf, setSign } = await load('src/modules/module-behaviour.ts');
 
 // ---------------------------------------------------------------- colour says the function
@@ -87,12 +87,25 @@ function styleSheets(folder, depth = 0) {
     return entry.name.endsWith('.css') ? [path] : [];
   });
 }
+/**
+ * Tells if the declarations of a rule draw only the sign `:`: its own properties, and a background that is the two
+ * dots of the sign or nothing. A rule for a screen that can be changed must not set an ink, a stroke or a field.
+ */
+function onlyTheSign(body) {
+  return body.split(';').map((declaration) => declaration.trim()).filter(Boolean).every((declaration) => {
+    const [property, ...rest] = declaration.split(':');
+    const value = rest.join(':').replace(/\s*!important\s*$/, '').trim();
+    if (/^--dm-lead-[a-z]+$/.test(property.trim())) return true;
+    if (property.trim() === 'background-image') return value === 'none' || value === 'var(--dm-lead-dot), var(--dm-lead-dot)';
+    return /^background-(repeat|size|position)$/.test(property.trim());
+  });
+}
 const sheets = styleSheets(root).map((path) => ({ path: path.slice(root.length + 1), text: readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') }));
 for (const { path, text } of sheets) {
   for (const rule of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const [, selector, body] = rule;
     // a window that can be changed shows the sign; it never changes the ink, the stroke or the field of the screen
-    if (/\.dm-edit\b/.test(selector)) check(/^\s*display\s*:[^;]+;?\s*$/.test(body), `${path}: a rule for .dm-edit sets only display (the sign), found "${selector.trim()} {${body.trim()}}"`);
+    if (/\.dm-edit\b/.test(selector)) check(onlyTheSign(body), `${path}: a rule for .dm-edit draws only the sign, found "${selector.trim()} {${body.trim()}}"`);
     check(!/dm-state-(none|flowing|dead)|data-dm-state/.test(selector), `${path}: a window state of before XTM #428 in "${selector.trim()}"`);
     check(!/\.dm-east-inverted\b/.test(selector), `${path}: the lit strip of an inverted window of before XTM #428 in "${selector.trim()}"`);
   }
@@ -151,8 +164,7 @@ const shows = (element) => !!element.querySelector('svg.dm-edit') && element.que
 for (const [what, html] of [['dotName', dotName('SOURCE 1', 8)], ['dotRow', dotRow('  ART  ', 8)], ['a long name that scrolls', dotName('A VERY LONG NAME THAT SCROLLS', 8)]]) {
   const window = mount(html);
   const lines = [...window.querySelectorAll('.dm-text')].filter((group) => group.querySelector(':scope > .dm-dots:not(.dm-lit)'));
-  check(lines.length >= 1 && lines.every((group) => group.querySelector(':scope > .dm-lead')), `${what}: each line of the screen holds the sign from its first draw`);
-  check(!window.querySelector('.dm-run .dm-lead'), `${what}: the running letters hold no sign, so it stands still`);
+  check(lines.length >= 1 && !window.querySelector('.dm-lead'), `${what}: the sign adds no element to a screen (the launch has a limit of elements)`);
   check(!(window.dataset.dm ?? '').startsWith(':') && !(window.title ?? '').startsWith(':') && !(window.querySelector('.dm-sr')?.textContent ?? '').startsWith(':'), `${what}: the sign is in no name, tooltip or text for a screen reader`);
 }
 {
@@ -166,6 +178,10 @@ for (const [what, html] of [['dotName', dotName('SOURCE 1', 8)], ['dotRow', dotR
   markAll(field);
   check(shows(field) && field.querySelector('.dm-name').classList.contains('dm-can-change'), 'a window that can be changed shows the sign and is two columns wider');
   check(field.querySelector('svg').getAttribute('viewBox') === '-2.8 -0.8 52 9.1', `the view box grows by the two columns, found ${field.querySelector('svg').getAttribute('viewBox')}`);
+  // the sign is two dots in the background of the screen: its ink, its size and its two places
+  const leadScreen = field.querySelector('svg');
+  check(leadScreen.dataset.leadInk === '#ff3b2f' && leadScreen.style.getPropertyValue('--dm-lead-own') === '#ff3b2f', 'the screen says the ink of its sign');
+  check(leadScreen.style.getPropertyValue('--dm-lead-size') !== '' && leadScreen.style.getPropertyValue('--dm-lead-first') !== leadScreen.style.getPropertyValue('--dm-lead-second'), 'the two dots of the sign have a size and two places');
   check(field.querySelector('.dm-name').dataset.dm === 'NAME ME' && field.querySelector('.dm-name').title === 'NAME ME', 'no `:` gets into the name');
   // marked two times: the same elements, no new write
   const before = field.innerHTML;
@@ -176,6 +192,7 @@ for (const [what, html] of [['dotName', dotName('SOURCE 1', 8)], ['dotRow', dotR
   field.disabled = true;
   markAll(field);
   check(!shows(field) && field.querySelector('svg').getAttribute('viewBox') === '-0.8 -0.8 50.0 9.1', 'a control that is disabled loses the sign and gets its view box back');
+  check(field.querySelector('svg').style.getPropertyValue('--dm-lead-size') === '', 'and the style of the sign goes');
   // a key keeps its look
   for (const key of [`<button class="wbs-sel" aria-pressed="false">${dotName('PINK', 8)}</button>`, `<button class="wbs-key">${dotName('ON', 4)}</button>`, `<button role="tab">${dotName('TAB', 4)}</button>`, `<button aria-pressed="true">${dotName('TALK', 4)}</button>`]) {
     const keyElement = mount(key);
@@ -199,11 +216,19 @@ for (const [what, html] of [['dotName', dotName('SOURCE 1', 8)], ['dotRow', dotR
   setDotName(two.firstElementChild, 'CAMERA ONE', 8, 'red', 2);
   markAll(two);
   check([...two.querySelectorAll('svg')].filter((svg) => svg.classList.contains('dm-edit')).length === 2, 'both lines of a window of two lines are marked');
-  check(read('css/components/dot-name.css').includes('.dm-line ~ .dm-line .dm-lead { display: none; }'), 'the second line shows blanks, not a second sign');
+  check(read('css/components/dot-name.css').includes('.dm-line ~ .dm-line svg.dm-edit { background-image: none; }'), 'the second line shows blanks, not a second sign');
   check(canChange(two.firstElementChild) === true, 'canChange says yes for a picker');
 }
 check(widenView('-0.8 -0.8 50.0 9.1', 0, 1) === '-2.8 -0.8 52 9.1', 'widenView adds two columns on the left');
 check(widenView('-10 0 60 9', 0, 1) === '-10 0 60 9', 'a screen with room on the left keeps its view box');
+{
+  // a screen 52 wide and 10 high from (-2.8, -1), dots of pitch 1 and radius 0.5: a dot is 1.35 wide; the sign is at
+  // the column -2, on the rows 2 and 4
+  const style = leadStyle('-2.8 -1 52 10', ['NAME', 0, 0, 1, '#ffd21f', 'rgba(0,0,0,0)', 1, 0.5]);
+  check(style['--dm-lead-own'] === '#ffd21f', 'leadStyle gives the ink of the screen');
+  check(style['--dm-lead-size'] === '2.60% 13.50%', `leadStyle gives the size of a dot, found ${style['--dm-lead-size']}`);
+  check(style['--dm-lead-first'] === '0.25% 26.88%' && style['--dm-lead-second'] === '0.25% 50.00%', `leadStyle gives the two places, found ${style['--dm-lead-first']} and ${style['--dm-lead-second']}`);
+}
 {
   // a fault is a sign, in the colour of the face: not a yellow screen
   const alarm = mount('<div></div>');

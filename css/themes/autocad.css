@@ -103,3 +103,8 @@ body.theme-autocad .mf-wink.partly .mf-lens { background: none !important; }
 body.theme-autocad :not(#flat):not(#flat):not(#flat)[data-sign="error"]:is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window), body.theme-autocad :not(#flat):not(#flat):not(#flat):is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-window):is([data-sign="error"] *) { box-shadow: inset 0 0 0 1px var(--generic-ink), inset 0 0 0 3px #0d0d0f !important; }
 /* a typed field in error or offline: the same inverted field */
 body.theme-autocad :not(#flat):not(#flat):not(#flat):is(input, textarea):is([data-sign="offline"], [data-sign="error"], [aria-invalid="true"]) { background-color: var(--generic-ink) !important; color: #0d0d0f !important; }
+/* the sign `:` of a window that can be changed (css/components/dot-name.css): two dots in the ink of this look; it is a
+   sign, not shading, so it stays in this flat look */
+body.theme-autocad :not(#flat):not(#flat):not(#flat)svg.dm-edit { background-image: var(--dm-lead-dot), var(--dm-lead-dot) !important; }
+body.theme-autocad svg.dm-edit:is([data-lead-ink="#ff3b2f"], [data-lead-ink="#39ff6e"]) { --dm-lead-ink: var(--generic-ink); }
+body.theme-autocad .dm-line ~ .dm-line :not(#flat):not(#flat):not(#flat)svg.dm-edit { background-image: none !important; }

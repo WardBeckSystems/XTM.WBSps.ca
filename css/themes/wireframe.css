@@ -343,3 +343,8 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.wbs-key, .ctrl-btn, .coms-k
 }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.ir-led.partly, .ir-led[aria-pressed="mixed"], .mf-wink.partly > .mf-lens) { background-size: 100% 100% !important; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.wbs-key, .ctrl-btn, .coms-key, .ir-push):is(.partly, [aria-pressed="mixed"]) * { color: #000 !important; }
+/* the sign `:` of a window that can be changed (css/components/dot-name.css): two dots in the ink of this look; it is a
+   sign, not shading, so it stays where this look takes the backgrounds away */
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg.dm-edit { --dm-lead-ink: #fff !important; background-image: var(--dm-lead-dot), var(--dm-lead-dot) !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is([data-sign="offline"], [data-sign="error"]) svg.dm-edit { --dm-lead-ink: #000 !important; }
+body.theme-wireframe:not(#wf):not(#wf):not(#wf) .dm-line ~ .dm-line svg.dm-edit { background-image: none !important; }

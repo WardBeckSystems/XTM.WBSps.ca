@@ -159,14 +159,21 @@ select.dm-hidden-select { display: none !important; }
 .dm-key-alarm.dm-alarm .dm-alarm-line svg { display: block; }
 
 /* A window that the user can change starts with `:` (XTM #428): two lit dots in two columns of their own, left of the
-   first cell (dot-matrix.ts leadDots). src/app/editable-screens.ts marks each such screen with dm-edit and its window
-   with dm-can-change, and makes the view box wider by the two columns. A window without the sign is a read-out.
-   No window is inverted because it can be changed: inverted dots mean error or offline
+   first cell. src/app/editable-screens.ts marks each such screen with dm-edit and its window with dm-can-change, makes
+   the view box wider by the two columns, and writes where the two dots stand (src/app/window-lead.ts leadStyle). The
+   dots are the background of the screen: the sign adds no element to the page. A window without the sign is a
+   read-out. No window is inverted because it can be changed: inverted dots mean error or offline
    (css/components/function-colours.css). */
-.dm-lead { display: none; }
-.dm-edit > .dm-text > .dm-lead { display: inline; }
+svg.dm-edit {
+  --dm-lead-ink: var(--dm-lead-own, #ff3b2f);
+  --dm-lead-dot: radial-gradient(closest-side, var(--dm-lead-ink) 88%, transparent);
+  background-image: var(--dm-lead-dot), var(--dm-lead-dot); background-repeat: no-repeat;
+  background-size: var(--dm-lead-size, 0 0); background-position: var(--dm-lead-first, 0 0), var(--dm-lead-second, 0 0);
+}
 /* a screen of two rows has the sign on its first row only */
-.dm-edit > .dm-text ~ .dm-text > .dm-lead, .dm-line ~ .dm-line .dm-lead { display: none; }
+.dm-line ~ .dm-line svg.dm-edit { background-image: none; }
+/* a screen that declares its type of signal: the sign in the colour of the type, as its name */
+[data-signal-type] svg.dm-edit[data-lead-ink="#ff3b2f"]:not([data-sign] *) { --dm-lead-ink: var(--signal-ink, #ff3b2f); }
 /* the window grows by the two columns, so that no letter is lost */
 .dm-name { --dm-lead: 0; }
 .dm-name.dm-can-change { --dm-lead: 2; }
