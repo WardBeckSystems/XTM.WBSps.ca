@@ -25,6 +25,7 @@
 import { CONSENT_KEY, CONFIGURATION_STORAGE_KEY } from './config-types';
 import { holdsMarkup, withKeptSecret, withoutSecret } from './config-safety';
 import { tapBase, TAP_ADDRESS_KEYS } from '../core/tap-base';
+import { SHARED_SHOWS_KEY } from '../core/shows';
 import { fetchConfirmed } from '../core/tap-confirm';
 
 /** The local TAP's address. Why: the TAP's saved state comes from, and goes back to, its /api/settings. */
@@ -42,9 +43,9 @@ const GROUPS: [string, RegExp][] = [
 /** The access tokens of the page, such as the GitHub token of the placements editor. Why: a console file is made to be shared. */
 const ACCESS_TOKEN = /[._-](token|secret|password)$/i;
 /** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), caches,
- * access tokens, and the address of the Tap. Why: these must not go into the file or come back from it. A file from another person
- * must not send this page to their Tap. */
-const SKIP = (key: string) => ACCESS_TOKEN.test(key) || key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || TAP_ADDRESS_KEYS.includes(key) || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
+ * access tokens, the address of the Tap, and the Tap's shows with their on-air states (issue 399). Why: these must not go into the
+ * file or come back from it. A file from another person must not send this page to their Tap, and must not put a show ON AIR. */
+const SKIP = (key: string) => ACCESS_TOKEN.test(key) || key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || TAP_ADDRESS_KEYS.includes(key) || key === SHARED_SHOWS_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
 /** The greatest length of a stored value that goes into the file (512 KiB). Why: big caches must not fill the file. */
 const BIG = 512 * 1024;
 /** Tells if a stored value goes into the file. Why: the MEMORY module names the settings that are too large. */

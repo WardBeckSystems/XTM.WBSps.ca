@@ -943,6 +943,7 @@ M406M redrawn from the module on the bench (user, 2026-12-12): vertical VU in a 
 Placements: every placement one JSON file in Placements.WBSps.ca (submodule), its patch list (ch, name, mic, pattern, x, y) then its floor; pick.ts catalogue() reads them; tools/check-places.mjs checks them. Settings: close (✕, Esc) top right back to what showed before (user, 2026-12-09).
 M459S SONIC distortion (DIST.WBSps.ca submodule, web/SONIC.ts; DSP Plugin-Core inserts/src/sonic.rs): one knob MAGIC, two in the EFFECTS bucket (SONIC, SONIC.2) (user, 2026-12-09).
 POD-33A ASCENDING / POD-33D DESCENDING (user, 2026-12-16: "the two beside the phase meter can be the place for the diagonal generators"; "each … a part of a shepard tone"; "go up and down accordingly"): TONES bucket, after the POD-33 tones (PHASE, M438, is in ANALYZERS ▸ NORCY), kept together (data-rack-group). Eight bars over half the face (the diagonal, measured by the TAP), SPEED in seconds for one octave (orange, a time knob), LEVEL (red, OFF stops it, as the REF modules).
+POD-33 IDENTITY PATTERNS (XTM #434): the BEEP knob has two more positions, L1 (`ebu_stereo`: the left is off for 250 ms in each 3 s) and L1R2 (`glits`: the left off one time, the right two times, in each 4 s). The Tap makes the gaps from the clock (the time since 1970), so two Taps agree; the page's calculated meter and scope use the same edges (`identityGate`, src/core/tone-identity.ts; the Tap's are Generators rust/src/identity.rs). Under a pattern only L and R of the six channels carry the tone, and the beeps, the pulses and L ONLY do nothing. Not built yet: the POD-33S surround identity module (its signals and layouts are in identity.rs), a second window that follows the Tap's pattern, the pattern in the browser player.
 POD-33 REF 1-4 independent (user, 2026-12-09): each on/off by itself (pod33On, kept in the browser, all start on), its own TAP flow wbs-flow-ref-tone / -2 / -3 / -4 (/api/test_tone {ref, restart, listen}), only the REF picked as the input is listened to (input bus); picking another input never stops them.
 - **Talent through turrets** (2026-12-09): any talent that talks has its own M7886 announcer turret, THEN the console. Every sports placement carries an ANNOUNCER BOOTH (host, commentator; a spotter for winter sports), FIELD LEVEL reporters (courtside indoors) and a channel for each athlete. The data is in Placements.WBSps.ca; the placement schematic sheet draws the chain.
 - **PDF download** (2026-12-09): the schematic set downloads as a clean vector PDF (white paper, black ink, Helvetica/Courier text, no pen, grain or age) via jsPDF + svg2pdf.js (src/views/pdf-pages.ts).
@@ -990,6 +991,24 @@ never scraped as tallies (`data-is07-skip`).
   routing console's selects and `.wbs-key` included (`css/components/a11y.css`); unlit key legends `#a3aebd` (7:1 on
   the cap, 4.6:1 at its lightest); chrome keys drawn under 24 px get a clear 24 px pad; `prefers-reduced-motion` stops
   every animation and transition (a scrolling dot-matrix name stays at its start).
+
+## The on-air state of each show is in the Audio Tap (2026-12-31, #399 and #450)
+
+Each show has one of three states: OFF AIR, REHEARSE, ON AIR. The Audio Tap holds them (`/api/shows`, apps/shows), so
+that every window, LOGIC and every control protocol see the same (`shows/<slot>/state`, `shows/console/state`). The
+console state is the strictest state of its shows. Two shows at most are ON AIR.
+
+- `src/core/shows.ts` reads the shows; `src/core/show-sync.ts` asks the Tap each second and posts the changes. The
+  Tap's last answer is in `xtm.shows.v1`, which is not a setting: the .WBS file leaves it out.
+- With no Tap, or a Tap from before the shows, the page works alone with the same rules, and the footer says NOT
+  SHARED beside the state.
+- The game of a show (score, clock, people) stays in the browser. `SUB MODULE - Timer.WBSps.ca/web/sports/show-tap.ts`
+  joins the two: the first page declares its shows, later the Tap wins.
+- Only a show that leaves OFF AIR recalls the console set-up of its venue, and only the first such show. REHEARSE to
+  ON AIR changes nothing on the console.
+- A venue is ON AIR while one of its shows is (`venue/<name>/on_air`, `venue/<name>/state`). An ON AIR light follows
+  the venue and never a fader: X749 TALLY LAMPS (`venue arena`) and the VENUE lamps of the ON AIR SCREEN.
+- The state refuses nothing by itself. What ON AIR guards is the table of #400.
 
 ## Every place is an intercom show (2026-12-10)
 

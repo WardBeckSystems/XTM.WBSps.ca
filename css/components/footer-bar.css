@@ -10,12 +10,29 @@
 }
 .recent-changes-key:is(:hover, [aria-expanded="true"]) { color: #ff7700; border-color: #ff7700; }
 /* NOT KEPT under CHANGES, only while memory is not allowed (#327): the column is no wider than CHANGES */
-.footer-changes-column { display: flex; flex: none; flex-direction: column; align-items: stretch; gap: 2px; }
+.footer-changes-column { display: grid; flex: none; grid-template-columns: auto auto; align-items: stretch; row-gap: 2px; }
+.footer-changes-column > * { grid-column: 1; }
 .not-kept-mark {
   cursor: pointer; padding: 1px 0; border: 0; border-radius: 3px; background: #7a4b00; color: #ffe2a8;
   font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap;
 }
 .not-kept-mark[hidden] { display: none; }
+/* The console state beside CHANGES (src/app/show-state-mark.ts, #399): the strictest state of the shows. REHEARSE is
+   amber and ON AIR red. NOT SHARED, on its own line, while no Audio Tap holds the shows. It stands in a column of its
+   own: under the other marks it made the footer 30 px taller, so every rack had less height and its controls moved
+   (tools/check-looks.mjs, the deploy gate of 2026-12-31) */
+.footer-changes-column > .show-state-mark { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-left: 3px; }
+.show-state-mark {
+  padding: 1px 3px; border: 1px solid #3f3f46; border-radius: 3px; color: #8b9096;
+  font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap; text-align: center;
+}
+.show-state-mark[hidden] { display: none; }
+.show-state-mark[data-show-state="rehearse"] { background: #7a4b00; border-color: #ffb020; color: #ffe2a8; }
+.show-state-mark[data-show-state="on_air"] { background: #b91c1c; border-color: #ef4444; color: #fff; }
+.show-state-mark[data-not-shared]::after { content: 'NOT SHARED'; display: block; font-weight: 600; }
+/* CHECK: CUT L (#436): a listening check of the monitor is on. Amber and lit, so that it is seen from each view */
+.monitor-check-mark { padding: 1px 3px; background: #f59e0b; color: #111; box-shadow: 0 0 6px rgba(245, 158, 11, 0.7); }
+.monitor-check-mark[aria-busy="true"] { opacity: 0.6; }
 /* The gear: 36 px, grey; orange while open or with an update. Its centre is a lamp (user, 2026-12-17; src/app/google-link.ts):
    green = the page's files come from Google Drive, red = the backup, from the site itself, in every look. No lamp on the
    Tap's own copy. The negative margin keeps the bar as high as before */
@@ -536,6 +553,7 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 
 /* a show, or a placement, that is on the air */
 .footer-view-btn[data-on-air] .footer-view-name::after { content: ' ● ON AIR'; color: #dc2626; }
+.footer-view-btn[data-show-state="rehearse"] .footer-view-name::after { content: ' ● REHEARSE'; color: #ffb020; }
 
 /* Each key's one-line description under its name (#332; src/app/key-descriptions.ts): the tooltips reached only a mouse.
    The line never widens its list (contain) and wraps rather than cuts. */

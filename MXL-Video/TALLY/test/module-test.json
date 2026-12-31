@@ -14,7 +14,8 @@
   ],
   "rust": {
     "crates": [
-      "wbs-x-tally"
+      "wbs-x-tally",
+      "wbs-x-camera-follow"
     ]
   },
   "api": [
@@ -26,6 +27,17 @@
         "sources",
         "lamps",
         "dests"
+      ]
+    },
+    {
+      "path": "/api/camera-follow",
+      "keys": [
+        "auto",
+        "stopped",
+        "connected",
+        "program",
+        "microphones",
+        "minimum_shot_seconds"
       ]
     }
   ]

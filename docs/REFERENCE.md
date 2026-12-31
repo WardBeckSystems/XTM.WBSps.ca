@@ -24321,6 +24321,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.a566 | `xtm.a566` | SUB MODULE - A566.WBSps.ca/web/a566-module.ts, src/views/schematic-racks.ts |
 | xtm.a566 | `xtm.a566.` | SUB MODULE - A566.WBSps.ca/web/index.ts |
 | xtm.audio | `xtm.audio.notice` | src/app/audio-notice.ts |
+| xtm.automation | `xtm.automation` | SUB MODULE - AudioAutomation.WBSps.ca/web/across-windows.ts, SUB MODULE - Faders.WBSps.ca/web/automation-keys.ts |
 | xtm.automation | `xtm.automation.channels.v1` | SUB MODULE - AudioAutomation.WBSps.ca/web/strips.ts, SUB MODULE - Faders.WBSps.ca/web/automation-keys.ts |
 | xtm.automation | `xtm.automation.hand.v1` | SUB MODULE - AudioAutomation.WBSps.ca/web/main.ts, src/core/hand-on-control.ts |
 | xtm.automation | `xtm.automation.windows` | SUB MODULE - AudioAutomation.WBSps.ca/web/main.ts |
@@ -24417,6 +24418,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.member | `xtm.member.build` | src/views/members/member-build.ts |
 | xtm.members | `xtm.members.screens` | src/views/members/console-page.ts, src/views/members/members-view.ts |
 | xtm.members | `xtm.members.screens.published` | src/views/members/console-page.ts |
+| xtm.meter | `xtm.meter.chosen` | SUB MODULE - VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.apk` | SUB MODULE - VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.leitch` | SUB MODULE - VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.mccurdyDark` | SUB MODULE - VU.WBSps.ca/web/settings/meter-style.ts |
@@ -24475,7 +24477,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.quad | `xtm.quad.sash-h.v1` | src/app/switcher/window-layout.ts |
 | xtm.quad | `xtm.quad.sash.v1` | src/app/switcher/window-layout.ts |
 | xtm.rack-report | `xtm.rack-report` | SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report.ts |
-| xtm.recent | `xtm.recent.changes` | src/app/recent-changes.ts |
+| xtm.recent | `xtm.recent.changes` | src/app/recent-changes-store.ts |
+| xtm.recent | `xtm.recent.cleared` | src/app/recent-changes-store.ts |
 | xtm.restartTap | `xtm.restartTap` | src/app/version-prompt.ts |
 | xtm.reverb | `xtm.reverb` | SUB MODULE - Reverb.WBSps.ca/web/index.ts |
 | xtm.rewindle | `xtm.rewindle.client` | src/app/rewindle.ts |
@@ -24484,6 +24487,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.schematic | `xtm.schematic.pos` | src/views/schematic-view.ts |
 | xtm.schematic | `xtm.schematic.sheet` | src/views/schematic-view.ts |
 | xtm.schematic | `xtm.schematic.title` | src/views/schematic-view.ts |
+| xtm.shows | `xtm.shows.v1` | src/core/shows.ts |
 | xtm.speaker | `xtm.speaker.v1` | SUB MODULE - Timer.WBSps.ca/web/speaker.ts |
 | xtm.sports | `xtm.sports.v1` | SUB MODULE - Timer.WBSps.ca/web/sports/game.ts, src/core/crew.ts, src/core/shows.ts |
 | xtm.sprockets | `xtm.sprockets` | SUB MODULE - Sprockets.WBSps.ca/web/M411.ts, src/views/schematic-racks.ts |
@@ -24644,8 +24648,9 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/ember` | POST | { [data.em]: !on } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
 | `/api/ember` | POST | { connect: { addr: this.address, path: this.pick, target, sources: [source], operation: 'connect' } } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
 | `/api/ember` | POST | { test: this.address \|\| '127.0.0.1:9000' } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
-| `/api/faders` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/faders` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | POST | { listen_clear: true } | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/force_speakers` |  |  | SUB MODULE - WebRouter/src/router/routing.ts |
 | `/api/gateways` | GET |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/gateways` | POST |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
@@ -24654,9 +24659,9 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/gfx` | POST |  | MXL-Video/GRAPHICS/web/gfx.ts |
 | `/api/gfx/script` | GET |  | MXL-Video/GRAPHICS/web/gfx.ts |
 | `/api/graph` |  |  | src/app.ts, src/app/lower-unit-switcher.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/graph-layout.ts, src/views/graph-view.ts, src/views/schematic-sheet-list.ts, src/views/schematic-sheets.ts, src/views/schematic-signal-map.ts |
-| `/api/headphones` | GET |  | SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Monitor.WBSps.ca/web/m475a-bank.ts, SUB MODULE - Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
-| `/api/headphones` | POST |  | SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Monitor.WBSps.ca/web/m475a-bank.ts, SUB MODULE - Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
-| `/api/headphones` | POST | { soft_start: !box.checked } | SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Monitor.WBSps.ca/web/m475a-bank.ts, SUB MODULE - Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
+| `/api/headphones` | GET |  | SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Monitor.WBSps.ca/web/m475a-bank.ts, SUB MODULE - Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
+| `/api/headphones` | POST |  | SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Monitor.WBSps.ca/web/m475a-bank.ts, SUB MODULE - Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
+| `/api/headphones` | POST | { soft_start: !box.checked } | SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Monitor.WBSps.ca/web/m475a-bank.ts, SUB MODULE - Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
 | `/api/hockey` |  |  | SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.HOCKEY.WBSps.ca/web/index.ts |
 | `/api/hw` | GET |  | SUB MODULE - WebRouter/src/hw-outputs.ts |
 | `/api/hw` | POST | { source, sink, on } | SUB MODULE - WebRouter/src/hw-outputs.ts |
@@ -24803,11 +24808,11 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/ptz` | POST | { path: !ptz.status?.path_on, camera: cameraNumber } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
 | `/api/ptz` | POST | { select: +select } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
 | `/api/ptz/cameras` |  |  | src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | GET |  | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST |  | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST | { id, source: (element as HTMLSelectElement).value \|\| '<flow id>' } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST | { id, video } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST | { id: this.tapId(id), ...body } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | GET |  | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST |  | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id, source: (element as HTMLSelectElement).value \|\| '<flow id>' } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id, video } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id: this.tapId(id), ...body } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/racks/flows` | GET |  | SUB MODULE - Browser.WBSps.ca/web/index.ts, SUB MODULE - Browser.WBSps.ca/web/jitsi/index.ts, SUB MODULE - COMS.WBSps.ca/web/view/api-card.ts, SUB MODULE - P160.WBSps.ca/web/index.ts, SUB MODULE - Paging-Router.WBSps.ca/web/index.ts, SUB MODULE - Sprockets.WBSps.ca/web/index.ts, SUB MODULE - WebRTC.WBSps.ca/web/webrtc.ts, src/audio/engine/flow-names.ts, src/audio/engine/racks.ts, src/modules/board-meters.ts, src/modules/insert-rack.ts, src/modules/nielsen-rack.ts, src/modules/nielsen-sources.ts |
 | `/api/racks/gang` | GET |  | SUB MODULE - Long-Delay.WBSps.ca/web/gang-arithmetic.ts, SUB MODULE - Long-Delay.WBSps.ca/web/gang-delay.ts |
 | `/api/racks/gang` | POST |  | SUB MODULE - Long-Delay.WBSps.ca/web/gang-arithmetic.ts, SUB MODULE - Long-Delay.WBSps.ca/web/gang-delay.ts |
@@ -24837,6 +24842,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/shepard` | GET |  | SUB MODULE - Generators.WBSps.ca/web/views/shepard-panel.ts |
 | `/api/shepard` | POST | { dir: direction, ...knob.set(position) } | SUB MODULE - Generators.WBSps.ca/web/views/shepard-panel.ts |
 | `/api/shepard` | POST | { dir: direction, ...patch } | SUB MODULE - Generators.WBSps.ca/web/views/shepard-panel.ts |
+| `/api/shows` | GET |  | src/core/show-sync.ts, src/core/shows.ts, src/views/onair/onair-state.ts |
+| `/api/shows` | POST |  | src/core/show-sync.ts, src/core/shows.ts, src/views/onair/onair-state.ts |
 | `/api/signal-presence` | GET |  | SUB MODULE - Signal-Presence.WBSps.ca/web/index.ts, SUB MODULE - Signal-Presence.WBSps.ca/web/presence.ts, src/views/onair/onair-state.ts |
 | `/api/signal-presence` | POST | { n: detector.n, ...(key === 'label' ? { label: value } : body(key, value, condition)) } | SUB MODULE - Signal-Presence.WBSps.ca/web/index.ts, SUB MODULE - Signal-Presence.WBSps.ca/web/presence.ts, src/views/onair/onair-state.ts |
 | `/api/signal-presence` | POST | { n: detectorNumber, ...body } | SUB MODULE - Signal-Presence.WBSps.ca/web/index.ts, SUB MODULE - Signal-Presence.WBSps.ca/web/presence.ts, src/views/onair/onair-state.ts |
@@ -25000,6 +25007,17 @@ The bucket of one connected instrument: what it is, and a place to ask it questi
 nothing here changes a setting of the instrument.
 ```
 
+### Lab-Bench/web/lab-headlines.ts
+
+```text
+The large values of an instrument's data screen (lab-readings.ts): for each kind of instrument, which questions of a
+snapshot fill which box. The questions are those of the lab host's command files, in SCPI (Standard Commands for
+Programmable Instruments), matched in their short or long spelling.
+
+Which were seen answered by an instrument: none. The spellings of each kind are those of the model its fixture
+names (Lab-Bench/fixtures), from that model's command file or manual.
+```
+
 ### Lab-Bench/web/lab-manager.ts
 
 ```text
@@ -25044,12 +25062,27 @@ capture it"): its axes and buttons as they move, read from the lab host, and a c
 ```text
 What a bench category's bucket shows once instruments of its kind are connected (user, 2026-12-24: "run all the nabs
 and gets and try and draw the data on the screen buckets", "map them to display this"): a screen for each instrument,
-its headline values large, its front panel's keys and knobs set from what was read (lab-panel.ts), and every value
-below, from the lab host's snapshot.
+its identity, its headline values large (lab-headlines.ts), its picture (lab-traces.ts), its front panel's keys and
+knobs set from what was read (lab-panel.ts), and every value below, from the lab host's snapshot.
+
+Queries only: nothing here changes a setting of an instrument, and no key of a screen sends one (issue 293).
 
 A snapshot is taken again while the screen shows, and each screen says how old its values are (issue 293). The age
 counts from the asking, so it never makes a value look newer than it is; a snapshot found already running has no known
-asking, and its age is not given. SCPI is Standard Commands for Programmable Instruments.
+asking, and its age is not given.
+
+What the screen asks by itself is the host's steady snapshot: only the questions that leave the instrument as it is.
+A question that changes what the instrument does (which waveform it sends, its measurement source, a reading that
+starts a measurement) is asked only when a person presses READ ALL, and its value is marked. A host too old for the
+steady snapshot is asked nothing by the timer.
+```
+
+### Lab-Bench/web/lab-traces.ts
+
+```text
+The picture on an instrument's data screen (lab-readings.ts), drawn from the points of a snapshot: an oscilloscope's
+waveforms, a spectrum analyzer's trace, a network analyzer's trace, and the levels of a logic analyzer's lines.
+Nothing here asks the instrument: the points are those the lab host read.
 ```
 
 ### MXL-Video/AV-PLAYER/web/index.ts
@@ -25519,7 +25552,9 @@ The TALLY bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#203): who is on
 
   X738 TALLY MASTER (2 wide)  16 lamps (red programme, green preview, amber programme in `REH`) with their yellow source names; a
                               press on a lamp picks it for the SOURCE ring (the source-to-lamp map) and the CAMERA
-                              ring (the PTZ (Pan-Tilt-Zoom) camera whose key that lamp lights); LIVE / REH;
+                              ring (the PTZ (Pan-Tilt-Zoom) camera whose key that lamp lights); the SHOW ring (the
+                              show whose state the lamp follows: amber while that show is in REHEARSE, #399); LIVE / REH
+                              (they move the followed shows between OFF AIR and REHEARSE);
                               TEST ALL (every lamp lit while it is latched)
   X739 TSL OUT (× 8)          per destination: its yellow name, ON (the lamp: packets going out), TSL (Television
                               Systems Limited tally protocol) 3.1 / 5, UDP (User Datagram Protocol) / TCP
@@ -25533,6 +25568,18 @@ no page open to work. Control elements after the signaling editor of SPOG (Like.
 programme / preview per camera); none of its drawing.
 ```
 
+### MXL-Video/TALLY/web/lamp-venues.ts
+
+```text
+The ON AIR lights of the venues on X749 TALLY LAMPS: the words of a venue's line and the venue that the VENUE key
+gives next (XTM (Ward-Beck XTM console) issue 450).
+
+Why a separate file: these are words and rules with no drawing, so that a test can run them
+(tools/check-shows.mjs).
+
+Used by: lamps.ts.
+```
+
 ### MXL-Video/TALLY/web/lamps.ts
 
 ```text
@@ -25542,6 +25589,10 @@ WardBeckSystems/XTM.WBSps.ca#298). Control only; the Tap (apps/x-tally, lamps.rs
 
 OUTPUTS: sACN ON and universe; MQTT ON, broker, user and password; the fail-safe state. LAMPS: each with its two
 lights, what it follows, battery, signal and STALE; a click picks it for IDENTIFY, FOLLOW, BRIGHT and REMOVE.
+
+A lamp can be the ON AIR light of a venue (XTM issue 450): VENUE gives the picked lamp the next venue of the list.
+Each venue with a lamp has a line: its state, its lamps, and NOT PROVEN when a lamp did not confirm. These show only
+when the Tap's answer has `venues` (an older Tap has not).
 
 A Tap without /api/tally/lamps (an older one): the module is not shown.
 ```
@@ -26237,6 +26288,19 @@ Time never goes back by itself: a small step back holds the time until the sourc
 a locate and is followed.
 ```
 
+### SUB MODULE - AudioAutomation.WBSps.ca/web/across-windows.ts
+
+```text
+The storage of the strip link, carried to the other windows of the console while they share no storage.
+
+Why: until the user chooses ALLOW MEMORY, the console keeps everything in the storage of the session (the XTM (Ward-Beck XTM console)'s
+html/boot/storage-guard.js), and each window has a session of its own. An editor in a window of its own then heard
+nothing of the strips, and the strips nothing of it (tools issue 112). A window gets the session of the window that
+opened it as it was at that moment; from then on each write goes to the others on a channel between the windows,
+which keeps nothing on the disk. With ALLOW MEMORY the windows share one storage and the channel is not used.
+Used by: main.ts. The strips do the same in SUB MODULE - Faders.WBSps.ca/web/automation-keys.ts.
+```
+
 ### SUB MODULE - AudioAutomation.WBSps.ca/web/channel-sets.ts
 
 ```text
@@ -26538,7 +26602,27 @@ The command journal of the Audio Tap (GET /api/journal, Tap host/src/journal.rs;
 The journal holds each command as it came: a path and a body. A command of the console, a rack module, the router, the
 matrix or a parameter becomes a move of the same control that this page records itself, so it plays back. Each other
 command (intercom, recorder, snapshot …) becomes an event of the track `JOURNAL.<route>`, with its body as text: it is
-there to be read and is never sent. The keyframe of the journal gives each track its value at the start.
+there to be read and is never sent. The first keyframe of the journal gives each track its value at the start.
+
+The later keyframes (one for each audio file, and each ten minutes) put right what no command told: where a control
+stands elsewhere than its last command left it, the track gets an event from `keyframe`. So the state at any time comes
+from the nearest keyframe at or before it and the commands after that. An older journal has only the first one.
+```
+
+### SUB MODULE - AudioAutomation.WBSps.ca/web/ticker-worker.ts
+
+```text
+The timer of ticker.ts, in a thread of its own. It gives a beat only after the page has done the last one, so a page
+that was busy does not get all the missed ones at once.
+```
+
+### SUB MODULE - AudioAutomation.WBSps.ca/web/ticker.ts
+
+```text
+Runs a task again and again, also while the page is hidden. Chrome runs the timers of a hidden page once a second, and
+once a minute after five minutes: the take then stood still between two beats and the strips lost their WRITING mark.
+The timers of a worker are not slowed. Where there is no worker (Node.js, a page that refuses it) the page's own
+timer does the work.
 ```
 
 ### SUB MODULE - B-Chain-EQ.WBSps.ca/web/M419B.ts
@@ -28191,6 +28275,23 @@ COMS rack: what a part of the rack asks of the view: a module in its slot and a 
 Why: one job in each file (web/index.ts says what the rack is).
 ```
 
+### SUB MODULE - COMS.WBSps.ca/web/view/held-keys.ts
+
+```text
+The talk keys of the COMS rack under the console's one rule (XTM (Ward-Beck XTM console) issue 405,
+src/core/tap-or-hold.ts): a tap latches, a hold is momentary.
+
+- `tap_or_hold`: OPERATOR and PRODUCER talk and the `to_…` keys of the M451; `talk`, `to_…`, `from_…`, `talk_all` and
+  `listen_all` of the line panels (M494, M7880, M7888).
+- `hold_only`: TALKBACK of a turret (M7886). It is on only while held (user, 2026-12-12: "talkback is not latching,
+  momentary"): a tap must not leave a microphone open.
+- Unchanged, a click: the microphone keys ON and OFF, SLATE, PARTY, NDI (Network Device Interface), CUE, the page keys.
+
+An ALL key that is let go turns off only the crosspoints that this press turned on: one that was on before stays.
+
+Why a separate file: which key is held and what it sets is one job, apart from the clicks and drags (controls.ts).
+```
+
 ### SUB MODULE - COMS.WBSps.ca/web/view/knobs.ts
 
 ```text
@@ -29019,13 +29120,13 @@ panel of the console. Here each channel has one module with two pages:
 
 - FADER: the red input selector (the source, any MXL (Media eXchange Layer) flow), channel ON and SOLO, PAN · PUSH · PICK, and the P&G fader of
   the AMS-81 with the meter of the channel beside it.
-- ROUTE: the assigns of the M470C, MASTER 1 · 2 and SUB 1 … 8 (PAN between the pairs); SENS, INSERT and TRANSDUCER;
+- ROUTE: the assigns of the M470C, MASTER 1 · 2 and SUB 1 … 8 (PAN between the pairs); SENS, the three INSERT keys and TRANSDUCER;
   and the four auxiliary sends of the M470A, each with ON, PRE / PST and its level.
 
 The key at the foot turns the page. This file draws the module. Other files:
 - strip-keys.ts: the keys and the text helpers.
 - placed.ts: the values that a placed channel takes from the placement.
-- insert-return.ts: the INSERT key and the INSERT RETURN screw.
+- insert-return.ts: the INSERT keys and the INSERT RETURN screw.
 - tape-stack.ts: the name tapes and their stack.
 - lost-source.ts: the name of a source that is gone.
 
@@ -29052,6 +29153,10 @@ and back, and the channels that the editor writes, so that their strips are mark
 
 Each kind of control can be set on its own (XTM (Ward-Beck XTM console) issue 348): the kind key steps through them,
 and the mode keys then set that kind alone. TRIM turns a mode into its trim mode.
+
+Until the user chooses ALLOW MEMORY, the console keeps everything in the storage of the session (the XTM's
+html/boot/storage-guard.js), and each window has a session of its own. The choice and the WRITING mark then go between
+the windows on a channel, so that an editor in a window of its own and the strips still follow each other (tools issue 112).
 ```
 
 ### SUB MODULE - Faders.WBSps.ca/web/aux-pan.ts
@@ -29142,10 +29247,22 @@ Used by: src/app.ts (FadersView, for the FADERS and FADER ROUTE racks).
 ### SUB MODULE - Faders.WBSps.ca/web/insert-return.ts
 
 ```text
-The INSERT point on a module: the INSERT key, and the INSERT RETURN in the bottom screw with its selector.
+The INSERT points on a module: the INSERT keys, and the INSERT RETURNs in the bottom screw with their selectors. A
+channel has three (before the equaliser, before the fader, after the fader); a sub-group has one, before its level.
 
 Why a separate file: the M470R and the M473 have the same INSERT point, and its return is a ROUTER destination with
 its own listener for the page. M470F.ts re-exports `insKey` and `insRx`. Used by: M470F.ts, summing.ts.
+```
+
+### SUB MODULE - Faders.WBSps.ca/web/listen-keys.ts
+
+```text
+The listen keys of a fader strip under the one rule of the console: a tap latches, a hold is momentary (XTM (Ward-Beck
+XTM console) issue 405, src/core/tap-or-hold.ts). The keys are SOLO, PFL (pre-fader listen) and AFL (after-fader
+listen). SOLO SAFE is a setting, so it stays a click.
+
+Why a separate file: the strip (index.ts) and the M524A of the Status Computer both hold these keys.
+Used by: index.ts, SUB MODULE - Status.WBSps.ca/web/m524a.ts.
 ```
 
 ### SUB MODULE - Faders.WBSps.ca/web/lost-source.ts
@@ -29198,6 +29315,20 @@ Why: user, 2026-12-29: "if they are together upper and lower the fader / router 
 router module can flip to the [equaliser]", "the fader stays locked".
 
 Used by: index.ts. Style: faders.css (.mf-paired).
+```
+
+### SUB MODULE - Faders.WBSps.ca/web/routing-circuit.ts
+
+```text
+The routing of a console channel on its circuit board (hold the model number of the M470F, or of its route face).
+
+Why: the user asked for the routing of a channel in circuit mode (user, 2026-12-31): the assignment, the pan, main,
+auxiliary, group and track (multitrack out) routing, with their state from the TAP.
+
+Why a separate file: M470F.ts draws the face and is large. The layout is shared with the M460
+(src/modules/routing-board.ts); this file gives it the state of one channel of the rack and sends its changes.
+
+Used by: index.ts.
 ```
 
 ### SUB MODULE - Faders.WBSps.ca/web/strip-keys.ts
@@ -31041,6 +31172,23 @@ controller. Works completely offline with the built-in browser DSP (Digital Sign
 engine and optionally mirrors routed outputs to an Audio Tap server.
 ```
 
+### SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts
+
+```text
+The routing of an M460 strip on its circuit board (hold its model number, in the rack of the XTM (Ward-Beck XTM
+console)).
+
+Why: the user asked for the routing in circuit mode (user, 2026-12-31). The buses are the crosspoints of this router;
+the track busses (multitrack outputs) are those of the console's mix in the Audio Tap. A strip of this rack is not a
+channel of that mix, so its track keys patch its flow to the direct feed with the number of the strip: the flow at
+unity gain, as the crosspoints of this router give it to their buses.
+
+Why a separate file: it loads only in the rack, on the first hold. The layout is shared with the M470F
+(src/modules/routing-board.ts).
+
+Used by: index.ts.
+```
+
 ### SUB MODULE - M460-Router.WBSps.ca/web/m460-strip.ts
 
 ```text
@@ -31071,6 +31219,17 @@ Provides master output strips with live square analog meters, master gain knobs,
 after-fader listen keys, Audio Tap router output slot mapping (outputs 1 through 12), and
 dedicated interruptible foldback producer talkback controls with configurable programme dim
 depth (-12, -18, -24, and full cut).
+```
+
+### SUB MODULE - M460-Router.WBSps.ca/web/rack-routing.ts
+
+```text
+The routing of the M460 rack in the XTM (Ward-Beck XTM console): its state and its link to the Audio Tap, without its faces.
+
+Why (user, 2026-12-31: "M460 should always be writing" its routes): the routes go to the Tap from the start of the
+console, also when nobody opens the M460 bucket. The rack uses the same state and the same link when it opens.
+
+Why a separate file: the console loads this at its start, and the faces with their CSS (Cascading Style Sheets) only when the bucket opens.
 ```
 
 ### SUB MODULE - M460-Router.WBSps.ca/web/router-matrix.ts
@@ -31269,6 +31428,17 @@ Why: the user connects Bluetooth headphones from the rack. monitor-view.ts uses 
 Devices with no name (BLE (Bluetooth Low Energy) beacons heard only as an address) are not shown.
 ```
 
+### SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts
+
+```text
+The console's listen settings on the Cue/HP monitor module: where PFL (pre-fader listen) takes each strip, and the mode
+of SOLO. Both stand on the module's circuit board (the user, 2026-12-31: "it needs to be a part of a circuit in the
+setting of the monitor module"), as the signal path of a strip with the four PFL places on it.
+
+Why a separate file: the settings are the console's (GET and POST /api/faders), not the M475A's own (/api/headphones).
+A key lights only from the TAP's reply. A TAP without the listen busses gets dead keys that say so.
+```
+
 ### SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts
 
 ```text
@@ -31280,6 +31450,8 @@ stops the feed when they go (never onto the speakers) and limits at the ceiling.
 contract (XTM (Ward-Beck XTM console) docs/MODULE-CONTRACT.md). m475a-bank.ts and index.ts use it.
 
 - INPUT: the input selector (what the headphones hear).
+- SOLO INPUTS: the console's PFL and AFL, lit while the module plays one. SOLO IN says whether it follows them. SOLO
+  CLEAR puts every SOLO, PFL and AFL key of the console out, and is lit while one is in.
 - HEADPHONES: the headphones that the Tap found (Bluetooth, the wired jack), lit while it feeds them.
 - The level wheel, MUTE, DIM and MONO.
 - CEILING: the level that the Tap's limiter never lets pass.
@@ -31764,6 +31936,9 @@ Four carts, top to bottom. Each cart has:
   PLAY               The key of the cart, with its place in the playlist on the cap. Push: the track plays from the
                      start. Push again: it stops. On while it plays. It blinks in the last 10 %.
   LOOP               Latches. At the end, the cart starts again.
+  the match line     MATCH and its gain in decibels, NOT MEASURED, or NO MATCH (WBSps.ca-Site-building-tools#155). PEAK:
+                     the true peak of the file holds it under the wanted loudness.
+COMPARE, under the carts: the four carts are candidates of one sound. One plays at a time, all at one loudness.
 The top screw moves the module on by four tracks in the playlist. After the last track, it goes back to the start.
 Under the top, the audio flux capacitor of the module's stereo flow (user, 2026-12-17: "these all should have audio eyes"),
 drawn by src/views/carts-view.ts.
@@ -33140,9 +33315,9 @@ Why: the user asked for it (MXL (Media eXchange Layer), EBU (European Broadcasti
 languages … EBU … FRENCH, GERMAN, DUTCH", "UKRAINIAN", "I would like this EBU languages to cover a list of words
 like a rosetta stone").
 
-In the MXL theme the page shows the language chosen in the XTM (Ward-Beck XTM console) Settings, MXL Language. The MXL logo does not change the
-language (XTM#334: a click on a badge must not change what an operator reads on air). A change into MXL from another
-theme keeps the language chosen. The other themes are always English.
+The page shows the language chosen in the XTM (Ward-Beck XTM console) Settings, Language, in every theme. No logo changes the language
+(XTM#334: a click on a badge must not change what an operator reads on air): not the MXL logo, and not a change of
+theme by another logo. Until a language is chosen, every theme is in English.
 
 The engine works word by word, the longest phrase first, and keeps the case of the original (KEY LABELS stay
 capitals). It changes all that the page shows: its text, titles and aria labels (a MutationObserver follows the
@@ -33628,6 +33803,10 @@ says its own state.
 The keys: a number then `GRP A` (or `GRP B`) makes GCA number group A (B). A number then `CH` (or `ENTER`) picks that
 channel, a number then `GRP SUB` that sub-group: its numbers blink. With a channel picked and nothing typed, `GRP A` /
 `GRP B` put it on that group, or take it off; the red `CH` key turns its ON, `S` its SOLO; `S/OFF` turns every SOLO off.
+`PFL` (pre-fader listen) and `AFL` (after-fader listen) are the picked channel's listen keys, `S SAFE` its solo safe,
+and `P/OFF` takes every PFL and AFL out. While solo in place is on, `S` reads `SIP` and the glass says so. A TAP
+without the listen busses leaves PFL, AFL and `P/OFF` dead. `S`, `PFL` and `AFL` are held keys: a tap leaves the key
+on, a hold is on only while held (src/core/tap-or-hold.ts).
 `CLR` clears the number, `ADV` (`GRP SUB`, nothing typed) steps to the next one; the keypad's `GRP B` with nothing
 typed is `EXIT`: it lets go of the pick. The lower window: `SWITCHER SOURCE` (the pick's source), `MODE` (A number ·
 B number), `PRE-SET` (the number typed), `CH/GRP` (the pick).
@@ -34300,6 +34479,14 @@ that the Tap sends its score as a stream of its own and writes its sounds into a
 (rust/src/sports_outputs.rs, /api/sports/outputs). The games live in this page, so this page tells them.
 ```
 
+### SUB MODULE - Timer.WBSps.ca/web/sports/periods.ts
+
+```text
+How a set, an inning and an end close, and how an end is taken back.
+
+Why a separate file: these rules change the score, so they are tested without a page (the tools of the XTM (Ward-Beck XTM console): check-sports-rules.mjs).
+```
+
 ### SUB MODULE - Timer.WBSps.ca/web/sports/profiles.ts
 
 ```text
@@ -34323,6 +34510,26 @@ other texts are escaped where the faces use them (faces.ts).
 Also drops what has the wrong shape (withSavedShape).
 
 Used by: load() of game.ts.
+```
+
+### SUB MODULE - Timer.WBSps.ca/web/sports/show-tap.ts
+
+```text
+The shows of this page joined with the shows of the Audio Tap (XTM (Ward-Beck XTM console) issue 399).
+
+Why: the Tap holds each declared show, its venue and its on-air state, so that every window, LOGIC and every control
+protocol see the same. The game of a show (its score, its clock, its people) stays in this browser (game.ts).
+
+The rules of joining:
+- A Tap that never knew a show: the first page declares its own shows. All are OFF AIR there, so that no light is lit.
+- Later the Tap wins. A show of this page that the Tap ended goes. A show of this page that the Tap does not know is
+  declared to it, but not the automatic first show of a new browser. A show of the Tap that this page does not have
+  gets a new game here.
+- The slot, the venue, the block of banks and the state of each show are the Tap's.
+- What this page changes (a new show, a title, a venue, an ended show, a state) goes to the Tap.
+- No Tap, or a Tap from before the shows: this page works alone, as before (game.ts `setStateAlone`).
+
+Used by: view.ts (the keys). Checked by: tools/check-shows.mjs of the XTM.
 ```
 
 ### SUB MODULE - Timer.WBSps.ca/web/sports/view.ts
@@ -34571,8 +34778,11 @@ Why: the face of Ward-Beck.ca (meter-style.ts). Used by: faces/index.ts.
 ```text
 The meter style (the VU (Volume Unit) face) of each theme, and the METER STYLE and VU BALLISTICS selectors.
 
-Why: each theme has its default face and remembers its own choice. Used by: the XTM's (Ward-Beck XTM console) src/app.ts (initialiseMeterStyle,
-applyModeMeter) and src/app/model-bindings.ts (getMeterKey).
+Why: each theme has its own face, and the operator can choose one face for every theme. Until the operator chooses a
+face (METER MOVEMENT in Settings, or the logo on a dial), the theme picks it. After that the chosen face shows in every
+theme, so a footer logo never changes the scale that the operator reads (XTM (Ward-Beck XTM console) #334). THEME OWN in
+the selector takes the choice back.
+Used by: the XTM's src/app.ts (initialiseMeterStyle, applyModeMeter) and src/app/model-bindings.ts (chooseMeter, meterChoiceValue).
 ```
 
 ### SUB MODULE - VU.WBSps.ca/web/skins/mccurdy/vu-badge.ts
@@ -34635,14 +34845,25 @@ MXL (Media eXchange Layer) flow), 24 each second. The fields of a moment:
 - noisy: the spectral flatness (0 a tone, 1 noise).
 - flux: how much the spectrum changed since the last moment.
 - wide: side over mid (0 mono, 1 all side).
-- `zcr`: the zero crossing rate, for each sample (0 … 0.5, × 2).
+- zeroCrossingRate: the zero crossing rate, for each sample (0 … 0.5, × 2). Its key says ZCR (zero crossing rate).
 - peaky: the kurtosis of the samples, logarithmic (0 smooth … 1 spiky).
-- `pc` / clarity: the loudest pitch class (0 = C) and its share of the 12 (how clearly tonal).
+- pitchClass / clarity: the loudest pitch class (0 = C) and its share of the 12 (how clearly tonal).
 - bands: 96 logarithmically spaced band levels, 30 hertz … 16 kilohertz, 0 … 1 over −96 … −12 decibels (the spectrum).
+- loudest: the level of the loudest band in dBFS (decibels relative to full scale: a full-scale sine is 0, as on CM-6 WATERFALL), with no
+  limit at the top of the bands' scale; −Infinity when each band is at the bottom.
 
 Why: one analysis feeds all six modules, so the FFT (Fast Fourier Transform) runs once. It is lazy (XTM docs/DESIGN.md §6): the tap, the
 FFT and the frame loop run only while a visualizer is on the screen. One loop analyses once, then draws each
 visualizer that shows. Used by: each face file of this folder.
+```
+
+### SUB MODULE - Visualizers.WBSps.ca/web/band-level.ts
+
+```text
+The scale of a spectrum band, and the names of the fields as the browser keeps them.
+
+Why: arithmetic with no audio and no page, so a test can run it alone. Used by: analysis.ts (the bands of a moment
+and its loudest level), graphs.ts and cloud.ts (the saved picks), test/check-band-level.mjs.
 ```
 
 ### SUB MODULE - Visualizers.WBSps.ca/web/cloud.ts
@@ -35573,9 +35794,9 @@ Why it is a separate file: the memory question (consent-banner.ts, #152) and "In
 ### src/app/bench-buckets.ts
 
 ```text
-The LAB TEST BENCH buckets: one for each usual instrument of an electronics work bench, shown only in the APK.audio
-look (user, 2026-12-24: "in the APK.audio mode I would like a blank group called LAB TEST BENCH in this group I would
-like buckets for all the average electronics work bench test gear").
+The LAB TEST BENCH buckets: one for each usual instrument of an electronics work bench, shown in every look
+(user, 2026-12-31: "personalities, lap and video should be visible in all themes"; asked for first on 2026-12-24:
+"I would like buckets for all the average electronics work bench test gear").
 
 The list here makes the footer keys and the stages; the faces (Lab-Bench/web) load the first time one shows.
 ```
@@ -35653,8 +35874,9 @@ No banner asks on arrival any more (user, 2026-12-17: "every time i go to a doma
 are overwhelming"; each family domain has its own storage, so each asked again). A page starts SESSION ONLY in
 effect: until ALLOW MEMORY, the storage guard first in index.html sends every localStorage write to the session, so
 nothing is kept but the consent itself and LOGIC's programs (xtm.logic.*), as the card says (#172). ALLOW MEMORY is a
-line in the card of the key under the coffee cup (src/views/install-key.ts). Settings keeps ALLOW, SESSION ONLY and
-RESET.
+line in the card of the key under the coffee cup (src/views/install-key.ts), and a key beside CHANGE in SETTINGS ▸
+CONSOLE MEMORY, where the NOT KEPT mark leads (#304). An answer shows at once in every window. FORGET, in the same
+place, takes what is kept off the computer: CHANGE only stops the keeping.
 
 Why it is a separate file: the consent is one job, and src/app.ts starts it. Used by: src/app.ts.
 ```
@@ -35855,7 +36077,9 @@ The Tap's own copy (localhost, a LAN (Local Area Network) address) uses neither:
 The connection to Drive, the remote cold storage (user, 2026-12-17: "indicate success and failure"): sw.js keeps the
 last answer from Drive (and tests the link when it is over a minute old). The lamp follows that answer: green when
 Drive answered, red when it failed; the gear's title says why, and the browser's console logs each change.
-Used by: src/app.ts.
+The same in plain words (XTM (Ward-Beck XTM console) #308): SETTINGS shows one line under the version, `sourceWords`,
+so that a refusal by Google can be read without the pointer or the browser's console.
+Used by: src/app.ts, src/app/settings-modules.ts.
 ```
 
 ### src/app/input-assign.ts
@@ -35958,10 +36182,11 @@ Used by: lamp-memory.ts.
 ### src/app/language-setting.ts
 
 ```text
-The MXL LANGUAGE row of Settings: the language that the console shows in the MXL (Media eXchange Layer) theme.
+The LANGUAGE row of Settings: the language that the console shows, in every theme.
 
-Why: the MXL logo no longer changes the language (XTM (Ward-Beck XTM console) #334: a click on a badge changed what the operator reads on
-air), so it is chosen here. Used by: src/app.ts.
+Why: no logo changes the language (XTM (Ward-Beck XTM console) #334: a click on a badge changed what the operator reads on
+air). The MXL (Media eXchange Layer) logo did it, and later the MXL theme alone showed the chosen language, so a push
+on that logo still changed the words. Now the language is chosen here and shows in every theme. Used by: src/app.ts.
 ```
 
 ### src/app/lazy-mount.ts
@@ -36472,7 +36697,7 @@ they did before the registry.
 ### src/app/performer-buckets.ts
 
 ```text
-The PERFORMERS buckets, in the APK (APK.audio (the two-rack APK.audio layout and site)) look: IMPORT, EDITOR, then one bucket for each group of performers.
+The PERFORMERS buckets, in every look: IMPORT, EDITOR, then one bucket for each group of performers.
 Why: user, 2026-12-24: "in the APK mode, I would like to add group called Performers inside is ONE bucket per group
 of performers" and "the performers needs a new bucket called IMPORT".
 The footer keys and stages are made for all the slots at start; a slot with no group hides its keys.
@@ -36544,11 +36769,28 @@ Each stage of The Rack gets --rack-z (the zoom) and --rack-rows, and .rack-casca
 Ten modules make a rack. More modules go to another tab (PER_RACK, below).
 ```
 
+### src/app/recent-changes-store.ts
+
+```text
+THE KEPT CHANGES: where the list of recent changes is stored, how much of it, and how it is cleared (XTM (Ward-Beck XTM
+console) issue 304).
+
+Why: the operator could not find a change made yesterday. The list was kept for one window only.
+
+- Memory allowed: the browser's localStorage keeps the last 200 changes, at most 7 days old, for every window.
+- Memory not allowed (not asked, or SESSION ONLY): sessionStorage keeps the last ten, for this window only. The storage
+  guard first in index.html sends localStorage there too. This file also asks for the consent itself: a write between
+  the answer in another window and its news here must not reach the disk.
+- Storage full or refused: the list stays in this window, and `storageRefused` lets the list say so.
+
+Why it is a separate file: it is one job (the storage). recent-changes.ts reads the sources and draws the list.
+```
+
 ### src/app/recent-changes.ts
 
 ```text
-RECENT CHANGES: the last ten changes with their times, one press away on the CHANGES key of the footer (XTM (Ward-Beck
-XTM console) issue 328).
+RECENT CHANGES: the last changes with their dates and times, one press away on the CHANGES key of the footer (XTM
+(Ward-Beck XTM console) issues 328 and 304).
 
 Why: the operator could not check what they already did. The line at the foot goes after some seconds, and the API
 (Application Programming Interface) card of a control lists only the changes of that one parameter.
@@ -36558,9 +36800,10 @@ Two sources, one list, newest first:
   itself. The Tap keeps 5 minutes, so this window reads the log each minute and keeps what it read.
 - The routes that a hand made in this window (WebRouter calls noteChange): the log of the Tap does not hold them.
 
-The list is kept in sessionStorage: a reload keeps it, a new window starts its own.
+When the user allows memory, the browser keeps the list for days and for every window; else a reload keeps the last
+ten and a new window starts its own (recent-changes-store.ts). CLEAR empties it.
 
-Used by: app.ts (wires the key) and WebRouter (routes).
+Used by: app.ts (wires the key, and passes on the answer to the memory question) and WebRouter (routes).
 ```
 
 ### src/app/rewindle.ts
@@ -36634,6 +36877,22 @@ The console memory (the storage permission, .WBS) and the data export are one ME
 "this can be one module").
 
 Why a separate file: one job, the faces. Used by: settings-drawer.ts (start-up).
+```
+
+### src/app/show-state-mark.ts
+
+```text
+The on-air state of the console in the footer, always in view: OFF AIR, REHEARSE (amber) or ON AIR (red).
+
+Why: the console must show ON AIR while any of its shows is ON AIR (XTM (Ward-Beck XTM console) issue 399). The
+state is the strictest state of the shows. It only shows: it refuses no route and no recall (issue 320).
+
+While no Audio Tap holds the shows (no Tap, or a Tap from before the shows) the mark adds NOT SHARED: the state is
+then this browser's own, and no other window, lamp or control protocol sees it.
+
+The mark stays here until the meter bridge exists; the one footer holder of issue 421 takes it then.
+
+Used by: src/app.ts.
 ```
 
 ### src/app/site-update.ts
@@ -37296,7 +37555,7 @@ Each router input row (0 … 8) has its own chain. The chain of the input that p
   so the same WebAssembly runs on this thread.
 
 The racks place modules (`place`): a module on a row, in or out, with its settings. The chains are made from the
-places in rack order (FILTERS before DYNAMICS). The bench (response, transfer) measures a module's curves for the
+places in rack order (FILTERS before DYNAMICS). The bench (response) measures a module's curves for the
 deep panel on a private copy that nobody hears.
 
 Used by: src/app.ts, src/modules/insert-rack.ts, src/modules/deep-panel.ts, racks.ts, graph.ts, sources/mxl-flow.ts.
@@ -37907,6 +38166,22 @@ the strips, tapes and microphones kept in this browser, and, with the Audio Tap,
 routes, equalizers, buses and monitor).
 ```
 
+### src/core/show-sync.ts
+
+```text
+The shows of the Audio Tap in this browser: reads `/api/shows` and keeps the last answer for `shows.ts`.
+
+Why: each show has one on-air state, held by the Tap, so that two windows and every control protocol see the same
+(XTM (Ward-Beck XTM console) issue 399). This file is the only one that asks the Tap for the shows.
+
+- `startShows` reads the Tap each second (each ten seconds while the page is hidden).
+- `postShows` sends one change; the Tap answers with the new list, which is kept at once.
+- No Tap, or a Tap from before the shows (it answers 404): after three reads with no answer the kept answer is
+  taken away, and the page works alone as before. `sharing()` then says `alone`, and the footer says NOT SHARED.
+
+Used by: src/app.ts (start), SUB MODULE - Timer.WBSps.ca/web/sports/game.ts (the changes), src/app/show-state-mark.ts.
+```
+
 ### src/core/shows.ts
 
 ```text
@@ -37914,6 +38189,28 @@ The shows that are declared, as the menus need them: each has a bucket and a men
 2026-12-25: "each show instantiated should get its own bucket and its own menu item with the name of the type of show
 it is"). The show itself lives in SUB MODULE - Timer.WBSps.ca/web/sports/game.ts; this file only reads what it kept, so that the
 footer need not load the sports.
+
+The on-air state of each show (OFF AIR, REHEARSE, ON AIR) is one copy in the Audio Tap (XTM (Ward-Beck XTM console)
+issue 399, `/api/shows`). `show-sync.ts` keeps the Tap's last answer in this browser (`xtm.shows.v1`), and this file
+reads it. With no Tap, or a Tap from before the shows, the page works alone from what the sports kept.
+```
+
+### src/core/signal-types.ts
+
+```text
+The types of signal that a dot-matrix screen can declare, and the colour of each one.
+
+Why: the user asked for it (user, 2026-12-31: "The signal that uses the dot matrix knows what sort of signal it is, so
+when it sends it should also be sending the type of signal it is"). The source that knows the type declares it, with
+the attribute data-signal-type on the screen or on an element that holds it. No code guesses it from the text of a
+name. A screen with no type keeps its colour.
+
+The colour of each type is the token --signal-type-<type> (css/base/tokens.css; a theme can give its own shade). The
+renderer is css/components/dot-name.css: it paints the lit dots of a red name screen. A screen that shows a status
+(a window that the user can pick or edit; a green, yellow, blue or domain screen; NO TAP) keeps the status colour.
+
+Used by: src/views/xtm/lib/dot-name.ts, src/modules/insert-rack.ts, src/views/channel-path.ts and the faces of
+module repositories.
 ```
 
 ### src/core/sound-status.ts
@@ -37992,6 +38289,34 @@ How it works:
 
 Used by: src/core/local-network.ts (the fetch hook). SUB MODULE - WebRouter/src/web-router.ts imports onTapLink through
 local-network.ts.
+```
+
+### src/core/tap-or-hold.ts
+
+```text
+TAP LATCHES, HOLD IS MOMENTARY: the one rule of every listen key and talk key (XTM (Ward-Beck XTM console) issue 405).
+
+A key acts when it goes down. A press shorter than `TAP_LIMIT_MILLISECONDS` leaves the key on (a tap latches). A longer
+press ends when the key is let go (a hold is momentary). A key that is lit goes off when it is let go, after any time.
+A `hold_only` key (a microphone that must never stay open) is on only while it is held.
+
+| Case                                      | Result                                                        |
+|-------------------------------------------|---------------------------------------------------------------|
+| Dark key goes down                        | On at once                                                    |
+| Let go within the limit                   | Stays on; nothing more is sent                                |
+| Let go later                              | Off                                                           |
+| Lit key, or `hold_only`: let go           | Off, after any time                                           |
+| Pointer cancelled, page hidden or closed  | Off at once; a key that was latched before stays on           |
+| Space or Enter                            | The same; repeats are ignored                                 |
+| The window loses the focus                | Ends a keyboard press only                                    |
+| Click without a pointer (screen reader)   | `tap_or_hold`: turns over. `hold_only`: nothing               |
+| Second finger on the same key             | Ignored                                                       |
+
+Why the release is heard on the window and the `HeldKey` is kept, not the element: a module draws itself again
+while a key is held, and the element that went down is then gone. The click that follows a press is stopped, so the
+module's own click code never acts on these keys.
+
+Used by: the listen keys (SOLO, PFL, AFL) of the fader strips and the M524A, and the talk keys.
 ```
 
 ### src/core/tap-version.ts
@@ -38124,6 +38449,8 @@ The cost (#85, a trace 2026-12-12: 56 fits in 2.2 s, maximum. 419 milliseconds, 
 - The pitch comes from a calculation (bay-pitch.ts), not from a loop of one write and one layout for each pixel.
   All bays are read together and written together: maximum. 5 forced layouts for each fit, for all bays.
 - A bay with the same signature (modules, size, theme) and no change in it is not measured again.
+- A view that draws its bay again gives the new bay the pitch of the old one at once, before a frame is painted
+  (carryPitch), so that the rows do not move with each change of a value. The next fit checks it.
 - One ResizeObserver watches the bays, not document.body.
 
 Why a separate file: wbs-module.ts writes the module markup; this file fits the bays at run time. wbs-module.ts
@@ -38150,6 +38477,16 @@ Module page that shows the back end of the module", "a set of links of the modul
 - the power rails and the straps, a photo of the back when the archive has one,
 - the page and the repository on the archive site, the console series, and each console that has the module.
 The data is public/module-lineage.json (WBSps.ca tools/module_lineage.py), read on the first hold.
+Used by: module-board.ts.
+```
+
+### src/modules/board-guide.ts
+
+```text
+The GUIDE board: what the module is for and its jobs, one job on a page, in the words of its manual (manual.json).
+
+Why the manual and not the steps of the card (user, 2026-12-31: "fix the guide board to use the manual text"): the
+board, the help and the README then say the same. Some of the short steps of the cards did not fit the module.
 Used by: module-board.ts.
 ```
 
@@ -38252,8 +38589,9 @@ to rack position 1, then the extended panel gets the rest of the screen").
              module", "two drives, input drive and output drive", "the drive and out on the output module").
              IN = GAIN and DRIVE IN (a soft clip), before the module. OUT = DRIVE OUT and OUTPUT, after the module
              (Ward-Beck-Plugin-Core inserts `Pre`; pre_gain_db, pre_drive, out_drive, out_db). The RECEIVER is on IN.
-  the curve  A measurement, not a formula. The DSP (Digital Signal Processing) of the module runs on a private copy (inserts.response /
-             .transfer). It shows the frequency response (FILTERS) or the in → out levels (DYNAMICS).
+  the curve  FILTERS: a measurement. The DSP (Digital Signal Processing) of the module runs on a private copy
+             (inserts.response) and shows the frequency response. DYNAMICS: the chart of dynamics/chart.ts (the gain
+             law at the module's settings, what it does now, its sidechain).
   SETTINGS   Each control of the module, with its exact value. The user can type the value.
 
 Why a separate file: insert-rack.ts draws the bucket; this file draws the parts of the board, and loads with it.
@@ -38280,6 +38618,55 @@ of its symbol (masking-tape.ts letters()), so a rack of tapes stays light. The t
 properties (--dy-rim, --dy-core, --dy-shade, --dy-hi: masking-tape.css). These properties go into the <use> copies.
 
 Why a separate file: it holds only the glyph data and the sprite. Used by: masking-tape.ts.
+```
+
+### src/modules/dynamics/chart.ts
+
+```text
+The dynamics chart of a circuit board, one for every compressor, limiter, expander, gate and leveler:
+
+  the curve      input level against output level, from the module's own settings (laws.ts)
+  the point      what the detector hears now, and the output after what the module takes off now
+  the meter      gain reduction: a compressor or limiter lights upward from 0, an expander or gate downward
+  the sidechain  the filters before the detector (sidechain.ts), and the keys of the Audio Tap's two bands
+
+With no Tap, no source or no signal it draws the curve and says which: it never makes up a level.
+
+It draws nothing by itself: the board calls `paintDynamics` only while it is on screen (module-board.ts
+shownFrames), and a part is written only when its number changed.
+
+Why a separate file: it is one component for all dynamics modules; it loads with the board, on the first hold.
+Used by: deep-panel.ts.
+```
+
+### src/modules/dynamics/laws.ts
+
+```text
+The static gain law of each dynamics module, from the module's own settings, and what its live meters say now.
+
+Each law is the one of the module's DSP (Digital Signal Processing): Ward-Beck-Plugin-Core inserts and the module
+repositories. tools/check-dynamics-laws.mjs runs the DSP itself (public/wbs-web-dsp.wasm) and compares, so a law
+that drifts from its DSP fails there. No level is made up: with no reading there is no operating point.
+
+A law is for a steady level at the module's input (after GAIN of the preamplifier). The detector of most modules
+follows the peak with an attack and a release, so a sine tone is reduced a little less than the line says.
+
+Why a separate file: the numbers have no page in them, so the test reads them with Node alone.
+Used by: chart.ts, tools/check-dynamics-laws.mjs.
+```
+
+### src/modules/dynamics/sidechain.ts
+
+```text
+The frequency response of a dynamics module's sidechain: the filters in front of its detector. They never touch the
+audio that passes through.
+
+Two kinds: the module's own filter (the M466's DS-NG, the M406B's DE-ESS, the M467's high pass at 80 hertz), with the
+numbers of its DSP (Digital Signal Processing), and the two bands that the Audio Tap puts before the detector of a
+module with a KEY input (apps/racks sidechain.rs, the same RBJ (Robert Bristow-Johnson) cookbook filters).
+
+Why a separate file: the numbers have no page in them, so the test reads them with Node alone.
+Used by: chart.ts, tools/check-dynamics-laws.mjs.
 ```
 
 ### src/modules/elma-knob.ts
@@ -38519,7 +38906,7 @@ A level below the floor is not drawn. A level above the ceiling is clipped or hi
 at the bottom of the scale and the ceiling at the top, so nothing is removed and nothing is highlighted.
 Why: CM-6 WATERFALL sets the two lines and CM-10 4D FACE BALL uses the same ones (issue 341). A module does not import
 another module (docs/DOCUMENTATION.md §4), so the shell holds the setting.
-CM-10 reads levels up to about −6 dBFS, so a ceiling above that marks nothing there. This file imports nothing, so that
+CM-10 reads each level that CM-6 shows (the loudest band of a moment, with no limit at the top). This file imports nothing, so that
 tools/check-level-window.mjs tests it in Node.
 Used by: SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-6.WBSps.ca/web, SUB MODULE - Scanalyzers.WBSps.ca/web/index.ts, SUB MODULE - Visualizers.WBSps.ca/web/faceball.ts.
 ```
@@ -38693,6 +39080,28 @@ Why a separate file: Blockly is big and loads only when LOGIC shows. This file h
 not import Blockly. Used by: SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/index.ts, index.ts (it takes them).
 ```
 
+### src/modules/manual-match.ts
+
+```text
+Finds the control of a manual entry on the face of a module.
+
+Why apart: the help puts a number on each control, the hover asks the other way round, and tools/check-manuals.mjs
+runs the same rule in a page of the build. It has no import, so the tool can put it into the page as it is.
+Used by: module-manual.ts, tools/check-manuals.mjs.
+```
+
+### src/modules/manual-text.ts
+
+```text
+The manual of a module as an ordered list of parts, from its entry in manual.json.
+
+Why: the README of a module repository and the help over the module must have the same words in the same order (user,
+2026-12-31: "they should be one and the same text and context"). Both draw this list; neither has text of its own.
+
+No import and no TypeScript that needs a compiler: Node.js reads this file as it is (tools/module-readme/manual.mjs).
+Used by: module-manual.ts (the help), tools/module-readme/manual.mjs (the README), tools/check-manuals.mjs.
+```
+
 ### src/modules/masking-tape.ts
 
 ```text
@@ -38775,7 +39184,7 @@ The circuit board behind a module: one panel for every module (docs/MODULE-PCB.m
 
   IN        One bar for each input channel, the vane VU (Volume Unit) of the loudest one, the flow's name. GAIN, DRIVE and the
             RECEIVER stay here where the module has them.
-  GUIDE     The steps, from the module's card.
+  GUIDE     The steps, from the module's card, and its revision, the hours since and its build strength (module-revision.ts).
   CIRCUIT   The measured curve (or what the face shows there), and the signal path. BACK END turns it to the card edge.
             Four keys at its foot: ARCHIVE, CODE, BACK END, CLOSE.
   SETTINGS  Each setting, its exact value and range. A module with none gives the space to CIRCUIT.
@@ -38791,6 +39200,36 @@ To close: hold the name again, CLOSE or Escape. The focus goes back to the name.
 
 Why a separate file: it loads on the first hold (module-page.ts), with its CSS (Cascading Style Sheets) and the data.
 Used by: module-page.ts.
+```
+
+### src/modules/module-help.ts
+
+```text
+The way into the help: the ? key, the ? on each module, FIND, and the text of the manual in the hover card.
+
+- ? with the pointer on a module (or the focus in it): the manual of that module.
+- ? elsewhere, or MANUAL in FIND: a ? stands on each module of the bucket; a press opens its manual.
+- ? again or Escape: back.
+
+Why a separate file: this is all that loads at launch. The panel and the texts (module-manual.ts) load on the first use.
+Used by: src/app.ts (initialiseModuleHelp).
+```
+
+### src/modules/module-manual.ts
+
+```text
+The help over a module: its manual in a panel beside it, and a number on each control that the manual names.
+
+Why: the user asked for a guide for each module, also in the console, "with feature rich help and overlays", and "they
+should be one and the same text and context" (user, 2026-12-31). So every word comes from the manual.json of the module
+(the build takes it from there: tools/module-manuals-plugin.mjs), which is also the MANUAL part of the README of its repository.
+
+- The module stays live: the user does the steps while the panel shows them.
+- A number on the face and its line in the list light together, from either side.
+- A step that names a control lights that control. A press on a step ticks it off.
+
+Why a separate file: it loads, with its CSS (Cascading Style Sheets) and the text, on the first use of the help.
+Used by: module-help.ts.
 ```
 
 ### src/modules/module-page.ts
@@ -38811,6 +39250,17 @@ standard is docs/MODULE-PCB.md.
 Why a separate file: this is all that loads at launch. The panel (module-board.ts), its CSS (Cascading Style Sheets), the cards and the meters
 load on the first hold.
 Used by: src/app.ts (initialiseModulePage).
+```
+
+### src/modules/module-revision.ts
+
+```text
+The revision of a module as the page shows it: its number, the build that carried it, the hours since, and how well it is
+proven (XTM (Ward-Beck XTM console) #396).
+
+Why: the site has one version for everything. public/module-revisions.json (tools/module-revisions.mjs) has one revision
+for each module, given by the deploy. The hours are worked out here, when they are shown, so they are never old.
+Used by: module-board.ts (the GUIDE board), views/members/members-view.ts (the catalogue).
 ```
 
 ### src/modules/nielsen-rack.ts
@@ -38944,6 +39394,21 @@ Why: module faces patch to the router's outputs and read its flow ids. A module 
 (docs/DOCUMENTATION.md §4). Only this file knows where the WebRouter repository is.
 
 Used by: SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts (RouterLink), SUB MODULE - Sprockets.WBSps.ca/web/kit.ts (OUTPUTS, MXL_FLOW).
+```
+
+### src/modules/routing-board.ts
+
+```text
+The routing of a channel on its circuit board: the current assignment, presets, bus contribution, mix-minus, pan,
+main, auxiliary, group and track (multitrack out) routing.
+
+Why: the user asked that the M470F and the M460 show all of these in circuit mode (user, 2026-12-31). A bus or a
+function that the console does not have stands dashed and dead, and says why: it must not look as if it works.
+
+Why a separate file: both modules show the same items. Each module gives its own keys (the wink key of the M470F, the
+rectangular key of the M460) and its own state; this file only lays them out. It holds no state of the console.
+
+Used by: SUB MODULE - Faders.WBSps.ca/web/routing-circuit.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts.
 ```
 
 ### src/modules/sample-library.ts

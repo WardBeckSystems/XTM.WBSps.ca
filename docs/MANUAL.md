@@ -2714,7 +2714,7 @@ Each part of the screen is a tile, and you can move, size and change each one. A
 | 8 | **OWN WINDOW** | Shows this screen alone in a window. Move that window to the studio display. |
 | 9 | **+ LAMP, + CLOCK, + TEXT and + WARNING** | While you edit the screen. Add a tile of that type. |
 | 10 | **NAME** | While you edit the screen. Changes the name of the picked tile. |
-| 11 | **DRIVEN BY** | While you edit the screen, with a lamp picked. Selects what lights the lamp: a tally, a caller, an announcer, a channel, a line, an alarm or a detector. |
+| 11 | **DRIVEN BY** | While you edit the screen, with a lamp picked. Selects what lights the lamp: a tally, a venue, a caller, an announcer, a channel, a line, an alarm or a detector. A VENUE lamp is lit while a show of that venue is ON AIR, also with all microphones closed. It is amber while the show is in REHEARSE. |
 | 12 | **A TOUCH** | While you edit the screen, with a lamp picked. Selects what a touch on the tile does: NOTHING, OPEN ITS VIEW, RESTART TIMER, or switch its microphone or channel. |
 | 13 | **COLOUR** | While you edit the screen, with a lamp picked. Sets the lamp to RED, AMBER, GREEN or WHITE. |
 | 14 | **WIDTH** | While you edit the screen. Sets the width of the screen: 4, 6 or 10 modules. It starts at 6 WIDE. |

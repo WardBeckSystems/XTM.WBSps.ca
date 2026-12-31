@@ -8,6 +8,8 @@
 
 import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
+import { startShows } from './core/show-sync';
+import { mountShowStateMark } from './app/show-state-mark';
 import { audio } from './audio/audio-engine';
 import { XtmView } from './views/xtm-view';
 import { Pod22View } from '../SUB MODULE - POD22.WBSps.ca/web/pod22-view';
@@ -72,6 +74,8 @@ import { initialiseNoTapLinks } from './app/no-tap';
 import { initialiseTapNeeded } from './app/tap-needed';
 import { initialiseBrowserUnzoom } from './app/browser-unzoom';
 import { initialiseNewerTapNotices } from './app/newer-tap';
+import { initialiseMonitorCheckMark } from './app/monitor-check-mark';
+import { initialiseTalkRow } from './app/talk-row';
 import { initialiseModulePage } from './modules/module-page';
 import { initialiseModuleHelp } from './modules/module-help';
 import { initialiseModulePop } from './app/module-pop';
@@ -103,6 +107,9 @@ import { loadPublishedConsole } from './views/members/console-page';
 export async function initialiseApplication(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
   startStatebase();
+  // one on-air state for each show, in the Tap (src/core/show-sync.ts, XTM issue 399)
+  startShows();
+  mountShowStateMark();
   startRackReport(); // the rack on screen, told to the TAP for its BCP-008 status (NMOS-BCP-008.WBSps.ca)
   // ?tcr: the M752R reader popped out, a big dot-matrix screen and nothing else; /tcrc: the two receivers compared.
   // Its code loads only at such an address (XTM#292); tcr-page.ts decides which page it is.
@@ -646,6 +653,8 @@ export async function initialiseApplication(): Promise<void> {
   initialiseMemberTouch();
   initialiseLedRings();
   initialiseLowerUnitSwitcher();
+  void initialiseTalkRow(); // TALK: four talk groups in the footer, loaded after the first paint (XTM issue 435)
+  initialiseMonitorCheckMark(); // CHECK: CUT L in the footer while a listening check of the monitor is on (XTM issue 436)
   initialiseNewerTapNotices(); // a view whose endpoint this Tap lacks says so (XTM issue 263); after the switcher, which makes the video buckets' stages
   initialiseTapNeeded(); // the keys of the groups that need a Tap are dim until one answers (#311)
   initialiseSkinny(); // the three rows of a tall, narrow window

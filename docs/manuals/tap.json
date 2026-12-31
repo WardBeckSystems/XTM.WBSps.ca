@@ -2014,7 +2014,7 @@
         {
           "name": "DRIVEN BY",
           "where": "While you edit the screen, with a lamp picked",
-          "does": "Selects what lights the lamp: a tally, a caller, an announcer, a channel, a line, an alarm or a detector."
+          "does": "Selects what lights the lamp: a tally, a venue, a caller, an announcer, a channel, a line, an alarm or a detector. A VENUE lamp is lit while a show of that venue is ON AIR, also with all microphones closed. It is amber while the show is in REHEARSE."
         },
         {
           "name": "A TOUCH",

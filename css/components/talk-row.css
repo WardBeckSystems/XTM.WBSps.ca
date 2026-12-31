@@ -1,0 +1,4 @@
+/* The TALK row in the footer (#435; src/app/talk-row.ts): its place beside CHANGES. The look of the keys and of the
+   sheet is the COMS module's (SUB MODULE - COMS.WBSps.ca/web/talk-row.css). It moves to the meter bridge (#454). */
+.footer-talk-row { flex: none; margin-left: 6px; }
+.footer-talk-row[hidden] { display: none; }

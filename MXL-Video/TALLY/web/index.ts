@@ -4,13 +4,16 @@
  *
  *   X738 TALLY MASTER (2 wide)  16 lamps (red programme, green preview, amber programme in `REH`) with their yellow source names; a
  *                               press on a lamp picks it for the SOURCE ring (the source-to-lamp map) and the CAMERA
- *                               ring (the PTZ (Pan-Tilt-Zoom) camera whose key that lamp lights); LIVE / REH;
+ *                               ring (the PTZ (Pan-Tilt-Zoom) camera whose key that lamp lights); the SHOW ring (the
+ *                               show whose state the lamp follows: amber while that show is in REHEARSE, #399); LIVE / REH
+ *                               (they move the followed shows between OFF AIR and REHEARSE);
  *                               TEST ALL (every lamp lit while it is latched)
  *   X739 TSL OUT (× 8)          per destination: its yellow name, ON (the lamp: packets going out), TSL (Television
  *                               Systems Limited tally protocol) 3.1 / 5, UDP (User Datagram Protocol) / TCP
  *                               (Transmission Control Protocol), the first ADDRESS, HOST and PORT (click a screen to type)
  *   X749 TALLY LAMPS            lamp devices over sACN (Streaming Architecture for Control Networks) and MQTT (Message Queuing Telemetry Transport), health (lamps.ts); hidden on a Tap without it
  *   X750 BLACKMAGIC             ATEM switchers, Videohub routers, HyperDeck recorders (blackmagic.ts); hidden without the plugin
+ *   X754 CAMERA FOLLOW          the automatic camera director (camera-follow.ts); hidden without the plugin
  *   X748 TSL CONTROL            TSL taken in, its displays, and routes out (control.ts); hidden on a Tap without it
  *
  * The Tap (apps/x-tally) reads the programme and preview of the VISION MIXER from its IS-07 store, so this bucket needs
@@ -27,7 +30,9 @@ import './tally.css';
 import { TslControl } from './control';
 import { TallyLamps } from './lamps';
 import { Blackmagic } from './blackmagic';
+import { CameraFollow } from './camera-follow';
 import { escapeMarkup } from '../../../src/core/escape-markup';
+import { SHOW_SLOTS, sharedShows } from '../../../src/core/shows';
 
 /** The bucket: its id (#tally), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'tally', title: 'TALLY', order: 110 };
@@ -60,8 +65,9 @@ function html(): string {
     <div class="tl-grid">${lamps}</div>
     ${stepHtml('SOURCE', 'map', 'LAMP SOURCE', true)}
     ${stepHtml('CAMERA', 'cam', 'LAMP PTZ CAMERA', true)}
+    ${stepHtml('SHOW', 'show', 'LAMP SHOW', true)}
     <div class="wbs-mod-grp" data-title="MODE"><div class="wbs-keys tl-big" style="--wbs-keys:3">
-      ${key('LIVE', 'data-tl-mode="live"', 'LIVE: programme red, preset green')}${key('REH', 'data-tl-mode="reh"', 'REHEARSAL: programme amber, nothing red goes out')}${key('TEST ALL', 'data-tl-test', 'TEST ALL: every lamp lit while latched')}
+      ${key('LIVE', 'data-tl-mode="live"', 'LIVE: programme red, preset green. It takes the followed shows from REHEARSE to OFF AIR; a show that is ON AIR stays')}${key('REH', 'data-tl-mode="reh"', 'REHEARSAL: programme amber, nothing red goes out. It takes the followed shows from OFF AIR to REHEARSE; a show that is ON AIR stays')}${key('TEST ALL', 'data-tl-test', 'TEST ALL: every lamp lit while latched')}
     </div></div>
     <div class="wbs-mod-does">TALLY MASTER</div>
   </section>`;
@@ -82,7 +88,9 @@ function html(): string {
     ${top('X749')}<div class="tsl-body"></div><div class="wbs-mod-does">TALLY LAMPS</div></section>`;
   const blackmagic = `<section class="wbs-mod tl-mod tsl-control blackmagic" data-rack-units="3" style="--rack-units:3" aria-label="X750 BLACKMAGIC" hidden>
     ${top('X750')}<div class="tsl-body"></div><div class="wbs-mod-does">BLACKMAGIC</div></section>`;
-  return `<div class="wbs-bay tl-bay" data-rack-group="TALLY">${master}${Array.from({ length: DESTINATIONS }, (_, destinationIndex) => destinationHtml(destinationIndex + 1)).join('')}${control}${devices}${blackmagic}</div>`;
+  const cameraFollow = `<section class="wbs-mod tl-mod tsl-control camera-follow" data-rack-units="3" style="--rack-units:3" aria-label="X754 CAMERA FOLLOW" hidden>
+    ${top('X754')}<div class="tsl-body"></div><div class="wbs-mod-does">CAMERA FOLLOW</div></section>`;
+  return `<div class="wbs-bay tl-bay" data-rack-group="TALLY">${master}${Array.from({ length: DESTINATIONS }, (_, destinationIndex) => destinationHtml(destinationIndex + 1)).join('')}${control}${devices}${blackmagic}${cameraFollow}</div>`;
 }
 
 function lit(element: Element | null, on: boolean): void {
@@ -99,6 +107,14 @@ function addressOptions(version: string): StepOption[] {
   return Array.from({ length: addressCount }, (_, address) => [String(address), `ADDRESS ${address}`, `lamps at ${address} … ${address + LAMPS - 1}`, [String(address)]] as const);
 }
 
+/** The SHOW ring: the console state, then each slot with the name of its show when the Tap has one there. */
+function showOptions(): StepOption[] {
+  const names = new Map((sharedShows()?.shows ?? []).map((show) => [show.slot, show.label]));
+  return Array.from({ length: SHOW_SLOTS + 1 }, (_, slot) => slot
+    ? [String(slot), `SHOW ${slot}${names.get(slot) ? ` ${names.get(slot)}` : ''}`, `the lamp follows the state of the show in slot ${slot}: amber while it is in REHEARSE`, [fitDots(names.get(slot) || `SHOW ${slot}`, 8), `SHOW ${slot}`]] as const
+    : ['0', 'CONSOLE', 'the lamp follows the console state: the strictest state of all shows', ['CONSOLE']] as const);
+}
+
 class Tally {
   private root!: HTMLElement;
   constructor(private stage: HTMLElement) {}
@@ -108,10 +124,11 @@ class Tally {
     this.root = this.stage.querySelector<HTMLElement>('.tl-bay')!;
     this.root.addEventListener('click', (clickEvent) => this.click(clickEvent));
     tally.onChange(() => this.paint());
-    const control = new TslControl(this.find('.tsl-control:not(.tally-lamps):not(.blackmagic)')!);
+    const control = new TslControl(this.find('.tsl-control:not(.tally-lamps):not(.blackmagic):not(.camera-follow)')!);
     const lamps = new TallyLamps(this.find('.tally-lamps')!);
     const blackmagic = new Blackmagic(this.find('.blackmagic')!);
-    new ShownTimer(POLL_MILLISECONDS, () => { tally.poll(); control.poll(); lamps.poll(); blackmagic.poll(); }).watch(this.root);
+    const cameraFollow = new CameraFollow(this.find('.camera-follow')!);
+    new ShownTimer(POLL_MILLISECONDS, () => { tally.poll(); control.poll(); lamps.poll(); blackmagic.poll(); cameraFollow.poll(); }).watch(this.root);
     this.paint();
   }
 
@@ -132,6 +149,7 @@ class Tally {
     if (id === 'cam') return Array.from({ length: CAMERAS + 1 }, (_, camera) => camera
       ? [String(camera), `PTZ CAMERA ${camera}`, `the lamp lights the key of camera ${camera}`, [`CAM ${camera}`]] as const
       : ['0', 'NONE', 'the lamp lights no camera', ['NONE']] as const);
+    if (id === 'show') return showOptions();
     const destination = state.dests[+id.slice(4) - 1]!;
     return addressOptions(destination.version);
   }
@@ -147,6 +165,7 @@ class Tally {
       const value = +(data.tlStep ?? 0);
       if (id === 'map') this.send({ lamp: ui.lamp, source: value });
       else if (id === 'cam') this.send({ lamp: ui.lamp, camera: value });
+      else if (id === 'show') this.send({ lamp: ui.lamp, show: value });
       else this.send({ dest: +id.slice(4), address: value });
       return;
     }
@@ -186,6 +205,9 @@ class Tally {
     const cameraRing = this.find('[data-step="cam"]');
     // a Tap without the camera map answers no `cams`: the ring stays dark
     if (cameraRing && state.cams) { cameraRing.setAttribute('data-title', `LAMP ${ui.lamp} PTZ`); paintStep(cameraRing, this.optionsOf('cam', state), String(state.cams[ui.lamp - 1] ?? 0), (pick) => ({ 'tl-step': pick }), !!state.cams[ui.lamp - 1]); }
+    const showRing = this.find('[data-step="show"]');
+    // a Tap from before the shows answers no `shows`: the ring stays dark
+    if (showRing && state.shows) { showRing.setAttribute('data-title', `LAMP ${ui.lamp} SHOW`); paintStep(showRing, showOptions(), String(state.shows[ui.lamp - 1] ?? 0), (pick) => ({ 'tl-step': pick }), !!state.shows[ui.lamp - 1]); }
     for (const modeKey of this.findAll('[data-tl-mode]')) lit(modeKey, modeKey.dataset.tlMode === state.mode);
     lit(this.find('[data-tl-test]'), state.test);
     for (const destination of state.dests) {

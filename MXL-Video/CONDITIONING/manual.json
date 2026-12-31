@@ -386,7 +386,7 @@
         {
           "sign": "MOTION looks the same as BLEND.",
           "cause": "The GPU lamp is dark. The converter blends when it has no graphics processor.",
-          "remedy": "Run the converter on a computer with a graphics processor that it can use."
+          "remedy": "Install the Audio Tap again and choose the line motion in its list (or use --with motion). This needs an NVIDIA graphics processor of the RTX 20 series or newer and the NVIDIA Container Toolkit. An older graphics processor, such as a GTX 10 series, cannot do MOTION."
         },
         {
           "sign": "The state screen shows NO CONVERTER.",

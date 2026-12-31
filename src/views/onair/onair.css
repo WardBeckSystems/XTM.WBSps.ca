@@ -10,6 +10,8 @@
 
 .onair-ink-red { --onair-ink: var(--health-dead, #ff3b2f); --onair-on: #fff; }
 .onair-ink-amber { --onair-ink: var(--health-caution, #ffd21f); --onair-on: #111; }
+/* the ON AIR light of a venue in REHEARSE: amber whatever colour the tile has (#450) */
+.onair-tile.onair-rehearse { --onair-ink: var(--health-caution, #ffd21f); --onair-on: #111; }
 .onair-ink-green { --onair-ink: var(--health-nominal, #39ff6e); --onair-on: #111; }
 .onair-ink-white { --onair-ink: #e8ecef; --onair-on: #111; }
 .onair-lamp { border: 2px solid #2a2f34; color: #4a5258; }

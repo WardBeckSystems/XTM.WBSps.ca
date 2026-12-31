@@ -144,6 +144,14 @@
           "match": [
             "[data-tel=\"auto\"]"
           ]
+        },
+        {
+          "name": "SECURE",
+          "where": "In ACCOUNT, which starts closed",
+          "does": "Encrypts the line: the signalling goes over TLS (port 5061 when EXCHANGE names no port) with the certificate of the exchange checked, and the audio is SRTP. A lit line makes and takes no plain call.",
+          "match": [
+            "[data-tel=\"secure\"]"
+          ]
         }
       ],
       "tasks": [
@@ -188,6 +196,16 @@
             "Push A."
           ],
           "result": "A push on A brings these settings back at the next programme."
+        },
+        {
+          "title": "encrypt a line",
+          "steps": [
+            "Open ACCOUNT.",
+            "Type the name of the exchange in EXCHANGE, as its certificate has it.",
+            "Push SECURE.",
+            "Wait for the line screen."
+          ],
+          "result": "The key is lit and the screen shows READY. The signalling and the audio of the line are encrypted as far as the exchange."
         }
       ],
       "faults": [
@@ -195,6 +213,11 @@
           "sign": "The screen stays at REGISTERING.",
           "cause": "The address, the user or the password is wrong, or the network blocks the exchange.",
           "remedy": "Correct ACCOUNT and push SAVE. Then ask the network department to permit SIP."
+        },
+        {
+          "sign": "SECURE is lit and the screen shows a certificate fault.",
+          "cause": "The certificate of the exchange has another name, is out of date, or is from an authority that the Audio Tap does not trust.",
+          "remedy": "Type the name that the certificate has. For a private authority, read the part on secure lines in the README of the Tap telephone."
         },
         {
           "sign": "The caller hears nothing.",
@@ -213,7 +236,7 @@
         }
       ],
       "notes": [
-        "The calls are not encrypted. Do not use the line for secret talks.",
+        "A line is not encrypted until SECURE is lit. A secure line is encrypted as far as the exchange, not to the caller.",
         "Each line has one call. Three more callers can ring behind it."
       ]
     }

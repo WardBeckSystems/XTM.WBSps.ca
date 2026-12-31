@@ -5,7 +5,7 @@
  * Why: initialiseLowerUnitSwitcher is made of parts, one job in each file, that share one Switcher (context.ts). They run in order.
  */
 
-import { type ShowOnAir, makeShowCurrent, showsOnAir } from '../../core/shows';
+import { type ShowOnAir, makeShowCurrent, activeShows } from '../../core/shows';
 import { PLACE_KEY, GROUPS } from './view-groups';
 import { placementPicked } from '../../modules/venue/current';
 import { type LowerUnitMode, STAGES, MODES } from './view-table';
@@ -55,7 +55,7 @@ export function buildViewEvents(switcher: Switcher): void {
     // quadrants: Shift + click puts the view in the right-hand rack
     // the key lit at once, the switch after that paint (#75)
     if (mouseEvent.shiftKey && twoRacks() && view !== 'loudness') { lightNow(key, true); const page = pageOf(key); switcher.switchSoon('view', () => switcher.putSecond(view, page)); return; }
-    const onAir = showsOnAir().find((show) => show.view === view);
+    const onAir = activeShows().find((show) => show.view === view);
     if (onAir) { focusGroupKey(mouseEvent, key); switcher.switchSoon('view', () => cycleShow(onAir)); return; }
     lightNow(key, false);
     const page = pageFor(view, pageOf(key));

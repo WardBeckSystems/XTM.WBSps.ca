@@ -150,6 +150,10 @@ tracks, a bucket of modules. It must not look on, and it must not look off. It i
 - The page works the state out from the parts. Nothing is stored, and no parameter gets a third value.
 - `healthOf` says how well the parts work. `litOf` says how many are on. They are two questions.
 
+A state that changes what the operator hears, and that is easy to leave on, has a mark in the footer too. The
+listening checks of the monitor (MONO, CUT L, CUT R, Ø R) light `CHECK: CUT L` there, from each view, and a press
+clears each check (`src/app/monitor-check-mark.ts`; the NORMAL key of the control room module does the same).
+
 ## 3. A list, and a list of lists
 
 | Size and shape | Control | Code |
@@ -232,6 +236,9 @@ hold is `TAP_LIMIT_MILLISECONDS`, 300 ms. The Stream Deck keeps the same rule an
 | The window loses the focus | Ends a keyboard press only |
 | A click without a pointer (a screen reader) | `tap_or_hold`: turns over. `hold_only`: nothing |
 | A second finger on the same key | Ignored |
+
+The TALK row in the footer (four talk groups of the intercom, XTM #435) is under this rule: `mountTalkRow(host)` of
+the COMS module, placed by `src/app/talk-row.ts`. It moves to the meter bridge when that exists.
 
 The lamp is lit both ways. The tooltip says "TAP: STAYS ON · HOLD: WHILE HELD".
 
