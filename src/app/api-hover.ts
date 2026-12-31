@@ -32,6 +32,8 @@
  * and shows its text.
  */
 
+import type { ControlRange } from '../core/own-controls';
+
 /** What a resolver tells about a control. Why: the card shows these fields. */
 import { tapBase } from '../core/tap-base';
 import { escapeMarkup } from '../core/escape-markup';
@@ -51,6 +53,8 @@ export interface ApiTarget {
   method: 'POST' | 'GET' | 'LOCAL';
   path: string;
   body?: Record<string, unknown>;
+  /** The range of the control on its face, as numbers, where the face has one. Why: the Audio Tap gives an open range to a rack setting that it does not know, and a copy of the control (OWN CONTROLS, #442) needs the real one. */
+  range_limits?: ControlRange | undefined;
   /** Where to read it back: the GET path, then the field. */
   read?: string;
   /**

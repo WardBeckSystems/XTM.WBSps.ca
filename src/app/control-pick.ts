@@ -48,7 +48,7 @@ export function endControlPick(): void { endNow?.(); }
 
 /** Gives the call of a control's card, when its rack has one that sets something. */
 function callOf(control: Element): ControlCall | null {
-  const target = rackTargetOf(control) as (ReturnType<typeof rackTargetOf> & { range_limits?: ControlRange }) | null;
+  const target = rackTargetOf(control);
   return target && target.method === 'POST' ? { path: target.path, body: target.body ?? null, ...(target.range_limits ? { range_limits: target.range_limits } : {}) } : null;
 }
 
