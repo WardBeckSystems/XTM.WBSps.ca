@@ -60,5 +60,6 @@
   { "card": "M5223", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
   { "card": "M5224", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
   { "card": "M5225", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
-  { "card": "M5226", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" }
+  { "card": "M5226", "view": "automation", "why": "drawn in the frame of the AUTOMATION bucket (automation.html), which this check does not look into" },
+  {"card": "S751", "view": "show1", "why": "The S751 is there only for a game with timed penalties. The view opens with a game that has none."}
 ]
