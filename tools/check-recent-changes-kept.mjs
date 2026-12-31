@@ -232,7 +232,7 @@ test('ALLOW MEMORY keeps what the window lists; SESSION ONLY takes it off the di
   const right = browser.open();
   left.answer('session_only');
   assert.equal(browser.disk.has(LIST), false);
-  right.changes.noteChange('right', 'OFF', 'ON'); // its storage guard does not know the new answer
+  right.changes.noteChange('right', 'OFF', 'ON');
   assert.equal(browser.disk.has(LIST), false);
   assert.deepEqual(left.labels(), ['left']);
 });

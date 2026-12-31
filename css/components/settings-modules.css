@@ -30,6 +30,7 @@
 /* action keys (downloads, OPEN, CLEAR, BRIDGE): a column, or --set-cols across */
 .set-mod .set-keys { display: grid; grid-template-columns: repeat(var(--set-cols, 1), minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; border: 0; }
 .set-mod .set-keys .wbs-key { height: 28px; text-decoration: none; font-size: 0.58rem; letter-spacing: 0.06em; border-radius: 2px; margin: 0; width: auto; }
+.set-mod .set-keys .wbs-key[hidden] { display: none; }
 .set-mod .set-keys.set-big .wbs-key { height: 52px; }
 /* the time scale: its icon keys, 2 × 2, the curve drawn on the cap (more icons, less text) */
 .set-mod .set-ico .wbs-key { height: 40px; padding: 0; }

@@ -7,8 +7,8 @@
  *
  * - Memory allowed: the browser's localStorage keeps the last 200 changes, at most 7 days old, for every window.
  * - Memory not allowed (not asked, or SESSION ONLY): sessionStorage keeps the last ten, for this window only. The storage
- *   guard first in index.html sends localStorage there too. This file also asks for the consent itself, because the
- *   guard of an open window does not hear that another window took the permission back.
+ *   guard first in index.html sends localStorage there too. This file also asks for the consent itself: a write between
+ *   the answer in another window and its news here must not reach the disk.
  * - Storage full or refused: the list stays in this window, and `storageRefused` lets the list say so.
  *
  * Why it is a separate file: it is one job (the storage). recent-changes.ts reads the sources and draws the list.
