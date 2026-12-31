@@ -124,3 +124,43 @@ The check reads source text. It does not see which colour a screen shows when it
 by review.
 
 Open: red is still the ink of names on most screens. Under this guide red means dead.
+
+## 6. Keys that listen or talk: a tap latches, a hold is momentary
+
+One rule for every listen key (SOLO, PFL, AFL) and every talk key. One helper applies it:
+`tapOrHold(root, keyAt)` in [`src/core/tap-or-hold.ts`](../src/core/tap-or-hold.ts). The border between a tap and a
+hold is `TAP_LIMIT_MILLISECONDS`, 300 ms. The Stream Deck keeps the same rule and the same time (key mode
+`tap_or_hold`).
+
+| Case | Result |
+|---|---|
+| A dark key goes down | On at once |
+| Let go within 300 ms | Stays on; nothing more is sent |
+| Let go later | Off |
+| A lit key, or a `hold_only` key: let go after any time | Off |
+| Pointer cancelled, page hidden or closed | Off at once; a key that was latched before stays on |
+| Space or Enter | The same; repeats are ignored |
+| The window loses the focus | Ends a keyboard press only |
+| A click without a pointer (a screen reader) | `tap_or_hold`: turns over. `hold_only`: nothing |
+| A second finger on the same key | Ignored |
+
+The lamp is lit both ways. The tooltip says "TAP: STAYS ON · HOLD: WHILE HELD".
+
+| Manner | Keys |
+|---|---|
+| `tap_or_hold` | SOLO, PFL and AFL of a strip, of the M524A and of the M460 page. OPERATOR, PRODUCER and the destination keys of the M451. TALK, the `to` and `from` keys, TALK ALL and LISTEN ALL of the line panels |
+| `hold_only` | TALKBACK of a turret, TALK of a page station. A tap must not leave a microphone open |
+| A click, as before | SOLO SAFE (a setting), SOLO CLEAR, S/OFF and P/OFF (they clear), MIC ON / OFF, SLATE, PARTY, NDI, CUE |
+
+Each listen key is on its own. PFL held over a latched AFL: the monitor plays PFL, then returns to AFL. A key that
+something else put out during the hold (SOLO CLEAR, a change of the SOLO mode) stays out at the release.
+
+A listen key is never saved, is in no snapshot and is not in the change log: its parameter is marked
+`without_undo()`.
+
+Other holds are on other controls, so nothing clashes: a hold on a model number opens the circuit board, a hold on
+an INPUT key or on the screen of an M7887 opens its list.
+
+```bash
+node tools/check-tap-or-hold.mjs   # each row of the table, with 299 and 301 ms, for each listen key
+```

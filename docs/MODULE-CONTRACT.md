@@ -253,11 +253,16 @@ file is larger than 1.5 MB, or when the page asks another origin. The self-test 
       show (`.wbs-mod-does`) and the dot alarms (`setDotAlarm`).
     - An alarm on a module raises the light of its bucket. Thus a fault on a face is a dot alarm, not only a colour.
 18. **Each control is a parameter** (`wbs_plugin::params`, [LOGIC.md](LOGIC.md) §5). The API, LOGIC, the protocols and
-    the MIDI 2.0 profile read this list. Mark a control that can take signal off air with `on_air()`.
+    the MIDI 2.0 profile read this list. Mark a control that can take signal off air with `on_air()`. Mark a listen
+    key or a clear key with `without_undo()`: its changes are not in the change log (REWINDLE), and no snapshot holds it.
 
 19. **A module behaves as the master guide says** ([MASTER-GUIDE.md](MASTER-GUIDE.md); user, 2026-12-29): states, states
     of states, lists and lists of lists (`src/modules/module-behaviour.ts`). `node tools/check-behaviour.mjs` fails when a
     module moves away from it.
+
+20. **A listen key and a talk key are held keys** ([MASTER-GUIDE.md](MASTER-GUIDE.md) §6): a tap latches, a hold is
+    momentary. Use `tapOrHold` of `src/core/tap-or-hold.ts`; write no press, release or timer code of your own for
+    such a key. Give the key `touch-action: none` in the style sheet.
 
 ## Where a job runs
 
