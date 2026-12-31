@@ -47,7 +47,7 @@ import { initialiseNeedleOptions } from './app/needle-options';
 import { initialiseFilterTerm } from './app/filter-term';
 import { initialisePpmStandard } from '../SUB MODULE - PPM.WBSps.ca/web/settings/ppm-standard';
 import { initialiseScopeOptions } from '../SUB MODULE - Loudness.WBSps.ca/web/settings/scope-options';
-import { initialiseConsentBanner } from './app/consent-banner';
+import { initialiseConsentBanner, onConsent } from './app/consent-banner';
 import { restoreSavedConfiguration, initialiseWbsProfileFiles, initialiseAutoSave } from './app/wbs-profile';
 import { initialiseKeyboardShortcuts } from './app/keyboard-shortcuts';
 import { initialiseUpdateCheck } from './app/update-check';
@@ -85,7 +85,7 @@ import { startRackReport } from '../SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-
 // the HP knob and soft start need the headphones' file only; the MONITOR view loads with its first show (#100)
 import { bindSoftStart, hpStatus } from '../SUB MODULE - Monitor.WBSps.ca/web/headphones-module';
 import { registerXtmFaceApi } from './app/xtm-face-api';
-import { wireRecentChanges } from './app/recent-changes';
+import { recentChangesConsent, wireRecentChanges } from './app/recent-changes';
 import { inserts } from './audio/engine/inserts';
 import { initialiseMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
@@ -574,6 +574,7 @@ export async function initialiseApplication(): Promise<void> {
   }
   registerXtmFaceApi(model);
   wireRecentChanges();
+  onConsent(recentChangesConsent);
   (window as any).xtmCtx = context;
 
   initialiseSettingsDrawer();

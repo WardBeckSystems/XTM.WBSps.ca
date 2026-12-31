@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-recent-changes.mjs: checks the list of the last ten changes (src/app/recent-changes.ts, XTM (Ward-Beck XTM
+ * check-recent-changes.mjs: checks the list of recent changes (src/app/recent-changes.ts, XTM (Ward-Beck XTM
  * console) issue 328).
  *
  *   one press      the key shows the list, with a time on each line; a second press and Escape take it away
- *   ten            only the last ten stay, newest first
+ *   ten            only the last ten stay, newest first (memory not allowed; check-recent-changes-kept.mjs has the rest)
  *   both sources   a route of this window stands between the changes of the Tap
  *   older          a change that the Tap dropped after 5 minutes stays; one that went back to its start goes
  *   no Tap         the list says that the Tap does not answer, and keeps what it has

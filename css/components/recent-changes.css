@@ -1,5 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* The list of the last ten changes (src/app/recent-changes.ts): over every view, above the footer */
+/* The list of the recent changes (src/app/recent-changes.ts): over every view, above the footer */
 .recent-changes {
   position: fixed; left: 8px; bottom: 56px; z-index: 100000; box-sizing: border-box;
   width: min(520px, calc(100vw - 16px)); max-height: calc(100vh - 72px); overflow: auto; padding: 10px 14px;
@@ -7,8 +7,13 @@
 }
 .recent-changes[hidden] { display: none; }
 .recent-changes h2 { margin: 0 0 6px; font-size: 0.85rem; letter-spacing: 0.5px; }
+.recent-changes h3 { margin: 10px 0 4px; font-size: inherit; color: #f59e0b; }
+.recent-changes-clear { float: right; margin: 0 0 0 12px; padding: 2px 8px; border: 1px solid #71717a; border-radius: 3px; color: inherit; background: none; font: inherit; cursor: pointer; }
+.recent-changes-clear[hidden] { display: none; }
+.recent-changes-clear:is(:hover, :focus-visible) { color: #ff7700; border-color: #ff7700; }
 .recent-changes ol { margin: 0; padding: 0; list-style: none; }
 .recent-changes li { display: grid; grid-template-columns: max-content 1fr max-content; gap: 10px; padding: 4px 0; border-top: 1px solid #27272a; }
 .recent-changes li span { overflow-wrap: anywhere; }
 .recent-changes small { color: #a1a1aa; font-size: inherit; }
 .recent-changes p { margin: 8px 0 0; color: #f59e0b; }
+.recent-changes .recent-changes-kept { color: #a1a1aa; }
