@@ -20,10 +20,10 @@
  */
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
-import { installPgDefs, PG_CAP } from '../../../src/modules/pg-fader';
+import { installPgDefinitions, PG_CAP } from '../../../src/modules/pg-fader';
 import { read, send, type ReplayState, type IsoState, type ClipsState, type Route, type ReplayPost, type IsoPost, type ClipsPost } from './api';
 import './replay.css';
 import { escapeMarkup } from '../../../src/core/escape-markup';
@@ -40,7 +40,7 @@ const CHANNELS = ['A', 'B', 'C', 'D'];
 /** The SPEED keys. */
 const SPEEDS = ['25', '50', '75', '100'];
 /** The WINDOW knob: the lever's travel in seconds. */
-const WINDOW: KnobRange = { min: 5, max: 600, step: 5 };
+const WINDOW: KnobRange = { minimum: 5, maximum: 600, step: 5 };
 
 /** What the bucket last read; null: no answer (no Tap, or a Tap without the REPLAY bucket). */
 const st: { replay: ReplayState | null; iso: IsoState | null; clips: ClipsState | null } = { replay: null, iso: null, clips: null };
@@ -80,7 +80,7 @@ const controlHtml = () => `<section class="wbs-mod xr-mod xr-ctl" data-xr-mod="r
         </div>
       </div>
       <div class="wbs-mod-grp" data-title="WINDOW"><div class="xr-knob-grp">
-        <span class="xr-knob ir-knob" data-xr-knob role="slider" tabindex="0" aria-label="WINDOW: the lever's travel in seconds" aria-valuemin="${WINDOW.min}" aria-valuemax="${WINDOW.max}">${elmaKnobSvg('orange')}</span>
+        <span class="xr-knob ir-knob" data-xr-knob role="slider" tabindex="0" aria-label="WINDOW: the lever's travel in seconds" aria-valuemin="${WINDOW.minimum}" aria-valuemax="${WINDOW.maximum}">${elmaKnobSvg('orange')}</span>
         ${screen('data-xr-window', 5)}
       </div></div>
     </div>
@@ -154,7 +154,7 @@ function paintControl(root: HTMLElement): void {
   setDotName(moduleElement.querySelector('[data-xr-chname]'), channel?.label ?? `LSM ${speed?.channel ?? 'A'}`, 8, 'yellow');
   setDotName(moduleElement.querySelector('[data-xr-tc]'), channel?.position_tc || '--:--:--:--', 11, 'red');
   setDotName(moduleElement.querySelector('[data-xr-state]'), channel ? `${(channel.state || '?').toUpperCase().slice(0, 6)} ${Math.round(channel.speed * 100)}%` : '', 11, on && speed?.playing ? 'green' : 'red');
-  const channelOptions: StepOpt[] = CHANNELS.slice(0, Math.max(2, speed?.channels.length ?? 2)).map((camera) => [camera, `LSM ${camera}`, speed?.channels.find((found) => found.id === camera)?.label]);
+  const channelOptions: StepOption[] = CHANNELS.slice(0, Math.max(2, speed?.channels.length ?? 2)).map((camera) => [camera, `LSM ${camera}`, speed?.channels.find((found) => found.id === camera)?.label]);
   paintStep(moduleElement.querySelector('[data-step="channel"]')!, channelOptions, speed?.channel ?? 'A', (value) => ({ 'xr-ch': value }), on);
   // ANGLE: one key per camera, drawn again when the count changes
   const angles = moduleElement.querySelector<HTMLElement>('[data-xr-angles]')!;
@@ -189,7 +189,7 @@ function paintLever(moduleElement: Element, position: number): void {
 function paintKnob(moduleElement: Element, value: number): void {
   const knob = moduleElement.querySelector<HTMLElement>('[data-xr-knob]');
   if (!knob) return;
-  const fraction = (value - WINDOW.min) / (WINDOW.max - WINDOW.min);
+  const fraction = (value - WINDOW.minimum) / (WINDOW.maximum - WINDOW.minimum);
   knob.style.setProperty('--rot', `${(-135 + 270 * Math.min(1, Math.max(0, fraction))).toFixed(1)}deg`);
   knob.dataset.v = String(value);
   knob.setAttribute('aria-valuenow', String(value));
@@ -223,12 +223,12 @@ function paintIso(root: HTMLElement): void {
 }
 
 /** The options of the CLIP ring. */
-const clipOptions = (): StepOpt[] => {
+const clipOptions = (): StepOption[] => {
   const channel = st.clips?.clips ?? [];
   return channel.length ? channel.map((clip, index) => [String(index), clip.name, clip.duration_s >= 0 ? `${clip.duration_s.toFixed(1)} s` : undefined, [clip.name.slice(0, 8), clip.duration_s >= 0 ? `${clip.duration_s.toFixed(1)}S` : '']]) : [['0', 'NO CLIPS', undefined, ['NO', 'CLIPS']]];
 };
 /** The options of the PLAYLIST ring. */
-const listOptions = (): StepOpt[] => {
+const listOptions = (): StepOption[] => {
   const lists = st.clips?.playlists ?? [];
   return lists.length ? lists.map((list, index) => [String(index), list.name, `${list.entries} entries${list.looped ? ', loop' : ''}`, [list.name.slice(0, 8), `${list.entries}${list.looped ? ' LOOP' : ''}`]]) : [['0', 'NO LISTS', undefined, ['NO', 'LISTS']]];
 };
@@ -281,7 +281,7 @@ function throttled<ElementType>(call: (value: ElementType) => void): (value: Ele
 /** Mounts the bucket into its stage. Why: the MXL VIDEO drop-up calls it the first time the bucket shows. */
 export function mount(stage: HTMLElement): void {
   installKnobDefs();
-  installPgDefs();
+  installPgDefinitions();
   stage.innerHTML = `<div class="wbs-bay xr-bay" data-xr-bucket aria-label="REPLAY / ISO BUCKET">${controlHtml()}${isoHtml()}${clipsHtml()}</div>`;
   const root = stage.querySelector<HTMLElement>('[data-xr-bucket]')!;
   paint(root);
@@ -289,7 +289,7 @@ export function mount(stage: HTMLElement): void {
   const sendWindow = throttled<number>((seconds) => { void press(root, 'x-replay', { window_s: seconds }); });
 
   root.addEventListener('click', (domEvent) => {
-    if (stepScreenClick(domEvent, (group) => (group.dataset.step === 'clip' ? clipOptions() : group.dataset.step === 'playlist' ? listOptions() : CHANNELS.map((channel) => [channel, `LSM ${channel}`] as StepOpt)),
+    if (stepScreenClick(domEvent, (group) => (group.dataset.step === 'clip' ? clipOptions() : group.dataset.step === 'playlist' ? listOptions() : CHANNELS.map((channel) => [channel, `LSM ${channel}`] as StepOption)),
       (group, value): Record<string, string> => ({ [group.dataset.step === 'clip' ? 'xr-clip' : group.dataset.step === 'playlist' ? 'xr-list' : 'xr-ch']: value }))) return;
     const target = (domEvent.target as Element).closest<HTMLButtonElement>('button');
     if (!target || target.disabled) return;
@@ -316,24 +316,24 @@ export function mount(stage: HTMLElement): void {
   // the WINDOW knob: the drag law, the wheel, the arrows
   const knob = root.querySelector<HTMLElement>('[data-xr-knob]')!;
   const turnTo = (value: number) => {
-    const position = Math.min(WINDOW.max, Math.max(WINDOW.min, Math.round(value / WINDOW.step!) * WINDOW.step!));
+    const position = Math.min(WINDOW.maximum, Math.max(WINDOW.minimum, Math.round(value / WINDOW.step!) * WINDOW.step!));
     if (+(knob.dataset.v ?? NaN) === position) return;
     handUntil = performance.now() + SETTLE_MILLISECONDS;
     paintKnob(knob.closest('.xr-mod')!, position);
     setDotName(root.querySelector('[data-xr-window]'), `${position}S`, 5, 'red');
     sendWindow(position);
   };
-  const fractionOf = () => ((+(knob.dataset.v ?? 60)) - WINDOW.min) / (WINDOW.max - WINDOW.min);
+  const fractionOf = () => ((+(knob.dataset.v ?? 60)) - WINDOW.minimum) / (WINDOW.maximum - WINDOW.minimum);
   knob.addEventListener('pointerdown', (domEvent) => {
     if (domEvent.button > 0 || !st.replay?.link.online) return;
     handUntil = Infinity;
-    knobDragT(domEvent, knob, WINDOW, fractionOf(), (whole) => turnTo(WINDOW.min + whole * (WINDOW.max - WINDOW.min)), () => { handUntil = performance.now() + SETTLE_MILLISECONDS; });
+    knobDragTravel(domEvent, knob, WINDOW, fractionOf(), (whole) => turnTo(WINDOW.minimum + whole * (WINDOW.maximum - WINDOW.minimum)), () => { handUntil = performance.now() + SETTLE_MILLISECONDS; });
   });
   knob.addEventListener('wheel', (domEvent) => {
     if (!st.replay?.link.online) return;
     domEvent.preventDefault();
-    const delta = wheelT(domEvent, WINDOW);
-    if (delta) turnTo(WINDOW.min + (fractionOf() + delta) * (WINDOW.max - WINDOW.min));
+    const delta = wheelTravel(domEvent, WINDOW);
+    if (delta) turnTo(WINDOW.minimum + (fractionOf() + delta) * (WINDOW.maximum - WINDOW.minimum));
   }, { passive: false });
   knob.addEventListener('keydown', (domEvent) => {
     const direction = domEvent.key === 'ArrowUp' || domEvent.key === 'ArrowRight' ? 1 : domEvent.key === 'ArrowDown' || domEvent.key === 'ArrowLeft' ? -1 : 0;

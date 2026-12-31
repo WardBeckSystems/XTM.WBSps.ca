@@ -103,36 +103,36 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
   const loudnessState = engine.lufsState;
   integrateMomentaryShort(engine, weightedSumOfSquaresLeft / sampleCount, weightedSumOfSquaresRight / sampleCount, hasSignal, sampleCount);
 
-  const lufsMomentary = toLufs(loudnessState.meanSquareM_L + loudnessState.meanSquareM_R);
-  const lufsShortTerm = toLufs(loudnessState.meanSquareS_L + loudnessState.meanSquareS_R);
+  const lufsMomentary = toLufs(loudnessState.meanSquareMomentaryLeft + loudnessState.meanSquareMomentaryRight);
+  const lufsShortTerm = toLufs(loudnessState.meanSquareShortTermLeft + loudnessState.meanSquareShortTermRight);
   const lufsIntegrated = integratedLufs(loudnessState);
-  const lufsMomentaryLeft = toLufs(loudnessState.meanSquareM_L);
-  const lufsMomentaryRight = toLufs(loudnessState.meanSquareM_R);
+  const lufsMomentaryLeft = toLufs(loudnessState.meanSquareMomentaryLeft);
+  const lufsMomentaryRight = toLufs(loudnessState.meanSquareMomentaryRight);
 
   // A value goes in each 100 milliseconds of audio, and the LRA (Loudness Range) is calculated only then (XTM (Ward-Beck XTM console)#80).
-  pushShortTerm(loudnessState, lufsShortTerm, sampleCount / (engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000)));
+  pushShortTerm(loudnessState, lufsShortTerm, sampleCount / (engine.mxlFeed ? engine.mxlRate : (engine.audioContext?.sampleRate ?? 48000)));
   const lra = loudnessState.lra;
 
   // Write the meter values.
   engine.currentLevels = {
     vu: [vuLeft.needlePosition, vuRight.needlePosition],
     ppm: [ppmDecibelsToFraction(ppmDecibelsLeft), ppmDecibelsToFraction(ppmDecibelsRight)],
-    vuDb: [vuDecibelsOf(vuLeft.needlePosition), vuDecibelsOf(vuRight.needlePosition)],
-    ppmDb: [ppmDecibelsLeft, ppmDecibelsRight],
+    vuDecibels: [vuDecibelsOf(vuLeft.needlePosition), vuDecibelsOf(vuRight.needlePosition)],
+    ppmDecibels: [ppmDecibelsLeft, ppmDecibelsRight],
     dbfs: [peakDbfs(largestLeft), peakDbfs(largestRight), peakDbfs(largestSum), peakDbfs(largestDifference)],
-    tp: [peakDbfs(largestTruePeakLeft), peakDbfs(largestTruePeakRight)],
+    truePeak: [peakDbfs(largestTruePeakLeft), peakDbfs(largestTruePeakRight)],
     lufs: {
-      m: lufsMomentary,
-      s: lufsShortTerm,
-      i: lufsIntegrated,
+      momentary: lufsMomentary,
+      shortTerm: lufsShortTerm,
+      integrated: lufsIntegrated,
       lra: lra,
-      mL: lufsMomentaryLeft,
-      mR: lufsMomentaryRight
+      momentaryLeft: lufsMomentaryLeft,
+      momentaryRight: lufsMomentaryRight
     },
-    rmsDb: [rmsDecibelsOf(rawSumOfSquaresLeft, sampleCount), rmsDecibelsOf(rawSumOfSquaresRight, sampleCount)],
+    rmsDecibels: [rmsDecibelsOf(rawSumOfSquaresLeft, sampleCount), rmsDecibelsOf(rawSumOfSquaresRight, sampleCount)],
     phaseCorrelation: correlation,
     phaseLed: phaseLed,
-    phaseSide: phaseSideBlock(engine.phaseState, inputLeft, inputRight, engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000)),
+    phaseSide: phaseSideBlock(engine.phaseState, inputLeft, inputRight, engine.mxlFeed ? engine.mxlRate : (engine.audioContext?.sampleRate ?? 48000)),
     lissajous: lissajousBlock(engine.phaseState, inputLeft, inputRight),
     peak: [peakLeft, peakRight],
     hasAudio: hasSignal

@@ -128,7 +128,7 @@ ${table(['For', 'Use'], [
   ['Two controls in one place', 'Concentric pair: winged outer ring, small inner knob (<code>wing</code>, <code>onRing</code>).'],
   ['A maker-homage face', 'The face draws its own body (<code>body</code>); ticks and legends stay the panel\'s.'],
   ['McCurdy looks', 'Knurled for a black cap, fluted for any other (<code>mcCurdyStyle</code>).'],
-  ['A new panel knob', '<code>{ kind: \'knob\', key, label, at, d, min, max, step, unit, scale }</code>; do not draw a new one.'],
+  ['A new panel knob', '<code>{ kind: \'knob\', key, label, at, diameter, minimum, maximum, step, unit, scale }</code>; do not draw a new one.'],
 ])}
 <p>Caps: green, yellow, amber, orange, red, black, white, blue.</p>
 

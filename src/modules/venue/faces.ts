@@ -32,12 +32,12 @@ export const STRIP = 40.64;
 
 /** Gives the LEVEL knob of a position. */
 export const levelKnob = (): PanelKnob => ({
-  kind: 'knob', key: 'lv', label: 'LEVEL (how tall it stands)', at: [STRIP / 2, 66], d: 14, min: LEVEL[0], max: LEVEL[1], step: 0.5, unit: 'dB',
+  kind: 'knob', key: 'lv', label: 'LEVEL (how tall it stands)', at: [STRIP / 2, 66], diameter: 14, minimum: LEVEL[0], maximum: LEVEL[1], step: 0.5, unit: 'dB',
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: formatDecibels,
 });
 /** Gives the RETURN LEVEL knob of the M477. */
 export const masterKnob = (): PanelKnob => ({
-  kind: 'knob', key: 'mlv', label: 'RETURN LEVEL', at: [STRIP / 2, 30], d: 12, min: LEVEL[0], max: LEVEL[1], step: 0.5, unit: 'dB',
+  kind: 'knob', key: 'mlv', label: 'RETURN LEVEL', at: [STRIP / 2, 30], diameter: 12, minimum: LEVEL[0], maximum: LEVEL[1], step: 0.5, unit: 'dB',
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: formatDecibels,
 });
 
@@ -47,7 +47,7 @@ export const masterKnob = (): PanelKnob => ({
  * and the height of the position, each −1 … +1, with the knob centred at 0.
  */
 const three = (key: 'pan' | 'push' | 'pull', across: number, label: string): PanelKnob => ({
-  kind: 'knob', key, label, at: [across, 41], d: 7, min: -1, max: 1, step: 0.02, unit: '', scale: [], fmt: (value: number) => value.toFixed(2),
+  kind: 'knob', key, label, at: [across, 41], diameter: 7, minimum: -1, maximum: 1, step: 0.02, unit: '', scale: [], fmt: (value: number) => value.toFixed(2),
   arc: key === 'pan' ? [-135, 135] : [pushRot(-1), pushRot(1)],
 });
 /** The PAN / PUSH / PICK knobs of the position panel. */
@@ -64,21 +64,21 @@ export const depthOfPush = (push: number, [far, near]: [number, number]) => far 
 const cx = STRIP / 2;
 /** The panel of the M456B POSITION. */
 const positionPanel: Panel = {
-  w: STRIP, top: 128, bottom: 8, items: [
-    { kind: 'html', key: 'name', at: [cx, 121], w: 38 },
-    { kind: 'html', key: 'in', at: [cx, 110], w: 38 },
-    { kind: 'html', key: 'what', at: [cx, 99.5], w: 38 },
-    { kind: 'push', key: 'prev', label: 'the position before', at: [cx - 9, 89], d: 7, colour: 'black' },
-    { kind: 'text', at: [cx - 9, 82.5], s: 'BACK', size: 2.1 },
-    { kind: 'push', key: 'next', label: 'the next position', at: [cx + 9, 89], d: 7, colour: 'black' },
-    { kind: 'text', at: [cx + 9, 82.5], s: 'NEXT', size: 2.1 },
-    { ...levelKnob(), at: [cx, 67] }, { kind: 'text', at: [cx, 52.5], s: 'LEVEL', size: 2.1 },
-    { kind: 'html', key: 'panlaw', at: [cx - 12, 41], w: 9 }, { kind: 'html', key: 'pushlaw', at: [cx, 41], w: 9 }, { kind: 'html', key: 'picklaw', at: [cx + 12, 41], w: 9 },
+  width: STRIP, top: 128, bottom: 8, items: [
+    { kind: 'html', key: 'name', at: [cx, 121], width: 38 },
+    { kind: 'html', key: 'in', at: [cx, 110], width: 38 },
+    { kind: 'html', key: 'what', at: [cx, 99.5], width: 38 },
+    { kind: 'push', key: 'prev', label: 'the position before', at: [cx - 9, 89], diameter: 7, colour: 'black' },
+    { kind: 'text', at: [cx - 9, 82.5], text: 'BACK', size: 2.1 },
+    { kind: 'push', key: 'next', label: 'the next position', at: [cx + 9, 89], diameter: 7, colour: 'black' },
+    { kind: 'text', at: [cx + 9, 82.5], text: 'NEXT', size: 2.1 },
+    { ...levelKnob(), at: [cx, 67] }, { kind: 'text', at: [cx, 52.5], text: 'LEVEL', size: 2.1 },
+    { kind: 'html', key: 'panlaw', at: [cx - 12, 41], width: 9 }, { kind: 'html', key: 'pushlaw', at: [cx, 41], width: 9 }, { kind: 'html', key: 'picklaw', at: [cx + 12, 41], width: 9 },
     PAN_PUSH_PICK.pan, PAN_PUSH_PICK.push, PAN_PUSH_PICK.pull,
-    { kind: 'text', at: [cx - 12, 31.5], s: 'PAN', size: 1.9 }, { kind: 'text', at: [cx, 31.5], s: 'PUSH', size: 1.9 }, { kind: 'text', at: [cx + 12, 31.5], s: 'PICK', size: 1.9 },
+    { kind: 'text', at: [cx - 12, 31.5], text: 'PAN', size: 1.9 }, { kind: 'text', at: [cx, 31.5], text: 'PUSH', size: 1.9 }, { kind: 'text', at: [cx + 12, 31.5], text: 'PICK', size: 1.9 },
     { kind: 'led', label: 'the position has signal', at: [cx - 11, 24], colour: 'green', meter: 'sig' },
-    { kind: 'push', key: 'on', label: 'the position ON (off: it stands but is not heard)', at: [cx, 24], d: 8, colour: 'white' },
-    { kind: 'text', at: [cx, 16.5], s: 'ON', size: 2.1 },
+    { kind: 'push', key: 'on', label: 'the position ON (off: it stands but is not heard)', at: [cx, 24], diameter: 8, colour: 'white' },
+    { kind: 'text', at: [cx, 16.5], text: 'ON', size: 2.1 },
   ],
 };
 
@@ -86,13 +86,13 @@ const positionPanel: Panel = {
 const [VU_WIDTH, VU_HEIGHT] = vuSize(STRIP);
 /** The panel of the M477 RETURN. */
 const masterPanel: Panel = {
-  w: STRIP, top: 128, bottom: 8, items: [
-    { kind: 'vu', at: [cx - 7, 118 - VU_HEIGHT / 2], w: VU_WIDTH, h: VU_HEIGHT, meter: 'out' },
+  width: STRIP, top: 128, bottom: 8, items: [
+    { kind: 'vu', at: [cx - 7, 118 - VU_HEIGHT / 2], width: VU_WIDTH, height: VU_HEIGHT, meter: 'out' },
     ...FORMATS.flatMap((format, index) => [
-      { kind: 'push' as const, key: 'fmt', label: `FORMAT ${format}`, at: [cx + 11, 112 - index * 15] as [number, number], d: 7, colour: 'black' as const, value: index },
-      { kind: 'text' as const, at: [cx + 11, 105.8 - index * 15] as [number, number], s: format, size: 2.2 },
+      { kind: 'push' as const, key: 'fmt', label: `FORMAT ${format}`, at: [cx + 11, 112 - index * 15] as [number, number], diameter: 7, colour: 'black' as const, value: index },
+      { kind: 'text' as const, at: [cx + 11, 105.8 - index * 15] as [number, number], text: format, size: 2.2 },
     ]),
-    masterKnob(), { kind: 'text', at: [cx, 14.5], s: 'RETURN LEVEL', size: 2.1 },
+    masterKnob(), { kind: 'text', at: [cx, 14.5], text: 'RETURN LEVEL', size: 2.1 },
   ],
 };
 

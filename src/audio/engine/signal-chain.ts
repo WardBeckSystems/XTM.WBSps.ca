@@ -26,9 +26,9 @@ export function setInputTrim(engine: XtmAudioEngine, decibels: number): void {
 }
 /** Applies the input trim to the gain node. It does nothing without the node. Why: the graph is made again after a source change. */
 export function updateInputGain(engine: XtmAudioEngine): void {
-  if (!engine.inputGainNode || !engine.ctx) return;
+  if (!engine.inputGainNode || !engine.audioContext) return;
   const gainValue = Math.pow(10, engine.inputTrimDecibels / 20);
-  engine.inputGainNode.gain.setValueAtTime(gainValue, engine.ctx.currentTime);
+  engine.inputGainNode.gain.setValueAtTime(gainValue, engine.audioContext.currentTime);
 }
 /** Sets the sub-audible high-pass filter (HPO = out, HPI = in) and applies it. Why: the HP key of the meter. */
 export function setHighPass(engine: XtmAudioEngine, enabled: boolean): void {
@@ -37,16 +37,16 @@ export function setHighPass(engine: XtmAudioEngine, enabled: boolean): void {
 }
 /** Sets the filter's corner from hpfEnabled. It does nothing without the node. Why: the graph is made again after a source change. */
 export function updateHpfState(engine: XtmAudioEngine): void {
-  if (!engine.hpfNode || !engine.ctx) return;
+  if (!engine.hpfNode || !engine.audioContext) return;
   if (engine.hpfEnabled) {
-    engine.hpfNode.frequency.setValueAtTime(HIGH_PASS_ON_HERTZ, engine.ctx.currentTime);
+    engine.hpfNode.frequency.setValueAtTime(HIGH_PASS_ON_HERTZ, engine.audioContext.currentTime);
   } else {
-    engine.hpfNode.frequency.setValueAtTime(HIGH_PASS_OFF_HERTZ, engine.ctx.currentTime);
+    engine.hpfNode.frequency.setValueAtTime(HIGH_PASS_OFF_HERTZ, engine.audioContext.currentTime);
   }
 }
 /** Sets the monitor on or off, and optionally its volume. On resumes the audio. Why: the router mutes and unmutes the speakers. */
 export function setMonitor(engine: XtmAudioEngine, enabled: boolean, volume: number | null = null): void {
-  if (enabled) resumeAudio(engine.ctx);
+  if (enabled) resumeAudio(engine.audioContext);
   engine.monitorEnabled = enabled;
   if (volume !== null) engine.monitorVolume = volume;
   updateMonitorState(engine);
@@ -58,7 +58,7 @@ export function setMonitorVolume(engine: XtmAudioEngine, volume: number): void {
 }
 /** Applies the monitor state to the gain node (0 when off). Why: the graph is made again after a source change. */
 export function updateMonitorState(engine: XtmAudioEngine): void {
-  if (!engine.monitorGainNode || !engine.ctx) return;
+  if (!engine.monitorGainNode || !engine.audioContext) return;
   const volume = engine.monitorEnabled ? engine.monitorVolume : 0.0;
-  engine.monitorGainNode.gain.setValueAtTime(volume, engine.ctx.currentTime);
+  engine.monitorGainNode.gain.setValueAtTime(volume, engine.audioContext.currentTime);
 }

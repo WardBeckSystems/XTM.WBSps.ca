@@ -39,7 +39,7 @@ export function applyConsoleSection(configuration: WbsConsoleConfiguration, mode
 
     if (typeof configuration.console.toneCalibrationDbfs === 'number') {
       const toneIndex = model.toneCalLevels.indexOf(configuration.console.toneCalibrationDbfs);
-      if (toneIndex >= 0) model.toneCalIdx = toneIndex;
+      if (toneIndex >= 0) model.toneCalibrationIndex = toneIndex;
     }
   }
 }

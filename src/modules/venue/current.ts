@@ -22,13 +22,13 @@ export interface PlaceLink {
   level(position: number): number;
   setLevel(position: number, decibels: number): void;
   /** Position n on the floor: x −1 left … +1 right, y its depth (the range of the place), and its setter. */
-  xy(position: number): [number, number];
-  setXY(position: number, across: number, depth: number): void;
+  position(position: number): [number, number];
+  setPosition(position: number, across: number, depth: number): void;
   /** The range of the depth: [far, near]. */
   depth: [number, number];
   /** PICK: the height of position n, −1 pulled down … +1 pulled up, and its setter (only a place with heights: the STAGE). */
-  z?(position: number): number;
-  setZ?(position: number, height: number): void;
+  height?(position: number): number;
+  setHeight?(position: number, height: number): void;
   /** True while the TAP answers for it. If not, its values are of this window only, and the faders keep their own. */
   online(): boolean;
   /** Its mix (the input of the M473 sub-group). */

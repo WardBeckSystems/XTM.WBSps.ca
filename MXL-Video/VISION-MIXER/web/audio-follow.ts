@@ -17,8 +17,8 @@
  */
 
 import { setDotName, fitDots } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg } from '../../../src/modules/insert-panel';
 import { visionMixer, type VisionMixerState, type VisionMixerAudioFollow, type VisionMixerFollow } from './vmix';
 import { escapeMarkup } from '../../../src/core/escape-markup';
@@ -33,11 +33,11 @@ const GPI_COUNT = 8;
 
 /** The knobs of the module: what each turns, its range and whether it is a time (orange). */
 const KNOBS: Record<string, { range: KnobRange; label: string; title: string; time: boolean }> = {
-  threshold: { range: { min: -70, max: 0, step: 1 }, label: 'THRESH', title: 'THRESHOLD: the speech level (dBFS) of the turret\'s microphone that counts as talking', time: false },
-  attack: { range: { min: 0, max: 2000, step: 10 }, label: 'ATTACK', title: 'ATTACK: how long the announcer must talk before the GPI lights (ms)', time: true },
-  release: { range: { min: 0, max: 5000, step: 10 }, label: 'RELEASE', title: 'RELEASE: how long the announcer must be quiet before the GPI goes out (ms)', time: true },
-  hold_off: { range: { min: 0, max: 10, step: 0.1 }, label: 'HOLD-OFF', title: 'HOLD-OFF: the GPI must be lit this long before its camera is taken, and no take comes sooner after the last (s): a cough does not cut', time: true },
-  wide_after: { range: { min: 0.5, max: 60, step: 0.5 }, label: 'WIDE AFT', title: 'WIDE AFTER: all quiet this long, the WIDE camera is taken (s)', time: true },
+  threshold: { range: { minimum: -70, maximum: 0, step: 1 }, label: 'THRESH', title: 'THRESHOLD: the speech level (dBFS) of the turret\'s microphone that counts as talking', time: false },
+  attack: { range: { minimum: 0, maximum: 2000, step: 10 }, label: 'ATTACK', title: 'ATTACK: how long the announcer must talk before the GPI lights (ms)', time: true },
+  release: { range: { minimum: 0, maximum: 5000, step: 10 }, label: 'RELEASE', title: 'RELEASE: how long the announcer must be quiet before the GPI goes out (ms)', time: true },
+  hold_off: { range: { minimum: 0, maximum: 10, step: 0.1 }, label: 'HOLD-OFF', title: 'HOLD-OFF: the GPI must be lit this long before its camera is taken, and no take comes sooner after the last (s): a cough does not cut', time: true },
+  wide_after: { range: { minimum: 0.5, maximum: 60, step: 0.5 }, label: 'WIDE AFT', title: 'WIDE AFTER: all quiet this long, the WIDE camera is taken (s)', time: true },
 };
 
 /** The local state of the module: the GPI being edited. */
@@ -118,13 +118,13 @@ function lit(element: Element | null, on: boolean): void {
 }
 
 /** The mixer's sources as a camera ring's states (0 = `none`). */
-function cameraOptions(state: VisionMixerState, none: string): StepOpt[] {
-  const sources: StepOpt[] = state.sources.map((source) => [String(source.n), `${source.n} ${source.name}`, source.id, [fitDots(source.name, 8), `SRC ${source.n}`]] as const);
+function cameraOptions(state: VisionMixerState, none: string): StepOption[] {
+  const sources: StepOption[] = state.sources.map((source) => [String(source.n), `${source.n} ${source.name}`, source.id, [fitDots(source.name, 8), `SRC ${source.n}`]] as const);
   return [['0', none, none === 'OFF' ? 'no camera' : 'stay on the last camera', [none]], ...sources];
 }
 
 /** The states of a ring of the module. */
-function ringOptions(ring: string, state: FollowState): StepOpt[] {
+function ringOptions(ring: string, state: FollowState): StepOption[] {
   if (ring === 'af-source') return state.follow.detectors.map(([word, label]) => { const name = detectorLabel(word, label); return [word, name, word, [fitDots(name, 8), word === 'off' ? '' : label]] as const; });
   if (ring === 'af-preset') return [['0', 'OFF', 'no preset', ['OFF']], ...Array.from({ length: 6 }, (_, index) => [String(index + 1), `PRESET ${index + 1}`, 'PTZ PRESETS', [`PRESET ${index + 1}`]] as const)];
   return cameraOptions(state, ring === 'af-wide' ? 'STAY' : 'OFF');
@@ -148,7 +148,7 @@ function knobOf(name: string, state: FollowState): { value: number; body: (value
 export function attachAudioFollow(root: HTMLElement, send: (body: Record<string, unknown>) => void, coalesce: (name: string, body: Record<string, unknown>) => void): () => void {
   const module = root.querySelector<HTMLElement>('.vm-follow')!;
   let turning: string | null = null;
-  const place = (name: string, value: number) => { const range = KNOBS[name]!.range; return Math.max(0, Math.min(1, (value - range.min) / (range.max - range.min))); };
+  const place = (name: string, value: number) => { const range = KNOBS[name]!.range; return Math.max(0, Math.min(1, (value - range.minimum) / (range.maximum - range.minimum))); };
   const drawKnob = (element: HTMLElement, travel: number) => {
     const name = element.dataset.afKnob!;
     if (!element.firstElementChild) element.innerHTML = elmaKnobSvg(KNOBS[name]!.time ? 'orange' : 'black');
@@ -156,7 +156,7 @@ export function attachAudioFollow(root: HTMLElement, send: (body: Record<string,
   };
   const snap = (name: string, travel: number) => {
     const range = KNOBS[name]!.range;
-    const value = range.min + Math.max(0, Math.min(1, travel)) * (range.max - range.min);
+    const value = range.minimum + Math.max(0, Math.min(1, travel)) * (range.maximum - range.minimum);
     return range.step ? Math.round(Math.round(value / range.step) * range.step * 1000) / 1000 : value;
   };
   const ring = (ring: string, value: string) => {
@@ -187,7 +187,7 @@ export function attachAudioFollow(root: HTMLElement, send: (body: Record<string,
     const name = element.dataset.afKnob!;
     const now = knobOf(name, state);
     turning = name;
-    knobDragT(pointerEvent, element, KNOBS[name]!.range, place(name, now.value), (travel) => {
+    knobDragTravel(pointerEvent, element, KNOBS[name]!.range, place(name, now.value), (travel) => {
       const value = snap(name, travel);
       drawKnob(element, place(name, value));
       coalesce(`af-${name}`, now.body(value));
@@ -200,7 +200,7 @@ export function attachAudioFollow(root: HTMLElement, send: (body: Record<string,
     wheelEvent.preventDefault();
     const name = element.dataset.afKnob!;
     const now = knobOf(name, state);
-    send(now.body(snap(name, place(name, now.value) + wheelT(wheelEvent, KNOBS[name]!.range))));
+    send(now.body(snap(name, place(name, now.value) + wheelTravel(wheelEvent, KNOBS[name]!.range))));
   }, { passive: false });
 
   /** Paints the module from the last answer. */

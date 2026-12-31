@@ -58,7 +58,7 @@ const WINDOW = 'M40 24L360 24L362 215Q362 250 328 250L72 250Q38 250 38 215Z';
  *
  * Why: a gradient in a hidden svg paints nothing, so the definitions must be in the document.
  */
-export const SQVU_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sqvu-defs"><defs>
+export const SQVU_DEFINITIONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sqvu-defs"><defs>
 <linearGradient id="sqvu-top" x2="0" y2="1"><stop offset="0" stop-color="#3e3324" stop-opacity=".58"/><stop offset=".12" stop-color="#3e3324" stop-opacity=".16"/><stop offset=".22" stop-color="#3e3324" stop-opacity="0"/></linearGradient>
 <linearGradient id="sqvu-side"><stop offset="0" stop-color="#3e3324" stop-opacity=".34"/><stop offset=".05" stop-color="#3e3324" stop-opacity="0"/><stop offset=".95" stop-color="#3e3324" stop-opacity="0"/><stop offset="1" stop-color="#3e3324" stop-opacity=".34"/></linearGradient>
 <linearGradient id="sqvu-hood" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".55"/><stop offset=".85" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>

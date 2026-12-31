@@ -20,7 +20,7 @@
 
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { tally, type TallyState } from './tally';
 import './tally.css';
@@ -94,7 +94,7 @@ function lit(element: Element | null, on: boolean): void {
 }
 
 /** The address ring: v3.1 0 … 111 (16 lamps up to 126), v5 0 … 239 here (any index the protocol takes is in the API (Application Programming Interface)). */
-function addressOptions(version: string): StepOpt[] {
+function addressOptions(version: string): StepOption[] {
   const addressCount = version === '3.1' ? 112 : 240;
   return Array.from({ length: addressCount }, (_, address) => [String(address), `ADDRESS ${address}`, `lamps at ${address} … ${address + LAMPS - 1}`, [String(address)]] as const);
 }
@@ -124,10 +124,10 @@ class Tally {
 
   /** A screen to type on. */
   private type(title: string, value: string, maximum: number, done: (typed: string) => void): void {
-    openDotKeyboard({ title, value, max: maximum, done });
+    openDotKeyboard({ title, value, maximum: maximum, done });
   }
 
-  private optionsOf(id: string, state: TallyState): StepOpt[] {
+  private optionsOf(id: string, state: TallyState): StepOption[] {
     if (id === 'map') return [['0', 'NONE', 'the lamp stays dark', ['NONE']], ...state.sources.map((source) => [String(source.n), `${source.n} ${source.name}`, '', [fitDots(source.name, 8), `SRC ${source.n}`]] as const)];
     if (id === 'cam') return Array.from({ length: CAMERAS + 1 }, (_, camera) => camera
       ? [String(camera), `PTZ CAMERA ${camera}`, `the lamp lights the key of camera ${camera}`, [`CAM ${camera}`]] as const

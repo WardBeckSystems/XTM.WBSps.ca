@@ -164,7 +164,7 @@ browser holds the time of its extensions' content scripts: measure in a window w
   now) finds a loop that reads layout and writes styles; a correct one carries `layout-ok: <reason>`.
 - A click handler changes its own key (lit) and gives the rest to `afterPaint()` (`src/app/after-paint.ts`): never
   a rack switch, a re-render or a Tap request in the click's task or in its requestAnimationFrame (#75).
-- Redraw by updating in place (`putText`, `putVar`, `classList.toggle`); rebuild HTML only when the shape changes.
+- Redraw by updating in place (`putText`, `putVariable`, `classList.toggle`); rebuild HTML only when the shape changes.
 - A list of choices is filled when it is opened, not carried by every closed picker.
 - What the TAP knows, the TAP sends: small answers, only when changed, only while wanted.
 - A flow picker uses `flowOptions(key, …)` (`src/modules/flow-options.ts`): the list is built once and shared; a closed

@@ -20,10 +20,10 @@
 import './vrouter.css';
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotMenu, type DotChoice } from '../../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
 import { videoRouter, nameOf, type VideoRouterDestination, type VideoRouterState } from './vrouter';
@@ -39,7 +39,7 @@ const ROWS = 6;
 /** The poll periods while shown (milliseconds). */
 const POLL_MILLISECONDS = 1000, FABRIC_MILLISECONDS = 1000;
 /** The SCHEDULE knob: 0 … 60 s, a second a step (the Tap's SCHEDULE_MAX_S). */
-const SCHEDULE: KnobRange = { min: 0, max: 60, step: 1 };
+const SCHEDULE: KnobRange = { minimum: 0, maximum: 60, step: 1 };
 
 /** The top of a module: brand (the theme's), screw, model number. */
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
@@ -134,7 +134,7 @@ class VideoRouter {
   /** The video destinations, in the ring's order. */
   private destinations(state: VideoRouterState): VideoRouterDestination[] { return state.dests.filter((destination) => destination.kind === 'video'); }
   /** The ring's states: room / monitor on two rows. */
-  private destinationOptions(state: VideoRouterState): StepOpt[] {
+  private destinationOptions(state: VideoRouterState): StepOption[] {
     return this.destinations(state).map((destination) => [destination.id, `${destination.room} · ${destinationName(destination)}`, destination.routed ? `takes ${destination.routed.label}` : 'takes nothing', [fitDots(destination.room, 8), fitDots(destinationName(destination), 8)]] as const);
   }
 
@@ -155,7 +155,7 @@ class VideoRouter {
     if (target.closest('[data-vr-alias]') && state?.dest) {
       const destination = state.dests.find((destination) => destination.id === state.dest);
       if (!destination) return;
-      openDotKeyboard({ title: destination.label, value: nameOf(destination), max: 8, words: state.dests.map(nameOf).filter(Boolean), done: (value) => { void videoRouter.setName(destination.id, value); } });
+      openDotKeyboard({ title: destination.label, value: nameOf(destination), maximum: 8, words: state.dests.map(nameOf).filter(Boolean), done: (value) => { void videoRouter.setName(destination.id, value); } });
       return;
     }
     const source = target.closest<HTMLElement>('[data-vr-source]');
@@ -188,7 +188,7 @@ class VideoRouter {
       return;
     }
     if (target.closest('[data-vr-agent]')) {
-      openDotKeyboard({ title: 'FABRICS AGENT', value: (videoRouter.f?.agent ?? '').replace(/^https?:\/\//, ''), max: 32, done: (value) => { if (value) videoRouter.send({ agent: value }, true); } });
+      openDotKeyboard({ title: 'FABRICS AGENT', value: (videoRouter.f?.agent ?? '').replace(/^https?:\/\//, ''), maximum: 32, done: (value) => { if (value) videoRouter.send({ agent: value }, true); } });
       return;
     }
     const menu = target.closest<HTMLElement>('[data-vr-mirror]');
@@ -209,8 +209,8 @@ class VideoRouter {
   private drag(domEvent: PointerEvent): void {
     const element = (domEvent.target as Element).closest<HTMLElement>('[data-vr-knob]');
     if (!element || !videoRouter.s) return;
-    const startFraction = (this.sched ?? videoRouter.s.schedule_s) / SCHEDULE.max;
-    knobDragT(domEvent, element, SCHEDULE, startFraction, (value) => { this.sched = Math.round(value * SCHEDULE.max); this.paint(); }, (moved) => {
+    const startFraction = (this.sched ?? videoRouter.s.schedule_s) / SCHEDULE.maximum;
+    knobDragTravel(domEvent, element, SCHEDULE, startFraction, (value) => { this.sched = Math.round(value * SCHEDULE.maximum); this.paint(); }, (moved) => {
       if (moved && this.sched !== null) videoRouter.send({ schedule_s: this.sched }).then(() => { this.sched = null; });
       else this.sched = null;
     });
@@ -221,7 +221,7 @@ class VideoRouter {
     const element = (domEvent.target as Element).closest<HTMLElement>('[data-vr-knob]');
     if (!element || !videoRouter.s) return;
     domEvent.preventDefault();
-    const value = Math.round(Math.max(0, Math.min(1, videoRouter.s.schedule_s / SCHEDULE.max + wheelT(domEvent, SCHEDULE))) * SCHEDULE.max);
+    const value = Math.round(Math.max(0, Math.min(1, videoRouter.s.schedule_s / SCHEDULE.maximum + wheelTravel(domEvent, SCHEDULE))) * SCHEDULE.maximum);
     if (value !== videoRouter.s.schedule_s) { videoRouter.s.schedule_s = value; videoRouter.send({ schedule_s: value }); }
   }
 
@@ -269,7 +269,7 @@ class VideoRouter {
     lit(this.query('[data-vr-arm="clear"]'), this.arm === 'clear');
     const sched = this.sched ?? state.schedule_s;
     const knob = this.query('[data-vr-knob]')!;
-    knob.innerHTML = knobSvg(sched / SCHEDULE.max, { cap: 'orange', ticks: 7 });
+    knob.innerHTML = knobSvg(sched / SCHEDULE.maximum, { cap: 'orange', ticks: 7 });
     knob.setAttribute('aria-valuenow', String(sched));
     setDotName(this.query('[data-vr-sched]'), sched ? `+${sched} S` : 'NOW', 6, 'red');
     const salvoScreen = this.query('[data-vr-sv-scr]');

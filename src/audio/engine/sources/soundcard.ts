@@ -188,7 +188,7 @@ async function attachMicrophone(engine: XtmAudioEngine, stream: MediaStream, dev
     engine.sourceType = 'mic';
     engine.setupAudioGraph(stream);
 
-    resumeAudio(engine.ctx);
+    resumeAudio(engine.audioContext);
 
     // Tell the device listener. After the permission, the devices have labels.
     const devices = await engine.getAudioInputDevices();

@@ -64,7 +64,7 @@ export class LevelView {
       clickEvent.stopPropagation();
       const id = lab.dataset.levelLabel!;
       openDotKeyboard({
-        title: id, value: LABELS.text[id] ?? '', max: 8,
+        title: id, value: LABELS.text[id] ?? '', maximum: 8,
         done: (name) => {
           if (name) LABELS.text[id] = name; else delete LABELS.text[id];
           LABELS.save();

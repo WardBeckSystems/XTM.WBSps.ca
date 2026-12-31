@@ -43,6 +43,13 @@ const CORE_FACES = {
   M466X: ['Multiband-Limiter/web/M466X.ts', 'm466x'],
 };
 const CORE_DIRECTORY = resolve('../Ward-Beck-Plugin-Core/modules/faces');
+/** The names face.json keeps for the panel's fields (a file format that the Rust plugins read, so it is not renamed). */
+const FILE_KEYS = { diameter: 'd', width: 'w', height: 'h', text: 's', reverberationTime: 'rt', minimum: 'min', maximum: 'max' };
+/** Writes a panel and its items with the file's names; every other value passes unchanged. */
+const asFileKeys = (key, value) => (value && typeof value === 'object' && (value.kind || value.items)
+  ? Object.fromEntries(Object.entries(value).map(([name, field]) => [Object.hasOwn(FILE_KEYS, name) ? FILE_KEYS[name] : name, field]))
+  : value);
+
 /** a tape store that holds nothing (the factories that name their tapes take one) */
 const NO_TAPES = { get: () => '', set: () => {}, all: () => ({}) };
 
@@ -68,7 +75,7 @@ try {
   for (const [id, file] of options.core ? [] : Object.entries(FACES)) {
     const face = (await server.ssrLoadModule(`/${file}`))[id];
     if (!face?.panel) { console.log(`${id}: no panel in ${file}`); bad++; continue; }
-    const json = `${JSON.stringify({ id, model: face.model ?? id, brand: 'WBS', label: face.label, source: `XTM.WBSps.ca/${file}`, panel: face.panel }, null, 1)}\n`;
+    const json = `${JSON.stringify({ id, model: face.model ?? id, brand: 'WBS', label: face.label, source: `XTM.WBSps.ca/${file}`, panel: face.panel }, asFileKeys, 1)}\n`;
     if (options.out) {
       mkdirSync(options.out, { recursive: true });
       writeFileSync(join(options.out, `${id}.json`), json);
@@ -95,7 +102,7 @@ try {
       const loadedModule = await server.ssrLoadModule(`/${file}`);
       const face = typeof loadedModule[name] === 'function' ? loadedModule[name](id, NO_TAPES) : loadedModule[name];
       if (!face?.panel) { console.log(`${id}: no panel in ${file}`); bad++; continue; }
-      const json = `${JSON.stringify({ id, model: face.model ?? id, brand: 'WBS', label: face.label, units: face.units ?? 1, source: `XTM.WBSps.ca/${file}`, panel: face.panel }, null, 1)}\n`;
+      const json = `${JSON.stringify({ id, model: face.model ?? id, brand: 'WBS', label: face.label, units: face.units ?? 1, source: `XTM.WBSps.ca/${file}`, panel: face.panel }, asFileKeys, 1)}\n`;
       const path = join(CORE_DIRECTORY, `${id}.json`);
       const was = existsSync(path) ? readFileSync(path, 'utf8') : '';
       if (was === json) continue;

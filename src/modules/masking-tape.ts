@@ -70,7 +70,7 @@ const isDark = (colour: string | undefined): boolean => {
 /** The contents of a set of tapes: the text, the colour and the pencil marks of each tape, by its id. Why: each rack keeps its own set. */
 export interface TapeStore {
   text: Record<string, string>;
-  col: Record<string, string>;
+  colours: Record<string, string>;
   ink: Record<string, string>;
   save(): void;
 }
@@ -100,17 +100,17 @@ export const refill = (target: Record<string, unknown>, key: string) => {
  */
 export function tapeStore(prefix: string): TapeStore {
   const store: TapeStore = {
-    text: load(`${prefix}.tapes`), col: load(`${prefix}.tapecols`), ink: load(`${prefix}.tapeink`),
+    text: load(`${prefix}.tapes`), colours: load(`${prefix}.tapecols`), ink: load(`${prefix}.tapeink`),
     save() {
       try {
         localStorage.setItem(`${prefix}.tapes`, JSON.stringify(store.text));
-        localStorage.setItem(`${prefix}.tapecols`, JSON.stringify(store.col));
+        localStorage.setItem(`${prefix}.tapecols`, JSON.stringify(store.colours));
         localStorage.setItem(`${prefix}.tapeink`, JSON.stringify(store.ink));
       } catch { /* A private window: this page only. */ }
     },
   };
   // One copy, in the statebase (src/state/statebase.ts). Read in what another window or machine writes.
-  onState((key) => key.startsWith(`${prefix}.tape`), () => { refill(store.text, `${prefix}.tapes`); refill(store.col, `${prefix}.tapecols`); refill(store.ink, `${prefix}.tapeink`); });
+  onState((key) => key.startsWith(`${prefix}.tape`), () => { refill(store.text, `${prefix}.tapes`); refill(store.colours, `${prefix}.tapecols`); refill(store.ink, `${prefix}.tapeink`); });
   return store;
 }
 
@@ -182,17 +182,17 @@ const INK_VIEW = 'viewBox="0 0 100 30" preserveAspectRatio="none"';
  *
  * Why: each rack that shows labels draws them with this function.
  */
-export function maskingTape(store: TapeStore | null, id: string, fallback: string, options: { cls?: string; attributes?: string; seed?: string; colour?: string } = {}): string {
+export function maskingTape(store: TapeStore | null, id: string, fallback: string, options: { className?: string; attributes?: string; seed?: string; colour?: string } = {}): string {
   // A blank piece shows dashes (user, 2026-12-10: "if the label is blank of the masking tape is blank put ------").
   const text = (id && store?.text[id]) || fallback || '------';
-  // `o.col`: the colour of a tape that this one inherits (a turret's tape carried down its rack), unless it has its own.
-  const colour = (id ? store?.col[id] : undefined) || options.colour;
+  // `options.colour`: the colour of a tape that this one inherits (a turret's tape carried down its rack), unless it has its own.
+  const colour = (id ? store?.colours[id] : undefined) || options.colour;
   const ink = id ? store?.ink[id] : undefined;
   const style = `${tornStyle(options.seed ?? (id || fallback))}${colour ? `;--tape:${colour}` : ''}`;
   const own = id && store?.text[id] ? ' mtape-own' : '';
   const edit = id ? ` data-mtape="${escapeMarkup(id)}" data-num="${escapeMarkup(fallback)}" role="button" tabindex="0" title="Click: write on it, colour it or draw on it"` : '';
   const tc = colourName(colour);
-  return `<span class="mtape${own}${options.cls ? ` ${options.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(colour) ? ' data-dark=""' : ''}${options.attributes ?? ''} style="${escapeMarkup(style)}"><span class="mtape-text">${letters(text)}</span>${
+  return `<span class="mtape${own}${options.className ? ` ${options.className}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${isDark(colour) ? ' data-dark=""' : ''}${options.attributes ?? ''} style="${escapeMarkup(style)}"><span class="mtape-text">${letters(text)}</span>${
     ink ? `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d="${escapeMarkup(ink)}"/></svg>` : ''}</span>`;
 }
 
@@ -205,7 +205,7 @@ export function maskingTape(store: TapeStore | null, id: string, fallback: strin
 export function editTape(label: HTMLElement, store: TapeStore, done: () => void, maximumLength = 12, unstack?: () => void): void {
   if (label.querySelector('.mtape-in')) return;
   const id = label.dataset.mtape!;
-  const before = { text: store.text[id], col: store.col[id], ink: store.ink[id] };
+  const before = { text: store.text[id], colours: store.colours[id], ink: store.ink[id] };
   const input = document.createElement('input');
   input.className = 'mtape-in';
   input.value = store.text[id] ?? '';
@@ -231,7 +231,7 @@ export function editTape(label: HTMLElement, store: TapeStore, done: () => void,
   row.className = 'mtape-row';
   const grid = document.createElement('div');
   grid.className = 'mtape-palette';
-  const now = (store.col[id] ?? TAPE_COLOURS[0]![1]).toLowerCase();
+  const now = (store.colours[id] ?? TAPE_COLOURS[0]![1]).toLowerCase();
   const swatch = (colour: string, tc: string, title: string, into: HTMLElement) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -244,7 +244,7 @@ export function editTape(label: HTMLElement, store: TapeStore, done: () => void,
     if (now === colour.toLowerCase()) button.classList.add('on');
     button.addEventListener('click', () => {
       const masking = colour === TAPE_COLOURS[0]![1];
-      if (masking) delete store.col[id]; else store.col[id] = colour;
+      if (masking) delete store.colours[id]; else store.colours[id] = colour;
       label.style.setProperty('--tape', colour);
       if (masking) delete label.dataset.tc; else label.dataset.tc = tc;
       if (isDark(colour)) label.dataset.dark = ''; else delete label.dataset.dark;
@@ -277,7 +277,7 @@ export function editTape(label: HTMLElement, store: TapeStore, done: () => void,
   rub.addEventListener('click', () => {
     path.setAttribute('d', '');
     input.value = '';
-    delete store.col[id];
+    delete store.colours[id];
     label.style.removeProperty('--tape');
     delete label.dataset.tc;
     delete label.dataset.dark;
@@ -336,7 +336,7 @@ export function editTape(label: HTMLElement, store: TapeStore, done: () => void,
       const drawing = (path.getAttribute('d') ?? '').trim();
       if (drawing) store.ink[id] = drawing; else delete store.ink[id];
     } else {
-      for (const [field, value] of Object.entries(before) as ['text' | 'col' | 'ink', string | undefined][]) {
+      for (const [field, value] of Object.entries(before) as ['text' | 'colours' | 'ink', string | undefined][]) {
         if (value === undefined) delete store[field][id]; else store[field][id] = value;
       }
     }
@@ -374,11 +374,11 @@ export const tapeBusy = (root: ParentNode): boolean => !!root.querySelector('.mt
 
 /** Gives the tape on a chin, or '' when the chin is bare. Why: chinHtml and chinClick draw the chin with it. */
 export function chinTapeHtml(store: TapeStore, id: string, fallback = '', always = false): string {
-  return always || fallback || store.text[id] || store.ink[id] || store.col[id] ? maskingTape(store, id, fallback, { cls: 'mtape-chin' }) : '';
+  return always || fallback || store.text[id] || store.ink[id] || store.colours[id] ? maskingTape(store, id, fallback, { className: 'mtape-chin' }) : '';
 }
 
 /**
- * Gives a chin box. `cls` puts it over the black (the CSS (Cascading Style Sheets) of the meter). `always`: a piece is always on it, blank
+ * Gives a chin box. `className` puts it over the black (the CSS (Cascading Style Sheets) of the meter). `always`: a piece is always on it, blank
  * until the user writes (the VU (Volume Unit) of the POD02: user, 2026-12-09: "masking tape on the VU").
  *
  * Why: meter faces put tape on their chins with it.
@@ -399,7 +399,7 @@ export function chinClick(clickEvent: Event, store: TapeStore, maximumLength = 1
   clickEvent.preventDefault();
   clickEvent.stopPropagation();
   const id = chin.dataset.chin!, fallback = chin.dataset.chinNum ?? '';
-  if (!chin.querySelector('.mtape')) chin.innerHTML = maskingTape(store, id, fallback, { cls: 'mtape-chin' });
+  if (!chin.querySelector('.mtape')) chin.innerHTML = maskingTape(store, id, fallback, { className: 'mtape-chin' });
   editTape(chin.querySelector<HTMLElement>('.mtape')!, store, () => { chin.innerHTML = chinTapeHtml(store, id, fallback, chin.hasAttribute('data-chin-always')); }, maximumLength);
   return true;
 }

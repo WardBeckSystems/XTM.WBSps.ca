@@ -45,9 +45,9 @@ export function bindModelChange(context: AppContext, controls: DrawerControls, s
     if (highPassFilterCheckbox) highPassFilterCheckbox.checked = changedModel.hp === 1;
     if (terminationCheckbox) terminationCheckbox.checked = changedModel.term === 1;
     if (selectLampColor) selectLampColor.value = changedModel.dialLamp;
-    if (selectDialBackground) selectDialBackground.value = changedModel.dialBg;
+    if (selectDialBackground) selectDialBackground.value = changedModel.dialBackground;
     if (selectPpmLampColor) selectPpmLampColor.value = changedModel.ppmLamp;
-    if (selectPpmDialBackground) selectPpmDialBackground.value = changedModel.ppmDialBg;
+    if (selectPpmDialBackground) selectPpmDialBackground.value = changedModel.ppmDialBackground;
     if (selectMeterStyle) selectMeterStyle.value = changedModel.meterStyle;
 
     sync.syncAudioWithHardwareMode(changedModel);

@@ -29,7 +29,7 @@
  */
 
 import * as Blockly from 'blockly/core';
-import { bay, module, sel } from '../wbs-module';
+import { bay, module, selector } from '../wbs-module';
 import { onShown } from '../visible-loop';
 import { defineBlocks, logicTheme, registerGenerated, toolbox } from './blocks';
 import { inventory, onInventory, readIs12, readIs12Device, readPanel, readParameters, readRegistry, readTallies, tallyGroups } from './inventory';
@@ -79,28 +79,28 @@ export class LogicView {
     // In modules (user, 2026-12-12: "this needs to be in modules"): PROGRAMS (one strip line each, its key latched while
     // it is open; a green ring for ARMED, a yellow ring for SIMULATE), CONTROL, the BLOCKS canvas and the LOG, side by
     // side in a bay.
-    const controlModule = module({ model: 'M5205', does: 'LOGIC CONTROL', cls: 'lg-ctl', attrs: { 'aria-label': 'LOGIC programs' }, groups: [
-      { title: 'PROGRAM', cols: 2, keys: [
-        { label: 'NEW', title: 'A new, empty program', attrs: { 'data-lg': 'new' } },
-        { label: 'NAME', title: 'Name this program', attrs: { 'data-lg': 'rename' } },
-        { label: 'GENERATE', title: 'Make the example programs from the tallies the TAP holds now: ON AIR, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a group', attrs: { 'data-lg': 'generate' } },
-        { label: 'DELETE', title: 'Delete this program (asks first)', attrs: { 'data-lg': 'delete' } },
+    const controlModule = module({ model: 'M5205', does: 'LOGIC CONTROL', className: 'lg-ctl', attributes: { 'aria-label': 'LOGIC programs' }, groups: [
+      { title: 'PROGRAM', columns: 2, keys: [
+        { label: 'NEW', title: 'A new, empty program', attributes: { 'data-lg': 'new' } },
+        { label: 'NAME', title: 'Name this program', attributes: { 'data-lg': 'rename' } },
+        { label: 'GENERATE', title: 'Make the example programs from the tallies the TAP holds now: ON AIR, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a group', attributes: { 'data-lg': 'generate' } },
+        { label: 'DELETE', title: 'Delete this program (asks first)', attributes: { 'data-lg': 'delete' } },
       ] },
-      { title: 'MODE', cols: 1, keys: [
-        { label: 'OFF', title: 'OFF: the program does nothing', cls: 'lg-mode', attrs: { 'data-mode': 'off' } },
-        { label: 'SIMULATE', title: 'SIMULATE: it runs on the live values but writes nothing; each write is logged as “would …” and its block glows', cls: 'lg-mode', attrs: { 'data-mode': 'simulate' } },
-        { label: 'ARMED', title: 'ARMED: its writes are real (IS-07 tallies out, POSTs to the TAP, IS-12 sets, MIDI out)', cls: 'lg-mode', attrs: { 'data-mode': 'armed' } },
+      { title: 'MODE', columns: 1, keys: [
+        { label: 'OFF', title: 'OFF: the program does nothing', className: 'lg-mode', attributes: { 'data-mode': 'off' } },
+        { label: 'SIMULATE', title: 'SIMULATE: it runs on the live values but writes nothing; each write is logged as “would …” and its block glows', className: 'lg-mode', attributes: { 'data-mode': 'simulate' } },
+        { label: 'ARMED', title: 'ARMED: its writes are real (IS-07 tallies out, POSTs to the TAP, IS-12 sets, MIDI out)', className: 'lg-mode', attributes: { 'data-mode': 'armed' } },
       ] },
-      { title: 'ALL', cols: 1, keys: [{ label: 'PANIC', title: 'PANIC: every program OFF', cls: 'lg-panic', attrs: { 'data-lg': 'panic' } }] },
-      { title: 'MIDI', cols: 1, keys: [{ label: 'LEARN', title: 'MIDI LEARN: move a control on a MIDI surface (any input of the TAP\'s computer) and its block lands on the canvas', attrs: { 'data-lg': 'learn' } }] },
+      { title: 'ALL', columns: 1, keys: [{ label: 'PANIC', title: 'PANIC: every program OFF', className: 'lg-panic', attributes: { 'data-lg': 'panic' } }] },
+      { title: 'MIDI', columns: 1, keys: [{ label: 'LEARN', title: 'MIDI LEARN: move a control on a MIDI surface (any input of the TAP\'s computer) and its block lands on the canvas', attributes: { 'data-lg': 'learn' } }] },
     ] }).replace(/<\/section>\s*$/, `<label class="lg-pick" title="A program that sends a MIDI note for every tally of this group (note n = the group's n-th tally)">OUT <select data-lg="group" aria-label="Tally group for MIDI out"></select></label></section>`);
     this.host.innerHTML = bay([
-      module({ model: 'M5200', does: 'COMPUTER', cls: 'lg-progmod', body: `<div class="wbs-mod-grp"><div class="wbs-sels wbs-sels-dm lg-progs" role="tablist" aria-label="Programs"></div></div>
+      module({ model: 'M5200', does: 'COMPUTER', className: 'lg-progmod', body: `<div class="wbs-mod-grp"><div class="wbs-sels wbs-sels-dm lg-progs" role="tablist" aria-label="Programs"></div></div>
         <div class="lg-wheel" role="slider" tabindex="0" aria-label="Programs: a page of five a detent" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">${wheelArt('lgWheel')}</div>` }),
       controlModule,
       // Ten modules in the rack: BLOCKS takes the space that the M5200, CONTROL and LOG (2) leave.
-      module({ model: 'M5205', does: 'LOGIC BLOCKS', cls: 'lg-blocks', attrs: { 'data-rack-units': '6', style: '--rack-units:6' }, body: '<div class="lg-canvas" aria-label="Block canvas"></div>' }),
-      module({ model: 'M5205', does: 'LOGIC LOG', cls: 'lg-side', attrs: { 'data-rack-units': '2', style: '--rack-units:2' }, body: '<div class="lg-status" role="status" aria-live="polite"></div><ol class="lg-log" aria-label="What fired and what was written"></ol>' }),
+      module({ model: 'M5205', does: 'LOGIC BLOCKS', className: 'lg-blocks', attributes: { 'data-rack-units': '6', style: '--rack-units:6' }, body: '<div class="lg-canvas" aria-label="Block canvas"></div>' }),
+      module({ model: 'M5205', does: 'LOGIC LOG', className: 'lg-side', attributes: { 'data-rack-units': '2', style: '--rack-units:2' }, body: '<div class="lg-status" role="status" aria-live="polite"></div><ol class="lg-log" aria-label="What fired and what was written"></ol>' }),
     ]).replace('<div class="wbs-bay"', '<div class="wbs-bay lg-bay"');
     this.host.querySelector('.lg-bay')!.addEventListener('click', (clickEvent) => this.onBar(clickEvent));
     this.host.querySelector<HTMLSelectElement>('[data-lg="group"]')!.addEventListener('change', (changeEvent) => {

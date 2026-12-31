@@ -22,9 +22,9 @@ export function buildTelemetryEntry(levels: any): any {
     chB: levels.hasAudio ? dbfs[1].toFixed(2) : '-60.00',
     sum: levels.hasAudio && typeof dbfs[2] === 'number' ? dbfs[2].toFixed(2) : '-60.00',
     diff: levels.hasAudio && typeof dbfs[3] === 'number' ? dbfs[3].toFixed(2) : '-60.00',
-    lufsM: isFinite(lufs.m) ? lufs.m.toFixed(2) : '-60.00',
-    lufsS: isFinite(lufs.s) ? lufs.s.toFixed(2) : '-60.00',
-    lufsI: isFinite(lufs.i) ? lufs.i.toFixed(2) : '-60.00',
+    lufsM: isFinite(lufs.momentary) ? lufs.momentary.toFixed(2) : '-60.00',
+    lufsS: isFinite(lufs.shortTerm) ? lufs.shortTerm.toFixed(2) : '-60.00',
+    lufsI: isFinite(lufs.integrated) ? lufs.integrated.toFixed(2) : '-60.00',
     lra: isFinite(lufs.lra) ? lufs.lra.toFixed(2) : '0.00',
     phase: measuredPhase(levels)?.toFixed(3) ?? ''
   };
@@ -52,6 +52,6 @@ export function buildTransientEntry(
     diff: levelDifference.toFixed(2),
     deltaA: jumpFirstChannel.toFixed(2),
     deltaB: jumpSecondChannel.toFixed(2),
-    lufsM: (levels.lufs && isFinite(levels.lufs.m)) ? levels.lufs.m.toFixed(2) : '-60.00'
+    lufsM: (levels.lufs && isFinite(levels.lufs.momentary)) ? levels.lufs.momentary.toFixed(2) : '-60.00'
   };
 }

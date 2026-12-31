@@ -10,7 +10,7 @@
  * items, so the faces import them from insert-rack.ts as before. Used by: insert-rack.ts.
  */
 
-import { squareVuSvg, SQVU_DEFS } from './square-vu';
+import { squareVuSvg, SQVU_DEFINITIONS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../../SUB MODULE - VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import type { At, Cap, Control, InsertFace, KnobControl, KnobLook, Panel, PanelKnob, PanelVu, PanelWire, Setting } from './insert-face';
@@ -72,14 +72,15 @@ export const fmtOf = (control: KnobControl) => control.fmt ?? ((value: number) =
 
 /** Gives the position 0 … 1 along the travel of the knob for value `value`. Why: the knobs, the drag and the deep view use it. */
 export const toT = (control: KnobControl, value: number) => {
-  const travel = control.log ? Math.log(value / control.min) / Math.log(control.max / control.min) : (value - control.min) / (control.max - control.min);
+  const travel = control.log ? Math.log(value / control.minimum) / Math.log(control.maximum / control.minimum) : (value - control.minimum) / (control.maximum - control.minimum);
   return control.reverse ? 1 - travel : travel;
 };
 /** Gives the value for position `travel` (0 … 1) along the travel of the knob, rounded to its step. Why: the inverse of toT, for a drag. */
 export const fromT = (control: KnobControl, travel: number) => {
   if (control.reverse) travel = 1 - travel;
-  const value = control.log ? control.min * Math.pow(control.max / control.min, travel) : control.min + travel * (control.max - control.min);
-  return control.step ? Math.round(value / control.step) * control.step : value;
+  const value = control.log ? control.minimum * Math.pow(control.maximum / control.minimum, travel) : control.minimum + travel * (control.maximum - control.minimum);
+  // Cut to 10 decimals: a multiple of 0.01 else comes out as 0.41000000000000003.
+  return control.step ? Number((Math.round(value / control.step) * control.step).toFixed(10)) : value;
 };
 
 /** The travel of a group knob, in degrees. */
@@ -242,7 +243,7 @@ const VU_DIAL_DEFINITIONS = (() => {
 })();
 /** Gives one vertical VU: the two symbols around its own needle. Why: each panel VU and the deep view draw it. */
 export function vuSvg(vu?: PanelVu): string {
-  return `<svg ${VU_VIEW} aria-hidden="true"><use href="#${vu?.rt ? 'irRtBack' : 'irVuBack'}" x="18" y="10" width="144" height="420"/>`
+  return `<svg ${VU_VIEW} aria-hidden="true"><use href="#${vu?.reverberationTime ? 'irRtBack' : 'irVuBack'}" x="18" y="10" width="144" height="420"/>`
     + `<g clip-path="url(#ir-vu-lens)"><g class="ir-vu-needle" transform="translate(0 ${vanePosition(-20)})"><polygon class="ir-vu-glass" points="30,4 86,4 86,8 30,9" fill="rgba(0,0,0,0.32)"/>`
     + `<polygon class="ir-vu-vane" points="26,-3.5 85,-1.8 85,1.8 26,3.5" fill="url(#ir-vu-vane)"/><line x1="28" y1="-1.5" x2="84" y2="-0.8" stroke="#ff9c85" stroke-width="0.8" opacity="0.8"/>`
     + `<rect x="26" y="-7" width="14" height="14" rx="1.5" fill="#7a1509"/></g></g>`
@@ -414,8 +415,8 @@ export function ctlHtml(face: InsertFace, control: Control, settings: Record<str
   const data = `data-ir-mod="${face.id}" data-ir-key="${control.key}"`;
   switch (control.kind) {
     case 'knob': {
-      const knobValue = typeof setting === 'number' ? setting : control.min;
-      return `<div class="ir-knob" ${data} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(control.label)}" aria-valuemin="${control.min}" aria-valuemax="${control.max}" aria-valuenow="${knobValue}" title="${escapeMarkup(control.label)}">${knobSvg(toT(control, knobValue), control)}<span class="ir-legend">${escapeMarkup(control.label)}</span><span class="ir-val">${escapeMarkup(fmtOf(control)(knobValue))}</span></div>`;
+      const knobValue = typeof setting === 'number' ? setting : control.minimum;
+      return `<div class="ir-knob" ${data} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(control.label)}" aria-valuemin="${control.minimum}" aria-valuemax="${control.maximum}" aria-valuenow="${knobValue}" title="${escapeMarkup(control.label)}">${knobSvg(toT(control, knobValue), control)}<span class="ir-legend">${escapeMarkup(control.label)}</span><span class="ir-val">${escapeMarkup(fmtOf(control)(knobValue))}</span></div>`;
     }
     case 'steps': {
       const stepIndex = typeof setting === 'number' ? setting : 0;
@@ -429,7 +430,7 @@ export function ctlHtml(face: InsertFace, control: Control, settings: Record<str
 }
 
 /** Gives one step of a stepped knob as a fraction of its travel (a switch moves one position for each notch). Why: the wheel and the arrow keys move by one step. */
-export const oneStep = (control: Control | undefined) => (control?.kind === 'knob' && control.step && !control.log ? control.step / (control.max - control.min) : 0);
+export const oneStep = (control: Control | undefined) => (control?.kind === 'knob' && control.step && !control.log ? control.step / (control.maximum - control.minimum) : 0);
 
 /** The travel of a panel knob, in degrees (the M466 / M467 drawings). */
 const PANEL_TRAVEL = 300;
@@ -441,7 +442,7 @@ export const panelAngle = (travel: number, knob?: Pick<PanelKnob, 'arc'>) => {
 /** Changes a leading hyphen into a true minus sign (the style guide). */
 const minus = (text: string) => text.replace(/^-/, '−');
 /** Gives the space of a knob on the panel (with its legends), in millimetres from its centre. */
-const knobReach = (knob: PanelKnob) => knob.trimmer ? knob.d / 2 + 0.8 : Math.max(knob.d / 2 + 5.2, (knob.scaleRadius ?? 0) + 2.6);
+const knobReach = (knob: PanelKnob) => knob.trimmer ? knob.diameter / 2 + 0.8 : Math.max(knob.diameter / 2 + 5.2, (knob.scaleRadius ?? 0) + 2.6);
 
 /**
  * Gives the path of the ribbed edge of an Elma skirt: `ribCount` small round ribs around a circle of radius `radius`, with grooves
@@ -528,7 +529,7 @@ export const trimmerAngle = (travel: number, turns: number) => (Math.max(0, Math
 
 /** Draws a trimmer: the bush, the brass screw head and its slot (class ir-rot, turned by knobXf). */
 function trimmerSvg(knob: PanelKnob, travel: number): string {
-  const radius = knob.d / 2, reach = knobReach(knob);
+  const radius = knob.diameter / 2, reach = knobReach(knob);
   const scaled = (factor: number) => (radius * factor).toFixed(2);
   return `<svg viewBox="${-reach} ${-reach} ${2 * reach} ${2 * reach}" aria-hidden="true"><circle class="ir-trim-bush" r="${scaled(1)}"/><circle class="ir-trim-head" r="${scaled(0.74)}"/>`
     + `<g class="ir-rot" transform="${knobXf(travel, knob)}"><rect class="ir-trim-slot" x="${scaled(-0.13)}" y="${scaled(-0.74)}" width="${scaled(0.26)}" height="${scaled(1.48)}"/></g></svg>`;
@@ -540,7 +541,7 @@ export const faderSide = (knob: PanelKnob) => (knob.scale.length ? 6 : 0.3);
 /** Draws a fader: its slot, the scale's ticks and legends on the left, the cap (class ir-rot, moved by knobXf). */
 function faderSvg(knob: PanelKnob, travel: number): string {
   // the margin each side: room for the scale on the left (kept on the right too, so the slot is at the centre)
-  const travelLength = knob.fader!, capWidth = knob.d, capHeight = capWidth * 0.62, half = travelLength / 2 + capHeight / 2 + 0.6, side = faderSide(knob);
+  const travelLength = knob.fader!, capWidth = knob.diameter, capHeight = capWidth * 0.62, half = travelLength / 2 + capHeight / 2 + 0.6, side = faderSide(knob);
   const positionOf = (value: number) => ((0.5 - toT(knob, value)) * travelLength).toFixed(2);
   const tickCount = knob.ticks ?? 11;
   const ticks = tickCount > 1 ? `<path d="${Array.from({ length: tickCount }, (_, tickIndex) => { const tickPosition = ((0.5 - tickIndex / (tickCount - 1)) * travelLength).toFixed(2); return `M${(-capWidth / 2 - 1.4).toFixed(2)} ${tickPosition}h0.9`; }).join('')}"/>` : '';
@@ -556,7 +557,7 @@ function faderSvg(knob: PanelKnob, travel: number): string {
 function panelKnobSvg(knob: PanelKnob, travel: number): string {
   if (knob.fader) return faderSvg(knob, travel);
   if (knob.trimmer) return trimmerSvg(knob, travel);
-  const radius = knob.d / 2, reach = knobReach(knob), legendRadius = knob.scaleRadius ?? radius + 3.5;
+  const radius = knob.diameter / 2, reach = knobReach(knob), legendRadius = knob.scaleRadius ?? radius + 3.5;
   const at = (angle: number, ringRadius: number) => { const radians = (angle * Math.PI) / 180; return [ringRadius * Math.sin(radians), -ringRadius * Math.cos(radians)].map((coordinate) => coordinate.toFixed(2)); };
   const tickCount = knob.ticks ?? 11;
   const tickInner = knob.scaleRadius ? legendRadius - 2.4 : radius + 0.6, tickOuter = knob.scaleRadius ? legendRadius - 1.2 : radius + 1.7;
@@ -660,55 +661,55 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
   ownKnobs = OWN_KNOBS.test(face.id);
   mcCurdyKnobsWanted(face.id);
   const span = panel.top - panel.bottom;
-  const placeAt = ([horizontal, vertical]: At) => `left:${((horizontal / panel.w) * 100).toFixed(2)}%;top:${(((panel.top - vertical) / span) * 100).toFixed(2)}%`;
+  const placeAt = ([horizontal, vertical]: At) => `left:${((horizontal / panel.width) * 100).toFixed(2)}%;top:${(((panel.top - vertical) / span) * 100).toFixed(2)}%`;
   const millimetres = (size: number) => `calc(var(--u) * ${size})`;
   const data = (key: string) => `data-ir-mod="${face.id}" data-ir-key="${key}"`;
   // A wire goes straight across or down the panel, from the centre of one part to the centre of the other.
   const wire = (panelWire: PanelWire) => {
     const [leftEdge, rightEdge] = [panelWire.from[0], panelWire.to[0]].sort((first, second) => first - second), [topEdge, bottomEdge] = [panelWire.from[1], panelWire.to[1]].sort((first, second) => second - first);
     const across = rightEdge - leftEdge > topEdge - bottomEdge;
-    return `<i class="ir-wire" style="${placeAt([across ? leftEdge : (leftEdge + rightEdge) / 2, across ? (topEdge + bottomEdge) / 2 : topEdge])};${across ? `width:${(((rightEdge - leftEdge) / panel.w) * 100).toFixed(2)}%` : `height:${(((topEdge - bottomEdge) / span) * 100).toFixed(2)}%`}"></i>`;
+    return `<i class="ir-wire" style="${placeAt([across ? leftEdge : (leftEdge + rightEdge) / 2, across ? (topEdge + bottomEdge) / 2 : topEdge])};${across ? `width:${(((rightEdge - leftEdge) / panel.width) * 100).toFixed(2)}%` : `height:${(((topEdge - bottomEdge) / span) * 100).toFixed(2)}%`}"></i>`;
   };
   const parts = [...panel.items].sort((first, second) => +(second.kind === 'wire') - +(first.kind === 'wire')).map((item) => {
     switch (item.kind) {
       case 'knob': {
-        const knobValue = item.values ? Math.max(0, item.values.indexOf(String(settings[item.key]))) : typeof settings[item.key] === 'number' ? (settings[item.key] as number) : item.min;
+        const knobValue = item.values ? Math.max(0, item.values.indexOf(String(settings[item.key]))) : typeof settings[item.key] === 'number' ? (settings[item.key] as number) : item.minimum;
         const size = millimetres(2 * knobReach(item));
         // a fader: as wide as its cap and scale, as tall as its travel and cap
-        const sizeStyle = item.fader ? `width:${millimetres(item.d + 2 * faderSide(item))};height:${millimetres(item.fader + item.d * 0.62 + 1.2)}` : `width:${size};height:${size}`;
-        return `<div class="ir-p ir-knob ir-pknob${item.trimmer ? ' ir-trimmer' : ''}${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(item.label)}" aria-valuemin="${item.min}" aria-valuemax="${item.max}" aria-valuenow="${knobValue}" title="${escapeMarkup(`${item.label} ${fmtOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, toT(item, knobValue))}</div>`;
+        const sizeStyle = item.fader ? `width:${millimetres(item.diameter + 2 * faderSide(item))};height:${millimetres(item.fader + item.diameter * 0.62 + 1.2)}` : `width:${size};height:${size}`;
+        return `<div class="ir-p ir-knob ir-pknob${item.trimmer ? ' ir-trimmer' : ''}${item.onRing ? ' ir-on-ring' : ''}${item.fader ? ' ir-pfader' : ''}" ${data(item.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${escapeMarkup(item.label)}" aria-valuemin="${item.minimum}" aria-valuemax="${item.maximum}" aria-valuenow="${knobValue}" title="${escapeMarkup(`${item.label} ${fmtOf(item)(knobValue)}`)}" style="${placeAt(item.at)};${sizeStyle}">${panelKnobSvg(item, toT(item, knobValue))}</div>`;
       }
       case 'push': {
         const on = item.value === undefined ? !!settings[item.key] : settings[item.key] === item.value;
         const kind = item.value === undefined ? 'data-ir-kind="key"' : `data-ir-kind="radio" data-ir-val="${item.value}"`;
         const lamp = item.lamp !== undefined ? ` data-ir-lamp="${escapeMarkup(item.lamp)}" data-ir-when=""` : '';
-        if (item.wink) return `<button type="button" class="ir-p mf-wink mf-wink-${item.colour}${on ? ' lit' : ''}" ${data(item.key)} ${kind} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.w ?? item.d)};height:${millimetres(item.d)}"><span class="mf-lens"></span></button>`;
-        const legend = item.legend ? `<span class="ir-push-legend" style="font-size:${millimetres(item.d * 0.24)}">${item.legend.map(escapeMarkup).join('<br>')}</span>` : '';
-        return `<button type="button" class="ir-p ir-push ir-push-${item.colour}${item.square ? ' ir-push-sq' : ''}${item.w ? ' ir-push-wide' : ''}${on ? ' active' : ''}" ${data(item.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.w ?? item.d)};height:${millimetres(item.d)}">${legend}</button>`;
+        if (item.wink) return `<button type="button" class="ir-p mf-wink mf-wink-${item.colour}${on ? ' lit' : ''}" ${data(item.key)} ${kind} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.width ?? item.diameter)};height:${millimetres(item.diameter)}"><span class="mf-lens"></span></button>`;
+        const legend = item.legend ? `<span class="ir-push-legend" style="font-size:${millimetres(item.diameter * 0.24)}">${item.legend.map(escapeMarkup).join('<br>')}</span>` : '';
+        return `<button type="button" class="ir-p ir-push ir-push-${item.colour}${item.square ? ' ir-push-sq' : ''}${item.width ? ' ir-push-wide' : ''}${on ? ' active' : ''}" ${data(item.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${escapeMarkup(item.label)}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.width ?? item.diameter)};height:${millimetres(item.diameter)}">${legend}</button>`;
       }
       case 'led':
         return `<span class="ir-p ir-led ir-led-${item.colour}${item.square ? ' ir-led-sq' : ''}" data-ir-lamp="${escapeMarkup(item.meter ?? '')}" data-ir-when="${escapeMarkup((item.when ?? []).join(','))}" title="${escapeMarkup(item.label)}" style="${placeAt(item.at)};width:${millimetres(item.size ?? 4.6)};height:${millimetres(item.size ?? 4.6)}"></span>`;
       case 'text':
-        return `<span class="ir-p ir-t${item.down ? ' ir-t-down' : ''}" style="${placeAt(item.at)};font-size:${millimetres((item.size ?? 2.5) + FACE_BUMP)}">${escapeMarkup(item.s)}</span>`;
+        return `<span class="ir-p ir-t${item.down ? ' ir-t-down' : ''}" style="${placeAt(item.at)};font-size:${millimetres((item.size ?? 2.5) + FACE_BUMP)}">${escapeMarkup(item.text)}</span>`;
       case 'wire':
         return wire(item);
       case 'html':
-        return `<div class="ir-p ir-html" data-ir-slot="${escapeMarkup(item.key)}" style="${placeAt(item.at)};width:${millimetres(item.w)}">${html?.[item.key] ?? ''}</div>`;
+        return `<div class="ir-p ir-html" data-ir-slot="${escapeMarkup(item.key)}" style="${placeAt(item.at)};width:${millimetres(item.width)}">${html?.[item.key] ?? ''}</div>`;
       case 'vu':
-        if (item.square) return `<div class="ir-p ir-vusq" data-ir-vu="${escapeMarkup(item.meter)}" style="${placeAt(item.at)};width:calc(100cqw * ${(item.w / panel.w).toFixed(5)});height:calc(100cqw * ${(item.w / panel.w).toFixed(5)})">${squareVuSvg()}</div>`;
+        if (item.square) return `<div class="ir-p ir-vusq" data-ir-vu="${escapeMarkup(item.meter)}" style="${placeAt(item.at)};width:calc(100cqw * ${(item.width / panel.width).toFixed(5)});height:calc(100cqw * ${(item.width / panel.width).toFixed(5)})">${squareVuSvg()}</div>`;
         // The size comes from the width of the panel only (never its height): the same VU on each module (vuSize).
-        return `<div class="ir-p ir-vu" data-ir-vu="${escapeMarkup(item.meter)}"${item.rt ? ` data-ir-rt="${escapeMarkup(item.rt)}"` : ''} style="${placeAt(item.at)};width:calc(100cqw * ${(item.w / panel.w).toFixed(5)});height:calc(100cqw * ${(item.h / panel.w).toFixed(5)})">${vuSvg(item)}</div>`;
+        return `<div class="ir-p ir-vu" data-ir-vu="${escapeMarkup(item.meter)}"${item.reverberationTime ? ` data-ir-rt="${escapeMarkup(item.reverberationTime)}"` : ''} style="${placeAt(item.at)};width:calc(100cqw * ${(item.width / panel.width).toFixed(5)});height:calc(100cqw * ${(item.height / panel.width).toFixed(5)})">${vuSvg(item)}</div>`;
       default:
         return '';
     }
   }).join('');
-  return `<div class="ir-panel" style="--u:min(calc(100cqw / ${panel.w}), calc(100cqh / ${span}))">`
+  return `<div class="ir-panel" style="--u:min(calc(100cqw / ${panel.width}), calc(100cqh / ${span}))">`
     + `${parts}</div>`;
 }
 
 /** Puts the gradients of the knobs and of the VUs into the document, one time. Why: the faces of other racks draw with them too. */
 export function installKnobDefs(): void {
   if (!document.getElementById('ir-skirt')) document.body.insertAdjacentHTML('beforeend', KNOB_DEFINITIONS);
-  if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
+  if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFINITIONS);
   if (!document.getElementById('irvu-defs')) document.body.insertAdjacentHTML('beforeend', VU_DIAL_DEFINITIONS);
 }

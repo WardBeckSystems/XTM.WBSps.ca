@@ -31,13 +31,13 @@ export const yearMark = (year: number): string => `${year}|${year - 1967}`;
 
 /** The knobs of the preamp IN (before the module). */
 const IN_CONTROLS: KnobControl[] = [
-  { kind: 'knob', key: 'pre_gain_db', label: 'GAIN', min: -20, max: 40, step: 0.5, unit: 'dB', cap: 'red', fmt: (value) => `${value > 0 ? '+' : ''}${value.toFixed(1)}` },
-  { kind: 'knob', key: 'pre_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (value) => `${Math.round(value)}%` },
+  { kind: 'knob', key: 'pre_gain_db', label: 'GAIN', minimum: -20, maximum: 40, step: 0.5, unit: 'dB', cap: 'red', fmt: (value) => `${value > 0 ? '+' : ''}${value.toFixed(1)}` },
+  { kind: 'knob', key: 'pre_drive', label: 'DRIVE', minimum: 0, maximum: 100, step: 1, unit: '%', cap: 'amber', fmt: (value) => `${Math.round(value)}%` },
 ];
 /** The knobs of the preamp OUT (after the module). */
 const OUT_CONTROLS: KnobControl[] = [
-  { kind: 'knob', key: 'out_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (value) => `${Math.round(value)}%` },
-  { kind: 'knob', key: 'out_db', label: 'OUTPUT', min: -20, max: 20, step: 0.5, unit: 'dB', cap: 'white', fmt: (value) => `${value > 0 ? '+' : ''}${value.toFixed(1)}` },
+  { kind: 'knob', key: 'out_drive', label: 'DRIVE', minimum: 0, maximum: 100, step: 1, unit: '%', cap: 'amber', fmt: (value) => `${Math.round(value)}%` },
+  { kind: 'knob', key: 'out_db', label: 'OUTPUT', minimum: -20, maximum: 20, step: 0.5, unit: 'dB', cap: 'white', fmt: (value) => `${value > 0 ? '+' : ''}${value.toFixed(1)}` },
 ];
 /**
  * What CIRCUIT measures of a module: its frequency response when it shapes the frequency, its levels in → out when it
@@ -113,10 +113,10 @@ function row(id: string, key: string, setting: Setting | undefined, known: { lab
   } else {
     const knobControl = known?.control?.kind === 'knob' ? known.control : undefined;
     const steps = known?.control?.kind === 'steps' ? known.control : undefined;
-    const minimum = knobControl?.min ?? 0, maximum = knobControl?.max ?? (steps ? steps.legends.length - 1 : undefined);
+    const minimum = knobControl?.minimum ?? 0, maximum = knobControl?.maximum ?? (steps ? steps.legends.length - 1 : undefined);
     const shown = typeof setting === 'number' ? String(+setting.toFixed(3)) : '';
     input = screen(shown, `<input type="number" ${data} data-deep-kind="num" value="${shown}"${knobControl || steps ? ` min="${minimum}" max="${maximum}"` : ''} step="${knobControl?.step ?? (steps ? 1 : 'any')}"${dis}>`, live);
-    if (knobControl) range = `${knobControl.min} … ${knobControl.max}${knobControl.unit ? ` ${knobControl.unit}` : ''}`;
+    if (knobControl) range = `${knobControl.minimum} … ${knobControl.maximum}${knobControl.unit ? ` ${knobControl.unit}` : ''}`;
     else if (steps) range = steps.legends.join(' · ');
     if (knobControl?.fmt && typeof setting === 'number') range = `${knobControl.fmt(setting)} · ${range}`;
   }

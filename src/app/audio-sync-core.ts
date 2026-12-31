@@ -135,10 +135,10 @@ export async function syncAudioCore(
       }
     } else {
       if (drawerSourceBadge) {
-        const cal = model.toneCalLevels[model.toneCalIdx];
+        const cal = model.toneCalLevels[model.toneCalibrationIndex];
         drawerSourceBadge.textContent = `Source: 1 kHz Digital Reference Tone (${cal >= 0 ? '+' : ''}${cal} dBFS)`;
       }
-      audio.setToneCalibration(model.toneCalLevels[model.toneCalIdx]);
+      audio.setToneCalibration(model.toneCalLevels[model.toneCalibrationIndex]);
       audio.startTestGenerator('sine1k');
     }
   } else if (model.mode === 'S') {

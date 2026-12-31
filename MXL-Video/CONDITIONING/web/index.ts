@@ -34,7 +34,7 @@ import { ShownTimer } from '../../../src/modules/visible-loop';
 import { installKnobDefs } from '../../../src/modules/insert-rack';
 import { installKnobLaw } from '../../../src/modules/knob-drag';
 import { dotName, setDotAlarm } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
@@ -66,11 +66,11 @@ const CORRECTOR_KNOBS: KnobControl[] = [
 const FRAME_RATE_DELAY: KnobControl = { key: 'delay_ms', label: 'DELAY', minimum: 40, maximum: 200, step: 1, defaultValue: 50, cap: 'orange', format: (value) => `${Math.round(value)}MS`, what: 'DELAY D: 40 … 200 ms, rounded up to whole output pictures (at the converter\'s restart)' };
 
 /** The rings' states. */
-const REFERENCES: StepOpt[] = [['house', 'HOUSE', 'locked to house reference', ['HOUSE']], ['input', 'INPUT', 'locked to its input', ['INPUT']], ['freerun', 'FREE RUN', 'free running', ['FREE RUN']]];
-const CLIPS: StepOpt[] = [['legal', 'LEGAL', 'Y 64-940, C 64-960', ['LEGAL']], ['extended', 'EXTENDED', '4-1019', ['EXTENDED']], ['off', 'OFF', '0-1023: no clip', ['OFF']]];
-const SIMD_MODES: StepOpt[] = [['auto', 'AUTO', 'the corrector picks', ['AUTO']], ['avx512', 'AVX-512', '512-bit registers', ['AVX512']], ['avx512vl', 'AVX-512 VL', 'on 256-bit registers', ['AVX512VL']], ['avx2', 'AVX2', '', ['AVX2']], ['scalar', 'SCALAR', 'the reference code', ['SCALAR']]];
-const RATES: StepOpt[] = ['23.98', '24', '25', '29.97', '30', '50', '59.94', '60'].map((rate): StepOpt => [rate, `${rate} P`, `1080p${rate} out`, [`${rate}P`]]);
-const CHANNELS: StepOpt[] = Array.from({ length: 16 }, (_, channelIndex): StepOpt => [String(channelIndex + 1), `CH ${channelIndex + 1}`, `the colour corrector's channel ${channelIndex + 1}`, [`CH ${channelIndex + 1}`]]);
+const REFERENCES: StepOption[] = [['house', 'HOUSE', 'locked to house reference', ['HOUSE']], ['input', 'INPUT', 'locked to its input', ['INPUT']], ['freerun', 'FREE RUN', 'free running', ['FREE RUN']]];
+const CLIPS: StepOption[] = [['legal', 'LEGAL', 'Y 64-940, C 64-960', ['LEGAL']], ['extended', 'EXTENDED', '4-1019', ['EXTENDED']], ['off', 'OFF', '0-1023: no clip', ['OFF']]];
+const SIMD_MODES: StepOption[] = [['auto', 'AUTO', 'the corrector picks', ['AUTO']], ['avx512', 'AVX-512', '512-bit registers', ['AVX512']], ['avx512vl', 'AVX-512 VL', 'on 256-bit registers', ['AVX512VL']], ['avx2', 'AVX2', '', ['AVX2']], ['scalar', 'SCALAR', 'the reference code', ['SCALAR']]];
+const RATES: StepOption[] = ['23.98', '24', '25', '29.97', '30', '50', '59.94', '60'].map((rate): StepOption => [rate, `${rate} P`, `1080p${rate} out`, [`${rate}P`]]);
+const CHANNELS: StepOption[] = Array.from({ length: 16 }, (_, channelIndex): StepOption => [String(channelIndex + 1), `CH ${channelIndex + 1}`, `the colour corrector's channel ${channelIndex + 1}`, [`CH ${channelIndex + 1}`]]);
 
 /** The corrector's channel states, as a screen says them. */
 const STATE: Record<string, string> = { running: 'RUNNING', whole_grain: 'WHOLE GRAIN', holding: 'HOLDING', no_signal: 'NO SIGNAL', unsupported: 'UNSUPPORTED', waiting: 'WAITING' };
@@ -140,7 +140,7 @@ class ConditioningView {
       + [0, 1].map((unitIndex) => this.frameSyncHtml(unitIndex)).join('') + [0, 1].map((unitIndex) => this.correctorHtml(unitIndex)).join('') + this.frameRateHtml() + this.scaler.html() + this.range.html() + '</div>';
     this.scaler.paint();
     this.range.paint();
-    const ring = (id: string, options: StepOpt[], current: string, stepAttributes: (pick: string) => Record<string, string>, lit: boolean) => {
+    const ring = (id: string, options: StepOption[], current: string, stepAttributes: (pick: string) => Record<string, string>, lit: boolean) => {
       const step = this.stage.querySelector(`.dm-step[data-step="${id}"]`);
       if (step) paintStep(step, options, current, stepAttributes, lit);
     };
@@ -330,7 +330,7 @@ class ConditioningView {
 
   /** A click (or Enter / Space). */
   private click(clickEvent: Event): void {
-    const stepOptions = (step: HTMLElement): StepOpt[] => {
+    const stepOptions = (step: HTMLElement): StepOption[] => {
       const id = step.dataset.step ?? '';
       const own = this.scaler.stepOptions(id) ?? this.range.stepOptions(id);
       if (own) return own;
@@ -367,13 +367,13 @@ class ConditioningView {
     if ((element = at('[data-cd-name]'))) {
       const unit = element.dataset.cdName!;
       const now = unit === 'frc' ? state.frc.unit.name : unitOf(unit)?.name ?? '';
-      openDotKeyboard({ title: `${unit.toUpperCase()} NAME`, value: now, max: 8, done: (name) => this.post({ unit: unit, name: name }) });
+      openDotKeyboard({ title: `${unit.toUpperCase()} NAME`, value: now, maximum: 8, done: (name) => this.post({ unit: unit, name: name }) });
       return;
     }
     if ((element = at('[data-cd-link]'))) {
       const which = element.dataset.cdLink as 'cc' | 'frc';
       openDotKeyboard({
-        title: which === 'cc' ? 'COLOUR CORRECTOR HOST:PORT' : 'FRAME RATE CONVERTER HOST:PORT', value: state.links[which].replace(/^https?:\/\//, ''), max: 32,
+        title: which === 'cc' ? 'COLOUR CORRECTOR HOST:PORT' : 'FRAME RATE CONVERTER HOST:PORT', value: state.links[which].replace(/^https?:\/\//, ''), maximum: 32,
         done: (typed) => { const address = typed.trim().toLowerCase(); this.post({ links: { [which]: address && !/^https?:\/\//.test(address) ? `http://${address}` : address } }); },
       });
     }

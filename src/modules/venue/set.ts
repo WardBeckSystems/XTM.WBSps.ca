@@ -381,7 +381,7 @@ export class PlaceSet {
       const live = (demo || (this.client.online && !!position.flow)) && position.on && signature > LIVE_DECIBELS && position.level_db > -60;
       // In the colour of the console (the tape of the fader, user 2026-12-10: "the coloured hats and bottoms … matching the
       // fader colours"). If its tape has no colour: the theme colour (live green, assigned legend, off grey).
-      const tint = faderTapes.col[position.n], ink = faderTapes.ink[position.n];
+      const tint = faderTapes.colours[position.n], ink = faderTapes.ink[position.n];
       const body = tint || (!has || !position.on ? colours.off : live ? colours.live : colours.legend);
       const [footHorizontal, footVertical] = floorHeight === startVertical ? [bx, by] : this.project([worldHorizontal, floorHeight, worldDepth]);
       context.beginPath(); context.ellipse(footHorizontal, footVertical, radiusHorizontal * 1.35, radiusVertical * 1.35, 0, 0, Math.PI * 2);

@@ -30,8 +30,8 @@ let tap: Tap | null = null;
  * Why: the SAMPLES time scale draws the waveform. The function makes the tap on the first call and makes it again
  * when the audio context or the source node changes.
  */
-export function readSampleTap(engine: any): { l: Float32Array; r: Float32Array; rate: number } | null {
-  const context: AudioContext | null = engine?.ctx || null;
+export function readSampleTap(engine: any): { left: Float32Array; right: Float32Array; rate: number } | null {
+  const context: AudioContext | null = engine?.audioContext || null;
   const source: AudioNode | null = engine?.hpfNode || null;
   if (!context || !source) return null;
 
@@ -52,5 +52,5 @@ export function readSampleTap(engine: any): { l: Float32Array; r: Float32Array; 
   }
   tap.leftAnalyser.getFloatTimeDomainData(tap.leftSamples as any);
   tap.rightAnalyser.getFloatTimeDomainData(tap.rightSamples as any);
-  return { l: tap.leftSamples, r: tap.rightSamples, rate: context.sampleRate };
+  return { left: tap.leftSamples, right: tap.rightSamples, rate: context.sampleRate };
 }

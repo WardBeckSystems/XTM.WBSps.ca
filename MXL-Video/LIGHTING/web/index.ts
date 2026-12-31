@@ -24,11 +24,11 @@ import './lighting.css';
 import { interfaceOptions, type SacnInterface } from '../../../Meter-sACN/web/sacn-api';
 import { tapBase } from '../../../src/core/tap-base';
 import { dotNameSvg, fitDots, setDotAlarm, clearDotAlarm } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { PG_CAP, installPgDefs } from '../../../src/modules/pg-fader';
+import { PG_CAP, installPgDefinitions } from '../../../src/modules/pg-fader';
 import { shownEvery } from '../../../src/modules/visible-loop';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
@@ -48,18 +48,18 @@ interface LightState {
 }
 
 /** The colour temperature knob: kelvin, in the Tap's range (apps/x-lighting `desk::kelvin`). */
-const KELVIN: KnobRange = { min: 3200, max: 5600, step: 100 };
+const KELVIN: KnobRange = { minimum: 3200, maximum: 5600, step: 100 };
 /** The knob and its readout under one fader. */
 const kelvinKnob = (floor: number, channel: number, name: string): string =>
   `<span class="ir-knob lx-kelvin" data-lx-kelvin="${floor}/${channel}" tabindex="0" role="slider" aria-valuemin="3200" aria-valuemax="5600" aria-label="floor ${floor + 1} ${name} colour temperature" title="${name} colour temperature (K), sent when SLOTS is DIM+CCT"></span><span class="lx-kelvin-screen" data-lx-kelvin-screen="${floor}/${channel}"></span>`;
 
 const CHANNEL_NAMES = ['KEY', 'FILL', 'BACK', 'SET'];
 // SCENE, FADE, SLOTS and PRIORITY have one-row screens: the row is the value (the group's title says what it is)
-const FADES: StepOpt[] = [0, 1, 2, 3, 5, 10].map((seconds) => [String(seconds), `FADE ${seconds} s`, seconds ? `GO and BACK fade in ${seconds} s` : 'GO and BACK cut', [seconds ? `${seconds} S` : 'CUT']] as const);
-const SLOTS: StepOpt[] = [['DIM', 'DIM', '1 slot a channel: intensity', ['DIM']], ['DIM+CCT', 'DIM+CCT', '2 slots: intensity, colour temperature', ['DIM+CCT']]];
-const PROTOCOLS: StepOpt[] = [['SACN', 'SACN', 'ANSI E1.31: multicast, or to the NODE', ['SACN']], ['ART-NET', 'ART-NET', 'ArtDmx to the NODE only', ['ART-NET']]];
-const PRIOS: StepOpt[] = [50, 100, 150, 200].map((priority) => [String(priority), `PRIORITY ${priority}`, 'sACN priority (the highest source wins a universe)', [String(priority)]] as const);
-const unis = (current: number): StepOpt[] => {
+const FADES: StepOption[] = [0, 1, 2, 3, 5, 10].map((seconds) => [String(seconds), `FADE ${seconds} s`, seconds ? `GO and BACK fade in ${seconds} s` : 'GO and BACK cut', [seconds ? `${seconds} S` : 'CUT']] as const);
+const SLOTS: StepOption[] = [['DIM', 'DIM', '1 slot a channel: intensity', ['DIM']], ['DIM+CCT', 'DIM+CCT', '2 slots: intensity, colour temperature', ['DIM+CCT']]];
+const PROTOCOLS: StepOption[] = [['SACN', 'SACN', 'ANSI E1.31: multicast, or to the NODE', ['SACN']], ['ART-NET', 'ART-NET', 'ArtDmx to the NODE only', ['ART-NET']]];
+const PRIOS: StepOption[] = [50, 100, 150, 200].map((priority) => [String(priority), `PRIORITY ${priority}`, 'sACN priority (the highest source wins a universe)', [String(priority)]] as const);
+const unis = (current: number): StepOption[] => {
   const count = Array.from({ length: 64 }, (_, index) => 100 + index + 1);
   if (!count.includes(current)) count.unshift(current);
   return count.map((universe) => [String(universe), `UNIVERSE ${universe}`, 'the first floor\'s universe; each next floor one more', ['UNIV', String(universe)]] as const);
@@ -100,7 +100,7 @@ class LightingBucket {
   private sendTimer = 0;
 
   constructor(private element: HTMLElement) {
-    installPgDefs();
+    installPgDefinitions();
     installKnobDefs();
     element.addEventListener('pointerdown', (pointerEvent) => this.turnKelvin(pointerEvent));
     element.addEventListener('wheel', (wheelEvent) => this.wheelKelvin(wheelEvent), { passive: false });
@@ -162,7 +162,7 @@ class LightingBucket {
     </div>`;
   }
 
-  private optionsOf(key: string): readonly StepOpt[] {
+  private optionsOf(key: string): readonly StepOption[] {
     const state = this.st;
     if (key === 'armed') return (state?.scenes ?? []).map((floor, index) => [String(index), floor.name, `cue ${index + 1}: ${floor.name}`, [fitDots(floor.name.toUpperCase(), 8)]] as const);
     if (key === 'fade') return FADES;
@@ -404,7 +404,7 @@ class LightingBucket {
     const drawn = String(Math.round(kelvin));
     if (knob.dataset.drawn === drawn) return;
     knob.dataset.drawn = drawn;
-    knob.innerHTML = knobSvg((kelvin - KELVIN.min) / (KELVIN.max - KELVIN.min), { cap: 'black' });
+    knob.innerHTML = knobSvg((kelvin - KELVIN.minimum) / (KELVIN.maximum - KELVIN.minimum), { cap: 'black' });
     knob.setAttribute('aria-valuenow', drawn);
     const screen = this.element.querySelector<HTMLElement>(`[data-lx-kelvin-screen="${knob.dataset.lxKelvin}"]`);
     if (screen) screen.innerHTML = dotNameSvg(drawn, 4, 'yellow');
@@ -413,12 +413,12 @@ class LightingBucket {
   /** Sends a knob's new kelvin (on the step of the knob) to the Tap, as the 0 to 1 it takes. */
   private setKelvin(knob: HTMLElement, kelvin: number): void {
     const step = KELVIN.step!;
-    const value = Math.max(KELVIN.min, Math.min(KELVIN.max, Math.round(kelvin / step) * step));
+    const value = Math.max(KELVIN.minimum, Math.min(KELVIN.maximum, Math.round(kelvin / step) * step));
     if (knob.dataset.drawn === String(value)) return;
     this.touched = performance.now();
     this.drawKelvin(knob, value);
     const [floor, channel] = knob.dataset.lxKelvin!.split('/');
-    void this.post({ floor: Number(floor), ch: Number(channel), cct: (value - KELVIN.min) / (KELVIN.max - KELVIN.min) });
+    void this.post({ floor: Number(floor), ch: Number(channel), cct: (value - KELVIN.minimum) / (KELVIN.maximum - KELVIN.minimum) });
   }
 
   /** The knob under an event, when there is a Tap to hear it. */
@@ -430,8 +430,8 @@ class LightingBucket {
   private turnKelvin(pointerEvent: PointerEvent): void {
     const knob = this.kelvinKnobOf(pointerEvent);
     if (!knob) return;
-    const span = KELVIN.max - KELVIN.min;
-    knobDragT(pointerEvent, knob, KELVIN, (Number(knob.dataset.drawn) - KELVIN.min) / span, (travel) => this.setKelvin(knob, KELVIN.min + travel * span));
+    const span = KELVIN.maximum - KELVIN.minimum;
+    knobDragTravel(pointerEvent, knob, KELVIN, (Number(knob.dataset.drawn) - KELVIN.minimum) / span, (travel) => this.setKelvin(knob, KELVIN.minimum + travel * span));
   }
 
   /** Turns a colour temperature knob by the wheel: one step a notch. */
@@ -439,7 +439,7 @@ class LightingBucket {
     const knob = this.kelvinKnobOf(wheelEvent);
     if (!knob) return;
     wheelEvent.preventDefault();
-    this.setKelvin(knob, Number(knob.dataset.drawn) + Math.sign(wheelT(wheelEvent, KELVIN)) * KELVIN.step!);
+    this.setKelvin(knob, Number(knob.dataset.drawn) + Math.sign(wheelTravel(wheelEvent, KELVIN)) * KELVIN.step!);
   }
 
   /** Turns a colour temperature knob by the arrow keys: one step a press. */
@@ -455,7 +455,7 @@ class LightingBucket {
   private typeNode(): void {
     if (!this.st) return;
     openDotKeyboard({
-      title: 'NODE ADDRESS', value: this.st.dest, max: 15,
+      title: 'NODE ADDRESS', value: this.st.dest, maximum: 15,
       done: (value) => void this.post({ dest: value.trim() }),
     });
   }
@@ -467,7 +467,7 @@ class LightingBucket {
     const floor = Number(element.dataset.lxRename);
     const names = this.st.floors.map((floor) => floor.name);
     openDotKeyboard({
-      title: `FLOOR ${floor + 1}`, value: names[floor] ?? '', max: 8, words: names,
+      title: `FLOOR ${floor + 1}`, value: names[floor] ?? '', maximum: 8, words: names,
       done: (value) => { names[floor] = value.trim().toUpperCase() || `STUDIO ${String.fromCharCode(65 + floor)}`; void this.post({ floors: names }); },
     });
   }

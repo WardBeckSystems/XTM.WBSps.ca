@@ -63,7 +63,7 @@ function retryLater(engine: XtmAudioEngine): void {
  * card hears it. Without the TAP, it plays to the system's default output (the shortest path).
  */
 export async function setMonitorSink(engine: XtmAudioEngine, toTap: boolean): Promise<boolean> {
-  const audioContext = engine.ctx as (AudioContext & { setSinkId?: (id: string) => Promise<void>; sinkId?: string }) | null;
+  const audioContext = engine.audioContext as (AudioContext & { setSinkId?: (id: string) => Promise<void>; sinkId?: string }) | null;
   if (!audioContext?.setSinkId || speakerSinkWanted === toTap) return false;
   speakerSinkWanted = toTap;
   try {
@@ -105,7 +105,7 @@ export async function setMonitorSink(engine: XtmAudioEngine, toTap: boolean): Pr
  * Why: the cue key. The TAP's hardware grid sends `HW 2` to any sound card.
  */
 export async function setCue(engine: XtmAudioEngine, enabled: boolean): Promise<boolean> {
-  const audioContext = engine.ctx;
+  const audioContext = engine.audioContext;
   const cueGain = engine.cueGainNode;
   cueWanted = enabled;
   if (!audioContext || !cueGain) {

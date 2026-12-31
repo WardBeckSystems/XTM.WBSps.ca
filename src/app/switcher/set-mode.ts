@@ -282,7 +282,7 @@ export function buildSetMode(switcher: Switcher): void {
     if (mode !== 'loudness' && (navigator as any).userActivation?.hasBeenActive !== false) {
       try {
         const audio = (window as any).xtmAudio;
-        if (audio?.ctx && audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
+        if (audio?.audioContext && audio.audioContext.state === 'suspended') audio.audioContext.resume().catch(() => {});
       } catch {}
     }
 

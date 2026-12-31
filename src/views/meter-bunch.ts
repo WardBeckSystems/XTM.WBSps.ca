@@ -9,7 +9,7 @@
  */
 import './meter-bunch.css';
 import { tapBase } from '../core/tap-base';
-import { squareVuSvg, moveDial, SQVU_DEFS } from '../modules/square-vu';
+import { squareVuSvg, moveDial, SQVU_DEFINITIONS } from '../modules/square-vu';
 import { shownFrames } from '../modules/visible-loop';
 import { escapeMarkup } from '../core/escape-markup';
 
@@ -28,7 +28,7 @@ export function installMeterBunch(stage: HTMLElement): void {
   let read = 0;
   let picks: Pick[] = [];
   try { picks = JSON.parse(localStorage.getItem(STORE) ?? '[]'); } catch { /* none kept */ }
-  if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
+  if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFINITIONS);
   stage.innerHTML = `<div class="wbs-bay mb-bay">${WIDTHS.map((width, index) => `<section class="wbs-mod mb-mod" data-mb="${index}" aria-label="${width > 1 ? 'Stereo' : 'Mono'} VU meter ${index + 1}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M405</span></div>
     ${Array.from({ length: width }, (_, side) => `<div class="mb-vu" data-mb-side="${side}">${squareVuSvg(undefined, 'crop')}<span>${width > 1 ? 'LR'[side] : 'MONO'}</span></div>`).join('')}

@@ -31,7 +31,7 @@
 import { boardSource, openBoardOf } from '../modules/board-parts';
 import { knobSvg } from '../modules/insert-panel';
 import { knobDrag, knobPositions, wheelNotches, wheelTurn } from '../modules/knob-drag';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../views/xtm/lib/dot-step';
 import { setDotName, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
@@ -202,11 +202,11 @@ function choice(body: HTMLElement, select: HTMLSelectElement | null, aria: strin
   const group = body.lastElementChild as HTMLElement;
   group.removeAttribute('data-title');
   group.append(select);
-  const options = (): StepOpt[] => {
+  const options = (): StepOption[] => {
     fillOptions(select);
     return Array.from(select.options).filter((option) => !option.disabled).map((option) => {
       const text = optionText(option), row = rows[option.value];
-      return [option.value, text, undefined, row ?? [short(text)]] as StepOpt;
+      return [option.value, text, undefined, row ?? [short(text)]] as StepOption;
     });
   };
   // confirm: BACK / NEXT and the list only show a choice; the red SELECT key applies it (the theme: user, 2026-12-13,
@@ -325,7 +325,7 @@ function knob(body: HTMLElement, range: HTMLInputElement | null, read: HTMLEleme
     if (range.disabled || domEvent.button > 0) return;
     domEvent.stopPropagation();
     const { min: minimum, max: maximum, step } = limits();
-    const positions = knobPositions({ min: minimum, max: maximum, step });
+    const positions = knobPositions({ minimum: minimum, maximum: maximum, step });
     knobKey.focus({ preventScroll: true });
     const end = () => put(numberOr(range.value, 0), true);
     if (positions) knobDrag(domEvent, knobKey, { steps: positions, from: Math.round((numberOr(range.value, 0) - minimum) / step), to: (index) => put(minimum + index * step), end });
@@ -335,7 +335,7 @@ function knob(body: HTMLElement, range: HTMLInputElement | null, read: HTMLEleme
     if (range.disabled) return;
     domEvent.preventDefault();
     const { min: minimum, max: maximum, step } = limits();
-    const ticks = knobPositions({ min: minimum, max: maximum, step }) ? wheelNotches(domEvent) * step : wheelTurn(domEvent, maximum > minimum ? step / (maximum - minimum) : 0) * (maximum - minimum);
+    const ticks = knobPositions({ minimum: minimum, maximum: maximum, step }) ? wheelNotches(domEvent) * step : wheelTurn(domEvent, maximum > minimum ? step / (maximum - minimum) : 0) * (maximum - minimum);
     if (ticks) put(numberOr(range.value, 0) + ticks, true);
   }, { passive: false });
   knobKey.addEventListener('keydown', (domEvent) => {

@@ -145,7 +145,7 @@ export async function scanXmxlInstances(): Promise<XmxlInstance[]> {
           domainLabel: 'Ward-Beck Test Signals',
           flows: testFlows,
           status: 'online',
-          latencyMs: tapInstance.latencyMs,
+          latencyMilliseconds: tapInstance.latencyMilliseconds,
           lastSeen: Date.now(),
         });
       }

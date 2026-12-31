@@ -104,7 +104,7 @@ export function danteInstances(aoip: any, now: number): XmxlInstance[] {
       domainId: 'dante-aoip',
       domainLabel: 'Audinate Dante Broadcast Network',
       status: 'online',
-      latencyMs: 1,
+      latencyMilliseconds: 1,
       lastSeen: now,
       flows: list.length ? [flow(`${name}-channels`, `${name} Ch 1-${list.length}`, list.length, bits ? `L${bits}` : '', rate)] : [],
     });
@@ -138,7 +138,7 @@ export function ravennaInstances(aoip: any, wild: WildStream[], now: number): Xm
         domainId: 'ravenna-aes67',
         domainLabel: 'Ravenna / AES67 Media Network',
         status: 'online',
-        latencyMs: 5,
+        latencyMilliseconds: 5,
         lastSeen: now,
         flows: [],
       };
@@ -171,7 +171,7 @@ export function sapInstance(aoip: any, wild: WildStream[], now: number): XmxlIns
     domainId: 'aes67-sap',
     domainLabel: 'AES67 Session Announcement Bus',
     status: 'online',
-    latencyMs: 4,
+    latencyMilliseconds: 4,
     lastSeen: now,
     flows: sessions.map((heardStream) => flow(String(heardStream.name), String(heardStream.name), Number(heardStream.channels) || 0, heardStream.encoding || '', Number(heardStream.sample_rate) || 0)),
   };

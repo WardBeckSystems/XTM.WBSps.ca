@@ -21,7 +21,7 @@
 
 import { shownEvery } from './visible-loop';
 import { samePhase } from './rack-patch';
-import { squareVuSvg, moveDial, SQVU_DEFS } from './square-vu';
+import { squareVuSvg, moveDial, SQVU_DEFINITIONS } from './square-vu';
 import { dotName } from '../views/xtm/lib/dot-name';
 import { openDotMenu, type DotChoice } from '../views/xtm/lib/dot-select';
 import { watermarkFeed } from '../app/watermark-feed';
@@ -57,7 +57,7 @@ export class NielsenRack {
    * Why: src/app.ts calls it one time when it makes the rack.
    */
   build(): this {
-    if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
+    if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFINITIONS);
     watermarkFeed.start(this.host);
     watermarkFeed.onChange(() => this.render());
     shownEvery(this.host, 5000, () => void this.list());

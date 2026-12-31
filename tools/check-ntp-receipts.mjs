@@ -49,9 +49,9 @@ test('Tap receipts keep the real server and values, oldest first', () => {
   assert.equal(pool.server, '173.206.97.100');
   assert.equal(pool.nrc, false);
   assert.equal(pool.stratum, 2);
-  assert.equal(pool.offsetMs, 0.845);
-  assert.equal(pool.jitterMs, 0.508);
-  assert.equal(pool.roundTripDelayMs, null);
+  assert.equal(pool.offsetMilliseconds, 0.845);
+  assert.equal(pool.jitterMilliseconds, 0.508);
+  assert.equal(pool.roundTripDelayMilliseconds, null);
   assert.equal(pool.referenceId, '216.6.2.70');
   assert.equal(pool.status, 'LOCKED');
   assert.equal(pool.syncSource, 'tap');
@@ -75,6 +75,6 @@ test('an HTTP check names the page host and is COARSE', () => {
   assert.equal(receipt.status, 'COARSE');
   assert.equal(receipt.stratum, null);
   assert.equal(receipt.protocol, 'HTTP Date header (1 s)');
-  assert.equal(receipt.roundTripDelayMs, 40);
-  assert.equal(receipt.offsetMs, 480, 'the middle of the Date second minus the middle of the trip');
+  assert.equal(receipt.roundTripDelayMilliseconds, 40);
+  assert.equal(receipt.offsetMilliseconds, 480, 'the middle of the Date second minus the middle of the trip');
 });

@@ -10,7 +10,7 @@
 import { knobHtml, signed, turnArt } from './knob';
 import { tapBase } from '../../../src/core/tap-base';
 import { dotName, setDotAlarm } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** One converter unit, as the Tap says it. */
@@ -37,8 +37,8 @@ interface RangeReply {
   sources: { flow_id: string; label: string; transfer_characteristic: string }[];
 }
 
-const DIRECTIONS: StepOpt[] = [['HDR>SDR', 'HDR TO SDR', 'PQ or HLG in, SDR out', ['HDR>SDR']], ['SDR>PQ', 'SDR TO PQ', 'HDR, Perceptual Quantizer', ['SDR>PQ']], ['SDR>HLG', 'SDR TO HLG', 'HDR, Hybrid Log-Gamma', ['SDR>HLG']]];
-const TABLES: StepOpt[] = [['BT.2390', 'BT.2390', 'going down: roll the highlights off under SDR white', ['BT.2390']], ['BT.2408', 'BT.2408', 'going down: reference white to 100 %, clip what is brighter', ['BT.2408']]];
+const DIRECTIONS: StepOption[] = [['HDR>SDR', 'HDR TO SDR', 'PQ or HLG in, SDR out', ['HDR>SDR']], ['SDR>PQ', 'SDR TO PQ', 'HDR, Perceptual Quantizer', ['SDR>PQ']], ['SDR>HLG', 'SDR TO HLG', 'HDR, Hybrid Log-Gamma', ['SDR>HLG']]];
+const TABLES: StepOption[] = [['BT.2390', 'BT.2390', 'going down: roll the highlights off under SDR white', ['BT.2390']], ['BT.2408', 'BT.2408', 'going down: reference white to 100 %, clip what is brighter', ['BT.2408']]];
 /** The knobs: key, label, range, step, default and what it does. */
 const KNOBS = [
   { key: 'gain', label: 'GAIN', minimum: -12, maximum: 12, step: 0.5, defaultValue: 0, show: (value: number) => `${signed(value)}DB`, what: 'GAIN on the light, ±12 dB' },
@@ -109,10 +109,10 @@ export class DynamicRangePanel {
   }
 
   /** The states of the ring `id` (dr0-input, dr1-table …); undefined for a ring that is not the converter's. */
-  stepOptions(id: string): StepOpt[] | undefined {
+  stepOptions(id: string): StepOption[] | undefined {
     const ring = /^dr\d-(input|direction|table)$/.exec(id)?.[1];
     if (ring !== 'input') return ring === 'direction' ? DIRECTIONS : ring === 'table' ? TABLES : undefined;
-    return [['', 'NONE', 'no input', ['NONE']], ...(this.reply?.sources ?? []).map((source): StepOpt => [source.flow_id, source.label, source.transfer_characteristic, [source.label.toUpperCase().slice(0, 12)]])];
+    return [['', 'NONE', 'no input', ['NONE']], ...(this.reply?.sources ?? []).map((source): StepOption => [source.flow_id, source.label, source.transfer_characteristic, [source.label.toUpperCase().slice(0, 12)]])];
   }
 
   stepAttributes(id: string, pick: string): Record<string, string> {

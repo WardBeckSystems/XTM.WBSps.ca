@@ -68,7 +68,7 @@ export class MeterRing {
       });
     }
     const tap = readSampleTap(engine);
-    const context: AudioContext | null = engine?.ctx || null;
+    const context: AudioContext | null = engine?.audioContext || null;
     if (!tap || !context || context.state !== 'running') return this.flow && this.context === context ? this.flow : null;
     if (context !== this.context) { this.context = context; this.lastFrame = -1; this.clear(); }
 
@@ -76,7 +76,7 @@ export class MeterRing {
     const ringLength = RING_SECONDS * sampleRate;
     const perBin = ringLength / BINS;
     const now = Math.floor(context.currentTime * sampleRate);
-    const sampleCount = tap.l.length;
+    const sampleCount = tap.left.length;
     // Only the newest samples are new. A long gap (for example, a hidden tab) starts the ring again.
     let fresh = this.lastFrame < 0 ? sampleCount : now - this.lastFrame;
     if (fresh > ringLength) { this.clear(); fresh = sampleCount; }
@@ -86,7 +86,7 @@ export class MeterRing {
       const bin = Math.floor(position / perBin);
       // The first frame of a bin clears the values of the last lap.
       if (position % perBin < 1) { this.maximumBins[0][bin] = this.maximumBins[1][bin] = this.minimumBins[0][bin] = this.minimumBins[1][bin] = 0; }
-      const leftValue = tap.l[sampleIndex], rightValue = tap.r[sampleIndex];
+      const leftValue = tap.left[sampleIndex], rightValue = tap.right[sampleIndex];
       if (leftValue > this.maximumBins[0][bin]) this.maximumBins[0][bin] = leftValue; else if (leftValue < this.minimumBins[0][bin]) this.minimumBins[0][bin] = leftValue;
       if (rightValue > this.maximumBins[1][bin]) this.maximumBins[1][bin] = rightValue; else if (rightValue < this.minimumBins[1][bin]) this.minimumBins[1][bin] = rightValue;
     }

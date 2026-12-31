@@ -18,7 +18,7 @@ export interface XmxlFlowInformation {
   bufferLength: number;
   quantum: number;
   writeHead?: number;
-  writeSeq?: number;
+  writeSequence?: number;
   taiTimestampNanoseconds?: number;
   sharedMemoryPath?: string;
   overrunCount?: number;
@@ -38,7 +38,7 @@ export interface XmxlInstance {
   flows: XmxlFlowInformation[];
   activeSource?: string;
   status: 'online' | 'degraded' | 'offline';
-  latencyMs: number;
+  latencyMilliseconds: number;
   lastSeen: number;
   selectedFlowId?: string;
 }

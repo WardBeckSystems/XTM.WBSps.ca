@@ -12,14 +12,14 @@
  *
  * Markup:
  *   `<div class="pgf" style="--pos:0…1">[scale] <i class="pgf-slot"></i> ${PG_CAP} <input type="range" class="pgf-range" …></div>`
- * Call installPgDefs() one time. It puts the gradients of the cap into the document, because a gradient in a hidden
+ * Call installPgDefinitions() one time. It puts the gradients of the cap into the document, because a gradient in a hidden
  * svg paints nothing.
  */
 
 import { TAPE_COLOURS } from './masking-tape';
 
 /**
- * The SVG symbol of the cap. The code draws it one time into the definitions (installPgDefs). Each fader shows a copy (<use>).
+ * The SVG symbol of the cap. The code draws it one time into the definitions (installPgDefinitions). Each fader shows a copy (<use>).
  *
  * Why: the user asked for one drawing (user, 2026-12-11: "render one, copy it paste it"). A cap has approximately 95
  * elements, and the page has many faders (#65). Custom properties set what is different on each cap:
@@ -73,7 +73,7 @@ export const PG_CAP = `<svg class="pgf-cap" viewBox="0 0 80.5 126" aria-hidden="
  * Why: the cap takes the tape colour of its channel (user, 2026-12-08: "the fader cap should adopt the colour of the
  * masking tape"; "if it is creme … a white that is a little creamy and dirty … if white it's new and white").
  */
-export function pgCapAttr(tapeColour?: string): string {
+export function pgCapAttribute(tapeColour?: string): string {
   const name = TAPE_COLOURS.find(([, colour]) => colour === tapeColour)?.[0] ?? 'MASKING';
   return ` data-cap="${name.toLowerCase()}"`;
 }
@@ -86,6 +86,6 @@ const PG_CAP_DEFINITIONS = `<svg id="pgf-defs" width="0" height="0" style="posit
   + PG_CAP_ART
   + `</defs></svg>`;
 /** Puts the definitions of the cap into the document, one time. Why: each fader face calls it before it draws a cap. */
-export function installPgDefs(): void {
+export function installPgDefinitions(): void {
   if (!document.getElementById('pgf-defs')) document.body.insertAdjacentHTML('beforeend', PG_CAP_DEFINITIONS);
 }

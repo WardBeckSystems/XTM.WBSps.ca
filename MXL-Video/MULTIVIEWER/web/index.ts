@@ -19,7 +19,7 @@
 import './mv.css';
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotMenu, type DotChoice } from '../../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
@@ -119,9 +119,9 @@ class Multiviewer {
   private qa<ElementType extends Element = HTMLElement>(selector: string): ElementType[] { return [...this.root.querySelectorAll<ElementType>(selector)]; }
 
   /** The rings' states. */
-  private layoutOptions(state: MultiviewerState): StepOpt[] { return state.layouts.map((layout) => [layout, layout, `layout ${layout}`, [fitDots(layout, 8), /^WBS-\d$/.test(layout) ? 'MEMORY' : 'LAYOUT']] as const); }
-  private tileOptions(selector: MultiviewerState): StepOpt[] { return selector.tiles.map((tile) => [String(tile.input), `TILE ${tile.input} · ${tile.umd || '-'}`, tile.video?.state ?? '', [`TILE ${tile.input}`, fitDots(tile.umd || '-', 8)]] as const); }
-  private portOptions(selector: MultiviewerState): StepOpt[] {
+  private layoutOptions(state: MultiviewerState): StepOption[] { return state.layouts.map((layout) => [layout, layout, `layout ${layout}`, [fitDots(layout, 8), /^WBS-\d$/.test(layout) ? 'MEMORY' : 'LAYOUT']] as const); }
+  private tileOptions(selector: MultiviewerState): StepOption[] { return selector.tiles.map((tile) => [String(tile.input), `TILE ${tile.input} · ${tile.umd || '-'}`, tile.video?.state ?? '', [`TILE ${tile.input}`, fitDots(tile.umd || '-', 8)]] as const); }
+  private portOptions(selector: MultiviewerState): StepOption[] {
     const port = selector.tsl.udp_port;
     const list = port && !PORTS.includes(port) ? [port, ...PORTS] : PORTS;
     return list.map((number) => [String(number), `UDP ${number}`, `TCP ${number + 1}`, [String(number)]] as const);
@@ -145,7 +145,7 @@ class Multiviewer {
       return;
     }
     if (target.closest('[data-mv-url]')) {
-      openDotKeyboard({ title: 'MULTIVIEWER', value: (selector?.url ?? '').replace(/^https?:\/\//, ''), max: 32, done: (value) => { if (value) multiviewer.send({ url: value }); } });
+      openDotKeyboard({ title: 'MULTIVIEWER', value: (selector?.url ?? '').replace(/^https?:\/\//, ''), maximum: 32, done: (value) => { if (value) multiviewer.send({ url: value }); } });
       return;
     }
     const head = target.closest<HTMLElement>('[data-mv-head]')?.dataset.mvHead;
@@ -161,7 +161,7 @@ class Multiviewer {
     }
     if (target.closest('[data-mv-umd]') && selector) {
       const tl = this.tile(selector);
-      openDotKeyboard({ title: `TILE ${selector.tile} UMD`, value: tl?.umd_source === 'manual' ? tl.umd_text : '', max: 16, words: selector.tiles.map((tile) => tile.umd).filter(Boolean), done: (value) => multiviewer.send({ umd: { text: value } }) });
+      openDotKeyboard({ title: `TILE ${selector.tile} UMD`, value: tl?.umd_source === 'manual' ? tl.umd_text : '', maximum: 16, words: selector.tiles.map((tile) => tile.umd).filter(Boolean), done: (value) => multiviewer.send({ umd: { text: value } }) });
       return;
     }
     const source = target.closest<HTMLElement>('[data-mv-source]');

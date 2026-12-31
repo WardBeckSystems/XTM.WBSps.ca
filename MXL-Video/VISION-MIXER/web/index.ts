@@ -28,11 +28,11 @@
 
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
-import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-drag';
+import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
 import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
-import { installPgDefs, PG_CAP } from '../../../src/modules/pg-fader';
+import { installPgDefinitions, PG_CAP } from '../../../src/modules/pg-fader';
 import { visionMixer, type VisionMixerState } from './vmix';
 import { audioFollowHtml, attachAudioFollow } from './audio-follow';
 import { chromaKeyerHtml, chromaKnob, chromaClick, paintChromaKeyer } from './chroma-keyer';
@@ -56,9 +56,9 @@ const AUXILIARY_ROWS = 6;
 /** The poll period while shown (milliseconds). */
 const POLL_MILLISECONDS = 300;
 /** The RATE knobs' range, in frames (the Tap takes 1 … 999; the knob sweeps 1 … 250). */
-const RATE: KnobRange = { min: 1, max: 250, step: 1 };
+const RATE: KnobRange = { minimum: 1, maximum: 250, step: 1 };
 /** CLIP and GAIN, 0 … 1. */
-const UNIT: KnobRange = { min: 0, max: 1, step: 0.01 };
+const UNIT: KnobRange = { minimum: 0, maximum: 1, step: 0.01 };
 
 /** The local state of the face (not the mixer's): the SHIFT page, the keyer being edited, `REC` armed. */
 const ui = { page: 0, edit: 1, rec: false, auxBank: 0 };
@@ -81,8 +81,8 @@ const knob = (kind: string, label: string, title: string) =>
   `<div class="vm-knob-wrap"><span class="ir-knob ir-pknob vm-knob" data-vm-knob="${kind}" tabindex="0" role="slider" aria-label="${escapeMarkup(label)}" title="${escapeMarkup(title)}"></span><span class="vm-legend">${escapeMarkup(label)}</span></div>`;
 
 /** The sources as a ring's states (0 = none when `none`). */
-function sourceOptions(state: VisionMixerState, none: boolean): StepOpt[] {
-  const options: StepOpt[] = state.sources.map((source) => [String(source.n), `${source.n} ${source.name}`, source.id, [fitDots(source.name, 8), `SRC ${source.n}`]] as const);
+function sourceOptions(state: VisionMixerState, none: boolean): StepOption[] {
+  const options: StepOption[] = state.sources.map((source) => [String(source.n), `${source.n} ${source.name}`, source.id, [fitDots(source.name, 8), `SRC ${source.n}`]] as const);
   return none ? [['0', 'NONE', 'nothing', ['NONE']], ...options] : options;
 }
 
@@ -203,7 +203,7 @@ class VisionMixer {
 
   mount(): void {
     installKnobDefs();
-    installPgDefs();
+    installPgDefinitions();
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.vm-bay')!;
     this.root.addEventListener('click', (domEvent) => this.click(domEvent));
@@ -291,7 +291,7 @@ class VisionMixer {
     if (data.vmBank !== undefined) { ui.auxBank = (ui.auxBank + 1) % Math.max(1, Math.ceil((state?.auxes.length ?? 0) / AUXILIARY_ROWS)); this.paint(); return; }
     if (data.vmEdit) { ui.edit = +data.vmEdit; this.paint(); return; }
     if (data.vmHost !== undefined && state) {
-      openDotKeyboard({ title: 'FLOWXER API', value: state.base.replace(/^http:\/\//, ''), max: 40, done: (value) => { if (value) this.send({ link: { base: `http://${value.replace(/^http:\/\//i, '')}` } }); } });
+      openDotKeyboard({ title: 'FLOWXER API', value: state.base.replace(/^http:\/\//, ''), maximum: 40, done: (value) => { if (value) this.send({ link: { base: `http://${value.replace(/^http:\/\//i, '')}` } }); } });
       return;
     }
     if (!state) return;
@@ -332,7 +332,7 @@ class VisionMixer {
   }
 
   /** A ring's states. */
-  private optionsOf(id: string, state: VisionMixerState): StepOpt[] {
+  private optionsOf(id: string, state: VisionMixerState): StepOption[] {
     if (id === 'pattern') return state.patterns.map(([pattern, number]) => [String(pattern), number, `SMPTE ${pattern}`, [number.slice(0, 8), number.slice(8) || `SMPTE ${pattern}`]] as const);
     if (id === 'scene') return Array.from({ length: state.scenes }, (_, index) => [String(index + 1), `SCENE ${index + 1}`, `snapshot ${21 + index}`, ['SCENE', String(index + 1)]] as const);
     if (id === 'player') return state.players.map((layer) => [String(layer.n), layer.name, `source ${layer.source}`, [fitDots(layer.name, 8), layer.playing ? 'PLAYING' : '']] as const);
@@ -373,12 +373,12 @@ class VisionMixer {
     if (!element) return;
     const knob = this.knobOf(element.dataset.vmKnob!);
     if (!knob) return;
-    const startFraction = (knob.value - knob.range.min) / (knob.range.max - knob.range.min);
+    const startFraction = (knob.value - knob.range.minimum) / (knob.range.maximum - knob.range.minimum);
     this.turning = element.dataset.vmKnob!;
-    knobDragT(domEvent, element, knob.range, startFraction, (moved) => {
-      const value = knob.range.min + Math.max(0, Math.min(1, moved)) * (knob.range.max - knob.range.min);
+    knobDragTravel(domEvent, element, knob.range, startFraction, (moved) => {
+      const value = knob.range.minimum + Math.max(0, Math.min(1, moved)) * (knob.range.maximum - knob.range.minimum);
       const rounded = knob.range.step ? Math.round(value / knob.range.step) * knob.range.step : value;
-      this.drawKnob(element, (rounded - knob.range.min) / (knob.range.max - knob.range.min));
+      this.drawKnob(element, (rounded - knob.range.minimum) / (knob.range.maximum - knob.range.minimum));
       this.coalesce(this.turning!, knob.body(rounded));
     }, () => { this.turning = null; });
   }
@@ -390,8 +390,8 @@ class VisionMixer {
     const keyNumber = this.knobOf(element.dataset.vmKnob!);
     if (!keyNumber) return;
     domEvent.preventDefault();
-    const fraction = Math.max(0, Math.min(1, (keyNumber.value - keyNumber.range.min) / (keyNumber.range.max - keyNumber.range.min) + wheelT(domEvent, keyNumber.range)));
-    const value = keyNumber.range.min + fraction * (keyNumber.range.max - keyNumber.range.min);
+    const fraction = Math.max(0, Math.min(1, (keyNumber.value - keyNumber.range.minimum) / (keyNumber.range.maximum - keyNumber.range.minimum) + wheelTravel(domEvent, keyNumber.range)));
+    const value = keyNumber.range.minimum + fraction * (keyNumber.range.maximum - keyNumber.range.minimum);
     this.send(keyNumber.body(keyNumber.range.step ? Math.round(value / keyNumber.range.step) * keyNumber.range.step : value));
   }
 
@@ -521,7 +521,7 @@ class VisionMixer {
     for (const element of this.qa<HTMLElement>('[data-vm-knob]')) {
       if (element.dataset.vmKnob === this.turning) continue;
       const knob = this.knobOf(element.dataset.vmKnob!);
-      if (knob) this.drawKnob(element, Math.max(0, Math.min(1, (knob.value - knob.range.min) / (knob.range.max - knob.range.min))));
+      if (knob) this.drawKnob(element, Math.max(0, Math.min(1, (knob.value - knob.range.minimum) / (knob.range.maximum - knob.range.minimum))));
     }
   }
 }

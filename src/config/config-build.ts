@@ -16,7 +16,7 @@ import type { WbsConsoleConfiguration } from './config-types';
 
 /** Gives the console section (power, mode, inputs, filter, tone level) from the model. Why: the meter's front panel goes into the profile. */
 export function buildConsoleSection(model: XtmModel): WbsConsoleConfiguration['console'] {
-  const calLevel = model.toneCalLevels[model.toneCalIdx] ?? 0;
+  const calLevel = model.toneCalLevels[model.toneCalibrationIndex] ?? 0;
   return {
     power: model.power,
     mode: model.mode,

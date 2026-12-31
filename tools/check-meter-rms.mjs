@@ -2,9 +2,9 @@
 /**
  * Tests the meter RMS (Root Mean Square) and the one-writer rule of the levels (issue #77).
  *
- * Why: on an MXL (Media eXchange Layer) feed the WASM (WebAssembly) path never set rmsDb (it stayed -60), and the TAP's level stream could also write the
+ * Why: on an MXL (Media eXchange Layer) feed the WASM (WebAssembly) path never set rmsDecibels (it stayed -60), and the TAP's level stream could also write the
  * levels while the feed metered. This test fails when the RMS of a 1 kHz sine at -20 / -14 dBFS peak is not
- * -23.01 / -17.01 decibels, when the WASM path does not set rmsDb, when the two paths do not use the same RMS, when the
+ * -23.01 / -17.01 decibels, when the WASM path does not set rmsDecibels, when the two paths do not use the same RMS, when the
  * level stream writes during a feed, or when the coefficients do not follow the feed's rate.
  * It also fails when the page load sets the sensitivity: the cause of the 4.21 VU (Volume Unit) pin stop.
  *
@@ -41,10 +41,10 @@ test('silence and an empty block give the floor', () => {
   assert.equal(RMS_FLOOR_DECIBELS, -60);
 });
 
-test('the WASM path sets rmsDb, and both paths use block-rms.ts', () => {
+test('the WASM path sets rmsDecibels, and both paths use block-rms.ts', () => {
   const wasm = code('src/audio/engine/wasm-levels.ts');
-  assert.match(wasm, /levels\.rmsDb\[0\]\s*=\s*blockRmsDecibels\(inputLeft\)/);
-  assert.match(wasm, /levels\.rmsDb\[1\]\s*=\s*blockRmsDecibels\(inputRight\)/);
+  assert.match(wasm, /levels\.rmsDecibels\[0\]\s*=\s*blockRmsDecibels\(inputLeft\)/);
+  assert.match(wasm, /levels\.rmsDecibels\[1\]\s*=\s*blockRmsDecibels\(inputRight\)/);
   const javascriptLevels = code('src/audio/engine/js-levels.ts');
   assert.match(javascriptLevels, /from '\.\/block-rms'/);
   assert.doesNotMatch(javascriptLevels, /const rmsDecibelsOf/);
@@ -67,5 +67,5 @@ test('the page load does not set the sensitivity (the knobs only draw)', () => {
   const html = readPage(fileURLToPath(new URL('..', import.meta.url)));
   const first = html.match(/setTimeout\(function\(\) \{\s*if \(window\.xtmModel\) return;[\s\S]*?\}, 120\);/);
   // The script itself is gone since the knobs' detents (commit 7f561536); one that comes back must still only draw.
-  if (first) assert.doesNotMatch(first[0], /updateMcCurdyKnob|updateVintageKnob|setSensitivityDb|setMccurdyAttenuatorStep/);
+  if (first) assert.doesNotMatch(first[0], /updateMcCurdyKnob|updateVintageKnob|setSensitivityDecibels|setMccurdyAttenuatorStep/);
 });

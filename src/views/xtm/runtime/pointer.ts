@@ -22,8 +22,8 @@ const DR_DETENTS = [-10, 0, 10];
 function sensitivityDecibels(): number | undefined {
   const model = (window as unknown as { 'xtmCtx'?: { model?: XtmModel } }).xtmCtx?.model;
   if (!model || model.mode === 'S') return undefined;
-  if (/\btheme-mccurdy/.test(document.body.className)) return model.getMcCurdySensitivityDb();
-  return model.lvlDb(model.mode === 'D' ? model.d.lvl : model.a.lvl);
+  if (/\btheme-mccurdy/.test(document.body.className)) return model.getMcCurdySensitivityDecibels();
+  return model.levelDecibels(model.mode === 'D' ? model.d.lvl : model.a.lvl);
 }
 
 /** The view state that the handlers read and write (read at each event). */

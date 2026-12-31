@@ -18,19 +18,19 @@ import { calculateCoefficients, meterRate } from './coefficients';
  * Why: a suspended context returns at once, so that the caller can wait for a user gesture.
  */
 export async function ensureContext(engine: XtmAudioEngine): Promise<AudioContext> {
-  if (!engine.ctx) {
+  if (!engine.audioContext) {
     const AudioContextConstructor = window.AudioContext || (window as any).webkitAudioContext;
-    engine.ctx = new AudioContextConstructor({ latencyHint: 'interactive' });
+    engine.audioContext = new AudioContextConstructor({ latencyHint: 'interactive' });
   }
   // A suspended context returns now. The caller waits for a user gesture.
-  if (engine.ctx.state === 'suspended') {
-    return engine.ctx;
+  if (engine.audioContext.state === 'suspended') {
+    return engine.audioContext;
   }
 
   await initialiseWorklet(engine);
   await engine.wasmDsp.load();
   tuneMeterRate(engine);
-  return engine.ctx;
+  return engine.audioContext;
 }
 
 /**
@@ -59,16 +59,16 @@ export function tuneMeterRate(engine: XtmAudioEngine): void {
  * Why: the meters run on the audio thread with low latency. When nothing loads, the graph uses a ScriptProcessor.
  */
 export async function initialiseWorklet(engine: XtmAudioEngine): Promise<void> {
-  if (engine.workletLoaded || !engine.ctx || !engine.ctx.audioWorklet) return;
+  if (engine.workletLoaded || !engine.audioContext || !engine.audioContext.audioWorklet) return;
   const [firstUrl, secondUrl, thirdUrl] = WORKLET_MODULE_URLS;
   try {
     try {
-      await engine.ctx.audioWorklet.addModule(firstUrl);
+      await engine.audioContext.audioWorklet.addModule(firstUrl);
     } catch {
       try {
-        await engine.ctx.audioWorklet.addModule(secondUrl);
+        await engine.audioContext.audioWorklet.addModule(secondUrl);
       } catch {
-        await engine.ctx.audioWorklet.addModule(thirdUrl);
+        await engine.audioContext.audioWorklet.addModule(thirdUrl);
       }
     }
     engine.workletLoaded = true;
@@ -76,7 +76,7 @@ export async function initialiseWorklet(engine: XtmAudioEngine): Promise<void> {
     try {
       const blob = new Blob([INLINE_WORKLET_CODE], { type: 'application/javascript' });
       const blobUrl = URL.createObjectURL(blob);
-      await engine.ctx.audioWorklet.addModule(blobUrl);
+      await engine.audioContext.audioWorklet.addModule(blobUrl);
       URL.revokeObjectURL(blobUrl);
       engine.workletLoaded = true;
     } catch (workletError) {

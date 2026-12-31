@@ -10,10 +10,10 @@
 
 /** The four time stamps of one HTTP (HyperText Transfer Protocol) check (milliseconds). Why: the card shows what the page measured. */
 export interface NtpTimestampLedger {
-  t1ClientTx: number;  // T1: the time the page sent the request (milliseconds)
-  t2ServerRx: number;  // T2: the server time of the Date header (milliseconds, whole seconds)
-  t3ServerTx: number;  // T3: the same as T2 (a Date header has one time)
-  t4ClientRx: number;  // T4: the time the page received the response (milliseconds)
+  clientSentAt: number;  // T1: the time the page sent the request (milliseconds)
+  serverReceivedAt: number;  // T2: the server time of the Date header (milliseconds, whole seconds)
+  serverSentAt: number;  // T3: the same as T2 (a Date header has one time)
+  clientReceivedAt: number;  // T4: the time the page received the response (milliseconds)
 }
 
 /** LOCKED: chrony on the Tap is synchronized. UNSYNCED: it is not. COARSE: an HTTP Date header (1 s). */
@@ -28,9 +28,9 @@ export interface NtpReceipt {
   nrc: boolean;                   // true when the server is an NRC-CNRC server
   stratum: number | null;         // the NTP stratum; null for an HTTP check
   referenceId: string | null;     // the reference id of the server, when the Tap knows it
-  offsetMs: number | null;        // the offset of the clock (milliseconds, + or -)
-  roundTripDelayMs: number | null; // the network round trip (milliseconds)
-  jitterMs: number | null;        // the jitter (milliseconds)
+  offsetMilliseconds: number | null;        // the offset of the clock (milliseconds, + or -)
+  roundTripDelayMilliseconds: number | null; // the network round trip (milliseconds)
+  jitterMilliseconds: number | null;        // the jitter (milliseconds)
   precision: string;              // 'chrony' or `±500 ms` (the on-screen text)
   protocol: string;               // 'NTP, by chrony on the Tap' or 'HTTP Date header (1 s)'
   status: NtpStatus;
@@ -43,8 +43,8 @@ export interface NtpReceipt {
 /** A receipt drawn as a dot on the clock, with its position, size and age (s). Why: the user can point at a dot to see its receipt. */
 export interface VisibleNtpDot {
   receipt: NtpReceipt;
-  x: number;
-  y: number;
+  horizontalPosition: number;
+  verticalPosition: number;
   radius: number;
-  ageSec: number;
+  ageSeconds: number;
 }

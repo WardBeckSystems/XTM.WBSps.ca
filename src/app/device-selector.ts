@@ -383,7 +383,7 @@ export function initialiseDeviceSelector(context: AppContext, controls: DrawerCo
         baseUrl: tapAt(port),
         flows: [],
         status: 'online',
-        latencyMs: 1,
+        latencyMilliseconds: 1,
         lastSeen: Date.now(),
       };
 

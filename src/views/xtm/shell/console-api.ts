@@ -42,7 +42,7 @@ export function consoleApi(element: Element): ApiTarget | null {
   /** Gives the card of ▲, ▼ or the knob. */
   const step = (direction: 1 | -1, control: string, extra = ''): ApiTarget => {
     if (isMc() && model.mode !== 'S') {
-      return local(control, decibelsText(model.getMcCurdySensitivityDb()), `RANGE ${model.mcRangeMode}: the 31-step attenuator, 2 dB a step${extra}`, 'the meter\'s sensitivity');
+      return local(control, decibelsText(model.getMcCurdySensitivityDecibels()), `RANGE ${model.mcRangeMode}: the 31-step attenuator, 2 dB a step${extra}`, 'the meter\'s sensitivity');
     }
     if (model.mode === 'S' && router) {
       const configuration = router.pod33Configuration;
@@ -57,7 +57,7 @@ export function consoleApi(element: Element): ApiTarget | null {
       return local(control, `${configuration.levelDb} dBFS`, range, 'the POD-33\'s level (sent to the TAP\'s /api/test_tone while its tone plays)');
     }
     const level = model.mode === 'D' ? model.d.lvl : model.a.lvl;
-    return local(control, decibelsText(model.lvlDb(level)), `-60 … +30 dB, 1 dB a step${extra}`, `the ${model.mode === 'D' ? 'SYST OUT' : 'CARD IN'} reference sensitivity`);
+    return local(control, decibelsText(model.levelDecibels(level)), `-60 … +30 dB, 1 dB a step${extra}`, `the ${model.mode === 'D' ? 'SYST OUT' : 'CARD IN'} reference sensitivity`);
   };
 
   if (knob) return step(1, 'SENSITIVITY', '; drag or scroll to turn, Ctrl-click: 0 dB');

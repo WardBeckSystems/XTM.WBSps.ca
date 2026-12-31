@@ -18,7 +18,7 @@
 .pgf-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--cap-w); height: var(--cap-h); }
 .pgf-range::-moz-range-thumb { width: var(--cap-w); height: var(--cap-h); border: 0; }
 .pgf:has(.pgf-range:focus-visible) .pgf-cap { outline: 2px solid #38bdf8; outline-offset: 2px; }
-/* the cap in its tape's colour (pg-fader.ts pgCapAttr): cream under masking tape, new white under white */
+/* the cap in its tape's colour (pg-fader.ts pgCapAttribute): cream under masking tape, new white under white */
 /* the cap is one symbol (src/modules/pg-fader.ts): its body and grime set through these, inherited into each copy */
 .pgf[data-cap] { --cap-fill: var(--cap-col, #222); }
 .pgf[data-cap="masking"] { --cap-col: #ddd2b4; }

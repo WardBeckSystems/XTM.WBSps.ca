@@ -148,7 +148,7 @@ export function mount(stage: HTMLElement): void {
     setDotName(find('[data-vl-page]'), `${page + 1} / ${pages} · ${vlc.files.length}`, 16, 'red');
   };
 
-  const type = (title: string, value: string, maximum: number, done: (typed: string) => void) => openDotKeyboard({ title, value, max: maximum, anyCase: true, done });
+  const type = (title: string, value: string, maximum: number, done: (typed: string) => void) => openDotKeyboard({ title, value, maximum: maximum, anyCase: true, done });
 
   root.addEventListener('click', (clickEvent) => {
     const target = (clickEvent.target as HTMLElement).closest<HTMLElement>('button, [role="button"]');

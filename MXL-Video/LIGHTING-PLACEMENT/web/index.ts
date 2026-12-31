@@ -13,7 +13,7 @@ import '../../LIGHTING/web/lighting.css';
 import './lighting-placement.css';
 import { tapBase } from '../../../src/core/tap-base';
 import { dotNameSvg } from '../../../src/views/xtm/lib/dot-name';
-import { PG_CAP, installPgDefs } from '../../../src/modules/pg-fader';
+import { PG_CAP, installPgDefinitions } from '../../../src/modules/pg-fader';
 import { shownEvery } from '../../../src/modules/visible-loop';
 import { CEILING, FIXTURES, HALF_DEPTH, HALF_WIDTH, HOME_CAMERA, ZONES, defaultFixtures, drawStudio, onLevel, project, type Camera, type Fixture, type Light } from './studio';
 import { escapeMarkup } from '../../../src/core/escape-markup';
@@ -43,7 +43,7 @@ class LightingPlacement {
   private faderTouched = 0;
 
   constructor(private element: HTMLElement) {
-    installPgDefs();
+    installPgDefinitions();
     element.innerHTML = `<div class="wbs-bay lp-bay">
       <section class="wbs-mod lx-mod lp-studio" data-rack-units="8" style="--rack-units:8" aria-label="X783 LIGHT STUDIO">
         ${top('X783')}

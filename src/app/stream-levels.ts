@@ -21,10 +21,10 @@ export function applyStreamLevels(levels: CurrentLevelsState, reply: Record<stri
     const vu = level(reply?.[`${side}_vu`]), decibels = level(reply?.[`${side}_db`]), peak = level(reply?.[`${side}_peak_db`]) ?? decibels;
     if (vu !== undefined || peak !== undefined) any = true;
     levels.vu[sideIndex] = vu === undefined ? 0 : Math.pow(10, vu / 20);
-    levels.vuDb[sideIndex] = vu ?? -Infinity;
+    levels.vuDecibels[sideIndex] = vu ?? -Infinity;
     levels.ppm[sideIndex] = peak === undefined ? -0.12 : Math.pow(10, peak / 20);
-    levels.ppmDb[sideIndex] = peak ?? -Infinity;
-    levels.rmsDb[sideIndex] = decibels ?? -60;
+    levels.ppmDecibels[sideIndex] = peak ?? -Infinity;
+    levels.rmsDecibels[sideIndex] = decibels ?? -60;
     levels.dbfs[sideIndex] = peak ?? -60;
   });
   levels.phaseCorrelation = undefined;

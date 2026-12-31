@@ -48,18 +48,18 @@ const check = (passed, what) => { if (!passed) { console.log(`FAIL ${what}`); fa
 const wait = (duration) => new Promise((resolve) => setTimeout(resolve, duration));
 
 const settings = { left: 0, right: 0 };
-const trimmer = (key, screen, at, extra) => ({ kind: 'knob', key, label: key, at, d: 8, min: -1, max: 1, scale: [], trimmer: { turns: 10, screen }, ...extra });
-const panel = (items) => ({ w: 55, top: 196, bottom: 20, items });
+const trimmer = (key, screen, at, extra) => ({ kind: 'knob', key, label: key, at, diameter: 8, minimum: -1, maximum: 1, scale: [], trimmer: { turns: 10, screen }, ...extra });
+const panel = (items) => ({ width: 55, top: 196, bottom: 20, items });
 const reading = (key, values, adjusting) => (adjusting === key ? `${key} ${values[key].toFixed(2)}` : 'rest');
 const face = {
   id: 'M900', label: 'TEST', groups: [],
   own: { standalone: true, settings: () => settings, set: (key, value) => { settings[key] = value; } },
-  panel: panel([{ kind: 'html', key: 'first', at: [27, 170], w: 50 }, { kind: 'html', key: 'second', at: [27, 150], w: 50 }, trimmer('left', 'first', [7, 120], { step: 0.01 }), trimmer('right', 'second', [48, 120])]),
+  panel: panel([{ kind: 'html', key: 'first', at: [27, 170], width: 50 }, { kind: 'html', key: 'second', at: [27, 150], width: 50 }, trimmer('left', 'first', [7, 120], { step: 0.01 }), trimmer('right', 'second', [48, 120])]),
   html: (values, adjusting) => ({ first: reading('left', values, adjusting), second: reading('right', values, adjusting) }),
 };
 const meter = {
   id: 'M901', label: 'METER', groups: [], follows: 'M902', local: { left: 0 },
-  panel: panel([{ kind: 'html', key: 'first', at: [27, 170], w: 50 }, trimmer('left', 'first', [7, 120], { step: 0.01 })]),
+  panel: panel([{ kind: 'html', key: 'first', at: [27, 170], width: 50 }, trimmer('left', 'first', [7, 120], { step: 0.01 })]),
   html: (values, adjusting) => ({ first: reading('left', values, adjusting) }),
 };
 

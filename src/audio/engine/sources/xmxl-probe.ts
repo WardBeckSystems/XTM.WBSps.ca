@@ -118,7 +118,7 @@ export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | n
         baseUrl,
         flows: [],
         status: 'online',
-        latencyMs: latencyMilliseconds,
+        latencyMilliseconds: latencyMilliseconds,
         lastSeen: Date.now(),
       };
 
@@ -139,7 +139,7 @@ export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | n
             bufferLength: flow.buffer_length || 480000,
             quantum: flow.quantum || 256,
             writeHead: flow.write_head || 0,
-            writeSeq: flow.write_seq || 0,
+            writeSequence: flow.write_seq || 0,
             taiTimestampNanoseconds: flow.tai_timestamp_ns || 0,
             sharedMemoryPath: flow.shm_path || '',
             overrunCount: flow.overrun_count || 0,

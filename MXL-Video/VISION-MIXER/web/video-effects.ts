@@ -10,7 +10,7 @@
  */
 
 import { fitDots } from '../../../src/views/xtm/lib/dot-name';
-import { stepHtml, paintStep, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import type { KnobRange } from '../../../src/modules/knob-drag';
 import type { VisionMixerState, VisionMixerFollowRule } from './vmix';
 import { escapeMarkup } from '../../../src/core/escape-markup';
@@ -22,18 +22,18 @@ type Body = Record<string, unknown>;
 const BOX_PRESETS: readonly [string, string][] = [['corner-tl', '◤'], ['corner-tr', '◥'], ['corner-bl', '◣'], ['corner-br', '◢'], ['split', 'SPLIT'], ['quad', 'QUAD'], ['full', 'FULL']];
 /** The knobs of the box: the Tap's name, the legend and the range. */
 const BOX_KNOBS: readonly { name: 'x' | 'y' | 'size'; label: string; title: string; range: KnobRange }[] = [
-  { name: 'x', label: 'ACROSS', title: 'the box centre across the picture (0.5 = the middle)', range: { min: -1, max: 2, step: 0.01 } },
-  { name: 'y', label: 'DOWN', title: 'the box centre down the picture (0.5 = the middle)', range: { min: -1, max: 2, step: 0.01 } },
-  { name: 'size', label: 'SIZE', title: 'the box size (1 = the whole picture)', range: { min: 0, max: 2, step: 0.01 } },
+  { name: 'x', label: 'ACROSS', title: 'the box centre across the picture (0.5 = the middle)', range: { minimum: -1, maximum: 2, step: 0.01 } },
+  { name: 'y', label: 'DOWN', title: 'the box centre down the picture (0.5 = the middle)', range: { minimum: -1, maximum: 2, step: 0.01 } },
+  { name: 'size', label: 'SIZE', title: 'the box size (1 = the whole picture)', range: { minimum: 0, maximum: 2, step: 0.01 } },
 ];
 /** The knobs of one source's rule: the Tap's name, the legend, the title and the range. */
 const RULE_KNOBS: readonly { name: 'on_db' | 'off_db' | 'attack_ms' | 'release_ms' | 'delay_ms' | 'over_run_ms'; label: string; title: string; range: KnobRange }[] = [
-  { name: 'on_db', label: 'ON', title: 'the channel\'s level while the source is in the picture, decibels', range: { min: -80, max: 15, step: 1 } },
-  { name: 'off_db', label: 'OFF', title: 'the channel\'s level while the source is out of the picture, decibels (-80: off)', range: { min: -80, max: 15, step: 1 } },
-  { name: 'attack_ms', label: 'ATTACK', title: 'ATTACK: the ramp up, milliseconds', range: { min: 0, max: 5000, step: 10 } },
-  { name: 'release_ms', label: 'RELEASE', title: 'RELEASE: the ramp down, milliseconds', range: { min: 0, max: 5000, step: 10 } },
-  { name: 'delay_ms', label: 'DELAY', title: 'DELAY: the wait before the fader moves, milliseconds', range: { min: 0, max: 2000, step: 5 } },
-  { name: 'over_run_ms', label: 'OVER-RUN', title: 'OVER-RUN: the sound stays this long after the picture leaves, milliseconds', range: { min: 0, max: 10000, step: 50 } },
+  { name: 'on_db', label: 'ON', title: 'the channel\'s level while the source is in the picture, decibels', range: { minimum: -80, maximum: 15, step: 1 } },
+  { name: 'off_db', label: 'OFF', title: 'the channel\'s level while the source is out of the picture, decibels (-80: off)', range: { minimum: -80, maximum: 15, step: 1 } },
+  { name: 'attack_ms', label: 'ATTACK', title: 'ATTACK: the ramp up, milliseconds', range: { minimum: 0, maximum: 5000, step: 10 } },
+  { name: 'release_ms', label: 'RELEASE', title: 'RELEASE: the ramp down, milliseconds', range: { minimum: 0, maximum: 5000, step: 10 } },
+  { name: 'delay_ms', label: 'DELAY', title: 'DELAY: the wait before the fader moves, milliseconds', range: { minimum: 0, maximum: 2000, step: 5 } },
+  { name: 'over_run_ms', label: 'OVER-RUN', title: 'OVER-RUN: the sound stays this long after the picture leaves, milliseconds', range: { minimum: 0, maximum: 10000, step: 50 } },
 ];
 
 /** The source whose rule is on the face. */
@@ -79,7 +79,7 @@ function rule(state: VisionMixerState): VisionMixerFollowRule | undefined {
 }
 
 /** The states of the two rings of X744, or undefined for another ring. */
-export function videoFollowOptions(id: string, state: VisionMixerState): StepOpt[] | undefined {
+export function videoFollowOptions(id: string, state: VisionMixerState): StepOption[] | undefined {
   if (id === 'fxsource') return state.sources.slice(0, state.video_follow?.sources.length ?? 0).map((source) => [String(source.n), `${source.n} ${source.name}`, source.id, [fitDots(source.name, 8), `SRC ${source.n}`]] as const);
   if (id === 'fxchannel') return Array.from({ length: 129 }, (_, channel) => [String(channel), channel ? `CHANNEL ${channel}` : 'NONE', channel ? 'FADERS' : 'nothing', channel ? ['CHANNEL', String(channel)] : ['NONE']] as const);
   return undefined;
@@ -115,7 +115,7 @@ export function videoEffectsKnob(kind: string, state: VisionMixerState, editKey:
   const inBox = BOX_KNOBS.find((one) => `box-${one.name}` === kind);
   if (inBox) return { range: inBox.range, value: state.keyers[editKey - 1]?.box?.[inBox.name] ?? 0.5, body: (value) => ({ key: editKey, box: { [inBox.name]: value } }) };
   const inRule = RULE_KNOBS.find((one) => `rule-${one.name}` === kind);
-  if (inRule) return { range: inRule.range, value: rule(state)?.[inRule.name] ?? inRule.range.min, body: (value) => ({ video_follow: { source: editSource, [inRule.name]: value } }) };
+  if (inRule) return { range: inRule.range, value: rule(state)?.[inRule.name] ?? inRule.range.minimum, body: (value) => ({ video_follow: { source: editSource, [inRule.name]: value } }) };
   return null;
 }
 
