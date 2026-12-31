@@ -1,0 +1,163 @@
+{
+  "modules": [
+    {
+      "model": "X783",
+      "name": "Light Studio",
+      "purpose": "The X783 shows the lighting rig in a studio in three dimensions. Use it to plan where the lamps hang and what they light.",
+      "works": "The room is 12 m wide and 10 m deep. The lamps have the levels and colours of the LIGHTING modules at this moment. The place and the aim of each lamp are only a drawing in this browser. They do not move a real lamp.",
+      "controls": [
+        {
+          "name": "Studio picture",
+          "does": "Shows the room and its lamps. Drag a lamp to move it, or drag it with Shift for its height. Drag its orange ring to aim it. Drag the room to look round, and turn the wheel to come closer.",
+          "match": [
+            ".lp-studio canvas",
+            ".lp-screen"
+          ]
+        },
+        {
+          "name": "STUDIO",
+          "does": "Shows the next studio, one for each lighting floor.",
+          "match": [
+            "[data-lp=\"floor\"]"
+          ]
+        },
+        {
+          "name": "FRONT",
+          "does": "Looks from the cameras again.",
+          "match": [
+            "[data-lp=\"look\"]"
+          ]
+        },
+        {
+          "name": "RE-HANG",
+          "does": "Puts each lamp of this studio back at its first place. The key is red.",
+          "match": [
+            "[data-lp=\"hang\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "place and aim a lamp",
+          "steps": [
+            "Push STUDIO until you see the correct studio.",
+            "Drag the lamp to its place in the grid.",
+            "Hold Shift and drag the lamp to set its height.",
+            "Drag the orange ring to the person that the lamp must light."
+          ],
+          "result": "The picture shows the light at the new place."
+        },
+        {
+          "title": "look at the plan from all sides",
+          "steps": [
+            "Drag the room to look from the side.",
+            "Turn the wheel to come closer.",
+            "Push FRONT to go back to the cameras."
+          ],
+          "result": "You know which lamps can be in the picture of a camera."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The room is dark.",
+          "cause": "All levels are down.",
+          "remedy": "Go to the LIGHTING page and push the zone faders and MASTER up."
+        },
+        {
+          "sign": "The lamps are at different places on another computer.",
+          "cause": "The places are kept in each browser.",
+          "remedy": "Place the lamps again on that computer."
+        },
+        {
+          "sign": "The real lamp does not move.",
+          "cause": "The picture is a plan. It does not control motors.",
+          "remedy": "Move the real lamp by hand."
+        }
+      ],
+      "notes": [
+        "RE-HANG removes your placement of this studio. There is no way back.",
+        "The height goes from 0.3 to 5 m."
+      ]
+    },
+    {
+      "model": "X784",
+      "name": "Light Fixture",
+      "purpose": "The X784 controls the lamp that you picked in the X783. Use it to set one lamp while you look at the studio.",
+      "works": "The module works on one of the 24 fixtures of a zone. The fader is the same fixture fader as in the X781, so the level goes to the real lamp. The zone fader and MASTER also change the light.",
+      "controls": [
+        {
+          "name": "Name",
+          "does": "Shows the zone and the number of the lamp.",
+          "match": [
+            "[data-lp-name]"
+          ]
+        },
+        {
+          "name": "Patch",
+          "does": "Shows the studio, the DMX channel and the universe of the lamp. It shows NO TAP when the Audio Tap does not answer.",
+          "match": [
+            "[data-lp-patch]"
+          ]
+        },
+        {
+          "name": "LEVEL",
+          "does": "Sets the level of the lamp from 0 to full.",
+          "match": [
+            ".pgf-range"
+          ]
+        },
+        {
+          "name": "BUMP",
+          "does": "Puts the lamp at full while you hold the key.",
+          "match": [
+            "[data-lp=\"bump\"]"
+          ]
+        },
+        {
+          "name": "HEIGHT",
+          "does": "Shows the height of the lamp in the plan, in metres.",
+          "match": [
+            "[data-lp-height]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "set the level of one lamp",
+          "steps": [
+            "Push the lamp in the picture of the X783.",
+            "Read the name to make sure that it is the correct lamp.",
+            "Move LEVEL."
+          ],
+          "result": "The lamp has the new level in the picture and in the studio."
+        },
+        {
+          "title": "find the lamp in the real studio",
+          "steps": [
+            "Pick the lamp in the X783.",
+            "Hold BUMP and look at the grid.",
+            "Read the channel and the universe."
+          ],
+          "result": "You see which lamp the plan shows."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "BUMP does nothing in the studio.",
+          "cause": "DMX OUTPUT on the X782 is off.",
+          "remedy": "Push DMX OUTPUT on the X782."
+        },
+        {
+          "sign": "LEVEL is up, but the lamp stays dark.",
+          "cause": "The zone fader or MASTER is down.",
+          "remedy": "Push the zone fader on the X781 and MASTER on the X780 up."
+        },
+        {
+          "sign": "The patch shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    }
+  ]
+}

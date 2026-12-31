@@ -13,6 +13,7 @@ flow from the Audio Tap.
 | [docs/DEPLOY.md](docs/DEPLOY.md) | How to install, build, release and deploy. |
 | [docs/SDK.md](docs/SDK.md) | The SDK (software development kit): how to use the application from your own program. |
 | [docs/REFERENCE.md](docs/REFERENCE.md) | Every bucket, module, control, address and storage key. |
+| [docs/MANUAL.md](docs/MANUAL.md) | The manual of the modules that the XTM draws itself. Each module repository has its manual at the top of its README. In the console: `?` on a module. |
 | [TEST.md](TEST.md) | How to test. |
 | [SBOM.md](SBOM.md) | The SBOM (software bill of materials). |
 
@@ -209,6 +210,7 @@ commit is red. When the checks do not all run here, that run must be a success. 
 | `UP` / `DOWN` | `U` / `D`, arrow keys | Changes the sensitivity (reference level) in 1 dB steps. In `SETUP`, sets the filter or the termination. |
 | Power | `P` | Sets the meter power on or off. |
 |  | `T` | Opens the clock. |
+| `MANUAL` (footer) | `?` | Opens the manual of the module under the pointer; elsewhere, a `?` on each module to pick one. |
 
 Every key and hidden gesture is listed in the product too: type `keys` in FIND (KEYS AND GESTURES).
 

@@ -1,0 +1,1376 @@
+{
+  "modules": [
+    {
+      "model": "M5210",
+      "name": "Quotes",
+      "purpose": "The M5210 shows quotes about the console, the names of its supporters and the version that runs. Use it to see if an update is ready.",
+      "works": "The console holds the quotes. A new quote comes each 12 s while the module shows. When a translation exists in the language of the console, the module shows it. The names in WALL OF FAME come from the internet. The version screen compares the version of this page with the newest one.",
+      "controls": [
+        {"name": "Quote", "does": "Shows one quote and the name of the person who said it.", "match": [".quote-fig"]},
+        {"name": "‹ and ›", "does": "Go to the quote before and to the next quote.", "match": ["[data-q]"]},
+        {"name": "Counter", "does": "Shows the number of the quote and how many quotes there are.", "match": [".quote-count"]},
+        {"name": "WALL OF FAME", "does": "Lists the supporters of the project. Scroll it to see all names.", "match": [".set-fame"]},
+        {"name": "Version screen", "does": "Shows the version of the console. It shows UPDATE in yellow when a newer version exists. A click then loads the new version.", "match": [".set-mirror"]}
+      ],
+      "tasks": [
+        {
+          "title": "bring the console up to date",
+          "steps": [
+            "Look at the version screen at the bottom.",
+            "Wait until your work can stop for a moment.",
+            "Click the screen when it shows UPDATE in yellow."
+          ],
+          "result": "The page loads again and the screen shows the new version."
+        },
+        {
+          "title": "find a quote again",
+          "steps": [
+            "Push › to go forward.",
+            "Push ‹ to go back when you went too far.",
+            "Read the counter to remember the number."
+          ],
+          "result": "The quote stays until the next change, 12 s later at most."
+        }
+      ],
+      "faults": [
+        {"sign": "WALL OF FAME is not there.", "cause": "The computer has no connection to the internet.", "remedy": "Connect the computer, then load the page again."},
+        {"sign": "The quote changes before you finish.", "cause": "The module goes to the next quote each 12 s.", "remedy": "Push ‹ to see it again."}
+      ]
+    },
+    {
+      "model": "M5211",
+      "name": "Theme",
+      "purpose": "The M5211 sets how the console looks: its theme, its language, its tape and its magnifier. Use it when you set up a screen for a room or for a person.",
+      "works": "Each choice belongs to this browser only. THEME and LANGUAGE wait for SELECT, so you can look through the lists first. TAPE and MAGNIFIER work at once. The sound does not change. The browser keeps the choices only when the M748C has permission to keep data.",
+      "controls": [
+        {"name": "THEME", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It has 13 looks and starts at Ward-Beck.ca.", "match": ["[data-step=selectConsoleBackground]"]},
+        {"name": "SELECT for THEME", "does": "Puts the theme on the screen to use. The key is lit while your choice waits.", "match": ["[data-step=selectConsoleBackground] .set-select"]},
+        {"name": "LANGUAGE", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It starts at English.", "match": ["[data-step=selectLanguage]"]},
+        {"name": "SELECT for LANGUAGE", "does": "Puts the language on the screen to use. The key is lit while your choice waits.", "match": ["[data-step=selectLanguage] .set-select"]},
+        {"name": "HANDWRITTEN, MYDO and SISTER", "does": "Select how all tape labels look. HANDWRITTEN is lit at the start.", "match": ["[data-tape-key]"]},
+        {"name": "ZOOM", "does": "Puts the magnifier on or off. When it is on, a control or a meter grows under the pointer. It is off at the start.", "match": ["Magnifier"]}
+      ],
+      "tasks": [
+        {
+          "title": "change the look of the console",
+          "steps": [
+            "Push NEXT under THEME until the screen shows the look that you want.",
+            "Push SELECT while it is lit."
+          ],
+          "result": "The whole console takes the new look."
+        },
+        {
+          "title": "change the language",
+          "steps": [
+            "Click the LANGUAGE screen to open the whole list.",
+            "Pick your language.",
+            "Push the lit SELECT key."
+          ],
+          "result": "The words of the console change to your language."
+        },
+        {
+          "title": "make small controls easier to read",
+          "steps": [
+            "Push ZOOM.",
+            "Rest the pointer on a control or a meter."
+          ],
+          "result": "The control grows while the pointer rests on it."
+        }
+      ],
+      "faults": [
+        {"sign": "You picked a theme, but the console looks the same.", "cause": "The choice waits for SELECT.", "remedy": "Push the lit SELECT key."},
+        {"sign": "The console has its first look again after a restart.", "cause": "This browser may not keep data.", "remedy": "Give permission at the M748C Console Memory, then set the theme again."},
+        {"sign": "Controls grow when the pointer goes over them.", "cause": "The magnifier is on.", "remedy": "Push ZOOM to put it off."}
+      ]
+    },
+    {
+      "model": "M5212",
+      "name": "Downloads",
+      "purpose": "The M5212 gives you the Ward-Beck Audio Tap and the plug-ins for your computer. Use it when a module shows NO TAP, or when you want the modules in an audio workstation.",
+      "works": "The module finds out which system your computer has and shows the installer for that system. It also asks for an Audio Tap on this computer. When one answers, a green screen shows its version and the installers go away. When the Tap is too old, the screen turns red and the installers come back.",
+      "controls": [
+        {"name": "AUDIO TAP screen", "does": "Shows AUDIO TAP when no Tap answers. With a Tap it shows TAP and the version, in green. Red means that the Tap is too old.", "match": ["AUDIO TAP", ".set-dl-box .dm-name"]},
+        {"name": "LINUX, MACOS, WINDOWS or DOCKER", "does": "Downloads the Tap for the system of this computer. It shows all of them when the system is not known. It also opens the card INSTALL ON.", "match": [".tap-dl"]},
+        {"name": "INSTALL ON card", "where": "After a push on a download key", "does": "Shows the steps and the commands for your system. COPY copies the commands and CLOSE closes the card."},
+        {"name": "OPEN :8467", "does": "Opens the page of the Tap on this computer. With a Tap the key reads OPEN THE TAP.", "match": ["Open WARD BECK TAP", "OPEN THE TAP", "OPEN :8467"]},
+        {"name": "ALL RELEASES", "does": "Opens the page with each version and its notes.", "match": ["Release notes", "ALL RELEASES"]},
+        {"name": "VST3 CLAP AAX screen", "does": "Names the three plug-in formats. AAX is the format of Pro Tools.", "match": ["VST3 CLAP AAX", "[data-dm^='VST3']"]},
+        {"name": "Plug-in download", "does": "Downloads all plug-ins for the system of this computer in one zip file.", "match": ["Every Ward-Beck plug-in"]},
+        {"name": "ALL PLUG-INS", "does": "Opens the list of all plug-ins and what is in each zip file.", "match": ["Every plug-in", "ALL PLUG-INS"]},
+        {"name": "UNINSTALL", "does": "Shows how to remove the Tap and the plug-ins from this computer.", "match": ["Linux:", "Windows:", "macOS:", "UNINSTALL"]},
+        {"name": "Plug-in list", "where": "Only with a Tap that has plug-ins connected", "does": "Names the plug-ins that are open now in an audio workstation. The list is read each 30 s."},
+        {"name": "SITES", "does": "Links to WBSps.ca, Ward-Beck.ca, Ward-Beck.com and GitHub.", "match": ["[href='https://wbsps.ca/'], [href='https://ward-beck.ca/'], [href='https://ward-beck.com/'], [href='https://github.com/WardBeckSystems']", "WBSps.ca"]}
+      ],
+      "tasks": [
+        {
+          "title": "install the Audio Tap on Linux",
+          "steps": [
+            "Push LINUX and save the file.",
+            "Unpack the file.",
+            "Copy the command on the card with COPY and run it in a terminal.",
+            "Answer LISTEN, LOCAL, FULL or LAB when the installer asks.",
+            "Type your password when the installer asks for it."
+          ],
+          "result": "The screen of this module turns green and shows the version of the Tap."
+        },
+        {
+          "title": "run the Audio Tap on Windows",
+          "steps": [
+            "Push WINDOWS and save the file.",
+            "Unpack the file.",
+            "Start WARD-BECK-TAP.bat in the folder.",
+            "Type Q in its window when you want to stop the Tap."
+          ],
+          "result": "The Tap runs without an installation and this module turns green."
+        },
+        {
+          "title": "get the plug-ins",
+          "steps": [
+            "Push the download key under VST3 CLAP AAX.",
+            "Unpack the file.",
+            "Follow the notes in the zip file.",
+            "Scan for new plug-ins in your workstation."
+          ],
+          "result": "The workstation lists the Ward-Beck plug-ins."
+        }
+      ],
+      "faults": [
+        {"sign": "The Tap runs, but the screen still shows AUDIO TAP.", "cause": "The browser cannot reach port 8467 on this computer.", "remedy": "Push OPEN :8467. When no page opens, start the Tap again."},
+        {"sign": "The screen is red and shows REPLACE THE TAP.", "cause": "The Tap is older than this console needs.", "remedy": "Download the new Tap with the key and install it over the old one."},
+        {"sign": "Keys for four systems show.", "cause": "The browser does not tell which system this is.", "remedy": "Push the key of your own system."}
+      ]
+    },
+    {
+      "model": "M5214",
+      "name": "OBS Plugin",
+      "purpose": "The M5214 gives you the plug-in that joins OBS Studio (Open Broadcaster Software) to the Audio Tap. Use it when OBS must take part in the flows of the console.",
+      "works": "The plug-in runs inside OBS, and the Audio Tap runs beside it on the same computer. This module only downloads the file. The plug-in is for Linux on an x86_64 processor.",
+      "controls": [
+        {"name": "OBS TAP screen", "does": "Names the plug-in.", "match": ["OBS TAP", "[data-dm^='OBS']"]},
+        {"name": "LINUX", "does": "Downloads the plug-in as one archive.", "match": ["Download the WBS TAP plugin for OBS"]},
+        {"name": "ALL RELEASES", "does": "Opens the page with each version of the plug-in.", "match": ["Every release of the OBS plugin"]}
+      ],
+      "tasks": [
+        {
+          "title": "install the plug-in",
+          "steps": [
+            "Close OBS Studio.",
+            "Push LINUX and save the file.",
+            "Unpack the file.",
+            "Run ./install.sh in the unpacked folder.",
+            "Start the Audio Tap, then start OBS Studio."
+          ],
+          "result": "OBS Studio starts with the plug-in."
+        }
+      ],
+      "faults": [
+        {"sign": "The module says that the plug-in is for Linux only.", "cause": "This computer has a different system.", "remedy": "Use a Linux computer with an x86_64 processor for OBS."},
+        {"sign": "OBS does not have the plug-in after the installation.", "cause": "OBS was open while you installed it.", "remedy": "Close OBS and start it again."}
+      ]
+    },
+    {
+      "model": "M8467",
+      "name": "Audio Tap",
+      "purpose": "The M8467 shows how the Audio Tap on this computer is set up. SOUND SERVER shows who uses the sound of the computer. PROFILE sets what the Tap may do on the network.",
+      "works": "The module asks the Tap each 5 s. The sound server of the computer has a limit of clients, and new sound stops when the limit is reached. A profile is a set of permissions: LISTEN only receives, LOCAL stays on this computer, and FULL and LAB go on the network. LISTEN and LOCAL announce no stream. Only the computer that runs the Tap can change the profile.",
+      "controls": [
+        {"name": "M8467", "does": "Opens a card that lists who holds the clients. The card also has the command that cleans up clients that were left behind.", "match": [".set-tap-number", ".set-tap-why"]},
+        {"name": "Sound server screen", "does": "Shows how many clients are connected and the limit, such as CLIENTS 23/64.", "match": ["[data-sound-screen]"]},
+        {"name": "CONNECTED", "does": "Lights green while the Tap is connected to the sound server.", "match": ["[data-sound-lamp=connected]"]},
+        {"name": "NEAR LIMIT", "does": "Lights yellow when 85 % of the clients are in use.", "match": ["[data-sound-lamp=near]"]},
+        {"name": "OTHER TAPS", "does": "Lights yellow when a second Tap uses the same sound server.", "match": ["[data-sound-lamp=others]"]},
+        {"name": "Profile screen", "does": "Shows the profile in use and the version of the Tap.", "match": ["[data-profile-screen]"]},
+        {"name": "RECEIVE, TRANSMIT and ANNOUNCE", "does": "Light green for what the profile permits: take streams, send streams, and tell the network about them.", "match": ["[data-profile-lamp=receive], [data-profile-lamp=transmit], [data-profile-lamp=announce]"]},
+        {"name": "LOOPBACK", "does": "Lights yellow when the Tap answers only to this computer.", "match": ["[data-profile-lamp=loopback]"]},
+        {"name": "TEST MODE", "does": "Lights green when the test transmitters may go on the network.", "match": ["[data-profile-lamp=test]"]},
+        {"name": "LISTEN, LOCAL, FULL and LAB", "does": "Select the profile. The key of the profile in use is lit.", "match": ["[data-profile-key]"]}
+      ],
+      "tasks": [
+        {
+          "title": "change what the Tap may send",
+          "steps": [
+            "Open the console on the computer that runs the Tap.",
+            "Read the lamps to see what is permitted now.",
+            "Push LISTEN, LOCAL, FULL or LAB.",
+            "Confirm the change on the page of the Tap if it asks."
+          ],
+          "result": "The new key is lit and the lamps show its permissions."
+        },
+        {
+          "title": "find out why new sound does not start",
+          "steps": [
+            "Look at NEAR LIMIT.",
+            "Click M8467 to open the card.",
+            "Find the program that holds the most clients.",
+            "Close that program, or push Copy and run the command in a terminal.",
+            "Push Read again on the card."
+          ],
+          "result": "The first number on the screen goes down and NEAR LIMIT goes dark."
+        }
+      ],
+      "faults": [
+        {"sign": "The alarm NO SOUND shows.", "cause": "The sound server of the computer does not answer the Tap.", "remedy": "Start the sound of the computer again, then start the Tap again."},
+        {"sign": "The alarm REFUSED shows after a push on a profile key.", "cause": "You use a browser on a different computer.", "remedy": "Go to the computer that runs the Tap and push the key there."},
+        {"sign": "The alarm RESTART TAP shows.", "cause": "The new profile works only after a start of the Tap.", "remedy": "Stop the Tap and start it again."},
+        {"sign": "Both screens show NO TAP.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ],
+      "notes": [
+        "Hold the number M8467 to open the circuit board of the module."
+      ]
+    },
+    {
+      "model": "M8468",
+      "name": "Tap Modules",
+      "purpose": "The M8468 selects which modules the Audio Tap runs. Use it to save memory and processor time when you do not need all buckets.",
+      "works": "The Tap runs each module as a part of a process. The left list has the buckets of the console, and the right list has the modules of the bucket that you pick. A module that another module needs stays on, and the list says who needs it. Nothing changes until you push APPLY. The keys at the foot of the console follow about 8 s later.",
+      "controls": [
+        {"name": "Buckets", "does": "Lists the buckets. Push a name to see its modules. Push the small key beside it to put the whole bucket in or out.", "match": [".tc-buckets"]},
+        {"name": "Modules", "does": "Lists the modules of the bucket. The small key puts one module in or out. A lit module with a needed by text cannot go out.", "match": [".tc-modules"]},
+        {"name": "Cost line", "does": "Shows the number of processes, the memory in MB and the processor time of your selection, asleep and awake. 100 % is one processor core.", "match": [".tc-cost"]},
+        {"name": "APPLY", "does": "Sends your selection to the Tap. The key works only after a change.", "match": [".tc-apply"]},
+        {"name": "Message line", "does": "Tells what the Tap answered: SENDING, SAVED or NOT CHANGED.", "match": [".tc-says"]}
+      ],
+      "tasks": [
+        {
+          "title": "take out a bucket that you do not use",
+          "steps": [
+            "Find the bucket in the left list.",
+            "Push the small key beside its name.",
+            "Compare the cost line with what it was.",
+            "Push APPLY.",
+            "Wait until the message line shows SAVED."
+          ],
+          "result": "The modules stop, and the keys of the bucket leave the foot of the console."
+        },
+        {
+          "title": "put one module back",
+          "steps": [
+            "Push the name of its bucket in the left list.",
+            "Push the small key of the module in the right list.",
+            "Push APPLY."
+          ],
+          "result": "The module runs, together with the modules that it needs."
+        }
+      ],
+      "faults": [
+        {"sign": "A module stays lit when you push its key.", "cause": "Another module needs it.", "remedy": "Read the needed by text and take that module out first."},
+        {"sign": "The message NOT CHANGED shows.", "cause": "Only the computer that runs the Tap may change its modules.", "remedy": "Open the console on that computer and push APPLY there."},
+        {"sign": "The message asks you to restart the Tap.", "cause": "This Tap reads its list of modules only at the start.", "remedy": "Stop the Tap and start it again."},
+        {"sign": "The lists are empty and the text No Audio Tap answers shows.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ],
+      "notes": [
+        "At least one module must stay in.",
+        "When WBS_MODULES is set in the environment of the Tap, that list is used and this module cannot change it."
+      ]
+    },
+    {
+      "model": "M5213",
+      "name": "Line and Test Mode",
+      "purpose": "The M5213 has the four safety and operation keys of the console: SOFT START, SHORTCUTS, RACK REPORT and TEST MODE. Use it before you go on air, and before you send test signals.",
+      "works": "SOFT START, SHORTCUTS and RACK REPORT belong to this browser. TEST MODE belongs to the Audio Tap, so it is the same for each window. While TEST MODE is out, the Tap holds the test signals back from the network, but it keeps their settings. The senders of timecode and of clock keep sending.",
+      "controls": [
+        {"name": "SOFT START", "does": "Protects ears and loudspeakers. Each feed fades up from −40 dB in 3 s, and a limiter then holds it under CEILING. It is in at the start.", "match": ["Soft start"]},
+        {"name": "SHORTCUTS", "does": "Lets single keys of the keyboard work the meters: M, S, D, U, H, P, T and the arrows. It is in at the start.", "match": ["Single-key shortcuts"]},
+        {"name": "RACK REPORT", "does": "Tells the Tap which rack is on the screen and its alarms, so that a monitoring system can read them. It is in at the start.", "match": ["Rack report"]},
+        {"name": "TEST MODE", "does": "Lets the test transmitters go on the network. Lit means that tones and other test streams can be on air.", "match": [".test-mode-key"]}
+      ],
+      "tasks": [
+        {
+          "title": "make the console safe for air",
+          "steps": [
+            "Look at TEST MODE.",
+            "Push TEST MODE if it is lit.",
+            "Make sure that SOFT START is in."
+          ],
+          "result": "TEST MODE is dark and the Tap holds all test streams back."
+        },
+        {
+          "title": "send a test signal on the network",
+          "steps": [
+            "Open the console on the computer that runs the Tap.",
+            "Push TEST MODE until it is lit.",
+            "Go to the test module and start its tone.",
+            "Push TEST MODE again when the test is done."
+          ],
+          "result": "The other end receives the tone only while TEST MODE is lit."
+        },
+        {
+          "title": "type without surprises on the meters",
+          "steps": [
+            "Push SHORTCUTS until it is out.",
+            "Do your work on the keyboard.",
+            "Push SHORTCUTS again."
+          ],
+          "result": "The meters do not react to single keys while SHORTCUTS is out."
+        }
+      ],
+      "faults": [
+        {"sign": "A tone runs in its module, but nobody receives it.", "cause": "TEST MODE is out.", "remedy": "Push TEST MODE on the computer that runs the Tap."},
+        {"sign": "TEST MODE does not react.", "cause": "No Tap runs here, or the browser is on a different computer.", "remedy": "Start the Tap, then use the console on that computer."},
+        {"sign": "A feed starts very quietly.", "cause": "SOFT START fades it up in 3 s.", "remedy": "Wait 3 s, or put SOFT START out."}
+      ],
+      "notes": [
+        "The three keys SOFT START, SHORTCUTS and RACK REPORT stay as they are after a restart when the browser may keep data."
+      ]
+    },
+    {
+      "model": "M748C",
+      "name": "Console Memory",
+      "purpose": "The M748C controls what this browser remembers, and saves the whole console in one file. Use it to make a backup or to move your set-up to another computer.",
+      "works": "Without permission the browser forgets each setting when you close the page. With permission it keeps them on this computer. A .WBS file holds the settings of the console, of the Audio Tap and of the intercom. Some data stays in this browser only; the list ONLY HERE names it with its size.",
+      "controls": [
+        {"name": "LOCAL COOKIE screen", "does": "Shows the permission: NOT ASKED, ALLOWED or SESSION ONLY.", "match": [".set-mirror"]},
+        {"name": "CHANGE", "does": "Takes the permission back, so that the console asks again.", "match": ["CHANGE"]},
+        {"name": "EXPORT", "does": "Saves the whole console as one .WBS file.", "match": ["Save the whole console"]},
+        {"name": "IMPORT", "does": "Loads a .WBS file and puts its settings in place of yours.", "match": ["Load a .WBS file"]},
+        {"name": "ONLY HERE", "does": "Lists what only this browser has, the largest first. A line with * is not in the .WBS file.", "match": [".set-stores"]}
+      ],
+      "tasks": [
+        {
+          "title": "make a backup of the console",
+          "steps": [
+            "Start the Audio Tap, so that its settings are in the file too.",
+            "Push EXPORT.",
+            "Keep the file in a safe place.",
+            "Read ONLY HERE for lines with * and export those in their own modules."
+          ],
+          "result": "You have one .WBS file with the date of today."
+        },
+        {
+          "title": "move the console to another computer",
+          "steps": [
+            "Copy the .WBS file to the other computer.",
+            "Open the console there.",
+            "Push IMPORT and pick the file."
+          ],
+          "result": "The other console has your names, routes, looks and layouts."
+        },
+        {
+          "title": "let the browser keep your settings",
+          "steps": [
+            "Push CHANGE.",
+            "Push the key under the coffee cup at the foot of the console.",
+            "Push ALLOW MEMORY on its card."
+          ],
+          "result": "The LOCAL COOKIE screen shows ALLOWED."
+        }
+      ],
+      "faults": [
+        {"sign": "All settings are gone after you close the browser.", "cause": "The permission is NOT ASKED or SESSION ONLY.", "remedy": "Push ALLOW MEMORY on the card of the key under the coffee cup."},
+        {"sign": "A recording or a cart is missing on the other computer.", "cause": "It stands in ONLY HERE with *, so it is not in the .WBS file.", "remedy": "Export it from its own module on the first computer."},
+        {"sign": "Lines of ONLY HERE disappear.", "cause": "Someone cleared the data of this browser.", "remedy": "Push IMPORT and load your last .WBS file."}
+      ],
+      "notes": [
+        "IMPORT replaces your settings. Push EXPORT first if you want to go back."
+      ]
+    },
+    {
+      "model": "M5215",
+      "name": "VU Meter Settings",
+      "purpose": "The M5215 sets how all VU meters of the console look and move. Use it to match the meters to those that your operators know.",
+      "works": "Each choice works at once on all VU meters in this browser. The live meter at the top shows the result. Ballistics change only the needle, not the sound. The lamp is kept for each theme.",
+      "controls": [
+        {"name": "Sample meter", "does": "Shows a VU meter with your settings.", "match": [".meter-sample"]},
+        {"name": "MOVEMENT", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects the make of the meter: Pimson, Fisam, M405, McCurdy or MXL Square.", "match": ["[data-step=selectMeterStyle]"]},
+        {"name": "BALLISTICS", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets how fast the needle goes up and down. STANDARD, 300 ms, is the start value.", "match": ["[data-step=selectVuBallistics]"]},
+        {"name": "LAMP", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the colour of the light behind the dial, with 11 choices.", "match": ["[data-step=selectLampColor]"]},
+        {"name": "DIAL", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the face of the dial. AUTO follows the lamp and is the start value.", "match": ["[data-step=selectDialBackground]"]},
+        {"name": "NEEDLE", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects LANCE, KNIFE or BLADE. AUTO takes the needle of the movement.", "match": ["[data-step=selectVuNeedleType]"]},
+        {"name": "COLOUR", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the needle to black, white, orange or red. AUTO takes the colour of the movement.", "match": ["[data-step=selectVuNeedleColor]"]},
+        {"name": "GREEN NEEDLE", "does": "Adds a green needle to each meter. It shows the channel as a percentage of the stronger channel. It is out at the start.", "match": ["Green needle"]}
+      ],
+      "tasks": [
+        {
+          "title": "set the meters for a control room",
+          "steps": [
+            "Push NEXT at MOVEMENT until you see the make that you know.",
+            "Set BALLISTICS to STANDARD.",
+            "Pick a LAMP that suits the light of the room.",
+            "Play programme sound and look at the sample meter."
+          ],
+          "result": "All VU meters of the console look and move like the sample."
+        },
+        {
+          "title": "see an imbalance of left and right",
+          "steps": [
+            "Push GREEN NEEDLE until it is lit.",
+            "Play the stereo sound.",
+            "Compare the green needles of the two meters."
+          ],
+          "result": "The weaker channel shows less than 100 % on its green needle."
+        }
+      ],
+      "faults": [
+        {"sign": "The needle is too slow for speech peaks.", "cause": "BALLISTICS is at SLOW or VINTAGE.", "remedy": "Set BALLISTICS to STANDARD, or use a PPM (Peak Programme Meter)."},
+        {"sign": "The lamp changed after you took another theme.", "cause": "Each theme keeps its own lamp.", "remedy": "Set LAMP again in the new theme."},
+        {"sign": "The sample meter does not move.", "cause": "The console has no input.", "remedy": "Pick an input at the M490U Audio Input."}
+      ]
+    },
+    {
+      "model": "M5216",
+      "name": "PPM Settings",
+      "purpose": "The M5216 sets how all PPM (Peak Programme Meter) faces look, which scale they have and how fast they are. Use it to match the standard of your station.",
+      "works": "Each choice works at once on all PPM faces in this browser. SCALE sets the lettering, the attack and the fall together. PEAK TRIM moves the reading of the needle; it does not change the sound.",
+      "controls": [
+        {"name": "Sample meter", "does": "Shows a PPM with your settings.", "match": [".meter-sample"]},
+        {"name": "LAMP", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the light of the meter. UNLIT is the start value.", "match": ["[data-step=selectPpmLampColor]"]},
+        {"name": "DIAL", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the face. AUTO is the black face and is the start value.", "match": ["[data-step=selectPpmDialBackground]"]},
+        {"name": "SCALE", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects SCALE 2, SCALE 3, TYPE I DIN, NORDIC N9 or FAST. SCALE 2, with −8 as reference, is the start value.", "match": ["[data-step=selectPpmBallistics]"]},
+        {"name": "PEAK TRIM", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It moves the reading by −6, −3, 0 or +3 dB. It starts at 0 dB.", "match": ["[data-step=selectPeakSens]"]},
+        {"name": "NEEDLE", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects LANCE, KNIFE or BLADE. AUTO takes the needle of the movement.", "match": ["[data-step=selectPpmNeedleType]"]},
+        {"name": "COLOUR", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the needle to black, white, orange or red. AUTO takes the colour of the movement.", "match": ["[data-step=selectPpmNeedleColor]"]}
+      ],
+      "tasks": [
+        {
+          "title": "use the scale of your station",
+          "steps": [
+            "Push NEXT at SCALE until the screen shows your standard.",
+            "Set PEAK TRIM to 0 dB.",
+            "Send the line-up tone of your station.",
+            "Look at the needle of the sample meter."
+          ],
+          "result": "The needle stands at the line-up mark of your scale."
+        },
+        {
+          "title": "make a dark studio face",
+          "steps": [
+            "Set LAMP to a night lamp.",
+            "Leave DIAL at AUTO.",
+            "Set COLOUR to white or orange."
+          ],
+          "result": "The needles are easy to see on the black faces."
+        }
+      ],
+      "faults": [
+        {"sign": "All PPM faces read 3 dB too high.", "cause": "PEAK TRIM is at +3 dB.", "remedy": "Set PEAK TRIM to 0 dB."},
+        {"sign": "Short peaks do not show in full.", "cause": "TYPE I DIN and the Nordic scale need some milliseconds to go up.", "remedy": "Set SCALE to FAST, which has an attack of 1 ms."},
+        {"sign": "The sample meter does not move.", "cause": "The console has no input.", "remedy": "Pick an input at the M490U Audio Input."}
+      ]
+    },
+    {
+      "model": "M5217",
+      "name": "Bargraph Settings",
+      "purpose": "The M5217 sets all bar meters and LED displays of the console: scale, fall, colours and numbers. It can also send each lamp of the meters to stage lights.",
+      "works": "Each choice works at once on all bar meters in this browser. For the lights, the Audio Tap changes each meter lamp into a DMX (Digital Multiplex) fixture. It sends them with sACN (streaming Architecture for Control Networks). You set the universes on the page of the Tap or on the circuit board of the POD-22.",
+      "controls": [
+        {"name": "Sample meter", "does": "Shows a bar meter with your settings.", "match": [".meter-sample"]},
+        {"name": "SCALE", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects LOG R128, VU, PEAK dBFS or TRUE PK dBTP. LOG R128 is the start value.", "match": ["[data-step=selectPodScale]"]},
+        {"name": "DECAY", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets how fast the bar falls. TYPE 2, −24 dB in 3 s, is the start value.", "match": ["[data-step=selectPodDecay]"]},
+        {"name": "COLOURS", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects the colours of the bars. AUTO follows the theme.", "match": ["[data-step=selectPodColors]"]},
+        {"name": "LED METRIC", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects the value that the LED displays show. LUFS (Loudness Units relative to Full Scale), integrated, is the start value.", "match": ["[data-step=selectVfdMetric]"]},
+        {"name": "-100 … +22", "does": "Makes the scale of the bars longer: from −100 to +22 dB. It is out at the start.", "match": ["Extended LED 22"]},
+        {"name": "HOLD 1.5 S", "does": "Holds a dot at the highest peak for 1.5 s. It is in at the start.", "match": ["Peak hold dot"]},
+        {"name": "SACN DMX OUTPUT", "does": "Starts and stops the light output. Its lamp blinks with the packets. It is out at the start.", "match": [".msacn-btn"]},
+        {"name": "sACN readout", "does": "Shows OFF, the packets each second, NO TAP or SACN FAULT.", "match": [".msacn-rate"]}
+      ],
+      "tasks": [
+        {
+          "title": "set the bars for loudness work",
+          "steps": [
+            "Set SCALE to LOG R128.",
+            "Set LED METRIC to LUFS.",
+            "Make sure that HOLD 1.5 S is in.",
+            "Play programme sound."
+          ],
+          "result": "The bars show the level, and the LED displays show the integrated loudness."
+        },
+        {
+          "title": "show the meters on stage lights",
+          "steps": [
+            "Start the Audio Tap.",
+            "Set the universes on the page of the Tap.",
+            "Set your light desk to receive the same universes.",
+            "Push SACN DMX OUTPUT."
+          ],
+          "result": "The readout counts packets, and the fixtures move with the meters."
+        }
+      ],
+      "faults": [
+        {"sign": "The readout shows NO TAP.", "cause": "The Audio Tap sends the light data, and it does not run.", "remedy": "Start the Ward-Beck Audio Tap."},
+        {"sign": "The readout counts packets, but the lights stay dark.", "cause": "The light desk listens to a different universe.", "remedy": "Compare the universe on the page of the Tap with that of the desk."},
+        {"sign": "The bar shows short peaks for too long.", "cause": "DECAY is at TYPE 2.", "remedy": "Set DECAY to TYPE 1 or to INSTANT."}
+      ]
+    },
+    {
+      "model": "M5218",
+      "name": "Footer Buckets",
+      "purpose": "The M5218 selects which buckets have a key at the foot of the console. Use it when you work with a few buckets and want short rows of keys.",
+      "works": "The module shows only on a console of a member, with the coffee cup filled. Each bucket has one key here. Your selection changes the foot of the console only; the menus at the side keep all buckets. SAVE TO CONSOLE writes the selection and the whole console to the console that is in use in the Audio Tap.",
+      "controls": [
+        {"name": "Bucket keys", "does": "Put one bucket on the foot of the console or take it away. A lit key is on the foot.", "match": ["[data-fb]"]},
+        {"name": "ALL", "does": "Puts all buckets on the foot.", "match": ["ALL"]},
+        {"name": "NONE", "does": "Takes all buckets away.", "match": ["NONE"]},
+        {"name": "SAVE TO CONSOLE", "does": "Saves the selection with the console in the Tap. The text beside it tells the result.", "match": ["SAVE TO CONSOLE"]}
+      ],
+      "tasks": [
+        {
+          "title": "make a short row of buckets",
+          "steps": [
+            "Push NONE.",
+            "Push the key of each bucket that you need.",
+            "Push SAVE TO CONSOLE."
+          ],
+          "result": "The foot of the console has only your buckets, and the text shows SAVED TO and the name."
+        },
+        {
+          "title": "get all buckets back",
+          "steps": [
+            "Push ALL.",
+            "Push SAVE TO CONSOLE."
+          ],
+          "result": "Each bucket has its key at the foot again."
+        }
+      ],
+      "faults": [
+        {"sign": "The text NO CONSOLE YET shows.", "cause": "The Tap has no console with a name.", "remedy": "Fill the cup and name a console, then push SAVE TO CONSOLE again."},
+        {"sign": "The text NOT SAVED shows.", "cause": "The Tap did not accept the save, or it does not run.", "remedy": "Read the reason in the text, then start the Tap and push the key again."},
+        {"sign": "The module is not in SETTINGS.", "cause": "The coffee cup of this console is empty.", "remedy": "Fill the cup to become a member."}
+      ]
+    },
+    {
+      "model": "M490U",
+      "name": "Audio Input",
+      "purpose": "The M490U selects the sound that the meters of the console measure. Use it first when you open the console.",
+      "works": "The list has the sound cards of this computer. With an Audio Tap it also has the sound of the whole computer and the flows of the network. A pick starts the input at once and sends it to the meters. For a sound card the browser asks for permission to use the microphone. The list renews itself when you connect a device.",
+      "controls": [
+        {"name": "Audio input screen", "does": "Shows the input in use. A click opens the whole list. It starts at Default Soundcard Input.", "match": ["Audio input device"]},
+        {"name": "BACK and NEXT", "does": "Take the input before or the next input in the list.", "match": ["[data-step-dir]", "BACK"]},
+        {"name": "Source text", "does": "Tells what the meters get: the name of the source, an error, or Audio Stopped.", "match": [".set-note"]}
+      ],
+      "tasks": [
+        {
+          "title": "meter a sound card",
+          "steps": [
+            "Connect the sound card to the computer.",
+            "Click the screen and pick the card.",
+            "Permit the microphone when the browser asks.",
+            "Send sound to the card."
+          ],
+          "result": "The Source text names the card and the meters move."
+        },
+        {
+          "title": "meter a flow of the network",
+          "steps": [
+            "Start the Audio Tap.",
+            "Click the screen to open the list.",
+            "Pick the flow by its name."
+          ],
+          "result": "The meters show the level of that flow."
+        }
+      ],
+      "faults": [
+        {"sign": "The screen shows MIC BLOCKED.", "cause": "The browser may not use the microphone on this page.", "remedy": "Permit the microphone in the site settings of the browser, then pick the input again."},
+        {"sign": "The Source text shows Source Error.", "cause": "The device or the flow went away.", "remedy": "Connect it again, or pick another input."},
+        {"sign": "The list has no flows of the network.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ]
+    },
+    {
+      "model": "M490Y",
+      "name": "System Audio",
+      "purpose": "The M490Y takes the sound that this computer plays and sends it to the meters. Use it to measure a player, a web page or another program.",
+      "works": "BRIDGE works at once. With an Audio Tap on Linux it takes the output of the computer. Without a Tap it looks for a loopback or monitor device. When there is none, a guide opens and explains how to make one. The three lines select what the meters take when their input is the computer audio output. TAB AUDIO and SCREEN AUDIO use the share function of the browser.",
+      "controls": [
+        {"name": "TAB AUDIO", "does": "Takes the sound of one browser tab. The browser shows a banner while you share.", "match": ["[data-set-val=browser]"]},
+        {"name": "OS AUDIO BRIDGE", "does": "Takes the sound of the whole computer without a banner. It is the start value.", "match": ["[data-set-val=loopback]"]},
+        {"name": "SCREEN AUDIO", "does": "Takes the sound of the whole screen. You can hide the banner of the browser.", "match": ["[data-set-val=monitor]"]},
+        {"name": "BRIDGE", "does": "Connects the sound of the computer to the meters.", "match": ["Bridge the OS system audio"]}
+      ],
+      "tasks": [
+        {
+          "title": "measure all sound of the computer",
+          "steps": [
+            "Start the Audio Tap.",
+            "Push the line OS AUDIO BRIDGE.",
+            "Push BRIDGE.",
+            "Start the player that you want to measure."
+          ],
+          "result": "The meters move with the player and no banner shows."
+        },
+        {
+          "title": "measure one browser tab",
+          "steps": [
+            "Push the line TAB AUDIO.",
+            "Select the computer audio output as the input of the meters.",
+            "Pick the tab in the window of the browser.",
+            "Permit the audio of the tab in that window."
+          ],
+          "result": "The meters show only the sound of that tab."
+        }
+      ],
+      "faults": [
+        {"sign": "BRIDGE opens a guide and the meters stay still.", "cause": "This computer has no Tap and no loopback device.", "remedy": "Start the Audio Tap, or follow the guide to add a loopback device."},
+        {"sign": "The tab is shared, but the meters do not move.", "cause": "The audio of the tab was not permitted in the share window.", "remedy": "Share again and permit the audio."}
+      ]
+    },
+    {
+      "model": "M437S",
+      "name": "Loudness Chart Settings",
+      "purpose": "This panel sets the loudness chart of the M437: its time scale, its length, its speed and its markings. It also saves the readings to a file. Open it when you must examine a programme or prove its loudness.",
+      "works": "The panel lies over the M437 and changes only the drawing and the log, not the sound. The chart keeps a history of the loudness; a change of the speed or CLEAR empties it. The log runs beside the chart and keeps one record each second, for 2 hours at most.",
+      "controls": [
+        {"name": "TIME SCALE", "does": "Selects the time axis: Log, Super transient log, Linear or Samples. Log is the start value.", "match": ["#btnScopeLog, #btnScopeSuperLog, #btnScopeLin, #btnScopeSamples"]},
+        {"name": "LOG WARP", "does": "Sets how much room the newest sound gets on the log scales. STANDARD is the start value. The list is dim on the other scales.", "match": ["[data-step=selectScopeLogWarp]"]},
+        {"name": "LENGTH", "does": "Sets how much time the chart shows, in 12 steps from 10 s to 5 min.", "match": ["#scopeLengthSlider"]},
+        {"name": "CLEAR", "does": "Empties the history of the chart.", "match": ["CLEAR"]},
+        {"name": "SPEED", "does": "Sets how many frames each second the chart records: 60, 120, 240, 480 or 960. It starts at 240. A change empties the history.", "match": ["#scopeSpeedSlider"]},
+        {"name": "FADE", "does": "Fades old sound. The key puts it in at 50 %, and the knob sets it from 10 to 100 %. It is out at the start.", "match": ["Waveform fade", "FADE"]},
+        {"name": "STANDARD", "does": "Selects the target lines. A/85 has −24 LKFS (Loudness, K-weighted, relative to Full Scale) and −2 dBTP. R128 has −23 LUFS and −1 dBTP.", "match": ["[data-step=selectLoudnessStandard]"]},
+        {"name": "PHASE PLOT", "does": "Shows or hides the phase plot. It is in at the start.", "match": ["Scope phase plot", "PHASE PLOT"]},
+        {"name": "CEILING", "does": "Shows or hides the red line at 0 dBFS. It is in at the start.", "match": ["0 dBFS red ceiling line", "CEILING"]},
+        {"name": "FLOATING", "does": "Lets the readout follow the pointer. It is in at the start.", "match": ["Hover telemetry HUD", "FLOATING"]},
+        {"name": "CROSSHAIR", "does": "Shows or hides the lines at the pointer. It is in at the start.", "match": ["Cursor trace line", "CROSSHAIR"]},
+        {"name": "EXPORT CSV", "does": "Saves the log as a table, one line for each second.", "match": ["#btnExportCsvTest", "EXPORT CSV"]},
+        {"name": "TRANSIENT LOG", "does": "Saves the list of fast jumps of 3.5 dB or more and of peaks from −9 dBFS. It holds 5000 lines at most.", "match": ["#btnExportTransientLog", "TRANSIENT LOG"]},
+        {"name": "HOURLY", "does": "Saves the log by itself each hour. It is out at the start.", "match": ["auto-export every hour", "HOURLY"]}
+      ],
+      "tasks": [
+        {
+          "title": "prove the loudness of a programme",
+          "steps": [
+            "Select A/85 or R128 at STANDARD.",
+            "Push CLEAR just before the programme starts.",
+            "Play the programme to its end.",
+            "Push EXPORT CSV and keep the file."
+          ],
+          "result": "You have a table with one record for each second of the programme."
+        },
+        {
+          "title": "look at one loud moment",
+          "steps": [
+            "Set TIME SCALE to Linear.",
+            "Turn LENGTH down until the moment fills the chart.",
+            "Rest the pointer on the moment and read the values."
+          ],
+          "result": "The readout shows the level and the time of the moment."
+        },
+        {
+          "title": "record a whole shift",
+          "steps": [
+            "Push HOURLY until it is lit.",
+            "Permit the downloads when the browser asks.",
+            "Leave the page open."
+          ],
+          "result": "The browser saves a file each hour."
+        }
+      ],
+      "faults": [
+        {"sign": "EXPORT CSV gives a message and no file.", "cause": "The log is empty, because no sound came in.", "remedy": "Pick an input, play sound for some seconds and push the key again."},
+        {"sign": "The chart is empty after you turned SPEED.", "cause": "A change of the speed clears the history.", "remedy": "Let the chart fill again."},
+        {"sign": "LOG WARP does not react.", "cause": "TIME SCALE is at Linear or Samples.", "remedy": "Select Log or Super transient log first."}
+      ]
+    },
+    {
+      "model": "M437S",
+      "name": "Loudness Settings Panel",
+      "purpose": "This is the frame of the settings of the M437 loudness scope. It opens over the scope when you need a setting, and it closes again so that the chart is free.",
+      "works": "The panel is not on the face at the start. A touch on M437, at the top right of the scope, opens it. A hold of 0.6 s on the LOUDNESS key opens it too. The scope continues to measure while the panel is open. The panel closes by itself when you go to another view.",
+      "controls": [
+        {"name": "✕ CLOSE", "does": "Closes the panel. The Escape key of the keyboard does the same.", "match": [".set-close"]},
+        {"name": "Panel", "where": "After a touch on M437", "does": "Holds the settings of the chart."}
+      ],
+      "tasks": [
+        {
+          "title": "open and close the settings",
+          "steps": [
+            "Touch M437 at the top right of the scope.",
+            "Change the settings that you need.",
+            "Push ✕ CLOSE."
+          ],
+          "result": "The panel is gone and the chart has the new settings."
+        }
+      ],
+      "faults": [
+        {"sign": "The panel closes while you work.", "cause": "You went to another view, or you pushed Escape.", "remedy": "Go back to LOUDNESS and touch M437 again."},
+        {"sign": "A touch on the LOUDNESS key does not open the panel.", "cause": "The touch was too short.", "remedy": "Hold the key for 0.6 s, or touch M437."}
+      ]
+    },
+    {
+      "model": "M458N",
+      "name": "Nielsen Watermark Reader",
+      "purpose": "This M458N looks for Nielsen watermarks in your programme. Use it to make sure that the code for the audience measurement is really on air.",
+      "works": "The Audio Tap reads the sound and looks for the codes. For a flow it needs the licensed Nielsen decoder. For an HLS (HTTP Live Streaming) address it reads the ID3 tags of the stream, and that works without the decoder. Each code that it finds also gets a mark on the loudness scope.",
+      "controls": [
+        {"name": "Code lamp", "does": "Lights green for 15 s after a code.", "match": [".wm-lamp"]},
+        {"name": "Decoder line", "does": "Shows the name of the decoder, or that only ID3 tags can be read.", "match": ["#wmDecoder"]},
+        {"name": "Flow list", "does": "Selects a flow of the Tap.", "match": ["#wmFlow", ".dm-select"]},
+        {"name": "WATCH for the flow", "does": "Starts the search in the selected flow.", "match": ["#wmWatchFlow"]},
+        {"name": "HLS address", "does": "Takes the address of the playlist of a web stream.", "match": ["#wmHls"]},
+        {"name": "WATCH for the stream", "does": "Starts the search in the web stream.", "match": ["#wmWatchHls"]},
+        {"name": "Watch list", "does": "Has one line for each source: FLOW or HLS, its name, its state and the codes found. ✕ stops the watch.", "match": ["#wmWatches"]}
+      ],
+      "tasks": [
+        {
+          "title": "check a web stream",
+          "steps": [
+            "Copy the address of the HLS playlist.",
+            "Paste it in the address field.",
+            "Push WATCH beside the field.",
+            "Look at the count in the watch list."
+          ],
+          "result": "The lamp lights green and the count goes up when a code comes."
+        },
+        {
+          "title": "check a programme flow",
+          "steps": [
+            "Read the decoder line and make sure that it names a PCM decoder.",
+            "Pick the flow in the list.",
+            "Push WATCH beside the list.",
+            "Open LOUDNESS and look for the marks."
+          ],
+          "result": "The scope shows a mark at each code."
+        }
+      ],
+      "faults": [
+        {"sign": "The decoder line shows ID3 only.", "cause": "The licensed Nielsen decoder is not installed on the computer of the Tap.", "remedy": "Watch the HLS stream, or install your licensed decoder."},
+        {"sign": "The state is good, but the count stays 0.", "cause": "The programme has no watermark at this point.", "remedy": "Watch the signal directly after the encoder and compare."},
+        {"sign": "The decoder line shows Tap not answering.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ]
+    },
+    {
+      "model": "M458N",
+      "name": "Nielsen Decoder",
+      "purpose": "The bucket has eight of these decoders, ND-1 to ND-8. Each one watches one source for Nielsen codes, so you can guard all your programmes on one screen.",
+      "works": "A decoder takes channels 1 and 2 of its source. The Audio Tap does the search with the licensed Nielsen decoder. The meter shows that sound comes in; CODE shows that a watermark is in it. The browser keeps the choice of each input.",
+      "controls": [
+        {"name": "Input screen", "does": "Selects the source. NONE stops the decoder and is the start value.", "match": [".nl-in"]},
+        {"name": "VU meter", "does": "Shows the peak level of the source. 0 VU is −20 dBFS.", "match": [".nl-vu", ".ir-vu-lamp"]},
+        {"name": "CODE", "does": "Shows the last code. It is green while the code is less than 30 s old, and then red.", "match": [".nl-code"]},
+        {"name": "FOUND", "does": "Counts the codes since the watch started.", "match": [".mf-lbl"]},
+        {"name": "State screen", "does": "Shows what the decoder does: IDLE, STARTING, NO DECODER, NO AUDIO, FLOW GONE or NO TAP.", "match": [".nl-state"]}
+      ],
+      "tasks": [
+        {
+          "title": "guard a programme",
+          "steps": [
+            "Click the input screen of a free decoder.",
+            "Pick the programme.",
+            "Wait until the VU meter moves.",
+            "Watch CODE for some minutes."
+          ],
+          "result": "CODE shows a green code and FOUND goes up."
+        },
+        {
+          "title": "find where a code gets lost",
+          "steps": [
+            "Set one decoder to the output of the encoder.",
+            "Set the next decoder to the signal further down the chain.",
+            "Compare CODE on the two modules."
+          ],
+          "result": "The code gets lost between the decoder with a green code and the one without."
+        }
+      ],
+      "faults": [
+        {"sign": "The state shows NO DECODER in yellow.", "cause": "The licensed Nielsen decoder is not installed.", "remedy": "Install your licensed decoder on the computer of the Tap."},
+        {"sign": "The state shows FLOW GONE.", "cause": "The source stopped or has a new name.", "remedy": "Start the source again, or pick it again in the list."},
+        {"sign": "The meter moves, but CODE shows only a dash.", "cause": "Channels 1 and 2 carry no watermark.", "remedy": "Check the encoder, and check that the programme is on channels 1 and 2."},
+        {"sign": "The state shows NO TAP.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ]
+    },
+    {
+      "model": "M5200",
+      "name": "Computer",
+      "purpose": "The M5200 selects the logic program that you see and change on the other LOGIC modules. Use it to go from one automation to the next.",
+      "works": "The programs run in the Audio Tap, so they continue when you close the browser. The screens show five programs at a time. The wheel turns through all of them, one page for each click of the wheel. A ring shows the mode of a program: green for ARMED, yellow for SIMULATE.",
+      "controls": [
+        {"name": "Program screens", "does": "Show the names of five programs. A push opens the program, and its name turns green.", "match": [".lg-progs"]},
+        {"name": "Wheel", "does": "Turns to the next five programs. Drag it, use the mouse wheel or the arrow keys. The lamps around it show the place in the list.", "match": [".lg-wheel"]}
+      ],
+      "tasks": [
+        {
+          "title": "open a program",
+          "steps": [
+            "Turn the wheel until you see the name.",
+            "Push its screen.",
+            "Look at LOGIC BLOCKS."
+          ],
+          "result": "The name is green and the canvas shows the blocks of that program."
+        },
+        {
+          "title": "see which programs are live",
+          "steps": [
+            "Turn the wheel through the pages.",
+            "Look for a green ring around a name."
+          ],
+          "result": "Each name with a green ring is ARMED and can write to your equipment."
+        }
+      ],
+      "faults": [
+        {"sign": "Only empty screens show.", "cause": "This page of the list has no program.", "remedy": "Turn the wheel back, or push NEW on LOGIC CONTROL."},
+        {"sign": "A program shows a green ring, but nothing happens.", "cause": "Its event did not come, or the Tap does not run.", "remedy": "Read LOGIC LOG, and start the Ward-Beck Audio Tap if it shows NO TAP."}
+      ],
+      "notes": [
+        "A screen has room for eight letters. Give the programs short names."
+      ]
+    },
+    {
+      "model": "M5205",
+      "name": "Logic Control",
+      "purpose": "LOGIC CONTROL makes logic programs and decides if they may act. Use it to test a program safely and to stop all programs at once.",
+      "works": "A program has one of three modes. OFF does nothing. SIMULATE runs on the live values and writes what it would do in the log. ARMED writes for real: tallies, commands to the Tap, IS-12 values and MIDI. An ARMED program stays ARMED after a restart of the Tap.",
+      "controls": [
+        {"name": "NEW", "does": "Makes an empty program.", "match": ["[data-lg=new]"]},
+        {"name": "NAME", "does": "Changes the name of the open program.", "match": ["[data-lg=rename]"]},
+        {"name": "GENERATE", "does": "Makes example programs from the tallies that the Tap has now. All of them start at OFF.", "match": ["[data-lg=generate]"]},
+        {"name": "DELETE", "does": "Removes the open program. It asks first.", "match": ["[data-lg=delete]"]},
+        {"name": "OFF, SIMULATE and ARMED", "does": "Set the mode of the open program. The key of the mode is lit.", "match": ["[data-mode=off], [data-mode=simulate], [data-mode=armed]"]},
+        {"name": "PANIC", "does": "Sets all programs to OFF.", "match": ["[data-lg=panic]"]},
+        {"name": "MIDI LEARN", "does": "Waits for one move on a MIDI controller and makes a block for it. The key shows MOVE while it waits.", "match": ["[data-lg=learn]"]},
+        {"name": "OUT", "does": "Makes a program that sends a MIDI note for each tally of a group. It takes 128 tallies at most.", "match": ["Tally group for MIDI out"]}
+      ],
+      "tasks": [
+        {
+          "title": "test a program before it acts",
+          "steps": [
+            "Open the program at the M5200.",
+            "Push SIMULATE.",
+            "Make the event happen, such as a tally that goes on.",
+            "Read the lines with would in LOGIC LOG.",
+            "Push ARMED when the lines are right."
+          ],
+          "result": "The program does for real what the log showed."
+        },
+        {
+          "title": "make a program from a MIDI button",
+          "steps": [
+            "Push NEW, then NAME, and type a short name.",
+            "Push MIDI LEARN.",
+            "Press the button on the MIDI controller.",
+            "Add blocks for the action on LOGIC BLOCKS."
+          ],
+          "result": "The canvas has a block for that button, with your action under it."
+        },
+        {
+          "title": "stop everything at once",
+          "steps": [
+            "Push PANIC.",
+            "Read the rings at the M5200."
+          ],
+          "result": "No program has a ring and nothing writes any more."
+        }
+      ],
+      "faults": [
+        {"sign": "The program runs in the log, but the equipment does not react.", "cause": "The mode is SIMULATE.", "remedy": "Push ARMED."},
+        {"sign": "MIDI LEARN keeps showing MOVE.", "cause": "The controller is not connected to the computer of the Tap.", "remedy": "Connect it to that computer and move the control again."},
+        {"sign": "GENERATE makes no program for a tally.", "cause": "The Tap does not have that tally now.", "remedy": "Switch the tally one time, then push GENERATE again."}
+      ]
+    },
+    {
+      "model": "M5205",
+      "name": "Logic Blocks",
+      "purpose": "LOGIC BLOCKS is the canvas where you build a logic program. You put blocks together: when this event comes, do that.",
+      "works": "Each stack of blocks starts with an event. When the event comes, the Audio Tap goes through the stack from top to bottom, for 1,000 steps at most. A block glows for a moment when it works. The canvas saves your change 0.4 s after you make it.",
+      "controls": [
+        {"name": "Palette", "does": "Holds the blocks in groups: EVENTS, LOGIC, CONTROL, NUMBERS, OUT, TOUCH PANEL, TALLIES, IS-07 IN, IS-12, PARAMETERS and MIDI. Push a group to open it.", "match": [".blocklyToolboxCategoryGroup", ".lg-canvas"]},
+        {"name": "Canvas", "does": "Holds the program. Drag blocks to move them, and drag the empty space to move the view.", "match": [".lg-canvas"]},
+        {"name": "Trash", "does": "Removes a block that you drag onto it. A click shows the blocks that you removed.", "match": ["Trash", ".blocklyTrash"]},
+        {"name": "Zoom", "does": "Makes the blocks smaller or larger, or sets the view back.", "match": [".blocklyZoom"]}
+      ],
+      "tasks": [
+        {
+          "title": "build a first program",
+          "steps": [
+            "Push NEW on LOGIC CONTROL.",
+            "Open EVENTS and drag an event block onto the canvas.",
+            "Open OUT and drag an action under the event until the two join.",
+            "Set the lists and the numbers in the blocks.",
+            "Push SIMULATE on LOGIC CONTROL and make the event happen."
+          ],
+          "result": "The blocks glow when the event comes, and LOGIC LOG shows what would be written."
+        },
+        {
+          "title": "remove a part of a program",
+          "steps": [
+            "Drag the first block of the part away from its stack.",
+            "Drag it onto the trash."
+          ],
+          "result": "The part is gone, and the rest of the program is saved."
+        }
+      ],
+      "faults": [
+        {"sign": "A block does not glow when its event comes.", "cause": "The program is OFF, or the block has no event above it.", "remedy": "Set the mode to SIMULATE and join the block to an event."},
+        {"sign": "Two blocks do not join.", "cause": "Their shapes do not fit: one gives a value and the other gives a command.", "remedy": "Put a value block into a hole of the same shape."},
+        {"sign": "The canvas changes, but nothing runs.", "cause": "The programs run in the Audio Tap, and it does not run.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ]
+    },
+    {
+      "model": "M5205",
+      "name": "Logic Log",
+      "purpose": "LOGIC LOG shows what the logic programs do, line by line. Use it to test a program and to find out why something switched.",
+      "works": "The Audio Tap writes one line for each event that fires and for each value that it writes. The newest line is at the top, and the list keeps 60 lines. The line of a program in SIMULATE says would, because nothing was written.",
+      "controls": [
+        {"name": "Status line", "does": "Shows if the engine runs in the Tap and how many tallies, IS-07 inputs, IS-12 devices and MIDI ports it has.", "match": [".lg-status"]},
+        {"name": "Log", "does": "Lists the time, the program and what it did.", "match": [".lg-log"]}
+      ],
+      "tasks": [
+        {
+          "title": "find out who switched something",
+          "steps": [
+            "Remember the time of the switch.",
+            "Look for that time in the log.",
+            "Read the name of the program in the same line.",
+            "Open that program at the M5200."
+          ],
+          "result": "You see the program and the block that did it."
+        }
+      ],
+      "faults": [
+        {"sign": "The status line shows NO TAP.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."},
+        {"sign": "The log stays empty.", "cause": "All programs are OFF, or no event came.", "remedy": "Set a program to SIMULATE and make its event happen."},
+        {"sign": "The status line says that this Tap has no LOGIC engine yet.", "cause": "The Tap is too old.", "remedy": "Install the new Tap from the M5212 Downloads."}
+      ]
+    },
+    {
+      "model": "M319",
+      "name": "Clock",
+      "purpose": "The M319 Clock tells which clock the console follows. Look here first when streams click, drift or lose lock.",
+      "works": "The Audio Tap follows a PTP (Precision Time Protocol) grandmaster when it hears one. Without PTP it uses the clock of the computer, which NTP (Network Time Protocol) keeps right. CLOCK MASTER shows which of the two is in use. The other three lines are fixed texts; they do not measure.",
+      "controls": [
+        {"name": "CLOCK MASTER", "does": "Shows the PTP domain and the identity of the grandmaster, or system clock (NTP).", "match": ["#rcClockMaster"]},
+        {"name": "SAMPLING CLOCK", "does": "Names the sample rate of the console, 48,000 Hz. This text does not change.", "match": ["[data-dm^='48,000']"]},
+        {"name": "SHM DOMAIN", "does": "Names the folder of the shared memory of the flows. This text does not change.", "match": ["[data-dm^='/dev/shm']"]},
+        {"name": "BUFFER OVERRUNS", "does": "Always shows 0 Overruns / 0 Drops. Do not use it to judge the system.", "match": ["[data-dm^='0 Overruns']"]}
+      ],
+      "tasks": [
+        {
+          "title": "check which clock is in use",
+          "steps": [
+            "Read CLOCK MASTER.",
+            "Compare the domain and the identity with your grandmaster.",
+            "Look at the PTP receiver beside it for the offset."
+          ],
+          "result": "You know if the console follows PTP or the clock of the computer."
+        }
+      ],
+      "faults": [
+        {"sign": "CLOCK MASTER shows a dash.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."},
+        {"sign": "CLOCK MASTER shows system clock (NTP), but the plant has PTP.", "cause": "The PTP packets do not arrive at this computer.", "remedy": "Check the network port and the multicast settings of the switch."},
+        {"sign": "CLOCK MASTER shows the wrong grandmaster.", "cause": "Another device won the election in this domain.", "remedy": "Correct the priority of your grandmaster, or remove the other device."}
+      ]
+    },
+    {
+      "model": "M123",
+      "name": "NTP Changeover",
+      "purpose": "The M123 shows which NTP (Network Time Protocol) servers this computer uses and in which order. Use it to make sure that the time of day is right and has a reserve.",
+      "works": "The time service of the computer asks the servers and sets the clock. The Audio Tap reads that service each 10 s and shows its settings here. The module does not change the computer by itself: a yellow key gives you the commands, and you run them with your password.",
+      "controls": [
+        {"name": "SYNC", "does": "Lights when the clock of the computer is synchronized.", "match": [".tm-rx-heard", "SYNC"]},
+        {"name": "NRC", "does": "Lights when a server of the NRC (National Research Council Canada) is in use.", "match": [".tm-rx-lamp:not(.tm-rx-heard)"]},
+        {"name": "Service screen", "does": "Shows the name of the time service of the computer.", "match": [".tm-rx-id"]},
+        {"name": "Server rows", "does": "List the servers in the order of use, NTP 1 first and FALLBACK last. The server in use is lit.", "match": [".tm-co-row"]},
+        {"name": "POLL MIN and POLL MAX", "does": "Show the shortest and the longest time between two questions, in seconds.", "match": [".tm-co + .tm-rx-row, .tm-co + .tm-rx-row + .tm-rx-row"]},
+        {"name": "ROOT DIST. MAX", "does": "Shows the largest error, in seconds, that the service accepts from a server.", "match": [".tm-co + .tm-rx-row + .tm-rx-row + .tm-rx-row"]},
+        {"name": "ZONE", "does": "Shows the time zone of the computer.", "match": [".tm-co + .tm-rx-row + .tm-rx-row + .tm-rx-row + .tm-rx-row"]},
+        {"name": "FILE", "does": "Shows the settings file of the time service.", "match": [".tm-co + .tm-rx-row + .tm-rx-row + .tm-rx-row + .tm-rx-row + .tm-rx-row"]},
+        {"name": "USE NRC or POLL 45 s", "where": "Only when the settings can be better", "does": "Opens a card with commands that you can copy. They set the NRC servers, or a shorter time between questions."}
+      ],
+      "tasks": [
+        {
+          "title": "check the time before a broadcast",
+          "steps": [
+            "Look at SYNC.",
+            "Read which server row is lit.",
+            "Compare it with the server that your plant uses."
+          ],
+          "result": "SYNC is lit and the time comes from the right server."
+        },
+        {
+          "title": "use the servers of the NRC",
+          "steps": [
+            "Push USE NRC.",
+            "Push Copy on the card.",
+            "Paste the commands in a terminal of this computer.",
+            "Type your password."
+          ],
+          "result": "The card closes by itself and NRC lights."
+        }
+      ],
+      "faults": [
+        {"sign": "SYNC is dark.", "cause": "The computer cannot reach a time server.", "remedy": "Check the network, and check that UDP port 123 is open."},
+        {"sign": "FALLBACK is lit.", "cause": "The first servers do not answer.", "remedy": "Check the names of NTP 1 and NTP 2 in the settings file."},
+        {"sign": "The module is not there.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ]
+    },
+    {
+      "model": "M123R",
+      "name": "NTP Receiver",
+      "purpose": "Each NTP server has one M123R. It shows how good the time from that server is. Use it to compare the server in use with the reserves.",
+      "works": "For the server in use, the values come from the time service of the computer. For a standby server, the Audio Tap asks the server itself, so you know its state before you need it. A short module hides the lower rows.",
+      "controls": [
+        {"name": "IN USE", "does": "Lights when the computer takes its time from this server.", "match": [".tm-rx-lamp"]},
+        {"name": "Server screen", "does": "Shows the name of the server.", "match": [".tm-rx-id"]},
+        {"name": "ADDRESS and STRATUM", "does": "Show the IP address and the distance from the reference clock. Stratum 1 is directly at the reference.", "match": [".tm-rx-row[data-drop='5'], .tm-rx-row[data-drop='6']"]},
+        {"name": "OFFSET, DELAY and JITTER", "does": "Show the time error, the travel time of the packets and their variation, in milliseconds.", "match": [".tm-rx-row[data-drop='3'], .tm-rx-row[data-drop='4']"]},
+        {"name": "POLL", "does": "Shows the time between two questions, in seconds.", "match": [".tm-rx-row[data-drop='2']"]},
+        {"name": "ROOT DIST.", "does": "Shows the largest possible error to the reference clock, in milliseconds.", "match": [".tm-rx-row[data-drop='1']"]},
+        {"name": "FREQUENCY", "does": "Shows the correction of the clock of this computer, in ppm (parts per million).", "match": [".tm-rx-row[data-drop='1'] ~ .tm-rx-row[data-drop='1']"]},
+        {"name": "LEAP and RECEIVED", "does": "Show the leap second warning and when the last answer came.", "match": [".tm-rx-row:not(:has(~ .tm-rx-row))"]},
+        {"name": "STATE and REF ID", "where": "Only on a standby server", "does": "Show standby and the source of the server."}
+      ],
+      "tasks": [
+        {
+          "title": "compare two servers",
+          "steps": [
+            "Find the module with IN USE lit.",
+            "Read its OFFSET and DELAY.",
+            "Read the same rows on a standby module.",
+            "Prefer the server with the shorter delay and the lower stratum."
+          ],
+          "result": "You know which server should be first in your settings."
+        }
+      ],
+      "faults": [
+        {"sign": "OFFSET is large and stays large.", "cause": "The path to the server is slow in one direction, or the clock just started.", "remedy": "Wait some minutes, then use a server that is nearer."},
+        {"sign": "A standby server shows no values.", "cause": "It does not answer.", "remedy": "Check its name and the network, or take another reserve."},
+        {"sign": "Some rows are missing.", "cause": "The module is too short to show them all.", "remedy": "Make the window higher."}
+      ]
+    },
+    {
+      "model": "M319R",
+      "name": "PTP Receiver",
+      "purpose": "Each PTP (Precision Time Protocol) clock that the network carries has one M319R. Use it to see who the grandmaster is and how steady its time is.",
+      "works": "The Audio Tap listens to the announcements of all clocks in the domain. It compares PTP with the NTP time of this computer and draws the difference. A clock that goes away stays on the screen, but its lamps go dark. When the network has no PTP, no M319R shows.",
+      "controls": [
+        {"name": "GM", "does": "Lights on the clock that is the grandmaster now.", "match": [".tm-rx-lamp:not(.tm-rx-heard)"]},
+        {"name": "HEARD", "does": "Lights while announcements of this clock arrive.", "match": [".tm-rx-heard"]},
+        {"name": "Identity screens", "does": "Show the clock identity, in two parts.", "match": [".tm-rx-id"]},
+        {"name": "VENDOR, PTP, NETWORK and PORT", "does": "Show the maker, the version of PTP, the network and the port of the clock.", "match": [".tm-rx-row[data-drop='7'], .tm-rx-row[data-drop='5'], .tm-rx-row[data-drop='6']"]},
+        {"name": "P1 / P2, CLASS and ACCURACY", "does": "Show the values that decide which clock becomes the grandmaster. The lowest value wins.", "match": [".tm-rx-row[data-drop='3'], .tm-rx-row[data-drop='4'], .tm-rx-row[data-drop='1']"]},
+        {"name": "SOURCE", "does": "Shows where the clock gets its time, such as GPS (Global Positioning System).", "match": [".tm-rx-row[data-drop='2']"]},
+        {"name": "HEALTH and SEEN", "does": "Show the state of the clock and when it was heard last.", "match": [".tm-rx-row:not(:has(~ .tm-rx-row))"]},
+        {"name": "PTP − NTP", "does": "Shows the difference between PTP and the clock of this computer, and its spread.", "match": [".tm-rx-off-val"]},
+        {"name": "Plot", "does": "Draws the difference for the last 10 minutes.", "match": [".tm-off-plot"]},
+        {"name": "Histogram", "does": "Shows how often each difference came. A narrow hill means a steady clock.", "match": [".tm-off-hist"]}
+      ],
+      "tasks": [
+        {
+          "title": "make sure that the right clock is grandmaster",
+          "steps": [
+            "Find the module with GM lit.",
+            "Compare its identity with the label of your clock.",
+            "Read P1 / P2 and CLASS of the other modules.",
+            "Give your clock the lowest P1 if another one wins."
+          ],
+          "result": "GM is lit on your own clock."
+        },
+        {
+          "title": "look for an unsteady clock",
+          "steps": [
+            "Let the module run for 10 minutes.",
+            "Look for steps in the plot.",
+            "Look at the width of the histogram."
+          ],
+          "result": "A flat line and one narrow hill show a steady clock."
+        }
+      ],
+      "faults": [
+        {"sign": "No M319R shows.", "cause": "No PTP arrives at this computer.", "remedy": "Check the PTP domain and the multicast settings of the network."},
+        {"sign": "HEARD is dark and SEEN shows gone.", "cause": "This clock stopped, or its cable is out.", "remedy": "Check the clock and its network port."},
+        {"sign": "PTP − NTP is large but steady.", "cause": "The two clocks have different sources.", "remedy": "Check SYNC on the M123, and check the source of the grandmaster."}
+      ]
+    },
+    {
+      "model": "M319N",
+      "name": "PTP Nodes",
+      "purpose": "The M319N shows if the devices of your network are locked to PTP (Precision Time Protocol). It also shows which flows drift. Use it to find the one device that makes clicks.",
+      "works": "The Audio Tap asks each NMOS (Networked Media Open Specifications) node for the state of its clock. It also counts the slips of each flow: the moments when a sender runs too fast or too slow. The module shows only when the network has PTP or when a flow slipped.",
+      "controls": [
+        {"name": "NO LOCK alarm", "does": "Shows how many nodes are not locked. It is dark when all are well.", "match": ["[data-nodes-alarm]"]},
+        {"name": "Node rows", "does": "Show LOCKED, NOT LOCKED, LOCK LOST, NO ANSWER or NO PTP, with the name and the offset of the node. Green is good and red is an alarm.", "match": ["[data-nodes-list]"]},
+        {"name": "Flow rows", "does": "Show the slips, the name and the drift of a flow, in PPM (parts per million). The list has 16 rows; the last line counts the rest.", "match": ["[data-flows-list]"]}
+      ],
+      "tasks": [
+        {
+          "title": "find the source of clicks",
+          "steps": [
+            "Look at the flow rows for the flow that clicks.",
+            "Read its SLIPS and its drift.",
+            "Find the node that sends it.",
+            "Set that node to the PTP domain of the plant."
+          ],
+          "result": "The node shows LOCKED and SLIPS stops counting."
+        }
+      ],
+      "faults": [
+        {"sign": "A node shows NO ANSWER.", "cause": "The node is off, or its NMOS address changed.", "remedy": "Check the power and the network of the node."},
+        {"sign": "A node shows NO PTP.", "cause": "The node runs on its own clock.", "remedy": "Turn PTP on in the settings of the node."},
+        {"sign": "All nodes show LOCK LOST at once.", "cause": "The grandmaster went away.", "remedy": "Look at the PTP receiver, then restore the grandmaster."}
+      ]
+    },
+    {
+      "model": "M749L",
+      "name": "Tap Log",
+      "purpose": "The M749L shows the log of the Audio Tap as it grows. Use it when something fails, and to send a full report to the person who helps you.",
+      "works": "The module reads new lines from the Tap each 2 s and keeps 1500 lines. The filter only hides lines on the screen; the file of the Tap keeps all of them. While you select text, the log holds still.",
+      "controls": [
+        {"name": "Filter", "does": "Shows only the lines that have your word.", "match": ["#lgFilter"]},
+        {"name": "warnings only", "does": "Shows only the lines with a warning or an error.", "match": ["#lgProblems"]},
+        {"name": "copy", "does": "Copies the lines that you see to the clipboard.", "match": ["#lgCopy"]},
+        {"name": "diagnostics", "does": "Downloads one file with the full report and the log of the Tap.", "match": ["One file with the TAP's full report"]},
+        {"name": "Status", "does": "Shows the name of the log file, or offline.", "match": ["#lgStatus"]},
+        {"name": "Log", "does": "Shows the time, the part of the Tap and the message. New lines come at the end.", "match": ["#lgLog", ".lg-log"]}
+      ],
+      "tasks": [
+        {
+          "title": "find the reason of a failure",
+          "steps": [
+            "Push warnings only to hide the normal lines.",
+            "Look for the time of the failure.",
+            "Type the name of the module in the filter to see its lines only."
+          ],
+          "result": "The message tells which part failed and why."
+        },
+        {
+          "title": "send a report",
+          "steps": [
+            "Make the problem happen again.",
+            "Push diagnostics and save the file.",
+            "Read the file for names or addresses that must stay private.",
+            "Send it to the person who helps you."
+          ],
+          "result": "One file has the state of the Tap and its log."
+        }
+      ],
+      "faults": [
+        {"sign": "The log shows offline: no log to show.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."},
+        {"sign": "The log is empty, but the status is good.", "cause": "The filter hides all lines, or warnings only is in and there is no warning.", "remedy": "Clear the filter and put warnings only out."},
+        {"sign": "New lines do not come.", "cause": "You selected text, and the log holds still.", "remedy": "Click an empty place to end the selection."}
+      ]
+    },
+    {
+      "model": "M752B",
+      "name": "Tempo",
+      "purpose": "The M752B measures the tempo of music, in BPM (beats per minute). Use it to match two songs or to set an effect to the beat.",
+      "works": "The Audio Tap listens to one flow and makes one reading each second. It finds tempos from 60 to 200 BPM and prefers values near 120. Music at half or double that speed can thus show the double or the half.",
+      "controls": [
+        {"name": "Flow list", "does": "Selects the flow that is measured. OFF stops the measurement and is the start value.", "match": ["The flow the tempo is measured on", ".bpm-pick"]},
+        {"name": "Beat lamp", "does": "Flashes on each beat.", "match": [".bpm-lamp"]},
+        {"name": "Tempo screen", "does": "Shows the tempo. It shows --- when there is no clear beat. Rest the pointer on it to see the confidence.", "match": [".bpm-screen"]},
+        {"name": "LAST 5 s", "does": "Tells that the tempo is measured over the last 5 s of the sound.", "match": [".bpm-unit"]}
+      ],
+      "tasks": [
+        {
+          "title": "find the tempo of a song",
+          "steps": [
+            "Pick the flow of the player in the list.",
+            "Play the song from a part with drums.",
+            "Wait until the number stays the same.",
+            "Tap your foot with the lamp to check it."
+          ],
+          "result": "The screen shows the tempo and the lamp flashes with the beat."
+        },
+        {
+          "title": "match two songs",
+          "steps": [
+            "Measure the first song and write the number down.",
+            "Measure the second song.",
+            "Set the speed of the second player until the numbers agree."
+          ],
+          "result": "Both songs have the same tempo."
+        }
+      ],
+      "faults": [
+        {"sign": "The screen stays at ---.", "cause": "The flow is silent, or it has speech and no beat.", "remedy": "Pick a flow with music, and check that it plays."},
+        {"sign": "The number is two times what you count.", "cause": "The measurement prefers values near 120 BPM.", "remedy": "Divide the number by 2."},
+        {"sign": "The module says that it needs the Ward-Beck Audio Tap.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ]
+    },
+    {
+      "model": "M5353",
+      "name": "Streams Found",
+      "purpose": "The M5353 lists the audio streams that other devices announce on your network. Use it to receive a stream, or to make it visible to equipment that uses a different protocol.",
+      "works": "The Audio Tap hears SAP (Session Announcement Protocol), RAVENNA, NMOS (Networked Media Open Specifications) and Dante. Each row is one stream. Some devices know only one of these protocols; the arrow key announces the same stream on the other side. One module has 8 rows, and more modules come when there are more streams.",
+      "controls": [
+        {"name": "Protocol", "does": "Shows how the stream was found: SAP, RAV, NMOS or DANTE.", "match": [".dv-pill"]},
+        {"name": "Name", "does": "Shows the name of the stream. A click on the row shows its SDP (Session Description Protocol) text on the SDP module.", "match": ["#dvWild .dv-row", ".dv-row"]},
+        {"name": "W and A", "does": "W means that the row waits for the end of a SAP announcement, 35 s at most. A means that this Tap announces the stream.", "match": [".dv-state"]},
+        {"name": "→", "does": "Announces the stream on the other protocol. It shows only when the stream is not there yet.", "match": ["[data-wrap]"]},
+        {"name": "RX", "does": "Sends the stream to one of the receivers RX 1 to RX 16. It is lit, with the number, when a receiver has it.", "match": ["[data-rx-to]"]},
+        {"name": "Format and square", "does": "Show the format of the sound. The square is lit when the stream has a multicast address.", "match": [".dv-sq"]}
+      ],
+      "tasks": [
+        {
+          "title": "receive a stream",
+          "steps": [
+            "Find the name of the stream in the list.",
+            "Push RX in its row.",
+            "Pick a free receiver.",
+            "Go to that receiver and look at its meter."
+          ],
+          "result": "RX is lit with the number and the receiver has sound."
+        },
+        {
+          "title": "show a RAVENNA stream to a Dante device",
+          "steps": [
+            "Set the Dante device to AES67.",
+            "Find the row with RAV.",
+            "Push → in that row.",
+            "Look for the stream in the list of the Dante device."
+          ],
+          "result": "The stream is announced with SAP and the other device can take it."
+        }
+      ],
+      "faults": [
+        {"sign": "A stream that you know is not in the list.", "cause": "It is on a different network, or the switch stops the multicast.", "remedy": "Check the network port of this computer and the multicast settings of the switch."},
+        {"sign": "→ gives a yellow alarm.", "cause": "TEST MODE is out, so the Tap refuses new announcements.", "remedy": "Push TEST MODE at the M5213 on the computer of the Tap."},
+        {"sign": "A stream that stopped is still in the list.", "cause": "The Tap waits for the end of its SAP announcement.", "remedy": "Wait 35 s."},
+        {"sign": "The module has no rows.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ]
+    },
+    {
+      "model": "M9875",
+      "name": "Streams Announced",
+      "purpose": "This M9875 lists the streams that this Audio Tap announces on the network. Use it to make sure that others can find your outputs.",
+      "works": "Each module has one family of outputs: the master bus, the 8-channel streams, POD16, the streams that you created, and the tones. The Tap announces each stream with SAP (Session Announcement Protocol) and with RAVENNA. The streams that send now stand first. The lamps report; they are not keys.",
+      "controls": [
+        {"name": "M9875", "does": "Opens the guide of the RAVENNA-2-SAP converter.", "match": [".dv-rav-mark"]},
+        {"name": "Stream rows", "does": "Show the name of each stream. A click on a row shows its SDP (Session Description Protocol) text on the SDP module.", "match": [".dv-row"]},
+        {"name": "SAP", "does": "Lights when the stream is announced with SAP. Dante devices in AES67 mode use it.", "match": ["SAP"]},
+        {"name": "RAV", "does": "Lights when the stream is announced for RAVENNA.", "match": ["RAV"]},
+        {"name": "×n", "where": "Only when a stream has a double", "does": "Shows that more devices announce the same stream."},
+        {"name": "GST", "where": "Only on a stream with a twin", "does": "Marks a stream that also has a twin from GStreamer."}
+      ],
+      "tasks": [
+        {
+          "title": "check that your programme is visible",
+          "steps": [
+            "Start the output in its own module.",
+            "Find its name here.",
+            "Look at SAP and RAV.",
+            "Click the row and compare the address with the receiver."
+          ],
+          "result": "Both lamps are lit and the receiver finds the stream."
+        }
+      ],
+      "faults": [
+        {"sign": "The stream runs, but SAP and RAV are dark.", "cause": "The Tap has the profile LISTEN or LOCAL, which announce nothing.", "remedy": "Push FULL at the M8467 on the computer of the Tap."},
+        {"sign": "A tone is in the list, but it does not send.", "cause": "TEST MODE is out.", "remedy": "Push TEST MODE at the M5213."},
+        {"sign": "SAP stays dark on all rows.", "cause": "Another program on this computer uses port 9875.", "remedy": "Stop that program, then start the Tap again."}
+      ]
+    },
+    {
+      "model": "M9875",
+      "name": "Streams Wrapped",
+      "purpose": "This M9875 lists the streams of other devices that the Audio Tap announces for them. Use it to see and to stop each of these announcements.",
+      "works": "A wrapped stream is not copied: the sound still goes directly from its sender to the receiver. The Tap only tells the network about it on a second protocol. It does not announce a stream that is already there, so no doubles come. After a start the saved wraps wait 35 s, so that the Tap can hear the network first.",
+      "controls": [
+        {"name": "M9875", "does": "Opens the guide of the RAVENNA-2-SAP converter.", "match": [".dv-rav-mark"]},
+        {"name": "Stream rows", "does": "Show the name of each wrapped stream. A click on a row shows its SDP (Session Description Protocol) text.", "match": [".dv-row"]},
+        {"name": "SAP, RAV and NMOS", "does": "Announce the stream on that protocol or stop it. Lit means that it is on the network. A dashed key waits, because the stream is already there.", "match": ["[data-ann]"]},
+        {"name": "×", "does": "Removes the wrap. The stream itself continues.", "match": ["[data-rm]"]},
+        {"name": "auto", "where": "Only on an automatic wrap", "does": "Marks a wrap that an AUTO key made."}
+      ],
+      "tasks": [
+        {
+          "title": "stop one announcement",
+          "steps": [
+            "Find the name of the stream.",
+            "Push the lit key of the protocol that you do not want.",
+            "Push × if you do not need the wrap at all."
+          ],
+          "result": "The other devices lose the stream from their lists."
+        },
+        {
+          "title": "give a stream to an NMOS controller",
+          "steps": [
+            "Wrap the stream first.",
+            "Push NMOS in its row.",
+            "Look for the node on port 9012 in your controller."
+          ],
+          "result": "The controller shows the stream as a sender that it can read."
+        }
+      ],
+      "faults": [
+        {"sign": "A key is dashed.", "cause": "The stream is already announced on that protocol by another device.", "remedy": "Leave it. The Tap starts when the other announcement stops."},
+        {"sign": "A wrap comes back after you removed it.", "cause": "An AUTO key makes it again.", "remedy": "Put the AUTO key out on the WRAP module, then push × again."},
+        {"sign": "Nothing is announced in the first half minute.", "cause": "The saved wraps wait 35 s after a start.", "remedy": "Wait until the 35 s are over."}
+      ]
+    },
+    {
+      "model": "M9875",
+      "name": "Wrap",
+      "purpose": "This M9875 makes new wraps: it takes a stream that one protocol knows and announces it on another one. Use it when RAVENNA and Dante equipment must see each other.",
+      "works": "The AUTO keys do the work for all streams, also for those that come later. For one stream, you paste its SDP (Session Description Protocol) text or its address. Import and Export use a file, so that you can move your list to another Tap. The sound does not go through the Tap.",
+      "controls": [
+        {"name": "M9875", "does": "Opens the guide of the RAVENNA-2-SAP converter.", "match": [".dv-rav-mark"]},
+        {"name": "RAV→SAP", "does": "Announces each RAVENNA stream with SAP (Session Announcement Protocol).", "match": ["[data-auto=sap]"]},
+        {"name": "SAP→RAV", "does": "Announces each SAP stream for RAVENNA.", "match": ["[data-auto=ravenna]"]},
+        {"name": "NEW→BOTH", "does": "Announces each new wrap on both protocols.", "match": ["[data-auto=local]"]},
+        {"name": "Text box", "does": "Takes an SDP text or an rtsp address.", "match": ["#dvAddText"]},
+        {"name": "Wrap", "does": "Announces the stream in the text box.", "match": ["[data-act=add]"]},
+        {"name": "Import", "does": "Loads a list of wraps from an .r2s file.", "match": ["[data-act=import]"]},
+        {"name": "Export", "does": "Saves your list as wrapped.r2s.", "match": ["[data-act=export]"]}
+      ],
+      "tasks": [
+        {
+          "title": "join a RAVENNA and a Dante network",
+          "steps": [
+            "Set the Dante devices to AES67.",
+            "Push RAV→SAP until it is lit.",
+            "Push SAP→RAV until it is lit.",
+            "Look at the STREAMS WRAPPED module."
+          ],
+          "result": "Each stream is visible on both sides."
+        },
+        {
+          "title": "announce one stream by hand",
+          "steps": [
+            "Copy the SDP text from the page of the sender.",
+            "Paste it in the text box.",
+            "Push Wrap."
+          ],
+          "result": "The stream comes into the list of wrapped streams."
+        },
+        {
+          "title": "move the list to another Tap",
+          "steps": [
+            "Push Export and keep the file.",
+            "Open the console of the other Tap.",
+            "Push Import and pick the file."
+          ],
+          "result": "The other Tap has the same wraps."
+        }
+      ],
+      "faults": [
+        {"sign": "Wrap gives a yellow alarm.", "cause": "TEST MODE is out, and the Tap refuses a new wrap.", "remedy": "Push TEST MODE at the M5213 on the computer of the Tap."},
+        {"sign": "The wrap is refused, but TEST MODE is lit.", "cause": "The text is not a complete SDP text or a correct address.", "remedy": "Copy the whole text again, from v=0 to the last line."},
+        {"sign": "The keys do nothing.", "cause": "The Audio Tap does not run on this computer.", "remedy": "Start the Ward-Beck Audio Tap."}
+      ]
+    },
+    {
+      "model": "M9875",
+      "name": "SDP",
+      "purpose": "This M9875 shows the SDP (Session Description Protocol) text of the stream that you picked. Use it to read the address and the format, or to open the stream in a player.",
+      "works": "Each stream has an SDP text: the multicast address, the port, the number of channels, the sample rate and the clock. The module shows it after you click a row in one of the stream lists. Before that it is not on the screen.",
+      "controls": [
+        {"name": "Name", "does": "Shows the name of the picked stream.", "match": ["[data-sdp-head]"]},
+        {"name": ".sdp", "where": "Only for a found stream", "does": "Downloads the text as a file for VLC or ffplay."},
+        {"name": "SDP text", "does": "Shows the whole text. Select it to copy it.", "match": ["[data-sdp]"]}
+      ],
+      "tasks": [
+        {
+          "title": "listen to a stream in a player",
+          "steps": [
+            "Click the row of the stream on STREAMS FOUND.",
+            "Push .sdp and save the file.",
+            "Open the file in VLC."
+          ],
+          "result": "The player plays the stream directly from the network."
+        },
+        {
+          "title": "compare a sender and a receiver",
+          "steps": [
+            "Click the row of the stream.",
+            "Find the line that starts with c= and read the address.",
+            "Find the line that starts with m= and read the port.",
+            "Compare both with the receiver."
+          ],
+          "result": "The receiver has the same address and the same port."
+        }
+      ],
+      "faults": [
+        {"sign": "The module is not on the screen.", "cause": "No stream is picked.", "remedy": "Click a row in a list of streams."},
+        {"sign": "The player opens the file, but stays silent.", "cause": "The multicast of the stream does not arrive at this computer.", "remedy": "Check the network port and the multicast settings of the switch."}
+      ]
+    }
+  ]
+}

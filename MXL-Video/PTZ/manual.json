@@ -1,0 +1,486 @@
+{
+  "modules": [
+    {
+      "model": "X710",
+      "name": "PTZ Camera Select",
+      "purpose": "The X710 picks the robotic camera that the other PTZ modules move. PTZ means pan, tilt and zoom. Use it also to add a camera to the console.",
+      "works": "The Tap speaks to each camera over the network with VISCA (Video System Control Architecture). The X711 to the X714 always work on the camera that is lit here. The lamps show the tally of each camera, so you can see that a camera is on air before you move it.",
+      "controls": [
+        {
+          "name": "Alarm screen",
+          "does": "Shows NO CAMERAS, NO TAP, or the camera that is OFFLINE.",
+          "match": [
+            "[data-ptz-alarm]"
+          ]
+        },
+        {
+          "name": "Camera keys",
+          "does": "Pick the camera, 1 to 8. One key is lit.",
+          "match": [
+            "[data-ptz-sel]"
+          ]
+        },
+        {
+          "name": "Camera names",
+          "does": "Show the name of each camera. Push a name to type a new one.",
+          "match": [
+            "[data-ptz-name]"
+          ]
+        },
+        {
+          "name": "Tally lamps",
+          "does": "Red when the camera is on programme, green when it is on preview.",
+          "match": [
+            "[data-ptz-tally]"
+          ]
+        },
+        {
+          "name": "BANK",
+          "does": "Goes to the next eight cameras.",
+          "where": "Only with more than eight cameras"
+        },
+        {
+          "name": "ADD",
+          "does": "Adds a camera. Type its network address.",
+          "match": [
+            "[data-ptz-act=\"add\"]",
+            "ADD"
+          ]
+        },
+        {
+          "name": "SCAN",
+          "does": "Looks for VISCA cameras on one network of 254 addresses, and adds the new ones.",
+          "match": [
+            "[data-ptz-act=\"scan\"]",
+            "SCAN"
+          ]
+        },
+        {
+          "name": "DEL",
+          "does": "Removes the camera that is lit. Push it two times in 3 s.",
+          "match": [
+            "[data-ptz-act=\"del\"]",
+            "DEL"
+          ]
+        },
+        {
+          "name": "MODEL",
+          "does": "Picks the model of the camera: STANDARD, BRC-X400, BRC-X1000 or ILME-FR7. The model sets how its positions are sent.",
+          "match": [
+            "[data-step=\"model\"]",
+            "MODEL"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "add a camera",
+          "steps": [
+            "Turn on the camera and find its network address.",
+            "Make sure that VISCA over IP is on in the menu of the camera.",
+            "Push ADD and type the address.",
+            "Pick the camera and set MODEL.",
+            "Push its name and type a new one."
+          ],
+          "result": "The camera has a key, and the alarm screen shows no OFFLINE."
+        },
+        {
+          "title": "find all cameras of a studio",
+          "steps": [
+            "Push SCAN.",
+            "Type the network, for example 192.168.1.0/24.",
+            "Wait until the new cameras show.",
+            "Give each camera a name."
+          ],
+          "result": "Each new camera has a key."
+        },
+        {
+          "title": "take control of a camera safely",
+          "steps": [
+            "Look at the tally lamp of the camera.",
+            "Wait until the lamp is not red.",
+            "Push the camera key."
+          ],
+          "result": "The stick, the lens and the presets work on this camera."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The alarm shows that a camera is OFFLINE.",
+          "cause": "The camera has no power, or its address changed.",
+          "remedy": "Look at the camera and its cable. If the address is new, remove the camera and add it again."
+        },
+        {
+          "sign": "SCAN finds nothing.",
+          "cause": "The cameras are on a different network, or VISCA is off in the camera.",
+          "remedy": "Type the network of the cameras. Turn VISCA over IP on in the camera menu."
+        },
+        {
+          "sign": "The camera moves to a wrong position.",
+          "cause": "MODEL is not the model of the camera.",
+          "remedy": "Pick the correct MODEL, then store the presets again."
+        }
+      ],
+      "notes": [
+        "The usual VISCA port is 52381."
+      ]
+    },
+    {
+      "model": "X711",
+      "name": "PTZ Joystick",
+      "purpose": "The X711 pans and tilts the camera that is lit on the X710. Use it to frame a shot by hand.",
+      "works": "The stick sets a speed, not a position. The camera moves while the stick is away from its centre and stops when you let go. RATE changes the speed of the full stick.",
+      "controls": [
+        {
+          "name": "Position",
+          "does": "Shows the pan and the tilt that the camera reports, or NO CAMERA.",
+          "match": [
+            "[data-ptz-pt]"
+          ]
+        },
+        {
+          "name": "Stick",
+          "does": "Drag it left or right for pan, and up or down for tilt. Further from the centre is faster. The arrow keys also work after you click it.",
+          "match": [
+            "[data-ptz-stick]"
+          ]
+        },
+        {
+          "name": "RATE",
+          "does": "Sets the speed from 0.1 to 2 times. It starts at 1.",
+          "match": [
+            "[data-ptz-knob=\"rate\"]"
+          ]
+        },
+        {
+          "name": "STOP",
+          "does": "Stops each movement of this camera, also zoom, pedestal and dolly.",
+          "match": [
+            "[data-ptz-act=\"stop\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "frame a shot",
+          "steps": [
+            "Pick the camera on the X710.",
+            "Drag the stick in the direction of the subject.",
+            "Move the stick back to the centre when you are near.",
+            "Let go of the stick.",
+            "Use small movements for the last correction."
+          ],
+          "result": "The camera has the frame that you want and stands still."
+        },
+        {
+          "title": "make a slow movement on air",
+          "steps": [
+            "Turn RATE down to approximately 0.3.",
+            "Drag the stick to one side and hold it.",
+            "Move the stick slowly back to the centre to stop."
+          ],
+          "result": "The camera moves slowly and evenly."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The stick moves, but the camera does not.",
+          "cause": "The wrong camera is picked, or the camera is OFFLINE.",
+          "remedy": "Look at the lit key and the alarm on the X710."
+        },
+        {
+          "sign": "The movement is too fast to control.",
+          "cause": "RATE is too high for a long lens.",
+          "remedy": "Turn RATE down."
+        },
+        {
+          "sign": "The screen shows NO CAMERA.",
+          "cause": "No camera is in the list.",
+          "remedy": "Push ADD on the X710."
+        }
+      ],
+      "notes": [
+        "If the console stops sending, the Tap stops the camera after 1 s."
+      ]
+    },
+    {
+      "model": "X712",
+      "name": "PTZ Lens",
+      "purpose": "The X712 controls the zoom, the focus and the iris of the camera that is lit on the X710.",
+      "works": "The rocker sets a zoom speed, and the knobs set a position. AF and AUTO give the focus and the iris to the camera. The knobs follow the values that the camera reports.",
+      "controls": [
+        {
+          "name": "ZOOM rocker",
+          "does": "Drag it toward W for wide or T for tele. Further is faster. Let go to stop.",
+          "match": [
+            "[data-ptz-rocker]"
+          ]
+        },
+        {
+          "name": "ZOOM position",
+          "does": "Sets the zoom from 0 % (wide) to 100 % (tele).",
+          "match": [
+            "[data-ptz-knob=\"zoom\"]"
+          ]
+        },
+        {
+          "name": "FOCUS",
+          "does": "Sets the focus from 0 to 100 %.",
+          "match": [
+            "[data-ptz-knob=\"focus\"]"
+          ]
+        },
+        {
+          "name": "AF",
+          "does": "When lit, the camera focuses itself.",
+          "match": [
+            "[data-ptz-act=\"af\"]"
+          ]
+        },
+        {
+          "name": "IRIS",
+          "does": "Sets the iris from F/1.8 to F/15.8. A turn puts AUTO out.",
+          "match": [
+            "[data-ptz-knob=\"iris\"]"
+          ]
+        },
+        {
+          "name": "AUTO",
+          "does": "When lit, the camera sets its own exposure.",
+          "match": [
+            "[data-ptz-act=\"autoiris\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "set a sharp focus",
+          "steps": [
+            "Put AF out.",
+            "Drag the rocker to T until the subject fills the picture.",
+            "Turn FOCUS until the eyes are sharp.",
+            "Drag the rocker to W until you have your shot."
+          ],
+          "result": "The subject is sharp in a close shot and in a wide shot."
+        },
+        {
+          "title": "set the exposure by hand",
+          "steps": [
+            "Push AUTO until it is lit.",
+            "Wait until the picture is steady.",
+            "Turn IRIS a little. AUTO goes out.",
+            "Turn IRIS until the picture is correct."
+          ],
+          "result": "The brightness does not change when a person moves through the shot."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The focus moves during the shot.",
+          "cause": "AF is lit, and the camera follows an object in front.",
+          "remedy": "Push AF to put it out, then turn FOCUS."
+        },
+        {
+          "sign": "IRIS turns back by itself.",
+          "cause": "AUTO is lit again.",
+          "remedy": "Push AUTO to put it out, then turn IRIS."
+        },
+        {
+          "sign": "The numbers do not follow the lens.",
+          "cause": "The camera does not report its position.",
+          "remedy": "Use the picture. Make sure that the camera is not OFFLINE on the X710."
+        }
+      ],
+      "notes": [
+        "A double-click on a knob sets it to its start value: FOCUS 50 %, IRIS F/5.6."
+      ]
+    },
+    {
+      "model": "X713",
+      "name": "PTZ Ped / Dolly",
+      "purpose": "The X713 raises a camera pedestal and moves a dolly on its track. It can also send the movement of the camera as DMX (Digital Multiplex) to other equipment.",
+      "works": "The two faders set a speed. They go back to the centre when you let go, and the movement stops. The heights and the track positions come from the head when it reports them. DMX goes out as sACN (streaming ACN), with eight slots for each camera.",
+      "controls": [
+        {
+          "name": "Position",
+          "does": "Shows the height H and the track position X in mm. It shows NO PED, NO DOLLY, DMX ONLY, ASKING or NO CAMERA when there is no value.",
+          "match": [
+            "[data-ptz-axes]"
+          ]
+        },
+        {
+          "name": "PED",
+          "does": "Drag it up or down from the centre to raise or lower the camera.",
+          "match": [
+            "[data-ptz-fader=\"ped\"]"
+          ]
+        },
+        {
+          "name": "DOLLY",
+          "does": "Drag it up to go in, or down to go out.",
+          "match": [
+            "[data-ptz-fader=\"dolly\"]"
+          ]
+        },
+        {
+          "name": "DMX",
+          "does": "When lit, the Tap sends PAN, TILT, ZOOM, FOCUS, PED, DOLLY, IRIS and TALLY as DMX.",
+          "match": [
+            "[data-ptz-act=\"dmx\"]"
+          ]
+        },
+        {
+          "name": "UNIVERSE and ADDRESS",
+          "does": "The DMX universe and the first address. Push it to type. It starts at universe 201, address 1.",
+          "match": [
+            "[data-ptz-dmx-patch]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "raise a camera to eye height",
+          "steps": [
+            "Pick the camera on the X710.",
+            "Make sure that no person is near the pedestal.",
+            "Drag PED up a little from the centre.",
+            "Let go at the correct height.",
+            "Read H on the screen."
+          ],
+          "result": "The camera is at the new height and stands still."
+        },
+        {
+          "title": "move a dolly that listens to DMX",
+          "steps": [
+            "Set the dolly to a universe and an address.",
+            "Push the patch screen and type the same universe and address.",
+            "Push DMX until it is lit.",
+            "Drag DOLLY a little and look at the dolly."
+          ],
+          "result": "The dolly follows the DOLLY fader."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NO PED or NO DOLLY.",
+          "cause": "The head of this camera does not have that axis.",
+          "remedy": "Use a different camera, or control the axis with DMX."
+        },
+        {
+          "sign": "The faders do nothing on the DMX equipment.",
+          "cause": "DMX is off, or the universe or address is different.",
+          "remedy": "Push DMX, then compare the patch screen with the equipment."
+        },
+        {
+          "sign": "The screen shows ASKING.",
+          "cause": "The Tap waits for the first answer of the head.",
+          "remedy": "Wait some seconds. If it stays, look at the camera on the X710."
+        }
+      ]
+    },
+    {
+      "model": "X714",
+      "name": "PTZ Presets",
+      "purpose": "The X714 keeps six shots of the camera that is lit on the X710 and goes back to them. Use it for shots that you need more than one time.",
+      "works": "A preset holds the pan, the tilt and the zoom of one camera. The Tap flies the camera to it in the FLY time. PATH runs all stored shots in order. LOOK-AT aims at a position of the PLACEMENT, the plan of the people in the studio.",
+      "controls": [
+        {
+          "name": "Presets 1 to 6",
+          "does": "Push a key to fly to the shot. Hold it for 1 s to store the shot. A lit key holds one.",
+          "match": [
+            "[data-ptz-pre]"
+          ]
+        },
+        {
+          "name": "SAVE",
+          "does": "Arms the store. The next preset key keeps the shot.",
+          "match": [
+            "[data-ptz-act=\"save\"]"
+          ]
+        },
+        {
+          "name": "PATH",
+          "does": "Runs the stored shots 1 to 6. A second push stops it.",
+          "match": [
+            "[data-ptz-act=\"path\"]"
+          ]
+        },
+        {
+          "name": "FLY",
+          "does": "Sets the time of the movement from 0 to 10 s. It starts at 2 s. At 0 it shows CUT.",
+          "match": [
+            "[data-ptz-knob=\"fly\"]"
+          ]
+        },
+        {
+          "name": "LOOK-AT",
+          "does": "Picks a position of the placement, 1 to 16.",
+          "match": [
+            "[data-step=\"look\"]"
+          ]
+        },
+        {
+          "name": "AIM",
+          "does": "Turns the camera to the LOOK-AT position.",
+          "match": [
+            "[data-ptz-act=\"aim\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "store a shot and go back to it",
+          "steps": [
+            "Frame the shot with the X711 and the X712.",
+            "Push SAVE.",
+            "Push a preset key and make sure that it lights.",
+            "Push the same key later to fly to the shot."
+          ],
+          "result": "The camera is back in the shot."
+        },
+        {
+          "title": "make a slow move on air",
+          "steps": [
+            "Store the first shot and the last shot on two keys.",
+            "Set FLY to 0 and push the first key.",
+            "Set FLY to 8 s.",
+            "Take the camera on air and push the second key."
+          ],
+          "result": "The camera goes to the second shot in one even movement."
+        },
+        {
+          "title": "aim a camera at a seat",
+          "steps": [
+            "Put the camera and the people in the PLACEMENT.",
+            "Step LOOK-AT to the seat.",
+            "Push AIM.",
+            "Correct the zoom on the X712."
+          ],
+          "result": "The camera looks at the position."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A preset key goes to a wrong shot.",
+          "cause": "A person held the key for 1 s, and that stored the present shot.",
+          "remedy": "Frame the correct shot and store it again."
+        },
+        {
+          "sign": "AIM does nothing.",
+          "cause": "The camera or the position is not in the PLACEMENT.",
+          "remedy": "Add both to the PLACEMENT, then push AIM."
+        },
+        {
+          "sign": "The camera jumps to the shot.",
+          "cause": "FLY is at CUT.",
+          "remedy": "Turn FLY up."
+        },
+        {
+          "sign": "PATH does not start.",
+          "cause": "No preset is stored for this camera.",
+          "remedy": "Store two or more shots."
+        }
+      ]
+    }
+  ]
+}

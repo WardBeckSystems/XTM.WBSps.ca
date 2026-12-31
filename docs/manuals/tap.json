@@ -1,0 +1,2123 @@
+{
+  "modules": [
+    {
+      "model": "X702",
+      "name": "Tap API Check",
+      "purpose": "This module tells if the Audio Tap answers this page. Look at it first when no other module has sound or data.",
+      "works": "The module asks the Audio Tap for its status every 5 s while you see it. The Tap is the program that gives audio, network streams and clocks to the XTM. It answers on port 8467 of the same computer. Only one Tap on a computer can have this port.",
+      "controls": [
+        {
+          "name": "Result screen",
+          "does": "Shows CHECKING at the start, then the number of sources that the Tap has, such as 6 SOURCES. A fault shows as a yellow dot alarm.",
+          "match": [
+            "[data-tap-screen=\"result\"]"
+          ]
+        },
+        {
+          "name": "OK",
+          "does": "Lights green when the Tap answers.",
+          "match": [
+            "[data-tap-lamp=\"ok\"]"
+          ]
+        },
+        {
+          "name": "LOG",
+          "does": "Opens a sheet with the last lines of the Tap log, 200 at most. The sheet reads them again every 2 s.",
+          "match": [
+            "[data-chk-key=\"log:tap\"]"
+          ]
+        },
+        {
+          "name": "API",
+          "does": "Opens the answer that this module reads, in a new window. API is Application Programming Interface.",
+          "match": [
+            "[data-chk-key=\"api:tap\"]"
+          ]
+        },
+        {
+          "name": "RESTART",
+          "does": "Stops the audio routing of the Tap and builds it again. The page asks first, because the sound stops for a moment.",
+          "match": [
+            "[data-chk-key=\"restart\"]"
+          ]
+        },
+        {
+          "name": "SETUP",
+          "does": "Opens a sheet with the setup and its commands. A click on a command copies it. Push SETUP again, CLOSE or Escape to close.",
+          "match": [
+            "[data-chk-key=\"setup:tap\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "find out if the Tap runs",
+          "steps": [
+            "Go to the footer group MXL and open CBC.",
+            "Wait 5 s.",
+            "Look at the OK lamp and the result screen."
+          ],
+          "result": "OK is green and the screen gives the number of sources."
+        },
+        {
+          "title": "start the Tap when it does not answer",
+          "steps": [
+            "Push SETUP.",
+            "Click the command for your type of install to copy it.",
+            "Paste the command in a terminal and push Enter.",
+            "Wait until OK lights."
+          ],
+          "result": "The screen changes from the alarm to the number of sources."
+        },
+        {
+          "title": "repair the audio routing",
+          "steps": [
+            "Tell the people who listen that the sound stops for a moment.",
+            "Push RESTART and confirm.",
+            "Wait until OK lights again."
+          ],
+          "result": "The Tap makes its routes again and the sound comes back."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows FAULT: NO ANSWER.",
+          "cause": "The Tap does not run, or the browser does not let this page reach it.",
+          "remedy": "Start the Tap with SETUP. Permit the page to reach devices on your network when the browser asks."
+        },
+        {
+          "sign": "A second Tap does not start.",
+          "cause": "One Tap already has port 8467.",
+          "remedy": "Stop the first Tap, or use the one that runs."
+        }
+      ]
+    },
+    {
+      "model": "X703",
+      "name": "SAP Check",
+      "purpose": "This module tells if the Tap hears stream announcements on the network. Use it when an AES67 stream is not in the lists of the XTM.",
+      "works": "Senders announce their streams with SAP (Session Announcement Protocol). The Tap listens on the multicast addresses 239.255.255.255 and 224.2.127.254, port 9875. The module reads what it heard every 5 s. It sends nothing on the network.",
+      "controls": [
+        {
+          "name": "Result screen",
+          "does": "Shows the number of announcements that the Tap knows, such as 4 HEARD. A fault shows as a yellow dot alarm.",
+          "match": [
+            "[data-tap-screen=\"result\"]"
+          ]
+        },
+        {
+          "name": "OK",
+          "does": "Lights green when the Tap hears one announcement or more.",
+          "match": [
+            "[data-tap-lamp=\"ok\"]"
+          ]
+        },
+        {
+          "name": "QUIET",
+          "does": "Lights yellow when the Tap listens and hears nothing.",
+          "match": [
+            "[data-tap-lamp=\"quiet\"]"
+          ]
+        },
+        {
+          "name": "LOG",
+          "does": "Opens a sheet with the lines of the Tap log about SAP. It shows the whole log when no line is about SAP.",
+          "match": [
+            "[data-chk-key=\"log:sap\"]"
+          ]
+        },
+        {
+          "name": "API",
+          "does": "Opens the answer that this module reads, in a new window. API is Application Programming Interface.",
+          "match": [
+            "[data-chk-key=\"api:sap\"]"
+          ]
+        },
+        {
+          "name": "SETUP",
+          "does": "Opens a sheet with the setup and its commands. A click on a command copies it. Push SETUP again, CLOSE or Escape to close.",
+          "match": [
+            "[data-chk-key=\"setup:sap\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "find out why a stream is not in the list",
+          "steps": [
+            "Look at the result screen.",
+            "Push LOG when QUIET is lit, and look for an error.",
+            "Push SETUP and read the network conditions.",
+            "Set AOIP_IFACE to the audio network interface when the computer has more than one."
+          ],
+          "result": "OK lights and the screen counts the stream."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "QUIET is lit but other devices see streams.",
+          "cause": "The computer is not on the audio VLAN (virtual network), or the switch does not send the multicast to it.",
+          "remedy": "Connect the audio VLAN. Make sure that the switch with IGMP snooping (multicast filter) also has a querier."
+        },
+        {
+          "sign": "The screen shows NOT LISTENING.",
+          "cause": "The Tap could not open the SAP address.",
+          "remedy": "Read the tooltip of the screen for the reason, then push SETUP."
+        },
+        {
+          "sign": "The screen shows TAP NOT ANSWERING.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap, then wait 5 s for the next question."
+        }
+      ]
+    },
+    {
+      "model": "X704",
+      "name": "PTP Check",
+      "purpose": "This module tells if the Tap knows the PTP clocks of the network. PTP (Precision Time Protocol) gives AES67 and ST 2110 devices one common time.",
+      "works": "The Tap reads the clocks from a topic of an MQTT broker (message server). The broker address is in MQTT_HOST and MQTT_PORT. The module reads the list every 5 s. It sends no PTP message, so it does not change which clock is the master.",
+      "controls": [
+        {
+          "name": "Result screen",
+          "does": "Shows the number of clocks and grandmasters, such as 3 CLOCKS 1 GM. GM is a grandmaster, the clock that leads the network.",
+          "match": [
+            "[data-tap-screen=\"result\"]"
+          ]
+        },
+        {
+          "name": "OK",
+          "does": "Lights green when the Tap knows one clock or more.",
+          "match": [
+            "[data-tap-lamp=\"ok\"]"
+          ]
+        },
+        {
+          "name": "QUIET",
+          "does": "Lights yellow when the Tap listens and has no clock.",
+          "match": [
+            "[data-tap-lamp=\"quiet\"]"
+          ]
+        },
+        {
+          "name": "LOG",
+          "does": "Opens a sheet with the lines of the Tap log about PTP.",
+          "match": [
+            "[data-chk-key=\"log:ptp\"]"
+          ]
+        },
+        {
+          "name": "API",
+          "does": "Opens the answer that this module reads, in a new window. API is Application Programming Interface.",
+          "match": [
+            "[data-chk-key=\"api:ptp\"]"
+          ]
+        },
+        {
+          "name": "FIX",
+          "does": "Opens the commands that correct the fault. The key is lit only when the Tap gives a correction.",
+          "match": [
+            "[data-chk-key=\"fix\"]"
+          ]
+        },
+        {
+          "name": "SETUP",
+          "does": "Opens a sheet with the setup and its commands. A click on a command copies it. Push SETUP again, CLOSE or Escape to close.",
+          "match": [
+            "[data-chk-key=\"setup:ptp\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make sure that the network has one leader",
+          "steps": [
+            "Look at the result screen.",
+            "Read the number before GM.",
+            "Push API to see each clock when the number is not the one you expect."
+          ],
+          "result": "You know how many grandmasters the Tap sees."
+        },
+        {
+          "title": "correct a PTP fault",
+          "steps": [
+            "Push FIX when it is lit.",
+            "Click a command to copy it.",
+            "Paste it in a terminal and push Enter.",
+            "Wait for the next 5 s check."
+          ],
+          "result": "The FIX key goes out and OK lights."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "QUIET stays lit.",
+          "cause": "The MQTT broker has no clock message, or the Tap uses the wrong broker.",
+          "remedy": "Set MQTT_HOST and MQTT_PORT as SETUP shows, then start the Tap again."
+        },
+        {
+          "sign": "FIX is dark.",
+          "cause": "The Tap has no correction for this state.",
+          "remedy": "Push SETUP and compare each step with your system."
+        },
+        {
+          "sign": "The screen shows TAP NOT ANSWERING.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap, then wait 5 s for the next question."
+        }
+      ]
+    },
+    {
+      "model": "X705",
+      "name": "SIP Check",
+      "purpose": "This module tells if the Tap hears SIP announcements from senders on the network. SIP is Session Initiation Protocol.",
+      "works": "Some audio devices announce themselves with SIP messages to the multicast address 224.0.1.75, port 5060. The Tap only receives them. It makes no call here; the TELEPHONE bucket makes calls. The module reads the list every 5 s.",
+      "controls": [
+        {
+          "name": "Result screen",
+          "does": "Shows the number of senders that the Tap heard, such as 2 SENDERS. A fault shows as a yellow dot alarm.",
+          "match": [
+            "[data-tap-screen=\"result\"]"
+          ]
+        },
+        {
+          "name": "OK",
+          "does": "Lights green when the Tap hears one sender or more.",
+          "match": [
+            "[data-tap-lamp=\"ok\"]"
+          ]
+        },
+        {
+          "name": "QUIET",
+          "does": "Lights yellow when the Tap listens and hears nothing. This is normal when no device on the network uses SIP announcements.",
+          "match": [
+            "[data-tap-lamp=\"quiet\"]"
+          ]
+        },
+        {
+          "name": "LOG",
+          "does": "Opens a sheet with the lines of the Tap log about SIP.",
+          "match": [
+            "[data-chk-key=\"log:sip\"]"
+          ]
+        },
+        {
+          "name": "API",
+          "does": "Opens the answer that this module reads, in a new window. API is Application Programming Interface.",
+          "match": [
+            "[data-chk-key=\"api:sip\"]"
+          ]
+        },
+        {
+          "name": "SETUP",
+          "does": "Opens a sheet with the setup and its commands. A click on a command copies it. Push SETUP again, CLOSE or Escape to close.",
+          "match": [
+            "[data-chk-key=\"setup:sip\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make sure that a SIP device is on the network",
+          "steps": [
+            "Switch on the device.",
+            "Wait until the device sends its announcement.",
+            "Look at the number on the result screen.",
+            "Push API to see the name of the sender."
+          ],
+          "result": "The number goes up by one and OK lights."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The device is on, but QUIET stays lit.",
+          "cause": "The device does not use multicast SIP, or the multicast does not reach this computer.",
+          "remedy": "Read the setup of the device. Then make sure that both are on the same audio network."
+        },
+        {
+          "sign": "The screen shows NOT LISTENING.",
+          "cause": "A different program has the port, or the Tap has no network.",
+          "remedy": "Push LOG and read the reason."
+        },
+        {
+          "sign": "The screen shows TAP NOT ANSWERING.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap, then wait 5 s for the next question."
+        }
+      ]
+    },
+    {
+      "model": "X701",
+      "name": "MXL Check",
+      "purpose": "This module tells if the Tap finds MXL domains on this computer. Use it before you start the CBC test set, and when flows are absent.",
+      "works": "MXL (Media eXchange Layer) moves sound and picture between programs through the memory of the computer. A domain is a folder in /dev/shm/mxl, and each domain holds flows. The Tap searches this folder. The computer empties it at each start, so the folder must be made again.",
+      "controls": [
+        {
+          "name": "Result screen",
+          "does": "Shows the number of domains and flows, such as 2 DOMAINS 31 FLOWS. A fault shows as a yellow dot alarm.",
+          "match": [
+            "[data-tap-screen=\"result\"]"
+          ]
+        },
+        {
+          "name": "OK",
+          "does": "Lights green when the Tap finds a domain.",
+          "match": [
+            "[data-tap-lamp=\"ok\"]"
+          ]
+        },
+        {
+          "name": "QUIET",
+          "does": "Lights yellow when the Tap finds no domain.",
+          "match": [
+            "[data-tap-lamp=\"quiet\"]"
+          ]
+        },
+        {
+          "name": "LOG",
+          "does": "Opens a sheet with the lines of the Tap log about MXL.",
+          "match": [
+            "[data-chk-key=\"log:mxl\"]"
+          ]
+        },
+        {
+          "name": "API",
+          "does": "Opens the answer that this module reads, in a new window. API is Application Programming Interface.",
+          "match": [
+            "[data-chk-key=\"api:mxl\"]"
+          ]
+        },
+        {
+          "name": "SETUP",
+          "does": "Opens a sheet with the setup and its commands. A click on a command copies it. Push SETUP again, CLOSE or Escape to close.",
+          "match": [
+            "[data-chk-key=\"setup:mxl\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make the MXL folder after a computer start",
+          "steps": [
+            "Push SETUP.",
+            "Click the command that makes the folder /dev/shm/mxl.",
+            "Paste it in a terminal and push Enter.",
+            "Wait 5 s."
+          ],
+          "result": "The module finds the folder, and OK lights when a program writes a domain."
+        },
+        {
+          "title": "see if the CBC test set writes its flows",
+          "steps": [
+            "Note the number of flows.",
+            "Push POWER on the TEST GENERATOR module, then RUN.",
+            "Look at the number again."
+          ],
+          "result": "The number of flows is higher. The test set writes in /dev/shm/mxl/domain_1."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The domains were there yesterday, and QUIET is lit today.",
+          "cause": "The computer started again and emptied the shared memory.",
+          "remedy": "Make the folder again with SETUP, then start the programs that write flows."
+        },
+        {
+          "sign": "The screen shows TAP NOT ANSWERING.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap, then wait 5 s for the next question."
+        }
+      ]
+    },
+    {
+      "model": "X9600",
+      "name": "CBC Test Generator",
+      "purpose": "The CBC Test Generator makes a tone and a test picture in MXL (Media eXchange Layer). Use it to test a receiver when you have no real source. Its POWER key also starts the other three applications of the CBC test set.",
+      "works": "The applications run in Docker containers on this computer. The Audio Tap starts them and sends your settings to them. The generator writes one picture flow and two audio flows in the MXL domain of the test set. Any MXL receiver on this computer can take these flows.",
+      "controls": [
+        {
+          "name": "UP",
+          "does": "Lights green when the application answers. All other keys need it.",
+          "match": [
+            "[data-tap-lamp=\"up\"]"
+          ]
+        },
+        {
+          "name": "RUN lamp",
+          "does": "Lights while the application sends the tone and the picture.",
+          "match": [
+            "[data-tap-lamp=\"run\"]"
+          ]
+        },
+        {
+          "name": "POWER",
+          "does": "Starts all four applications of the test set. Push it again to stop them.",
+          "match": [
+            "[data-cbc=\"power\"]",
+            "POWER"
+          ]
+        },
+        {
+          "name": "RUN",
+          "does": "Starts the tone and the picture. Push it again to stop them.",
+          "match": [
+            "[data-cbc=\"run\"]",
+            "RUN"
+          ]
+        },
+        {
+          "name": "PANIC OFF",
+          "does": "Stops the generator and the FILE PLAYER at the same time.",
+          "match": [
+            "[data-cbc=\"panic\"]",
+            "PANIC OFF"
+          ]
+        },
+        {
+          "name": "TONE",
+          "does": "Selects the test tone. BACK and NEXT step through the list, and the screen shows the name.",
+          "match": [
+            "[data-ring=\"audio\"]"
+          ]
+        },
+        {
+          "name": "PICTURE",
+          "does": "Selects the test picture. BACK and NEXT step through the list, and the screen shows the name.",
+          "match": [
+            "[data-ring=\"video\"]"
+          ]
+        },
+        {
+          "name": "LEVEL dBFS",
+          "does": "Set the level of the tone: −20, −18, −12 or 0 dBFS. The lit key is the level now.",
+          "match": [
+            "[data-cbc-level]"
+          ]
+        },
+        {
+          "name": "Note screen",
+          "does": "Shows the picture format while the generator is ready. It shows PRESS POWER, NO TAP or POWER FAILED when it is not.",
+          "match": [
+            "[data-tap-screen=\"note\"]"
+          ]
+        },
+        {
+          "name": "VIDEO, AUD 1 and AUD 2",
+          "does": "Copy the flow number of the picture or of one tone. Paste it in a receiver that asks for a flow.",
+          "match": [
+            "[data-cbc-flow]"
+          ]
+        },
+        {
+          "name": "OPEN",
+          "does": "Opens the own page of the application in a new window. The key is off until UP lights.",
+          "match": [
+            "OPEN"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "send a line-up tone into MXL",
+          "steps": [
+            "Push POWER and wait until UP lights.",
+            "Step TONE with NEXT to the tone that you want.",
+            "Push −20 or −18, the line-up level of your plant.",
+            "Push RUN."
+          ],
+          "result": "The RUN lamp lights, and the flows are in the domain."
+        },
+        {
+          "title": "give the test flow to a receiver",
+          "steps": [
+            "Push RUN until its lamp lights.",
+            "Push AUD 1 to copy the flow number.",
+            "Go to the receiver.",
+            "Paste the number, or pick the flow by its name."
+          ],
+          "result": "The meters of the receiver show the level that you selected."
+        },
+        {
+          "title": "stop all test signals quickly",
+          "steps": [
+            "Push PANIC OFF.",
+            "Look at the RUN lamps of this module and the FILE PLAYER."
+          ],
+          "result": "Both lamps are dark and no test signal stays in the domain."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "UP is dark and the keys do nothing.",
+          "cause": "The four applications of the test set do not run.",
+          "remedy": "Push POWER on the TEST GENERATOR module and wait. The first start takes longer, because the computer downloads the applications."
+        },
+        {
+          "sign": "The note screen shows POWER FAILED.",
+          "cause": "Docker is absent, or this type of computer cannot run the applications. They need an amd64 Linux computer.",
+          "remedy": "Read the tooltip of the screen for the reason and correct it. Then push POWER again."
+        },
+        {
+          "sign": "The tone is too loud at the receiver.",
+          "cause": "LEVEL is at 0 dBFS, full scale.",
+          "remedy": "Push −20 or −18."
+        }
+      ]
+    },
+    {
+      "model": "X9602",
+      "name": "CBC File Player",
+      "purpose": "The CBC File Player plays a media file into MXL (Media eXchange Layer). Use it to test a chain with real programme sound and pictures.",
+      "works": "You select an MXL domain and a file. The application reads the file, tells what is in it, then writes its picture and sound as flows in the domain. The files are in the media folder of the test set. The Audio Tap sends your keys to the application.",
+      "controls": [
+        {
+          "name": "UP",
+          "does": "Lights green when the application answers. All other keys need it.",
+          "match": [
+            "[data-tap-lamp=\"up\"]"
+          ]
+        },
+        {
+          "name": "RUN",
+          "does": "Lights while the application plays a file.",
+          "match": [
+            "[data-tap-lamp=\"run\"]"
+          ]
+        },
+        {
+          "name": "DOMAIN",
+          "does": "Selects the domain to play into, with BACK and NEXT. It is off while a file plays.",
+          "match": [
+            "[data-ring=\"pl-d\"]"
+          ]
+        },
+        {
+          "name": "FILE",
+          "does": "Selects the file, with BACK and NEXT. It shows NO FILES when the folder is empty. It is off while a file plays.",
+          "match": [
+            "[data-ring=\"pl-f\"]"
+          ]
+        },
+        {
+          "name": "MEDIA",
+          "does": "Shows READING, then the coding and the channels of the file. It shows PLAYING and the file name while the file plays.",
+          "match": [
+            "[data-tap-screen=\"probe\"]"
+          ]
+        },
+        {
+          "name": "REFRESH",
+          "does": "Reads the domains and the files again.",
+          "match": [
+            "[data-cbc=\"pl-refresh\"]"
+          ]
+        },
+        {
+          "name": "START",
+          "does": "Plays the selected file into the selected domain.",
+          "match": [
+            "[data-cbc=\"pl-start\"]"
+          ]
+        },
+        {
+          "name": "STOP",
+          "does": "Ends the file.",
+          "match": [
+            "[data-cbc=\"pl-stop\"]"
+          ]
+        },
+        {
+          "name": "OPEN",
+          "does": "Opens the own page of the application in a new window. The key is off until UP lights.",
+          "match": [
+            "OPEN"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "play a file into a domain",
+          "steps": [
+            "Wait until UP lights.",
+            "Step DOMAIN to the domain of your receiver.",
+            "Step FILE to the file.",
+            "Read the MEDIA screen: it must show a coding.",
+            "Push START."
+          ],
+          "result": "The RUN lamp lights, and MEDIA shows PLAYING with the name of the file."
+        },
+        {
+          "title": "add your own file",
+          "steps": [
+            "Copy the file into the media folder of the test set.",
+            "Push REFRESH.",
+            "Step FILE to your file."
+          ],
+          "result": "The FILE screen shows your file, and MEDIA tells what is in it."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "UP is dark and the keys do nothing.",
+          "cause": "The four applications of the test set do not run.",
+          "remedy": "Push POWER on the TEST GENERATOR module and wait. The first start takes longer, because the computer downloads the applications."
+        },
+        {
+          "sign": "MEDIA shows an alarm that it cannot read the file.",
+          "cause": "The file is damaged or its coding is not known.",
+          "remedy": "Convert the file to a usual type, such as MP4, MXF or WAV."
+        },
+        {
+          "sign": "FILE shows NO FILES.",
+          "cause": "The media folder has no file of a known type.",
+          "remedy": "Put a file in the folder and push REFRESH."
+        },
+        {
+          "sign": "BACK and NEXT do nothing.",
+          "cause": "A file plays, so the selection is locked.",
+          "remedy": "Push STOP first."
+        }
+      ],
+      "notes": [
+        "File types that the list shows: TS, MTS, M2TS, MP4, M4V, MOV, MKV, MXF, WEBM, AVI, MPG, MPEG, WAV, MP3, M4A, AAC, FLAC and OGG."
+      ]
+    },
+    {
+      "model": "X9601",
+      "name": "CBC WebRTC Receiver",
+      "purpose": "The CBC WebRTC Receiver shows MXL flows on a web page. WebRTC (Web Real-Time Communication) is the live sound and picture of a browser. Use it to see and hear a flow without other equipment.",
+      "works": "You select a domain, then one picture flow and one audio flow in it. The application reads these flows from MXL (Media eXchange Layer) and sends them to its own web page. This module does not show the picture. OPEN shows it.",
+      "controls": [
+        {
+          "name": "UP",
+          "does": "Lights green when the application answers. All other keys need it.",
+          "match": [
+            "[data-tap-lamp=\"up\"]"
+          ]
+        },
+        {
+          "name": "RUN",
+          "does": "Lights while the application sends flows to its page.",
+          "match": [
+            "[data-tap-lamp=\"run\"]"
+          ]
+        },
+        {
+          "name": "DOMAIN",
+          "does": "Selects the domain, with BACK and NEXT. A fault of the application also shows here.",
+          "match": [
+            "[data-ring=\"wr-d\"]"
+          ]
+        },
+        {
+          "name": "VIDEO",
+          "does": "Selects the picture flow of the domain. NONE is first: no picture.",
+          "match": [
+            "[data-ring=\"wr-v\"]"
+          ]
+        },
+        {
+          "name": "AUDIO",
+          "does": "Selects the audio flow of the domain. NONE is first: no sound.",
+          "match": [
+            "[data-ring=\"wr-a\"]"
+          ]
+        },
+        {
+          "name": "ANC",
+          "where": "Only when the domain has ancillary flows",
+          "does": "Selects the ancillary data flow, such as captions and cues.",
+          "match": [
+            "[data-ring=\"wr-x\"]"
+          ]
+        },
+        {
+          "name": "SCAN",
+          "does": "Searches for the domains again.",
+          "match": [
+            "[data-cbc=\"wr-scan\"]"
+          ]
+        },
+        {
+          "name": "REFRESH",
+          "does": "Reads the flows of the selected domain again.",
+          "match": [
+            "[data-cbc=\"wr-refresh\"]"
+          ]
+        },
+        {
+          "name": "START",
+          "does": "Starts the selected flows. It needs one flow or more.",
+          "match": [
+            "[data-cbc=\"wr-start\"]"
+          ]
+        },
+        {
+          "name": "STOP",
+          "does": "Stops the flows.",
+          "match": [
+            "[data-cbc=\"wr-stop\"]"
+          ]
+        },
+        {
+          "name": "OPEN",
+          "does": "Opens the own page of the application in a new window. The key is off until UP lights.",
+          "match": [
+            "OPEN"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "see and hear the test generator",
+          "steps": [
+            "Push RUN on the TEST GENERATOR module.",
+            "Push SCAN here.",
+            "Step DOMAIN to the domain of the test set.",
+            "Step VIDEO and AUDIO to the generator flows.",
+            "Push START, then OPEN."
+          ],
+          "result": "A new window shows the test picture, and you hear the tone."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "UP is dark and the keys do nothing.",
+          "cause": "The four applications of the test set do not run.",
+          "remedy": "Push POWER on the TEST GENERATOR module and wait. The first start takes longer, because the computer downloads the applications."
+        },
+        {
+          "sign": "START does nothing.",
+          "cause": "VIDEO and AUDIO both show NONE.",
+          "remedy": "Select one flow or more, then push START."
+        },
+        {
+          "sign": "A new flow is not in the list.",
+          "cause": "The list is older than the flow.",
+          "remedy": "Push REFRESH. Push SCAN when the domain is new too."
+        }
+      ]
+    },
+    {
+      "model": "X9699",
+      "name": "CBC MXL Info",
+      "purpose": "CBC MXL Info opens a page that lists the MXL domains and flows of the test set. Use it to compare what the test set sees with what the XTM shows.",
+      "works": "MXL (Media eXchange Layer) keeps its flows in the memory of the computer. This application reads them and shows them on its own page. The screen here counts the domains that the WEBRTC RECEIVER application found.",
+      "controls": [
+        {
+          "name": "UP",
+          "does": "Lights green when the application answers. All other keys need it.",
+          "match": [
+            "[data-tap-lamp=\"up\"]"
+          ]
+        },
+        {
+          "name": "MXL",
+          "does": "Shows the number of domains, such as 2 DOMAINS.",
+          "match": [
+            "[data-tap-screen=\"info\"]"
+          ]
+        },
+        {
+          "name": "OPEN",
+          "does": "Opens the own page of the application in a new window. The key is off until UP lights.",
+          "match": [
+            "OPEN"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read the data of a flow",
+          "steps": [
+            "Wait until UP lights.",
+            "Push OPEN.",
+            "Select the domain on the new page.",
+            "Select the flow."
+          ],
+          "result": "The page shows what the application reads about the flow."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "UP is dark and the keys do nothing.",
+          "cause": "The four applications of the test set do not run.",
+          "remedy": "Push POWER on the TEST GENERATOR module and wait. The first start takes longer, because the computer downloads the applications."
+        },
+        {
+          "sign": "The number of domains is lower than you expect.",
+          "cause": "The WEBRTC RECEIVER application has not searched again.",
+          "remedy": "Push SCAN on the WEBRTC RECEIVER module."
+        }
+      ]
+    },
+    {
+      "model": "M490S",
+      "name": "Sound Cards",
+      "purpose": "This module lists the sound cards of the computer. Use it to see if the computer finds your interface, and to meter an input of the card.",
+      "works": "ALSA (Advanced Linux Sound Architecture) is the part of Linux that operates sound cards. The Audio Tap reads its list every 4 s. A line goes from each card to the PipeWire graph, the sound server of the computer. The drawing goes from left to right: hardware, PipeWire, MXL, network.",
+      "controls": [
+        {
+          "name": "Sound card",
+          "does": "Shows the name of one sound card and the number of its audio devices. A lit dot shows a card that is there. The card comes to the front and a list opens under it. Click outside the list, or push Escape, to close it.",
+          "match": [
+            ".pg-node.pg-hw"
+          ]
+        },
+        {
+          "name": "METER",
+          "where": "In the list that opens when you click a card",
+          "does": "Sends the sound of this card to the test point. The AUDIO FLUX CAPACITOR meter then shows it. Push it again to take it off.",
+          "match": [
+            ".pg-cap-red"
+          ]
+        },
+        {
+          "name": "Lines",
+          "does": "Show where the sound can go. A bright line is active.",
+          "match": [
+            ".pg-edge"
+          ]
+        },
+        {
+          "name": "TP and Fix…",
+          "where": "On the top line, when you use METER",
+          "does": "Show which card the test point has, and why it has no sound. Fix… opens the commands that correct it.",
+          "match": [
+            ".pg-tp-chip"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "meter the input of a sound card",
+          "steps": [
+            "Go to the footer group MXL and open DMF.",
+            "Click the sound card.",
+            "Push METER.",
+            "Look at the AUDIO FLUX CAPACITOR meter.",
+            "Push METER again when you are done."
+          ],
+          "result": "The card shows METER, and the meter moves with the sound of the input."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "Your interface has no card here.",
+          "cause": "Linux does not find the interface.",
+          "remedy": "Connect it to a different USB port, or read its driver instructions."
+        },
+        {
+          "sign": "METER is on, but a prompt with commands opens.",
+          "cause": "The Tap cannot read the card, for example because a permission is missing.",
+          "remedy": "Copy the command, run it in a terminal and wait. The prompt closes when sound arrives."
+        },
+        {
+          "sign": "A card is grey and a click does nothing.",
+          "cause": "The item was there before and is not there now. The card stays as a place holder.",
+          "remedy": "Start the program or connect the device again. The card becomes active by itself."
+        },
+        {
+          "sign": "The top line shows TAP offline.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap. The drawing asks again every 4 s."
+        }
+      ]
+    },
+    {
+      "model": "M498P",
+      "name": "PipeWire Graph",
+      "purpose": "This module lists the streams of the sound server of the computer. Use it to find which program plays or records.",
+      "works": "PipeWire is the program in Linux that joins the sound of all applications and sound cards. The Audio Tap reads its streams every 4 s. The first card is the graph itself: all other cards connect to it. Streams with the same first word are together.",
+      "controls": [
+        {
+          "name": "PipeWire graph",
+          "does": "Shows the state of the sound server: its buffer size, its sample rate and its delay in ms. The dot lights while the server runs.",
+          "match": [
+            ".pg-node.pg-hub"
+          ]
+        },
+        {
+          "name": "Stream",
+          "does": "Shows the name of one stream. The card comes to the front and a list opens under it. Click outside the list, or push Escape, to close it.",
+          "match": [
+            ".pg-node.pg-pw"
+          ]
+        },
+        {
+          "name": "METER",
+          "where": "In the list that opens when you click a card",
+          "does": "Sends the sound of this card to the test point. The AUDIO FLUX CAPACITOR meter then shows it. Push it again to take it off.",
+          "match": [
+            ".pg-cap-red"
+          ]
+        },
+        {
+          "name": "Lines",
+          "does": "Show the way from the sound cards to the graph, and from the graph to the streams and MXL.",
+          "match": [
+            ".pg-edge"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "find out if a program sends sound",
+          "steps": [
+            "Start the program and play a sound.",
+            "Look for a new card with its name.",
+            "Click the card.",
+            "Push METER."
+          ],
+          "result": "The AUDIO FLUX CAPACITOR meter moves with the sound of the program."
+        },
+        {
+          "title": "read the delay of the sound server",
+          "steps": [
+            "Look at the PipeWire graph card.",
+            "Read the buffer size, the sample rate and the ms value."
+          ],
+          "result": "You know the time that one buffer of the sound server takes."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The graph card shows not reported.",
+          "cause": "PipeWire does not run, or the computer uses a different sound server.",
+          "remedy": "Start PipeWire, or read the Linux page of the Audio Tap manual."
+        },
+        {
+          "sign": "A card is grey and a click does nothing.",
+          "cause": "The item was there before and is not there now. The card stays as a place holder.",
+          "remedy": "Start the program or connect the device again. The card becomes active by itself."
+        },
+        {
+          "sign": "The top line shows TAP offline.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap. The drawing asks again every 4 s."
+        }
+      ]
+    },
+    {
+      "model": "X706",
+      "name": "MXL Domain",
+      "purpose": "This module tells what one MXL domain holds. The drawing has one such module for each domain, so you can see at once which domain works.",
+      "works": "MXL (Media eXchange Layer) moves sound and picture between programs through the memory of the computer. A domain is a group of flows in one folder. The card at the top names the domain, and the four numbers count its contents. The flows themselves are in the MXL SHARED MEMORY modules to the right.",
+      "controls": [
+        {
+          "name": "Domain card",
+          "does": "Shows the name of the domain, and its folder or its number of flows. The dot lights when the domain has flows.",
+          "match": [
+            ".pg-node.pg-hub"
+          ]
+        },
+        {
+          "name": "FLOWS",
+          "does": "Counts the flows of the domain, with those that went away.",
+          "match": [
+            ".pg-sub"
+          ]
+        },
+        {
+          "name": "WRITING",
+          "does": "Counts the flows that a program writes now.",
+          "match": [
+            ".pg-sub"
+          ]
+        },
+        {
+          "name": "APPS",
+          "does": "Counts the programs that work in the domain.",
+          "match": [
+            ".pg-sub"
+          ]
+        },
+        {
+          "name": "GONE",
+          "does": "Counts the flows and programs that were there before and are not there now.",
+          "match": [
+            ".pg-sub"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "see if a program writes its flows",
+          "steps": [
+            "Note the WRITING number of the domain.",
+            "Start the program.",
+            "Wait two checks, 8 s.",
+            "Read WRITING again."
+          ],
+          "result": "WRITING is higher. The new flows are green in the MXL SHARED MEMORY module."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "FLOWS is high, but WRITING is 0.",
+          "cause": "The programs that made the flows do not run now.",
+          "remedy": "Start the programs again."
+        },
+        {
+          "sign": "GONE goes up.",
+          "cause": "A program stopped and its flows went away.",
+          "remedy": "Find the program by the names of the grey cards."
+        },
+        {
+          "sign": "The top line shows TAP offline.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap. The drawing asks again every 4 s."
+        }
+      ]
+    },
+    {
+      "model": "X706",
+      "name": "MXL Shared Memory",
+      "purpose": "This module lists the flows and the programs of the MXL domains. Use it to find a flow, to meter it, and to send it to a receiver.",
+      "works": "MXL (Media eXchange Layer) keeps each flow in the memory of the computer, where all programs can read it. The Audio Tap reads the list every 4 s. Flows with the same first word are together. When the list is longer than one rack, the rest is on a second tab.",
+      "controls": [
+        {
+          "name": "Flow",
+          "does": "Shows the name of one flow. A green card is written now. A second line shows the format or the age when it is different from the others. The card comes to the front and a list opens under it. Click outside the list, or push Escape, to close it.",
+          "match": [
+            ".pg-node.pg-mxl:not(.pg-hub)"
+          ]
+        },
+        {
+          "name": "METER",
+          "where": "In the list that opens when you click a card",
+          "does": "Sends the sound of this card to the test point. The AUDIO FLUX CAPACITOR meter then shows it. Push it again to take it off.",
+          "match": [
+            ".pg-cap-red"
+          ]
+        },
+        {
+          "name": "RX keys",
+          "where": "In the list that opens when you click a card",
+          "does": "Send this flow to a receiver of the router. A lit key already has the flow. Push it again to take the flow off.",
+          "match": [
+            ".pg-cap:not(.pg-cap-red)"
+          ]
+        },
+        {
+          "name": "METER and ROUTED marks",
+          "where": "On a card that is in use",
+          "does": "METER shows that the test point has this flow. ROUTED shows that a receiver of the router has it.",
+          "match": [
+            ".pg-tp-tag, .pg-rt-tag"
+          ]
+        },
+        {
+          "name": "Lines",
+          "does": "Show which domain holds the flow.",
+          "match": [
+            ".pg-edge"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "send a flow to a receiver",
+          "steps": [
+            "Find the flow by its name.",
+            "Click its card.",
+            "Push the key of the receiver, such as MTR 1 RX.",
+            "Click outside the list."
+          ],
+          "result": "The card shows ROUTED, and the receiver has the flow."
+        },
+        {
+          "title": "meter a flow without a change to the routes",
+          "steps": [
+            "Click the card of the flow.",
+            "Push METER.",
+            "Look at the AUDIO FLUX CAPACITOR meter.",
+            "Push METER again when you are done."
+          ],
+          "result": "You see the level, and the routes stay as they were."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A click on a flow gives no receiver keys.",
+          "cause": "The flow has no sound: it is a picture or data. Or the card is a program.",
+          "remedy": "Pick an audio flow."
+        },
+        {
+          "sign": "A receiver is not in the list.",
+          "cause": "The flow is the output of this receiver, or the list does not hold it, such as RX 1 to RX 8.",
+          "remedy": "Set that receiver in INPUTS, on its own page."
+        },
+        {
+          "sign": "A card is grey and a click does nothing.",
+          "cause": "The item was there before and is not there now. The card stays as a place holder.",
+          "remedy": "Start the program or connect the device again. The card becomes active by itself."
+        },
+        {
+          "sign": "The top line shows TAP offline.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap. The drawing asks again every 4 s."
+        }
+      ],
+      "notes": [
+        "The tooltip of a card shows the flow number, the folder and the time when the flow started."
+      ]
+    },
+    {
+      "model": "M498N",
+      "name": "Network AoIP",
+      "purpose": "This module lists the audio streams and devices on the network. AoIP is Audio over Internet Protocol. Use it to meter a stream or to send it to a receiver.",
+      "works": "The Audio Tap hears announcements by SAP (Session Announcement Protocol) and SIP (Session Initiation Protocol). It also finds Dante, RAVENNA and NMOS (Networked Media Open Specifications) devices by their names on the network. The module shows them all, and reads them again every 4 s.",
+      "controls": [
+        {
+          "name": "Stream or device",
+          "does": "Shows the name, the type and the address. A SAP stream also shows its port, channels and coding. A lit dot shows that the Tap heard it. The card comes to the front and a list opens under it. Click outside the list, or push Escape, to close it.",
+          "match": [
+            ".pg-node.pg-sap",
+            ".pg-node.pg-ravenna",
+            ".pg-node.pg-dante",
+            ".pg-node.pg-nmos",
+            ".pg-node.pg-sip",
+            ".pg-node.pg-moip"
+          ]
+        },
+        {
+          "name": "METER",
+          "where": "In the list that opens when you click a card",
+          "does": "Sends the sound of this card to the test point. The AUDIO FLUX CAPACITOR meter then shows it. Push it again to take it off.",
+          "match": [
+            ".pg-cap-red"
+          ]
+        },
+        {
+          "name": "RX keys",
+          "where": "In the list that opens when you click a card",
+          "does": "Send this flow to a receiver of the router. A lit key already has the flow. Push it again to take the flow off.",
+          "match": [
+            ".pg-cap:not(.pg-cap-red)"
+          ]
+        },
+        {
+          "name": "SAP",
+          "where": "On the card of an announced stream",
+          "does": "Marks a stream that the Tap heard by its announcement.",
+          "match": [
+            ".pg-badge"
+          ]
+        },
+        {
+          "name": "Lines",
+          "does": "Show the connection between the network and MXL.",
+          "match": [
+            ".pg-edge"
+          ]
+        },
+        {
+          "name": "Error lines",
+          "where": "Under the drawing, when the Tap gives an error",
+          "does": "Show why the Tap cannot listen for SAP or SIP.",
+          "match": [
+            ".pg-errors"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "listen to a network stream with the console",
+          "steps": [
+            "Find the stream by its name.",
+            "Click its card.",
+            "Push the key of a receiver.",
+            "Go to that receiver and open its fader or level."
+          ],
+          "result": "The card shows ROUTED, and the meters of the receiver move."
+        },
+        {
+          "title": "see if a stream has sound",
+          "steps": [
+            "Click the card of the stream.",
+            "Push METER.",
+            "Look at the AUDIO FLUX CAPACITOR meter."
+          ],
+          "result": "The meter moves when the stream has sound."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The list is empty.",
+          "cause": "No announcement reaches this computer, or the Tap has the profile Local only.",
+          "remedy": "Connect the audio network, and select a different install profile of the Tap."
+        },
+        {
+          "sign": "METER stays still on a stream with a lit dot.",
+          "cause": "The announcement arrives, but the audio packets do not.",
+          "remedy": "Read the reason on the top line. Then make sure that the switch sends the multicast to this computer."
+        },
+        {
+          "sign": "A card is grey and a click does nothing.",
+          "cause": "The item was there before and is not there now. The card stays as a place holder.",
+          "remedy": "Start the program or connect the device again. The card becomes active by itself."
+        },
+        {
+          "sign": "The top line shows TAP offline.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap. The drawing asks again every 4 s."
+        }
+      ],
+      "notes": [
+        "The tooltip of a SAP stream gives the origin address and the PTP (Precision Time Protocol) grandmaster."
+      ]
+    },
+    {
+      "model": "SNAPSHOTS",
+      "name": "Snapshots",
+      "purpose": "This module keeps the settings of the whole console under a number and a name. Use it to set the console for a programme with one key.",
+      "works": "The Audio Tap keeps the snapshots, so all pages see the same list. STORE NEW always keeps every part: faders, mutes, routes, EQ, buses and monitor. RECALL writes back the parts that the RECALL SCOPE module permits. A snapshot also keeps the monitor and meter routes of this page and the layout of its buckets.",
+      "controls": [
+        {
+          "name": "NAME",
+          "does": "Takes the name of the new snapshot, 48 letters at most.",
+          "match": [
+            "[data-snap-name]"
+          ]
+        },
+        {
+          "name": "STORE NEW",
+          "does": "Keeps the console as it is now, under the next free number.",
+          "match": [
+            "[data-snap=\"new\"]"
+          ]
+        },
+        {
+          "name": "UNDO RECALL",
+          "does": "Sets back what the last RECALL changed. It works one time. The key is off when there is nothing to undo.",
+          "match": [
+            "[data-snap=\"undo\"]"
+          ]
+        },
+        {
+          "name": "Number and name",
+          "where": "On the line of each snapshot",
+          "does": "Show the snapshot. Click the name to change it."
+        },
+        {
+          "name": "RECALL",
+          "where": "On the line of each snapshot",
+          "does": "Writes the snapshot to the console. Push it two times within 3 s. It stays lit on the snapshot that was recalled last."
+        },
+        {
+          "name": "STORE",
+          "where": "On the line of each snapshot",
+          "does": "Writes the console as it is now over this snapshot. Push it two times within 3 s."
+        },
+        {
+          "name": "ALL and PART",
+          "where": "On the line of each snapshot",
+          "does": "ALL recalls all parts. PART keeps the lit SCOPE keys as the scope of this snapshot."
+        },
+        {
+          "name": "CUE +",
+          "where": "On the line of each snapshot",
+          "does": "Adds the snapshot to the end of the CUE LIST, with the FADE time of RECALL SCOPE."
+        },
+        {
+          "name": "DEL",
+          "where": "On the line of each snapshot",
+          "does": "Removes the snapshot and its cues. Push it two times within 3 s."
+        },
+        {
+          "name": "Status line",
+          "does": "Shows what the module did last, such as snapshot 3 recalled: 12 changes. It also asks you to push again to confirm.",
+          "match": [
+            ".wbs-mod-does"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "keep the console for a programme",
+          "steps": [
+            "Set the console as the programme needs it.",
+            "Type a name in NAME.",
+            "Push STORE NEW."
+          ],
+          "result": "A new line shows the next number and your name."
+        },
+        {
+          "title": "recall a snapshot",
+          "steps": [
+            "Look at the SCOPE and SAFE keys of RECALL SCOPE.",
+            "Push RECALL on the line of the snapshot.",
+            "Push it again within 3 s."
+          ],
+          "result": "RECALL is lit on that line, and the foot gives the number of changes."
+        },
+        {
+          "title": "go back after a wrong recall",
+          "steps": [
+            "Push UNDO RECALL.",
+            "Look at the faders and routes."
+          ],
+          "result": "The console is as it was just before the recall."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The foot of SNAPSHOTS shows no Audio Tap.",
+          "cause": "The Audio Tap does not run on this computer. It keeps all snapshots.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "RECALL does nothing.",
+          "cause": "You pushed it one time, or more than 3 s passed.",
+          "remedy": "Push it two times within 3 s."
+        },
+        {
+          "sign": "Some settings do not change after RECALL.",
+          "cause": "A SAFE key is lit, a SCOPE key is out, or the snapshot has PART.",
+          "remedy": "Look at the RECALL SCOPE module, then recall again."
+        },
+        {
+          "sign": "The foot shows this Audio Tap has no snapshots: update it.",
+          "cause": "The Tap is older than this function.",
+          "remedy": "Install the newest Audio Tap."
+        }
+      ]
+    },
+    {
+      "model": "RECALL",
+      "name": "Recall Scope",
+      "purpose": "This module decides which parts of the console a recall can change. Use it to protect what is on air while you prepare the rest.",
+      "works": "A recall goes through two filters. SCOPE says which parts it writes. SAFE says which parts no recall can write, and SAFE is stronger than SCOPE. FADE sets how long the faders move; all other settings change at once. The filters do not change what a snapshot stores.",
+      "controls": [
+        {
+          "name": "SCOPE FADERS to MONITOR",
+          "does": "Select what RECALL writes: FADERS, MUTES, ROUTES, EQ, BUSES and MONITOR. All six are lit at the start. One key or more always stays lit.",
+          "match": [
+            "[data-snap^=\"scope:\"]"
+          ]
+        },
+        {
+          "name": "SAFE FADERS to MONITOR",
+          "does": "Protect a part from every recall, also from the cues. All six are out at the start.",
+          "match": [
+            "[data-snap^=\"safe:\"]"
+          ]
+        },
+        {
+          "name": "SAFE PATHS",
+          "does": "Protects single settings. Type their names with commas between them, such as faders/1, headphones.",
+          "match": [
+            "[data-snap-paths]"
+          ]
+        },
+        {
+          "name": "FADE s",
+          "does": "Sets the time that the faders take to reach the snapshot, from 0 to 600 s in steps of 0.5 s. It starts at 0 s.",
+          "match": [
+            "[data-snap-fade]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "protect one fader that is on air",
+          "steps": [
+            "Click SAFE PATHS.",
+            "Type faders/ and the number of the fader.",
+            "Push Enter.",
+            "Recall the snapshot."
+          ],
+          "result": "All other faders move, and this fader stays."
+        },
+        {
+          "title": "recall only the routes",
+          "steps": [
+            "Push the lit SCOPE keys until only ROUTES is lit.",
+            "Push RECALL two times on the snapshot.",
+            "Light all SCOPE keys again."
+          ],
+          "result": "The routes change, and the faders and mutes stay as they are."
+        },
+        {
+          "title": "change slowly from one scene to the next",
+          "steps": [
+            "Type 5 at FADE s.",
+            "Push RECALL two times on the snapshot."
+          ],
+          "result": "The faders move to their new levels in 5 s."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A recall changes nothing.",
+          "cause": "The part is lit at SAFE.",
+          "remedy": "Push the SAFE key until it is out."
+        },
+        {
+          "sign": "The mutes and routes change at once, but FADE is 5 s.",
+          "cause": "Only faders use the time.",
+          "remedy": "Use a fader move, not a mute, for a soft change."
+        },
+        {
+          "sign": "The foot of SNAPSHOTS shows no Audio Tap.",
+          "cause": "The Audio Tap does not run on this computer. It keeps all snapshots.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    },
+    {
+      "model": "CUES",
+      "name": "Cue List",
+      "purpose": "The CUE LIST puts snapshots in the order of the programme. One key, GO, then does the next step.",
+      "works": "Each cue is a snapshot with its own fade time. CUE + on the SNAPSHOTS module adds one to the end. GO recalls the next cue, and BACK recalls the cue before. SCOPE and SAFE of the RECALL SCOPE module also apply here. The Audio Tap keeps the list.",
+      "controls": [
+        {
+          "name": "Cue number",
+          "where": "On the line of each cue",
+          "does": "Recalls this cue at once, without the ones between. The mark shows the cue that was recalled last."
+        },
+        {
+          "name": "Fade time",
+          "where": "On the line of each cue",
+          "does": "Sets the fader time of this cue, from 0 to 600 s."
+        },
+        {
+          "name": "▲",
+          "where": "On the line of each cue",
+          "does": "Moves the cue one place up."
+        },
+        {
+          "name": "✕",
+          "where": "On the line of each cue",
+          "does": "Takes the cue out of the list. The snapshot stays."
+        },
+        {
+          "name": "BACK",
+          "does": "Recalls the cue before the current one.",
+          "match": [
+            "[data-snap=\"back\"]"
+          ]
+        },
+        {
+          "name": "GO",
+          "does": "Recalls the next cue. The first push recalls cue 1.",
+          "match": [
+            "[data-snap=\"go\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make a cue list",
+          "steps": [
+            "Set FADE s on RECALL SCOPE to the time of the first cue.",
+            "Push CUE + on the line of the first snapshot.",
+            "Do the same for each other snapshot, in the order of the programme.",
+            "Push ▲ to correct the order."
+          ],
+          "result": "The CUE LIST shows the snapshots in order, each with its time."
+        },
+        {
+          "title": "run the programme",
+          "steps": [
+            "Push the number of the first cue.",
+            "Push GO at each change.",
+            "Push BACK when you went too far."
+          ],
+          "result": "The mark moves down the list, and the console follows."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The list shows empty: CUE + adds a snapshot.",
+          "cause": "No snapshot is in the list.",
+          "remedy": "Push CUE + on a snapshot line."
+        },
+        {
+          "sign": "GO changes less than you expect.",
+          "cause": "SAFE or SCOPE holds some parts back.",
+          "remedy": "Look at the keys of RECALL SCOPE."
+        },
+        {
+          "sign": "The foot of SNAPSHOTS shows no Audio Tap.",
+          "cause": "The Audio Tap does not run on this computer. It keeps all snapshots.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    },
+    {
+      "model": "AU100",
+      "name": "Audience Loader",
+      "purpose": "The Audience Loader picks the audience for all players of this rack and sets how large it sounds. Do this first.",
+      "works": "The sounds are your own files. Each audience is a folder in Music/Audience on the computer of the Tap, with folders for loops, laughs and hoots. A file .sweet.wbs.json in it keeps which key plays which sound, and the size. SIZE plays each sound as 1, 2, 4 or 8 voices with small time differences.",
+      "controls": [
+        {
+          "name": "AUDIENCE",
+          "does": "Shows the audience in use. Click it to pick a different one.",
+          "match": [
+            "[data-au-pick=\"audience\"]"
+          ]
+        },
+        {
+          "name": "SMALL, MEDIUM, LARGE and ARENA",
+          "does": "Set the size: 1, 2, 4 or 8 voices for each sound. MEDIUM is the start.",
+          "match": [
+            "[data-au-size]"
+          ]
+        },
+        {
+          "name": "RESCAN",
+          "does": "Reads the folders and the .sweet.wbs.json files again.",
+          "match": [
+            "[data-au-rescan]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make a new audience",
+          "steps": [
+            "Make a folder with the name of the audience in Music/Audience.",
+            "Make the folders loops, laughs and hoots in it.",
+            "Copy your sound files into them.",
+            "Push RESCAN.",
+            "Click AUDIENCE and pick the new name."
+          ],
+          "result": "The screens of the players show your files."
+        },
+        {
+          "title": "make the audience larger",
+          "steps": [
+            "Play a laugh.",
+            "Push LARGE or ARENA.",
+            "Play the laugh again."
+          ],
+          "result": "The laugh sounds like more people."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "AUDIENCE has nothing to pick.",
+          "cause": "The Music/Audience folder has no audience.",
+          "remedy": "Point at RESCAN: the tooltip gives the folder. Put the audience there and push RESCAN."
+        },
+        {
+          "sign": "The screens are empty and PLAY is off.",
+          "cause": "The Audio Tap does not run, or no audience is picked.",
+          "remedy": "Start the Audio Tap, then pick an audience on the AUDIENCE LOADER."
+        }
+      ]
+    },
+    {
+      "model": "AU200",
+      "name": "Audience Loops",
+      "purpose": "Audience Loops plays a background sound without end, such as the murmur of a hall. Five of these modules can play at the same time.",
+      "works": "Each module has one key and one file. The Audio Tap plays it from start to end and starts again, until you push PLAY again. Each module has its own stereo flow, wbs-crowd-1 to wbs-crowd-5, so each can have its own fader.",
+      "controls": [
+        {
+          "name": "Audio flux capacitor",
+          "does": "Shows the sound of this loop, left and right.",
+          "match": [
+            ".au-eye",
+            "[data-au-eye]"
+          ]
+        },
+        {
+          "name": "File screen",
+          "does": "Shows the sound of the key. It is green while the sound plays and shows LOADING while the file loads. Click it to pick a file, or — EMPTY —.",
+          "match": [
+            ".au-screen"
+          ]
+        },
+        {
+          "name": "PLAY",
+          "does": "Starts the loop. Push it again to stop it. The key is off until the file is ready.",
+          "match": [
+            "[data-au-play]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put a room sound under a programme",
+          "steps": [
+            "Click the file screen and pick a loop.",
+            "Push PLAY.",
+            "Pick the flow wbs-crowd-1 at a fader for the first module.",
+            "Open the fader slowly."
+          ],
+          "result": "The loop plays under the programme until you push PLAY again."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screens are empty and PLAY is off.",
+          "cause": "The Audio Tap does not run, or no audience is picked.",
+          "remedy": "Start the Audio Tap, then pick an audience on the AUDIENCE LOADER."
+        },
+        {
+          "sign": "The flux capacitor moves, but you hear nothing.",
+          "cause": "No fader or receiver has the flow of this module.",
+          "remedy": "Pick the flow of this player at a fader or a receiver."
+        }
+      ]
+    },
+    {
+      "model": "AU300",
+      "name": "Audience Laughs",
+      "purpose": "Audience Laughs has four keys for laughs of different sizes. Use it to answer a joke at the correct moment.",
+      "works": "Each key plays its file one time. A push while it plays stops it. The two modules each have their own stereo flow: wbs-crowd-6 and wbs-crowd-7. The files are from the laughs folder of the audience.",
+      "controls": [
+        {
+          "name": "Audio flux capacitor",
+          "does": "Shows the sound of the four keys, left and right.",
+          "match": [
+            ".au-eye",
+            "[data-au-eye]"
+          ]
+        },
+        {
+          "name": "File screen",
+          "does": "Shows the sound of the key. It is green while the sound plays and shows LOADING while the file loads. Click it to pick a file, or — EMPTY —.",
+          "match": [
+            ".au-screen"
+          ]
+        },
+        {
+          "name": "PLAY",
+          "does": "Plays the laugh one time. Push it again to stop it.",
+          "match": [
+            "[data-au-play]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "set four laughs for a show",
+          "steps": [
+            "Click the first file screen.",
+            "Pick a small laugh.",
+            "Pick larger laughs at the next screens.",
+            "Push each PLAY key to hear it."
+          ],
+          "result": "The keys go from small to large, and the audience keeps them."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screens are empty and PLAY is off.",
+          "cause": "The Audio Tap does not run, or no audience is picked.",
+          "remedy": "Start the Audio Tap, then pick an audience on the AUDIENCE LOADER."
+        },
+        {
+          "sign": "The laugh stops too early.",
+          "cause": "You pushed PLAY a second time.",
+          "remedy": "Push the key one time only."
+        },
+        {
+          "sign": "You see the sound, but you do not hear it.",
+          "cause": "No fader has the flow of this module.",
+          "remedy": "Pick the flow of this player at a fader or a receiver."
+        }
+      ]
+    },
+    {
+      "model": "AU400",
+      "name": "Audience Hoots",
+      "purpose": "Audience Hoots has four keys for shouts, whistles and cheers. Use it on top of the laughs and the loops.",
+      "works": "Each key plays its file one time, from the hoots folder of the audience. The two modules have the stereo flows wbs-crowd-8 and wbs-crowd-9. More than one key can play at the same time.",
+      "controls": [
+        {
+          "name": "Audio flux capacitor",
+          "does": "Shows the sound of the four keys, left and right.",
+          "match": [
+            ".au-eye",
+            "[data-au-eye]"
+          ]
+        },
+        {
+          "name": "File screen",
+          "does": "Shows the sound of the key. It is green while the sound plays and shows LOADING while the file loads. Click it to pick a file, or — EMPTY —.",
+          "match": [
+            ".au-screen"
+          ]
+        },
+        {
+          "name": "PLAY",
+          "does": "Plays the shout one time. Push it again to stop it.",
+          "match": [
+            "[data-au-play]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "greet a guest with cheers",
+          "steps": [
+            "Pick a cheer and a whistle at two file screens.",
+            "Push the PLAY key of the cheer as the guest comes in.",
+            "Push the PLAY key of the whistle a moment later."
+          ],
+          "result": "The two sounds are together in the flow of the module."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screens are empty and PLAY is off.",
+          "cause": "The Audio Tap does not run, or no audience is picked.",
+          "remedy": "Start the Audio Tap, then pick an audience on the AUDIENCE LOADER."
+        },
+        {
+          "sign": "A file screen is empty after you moved a file.",
+          "cause": "The player does not find the file.",
+          "remedy": "Put the file back, or click the screen and pick it again."
+        }
+      ]
+    },
+    {
+      "model": "LB100",
+      "name": "Laff Keys",
+      "purpose": "Laff Keys has four coloured keys, each with its own laugh. Eight modules give 32 keys. You play them like the keys of an instrument.",
+      "works": "A key sounds only while you hold it. When you let go, the sound fades out in 250 ms. Each push starts the sound from its beginning. All 32 keys go into one stereo flow, wbs-laff, that the Audio Tap makes. SPEED and CLUTCH work on all keys together.",
+      "controls": [
+        {
+          "name": "Sound screen",
+          "does": "Shows the file of the key below it. Click it to pick a file, or — EMPTY —.",
+          "match": [
+            ".lb-screen"
+          ]
+        },
+        {
+          "name": "Red, orange, amber and black keys",
+          "does": "Play their sound while you hold them. Hold more than one key to mix laughs.",
+          "match": [
+            "[data-lb-key]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put a laugh on a key",
+          "steps": [
+            "Copy the sound file into Music/Laff Box.",
+            "Push RESCAN on the SPEED module.",
+            "Click the screen above the key.",
+            "Pick the file."
+          ],
+          "result": "The screen shows the name of the file."
+        },
+        {
+          "title": "sweeten a joke",
+          "steps": [
+            "Pick the flow wbs-laff at a fader and open the fader.",
+            "Hold a small laugh.",
+            "Hold a larger laugh with it.",
+            "Let go of the keys one after the other."
+          ],
+          "result": "The laugh grows, then dies away."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The laugh stops after a short moment.",
+          "cause": "You pushed the key and let it go.",
+          "remedy": "Hold the key for as long as the laugh must sound."
+        },
+        {
+          "sign": "A key makes no sound, but it has a file.",
+          "cause": "CLUTCH is OUT, or no fader has the flow wbs-laff.",
+          "remedy": "Push the CLUTCH key until ENGAGED shows, and pick wbs-laff at a fader."
+        },
+        {
+          "sign": "No key sounds and the screens are empty.",
+          "cause": "The Audio Tap does not run, or the Laff Box folder is empty.",
+          "remedy": "Start the Audio Tap. Put your sounds in Music/Laff Box, then push RESCAN on the SPEED module."
+        }
+      ]
+    },
+    {
+      "model": "LB200",
+      "name": "Laff Speed",
+      "purpose": "Laff Speed turns the whole Laff Box faster or slower. Use it to make old laughs sound new.",
+      "works": "SPEED works like the motor of a tape machine: a faster speed also makes the pitch higher. It works on all 32 keys. The Audio Tap keeps the value with the sounds.",
+      "controls": [
+        {
+          "name": "Audio flux capacitor",
+          "does": "Shows the sound of the flow wbs-laff, left and right.",
+          "match": [
+            "[data-lb-eye]"
+          ]
+        },
+        {
+          "name": "SPEED",
+          "does": "Sets the speed from 50 to 200 % in steps of 1 %. It starts at 100 %, the normal speed.",
+          "match": [
+            "[data-lb-speed]"
+          ]
+        },
+        {
+          "name": "RESCAN",
+          "does": "Reads the Music/Laff Box folder and its .sweet.wbs.json file again.",
+          "match": [
+            "[data-lb-rescan]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make the crowd sound younger",
+          "steps": [
+            "Hold a key.",
+            "Turn SPEED slowly to 115 %.",
+            "Listen, then let go of the key."
+          ],
+          "result": "The laugh is faster and higher."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "All laughs sound too low or too high.",
+          "cause": "SPEED is not at 100 %.",
+          "remedy": "Turn SPEED to 100 %."
+        },
+        {
+          "sign": "No key sounds and the screens are empty.",
+          "cause": "The Audio Tap does not run, or the Laff Box folder is empty.",
+          "remedy": "Start the Audio Tap. Put your sounds in Music/Laff Box, then push RESCAN on the SPEED module."
+        }
+      ]
+    },
+    {
+      "model": "LB300",
+      "name": "Laff Clutch",
+      "purpose": "Laff Clutch connects or releases the motor of the Laff Box. Use it to stop all laughs together, with a falling pitch.",
+      "works": "With the clutch engaged, the machine turns at the speed of the SPEED knob. When you let it out, all sounds run down to a stop and keep their place. When you engage it again, they run up from that place.",
+      "controls": [
+        {
+          "name": "Red key",
+          "does": "Engages or releases the clutch. It starts engaged.",
+          "match": [
+            "[data-lb-clutch]"
+          ]
+        },
+        {
+          "name": "ENGAGED or OUT",
+          "does": "The word under the key shows the state of the clutch.",
+          "match": [
+            "[data-lb-clutch]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "end the laughs with a run-down",
+          "steps": [
+            "Hold a key on a LAFF KEYS module.",
+            "Push the red key while the laugh sounds.",
+            "Let go of the laugh.",
+            "Push the red key again before the next laugh."
+          ],
+          "result": "The laugh falls in pitch and stops. The word then shows ENGAGED again."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "No Laff key makes a sound.",
+          "cause": "The word under the red key is OUT.",
+          "remedy": "Push the red key until ENGAGED shows."
+        },
+        {
+          "sign": "No key sounds and the screens are empty.",
+          "cause": "The Audio Tap does not run, or the Laff Box folder is empty.",
+          "remedy": "Start the Audio Tap. Put your sounds in Music/Laff Box, then push RESCAN on the SPEED module."
+        }
+      ]
+    },
+    {
+      "model": null,
+      "name": "On Air Screen",
+      "purpose": "The On Air Screen is a large sign for the studio. It shows the station name, the time, the ON AIR, MIC and PHONE lamps and the warnings. Put it on a screen that everybody in the studio can see.",
+      "works": "Each part of the screen is a tile, and you can move, size and change each one. A lamp lights only when the Audio Tap says that its source is on. The clock shows the time of this computer. This browser keeps the layout, so each studio screen can be different.",
+      "controls": [
+        {
+          "name": "STATION NAME",
+          "does": "Shows words that you type.",
+          "match": [
+            "[data-onair-tile=\"station\"]"
+          ]
+        },
+        {
+          "name": "TIME",
+          "does": "Shows the time of this computer.",
+          "match": [
+            "[data-onair-tile=\"clock\"]"
+          ]
+        },
+        {
+          "name": "ON AIR",
+          "does": "Lights red when any on-air source is on. It then counts the time since it came on.",
+          "match": [
+            "[data-onair-tile=\"air\"]"
+          ]
+        },
+        {
+          "name": "MIC",
+          "does": "Lights amber when a microphone is open: its channel is ON, has a source, and its fader is above −80 dB.",
+          "match": [
+            "[data-onair-tile=\"mic\"]"
+          ]
+        },
+        {
+          "name": "PHONE",
+          "does": "Lights green when any telephone line is in use.",
+          "match": [
+            "[data-onair-tile=\"phone\"]"
+          ]
+        },
+        {
+          "name": "WARNING",
+          "does": "Shows the alarms of the console. A touch stops the blinking.",
+          "match": [
+            "[data-onair-tile=\"warning\"]"
+          ]
+        },
+        {
+          "name": "HOLD TO EDIT",
+          "does": "Opens the edit keys. Hold it, or push Enter on it, so that a short touch on air changes nothing.",
+          "match": [
+            "[data-act=\"edit\"]"
+          ]
+        },
+        {
+          "name": "OWN WINDOW",
+          "does": "Shows this screen alone in a window. Move that window to the studio display.",
+          "match": [
+            "[data-act=\"window\"]"
+          ]
+        },
+        {
+          "name": "+ LAMP, + CLOCK, + TEXT and + WARNING",
+          "where": "While you edit the screen",
+          "does": "Add a tile of that type.",
+          "match": [
+            "[data-act^=\"add-\"]"
+          ]
+        },
+        {
+          "name": "NAME",
+          "where": "While you edit the screen",
+          "does": "Changes the name of the picked tile.",
+          "match": [
+            "[data-act=\"name\"]"
+          ]
+        },
+        {
+          "name": "DRIVEN BY",
+          "where": "While you edit the screen, with a lamp picked",
+          "does": "Selects what lights the lamp: a tally, a caller, an announcer, a channel, a line, an alarm or a detector."
+        },
+        {
+          "name": "A TOUCH",
+          "where": "While you edit the screen, with a lamp picked",
+          "does": "Selects what a touch on the tile does: NOTHING, OPEN ITS VIEW, RESTART TIMER, or switch its microphone or channel."
+        },
+        {
+          "name": "COLOUR",
+          "where": "While you edit the screen, with a lamp picked",
+          "does": "Sets the lamp to RED, AMBER, GREEN or WHITE."
+        },
+        {
+          "name": "WIDTH",
+          "where": "While you edit the screen",
+          "does": "Sets the width of the screen: 4, 6 or 10 modules. It starts at 6 WIDE.",
+          "match": [
+            "[data-act=\"width\"]"
+          ]
+        },
+        {
+          "name": "REMOVE",
+          "where": "While you edit the screen",
+          "does": "Takes the picked tile away.",
+          "match": [
+            "[data-act=\"remove\"]"
+          ]
+        },
+        {
+          "name": "STANDARD",
+          "where": "While you edit the screen",
+          "does": "Brings back the standard screen.",
+          "match": [
+            "[data-act=\"standard\"]"
+          ]
+        },
+        {
+          "name": "DONE",
+          "where": "While you edit the screen",
+          "does": "Ends the edit. Escape does the same.",
+          "match": [
+            "[data-act=\"done\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put the screen on the studio display",
+          "steps": [
+            "Go to the footer group LOGIC and open ON AIR.",
+            "Push OWN WINDOW.",
+            "Move the new window to the studio display.",
+            "Set the browser to full screen."
+          ],
+          "result": "The studio sees only the clock, the lamps and the warnings."
+        },
+        {
+          "title": "add a lamp for one microphone",
+          "steps": [
+            "Hold HOLD TO EDIT until the edit keys show.",
+            "Push + LAMP.",
+            "Pick ANNOUNCER or CHANNEL with its number at DRIVEN BY.",
+            "Type a name at NAME.",
+            "Drag the tile to its place.",
+            "Push DONE."
+          ],
+          "result": "The new lamp lights when that microphone is open."
+        },
+        {
+          "title": "move and size a tile",
+          "steps": [
+            "Hold HOLD TO EDIT.",
+            "Drag the tile to its new place.",
+            "Drag its corner to change the size.",
+            "Push DONE."
+          ],
+          "result": "The tile stays there, also when you open the page again."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "NO ANSWER FROM THE AUDIO TAP shows, and all lamps are dark.",
+          "cause": "The Tap does not run or does not answer, so the state is not known.",
+          "remedy": "Start the Audio Tap. Do not use dark lamps as a sign that you are off air."
+        },
+        {
+          "sign": "A lamp shows NO SOURCE.",
+          "cause": "The item in DRIVEN BY does not exist now.",
+          "remedy": "Edit the screen and pick a different source at DRIVEN BY."
+        },
+        {
+          "sign": "MIC does not light when a microphone is open.",
+          "cause": "The channel has no microphone picked in this browser.",
+          "remedy": "Pick the microphone on the channel in this browser, or use a lamp with CHANNEL at DRIVEN BY."
+        },
+        {
+          "sign": "The edit keys went away.",
+          "cause": "The edit ends by itself after a quiet time, or when you leave the view.",
+          "remedy": "Hold HOLD TO EDIT again."
+        }
+      ],
+      "notes": [
+        "With the keyboard, the arrows move the picked tile. Shift with the arrows sizes it, and Delete removes it."
+      ]
+    }
+  ]
+}

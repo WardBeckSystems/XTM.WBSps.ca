@@ -73,6 +73,7 @@ import { initialiseTapNeeded } from './app/tap-needed';
 import { initialiseBrowserUnzoom } from './app/browser-unzoom';
 import { initialiseNewerTapNotices } from './app/newer-tap';
 import { initialiseModulePage } from './modules/module-page';
+import { initialiseModuleHelp } from './modules/module-help';
 import { initialiseModulePop } from './app/module-pop';
 import { initialiseDotSelects } from './views/xtm/lib/dot-select';
 import { initialiseNoSound } from './app/no-sound';
@@ -94,6 +95,7 @@ import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './aud
 import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
 import { markEditableScreens } from './app/editable-screens';
+import { onTapLink } from './core/tap-flow';
 import { tapBase } from './core/tap-base';
 import { installComputerLink } from './views/system-meters';
 import { loadPublishedConsole } from './views/members/console-page';
@@ -340,6 +342,12 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(document.getElementById('radiomixStage'), () => import('../SUB MODULE - PreMix.WBSps.ca/web/radiomix'), (loaded, element) => new loaded.RadioMixView(element).build());
   const premixStageElement = document.getElementById('premixStage');
   mountLazy(premixStageElement, () => import('../SUB MODULE - PreMix.WBSps.ca/web'), (loaded, element) => new loaded.PremixView(element).build());
+  // The routes of the M460 go to the Tap from the first answer of the Tap, also when its bucket is not open (user, 2026-12-31)
+  const stopWaiting = onTapLink((online) => {
+    if (!online) return;
+    stopWaiting();
+    void import('../SUB MODULE - M460-Router.WBSps.ca/web/rack-routing').then((routing) => routing.startRackRouting(tapBase()));
+  });
   // The M460 rack: its strips, matrix and master as rack modules, with the Tap's audio only (user, 2026-12-20)
   mountLazy(document.getElementById('m460Stage'), () => import('../SUB MODULE - M460-Router.WBSps.ca/web'), (router, stage) => router.mountM460Router(stage, { rack: { tapBase: tapBase() } }));
   const stageStageElement = document.getElementById('stageStage');
@@ -646,6 +654,7 @@ export async function initialiseApplication(): Promise<void> {
   initialiseFlatLook(); // GENERIC BLAND: one colour for each gradient, no canvas glow
   initialiseModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
   initialiseModulePage(); // hold any module's model number: its back end, repository, series and consoles
+  initialiseModuleHelp(); // ? on a module: its manual, the same words as the README of its repository
   initialiseGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initialiseKeysAndGestures(); // FIND 'keys': every key and hidden gesture on one page (#333)
   initialiseDotSelects();

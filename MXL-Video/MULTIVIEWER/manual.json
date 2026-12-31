@@ -1,0 +1,282 @@
+{
+  "modules": [
+    {
+      "model": "X745",
+      "name": "MV Layout",
+      "purpose": "The X745 picks how the monitor wall is divided. Use it to change from one large picture to many small ones, and to keep the layouts of a show.",
+      "works": "The mxl-multiviewer makes the picture of the wall. The module tells it which layout to show on each of its outputs, called heads. The layouts come from the book of the multiviewer. The eight memories are also kept in that book.",
+      "controls": [
+        {
+          "name": "MULTIVIEWER",
+          "does": "The address of the multiviewer. Push it to type. The usual port is 8110. It shows an alarm when the multiviewer does not answer.",
+          "match": [
+            "[data-mv-url]"
+          ]
+        },
+        {
+          "name": "HEAD 1 to HEAD 4",
+          "does": "Pick the output that LAYOUT and the memories change.",
+          "match": [
+            "[data-mv-head]"
+          ]
+        },
+        {
+          "name": "LAYOUT",
+          "does": "Picks the layout of this head, for example 2x2 or 1+5. The wall changes at once.",
+          "match": [
+            "[data-step=\"layout\"]"
+          ]
+        },
+        {
+          "name": "MEMORY 1 to 8",
+          "does": "Bring back a stored layout. A lit key holds one.",
+          "match": [
+            "[data-mv-mem]"
+          ]
+        },
+        {
+          "name": "STORE",
+          "does": "Arms the store. The next MEMORY key keeps the layout of this head.",
+          "match": [
+            "[data-mv-store]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "change the layout of a monitor",
+          "steps": [
+            "Push the HEAD key of the monitor.",
+            "Push the LAYOUT screen to see the list.",
+            "Pick the layout."
+          ],
+          "result": "The monitor shows the new layout."
+        },
+        {
+          "title": "keep a layout and bring it back",
+          "steps": [
+            "Set the layout and the names of the tiles.",
+            "Push STORE.",
+            "Push a MEMORY key.",
+            "Push the same key when you need the layout again."
+          ],
+          "result": "One push gives you the same wall again."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "LAYOUT has no list.",
+          "cause": "The multiviewer does not answer.",
+          "remedy": "Start the mxl-multiviewer, then type its correct address at MULTIVIEWER."
+        },
+        {
+          "sign": "The wrong monitor changes.",
+          "cause": "A different HEAD is picked.",
+          "remedy": "Push the correct HEAD key, then pick the layout."
+        },
+        {
+          "sign": "A MEMORY key does nothing.",
+          "cause": "The memory is empty.",
+          "remedy": "Push STORE, then the MEMORY key, to fill it."
+        }
+      ]
+    },
+    {
+      "model": "X746",
+      "name": "MV Tiles",
+      "purpose": "The X746 sets what each tile of the monitor wall shows: the source, the name and the audio bars. It also shows the signal and the tally of the tile.",
+      "works": "The multiviewer has 32 inputs. Tile n shows input n in each layout that has it. The module connects a video flow to that input with NMOS (Networked Media Open Specifications). Without a typed name, the tile shows the name that the source announces.",
+      "controls": [
+        {
+          "name": "TILE",
+          "does": "Picks the tile, 1 to 32.",
+          "match": [
+            "[data-step=\"tile\"]"
+          ]
+        },
+        {
+          "name": "UMD",
+          "does": "The name below the picture (Under-Monitor Display), 16 characters maximum. Push it to type. An empty text gives the name of the source.",
+          "match": [
+            "[data-mv-umd]"
+          ]
+        },
+        {
+          "name": "SIGNAL",
+          "does": "Green while the picture arrives. Red when a source is routed but no picture arrives.",
+          "match": [
+            "[data-mv-signal]"
+          ]
+        },
+        {
+          "name": "TALLY L",
+          "does": "Shows the left tally of the tile.",
+          "match": [
+            "[data-mv-lh]"
+          ]
+        },
+        {
+          "name": "TALLY R",
+          "does": "Shows the right tally of the tile.",
+          "match": [
+            "[data-mv-rh]"
+          ]
+        },
+        {
+          "name": "NOW",
+          "does": "Shows the source that the tile takes now.",
+          "match": [
+            "[data-mv-now]"
+          ]
+        },
+        {
+          "name": "SOURCE",
+          "does": "Push it to pick a video flow in the POOL MANAGER, the list of all flows.",
+          "match": [
+            "[data-mv-source]"
+          ]
+        },
+        {
+          "name": "SOURCES",
+          "does": "Eight sources for each page. Push one to send it to the tile at once.",
+          "match": [
+            "[data-mv-src-i]"
+          ]
+        },
+        {
+          "name": "BACK and NEXT",
+          "does": "Turn the page of the sources.",
+          "match": [
+            "[data-mv-page]"
+          ]
+        },
+        {
+          "name": "AUDIO BARS",
+          "does": "Shows audio meters on the tile. It works only when the tile is on the layout.",
+          "match": [
+            "[data-mv-bars]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put a camera on a tile",
+          "steps": [
+            "Step TILE to the number of the tile.",
+            "Push NEXT until you see the camera in SOURCES.",
+            "Push the key of the camera.",
+            "Look at SIGNAL."
+          ],
+          "result": "The tile shows the camera, and SIGNAL is green."
+        },
+        {
+          "title": "give a tile its own name",
+          "steps": [
+            "Step TILE to the tile.",
+            "Push UMD.",
+            "Type the name and confirm it."
+          ],
+          "result": "The wall shows the name below the picture."
+        },
+        {
+          "title": "show the sound of a source",
+          "steps": [
+            "Step TILE to the tile.",
+            "Make sure that the layout of the head has this tile.",
+            "Push AUDIO BARS until it is lit."
+          ],
+          "result": "The tile shows bars that follow the sound."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "SIGNAL is red.",
+          "cause": "The flow is routed, but its sender is stopped.",
+          "remedy": "Start the source, or pick a different one."
+        },
+        {
+          "sign": "AUDIO BARS does not work.",
+          "cause": "The tile is not on the layout that the head shows.",
+          "remedy": "Pick a layout with more tiles on the X745."
+        },
+        {
+          "sign": "The tally lamps stay dark.",
+          "cause": "The multiviewer does not receive TSL.",
+          "remedy": "Set the X747 and one TSL output of the TALLY page to the same port."
+        },
+        {
+          "sign": "SOURCES is empty.",
+          "cause": "This computer has no video flow.",
+          "remedy": "Start a source, for example the TSG of the TEST SIGNALS page."
+        }
+      ]
+    },
+    {
+      "model": "X747",
+      "name": "MV Tally In",
+      "purpose": "The X747 lets the monitor wall show which source is on air. Use it one time, when you connect the tally to the multiviewer.",
+      "works": "The multiviewer listens for TSL (Television Systems Limited, the tally protocol) version 5. The TALLY page sends it. The multiviewer reads its TSL settings only at its start, so it needs a restart after each change here.",
+      "controls": [
+        {
+          "name": "TSL ON",
+          "does": "When lit, the multiviewer listens for tallies.",
+          "match": [
+            "[data-mv-tsl]"
+          ]
+        },
+        {
+          "name": "PORT",
+          "does": "Picks the UDP port on which it listens. The usual port is 8910.",
+          "match": [
+            "[data-step=\"port\"]"
+          ]
+        },
+        {
+          "name": "TCP",
+          "does": "Shows the TCP port, which is always the next number.",
+          "match": [
+            "[data-mv-tcp]"
+          ]
+        },
+        {
+          "name": "STATE",
+          "does": "Shows LISTENING, OFF or RESTART MV.",
+          "match": [
+            "[data-mv-restart]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "connect the tally to the wall",
+          "steps": [
+            "Push TSL ON until it is lit.",
+            "Read the number at PORT.",
+            "Restart the multiviewer when STATE shows RESTART MV.",
+            "Open the TALLY page and pick a free TSL output.",
+            "Type the address of the multiviewer and this port there.",
+            "Push ON and 5 on the TSL output."
+          ],
+          "result": "A tile gets a red mark when its source is on air."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "STATE shows RESTART MV.",
+          "cause": "The multiviewer still uses its old settings.",
+          "remedy": "Restart the multiviewer. The wall is dark for a short time."
+        },
+        {
+          "sign": "STATE shows LISTENING, but no tile has a tally.",
+          "cause": "The TSL output has a different port, a different version, or the wrong address numbers.",
+          "remedy": "Set version 5, the same port, and the ADDRESS that agrees with the tiles."
+        },
+        {
+          "sign": "The module shows no state.",
+          "cause": "The multiviewer does not answer.",
+          "remedy": "Look at the MULTIVIEWER screen of the X745."
+        }
+      ]
+    }
+  ]
+}

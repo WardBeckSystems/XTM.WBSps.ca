@@ -1,0 +1,301 @@
+{
+  "modules": [
+    {
+      "model": "M439",
+      "name": "Audio Analyzer",
+      "view": "analyzer",
+      "purpose": "The M439 measures audio: level, frequency, distortion and noise. It also has a tone source and a recorder that draws a curve. Use it to test a cable, a processor or a whole chain.",
+      "works": "The analyzer works in your browser and makes no flow of its own. The source makes a sine from 10 Hz up to 45 % of the sample rate. The input measures that source, or the flow that the XTM meters show. You type values as on a calculator: first a field key, then digits, then a unit. The readouts show dashes until you push a key, because a browser permits sound only after a push. A level of +4 dBu is −18 dBFS.",
+      "controls": [
+        {
+          "name": "ANALYZER readout",
+          "does": "Shows the measured value, with the unit lamps beside it.",
+          "match": [
+            "[data-readout=\"analyzer\"]"
+          ]
+        },
+        {
+          "name": "SOURCE readout",
+          "does": "Shows the source field that is selected. KYBD lights while you type.",
+          "match": [
+            "[data-readout=\"source\"]"
+          ]
+        },
+        {
+          "name": "STEP readout",
+          "does": "Shows the step of the selected field.",
+          "match": [
+            "[data-readout=\"step\"]"
+          ]
+        },
+        {
+          "name": "FREQ (analyzer)",
+          "does": "Measures the frequency of the input.",
+          "match": [
+            "[data-norcy-key=\"analyzer-frequency\"]"
+          ]
+        },
+        {
+          "name": "LEVEL (analyzer)",
+          "does": "Measures the level, in volts or dBu. It is lit at the start.",
+          "match": [
+            "[data-norcy-key=\"analyzer-level\"]"
+          ]
+        },
+        {
+          "name": "DIST",
+          "does": "Measures THD+N (total harmonic distortion and noise), in % or dB.",
+          "match": [
+            "[data-norcy-key=\"distortion\"]"
+          ]
+        },
+        {
+          "name": "SINAD",
+          "does": "Measures the signal to noise and distortion, in dB.",
+          "match": [
+            "[data-norcy-key=\"sinad\"]"
+          ]
+        },
+        {
+          "name": "S/N",
+          "does": "Measures the signal to noise, in dB.",
+          "match": [
+            "[data-norcy-key=\"signal-to-noise\"]"
+          ]
+        },
+        {
+          "name": "RATIO",
+          "does": "Takes the level now as 0 dB. The readout then shows the difference.",
+          "match": [
+            "[data-norcy-key=\"ratio\"]"
+          ]
+        },
+        {
+          "name": "HP and BP",
+          "does": "HP removes hum with a 400 Hz high pass. BP keeps 22 Hz to 22 kHz.",
+          "match": [
+            "[data-norcy-key=\"high-pass-400\"], [data-norcy-key=\"band-pass\"]"
+          ]
+        },
+        {
+          "name": "LP 30, 80 and 220",
+          "does": "Keep what is below 30, 80 or 220 kHz. They are grey at a sample rate that is too low for them, such as 48 kHz.",
+          "match": [
+            "[data-norcy-key=\"low-pass-30\"], [data-norcy-key=\"low-pass-80\"], [data-norcy-key=\"low-pass-220\"]"
+          ]
+        },
+        {
+          "name": "DC",
+          "does": "Lit, the meter also measures the constant part of the signal.",
+          "match": [
+            "[data-norcy-key=\"direct-coupled\"]"
+          ]
+        },
+        {
+          "name": "FLOAT",
+          "does": "Lit, the input measures left minus right.",
+          "match": [
+            "[data-norcy-key=\"float\"]"
+          ]
+        },
+        {
+          "name": "INPUT LOW",
+          "does": "Selects the channel: LEFT or RIGHT.",
+          "match": [
+            "[data-norcy-key=\"input-low\"]"
+          ]
+        },
+        {
+          "name": "INPUT HIGH",
+          "does": "Selects what is measured: the SOURCE itself, or the METERS flow of the XTM. It starts at SOURCE.",
+          "match": [
+            "[data-norcy-key=\"input-high\"]"
+          ]
+        },
+        {
+          "name": "Digits, point and minus",
+          "does": "Type a value. KYBD lights.",
+          "match": [
+            "[data-norcy-key=\"digit-0\"], [data-norcy-key=\"digit-1\"], [data-norcy-key=\"digit-2\"], [data-norcy-key=\"digit-3\"], [data-norcy-key=\"digit-4\"], [data-norcy-key=\"digit-5\"], [data-norcy-key=\"digit-6\"], [data-norcy-key=\"digit-7\"], [data-norcy-key=\"digit-8\"], [data-norcy-key=\"digit-9\"], [data-norcy-key=\"point\"], [data-norcy-key=\"minus\"]"
+          ]
+        },
+        {
+          "name": "V, mV, kHz, Hz, % and dB",
+          "does": "End the value with a unit. After a measurement key, they select the unit of the readout.",
+          "match": [
+            "[data-norcy-key=\"volts\"], [data-norcy-key=\"millivolts\"], [data-norcy-key=\"kilohertz\"], [data-norcy-key=\"hertz\"], [data-norcy-key=\"percent\"], [data-norcy-key=\"decibels\"]"
+          ]
+        },
+        {
+          "name": "CLR",
+          "does": "Removes what you typed.",
+          "match": [
+            "[data-norcy-key=\"clear\"]"
+          ]
+        },
+        {
+          "name": "ENTER",
+          "does": "Ends the value in the unit of the field.",
+          "match": [
+            "[data-norcy-key=\"enter\"]"
+          ]
+        },
+        {
+          "name": "FREQ (source)",
+          "does": "Selects the frequency of the tone. It starts at 1000 Hz.",
+          "match": [
+            "[data-norcy-key=\"source-frequency\"]"
+          ]
+        },
+        {
+          "name": "FREQ STEP",
+          "does": "Selects the step of ↑ and ↓ for the frequency. It starts at 100 Hz.",
+          "match": [
+            "[data-norcy-key=\"frequency-step\"]"
+          ]
+        },
+        {
+          "name": "LEVEL (source)",
+          "does": "Selects the level of the tone. It starts at +4 dBu and shows in volts.",
+          "match": [
+            "[data-norcy-key=\"source-level\"]"
+          ]
+        },
+        {
+          "name": "LEVEL STEP",
+          "does": "Selects the step for the level. It starts at 1 dB.",
+          "match": [
+            "[data-norcy-key=\"level-step\"]"
+          ]
+        },
+        {
+          "name": "SPCL",
+          "does": "Special functions. 0 ENTER switches the source off, 1 ENTER switches it on, and 2 ENTER clears the recorder.",
+          "match": [
+            "[data-norcy-key=\"special\"]"
+          ]
+        },
+        {
+          "name": "SWEEP",
+          "does": "Moves the source from START to STOP in steps, ten for each decade. The recorder draws the measurement.",
+          "match": [
+            "[data-norcy-key=\"sweep\"]"
+          ]
+        },
+        {
+          "name": "START and STOP",
+          "does": "Set the first and the last frequency of the sweep: 20 Hz and 20 kHz at the start.",
+          "match": [
+            "[data-norcy-key=\"start\"], [data-norcy-key=\"stop\"]"
+          ]
+        },
+        {
+          "name": "LOW and HIGH",
+          "does": "Set the bottom and the top of the curve: −100 and 10 dB at the start.",
+          "match": [
+            "[data-norcy-key=\"low\"], [data-norcy-key=\"high\"]"
+          ]
+        },
+        {
+          "name": "OUTPUT LOW",
+          "does": "Selects the channels of the source: BOTH, LEFT or RIGHT.",
+          "match": [
+            "[data-norcy-key=\"output-low\"]"
+          ]
+        },
+        {
+          "name": "OUTPUT HIGH",
+          "does": "Sends the source to the loudspeakers of this browser, or not. It starts at OFF. A lamp shows SPEAKERS.",
+          "match": [
+            "[data-norcy-key=\"output-high\"]"
+          ]
+        },
+        {
+          "name": "↑ and ↓",
+          "does": "Move the field on the SOURCE readout by one step.",
+          "match": [
+            "[data-norcy-key=\"up\"], [data-norcy-key=\"down\"]"
+          ]
+        },
+        {
+          "name": "LINE",
+          "does": "Switches the analyzer off or on. It is on when you open the page.",
+          "match": [
+            "[data-norcy-key=\"line\"]"
+          ]
+        },
+        {
+          "name": "X-Y RECORDER",
+          "does": "Draws the curve of the sweep.",
+          "match": [
+            ".norcy-recorder"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make a tone of 400 Hz",
+          "steps": [
+            "Go to the footer group ANALYZERS and open NORCY.",
+            "Push FREQ under SOURCE.",
+            "Type 400.",
+            "Push Hz."
+          ],
+          "result": "The SOURCE readout shows 400 Hz. The tone goes to the input, not to the loudspeakers."
+        },
+        {
+          "title": "measure the distortion of a flow",
+          "steps": [
+            "Send a clean 1 kHz tone through the processor that you test.",
+            "Put its output on the XTM meters.",
+            "Push INPUT HIGH until it shows METERS.",
+            "Push DIST.",
+            "Push % or dB for the unit."
+          ],
+          "result": "The ANALYZER readout shows the distortion and the noise together."
+        },
+        {
+          "title": "draw a frequency response",
+          "steps": [
+            "Push LEVEL under ANALYZER.",
+            "Push START and type the first frequency, then STOP and the last one.",
+            "Push SPCL, 2, then ENTER for a clean sheet.",
+            "Push SWEEP."
+          ],
+          "result": "The recorder draws the level at each step. The source then goes back to its frequency."
+        },
+        {
+          "title": "compare a level with a reference",
+          "steps": [
+            "Push LEVEL under ANALYZER at the reference point.",
+            "Push RATIO.",
+            "Change to the point that you test."
+          ],
+          "result": "The readout shows the difference in dB."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The readouts show dashes.",
+          "cause": "No key was pushed since you opened the page, or LINE is off.",
+          "remedy": "Push LEVEL. When the dashes stay, push LINE one time."
+        },
+        {
+          "sign": "You hear no tone.",
+          "cause": "OUTPUT HIGH is OFF at the start.",
+          "remedy": "Turn the loudspeakers down, then push OUTPUT HIGH."
+        },
+        {
+          "sign": "METERS shows no level.",
+          "cause": "The XTM meters have no flow.",
+          "remedy": "Pick a source on the XTM meters first."
+        },
+        {
+          "sign": "LP 30, 80 and 220 do not work.",
+          "cause": "The sample rate of the browser is too low for them.",
+          "remedy": "Use BP instead."
+        }
+      ]
+    }
+  ]
+}

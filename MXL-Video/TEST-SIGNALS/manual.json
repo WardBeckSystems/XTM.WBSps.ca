@@ -1,0 +1,340 @@
+{
+  "modules": [
+    {
+      "model": "X765",
+      "name": "TSG",
+      "purpose": "The X765 gives a known test picture, such as colour bars. TSG means test signal generator. Use it to line up monitors and to test a video path before the show.",
+      "works": "The mxl-test-player draws the picture and writes it as a flow in MXL (Media eXchange Layer). The flow has the name WBS TSG and the number of the output. The module picks the pattern and types the ident in the picture. The player has two outputs, and the X766 can use the same ones.",
+      "controls": [
+        {
+          "name": "IDENT",
+          "does": "The text in the picture, 16 characters maximum. Push it to type.",
+          "match": [
+            "[data-ts-ident]"
+          ]
+        },
+        {
+          "name": "ON AIR",
+          "does": "Starts and stops the pattern.",
+          "match": [
+            "[data-ts-key=\"tsg.on_air\"]"
+          ]
+        },
+        {
+          "name": "PATTERN",
+          "does": "Picks the picture. It starts at the EBU colour bars.",
+          "match": [
+            "[data-step=\"pattern\"]"
+          ]
+        },
+        {
+          "name": "OUT 1 and OUT 2",
+          "does": "Pick the output of the player. It starts at OUT 1.",
+          "match": [
+            "[data-ts-out=\"tsg\"]"
+          ]
+        },
+        {
+          "name": "Format",
+          "does": "Shows the format of the output.",
+          "match": [
+            "[data-ts-read=\"tsg-format\"]"
+          ]
+        },
+        {
+          "name": "SDR ONLY",
+          "does": "Lights when the pattern has HDR (High Dynamic Range) in its name. The player sends the nearest SDR (Standard Dynamic Range) picture.",
+          "match": [
+            "[data-ts-sdr]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "line up a monitor",
+          "steps": [
+            "Push OUT 1.",
+            "Step PATTERN to colour bars.",
+            "Push ON AIR.",
+            "Route the flow WBS TSG 1 to the monitor.",
+            "Adjust the monitor."
+          ],
+          "result": "The monitor shows the bars with correct brightness and colour."
+        },
+        {
+          "title": "follow a path through the system",
+          "steps": [
+            "Push IDENT and type the name of your room.",
+            "Push ON AIR.",
+            "Route the flow into the path.",
+            "Read the ident at the end of the path."
+          ],
+          "result": "You know that the picture at the end is yours."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The module shows a pattern, but there is no picture.",
+          "cause": "ON AIR is dark, or the X766 uses the same output for a clip.",
+          "remedy": "Push ON AIR, and give the X766 the other output."
+        },
+        {
+          "sign": "SDR ONLY is lit.",
+          "cause": "The player cannot make HDR.",
+          "remedy": "Do not use this picture to line up an HDR monitor."
+        },
+        {
+          "sign": "The module is grey.",
+          "cause": "The mxl-test-player does not answer. Its usual port is 8130.",
+          "remedy": "Start the mxl-test-player."
+        }
+      ]
+    },
+    {
+      "model": "X766",
+      "name": "Test Player",
+      "purpose": "The X766 plays a test clip or a still picture with its sound. Use it to test movement, lip sync or a sound path with material that you know.",
+      "works": "The clips are in the library of the mxl-test-player. The module picks a clip, a format and the number of audio channels, and the player writes the flows in MXL (Media eXchange Layer). It starts on output 2, so the X765 can use output 1.",
+      "controls": [
+        {
+          "name": "OUT 1 and OUT 2",
+          "does": "Pick the output of the player. It starts at OUT 2.",
+          "match": [
+            "[data-ts-out=\"player\"]"
+          ]
+        },
+        {
+          "name": "CLIP",
+          "does": "Picks a clip of the library. PATTERN means that no clip is picked.",
+          "match": [
+            "[data-step=\"clip\"]"
+          ]
+        },
+        {
+          "name": "FORMAT",
+          "does": "Picks the format of the output.",
+          "match": [
+            "[data-step=\"format\"]"
+          ]
+        },
+        {
+          "name": "AUDIO CH",
+          "does": "Picks the number of audio channels.",
+          "match": [
+            "[data-step=\"audio_channels\"]"
+          ]
+        },
+        {
+          "name": "PLAY",
+          "does": "Starts and stops the clip.",
+          "match": [
+            "[data-ts-key=\"player.play\"]"
+          ]
+        },
+        {
+          "name": "LOOP",
+          "does": "When lit, the clip starts again at its end.",
+          "match": [
+            "[data-ts-key=\"player.loop\"]"
+          ]
+        },
+        {
+          "name": "Time left",
+          "does": "Shows the time to the end of the clip.",
+          "match": [
+            "[data-ts-read=\"player-left\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "play a clip into the system",
+          "steps": [
+            "Push OUT 2.",
+            "Step CLIP to the clip.",
+            "Set FORMAT to the format of your system.",
+            "Set AUDIO CH to the number of channels that you need.",
+            "Push PLAY."
+          ],
+          "result": "The flow WBS PLAYER 2 has the clip."
+        },
+        {
+          "title": "leave a moving picture on for a long test",
+          "steps": [
+            "Step CLIP to a clip with movement.",
+            "Push LOOP until it is lit.",
+            "Push PLAY."
+          ],
+          "result": "The clip repeats until you stop it."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "CLIP shows only PATTERN.",
+          "cause": "The library of the player is empty.",
+          "remedy": "Put clips in the media folder of the mxl-test-player."
+        },
+        {
+          "sign": "The pattern of the X765 disappears.",
+          "cause": "The two modules use the same output.",
+          "remedy": "Push the other OUT key on one of them."
+        },
+        {
+          "sign": "The clip stops at its end.",
+          "cause": "LOOP is dark.",
+          "remedy": "Push LOOP until it is lit."
+        }
+      ]
+    },
+    {
+      "model": "X767",
+      "name": "AV Sync Generator",
+      "purpose": "The X767 makes a flash and a beep at the same moment. Use it at the start of a path, and measure at the end with the X768.",
+      "works": "The generator of mxl-avsync writes a video flow and an audio flow in MXL (Media eXchange Layer). OFFSET moves the beep against the flash, so you can test how a path or a meter reacts to a known error. The format is set when the generator starts, not on the face.",
+      "controls": [
+        {
+          "name": "GENERATE",
+          "does": "Starts and stops the signal.",
+          "match": [
+            "[data-ts-key=\"avgen.generate\"]"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "does": "Moves the sound against the picture, from −500 to +500 ms. It starts at 0. A double-click sets it back.",
+          "match": [
+            "[data-ts-knob]"
+          ]
+        },
+        {
+          "name": "MUTE",
+          "does": "When lit, there is a flash but no beep.",
+          "match": [
+            "[data-ts-key=\"avgen.muted\"]"
+          ]
+        },
+        {
+          "name": "Format",
+          "does": "Shows the format of the signal. You cannot change it here.",
+          "match": [
+            "[data-ts-read=\"avgen-format\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "test a path for lip sync",
+          "steps": [
+            "Double-click OFFSET to set it to 0.",
+            "Push GENERATE.",
+            "Send the video and the audio through the path.",
+            "Pick the video at the end of the path on the X768.",
+            "Read OFFSET on the X768."
+          ],
+          "result": "The X768 shows the error that the path adds."
+        },
+        {
+          "title": "test a meter with a known error",
+          "steps": [
+            "Push GENERATE.",
+            "Turn OFFSET to 40 ms.",
+            "Read the meter.",
+            "Set OFFSET back to 0."
+          ],
+          "result": "The meter shows the error that you set."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The path seems to have an error of a round number.",
+          "cause": "OFFSET is not at 0 from a test before.",
+          "remedy": "Double-click OFFSET."
+        },
+        {
+          "sign": "There is a flash but no beep.",
+          "cause": "MUTE is lit.",
+          "remedy": "Push MUTE to put it out."
+        },
+        {
+          "sign": "The module is grey.",
+          "cause": "The generator of mxl-avsync does not answer. Its usual port is 8180.",
+          "remedy": "Start the generator."
+        }
+      ]
+    },
+    {
+      "model": "X768",
+      "name": "AV Sync Analyzer",
+      "purpose": "The X768 measures if the sound comes at the same time as the picture. Use it at the end of a path that carries the signal of the X767.",
+      "works": "The analyzer of mxl-avsync looks for the flash and the beep of the generator. When you pick a video flow, the Tap also connects the audio flow beside it. The module cannot measure a normal programme.",
+      "controls": [
+        {
+          "name": "ANALYZE",
+          "does": "Picks the video flow to measure.",
+          "match": [
+            "[data-step=\"source\"]"
+          ]
+        },
+        {
+          "name": "Result",
+          "does": "Green for PASS, amber for WARN and red for FAIL. INVALID means that the signal of the generator is not there.",
+          "match": [
+            "[data-ts-lamp]"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "does": "Shows the time between sound and picture in ms. Plus means that the sound is late.",
+          "match": [
+            "[data-ts-read=\"avana-offset\"]"
+          ]
+        },
+        {
+          "name": "LATENCY",
+          "does": "Shows the time from the generator to here in ms. It needs a locked clock at both ends.",
+          "match": [
+            "[data-ts-read=\"avana-latency\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "measure the lip sync of a path",
+          "steps": [
+            "Start the X767 at the start of the path, with its OFFSET at 0.",
+            "Push the ANALYZE screen and pick the video at the end of the path.",
+            "Wait until the lamp has a colour.",
+            "Read OFFSET."
+          ],
+          "result": "The lamp gives the result, and OFFSET gives the error in ms."
+        },
+        {
+          "title": "correct a late picture",
+          "steps": [
+            "Read OFFSET. Minus means that the sound is early.",
+            "Delay the sound by the same number of ms.",
+            "Read OFFSET again."
+          ],
+          "result": "OFFSET is near 0, and the lamp is green."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The lamp shows INVALID.",
+          "cause": "The flow does not have the flash and the beep.",
+          "remedy": "Push GENERATE on the X767, and make sure that its MUTE is out."
+        },
+        {
+          "sign": "LATENCY shows no number.",
+          "cause": "The two computers do not have the same locked clock.",
+          "remedy": "Lock both to the same clock. OFFSET is correct without it."
+        },
+        {
+          "sign": "The sound is not measured.",
+          "cause": "There is no audio flow beside the picked video.",
+          "remedy": "Pick a video flow that has its audio in the same domain."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The help over a module (src/modules/module-manual.ts): the manual in a panel, and a number on each control. The ? keys of
+   the picker are in css/components/api-hover.css, which loads at launch. */
+.mh-panel {
+  position: fixed; top: 8px; bottom: 8px; right: 8px; z-index: 9600; display: flex; flex-direction: column; width: min(27rem, calc(100vw - 16px)); box-sizing: border-box;
+  border: 1px solid #52525b; border-radius: 8px; background: #151922; color: #e5e7eb; font: 14px/1.45 system-ui, sans-serif; box-shadow: 0 8px 30px rgb(0 0 0 / 0.6); outline: none;
+}
+.mh-panel.mh-left { right: auto; left: 8px; }
+.mh-panel header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #3f3f46; }
+.mh-panel h2 { margin: 0; font-size: 16px; }
+.mh-panel [data-mh-close] { flex: none; cursor: pointer; padding: 4px 10px; border: 1px solid #71717a; border-radius: 4px; background: #27272a; color: inherit; font-weight: 700; }
+.mh-body { flex: 1; overflow: auto; padding: 4px 14px 16px; }
+.mh-part { padding: 6px 0; border-bottom: 1px solid #2c313c; }
+.mh-part summary { cursor: pointer; color: #ff9a3c; font-weight: 700; }
+.mh-panel p { margin: 6px 0; }
+.mh-panel ol, .mh-panel ul { margin: 6px 0; padding-left: 20px; }
+.mh-panel dl { margin: 6px 0; }
+.mh-panel dt { margin-top: 8px; font-weight: 700; }
+.mh-panel dd { margin: 0; }
+.mh-panel dd b { display: block; font-weight: 400; color: #a7f3d0; }
+.mh-panel :is([data-mh-control], [data-mh-step]) { width: 100%; padding: 4px 6px; border: 1px solid transparent; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mh-panel [data-mh-step] { display: inline-block; vertical-align: top; } /* (the number of the step is beside its first line) */
+.mh-panel [data-mh-control] { display: flex; align-items: flex-start; gap: 8px; }
+.mh-panel .mh-controls { padding: 0; list-style: none; }
+.mh-panel :is([data-mh-control], [data-mh-step]):is(:hover, :focus-visible), .mh-panel .mh-lit { border-color: #ff9a3c; background: rgb(255 154 60 / 0.14); }
+.mh-panel [data-mh-step][aria-pressed="true"] { opacity: 0.55; text-decoration: line-through; }
+.mh-result { color: #a7f3d0; }
+.mh-number { flex: none; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 4px; border-radius: 9px; background: #ff9a3c; color: #111; font: 800 11px/18px system-ui, sans-serif; text-align: center; }
+.mh-numbers { position: fixed; inset: 0; z-index: 9500; pointer-events: none; }
+.mh-numbers > * { position: absolute; }
+.mh-numbers > .mh-number { transform: translate(-50%, -50%); box-shadow: 0 0 0 1px #111; }
+.mh-numbers > .mh-number.mh-lit { z-index: 1; background: #fff; box-shadow: 0 0 0 3px #ff9a3c, 0 0 14px 5px rgb(255 154 60 / 0.8); }
+.mh-outline { box-sizing: border-box; border-radius: 4px; box-shadow: 0 0 0 2px #ff9a3c; }
+@media print { .mh-panel, .mh-numbers { display: none; } }

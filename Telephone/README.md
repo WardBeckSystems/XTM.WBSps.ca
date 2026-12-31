@@ -22,3 +22,95 @@ A module a line:
 
 Not encrypted (no TLS (Transport Layer Security), no SRTP (Secure Real-time Transport Protocol)): use a trusted
 network only. The codecs are Opus, G.722 and G.711, as the far side allows.
+
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### M447 Telephone
+
+#### What it is for
+
+The M447 is one telephone line for the studio. It takes and makes a call, puts the caller on air and sends the programme back to the caller. The bucket has four lines.
+
+#### How it works
+
+Each line registers with a telephone exchange by SIP (Session Initiation Protocol). The Audio Tap keeps the line, also when no page is open. ANSWER opens the call off air. ON AIR puts the caller in the flow wbs-telephone-1 to wbs-telephone-4, one for each line. The caller hears the flows that you pick at SEND, without their own voice. This is called mix-minus.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Line lamp** | Shows the state of the line. It winks when a caller waits. |
+| 2 | **Line name** | Names the line. It starts as LINE 1 to LINE 4. |
+| 3 | **Line screen** | Shows NO ACCOUNT, REGISTERING or READY. During a call it shows RING, DIAL, OFF, AIR or HELD with the caller. |
+| 4 | **Information screen** | Shows the coding of the call and how many more callers wait, such as +2 WAIT. |
+| 5 | **CALLER and SEND meters** | Show the level from the caller and to the caller, from −42 to 0 dBFS. |
+| 6 | **ANSWER** | Takes the call off air. You can speak with the caller through the SEND flows. |
+| 7 | **HOLD** | Cuts the line in both directions. The call stays. |
+| 8 | **ON AIR** | Puts the caller in the flow of the line. Push it again to take the caller off air. |
+| 9 | **DROP** | Ends the call. |
+| 10 | **NUMBER** | Takes the number or the address to call. |
+| 11 | **DIAL** | Calls the number. During a call it sends the digits as tones, for a voice menu. |
+| 12 | **A, B, C and D** | Recall a preset: the name, the SEND flows and the chains. |
+| 13 | **STORE** | Keeps the settings now. Push STORE, then A, B, C or D. |
+| 14 | **SEND (MIX-MINUS)** | Four screens pick the flows that the caller hears. LEFT OUT shows a flow that carries the own voice of the caller. REFUSED shows a flow with more than 64 channels. |
+| 15 | **CHAIN** | Only when the Audio Tap runs. GAIN sets the level, HPF removes low rumble and NOISE lowers noise. LEVEL keeps the voice even, LIMIT stops peaks, and ECHO removes the echo on the send side. |
+| 16 | **EXCHANGE** | In ACCOUNT, which starts closed. Takes the address of the telephone exchange. |
+| 17 | **USER and PASSWORD** | In ACCOUNT, which starts closed. Take the name and the password of the line. The password is not shown again. |
+| 18 | **SAVE** | In ACCOUNT, which starts closed. Registers the line with this account. |
+| 19 | **AUTO ANS** | In ACCOUNT, which starts closed. Answers each caller by itself, off air. |
+
+#### How to connect a line to the exchange
+
+1. Go to the footer group INTERCOM and open TELEPHONE.
+2. Open ACCOUNT.
+3. Type EXCHANGE, USER and PASSWORD.
+4. Push SAVE.
+5. Wait for the line screen.
+
+**Result:** The screen shows REGISTERING, then READY.
+
+#### How to put a caller on air
+
+1. Pick the programme flow at the first SEND screen.
+2. Push ANSWER when the lamp winks.
+3. Speak with the caller and look at CALLER.
+4. Pick the flow of the line at a fader.
+5. Push ON AIR and open the fader.
+6. Push DROP at the end of the call.
+
+**Result:** The audience hears the caller, and the caller hears the programme without their own voice.
+
+#### How to call a guest
+
+1. Type the number at NUMBER.
+2. Push DIAL.
+3. Wait until the screen shows OFF with the number.
+4. Push ON AIR at the correct moment.
+
+**Result:** The guest is in the flow of the line.
+
+#### How to keep the settings of a programme
+
+1. Set the name, the SEND flows and CHAIN.
+2. Push STORE.
+3. Push A.
+
+**Result:** A push on A brings these settings back at the next programme.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The screen stays at REGISTERING. | The address, the user or the password is wrong, or the network blocks the exchange. | Correct ACCOUNT and push SAVE. Then ask the network department to permit SIP. |
+| The caller hears nothing. | No SEND flow is picked, or the only flow shows LEFT OUT. | Pick a flow without the caller in it. |
+| CALLER moves, but the fader has no sound. | ON AIR is off, so the flow of the line is silent. | Push ON AIR. |
+| A screen shows NO TAP. | The Audio Tap does not run on this computer. It does all the work of this module. | Start the Ward-Beck Audio Tap. |
+
+#### Good to know
+
+- The calls are not encrypted. Do not use the line for secret talks.
+- Each line has one call. Three more callers can ring behind it.
+<!-- /made:manual -->

@@ -1,0 +1,303 @@
+{
+  "modules": [
+    {
+      "model": "X780",
+      "name": "Light Scenes",
+      "purpose": "The X780 runs the lighting of the studio by scenes. Use it during a programme to go from one look to the next with one key.",
+      "works": "A scene is a level for KEY, FILL, BACK and SET. The scenes are in order, like a cue list. SCENE shows the next one. GO fades all floors to it in the FADE time and then shows the scene after it. The levels go to the lamps only when DMX OUTPUT on the X782 is on.",
+      "controls": [
+        {
+          "name": "LIVE",
+          "does": "Shows the scene that is live, or MANUAL when no scene is live. It is green during a fade.",
+          "match": [
+            ".lx-live"
+          ]
+        },
+        {
+          "name": "SCENE",
+          "does": "Picks the scene that GO takes.",
+          "match": [
+            "[data-step=\"armed\"]"
+          ]
+        },
+        {
+          "name": "BACK",
+          "does": "Fades to the scene before the live one.",
+          "match": [
+            "[data-lx-act=\"back\"]"
+          ]
+        },
+        {
+          "name": "GO",
+          "does": "Fades to the scene that SCENE shows. The key is lit during the fade.",
+          "match": [
+            "[data-lx-act=\"go\"]"
+          ]
+        },
+        {
+          "name": "FADE",
+          "does": "Sets the fade time: CUT, 1, 2, 3, 5 or 10 s. It starts at 3 s.",
+          "match": [
+            "[data-step=\"fade\"]"
+          ]
+        },
+        {
+          "name": "MASTER",
+          "does": "Dims all lamps together. It starts at full.",
+          "match": [
+            "[data-lx-master]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "go to the next scene",
+          "steps": [
+            "Read the name at SCENE.",
+            "Step SCENE if you want a different scene.",
+            "Pick the time at FADE.",
+            "Push GO."
+          ],
+          "result": "The rig fades to the scene, and LIVE shows its name."
+        },
+        {
+          "title": "make the studio dark at the end",
+          "steps": [
+            "Pull MASTER down slowly.",
+            "Leave MASTER down until the studio is clear.",
+            "Push MASTER up again before the next programme."
+          ],
+          "result": "All lamps go down together, and the scene stays the same."
+        },
+        {
+          "title": "correct a wrong cue",
+          "steps": [
+            "Set FADE to CUT or to 1 s.",
+            "Push BACK.",
+            "Step SCENE to the correct scene.",
+            "Push GO."
+          ],
+          "result": "The rig is back at the scene before."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "GO works on the face, but the lamps do not change.",
+          "cause": "DMX OUTPUT is off, or MASTER is down.",
+          "remedy": "Push DMX OUTPUT on the X782, and push MASTER up."
+        },
+        {
+          "sign": "One group of lamps does not follow the fade.",
+          "cause": "A person moved its fader, and the hand stops the fade.",
+          "remedy": "Push GO for the next scene, or move the fader on the X781 by hand."
+        },
+        {
+          "sign": "LIVE shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    },
+    {
+      "model": "X781",
+      "name": "Light Channels",
+      "purpose": "The X781 sets the lamps of one studio floor by hand. Use it to build a look, to correct one lamp, or to find a lamp.",
+      "works": "A floor has four zones: KEY, FILL, BACK and SET. Each zone has one fader, and below it 24 fixtures with their own faders. The output of a fixture is its own fader, times the zone, times MASTER on the X780. There is one X781 for each floor.",
+      "controls": [
+        {
+          "name": "Floor name",
+          "does": "Shows the name of the floor. Double-click it to type a new one, 8 characters maximum.",
+          "match": [
+            "[data-lx-rename]"
+          ]
+        },
+        {
+          "name": "KEY, FILL, BACK and SET",
+          "does": "Open the 24 faders of the zone. Each fixture has a bump key and shows its DMX channel and universe.",
+          "match": [
+            "[data-lx-zone]"
+          ]
+        },
+        {
+          "name": "Zone faders",
+          "does": "Set the level of the zone from 0 to full. A fader that you move stops its fade.",
+          "match": [
+            "[data-lx-ch]"
+          ]
+        },
+        {
+          "name": "Bump keys",
+          "does": "Put the zone at full while you hold the key.",
+          "match": [
+            "[data-lx-bump]"
+          ]
+        },
+        {
+          "name": "Colour temperature",
+          "does": "Sets the colour from 3200 to 5600 K in steps of 100 K. The lamps get it only when SLOTS on the X782 is DIM+CCT.",
+          "match": [
+            "[data-lx-kelvin]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "light a presenter",
+          "steps": [
+            "Push the KEY fader up until the face is bright.",
+            "Push the FILL fader up until the shadows are soft.",
+            "Push the BACK fader up until the hair has an edge.",
+            "Push the SET fader up for the background.",
+            "Turn the colour temperature until the lamps agree."
+          ],
+          "result": "The face has light from the front, with soft shadows and a clear edge."
+        },
+        {
+          "title": "find one lamp in the grid",
+          "steps": [
+            "Push the zone key to open its 24 faders.",
+            "Hold the bump key of the first fixture.",
+            "Look at the grid.",
+            "Go to the next fixture until the correct lamp lights.",
+            "Read its channel and universe."
+          ],
+          "result": "You know which channel controls the lamp."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The colour knob has no effect.",
+          "cause": "SLOTS is DIM, or the lamp has a fixed colour.",
+          "remedy": "Set SLOTS on the X782 to DIM+CCT for lamps that take a colour temperature."
+        },
+        {
+          "sign": "One fixture stays dark.",
+          "cause": "Its own fader is down, or its address is different.",
+          "remedy": "Open the zone, push the fixture fader up, and compare the channel with the lamp."
+        },
+        {
+          "sign": "The level jumps after GO.",
+          "cause": "The scene has its own levels for each zone.",
+          "remedy": "Use the scenes of the X780 for the show, and this module for corrections."
+        }
+      ]
+    },
+    {
+      "model": "X782",
+      "name": "sACN Out",
+      "purpose": "The X782 sends the levels of the rig to the lamps over the network. Set it one time for the studio, then use DMX OUTPUT to put the lamps under the control of the console.",
+      "works": "The output is sACN (streaming ACN, ANSI E1.31) or Art-Net. Both carry DMX (Digital Multiplex), the control signal of lighting, in universes of 512 channels. Each floor uses one universe, from the number at UNIVERSE. Nothing goes out until you push DMX OUTPUT.",
+      "controls": [
+        {
+          "name": "Universes",
+          "does": "Shows the universes in use.",
+          "match": [
+            ".lx-unis"
+          ]
+        },
+        {
+          "name": "SACN DMX OUTPUT",
+          "does": "Starts and stops the output. The key is lit when it is on, and blinks while it sends. With Art-Net it reads ART-NET DMX OUTPUT.",
+          "match": [
+            "[data-lx-act=\"enable\"]"
+          ]
+        },
+        {
+          "name": "Rate",
+          "does": "Shows the packets a second, or OFF.",
+          "match": [
+            ".lx-rate"
+          ]
+        },
+        {
+          "name": "PROTOCOL",
+          "does": "Picks SACN or ART-NET. It starts at SACN.",
+          "match": [
+            "[data-step=\"protocol\"]"
+          ]
+        },
+        {
+          "name": "UNIVERSE",
+          "does": "Sets the universe of the first floor. It starts at 101. The next floor uses the next number.",
+          "match": [
+            "[data-step=\"universe\"]"
+          ]
+        },
+        {
+          "name": "SLOTS",
+          "does": "DIM sends the level only. DIM+CCT also sends the colour temperature in a second channel. It starts at DIM+CCT.",
+          "match": [
+            "[data-step=\"footprint\"]"
+          ]
+        },
+        {
+          "name": "PRIORITY",
+          "does": "50, 100, 150 or 200, only for sACN. The receiver follows the highest one. It starts at 100.",
+          "match": [
+            "[data-step=\"priority\"]"
+          ]
+        },
+        {
+          "name": "NETWORK",
+          "does": "Picks the network port for the sACN multicast.",
+          "where": "Only for sACN, with a Tap that has this control"
+        },
+        {
+          "name": "NODE",
+          "does": "The address of one receiver. Push it to type. Without an address, sACN shows MULTICAST. Art-Net needs an address and shows SET NODE.",
+          "match": [
+            ".lx-node"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "send the rig to sACN receivers",
+          "steps": [
+            "Set PROTOCOL to SACN.",
+            "Set UNIVERSE to the first universe of your lamps.",
+            "Set SLOTS to the type of your lamps.",
+            "Push SACN DMX OUTPUT.",
+            "Move a fader on the X781 and look at the lamp."
+          ],
+          "result": "The lamps follow the faders, and the rate screen shows packets."
+        },
+        {
+          "title": "send the rig to an Art-Net node",
+          "steps": [
+            "Set PROTOCOL to ART-NET.",
+            "Push NODE and type the address of the node.",
+            "Set UNIVERSE to the universe of the node.",
+            "Push ART-NET DMX OUTPUT."
+          ],
+          "result": "The node follows the console."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The key is lit, but no lamp follows.",
+          "cause": "The universe or the network port is wrong.",
+          "remedy": "Compare UNIVERSE with the setting of the lamp. Then pick the correct port at NETWORK."
+        },
+        {
+          "sign": "The wrong lamps light.",
+          "cause": "SLOTS does not agree with the lamps, so the channels move.",
+          "remedy": "Set SLOTS to DIM for lamps with one channel."
+        },
+        {
+          "sign": "NODE shows SET NODE.",
+          "cause": "Art-Net has no address to send to.",
+          "remedy": "Push NODE and type the address."
+        },
+        {
+          "sign": "A different desk has control of the lamps.",
+          "cause": "That desk sends with a higher priority.",
+          "remedy": "Set PRIORITY higher, or stop the other desk."
+        }
+      ],
+      "notes": [
+        "Tell the people in the studio before you push DMX OUTPUT. The lamps can go to full at once."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "modules": [
+    {
+      "model": "X755",
+      "name": "Encoder",
+      "purpose": "The X755 sends a programme to a far place by SRT (Secure Reliable Transport). It can move to a second address when the first one fails, and it can encrypt the stream.",
+      "works": "The mxl-srt-gateway takes a flow from MXL (Media eXchange Layer), encodes it and sends it. The module drives one of the output channels of that gateway. Each channel has two addresses, PRIMARY and SECOND, and calls one of them. The gateway must already have the channel and its source.",
+      "controls": [
+        {
+          "name": "Alarm screen",
+          "does": "Shows an alarm only when there is a fault, such as NO TAP or NO GATEWAY.",
+          "match": [
+            "[data-xe-alarm]"
+          ]
+        },
+        {
+          "name": "Name",
+          "does": "Shows the name of the channel.",
+          "match": [
+            "[data-xe-name]"
+          ]
+        },
+        {
+          "name": "DESTINATION",
+          "does": "Picks the output channel of the gateway. It shows NO EGRESS when the gateway has none.",
+          "match": [
+            "[data-step=\"dest\"]"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "does": "Calls the first address. The key works only when an address is set.",
+          "match": [
+            "[data-xe-leg=\"primary\"]"
+          ]
+        },
+        {
+          "name": "SECOND",
+          "does": "Calls the second address. The key works only when an address is set.",
+          "match": [
+            "[data-xe-leg=\"secondary\"]"
+          ]
+        },
+        {
+          "name": "AUTO",
+          "does": "When lit, the encoder goes to SECOND after PRIMARY is down for the FAILOVER time.",
+          "match": [
+            "[data-xe-auto]"
+          ]
+        },
+        {
+          "name": "FAILOVER",
+          "does": "Sets this time from 1 to 30 s. It starts at 3 s.",
+          "match": [
+            "[data-xe-knob]"
+          ]
+        },
+        {
+          "name": "DRM",
+          "does": "When lit, the stream is encrypted with AES-256 (Advanced Encryption Standard) and the passphrase of the Tap.",
+          "match": [
+            "[data-xe-drm]"
+          ]
+        },
+        {
+          "name": "ON AIR",
+          "does": "Starts and stops the channel. The key is red while the channel is on.",
+          "match": [
+            "[data-xe-air]"
+          ]
+        },
+        {
+          "name": "EGRESS MBIT/S",
+          "does": "Shows the rate that the encoder sends.",
+          "match": [
+            "[data-xe-egress]"
+          ]
+        },
+        {
+          "name": "CONNECTED",
+          "does": "Green while the far end is connected.",
+          "match": [
+            "[data-xe-conn]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "send a programme to a far end",
+          "steps": [
+            "Pick the channel at DESTINATION.",
+            "Push PRIMARY.",
+            "Push DRM if the far end has the same passphrase.",
+            "Push ON AIR.",
+            "Look at CONNECTED and at EGRESS MBIT/S."
+          ],
+          "result": "CONNECTED is green, and EGRESS MBIT/S shows a rate."
+        },
+        {
+          "title": "protect the link with a second address",
+          "steps": [
+            "Make sure that both PRIMARY and SECOND can be pushed.",
+            "Push PRIMARY.",
+            "Turn FAILOVER to the longest break that you accept.",
+            "Push AUTO until it is lit."
+          ],
+          "result": "The encoder changes to SECOND by itself when PRIMARY fails."
+        },
+        {
+          "title": "go back to the first address",
+          "steps": [
+            "Ask the far end if the first address works again.",
+            "Push PRIMARY.",
+            "Make sure that CONNECTED is green."
+          ],
+          "result": "The stream uses PRIMARY again."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "ON AIR is lit, but CONNECTED is dark.",
+          "cause": "The far end does not listen, or a firewall stops the stream.",
+          "remedy": "Ask the far end to start its receiver. Then try the other address."
+        },
+        {
+          "sign": "PRIMARY or SECOND cannot be pushed.",
+          "cause": "The channel has no address for that key.",
+          "remedy": "Ask an engineer to set the address in the Tap. The face has no control for it."
+        },
+        {
+          "sign": "DRM does not stay on.",
+          "cause": "The Tap has no passphrase.",
+          "remedy": "Ask an engineer to set the SRT passphrase of the Tap, 10 to 79 characters."
+        },
+        {
+          "sign": "The alarm shows NO GATEWAY.",
+          "cause": "The mxl-srt-gateway does not answer. Its usual port is 8120.",
+          "remedy": "Start the gateway."
+        }
+      ],
+      "notes": [
+        "AUTO goes from PRIMARY to SECOND only. The operator goes back by hand."
+      ]
+    },
+    {
+      "model": "X756",
+      "name": "Monitor Out",
+      "purpose": "The X756 sends a picture and its sound to one of four monitor channels. A person can then see the flow in a web browser.",
+      "works": "The mxl-webrtc-monitor shows the flows of MXL (Media eXchange Layer) in a browser. The module connects a flow to one of its channels with NMOS (Networked Media Open Specifications). SOURCE only looks through the list. Nothing changes until you push TAKE.",
+      "controls": [
+        {
+          "name": "Alarm screen",
+          "does": "Shows an alarm only when there is a fault, such as NO TAP or NO MONITOR.",
+          "match": [
+            "[data-xe-alarm]"
+          ]
+        },
+        {
+          "name": "Channel name",
+          "does": "Shows the name of the channel.",
+          "match": [
+            "[data-xe-chname]"
+          ]
+        },
+        {
+          "name": "CHANNEL",
+          "does": "Picks the monitor channel, 1 to 4.",
+          "match": [
+            "[data-step=\"channel\"]"
+          ]
+        },
+        {
+          "name": "SOURCE",
+          "does": "Looks through the video and audio flows of this computer. It shows NO FLOWS when there are none.",
+          "match": [
+            "[data-step=\"source\"]"
+          ]
+        },
+        {
+          "name": "TAKE",
+          "does": "Sends the SOURCE to the channel. A video flow goes to VIDEO, and an audio flow goes to AUDIO.",
+          "match": [
+            "[data-xe-take=\"source\"]"
+          ]
+        },
+        {
+          "name": "VIDEO",
+          "does": "Shows the video flow of the channel, or OFF.",
+          "match": [
+            "[data-xe-vflow]"
+          ]
+        },
+        {
+          "name": "VIDEO lamp",
+          "does": "Green while the picture arrives.",
+          "match": [
+            "[data-xe-vlive]"
+          ]
+        },
+        {
+          "name": "VIDEO OFF",
+          "does": "Takes the video off the channel.",
+          "match": [
+            "[data-xe-off=\"video\"]"
+          ]
+        },
+        {
+          "name": "AUDIO",
+          "does": "Shows the audio flow of the channel, or OFF.",
+          "match": [
+            "[data-xe-aflow]"
+          ]
+        },
+        {
+          "name": "AUDIO lamp",
+          "does": "Green while the sound arrives.",
+          "match": [
+            "[data-xe-alive]"
+          ]
+        },
+        {
+          "name": "AUDIO OFF",
+          "does": "Takes the audio off the channel.",
+          "match": [
+            "[data-xe-off=\"audio\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put a source on a monitor channel",
+          "steps": [
+            "Pick the channel at CHANNEL.",
+            "Step SOURCE to the video flow.",
+            "Push TAKE.",
+            "Step SOURCE to the audio flow.",
+            "Push TAKE again."
+          ],
+          "result": "Both lamps are green, and the browser shows the picture with its sound."
+        },
+        {
+          "title": "clear a channel",
+          "steps": [
+            "Pick the channel at CHANNEL.",
+            "Push the OFF key in the VIDEO part.",
+            "Push the OFF key in the AUDIO part."
+          ],
+          "result": "VIDEO and AUDIO show OFF."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The channel shows the old picture.",
+          "cause": "You changed SOURCE, but you did not push TAKE.",
+          "remedy": "Push TAKE."
+        },
+        {
+          "sign": "The flow has a name, but its lamp is dark.",
+          "cause": "The flow has no signal now.",
+          "remedy": "Look at the module that makes the flow."
+        },
+        {
+          "sign": "The alarm shows NO MONITOR.",
+          "cause": "The mxl-webrtc-monitor does not answer. Its usual port is 8100.",
+          "remedy": "Start the monitor."
+        }
+      ]
+    },
+    {
+      "model": "X757",
+      "name": "Record Destination",
+      "purpose": "The X757 records in OBS (Open Broadcaster Software) and picks the scene that OBS shows. Use it to control the recorder from the console.",
+      "works": "The Tap speaks to OBS through its obs-websocket server. OBS makes the file on its own computer, with its own settings. The module shows what OBS reports, so a recording that a person starts in OBS shows here also.",
+      "controls": [
+        {
+          "name": "Alarm screen",
+          "does": "Shows an alarm only when there is a fault, such as NO TAP, NO OBS or OBS DID NOT PAUSE.",
+          "match": [
+            "[data-xe-alarm]"
+          ]
+        },
+        {
+          "name": "OBS",
+          "does": "The name of the recorder that this module controls.",
+          "match": [
+            "[data-xe-obs]"
+          ]
+        },
+        {
+          "name": "TIME",
+          "does": "Shows the length of the recording.",
+          "match": [
+            "[data-xe-time]"
+          ]
+        },
+        {
+          "name": "Record lamp",
+          "does": "Red while OBS records.",
+          "match": [
+            "[data-xe-reclamp]"
+          ]
+        },
+        {
+          "name": "REC",
+          "does": "Starts the recording. The key is red while OBS records.",
+          "match": [
+            "[data-xe-rkey=\"rec\"]"
+          ]
+        },
+        {
+          "name": "PAUSE",
+          "does": "Holds the recording. A second push goes on.",
+          "match": [
+            "[data-xe-rkey=\"pause\"]"
+          ]
+        },
+        {
+          "name": "STOP",
+          "does": "Ends the recording and closes the file.",
+          "match": [
+            "[data-xe-rkey=\"stop\"]"
+          ]
+        },
+        {
+          "name": "SCENE",
+          "does": "Looks through the scenes of OBS. The programme does not change.",
+          "match": [
+            "[data-step=\"scene\"]"
+          ]
+        },
+        {
+          "name": "TAKE",
+          "does": "Puts the picked SCENE on the programme of OBS.",
+          "match": [
+            "[data-xe-take=\"scene\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "record a programme",
+          "steps": [
+            "Step SCENE to the scene that you want.",
+            "Push TAKE.",
+            "Push REC and make sure that the lamp is red.",
+            "Look at TIME and make sure that it counts.",
+            "Push STOP at the end."
+          ],
+          "result": "OBS writes the file in its own recording folder."
+        },
+        {
+          "title": "leave a break out of the recording",
+          "steps": [
+            "Push PAUSE at the start of the break.",
+            "Make sure that TIME stops.",
+            "Push PAUSE again at the end of the break."
+          ],
+          "result": "The file has no picture of the break."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The alarm shows OBS DID NOT PAUSE.",
+          "cause": "OBS cannot pause while its Recording Quality is Same as stream.",
+          "remedy": "Set a different Recording Quality in the output settings of OBS."
+        },
+        {
+          "sign": "The alarm shows NO OBS.",
+          "cause": "OBS does not run, its WebSocket server is off, or the password is wrong.",
+          "remedy": "Start OBS, then turn on the WebSocket server in its tools menu. The usual port is 4455."
+        },
+        {
+          "sign": "SCENE changes, but the picture does not.",
+          "cause": "SCENE only looks through the list.",
+          "remedy": "Push TAKE."
+        }
+      ]
+    }
+  ]
+}

@@ -79,6 +79,7 @@ the code.
 | `test/module-test.json` | The view, the selectors, the crates and the API keys that `tools/module-test.mjs` checks |
 | `test/golden/<view>.json` | The snapshot of each view's modules that `tools/module-test.mjs --golden` compares (`--bless` writes it) |
 | `module.json` | The card of each face ([SDK.md](SDK.md) §2.2) |
+| `manual.json` | The manual of each module: the README and the help in the console are made from it ([MODULE-PCB.md](MODULE-PCB.md)) |
 | `midi/profile.json`, `midi/README.md` | The MIDI (Musical Instrument Digital Interface) 2.0 profile. Generated: do not edit by hand |
 | `LICENSE`, `NOTICE` | Apache 2.0, © 2016 Tony Kuzub, contributor and maintainer |
 

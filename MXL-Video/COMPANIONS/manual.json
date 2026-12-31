@@ -1,0 +1,288 @@
+{
+  "modules": [
+    {
+      "model": "X790",
+      "name": "Companion Library",
+      "purpose": "The X790 finds a plugin for a device in the library of Bitfocus Companion connection plugins. Use it first when you want the console to control a device that is not from Ward-Beck.",
+      "works": "The list comes from the catalogue of Bitfocus. The plugin that you pick here goes to the X791, where you import and start it. The program Companion itself is not necessary. CAPTURE ALL downloads the full library, so that it is there without the internet.",
+      "controls": [
+        {
+          "name": "SEARCH",
+          "does": "Shows the words that you look for, or ALL. Push it to type a maker or a device.",
+          "match": [
+            "[data-cp-search]"
+          ]
+        },
+        {
+          "name": "PLUGINS",
+          "does": "Eight plugins for each page. Yellow is picked, green is imported, red is each other plugin. Push one to pick it.",
+          "match": [
+            "[data-cp-plugin]"
+          ]
+        },
+        {
+          "name": "Count screen",
+          "does": "Shows how many plugins the search found, or NO CATALOGUE.",
+          "match": [
+            "[data-cp-count]"
+          ]
+        },
+        {
+          "name": "BACK and NEXT",
+          "does": "Turn the page.",
+          "match": [
+            "[data-cp-turn=\"plugin\"]"
+          ]
+        },
+        {
+          "name": "LIBRARY",
+          "does": "Shows how many plugins this computer has. During a capture it shows the number done and the total.",
+          "match": [
+            "[data-cp-capture-state]"
+          ]
+        },
+        {
+          "name": "CAPTURE ALL",
+          "does": "Downloads each plugin of the catalogue. The key is green while it works.",
+          "match": [
+            "[data-cp-capture]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "find the plugin of a device",
+          "steps": [
+            "Push the SEARCH screen.",
+            "Type the maker or the model of the device.",
+            "Read the count screen.",
+            "Push NEXT if the plugin is not on the first page.",
+            "Push the plugin to pick it."
+          ],
+          "result": "The name of the plugin is yellow, and the X791 shows it."
+        },
+        {
+          "title": "keep the full library on this computer",
+          "steps": [
+            "Make sure that the computer has internet.",
+            "Push CAPTURE ALL.",
+            "Watch the LIBRARY screen count.",
+            "Leave the Audio Tap on until the key is dark."
+          ],
+          "result": "The LIBRARY screen shows how many plugins are captured."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The count screen shows NO CATALOGUE.",
+          "cause": "The console cannot read the catalogue.",
+          "remedy": "Look at the internet connection and open the page again."
+        },
+        {
+          "sign": "LIBRARY shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer. You can search, but you cannot import.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "LIBRARY shows NEW TAP.",
+          "cause": "The Audio Tap that runs is too old for the plugins.",
+          "remedy": "Install a newer Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "The search finds nothing.",
+          "cause": "The word is not in the name of a plugin.",
+          "remedy": "Search for the maker only, or for a shorter word."
+        }
+      ]
+    },
+    {
+      "model": "X791",
+      "name": "Companion",
+      "purpose": "The X791 imports one plugin, connects it to the device and shows if the connection is good. Use it after you pick a plugin on the X790.",
+      "works": "IMPORT downloads the plugin, makes sure that it is correct, and unpacks it. START runs it with the settings on the face. The plugin then speaks to the device in the language of that device. The Tap runs the plugin with Node, a program that runs JavaScript.",
+      "controls": [
+        {
+          "name": "Name",
+          "does": "Shows the plugin that you picked, or PICK A PLUGIN.",
+          "match": [
+            "[data-cp-name]"
+          ]
+        },
+        {
+          "name": "About",
+          "does": "Shows the licence and the version of the plugin.",
+          "match": [
+            "[data-cp-about]"
+          ]
+        },
+        {
+          "name": "State",
+          "does": "Shows NOT IMPORTED, IMPORTED, OK in green, or REFUSED with the cause.",
+          "match": [
+            "[data-cp-state]"
+          ]
+        },
+        {
+          "name": "IMPORT",
+          "does": "Downloads and unpacks the plugin.",
+          "match": [
+            "[data-cp-do=\"import\"]"
+          ]
+        },
+        {
+          "name": "START",
+          "does": "Runs the plugin and connects to the device. The key is green.",
+          "match": [
+            "[data-cp-do=\"start\"]"
+          ]
+        },
+        {
+          "name": "STOP",
+          "does": "Stops the plugin. The key is red.",
+          "match": [
+            "[data-cp-do=\"stop\"]"
+          ]
+        },
+        {
+          "name": "SETTINGS",
+          "does": "Five settings for each page, such as the address of the device. Push a line to type a value or to step through its choices. A password shows as ********.",
+          "match": [
+            "[data-cp-field]"
+          ]
+        },
+        {
+          "name": "BACK and NEXT",
+          "does": "Turn the page of the settings.",
+          "match": [
+            "[data-cp-turn=\"field\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "connect to a device",
+          "steps": [
+            "Pick the plugin on the X790.",
+            "Push IMPORT and wait for IMPORTED.",
+            "Push the line for the address and type the address of the device.",
+            "Set the other lines that the device needs.",
+            "Push START."
+          ],
+          "result": "The state screen shows OK in green, and the X792 shows the actions."
+        },
+        {
+          "title": "change a setting of a plugin that runs",
+          "steps": [
+            "Push STOP.",
+            "Push the line in SETTINGS and set the new value.",
+            "Push START.",
+            "Wait until the state screen shows OK."
+          ],
+          "result": "The plugin runs with the new setting."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The state screen shows REFUSED.",
+          "cause": "The import failed for the cause that the screen shows.",
+          "remedy": "Read the cause. Look at the internet connection, then push IMPORT again."
+        },
+        {
+          "sign": "The state screen shows NODE IS NOT INSTALLED.",
+          "cause": "The Tap cannot find Node on this computer.",
+          "remedy": "Install Node 22 or newer, then push IMPORT again."
+        },
+        {
+          "sign": "The plugin runs, but the state is not OK.",
+          "cause": "The device does not answer. Its address or its password can be wrong, or the device can be off.",
+          "remedy": "Correct the lines in SETTINGS and make sure that the device is on the network."
+        }
+      ],
+      "notes": [
+        "Each plugin has its own settings. The plugin makes the list, not the console."
+      ]
+    },
+    {
+      "model": "X792",
+      "name": "Companion Actions",
+      "purpose": "The X792 sends an action to the device of the plugin that the X791 runs. Use it to operate the device by hand and to read what it reports.",
+      "works": "The plugin gives the list of its actions when it runs. Each action can have options, such as an input number. RUN sends the picked action with its options. The VALUES are what the device reports to the plugin.",
+      "controls": [
+        {
+          "name": "ACTIONS",
+          "does": "Five actions for each page. The picked one is green. Push one to pick it.",
+          "match": [
+            "[data-cp-action]"
+          ]
+        },
+        {
+          "name": "BACK and NEXT",
+          "does": "Turn the page of the actions.",
+          "match": [
+            "[data-cp-turn=\"action\"]"
+          ]
+        },
+        {
+          "name": "OPTIONS",
+          "does": "Three options of the picked action. Push a line to type a value or to step through its choices.",
+          "match": [
+            "[data-cp-option]"
+          ]
+        },
+        {
+          "name": "RUN",
+          "does": "Sends the action to the device. The key is green.",
+          "match": [
+            "[data-cp-run]"
+          ]
+        },
+        {
+          "name": "VALUES",
+          "does": "Two values that the device reports.",
+          "match": [
+            "[data-cp-value]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "send an action to the device",
+          "steps": [
+            "Start the plugin on the X791 and wait for OK.",
+            "Push NEXT until you see the action.",
+            "Push the action.",
+            "Push each line in OPTIONS and set it.",
+            "Push RUN."
+          ],
+          "result": "The device does the action."
+        },
+        {
+          "title": "make sure that the device did it",
+          "steps": [
+            "Read the lines in VALUES before you push RUN.",
+            "Push RUN.",
+            "Read VALUES again."
+          ],
+          "result": "VALUES agrees with the action that you sent."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The ACTIONS part is empty.",
+          "cause": "The plugin does not run.",
+          "remedy": "Go to the X791 and push START."
+        },
+        {
+          "sign": "RUN has no result.",
+          "cause": "The device is not connected, or an option is wrong.",
+          "remedy": "Make sure that the X791 shows OK. Then correct the lines in OPTIONS."
+        },
+        {
+          "sign": "VALUES is empty.",
+          "cause": "This plugin or this device reports no values.",
+          "remedy": "Look at the device itself to see the result."
+        }
+      ]
+    }
+  ]
+}

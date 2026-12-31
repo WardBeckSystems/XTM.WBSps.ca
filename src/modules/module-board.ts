@@ -46,7 +46,7 @@ const cards = file<{ modules: Card[] }>('module-cards.json'), lineage = file<Lin
 /** The text at the foot as it is compared: letters and signs only, no numbers at the end. */
 const footKey = (text: string) => text.toUpperCase().replace(/[^\p{L}\p{N}+]/gu, '').replace(/\d+$/, '');
 /** Finds the card of a face: its model number ('' for none), the text at its foot, its view. `name`: data-card, the name of the card that the face says itself; it wins. The rule is the one of tools/build-module-cards.mjs (cardFor). */
-function cardOf(cards: Card[], model: string, footText: string, view: string, name?: string): Card | null {
+export function cardOf(cards: Card[], model: string, footText: string, view: string, name?: string): Card | null {
   const has = (model: string) => cards.filter((card) => (card.model ?? '') === model);
   let list = has(model);
   if (model && !list.length) list = has(model.replace(/(?:[ -]?\d+|[ -][A-Z])$/, '')); // its copy: DA 3, M752U B
@@ -152,7 +152,7 @@ function pathHtml(opened: Open): string {
 
 /** Gives the guide: the steps of the card. */
 const guideHtml = (card: Card | null): string =>
-  `<p class="pcb-does">${escapeMarkup(card?.does || card?.name || '')}</p>${card?.guide?.length ? `<ol class="pcb-steps notranslate">${card.guide.map((step) => `<li>${escapeMarkup(step)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}`;
+  `<p class="pcb-does">${escapeMarkup(card?.does || card?.name || '')}</p>${card?.guide?.length ? `<ol class="pcb-steps notranslate">${card.guide.map((step) => `<li>${escapeMarkup(step)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}<button type="button" class="wbs-key" data-pcb-key="manual" title="The whole manual of this module, beside it (the ? key)"><b>MANUAL</b></button>`;
 
 /** Gives the four keys at the foot of CIRCUIT. `a`: the archive module and whether the module only descends from it. */
 function keysHtml(card: Card | null, archive: Archive | null): string {
@@ -408,6 +408,7 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
   host.addEventListener('click', (clickEvent) => {
     const target = clickEvent.target as HTMLElement, key = target.closest<HTMLElement>('[data-pcb-key]')?.dataset.pcbKey;
     if (key === 'close' || target === host) return closeBoard();
+    if (key === 'manual') { const face = now(opened); closeBoard(); void import('./module-manual').then((loaded) => loaded.openHelp(face)); return; }
     if (key === 'back') {
       const keyElement = target.closest<HTMLElement>('[data-pcb-key]')!, back = host.querySelector<HTMLElement>('.pcb-back')!, on = !!back.hidden;
       if (on) put(back, backHtml(archive?.key ?? null, lineageData));

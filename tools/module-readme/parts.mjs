@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDevice } from '../build-module-cards.mjs';
 import { fold, json, table } from './render.mjs';
+import { manualEntries, manualText } from './manual.mjs';
 import { shortName } from '../module-name.mjs';
 import { crates, dataHooks, files, firstSentence, rustItems, rustLatency, typescriptExports, usedBy } from './source.mjs';
 
@@ -68,6 +69,9 @@ export function made({ xtm, dir: directory, path, repo: repository, card, facts,
   byModel.top = cards.length
     ? table(['Module', 'What it does', 'Live module', 'Archive document', 'Core code'], cards.map((card) => [`**${cardName(card)}**`, card.does, card.view ? `[#${viewOf(card)}](${LIVE}#${viewOf(card)})` : '–', arch(card), coreLink(card)]))
     : `No module of its own: ${String(card.why ?? '').replace(/\.?$/, '.')}`;
+
+  // the manual, the same words as the help in the console
+  byModel.manual = manualText(manualEntries(directory));
 
   // the pictures
   const fronts = cards.map((card, index) => [card, frontFile(cards, index)]).filter(([, file]) => picture(file));

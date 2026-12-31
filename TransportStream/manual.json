@@ -1,0 +1,387 @@
+{
+  "modules": [
+    {
+      "model": "M448",
+      "name": "Transport Stream Input",
+      "view": "transportstream",
+      "purpose": "The M448 receives an MPEG transport stream from the network and gives its sound to the console. Use it for a contribution line, an encoder or a multiplex with many programmes.",
+      "works": "A transport stream carries pictures, sound and data in one stream. Each part has a PID (packet identifier). The Audio Tap decodes each audio stream that you take, into its own flow wbs-transport-stream- with the PID at the end. It can take 32 streams. The picture is not decoded: it goes on as it is to VIDEO OUT. With PATH 2, the module can take the same stream over a second network and fill the gaps.",
+      "controls": [
+        {
+          "name": "Stream rows",
+          "does": "Show the PID, the coding and the language of eight audio streams. A click takes the stream or leaves it.",
+          "match": [
+            "[data-ts-row]"
+          ]
+        },
+        {
+          "name": "Row meters",
+          "does": "Show the level of each stream. The bar is the sample peak, and the single segment is the true peak.",
+          "match": [
+            "[data-ts-meter]"
+          ]
+        },
+        {
+          "name": "LUFS",
+          "where": "On a row that is taken",
+          "does": "Shows the short-term loudness of the stream.",
+          "match": [
+            "[data-ts-loudness]"
+          ]
+        },
+        {
+          "name": "MORE ▸",
+          "does": "Shows the next eight streams.",
+          "match": [
+            "[data-ts=\"more\"]"
+          ]
+        },
+        {
+          "name": "ALL",
+          "does": "Takes every audio stream.",
+          "match": [
+            "[data-ts=\"all\"]"
+          ]
+        },
+        {
+          "name": "PROGRAMME",
+          "does": "Selects one programme of the multiplex, or ALL PROGRAMMES.",
+          "match": [
+            "[data-step=\"program\"]"
+          ]
+        },
+        {
+          "name": "LOCK, ERROR and PROTECT",
+          "does": "LOCK lights green when the stream is good. ERROR lights red when a counter found a fault or a packet is lost. PROTECT lights green when the receiver runs with PATH 2 or FEC.",
+          "match": [
+            "[data-ts-lamp]"
+          ]
+        },
+        {
+          "name": "State screen",
+          "does": "Shows OFF, NO STREAM, NO TABLES, LOCKED or NO TAP.",
+          "match": [
+            "[data-ts-state]"
+          ]
+        },
+        {
+          "name": "PATH 1",
+          "does": "Sets the address and the port of the stream.",
+          "match": [
+            "[data-ts-screen=\"address\"]"
+          ]
+        },
+        {
+          "name": "PATH 2",
+          "does": "Sets the address of the same stream on the second network.",
+          "match": [
+            "[data-ts-screen=\"second_address\"]"
+          ]
+        },
+        {
+          "name": "VIDEO OUT",
+          "does": "Sets the address where the picture stream goes on.",
+          "match": [
+            "[data-ts-screen=\"video_output\"]"
+          ]
+        },
+        {
+          "name": "BUFFER",
+          "does": "Sets how much stream the module holds against network jitter: 10 to 5000 ms. It starts at 500 ms.",
+          "match": [
+            "[data-ts-screen=\"buffer_milliseconds\"]"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "does": "Sets the delay between the clock of the stream and the sound: 0 to 5000 ms. It starts at 500 ms.",
+          "match": [
+            "[data-ts-screen=\"offset_milliseconds\"]"
+          ]
+        },
+        {
+          "name": "RECEIVE",
+          "does": "Starts or stops the receiver.",
+          "match": [
+            "[data-ts=\"enabled\"]"
+          ]
+        },
+        {
+          "name": "RTP",
+          "does": "Tells that the packets have RTP (Real-time Transport Protocol). It starts on. PATH 2 and FEC need it.",
+          "match": [
+            "[data-ts=\"real_time_protocol\"]"
+          ]
+        },
+        {
+          "name": "FEC",
+          "does": "Uses FEC (forward error correction) of SMPTE ST 2022-1 to repair lost packets.",
+          "match": [
+            "[data-ts=\"forward_error_correction\"]"
+          ]
+        },
+        {
+          "name": "RESET",
+          "does": "Sets the counters and the meters to the start.",
+          "match": [
+            "[data-ts=\"reset\"]"
+          ]
+        },
+        {
+          "name": "Counters",
+          "does": "Count the faults since RESET, from SYNC LOSS to PATH 2 MISS.",
+          "match": [
+            ".ts-counts"
+          ]
+        },
+        {
+          "name": "SDP text",
+          "where": "In SDP, which starts closed",
+          "does": "Takes the SDP (Session Description Protocol) text that the sender gave you.",
+          "match": [
+            "[data-ts-description]"
+          ]
+        },
+        {
+          "name": "TAKE",
+          "where": "In SDP, which starts closed",
+          "does": "Reads the addresses from the SDP text.",
+          "match": [
+            "[data-ts=\"take\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "receive a transport stream",
+          "steps": [
+            "Go to the footer group MOIP and open TRANSPORT STREAM.",
+            "Click PATH 1 and type the address and the port.",
+            "Push RTP until it agrees with the sender.",
+            "Push RECEIVE and wait for LOCK.",
+            "Click the row of the sound that you want."
+          ],
+          "result": "The state screen shows LOCKED, and the meter of the row moves."
+        },
+        {
+          "title": "use the sound on a fader",
+          "steps": [
+            "Read the PID on the row.",
+            "Go to the fader and open its list.",
+            "Pick wbs-transport-stream- with that PID."
+          ],
+          "result": "The fader has the sound of the stream."
+        },
+        {
+          "title": "protect the stream with a second network",
+          "steps": [
+            "Click PATH 2 and type the second address.",
+            "Make sure that RTP is lit.",
+            "Push RESET.",
+            "Look at PROTECT and at the counters."
+          ],
+          "result": "PROTECT lights green. The PATH 1 MISS and PATH 2 MISS counters show what each network loses."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The state screen shows NO STREAM.",
+          "cause": "No packet arrives at this address and port.",
+          "remedy": "Compare the address with the sender. Then make sure that the network sends it to this computer."
+        },
+        {
+          "sign": "The state screen shows NO TABLES.",
+          "cause": "Packets arrive, but not a transport stream, or RTP is wrong.",
+          "remedy": "Push RTP one time and wait. Ask the sender for the format."
+        },
+        {
+          "sign": "The sound stops for a moment after a change.",
+          "cause": "Each change of a setting starts the receiver again.",
+          "remedy": "Do not change settings while the sound is on air."
+        },
+        {
+          "sign": "LOCK is green, but a row has no sound.",
+          "cause": "The stream is encrypted. The module does not decrypt.",
+          "remedy": "Ask the sender for a stream without encryption."
+        },
+        {
+          "sign": "A screen shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer. It does all the work of this module.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    },
+    {
+      "model": "M449",
+      "name": "Transport Stream Output",
+      "view": "transportstream",
+      "purpose": "The M449 sends sound of the console as an MPEG transport stream on the network. Use it to feed a decoder, a multiplexer or a different site.",
+      "works": "You put a flow in each row. The Audio Tap codes it and gives it a PID (packet identifier), from 257. It puts all rows in one programme and sends the stream to ADDRESS. A picture stream that arrives at VIDEO IN goes in the same programme. The delay lets sound and picture leave together. The face has six rows.",
+      "controls": [
+        {
+          "name": "Flow",
+          "does": "Shows the PID and the flow of the row. A click picks the flow.",
+          "match": [
+            "[data-ts-out-pick^=\"flow:\"]"
+          ]
+        },
+        {
+          "name": "Coding",
+          "does": "Selects MPEG L2, AAC, AC-3 or 302M. A new row has MPEG L2 at 192 kbit/s.",
+          "match": [
+            "[data-ts-out-pick^=\"coding:\"]"
+          ]
+        },
+        {
+          "name": "Language",
+          "does": "Selects ENG, FRA, SPA, DEU, ITA, POR or UND. UND is not known. A new row has ENG.",
+          "match": [
+            "[data-ts-out-pick^=\"language:\"]"
+          ]
+        },
+        {
+          "name": "Row meters",
+          "does": "Show the level that each row sends.",
+          "match": [
+            "[data-ts-out-meter]"
+          ]
+        },
+        {
+          "name": "PROGRAMME",
+          "does": "Sets the number of the programme in the stream, from 1 to 16. It starts at 1.",
+          "match": [
+            "[data-step=\"program_number\"]"
+          ]
+        },
+        {
+          "name": "ON AIR, LATE and VIDEO",
+          "does": "ON AIR lights red while the stream goes out. LATE lights red when parts of the stream went out late or were dropped. VIDEO lights green when a picture arrives.",
+          "match": [
+            "[data-ts-out-lamp]"
+          ]
+        },
+        {
+          "name": "State screen",
+          "does": "Shows the rate in MBIT/S, STARTING, OFF, NO TAP or a fault.",
+          "match": [
+            "[data-ts-out-state]"
+          ]
+        },
+        {
+          "name": "ADDRESS",
+          "does": "Sets where the stream goes, with the port.",
+          "match": [
+            "[data-ts-out-pick=\"address\"]"
+          ]
+        },
+        {
+          "name": "VIDEO IN",
+          "does": "Sets the address where a picture stream arrives.",
+          "match": [
+            "[data-ts-out-pick=\"video_input\"]"
+          ]
+        },
+        {
+          "name": "DELAY",
+          "does": "Sets the time between the input and the output. It starts at 500 ms.",
+          "match": [
+            "[data-ts-out-pick=\"delay_milliseconds\"]"
+          ]
+        },
+        {
+          "name": "RATE",
+          "does": "Sets the rate of the whole stream. 0 lets the module set it from the rows.",
+          "match": [
+            "[data-ts-out-pick=\"bits_per_second\"]"
+          ]
+        },
+        {
+          "name": "SEND",
+          "does": "Starts or stops the stream.",
+          "match": [
+            "[data-ts-out=\"enabled\"]"
+          ]
+        },
+        {
+          "name": "RTP",
+          "does": "Puts RTP (Real-time Transport Protocol) on the packets. It starts on.",
+          "match": [
+            "[data-ts-out=\"real_time_protocol\"]"
+          ]
+        },
+        {
+          "name": "FEC",
+          "does": "Adds FEC (forward error correction) of SMPTE ST 2022-1 on the ports 2 and 4 above the port of the stream.",
+          "match": [
+            "[data-ts-out=\"forward_error_correction\"]"
+          ]
+        },
+        {
+          "name": "SDP text",
+          "where": "In SDP, which starts closed",
+          "does": "Shows the SDP (Session Description Protocol) text of this output. Copy it for the receiver.",
+          "match": [
+            "[data-ts-out-description]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "send the programme to a decoder",
+          "steps": [
+            "Click the first flow screen and pick the programme.",
+            "Pick the coding that the decoder knows.",
+            "Click ADDRESS and type the address and the port of the decoder.",
+            "Push SEND."
+          ],
+          "result": "ON AIR lights and the state screen shows the rate. The meter of the row moves."
+        },
+        {
+          "title": "send two languages in one programme",
+          "steps": [
+            "Pick the first flow in row 1, and its language.",
+            "Pick the second flow in row 2, and its language.",
+            "Look at the two meters."
+          ],
+          "result": "The decoder shows two sound streams with their languages."
+        },
+        {
+          "title": "tell the receiver how to take the stream",
+          "steps": [
+            "Open SDP.",
+            "Copy the text.",
+            "Send it to the engineer at the receiver."
+          ],
+          "result": "The receiver sets itself from the text."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "ON AIR lights, but the decoder shows nothing.",
+          "cause": "The decoder uses a different address, or it does not know RTP or the coding.",
+          "remedy": "Compare the SDP text with the decoder. Push RTP to switch it off for an old decoder."
+        },
+        {
+          "sign": "ON AIR goes out when you empty a row.",
+          "cause": "It was the last row. A stream without rows stops.",
+          "remedy": "Pick a flow, then push SEND."
+        },
+        {
+          "sign": "A row sends silence.",
+          "cause": "Its flow went away. The row stays, so that the receiver does not lose the programme.",
+          "remedy": "Start the source of the flow, or pick a different one."
+        },
+        {
+          "sign": "LATE lights.",
+          "cause": "The computer does not code the rows in time.",
+          "remedy": "Take a row out, or close other programs."
+        },
+        {
+          "sign": "A screen shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer. It does all the work of this module.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    }
+  ]
+}

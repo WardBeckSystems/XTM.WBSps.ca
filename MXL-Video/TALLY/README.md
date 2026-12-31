@@ -17,6 +17,124 @@ The lamp colours are:
 
 TEST ALL lights every lamp: red in LIVE, amber in REH.
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### X738 Tally Master
+
+#### What it is for
+
+The X738 shows who is on air. It has 16 lamps that follow the vision mixer, and it sends their state to the cameras and to the TSL outputs. Use it to say which source lights which lamp.
+
+#### How it works
+
+Each lamp follows one source of the vision mixer. Red means on programme and green means on preview. In rehearsal, amber replaces red, so nobody thinks that the studio is on air. The X739 modules send the same lamps to other equipment. A lamp can also light the tally of a PTZ camera.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **State** | Shows LIVE in green, REHEARSAL in yellow, NO MIXER or NO TAP. |
+| 2 | **Lamps 1 to 16** | Show the tally and the name of the source. Push a lamp to pick it for the two rings. |
+| 3 | **SOURCE** | Picks the mixer source that lights the picked lamp. Lamp 1 starts with source 1, and so on. |
+| 4 | **LAMP PTZ** | Picks the PTZ camera that gets the tally of the picked lamp, or NONE. It starts at NONE. |
+| 5 | **LIVE** | Uses red for programme. |
+| 6 | **REH** | Uses amber for programme. No red goes out. |
+| 7 | **TEST ALL** | Lights each lamp while it is lit. The lamps are red in LIVE and amber in REH. |
+
+#### How to give a camera its tally
+
+1. Push the lamp that you want to use.
+2. Step SOURCE to the mixer input of the camera.
+3. Step the PTZ ring to the number of the PTZ camera.
+4. Cut to the camera on the mixer in rehearsal and look at the camera.
+
+**Result:** The lamp on the camera is red when the mixer has it on programme.
+
+#### How to test all tally lights before a show
+
+1. Tell the studio that this is a test.
+2. Push TEST ALL.
+3. Look at each camera and monitor.
+4. Push TEST ALL again to put it out.
+
+**Result:** Each light in the studio works.
+
+#### How to go from rehearsal to live
+
+1. Push REH for the rehearsal.
+2. Do the rehearsal with amber lights.
+3. Push LIVE before the show.
+
+**Result:** The state screen shows LIVE in green.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The state screen shows NO MIXER. | The vision mixer has not given its tallies. | Start the vision mixer of the console and make one cut. |
+| All lamps are lit. | TEST ALL is on. | Push TEST ALL to put it out. |
+| The lamp is amber on air. | REH is lit. | Push LIVE. |
+| The wrong camera lights. | The lamp has the wrong SOURCE or the wrong camera. | Push the lamp and correct the two rings. |
+
+### X739 TSL Output
+
+#### What it is for
+
+The X739 sends the 16 lamps of the X738 to one other device, such as a multiviewer, a monitor wall or a router. There are eight of these modules, one for each destination.
+
+#### How it works
+
+The module sends TSL UMD, the tally protocol of Television Systems Limited for Under-Monitor Displays. It sends the name and the colour of each lamp at each change and also once a second. Lamp 1 goes to the number at ADDRESS, lamp 2 to the next number, and so on.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Name** | The name of the destination, 12 characters maximum. Push it to type. |
+| 2 | **ON** | Starts and stops the output. It is off at first. |
+| 3 | **SEND** | Lights while the module sends without a fault. |
+| 4 | **3.1 and 5** | Pick the version of TSL. It starts at 5. |
+| 5 | **UDP and TCP** | Pick how the messages go over the network. It starts at UDP. |
+| 6 | **ADDRESS** | The number of lamp 1 at the destination: 0 to 111 with 3.1, 0 to 239 with 5. It starts at 0. |
+| 7 | **HOST** | The network address of the destination. Push it to type. It shows NO SEND when a send fails. |
+| 8 | **PORT** | The port of the destination. Push it to type. It starts at 8900. |
+
+#### How to send the tally to a multiviewer
+
+1. Find the TSL version, the port and the first number in the manual of the device.
+2. Push HOST and type its address.
+3. Push PORT and type its port.
+4. Push 3.1 or 5, and UDP or TCP.
+5. Step ADDRESS to the number of the first tile.
+6. Push ON and make sure that SEND lights.
+
+**Result:** The tiles get a red mark when their source is on air.
+
+#### How to make sure that the numbers agree
+
+1. Push TEST ALL on the X738 and look at the device.
+2. Put TEST ALL out.
+3. Cut to source 1 on the mixer.
+4. Step ADDRESS up or down until the correct tile lights.
+
+**Result:** Each tile lights with its own source.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| HOST shows NO SEND. | The address is wrong, or the device does not accept the connection. | Correct HOST and PORT. With TCP, make sure that the device is on. |
+| SEND is lit, but the device shows nothing. | The version or the port is different. UDP gives no answer, so the module cannot know. | Set the same version and port on both sides. |
+| The tally is on the wrong tile. | ADDRESS does not agree with the first number of the device. | Step ADDRESS. Some devices count from 0, and others count from 1. |
+
+#### Good to know
+
+- In rehearsal the module sends amber, not red.
+<!-- /made:manual -->
+
 ## The Tap side
 
 Crate `wbs-x-tally` in `Ward-Beck-Audio-Tap/apps/x-tally`. Its plugin is named `xtally`, because `tally` is already a

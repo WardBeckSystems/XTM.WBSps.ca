@@ -30,6 +30,15 @@
 .api-hover:has(.hv-alt) { max-width: 440px; }
 .api-hover .hv-api { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .api-hover .hv-api:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+/* the manual's words on the control (src/modules/module-help.ts) */
+.api-hover .hv-manual { margin-top: 6px; font: 500 0.88rem/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+/* the ? on each module, to pick the one whose manual opens */
+.mh-picker { position: fixed; inset: 0; z-index: 9500; pointer-events: none; }
+.mh-picker button {
+  position: absolute; width: 44px; height: 44px; translate: -50% -50%; pointer-events: auto; cursor: pointer; border: 2px solid #111; border-radius: 50%;
+  background: #ff9a3c; color: #111; font: 800 24px/1 system-ui, sans-serif; box-shadow: 0 2px 10px rgb(0 0 0 / 0.6);
+}
+.mh-picker button:is(:hover, :focus-visible) { background: #fff; outline: 3px solid #ff9a3c; }
 /* the lens: the control and the ones around it, 3 ×, glowing rim; the hand stays on the real control under it */
 .hv-lens {
   position: fixed; z-index: 9500; overflow: hidden; pointer-events: none; border-radius: 10px;

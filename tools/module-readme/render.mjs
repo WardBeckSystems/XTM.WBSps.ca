@@ -15,7 +15,7 @@
 
 /** The headings of the standard, in order: the name of the made part, the heading. */
 export const PLAN = [
-  ['front', 'Front'], ['bucket', 'In its bucket'], ['board', 'Its board'], ['use', 'How to use'], ['controls', 'Controls'],
+  ['manual', 'Manual'], ['front', 'Front'], ['bucket', 'In its bucket'], ['board', 'Its board'], ['use', 'How to use'], ['controls', 'Controls'],
   ['io', 'Ins and outs'], ['api', 'API'], ['params', 'Parameters'], ['hooks', 'Hooks and handles'], ['build', 'Build with it'],
   ['reuse', 'Reuse it'], ['test', 'Test'],
 ];

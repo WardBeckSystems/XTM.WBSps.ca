@@ -132,6 +132,11 @@ export function registerApiFallback(resolver: ApiResolver): void {
   install();
 }
 
+/** Gives what the manual of the module says of an element (src/modules/module-help.ts); '' for nothing. */
+let helpTextOf: (element: Element) => Promise<string> = async () => '';
+/** Sets the function above. Why: the hover card and the manual have the same words, and this file imports no module. */
+export function registerHelpText(give: typeof helpTextOf): void { helpTextOf = give; }
+
 /** Gives the first answer for `el` or its parents: first the rack resolvers, then the fallbacks. */
 function resolve(element: Element): { at: Element; target: ApiTarget } | null {
   for (const list of [resolvers, fallbacks]) {
@@ -249,6 +254,15 @@ function showText(at: Element, text: string): void {
   place(at);
 }
 
+/** Adds what the manual says of the control, under its alternate text and over the API call-out. */
+function showManualText(at: Element, words: string): void {
+  if (!card) showText(at, ' ');
+  const line = Object.assign(document.createElement('div'), { className: 'hv-manual notranslate', textContent: words });
+  const alternative = card!.querySelector('.hv-alt');
+  if (alternative) alternative.after(line); else card!.prepend(line);
+  place(at);
+}
+
 /** Adds the API call-out to the card (step 4) and moves the COPY key under the pointer. Why: the user copies the call. */
 function show(at: Element, target: ApiTarget): void {
   if (!card) {
@@ -333,7 +347,12 @@ function install(): void {
     // 2. In a menu: the whole item, larger.
     if (lensOn && item) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MILLISECONDS));
     // 3. The alternate text, in large text, under the control.
-    timers.push(window.setTimeout(() => { if (still()) showText(at, text); }, TEXT_MILLISECONDS));
+    timers.push(window.setTimeout(() => {
+      if (!still()) return;
+      showText(at, text);
+      // the manual's own words on this control, under the alternate text
+      void helpTextOf(at).then((words) => { if (words && still()) showManualText(at, words); });
+    }, TEXT_MILLISECONDS));
     // 4. The API call-out under the text. Resolve it at that time, so that the value is current.
     if (hit?.api) timers.push(window.setTimeout(() => {
       if (!still()) return;

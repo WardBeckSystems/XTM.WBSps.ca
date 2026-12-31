@@ -157,6 +157,28 @@ Each module repo gets one file, `module.json`. The board, the README and the che
   breaks the rule above. With a build (`--dir`) it also opens each drawer: a step that names a control under it, while no step
   closed it, is a fault.
 
+## The manual: `manual.json`
+
+The guide on the board is 3 to 7 short steps. The manual is the whole story of a module: what it is for, how it works,
+each control, how-to tasks from start to end, and what to do when something is wrong. One source, two places, the same words
+in the same order (`src/modules/manual-text.ts` gives the order to both):
+
+- **The README** of the repository, under **Manual**, before the pictures (*made*, between `<!-- made:manual -->`). The modules
+  that the XTM draws itself are in [MANUAL.md](MANUAL.md).
+- **The help in the console.** Put the pointer on a module and press `?`, or push MANUAL in the footer (a `?` comes on each
+  module) or MANUAL on the GUIDE board. The panel stands beside the module, and the module stays live. Each control has the
+  number of its line. A step lights the control that it names. The hover card of a control has the same line too.
+
+| | |
+|---|---|
+| Write | `<repository>/manual.json`, beside `module.json`; for the XTM itself `docs/manuals/*.json`. Simplified Technical English |
+| Make | `npm run build:manuals`: the READMEs. The build puts the same `manual.json` files into the help; the XTM keeps no copy |
+| Check | `npm run test:manuals`: each card has a manual, no text is too long, README and help are the same |
+| Check the faces | `node tools/check-manuals.mjs --dir BUILD [--views trim,cld]`: each control that a manual names is on the face |
+
+A control that the closed face does not show has `where` ("In the drawer under the bottom screw"). `match` tells the help
+how to find a control whose label is not its name.
+
 ## The README of each module repo
 
 The same headings in the same order. The parts marked *made* are written by `tools/module-readme.mjs` between markers; the
@@ -165,6 +187,7 @@ text that a person wrote stays.
 | Heading | Holds | |
 |---|---|---|
 | (top) | What it is, in two lines. Links: live module, archive document, core code | *made* |
+| **Manual** | What it is for, how it works, the controls, how-to tasks, faults: from `manual.json` | *made* |
 | **Front** | `docs/front.png`: the module alone, close up | *made* |
 | **In its bucket** | `docs/bucket.png`: the whole bucket around it | *made* |
 | **Its board** | `docs/pcb.png`: the hold panel | *made* |

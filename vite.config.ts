@@ -12,6 +12,7 @@ import { memberBuild } from './tools/member-build-plugin.mjs';
 import { badgeSplash } from './tools/badge-splash-plugin.mjs';
 import { buildGraph } from './tools/build-graph-plugin.mjs';
 import { menuCard } from './tools/menu-card-plugin.mjs';
+import { moduleManuals } from './tools/module-manuals-plugin.mjs';
 import { webDspName } from './tools/web-dsp-plugin.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -54,9 +55,10 @@ export default defineConfig({
   // each theme its own stylesheet, loaded when it shows, and the tail of the app's CSS (#45: tools/theme-css-plugin.mjs)
   // a view's CSS (Cascading Style Sheets) loads with the view's code, not at launch (#45: tools/view-css-plugin.mjs)
   // the PLACEMENT drop-up's light list of the places, without their patch lists (#100: tools/placement-listing-plugin.mjs)
+  // the manuals of the help, from the repository of each module (tools/module-manuals-plugin.mjs)
   // a member build (WBS_RECIPE): its looks only, and its views (tools/member-build-plugin.mjs, XTM#184)
   // the cast badges written into index.html for the opening screen's first paint (tools/badge-splash-plugin.mjs)
-  plugins: [pageParts(__dirname), versionFile(), webDspName(__dirname), menuCard(), badgeSplash(__dirname), themeCss(__dirname, RECIPE?.looks ?? undefined), viewCss(__dirname, { partial: !!RECIPE }), placementListing(__dirname), ...(RECIPE ? [memberBuild(__dirname, RECIPE)] : []), GRAPH.main],
+  plugins: [pageParts(__dirname), versionFile(), webDspName(__dirname), menuCard(), badgeSplash(__dirname), themeCss(__dirname, RECIPE?.looks ?? undefined), viewCss(__dirname, { partial: !!RECIPE }), placementListing(__dirname), moduleManuals(), ...(RECIPE ? [memberBuild(__dirname, RECIPE)] : []), GRAPH.main],
   worker: { plugins: GRAPH.worker },
   build: {
     outDir: 'dist',

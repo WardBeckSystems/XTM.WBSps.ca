@@ -1,0 +1,1652 @@
+{
+  "modules": [
+    {
+      "model": "BENCH",
+      "name": "OSCILLOSCOPE",
+      "view": "benchscope",
+      "purpose": "This bucket shows an oscilloscope of your bench: its trace, its time base and its trigger. Use it to read the oscilloscope from the console.",
+      "works": "With no instrument, this face is only a drawing of a front panel. The keys light and the knobs turn, but nothing is measured. When the lab host finds an oscilloscope, the bucket shows its real trace and settings. The XTM only asks questions, so the oscilloscope keeps its settings.",
+      "controls": [
+        {
+          "name": "Screen",
+          "does": "Shows NOT CONNECTED over an empty grid of 10 by 8. With an instrument, it shows the trace. SCALED TO FIT and NO WAVEFORM tell how to read it.",
+          "match": [
+            ".bench-screen"
+          ]
+        },
+        {
+          "name": "CH 1 to CH 4",
+          "does": "VOLTS / DIV sets the size of the trace, and POSITION its height.",
+          "match": [
+            "[data-title^=\"CH \"]"
+          ]
+        },
+        {
+          "name": "COUPLING",
+          "does": "DC, AC or GND: how the input is connected.",
+          "match": [
+            "[data-title=\"COUPLING\"]"
+          ]
+        },
+        {
+          "name": "MATH",
+          "does": "OFF, A+B, A−B or FFT (fast Fourier transform): a trace made from two channels.",
+          "match": [
+            "[data-title=\"MATH\"]"
+          ]
+        },
+        {
+          "name": "TIME BASE",
+          "does": "TIME / DIV sets the time of one division, and DELAY moves the trace sideways.",
+          "match": [
+            "[data-title=\"TIME BASE\"]"
+          ]
+        },
+        {
+          "name": "MODE",
+          "does": "Y-T, X-Y, ROLL or ZOOM: how the trace is drawn.",
+          "match": [
+            "[data-title=\"MODE\"]"
+          ]
+        },
+        {
+          "name": "Trigger LEVEL",
+          "does": "The level where the trigger starts the trace.",
+          "match": [
+            "[data-title=\"LEVEL\"]"
+          ]
+        },
+        {
+          "name": "TYPE",
+          "does": "EDGE, PULSE, VIDEO or SERIAL: what starts the trace.",
+          "match": [
+            "[data-title=\"TYPE\"]"
+          ]
+        },
+        {
+          "name": "SWEEP",
+          "does": "AUTO, NORMAL or SINGLE: when a new trace starts.",
+          "match": [
+            "[data-title=\"SWEEP\"]"
+          ]
+        },
+        {
+          "name": "RUN and STOP",
+          "does": "RUN or STOP: take traces, or keep the last one.",
+          "match": [
+            "[data-title=\"RUN\"]"
+          ]
+        },
+        {
+          "name": "MEASURE",
+          "does": "V PP, V RMS, FREQ or RISE: the automatic measurement.",
+          "match": [
+            "[data-title=\"MEASURE\"]"
+          ]
+        },
+        {
+          "name": "CURSORS",
+          "does": "OFF, VOLTS or TIME: the measurement lines.",
+          "match": [
+            "[data-title=\"CURSORS\"]"
+          ]
+        },
+        {
+          "name": "PROBES",
+          "does": "The four inputs CH 1 to CH 4. They are drawings: connect the cable to the real instrument.",
+          "match": [
+            "[data-title=\"PROBES\"]"
+          ]
+        },
+        {
+          "name": "AUX",
+          "does": "EXT TRIG and PROBE COMP. They are drawings.",
+          "match": [
+            "[data-title=\"AUX\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: TIME / DIV, volts per division of CH 1 and CH 2, V PP, FREQUENCY and TRIGGER. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read a waveform from the console",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Open OSCILLOSCOPE.",
+            "Push READ ALL.",
+            "Read the trace, V PP and FREQUENCY."
+          ],
+          "result": "The console shows the trace that is on the oscilloscope."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but an oscilloscope is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "The card shows NO WAVEFORM.",
+          "cause": "The oscilloscope did not give its trace, for example because no channel is on.",
+          "remedy": "Switch a channel on at the oscilloscope, then push READ ALL."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "SPECTRUM ANALYZER",
+      "view": "benchspectrum",
+      "purpose": "This bucket shows a spectrum analyzer of your bench. Use it to read its centre, span and marker while you work at the console.",
+      "works": "With no instrument, this face is only a drawing of a front panel. It shows how the keys of such an instrument are arranged. When the lab host finds a spectrum analyzer, the bucket shows its settings and MARKER 1. The XTM draws no spectrum here and changes nothing on the instrument.",
+      "controls": [
+        {
+          "name": "Screen",
+          "does": "Shows NOT CONNECTED over an empty grid of 10 by 10, with the words dBm, CENTER and SPAN.",
+          "match": [
+            ".bench-screen"
+          ]
+        },
+        {
+          "name": "TUNE",
+          "does": "CENTER is the frequency in the middle, and SPAN is the width of the screen.",
+          "match": [
+            "[data-title=\"TUNE\"]"
+          ]
+        },
+        {
+          "name": "SET",
+          "does": "CENTER, SPAN, START or STOP: which frequency you set.",
+          "match": [
+            "[data-title=\"SET\"]"
+          ]
+        },
+        {
+          "name": "Amplitude LEVEL",
+          "does": "REFERENCE is the level at the top line. ATTEN lowers the input.",
+          "match": [
+            "[data-title=\"LEVEL\"]"
+          ]
+        },
+        {
+          "name": "SCALE",
+          "does": "10 dB, 5 dB, 2 dB or 1 dB for each division.",
+          "match": [
+            "[data-title=\"SCALE\"]"
+          ]
+        },
+        {
+          "name": "FILTERS",
+          "does": "RBW is the resolution bandwidth, and VBW is the video bandwidth.",
+          "match": [
+            "[data-title=\"FILTERS\"]"
+          ]
+        },
+        {
+          "name": "TRACE",
+          "does": "CLEAR, MAX HOLD, MIN HOLD or AVERAGE: what the trace keeps.",
+          "match": [
+            "[data-title=\"TRACE\"]"
+          ]
+        },
+        {
+          "name": "MARKER",
+          "does": "NORMAL, DELTA, PEAK or OFF.",
+          "match": [
+            "[data-title=\"MARKER\"]"
+          ]
+        },
+        {
+          "name": "SWEEP",
+          "does": "CONTINUOUS or SINGLE.",
+          "match": [
+            "[data-title=\"SWEEP\"]"
+          ]
+        },
+        {
+          "name": "RF",
+          "does": "The input RF IN 50 Ω and the output TRACK OUT. They are drawings.",
+          "match": [
+            "[data-title=\"RF\"]"
+          ]
+        },
+        {
+          "name": "REFERENCE jacks",
+          "does": "10 MHz IN and 10 MHz OUT, for a common clock. They are drawings.",
+          "match": [
+            "[data-title=\"REFERENCE\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: CENTER, SPAN, RESOLUTION BANDWIDTH, REFERENCE LEVEL, MARKER 1 AT and MARKER 1 LEVEL. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read the peak of a transmitter",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Set MARKER 1 to the peak at the instrument.",
+            "Open SPECTRUM ANALYZER and push READ ALL.",
+            "Read MARKER 1 AT and MARKER 1 LEVEL."
+          ],
+          "result": "You have the frequency and the level of the peak."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but a spectrum analyzer is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "MARKER 1 has no value.",
+          "cause": "The marker is off at the instrument.",
+          "remedy": "Switch the marker on at the instrument, then push READ ALL."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "MULTIMETER",
+      "view": "benchmultimeter",
+      "purpose": "This bucket shows a multimeter of your bench with its reading in large figures. More than one multimeter can be on the page.",
+      "works": "With no instrument, this face is only a drawing of a front panel. A FUNCTION key then changes only the unit beside the dashes. When the lab host finds a multimeter on the network, USB, GPIB or a serial port, the bucket shows its reading. The function and the range stay as they are set on the meter.",
+      "controls": [
+        {
+          "name": "READING and SECOND",
+          "does": "Show dashes and NOT CONNECTED. The unit follows the FUNCTION key.",
+          "match": [
+            ".bench-readouts"
+          ]
+        },
+        {
+          "name": "FUNCTION",
+          "does": "DC V, AC V, DC A, AC A, Ω 2W, Ω 4W, CONT, DIODE, CAP, FREQ, PERIOD and TEMP, on three modules. One is lit at a time.",
+          "match": [
+            "[data-title=\"FUNCTION\"]"
+          ]
+        },
+        {
+          "name": "dB and dBm",
+          "does": "Show the level against a reference.",
+          "match": [
+            "[data-title=\"LEVEL\"]"
+          ]
+        },
+        {
+          "name": "RANGE",
+          "does": "AUTO, UP or DOWN: the range of the reading.",
+          "match": [
+            "[data-title=\"RANGE\"]"
+          ]
+        },
+        {
+          "name": "RATE",
+          "does": "SLOW, MEDIUM or FAST. SLOW is the most quiet reading.",
+          "match": [
+            "[data-title=\"RATE\"]"
+          ]
+        },
+        {
+          "name": "LIVE, HOLD, NULL and MIN MAX",
+          "does": "Select how the reading is kept or compared.",
+          "match": [
+            "[data-title=\"READING\"]"
+          ]
+        },
+        {
+          "name": "LOG",
+          "does": "OFF, LOG or TREND.",
+          "match": [
+            "[data-title=\"LOG\"]"
+          ]
+        },
+        {
+          "name": "SENSE 4W",
+          "does": "HI and LO, for a measurement of a small resistance with four wires. Drawings.",
+          "match": [
+            "[data-title=\"SENSE 4W\"]"
+          ]
+        },
+        {
+          "name": "INPUT",
+          "does": "The terminals V Ω and COM. Drawings.",
+          "match": [
+            "[data-title=\"INPUT\"]"
+          ]
+        },
+        {
+          "name": "CURRENT",
+          "does": "The terminals 3 A and 10 A. Drawings.",
+          "match": [
+            "[data-title=\"CURRENT\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: FUNCTION, CONFIGURATION, READING and TERMINALS. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read a voltage from the console",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Select DC V at the meter itself.",
+            "Open MULTIMETER and push READ ALL.",
+            "Read READING and TERMINALS."
+          ],
+          "result": "The page shows the voltage, and the terminals that the meter uses."
+        },
+        {
+          "title": "tell two equal meters apart",
+          "steps": [
+            "Click the instrument name to open its bucket.",
+            "Type a place at NAME, such as TOP RIGHT.",
+            "Push NAME."
+          ],
+          "result": "The meter has this name in all lists. NAME is there for meters on a serial port."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but a multimeter is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "A meter on a serial port is not found.",
+          "cause": "The port has other settings than 9600 bit/s, 7 bits, even parity and 2 stop bits.",
+          "remedy": "Set the meter to these values, or write its settings in the file that the LAB README names."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "FUNCTION GENERATOR",
+      "view": "benchfunction",
+      "purpose": "This bucket shows a function generator of your bench: its shape, frequency and level. Use it to see what signal goes into your test object.",
+      "works": "With no instrument, this face is only a drawing of a front panel. The keys light one at a time in their group, and no signal is made. When the lab host finds a function generator, the bucket shows its settings. Set the generator at its own panel.",
+      "controls": [
+        {
+          "name": "FREQUENCY, AMPLITUDE, OFFSET and PHASE",
+          "does": "Show dashes and NOT CONNECTED.",
+          "match": [
+            ".bench-readouts"
+          ]
+        },
+        {
+          "name": "SHAPE",
+          "does": "SINE, SQUARE, RAMP, PULSE, NOISE, DC or ARB (a shape of your own).",
+          "match": [
+            "[data-title=\"SHAPE\"]"
+          ]
+        },
+        {
+          "name": "Frequency SET",
+          "does": "FREQUENCY and PHASE of the signal. On the LEVEL module, SET has AMPLITUDE and OFFSET.",
+          "match": [
+            "[data-title=\"SET\"]"
+          ]
+        },
+        {
+          "name": "PULSE",
+          "does": "DUTY is the part of the period that the pulse is high.",
+          "match": [
+            "[data-title=\"PULSE\"]"
+          ]
+        },
+        {
+          "name": "LOAD",
+          "does": "50 Ω or HIGH Z: what the generator expects at its output. A wrong selection shows half or double the voltage.",
+          "match": [
+            "[data-title=\"LOAD\"]"
+          ]
+        },
+        {
+          "name": "Modulation TYPE",
+          "does": "OFF, AM, FM, PM, FSK or PWM.",
+          "match": [
+            "[data-title=\"TYPE\"]"
+          ]
+        },
+        {
+          "name": "MODE",
+          "does": "CONTINUOUS, SWEEP or BURST.",
+          "match": [
+            "[data-title=\"MODE\"]"
+          ]
+        },
+        {
+          "name": "TRIGGER",
+          "does": "INTERNAL, EXTERNAL or MANUAL: what starts a sweep or a burst.",
+          "match": [
+            "[data-title=\"TRIGGER\"]"
+          ]
+        },
+        {
+          "name": "CH 1 and CH 2",
+          "does": "OFF or ON: the outputs.",
+          "match": [
+            "[data-title=\"CH 1\"], [data-title=\"CH 2\"]"
+          ]
+        },
+        {
+          "name": "JACKS",
+          "does": "CH 1, CH 2, SYNC and TRIG IN. Drawings.",
+          "match": [
+            "[data-title=\"JACKS\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: SHAPE, FREQUENCY, AMPLITUDE, OFFSET and OUTPUT. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make sure of the test signal before a measurement",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Open FUNCTION GENERATOR and push READ ALL.",
+            "Read SHAPE, FREQUENCY and AMPLITUDE.",
+            "Make sure that OUTPUT is on."
+          ],
+          "result": "You know that the generator sends the signal that you want."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but a function generator is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "AMPLITUDE is two times the level at the object, or half of it.",
+          "cause": "The load setting of the generator is different from the real load.",
+          "remedy": "Select 50 Ω or HIGH Z at the generator."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "RF SIGNAL GENERATOR",
+      "view": "benchsignal",
+      "purpose": "This bucket shows a radio frequency generator of your bench: its carrier, level and modulation. RF is radio frequency.",
+      "works": "With no instrument, this face is only a drawing of a front panel. It sends no carrier. When the lab host finds an RF generator, the bucket shows its carrier, level, modulation and output state. This kind has no copy of the front panel, only the values.",
+      "controls": [
+        {
+          "name": "CARRIER, LEVEL and MODULATION",
+          "does": "Show dashes and NOT CONNECTED.",
+          "match": [
+            ".bench-readouts"
+          ]
+        },
+        {
+          "name": "TUNE",
+          "does": "FREQUENCY of the carrier, and the STEP of the knob.",
+          "match": [
+            "[data-title=\"TUNE\"]"
+          ]
+        },
+        {
+          "name": "Output LEVEL",
+          "does": "The level of the carrier.",
+          "match": [
+            "[data-title=\"OUTPUT\"]"
+          ]
+        },
+        {
+          "name": "UNIT",
+          "does": "dBm, mV or dBµV: the unit of the level.",
+          "match": [
+            "[data-title=\"UNIT\"]"
+          ]
+        },
+        {
+          "name": "Modulation TYPE",
+          "does": "OFF, AM, FM, PM, PULSE or IQ.",
+          "match": [
+            "[data-title=\"TYPE\"]"
+          ]
+        },
+        {
+          "name": "DEPTH",
+          "does": "DEPTH and RATE of the modulation.",
+          "match": [
+            "[data-title=\"DEPTH\"]"
+          ]
+        },
+        {
+          "name": "SWEEP",
+          "does": "OFF, FREQUENCY, LEVEL or LIST.",
+          "match": [
+            "[data-title=\"SWEEP\"]"
+          ]
+        },
+        {
+          "name": "RF",
+          "does": "RF OFF or RF ON: the output.",
+          "match": [
+            "[data-title=\"RF\"]"
+          ]
+        },
+        {
+          "name": "JACKS",
+          "does": "RF OUT 50 Ω, MOD IN and 10 MHz. Drawings.",
+          "match": [
+            "[data-title=\"JACKS\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: CARRIER, LEVEL, MODULATION and OUTPUT. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make sure that the carrier is off before you connect a receiver",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Open RF SIGNAL GENERATOR and push READ ALL.",
+            "Read OUTPUT and LEVEL.",
+            "Switch the output off at the generator when it is on."
+          ],
+          "result": "OUTPUT shows that the carrier is off, and you can connect the cable."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but an RF generator is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "DC POWER SUPPLY",
+      "view": "benchsupply",
+      "purpose": "This bucket shows a power supply of your bench. It gives the measured voltage and current beside the values that are set.",
+      "works": "With no instrument, this face is only a drawing of a front panel. It gives no power. When the lab host finds a supply, the bucket shows what the supply measures and what it is set to. You cannot switch an output from the console, so a click cannot harm your object.",
+      "controls": [
+        {
+          "name": "OUTPUT 1 to OUTPUT 3 readouts",
+          "does": "Show dashes for the volts and amperes of each output, and NOT CONNECTED.",
+          "match": [
+            ".bench-readouts"
+          ]
+        },
+        {
+          "name": "Range of the output",
+          "does": "VOLTAGE and CURRENT. The drawing has 0-32 V and 3 A for the outputs 1 and 2, and 0-6 V and 5 A for output 3.",
+          "match": [
+            ".bench-knobs"
+          ]
+        },
+        {
+          "name": "OUTPUT",
+          "does": "OFF or ON for the output.",
+          "match": [
+            "[data-title=\"OUTPUT\"]"
+          ]
+        },
+        {
+          "name": "TERMINALS",
+          "does": "The + and − terminals. Drawings.",
+          "match": [
+            "[data-title=\"TERMINALS\"]"
+          ]
+        },
+        {
+          "name": "MODE",
+          "does": "INDEPENDENT, SERIES or PARALLEL: how the outputs work together.",
+          "match": [
+            "[data-title=\"MODE\"]"
+          ]
+        },
+        {
+          "name": "EARTH",
+          "does": "The GND terminal. Drawing.",
+          "match": [
+            "[data-title=\"EARTH\"]"
+          ]
+        },
+        {
+          "name": "OVP",
+          "does": "VOLTS: the overvoltage protection.",
+          "match": [
+            "[data-title=\"OVP\"]"
+          ]
+        },
+        {
+          "name": "OCP",
+          "does": "AMPS: the overcurrent protection.",
+          "match": [
+            "[data-title=\"OCP\"]"
+          ]
+        },
+        {
+          "name": "SENSE",
+          "does": "LOCAL or REMOTE: where the supply measures its voltage.",
+          "match": [
+            "[data-title=\"SENSE\"]"
+          ]
+        },
+        {
+          "name": "RECALL",
+          "does": "M1 to M4: the memories.",
+          "match": [
+            "[data-title=\"RECALL\"]"
+          ]
+        },
+        {
+          "name": "ALL",
+          "does": "ALL OFF or ALL ON.",
+          "match": [
+            "[data-title=\"ALL\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: VOLTS, AMPS, SET VOLTS, SET AMPS and OUTPUT. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "see how much current an object takes",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Open DC POWER SUPPLY and push READ ALL.",
+            "Read AMPS and compare it with SET AMPS."
+          ],
+          "result": "AMPS is below SET AMPS when the supply holds its voltage."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but a power supply is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "VOLTS is lower than SET VOLTS.",
+          "cause": "The object takes all the current that SET AMPS permits.",
+          "remedy": "Look for a short circuit, or set more current at the supply."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "ELECTRONIC LOAD",
+      "view": "benchload",
+      "purpose": "This bucket shows an electronic load of your bench. A load takes current from a supply or a battery, so that you can test it.",
+      "works": "With no instrument, this face is only a drawing of a front panel. It takes no current. When the lab host finds a load, the bucket shows its volts, amperes and watts, its mode and its input. Use it together with DC POWER SUPPLY to see both sides of a test.",
+      "controls": [
+        {
+          "name": "VOLTAGE, CURRENT, POWER and RESISTANCE",
+          "does": "Show dashes and NOT CONNECTED.",
+          "match": [
+            ".bench-readouts"
+          ]
+        },
+        {
+          "name": "CONSTANT",
+          "does": "CURRENT, VOLTAGE, RESISTANCE or POWER: what the load holds constant.",
+          "match": [
+            "[data-title=\"CONSTANT\"]"
+          ]
+        },
+        {
+          "name": "LEVEL",
+          "does": "SET is the value, and SLEW is how fast it changes.",
+          "match": [
+            "[data-title=\"LEVEL\"]"
+          ]
+        },
+        {
+          "name": "TRANSIENT",
+          "does": "OFF, CONTINUOUS, PULSE or TOGGLE: steps between two values.",
+          "match": [
+            "[data-title=\"TRANSIENT\"]"
+          ]
+        },
+        {
+          "name": "TEST",
+          "does": "BATTERY, LIST or SHORT.",
+          "match": [
+            "[data-title=\"TEST\"]"
+          ]
+        },
+        {
+          "name": "LIMITS",
+          "does": "AMPS and WATTS: the most that the load takes.",
+          "match": [
+            "[data-title=\"LIMITS\"]"
+          ]
+        },
+        {
+          "name": "INPUT",
+          "does": "OFF or ON.",
+          "match": [
+            "[data-title=\"INPUT\"]"
+          ]
+        },
+        {
+          "name": "TERMINALS",
+          "does": "The + and − terminals. Drawings.",
+          "match": [
+            "[data-title=\"TERMINALS\"]"
+          ]
+        },
+        {
+          "name": "SENSE",
+          "does": "S+ and S−, to measure at the object. Drawings.",
+          "match": [
+            "[data-title=\"SENSE\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: VOLTS, AMPS, WATTS, MODE and INPUT. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "test a power supply under load",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Set the load to a constant current at its own panel and switch it on.",
+            "Open ELECTRONIC LOAD and push READ ALL.",
+            "Read VOLTS and compare it with the supply."
+          ],
+          "result": "You see how much the voltage falls between the supply and the load."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but an electronic load is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "AMPS stays at zero.",
+          "cause": "INPUT is off at the load, or the supply is off.",
+          "remedy": "Read INPUT here, then OUTPUT on the DC POWER SUPPLY page."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "LCR METER",
+      "view": "benchimpedance",
+      "purpose": "This bucket shows an LCR meter of your bench. It measures coils (L), capacitors (C) and resistors (R).",
+      "works": "With no instrument, this face is only a drawing of a front panel. The two readouts have no value. When the lab host finds an LCR meter, PRIMARY gives the main value of the part and SECONDARY gives its quality. The test frequency and level are beside them, because the value of a part depends on them.",
+      "controls": [
+        {
+          "name": "PRIMARY and SECONDARY",
+          "does": "Show dashes and NOT CONNECTED.",
+          "match": [
+            ".bench-readouts"
+          ]
+        },
+        {
+          "name": "PART",
+          "does": "AUTO, L, C, R or Z: what the meter measures.",
+          "match": [
+            "[data-title=\"PART\"]"
+          ]
+        },
+        {
+          "name": "SECOND",
+          "does": "D, Q, ESR or θ: the second value.",
+          "match": [
+            "[data-title=\"SECOND\"]"
+          ]
+        },
+        {
+          "name": "Test FREQUENCY",
+          "does": "100 Hz, 120 Hz, 1 kHz, 10 kHz or 100 kHz.",
+          "match": [
+            "[data-title=\"FREQUENCY\"]"
+          ]
+        },
+        {
+          "name": "VOLTS",
+          "does": "0.3 V, 0.6 V or 1 V: the level of the test signal.",
+          "match": [
+            "[data-title=\"VOLTS\"]"
+          ]
+        },
+        {
+          "name": "BIAS",
+          "does": "DC BIAS: a steady voltage on the part.",
+          "match": [
+            "[data-title=\"BIAS\"]"
+          ]
+        },
+        {
+          "name": "CIRCUIT",
+          "does": "SERIES or PARALLEL: how the meter calculates the part.",
+          "match": [
+            "[data-title=\"CIRCUIT\"]"
+          ]
+        },
+        {
+          "name": "CALIBRATE",
+          "does": "OPEN, SHORT or LOAD.",
+          "match": [
+            "[data-title=\"CALIBRATE\"]"
+          ]
+        },
+        {
+          "name": "4 TERMINAL",
+          "does": "H CUR, H POT, L POT and L CUR. Drawings.",
+          "match": [
+            "[data-title=\"4 TERMINAL\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: PRIMARY, SECONDARY, TEST FREQUENCY and TEST LEVEL. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "measure a capacitor",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Put the capacitor in the fixture of the meter.",
+            "Open LCR METER and push READ ALL.",
+            "Read PRIMARY, SECONDARY and TEST FREQUENCY."
+          ],
+          "result": "You have the value, and the frequency where it is true."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but an LCR meter is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "The value is far from the value on the part.",
+          "cause": "The test frequency does not agree with the data of the part.",
+          "remedy": "Select the frequency of the data sheet at the meter, then push READ ALL."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "LOGIC ANALYZER",
+      "view": "benchlogic",
+      "purpose": "This bucket shows the front panel of a logic analyzer. It is a drawing only: the XTM cannot read a logic analyzer.",
+      "works": "The keys light one at a time in their group, and the knob turns. Nothing is captured, and nothing goes to an instrument. The lab host has no kind of device for a logic analyzer, so the screen always shows NOT CONNECTED.",
+      "controls": [
+        {
+          "name": "Screen",
+          "does": "Shows NOT CONNECTED over an empty grid for the lines D0 to D15.",
+          "match": [
+            ".bench-screen"
+          ]
+        },
+        {
+          "name": "RUN and STOP",
+          "does": "RUN or STOP: the capture.",
+          "match": [
+            "[data-title=\"RUN\"]"
+          ]
+        },
+        {
+          "name": "RATE",
+          "does": "SAMPLES: how many samples in a second.",
+          "match": [
+            "[data-title=\"RATE\"]"
+          ]
+        },
+        {
+          "name": "Trigger ON",
+          "does": "RISE, FALL, PATTERN or PROTOCOL: what starts the capture.",
+          "match": [
+            "[data-title=\"ON\"]"
+          ]
+        },
+        {
+          "name": "BUS",
+          "does": "UART, I²C, SPI, CAN or I²S: the serial bus to decode.",
+          "match": [
+            "[data-title=\"BUS\"]"
+          ]
+        },
+        {
+          "name": "THRESHOLD",
+          "does": "1.8 V, 3.3 V or 5 V: the level between low and high.",
+          "match": [
+            "[data-title=\"THRESHOLD\"]"
+          ]
+        },
+        {
+          "name": "INPUTS",
+          "does": "D0-7, D8-15, CLK and GND. Drawings.",
+          "match": [
+            "[data-title=\"INPUTS\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "learn the panel before you use a real analyzer",
+          "steps": [
+            "Open LOGIC ANALYZER in the footer group LAB TEST BENCH.",
+            "Push PROTOCOL at the trigger.",
+            "Push the bus of your circuit.",
+            "Push the threshold of your circuit."
+          ],
+          "result": "You know which settings to make at your own instrument. Nothing is measured here."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "RUN is lit, but no line shows.",
+          "cause": "The page is a drawing. It does not capture.",
+          "remedy": "Use the software of your logic analyzer."
+        },
+        {
+          "sign": "SCAN found the analyzer, but this page stays blank.",
+          "cause": "The console has no readings for this kind of instrument.",
+          "remedy": "Open its own bucket from LAB MANAGER. You can ask it single questions there."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "FREQUENCY COUNTER",
+      "view": "benchcounter",
+      "purpose": "This bucket shows a frequency counter of your bench. Use it to compare the frequency of a clock or a carrier with its correct value.",
+      "works": "With no instrument, this face is only a drawing of a front panel. CHANNEL A and CHANNEL B have no value. When the lab host finds a counter, READING shows the last value of the instrument. A longer gate time at the instrument gives more digits.",
+      "controls": [
+        {
+          "name": "CHANNEL A and CHANNEL B",
+          "does": "Show dashes and NOT CONNECTED.",
+          "match": [
+            ".bench-readouts"
+          ]
+        },
+        {
+          "name": "MEASURE",
+          "does": "FREQUENCY, PERIOD, RATIO, INTERVAL or TOTAL.",
+          "match": [
+            "[data-title=\"MEASURE\"]"
+          ]
+        },
+        {
+          "name": "Gate TIME",
+          "does": "10 ms, 100 ms, 1 s or 10 s: how long one count takes.",
+          "match": [
+            "[data-title=\"TIME\"]"
+          ]
+        },
+        {
+          "name": "CONDITION",
+          "does": "DC, AC, 50 Ω or 1 MΩ: how the input is connected.",
+          "match": [
+            "[data-title=\"CONDITION\"]"
+          ]
+        },
+        {
+          "name": "Trigger LEVEL",
+          "does": "TRIGGER: the level that the counter counts.",
+          "match": [
+            "[data-title=\"LEVEL\"]"
+          ]
+        },
+        {
+          "name": "INPUTS",
+          "does": "A, B and C RF. Drawings.",
+          "match": [
+            "[data-title=\"INPUTS\"]"
+          ]
+        },
+        {
+          "name": "REFERENCE",
+          "does": "10 MHz IN: the clock of the counter. Drawing.",
+          "match": [
+            "[data-title=\"REFERENCE\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: READING. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "compare a 10 MHz clock",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Connect the clock to the input of the counter.",
+            "Open FREQUENCY COUNTER and push READ ALL.",
+            "Read READING."
+          ],
+          "result": "The difference from 10 MHz is the error of the clock and of the counter together."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but a counter is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "READING changes much each time.",
+          "cause": "The trigger level of the instrument is at a wrong place, or the gate is short.",
+          "remedy": "Set the trigger level and a longer gate at the counter."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "AUDIO ANALYZER",
+      "view": "benchaudio",
+      "purpose": "This bucket shows the front panel of a stand-alone audio analyzer. It is a drawing only. Use the analyzer in ANALYZERS, NORCY for a real measurement in the browser.",
+      "works": "The keys light one at a time in their group, and the knobs turn. No tone is made and nothing is measured. The lab host has no kind of device for an audio analyzer, so the screen always shows NOT CONNECTED.",
+      "controls": [
+        {
+          "name": "Screen",
+          "does": "Shows NOT CONNECTED over an empty grid from 20 Hz to 20 kHz.",
+          "match": [
+            ".bench-screen"
+          ]
+        },
+        {
+          "name": "TONE",
+          "does": "FREQUENCY and LEVEL of the test tone.",
+          "match": [
+            "[data-title=\"TONE\"]"
+          ]
+        },
+        {
+          "name": "SIGNAL",
+          "does": "SINE, TWIN, SWEEP or PINK.",
+          "match": [
+            "[data-title=\"SIGNAL\"]"
+          ]
+        },
+        {
+          "name": "READ",
+          "does": "LEVEL, THD+N (total harmonic distortion and noise), SINAD (signal to noise and distortion), SNR (signal to noise ratio), CROSSTALK or IMD (intermodulation distortion).",
+          "match": [
+            "[data-title=\"READ\"]"
+          ]
+        },
+        {
+          "name": "FILTER",
+          "does": "FLAT, A, C, CCIR or AES17: the weighting.",
+          "match": [
+            "[data-title=\"FILTER\"]"
+          ]
+        },
+        {
+          "name": "PLOT",
+          "does": "RESPONSE, FFT, SCOPE or METERS.",
+          "match": [
+            "[data-title=\"PLOT\"]"
+          ]
+        },
+        {
+          "name": "OUTPUTS",
+          "does": "OUT L and OUT R. Drawings.",
+          "match": [
+            "[data-title=\"OUTPUTS\"]"
+          ]
+        },
+        {
+          "name": "INPUTS",
+          "does": "IN L and IN R. Drawings.",
+          "match": [
+            "[data-title=\"INPUTS\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make a real audio measurement",
+          "steps": [
+            "Go to the footer group ANALYZERS.",
+            "Open NORCY.",
+            "Follow the help of the Audio Analyzer there."
+          ],
+          "result": "You use an analyzer that measures."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "You turn LEVEL, but you hear no tone.",
+          "cause": "The page is a drawing.",
+          "remedy": "Use the NORCY bucket in ANALYZERS."
+        },
+        {
+          "sign": "The page stays NOT CONNECTED after a SCAN.",
+          "cause": "The console has no readings for this kind of instrument.",
+          "remedy": "Open the own bucket of the instrument from LAB MANAGER."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "NETWORK ANALYZER",
+      "view": "benchnetwork",
+      "purpose": "This bucket shows a network analyzer of your bench. It measures filters, cables and antennas. It has nothing to do with a computer network.",
+      "works": "With no instrument, this face is only a drawing of a front panel. When the lab host finds a network analyzer, the bucket shows its START and STOP frequency, and all other values that it gives. The curve itself stays on the instrument.",
+      "controls": [
+        {
+          "name": "Screen",
+          "does": "Shows NOT CONNECTED over an empty grid of 10 by 10, with the words S11 and S21.",
+          "match": [
+            ".bench-screen"
+          ]
+        },
+        {
+          "name": "SWEEP",
+          "does": "START and STOP: the frequency range.",
+          "match": [
+            "[data-title=\"SWEEP\"]"
+          ]
+        },
+        {
+          "name": "POWER",
+          "does": "LEVEL: the power of the test signal.",
+          "match": [
+            "[data-title=\"POWER\"]"
+          ]
+        },
+        {
+          "name": "PARAMETER",
+          "does": "S11 and S22 are what the object sends back. S21 and S12 are what goes through it.",
+          "match": [
+            "[data-title=\"PARAMETER\"]"
+          ]
+        },
+        {
+          "name": "TRACE",
+          "does": "LOG MAG, PHASE, SWR (standing wave ratio), SMITH or DELAY.",
+          "match": [
+            "[data-title=\"TRACE\"]"
+          ]
+        },
+        {
+          "name": "STANDARD",
+          "does": "OPEN, SHORT, LOAD or THRU: the parts for the calibration.",
+          "match": [
+            "[data-title=\"STANDARD\"]"
+          ]
+        },
+        {
+          "name": "TEST",
+          "does": "PORT 1 and PORT 2. Drawings.",
+          "match": [
+            "[data-title=\"TEST\"]"
+          ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: START and STOP. EARLIER READING marks a value that is not new."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make sure of the range before a filter test",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push SCAN and wait until the instrument has a green lamp.",
+            "Open NETWORK ANALYZER and push READ ALL.",
+            "Read START and STOP.",
+            "Compare them with the range of the filter."
+          ],
+          "result": "You know that the curve on the instrument has the full range of the filter."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows NOT CONNECTED, but a network analyzer is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
+        },
+        {
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        }
+      ]
+    },
+    {
+      "model": "BENCH",
+      "name": "LAB MANAGER",
+      "view": "benchmanager",
+      "purpose": "LAB MANAGER finds the instruments of your test bench and lists them. Start here: each instrument that it finds gets its own bucket.",
+      "works": "A small program, the lab host, runs on this computer and speaks with the instruments. It searches the local network, a GPIB gateway and USB. GPIB (General Purpose Interface Bus) is the bus of older instruments. The page asks the host every 3 s. The host only asks questions, so no setting of an instrument changes. The page needs no Audio Tap.",
+      "controls": [
+        {
+          "name": "Host line",
+          "does": "Shows LOOKING FOR THE LAB HOST, LAB HOST with the state of Docker, or NO LAB HOST ON THIS COMPUTER.",
+          "match": [
+            ".bench-host"
+          ]
+        },
+        {
+          "name": "DOWNLOAD THE INSTALLER, INSTALL and UPDATE",
+          "does": "Open the pages of the lab host: the program, how to install it and how to update it.",
+          "match": [
+            ".bench-links a"
+          ]
+        },
+        {
+          "name": "Instrument list",
+          "does": "Shows each instrument. A green lamp is found, yellow was absent at one scan, and red for longer. A click on the name opens its bucket.",
+          "match": [
+            "[data-lab-list=\"instruments\"]"
+          ]
+        },
+        {
+          "name": "FORGET",
+          "where": "On the line of an instrument that you added",
+          "does": "Removes an address that you added."
+        },
+        {
+          "name": "SCAN",
+          "does": "Searches the network, the GPIB gateway and USB. The first visit scans by itself.",
+          "match": [
+            "[data-lab-verb=\"scan\"]"
+          ]
+        },
+        {
+          "name": "Address",
+          "does": "Takes the address of an instrument that SCAN does not find, such as 10.0.0.5:5025 or gpib:0:22.",
+          "match": [
+            "[name=\"address\"]"
+          ]
+        },
+        {
+          "name": "ADD",
+          "does": "Adds the instrument at this address.",
+          "match": [
+            "ADD"
+          ]
+        },
+        {
+          "name": "Message line",
+          "does": "Shows NOT DONE with the reason when an action fails.",
+          "match": [
+            "[data-lab-said=\"instruments\"]"
+          ]
+        },
+        {
+          "name": "USB list",
+          "does": "Shows what is connected to USB.",
+          "match": [
+            "[data-lab-list=\"usb\"]"
+          ]
+        },
+        {
+          "name": "ETHERNET list",
+          "does": "Shows the network ports of the computer.",
+          "match": [
+            "[data-lab-list=\"ethernet\"]"
+          ]
+        },
+        {
+          "name": "STACKS",
+          "does": "Shows groups of containers. ▶ starts one and ■ stops it. HELD gives the reason why it cannot start. The list is empty with the usual lab host.",
+          "match": [
+            "[data-lab-stacks]"
+          ]
+        },
+        {
+          "name": "GPIB list",
+          "does": "Shows the GPIB boards of the computer.",
+          "match": [
+            "[data-lab-list=\"gpib\"]"
+          ]
+        },
+        {
+          "name": "GET THE DRIVER and UPDATE THE DRIVER",
+          "does": "Open the instructions for the GPIB driver.",
+          "match": [
+            "GET THE DRIVER",
+            "UPDATE THE DRIVER"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "install the lab host",
+          "steps": [
+            "Open LAB MANAGER in the footer group LAB TEST BENCH.",
+            "Push INSTALL and read the page.",
+            "Do the steps in a terminal.",
+            "Wait until the host line shows LAB HOST."
+          ],
+          "result": "The page scans by itself and lists the instruments."
+        },
+        {
+          "title": "add an instrument that SCAN does not find",
+          "steps": [
+            "Read the network address at the instrument.",
+            "Type it in the address field, with the port when it is not 5025.",
+            "Push ADD."
+          ],
+          "result": "The instrument is in the list. The line gives the reason when it does not answer."
+        },
+        {
+          "title": "ask an instrument a question",
+          "steps": [
+            "Click its name in the list.",
+            "Push *IDN? on the QUERY module.",
+            "Type your own question, with ? at the end.",
+            "Push ASK."
+          ],
+          "result": "The answers are in the list under the field."
+        },
+        {
+          "title": "save all settings of an instrument",
+          "steps": [
+            "Click its name in the list.",
+            "Push GRAB EVERYTHING on the COMMANDS module.",
+            "Wait until the values are in the list.",
+            "Push SAVE."
+          ],
+          "result": "The browser downloads a CSV file with all values."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The host line shows NO LAB HOST ON THIS COMPUTER.",
+          "cause": "The lab host is not installed, or it does not run.",
+          "remedy": "Push INSTALL and follow the steps."
+        },
+        {
+          "sign": "An instrument has a red lamp.",
+          "cause": "It is off, or its cable is out.",
+          "remedy": "Switch it on, then push SCAN."
+        },
+        {
+          "sign": "A USB instrument shows an error about permission.",
+          "cause": "Your user cannot open its file.",
+          "remedy": "Run the installer again: it adds the rule. Then connect the instrument again."
+        },
+        {
+          "sign": "An instrument on GPIB is not found.",
+          "cause": "SCAN does not search a GPIB board in this computer.",
+          "remedy": "Type gpib, the board and the address, such as gpib:0:22, and push ADD."
+        }
+      ],
+      "notes": [
+        "The bucket of an instrument has the modules BENCH DEVICES, IDENTITY, CONNECTIONS, COMMANDS and QUERY.",
+        "CONNECTIONS is a note of your cables. It switches nothing, and this browser keeps it."
+      ]
+    }
+  ]
+}

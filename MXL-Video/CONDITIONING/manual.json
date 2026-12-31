@@ -1,0 +1,692 @@
+{
+  "modules": [
+    {
+      "model": "X725",
+      "name": "Frame Sync",
+      "purpose": "The X725 delays and levels one incoming video feed. Use it for a remote feed that arrives early, or that has the wrong gain, black or colour.",
+      "works": "The module sends its settings to one channel of the mxl-color-corrector. The corrector reads the feed from MXL (Media eXchange Layer) and writes a new flow. The gain and the colour change at once. DELAY changes only when the corrector starts again. The corrector has no control for REFERENCE and HUE, so the Tap holds those values.",
+      "controls": [
+        {
+          "name": "Name",
+          "does": "Shows the name of the unit, 8 characters maximum. Push it to type a new one.",
+          "match": [
+            "[data-cd-name]"
+          ]
+        },
+        {
+          "name": "State",
+          "does": "Shows RUNNING, WHOLE GRAIN, HOLDING, NO SIGNAL, UNSUPPORTED, WAITING or NO CHANNEL.",
+          "match": [
+            ".xv-state"
+          ]
+        },
+        {
+          "name": "BYPASS",
+          "does": "When lit, the feed goes through with no correction.",
+          "match": [
+            "[data-cd-bypass]"
+          ]
+        },
+        {
+          "name": "REFERENCE",
+          "does": "HOUSE, INPUT or FREE RUN. The control is off, because this corrector has no reference.",
+          "match": [
+            "[data-step$=\"-ref\"]"
+          ]
+        },
+        {
+          "name": "DELAY",
+          "does": "Sets the delay from 0 to 1000 ms. It starts at 0. WAITS shows until the corrector starts again. The delay is always full frames.",
+          "match": [
+            "[data-cd-k=\"delay_ms\"]"
+          ]
+        },
+        {
+          "name": "GAIN",
+          "does": "Sets the video gain from 50 to 150 %. It starts at 100 %.",
+          "match": [
+            "[data-cd-k=\"gain\"]"
+          ]
+        },
+        {
+          "name": "BLACK",
+          "does": "Sets the black level from −50 to +50 %. It starts at 0.",
+          "match": [
+            "[data-cd-k=\"black\"]"
+          ]
+        },
+        {
+          "name": "SAT",
+          "does": "Sets the colour saturation from 0 to 200 %. It starts at 100 %.",
+          "match": [
+            "[data-cd-k=\"sat\"]"
+          ]
+        },
+        {
+          "name": "HUE",
+          "does": "Shows a hue from −180 to +180°. The Tap holds it, and the picture does not change.",
+          "match": [
+            "[data-cd-k=\"hue\"]"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens and closes the settings of the unit.",
+          "match": [
+            "[data-cd-cfg]"
+          ]
+        },
+        {
+          "name": "CC CHANNEL",
+          "does": "The channel of the corrector that this unit controls, 1 to 16.",
+          "where": "Under the bottom screw"
+        }
+      ],
+      "tasks": [
+        {
+          "title": "level a remote feed",
+          "steps": [
+            "Make sure that the state screen shows RUNNING.",
+            "Put BYPASS out.",
+            "Turn BLACK until the dark parts are correct.",
+            "Turn GAIN until the whites are correct.",
+            "Turn SAT until the colour is correct.",
+            "Push BYPASS to compare, then push it again."
+          ],
+          "result": "The feed has the same brightness and colour as the local pictures."
+        },
+        {
+          "title": "delay a feed that is early",
+          "steps": [
+            "Turn DELAY to the time that you need.",
+            "Read the number of frames that the screen shows.",
+            "Go to the X727 and push APPLY two times when the feed is not on air.",
+            "Wait until WAITS is gone."
+          ],
+          "result": "The picture arrives later by the time that you set."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "DELAY turns, but the picture is not later.",
+          "cause": "The corrector reads the delay only when it starts.",
+          "remedy": "Push APPLY two times on the X727. The picture stops for a short time."
+        },
+        {
+          "sign": "The state screen shows NO SIGNAL.",
+          "cause": "No feed arrives on the channel of this unit.",
+          "remedy": "Route the feed to the corrector, or set the correct CC CHANNEL."
+        },
+        {
+          "sign": "The state screen shows an alarm such as NO CORRECTOR.",
+          "cause": "The mxl-color-corrector does not answer at its address.",
+          "remedy": "Start the corrector. Make sure that the address under the bottom screw of the X727 is correct."
+        }
+      ],
+      "notes": [
+        "The two units control channels 1 and 2 at first."
+      ]
+    },
+    {
+      "model": "X726",
+      "name": "Colour Correct",
+      "purpose": "The X726 corrects the gain, black level and saturation of a flow, and keeps its levels legal. Use it on a picture that must go to air inside the limits.",
+      "works": "The module sends its settings to one channel of the mxl-color-corrector. The corrector makes a new flow, and the source flow does not change. CLIP limits the levels of the output. GAMUT CLIP limits the red, green and blue levels.",
+      "controls": [
+        {
+          "name": "Name",
+          "does": "Shows the name of the unit, 8 characters maximum. Push it to type a new one.",
+          "match": [
+            "[data-cd-name]"
+          ]
+        },
+        {
+          "name": "State",
+          "does": "Shows what the corrector does on this channel, such as RUNNING or NO SIGNAL.",
+          "match": [
+            ".xv-state"
+          ]
+        },
+        {
+          "name": "BYPASS",
+          "does": "When lit, the picture goes through with no correction.",
+          "match": [
+            "[data-cd-bypass]"
+          ]
+        },
+        {
+          "name": "GAMUT CLIP",
+          "does": "Keeps red, green and blue inside their range.",
+          "match": [
+            "[data-cd-gamut]"
+          ]
+        },
+        {
+          "name": "CLIP",
+          "does": "LEGAL keeps luma at 64 to 940 and colour at 64 to 960. EXTENDED keeps both at 4 to 1019. OFF does not clip.",
+          "match": [
+            "[data-step$=\"-clip\"]"
+          ]
+        },
+        {
+          "name": "GAIN",
+          "does": "Sets the gain from 0 to 200 %. It starts at 100 %.",
+          "match": [
+            "[data-cd-k=\"gain\"]"
+          ]
+        },
+        {
+          "name": "PEDESTAL",
+          "does": "Sets the black level from −100 to +100 %. It starts at 0.",
+          "match": [
+            "[data-cd-k=\"pedestal\"]"
+          ]
+        },
+        {
+          "name": "SATURATION",
+          "does": "Sets the colour saturation from 0 to 200 %. It starts at 100 %.",
+          "match": [
+            "[data-cd-k=\"saturation\"]"
+          ]
+        },
+        {
+          "name": "SIMD",
+          "does": "The processor instructions that the corrector uses, only on the first unit. AUTO is the usual choice. It changes when the corrector starts again.",
+          "match": [
+            "[data-step=\"simd\"]"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens and closes the settings of the unit.",
+          "match": [
+            "[data-cd-cfg]"
+          ]
+        },
+        {
+          "name": "CC CHANNEL",
+          "does": "The channel of the corrector that this unit controls, 1 to 16.",
+          "where": "Under the bottom screw"
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make a picture legal for air",
+          "steps": [
+            "Set CLIP to LEGAL.",
+            "Push GAMUT CLIP until it is lit.",
+            "Measure the corrected flow with the X775.",
+            "Turn GAIN down if LEGAL on the X775 shows many samples above the limit."
+          ],
+          "result": "The levels of the output stay inside the legal range."
+        },
+        {
+          "title": "compare the picture before and after",
+          "steps": [
+            "Look at the corrected flow on a monitor.",
+            "Push BYPASS and look at the picture.",
+            "Push BYPASS again to put it out."
+          ],
+          "result": "You see how much the correction changes."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The bright parts look flat.",
+          "cause": "GAIN is too high, and CLIP cuts the whites.",
+          "remedy": "Turn GAIN down until you see detail in the whites."
+        },
+        {
+          "sign": "The knobs turn, but the picture does not change.",
+          "cause": "BYPASS is lit, or you look at the source flow.",
+          "remedy": "Put BYPASS out. Pick the output flow of the corrector on the monitor."
+        },
+        {
+          "sign": "The state screen shows an alarm such as NO CORRECTOR.",
+          "cause": "The mxl-color-corrector does not answer at its address.",
+          "remedy": "Start the corrector. Make sure that the address under the bottom screw of the X727 is correct."
+        }
+      ],
+      "notes": [
+        "The two units control channels 3 and 4 at first.",
+        "A double-click on a knob sets it back."
+      ]
+    },
+    {
+      "model": "X727",
+      "name": "Frame Rate",
+      "purpose": "The X727 changes the frame rate of a 1080p or 1080i flow. Use it when a feed has the frame rate of a different country. It also restarts the functions of this bucket.",
+      "works": "The module controls the mxl-frame-rate-converter. The mode MOTION calculates new pictures between the real ones. The converter reads TARGET RATE and DELAY only at its start, so these settings show WAITS until you push APPLY. An interlaced input also becomes progressive.",
+      "controls": [
+        {
+          "name": "Name",
+          "does": "Shows the name of the unit, 8 characters maximum. Push it to type a new one.",
+          "match": [
+            "[data-cd-name]"
+          ]
+        },
+        {
+          "name": "State",
+          "does": "Shows the conversion that runs, or an alarm.",
+          "match": [
+            ".xv-state"
+          ]
+        },
+        {
+          "name": "TARGET RATE",
+          "does": "The output rate, from 23.98 to 60 pictures a second. It starts at 50 P. The screen is green when the converter runs at this rate.",
+          "match": [
+            "[data-step=\"frc-rate\"]"
+          ]
+        },
+        {
+          "name": "MOTION, BLEND and NEAREST",
+          "does": "Pick how the new pictures are made: calculated movement, a mix of two pictures, or the nearest picture. The change is immediate.",
+          "match": [
+            "[data-cd-mode]"
+          ]
+        },
+        {
+          "name": "DEINT",
+          "does": "Lights when the converter makes progressive pictures from an interlaced input.",
+          "match": [
+            "[data-cd-lamp=\"deinterlace\"]"
+          ]
+        },
+        {
+          "name": "GPU",
+          "does": "Lights when the converter uses a graphics processor. Without one, MOTION blends instead.",
+          "match": [
+            "[data-cd-lamp=\"gpu\"]"
+          ]
+        },
+        {
+          "name": "RESTART",
+          "does": "Lights when a setting waits for a restart.",
+          "match": [
+            "[data-cd-lamp=\"restart\"]"
+          ]
+        },
+        {
+          "name": "APPLY",
+          "does": "Restarts the functions that have a setting that waits. Push it two times in 4 s. It shows CONFIRM, then APPLYING.",
+          "match": [
+            "[data-cd-apply]"
+          ]
+        },
+        {
+          "name": "DELAY",
+          "does": "Sets the time through the converter, from 40 to 200 ms. It starts at 50 ms. It changes at the restart.",
+          "match": [
+            "[data-cd-k=\"delay_ms\"]"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens and closes the settings.",
+          "match": [
+            "[data-cd-cfg]"
+          ]
+        },
+        {
+          "name": "COLOUR CORRECTOR",
+          "does": "The address of the mxl-color-corrector. The usual port is 8140.",
+          "where": "Under the bottom screw"
+        },
+        {
+          "name": "FRAME RATE CONVERTER",
+          "does": "The address of the mxl-frame-rate-converter. The usual port is 8200.",
+          "where": "Under the bottom screw"
+        },
+        {
+          "name": "READ OFFSET",
+          "does": "Shows the delay of the frame syncs in frames.",
+          "where": "Under the bottom screw"
+        },
+        {
+          "name": "RESEND",
+          "does": "Sends the settings of each unit again, after a function had a restart.",
+          "where": "Under the bottom screw"
+        }
+      ],
+      "tasks": [
+        {
+          "title": "change a feed to the house rate",
+          "steps": [
+            "Pick the house rate at TARGET RATE.",
+            "Push MOTION for sport and camera movement.",
+            "Look at the RESTART lamp.",
+            "Make sure that the feed is not on air.",
+            "Push APPLY, then push it again while it shows CONFIRM.",
+            "Wait until the RESTART lamp is dark."
+          ],
+          "result": "The state screen shows the new rate, and TARGET RATE is green."
+        },
+        {
+          "title": "remove marks from moving objects",
+          "steps": [
+            "Look at the converted picture during fast movement.",
+            "Push BLEND if MOTION leaves marks round objects.",
+            "Push NEAREST if a mix of two pictures is not acceptable."
+          ],
+          "result": "The picture has no torn edges."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "TARGET RATE is red, and the output keeps the old rate.",
+          "cause": "The new rate waits for a restart.",
+          "remedy": "Push APPLY two times when the feed is not on air."
+        },
+        {
+          "sign": "APPLY is dead.",
+          "cause": "Nothing waits, or this computer has no restart program.",
+          "remedy": "If RESTART is lit, ask the engineer to restart the converter by hand."
+        },
+        {
+          "sign": "MOTION looks the same as BLEND.",
+          "cause": "The GPU lamp is dark. The converter blends when it has no graphics processor.",
+          "remedy": "Run the converter on a computer with a graphics processor that it can use."
+        },
+        {
+          "sign": "The state screen shows NO CONVERTER.",
+          "cause": "The mxl-frame-rate-converter does not answer.",
+          "remedy": "Start it, and make sure that its address under the bottom screw is correct."
+        }
+      ],
+      "notes": [
+        "APPLY stops the picture for a short time. The restart also affects the frame syncs when their settings wait."
+      ]
+    },
+    {
+      "model": "X728",
+      "name": "Scaler",
+      "purpose": "The X728 cuts a part out of a picture and scales it to a new size. Use it to make a vertical or square picture for social media, or to change the raster of a feed.",
+      "works": "The Tap itself does this work. It reads one video flow, cuts the crop, scales it, and writes a new flow. RATE and SCAN can also change the frame rate and make the output interlaced. The knobs work in pixels of the input.",
+      "controls": [
+        {
+          "name": "State",
+          "does": "Shows NO TAP, BYPASSED, STARTING, RUNNING, or the delay in ms.",
+          "match": [
+            "[data-sc-screen]"
+          ]
+        },
+        {
+          "name": "ENGAGE",
+          "does": "Starts or stops the scaler. When it is lit, the new flow exists.",
+          "match": [
+            "[data-sc-engage]"
+          ]
+        },
+        {
+          "name": "RATIO",
+          "does": "The shape of the crop: 16:9, 9:16, 4:5, 1:1 or FREE. It starts at 16:9.",
+          "match": [
+            "[data-step$=\"-ratio\"]"
+          ]
+        },
+        {
+          "name": "RASTER",
+          "does": "The size of the output: AS INPUT, HD 1080, HD 720, UHD, VERTICAL, PORTRAIT or SQUARE.",
+          "match": [
+            "[data-step$=\"-raster\"]"
+          ]
+        },
+        {
+          "name": "RATE",
+          "does": "The rate of the output: AS INPUT, or 23.98 to 60. With INTERLACED it is the number of fields a second.",
+          "match": [
+            "[data-step$=\"-rate\"]"
+          ]
+        },
+        {
+          "name": "SCAN",
+          "does": "AS INPUT, PROGRESSIVE or INTERLACED. INTERLACED needs a rate of 50 or 59.94.",
+          "match": [
+            "[data-step$=\"-scan\"]"
+          ]
+        },
+        {
+          "name": "X",
+          "does": "Moves the crop to the left or right, in pixels.",
+          "match": [
+            "[data-sc-k=\"left\"]"
+          ]
+        },
+        {
+          "name": "Y",
+          "does": "Moves the crop up or down, in pixels.",
+          "match": [
+            "[data-sc-k=\"top\"]"
+          ]
+        },
+        {
+          "name": "WIDTH",
+          "does": "Sets the width of the crop in pixels. RATIO then goes to FREE.",
+          "match": [
+            "[data-sc-k=\"width\"]"
+          ]
+        },
+        {
+          "name": "HEIGHT",
+          "does": "Sets the height of the crop in pixels. RATIO then goes to FREE.",
+          "match": [
+            "[data-sc-k=\"height\"]"
+          ]
+        },
+        {
+          "name": "PRESET 1 to 6",
+          "does": "Bring back a stored setting. A lit key holds one. The two scalers use the same presets.",
+          "match": [
+            "[data-sc-preset]"
+          ]
+        },
+        {
+          "name": "STORE",
+          "does": "Arms the store. The next preset key keeps the crop, raster, rate and scan.",
+          "match": [
+            "[data-sc-store]"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens and closes the INPUT ring.",
+          "match": [
+            "[data-cd-cfg]"
+          ]
+        },
+        {
+          "name": "INPUT",
+          "does": "The video flow that the scaler takes.",
+          "where": "Under the bottom screw"
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make a vertical picture for a telephone",
+          "steps": [
+            "Push the bottom screw and pick the flow at INPUT.",
+            "Set RATIO to 9:16.",
+            "Set RASTER to VERTICAL.",
+            "Push ENGAGE.",
+            "Turn X until the person is in the middle of the crop."
+          ],
+          "result": "A new vertical flow is available to each source list."
+        },
+        {
+          "title": "store a crop for the next programme",
+          "steps": [
+            "Set the crop, the raster, the rate and the scan.",
+            "Push STORE.",
+            "Push a preset key.",
+            "Push the same key later to bring the setting back."
+          ],
+          "result": "One push brings the crop back on each of the two units."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The knobs do not turn.",
+          "cause": "The unit has no input.",
+          "remedy": "Push the bottom screw and pick a flow at INPUT."
+        },
+        {
+          "sign": "The state shows INTERLACED NEEDS 50 OR 59.94.",
+          "cause": "SCAN is INTERLACED, but RATE is a different rate.",
+          "remedy": "Set RATE to 50 or 59.94."
+        },
+        {
+          "sign": "The sound is early after the scaler.",
+          "cause": "The scaler adds a delay to the picture.",
+          "remedy": "Set GANGED DELAY to follow ALIGNMENT 2, and pass the sound through it."
+        }
+      ],
+      "notes": [
+        "A stored preset does not keep the input."
+      ]
+    },
+    {
+      "model": "X729",
+      "name": "Dynamic Range",
+      "purpose": "The X729 converts a picture between HDR (High Dynamic Range) and SDR (Standard Dynamic Range). Use it when a source and the programme do not have the same dynamic range.",
+      "works": "The Tap reads one flow and writes a new one. It uses a table that follows a report of the ITU (International Telecommunication Union). The label of the flow says what the input is. If the input does not fit DIRECTION, the picture goes through with no change and WARN lights.",
+      "controls": [
+        {
+          "name": "State",
+          "does": "Shows OFF, STARTING, RUNNING, BYPASSED, or the delay in ms.",
+          "match": [
+            "[data-dr-screen]"
+          ]
+        },
+        {
+          "name": "CONV",
+          "does": "Lights while the unit converts.",
+          "match": [
+            "[data-dr-lamp=\"CONV\"]"
+          ]
+        },
+        {
+          "name": "ENGAGE",
+          "does": "Starts or stops the converter.",
+          "match": [
+            "[data-dr-engage]"
+          ]
+        },
+        {
+          "name": "WARN",
+          "does": "Lights when the input does not fit DIRECTION.",
+          "match": [
+            "[data-dr-lamp=\"WARN\"]"
+          ]
+        },
+        {
+          "name": "DIRECTION",
+          "does": "HDR to SDR, SDR to PQ (Perceptual Quantizer) or SDR to HLG (Hybrid Log-Gamma). It starts at HDR to SDR.",
+          "match": [
+            "[data-step$=\"-direction\"]"
+          ]
+        },
+        {
+          "name": "TABLE",
+          "does": "BT.2390 bends the bright parts softly. BT.2408 uses a fixed scale. It starts at BT.2390.",
+          "match": [
+            "[data-step$=\"-table\"]"
+          ]
+        },
+        {
+          "name": "GAIN",
+          "does": "Changes the light before the conversion, from −12 to +12 dB in steps of 0.5 dB. It starts at 0.",
+          "match": [
+            "[data-dr-k=\"gain\"]"
+          ]
+        },
+        {
+          "name": "KNEE",
+          "does": "Sets where BT.2390 starts to bend the bright parts, from 0.5 to 2. A higher value starts lower. The start value is 0.5.",
+          "match": [
+            "[data-dr-k=\"knee\"]"
+          ]
+        },
+        {
+          "name": "PEAK",
+          "does": "Tells the unit the peak light of the HDR input, from 400 to 4000 cd/m². It starts at 1000.",
+          "match": [
+            "[data-dr-k=\"peak\"]"
+          ]
+        },
+        {
+          "name": "PRESET 1 to 6",
+          "does": "Bring back a stored setting. A lit key holds one. The two units use the same presets.",
+          "match": [
+            "[data-dr-preset]"
+          ]
+        },
+        {
+          "name": "STORE",
+          "does": "Arms the store. The next preset key keeps the setting.",
+          "match": [
+            "[data-dr-store]"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens and closes the INPUT ring.",
+          "match": [
+            "[data-cd-cfg]"
+          ]
+        },
+        {
+          "name": "INPUT",
+          "does": "The video flow that the unit takes.",
+          "where": "Under the bottom screw"
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put an HDR camera into an SDR programme",
+          "steps": [
+            "Push the bottom screw and pick the camera at INPUT.",
+            "Set DIRECTION to HDR to SDR.",
+            "Set PEAK to the peak light of the camera.",
+            "Push ENGAGE.",
+            "Turn GAIN until the skin has the correct brightness.",
+            "Turn KNEE until you see detail in the bright parts."
+          ],
+          "result": "CONV is lit, and the new SDR flow is available to each source list."
+        },
+        {
+          "title": "make an HLG picture from an SDR source",
+          "steps": [
+            "Pick the SDR source at INPUT.",
+            "Set DIRECTION to SDR to HLG.",
+            "Set TABLE to BT.2408.",
+            "Push ENGAGE.",
+            "Make sure that CONV is lit and WARN is dark."
+          ],
+          "result": "The new flow has the HLG label."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "WARN is lit, and the state shows BYPASSED.",
+          "cause": "The input is already converted, has a different HDR type, or has no known label.",
+          "remedy": "Pick the correct DIRECTION, or correct the label at the source."
+        },
+        {
+          "sign": "The bright parts are flat white.",
+          "cause": "PEAK is lower than the real peak of the input, or GAIN is too high.",
+          "remedy": "Set PEAK to the value of the camera, and turn GAIN down."
+        },
+        {
+          "sign": "ENGAGE is lit, but there is no output.",
+          "cause": "The input flow is gone.",
+          "remedy": "Start the source again, or pick a different flow at INPUT."
+        }
+      ],
+      "notes": [
+        "The input must be a progressive flow.",
+        "The unit runs on Linux and macOS."
+      ]
+    }
+  ]
+}
