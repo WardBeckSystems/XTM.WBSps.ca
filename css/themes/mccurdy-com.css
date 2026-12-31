@@ -943,3 +943,16 @@ body.theme-mccurdy :is(.pool-win, .sm-menu) { --pool-bg: #f8f6ef; --pool-head: l
   --tf-dome: linear-gradient(175deg, #f8f6ef 0%, #e6e0cf 50%, #c4bba3 100%);
   --tf-dome-ink: #1e3a5f;
 }
+
+/* ═════ Signs and function colours (XTM #428, css/components/function-colours.css) ═════
+   The white page keeps one ink: every function is the black ink of the page. A sign still inverts the window: a black
+   field with the letters cut out in the white of the page. */
+body.theme-mccurdy { --sign-ink-plain: #161512; --sign-paper: #f8f7f2; }
+body.theme-mccurdy [data-function] { --function-ink: #161512; }
+body.theme-mccurdy :is([data-sign="offline"], [data-sign="error"]):is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window), body.theme-mccurdy :is([data-sign="offline"], [data-sign="error"]) :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window) { background: #161512 !important; }
+body.theme-mccurdy :is([data-sign="offline"], [data-sign="error"]) :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window) .dm-text > .dm-dots.dm-lit, body.theme-mccurdy :is([data-sign="offline"], [data-sign="error"]):is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window) .dm-text > .dm-dots.dm-lit { stroke: #f8f7f2 !important; }
+/* a typed field: the white page, black letters, and the sign `:` in the same ink */
+body.theme-mccurdy .routing-unit :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], input[type="password"], textarea):not(:disabled, [readonly]) { background-color: #f8f7f2; color: #161512; }
+body.theme-mccurdy .routing-unit :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], input[type="password"], textarea):is([data-sign="offline"], [data-sign="error"], [aria-invalid="true"]):not(:disabled, [readonly]) { background-color: #161512; color: #f8f7f2; box-shadow: inset 0 0 0 1px #161512, inset 0 0 0 2.5px #f8f7f2; }
+/* an error has a second edge: it shows in grey and with reduced motion */
+body.theme-mccurdy [data-sign="error"]:is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window), body.theme-mccurdy [data-sign="error"] :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-window) { box-shadow: inset 0 0 0 1px #161512, inset 0 0 0 2.5px #f8f7f2 !important; }

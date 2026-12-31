@@ -57,6 +57,9 @@ import { lookOf } from '../core/looks';
 import { Pod22Micro, pairFrame } from '../../SUB MODULE - POD22.WBSps.ca/web/pod22-micro';
 import { ELMA_KNOB, PAN_LAW, PUSH_LAW, PICK_LAW, mixStrip } from '../../SUB MODULE - WebRouter/src/ams81';
 import { escapeMarkup } from '../core/escape-markup';
+import { CONSOLE_FUNCTIONS } from '../core/functions';
+import { partlyTitle } from '../modules/partly-lit';
+import { markEditableScreens } from '../app/editable-screens';
 
 /** The themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
 const THEMES: [string, string, string[]][] = [
@@ -188,11 +191,24 @@ const GROUPS: [string, Row[]][] = [
     { name: 'Router badges', demo: `<div class="cl-row"><span class="wr-badge wr-badge-active">LIVE</span><span class="wr-badge wr-badge-cyan">PTP</span><span class="wr-badge wr-badge-orange">SAP</span></div>`,
       css: 'web-router.css (.wr-badge)', builder: 'WebRouter', states: 'green · cyan · orange · pulse' },
   ]],
+  ['Signs, function colours and partly on (XTM #428, #409)', [
+    { name: 'Window: read-out, can be changed, offline, error, watch',
+      demo: `<div class="cl-col" data-function="input">${dotName('READ OUT', 8)}<button class="dm-name-btn cl-kbd">${dotName('CHANGE', 8)}</button><button class="dm-name-btn cl-kbd" data-sign="offline">${dotName('MIC GONE', 8)}</button><button class="dm-name-btn cl-kbd" data-sign="error">${dotName('NO SYNC', 8)}</button><span data-sign="watch">${dotName('PENDING', 8)}</span></div>`,
+      css: 'css/components/function-colours.css ([data-sign]), dot-name.css (.dm-edit, .dm-lead)', builder: 'setSign() src/modules/module-behaviour.ts; src/app/editable-screens.ts draws the `:`', states: 'plain · `:` can be changed · offline: inverted, steady · error: inverted, double edge, blink · watch: pulse' },
+    { name: 'Function colours', demo: `<div class="cl-functions">${CONSOLE_FUNCTIONS.map((name) => `<span data-function="${name}">${dotName(name.toUpperCase().slice(0, 8), 8)}</span>`).join('')}</div>`,
+      css: 'css/base/tokens.css (--function-*), function-colours.css ([data-function])', builder: 'src/core/functions.ts (CONSOLE_FUNCTIONS, functionOfView)', states: 'input · equalizer · dynamics · effects · auxiliary · group · main · monitor · communication · system' },
+    { name: 'Typed field', demo: `<div class="routing-unit cl-col" data-function="equalizer"><input type="text" value="1000" aria-label="A field"><input type="text" value="1000" disabled aria-label="A field that is disabled"><input type="text" value="99999" data-sign="error" aria-label="A field in error"></div>`,
+      css: 'css/components/wbs-modules.css (.routing-unit input)', builder: 'any <input> or <textarea> of a face', states: '`:` can be changed · disabled: no sign · error: inverted' },
+    { name: 'Lamp signs', demo: `<div class="cl-row" data-function="monitor">${['', 'offline', 'error', 'watch'].map((sign) => `<span class="ir-led ir-led-green${sign ? '' : ' lit'}"${sign ? ` data-sign="${sign}"` : ''} style="width:14px;height:14px;display:inline-block" title="${sign || 'lit'}"></span>`).join('')}</div>`,
+      css: 'function-colours.css (.ir-led[data-sign], .wbs-lamp, .sign-lamp)', builder: 'setSign() module-behaviour.ts', states: 'lit · offline: unlit lens, lit rim · error: the rim with a second edge, blinking · watch: pulse' },
+    { name: 'Partly on', demo: plate(`<div class="wbs-keys" style="--wbs-keys:3">${key({ label: 'OFF' })}${key({ label: 'ALL', on: 'partly', title: partlyTitle('TALK to all', 3, 5) })}${key({ label: 'ON', on: true })}</div>${group({ strip: true, keys: [{ label: 'SAFE', on: 'partly' }, { label: 'SAFE', on: true }] })}<div class="cl-row"><span class="ir-led ir-led-green partly" style="width:14px;height:14px;display:inline-block"></span><span class="ir-led ir-led-red ir-led-sq partly" style="width:22px;height:22px;display:inline-block"></span><button class="mf-wink mf-wink-green partly" aria-pressed="mixed"><span class="mf-lens"></span></button><button class="sm-tick" role="checkbox" aria-checked="mixed" aria-label="Some picked"></button></div>`, 170),
+      css: 'wbs-modules.css ([aria-pressed="mixed"], [aria-checked="mixed"], .partly)', builder: 'litOf() / pressedOf() / litClass() src/modules/partly-lit.ts; key({ on: \'partly\' })', states: 'off · partly: lit with the upper left corner cut away, PARTLY in the tooltip · on' },
+  ]],
   ['Dot-matrix screens and digits', [
     { name: 'Dot-matrix name', demo: `<div class="cl-col">${dotName('INPUT 1', 8, '', 'red')}${dotName('ON AIR', 8, '', 'green')}${dotName('MXL', 8, '', 'blue')}${dotName('VTR 2', 8, '', 'yellow')}</div>`,
-      css: 'css/components/dot-name.css (.dm-name)', builder: 'dotName() / setDotName() src/views/xtm/lib/dot-name.ts', states: 'red · green · blue · yellow (user label); 1 or 2 rows' },
-    { name: 'Dot alarm', demo: (cell) => { cell.innerHTML = '<div class="cl-alarm"></div>'; setDotAlarm(cell.firstElementChild, 'NO TAP', 8); },
-      css: 'dot-name.css (.dm-alarm)', builder: 'setDotAlarm() / clearDotAlarm() dot-name.ts', states: 'yellow, blinking; message as tooltip' },
+      css: 'css/components/dot-name.css (.dm-name)', builder: 'dotName() / setDotName() src/views/xtm/lib/dot-name.ts', states: 'red (name) · green (live) · blue · yellow (label); red and yellow take the colour of the function under data-function; 1 or 2 rows' },
+    { name: 'Dot alarm', demo: (cell) => { cell.innerHTML = '<div class="cl-alarm"></div><div class="cl-alarm"></div>'; setDotAlarm(cell.firstElementChild, 'NOT MUTED: TAP did not answer', 8); setDotAlarm(cell.lastElementChild, 'NO TAP', 8); },
+      css: 'dot-name.css (.dm-alarm), function-colours.css ([data-sign])', builder: 'setDotAlarm() / clearDotAlarm() dot-name.ts', states: 'a fault: the sign error (inverted, double edge, blink) · NO TAP: the sign offline (inverted, steady); message as tooltip' },
     { name: 'Refused key', demo: (cell) => {
         cell.innerHTML = '<div class="cl-row"><button type="button" class="wbs-key" data-cl-refused>TX</button><button type="button" class="wbs-key">PLAY</button></div>';
         keyRefused(cell, '[data-cl-refused]', 'TEST MODE off');
@@ -305,7 +321,8 @@ const PAGE_CSS = `
   .cl-ams { height: 260px; width: 80px; display: flex; }
   .cl-pod { width: 60px; height: 200px; }
   .cl-sqvu { width: 140px; height: 140px; }
-  .cl-alarm { width: 160px; }
+  .cl-alarm { width: 160px; margin-bottom: 6px; }
+  .cl-functions { display: grid; grid-template-columns: repeat(5, 100px); gap: 6px; }
   .cl-kbd { all: unset; cursor: pointer; display: block; width: 160px; }
   .cl-screw { display: block; width: 14px; height: 14px; background: var(--wbs-screw) center / contain no-repeat; border: 0; }
   svg.cl-fit { display: block; max-width: 420px; overflow: hidden; }
@@ -360,6 +377,8 @@ function build(): void {
     const button = (clickEvent.target as HTMLElement).closest<HTMLButtonElement>('.cl-theme');
     if (button) applyTheme(button.dataset.mode!);
   });
+  // the sign `:` of each window that can be changed, as in the app
+  markEditableScreens();
   let mode = new URLSearchParams(location.search).get('theme');
   if (!mode) try { mode = localStorage.getItem('xtm.mode'); } catch { /* private */ }
   applyTheme(lookOf(mode) ?? 'wbs-ca'); // ?theme=wbs-com too: the file's name (#153)
