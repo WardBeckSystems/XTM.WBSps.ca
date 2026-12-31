@@ -34,6 +34,32 @@ IGNORE_ITEMS = {
 }
 
 
+def environment_files() -> list[Path]:
+    """The .env files that hold the settings of a deploy, the nearest first."""
+    return [HERE / '.env', HERE.parent / 'docker' / '.env', HERE.parent / '.env']
+
+
+def environment_file_value(name: str) -> str:
+    """The value of `name` in the first .env file that exists; empty when it has none.
+
+    Why (XTM #308): the key of the Google Drive copy stood in that file beside the FTP password, and only the FTP names
+    were read from it. A deploy from a shell without the variable wrote an empty list, and the site served itself.
+    """
+    for environment_path in environment_files():
+        if not environment_path.is_file():
+            continue
+        try:
+            lines = environment_path.read_text(encoding='utf-8').splitlines()
+        except OSError:
+            return ''
+        for line in lines:
+            setting_name, separator, setting_value = line.strip().partition('=')
+            if separator and setting_name.strip() == name:
+                return setting_value.strip().strip('"').strip("'")
+        return ''
+    return ''
+
+
 def load_environment_credentials():
     """Load credentials from environment or nearest .env file."""
     credentials = {

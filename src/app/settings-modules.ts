@@ -40,6 +40,7 @@ import { mountSacnKey } from '../../Meter-sACN/web';
 import { footerBucketsFace } from './footer-buckets';
 import { onlyHereFace } from './browser-stores-face';
 import { onTapVersion } from '../core/tap-version';
+import { onSourceWords, sourceWords } from './google-link';
 import { tapBase } from '../core/tap-base';
 import { escapeMarkup } from '../core/escape-markup';
 
@@ -584,7 +585,18 @@ function definitions(): Definition[] {
     { no: 'M5210', name: 'QUOTES', foot: 'QUOTES', units: 2, find: 'testimonials what people say quotes comments version build update', page: 'CONSOLE',
       also: [['VERSION', 'version build update']],
       // the version at the bottom (user, 2026-12-17: "move the version number to the bottom of the quotes")
-      fill: (body) => { body.innerHTML = '<div class="set-quote-home"></div>'; mirror(body, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
+      fill: (body) => {
+        body.innerHTML = '<div class="set-quote-home"></div>';
+        mirror(body, document.querySelector<HTMLElement>('.build-stamp'), 12);
+        // where the files came from, in plain words: Google Drive, or this site and why (google-link.ts, #308)
+        const says = document.createElement('p');
+        says.className = 'set-says set-source';
+        says.setAttribute('role', 'status');
+        const draw = () => { says.textContent = sourceWords(); says.hidden = !sourceWords(); };
+        onSourceWords(draw);
+        draw();
+        body.append(says);
+      } },
     // two modules (user, 2026-12-17: "this needs to be two modules"): the look, the labels and the magnifier here, 2
     // wide; the line, the soft start and the TEST MODE in the next one (M5213).
     // FIND is gone from the rack (user, 2026-12-13: "this is not needed"): the footer's FIND searches, Escape closes.

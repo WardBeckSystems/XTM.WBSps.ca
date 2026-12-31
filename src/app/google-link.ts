@@ -10,7 +10,9 @@
  * The connection to Drive, the remote cold storage (user, 2026-12-17: "indicate success and failure"): sw.js keeps the
  * last answer from Drive (and tests the link when it is over a minute old). The lamp follows that answer: green when
  * Drive answered, red when it failed; the gear's title says why, and the browser's console logs each change.
- * Used by: src/app.ts.
+ * The same in plain words (XTM (Ward-Beck XTM console) #308): SETTINGS shows one line under the version, `sourceWords`,
+ * so that a refusal by Google can be read without the pointer or the browser's console.
+ * Used by: src/app.ts, src/app/settings-modules.ts.
  */
 
 const CHECK_MILLISECONDS = 60_000;
@@ -33,8 +35,28 @@ function askWorker(): Promise<Source | null> {
   });
 }
 
-/** Lights the lamp, and says the state in the gear's title and its accessible name (not by colour only). */
+/** The line of SETTINGS, and its listeners. Empty on the Tap's own copy, which uses neither Drive nor the site. */
+let words = '';
+const wordListeners = new Set<() => void>();
+/** Gives where the files of this page came from, in plain words; empty when the question does not apply. */
+export const sourceWords = (): string => words;
+/** Calls `listener` when the words change. */
+export const onSourceWords = (listener: () => void): void => { wordListeners.add(listener); };
+
+/** The plain words of one state. `why`: the reason of the service worker, when Drive did not give the files. */
+export function wordsOf(google: boolean, why = ''): string {
+  if (google) return 'FILES: FROM GOOGLE DRIVE';
+  if (!why) return 'FILES: FROM THIS SITE. NONE CAME FROM GOOGLE DRIVE';
+  if (/no service worker/.test(why)) return 'FILES: FROM THIS SITE. FIRST VISIT: GOOGLE DRIVE IS ASKED ON THE NEXT ONE';
+  if (/no key or files|no list of files/.test(why)) return 'FILES: FROM THIS SITE. THIS BUILD HAS NO COPY ON GOOGLE DRIVE';
+  if (/^Google answered/.test(why)) return `FILES: FROM THIS SITE. GOOGLE DRIVE REFUSED: ${why.replace(/^Google answered /, '')}`;
+  return `FILES: FROM THIS SITE. GOOGLE DRIVE FAILED: ${why}`;
+}
+
+/** Lights the lamp, and says the state in the gear's title, its accessible name and the line of SETTINGS (not by colour only). */
 function showSource(google: boolean, why = ''): void {
+  const now = wordsOf(google, why);
+  if (now !== words) { words = now; wordListeners.forEach((listener) => listener()); }
   document.body.classList.toggle('from-google', google);
   document.body.classList.toggle('from-site', !google);
   const button = document.getElementById('btnOpenSettings');

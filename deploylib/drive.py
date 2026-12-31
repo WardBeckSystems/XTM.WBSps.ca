@@ -14,10 +14,17 @@ import sys
 import time
 from pathlib import Path
 
+from deploylib.ftps import environment_file_value
 from deploylib.samples import FOLDER as SAMPLES_FOLDER
 
+
+def drive_setting(name: str, default: str = '') -> str:
+    """A setting of the Drive copy: the environment first, then the .env file of the deploy (deploylib/ftps.py), then `default`."""
+    return os.environ.get(name, '').strip() or environment_file_value(name) or default
+
+
 # The Drive folder "WEBSITE - XTM - CORE", and the rclone remote that may write in it
-DRIVE_REMOTE = os.environ.get('XTM_DRIVE_REMOTE', 'APK Google Drive')
+DRIVE_REMOTE = drive_setting('XTM_DRIVE_REMOTE', 'APK Google Drive')
 DRIVE_FOLDER = '1t2rHWwb6wPE-PA-AnTOWEEEiD62JL4zH'
 
 # Never from Drive: the page, the worker, the version check, the list itself and the server's settings
@@ -32,7 +39,7 @@ def write_drive_list(build_folder: Path, folder: str | None) -> int:
     No folder, or no key: an empty list, and the site serves itself. Returns the number of files listed.
     """
     import hashlib
-    key = os.environ.get('XTM_DRIVE_KEY', '').strip() or None
+    key = drive_setting('XTM_DRIVE_KEY') or None
     files = {}
     if folder:
         listing_run = subprocess.run(['rclone', 'lsjson', '-R', '--hash', '--files-only', f"{DRIVE_REMOTE}:{folder}",
