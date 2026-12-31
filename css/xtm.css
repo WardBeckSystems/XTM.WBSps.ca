@@ -53,6 +53,7 @@
 @import "../SUB MODULE - LTC.WBSps.ca/web/skotel.css";
 @import "../src/modules/venue/venue.css";
 @import "../SUB MODULE - Faders.WBSps.ca/web/faders.css";
+@import "./components/pinned-dock.css";
 @import "../SUB MODULE - Channels.WBSps.ca/web/channels.css";
 @import "../SUB MODULE - Status.WBSps.ca/web/m526.css";
 @import "../SUB MODULE - Status.WBSps.ca/web/m524a.css";

@@ -98,6 +98,7 @@ import { initialiseFlatLook } from './app/flat-look';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
+import { initialisePinnedDock } from './app/switcher/pinned-dock';
 import { markEditableScreens } from './app/editable-screens';
 import { onTapLink } from './core/tap-flow';
 import { tapBase } from './core/tap-base';
@@ -385,6 +386,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(fadersStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element).build());
   const fadersRouteStageElement = document.getElementById('fadersRouteStage');
   mountLazy(fadersRouteStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element, true).build());
+  // PINS (#441): the pinned strips beside the console bucket, built when the first strip is pinned
+  initialisePinnedDock((stage) => { void import('../SUB MODULE - Faders.WBSps.ca/web/pinned-strips').then((loaded) => new loaded.PinnedStripsView(stage).build()); });
   const statebaseStageElement = document.getElementById('statebaseStage');
   mountLazy(statebaseStageElement, () => import('../SUB MODULE - Statebase.WBSps.ca/web'), (loaded, element) => new loaded.StatebaseView(element).build());
   // LOGIC (docs/LOGIC.md): Blockly is big, so it is loaded the first time LOGIC shows

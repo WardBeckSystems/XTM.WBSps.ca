@@ -233,6 +233,18 @@ Each M470F has a yellow name screen over its foot keys (dot keyboard, localStora
 for column) in the other bucket: up top when the faders are at the bottom, and the other way round; FADER there puts that
 bucket back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 
+**Pinned strips** (XTM #441): one to four strips stay in a PINS bucket at the right end of the console bucket while
+the banks change. The PIN key of the M470B fills it (a list: the pinned strips, then the channels of that bank). The
+bucket is a stage of its own (`pinnedStage`), not a view: no menu key, no address. `src/app/switcher/pinned-dock.ts`
+stands it right of FADERS, or else of FADER ROUTE, or else of the console equalisers; that host keeps its box and gives
+up a padding (`data-rack-reserve`), so the side panel stays right of the pins, and console buckets stacked with the
+host give up the same room. `pinnedLayout` (`src/app/rack-lay.ts`, pure) gives the width and `data-rack-least`: the
+modules get a little smaller in place of a bank lost. A pinned strip is the normal M470F of its channel, so it and the
+strip in its bank are one channel; its ROUTE key is its home bank (a press turns the console there), its EQ key is
+UNPIN. The list is a view, like the bank: one for each window (`sessionStorage` `xtm.window.pinned.v1`, never in a
+`.WBS` file), and the last list of a main window starts a new window (`localStorage` `xtm.pinned.start.v1`). No bucket
+with nothing pinned, in another view, for one module in its own window, or below 700 pixels of width.
+
 **A held fader** (XTM #440): while a GCA master is off, or at the 70 mark (−55 dB) or below, the pages do not move the
 faders of its channels. The cap is dim, the range is read only (never `disabled`: the keyboard reaches it and hears
 why), and the first try of each touch says why at the foot, with a GCAS key. The rule lives in the page (Faders
