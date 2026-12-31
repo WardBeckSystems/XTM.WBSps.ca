@@ -20,9 +20,9 @@
               <option value="autocad">Generic Bland</option>
             </select>
           </div>
-          <!-- the language of the MXL theme: no logo changes it (XTM#334; src/app/language-setting.ts fills the list) -->
+          <!-- the language of every theme: no logo changes it (XTM#334; src/app/language-setting.ts fills the list) -->
           <div class="drawer-row">
-            <label for="selectLanguage">MXL Language</label>
+            <label for="selectLanguage">Language</label>
             <select id="selectLanguage" class="ctrl-select"></select>
           </div>
           <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
@@ -47,7 +47,9 @@
           <div class="drawer-section-sub">ANALOG VU METERS</div>
           <div class="drawer-row">
             <label for="selectMeterStyle">VU Meter Movement</label>
+            <!-- THEME OWN: the theme picks the meter; any other choice shows in every theme, also after a footer logo (XTM#334) -->
             <select id="selectMeterStyle" class="ctrl-select">
+              <option value="theme">Theme Own (each theme shows its own meter)</option>
               <option value="pimson">Pimson 42V400C (Ampex Vintage Teardrop)</option>
               <option value="fisam" selected>Fisam Director 14 (AL29 Tapered Wand)</option>
               <option value="wbs_m405">Ward-Beck M405 (S4 Vintage Dial)</option>

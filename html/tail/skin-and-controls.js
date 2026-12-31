@@ -214,9 +214,9 @@
       setMode(next);
       return;
     }
-    // A logo changes the look only: no push resets or cycles the meter scale or the language, which are chosen in
-    // Settings (XTM#334). Why: a click on a badge changed what the operator reads on air. Each theme keeps its own
-    // meter scale, and the themes other than MXL are in English.
+    // A logo changes the look only: no push changes the meter scale or the language that the operator chose in
+    // Settings (XTM#334). Why: a click on a badge changed what the operator reads on air. Until the operator chooses a
+    // meter, each theme shows its own (docs/DESIGN.md §4, rules 3 and 5).
     var isCurrent = !isApkLayout() && (
       (targetMode === 'wbs-ca' && document.body.classList.contains('theme-wbs-ca')) ||
       (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark')) ||

@@ -6,8 +6,8 @@
  *   no Tap    a page of this Chrome cannot reach the Audio Tap: tried first, on a page that holds no console
  *   trimmer   the FINE trimmers of the M425 take a pointer 24 pixels high and at least 20 wide at 1600 x 1000 (the edge of the
  *             module cuts one side), and take no place from a control beside them
- *   logos     no push of a footer logo changes the meter movement of its theme or the MXL (Media eXchange Layer)
- *             language (XTM (Ward-Beck XTM console) issue 334)
+ *   logos     no push of a footer logo changes the meter movement or the language that the operator chose in Settings;
+ *             with nothing chosen each theme shows its own meter, in English (XTM (Ward-Beck XTM console) issue 334)
  *   two tabs  a level line that moves in one tab moves in the other one (CM-6 WATERFALL)
  *   strips    NEEDS A NEWER AUDIO TAP is drawn on COMPANIONS when the Tap answers 404 (the page's fetch is a stand-in),
  *             and each element that src/app/newer-tap.ts watches at the start exists by then
@@ -101,30 +101,58 @@ async function trimmers(context) {
   console.log(`trimmer: ${seen.targets.length} trimmers, drawn ${seen.targets[0].width.toFixed(1)} pixels wide, taken ${Math.min(...seen.targets.map(({ across }) => across))} wide and ${Math.min(...seen.targets.map(({ high }) => high))} high`);
 }
 
-/** The footer logos: the look changes, and nothing that the operator reads. */
+/**
+ * The footer logos: the look changes, and nothing that the operator chose to read (XTM (Ward-Beck XTM console) issue 334).
+ * Until the operator chooses a meter, each theme shows its own. A chosen meter and a chosen language show in every theme.
+ */
 async function logos(context) {
   const tab = await openTab(context);
   await tab.open('#loudness/wbs-ca');
   const theme = '[...document.body.classList].find((name) => name.startsWith("theme-"))';
   if (!await tab.until(`document.getElementById('btnMxl') && document.querySelectorAll('#selectLanguage option').length && ${theme} === 'theme-wbs-ca'`, 'logos: the console')) return;
   await sleep(1500);
-  const state = `({ theme: ${theme}, movement: document.getElementById('selectMeterStyle').value, language: localStorage.getItem('xtm.locale') })`;
-  const push = async (button) => { await tab.run(`document.getElementById('${button}').click()`); await sleep(400); return tab.run(state); };
-  const choose = (list, value) => tab.run(`(() => { const list = document.getElementById('${list}'); list.value = '${value}'; list.dispatchEvent(new Event('change')); return list.value; })()`);
-  await choose('selectLanguage', 'fr');
-  // a movement of its own on each theme, not the one that the theme starts with
+  // shown: the movement that the first meter is drawn with; english: the keys that still read OFF (the page has many)
+  const state = `({ theme: ${theme}, movement: document.getElementById('selectMeterStyle').value,
+    shown: [...(document.getElementById('xtm_meter_group_0')?.classList ?? [])].find((name) => name.startsWith('meter-style-'))?.slice(12),
+    language: document.documentElement.lang, english: [...document.querySelectorAll('button')].filter((key) => key.textContent.trim() === 'OFF').length })`;
+  const push = async (button) => { await tab.run(`document.getElementById('${button}').click()`); await sleep(700); return tab.run(state); };
+  const choose = async (list, value) => { await tab.run(`(() => { const list = document.getElementById('${list}'); list.value = '${value}'; list.dispatchEvent(new Event('change')); })()`); await sleep(700); return tab.run(state); };
+  const buttons = ['btnWardBeckCa', 'btnMcCurdyCa', 'btnMxl', 'btnWardBeckCom', 'btnMcCurdyCom', 'btnMxl', 'btnMxl', 'btnMcCurdyCa', 'btnMcCurdyCa', 'btnWardBeckCa', 'btnWardBeckCa'];
+
+  // nothing chosen: the theme picks its meter, and the page is in English
   const own = new Map();
-  for (const button of ['btnWardBeckCa', 'btnMcCurdyCa', 'btnMxl']) {
-    const start = (await push(button)).movement;
-    own.set(button, await choose('selectMeterStyle', start === 'fisam' ? 'pimson' : 'fisam'));
-  }
-  const { language } = await tab.run(state);
-  check(language?.startsWith('fr'), `logos: French was not kept: ${language}`);
-  for (const button of ['btnWardBeckCa', 'btnMcCurdyCa', 'btnMxl', 'btnMxl', 'btnMxl', 'btnMcCurdyCa', 'btnMcCurdyCa', 'btnWardBeckCa', 'btnWardBeckCa']) {
+  for (const button of buttons) {
     const after = await push(button);
-    check(after.movement === own.get(button), `logos: ${button} changed the movement from ${own.get(button)} to ${after.movement} (${after.theme})`);
-    check(after.language === language, `logos: ${button} changed the language from ${language} to ${after.language}`);
+    check(after.movement === 'theme', `logos: nothing chosen, and ${button} set the selector to ${after.movement}`);
+    check(after.language === 'en' && after.english > 0, `logos: nothing chosen, and ${button} shows ${after.language} (${after.english} keys read OFF)`);
+    own.set(after.theme, after.shown);
   }
+  check(new Set(own.values()).size > 1, `logos: every theme shows one meter, so this check proves nothing: ${JSON.stringify([...own])}`);
+
+  // the operator chose a language and a meter: no logo changes either
+  const french = await choose('selectLanguage', 'fr');
+  check(french.language.startsWith('fr') && french.english === 0, `logos: French does not show outside MXL: ${JSON.stringify(french)}`);
+  const picked = [...own.values()].includes('pimson') && own.get(french.theme) === 'pimson' ? 'fisam' : 'pimson';
+  const chosen = await choose('selectMeterStyle', picked);
+  check(chosen.shown === picked, `logos: the chosen ${picked} does not show: ${JSON.stringify(chosen)}`);
+  for (const button of buttons) {
+    const after = await push(button);
+    // the MXL (Media eXchange Layer) look is its square housing: the chosen meter waits under it and shows again in the next theme
+    const wanted = after.theme === 'theme-mxl' ? 'mxl_square' : picked;
+    check(after.shown === wanted && after.movement === picked, `logos: ${button} changed the meter from ${picked} to ${after.shown} (selector ${after.movement}, ${after.theme})`);
+    check(after.language === french.language && after.english === 0, `logos: ${button} changed the language from ${french.language} to ${after.language} (${after.english} keys read OFF, ${after.theme})`);
+  }
+
+  // THEME OWN takes the choice back
+  for (const button of ['btnWardBeckCa', 'btnMcCurdyCa']) {
+    await push(button);
+    const back = await choose('selectMeterStyle', 'theme');
+    check(back.shown === own.get(back.theme) && back.movement === 'theme', `logos: THEME OWN on ${back.theme} shows ${back.shown}, not its own ${own.get(back.theme)}`);
+    await choose('selectMeterStyle', picked);
+  }
+  await choose('selectLanguage', 'en');
+  check((await tab.run(state)).english > 0, 'logos: English did not come back');
+  console.log(`logos: ${buttons.length} pushes with nothing chosen (${[...own].map(([name, movement]) => `${name.slice(6)} ${movement}`).join(', ')}), then ${buttons.length} with ${picked} and French chosen`);
 }
 
 /** Two tabs of one browser: the level lines of CM-6 follow each other. */

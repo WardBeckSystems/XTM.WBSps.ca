@@ -45,7 +45,7 @@
       "controls": [
         {"name": "THEME", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It has 13 looks and starts at Ward-Beck.ca.", "match": ["[data-step=selectConsoleBackground]"]},
         {"name": "SELECT for THEME", "does": "Puts the theme on the screen to use. The key is lit while your choice waits.", "match": ["[data-step=selectConsoleBackground] .set-select"]},
-        {"name": "LANGUAGE", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It starts at English.", "match": ["[data-step=selectLanguage]"]},
+        {"name": "LANGUAGE", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It starts at English. The language shows in every theme.", "match": ["[data-step=selectLanguage]"]},
         {"name": "SELECT for LANGUAGE", "does": "Puts the language on the screen to use. The key is lit while your choice waits.", "match": ["[data-step=selectLanguage] .set-select"]},
         {"name": "HANDWRITTEN, MYDO and SISTER", "does": "Select how all tape labels look. HANDWRITTEN is lit at the start.", "match": ["[data-tape-key]"]},
         {"name": "ZOOM", "does": "Puts the magnifier on or off. When it is on, a control or a meter grows under the pointer. It is off at the start.", "match": ["Magnifier"]}
@@ -371,7 +371,7 @@
       "works": "Each choice works at once on all VU meters in this browser. The live meter at the top shows the result. Ballistics change only the needle, not the sound. The lamp is kept for each theme.",
       "controls": [
         {"name": "Sample meter", "does": "Shows a VU meter with your settings.", "match": [".meter-sample"]},
-        {"name": "MOVEMENT", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects the make of the meter: Pimson, Fisam, M405, McCurdy or MXL Square.", "match": ["[data-step=selectMeterStyle]"]},
+        {"name": "MOVEMENT", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It selects the make of the meter: Pimson, Fisam, M405, McCurdy or MXL Square. Your choice shows in every theme. THEME OWN lets each theme show its own meter, and is the start value.", "match": ["[data-step=selectMeterStyle]"]},
         {"name": "BALLISTICS", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets how fast the needle goes up and down. STANDARD, 300 ms, is the start value.", "match": ["[data-step=selectVuBallistics]"]},
         {"name": "LAMP", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the colour of the light behind the dial, with 11 choices.", "match": ["[data-step=selectLampColor]"]},
         {"name": "DIAL", "does": "BACK and NEXT step through the list. A click on the red screen opens the whole list. It sets the face of the dial. AUTO follows the lamp and is the start value.", "match": ["[data-step=selectDialBackground]"]},
@@ -403,6 +403,7 @@
       "faults": [
         {"sign": "The needle is too slow for speech peaks.", "cause": "BALLISTICS is at SLOW or VINTAGE.", "remedy": "Set BALLISTICS to STANDARD, or use a PPM (Peak Programme Meter)."},
         {"sign": "The lamp changed after you took another theme.", "cause": "Each theme keeps its own lamp.", "remedy": "Set LAMP again in the new theme."},
+        {"sign": "The meter changed after you pushed a logo.", "cause": "MOVEMENT is at THEME OWN.", "remedy": "Select a make at MOVEMENT. It then stays in every theme."},
         {"sign": "The sample meter does not move.", "cause": "The console has no input.", "remedy": "Pick an input at the M490U Audio Input."}
       ]
     },
