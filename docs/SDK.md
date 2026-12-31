@@ -359,6 +359,7 @@ A plugin that is not in the table goes into CONTROL (`x-…` plugins: MXL (Media
 | `npx tsc --noEmit -p .` | XTM | The types |
 | `npm run test:modular` | XTM | No face imports another face |
 | `npm run test:module-cards` | XTM | The cards and guides |
+| `node tools/module-revisions.mjs --check` | XTM | Each module has the revision of its files. After a change it fails until the next deploy, which gives the revision |
 
 `module-test.mjs` blocks the Tap in its browser. Its `api` check reads a running Tap with `GET` only.
 To test from a clone of the module alone, and for the report format, read [Test a module](#test-a-module).

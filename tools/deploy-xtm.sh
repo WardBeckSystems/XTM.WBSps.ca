@@ -42,11 +42,14 @@ pull_rebase() {
 record_build() {
   # a commit of paths takes only files git knows: the build's new hashed assets are added first
   git add -A -- dist/assets || { echo "git add of dist/assets failed in $PWD"; return 1; }
+  # the revisions that this build carries (deploylib/revisions.py)
+  local revisions=()
+  [ ! -f public/module-revisions.json ] || { revisions=(public/module-revisions.json); git add -- "${revisions[@]}"; } || return 1
   git commit -q -m "Build $version (deployed)
 
 ${why:+$why
 
-}" -- dist/assets dist/index.html dist/version.json index.html package.json package-lock.json || { echo "the build commit failed in $PWD"; return 1; }
+}" -- dist/assets dist/index.html dist/version.json index.html package.json package-lock.json "${revisions[@]}" || { echo "the build commit failed in $PWD"; return 1; }
   pull_rebase || return 1
   git push -q origin HEAD || { echo "git push failed in $PWD"; return 1; }
   git push -q local HEAD 2>/dev/null || true

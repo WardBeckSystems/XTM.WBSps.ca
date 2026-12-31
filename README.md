@@ -268,7 +268,7 @@ The tests are in [TEST.md](TEST.md).
 | `assembly/` | The AssemblyScript meter engine (WebAssembly). |
 | `public/` | Static files served beside `index.html`: icons, the WebAssembly builds, guides, `testimonials.json`, `microphones.json`. |
 | `docs/` | DEPLOY, SDK, REFERENCE, DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, MODULE-PCB, CTRL-CLICK, PERFORMANCE, SPORTS-PLAN and `companions/`. |
-| `deploylib/` | The parts of `deploy.py`: version, gates, parallel checks, changed views, Google Drive, FTPS (FTP over TLS) upload. |
+| `deploylib/` | The parts of `deploy.py`: version, module revisions, gates, parallel checks, changed views, Google Drive, FTPS (FTP over TLS) upload. |
 | `Lab-Bench/`, `Performers/`, `Meter-sACN/`, `Norcy-Analyzer/`, `MXL-Video/` | Modules kept in this repository. Some have their own README. |
 | `microphones/` | The microphone catalogue and drawings of the M470R, and their renderer ([README](microphones/README.md)). |
 | `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-looks.mjs` (each control in the same place in each look), `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |

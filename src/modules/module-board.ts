@@ -4,7 +4,7 @@
  *
  *   IN        One bar for each input channel, the vane VU (Volume Unit) of the loudest one, the flow's name. GAIN, DRIVE and the
  *             RECEIVER stay here where the module has them.
- *   GUIDE     The steps, from the module's card.
+ *   GUIDE     The steps, from the module's card, and its revision, the hours since and its build strength (module-revision.ts).
  *   CIRCUIT   The measured curve (or what the face shows there), and the signal path. BACK END turns it to the card edge.
  *             Four keys at its foot: ARCHIVE, CODE, BACK END, CLOSE.
  *   SETTINGS  Each setting, its exact value and range. A module with none gives the space to CIRCUIT.
@@ -30,6 +30,7 @@ import { backHtml, type Lineage } from './board-back';
 import { audio } from '../audio/audio-engine';
 import { BoardMeters, pageHeard, type Card, type Parameter, type Side } from './board-meters';
 import { pcbOf, screen } from './deep-panel';
+import { revisionHtml, type Ledger } from './module-revision';
 import { installKnobDefinitions, moveVane, vuSvg } from './insert-panel';
 import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
 import { onShown, shownFrames } from './visible-loop';
@@ -41,8 +42,8 @@ import { escapeMarkup } from '../core/escape-markup';
 const SMALL = 0.55;
 
 const file = <Content>(name: string) => { let loading: Promise<Content | null> | null = null; return () => (loading ??= fetch(`${import.meta.env.BASE_URL}${name}`).then((response) => (response.ok ? response.json() as Promise<Content> : null)).catch(() => null)); };
-/** The cards of all modules, and the archive. Each is read one time. */
-const cards = file<{ modules: Card[] }>('module-cards.json'), lineage = file<Lineage>('module-lineage.json');
+/** The cards of all modules, the archive and the revisions. Each is read one time. */
+const cards = file<{ modules: Card[] }>('module-cards.json'), lineage = file<Lineage>('module-lineage.json'), revisions = file<Ledger>('module-revisions.json');
 
 /** The text at the foot as it is compared: letters and signs only, no numbers at the end. */
 const footKey = (text: string) => text.toUpperCase().replace(/[^\p{L}\p{N}+]/gu, '').replace(/\d+$/, '');
@@ -153,6 +154,8 @@ function pathHtml(opened: Open): string {
 
 /** The GUIDE board before its manual is read (board-guide.ts fills it). */
 const GUIDE = `<p class="pcb-purpose notranslate"></p><div class="pcb-guide-text notranslate"></div>${PAGES}<button type="button" class="wbs-key" data-pcb-key="manual" title="The whole manual of this module, beside it (the ? key)"><b>MANUAL</b></button>`;
+/** Gives the GUIDE board: the place of the manual, and the revision of the module under it (module-revision.ts). */
+const guideHtml = (card: Card | null, ledger: Ledger | null): string => `${GUIDE}<div class="pcb-revisions">${revisionHtml(ledger, card)}</div>`;
 
 /** Gives the four keys at the foot of CIRCUIT. `a`: the archive module and whether the module only descends from it. */
 function keysHtml(card: Card | null, archive: Archive | null): string {
@@ -370,7 +373,7 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
   const held = heldOf(moduleElement), text = textOf(name), does = footOf(moduleElement);
   const view = location.hash.slice(1).split(/[/+-]/)[0] ?? '', stage = moduleElement.closest<HTMLElement>('.meter-unit');
   const spot = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(moduleElement) : null;
-  const [extra, list, lineageData] = await Promise.all([held?.open?.() ?? null, cards(), lineage()]);
+  const [extra, list, lineageData, ledger] = await Promise.all([held?.open?.() ?? null, cards(), lineage(), revisions()]);
   // (its view drew the bucket again while the files came: the module in the same place)
   if (!moduleElement.isConnected) moduleElement = now({ moduleElement, stage, place: spot && { at: spot.at, part: spot.part } });
   if (mine !== turn || !moduleElement.isConnected) { extra?.closed?.(); return; }
@@ -392,7 +395,7 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
   const opened: Open = open = { moduleElement, stage, place: inBucket ? { at: place!.at, part: place!.part } : null, id, model: held?.model ?? text, name: text, host, extra, card, stops: [], page: 0, meters: new BoardMeters(card, nth, extra, redraw, [...new Set([moduleElement, ...moduleElement.querySelectorAll<HTMLElement>('[data-flow-ring]')].map((element) => element.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing ?? '').filter(Boolean))], () => { const current = now(opened); return [current, ...current.querySelectorAll<HTMLElement>('[data-bs-flow], [data-batch-flow]')].map((element) => element.dataset.bsFlow ?? element.dataset.batchFlow ?? '').filter(Boolean); }, pageLevels) };
   const data = (io: 'in' | 'out') => !!card?.io?.[io] && card.io[io] !== 'audio';
   host.innerHTML = `<div class="pcb-row">${section('in', 1, 'IN', `${meterHtml('in', data('in'))}<div class="pcb-own"></div>`, 'INPUT', look)
-    }${section('guide', 2, 'GUIDE', GUIDE, 'GUIDE', look)
+    }${section('guide', 2, 'GUIDE', guideHtml(card, ledger), 'GUIDE', look)
     }${section('circuit', 3, 'CIRCUIT', `<div class="pcb-front"><div class="pcb-own"></div>${pathHtml(opened)}</div><div class="pcb-back" hidden></div>${keysHtml(card, archive)}`, 'CIRCUIT', look)
     }${section('settings', 2, 'SETTINGS', `<div class="pcb-own ir-deep-set"></div>${PAGES}`, 'SETTINGS', look)
     }${section('out', 1, 'OUT', `${meterHtml('out', data('out'))}<div class="pcb-own"></div>`, 'OUTPUT', look)}</div>`;
@@ -442,6 +445,9 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
   opened.stops.push(() => document.removeEventListener('keydown', escapeOnce, true), () => size.disconnect(), shownFrames(host, paint));
   // Another view, or another tab of this one, in the place of the bucket: the board goes with it.
   if (stage) { let seen = false; opened.stops.push(onShown(stage, (on) => { if (on) seen = true; else if (seen && !document.hidden && open === opened) setTimeout(closeBoard); })); }
+  // the hours go on while the board is open
+  const hours = window.setInterval(() => put(host.querySelector('.pcb-revisions'), revisionHtml(ledger, card)), 60_000);
+  opened.stops.push(() => clearInterval(hours));
   opened.meters.start(host);
   boardAddress(id);
   host.querySelector<HTMLElement>('[data-deep-close]')?.focus({ preventScroll: true });

@@ -27,15 +27,16 @@ import { isMember } from '../donate-cup';
 import { openMemberBuild } from './member-build';
 import { consoleLink, consoleSlug, publishedConsoleName, readLayout, writeLayout } from './console-page';
 import { escapeMarkup } from '../../core/escape-markup';
+import { revisionLine, type Ledger, type Named } from '../../modules/module-revision';
 
 /** One module of the catalogue (public/module-cards.json). */
-interface Card { model: string; name: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
+interface Card extends Named { model: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
 /** A rack of the console: its name (a footer group) and its modules, in order. */
 interface Rack { name: string; modules: string[] }
 /** One row of a monitor: the rack loaded into it and its slots (a model number, or null: empty). */
 interface Row { rack: string; slots: (string | null)[] }
 /** One monitor: its name, its size and place on the desktop (CSS (Cascading Style Sheets) pixels), and its two rows. The size and place keep their one-letter names: they are stored in the layout (console-page.ts). */
-interface Monitor { name: string; w: number; h: number; x: number; y: number; rows: Row[] }
+type Monitor = { name: string; rows: Row[] } & Record<'w' | 'h' | 'x' | 'y', number>;
 
 /**
  * Where the visitor's own layout is kept (console-page.ts writes it): in the browser's storage, so a named console
@@ -72,7 +73,7 @@ function racksOf(cards: Map<string, Card>): Rack[] {
 const loaded = (rack: Rack | undefined, slotCount: number): Row => ({ rack: rack?.name ?? '', slots: Array.from({ length: slotCount }, (_, slotIndex) => rack?.modules[slotIndex] ?? null) });
 
 /** The monitors this page can see now: every screen (Window Management API, asked once), else this one. */
-async function scanScreens(): Promise<{ w: number; h: number; x: number; y: number; label: string }[]> {
+async function scanScreens(): Promise<(Omit<Monitor, 'name' | 'rows'> & { label: string })[]> {
   const api = (window as { getScreenDetails?: () => Promise<{ screens: { width: number; height: number; left: number; top: number; label?: string; isPrimary?: boolean }[] }> }).getScreenDetails;
   if (api) {
     try {
@@ -121,6 +122,9 @@ async function loadCards(): Promise<Map<string, Card>> {
   return cards;
 }
 
+/** The revisions of the modules (public/module-revisions.json), or null: then the catalogue shows none. */
+const loadLedger = (): Promise<Ledger | null> => fetch(`${import.meta.env.BASE_URL}module-revisions.json`).then((response) => (response.ok ? response.json() as Promise<Ledger> : null)).catch(() => null);
+
 /** The event the view redraws on when a module is added from its face. */
 const BUILD_EVENT = 'xtm-members-build';
 
@@ -159,6 +163,7 @@ type Target = { monitorIndex: number; rowIndex: number; slotIndex: number } | { 
 /** The PRESERVATIONALISTS view. Why: app.ts mounts one on #membersStage. */
 export class MembersView {
   private cards = new Map<string, Card>();
+  private ledger: Ledger | null = null;
   private racks: Rack[] = [];
   private screens: Monitor[] = [];
   private saved: ConsoleRow[] = [];
@@ -177,8 +182,9 @@ export class MembersView {
     this.root.classList.add('mb-stage');
     this.root.classList.toggle('mb-solo-stage', SOLO >= 0);
     this.root.innerHTML = '<div class="mb-wait">PRESERVATIONALISTS…</div>';
-    void loadCards().then(async (cards) => {
+    void Promise.all([loadCards(), loadLedger()]).then(async ([cards, ledger]) => {
       this.cards = cards;
+      this.ledger = ledger;
       this.racks = racksOf(cards);
       this.screens = loadScreens();
       if (!this.screens.length) { this.screens = fitScreens([], await scanScreens(), this.racks); this.keep(); }
@@ -374,7 +380,7 @@ export class MembersView {
       const groupOf = new Map(viewGroups().flatMap(([group, groupViews]) => groupViews.map((view) => [view, group] as [string, string])));
       for (const card of this.cards.values()) if (hit(card)) { const group = groupOf.get(card.view) ?? card.view.toUpperCase(); groups.set(group, [...(groups.get(group) ?? []), card]); }
       list = [...groups].map(([group, cs]) => `<div class="mb-pgroup"><div class="mb-head">${escapeMarkup(group)}</div>${cs.map((card) =>
-        `<button type="button" class="mb-pick" data-pick="${escapeMarkup(card.model)}" title="${escapeMarkup(card.does ?? '')}"><b>${escapeMarkup(card.model)}</b> ${escapeMarkup(card.name)}</button>`).join('')}</div>`).join('');
+        `<button type="button" class="mb-pick" data-pick="${escapeMarkup(card.model)}" title="${escapeMarkup(card.does ?? '')}"><b>${escapeMarkup(card.model)}</b> ${escapeMarkup(card.name)} <small class="mb-revision notranslate" title="revision, hours since it, build strength">${escapeMarkup(revisionLine(this.ledger, card))}</small></button>`).join('')}</div>`).join('');
     }
     return `<div class="mb-picker" role="dialog" aria-label="${'rack' in target ? 'Load a bucket' : 'Assign a module'}"><div class="mb-pbar"><b>${'rack' in target ? 'LOAD A BUCKET INTO' : 'ASSIGN TO'} ${escapeMarkup(where)}</b>
       <input class="mb-find" type="search" placeholder="${'rack' in target ? 'FIND A BUCKET' : 'FIND A MODULE'}" value="${escapeMarkup(this.find)}" aria-label="Find">
