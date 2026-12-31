@@ -18,6 +18,12 @@
  * Everything else that goes into the build is shared code. It has one revision of its own (`shared`); a change of it
  * revises no module.
  *
+ * What the tool cannot read never stops a deploy: it is a note in the log, and the deploy goes on.
+ *   - a repository that is not checked out: its modules keep the revisions that they have;
+ *   - a card with no file of its own (a new view of the XTM that SHELL_FACES does not name): its revision follows its card;
+ *   - two cards with one key: they share one revision.
+ * Only this stops a deploy: after the build, a module whose files are not those of its newest revision.
+ *
  * The ledger, public/module-revisions.json (committed; the page reads it, src/modules/module-revision.ts):
  *   rules.buildsForPoint   the number of later deploys that gives the last point of the build strength
  *   builds                 the deploys counted since the ledger began
@@ -32,7 +38,7 @@
  * Reads:   each module.json, the files above, git, the stored test results (tools/proofs.mjs)
  * Writes:  public/module-revisions.json (assign, settle)
  * Rerun:   safe: `assign` changes nothing when no file changed; with --site each run counts one deploy
- * Needs:   Node 22+, every submodule checked out (also those inside the submodules)
+ * Needs:   Node 22+; the submodules checked out (also those inside the submodules), see the notes above
  *
  * Usage:
  *     node tools/module-revisions.mjs --check                 # exit 1: a changed module has no new revision
@@ -80,8 +86,10 @@ const sha = (content) => createHash('sha256').update(content).digest('hex');
 const git = (directory, ...argumentList) => execFileSync('git', ['-C', directory, ...argumentList], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
 const within = (file, folder) => folder === '.' || file === folder || file.startsWith(`${folder}/`);
 
+/** The name of a repository as a key begins with it. */
+const repositoryName = (repository) => repository.split('/').pop().replace(/\.WBSps\.ca$/, '');
 /** The key of a card in the ledger. src/modules/module-revision.ts makes the same one (revisionKey). */
-export const revisionKey = (card) => [card.repo.split('/').pop().replace(/\.WBSps\.ca$/, ''), card.model ?? '', card.name, card.view, [card.foot ?? ''].flat()[0]].join(' | ');
+export const revisionKey = (card) => [repositoryName(card.repo), card.model ?? '', card.name, card.view, [card.foot ?? ''].flat()[0]].join(' | ');
 
 /** The content of a file without the version numbers that a release writes into it. */
 export function withoutVersion(path, content) {
@@ -130,7 +138,6 @@ function reader(root) {
   const filesOf = (path) => {
     if (!lists.has(path)) {
       const directory = join(root, path);
-      if (!existsSync(join(directory, '.git'))) throw new Error(`${path} is not checked out: git submodule update --init --recursive`);
       lists.set(path, [...new Set(git(directory, 'ls-files', '-z', '-co', '--exclude-standard').split('\0'))].filter((file) => file && lstatSync(join(directory, file), { throwIfNoEntry: false })?.isFile()).sort());
     }
     return lists.get(path);
@@ -162,15 +169,18 @@ export const inGolden = (card, snapshots) => snapshots.some((snapshot) => String
 
 /**
  * The modules and the shared code as they are in the checkout now:
- * { modules: Map of key → { hash, files, owner, inGolden }, shared: { hash, files }, faults }.
+ * { modules: Map of key → { hash, files, owner, inGolden }, shared: { hash, files }, notes, absent }.
+ *   notes    what could not be read as the rule says; nothing of it stops a deploy
+ *   absent   the names (the first part of a key) of the repositories that are not checked out: their modules are left alone
  */
 export function readNow(root = ROOT) {
-  const repositories = moduleRepositories(root), folders = new Map(repositories.map(({ repo: repository, path }) => [repository, path]));
-  const read = reader(root), modules = new Map(), faults = [], owned = new Set();
+  const listed = moduleRepositories(root), repositories = listed.filter(({ path }) => existsSync(join(root, path, '.git')));
+  const folders = new Map(repositories.map(({ repo: repository, path }) => [repository, path]));
+  const absent = new Set(listed.filter((entry) => !repositories.includes(entry)).map((entry) => repositoryName(entry.repo)));
+  const read = reader(root), modules = new Map(), notes = [...absent].map((name) => `${name}: not checked out, its modules keep their revisions`), owned = new Set();
   const goldenOf = (path) => read.filesOf(path).filter((file) => /^test\/golden\/.*\.json$/.test(file)).map((file) => JSON.parse(readFileSync(join(root, path, file), 'utf8')));
-  for (const { path } of repositories) read.filesOf(path); // each must be there: a missing one would retire its modules
   const { modules: cards, missing } = readCards(root);
-  faults.push(...missing.map((entry) => `${entry.path}: ${entry.why}`));
+  notes.push(...missing.filter((entry) => !absent.has(repositoryName(entry.repo))).map((entry) => `${entry.path}: ${entry.why}`));
   for (const [repository, path] of folders) {
     const own = cards.filter((card) => card.repo === repository);
     if (!own.length) continue;
@@ -179,16 +189,19 @@ export function readNow(root = ROOT) {
     own.forEach((card, cardIndex) => {
       const key = revisionKey(card), all = [...shares[cardIndex].map((file) => ({ repository, path, file })), ...filesElsewhere(card, read, folders)];
       const ownFiles = [...new Map(all.map((entry) => [join(entry.path, entry.file), entry])).values()];
-      if (modules.has(key)) faults.push(`${key}: two cards have this key`);
-      if (!ownFiles.length) faults.push(`${key}: no file of its own is known: add its view to SHELL_FACES (tools/module-revisions.mjs)`);
+      if (!ownFiles.length) notes.push(`${key}: no file of its own is known, so its revision follows its card only: add its view to SHELL_FACES (tools/module-revisions.mjs)`);
       for (const entry of ownFiles) owned.add(join(entry.path, entry.file));
-      modules.set(key, { hash: hashAll(read, ownFiles, JSON.stringify(card)), files: ownFiles, owner: path, inGolden: inGolden(card, goldenOf(path)) });
+      const one = { hash: hashAll(read, ownFiles, JSON.stringify(card)), files: ownFiles, owner: path, inGolden: inGolden(card, goldenOf(path)) };
+      const twin = modules.get(key);
+      if (twin) notes.push(`${key}: two cards have this key, they share one revision`);
+      // (the second card of one key: one revision for the files and the cards of both)
+      modules.set(key, twin ? { ...twin, hash: sha(`${twin.hash}\n${one.hash}`).slice(0, 20), files: [...twin.files, ...one.files], inGolden: twin.inGolden || one.inGolden } : one);
     });
   }
   const shell = repositories.find((repository) => repository.repo === SHELL);
   const shared = [shell, ...repositories.filter((repository) => NO_FACE[repository.path])]
     .flatMap(({ repo: repository, path }) => read.filesOf(path).filter((file) => !NOT_OWN.test(file) && !NOT_SHARED.test(file) && !owned.has(join(path, file))).map((file) => ({ repository, path, file })));
-  return { modules, shared: { hash: hashAll(read, shared), files: shared, owner: '.' }, faults };
+  return { modules, shared: { hash: hashAll(read, shared), files: shared, owner: '.' }, notes, absent };
 }
 
 // ---------------------------------------------------------------- the ledger
@@ -207,12 +220,12 @@ export const readLedger = (root = ROOT) => (existsSync(join(root, LEDGER)) ? JSO
 /** What does not fit between the ledger and the files: each module that changed and has no new revision. */
 export function revisionFaults(ledger, now) {
   const wrong = (entry, current) => (!entry?.revisions?.length ? 'has no revision' : entry.revisions[0].hash !== current.hash ? `changed after revision ${entry.revisions[0].revision}, and has no new revision` : null);
-  const out = [...now.faults];
+  const out = [], absent = (key) => now.absent?.has(key.split(' | ')[0]);
   for (const [key, current] of [...now.modules, ['shared code', now.shared]]) {
     const why = wrong(key === 'shared code' ? ledger.shared : ledger.modules[key], current);
     if (why) out.push(`${key}: ${why}`);
   }
-  for (const [key, entry] of Object.entries(ledger.modules)) if (!now.modules.has(key) && !entry.retired) out.push(`${key}: it has no card any more, and is not retired`);
+  for (const [key, entry] of Object.entries(ledger.modules)) if (!now.modules.has(key) && !entry.retired && !absent(key)) out.push(`${key}: it has no card any more, and is not retired`);
   return out;
 }
 
@@ -239,7 +252,8 @@ export function assignRevisions(ledger, now, facts) {
   };
   one(ledger.shared, now.shared, 'shared code');
   for (const [key, current] of now.modules) one(ledger.modules[key] ??= { revisions: [] }, current, key);
-  for (const [key, entry] of Object.entries(ledger.modules)) if (!now.modules.has(key)) entry.retired ??= facts.site ?? true;
+  // (a repository that is not checked out says nothing about its modules: they are not retired)
+  for (const [key, entry] of Object.entries(ledger.modules)) if (!now.modules.has(key) && !now.absent?.has(key.split(' | ')[0])) entry.retired ??= facts.site ?? true;
   return changed;
 }
 
@@ -287,16 +301,20 @@ function factsOf(root, site) {
 
 const say = (list, limit = 40) => [...list.slice(0, limit).map((line) => `  ${line}`), ...(list.length > limit ? [`  … and ${list.length - limit} more`] : [])].join('\n');
 
+/** Prints what could not be read as the rule says. It stops nothing. */
+const sayNotes = (now) => { if (now.notes.length) console.log(`module revisions: ${now.notes.length} notes (they stop nothing):\n${say(now.notes)}`); };
+
 /** Prints the faults. True when there are none. */
 function check(ledger, now) {
   const faults = revisionFaults(ledger, now);
+  sayNotes(now);
   if (!faults.length) { console.log(`module revisions: ${now.modules.size} modules and the shared code have the revision of their files`); return true; }
   console.error(`✘ module revisions: ${faults.length} not right:\n${say(faults)}\nThe deploy gives the new revisions; by hand: node tools/module-revisions.mjs assign`);
   return false;
 }
 
 function assign(ledger, now, site) {
-  if (now.faults.length) { console.error(`✘ module revisions: no revision given:\n${say(now.faults)}`); return 1; }
+  sayNotes(now);
   const changed = assignRevisions(ledger, now, factsOf(ROOT, site));
   writeFileSync(join(ROOT, LEDGER), ledgerText(ledger));
   console.log(`module revisions: ${changed.length} new of ${now.modules.size} modules and the shared code${changed.length ? `:\n${say(changed)}` : ''}`);

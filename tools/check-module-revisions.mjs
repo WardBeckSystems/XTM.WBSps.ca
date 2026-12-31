@@ -8,6 +8,7 @@
  *   checkout  a throwaway XTM with two modules: a changed file of one is a fault until it has a new revision; the other
  *             keeps its revision; a document, a test and a version number change nothing; shared code has its own revision
  *   ledger    one new revision for each deploy, history kept, a module without a card is retired
+ *   notes     a card without a file of its own, two cards with one key and a repository that is not checked out stop nothing
  *   strength  only a stored pass gives a point; a skipped part gives none; a failure and a new revision take it away
  *   page      the key, the hours, the points and the text of the board
  *
@@ -19,7 +20,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { build } from 'rolldown';
@@ -64,7 +65,7 @@ function checkFiles() {
 
 function checkLedger() {
   const ledger = emptyLedger(), revision = (name) => ledger.modules[name].revisions[0].revision;
-  assert.deepEqual(readNow(scratch).faults, []);
+  assert.deepEqual(readNow(scratch).notes, []);
   assert.equal(revisionFaults(ledger, readNow(scratch)).length, 5); // four modules and the shared code
   assignRevisions(ledger, readNow(scratch), facts('1'));
   assert.deepEqual(revisionFaults(ledger, readNow(scratch)), []);
@@ -106,7 +107,45 @@ function checkLedger() {
   assert.deepEqual([ledger.modules[M1A].retired, ledger.modules[M1A].revisions.length], ['7', 3]);
   assert.deepEqual(revisionFaults(ledger, readNow(scratch)), []);
   assert.deepEqual(JSON.parse(ledgerText(ledger)), ledger);
+  checkNothingElseStops(ledger);
   return ledger;
+}
+
+/**
+ * What another change can bring, and the tool cannot read as the rule says: none of it is a fault, so none stops a deploy.
+ * Each case is put back, and the ledger is a copy.
+ */
+function checkNothingElseStops(ledger) {
+  const copy = () => structuredClone(ledger), shell = JSON.stringify({ modules: [card('M5210', 'XTM', 'settings', 'src/settings.ts')] });
+  // a new view of the XTM that SHELL_FACES does not name, with a core that is not in this checkout
+  write('module.json', JSON.stringify({ modules: [card('M5210', 'XTM', 'settings', 'src/settings.ts'), card('M9', 'Elsewhere', 'newview')] }));
+  let now = readNow(scratch), trial = copy();
+  assert.match(now.notes.join(), /M9 Module \| newview \| : no file of its own/);
+  assignRevisions(trial, now, facts('8'));
+  assert.deepEqual(revisionFaults(trial, now), []);
+  // two cards with one key share one revision, and a change of either gives a new one
+  write('module.json', shell);
+  const pair = (text) => write(`${PAIR}/module.json`, JSON.stringify({ modules: [card('M1', 'Pair', 'pair'), { ...card('M1', 'Pair', 'pair'), does: text }] }));
+  pair('first');
+  now = readNow(scratch);
+  trial = copy();
+  assert.match(now.notes.join(), /two cards have this key/);
+  assignRevisions(trial, now, facts('8'));
+  pair('second');
+  assert.deepEqual(revisionFaults(trial, readNow(scratch)), [`${M1}: changed after revision ${trial.modules[M1].revisions[0].revision}, and has no new revision`]);
+  write(`${PAIR}/module.json`, JSON.stringify({ modules: [card('M1', 'Pair', 'pair')] }));
+  // a repository that is not checked out: its modules keep their revisions, and are not retired
+  renameSync(join(scratch, TRIM), `${scratch}-trim`);
+  mkdirSync(join(scratch, TRIM)); // an empty folder, as git leaves it
+  now = readNow(scratch);
+  trial = copy();
+  assert.deepEqual([[...now.absent], now.modules.has(M425)], [['Trim'], false]);
+  assert.deepEqual(revisionFaults(trial, now), []);
+  assignRevisions(trial, now, facts('8'));
+  assert.deepEqual([trial.modules[M425].retired, trial.modules[M425].revisions], [undefined, ledger.modules[M425].revisions]);
+  rmSync(join(scratch, TRIM), { recursive: true });
+  renameSync(`${scratch}-trim`, join(scratch, TRIM));
+  assert.deepEqual([readNow(scratch).notes, revisionFaults(ledger, readNow(scratch))], [[], []]);
 }
 
 function checkStrength(ledger) {
