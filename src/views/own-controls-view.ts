@@ -124,13 +124,14 @@ export class OwnControlsView {
   private pick(kind: PlaceKind, place: number): void {
     const name = `${kind}:${place}`;
     if (this.picking === name && pickingControl()) { endControlPick(); return; }
-    this.picking = name;
     pickControl({
       kinds: KINDS[kind],
       words: `Touch the control to copy to ${WORD[kind]} ${place + 1}. Escape ends`,
       picked: (found) => this.copy(kind, place, found.parameter, found.range ?? null),
       ended: () => { this.picking = ''; this.render(); },
     });
+    // after the call: a pick that was on has ended first, and its end freed the name
+    this.picking = name;
     this.render();
   }
 
@@ -185,13 +186,13 @@ export class OwnControlsView {
     const off = parameter || this.editing ? '' : ' disabled';
     if (kind === 'keys') {
       const lit = !!parameter && parameter.kind === 'bool' && !!parameter.value;
-      return `${open}<button type="button" class="wbs-key own-key${lit ? ' lit on' : ''}" data-own-key="${place}"${parameter?.momentary ? ' data-own-momentary' : ''} aria-pressed="${lit}" aria-label="${escapeMarkup(shownName(control))}" title="${escapeMarkup(`${control.label}${parameter?.momentary ? ': on only while held' : ''}`)}"${off}><b>${escapeMarkup(control.name ?? control.label.split(' · ').pop() ?? control.label)}</b></button>${this.windowOf(control, parameter)}</div>`;
+      return `${open}<button type="button" class="wbs-key own-key${lit ? ' lit on' : ''}" data-own-key="${place}" data-parameter="${escapeMarkup(control.path)}"${parameter?.momentary ? ' data-own-momentary' : ''} aria-pressed="${lit}" aria-label="${escapeMarkup(shownName(control))}" title="${escapeMarkup(`${control.label}${parameter?.momentary ? ': on only while held' : ''}`)}"${off}><b>${escapeMarkup(control.name ?? control.label.split(' · ').pop() ?? control.label)}</b></button>${this.windowOf(control, parameter)}</div>`;
     }
     const range = parameter ? rangeOfParameter(parameter, control.range) : control.range;
     const number = parameter?.kind === 'enum' ? Math.max(0, parameter.options?.indexOf(String(parameter.value)) ?? 0) : Number(parameter?.value ?? range?.minimum ?? 0);
     const travel = range ? knobTravel(number, range) : 0;
     const steps = range?.step && !range.logarithmic ? Math.min(1, range.step / (range.maximum - range.minimum)) : 0.005;
-    return `${open}<div class="wr-pan mf-auxknob own-turn" style="--rot:${(travel * 270 - 135).toFixed(1)}deg">${ELMA_GAIN}<input type="range" class="wr-mix-pan" data-own-knob="${place}" min="0" max="1" step="${steps}" value="${travel.toFixed(4)}" aria-label="${escapeMarkup(shownName(control))}" aria-valuetext="${escapeMarkup(parameter ? shownValue(parameter.value, parameter) : 'offline')}" title="${escapeMarkup(control.label)}"${off || (range ? '' : ' disabled')}></div>${this.windowOf(control, parameter)}</div>`;
+    return `${open}<div class="wr-pan mf-auxknob own-turn" style="--rot:${(travel * 270 - 135).toFixed(1)}deg">${ELMA_GAIN}<input type="range" class="wr-mix-pan" data-own-knob="${place}" data-parameter="${escapeMarkup(control.path)}" min="0" max="1" step="${steps}" value="${travel.toFixed(4)}" aria-label="${escapeMarkup(shownName(control))}" aria-valuetext="${escapeMarkup(parameter ? shownValue(parameter.value, parameter) : 'offline')}" title="${escapeMarkup(control.label)}"${off || (range ? '' : ' disabled')}></div>${this.windowOf(control, parameter)}</div>`;
   }
 
   /** Draws the module again, except while a knob is in the hand or the bucket is out of sight. */

@@ -7,7 +7,8 @@
  *   free      eight free knobs and eight free keys at the start
  *   pick      a free knob, then a real press on PAN of channel 3 on FADERS: copied; the source did not move and
  *             nothing was sent to the faders
- *   kind      a switch touched for a free knob says why and the picking goes on; Escape ends it
+ *   kind      a switch touched for a free knob says why and the picking goes on; Escape, or the same free place
+ *             again, ends it; another free place takes the picking over
  *   use       the copied knob sets the parameter; the copied key turns the switch; a value changed at the Tap shows
  *   edit      EDIT, then CLEAR frees a place
  *   kept      a reload keeps the choices; broken storage gives free places
@@ -63,7 +64,8 @@ try {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: pageStores() });
   const until = async (expression, milliseconds = 15000) => { for (const end = Date.now() + milliseconds; Date.now() < end; await sleep(60)) if (await page.run(expression)) return true; return false; };
   const state = async () => { await sleep(450); return page.run(STATE); };
-  const toView = async (button, ready) => { await page.run(`document.getElementById('${button}').click()`); return until(ready); };
+  // after the view shows, the rack still lays itself out: a press too soon would land beside its control
+  const toView = async (button, ready) => { await page.run(`document.getElementById('${button}').click()`); const shown = await until(ready); await sleep(600); return shown; };
   const press = async (selector) => {
     const place = await page.run(`(() => { const box = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
     for (const [type, buttons] of [['mouseMoved', 0], ['mousePressed', 1], ['mouseReleased', 0]]) await page.send('Input.dispatchMouseEvent', { type, x: place.x, y: place.y, button: 'left', buttons, clickCount: 1 });
@@ -108,6 +110,13 @@ try {
   await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   const ended = await state();
   check('kind: Escape ends the picking and the place stays free', !ended.shield && ended.knobs[1].free && !ended.knobs[1].picking, { shield: ended.shield, place: ended.knobs[1] });
+  await page.run(`document.querySelector('#ownControlsStage [data-own-place="knobs:1"] .own-add').click()`);
+  await sleep(200);
+  await press('#ownControlsStage [data-own-place="knobs:2"] .own-add');
+  const moved = await state();
+  await press('#ownControlsStage [data-own-place="knobs:2"] .own-add');
+  const same = await state();
+  check('kind: another free place takes the picking over; the same free place again ends it', moved.shield && moved.knobs[2].picking && !moved.knobs[1].picking && !same.shield && !same.knobs[2].picking, { moved: moved.knobs[2].picking, shield: same.shield });
   check('use: CH ON is on key 1, lit', !ended.keys[0].free && ended.keys[0].value === 'ON', ended.keys[0]);
 
   // use: the knob and the key write the parameter; a change at the Tap shows

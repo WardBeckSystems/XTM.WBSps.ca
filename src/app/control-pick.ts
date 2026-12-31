@@ -34,7 +34,7 @@ export interface ControlPickOptions {
 /** The picking ends by itself after this time, in milliseconds. */
 const PICK_MILLISECONDS = 60_000;
 /** A key that only turns a page: its press is passed on. */
-const PAGE_KEY = '[data-view-key], [data-rack-to], [data-bank-key]';
+const PAGE_KEY = '[data-view-key], [data-rack-to], [data-bank-key], [data-auxiliary-sends]';
 /** What can be a control. */
 const CONTROL = 'input, select, button, [role="button"], [role="slider"], [role="switch"], [data-parameter]';
 
@@ -93,8 +93,8 @@ export function pickControl(options: ControlPickOptions): void {
     pointerEvent.stopPropagation();
     const control = controlAt(shield, pointerEvent.clientX, pointerEvent.clientY);
     if (!control) { say(`No control there. ${options.words}`); return; }
-    // a free place of the own controls: the picking ends there, and the place gets its press
-    if (control.closest('[data-own-place]')) { end(); (control as HTMLElement).click(); return; }
+    // a free place of the own controls gets its press: the same one ends the picking, another one takes it over
+    if (control.closest('[data-own-place].own-free')) { (control as HTMLElement).click(); return; }
     if (control.closest(PAGE_KEY)) { (control.closest(PAGE_KEY) as HTMLElement).click(); requestAnimationFrame(lay); return; }
     void tryControl(control);
   };
@@ -107,7 +107,7 @@ export function pickControl(options: ControlPickOptions): void {
     keyEvent.preventDefault();
     keyEvent.stopImmediatePropagation();
     if (keyEvent.type === 'keydown' && (keyEvent.key === 'Enter' || keyEvent.key === ' ')) {
-      if (focused.closest('[data-own-place]')) { end(); return; }
+      if (focused.closest('[data-own-place].own-free')) { end(); return; }
       void tryControl(focused.closest(CONTROL) ?? focused);
     }
   };

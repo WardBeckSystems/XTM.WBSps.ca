@@ -19,9 +19,11 @@
 .own-window-free { color: rgba(255, 255, 255, 0.35); }
 .own-window[data-sign="offline"] { color: #94a3b8; }
 .own-offline > :not(.own-window) { opacity: 0.4; }
-.own-picking { box-shadow: inset 0 0 0 2px #ffd21f; animation: own-pick 1s steps(1, end) infinite; }
-@keyframes own-pick { 50% { box-shadow: inset 0 0 0 2px rgba(255, 210, 31, 0.25); } }
-@media (prefers-reduced-motion: reduce) { .own-picking { animation: none; } }
+.own-place { position: relative; }
+/* the yellow ring of the place that waits is drawn one time and only its opacity blinks (#74) */
+.own-picking::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px #ffd21f; pointer-events: none; animation: own-pick 1s steps(1, end) infinite; }
+@keyframes own-pick { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .own-picking::after { animation: none; } }
 /* EDIT: a touch on a used place opens its list; the knob and the key under it do not work meanwhile */
 .own-editing .own-place:not(.own-free) { cursor: pointer; box-shadow: inset 0 0 0 1px #ffd21f; }
 .own-editing .own-place:not(.own-free) :is(input, .own-key, .own-turn) { pointer-events: none; }
