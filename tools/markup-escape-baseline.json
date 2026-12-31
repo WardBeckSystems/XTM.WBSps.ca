@@ -5671,6 +5671,7 @@
  "src/modules/module-board.ts": {
   "(stages.includes('*') ? stages : stages.length ? ['*', ...stages] : ['*']).map(box)": 1,
   "Array.from({ length: channelCount || 2 }, (_, channelIndex) => `<span${channelCount ? '' : ' class=\"off\"'}><i></i><b>${channelCount ? side.first + channelIndex + 1 : ''}</b></span>`)": 1,
+  "GUIDE": 1,
   "PAGES": 3,
   "body": 1,
   "cell": 1,
@@ -5696,8 +5697,9 @@
   "parameterRows(opened.meters.params, !!opened.meters.device)": 1,
   "part": 2,
   "pathHtml(opened)": 1,
+  "revisionHtml(ledger, card)": 1,
   "section('circuit', 3, 'CIRCUIT', `<div class=\"pcb-front\"><div class=\"pcb-own\"></div>${pathHtml(opened)}</div><div class=\"pcb-back\" hidden></div>${keysHtml(card, archive)}`, 'CIRCUIT', look)": 1,
-  "section('guide', 2, 'GUIDE', GUIDE, 'GUIDE', look)": 1,
+  "section('guide', 2, 'GUIDE', guideHtml(card, ledger), 'GUIDE', look)": 1,
   "section('in', 1, 'IN', `${meterHtml('in', data('in'))}<div class=\"pcb-own\"></div>`, 'INPUT', look)": 1,
   "section('out', 1, 'OUT', `${meterHtml('out', data('out'))}<div class=\"pcb-own\"></div>`, 'OUTPUT', look)": 1,
   "section('settings', 2, 'SETTINGS', `<div class=\"pcb-own ir-deep-set\"></div>${PAGES}`, 'SETTINGS', look)": 1,
@@ -5723,6 +5725,13 @@
   "words(part.result)": 1,
   "words(part.text)": 1,
   "words(step)": 1
+ },
+ "src/modules/module-revision.ts": {
+  "value('BUILT', revision.site ?? 'NOT YET', revision.site ? `site version ${revision.site}, commit ${revision.commit}` : 'no build carried this revision yet')": 1,
+  "value('REVISION', String(revision.revision), `the files of this module: ${revision.hash}`)": 1,
+  "value('SINCE', `${hoursSince(revision.time)} h`, `hours since the last revision: ${revision.time}`)": 1,
+  "value('STRENGTH', given(points), `the points that are proven; it survived ${builds} later builds`)": 1,
+  "value('SURVIVED', `${builds} ${builds === 1 ? 'BUILD' : 'BUILDS'}`, 'the later builds without a new revision')": 1
  },
  "src/modules/nielsen-rack.ts": {
   "SQVU_DEFINITIONS": 1,
