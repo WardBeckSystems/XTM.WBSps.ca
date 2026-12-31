@@ -10,6 +10,7 @@ import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
 import { startShows } from './core/show-sync';
 import { mountShowStateMark } from './app/show-state-mark';
+import { mountToneOffKey } from './app/tone-off-key';
 import { startTwoPresses } from './core/two-presses';
 import { installPressAgain } from './views/xtm/lib/press-again-key';
 import { audio } from './audio/audio-engine';
@@ -583,6 +584,8 @@ export async function initialiseApplication(): Promise<void> {
   }
   registerXtmFaceApi(model);
   wireRecentChanges();
+  // TONE OFF under CHANGES (issue 403): the key is made when the Tap first answers, not at launch
+  mountToneOffKey(document.querySelector<HTMLElement>('.footer-changes-column'));
   onConsent(recentChangesConsent);
   (window as any).xtmCtx = context;
 

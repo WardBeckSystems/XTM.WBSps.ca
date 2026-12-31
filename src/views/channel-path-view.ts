@@ -36,7 +36,7 @@ import { viewOfName } from '../app/lower-unit-switcher';
 import { faders, CHANNELS } from '../../SUB MODULE - Faders.WBSps.ca/web/faders';
 import { faderModuleHtml, chName } from '../../SUB MODULE - Faders.WBSps.ca/web/M470F';
 import { m473Html, m479Html } from '../../SUB MODULE - Faders.WBSps.ca/web/summing';
-import { StripMeters } from '../../SUB MODULE - Faders.WBSps.ca/web/strip-meter';
+import { StripMeters, toneOf, type StripTone } from '../../SUB MODULE - Faders.WBSps.ca/web/strip-meter';
 import { CONSOLE_EQUALISER_FACES } from '../../SUB MODULE - Faders.WBSps.ca/web/console-inserts';
 import { PATH_CHANNEL_KEY } from './channel-path-key';
 import type { SignalType } from '../core/signal-types';
@@ -92,7 +92,7 @@ export class ChannelPathView {
   /** The hidden picker behind the source browser (right click on a SOURCE piece). */
   private sourcePicker: HTMLSelectElement | null = null;
   /** The meters of the faces, each with where its levels come from. */
-  private meterSets: { meters: StripMeters; levels: (key: string) => number[] | null }[] = [];
+  private meterSets: { meters: StripMeters; levels: (key: string) => number[] | null; tone: (key: string) => StripTone | null }[] = [];
   /** The ids of the console equaliser faces. */
   private readonly equaliserIds = new Set(CONSOLE_EQUALISER_FACES.map((face) => face.id));
 
@@ -351,13 +351,18 @@ export class ChannelPathView {
       const meters = new StripMeters();
       meters.bind(piece);
       const group = !!piece.querySelector('.sg-mod:not(.sg-m479)');
-      this.meterSets.push({ meters, levels: (key) => (!faders.online ? null : group ? faders.s.groups.find((candidate) => candidate.group === +key)?.dbfs ?? [] : faders.ch(+key).dbfs) });
+      this.meterSets.push({
+        meters,
+        levels: (key) => (!faders.online ? null : group ? faders.s.groups.find((candidate) => candidate.group === +key)?.dbfs ?? [] : faders.ch(+key).dbfs),
+        // the TONE mark of the strip and of each sub-group (issue 403)
+        tone: (key) => toneOf(!faders.online ? null : group ? faders.s.groups.find((candidate) => candidate.group === +key) : faders.ch(+key)),
+      });
     });
   }
 
   /** Moves the faces' meters for one frame, and the square VU (Volume Unit) meters of an M479 (−20 dBFS = 0 on the meter, as SUMMING does). */
   private paintMeters(): void {
-    for (const { meters, levels } of this.meterSets) meters.paint(levels);
+    for (const { meters, levels, tone } of this.meterSets) meters.paint(levels, tone);
     this.element.querySelectorAll<HTMLElement>('[data-am-vu]').forEach((meter) => {
       const level = faders.online ? faders.s.buses.aux.dbfs[+meter.dataset.amVu!] ?? -120 : -120, needle = meter.querySelector('.ir-vusq-needle');
       if (needle) moveDial(needle, level + 20);

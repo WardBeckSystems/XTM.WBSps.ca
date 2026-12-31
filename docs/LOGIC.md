@@ -209,8 +209,19 @@ pub struct Param {
   once, on one message. A LOGIC program that sets a marked parameter is not asked.
 - `state_of` says whose state counts: `console` (the strictest state of the shows, `shows/console/state`) or `show`
   (the show that owns the strip). The states are in #399.
-- Rows that wait for their feature: `tone_to_main` and `talkback_to_main` (what reaches a main, #403),
-  `strips_to_playback`, `tally_test`, `fade_rehearsal`, `clock_return`.
+- `tone_to_main`: CH ON of a channel that carries line-up tone (`faders/<n>/tone`, #403) and is assigned to a master
+  or a sub-group. The Faders face asks; the parameter `faders/<n>/on` has no mark, because most channels carry no tone.
+- Rows that wait for their feature: `talkback_to_main` (the talk keys of INTERCOM), `strips_to_playback`,
+  `tally_test`, `fade_rehearsal`, `clock_return`.
+
+**LINE-UP TONE AND TONE OFF (2026-12-31, #403).**
+- A hop of the signal path says what it carries: `Hop.carries` (Module-Core `plugin/src/path.rs`), in
+  `GET /api/graph` as `"carries": ["tone"]`. A test generator that runs marks its flow `tone`. `marked_upstream`
+  walks back from a flow and gives the nearest marked flows.
+- The Faders engine looks each second: `faders/<n>/tone`, `faders/group/<n>/tone` and `faders/tone` are read-only
+  boolean parameters with a tally. `GET /api/faders/tone` gives `{on_console, channels, groups, left, looked}`.
+- `faders/tone_off` is an action parameter, so LOGIC, a control surface and each control protocol can press it. It
+  closes the channels (CH ON off) and the sub-group inputs with tone. It never stops a generator.
 
 **THE ON-AIR TALLIES OF THE CONSOLE (2026-12-31, #401).**
 - `faders/<n>/on_air` (n = 1 to 128), `faders/group/<n>/on_air` (n = 1 to 8) and `faders/on_air` are read-only

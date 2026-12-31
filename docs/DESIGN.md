@@ -675,6 +675,14 @@ APK.audio keeps its own buckets.
    200 changes, at most 7 days old, for every window, so yesterday's change can be found (#304); without it, the last
    ten, for this window only (`src/app/recent-changes-store.ts`). The list says which. CLEAR (two presses) empties it in
    every window and changes no setting. Check: `npm run test:recent-changes`.
+9. **TONE OFF: one key takes line-up tone off every path of the console.** The key is under CHANGES in the footer
+   (`src/app/tone-off-key.ts`). It is there when the Tap has the Faders engine with the tone look
+   (`GET /api/faders/tone`), and it is lit while tone is on a path. One press sends `POST /api/faders
+   {"tone_off": true}`: the Tap closes each channel and each sub-group input that carries tone, and the foot line
+   names them ("TONE OFF: CH 3, CH 4"). It takes one press also ON AIR, because it only turns things off. Tone on an
+   INTERCOM talk stays; the key stays lit and its tooltip names the talk. The page makes the key on the first answer of
+   the Tap, not at launch. The Tap decides what tone is (Faders `rust/src/tone.rs`, #403). Check:
+   `npm run test:tone-off`.
 
 ## 6. Performance
 
