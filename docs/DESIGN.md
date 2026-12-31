@@ -642,9 +642,12 @@ APK.audio keeps its own buckets.
    The routes of the router have their own steps: the same line names each change and has an UNDO key; the key or
    Ctrl+Z (while the router or the monitors show) takes back the last 20, one at a time. An output whose source
    something else changed since is not set back.
-8. **CHANGES: the last ten, one press away.** The CHANGES key beside the gear lists the last ten changes with their
-   times, newest first: the Tap's change log (read each minute, so a change stays listed after the Tap's 5 minutes) and
-   the routes made by hand in this window (`src/app/recent-changes.ts`).
+8. **CHANGES: what changed, and when, one press away.** The CHANGES key beside the gear lists the last changes under
+   their dates, newest first: the Tap's change log (read each minute, so a change stays listed after the Tap's 5
+   minutes) and the routes made by hand (`src/app/recent-changes.ts`). With memory allowed, the browser keeps the last
+   200 changes, at most 7 days old, for every window, so yesterday's change can be found (#304); without it, the last
+   ten, for this window only (`src/app/recent-changes-store.ts`). The list says which. CLEAR (two presses) empties it in
+   every window and changes no setting. Check: `npm run test:recent-changes`.
 
 ## 6. Performance
 
@@ -927,7 +930,8 @@ never scraped as tallies (`data-is07-skip`).
   ZOOM, theme and route used to survive an unanswered visit). Unanswered, what an older visit kept is copied into the
   session and left on the disk; choosing SESSION ONLY moves it off the disk; ALLOW MEMORY moves the session's settings
   back, only the keys the guard sent to the session (`src/config/consent.ts` → `window.wbsSessionOnly`). Only the
-  consent choice and LOGIC's programs (`xtm.logic.*`) stay on the disk, and the ALLOW MEMORY card says so. The key under
+  consent choice and LOGIC's programs (`xtm.logic.*`) stay on the disk, and the ALLOW MEMORY card says so. A list the
+  user clears goes from the session and the disk (`window.wbsForget`). The key under
   the cup names every offer it holds, memory too. Check: `npm run test:storage-guard`.
 - **Every hidden gesture says itself** (`src/app/gesture-hints.ts`, the one list): pointer over or focus on a thing
   with a hold, right-click, double-click, Ctrl / Shift click, wheel, drag or key adds its line to the tooltip and the

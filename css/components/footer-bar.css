@@ -3,7 +3,7 @@
 .drawer-toggle { cursor: default; }
 .drawer-toggle:hover { background: #151922; border-top-color: #2a3447; }
 .btn-settings-cog { cursor: pointer; }
-/* CHANGES, beside the gear: the last ten changes (src/app/recent-changes.ts) */
+/* CHANGES, beside the gear: the recent changes (src/app/recent-changes.ts) */
 .recent-changes-key {
   flex: none; cursor: pointer; padding: 3px 5px; border: 1px solid #52525b; border-radius: 4px; background: none;
   font: 800 9.5px/1 ui-monospace, monospace; letter-spacing: 0.3px; color: #8b9096;

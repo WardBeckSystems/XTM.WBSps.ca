@@ -67,7 +67,7 @@
     "test:keyboard-shortcuts": "node tools/check-keyboard-shortcuts.mjs",
     "test:snapshot-recall": "node tools/check-snapshot-recall.mjs",
     "test:rewindle-undo": "node tools/check-rewindle-undo.mjs",
-    "test:recent-changes": "node tools/check-recent-changes.mjs",
+    "test:recent-changes": "node tools/check-recent-changes.mjs && node --test tools/check-recent-changes-kept.mjs",
     "test:route-undo": "node tools/check-route-undo.mjs",
     "test:sa141-route": "node tools/check-sa141-route.mjs",
     "test:discovery-receive": "node tools/check-discovery-receive.mjs",

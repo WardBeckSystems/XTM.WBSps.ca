@@ -34,6 +34,10 @@
         } catch (problem) {}
         session = !!on;
       };
+      // A list that the user clears goes from the session and from the disk, so that an older visit does not bring it back.
+      window.wbsForget = function (key) {
+        [sessionStore, diskStore].forEach(function (store) { try { raw.remove.call(store, key); } catch (problem) {} });
+      };
       try {
         var consent = raw.get.call(diskStore, CONSENT);
         if (consent !== 'allowed') window.wbsSessionOnly(true, consent !== 'session_only');
