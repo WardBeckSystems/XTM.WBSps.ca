@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The public pages of https://wbsps.ca/. A new page in public/ is added here by hand. -->
+<!-- The public pages of https://wbsps.ca/. A new page is added here by hand: npm run test:crawler-files fails when a page of the build is not listed. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://wbsps.ca/</loc></url>
   <url><loc>https://wbsps.ca/controls.html</loc></url>
+  <url><loc>https://wbsps.ca/automation.html</loc></url>
   <url><loc>https://wbsps.ca/rosetta.html</loc></url>
   <url><loc>https://wbsps.ca/os-audio-bridge.html</loc></url>
   <url><loc>https://wbsps.ca/styleguide.html</loc></url>

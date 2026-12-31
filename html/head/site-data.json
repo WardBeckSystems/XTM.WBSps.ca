@@ -1,0 +1,45 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://wbsps.ca/#organization",
+      "name": "Ward-Beck Systems Preservation Society",
+      "alternateName": "WBSps",
+      "url": "https://wbsps.ca/",
+      "logo": "https://wbsps.ca/icon-512.png",
+      "sameAs": ["https://github.com/WardBeckSystems", "https://wardbecksystems.github.io/WBSps.ca/"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://wbsps.ca/#website",
+      "url": "https://wbsps.ca/",
+      "name": "Ward-Beck Systems XTM",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://wbsps.ca/#organization" }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://wbsps.ca/#application",
+      "url": "https://wbsps.ca/",
+      "name": "Ward-Beck Systems XTM",
+      "description": "A broadcast audio console in the web browser: VU and PPM meters, a loudness meter and audio modules.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any, in a web browser",
+      "isAccessibleForFree": true,
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" },
+      "publisher": { "@id": "https://wbsps.ca/#organization" }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://wardbecksystems.github.io/WBSps.ca/",
+      "url": "https://wardbecksystems.github.io/WBSps.ca/",
+      "name": "WBSps archive: the Ward-Beck Systems archive",
+      "description": "Documents, drawings and equipment records of Ward-Beck Systems, kept by the Ward-Beck Systems Preservation Society.",
+      "isPartOf": { "@id": "https://wbsps.ca/#website" },
+      "publisher": { "@id": "https://wbsps.ca/#organization" },
+      "sameAs": ["https://github.com/WardBeckSystems/WBSps.ca"]
+    }
+  ]
+}
