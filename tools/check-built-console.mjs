@@ -8,6 +8,7 @@
  *             module cuts one side), and take no place from a control beside them
  *   logos     no push of a footer logo changes the meter movement or the language that the operator chose in Settings;
  *             with nothing chosen each theme shows its own meter, in English (XTM (Ward-Beck XTM console) issue 334)
+ *   find      FIND opens a module of a later tab of SETTINGS (MEMORY) on a console whose SETTINGS never showed (issue 304)
  *   two tabs  a level line that moves in one tab moves in the other one (CM-6 WATERFALL)
  *   strips    NEEDS A NEWER AUDIO TAP is drawn on COMPANIONS when the Tap answers 404 (the page's fetch is a stand-in),
  *             and each element that src/app/newer-tap.ts watches at the start exists by then
@@ -155,6 +156,23 @@ async function logos(context) {
   console.log(`logos: ${buttons.length} pushes with nothing chosen (${[...own].map(([name, movement]) => `${name.slice(6)} ${movement}`).join(', ')}), then ${buttons.length} with ${picked} and French chosen`);
 }
 
+/** FIND on a console whose SETTINGS never showed: a module of a later tab of SETTINGS (MEMORY) shows (XTM issue 304). */
+async function findSetting(context) {
+  const tab = await openTab(context);
+  await tab.open('#loudness/wbs-ca');
+  if (!await tab.until(`document.getElementById('btnOpenSettings') && document.querySelector('.set-mod[data-find="MEMORY"]')`, 'find: the console')) return;
+  await sleep(1500);
+  await tab.run(`document.getElementById('btnOpenSettings').click()`);
+  await sleep(300);
+  await tab.run(`(() => { const box = document.querySelector('.fv-find-box'); box.value = 'memory'; box.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  if (!await tab.until(`[...document.querySelectorAll('.fv-find-hits > *')].some((hit) => /^MEMORY/.test(hit.textContent.trim()))`, 'find: the hit MEMORY')) return;
+  await tab.run(`[...document.querySelectorAll('.fv-find-hits > *')].find((hit) => /^MEMORY/.test(hit.textContent.trim())).click()`);
+  const shown = `document.querySelector('.set-mod[data-find="MEMORY"]').offsetWidth > 0 && document.getElementById('btnResetConsent').offsetWidth > 0`;
+  for (const start = Date.now(); Date.now() - start < 5000 && !await tab.run(shown); await sleep(100));
+  check(await tab.run(shown), `find: MEMORY does not show after its hit (${await tab.run('location.hash')})`);
+  console.log(`find: the hit MEMORY opens ${await tab.run('location.hash')}`);
+}
+
 /** Two tabs of one browser: the level lines of CM-6 follow each other. */
 async function twoTabs(context) {
   const tabs = [await openTab(context), await openTab(context)];
@@ -209,6 +227,7 @@ try {
   const { browserContextId } = await chrome.send('Target.createBrowserContext');
   if (await tapIsShut(browserContextId)) {
     await trimmers(browserContextId);
+    await findSetting(browserContextId);
     await logos(browserContextId);
     await twoTabs(browserContextId);
     await strips(browserContextId);

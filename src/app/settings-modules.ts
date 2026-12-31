@@ -908,6 +908,22 @@ function go(moduleElement: HTMLElement): void {
 }
 
 /**
+ * Opens the place of a module as go() does, and opens it again when the first fit of the racks puts the module on another
+ * tab (maximum 2 s). Why: FIND on a page whose SETTINGS never showed opened the first tab, and a module of a later tab
+ * (MEMORY) was not there (XTM (Ward-Beck XTM console) #304, the walk of 2026-12-31).
+ */
+function goAndFollow(moduleElement: HTMLElement): void {
+  let page = moduleElement.dataset.rackPage ?? '0', tries = 40;
+  go(moduleElement);
+  const look = () => {
+    const now = moduleElement.dataset.rackPage ?? '0';
+    if (now !== page) { page = now; go(moduleElement); }
+    if (moduleElement.offsetWidth === 0 && tries--) setTimeout(look, 50);
+  };
+  requestAnimationFrame(look);
+}
+
+/**
  * Opens SETTINGS at QUOTES with its wall of fame in view. Why: a filled coffee cup thanks the giver and comes here
  * (donate-cup.ts; user, 2026-12-17: "it should thank them for the donation and take them to the wall of fame").
  */
@@ -1107,7 +1123,7 @@ export function initialiseSettingsModules(): void {
     // a search hit on a setting: the switcher clicks its module (a synthetic click, never the user's own)
     home.addEventListener('click', (domEvent) => {
       const moduleElement = domEvent.target as HTMLElement;
-      if (!domEvent.isTrusted && moduleElement.matches?.('.set-mod[data-find], .set-find-alias')) go(moduleElement.closest<HTMLElement>('.set-mod')!);
+      if (!domEvent.isTrusted && moduleElement.matches?.('.set-mod[data-find], .set-find-alias')) goAndFollow(moduleElement.closest<HTMLElement>('.set-mod')!);
     });
     // paint the faces now, after each change, and while one shows (a saved configuration sets controls without events)
     home.addEventListener('change', () => requestAnimationFrame(syncAll));
