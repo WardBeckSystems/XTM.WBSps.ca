@@ -17,4 +17,5 @@ that frame. The output is the MXL flows `A/V PLAYER` (video and audio, folder `d
 
 **Limits.** Progressive output only, BT.709, stereo sound. A file of more than one hour is refused. The loop player
 holds 1.5 GB of pictures at most (about 10 seconds at 1920 x 1080, 25 frames a second; set
-`WBS_AVPLAYER_LOOP_BYTES`). MATCH holds the sample peak at or under -1 dBFS; it is not a true-peak limiter.
+`WBS_AVPLAYER_LOOP_BYTES`). A gain upward of MATCH stops at a true peak of -1 dBTP (X793 shows PEAK); there is no limiter. X793 shows the gain of the
+file on air (AIR) and of the cued file, or that it is not matched or not measured. No file is changed.

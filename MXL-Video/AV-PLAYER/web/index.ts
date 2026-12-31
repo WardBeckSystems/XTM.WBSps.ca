@@ -15,7 +15,7 @@
 
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName } from '../../../src/views/xtm/lib/dot-name';
-import { player, type Output } from './player';
+import { player, type Cued, type Output } from './player';
 import './av-player.css';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
@@ -34,6 +34,18 @@ const screen = (attributes: string, title: string, button = false): string =>
 const group = (title: string, inner: string): string => `<div class="wbs-mod-grp" data-title="${title}">${inner}</div>`;
 const keys = (columns: number, inner: string): string => `<div class="playout-keys" style="--playout-keys:${columns}">${inner}</div>`;
 
+const decibels = (gain: number): string => `${gain >= 0 ? '+' : ''}${gain.toFixed(1)} dB`;
+/** The gain of the file on air, or that it plays at its own level. */
+const gainOnAir = (deck: Output | undefined): string => {
+  if (!deck || deck.state === 'STOPPED' || deck.match_decibels === undefined) return '-';
+  return deck.match_decibels === null ? 'NOT MATCHED' : `AIR ${decibels(deck.match_decibels)}`;
+};
+/** The gain that the cued file will get. PEAK: its true peak holds it under the target. */
+const gainOfCued = (cued: Cued | undefined): string => {
+  if (!cued?.ready) return '-';
+  return cued.match_decibels === null || cued.lufs === null ? 'NOT MEASURED' : `${decibels(cued.match_decibels)}${cued.held_by_peak ? ' PEAK' : ''}`;
+};
+
 function html(): string {
   const cue = `<section class="wbs-mod playout-mod" aria-label="X793 A/V CUE">
     ${top('X793')}
@@ -41,7 +53,7 @@ function html(): string {
     ${group('ON AIR', screen('data-playout-name', 'the file on air'))}
     ${group('REMAINING', screen('data-playout-remaining', 'the time left of the file on air'))}
     ${group('CUED', screen('data-playout-cued', 'the file that comes next') + screen('data-playout-ready', 'OPENING while the Tap decodes it; then its length'))}
-    ${group('MATCH GAIN', screen('data-playout-gain', 'the gain that brings the cued file to -23 LUFS'))}
+    ${group('MATCH GAIN', screen('data-playout-gain-on-air', 'the gain of the file on air') + screen('data-playout-gain', 'the gain that brings the cued file to -23 LUFS'))}
     <div class="wbs-mod-grp" data-title="FAULT">${screen('data-playout-fault', 'why the player does not play')}</div>
     <div class="wbs-mod-does">A/V CUE</div>
   </section>`;
@@ -116,8 +128,8 @@ export function mount(stage: HTMLElement): void {
     const cued = deck?.cued;
     setDotName(find('[data-playout-cued]'), cued?.name ? nameOf(cued.name) : '-', 16, 'yellow', 2);
     setDotName(find('[data-playout-ready]'), cued?.ready ? `READY ${clock(cued.seconds ?? 0)}` : cued?.loading ? 'OPENING' : '-', 16, cued?.ready ? 'green' : 'yellow');
-    const gain = cued?.ready && cued.match_decibels !== null && cued.lufs !== null ? `${cued.match_decibels >= 0 ? '+' : ''}${cued.match_decibels.toFixed(1)} dB` : '-';
-    setDotName(find('[data-playout-gain]'), state && !state.match ? 'MATCH OFF' : gain, 16, 'yellow');
+    setDotName(find('[data-playout-gain-on-air]'), gainOnAir(deck), 16, 'green');
+    setDotName(find('[data-playout-gain]'), state && !state.match ? 'MATCH OFF' : gainOfCued(cued), 16, 'yellow');
     const fault = player.refused || state?.fault || deck?.fault || (player.tap === 'old' ? 'INSTALL A NEWER AUDIO TAP' : '');
     setDotName(find('[data-playout-fault]'), fault || '-', 16, fault ? 'yellow' : 'red', 2);
     setDotName(find('[data-playout-loop-fault]'), state?.loop_player.fault || '-', 16, state?.loop_player.fault ? 'yellow' : 'red', 2);

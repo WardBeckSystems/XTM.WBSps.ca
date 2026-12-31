@@ -11,11 +11,15 @@ import { tapBase } from '../../../src/core/tap-base';
 /** What is on the CUED screen. */
 export interface Cued {
   name: string; number: number; ready: boolean; loading: boolean; lufs: number | null; match_decibels: number | null; seconds: number | null;
+  /** The true peak holds the file under the target; why it has no gain. Undefined with an older Tap. */
+  held_by_peak?: boolean; not_measured?: string | null;
 }
 /** One output: the deck or the loop player. Position, remaining and length are seconds. */
 export interface Output {
   state: 'STOPPED' | 'ON AIR' | 'LOOPING'; name: string; position: number; remaining: number; length: number;
   cued: Cued; late_frames: number; fault: string;
+  /** The gain that MATCH gave the file on air; null: it plays unmatched. Undefined with an older Tap. */
+  match_decibels?: number | null;
 }
 /** The reply of the Tap. */
 export interface PlayerState {
