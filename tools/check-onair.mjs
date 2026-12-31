@@ -10,7 +10,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canToggle, defaultLayout, endpointsOf, isSource, noAnswers, placed, readSource, safeLayout, sourceChoices, sourceLabel, VENUE_NAMES, warnings } from '../src/views/onair/onair-state.ts';
+import { canToggle, channelOpen, defaultLayout, endpointsOf, isSource, noAnswers, placed, readSource, safeLayout, sourceChoices, sourceLabel, VENUE_NAMES, warnings } from '../src/views/onair/onair-state.ts';
 
 const line = (change) => ({ call: 'idle', caller: '', on_air: false, held: false, error: '', caller_decibels: -120, ...change });
 
@@ -36,6 +36,23 @@ test('microphone: a latched announcer, or an open console channel with a microph
   assert.equal(readSource('channel:3', answers, []).level, -20);
   channel.level_db = -80;
   assert.equal(readSource('channel:3', answers, []).lit, false);
+});
+
+test('channel: the on-air answer of the Tap decides; an older Tap keeps the rule of before (#401)', () => {
+  // ON and up, but the Tap says that the path does not reach the master (no assign, a closed sub-group, solo in place …)
+  assert.equal(channelOpen({ on: true, flow: 'a', level_db: 0, on_air: false }), false);
+  assert.equal(channelOpen({ on: true, flow: 'a', level_db: -79, on_air: true }), true);
+  // an older Tap: no `on_air`
+  assert.equal(channelOpen({ on: true, flow: 'a', level_db: 0 }), true);
+  assert.equal(channelOpen({ on: false, flow: 'a', level_db: 0 }), false);
+  assert.equal(channelOpen({ on: true, flow: '', level_db: 0 }), false);
+  assert.equal(channelOpen({ on: true, flow: 'a', level_db: -80 }), false);
+  const closed = { ch: 4, on: true, flow: 'a', level_db: 0, label: 'GUEST', dbfs: [-20], on_air: false };
+  const answers = { ...noAnswers(), faders: { channels: [closed] } };
+  assert.equal(readSource('channel:4', answers, []).lit, false);
+  assert.equal(readSource('mic', answers, [4]).lit, false);
+  closed.on_air = true;
+  assert.equal(readSource('mic', answers, [4]).words, 'GUEST');
 });
 
 test('telephone: ringing blinks; on air only when connected, on air and not held', () => {

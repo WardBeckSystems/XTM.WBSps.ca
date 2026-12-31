@@ -1962,7 +1962,7 @@
         },
         {
           "name": "MIC",
-          "does": "Lights amber when a microphone is open: its channel is ON, has a source, and its fader is above −80 dB.",
+          "does": "Lights amber when a microphone is open: its channel has a source and its signal reaches the master. The Audio Tap works this out from CHANNEL ON, the fader, the assigns, the sub-group and the GCA.",
           "match": [
             "[data-onair-tile=\"mic\"]"
           ]

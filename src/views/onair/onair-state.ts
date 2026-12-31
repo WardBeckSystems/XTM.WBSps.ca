@@ -77,10 +77,20 @@ function turretHits(answers: Answers, number: number | null, open: (station: Int
   return (answers.intercom?.stn ?? []).filter((station) => wanted(number, station.n) && open(station)).map((station) => ({ words: `${words} ${station.n}`, level: station.dbfs ?? null }));
 }
 
-/** The console channels that are open: a source is patched, the channel is ON and its fader is up. */
+/**
+ * True when a console channel is open. The Audio Tap works it out from the whole path (`on_air`: source, CHANNEL ON,
+ * fader, assigns, sub-group, GCA (group control amplifier), solo in place; issue 401). An older Tap gives no `on_air`:
+ * then the rule of before holds (a source is patched, the channel is ON and its fader is up).
+ */
+export function channelOpen(channel: Pick<Faders['channels'][number], 'on' | 'flow' | 'level_db'> & { on_air?: boolean }): boolean {
+  if (typeof channel.on_air === 'boolean') return channel.on_air;
+  return channel.on && !!channel.flow && channel.level_db > FADER_CLOSED_DECIBELS;
+}
+
+/** The console channels that are open (`channelOpen`). */
 function channelHits(answers: Answers, numbers: readonly number[]): Hit[] {
   return (answers.faders?.channels ?? [])
-    .filter((channel) => numbers.includes(channel.ch) && channel.on && !!channel.flow && channel.level_db > FADER_CLOSED_DECIBELS)
+    .filter((channel) => numbers.includes(channel.ch) && channelOpen(channel))
     .map((channel) => ({ words: channel.label || `CHANNEL ${channel.ch}`, level: channel.dbfs.length ? Math.max(...channel.dbfs) : null }));
 }
 
