@@ -51,6 +51,9 @@
 .ir-wire[style*="width"] { transform: translate(0, -50%); }
 .ir-pknob svg { width: 100%; height: 100%; display: block; overflow: visible; }
 /* a multi-turn trimmer pot (insert-face.ts PanelKnob.trimmer): a brass screwdriver head in a black bush */
+/* a hand can take it 24 pixels of the screen wide, however small the rack is drawn (--rack-z: its zoom); the edge of the
+   module cuts it, so it takes nothing from the module beside it */
+.ir-trimmer::after { content: ''; position: absolute; inset: calc((100% - max(100%, 24px / var(--rack-z, 1))) / 2); }
 .ir-trim-bush { fill: #15171a; stroke: #8d939b; stroke-width: 0.35; }
 .ir-trim-head { fill: #c9a85a; stroke: #6d5620; stroke-width: 0.3; }
 .ir-trim-slot { fill: #241c08; }

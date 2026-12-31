@@ -318,7 +318,7 @@ function liftMasks(stage: HTMLElement): void {
     // The rack was fitted on the masks, each at its module's size. Fit again only if a module came out at another size
     // (#66: a full fit at the end was a 0.3 s frame).
     if (resized.has(stage)) { resized.delete(stage); changed(stage, false); fit(stage); }
-    // The parts that measure their modules (insert-rack.ts fitVus) measure them now.
+    // The parts that measure their modules (insert-rack.ts fitVuMeters) measure them now.
     stage.dispatchEvent(new CustomEvent('rack-revealed'));
   };
   // Start one frame after the switch. The switch's own frame (the fit of the footer and side keys, the foot titles)

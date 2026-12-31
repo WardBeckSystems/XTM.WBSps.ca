@@ -31,7 +31,7 @@ import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/vi
 import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
-import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
+import { elmaKnobSvg, installKnobDefinitions } from '../../../src/modules/insert-panel';
 import { installPgDefinitions, PG_CAP } from '../../../src/modules/pg-fader';
 import { visionMixer, type VisionMixerState } from './vmix';
 import { audioFollowHtml, attachAudioFollow } from './audio-follow';
@@ -202,7 +202,7 @@ class VisionMixer {
   constructor(private stage: HTMLElement) {}
 
   mount(): void {
-    installKnobDefs();
+    installKnobDefinitions();
     installPgDefinitions();
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.vm-bay')!;

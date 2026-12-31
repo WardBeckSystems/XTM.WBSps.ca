@@ -29,7 +29,7 @@ import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { PG_CAP, installPgDefinitions } from '../../../src/modules/pg-fader';
 import { shownEvery } from '../../../src/modules/visible-loop';
 import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
-import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
+import { knobSvg, installKnobDefinitions } from '../../../src/modules/insert-panel';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 
 /** The bucket: its key in the MXL VIDEO set. */
@@ -101,7 +101,7 @@ class LightingBucket {
 
   constructor(private element: HTMLElement) {
     installPgDefinitions();
-    installKnobDefs();
+    installKnobDefinitions();
     element.addEventListener('pointerdown', (pointerEvent) => this.turnKelvin(pointerEvent));
     element.addEventListener('wheel', (wheelEvent) => this.wheelKelvin(wheelEvent), { passive: false });
     element.addEventListener('keydown', (keyEvent) => this.keyKelvin(keyEvent));

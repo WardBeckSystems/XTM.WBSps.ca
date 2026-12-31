@@ -36,11 +36,13 @@ import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
 import type { Control, InsertFace, PanelKnob, Setting } from './insert-face';
 import { KNOB_WHEEL, knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
-import { fmtOf, toT, fromT, knobSvg, ctlHtml, oneStep, knobXf, moveVane, moveRt, panelHtml, installKnobDefs } from './insert-panel';
+import { formatOf, travelOf, valueAtTravel, knobSvg, controlHtml, oneStep, knobTransform, moveVane, moveReverberationTime, panelHtml, installKnobDefinitions } from './insert-panel';
 import { escapeMarkup } from '../core/escape-markup';
 
 export type { Setting, Cap, KnobControl, StepsControl, KeyControl, ChoiceControl, Control, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
-export { vuSize, fitVus, toT, fromT, vuMeterSvg, ribbedEdge, elmaKnobSvg, moveVane, FACE_BUMP, panelHtml, installKnobDefs } from './insert-panel';
+export { vuSize, fitVuMeters, travelOf, valueAtTravel, vuMeterSvg, ribbedEdge, elmaKnobSvg, moveVane, FACE_BUMP, panelHtml, installKnobDefinitions } from './insert-panel';
+// The names that the module repositories still import: they go when those repositories take the full names (issue 242).
+export { fitVuMeters as fitVus, travelOf as toT, valueAtTravel as fromT, installKnobDefinitions as installKnobDefs } from './insert-panel';
 
 /** The localStorage key prefix of the keys of a meter module (xtm.ir.local.<id>). */
 const LOCAL = 'xtm.ir.local.';
@@ -186,8 +188,8 @@ function faceHtml(face: InsertFace, adjusting?: string): string {
     const knobs = group.controls.filter((control) => control.kind === 'knob' || control.kind === 'steps');
     const keys = group.controls.filter((control) => control.kind === 'key' || control.kind === 'choice');
     return `<div class="wbs-mod-grp${row < 0 ? ' ir-idle' : ''}" data-title="${escapeMarkup(group.title)}">
-      ${keys.length ? `<div class="wbs-keys" style="--wbs-keys:${Math.min(3, keys.reduce((columns, control) => columns + (control.kind === 'choice' ? control.choices.length : 1), 0))}">${keys.map((control) => ctlHtml(face, control, settings)).join('')}</div>` : ''}
-      ${knobs.length ? `<div class="ir-knobs">${knobs.map((control) => ctlHtml(face, control, settings)).join('')}</div>` : ''}
+      ${keys.length ? `<div class="wbs-keys" style="--wbs-keys:${Math.min(3, keys.reduce((columns, control) => columns + (control.kind === 'choice' ? control.choices.length : 1), 0))}">${keys.map((control) => controlHtml(face, control, settings)).join('')}</div>` : ''}
+      ${knobs.length ? `<div class="ir-knobs">${knobs.map((control) => controlHtml(face, control, settings)).join('')}</div>` : ''}
     </div>`;
   }).join('');
   const lamps = face.lamps?.length
@@ -265,7 +267,7 @@ export class InsertRack {
   private async extra(face: InsertFace): Promise<Extra> {
     const panel = await import('./deep-panel');
     const mine: NonNullable<InsertRack['boards']> = this.boards = { id: face.id, root: null, panel };
-    return panel.insertExtra(face, (control, value) => ctlHtml(face, control, { [control.key]: value }), () => receiverParts(face).receiver,
+    return panel.insertExtra(face, (control, value) => controlHtml(face, control, { [control.key]: value }), () => receiverParts(face).receiver,
       (root) => { mine.root = root; this.boards = mine; this.wire(root); }, () => { if (this.boards === mine) this.boards = null; }); // (asked twice, the first one closes: not the second)
   }
 
@@ -275,7 +277,7 @@ export class InsertRack {
    * Why: the view that owns the rack calls it one time.
    */
   build(): this {
-    installKnobDefs();
+    installKnobDefinitions();
     // No work off screen (#66, a trace 2026-12-11: each hidden insert rack drew its HTML again at each poll, approximately
     // 0.2 s). A change while the rack is hidden is drawn when the rack shows.
     racks.onChange(() => { if (isShown(this.seen)) this.render(); else this.owed = true; });
@@ -483,7 +485,7 @@ export class InsertRack {
     const markup = face?.html?.(drawnSettings(face), this.adjustingKey(id))[slot];
     if (element && markup !== undefined) element.innerHTML = markup;
   }
-  /** Shows the value of a trimmer on its module's screen for a short time after the last turn. */
+  /** Shows the value of a trimmer on its module's screen while a hand holds it, and for a short time after the last turn. */
   private showAdjusting(id: string, knob: PanelKnob): void {
     const slot = knob.trimmer?.screen;
     if (!slot) return;
@@ -492,8 +494,16 @@ export class InsertRack {
     // a different screen that still shows a trimmer goes back to its own text first
     this.adjusting = null;
     if (before && (before.id !== id || before.slot !== slot)) this.paintSlot(before.id, before.slot);
-    this.adjusting = { id, key: knob.key, slot, timer: window.setTimeout(() => { this.adjusting = null; this.paintSlot(id, slot); }, READOUT_MILLISECONDS) };
+    this.adjusting = { id, key: knob.key, slot, timer: 0 };
     this.paintSlot(id, slot);
+    if (!this.dragging) this.releaseAdjusting();
+  }
+  /** Gives the screen its own text back after the readout time. Why: a held trimmer keeps its value on the screen, so the time starts when the hand lets go. */
+  private releaseAdjusting(): void {
+    const shown = this.adjusting;
+    if (!shown) return;
+    window.clearTimeout(shown.timer);
+    shown.timer = window.setTimeout(() => { this.adjusting = null; this.paintSlot(shown.id, shown.slot); }, READOUT_MILLISECONDS);
   }
 
   /** Turns a knob by `dt` (knobs: a fraction of the travel; steps: positions) and writes the new value. */
@@ -506,23 +516,23 @@ export class InsertRack {
     const current = words ? Math.max(0, words.indexOf(String(settings[key]))) : typeof settings[key] === 'number' ? (settings[key] as number) : 0;
     let value: number;
     if (control.kind === 'steps') value = Math.max(0, Math.min(control.legends.length - 1, Math.round((from ?? current) + change)));
-    else if (control.kind === 'knob') value = fromT(control, Math.max(0, Math.min(1, (from ?? toT(control, current)) + change)));
+    else if (control.kind === 'knob') value = valueAtTravel(control, Math.max(0, Math.min(1, (from ?? travelOf(control, current)) + change)));
     else return;
     if (value === current) return;
     if (this.write(id, key, words ? words[value] : value)) return;
     if (this.boards?.id === id && this.boards.root) this.boards.panel.paintCurve(this.boards.root, id);
     // Draw only this knob again while it turns.
-    const travel = control.kind === 'steps' ? value / (control.legends.length - 1) : toT(control, value);
+    const travel = control.kind === 'steps' ? value / (control.legends.length - 1) : travelOf(control, value);
     const rot = knob.querySelectorAll('.ir-rot');
     // A panel knob turns on its own arc (the knobs of the M402B are switches whose group control is a steps).
     const panelKnob = knob.classList.contains('ir-pknob') ? this.faces.find((candidate) => candidate.id === id)?.panel?.items.find((item): item is PanelKnob => item.kind === 'knob' && item.key === key) : undefined;
     if (rot.length && panelKnob) {
-      rot.forEach((group) => group.setAttribute('transform', knobXf(travel, panelKnob)));
-      knob.title = `${panelKnob.label} ${fmtOf(panelKnob)(value)}`;
+      rot.forEach((group) => group.setAttribute('transform', knobTransform(travel, panelKnob)));
+      knob.title = `${panelKnob.label} ${formatOf(panelKnob)(value)}`;
       if (panelKnob.trimmer) this.showAdjusting(id, panelKnob);
     } else {
       knob.querySelector('svg')!.outerHTML = knobSvg(travel, control, control.kind === 'steps' ? control.legends.length : undefined);
-      knob.querySelector('.ir-val')!.textContent = control.kind === 'steps' ? control.legends[value] : fmtOf(control)(value);
+      knob.querySelector('.ir-val')!.textContent = control.kind === 'steps' ? control.legends[value] : formatOf(control)(value);
     }
     knob.setAttribute('aria-valuenow', String(value));
   }
@@ -541,17 +551,19 @@ export class InsertRack {
     if (!control || !settings) return;
     const words = control.kind === 'knob' ? (control as PanelKnob).values : undefined;
     const current = words ? Math.max(0, words.indexOf(String(settings[control.key]))) : (settings[control.key] as number);
-    const end = () => { this.dragging = false; this.render(); };
-    this.dragging = true;
+    const start = () => { this.dragging = true; };
+    const end = () => { this.dragging = false; this.releaseAdjusting(); this.render(); };
+    start();
     if (control.kind === 'steps') { knobDrag(pointerEvent, knob, { steps: control.legends.length, from: current, to: (position) => this.turn(knob, position, 0), end }); return; }
     if (control.kind !== 'knob') { this.dragging = false; return; }
     const trimmer = (control as PanelKnob).trimmer;
     // (a finger's second tap lands on the touch bar, not on the knob: it gets the centring itself, and the drag is over)
     const centre = () => { this.dragging = false; this.centre(knob.dataset.irMod!, control as PanelKnob); };
-    if (trimmer) { knobDrag(pointerEvent, knob, { turns: trimmer.turns, quantum: oneStep(control), from: toT(control, current), to: (travel) => this.turn(knob, travel, 0), end, reset: centre }); return; }
+    if (trimmer && this.adjustingKey(knob.dataset.irMod!) === control.key) window.clearTimeout(this.adjusting?.timer);
+    if (trimmer) { knobDrag(pointerEvent, knob, { turns: trimmer.turns, quantum: oneStep(control), from: travelOf(control, current), to: (travel) => this.turn(knob, travel, 0), start, end, reset: centre }); return; }
     const positions = knobPositions(control);
-    if (positions) knobDrag(pointerEvent, knob, { steps: positions, from: Math.round(toT(control, current) * (positions - 1)), to: (position) => this.turn(knob, position / (positions - 1), 0), end });
-    else knobDrag(pointerEvent, knob, { from: toT(control, current), to: (travel) => this.turn(knob, travel, 0), end });
+    if (positions) knobDrag(pointerEvent, knob, { steps: positions, from: Math.round(travelOf(control, current) * (positions - 1)), to: (position) => this.turn(knob, position / (positions - 1), 0), end });
+    else knobDrag(pointerEvent, knob, { from: travelOf(control, current), to: (travel) => this.turn(knob, travel, 0), start, end });
   }
 
   /** Turns a knob by the wheel: one notch is 1 % of the travel (at least its own step), or one step of a stepped knob. */
@@ -597,14 +609,14 @@ export class InsertRack {
   /** Puts a trimmer at the centre of its range: its screw upright, its value on the screen. */
   private centre(id: string, trimmer: PanelKnob): void {
     if (!this.settingsOf(id)) return;
-    const value = fromT(trimmer, 0.5);
+    const value = valueAtTravel(trimmer, 0.5);
     this.write(id, trimmer.key, value);
     this.render();
     // the screw may have been turned in place since the last draw: turn it, also when the rack's markup reads the same
     const knob = this.rackElement.querySelector(`[data-ir-face="${CSS.escape(id)}"] [data-ir-key="${trimmer.key}"]`);
-    knob?.querySelector('.ir-rot')?.setAttribute('transform', knobXf(toT(trimmer, value), trimmer));
+    knob?.querySelector('.ir-rot')?.setAttribute('transform', knobTransform(travelOf(trimmer, value), trimmer));
     knob?.setAttribute('aria-valuenow', String(value));
-    knob?.setAttribute('title', `${trimmer.label} ${fmtOf(trimmer)(value)}`);
+    knob?.setAttribute('title', `${trimmer.label} ${formatOf(trimmer)(value)}`);
     this.showAdjusting(id, trimmer);
   }
 
@@ -657,7 +669,7 @@ export class InsertRack {
         const decibels = typeof meters?.[meter.dataset.irVu!] === 'number' ? (meters[meter.dataset.irVu!] as number) : -30;
         const dial = meter.querySelector('.ir-vusq-needle');
         // the plate's remote: the pointer at the reverberation time that LONG / SHORT set (1: 4.5 s, 0: 1.8 s)
-        if (meter.dataset.irRt) { if (moveRt(meter.querySelector('.ir-vu-needle')!, settings?.[meter.dataset.irRt] ? 4.5 : 1.8)) moving = true; return; }
+        if (meter.dataset.irRt) { if (moveReverberationTime(meter.querySelector('.ir-vu-needle')!, settings?.[meter.dataset.irRt] ? 4.5 : 1.8)) moving = true; return; }
         if (dial ? moveDial(dial, decibels) : moveVane(meter.querySelector('.ir-vu-needle')!, decibels)) moving = true;
       });
     });

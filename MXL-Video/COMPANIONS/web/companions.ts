@@ -28,6 +28,12 @@ export interface Reply {
   instances: Instance[]; library?: { running: boolean; total: number; done: number; failed: number; captured: number };
 }
 
+/** Gives the words of a refusal: the reason the Tap gives, else the number of its answer. */
+async function refusalOf(response: Response): Promise<string> {
+  const reply = await response.json().catch(() => null) as { error?: unknown } | null;
+  return `REFUSED: ${reply?.error && typeof reply.error === 'string' ? reply.error : response.status}`;
+}
+
 export const companions = {
   catalogue: [] as Listed[],
   catalogueError: '',
@@ -55,7 +61,7 @@ export const companions = {
   async ask(request: string, more: Record<string, unknown> = {}): Promise<void> {
     try {
       const response = await fetchConfirmed(`${TAP}/api/companions`, { method: 'POST', body: JSON.stringify({ do: request, module: this.selected, ...more }) });
-      if (!response.ok) { this.tap = response.status === 404 ? 'old' : true; this.refusal = `REFUSED ${response.status}`; this.changed(); return; }
+      if (!response.ok) { this.tap = response.status === 404 ? 'old' : true; this.refusal = await refusalOf(response); this.changed(); return; }
       this.tap = true;
       this.reply = (await response.json()) as Reply;
       // a refusal stays on the screen until the next thing the user asks

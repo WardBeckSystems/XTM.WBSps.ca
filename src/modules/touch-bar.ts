@@ -26,6 +26,8 @@ export interface BarControl {
   settle?(): void;
   /** The control's own reset, for a double tap. */
   reset?(): void;
+  /** The graph closed and no finger set a value on it. Why: a control that waits for the end of its turn must not wait for ever. */
+  untouched?(): void;
 }
 
 /** The faders and the knobs that are native ranges. */
@@ -73,17 +75,22 @@ export function openTouchBar(control: BarControl, opening: PointerEvent): void {
   const openedAt = performance.now();
   let finger: number | null = null;
   let rest = 0;
+  let written = false;
   const close = (): void => {
     window.clearTimeout(rest);
     removeEventListener('keydown', escape, true);
     bar.remove();
     shut = null;
+    if (!written) control.untouched?.();
+    else if (finger !== null) control.settle?.(); // closed under a finger that still sets the value
+    finger = null;
   };
   const wait = (): void => { window.clearTimeout(rest); rest = window.setTimeout(close, REST_MILLISECONDS); };
   const escape = (keyEvent: KeyboardEvent): void => { if (keyEvent.key === 'Escape') { keyEvent.stopPropagation(); close(); } };
   const put = (top: number): void => {
     const height = window.innerHeight;
     const place = Math.min(1, Math.max(0, (height * (1 - EDGE) - top) / (height * (1 - 2 * EDGE))));
+    written = true;
     control.write(place);
     show(place);
   };

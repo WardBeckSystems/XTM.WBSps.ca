@@ -21,7 +21,7 @@ import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/vi
 import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { knobDragTravel, wheelTravel, type KnobRange } from '../../../src/modules/knob-drag';
-import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
+import { knobSvg, installKnobDefinitions } from '../../../src/modules/insert-panel';
 import { graphics, type GraphicsState } from './gfx';
 import { openScriptBox } from './script-box';
 import './graphics.css';
@@ -145,7 +145,7 @@ class Graphics {
   constructor(private stage: HTMLElement) {}
 
   mount(): void {
-    installKnobDefs();
+    installKnobDefinitions();
     this.stage.innerHTML = html();
     this.root = this.stage.querySelector<HTMLElement>('.gfx-bay')!;
     this.root.addEventListener('click', (domEvent) => this.click(domEvent));

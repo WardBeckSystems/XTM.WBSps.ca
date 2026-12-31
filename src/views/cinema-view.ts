@@ -14,8 +14,8 @@
 import { CinemaView, cinema, plays, BANDS, type RackPart } from '../../SUB MODULE - Cinema-Processor.WBSps.ca/web';
 import { GROUPS, cinemaChainModuleHtml, fader } from '../../SUB MODULE - B-Chain-EQ.WBSps.ca/web/M419B';
 import { knobDragTravel, wheelTravel } from '../modules/knob-drag';
-import { toT, fromT } from '../modules/insert-rack';
-import { knobXf } from '../modules/insert-panel';
+import { travelOf, valueAtTravel } from '../modules/insert-rack';
+import { knobTransform } from '../modules/insert-panel';
 
 /** The output each M419B shows (one of its group's), kept while the page is open. Why: the keys pick it. */
 const pickedChannel: Record<string, string> = Object.fromEntries(GROUPS.map((group) => [group.id, group.channels[0]!]));
@@ -34,8 +34,8 @@ function bandOf(knob: HTMLElement): { channel: string; band: number } | null {
 function turn(knob: HTMLElement, place: number, done: boolean): void {
   const at = bandOf(knob);
   if (!at) return;
-  const bandFader = fader(at.band), value = fromT(bandFader, Math.max(0, Math.min(1, place)));
-  knob.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', knobXf(toT(bandFader, value), bandFader)));
+  const bandFader = fader(at.band), value = valueAtTravel(bandFader, Math.max(0, Math.min(1, place)));
+  knob.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', knobTransform(travelOf(bandFader, value), bandFader)));
   knob.title = `${at.channel} ${bandFader.label} ${value.toFixed(1)} dB`;
   knob.setAttribute('aria-valuenow', String(value));
   (cinema.state.eq[at.channel] ??= Array(BANDS).fill(0))[at.band] = value;
@@ -68,7 +68,7 @@ const bchain: RackPart = {
     const knob = faderAt(pointerEvent), at = knob && bandOf(knob);
     if (!knob || !at) return false;
     const bandFader = fader(at.band);
-    knobDragTravel(pointerEvent, knob, bandFader, toT(bandFader, gains(at.channel)[at.band] ?? 0), (place) => turn(knob, place, false), () => turn(knob, toT(bandFader, gains(at.channel)[at.band] ?? 0), true));
+    knobDragTravel(pointerEvent, knob, bandFader, travelOf(bandFader, gains(at.channel)[at.band] ?? 0), (place) => turn(knob, place, false), () => turn(knob, travelOf(bandFader, gains(at.channel)[at.band] ?? 0), true));
     return true;
   },
   wheel(wheelEvent) {
@@ -76,7 +76,7 @@ const bchain: RackPart = {
     if (!knob || !at) return false;
     wheelEvent.preventDefault();
     const bandFader = fader(at.band), change = wheelTravel(wheelEvent, bandFader);
-    if (change) turn(knob, toT(bandFader, gains(at.channel)[at.band] ?? 0) + change, true);
+    if (change) turn(knob, travelOf(bandFader, gains(at.channel)[at.band] ?? 0) + change, true);
     return true;
   },
 };

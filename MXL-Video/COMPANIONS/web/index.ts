@@ -124,6 +124,7 @@ export function mount(stage: HTMLElement): void {
     setDotName(find('[data-cp-about]'), listed ? `${listed.license} ${local ? local.version : listed.latestVersionNumber ?? ''}` : '-', 16, 'red');
     const stateWords = tapWords || companions.refusal || (running ? `${running.status} ${running.message ?? ''}`.trim() : local ? 'IMPORTED' : listed ? 'NOT IMPORTED' : '-');
     setDotName(find('[data-cp-state]'), stateWords.toUpperCase(), 16, companions.refusal || tapWords ? 'yellow' : running?.status === 'ok' ? 'green' : 'red', 2);
+    find('[data-cp-state]').title = stateWords; // a long reason does not fit on the screen
     lit(find('[data-cp-do="import"]'), !!local);
     lit(find('[data-cp-do="start"]'), !!running && running.status !== 'stopped');
     lit(find('[data-cp-do="stop"]'), !!local && !running);

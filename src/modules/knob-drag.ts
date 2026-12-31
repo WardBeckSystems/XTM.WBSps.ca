@@ -79,7 +79,7 @@ export interface KnobTurn {
   start?(): void;
   /** The hand let go; `moved`: it turned. */
   end?(moved: boolean): void;
-  /** The control's reset for a finger's double tap on the touch bar. Left out: the second tap sets the value. */
+  /** The control's reset for a finger's double tap on the touch bar. Left out: the knob gets a double-click, which is its reset. */
   reset?(): void;
 }
 
@@ -104,7 +104,9 @@ export function knobDrag(pointerEvent: PointerEvent, knobElement: Element, turn:
       read: () => held,
       write: (place) => { const change = place - held; held = place; turn.start?.(); turn.to(place, change); },
       settle: () => turn.end?.(true),
-      reset: turn.reset,
+      untouched: () => turn.end?.(false),
+      // the double tap is the knob's double-click, as on a knob that opens no graph
+      reset: turn.reset ?? (() => { knobElement.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window, detail: 2 })); }),
     }, pointerEvent);
     return;
   }
@@ -182,11 +184,11 @@ export function wheelNotches(wheelEvent: WheelEvent): number {
   const raw = Math.abs(wheelEvent.deltaY) >= Math.abs(wheelEvent.deltaX) ? wheelEvent.deltaY : wheelEvent.deltaX;
   if (!raw) return 0;
   let pixels = wheelEvent.deltaMode === 1 ? raw * 33 : wheelEvent.deltaMode === 2 ? raw * 100 : raw;
-  const legacy = wheelEvent as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean; wheelDeltaY?: number; wheelDeltaX?: number };
+  const legacy = wheelEvent as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean } & Partial<Record<'wheelDeltaX' | 'wheelDeltaY', number>>;
   if (legacy.webkitDirectionInvertedFromDevice ?? MAC) pixels = -pixels;
   if (wheelEvent.timeStamp - wheelAt > 300) wheelAccumulated = 0;
   wheelAt = wheelEvent.timeStamp;
-  const oldDelta = (raw === wheelEvent.deltaY ? legacy.wheelDeltaY : legacy.wheelDeltaX) ?? 0;
+  const oldDelta = (raw === wheelEvent.deltaY ? legacy['wheelDeltaY'] : legacy['wheelDeltaX']) ?? 0;
   const mouseNotch = wheelEvent.deltaMode !== 0 || (oldDelta !== 0 && oldDelta % 120 === 0);
   if (mouseNotch) { wheelAccumulated = 0; return -Math.sign(pixels); }
   wheelAccumulated += pixels;
@@ -222,7 +224,7 @@ export interface KnobRange { minimum: number; maximum: number; step?: number; lo
 
 /**
  * Drags a panel-kit knob whose place is `t0` (0 … 1): a smooth one by place, a detented one (knobPositions) by step;
- * `turn(t)` gets the new place either way. Why: most racks turn their knobs by place (toT / fromT); one call each.
+ * `turn(t)` gets the new place either way. Why: most racks turn their knobs by place (travelOf / valueAtTravel); one call each.
  */
 export function knobDragTravel(pointerEvent: PointerEvent, knobElement: Element, range: KnobRange, startTravel: number, turn: (travel: number) => void, end?: (moved: boolean) => void): void {
   const positions = knobPositions(range);

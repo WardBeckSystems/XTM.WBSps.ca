@@ -8,6 +8,7 @@
  * - The prompt has three keys: Update now, Later (asks again the next day), Never ask.
  * - Update now: the Tap downloads site.zip, checks its SHA-256 and swaps its site/ (the one before is kept). The
  *   prompt shows each step, then the page reloads on the new site.
+ * - A choice that the Tap does not take (refused, not confirmed, no answer) stays on the screen with the reason.
  * - Nothing updates without the click. A Tap without /api/site/update gets no prompt.
  * - The prompt uses the runtime-prompt look of src/app/no-sound.ts (pg-fix).
  *
@@ -40,8 +41,19 @@ const STEP: Record<string, string> = {
 };
 
 
+/** What the user can choose in the prompt. */
+type Choice = 'now' | 'later' | 'never';
+/** The words before the reason, when a choice did not run. */
+const NOT_DONE: Record<Choice, string> = {
+  now: 'The site was not updated',
+  later: 'Later was not saved',
+  never: 'Never ask was not saved',
+};
+
 /** The prompt on the page, or null. */
 let element: HTMLElement | null = null;
+/** The state that the prompt shows. */
+let offered: SiteUpdate | null = null;
 /** The timer of the next read. */
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -53,12 +65,14 @@ async function read(): Promise<SiteUpdate | null> {
   } catch { return null; }
 }
 
-/** Sends one choice to the Tap: {do: now | later | never}. Why: the keys of the prompt. */
-async function send(what: 'now' | 'later' | 'never'): Promise<SiteUpdate | null> {
+/** Sends one choice to the Tap: {do: now | later | never}. Gives the new state, or the reason why it did not run. */
+async function send(what: Choice): Promise<SiteUpdate | string> {
   try {
     const response = await fetchConfirmed(`${tapBase()}/api/site/update`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: what }) });
-    return response.ok ? ((await response.json()) as SiteUpdate) : null;
-  } catch { return null; }
+    if (response.ok) return (await response.json()) as SiteUpdate;
+    const reply = (await response.json().catch(() => null)) as { error?: string } | null;
+    return reply?.error || `the Tap answered ${response.status}`;
+  } catch { return 'no Audio Tap answers'; }
 }
 
 /** Removes the prompt. Why: the user chose later or never, or no newer site is known. */
@@ -67,36 +81,45 @@ function close(): void {
   element = null;
 }
 
+/** Runs a key of the prompt. A refusal keeps the offer on screen, with the reason and its keys. */
+async function choose(what: Choice, offer: SiteUpdate): Promise<void> {
+  element?.querySelectorAll('button').forEach((button) => (button.disabled = true));
+  const reply = await send(what);
+  if (typeof reply === 'string') { if (element) show(offer, `${NOT_DONE[what]}: ${reply}.`); return; }
+  if (what !== 'now') { close(); return; }
+  schedule(0);
+  show(reply);
+}
+
 /**
- * Shows the prompt for state `s`: the offer with its three keys, or the step of the update that runs, or the fault.
+ * Shows the prompt for a state: the offer with its keys, or the step of the update that runs, or the fault. `refusal`:
+ * why the last key did nothing; the prompt then has a key to put it away.
  *
  * Why: one prompt for the whole update, so the user sees where it is.
  */
-function show(update: SiteUpdate): void {
+function show(update: SiteUpdate, refusal = ''): void {
   const busy = update.state in STEP;
   const body = busy
     ? `<p class="pg-fix-why">${escapeMarkup(STEP[update.state])}</p>`
     : `<p class="pg-fix-why">This XTM is ${escapeMarkup(update.current)}. The Tap's release has ${escapeMarkup(update.latest)}${update.notes_url ? ` (<a href="${escapeMarkup(update.notes_url)}" target="_blank" rel="noopener">what is new</a>)` : ''}.
         The Tap keeps this site, so it can go back.</p>
        ${update.state === 'error' ? `<p class="pg-fix-how">The last try failed, and this site stays: ${escapeMarkup(update.error)}</p>` : ''}
+       ${refusal ? `<p class="pg-fix-how">${escapeMarkup(refusal)}</p>` : ''}
        <div class="pg-fix-actions">
          <button type="button" data-su="now">Update now</button>
          <button type="button" data-su="later">Later</button>
          <button type="button" data-su="never">Never ask</button>
+         ${refusal ? '<button type="button" data-su="close">Close</button>' : ''}
        </div>`;
+  offered = update;
   if (!element) {
     element = document.createElement('div');
     element.className = 'pg-fix-backdrop';
     element.addEventListener('click', (clickEvent) => {
       const key = (clickEvent.target as HTMLElement).closest<HTMLElement>('[data-su]');
       if (!key) return;
-      const what = key.dataset.su as 'now' | 'later' | 'never';
-      element?.querySelectorAll('button').forEach((button) => (button.disabled = true));
-      void send(what).then((reply) => {
-        if (what === 'now') schedule(0);
-        else close();
-        if (reply && what === 'now') show(reply);
-      });
+      if (key.dataset.su === 'close') close();
+      else if (offered) void choose(key.dataset.su as Choice, offered);
     });
     document.body.appendChild(element);
   }

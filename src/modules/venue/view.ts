@@ -10,7 +10,7 @@
  */
 
 import { runWall } from './wall-clock';
-import { installKnobDefs, toT, fromT, moveVane, type PanelKnob } from '../insert-rack';
+import { installKnobDefinitions, travelOf, valueAtTravel, moveVane, type PanelKnob } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
 import { knobDragTravel, wheelTravel } from '../knob-drag';
 import { shownFrames, isShown, onShown } from '../visible-loop';
@@ -53,7 +53,7 @@ export class PlaceView {
 
   /** Draws the rack and connects it to the client, the set and the console. Returns this. */
   build(): this {
-    installKnobDefs();
+    installKnobDefinitions();
     installDemo();
     this.element.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.client, this.properties, 1, this.depth())}${masterHtml(this.client, this.place)}</div>`;
     this.set = new PlaceSet(this.element.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.client, this.names, this.properties, () => this.render());
@@ -176,10 +176,10 @@ export class PlaceView {
   private turn(knob: HTMLElement, fraction: number): void {
     const entry = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!entry) return;
-    const value = fromT(entry.knob, Math.max(0, Math.min(1, fraction)));
+    const value = valueAtTravel(entry.knob, Math.max(0, Math.min(1, fraction)));
     if (value === entry.now) return;
     entry.send(value);
-    knob.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', `rotate(${(-150 + 300 * toT(entry.knob, value)).toFixed(1)})`));
+    knob.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', `rotate(${(-150 + 300 * travelOf(entry.knob, value)).toFixed(1)})`));
     knob.title = `${entry.knob.label} ${entry.knob.fmt!(value)}`;
   }
 
@@ -190,7 +190,7 @@ export class PlaceView {
     const entry = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!entry) return;
     this.dragging = true;
-    knobDragTravel(pointerEvent, knob, entry.knob, toT(entry.knob, entry.now), (fraction) => this.turn(knob, fraction), () => { this.dragging = false; this.render(); });
+    knobDragTravel(pointerEvent, knob, entry.knob, travelOf(entry.knob, entry.now), (fraction) => this.turn(knob, fraction), () => { this.dragging = false; this.render(); });
   }
 
   /** Turns a knob with the mouse wheel: 1 % a notch, or a step. */
@@ -201,7 +201,7 @@ export class PlaceView {
     if (!entry) return;
     wheelEvent.preventDefault();
     const step = wheelTravel(wheelEvent, entry.knob);
-    if (step) this.turn(knob, toT(entry.knob, entry.now) + step);
+    if (step) this.turn(knob, travelOf(entry.knob, entry.now) + step);
   }
 
   /** Draws one frame: the set, the lamp, the knobs and the VU (Volume Unit). */
@@ -214,11 +214,11 @@ export class PlaceView {
       const lit = demoOn() ? state.on && demoDecibels(state.n) > -50 : this.client.online && !!state.flow && Math.max(-120, ...state.dbfs) > -50;
       this.element.querySelector('[data-vn="POS"] [data-ir-lamp="sig"]')?.classList.toggle('lit', lit);
       const knob = this.element.querySelector<HTMLElement>('[data-vn="POS"] .ir-knob[data-ir-key="lv"]');
-      if (knob && !this.dragging) knob.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', `rotate(${(-150 + 300 * toT(levelKnob(), state.level_db)).toFixed(1)})`));
+      if (knob && !this.dragging) knob.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', `rotate(${(-150 + 300 * travelOf(levelKnob(), state.level_db)).toFixed(1)})`));
       // PAN / PUSH / PICK follow the position when the user drags it on the set or moves it from the faders.
       if (!this.dragging) for (const knobKey of ['pan', 'push', 'pull']) {
         const entry = this.knobOf('POS', knobKey)!;
-        this.element.querySelectorAll(`[data-vn="POS"] .ir-knob[data-ir-key="${knobKey}"] .ir-rot`).forEach((rotor) => rotor.setAttribute('transform', `rotate(${(-150 + 300 * toT(entry.knob, entry.now)).toFixed(1)})`));
+        this.element.querySelectorAll(`[data-vn="POS"] .ir-knob[data-ir-key="${knobKey}"] .ir-rot`).forEach((rotor) => rotor.setAttribute('transform', `rotate(${(-150 + 300 * travelOf(entry.knob, entry.now)).toFixed(1)})`));
       }
     }
     const needle = this.element.querySelector('[data-vn="MASTER"] [data-ir-vu="out"] .ir-vu-needle');

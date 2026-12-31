@@ -54,7 +54,7 @@ export function moveDial(needle: Element, vu: number): boolean {
 /** The outline of the dial window. Why: the clip path and the frame of the window use the same path. */
 const WINDOW = 'M40 24L360 24L362 215Q362 250 328 250L72 250Q38 250 38 215Z';
 /**
- * The gradients of all square VUs. Put them in the document one time (installKnobDefs).
+ * The gradients of all square VUs. Put them in the document one time (installKnobDefinitions).
  *
  * Why: a gradient in a hidden svg paints nothing, so the definitions must be in the document.
  */

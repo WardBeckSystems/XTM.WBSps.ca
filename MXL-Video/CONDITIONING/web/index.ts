@@ -31,7 +31,7 @@ import { ScalerPanel } from './scaler';
 import { knobHtml, signed, turnArt, type KnobSpecification } from './knob';
 import { tapBase } from '../../../src/core/tap-base';
 import { ShownTimer } from '../../../src/modules/visible-loop';
-import { installKnobDefs } from '../../../src/modules/insert-rack';
+import { installKnobDefinitions } from '../../../src/modules/insert-rack';
 import { installKnobLaw } from '../../../src/modules/knob-drag';
 import { dotName, setDotAlarm } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../../src/views/xtm/lib/dot-step';
@@ -97,7 +97,7 @@ class ConditioningView {
 
   /** Draws the bucket, connects the hands and starts the poll. */
   build(): this {
-    installKnobDefs();
+    installKnobDefinitions();
     installKnobLaw();
     this.stage.addEventListener('click', (clickEvent) => this.click(clickEvent));
     this.stage.addEventListener('keydown', (keyEvent) => { if ((keyEvent.key === 'Enter' || keyEvent.key === ' ') && (keyEvent.target as HTMLElement).matches('[role="button"]')) this.click(keyEvent); });
