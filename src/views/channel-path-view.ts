@@ -34,6 +34,7 @@ import { flowOptions } from '../modules/flow-options';
 import { pathStory } from './channel-path-story';
 import { viewOfName } from '../app/lower-unit-switcher';
 import { faders, CHANNELS } from '../../SUB MODULE - Faders.WBSps.ca/web/faders';
+import { setShownSource, shownFlow } from '../../SUB MODULE - Faders.WBSps.ca/web/second-input';
 import { faderModuleHtml, chName } from '../../SUB MODULE - Faders.WBSps.ca/web/M470F';
 import { m473Html, m479Html } from '../../SUB MODULE - Faders.WBSps.ca/web/summing';
 import { StripMeters } from '../../SUB MODULE - Faders.WBSps.ca/web/strip-meter';
@@ -185,7 +186,8 @@ export class ChannelPathView {
     menuEvent.preventDefault();
     this.sourcePicker?.remove();
     const select = document.createElement('select');
-    const current = faders.ch(this.channel).flow ?? '';
+    // The window shows the input that the strip hears (IN 1 / IN 2 on its face, XTM #429), and changes that input.
+    const current = shownFlow(faders.ch(this.channel)) ?? '';
     const { options } = flowOptions('faders-ch', () => false, current, { title: (flow) => `${flow.domain} · ${flow.channels} ch · ${flow.id}` });
     select.hidden = true;
     select.dataset.opts = 'faders-ch';
@@ -193,7 +195,7 @@ export class ChannelPathView {
     select.innerHTML = `<option value="">CH ${this.channel} —</option>${options}`;
     select.value = current;
     const channel = this.channel;
-    select.addEventListener('change', () => faders.set({ ch: channel, flow: select.value }));
+    select.addEventListener('change', () => setShownSource(channel, select.value));
     document.body.appendChild(select);
     this.sourcePicker = select;
     openSelectList(select, piece);
@@ -220,7 +222,7 @@ export class ChannelPathView {
   private strip(): PathStrip | null {
     if (!faders.online) return null;
     const channel = faders.ch(this.channel);
-    return { flow: channel.flow ?? '', on: !!channel.on, m1: !!channel.m1, m2: !!channel.m2, subs: channel.subs.map(Boolean), aux: channel.aux.map((send) => ({ on: send.on, level_db: send.level_db })) };
+    return { flow: shownFlow(channel) ?? '', on: !!channel.on, m1: !!channel.m1, m2: !!channel.m2, subs: channel.subs.map(Boolean), aux: channel.aux.map((send) => ({ on: send.on, level_db: send.level_db })) };
   }
 
   /**
