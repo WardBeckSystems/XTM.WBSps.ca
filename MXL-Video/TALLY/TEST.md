@@ -7,6 +7,7 @@ The TALLY bucket of the MXL VIDEO set ([XTM#203](https://github.com/WardBeckSyst
 |---|---|---|
 | X738 | Tally Master | LIGHTS THE TALLIES FROM THE VISION MIXER |
 | X739 | TSL Output | SENDS THE TALLIES AS TSL UMD |
+| X754 | Camera Follow | CUTS THE SWITCHER TO THE PERSON WHO TALKS |
 
 ## Automated test
 
@@ -22,10 +23,10 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Check | What it checks |
 |---|---|
 | Links | Each link in the Markdown files of this folder goes to a file that git tracks, and each `#anchor` goes to a heading |
-| `cargo test -p wbs-x-tally` | The Tap plugin's own tests, in the Audio Tap's checkout |
+| `cargo test -p wbs-x-tally`, `cargo test -p wbs-x-camera-follow` | The Tap plugins' own tests, in the Audio Tap's checkout |
 | Browser | The headless XTM opens at `#vbtally/mxl` (the MXL look: the video buckets close in any other look). The page must wear the MXL look; the VIDEO key `vbtally` shows the stage `#vbtallyStage` with at least 9 modules, each model above, and no part spilling out of its module. The page never reaches the Tap (house rule): the face shows its no-Tap state |
 | Golden (`--golden`) | Each showing module's model, number of keys, lit keys and dot-matrix text, taken twice 1 s apart, against [test/golden/vbtally.json](test/golden/vbtally.json) |
-| `/api/tally` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys (GET only) |
+| `/api/tally`, `/api/camera-follow` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys (GET only) |
 
 Exit 0: each check passed or was skipped. A failure shows the reason below the summary table. A meant change of the
 face: write the snapshot again with `--bless` and commit it with the change.

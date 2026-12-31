@@ -7,6 +7,7 @@ IS-07 store and out as TSL UMD.
 |---|---|---|---|
 | X738 | TALLY MASTER | 2 | The state screen: LIVE (green), REHEARSAL (yellow), NO MIXER or NO TAP. A 4 × 4 grid of lamps, each with a yellow source name. PUSH a lamp, then use the SOURCE ring to map it. LIVE / REH / TEST ALL. |
 | X739 | TSL OUT (× 8) | 1 each | The destination's yellow name (dot keyboard), ON with a SEND lamp, TSL 3.1 / 5, UDP / TCP, an ADDRESS ring (the first display address; lamp n goes to ADDRESS + n − 1), and HOST and PORT screens (dot keyboard). A send error shows as an alarm on the HOST screen. |
+| X754 | CAMERA FOLLOW | 3 | The automatic camera director: AUTO, the camera and fader of each A566 microphone, the wide shot, the slate and the times. A manual cut at the switcher ends AUTO. Hidden on a Tap without it. |
 
 The lamp colours are:
 
@@ -169,5 +170,6 @@ POST /api/tally   {"mode": "live"|"reh"} | {"test": true} | {"lamp": 1, "source"
 - `web/index.ts`: the faces. It exports `bucket` (`tally`, `TALLY`, order 110) and `mount`.
 - `web/tally.ts`: the client for `/api/tally`.
 - `web/tally.css`: the styles.
+- `web/camera-follow.ts`: X754, the client of `/api/camera-follow` (the Tap's `apps/x-camera-follow` holds the rules).
 - `module.json`: one entry per module.
 - `INTEGRATION.md`: the lines this bucket needs in shared files.
