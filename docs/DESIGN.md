@@ -202,8 +202,8 @@ Hold the M470R's model number (0.6 s): the M470R goes to bucket position 1 and t
 (Faders.WBSps.ca/web/mic-panel.ts, 2026-12-06), PCB green as a module's deep settings: MIC (5 units, the mic in
 silk screen with its polar pattern over it) and SET (4: MAKER · MODEL rings with BACK / NEXT, a click on the screen lists
 them all; TYPE and PATTERN screens, PATTERN a ring when the mic has more than one, cardioid first). The catalogue is the
-Microphones.Like.audio submodule (LikeDotAudio, 1,962 mics, 205 makers): `node tools/build-mics.mjs` → public/microphones.json,
-fetched when a mic panel first opens; its drawings/ (body + pattern SVGs, render.js) draw the picture. A channel's mic is
+microphones/ folder (from recordinghacks.com, see microphones/README.md: 1,962 mics, 205 makers): `node tools/build-mics.mjs` → public/microphones.json,
+fetched when a mic panel first opens; its body/ and pattern/ SVGs, with render.ts, draw the picture. A channel's mic is
 kept in the browser (xtm.faders.mics). Address #faders/<skin>/m470r.<n>; CLOSE, Escape or holding again: back to the bucket.
 A gooseneck mic (body gooseneck: podium, lectern, talkback) is live (gooseneck.ts): a chain of segments on a desk
 flange that sags slowly under its own weight (about 80 s from standing to the desk), the pattern riding the capsule;

@@ -6,7 +6,7 @@
  * renaming and microphone and thing choosing").
  *
  *   a position   Its NAME (8 letters, the yellow name on the M456B), its MICROPHONE (maker, model, pattern: the microphone of the
- *                M470R, the same channel on the faders, Microphones.Like.audio) and WHAT stands there (props.ts).
+ *                M470R, the same channel on the faders, microphones/) and WHAT stands there (props.ts).
  *   a turret     Its NAME (the talent) and the HEADSET of its announcer (the headsets of the catalogue first).
  *   a panel, a headset, a speaker   Its NAME, and for a headset its MICROPHONE.
  *

@@ -1079,34 +1079,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:github/LikeDotAudio/APK.softapp.DATABASE.Microphones.Like.audio@91874794c1f0f58a182a55ea709964b024b61d6d",
-      "type": "library",
-      "name": "Microphones.Like.audio",
-      "version": "91874794c1f0",
-      "scope": "required",
-      "properties": [
-        {
-          "name": "wbs:ecosystem",
-          "value": "git-submodule"
-        },
-        {
-          "name": "git:submodule:path",
-          "value": "Microphones.Like.audio"
-        },
-        {
-          "name": "git:commit",
-          "value": "91874794c1f0f58a182a55ea709964b024b61d6d"
-        }
-      ],
-      "purl": "pkg:github/LikeDotAudio/APK.softapp.DATABASE.Microphones.Like.audio@91874794c1f0f58a182a55ea709964b024b61d6d",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/LikeDotAudio/APK.softapp.DATABASE.Microphones.Like.audio"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:github/WardBeckSystems/M5202-MIDI.WBSps.ca@f063084c4a50b8c5abe4a71b780e5d702b29a7eb",
       "type": "library",
       "name": "MIDI.WBSps.ca",
@@ -6982,7 +6954,6 @@
         "performance-now@2.1.0",
         "picocolors@1.1.1",
         "picomatch@4.0.7",
-        "pkg:github/LikeDotAudio/APK.softapp.DATABASE.Microphones.Like.audio@91874794c1f0f58a182a55ea709964b024b61d6d",
         "pkg:github/WardBeckSystems/A566-Automixer.WBSps.ca@1bea7db5defd0a851b3f2ece613933e0d323fb2e",
         "pkg:github/WardBeckSystems/C303-Captioner.WBSps.ca@b56baba507e5c2c954224889d8d67141d85f5f93",
         "pkg:github/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca@8e9a2e3898b49c11a7e16874cf9aa1acc7277abe",

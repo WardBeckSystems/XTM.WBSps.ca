@@ -1,5 +1,12 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! One door to the APK.softapp.DATATYPE.wireless parsers: a report's bytes go in, the performers' rows come out.
+//! One door to the coordination report parsers: a report's bytes go in, the performers' rows come out.
+//! Each format has its own file beside this one. They run in the browser and ask no server.
+
+mod comma_separated_values;
+mod intermodulation_analysis;
+mod soundbase;
+mod soundbase_pdf;
+mod wireless_workbench;
 
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -30,45 +37,58 @@ fn row(names: &[&str], groups: &[&str], frequency_megahertz: f64, equipment: &[&
     Row { name, group: first(groups), frequency, equipment }
 }
 
-/// Reads `bytes` with the parser of `source`: WWB (Wireless Workbench), IAS, SOUNDBASE,
-/// PDF (Portable Document Format) or CSV (Comma-Separated Values).
-pub fn rows(source: &str, file_name: &str, bytes: &[u8]) -> Result<Vec<Row>, String> {
-    let text = || String::from_utf8_lossy(bytes).trim_start_matches('\u{feff}').to_string();
-    Ok(match source {
-        "WWB" => apkaudio_wireless_wwb::classify_wwb_bytes(bytes, file_name)?
-            .channels
-            .iter()
-            .map(|channel| {
-                row(
-                    &[&channel.channel_name, &channel.device_name],
-                    &[&channel.zone],
-                    channel.frequency_mhz,
-                    &[channel.model.as_deref().unwrap_or(""), &channel.device_name],
-                )
-            })
-            .collect(),
-        "IAS" => apkaudio_wireless_ias::classify_ias_str(&text(), file_name)?
-            .channels
-            .iter()
-            .map(|channel| row(&[&channel.name, &channel.device], &[&channel.group, &channel.zone], channel.freq_mhz, &[&channel.device]))
-            .collect(),
-        "SOUNDBASE" => soundbase_rows(apkaudio_wireless_soundbase::classify_soundbase_str(&text(), file_name)?),
-        "PDF" => soundbase_rows(apkaudio_wireless_soundbase_pdf::parse_soundbase_pdf(bytes, file_name)?),
-        "CSV" => apkaudio_wireless_csv::classify_csv_str(&text(), file_name)?
-            .records
-            .iter()
-            .map(|record| row(&[&record.channel_name, &record.device], &[&record.group, &record.zone], record.frequency_mhz, &[&record.device]))
-            .collect(),
-        other => return Err(format!("No parser for {other}.")),
-    })
+/// A coordination frequency is usable only strictly between 100 and 3000 megahertz.
+/// A value outside is a spacing, a channel number or a typing error, not a carrier.
+fn usable_frequency(megahertz: f64) -> Option<f64> {
+    (megahertz > 100.0 && megahertz < 3000.0).then_some(megahertz)
 }
 
-fn soundbase_rows(report: apkaudio_wireless_soundbase::SoundbaseParseResult) -> Vec<Row> {
-    report.channels.iter().map(|channel| row(&[&channel.name], &[&channel.group], channel.frequency_mhz, &[&channel.model, &channel.preset])).collect()
+/// The text of a cell, read as megahertz, when it is a usable frequency.
+fn frequency_in(text: &str) -> Option<f64> {
+    text.trim().parse().ok().and_then(usable_frequency)
+}
+
+/// Reads `bytes` with the parser of `source`: WWB (Wireless Workbench), IAS (Intermodulation Analysis System),
+/// SOUNDBASE, PDF (Portable Document Format) or CSV (Comma-Separated Values).
+pub fn rows(source: &str, file_name: &str, bytes: &[u8]) -> Result<Vec<Row>, String> {
+    let text = || String::from_utf8_lossy(bytes).trim_start_matches('\u{feff}').to_string();
+    match source {
+        "WWB" => wireless_workbench::parse(file_name, bytes),
+        "IAS" => intermodulation_analysis::parse(&text()),
+        "SOUNDBASE" => soundbase::parse(&text()),
+        "PDF" => soundbase_pdf::parse(bytes),
+        "CSV" => comma_separated_values::parse(&text()),
+        other => Err(format!("No parser for {other}.")),
+    }
 }
 
 /// The rows as JSON (JavaScript Object Notation) text, for the page.
 #[wasm_bindgen]
 pub fn read_report(source: &str, file_name: &str, bytes: &[u8]) -> Result<String, String> {
     serde_json::to_string(&rows(source, file_name, bytes)?).map_err(|failure| failure.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_channel_without_a_name_is_named_by_equipment_and_frequency() {
+        let made = row(&["", "  "], &["", " Stage "], 566.6, &["", "Handheld"]);
+        assert_eq!((made.name.as_str(), made.group.as_str()), ("Handheld 566.600", "Stage"));
+        assert_eq!((made.frequency.as_str(), made.equipment.as_str()), ("566.600", "Handheld"));
+    }
+
+    #[test]
+    fn the_usable_band_excludes_both_ends() {
+        assert_eq!(frequency_in(" 100.001 "), Some(100.001));
+        for refused in ["100", "3000", "NaN", "infinite", "No Match", ""] {
+            assert_eq!(frequency_in(refused), None, "{refused}");
+        }
+    }
+
+    #[test]
+    fn an_unknown_source_is_refused() {
+        assert!(rows("OTHER", "file", b"").is_err());
+    }
 }

@@ -20,11 +20,10 @@ const bayHtml = (modules: string): string => `<div class="wbs-bay ir-bay perform
 
 /** Draws the IMPORT bucket on `stage`. */
 export function mountImport(stage: HTMLElement): void {
-  stage.innerHTML = bayHtml(SOURCES.map(({ source, repository, title, accept, help }) => moduleHtml(source, 2, `${source} IMPORT`,
+  stage.innerHTML = bayHtml(SOURCES.map(({ source, title, accept, help }) => moduleHtml(source, 2, `${source} IMPORT`,
     `<b class="performer-title">${title}</b><p>${help}</p>
      <button type="button" class="wbs-key performer-key" data-performer-import>IMPORT</button>
-     <input type="file" data-source="${source}" accept="${accept}" hidden><p role="status"></p>
-     <a class="performer-repository" href="https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.${repository}" target="_blank" rel="noopener">APK.softapp.DATATYPE.wireless.${repository}</a>`)).join(''));
+     <input type="file" data-source="${source}" accept="${accept}" hidden><p role="status"></p>`)).join(''));
   stage.addEventListener('click', (clickEvent) => {
     const key = (clickEvent.target as Element).closest('[data-performer-import]');
     (key?.nextElementSibling as HTMLInputElement | null)?.click();
@@ -42,7 +41,10 @@ export function mountImport(stage: HTMLElement): void {
   });
 }
 
-/** The audio flows of the Audio Tap, for the microphone pickers. */
+/**
+ * The audio flows of the Audio Tap, for the microphone pickers. They are a convenience only: import and the making of
+ * performers and groups need no Tap, and with no Tap the pickers offer NONE and the choice that is already kept.
+ */
 async function inputFlows(): Promise<[string, string][]> {
   try {
     const reply = await (await fetch(`${tapBase()}/api/mxl`, { cache: 'no-store' })).json();
@@ -126,7 +128,7 @@ export function mountEditor(stage: HTMLElement): void {
   });
   window.addEventListener(CHANGED, draw);
   draw();
-  void inputFlows().then((found) => { flows = found; draw(); });
+  void inputFlows().then((found) => { if (found.length) { flows = found; draw(); } });
 }
 
 /** Draws the group of slot `slot` (0 to GROUP_SLOTS - 1) on `stage`, and draws it again at each change. */
@@ -166,5 +168,5 @@ export function mountGroup(stage: HTMLElement, slot: number): void {
   });
   window.addEventListener(CHANGED, draw);
   draw();
-  void inputFlows().then((found) => { flows = found; draw(); });
+  void inputFlows().then((found) => { if (found.length) { flows = found; draw(); } });
 }

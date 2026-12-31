@@ -22,7 +22,7 @@ const STEP = 200;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE = join(ROOT, 'docs', 'file-length-baseline.json');
 /** Built output, third-party files, a repository the XTM (Ward-Beck XTM console) only reads, and generated types. */
-const SKIPPED = /(^|\/)(dist|vendor|node_modules|target)\/|^Microphones\.Like\.audio\/|\.min\.js$|\.d\.ts$|api-types\.ts$/;
+const SKIPPED = /(^|\/)(dist|vendor|node_modules|target)\/|\.min\.js$|\.d\.ts$|api-types\.ts$/;
 
 const files = execFileSync('git', ['-C', ROOT, 'ls-files', '--recurse-submodules', '-z', '*.ts', '*.tsx', '*.js', '*.mjs', '*.rs', '*.py'], { encoding: 'utf8', maxBuffer: 1 << 26 })
   .split('\0').filter((file) => file && !SKIPPED.test(file) && existsSync(join(ROOT, file)) && lstatSync(join(ROOT, file)).isFile()).sort();

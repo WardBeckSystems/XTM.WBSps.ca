@@ -5,7 +5,7 @@ This file lists the third-party packages and the module repositories of the XTM.
 - **Version:** `26.12.24-11`
 - **License:** `Apache-2.0`
 - **Date:** 2026-12-24
-- **Total components:** `360`
+- **Total components:** `359`
 
 ## How this list was made
 
@@ -34,7 +34,7 @@ This file lists the third-party packages and the module repositories of the XTM.
 | --- | ---: |
 | `npm` | 141 |
 | `cargo` | 130 |
-| `git-submodule` | 89 |
+| `git-submodule` | 88 |
 
 ## License Summary
 
@@ -225,12 +225,6 @@ This file lists the third-party packages and the module repositories of the XTM.
 | `adler2` | `2.0.1` | `0BSD OR MIT OR Apache-2.0` |
 | `adobe-cmap-parser` | `0.4.1` | `MIT` |
 | `ahash` | `0.8.17` | `MIT OR Apache-2.0` |
-| `apkaudio-wireless-csv` | `2.0.0` | `UNSPECIFIED` |
-| `apkaudio-wireless-ias` | `2.0.0` | `UNSPECIFIED` |
-| `apkaudio-wireless-kernel` | `2.0.0` | `UNSPECIFIED` |
-| `apkaudio-wireless-soundbase` | `2.0.0` | `UNSPECIFIED` |
-| `apkaudio-wireless-soundbase-pdf` | `2.0.0` | `UNSPECIFIED` |
-| `apkaudio-wireless-wwb` | `2.0.0` | `UNSPECIFIED` |
 | `autocfg` | `1.5.2` | `Apache-2.0 OR MIT` |
 | `bitflags` | `2.13.2` | `MIT OR Apache-2.0` |
 | `block-buffer` | `0.10.4` | `MIT OR Apache-2.0` |
@@ -353,7 +347,7 @@ This file lists the third-party packages and the module repositories of the XTM.
 | `zlib-rs` | `0.6.10` | `Zlib` |
 | `zmij` | `1.0.23` | `MIT` |
 
-## Git Submodules (89)
+## Git Submodules (88)
 
 The version is the commit that this repository records.
 
@@ -398,7 +392,6 @@ The version is the commit that this repository records.
 | `LTC.WBSps.ca` | `887af174f0a9` | `Apache-2.0` |
 | `M460-Router.WBSps.ca` | `40df1d2f2957` | `UNSPECIFIED` |
 | `Matrix-Mixer.WBSps.ca` | `dcbee30b6b82` | `Apache-2.0` |
-| `Microphones.Like.audio` | `bcc709e08bc2` | `UNSPECIFIED` |
 | `MIDI.WBSps.ca` | `827723b75a4d` | `Apache-2.0` |
 | `Monitor.WBSps.ca` | `c60d0188b6ea` | `Apache-2.0` |
 | `MOS.WBSps.ca` | `40cc30d599bf` | `Apache-2.0` |

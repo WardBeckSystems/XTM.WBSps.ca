@@ -13,4 +13,3 @@
 .performer-editor td, .performer-editor th { padding: 2px 3px; text-align: left; }
 .performer-editor td:nth-child(3) { display: flex; gap: 3px; }
 .performer-group-row th { border-top: 2px solid var(--wbs-ink, #e6eaee); }
-.performer-repository { font: 700 0.5rem/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; color: inherit; overflow-wrap: anywhere; margin: 0 4px; }

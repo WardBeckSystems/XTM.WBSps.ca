@@ -1,7 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Reads a list of performers from a coordination report, with the APK.softapp.DATATYPE.wireless parsers
- * (../wireless, built for the browser), or from a plain text table: CSV (Comma-Separated Values).
+ * Reads a list of performers from a coordination report, with this project's own parsers (../wireless/src, built for
+ * the browser), or from a plain text table: CSV (Comma-Separated Values). All of it runs in the page: it asks no
+ * Audio Tap and no server.
  * Why: user, 2026-12-24: "each should have an import button that loads a list of performers".
  * A program's export has its own words for the columns, so each column has a list of names that it can have.
  */
@@ -15,13 +16,13 @@ const COLUMNS = {
   frequency: ['frequency', 'frequency (mhz)', 'freq', 'freq (mhz)', 'mhz'],
   type: ['type', 'device type', 'category', 'model', 'device', 'series'],
 };
-/** The report sources that have a parser. Each parser is the repository APK.softapp.DATATYPE.wireless.<repository>. */
+/** The report sources that have a parser: one file of ../wireless/src for each. */
 export const SOURCES = [
-  { source: 'WWB', repository: 'SHUREwirelessWorkbench', title: 'Wireless Workbench', accept: '.shw', help: 'The show file (.shw).' },
-  { source: 'IAS', repository: 'IAS', title: 'IAS', accept: '.html,.htm', help: 'The HTML (HyperText Markup Language) coordination report.' },
-  { source: 'SOUNDBASE', repository: 'SOUNDbase', title: 'SoundBase', accept: '.csv', help: 'The CSV export of the report.' },
-  { source: 'PDF', repository: 'PDF', title: 'SoundBase PDF', accept: '.pdf', help: 'The PDF (Portable Document Format) frequency report.' },
-  { source: 'CSV', repository: 'CSV', title: 'CSV', accept: '.csv,.txt,.tsv', help: 'A coordination CSV, or a list with NAME, GROUP, FREQUENCY, TYPE.' },
+  { source: 'WWB', title: 'Wireless Workbench', accept: '.shw', help: 'The show file (.shw).' },
+  { source: 'IAS', title: 'IAS', accept: '.html,.htm', help: 'The HTML (HyperText Markup Language) coordination report.' },
+  { source: 'SOUNDBASE', title: 'SoundBase', accept: '.csv', help: 'The CSV export of the report.' },
+  { source: 'PDF', title: 'SoundBase PDF', accept: '.pdf', help: 'The PDF (Portable Document Format) frequency report.' },
+  { source: 'CSV', title: 'CSV', accept: '.csv,.txt,.tsv', help: 'A coordination CSV, or a list with NAME, GROUP, FREQUENCY, TYPE.' },
 ] as const;
 export type Source = (typeof SOURCES)[number]['source'];
 

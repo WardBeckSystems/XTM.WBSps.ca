@@ -1,5 +1,5 @@
-# The performers' IMPORT modules: the APK.softapp.DATATYPE.wireless parsers, built for the browser.
-# The parsers are not copied here: each one is its own repository, taken by git revision.
+# The performers' IMPORT modules: the coordination report parsers, built for the browser.
+# One parser for each format, in src/. Everything runs in the page: no Audio Tap and no server.
 # Build: sh Performers/wireless/build.sh (the result in ../web/wireless is committed: the site build has no Rust step).
 [package]
 name = "performers-wireless"
@@ -12,15 +12,13 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-apkaudio-wireless-csv = { git = "https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.CSV", rev = "235ab6df3eaf8cad3d8b5a01bbc01cb9aa0806bb" }
-apkaudio-wireless-ias = { git = "https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.IAS", rev = "efbc74f" }
-apkaudio-wireless-soundbase = { git = "https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.SOUNDbase", rev = "4a7125d6f1a3b85ceb99484e81aed6f06d6d1083" }
-apkaudio-wireless-soundbase-pdf = { git = "https://github.com/LikeDotAudio/APK.softapp.DATATYPE.wireless.PDF", rev = "dfecac3" }
-# the fork's revision until LikeDotAudio/APK.softapp.DATATYPE.wireless.SHUREwirelessWorkbench#1 is merged
-apkaudio-wireless-wwb = { git = "https://github.com/WardBeckSystems/APK.softapp.DATATYPE.wireless.SHUREwirelessWorkbench", rev = "280f4e67d75fbd0d989de8c07d98f6bcd0d4c22b" }
+csv = "1.3"
+pdf-extract = "0.7"
+scraper = "0.18"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1"
 wasm-bindgen = "0.2"
+zip = { version = "0.6", default-features = false, features = ["deflate"] }
 
 [profile.release]
 opt-level = "s"

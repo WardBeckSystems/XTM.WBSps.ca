@@ -152,7 +152,7 @@ Many modules have their own repository, which is a submodule here. For the desig
 - The profiles are **drafts**. They use the development manufacturer identifier `7D`. Nothing is registered with the
   MIDI Association.
 - `tools/midi2_profiles.py` in the WBSps.ca workspace writes these files. Do not edit them by hand.
-- Three submodules have no profile: `Carousel-Player.WBSps.ca`, `Rosetta.WBSps.ca` and `Microphones.Like.audio`.
+- Two submodules have no profile: `Carousel-Player.WBSps.ca` and `Rosetta.WBSps.ca`.
 
 ---
 
@@ -268,8 +268,9 @@ The tests are in [TEST.md](TEST.md).
 | `docs/` | DEPLOY, SDK, REFERENCE, DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, MODULE-PCB, CTRL-CLICK, PERFORMANCE, SPORTS-PLAN and `companions/`. |
 | `deploylib/` | The parts of `deploy.py`: version, gates, parallel checks, changed views, Google Drive, FTPS (FTP over TLS) upload. |
 | `Lab-Bench/`, `Performers/`, `Meter-sACN/`, `Norcy-Analyzer/`, `MXL-Video/` | Modules kept in this repository. Some have their own README. |
+| `microphones/` | The microphone catalogue and drawings of the M470R, and their renderer ([README](microphones/README.md)). |
 | `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-looks.mjs` (each control in the same place in each look), `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
-| `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or bucket (see `.gitmodules`). |
+| `<Name>.WBSps.ca/`, `WebRouter/` | Submodules: one public repository for each module or bucket (see `.gitmodules`). |
 | `server.py`, `run.sh` | A local server for `dist/`, for this computer only (see Quick Start). |
 | `deploy.py`, `deploy.sh` | Increment the version, build, run the checks and upload. |
 | `dist/` | The build output. |
