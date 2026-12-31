@@ -37,6 +37,8 @@ interface Rack { name: string; modules: string[] }
 interface Row { rack: string; slots: (string | null)[] }
 /** One monitor: its name, its size and place on the desktop (CSS (Cascading Style Sheets) pixels), and its two rows. The size and place keep their one-letter names: they are stored in the layout (console-page.ts). */
 type Monitor = { name: string; rows: Row[] } & Record<'w' | 'h' | 'x' | 'y', number>;
+/** A screen of this computer as the browser gives it, with the size and place of a monitor. */
+type Seen = Omit<Monitor, 'name' | 'rows'> & { label: string };
 
 /**
  * Where the visitor's own layout is kept (console-page.ts writes it): in the browser's storage, so a named console
@@ -73,7 +75,7 @@ function racksOf(cards: Map<string, Card>): Rack[] {
 const loaded = (rack: Rack | undefined, slotCount: number): Row => ({ rack: rack?.name ?? '', slots: Array.from({ length: slotCount }, (_, slotIndex) => rack?.modules[slotIndex] ?? null) });
 
 /** The monitors this page can see now: every screen (Window Management API, asked once), else this one. */
-async function scanScreens(): Promise<(Omit<Monitor, 'name' | 'rows'> & { label: string })[]> {
+async function scanScreens(): Promise<Seen[]> {
   const api = (window as { getScreenDetails?: () => Promise<{ screens: { width: number; height: number; left: number; top: number; label?: string; isPrimary?: boolean }[] }> }).getScreenDetails;
   if (api) {
     try {
@@ -86,7 +88,7 @@ async function scanScreens(): Promise<(Omit<Monitor, 'name' | 'rows'> & { label:
 }
 
 /** Fits the kept monitors to the scanned ones: names and slots kept by place, new monitors loaded with the next racks. */
-function fitScreens(kept: Monitor[], seen: { w: number; h: number; x: number; y: number; label: string }[], racks: Rack[]): Monitor[] {
+function fitScreens(kept: Monitor[], seen: Seen[], racks: Rack[]): Monitor[] {
   return seen.map((found, screenIndex) => {
     const slotCount = slotsAcross(found.w, found.h), old = kept[screenIndex];
     const rows = Array.from({ length: ROWS }, (_, rowIndex) => {
