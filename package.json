@@ -45,7 +45,7 @@
     "test:sound-clients": "node tools/check-sound-clients.mjs",
     "test:bay-fit": "node tools/check-bay-fit.mjs",
     "test:scaler-face": "node tools/check-scaler-face.mjs",
-    "test:storage-guard": "node tools/check-storage-guard.mjs",
+    "test:storage-guard": "node tools/check-storage-guard.mjs && node tools/check-memory-key.mjs",
     "test:copy-flash": "node tools/check-copy-flash.mjs",
     "test:tap-page": "node tools/check-tap-page.mjs",
     "test:rack-report": "node tools/check-rack-report.mjs",

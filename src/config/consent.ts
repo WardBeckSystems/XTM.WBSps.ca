@@ -39,10 +39,13 @@ export function readConsent(): StorageConsentState {
 
 /** Stores the user's answer and sets the storage guard to match. Why: the answer must apply now, not only after a reload. */
 export function writeConsent(consent: 'allowed' | 'session_only'): void {
+  // Allowed: the settings go to the disk before the answer does. Why: another window follows the answer as soon as it hears
+  // it (html/boot/storage-guard.js), and must find the settings of this window there.
+  if (consent === 'allowed') setSessionOnly(false);
   try {
     localStorage.setItem(CONSENT_KEY, consent);
   } catch (_) {}
-  setSessionOnly(consent === 'session_only');
+  if (consent === 'session_only') setSessionOnly(true);
 }
 
 /** Removes the stored answer, so that the banner asks again. Why: the user can change the answer from the settings. */

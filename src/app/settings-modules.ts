@@ -362,7 +362,7 @@ function keys(body: HTMLElement, list: [HTMLElement | null, string][], columns =
   for (const [element, legend] of ok) {
     bare(element);
     element.classList.add('wbs-key', 'set-key');
-    element.classList.remove('scope-clear-btn');
+    element.classList.remove('scope-clear-btn', 'btn-consent-allow');
     if (legend) element.textContent = legend;
     group.append(element);
   }
@@ -845,8 +845,8 @@ function definitions(): Definition[] {
         moduleElement.classList.add('set-silk');
         let ok = false;
         column(body, 'LOCAL COOKIE', (column) => {
-          mirror(column, $('consentStatusText'), 8, (text) => (/allow/i.test(text) ? 'ALLOWED' : /session/i.test(text) ? 'SESSION ONLY' : /prompt/i.test(text) ? 'ASKING' : text));
-          ok = keys(column, [[$('btnResetConsent'), 'CHANGE']]);
+          mirror(column, $('consentStatusText'), 8, (text) => (/allow/i.test(text) ? 'ALLOWED' : /session/i.test(text) ? 'SESSION ONLY' : /not asked/i.test(text) ? 'NOT ASKED' : text));
+          ok = keys(column, [[$('btnConsentAllow'), 'ALLOW MEMORY'], [$('btnResetConsent'), 'CHANGE']]);
         });
         column(body, '.WBS', (column) => {
           keys(column, [[$('btnExportWbs'), 'EXPORT'], [$('btnImportWbs'), 'IMPORT']]);
@@ -910,15 +910,21 @@ export function showWallOfFame(): void {
  * Opens SETTINGS at DOWNLOADS and puts the focus on the key of this computer's system (on the module when no key is lit).
  * Why: a press on a screen that says NO TAP comes here (no-tap.ts, #151).
  */
-export function showDownloads(): void {
-  const moduleElement = document.querySelector<HTMLElement>('.set-mod[data-find="DOWNLOADS"]');
+export const showDownloads = (): void => showKey('.set-mod[data-find="DOWNLOADS"]', '.set-keys .wbs-key.active');
+
+/** Opens SETTINGS at CONSOLE MEMORY, the focus on ALLOW MEMORY. Why: a press on NOT KEPT comes here (consent-banner.ts, #304). */
+export const showMemory = (): void => showKey('.set-mod[data-find="MEMORY"]', '#btnConsentAllow:not([hidden])');
+
+/** Opens SETTINGS at the module `moduleSelector` and puts the focus on its key `keySelector`, or on the module when it has none. */
+function showKey(moduleSelector: string, keySelector: string): void {
+  const moduleElement = document.querySelector<HTMLElement>(moduleSelector);
   if (!moduleElement) return;
   let page = moduleElement.dataset.rackPage ?? '0', tries = 40;
   go(moduleElement);
   // The racks fit before they show (maximum 2 s here): the focus waits for it. The first fit of a small window can put the
   // module on a later tab: then that tab opens.
   const look = () => {
-    const key = moduleElement.querySelector<HTMLElement>('.set-keys .wbs-key.active') ?? moduleElement;
+    const key = moduleElement.querySelector<HTMLElement>(keySelector) ?? moduleElement;
     if (key === moduleElement) moduleElement.tabIndex = -1;
     const now = moduleElement.dataset.rackPage ?? '0';
     if (now !== page) { page = now; go(moduleElement); }

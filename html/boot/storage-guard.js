@@ -28,7 +28,8 @@
           });
           else if (session) Object.keys(moved).forEach(function (key) {
             var value = raw.get.call(sessionStore, key);
-            if (value === null) raw.remove.call(diskStore, key); else raw.set.call(diskStore, key, value);
+            if (keepDisk && raw.get.call(diskStore, key) !== null) return; // another window allowed it and has written: its value stays
+            if (value === null) { if (!keepDisk) raw.remove.call(diskStore, key); } else raw.set.call(diskStore, key, value);
           });
           if (!on) { moved = {}; raw.remove.call(sessionStore, LIST); }
         } catch (problem) {}
@@ -38,8 +39,14 @@
       window.wbsForget = function (key) {
         [sessionStore, diskStore].forEach(function (store) { try { raw.remove.call(store, key); } catch (problem) {} });
       };
-      try {
-        var consent = raw.get.call(diskStore, CONSENT);
-        if (consent !== 'allowed') window.wbsSessionOnly(true, consent !== 'session_only');
-      } catch (problem) {}
+      var follow = function () {
+        try {
+          var consent = raw.get.call(diskStore, CONSENT);
+          if (consent !== 'allowed') window.wbsSessionOnly(true, consent !== 'session_only');
+          else if (session) window.wbsSessionOnly(false, true);
+        } catch (problem) {}
+      };
+      follow();
+      // The answer is for the whole browser: a press in another window counts here at once, before the page's own listeners.
+      window.addEventListener('storage', function (event) { if (event.key === CONSENT || event.key === null) follow(); });
     })();
