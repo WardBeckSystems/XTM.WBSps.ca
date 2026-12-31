@@ -105,6 +105,6 @@ body.theme-autocad :not(#flat):not(#flat):not(#flat)[data-sign="error"]:is(.dm-n
 body.theme-autocad :not(#flat):not(#flat):not(#flat):is(input, textarea):is([data-sign="offline"], [data-sign="error"], [aria-invalid="true"]) { background-color: var(--generic-ink) !important; color: #0d0d0f !important; }
 /* the sign `:` of a window that can be changed (css/components/dot-name.css): two dots in the ink of this look; it is a
    sign, not shading, so it stays in this flat look */
-body.theme-autocad :not(#flat):not(#flat):not(#flat)svg.dm-edit { background-image: var(--dm-lead-dot), var(--dm-lead-dot) !important; }
+body.theme-autocad svg.dm-edit:not(#flat):not(#flat):not(#flat) { background-image: var(--dm-lead-dot), var(--dm-lead-dot) !important; }
 body.theme-autocad svg.dm-edit:is([data-lead-ink="#ff3b2f"], [data-lead-ink="#39ff6e"]) { --dm-lead-ink: var(--generic-ink); }
-body.theme-autocad .dm-line ~ .dm-line :not(#flat):not(#flat):not(#flat)svg.dm-edit { background-image: none !important; }
+body.theme-autocad .dm-line ~ .dm-line svg.dm-edit:not(#flat):not(#flat):not(#flat) { background-image: none !important; }
