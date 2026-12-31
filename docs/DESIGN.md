@@ -245,6 +245,24 @@ turns and FADERS stays, and SENDS on the lit key gives the bucket back. The view
 moves with FADERS; `keepLastView` leaves it out, so a new start never opens on it. A touch on the printed `A3` of an
 M470R or `AUX 3` of an M479 (`data-auxiliary-open`) opens it on that bus.
 
+**OWN CONTROLS** (XTM #442): one module, the M5206, in a bucket of its own (view `owncontrols`, stage
+`ownControlsStage`, group CONSOLE; built when it first shows). Eight free knobs and eight free keys; a place holds a
+*copy* of a parameter of the Audio Tap's registry, so the source stays where it is. The choices are in
+`xtm.own-controls.v1` (`src/core/own-controls.ts`, pure: a list that is not sure gives free places), in each browser,
+and the console file carries them. TOUCH THE CONTROL (`src/app/control-pick.ts`): a clear shield over the racks (below
+the footer, so the bucket menu still works) takes the press; the control under it is found with `elementsFromPoint`,
+so nothing moves and nothing is sent. A key that only turns a page (`data-view-key`, a bank key) is passed on. The
+parameter comes from `data-parameter` on the control (the Faders faces write it: `web/parameter-names.ts`), else from
+the call of the control's API card when exactly one parameter has that call
+(`src/core/parameter-of-control.ts`); never from a guess: a control that is not sure says why and the picking goes
+on. A knob takes a number or a choice, a key a switch or an action. Values: `src/core/parameter-link.ts` reads
+`GET /api/params?path=<parents>&since=<revision>` four times a second while the bucket shows, reads all again after a
+failed read or a lower revision, and sends one `POST /api/params` for each path at a time. A knob turns from where it
+is (the page-wide knob law) and a reading never moves it in the hand; a frequency turns in equal musical steps. A
+`momentary` parameter is a held key (`tapOrHold`, `hold_only`). A source that is gone: the place keeps its name,
+shows OFFLINE and cannot be pressed. A Tap without `/api/params`: UPDATE THIS AUDIO TAP. Checks:
+`npm run test:own-controls` (pure) and `node tools/check-own-controls-bucket.mjs --dir <build>`.
+
 **Pinned strips** (XTM #441): one to four strips stay in a PINS bucket at the right end of the console bucket while
 the banks change. The PIN key of the M470B fills it (a list: the pinned strips, then the channels of that bank). The
 bucket is a stage of its own (`pinnedStage`), not a view: no menu key, no address. `src/app/switcher/pinned-dock.ts`

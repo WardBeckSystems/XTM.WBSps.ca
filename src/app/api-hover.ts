@@ -137,6 +137,14 @@ let helpTextOf: (element: Element) => Promise<string> = async () => '';
 /** Sets the function above. Why: the hover card and the manual have the same words, and this file imports no module. */
 export function registerHelpText(give: typeof helpTextOf): void { helpTextOf = give; }
 
+/** Gives what the rack of a control says about it, or null: the card of the control, without the guess of the fallbacks. Why: the pick of OWN CONTROLS (#442) finds the parameter from the call of the card. */
+export function rackTargetOf(element: Element): ApiTarget | null {
+  for (let ancestor: Element | null = element; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+    for (const resolver of resolvers) { const found = resolver(ancestor); if (found) return found; }
+  }
+  return null;
+}
+
 /** Gives the first answer for `el` or its parents: first the rack resolvers, then the fallbacks. */
 function resolve(element: Element): { at: Element; target: ApiTarget } | null {
   for (const list of [resolvers, fallbacks]) {

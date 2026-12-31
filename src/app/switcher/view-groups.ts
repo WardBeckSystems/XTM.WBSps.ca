@@ -73,8 +73,9 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
   // the auxiliary sends bucket after FADERS: the sends to one auxiliary bus on faders (#431)
+  // OWN CONTROLS after `CH PATH`: eight knobs and eight keys copied from any face (#442)
   // `CH PATH` after FADERS: one channel's whole path (user, 2026-12-20: "so selecting 1. open up the WHOLE signal path based on the SDP")
-  ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'auxiliarysends', 'channelpath', 'snapshots', 'members']],
+  ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'auxiliarysends', 'channelpath', 'owncontrols', 'snapshots', 'members']],
   // the caption and cue encoders: the ANC (ancillary data) rack, with its closed captioner, and the SCTE triggers (user,
   // 2026-12-24: "SCTE and closed captioning encoders should be ina group called CAPTIONING")
   ['CAPTIONING', ['anc', 'scte']],

@@ -865,6 +865,30 @@
       ]
     },
     {
+      "model": "M5206",
+      "name": "Own Controls Module",
+      "foot": "OWN CONTROLS",
+      "does": "EIGHT KNOBS AND EIGHT KEYS COPIED FROM ANY FACE",
+      "view": "owncontrols",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/own-controls-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH a FREE place on this module.",
+        "PUSH the control to copy, on any face.",
+        "WATCH its name show in the window."
+      ]
+    },
+    {
       "model": "SNAPSHOTS",
       "name": "Snapshots",
       "does": "STORE AND RECALL THE CONSOLE",

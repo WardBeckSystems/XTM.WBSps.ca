@@ -50,8 +50,9 @@ function applyFaders(state, body) {
 
 /** Answers GET /api/params from the registry: all, or what is under `path`, or only what changed after `since`. */
 function answerParameters(standIn, url) {
-  const under = url.searchParams.get('path'), since = +(url.searchParams.get('since') ?? -1);
-  const listed = standIn.parameters.filter((parameter) => (!under || parameter.path === under || parameter.path.startsWith(`${under}/`)) && (parameter.rev ?? 0) > since);
+  // as the Tap: `path` is a list with commas and finds only what is under a path; `since` 0 (or none) gives all
+  const under = url.searchParams.get('path')?.split(',').filter(Boolean), since = +(url.searchParams.get('since') ?? 0);
+  const listed = standIn.parameters.filter((parameter) => (!under || under.some((prefix) => parameter.path.startsWith(`${prefix}/`))) && (since <= 0 || (parameter.rev ?? 0) > since));
   return { rev: standIn.revision, params: listed };
 }
 

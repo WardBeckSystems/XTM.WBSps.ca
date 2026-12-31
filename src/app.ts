@@ -386,6 +386,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(fadersStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element).build());
   const fadersRouteStageElement = document.getElementById('fadersRouteStage');
   mountLazy(fadersRouteStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element, true).build());
+  // OWN CONTROLS (#442): built when the bucket first shows
+  mountLazy(document.getElementById('ownControlsStage'), () => import('./views/own-controls-view'), (loaded, element) => new loaded.OwnControlsView(element).build());
   // the auxiliary sends bucket (#431): the sends of each channel to one picked auxiliary bus, on faders
   mountLazy(document.getElementById('auxiliarySendsStage'), () => import('../SUB MODULE - Faders.WBSps.ca/web/auxiliary-sends'), (loaded, element) => new loaded.AuxiliarySendsView(element).build());
   // PINS (#441): the pinned strips beside the console bucket, built when the first strip is pinned

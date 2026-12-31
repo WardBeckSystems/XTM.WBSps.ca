@@ -33,6 +33,8 @@ export interface Parameter {
   get?: { path: string; pointer: string };
   set?: { path: string; body: string };
   on_air: boolean;
+  /** On only while its key is held (a talk key): a copy of it is a held key. */
+  momentary?: boolean;
   value: unknown;
   rev: number;
 }
