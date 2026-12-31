@@ -6,7 +6,8 @@
  *   headlines   each kind's large values are filled from the questions its command files ask, in either spelling
  *   panel       the front panel's keys light and its knobs show from the answers, and stay dark with none
  *   trace       an oscilloscope's waveform is drawn at its volts per division and offset, with each maker's offset sign
- *   age         each screen says how old its values are
+ *   earlier     a reading from before the snapshot (FETCh?, when READ? has no answer) is marked as one
+ *   age         each screen says how old its values are, from two minutes on in minutes
  *   refresh     a snapshot is taken again after REFRESH_MILLISECONDS, not while one runs, and not while hidden
  *   running     the values of the last whole snapshot stay while the next is under way; one found running has no age
  *   asking      a refused or failed asking waits its time, and READ ALL does not date old values as new
@@ -227,6 +228,60 @@ await panel('DC POWER SUPPLY', 'supply', { 'SELECTED OUTPUT/OUTPUT': 'ON' }, { '
 // nothing answered: every key dark, every knob a dash
 const silent = await panel('ELECTRONIC LOAD', 'load', {}, {}, []);
 check(!silent.stage.querySelector('.bench-panel i.lit') && [...silent.stage.querySelectorAll('.bench-panel output')].every((value) => value.textContent === '—'), 'panel with no answers: something is lit or shown');
+
+// the short spelling of the load's input
+heads(await loadScreen({ next: [answered('input', 'INP?', '1')] }), 'load, short spelling', { INPUT: '1', VOLTS: '—' });
+
+// 119 seconds are seconds, 120 are minutes
+const old = await loadScreen();
+old.hide(true);
+await old.turn(117_000 - 2000);
+old.hide(false);
+host.get('load').gate = new Promise(() => {}); // no answer comes: only the age is drawn again
+await old.turn();
+check(old.text('.bench-age') === 'READ 119 S AGO', `age before two minutes: ${old.text('.bench-age')}`);
+await old.turn(1000);
+check(old.text('.bench-age') === 'READ 2 MIN AGO', `age at two minutes: ${old.text('.bench-age')}`);
+await old.turn(3_599_000 - 120_000);
+check(old.text('.bench-age') === 'READ 59 MIN AGO', `age after 59 minutes: ${old.text('.bench-age')}`);
+
+/** Draws a screen with these answers alone and gives it. */
+async function alone(kind, id, readings) {
+  document.body.replaceChildren();
+  Object.assign(host.get(id), { running: false, done: 0, total: 0, readings: [], next: readings, fault: undefined, gate: undefined });
+  return screen(kind);
+}
+/** The legends that are marked as an earlier reading. */
+const earlier = (view) => [...view.stage.querySelectorAll('.bench-heads small:not([hidden])')].map((mark) => `${mark.previousElementSibling.previousElementSibling.textContent}: ${mark.textContent}`).join();
+
+for (const [kind, id, question] of [['MULTIMETER', 'meter', ':FETCh?'], ['MULTIMETER', 'meter', 'DATA?'], ['FREQUENCY COUNTER', 'counter', 'FETC?']]) {
+  const kept = answered('fetch', question, '+1.0E+00'), taken = answered('read', ':READ?', '+2.0E+00'), other = answered('other', 'FUNCtion?', '"VOLT"');
+  const view = await alone(kind, id, [kept, other]);
+  heads(view, `${kind} with no READ?`, { READING: '1' });
+  check(earlier(view) === 'READING: EARLIER READING', `${kind} ${question}: marked '${earlier(view)}'`);
+  host.get(id).next = [kept, taken, other];
+  await view.turn(30_000);
+  await view.turn();
+  heads(view, `${kind} with READ?`, { READING: '2' });
+  check(earlier(view) === '', `${kind} with READ?: marked '${earlier(view)}'`);
+  check(earlier(await alone(kind, id, [other])) === '', `${kind} with no reading: marked`);
+}
+
+/** The trace of channel 1 of these answers. */
+const traceOf = async (...readings) => {
+  const view = await alone('OSCILLOSCOPE', 'scope', readings);
+  const line = view.stage.querySelector('[data-device="scope"] polyline')?.getAttribute('points');
+  return { line, says: view.text('[data-device="scope"] .bench-trace') };
+};
+const scale = answered('channel', ':CHANnel1:SCALe?', '1'), waveform = (value) => answered('waveform_1', ':WAVeform:DATA?', value);
+const drawnAs = async (what, wanted, ...readings) => { const { line } = await traceOf(...readings); check(line === wanted, `trace, ${what}: ${line}, not ${wanted}`); };
+await drawnAs('clipped at both edges', '0,0 5,4 10,8', scale, answered('channel', ':CHANnel1:OFFSet?', '0'), waveform('99,0,-99'));
+await drawnAs('no offset', '0,3 10,5', scale, waveform('1,-1'));
+await drawnAs('flat, no scale', '0,4 5,4 10,4', waveform('2,2,2'));
+// the digit after # says how many digits of the length follow, and they are no points
+for (const header of ['#15', '#3005', '#9000000005', '#0', '']) await drawnAs(`header '${header}'`, '0,3 10,5', scale, waveform(`${header}1,-1`));
+const none = await traceOf(scale, waveform('#11'));
+check(none.line === undefined && none.says === 'NO WAVEFORM', `trace, no points: ${none.says}`);
 
 console.log(bad ? `${bad} faults` : 'lab readings: all checks pass');
 process.exit(bad ? 1 : 0);

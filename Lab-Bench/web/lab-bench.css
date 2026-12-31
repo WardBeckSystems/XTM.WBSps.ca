@@ -48,6 +48,12 @@
 .bench-queries { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 4px; }
 .bench-ask { display: flex; gap: 4px; margin: 0 4px 8px; }
 .bench-ask input { flex: 1; min-width: 0; font: 700 1.3rem ui-monospace, monospace; background: #07140c; color: #7ee2a8; border: 1px solid #333; padding: 4px; }
+.bench-list li:has(> .bench-forget) { grid-template-columns: 8px minmax(0, 1fr) auto; }
+.bench-forget { min-height: 14px; height: auto; padding: 0 4px; font-size: 1rem; }
+.bench-stack .bench-key:disabled { opacity: 0.35; }
+.bench-stack.held i { background: #facc15; box-shadow: 0 0 6px #facc15; }
+.bench-why, .bench-said { display: block; margin: 0 4px; color: #facc15; font: 700 1rem/1.3 ui-monospace, monospace; overflow-wrap: anywhere; }
+.bench-heads small:not([hidden]) { display: block; color: #facc15; font: 700 1rem/1.2 ui-monospace, monospace; }
 .bench-list.bench-answers li { display: block; }
 .bench-open { border: 0; padding: 2px 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
 .bench-ports { display: grid; gap: 6px; margin: 8px 6px; font: 700 1.1rem/1.4 ui-monospace, monospace; }

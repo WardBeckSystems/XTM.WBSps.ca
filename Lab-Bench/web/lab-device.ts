@@ -52,10 +52,11 @@ export function mount(stage: HTMLElement, slot: number): void {
     const facts: [string, string][] = [['KIND', deviceKind(device)], ['MAKER', device.maker], ['MODEL', device.model], ['SERIAL', device.serial], ['FIRMWARE', device.firmware],
       ['THROUGH', device.through], ['ADDRESS', [device.host, device.device].filter(Boolean).join(' · ')]];
     const queries = ['scpi', 'vxi11', 'serial', 'usb', 'gpib'].includes(device.link);
-    stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeMarkup(device.model)}</div>
-        <dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeMarkup(value)}</dd>`).join('')}</dl>${device.link === 'serial'
+    stage.innerHTML = `<div class="wbs-bay ir-bay bench-bay">${devicesHtml(device)}${moduleHtml(2, 'IDENTITY', `<div class="bench-host">${escapeMarkup(device.model || 'NOT IDENTIFIED')}</div>
+        ${device.error ? `<div class="bench-why" role="status">${escapeMarkup(device.error)}</div>` : ''}<dl class="bench-facts">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeMarkup(value)}</dd>`).join('')}</dl>${device.link === 'serial'
           ? `<form class="bench-ask bench-name"><input name="alias" maxlength="40" autocomplete="off" spellcheck="false" value="${escapeMarkup(device.alias ?? '')}" placeholder="A NAME FOR THIS METER" aria-label="A name for this meter" /><button type="submit" class="wbs-key bench-key">NAME</button></form>
-        <div class="bench-host bench-name-said" role="status" hidden></div>` : ''}`)}
+        <div class="bench-host bench-name-said" role="status" hidden></div>` : ''}${device.manual ? `<div class="bench-all"><button type="button" class="wbs-key bench-key" data-forget title="FORGET this address: the host does not ask it again">FORGET</button></div>
+        <div class="bench-why" role="status" data-forget-said></div>` : ''}`)}
       ${moduleHtml(2, 'CONNECTIONS', `<div class="bench-host">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeMarkup(device.device.toUpperCase())}` : escapeMarkup(device.through)}</div>
         <div class="bench-ports">${portsOf(device).map((port) => `<label><span>${port}</span><select data-port="${port}" data-dm-up="1"><option value="">NOT CONNECTED</option>${farChoices(device)
           .map((choice) => `<option value="${escapeMarkup(choice.value)}">${escapeMarkup(choice.words)}</option>`).join('')}</select></label>`).join('') || '<span>NO SIGNAL PORTS</span>'}</div>`)}
@@ -92,6 +93,18 @@ export function mount(stage: HTMLElement, slot: number): void {
       event.preventDefault();
       void rename(stage.querySelector<HTMLInputElement>('.bench-name input')!.value.trim());
     });
+    stage.querySelector('[data-forget]')?.addEventListener('click', () => void forget());
+    /** Tells the host to forget the address that a person gave; the instrument leaves the lists at once. */
+    const forget = async (): Promise<void> => {
+      let words: string;
+      try {
+        const response = await fetch(`${HOST}/instruments/${encodeURIComponent(device.id)}/forget`, { method: 'POST', headers: { 'X-Lab-Manager': '1' } });
+        if (response.ok) { takeDevices(allDevices().filter((listed) => listed.id !== device.id)); return; }
+        words = ((await response.json().catch(() => ({}))) as { error?: string }).error || (response.status === 404 ? 'UPDATE THE HOST' : `THE HOST ANSWERED ${response.status}`);
+      } catch { words = 'NO LAB HOST ON THIS COMPUTER'; }
+      const said = stage.querySelector('[data-forget-said]');
+      if (said) said.textContent = `NOT FORGOTTEN: ${words}`;
+    };
     /** Names this meter at the host, which keeps the name for its adapter; the keys and lists take it at once. */
     const rename = async (name: string): Promise<void> => {
       let words: string;

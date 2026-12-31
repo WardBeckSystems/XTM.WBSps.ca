@@ -15,6 +15,10 @@ export interface BenchDevice {
   port?: number; alias?: string;
   /** The scans since it last answered: 0 or nothing is found. */
   missed?: number;
+  /** A person gave its address: the host keeps it, found or not, until it is told to forget it. */
+  manual?: boolean;
+  /** Why it did not answer, in the host's words. */
+  error?: string;
 }
 
 /** The lamp of an instrument in a list: green while found, yellow after one scan missed it, red after more. */
@@ -58,8 +62,9 @@ export const slotOf = (id: string): number => places.findIndex((placed) => place
 
 /** The key's words: the model, and where it is (the GPIB address, or the last part of the network address). */
 export const deviceName = (device: BenchDevice): string => {
-  const where = device.alias ? device.alias : device.through === 'SERIAL' ? `SERIAL ${device.port}` : device.through === 'GPIB' ? `GPIB ${device.device.split(',').slice(1).join('.')}` : device.through === 'LAN' ? `.${device.host.split('.')[3]}` : device.through;
-  return `${deviceKind(device)} · ${device.model} · ${where}`;
+  const where = device.alias ? device.alias : device.through === 'SERIAL' ? `SERIAL ${device.port}` : device.through === 'GPIB' ? `GPIB ${device.device.split(',').slice(1).join('.')}` : device.link === 'gpib' ? device.device.toUpperCase().replace(':', ' ').replace(':', '.')
+    : device.through === 'LAN' ? (/^\d+\.\d+\.\d+\.\d+$/.test(device.host) ? `.${device.host.split('.')[3]}` : device.host) : device.through;
+  return `${deviceKind(device)} · ${device.model || 'NOT IDENTIFIED'} · ${where}`;
 };
 
 /** Takes the host's list: an instrument keeps its place, a new one takes a free place. */
