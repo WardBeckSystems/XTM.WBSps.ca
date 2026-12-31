@@ -18,6 +18,7 @@ const NEEDS_TAP = new Set([
   'monitoring', 'ifb', 'loudspeakers', 'crossover', 'cinema', // MONITORING
   'filters', 'echo', 'shuffler', 'changeover', // FILTERS: inserts that run in the Tap
   'telephone', // INTERCOM: the telephone lines run in the Tap
+  'assets', // RECORDING: the asset catalogue is in the Tap
   'compressor', 'level', 'trim', // DYNAMICS
   'reverb', 'longdelay', 'cld', // EFFECTS
   'anc', 'scte', // CAPTIONING

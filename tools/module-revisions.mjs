@@ -79,6 +79,7 @@ const SHELL_FACES = {
   level: ['Multiband-Limiter/web'],
   changeover: ['Changeover/web'],
   telephone: ['Telephone/web'],
+  assets: ['Asset-Catalogue/web'],
   transportstream: ['TransportStream/web'],
 };
 

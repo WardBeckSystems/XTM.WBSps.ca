@@ -1,0 +1,11 @@
+{
+  "views": [
+    {"view": "assets", "stage": "assetsStage", "minModules": 6, "selectors": {".ac-mod": 6, "[data-ac-screen]": 60, "[data-ac=find-pick]": 8, "[data-ac=note-pick]": 5, "[data-ac=file-pick]": 8, "[data-ac-lock]": 5, ".ac-wave-box": 2}, "away": {"[data-ac-screen=says]": "NO TAP"}}
+  ],
+  "rust": {"crates": ["wbs-catalogue", "wbs-recording-player-app"]},
+  "checks": ["node tools/check-asset-catalogue.mjs"],
+  "api": [
+    {"path": "/api/catalogue", "keys": ["state", "assets", "data_types"]},
+    {"path": "/api/recording-player", "keys": ["players"]}
+  ]
+}
