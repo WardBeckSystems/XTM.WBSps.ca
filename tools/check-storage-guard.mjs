@@ -16,7 +16,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readPage } from './page-parts.mjs';
+import { assemblePage, readPage } from './page-parts.mjs';
 
 /** Throws as a blocked browser storage does. Why: the guarded helpers must catch it. */
 const blocked = () => { throw new DOMException('The operation is insecure.', 'SecurityError'); };
@@ -94,4 +94,11 @@ test('ALLOW MEMORY moves only the guarded keys back; SESSION ONLY moves off the 
   const nextTab = guardTab(disk);
   assert.equal(nextTab.localStorage.getItem('xtm.zoom'), 'z');
   assert.deepEqual([...disk.keys()], ['wbs_storage_consent']);
+});
+
+test('the automation editor has the guard of index.html, before its script', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const page = assemblePage(readFileSync(new URL('../automation.html', import.meta.url), 'utf8'), root);
+  const guard = page.indexOf('window.wbsSessionOnly');
+  assert.ok(guard > 0 && guard < page.indexOf('type="module"'));
 });
