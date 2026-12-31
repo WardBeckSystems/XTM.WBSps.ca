@@ -10,6 +10,7 @@ Tap receives and decodes (`Ward-Beck-Audio-Tap/apps/transport-stream-receiver`, 
 - **Lamps**: LOCK (stream and tables), ERROR (any TR 101 290 count or a lost datagram), PROTECT (a second path or FEC).
 - **Screens** (the dot keyboard): PATH 1, PATH 2 (ST 2022-7), VIDEO OUT, BUFFER and OFFSET. The SDP box takes both
   addresses from a session description.
+- **LAST CUE**: the last SCTE 35 splice cue (red: damaged); rest the pointer on it for its times. The list is in the API.
 - **Keys**: RECEIVE, RTP, FEC (ST 2022-1), RESET.
 
 Not tried against a hardware encoder. Scrambled streams are counted, not read. No picture is decoded.
