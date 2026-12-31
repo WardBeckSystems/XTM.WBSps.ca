@@ -111,8 +111,10 @@ def drive_entry(path: str, content: bytes, **changes) -> dict:
     return {'Path': path, 'ID': f'id of {path}', 'Size': len(content), 'Hashes': {'sha256': hashlib.sha256(content).hexdigest()}, **changes}
 
 
-def drive_list(entries: list[dict], key: str = 'a key', status: int = 0, folder: str | None = 'releases/today') -> tuple[int, dict, str]:
-    """write_drive_list() with a stand-in rclone: the number it gives, the list it writes, and what it warns."""
+def drive_list(entries: list[dict], key: str = 'a key', status: int = 0, folder: str | None = 'releases/today',
+               file_key: str = '') -> tuple[int, dict, str]:
+    """write_drive_list() with a stand-in rclone: the number it gives, the list it writes, and what it warns.
+    `key`: XTM_DRIVE_KEY of the environment; `file_key`: the one of the .env file."""
     with scratch() as build:
         for name in ('index.html', 'assets/one.js', 'assets/two.js'):
             (build / name).parent.mkdir(exist_ok=True)
@@ -120,7 +122,9 @@ def drive_list(entries: list[dict], key: str = 'a key', status: int = 0, folder:
         (build / 'version.json').write_text('{"version": "26.1.1"}')
         rclone = mock.Mock(return_value=subprocess.CompletedProcess([], status, json.dumps(entries), 'no such remote'))
         warnings = io.StringIO()
+        # (no .env file of this computer is read: the test must give the same answer on each)
         with mock.patch.object(drive.subprocess, 'run', rclone), mock.patch.dict(os.environ, {'XTM_DRIVE_KEY': key}), \
+                mock.patch.object(drive, 'environment_file_value', return_value=file_key), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(warnings):
             count = drive.write_drive_list(build, folder)
         assert rclone.called is bool(folder)
@@ -144,10 +148,26 @@ def check_drive_list():
     # with no key a browser cannot read Drive: the list is empty, and the deploy says so
     count, listed, warnings = drive_list([good], key=' ')
     assert count == 0 and listed['files'] == {} and listed['key'] is None and 'XTM_DRIVE_KEY' in warnings, (listed, warnings)
+    # the key of the .env file counts when the shell has none (XTM #308); the one of the shell wins
+    count, listed, warnings = drive_list([good], key=' ', file_key='file key')
+    assert count == 1 and listed['key'] == 'file key' and not warnings, (listed, warnings)
+    assert drive_list([good], key='shell key', file_key='file key')[1]['key'] == 'shell key'
     count, listed, warnings = drive_list([good], status=1)
     assert count == 0 and listed['files'] == {} and 'no such remote' in warnings, (listed, warnings)
     count, listed, warnings = drive_list([good], folder=None)
     assert count == 0 and listed['files'] == {} and listed['folder'] is None, listed
+
+
+def check_environment_file_value():
+    """A name is read from the first .env file that exists, also with quotes; a later file and another name are not."""
+    with scratch() as folder:
+        near, far = folder / 'near.env', folder / 'far.env'
+        far.write_text('XTM_DRIVE_KEY=far\n')
+        with mock.patch.object(ftps, 'environment_files', return_value=[folder / 'none.env', near, far]):
+            assert ftps.environment_file_value('XTM_DRIVE_KEY') == 'far'
+            near.write_text('# settings\nFTP_USER_PASS=secret\n XTM_DRIVE_KEY = "near" \n')
+            assert ftps.environment_file_value('XTM_DRIVE_KEY') == 'near'
+            assert ftps.environment_file_value('XTM_DRIVE_REMOTE') == '' and ftps.environment_file_value('DRIVE_KEY') == ''
 
 
 def kept(answers: list, version_file: str | None = '{"version": "26.1.1"}') -> tuple[str | None, list[list[str]], str]:
@@ -220,6 +240,7 @@ if __name__ == '__main__':
     check_package_manager_writes_the_version()
     check_version_is_read_and_stamped()
     check_drive_list()
+    check_environment_file_value()
     check_release_is_kept_on_drive()
     check_credentials()
     print('deploy library: the version, the Drive copy and the credentials do what they say')

@@ -21,6 +21,8 @@ npx vite build --outDir /tmp/build --emptyOutDir
 node tools/module-test.mjs --all --no-rust --no-api --golden --build /tmp/build --scratch /tmp/module-test
 node tools/check-looks.mjs --dir /tmp/build
 npm run test:module-pcb -- --dir /tmp/build --looks wbs-ca
+npm run test:built-console -- --dir /tmp/build     # trimmers, footer logos, two tabs, in a real browser
+npm run test:drive-load -- --dir /tmp/build        # the files from Google Drive, and the site's own copy when Drive fails
 ```
 
 | Check | What it checks |
@@ -37,6 +39,9 @@ npm run test:module-pcb -- --dir /tmp/build --looks wbs-ca
 | `module-test.mjs` | For each module repository: its links, and its views in a headless browser. `--golden` compares the faces with their snapshots. Without `--no-rust --no-api`, it also runs `cargo test` in the Audio Tap checkout and reads the API of a running Tap. |
 | `check-looks.mjs` | Each control is in the same place in each look. [tools/check-looks.allow.json](tools/check-looks.allow.json) lists the permitted differences. |
 | `test:module-pcb` | The circuit board of each module. |
+| `test:built-console` | What only a real browser can tell. One part: no footer logo changes a meter or a language that the operator chose. |
+| `test:drive-load` | A real browser takes the files of a build from a stand-in for Google Drive and checks each one. When the stand-in refuses, gives a wrong file, is blocked or gives no answer, the console still loads from the site, and SETTINGS says why. |
+| `test:crawler-files` | `robots.txt`, `sitemap.xml`, `llms.txt` and the head of the page: what a search engine reads, and the links to the archive. In `test:units`. |
 
 `deploy.py` stores each pass of the module views, the looks and the module cards, and does not run one again while the
 files that its page loaded are unchanged (`tools/proofs.mjs`, [docs/SDK.md](docs/SDK.md#test-a-module)). `--full` runs
