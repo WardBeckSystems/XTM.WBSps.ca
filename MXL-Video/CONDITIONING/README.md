@@ -181,7 +181,7 @@ The module controls the mxl-frame-rate-converter. The mode MOTION calculates new
 |---|---|---|
 | TARGET RATE is red, and the output keeps the old rate. | The new rate waits for a restart. | Push APPLY two times when the feed is not on air. |
 | APPLY is dead. | Nothing waits, or this computer has no restart program. | If RESTART is lit, ask the engineer to restart the converter by hand. |
-| MOTION looks the same as BLEND. | The GPU lamp is dark. The converter blends when it has no graphics processor. | Run the converter on a computer with a graphics processor that it can use. |
+| MOTION looks the same as BLEND. | The GPU lamp is dark. The converter blends when it has no graphics processor. | Install the Audio Tap again and choose the line motion in its list (or use --with motion). This needs an NVIDIA graphics processor of the RTX 20 series or newer and the NVIDIA Container Toolkit. An older graphics processor, such as a GTX 10 series, cannot do MOTION. |
 | The state screen shows NO CONVERTER. | The mxl-frame-rate-converter does not answer. | Start it, and make sure that its address under the bottom screw is correct. |
 
 #### Good to know
