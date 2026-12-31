@@ -1,0 +1,3 @@
+(function(){
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+let e=/* @__PURE__ */ new Map,t=/* @__PURE__ */ new Set;self.onmessage=({data:n})=>{if(`start`in n){let{start:r,milliseconds:i}=n;e.set(r,setInterval(()=>{t.has(r)||(t.add(r),self.postMessage(r))},i))}else`stop`in n?(clearInterval(e.get(n.stop)),e.delete(n.stop),t.delete(n.stop)):t.delete(n.done)}})();
