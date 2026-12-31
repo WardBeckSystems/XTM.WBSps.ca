@@ -17,6 +17,8 @@ export interface TallyState {
   mode: 'live' | 'reh'; test: boolean; map: number[]; vmix: boolean;
   /** lamp number → the PTZ (Pan-Tilt-Zoom) camera it lights (0 none), kept in STATEBASE `tally.cams` (#203) */
   cams: number[];
+  /** lamp number → the show that it follows (its slot, 0: the console state), XTM (Ward-Beck XTM console) issue 399; missing in an older Tap */
+  shows?: number[];
   sources: { 'n': number; name: string }[];
   lamps: { 'n': number; source: number; camera: number; name: string; colour: Colour }[];
   'dests': TallyDestination[];
