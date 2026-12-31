@@ -24,7 +24,7 @@ function liveDetail(id: string): string {
     const output = webRouter.pod33Outputs?.[inputIndex] ?? webRouter.pod33Configuration;
     if (!output) return '';
     const frequencyText = !output.freq ? 'silence' : output.freqR && output.freqR !== output.freq ? `${hertzText(output.freq)} / ${hertzText(output.freqR)}` : hertzText(output.freq);
-    // under an identity pattern the beeps do nothing: the line names the pattern as the BEEP knob does (XTM issue 434)
+    // under an identity pattern the beeps do nothing: the line names the pattern as the BEEP knob does (XTM (Ward-Beck XTM console) issue 434)
     const pattern = output.identity === 'glits' ? ' · L1R2' : output.identity === 'ebu_stereo' ? ' · L1' : '';
     const beep = pattern || (output.beep ? ` · beep 1/${output.beep} s${output.beepLeft ? ' L' : ''}` : '');
     const on = webRouter.pod33On[inputIndex] ? ' · on' : '';
