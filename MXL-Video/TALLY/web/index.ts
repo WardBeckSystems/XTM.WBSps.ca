@@ -13,6 +13,7 @@
  *                               (Transmission Control Protocol), the first ADDRESS, HOST and PORT (click a screen to type)
  *   X749 TALLY LAMPS            lamp devices over sACN (Streaming Architecture for Control Networks) and MQTT (Message Queuing Telemetry Transport), health (lamps.ts); hidden on a Tap without it
  *   X750 BLACKMAGIC             ATEM switchers, Videohub routers, HyperDeck recorders (blackmagic.ts); hidden without the plugin
+ *   X754 CAMERA FOLLOW          the automatic camera director (camera-follow.ts); hidden without the plugin
  *   X748 TSL CONTROL            TSL taken in, its displays, and routes out (control.ts); hidden on a Tap without it
  *
  * The Tap (apps/x-tally) reads the programme and preview of the VISION MIXER from its IS-07 store, so this bucket needs
@@ -29,6 +30,7 @@ import './tally.css';
 import { TslControl } from './control';
 import { TallyLamps } from './lamps';
 import { Blackmagic } from './blackmagic';
+import { CameraFollow } from './camera-follow';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 import { SHOW_SLOTS, sharedShows } from '../../../src/core/shows';
 
@@ -86,7 +88,9 @@ function html(): string {
     ${top('X749')}<div class="tsl-body"></div><div class="wbs-mod-does">TALLY LAMPS</div></section>`;
   const blackmagic = `<section class="wbs-mod tl-mod tsl-control blackmagic" data-rack-units="3" style="--rack-units:3" aria-label="X750 BLACKMAGIC" hidden>
     ${top('X750')}<div class="tsl-body"></div><div class="wbs-mod-does">BLACKMAGIC</div></section>`;
-  return `<div class="wbs-bay tl-bay" data-rack-group="TALLY">${master}${Array.from({ length: DESTINATIONS }, (_, destinationIndex) => destinationHtml(destinationIndex + 1)).join('')}${control}${devices}${blackmagic}</div>`;
+  const cameraFollow = `<section class="wbs-mod tl-mod tsl-control camera-follow" data-rack-units="3" style="--rack-units:3" aria-label="X754 CAMERA FOLLOW" hidden>
+    ${top('X754')}<div class="tsl-body"></div><div class="wbs-mod-does">CAMERA FOLLOW</div></section>`;
+  return `<div class="wbs-bay tl-bay" data-rack-group="TALLY">${master}${Array.from({ length: DESTINATIONS }, (_, destinationIndex) => destinationHtml(destinationIndex + 1)).join('')}${control}${devices}${blackmagic}${cameraFollow}</div>`;
 }
 
 function lit(element: Element | null, on: boolean): void {
@@ -120,10 +124,11 @@ class Tally {
     this.root = this.stage.querySelector<HTMLElement>('.tl-bay')!;
     this.root.addEventListener('click', (clickEvent) => this.click(clickEvent));
     tally.onChange(() => this.paint());
-    const control = new TslControl(this.find('.tsl-control:not(.tally-lamps):not(.blackmagic)')!);
+    const control = new TslControl(this.find('.tsl-control:not(.tally-lamps):not(.blackmagic):not(.camera-follow)')!);
     const lamps = new TallyLamps(this.find('.tally-lamps')!);
     const blackmagic = new Blackmagic(this.find('.blackmagic')!);
-    new ShownTimer(POLL_MILLISECONDS, () => { tally.poll(); control.poll(); lamps.poll(); blackmagic.poll(); }).watch(this.root);
+    const cameraFollow = new CameraFollow(this.find('.camera-follow')!);
+    new ShownTimer(POLL_MILLISECONDS, () => { tally.poll(); control.poll(); lamps.poll(); blackmagic.poll(); cameraFollow.poll(); }).watch(this.root);
     this.paint();
   }
 
