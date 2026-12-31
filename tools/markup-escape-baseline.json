@@ -124,7 +124,7 @@
   "group('FORMAT', screen('data-playout-format', 'the picture of the output: press for the next one (only while stopped)', true))": 1,
   "group('LIST', keys(3, wink('FILES', 'data-playout-files', 'FILES: show the media folder; a press adds a file') + wink('ALL', 'data-playout-all', 'ALL: add every file of the media folder') + wink('REMOVE', 'data-playout-remove', 'REMOVE: while lit, a press on an entry takes it out', 'red')))": 1,
   "group('LOOP', keys(2, wink('PLAY', 'data-playout-command=\"loop_play\"', 'PLAY: loop the file from memory', 'green') + wink('STOP', 'data-playout-command=\"loop_stop\"', 'STOP the loop', 'red')))": 1,
-  "group('MATCH GAIN', screen('data-playout-gain', 'the gain that brings the cued file to -23 LUFS'))": 1,
+  "group('MATCH GAIN', screen('data-playout-gain-on-air', 'the gain of the file on air') + screen('data-playout-gain', 'the gain that brings the cued file to -23 LUFS'))": 1,
   "group('MODE', keys(2, wink('AUTO', 'data-playout-switch=\"auto\"', 'AUTO: the next file follows with no gap') + wink('LOOP', 'data-playout-switch=\"loop\"', 'LOOP: the file on air starts again with no gap') + wink('REPEAT', 'data-playout-switch=\"repeat\"', 'REPEAT: the playlist starts again after its last file') + wink('MATCH', 'data-playout-switch=\"match\"', 'MATCH: each file plays at -23 LUFS')))": 1,
   "group('ON AIR', screen('data-playout-name', 'the file on air'))": 1,
   "group('PAGE', keys(3, wink('BACK', 'data-playout-turn=\"-1\"', 'the eight before') + wink('NEXT', 'data-playout-turn=\"1\"', 'the eight after') + wink('SCAN', 'data-playout-scan', 'SCAN: read the media folder again')))": 1,
@@ -3045,10 +3045,10 @@
  "SUB MODULE - PL400.WBSps.ca/web/PL400.ts": {
   "Array.from({ length: CARTS }, (_, cartIndex) => cartHtml(module, player, cartIndex))": 1,
   "cart.loop": 1,
-  "cartIndex": 4,
-  "id": 2,
+  "cartIndex": 5,
+  "id": 3,
   "maskingTape(null, '', cart.name, { seed: cart.track })": 1,
-  "module": 8,
+  "module": 10,
   "place": 1
  },
  "SUB MODULE - POD22.WBSps.ca/web/pod22-micro.ts": {
