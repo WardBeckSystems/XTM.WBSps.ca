@@ -187,6 +187,27 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    key opens `/tcr`: what it reads alone, one dot-matrix screen as wide as the window (SVG, scales to a wall),
    green while it reads, red when the timecode is lost.
 
+### The listen keys (the standard, XTM #398)
+
+Each strip has four keys: SOLO, PFL (pre-fader listen), AFL (after-fader listen) and SOLO SAFE.
+
+- **PFL and AFL change only what the operator hears.** They are two listen buses of their own (`wbs-faders-pfl`,
+  `wbs-faders-afl`). MASTER, SUB, AUX and the tracks are the same with and without them, sample for sample.
+- **SOLO has one mode for the console**, `solo_in_place`. Off (the start): SOLO goes onto the AFL bus and the programme
+  does not change. On: MASTER and SUB carry only the soloed and the SOLO SAFE strips, and the key reads SIP in red.
+  The mode and the place of PFL (`pfl_point`) are on the circuit board of the Cue/HP monitor module.
+- **A change of the mode puts every SOLO out first**, so it never cuts a strip from the programme by itself.
+- **The keys are of the moment.** A lit SOLO, PFL or AFL is not saved, so a restart never comes back with strips cut.
+  No snapshot holds a listen key, the mode or the PFL place. None is in the change log: an undo never presses one
+  (`without_undo()`).
+- **The monitor modules have the solo inputs.** Each M475A shows PFL and AFL beside its INPUT, lit while it plays
+  one. A module that does not follow them never plays them. The monitor goes back to its source when the last key
+  goes out. SOLO CLEAR on each M475A puts every SOLO, PFL and AFL out.
+- **A tap latches, a hold is momentary** ([MASTER-GUIDE.md](MASTER-GUIDE.md) §6).
+- The parameters: `faders/<n>/solo`, `/pfl`, `/afl`, `/solo_safe`; `faders/solo_in_place` (marked `on_air`);
+  `faders/pfl_point`; `faders/listen_clear`. The two presses for turning solo in place on while a show is ON AIR are
+  the work of XTM #400; LOGIC and the control protocols act at once.
+
 ### FADERS (MIX)
 
 Ten M470F fader modules (Faders.WBSps.ca; TAP Faders.WBSps.ca/rust, /api/faders), 1-8 mono, 9-10 stereo (2026-12-06). Each has two

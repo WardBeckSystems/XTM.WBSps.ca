@@ -191,6 +191,10 @@ pub struct Param {
   who}`. The log keeps 5 minutes or 1,000 changes, whichever is less.
 - Not logged: the first read of a value, and parameters with no `set` (meters, read-only values) or of kind action.
   They cannot be undone.
+- Not logged either: a parameter that its module marked `without_undo()`. These are the keys of the moment: SOLO, PFL
+  and AFL of each channel (`faders/<n>/solo`, `/pfl`, `/afl`), SOLO CLEAR (`faders/listen_clear`) and the mode of SOLO
+  (`faders/solo_in_place`). An undo never presses one again (XTM #398). `GET /api/params` gives the mark as
+  `"without_undo": true`.
 - Changes to one path by one client within 1 s are one entry (a fader drag is one line).
 - Who: the XTM sends `X-WBS-Client` (its window name, `xtm#3f2c`) with each POST, else the Tap takes the peer address.
   A change with no POST before it is `tap`; LOGIC's own sets are `logic`; an undo is `undo` with `undoes` and `by`.
