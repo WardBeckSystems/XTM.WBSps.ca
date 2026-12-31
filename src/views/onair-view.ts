@@ -22,7 +22,7 @@ import { openDotMenu, type DotChoice } from './xtm/lib/dot-select';
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
 import { popOutRack } from '../app/lower-unit-switcher';
 import { drawTile, paintClock, paintLamp, paintWarning, place, Timers } from './onair/onair-face';
-import { microphoneChannels, toggle, watchAnswers } from './onair/onair-feed';
+import { microphoneChannels, screenReceipts, toggle, watchAnswers } from './onair/onair-feed';
 import {
   canToggle, COLUMNS, defaultLayout, endpointsOf, INKS, newTile, noAnswers, placed, readSource, ROWS, safeLayout, sourceChoices,
   sourceLabel, TOUCHES, WIDTHS, type Answers, type Endpoint, type Ink, type Tile, type TileKind, type Touch,
@@ -77,7 +77,9 @@ export class OnAirView {
     this.element.setAttribute('data-is07-skip', '');
     this.element.innerHTML = shell();
     this.draw();
-    watchAnswers(this.element, () => this.asked(), (answers) => { this.answers = answers; this.paint(); });
+    // after the paint of an answer, the screen confirms the tally lamps that it drew (issue 451)
+    const confirm = screenReceipts(this.element);
+    watchAnswers(this.element, () => this.asked(), (answers) => { this.answers = answers; this.paint(); confirm(this.layout.tiles, answers); });
     new ShownTimer(200, () => this.paint()).watch(this.element);
     onShown(this.element, (shown) => { if (!shown && this.editing) this.edit(false); });
     this.element.addEventListener('click', (event) => this.click(event));

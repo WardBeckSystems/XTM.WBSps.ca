@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { canToggle, channelOpen, defaultLayout, endpointsOf, isSource, noAnswers, placed, readSource, safeLayout, sourceChoices, sourceLabel, VENUE_NAMES, warnings } from '../src/views/onair/onair-state.ts';
 
 const line = (change) => ({ call: 'idle', caller: '', on_air: false, held: false, error: '', caller_decibels: -120, ...change });
+import { lampNumbers, nothingTold, receiptBody } from '../src/views/onair/onair-receipts.ts';
 
 test('with no answer each source is dark and not known', () => {
   for (const { value } of sourceChoices()) {
@@ -106,4 +107,34 @@ test('the layout: the standard one asks only for what it shows; tiles stay on th
   assert.deepEqual(kept.tiles.map((tile) => tile.touch), ['nothing']);
   assert.equal(canToggle('turret:2'), true);
   assert.equal(canToggle('turret'), false);
+});
+
+test('receipts: the screen declares its tally lamps, confirms what it drew, and repeats only a change (#451)', () => {
+  const lamp = (key, source) => ({ key, kind: 'lamp', name: key, column: 0, row: 0, columns: 4, rows: 2, source, touch: 'nothing', ink: 'red' });
+  const tiles = [lamp('a', 'lamp:3'), lamp('b', 'lamp:1'), lamp('c', 'lamp:3'), lamp('d', 'mic'), { ...lamp('e', 'lamp:9'), kind: 'text' }];
+  assert.deepEqual(lampNumbers(tiles), [1, 3]);
+  const answers = { ...noAnswers(), tally: { lamps: [{ n: 1, colour: 'off', name: 'ONE' }, { n: 3, colour: 'red', name: 'THREE' }, { n: 4, colour: 'red', name: 'FOUR' }] } };
+  // the first paint: the declaration and a receipt for each lamp of the screen, not for lamp 4
+  const first = receiptBody('screen-ab12', 'ON AIR SCREEN', tiles, answers, nothingTold(), 10000);
+  assert.deepEqual(first.body, {
+    owner: 'screen-ab12', receivers: [{ name: 'screen-ab12', label: 'ON AIR SCREEN', can: 'shown', paths: ['tally/lamp/1/colour', 'tally/lamp/3/colour'] }],
+    receipts: [{ path: 'tally/lamp/1/colour', receiver: 'screen-ab12', value: 'off', proof: 'shown' }, { path: 'tally/lamp/3/colour', receiver: 'screen-ab12', value: 'red', proof: 'shown' }],
+  });
+  // nothing changed, half a second later: nothing is sent
+  assert.equal(receiptBody('screen-ab12', 'ON AIR SCREEN', tiles, answers, first.told, 10500).body, null);
+  // one colour changed: one receipt, no declaration
+  answers.tally.lamps[1].colour = 'green';
+  const second = receiptBody('screen-ab12', 'ON AIR SCREEN', tiles, answers, first.told, 11000);
+  assert.deepEqual(second.body, { receipts: [{ path: 'tally/lamp/3/colour', receiver: 'screen-ab12', value: 'green', proof: 'shown' }] });
+  // 2 seconds after the declaration: it declares again, with what it shows
+  const third = receiptBody('screen-ab12', 'ON AIR SCREEN', tiles, answers, second.told, 12000);
+  assert.equal(third.body.owner, 'screen-ab12');
+  assert.equal(third.body.receipts.length, 2);
+  // no answer of the Tap about the tallies: the declaration only, never a receipt
+  const silent = receiptBody('screen-ab12', 'ON AIR SCREEN', tiles, noAnswers(), third.told, 14000);
+  assert.equal(silent.body.receipts, undefined);
+  // the last tally lamp tile is taken away: the screen leaves the book one time, then says nothing
+  const left = receiptBody('screen-ab12', 'ON AIR SCREEN', [tiles[3]], answers, third.told, 14500);
+  assert.deepEqual(left.body, { owner: 'screen-ab12', receivers: [] });
+  assert.equal(receiptBody('screen-ab12', 'ON AIR SCREEN', [tiles[3]], answers, left.told, 20000).body, null);
 });

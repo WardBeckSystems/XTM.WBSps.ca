@@ -11,6 +11,9 @@
  * Each venue with a lamp has a line: its state, its lamps, and NOT PROVEN when a lamp did not confirm. These show only
  * when the Tap's answer has `venues` (an older Tap has not).
  *
+ * A lamp line also says its receipt (XTM issue 451): SHOWN when the lamp reports the light that was sent, WAITING,
+ * NOT RECEIVED (a fault), or SENT for a lamp that cannot confirm. An older Tap gives no receipt, and no word shows.
+ *
  * A Tap without /api/tally/lamps (an older one): the module is not shown.
  */
 
@@ -19,7 +22,7 @@ import { escapeMarkup } from '../../../src/core/escape-markup';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { venueWords, nextVenue, type LampVenue } from './lamp-venues';
 
-export interface LampDevice { number: number; name: string; follow: string; brightness: number; state: string; left: string; right: string; heard_seconds: number; battery_volts: number | null; signal_decibel_milliwatts: number | null; stale: boolean; low_battery: boolean }
+export interface LampDevice { number: number; name: string; follow: string; brightness: number; state: string; left: string; right: string; heard_seconds: number; battery_volts: number | null; signal_decibel_milliwatts: number | null; stale: boolean; low_battery: boolean; receipt?: string }
 export interface LampsState {
   sacn: { on: boolean; universe: number; error: string };
   mqtt: { on: boolean; host: string; port: number; username: string; password_set: boolean; connected: boolean; error: string };
@@ -43,10 +46,15 @@ const light = (colour: string) => {
   return `<i class="tsl-light" style="${safe === '#000000' ? '' : `background:${safe};box-shadow:0 0 6px 1px ${safe}`}"></i>`;
 };
 
+/** Gives the words about the receipt of a lamp: whether it shows the light that was sent (issue 451). An older Tap has none. */
+export function receiptWords(lamp: LampDevice): string {
+  return ({ sent: 'SENT', waiting: 'WAITING', shown: 'SHOWN', not_received: 'NOT RECEIVED' } as Record<string, string>)[lamp.receipt ?? ''] ?? '';
+}
+
 /** Gives the words about a lamp's health. */
 export function healthWords(lamp: LampDevice): string {
-  if (lamp.heard_seconds < 0) return 'NO REPORT';
-  const parts = [lamp.stale ? `STALE ${lamp.heard_seconds} S` : '', lamp.battery_volts === null ? '' : `${lamp.low_battery ? 'LOW ' : ''}${lamp.battery_volts.toFixed(2)} V`, lamp.signal_decibel_milliwatts === null ? '' : `${lamp.signal_decibel_milliwatts} DBM`];
+  if (lamp.heard_seconds < 0) return ['NO REPORT', receiptWords(lamp)].filter(Boolean).join(' · ');
+  const parts = [receiptWords(lamp), lamp.stale ? `STALE ${lamp.heard_seconds} S` : '', lamp.battery_volts === null ? '' : `${lamp.low_battery ? 'LOW ' : ''}${lamp.battery_volts.toFixed(2)} V`, lamp.signal_decibel_milliwatts === null ? '' : `${lamp.signal_decibel_milliwatts} DBM`];
   return parts.filter(Boolean).join(' · ') || 'OK';
 }
 
@@ -55,7 +63,7 @@ export function lampsHtml(state: LampsState, picked: number): string {
   const { sacn, mqtt } = state;
   const lamps = state.lamps.map((lamp) => `<li><button type="button" class="tsl-display${lamp.number === picked ? ' tsl-picked' : ''}" data-lamp-pick="${lamp.number}" aria-pressed="${lamp.number === picked}">
       <span class="tsl-name">${lamp.number}</span>${light(lamp.left)}<span class="tsl-text">${escapeMarkup(`${lamp.follow} · ${lamp.state}`.toUpperCase())}</span>${light(lamp.right)}
-      <span class="tsl-source${lamp.stale || lamp.low_battery ? ' tsl-fault' : ''}">${escapeMarkup(healthWords(lamp))}</span></button></li>`).join('');
+      <span class="tsl-source${lamp.stale || lamp.low_battery || lamp.receipt === 'not_received' ? ' tsl-fault' : ''}">${escapeMarkup(healthWords(lamp))}</span></button></li>`).join('');
   const venues = (state.venues ?? []).map((venue) => `<li class="tsl-note tsl-venue${venue.unproven.length || !venue.state ? ' tsl-fault' : ''}" data-show-state="${escapeMarkup(venue.state)}">${escapeMarkup(venueWords(venue))}</li>`).join('');
   const venueKeys = state.venues ? `${key('VENUE', 'data-lamp-venue', 'make the picked lamp the ON AIR light of a venue: each press gives it the next venue')}${key(`V FAIL ${state.venue_fail_safe === 'off' ? 'OFF' : 'PGM'}`, 'data-lamp-venue-fail', 'what the ON AIR light of a venue shows when it lost the Tap during a show: PGM stays red, OFF goes dark. It is never red after a rehearsal')}` : '';
   const fault = sacn.error || (mqtt.on && !mqtt.connected ? mqtt.error || 'connecting' : '');
