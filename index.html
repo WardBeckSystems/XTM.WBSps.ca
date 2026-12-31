@@ -178,6 +178,8 @@
             <!-- MANUAL: a ? on each module, then its manual (src/modules/module-help.ts) -->
             <button type="button" class="recent-changes-key" id="btnModuleManuals" title="The manual of a module: pick the module, or press ? over it" aria-label="Module manuals">MANUAL</button>
             <!-- shows while memory is not allowed, so that a lost setting has a cue (#327; src/app/consent-banner.ts) -->
+            <!-- the on-air state of the console: the strictest state of its shows (src/app/show-state-mark.ts, #399) -->
+            <span class="show-state-mark" id="footerShowState" role="status" data-show-state="off_air" hidden></span>
             <button type="button" class="not-kept-mark" id="btnSettingsNotKept" title="SETTINGS NOT KEPT: this browser forgets them when the page closes. Click to open SETTINGS, where memory is allowed" aria-label="Settings are not kept: open Settings" hidden>NOT KEPT</button>
           </span>
           <!-- Settings drop-up: The Rack's views (loudness is always the default on load) + Settings drawer -->

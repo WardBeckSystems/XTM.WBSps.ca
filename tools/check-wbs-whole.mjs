@@ -100,6 +100,11 @@ for (const key of ['xtm.tap', 'xtm.params.tap', 'xtm.logic.tap']) {
   restore({ selectors: { [key]: 'http://elsewhere.test:8467', 'xtm.x': 1 } });
   check([...written.keys()].join() === 'xtm.x', `the file changed the address of the Tap: ${key}`);
 }
+// the shows of the Tap and their on-air states are not settings: a file must not carry them or bring them back (#399)
+restore({ selectors: { 'xtm.shows.v1': { known: true, shows: [{ id: 'a', state: 'on_air' }], ended: [] }, 'xtm.x': 1 } });
+check([...written.keys()].join() === 'xtm.x', 'the file brought the shows of another Tap');
+localStorage.setItem('xtm.shows.v1', '{"known":true,"shows":[],"ended":[]}');
+check(!Object.values(wbsWhole.browserSettings(tap)).some((group) => 'xtm.shows.v1' in group), 'the shows of the Tap are in the file');
 // the TAP's files of a shared file are checked too: the TAP gives their names back to the pages
 const refusedFiles = [];
 const safe = wbsWhole.safeTapSettings({ files: { 'crew.json': { name: '<img src=x onerror=alert(1)>' }, 'router.json': { names: ['STUDIO <- A'] } } }, refusedFiles);

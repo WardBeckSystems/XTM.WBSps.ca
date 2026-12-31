@@ -16,6 +16,16 @@
   font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap;
 }
 .not-kept-mark[hidden] { display: none; }
+/* The console state under CHANGES (src/app/show-state-mark.ts, #399): the strictest state of the shows. REHEARSE is
+   amber and ON AIR red. NOT SHARED, on its own line, while no Audio Tap holds the shows */
+.show-state-mark {
+  padding: 1px 3px; border: 1px solid #3f3f46; border-radius: 3px; color: #8b9096;
+  font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap; text-align: center;
+}
+.show-state-mark[hidden] { display: none; }
+.show-state-mark[data-show-state="rehearse"] { background: #7a4b00; border-color: #ffb020; color: #ffe2a8; }
+.show-state-mark[data-show-state="on_air"] { background: #b91c1c; border-color: #ef4444; color: #fff; }
+.show-state-mark[data-not-shared]::after { content: 'NOT SHARED'; display: block; font-weight: 600; }
 /* The gear: 36 px, grey; orange while open or with an update. Its centre is a lamp (user, 2026-12-17; src/app/google-link.ts):
    green = the page's files come from Google Drive, red = the backup, from the site itself, in every look. No lamp on the
    Tap's own copy. The negative margin keeps the bar as high as before */
@@ -536,6 +546,7 @@ html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
 
 /* a show, or a placement, that is on the air */
 .footer-view-btn[data-on-air] .footer-view-name::after { content: ' ● ON AIR'; color: #dc2626; }
+.footer-view-btn[data-show-state="rehearse"] .footer-view-name::after { content: ' ● REHEARSE'; color: #ffb020; }
 
 /* Each key's one-line description under its name (#332; src/app/key-descriptions.ts): the tooltips reached only a mouse.
    The line never widens its list (contain) and wraps rather than cuts. */

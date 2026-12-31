@@ -6,7 +6,7 @@
  * Acronyms: NMOS (Networked Media Open Specifications).
  */
 
-import { SHOW_VIEWS, showLabels, type ShowView, showsOnAir, declaredPlaces, SHOWS_EVENT } from '../../core/shows';
+import { SHOW_VIEWS, showLabels, type ShowView, activeShows, declaredPlaces, SHOWS_EVENT } from '../../core/shows';
 import { groupMenu } from './group-menu';
 import { setKeyName } from '../menu-key-name';
 import { findGroup } from './find';
@@ -46,11 +46,16 @@ export function buildMenuKeys(switcher: Switcher): void {
       .sort((first, second) => labels.get(first.dataset.view as ShowView)!.localeCompare(labels.get(second.dataset.view as ShowView)!, 'en'))
       .forEach((key) => key.parentElement?.append(key));
     // on the air: marked, and at the top of its menu (user, 2026-12-25: "they should be at the TOP of every menu if they are on air")
-    const aired = showsOnAir();
-    const onTop = (key: HTMLElement, on: boolean) => { key.toggleAttribute('data-on-air', on); key.style.order = on ? '-1' : ''; };
-    for (const key of showKeys) onTop(key, aired.some((show) => show.view === key.dataset.view));
+    // a show in REHEARSE is at the top too, and says so (data-show-state): only ON AIR has the on-air mark
+    const aired = activeShows();
+    const onTop = (key: HTMLElement, on: boolean, onAir = on) => { key.toggleAttribute('data-on-air', onAir); key.style.order = on ? '-1' : ''; };
+    for (const key of showKeys) {
+      const show = aired.find((candidate) => candidate.view === key.dataset.view);
+      onTop(key, !!show, show?.state === 'on_air');
+      if (show) key.dataset.showState = show.state; else delete key.dataset.showState;
+    }
     menu?.querySelectorAll<HTMLElement>('.fv-group[data-group="PLACEMENT"] :is([data-view], .fv-pick)')
-      .forEach((key) => onTop(key, aired.some((show) => show.place === key.dataset.view)));
+      .forEach((key) => onTop(key, aired.some((show) => show.place === key.dataset.view), aired.some((show) => show.place === key.dataset.view && show.state === 'on_air')));
   };
   // a declared show drives the PLACEMENT (user, 2026-12-25: "so if there is a show declared, the palcement is there",
   // "not all at once"): only the maps of the declared shows are offered; with no show declared, every map
