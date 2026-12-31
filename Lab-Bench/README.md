@@ -1,6 +1,6 @@
 # Lab Test Bench
 
-The `LAB TEST BENCH` footer group of the XTM, in the APK.audio look: one ten-wide bucket for each usual electronics bench
+The `LAB TEST BENCH` footer group of the XTM, in every look: one ten-wide bucket for each usual electronics bench
 instrument. The faces are structure only; no instrument is connected and nothing is measured.
 
 | Bucket | Screen |

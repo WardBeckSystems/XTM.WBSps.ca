@@ -11,7 +11,6 @@ import { watchMonitorSeam } from '../monitor-seam';
 import { fitSideKeys } from './side-fit';
 import { STAGES, type LowerUnitMode, MODES, mountView } from './view-table';
 import { PLACE_VIEWS, placeNow, GROUPS, PLACE_KEY, isDocumentation } from './view-groups';
-import { benchShown } from '../bench-buckets';
 import { PARTNER } from './view-catalogue';
 import { onPlaceNeeded, placementPicked } from '../../modules/venue/current';
 import { PLACE_WINDOW } from './panel-windows';
@@ -94,8 +93,7 @@ export function buildWindowHooks(switcher: Switcher): void {
     // MODE and the AC lamp jump from bucket to bucket, to the first page of each (user, 2026-12-23: "should jump only
     // the first page of the groups of buckets"); the placement maps count as one: the one showing, else the one last shown
     const one = PLACE_VIEWS.includes(switcher.currentMode) ? switcher.currentMode : placeNow();
-    const shown = (view: LowerUnitMode) => !!document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out]):not([data-unused])`) && (!PLACE_VIEWS.includes(view) || view === one)
-      && (!/^(bench|performer)/.test(view) || benchShown());
+    const shown = (view: LowerUnitMode) => !!document.querySelector(`.footer-view-btn[data-view="${view}"]:not([data-left-out]):not([data-unused])`) && (!PLACE_VIEWS.includes(view) || view === one);
     const buckets = GROUPS.map(([, views]) => ({ views, first: views.find(shown) })).filter((bucket) => bucket.first);
     if (!buckets.length) return;
     const place = buckets.findIndex((bucket) => bucket.views.includes(switcher.currentMode));

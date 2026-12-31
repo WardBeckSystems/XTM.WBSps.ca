@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The PERFORMERS buckets, in the APK (APK.audio (the two-rack APK.audio layout and site)) look: IMPORT, EDITOR, then one bucket for each group of performers.
+ * The PERFORMERS buckets, in every look: IMPORT, EDITOR, then one bucket for each group of performers.
  * Why: user, 2026-12-24: "in the APK mode, I would like to add group called Performers inside is ONE bucket per group
  * of performers" and "the performers needs a new bucket called IMPORT".
  * The footer keys and stages are made for all the slots at start; a slot with no group hides its keys.

@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The LAB TEST BENCH buckets: one for each usual instrument of an electronics work bench, shown only in the APK.audio
- * look (user, 2026-12-24: "in the APK.audio mode I would like a blank group called LAB TEST BENCH in this group I would
- * like buckets for all the average electronics work bench test gear").
+ * The LAB TEST BENCH buckets: one for each usual instrument of an electronics work bench, shown in every look
+ * (user, 2026-12-31: "personalities, lap and video should be visible in all themes"; asked for first on 2026-12-24:
+ * "I would like buckets for all the average electronics work bench test gear").
  *
  * The list here makes the footer keys and the stages; the faces (Lab-Bench/web) load the first time one shows.
  */
@@ -10,7 +10,7 @@ import { setKeyName } from './menu-key-name';
 import { deviceAt, deviceName, DEVICE_SLOTS, DEVICES_CHANGED } from './bench-devices';
 import { mountLater } from './lazy-mount';
 
-/** The name of the footer group. css: Lab-Bench/web/lab-bench-group.css hides it outside APK.audio. */
+/** The name of the footer group. */
 export const BENCH_GROUP = 'LAB TEST BENCH';
 
 /** One bench bucket: its mode id, its key's name, what the instrument does. */
@@ -89,19 +89,8 @@ function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | 
   }
 }
 
-/** Tells if the look shows the bench: APK.audio only. */
-export const benchShown = (): boolean => document.body.classList.contains('theme-apk');
-
-/** Marks the page while the bench shows (lab-bench-group.css reads it), now and at each change of look. */
-function followLook(): void {
-  const mark = (): void => { document.documentElement.dataset.bench = benchShown() ? 'shown' : 'hidden'; };
-  new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  mark();
-}
-
 /** Puts each bench bucket's stage and footer key in the page, and mounts the face the first time it shows. */
 export function initialiseBenchBuckets(): void {
-  followLook();
   const stageAfter = document.getElementById('cbcStage');
   const keyAfter = document.getElementById('btnViewCbc');
   const load = () => import('../../Lab-Bench/web');
