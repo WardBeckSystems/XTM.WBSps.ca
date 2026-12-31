@@ -24331,7 +24331,9 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.bpm | `xtm.bpm.flow` | src/app/bpm-feed.ts |
 | xtm.browser | `xtm.browser.mic` | SUB MODULE - Browser.WBSps.ca/web/mic.ts |
 | xtm.browser | `xtm.browser.monitor` | src/audio/flow-player.ts |
+| xtm.carousel | `xtm.carousel.` | src/config/browser-stores.ts |
 | xtm.carousel | `xtm.carousel.crossfade.v1.<…>` | SUB MODULE - Carousel-Player.WBSps.ca/web/store.ts |
+| xtm.carousel | `xtm.carousel.kept.v1` | SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts, src/config/browser-stores.ts |
 | xtm.carousel | `xtm.carousel.labels.v1` | SUB MODULE - Carousel-Player.WBSps.ca/web/store.ts |
 | xtm.carousel | `xtm.carousel.name.v1.1` | SUB MODULE - Carousel-Player.WBSps.ca/web/store.ts |
 | xtm.carousel | `xtm.carousel.order.v1.<…>` | SUB MODULE - Carousel-Player.WBSps.ca/web/store.ts |
@@ -24358,6 +24360,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.coms | `xtm.coms.zones` | SUB MODULE - COMS.WBSps.ca/web/names.ts, SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/loudspeakers.ts |
 | xtm.console | `xtm.console.name` | src/config/consoles.ts, src/views/members/members-view.ts |
 | xtm.console | `xtm.console.published` | src/views/members/console-page.ts |
+| xtm.crew | `xtm.crew.` | src/config/browser-stores.ts |
 | xtm.crew | `xtm.crew.groups.v1` | SUB MODULE - COMS.WBSps.ca/SUB MODULE - Microcom-Simulator/src/local/socket.ts, src/core/crew.ts |
 | xtm.crew | `xtm.crew.v1` | src/core/crew.ts |
 | xtm.cup | `xtm.cup.full` | src/views/donate-cup.ts |
@@ -24398,6 +24401,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.level-window | `xtm.level-window` | src/modules/level-window.ts |
 | xtm.lighting | `xtm.lighting.place` | MXL-Video/LIGHTING-PLACEMENT/web/index.ts |
 | xtm.locale | `xtm.locale` | SUB MODULE - Rosetta.WBSps.ca/web/rosetta.ts, src/app/language-setting.ts |
+| xtm.logic | `xtm.logic.` | src/config/browser-stores.ts |
 | xtm.logic | `xtm.logic.programs` | src/config/config-whole.ts, src/modules/logic/engine.ts, src/views/schematic-view.ts |
 | xtm.logic | `xtm.logic.tap` | src/core/tap-base.ts |
 | xtm.look | `xtm.look.worn` | SUB MODULE - AudioAutomation.WBSps.ca/web/look.ts |
@@ -24439,6 +24443,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.params | `xtm.params.tap` | src/core/tap-base.ts |
 | xtm.peppermint | `xtm.peppermint` | SUB MODULE - Peppermint.WBSps.ca/web/index.ts |
 | xtm.peppermint | `xtm.peppermint.cane` | SUB MODULE - Peppermint.WBSps.ca/web/index.ts |
+| xtm.performers | `xtm.performers.` | src/config/browser-stores.ts |
 | xtm.performers | `xtm.performers.v1` | Performers/web/store.ts |
 | xtm.place | `xtm.place.bank` | src/modules/venue/layers.ts |
 | xtm.place | `xtm.place.layers` | src/modules/venue/layers.ts |
@@ -24579,6 +24584,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/captions` | POST |  | SUB MODULE - ANC.WBSps.ca/web/api-types.ts, SUB MODULE - ANC.WBSps.ca/web/captions-face.ts, SUB MODULE - ANC.WBSps.ca/web/captions.ts |
 | `/api/carts` | GET |  | SUB MODULE - PL400.WBSps.ca/docs/example.ts, SUB MODULE - PL400.WBSps.ca/web/carts.ts, src/modules/carts-client.ts, src/views/carts-view.ts |
 | `/api/carts` | POST |  | SUB MODULE - PL400.WBSps.ca/docs/example.ts, SUB MODULE - PL400.WBSps.ca/web/carts.ts, src/modules/carts-client.ts, src/views/carts-view.ts |
+| `/api/catalogue/unregistered` |  |  | SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
 | `/api/cbc` |  |  | SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts, src/tap/cbc-bucket.ts, src/tap/face-kit.ts |
 | `/api/cbc/audio_level` | POST | { level_db: parseFloat(hovered.dataset.cbcLvl) } | SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts |
 | `/api/cbc/pattern` | POST | { target, pattern: (hovered as HTMLSelectElement).value \|\| '<name from status.patterns>' } | SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts |
@@ -24655,10 +24661,13 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/hw` | GET |  | SUB MODULE - WebRouter/src/hw-outputs.ts |
 | `/api/hw` | POST | { source, sink, on } | SUB MODULE - WebRouter/src/hw-outputs.ts |
 | `/api/hw` | POST | { source, sink, on: !on } | SUB MODULE - WebRouter/src/hw-outputs.ts |
+| `/api/import` |  |  | SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
+| `/api/import/file` |  |  | SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
 | `/api/ingest` |  |  | SUB MODULE - Browser.WBSps.ca/web/browser.ts |
 | `/api/ingest/browser-mic` | GET |  | SUB MODULE - Browser.WBSps.ca/web/index.ts, SUB MODULE - Browser.WBSps.ca/web/mic.ts, SUB MODULE - WebRouter/src/tab-uplink.ts |
 | `/api/ingest/browser-tab` | GET |  | SUB MODULE - Browser.WBSps.ca/web/browser.ts, SUB MODULE - Browser.WBSps.ca/web/index.ts, SUB MODULE - WebRouter/src/kit.ts, SUB MODULE - WebRouter/src/router/api-card.ts, SUB MODULE - WebRouter/src/tab-uplink.ts |
 | `/api/ingest/carousel-` |  |  | SUB MODULE - Carousel-Player.WBSps.ca/web/player.ts |
+| `/api/ingest/import` |  |  | SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
 | `/api/inputs` | POST |  | src/app/page-input-report.ts, src/app/page-input.ts |
 | `/api/is04` | GET |  | SUB MODULE - NMOS-Explorer.WBSps.ca/web/explorer.ts, SUB MODULE - NMOS-Explorer.WBSps.ca/web/index.ts, SUB MODULE - NMOS-IS-04.WBSps.ca/web/index.ts |
 | `/api/is04` | GET | ?open | SUB MODULE - NMOS-Explorer.WBSps.ca/web/explorer.ts, SUB MODULE - NMOS-Explorer.WBSps.ca/web/index.ts, SUB MODULE - NMOS-IS-04.WBSps.ca/web/index.ts |
@@ -24902,7 +24911,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/v1/channels` |  |  | MXL-Video/CONDITIONING/web/api-types.ts |
 | `/api/v1/companion/modules/connection` |  |  | MXL-Video/COMPANIONS/web/companions.ts |
 | `/api/v1/status` |  |  | MXL-Video/CONDITIONING/web/api-types.ts |
-| `/api/version` | GET |  | SUB MODULE - MOS.WBSps.ca/web/index.ts, SUB MODULE - WebRouter/src/profile-face.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, src/app/tap-modules.ts, src/app/version-prompt.ts, src/core/local-network.ts, src/core/tap-version.ts, src/core/version-match.ts |
+| `/api/version` | GET |  | SUB MODULE - MOS.WBSps.ca/web/index.ts, SUB MODULE - WebRouter/src/profile-face.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, src/app/newer-tap.ts, src/app/tap-modules.ts, src/app/version-prompt.ts, src/core/local-network.ts, src/core/tap-version.ts, src/core/version-match.ts |
 | `/api/vlc` | POST | { host, port, password, command, value, id: identifier, playlist } | MXL-Video/VLC-REMOTE/web/index.ts, MXL-Video/VLC-REMOTE/web/vlc.ts, src/app/newer-tap.ts |
 | `/api/vmeasure` | GET |  | MXL-Video/VIDEO-MEASURE/web/vmeasure.ts |
 | `/api/vmeasure` | POST |  | MXL-Video/VIDEO-MEASURE/web/vmeasure.ts |
@@ -28312,6 +28321,23 @@ drum and its keys. The PLAYLIST key opens its card (card.ts): the files, the slo
 
 Why: the user asked for it (user, 2026-12-24: "flanked by vu meters and srtart stop advance next start a start b load
 a load b unload a unload", then "make it smakker and have 4 per bucket"). Used by: the XTM (Ward-Beck XTM console) in src/app.ts.
+```
+
+### SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts
+
+```text
+KEEP: gives a sound of this browser to the Audio Tap, and gets it back when the copy in this browser is gone
+(WardBeckSystems/WBSps.ca-Site-building-tools#141).
+
+Why: a sound that was dropped on the page is only in the database of this browser, which the browser can clear. A kept
+sound is an asset of the Tap: it went through the import, has its UUID (Universally Unique Identifier) and is
+registered. The carousel then holds a reference to it (`xtm.carousel.kept.v1`), and its file here is only a copy.
+
+- A sound counts as kept only after the Tap gave the same checksum back, SHA-256 (Secure Hash Algorithm, 256 bits), and
+  registered it. Nothing here deletes a copy of this browser.
+- Without a Tap everything plays as before, and the list says that the sound is only in this browser.
+
+Used by: player.ts, card.ts.
 ```
 
 ### SUB MODULE - Carousel-Player.WBSps.ca/web/labels.ts
@@ -35558,6 +35584,16 @@ Why it is a separate file: two parts share one feed. The BPM module of the Loggi
 minute (SUB MODULE - Loudness.WBSps.ca/web/dbfs/minute-markers.ts, bpmAt).
 ```
 
+### src/app/browser-stores-face.ts
+
+```text
+ONLY HERE: the part of the MEMORY module that shows what is kept only in this browser, and how large it is
+(WardBeckSystems/WBSps.ca-Site-building-tools#141).
+
+It measures each time the module comes on screen. Names and sizes go in as text, never as markup.
+Used by: settings-modules.ts.
+```
+
 ### src/app/browser-unzoom.ts
 
 ```text
@@ -36259,6 +36295,8 @@ issue 263). The page is deployed ahead of the Tap releases, and such a view woul
   view says itself.
 - The words are an attribute of the view's element, drawn by css/components/newer-tap.css over its top edge. Thus a
   view that draws itself again keeps them, and no module repository needs code for this.
+- A Tap that was told to leave modules out (GET /api/version `modules`) answers 404 too, however new it is: the words
+  then name both reasons.
 - The answer is not kept: after the Tap is replaced, the words go away without a reload.
 
 A view that calls a new endpoint needs one line in NEEDS.
@@ -36592,6 +36630,7 @@ Why: the user asked for it (user, 2026-12-10: "JUST UPDATE ITSELF WITH THE USERS
 - The prompt has three keys: Update now, Later (asks again the next day), Never ask.
 - Update now: the Tap downloads site.zip, checks its SHA-256 and swaps its site/ (the one before is kept). The
   prompt shows each step, then the page reloads on the new site.
+- A choice that the Tap does not take (refused, not confirmed, no answer) stays on the screen with the reason.
 - Nothing updates without the click. A Tap without /api/site/update gets no prompt.
 - The prompt uses the runtime-prompt look of src/app/no-sound.ts (pg-fix).
 
@@ -37546,6 +37585,28 @@ Monitor.WBSps.ca web/mccurdy-amplifiers.ts, WebRouter src/sa141.ts.
 - When the socket closes while LISTEN is in, the player opens it again each 2 s.
 - This browser keeps the picks of each player (its own storage key). It never keeps LISTEN: after a reload, nothing
   plays until the user acts.
+```
+
+### src/config/browser-store-sizes.ts
+
+```text
+Measures the stores of this browser (browser-stores.ts), and says which part of each is only here.
+
+It only reads. A database that is not there is not made, and none is held open.
+
+Used by: src/app/browser-stores-face.ts (the MEMORY module).
+```
+
+### src/config/browser-stores.ts
+
+```text
+The list of what this browser keeps for the XTM (Ward-Beck XTM console): each store, what it holds, and whether it can
+be made again (WardBeckSystems/WBSps.ca-Site-building-tools#141).
+
+Why: no index knew these stores. A store that cannot be made again is lost when the browser clears its data, so the
+MEMORY module shows it with its size (browser-store-sizes.ts). No page and no storage here: a tool can read the list.
+
+tools/check-browser-stores.mjs fails when the code opens a database that is not in the list.
 ```
 
 ### src/config/config-apply.ts
