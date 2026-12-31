@@ -1,0 +1,658 @@
+{
+  "bucket": "scope",
+  "family": "Oscilloscope",
+  "instrument": {
+    "firmware": "02.66.2021031720",
+    "maker": "AGILENT TECHNOLOGIES",
+    "model": "DSO-X 3034A",
+    "serial": "SIMULATED0004"
+  },
+  "issue": 4,
+  "recorded": "From the simulated bench of WardBeckSystems/Testing-and-Measurement-Equipment (LAB/manager/src/simulated_bench.rs, LAB/simulator). Not a recording of an instrument.",
+  "steady": [
+    {
+      "changes": true,
+      "group": "measurements_1",
+      "held": true,
+      "name": "peak_to_peak",
+      "question": ":MEASure:VPP? CHANnel1",
+      "value": "+2.01E+00"
+    },
+    {
+      "changes": true,
+      "group": "measurements_1",
+      "held": true,
+      "name": "root_mean_square",
+      "question": ":MEASure:VRMS? DISPlay,DC,CHANnel1",
+      "value": "+7.07E-01"
+    },
+    {
+      "changes": true,
+      "group": "measurements_1",
+      "held": true,
+      "name": "frequency",
+      "question": ":MEASure:FREQuency? CHANnel1",
+      "value": "+2.0000E+02"
+    },
+    {
+      "changes": true,
+      "group": "measurements_1",
+      "held": true,
+      "name": "rise_time",
+      "question": ":MEASure:RISetime? CHANnel1",
+      "value": "+1.1E-03"
+    },
+    {
+      "changes": true,
+      "group": "measurements_2",
+      "held": true,
+      "name": "peak_to_peak",
+      "question": ":MEASure:VPP? CHANnel2",
+      "value": "+2.00E+00"
+    },
+    {
+      "changes": true,
+      "group": "measurements_2",
+      "held": true,
+      "name": "root_mean_square",
+      "question": ":MEASure:VRMS? DISPlay,DC,CHANnel2",
+      "value": "+1.80E+00"
+    },
+    {
+      "changes": true,
+      "group": "measurements_2",
+      "held": true,
+      "name": "frequency",
+      "question": ":MEASure:FREQuency? CHANnel2",
+      "value": "+5.0000E+02"
+    },
+    {
+      "changes": true,
+      "group": "measurements_2",
+      "held": true,
+      "name": "rise_time",
+      "question": ":MEASure:RISetime? CHANnel2",
+      "value": "+1.0E-06"
+    },
+    {
+      "changes": true,
+      "group": "waveform_1",
+      "held": true,
+      "name": "samples",
+      "question": ":WAVeform:DATA?",
+      "value": "#9000001998 +0.000E0,+6.311E-2,+1.260E-1,+1.883E-1,+2.499E-1,+3.105E-1,+3.699E-1,+4.278E-1,+4.840E-1,+5.382E-1,+5.903E-1,+6.401E-1,+6.873E-1,+7.318E-1,+7.733E-1,+8.118E-1,+8.470E-1,+8.789E-1,+9.072E-1,+9.320E-1,+9.530E-1,+9.702E-1,+9.836E-1,+9.930E-1,+9.985E-1,+1.000E0,+9.975E-1,+9.910E-1,+9.806E-1,+9.663E-1,+9.481E-1,+9.261E-1,+9.005E-1,+8.712E-1,+8.385E-1,+8.025E-1,+7.632E-1,+7.209E-1,+6.758E-1,+6.279E-1,+5.775E-1,+5.249E-1,+4.701E-1,+4.135E-1,+3.552E-1,+2.955E-1,+2.346E-1,+1.728E-1,+1.103E-1,+4.734E-2,-1.579E-2,-7.885E-2,-1.416E-1,-2.038E-1,-2.652E-1,-3.255E-1,-3.845E-1,-4.420E-1,-4.977E-1,-5.515E-1,-6.030E-1,-6.521E-1,-6.987E-1,-7.424E-1,-7.832E-1,-8.209E-1,-8.553E-1,-8.863E-1,-9.138E-1,-9.376E-1,-9.577E-1,-9.739E-1,-9.863E-1,-9.947E-1,-9.992E-1,-9.997E-1,-9.962E-1,-9.888E-1,-9.774E-1,-9.621E-1,-9.429E-1,-9.201E-1,-8.935E-1,-8.634E-1,-8.298E-1,-7.930E-1,-7.529E-1,-7.099E-1,-6.640E-1,-6.155E-1,-5.646E-1,-5.113E-1,-4.561E-1,-3.990E-1,-3.404E-1,-2.804E-1,-2.192E-1,-1.572E-1,-9.458E-2,-3.157E-2,+3.157E-2,+9.458E-2,+1.572E-1,+2.192E-1,+2.804E-1,+3.404E-1,+3.990E-1,+4.561E-1,+5.113E-1,+5.646E-1,+6.155E-1,+6.640E-1,+7.099E-1,+7.529E-1,+7.930E-1,+8.298E-1,+8.634E-1,+8.935E-1,+9.201E-1,+9.429E-1,+9.621E-1,+9.774E-1,+9.888E-1,+9.962E-1,+9.997E-1,+9.992E-1,+9.947E-1,+9.863E-1,+9.739E-1,+9.577E-1,+9.376E-1,+9.138E-1,+8.863E-1,+8.553E-1,+8.209E-1,+7.832E-1,+7.424E-1,+6.987E-1,+6.521E-1,+6.030E-1,+5.515E-1,+4.977E-1,+4.420E-1,+3.845E-1,+3.255E-1,+2.652E-1,+2.038E-1,+1.416E-1,+7.885E-2,+1.579E-2,-4.734E-2,-1.103E-1,-1.728E-1,-2.346E-1,-2.955E-1,-3.552E-1,-4.135E-1,-4.701E-1,-5.249E-1,-5.775E-1,-6.279E-1,-6.758E-1,-7.209E-1,-7.632E-1,-8.025E-1,-8.385E-1,-8.712E-1,-9.005E-1,-9.261E-1,-9.481E-1,-9.663E-1,-9.806E-1,-9.910E-1,-9.975E-1,-1.000E0,-9.985E-1,-9.930E-1,-9.836E-1,-9.702E-1,-9.530E-1,-9.320E-1,-9.072E-1,-8.789E-1,-8.470E-1,-8.118E-1,-7.733E-1,-7.318E-1,-6.873E-1,-6.401E-1,-5.903E-1,-5.382E-1,-4.840E-1,-4.278E-1,-3.699E-1,-3.105E-1,-2.499E-1,-1.883E-1,-1.260E-1,-6.311E-2,-4.899E-16"
+    },
+    {
+      "changes": true,
+      "group": "waveform_1",
+      "held": true,
+      "name": "xorigin",
+      "question": ":WAVeform:XORigin?",
+      "value": "-5.0E-03"
+    },
+    {
+      "changes": true,
+      "group": "waveform_1",
+      "held": true,
+      "name": "xincrement",
+      "question": ":WAVeform:XINCrement?",
+      "value": "+5.0E-05"
+    },
+    {
+      "changes": true,
+      "group": "waveform_2",
+      "held": true,
+      "name": "samples",
+      "question": ":WAVeform:DATA?",
+      "value": "#9000001900 +2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1"
+    },
+    {
+      "changes": true,
+      "group": "waveform_2",
+      "held": true,
+      "name": "xorigin",
+      "question": ":WAVeform:XORigin?",
+      "value": "-5.0E-03"
+    },
+    {
+      "changes": true,
+      "group": "waveform_2",
+      "held": true,
+      "name": "xincrement",
+      "question": ":WAVeform:XINCrement?",
+      "value": "+5.0E-05"
+    },
+    {
+      "changes": true,
+      "group": "waveform_3",
+      "held": true,
+      "name": "xorigin",
+      "question": ":WAVeform:XORigin?",
+      "value": "-5.0E-03"
+    },
+    {
+      "changes": true,
+      "group": "waveform_3",
+      "held": true,
+      "name": "xincrement",
+      "question": ":WAVeform:XINCrement?",
+      "value": "+5.0E-05"
+    },
+    {
+      "changes": true,
+      "group": "waveform_4",
+      "held": true,
+      "name": "xorigin",
+      "question": ":WAVeform:XORigin?",
+      "value": "-5.0E-03"
+    },
+    {
+      "changes": true,
+      "group": "waveform_4",
+      "held": true,
+      "name": "xincrement",
+      "question": ":WAVeform:XINCrement?",
+      "value": "+5.0E-05"
+    },
+    {
+      "group": "acquire_settings",
+      "name": "type",
+      "question": ":ACQuire:TYPE?",
+      "value": "NORM"
+    },
+    {
+      "group": "acquire_settings",
+      "name": "sample_rate",
+      "question": ":ACQuire:SRATe?",
+      "value": "+2.0E+06"
+    },
+    {
+      "group": "acquire_settings",
+      "name": "points",
+      "question": ":ACQuire:POINts?",
+      "value": "+2000"
+    },
+    {
+      "group": "channel_settings_1",
+      "name": "state",
+      "question": ":CHANnel1:DISPlay?",
+      "value": "1"
+    },
+    {
+      "group": "channel_settings_1",
+      "name": "scale",
+      "question": ":CHANnel1:SCALe?",
+      "value": "+5.00E-01"
+    },
+    {
+      "group": "channel_settings_1",
+      "name": "offset",
+      "question": ":CHANnel1:OFFSet?",
+      "value": "+0.0E+00"
+    },
+    {
+      "group": "channel_settings_1",
+      "name": "coupling",
+      "question": ":CHANnel1:COUPling?",
+      "value": "DC"
+    },
+    {
+      "group": "channel_settings_2",
+      "name": "state",
+      "question": ":CHANnel2:DISPlay?",
+      "value": "1"
+    },
+    {
+      "group": "channel_settings_2",
+      "name": "scale",
+      "question": ":CHANnel2:SCALe?",
+      "value": "+1.00E+00"
+    },
+    {
+      "group": "channel_settings_2",
+      "name": "offset",
+      "question": ":CHANnel2:OFFSet?",
+      "value": "+1.5E+00"
+    },
+    {
+      "group": "channel_settings_2",
+      "name": "coupling",
+      "question": ":CHANnel2:COUPling?",
+      "value": "AC"
+    },
+    {
+      "group": "channel_settings_3",
+      "name": "state",
+      "question": ":CHANnel3:DISPlay?",
+      "value": "0"
+    },
+    {
+      "group": "channel_settings_3",
+      "name": "scale",
+      "question": ":CHANnel3:SCALe?",
+      "value": "+5.00E+00"
+    },
+    {
+      "group": "channel_settings_3",
+      "name": "offset",
+      "question": ":CHANnel3:OFFSet?",
+      "value": "+0.0E+00"
+    },
+    {
+      "group": "channel_settings_3",
+      "name": "coupling",
+      "question": ":CHANnel3:COUPling?",
+      "value": "DC"
+    },
+    {
+      "group": "channel_settings_4",
+      "name": "state",
+      "question": ":CHANnel4:DISPlay?",
+      "value": "0"
+    },
+    {
+      "group": "channel_settings_4",
+      "name": "scale",
+      "question": ":CHANnel4:SCALe?",
+      "value": "+5.00E+00"
+    },
+    {
+      "group": "channel_settings_4",
+      "name": "offset",
+      "question": ":CHANnel4:OFFSet?",
+      "value": "+0.0E+00"
+    },
+    {
+      "group": "channel_settings_4",
+      "name": "coupling",
+      "question": ":CHANnel4:COUPling?",
+      "value": "DC"
+    },
+    {
+      "group": "cursor_settings",
+      "name": "mode",
+      "question": ":MARKer:MODE?",
+      "value": "OFF"
+    },
+    {
+      "group": "cursor_settings",
+      "name": "time_difference",
+      "question": ":MARKer:XDELta?",
+      "value": "+9.9E+37"
+    },
+    {
+      "group": "cursor_settings",
+      "name": "volts_difference",
+      "question": ":MARKer:YDELta?",
+      "value": "+9.9E+37"
+    },
+    {
+      "group": "run_state",
+      "name": "operation_condition",
+      "question": ":OPERegister:CONDition?",
+      "value": "+8"
+    },
+    {
+      "group": "timebase_settings",
+      "name": "scale",
+      "question": ":TIMebase:SCALe?",
+      "value": "+1.000E-03"
+    },
+    {
+      "group": "timebase_settings",
+      "name": "delay",
+      "question": ":TIMebase:POSition?",
+      "value": "+0.0E+00"
+    },
+    {
+      "group": "timebase_settings",
+      "name": "mode",
+      "question": ":TIMebase:MODE?",
+      "value": "MAIN"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "mode",
+      "question": ":TRIGger:MODE?",
+      "value": "EDGE"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "sweep",
+      "question": ":TRIGger:SWEep?",
+      "value": "AUTO"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "source",
+      "question": ":TRIGger:EDGE:SOURce?",
+      "value": "CHAN1"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "slope",
+      "question": ":TRIGger:EDGE:SLOPe?",
+      "value": "POS"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "level",
+      "question": ":TRIGger:EDGE:LEVel?",
+      "value": "+2.5E-01"
+    }
+  ],
+  "whole": [
+    {
+      "group": "acquire_settings",
+      "name": "type",
+      "question": ":ACQuire:TYPE?",
+      "value": "NORM"
+    },
+    {
+      "group": "acquire_settings",
+      "name": "sample_rate",
+      "question": ":ACQuire:SRATe?",
+      "value": "+2.0E+06"
+    },
+    {
+      "group": "acquire_settings",
+      "name": "points",
+      "question": ":ACQuire:POINts?",
+      "value": "+2000"
+    },
+    {
+      "group": "channel_settings_1",
+      "name": "state",
+      "question": ":CHANnel1:DISPlay?",
+      "value": "1"
+    },
+    {
+      "group": "channel_settings_1",
+      "name": "scale",
+      "question": ":CHANnel1:SCALe?",
+      "value": "+5.00E-01"
+    },
+    {
+      "group": "channel_settings_1",
+      "name": "offset",
+      "question": ":CHANnel1:OFFSet?",
+      "value": "+0.0E+00"
+    },
+    {
+      "group": "channel_settings_1",
+      "name": "coupling",
+      "question": ":CHANnel1:COUPling?",
+      "value": "DC"
+    },
+    {
+      "group": "channel_settings_2",
+      "name": "state",
+      "question": ":CHANnel2:DISPlay?",
+      "value": "1"
+    },
+    {
+      "group": "channel_settings_2",
+      "name": "scale",
+      "question": ":CHANnel2:SCALe?",
+      "value": "+1.00E+00"
+    },
+    {
+      "group": "channel_settings_2",
+      "name": "offset",
+      "question": ":CHANnel2:OFFSet?",
+      "value": "+1.5E+00"
+    },
+    {
+      "group": "channel_settings_2",
+      "name": "coupling",
+      "question": ":CHANnel2:COUPling?",
+      "value": "AC"
+    },
+    {
+      "group": "channel_settings_3",
+      "name": "state",
+      "question": ":CHANnel3:DISPlay?",
+      "value": "0"
+    },
+    {
+      "group": "channel_settings_3",
+      "name": "scale",
+      "question": ":CHANnel3:SCALe?",
+      "value": "+5.00E+00"
+    },
+    {
+      "group": "channel_settings_3",
+      "name": "offset",
+      "question": ":CHANnel3:OFFSet?",
+      "value": "+0.0E+00"
+    },
+    {
+      "group": "channel_settings_3",
+      "name": "coupling",
+      "question": ":CHANnel3:COUPling?",
+      "value": "DC"
+    },
+    {
+      "group": "channel_settings_4",
+      "name": "state",
+      "question": ":CHANnel4:DISPlay?",
+      "value": "0"
+    },
+    {
+      "group": "channel_settings_4",
+      "name": "scale",
+      "question": ":CHANnel4:SCALe?",
+      "value": "+5.00E+00"
+    },
+    {
+      "group": "channel_settings_4",
+      "name": "offset",
+      "question": ":CHANnel4:OFFSet?",
+      "value": "+0.0E+00"
+    },
+    {
+      "group": "channel_settings_4",
+      "name": "coupling",
+      "question": ":CHANnel4:COUPling?",
+      "value": "DC"
+    },
+    {
+      "group": "cursor_settings",
+      "name": "mode",
+      "question": ":MARKer:MODE?",
+      "value": "OFF"
+    },
+    {
+      "group": "cursor_settings",
+      "name": "time_difference",
+      "question": ":MARKer:XDELta?",
+      "value": "+9.9E+37"
+    },
+    {
+      "group": "cursor_settings",
+      "name": "volts_difference",
+      "question": ":MARKer:YDELta?",
+      "value": "+9.9E+37"
+    },
+    {
+      "changes": true,
+      "group": "measurements_1",
+      "name": "peak_to_peak",
+      "question": ":MEASure:VPP? CHANnel1",
+      "value": "+2.01E+00"
+    },
+    {
+      "changes": true,
+      "group": "measurements_1",
+      "name": "root_mean_square",
+      "question": ":MEASure:VRMS? DISPlay,DC,CHANnel1",
+      "value": "+7.07E-01"
+    },
+    {
+      "changes": true,
+      "group": "measurements_1",
+      "name": "frequency",
+      "question": ":MEASure:FREQuency? CHANnel1",
+      "value": "+2.0000E+02"
+    },
+    {
+      "changes": true,
+      "group": "measurements_1",
+      "name": "rise_time",
+      "question": ":MEASure:RISetime? CHANnel1",
+      "value": "+1.1E-03"
+    },
+    {
+      "changes": true,
+      "group": "measurements_2",
+      "name": "peak_to_peak",
+      "question": ":MEASure:VPP? CHANnel2",
+      "value": "+2.00E+00"
+    },
+    {
+      "changes": true,
+      "group": "measurements_2",
+      "name": "root_mean_square",
+      "question": ":MEASure:VRMS? DISPlay,DC,CHANnel2",
+      "value": "+1.80E+00"
+    },
+    {
+      "changes": true,
+      "group": "measurements_2",
+      "name": "frequency",
+      "question": ":MEASure:FREQuency? CHANnel2",
+      "value": "+5.0000E+02"
+    },
+    {
+      "changes": true,
+      "group": "measurements_2",
+      "name": "rise_time",
+      "question": ":MEASure:RISetime? CHANnel2",
+      "value": "+1.0E-06"
+    },
+    {
+      "group": "run_state",
+      "name": "operation_condition",
+      "question": ":OPERegister:CONDition?",
+      "value": "+8"
+    },
+    {
+      "group": "timebase_settings",
+      "name": "scale",
+      "question": ":TIMebase:SCALe?",
+      "value": "+1.000E-03"
+    },
+    {
+      "group": "timebase_settings",
+      "name": "delay",
+      "question": ":TIMebase:POSition?",
+      "value": "+0.0E+00"
+    },
+    {
+      "group": "timebase_settings",
+      "name": "mode",
+      "question": ":TIMebase:MODE?",
+      "value": "MAIN"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "mode",
+      "question": ":TRIGger:MODE?",
+      "value": "EDGE"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "sweep",
+      "question": ":TRIGger:SWEep?",
+      "value": "AUTO"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "source",
+      "question": ":TRIGger:EDGE:SOURce?",
+      "value": "CHAN1"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "slope",
+      "question": ":TRIGger:EDGE:SLOPe?",
+      "value": "POS"
+    },
+    {
+      "group": "trigger_settings",
+      "name": "level",
+      "question": ":TRIGger:EDGE:LEVel?",
+      "value": "+2.5E-01"
+    },
+    {
+      "changes": true,
+      "group": "waveform_1",
+      "name": "samples",
+      "question": ":WAVeform:DATA?",
+      "value": "#9000001998 +0.000E0,+6.311E-2,+1.260E-1,+1.883E-1,+2.499E-1,+3.105E-1,+3.699E-1,+4.278E-1,+4.840E-1,+5.382E-1,+5.903E-1,+6.401E-1,+6.873E-1,+7.318E-1,+7.733E-1,+8.118E-1,+8.470E-1,+8.789E-1,+9.072E-1,+9.320E-1,+9.530E-1,+9.702E-1,+9.836E-1,+9.930E-1,+9.985E-1,+1.000E0,+9.975E-1,+9.910E-1,+9.806E-1,+9.663E-1,+9.481E-1,+9.261E-1,+9.005E-1,+8.712E-1,+8.385E-1,+8.025E-1,+7.632E-1,+7.209E-1,+6.758E-1,+6.279E-1,+5.775E-1,+5.249E-1,+4.701E-1,+4.135E-1,+3.552E-1,+2.955E-1,+2.346E-1,+1.728E-1,+1.103E-1,+4.734E-2,-1.579E-2,-7.885E-2,-1.416E-1,-2.038E-1,-2.652E-1,-3.255E-1,-3.845E-1,-4.420E-1,-4.977E-1,-5.515E-1,-6.030E-1,-6.521E-1,-6.987E-1,-7.424E-1,-7.832E-1,-8.209E-1,-8.553E-1,-8.863E-1,-9.138E-1,-9.376E-1,-9.577E-1,-9.739E-1,-9.863E-1,-9.947E-1,-9.992E-1,-9.997E-1,-9.962E-1,-9.888E-1,-9.774E-1,-9.621E-1,-9.429E-1,-9.201E-1,-8.935E-1,-8.634E-1,-8.298E-1,-7.930E-1,-7.529E-1,-7.099E-1,-6.640E-1,-6.155E-1,-5.646E-1,-5.113E-1,-4.561E-1,-3.990E-1,-3.404E-1,-2.804E-1,-2.192E-1,-1.572E-1,-9.458E-2,-3.157E-2,+3.157E-2,+9.458E-2,+1.572E-1,+2.192E-1,+2.804E-1,+3.404E-1,+3.990E-1,+4.561E-1,+5.113E-1,+5.646E-1,+6.155E-1,+6.640E-1,+7.099E-1,+7.529E-1,+7.930E-1,+8.298E-1,+8.634E-1,+8.935E-1,+9.201E-1,+9.429E-1,+9.621E-1,+9.774E-1,+9.888E-1,+9.962E-1,+9.997E-1,+9.992E-1,+9.947E-1,+9.863E-1,+9.739E-1,+9.577E-1,+9.376E-1,+9.138E-1,+8.863E-1,+8.553E-1,+8.209E-1,+7.832E-1,+7.424E-1,+6.987E-1,+6.521E-1,+6.030E-1,+5.515E-1,+4.977E-1,+4.420E-1,+3.845E-1,+3.255E-1,+2.652E-1,+2.038E-1,+1.416E-1,+7.885E-2,+1.579E-2,-4.734E-2,-1.103E-1,-1.728E-1,-2.346E-1,-2.955E-1,-3.552E-1,-4.135E-1,-4.701E-1,-5.249E-1,-5.775E-1,-6.279E-1,-6.758E-1,-7.209E-1,-7.632E-1,-8.025E-1,-8.385E-1,-8.712E-1,-9.005E-1,-9.261E-1,-9.481E-1,-9.663E-1,-9.806E-1,-9.910E-1,-9.975E-1,-1.000E0,-9.985E-1,-9.930E-1,-9.836E-1,-9.702E-1,-9.530E-1,-9.320E-1,-9.072E-1,-8.789E-1,-8.470E-1,-8.118E-1,-7.733E-1,-7.318E-1,-6.873E-1,-6.401E-1,-5.903E-1,-5.382E-1,-4.840E-1,-4.278E-1,-3.699E-1,-3.105E-1,-2.499E-1,-1.883E-1,-1.260E-1,-6.311E-2,-4.899E-16"
+    },
+    {
+      "changes": true,
+      "group": "waveform_1",
+      "name": "xorigin",
+      "question": ":WAVeform:XORigin?",
+      "value": "-5.0E-03"
+    },
+    {
+      "changes": true,
+      "group": "waveform_1",
+      "name": "xincrement",
+      "question": ":WAVeform:XINCrement?",
+      "value": "+5.0E-05"
+    },
+    {
+      "changes": true,
+      "group": "waveform_2",
+      "name": "samples",
+      "question": ":WAVeform:DATA?",
+      "value": "#9000001900 +2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+2.500E0,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1,+5.000E-1"
+    },
+    {
+      "changes": true,
+      "group": "waveform_2",
+      "name": "xorigin",
+      "question": ":WAVeform:XORigin?",
+      "value": "-5.0E-03"
+    },
+    {
+      "changes": true,
+      "group": "waveform_2",
+      "name": "xincrement",
+      "question": ":WAVeform:XINCrement?",
+      "value": "+5.0E-05"
+    },
+    {
+      "changes": true,
+      "group": "waveform_3",
+      "name": "xorigin",
+      "question": ":WAVeform:XORigin?",
+      "value": "-5.0E-03"
+    },
+    {
+      "changes": true,
+      "group": "waveform_3",
+      "name": "xincrement",
+      "question": ":WAVeform:XINCrement?",
+      "value": "+5.0E-05"
+    },
+    {
+      "changes": true,
+      "group": "waveform_4",
+      "name": "xorigin",
+      "question": ":WAVeform:XORigin?",
+      "value": "-5.0E-03"
+    },
+    {
+      "changes": true,
+      "group": "waveform_4",
+      "name": "xincrement",
+      "question": ":WAVeform:XINCrement?",
+      "value": "+5.0E-05"
+    }
+  ]
+}

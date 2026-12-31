@@ -1,0 +1,412 @@
+{
+  "bucket": "function",
+  "family": "Generator",
+  "instrument": {
+    "firmware": "2.03-1.19-2.00-52-00",
+    "maker": "Agilent Technologies",
+    "model": "33522A",
+    "serial": "SIMULATED0007"
+  },
+  "issue": 7,
+  "recorded": "From the simulated bench of WardBeckSystems/Testing-and-Measurement-Equipment (LAB/manager/src/simulated_bench.rs, LAB/simulator). Not a recording of an instrument.",
+  "steady": [
+    {
+      "group": "Get_Am_State",
+      "name": "",
+      "question": "AM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Burst_State",
+      "name": "",
+      "question": "BURSt:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Fm_State",
+      "name": "",
+      "question": "FM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Fskey_State",
+      "name": "",
+      "question": "FSKey:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Function_Pulse_Dcycle",
+      "name": "",
+      "question": "FUNCtion:PULSe:DCYCle?",
+      "value": "+1.0000000000000E+01"
+    },
+    {
+      "group": "Get_Function_Ramp_Symmetry",
+      "name": "",
+      "question": "FUNCtion:RAMP:SYMMetry?",
+      "value": "+1.0000000000000E+02"
+    },
+    {
+      "group": "Get_Function_Square_Dcycle",
+      "name": "",
+      "question": "FUNCtion:SQUare:DCYCle?",
+      "value": "+5.0000000000000E+01"
+    },
+    {
+      "group": "Get_Output_Load",
+      "name": "",
+      "question": "OUTPut:LOAD?",
+      "value": "+5.0000000000000E+01"
+    },
+    {
+      "group": "Get_Output_Polarity",
+      "name": "",
+      "question": "OUTPut:POLarity?",
+      "value": "NORM"
+    },
+    {
+      "group": "Get_Output_State",
+      "name": "",
+      "question": "OUTPut?",
+      "value": "1"
+    },
+    {
+      "group": "Get_Pm_State",
+      "name": "",
+      "question": "PM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Pwm_State",
+      "name": "",
+      "question": "PWM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Sweep_Config",
+      "name": "state",
+      "question": ":SWEep:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Sweep_State",
+      "name": "",
+      "question": "SWEep:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Trigger_Source",
+      "name": "",
+      "question": "TRIGger:SOURce?",
+      "value": "IMM"
+    },
+    {
+      "group": "Get_Unit_Angle",
+      "name": "",
+      "question": "UNIT:ANGLe?",
+      "value": "DEG"
+    },
+    {
+      "group": "Get_Voltage_Offset",
+      "name": "",
+      "question": "VOLTage:OFFSet?",
+      "value": "+0.0000000000000E+00"
+    },
+    {
+      "group": "Get_Voltage_Unit",
+      "name": "",
+      "question": "VOLTage:UNIT?",
+      "value": "VPP"
+    },
+    {
+      "group": "Read_IDN",
+      "name": "",
+      "question": "*IDN?",
+      "value": "Agilent Technologies,33522A,SIMULATED0007,2.03-1.19-2.00-52-00"
+    },
+    {
+      "group": "burst_settings",
+      "name": "state",
+      "question": ":BURSt:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "generator_settings",
+      "name": "function",
+      "question": "FUNCtion?",
+      "value": "SIN"
+    },
+    {
+      "group": "generator_settings",
+      "name": "frequency",
+      "question": ":FREQuency?",
+      "value": "+1.0000000000000E+03"
+    },
+    {
+      "group": "generator_settings",
+      "name": "amplitude",
+      "question": ":VOLTage?",
+      "value": "+1.0000000000000E+00"
+    },
+    {
+      "group": "generator_settings",
+      "name": "offset",
+      "question": ":VOLTage:OFFSet?",
+      "value": "+0.0000000000000E+00"
+    },
+    {
+      "group": "generator_settings",
+      "name": "output",
+      "question": ":OUTPut?",
+      "value": "1"
+    },
+    {
+      "group": "modulation_settings",
+      "name": "am_state",
+      "question": ":AM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "modulation_settings",
+      "name": "fm_state",
+      "question": ":FM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "shape_settings",
+      "name": "ramp_symmetry",
+      "question": ":FUNCtion:RAMP:SYMMetry?",
+      "value": "+1.0000000000000E+02"
+    },
+    {
+      "group": "shape_settings",
+      "name": "square_dcycle",
+      "question": ":FUNCtion:SQUare:DCYCle?",
+      "value": "+5.0000000000000E+01"
+    },
+    {
+      "group": "shape_settings",
+      "name": "pulse_dcycle",
+      "question": ":FUNCtion:PULSe:DCYCle?",
+      "value": "+1.0000000000000E+01"
+    },
+    {
+      "group": "shape_settings",
+      "name": "output_load",
+      "question": ":OUTPut:LOAD?",
+      "value": "+5.0000000000000E+01"
+    },
+    {
+      "group": "shape_settings",
+      "name": "voltage_unit",
+      "question": ":VOLTage:UNIT?",
+      "value": "VPP"
+    },
+    {
+      "group": "shape_settings",
+      "name": "output_polarity",
+      "question": ":OUTPut:POLarity?",
+      "value": "NORM"
+    }
+  ],
+  "whole": [
+    {
+      "group": "Get_Am_State",
+      "name": "",
+      "question": "AM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Burst_State",
+      "name": "",
+      "question": "BURSt:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Fm_State",
+      "name": "",
+      "question": "FM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Fskey_State",
+      "name": "",
+      "question": "FSKey:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Function_Pulse_Dcycle",
+      "name": "",
+      "question": "FUNCtion:PULSe:DCYCle?",
+      "value": "+1.0000000000000E+01"
+    },
+    {
+      "group": "Get_Function_Ramp_Symmetry",
+      "name": "",
+      "question": "FUNCtion:RAMP:SYMMetry?",
+      "value": "+1.0000000000000E+02"
+    },
+    {
+      "group": "Get_Function_Square_Dcycle",
+      "name": "",
+      "question": "FUNCtion:SQUare:DCYCle?",
+      "value": "+5.0000000000000E+01"
+    },
+    {
+      "group": "Get_Output_Load",
+      "name": "",
+      "question": "OUTPut:LOAD?",
+      "value": "+5.0000000000000E+01"
+    },
+    {
+      "group": "Get_Output_Polarity",
+      "name": "",
+      "question": "OUTPut:POLarity?",
+      "value": "NORM"
+    },
+    {
+      "group": "Get_Output_State",
+      "name": "",
+      "question": "OUTPut?",
+      "value": "1"
+    },
+    {
+      "group": "Get_Pm_State",
+      "name": "",
+      "question": "PM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Pwm_State",
+      "name": "",
+      "question": "PWM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Sweep_Config",
+      "name": "state",
+      "question": ":SWEep:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Sweep_State",
+      "name": "",
+      "question": "SWEep:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "Get_Trigger_Source",
+      "name": "",
+      "question": "TRIGger:SOURce?",
+      "value": "IMM"
+    },
+    {
+      "group": "Get_Unit_Angle",
+      "name": "",
+      "question": "UNIT:ANGLe?",
+      "value": "DEG"
+    },
+    {
+      "group": "Get_Voltage_Offset",
+      "name": "",
+      "question": "VOLTage:OFFSet?",
+      "value": "+0.0000000000000E+00"
+    },
+    {
+      "group": "Get_Voltage_Unit",
+      "name": "",
+      "question": "VOLTage:UNIT?",
+      "value": "VPP"
+    },
+    {
+      "group": "Read_IDN",
+      "name": "",
+      "question": "*IDN?",
+      "value": "Agilent Technologies,33522A,SIMULATED0007,2.03-1.19-2.00-52-00"
+    },
+    {
+      "group": "burst_settings",
+      "name": "state",
+      "question": ":BURSt:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "generator_settings",
+      "name": "function",
+      "question": "FUNCtion?",
+      "value": "SIN"
+    },
+    {
+      "group": "generator_settings",
+      "name": "frequency",
+      "question": ":FREQuency?",
+      "value": "+1.0000000000000E+03"
+    },
+    {
+      "group": "generator_settings",
+      "name": "amplitude",
+      "question": ":VOLTage?",
+      "value": "+1.0000000000000E+00"
+    },
+    {
+      "group": "generator_settings",
+      "name": "offset",
+      "question": ":VOLTage:OFFSet?",
+      "value": "+0.0000000000000E+00"
+    },
+    {
+      "group": "generator_settings",
+      "name": "output",
+      "question": ":OUTPut?",
+      "value": "1"
+    },
+    {
+      "group": "modulation_settings",
+      "name": "am_state",
+      "question": ":AM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "modulation_settings",
+      "name": "fm_state",
+      "question": ":FM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "shape_settings",
+      "name": "ramp_symmetry",
+      "question": ":FUNCtion:RAMP:SYMMetry?",
+      "value": "+1.0000000000000E+02"
+    },
+    {
+      "group": "shape_settings",
+      "name": "square_dcycle",
+      "question": ":FUNCtion:SQUare:DCYCle?",
+      "value": "+5.0000000000000E+01"
+    },
+    {
+      "group": "shape_settings",
+      "name": "pulse_dcycle",
+      "question": ":FUNCtion:PULSe:DCYCle?",
+      "value": "+1.0000000000000E+01"
+    },
+    {
+      "group": "shape_settings",
+      "name": "output_load",
+      "question": ":OUTPut:LOAD?",
+      "value": "+5.0000000000000E+01"
+    },
+    {
+      "group": "shape_settings",
+      "name": "voltage_unit",
+      "question": ":VOLTage:UNIT?",
+      "value": "VPP"
+    },
+    {
+      "group": "shape_settings",
+      "name": "output_polarity",
+      "question": ":OUTPut:POLarity?",
+      "value": "NORM"
+    }
+  ]
+}

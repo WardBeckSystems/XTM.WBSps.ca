@@ -1,0 +1,184 @@
+{
+  "bucket": "signal",
+  "family": "Signal",
+  "instrument": {
+    "firmware": "B.01.86",
+    "maker": "Agilent Technologies",
+    "model": "N5171B",
+    "serial": "SIMULATED0008"
+  },
+  "issue": 8,
+  "recorded": "From the simulated bench of WardBeckSystems/Testing-and-Measurement-Equipment (LAB/manager/src/simulated_bench.rs, LAB/simulator). Not a recording of an instrument.",
+  "steady": [
+    {
+      "group": "amplitude_modulation",
+      "name": "state",
+      "question": ":AM:STATe?",
+      "value": "1"
+    },
+    {
+      "group": "amplitude_modulation",
+      "name": "depth",
+      "question": ":AM:DEPTh:LINear?",
+      "value": "+3.00000000E+001"
+    },
+    {
+      "group": "carrier_settings",
+      "name": "frequency",
+      "question": ":FREQuency:CW?",
+      "value": "+1.0000000000000E+09"
+    },
+    {
+      "group": "carrier_settings",
+      "name": "frequency_mode",
+      "question": ":FREQuency:MODE?",
+      "value": "CW"
+    },
+    {
+      "group": "carrier_settings",
+      "name": "level",
+      "question": ":POWer:LEVel:IMMediate:AMPLitude?",
+      "value": "-1.00000000E+001"
+    },
+    {
+      "group": "carrier_settings",
+      "name": "level_unit",
+      "question": ":UNIT:POWer?",
+      "value": "DBM"
+    },
+    {
+      "group": "frequency_modulation",
+      "name": "state",
+      "question": ":FM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "frequency_modulation",
+      "name": "deviation",
+      "question": ":FM:DEViation?",
+      "value": "+1.00000000E+003"
+    },
+    {
+      "group": "modulation_rate",
+      "name": "rate",
+      "question": ":LFOutput:FUNCtion1:FREQuency?",
+      "value": "+4.00000000E+002"
+    },
+    {
+      "group": "output_settings",
+      "name": "output",
+      "question": ":OUTPut:STATe?",
+      "value": "1"
+    },
+    {
+      "group": "output_settings",
+      "name": "modulation",
+      "question": ":OUTPut:MODulation:STATe?",
+      "value": "1"
+    },
+    {
+      "group": "phase_modulation",
+      "name": "state",
+      "question": ":PM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "phase_modulation",
+      "name": "deviation",
+      "question": ":PM:DEViation?",
+      "value": "+0.00000000E+000"
+    },
+    {
+      "group": "pulse_modulation",
+      "name": "state",
+      "question": ":PULM:STATe?",
+      "value": "0"
+    }
+  ],
+  "whole": [
+    {
+      "group": "amplitude_modulation",
+      "name": "state",
+      "question": ":AM:STATe?",
+      "value": "1"
+    },
+    {
+      "group": "amplitude_modulation",
+      "name": "depth",
+      "question": ":AM:DEPTh:LINear?",
+      "value": "+3.00000000E+001"
+    },
+    {
+      "group": "carrier_settings",
+      "name": "frequency",
+      "question": ":FREQuency:CW?",
+      "value": "+1.0000000000000E+09"
+    },
+    {
+      "group": "carrier_settings",
+      "name": "frequency_mode",
+      "question": ":FREQuency:MODE?",
+      "value": "CW"
+    },
+    {
+      "group": "carrier_settings",
+      "name": "level",
+      "question": ":POWer:LEVel:IMMediate:AMPLitude?",
+      "value": "-1.00000000E+001"
+    },
+    {
+      "group": "carrier_settings",
+      "name": "level_unit",
+      "question": ":UNIT:POWer?",
+      "value": "DBM"
+    },
+    {
+      "group": "frequency_modulation",
+      "name": "state",
+      "question": ":FM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "frequency_modulation",
+      "name": "deviation",
+      "question": ":FM:DEViation?",
+      "value": "+1.00000000E+003"
+    },
+    {
+      "group": "modulation_rate",
+      "name": "rate",
+      "question": ":LFOutput:FUNCtion1:FREQuency?",
+      "value": "+4.00000000E+002"
+    },
+    {
+      "group": "output_settings",
+      "name": "output",
+      "question": ":OUTPut:STATe?",
+      "value": "1"
+    },
+    {
+      "group": "output_settings",
+      "name": "modulation",
+      "question": ":OUTPut:MODulation:STATe?",
+      "value": "1"
+    },
+    {
+      "group": "phase_modulation",
+      "name": "state",
+      "question": ":PM:STATe?",
+      "value": "0"
+    },
+    {
+      "group": "phase_modulation",
+      "name": "deviation",
+      "question": ":PM:DEViation?",
+      "value": "+0.00000000E+000"
+    },
+    {
+      "group": "pulse_modulation",
+      "name": "state",
+      "question": ":PULM:STATe?",
+      "value": "0"
+    }
+  ]
+}

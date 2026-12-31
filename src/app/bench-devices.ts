@@ -43,7 +43,7 @@ export const deviceAt = (slot: number): BenchDevice | null => places[slot] ?? nu
 
 /** What a model is. The names are the bench's own buckets' (bench-buckets.ts), so an instrument reads as one of them. */
 const KINDS: [RegExp, string][] = [
-  [/^(DSO|MSO|TDS|DPO|DS[0-9]|546[0-9]{2}|548[0-9]{2})/, 'OSCILLOSCOPE'],
+  [/^(DSO|MSO|TDS|DPO|MDO|DS[0-9]|546[0-9]{2}|548[0-9]{2})/, 'OSCILLOSCOPE'],
   [/^(33[0-9]{3}|AFG|DG[0-9])/, 'FUNCTION GENERATOR'],
   [/^(E44[0-9]{2}[BC]|N90|FSV|DSA[0-9]|RSA)/, 'SPECTRUM ANALYZER'],
   [/^(3440|3441|3446|DMM|2000|2100)/, 'MULTIMETER'],
@@ -53,10 +53,21 @@ const KINDS: [RegExp, string][] = [
   [/^(532[0-9]{2}|531[0-9]{2})/, 'FREQUENCY COUNTER'],
   [/^(E44[0-9]{2}A$|E82|N51|SMB|SMA)/, 'RF SIGNAL GENERATOR'],
   [/^(E50[0-9]{2}|8753|N52)/, 'NETWORK ANALYZER'],
+  // the logic analyzers that stand alone: the Keysight 16800 and 16900 frames and the Tektronix TLA
+  [/^(16[89][0-9]{2}|TLA[0-9])/, 'LOGIC ANALYZER'],
+  // the Rohde & Schwarz UPV, UPP and UPL, the HP and Keysight 8903, and the Audio Precision APx, System Two and ATS
+  [/^(UPV|UPP|UPL|(HP_?)?8903|U8903|APX[0-9]|SYS-?2[0-9]{3}|ATS-?[12])/, 'AUDIO ANALYZER'],
   [/^(E5810)/, 'GPIB GATEWAY'],
   [/^SPACENAVIGATOR/, '3D MOUSE'],
 ];
+/** The oscilloscopes with digital channels: an MSO (Mixed Signal Oscilloscope) or MDO (Mixed Domain Oscilloscope), and the HP 546xxD. */
+const MIXED_SIGNAL = /^(MSO|MDO|546[0-9]{2}D)/;
 export const deviceKind = (device: BenchDevice): string => KINDS.find(([model]) => model.test(device.model.toUpperCase()))?.[1] ?? 'INSTRUMENT';
+/** Every bucket an instrument shows in: its kind, and LOGIC ANALYZER too for an oscilloscope with digital channels. */
+export const deviceKinds = (device: BenchDevice): string[] => {
+  const kind = deviceKind(device);
+  return kind === 'OSCILLOSCOPE' && MIXED_SIGNAL.test(device.model.toUpperCase()) ? [kind, 'LOGIC ANALYZER'] : [kind];
+};
 /** The place an instrument holds: -1 when it has none. */
 export const slotOf = (id: string): number => places.findIndex((placed) => placed?.id === id);
 

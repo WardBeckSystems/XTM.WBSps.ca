@@ -7,24 +7,27 @@
  * The questions are those of the lab host's command files, in SCPI (Standard Commands for Programmable Instruments),
  * in their short or long spelling.
  */
+import { runWord } from './lab-headlines';
 import { INSTRUMENTS } from './lab-panel-tables';
 import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** One value of a snapshot, as far as the panel needs it. */
 export interface PanelReading { question: string; name: string; value: string }
-/** Gives the answer to the first question that matches, in capitals and without quotes, or nothing. */
-type Ask = (question: RegExp) => string | undefined;
+/** Gives the answer to the first question that matches, in capitals and without quotes, or nothing. A question is met
+ *  with its leading `SOURce` or `SENSe` taken off; `whole` meets it as it was asked, for an instrument where that word
+ *  tells two questions apart (an audio analyzer's generator and its analyzer). */
+type Ask = (question: RegExp, whole?: boolean) => string | undefined;
 /** Which keys of a group are lit: their legends. */
 type Lamps = (ask: Ask) => (string | undefined)[];
-/** What a knob shows: the answer and its unit. */
-type Dial = [RegExp | ((ask: Ask) => RegExp | undefined), string];
+/** What a knob shows: the answer and its unit; `whole` as for `Ask`. */
+type Dial = [question: RegExp | ((ask: Ask) => RegExp | undefined), unit: string, whole?: boolean];
 
 const isOn = (answer: string | undefined): boolean => answer === '1' || answer === 'ON';
 const isOff = (answer: string | undefined): boolean => answer === '0' || answer === 'OFF';
 /** The legend of the first word the answer starts with. */
 const word = (answer: string | undefined, words: [string, string][]): string | undefined =>
   answer === undefined ? undefined : words.find(([start]) => answer.startsWith(start))?.[1];
-const oneOf = (question: RegExp, words: [string, string][]): Lamps => (ask) => [word(ask(question), words)];
+const oneOf = (question: RegExp, words: [string, string][], whole = false): Lamps => (ask) => [word(ask(question, whole), words)];
 const offOrOn = (question: RegExp): Lamps => (ask) => [isOn(ask(question)) ? 'ON' : isOff(ask(question)) ? 'OFF' : undefined];
 /** The legend whose number is the answer's. */
 const nearest = (question: RegExp, values: [number, string][]): Lamps => (ask) => {
@@ -49,9 +52,19 @@ const METER: Lamps = (ask) => {
 /** The load's mode, which says which level its SET knob is. */
 const loadMode = (ask: Ask): string | undefined => word(ask(/^(MODE|FUNC[A-Z]*)\?$/), [['CURR', 'CURRENT'], ['VOLT', 'VOLTAGE'], ['RES', 'RESISTANCE'], ['POW', 'POWER']]);
 const LOAD_LEVEL: Record<string, [RegExp, string]> = {
-  CURRENT: [/^CURR[A-Z]*(:LEV[A-Z]*)?\?$/, 'A'], VOLTAGE: [/^VOLT[A-Z]*(:LEV[A-Z]*)?\?$/, 'V'],
-  RESISTANCE: [/^RES[A-Z]*(:LEV[A-Z]*)?\?$/, 'Ω'], POWER: [/^POW[A-Z]*(:LEV[A-Z]*)?\?$/, 'W'],
+  CURRENT: [/^CURR[A-Z]*(:LEV[A-Z]*)?(:IMM[A-Z]*)?\?$/, 'A'], VOLTAGE: [/^VOLT[A-Z]*(:LEV[A-Z]*)?(:IMM[A-Z]*)?\?$/, 'V'],
+  RESISTANCE: [/^RES[A-Z]*(:LEV[A-Z]*)?(:IMM[A-Z]*)?\?$/, 'Ω'], POWER: [/^POW[A-Z]*(:LEV[A-Z]*)?(:IMM[A-Z]*)?\?$/, 'W'],
 };
+/** RUN or STOP, from whichever question about the acquisition was answered. */
+const RUNNING: Lamps = (ask) => {
+  for (const [question, asked] of [[/^OPER[A-Z]*:COND[A-Z]*\?$/, 'OPER:COND?'], [/^(RST[A-Z]*|TRIG[A-Z]*:STAT[A-Z]*|ACQ[A-Z]*:STATE)\?$/, 'STATE?']] as const) {
+    const answer = ask(question);
+    if (answer !== undefined) return [runWord(asked, answer)];
+  }
+  return [undefined];
+};
+/** The impedance function, of a 4263A (`CALCulate1:FORMat?`) or an E4980A (`FUNCtion:IMPedance:TYPE?`). */
+const IMPEDANCE = /^(CALC[A-Z]*1:FORM[A-Z]*|FUNC[A-Z]*:IMP[A-Z]*(:TYPE)?)\?$/;
 const channelScale = (channel: number): [string, Dial][] => [
   [`CH ${channel}/VOLTS / DIV`, [new RegExp(`^CHAN[A-Z]*${channel}:SCAL[A-Z]*\\?$`), 'V']],
   [`CH ${channel}/POSITION`, [new RegExp(`^CHAN[A-Z]*${channel}:OFFS[A-Z]*\\?$`), 'V']],
@@ -66,6 +79,8 @@ const PANELS: Record<string, { keys: Record<string, Lamps>; knobs: Record<string
       'TRIGGER/TYPE': oneOf(/^TRIG[A-Z]*:MODE\?$/, [['EDGE', 'EDGE'], ['PULS', 'PULSE'], ['GLIT', 'PULSE'], ['VID', 'VIDEO'], ['TV', 'VIDEO'],
         ['CAN', 'SERIAL'], ['LIN', 'SERIAL'], ['IIC', 'SERIAL'], ['SPI', 'SERIAL'], ['UART', 'SERIAL']]),
       'TRIGGER/SWEEP': oneOf(/^TRIG[A-Z]*:SWE[A-Z]*\?$/, [['AUTO', 'AUTO'], ['NORM', 'NORMAL'], ['SING', 'SINGLE']]),
+      'ACQUIRE/RUN': RUNNING,
+      'ACQUIRE/CURSORS': oneOf(/^MARK[A-Z]*:MODE\?$/, [['OFF', 'OFF'], ['MAN', 'VOLTS'], ['WAV', 'TIME'], ['MEAS', 'TIME']]),
     },
     knobs: Object.fromEntries([
       ...[1, 2].flatMap((channel) => channelScale(channel).map(([name, dial]) => [`VERTICAL 1-2/${name}`, dial])),
@@ -132,11 +147,15 @@ const PANELS: Record<string, { keys: Record<string, Lamps>; knobs: Record<string
   },
   'LCR METER': {
     keys: {
-      'MEASURE/PART': oneOf(/^CALC[A-Z]*1:FORM[A-Z]*\?$/, [['LP', 'L'], ['LS', 'L'], ['CP', 'C'], ['CS', 'C'], ['REAL', 'R'], ['MLIN', 'Z']]),
-      'MEASURE/SECOND': oneOf(/^CALC[A-Z]*2:FORM[A-Z]*\?$/, [['D', 'D'], ['Q', 'Q'], ['ESR', 'ESR'], ['PHAS', 'θ']]),
-      'TEST SIGNAL/FREQUENCY': nearest(/^FREQ[A-Z]*\?$/, [[100, '100 Hz'], [120, '120 Hz'], [1000, '1 kHz'], [10_000, '10 kHz'], [100_000, '100 kHz']]),
+      'MEASURE/PART': oneOf(IMPEDANCE, [['LP', 'L'], ['LS', 'L'], ['CP', 'C'], ['CS', 'C'], ['REAL', 'R'], ['MLIN', 'Z'], ['R', 'R'], ['Z', 'Z']]),
+      // an E4980A names both parts in one word: what follows the first part is the second (`CPD` is C with D)
+      'MEASURE/SECOND': (ask) => {
+        const second = ask(/^CALC[A-Z]*2:FORM[A-Z]*\?$/) ?? /^(?:CP|CS|LP|LS|R|Z)(.+)$/.exec(ask(/^FUNC[A-Z]*:IMP[A-Z]*(:TYPE)?\?$/) ?? '')?.[1];
+        return [word(second, [['D', 'D'], ['Q', 'Q'], ['ESR', 'ESR'], ['RS', 'ESR'], ['PHAS', 'θ'], ['TD', 'θ'], ['TR', 'θ']])];
+      },
+      'TEST SIGNAL/FREQUENCY': nearest(/^FREQ[A-Z]*(:CW)?\?$/, [[100, '100 Hz'], [120, '120 Hz'], [1000, '1 kHz'], [10_000, '10 kHz'], [100_000, '100 kHz']]),
       'LEVEL/VOLTS': nearest(/^VOLT[A-Z]*(:LEV[A-Z]*)?\?$/, [[0.3, '0.3 V'], [0.6, '0.6 V'], [1, '1 V']]),
-      'MODEL/CIRCUIT': oneOf(/^CALC[A-Z]*1:FORM[A-Z]*\?$/, [['LS', 'SERIES'], ['CS', 'SERIES'], ['LP', 'PARALLEL'], ['CP', 'PARALLEL']]),
+      'MODEL/CIRCUIT': oneOf(IMPEDANCE, [['LS', 'SERIES'], ['CS', 'SERIES'], ['LP', 'PARALLEL'], ['CP', 'PARALLEL']]),
     },
     knobs: {},
   },
@@ -150,13 +169,63 @@ const PANELS: Record<string, { keys: Record<string, Lamps>; knobs: Record<string
   },
   'NETWORK ANALYZER': {
     keys: {
-      'MEASURE/PARAMETER': oneOf(/^CALC[A-Z]*\d*:PAR[A-Z]*\d*:DEF[A-Z]*\?$/, [['S11', 'S11'], ['S21', 'S21'], ['S12', 'S12'], ['S22', 'S22']]),
+      // an analyzer answers the parameter itself (`S21`) or the name of its measurement (`CH1_S21_1`)
+      'MEASURE/PARAMETER': (ask) => [/S[12][12]/.exec(ask(/^CALC[A-Z]*\d*:PAR[A-Z]*\d*:(DEF[A-Z]*|SEL[A-Z]*)\?$/) ?? '')?.[0]],
       'FORMAT/TRACE': oneOf(/^CALC[A-Z]*\d*(:SEL[A-Z]*)?:FORM[A-Z]*\?$/, [['MLOG', 'LOG MAG'], ['PHAS', 'PHASE'], ['SWR', 'SWR'], ['SMIT', 'SMITH'], ['GDEL', 'DELAY']]),
     },
     knobs: {
       'STIMULUS/SWEEP/START': [/^FREQ[A-Z]*:STAR[A-Z]*\?$/, 'Hz'], 'STIMULUS/SWEEP/STOP': [/^FREQ[A-Z]*:STOP\?$/, 'Hz'],
       'STIMULUS/POWER/LEVEL': [/^POW[A-Z]*(:LEV[A-Z]*)?\?$/, 'dBm'],
     },
+  },
+  // the standard questions of a radio frequency generator, in the spellings of the Keysight EXG and MXG X-Series
+  'RF SIGNAL GENERATOR': {
+    keys: {
+      'LEVEL/UNIT': oneOf(/^UNIT:POW[A-Z]*\?$/, [['DBM', 'dBm'], ['MV', 'mV'], ['DBUV', 'dBµV']]),
+      'MODULATION/TYPE': switchedOn([[/^AM\d*:STAT[A-Z]*\?$/, 'AM'], [/^FM\d*:STAT[A-Z]*\?$/, 'FM'], [/^PM\d*:STAT[A-Z]*\?$/, 'PM'], [/^PULM:STAT[A-Z]*\?$/, 'PULSE']], 'OFF'),
+      'SWEEP/SWEEP': (ask) => {
+        const frequency = ask(/^FREQ[A-Z]*:MODE\?$/), level = ask(/^POW[A-Z]*:MODE\?$/);
+        if (frequency === 'LIST' || level === 'LIST') return ['LIST'];
+        if (frequency?.startsWith('SWE')) return ['FREQUENCY'];
+        if (level?.startsWith('SWE')) return ['LEVEL'];
+        return [frequency === undefined ? undefined : 'OFF'];
+      },
+      'PORTS/RF': (ask) => { const answer = ask(/^OUTP[A-Z]*\d*(:STAT[A-Z]*)?\?$/); return [isOn(answer) ? 'RF ON' : isOff(answer) ? 'RF OFF' : undefined]; },
+    },
+    knobs: {
+      'CARRIER/TUNE/FREQUENCY': [/^FREQ[A-Z]*(:CW|:FIX[A-Z]*)?\?$/, 'Hz'], 'LEVEL/OUTPUT/LEVEL': [/^POW[A-Z]*(:LEV[A-Z]*)?(:IMM[A-Z]*)?(:AMPL[A-Z]*)?\?$/, 'dBm'],
+      'MODULATION/DEPTH/DEPTH': [/^AM\d*(:DEPT[A-Z]*)?(:LIN[A-Z]*)?\?$/, '%'], 'MODULATION/DEPTH/RATE': [/^LFO[A-Z]*:FUNC[A-Z]*\d*:FREQ[A-Z]*\?$/, 'Hz'],
+    },
+  },
+  // the digital channels of a mixed signal oscilloscope (the Keysight MSO-X 3000 X-Series)
+  'LOGIC ANALYZER': {
+    keys: {
+      'CAPTURE/RUN': RUNNING,
+      'TRIGGER/ON': (ask) => {
+        const mode = ask(/^TRIG[A-Z]*:MODE\?$/);
+        if (mode?.startsWith('EDGE')) return [word(ask(/^TRIG[A-Z]*:EDGE:SLOP[A-Z]*\?$/), [['POS', 'RISE'], ['NEG', 'FALL']])];
+        return [word(mode, [['PATT', 'PATTERN'], ['SBUS', 'PROTOCOL']])];
+      },
+      'DECODE/BUS': (ask) => [isOn(ask(/^SBUS1:DISP[A-Z]*\?$/)) ? word(ask(/^SBUS1:MODE\?$/), [['UART', 'UART'], ['IIC', 'I²C'], ['SPI', 'SPI'], ['CAN', 'CAN'], ['I2S', 'I²S']]) : undefined],
+    },
+    knobs: { 'CAPTURE/RATE/SAMPLES': [/^ACQ[A-Z]*:SRAT[A-Z]*\?$/, 'Sa/s'] },
+  },
+  // the Rohde & Schwarz UPV: its generator answers under SOURce and its analyzer under SENSe1, so the whole question is met
+  'AUDIO ANALYZER': {
+    keys: {
+      'GENERATOR/SIGNAL': oneOf(/^SOUR[A-Z]*:FUNC[A-Z]*\?$/, [['SIN', 'SINE'], ['MDIS', 'TWIN']], true),
+      'MEASURE/READ': (ask) => {
+        const measured = ask(/^SENS[A-Z]*1:FUNC[A-Z]*\?$/, true);
+        if (measured === 'THDN') return [ask(/^SENS[A-Z]*1:FUNC[A-Z]*:MMOD[A-Z]*\?$/, true)?.startsWith('SIN') ? 'SINAD' : 'THD+N'];
+        return [word(measured, [['RMS', 'LEVEL'], ['SN', 'SNR'], ['MDIS', 'IMD']])];
+      },
+      'WEIGHTING/FILTER': oneOf(/^SENS[A-Z]*1:FILT[A-Z]*1\?$/, [['OFF', 'FLAT'], ['AWE', 'A'], ['CWE', 'C'], ['CCIR', 'CCIR'], ['AES17', 'AES17']], true),
+      'VIEW/PLOT': (ask) => {
+        const spectrum = ask(/^SENS[A-Z]*1:FUNC[A-Z]*:FFT:STAT[A-Z]*\?$/, true), waveform = ask(/^SENS[A-Z]*7:FUNC[A-Z]*\?$/, true);
+        return [isOn(spectrum) ? 'FFT' : isOn(waveform) ? 'SCOPE' : isOff(spectrum) && isOff(waveform) ? 'METERS' : undefined];
+      },
+    },
+    knobs: { 'GENERATOR/TONE/FREQUENCY': [/^SOUR[A-Z]*:FREQ[A-Z]*\?$/, 'Hz', true], 'GENERATOR/TONE/LEVEL': [/^SOUR[A-Z]*:VOLT[A-Z]*\?$/, 'V', true] },
   },
 };
 
@@ -186,9 +255,10 @@ export function panelHtml(kind: string, readings: PanelReading[], shown: (value:
   const questions = readings.map((reading) => ({
     // the words that lead a question without changing it are taken off, so one pattern meets both spellings
     question: (reading.question || reading.name).toUpperCase().replace(/^:/, '').replace(/^(SOUR|SENS)[A-Z]*\d?:/, ''),
-    answer: reading.value.trim().replace(/^"|"$/g, '').toUpperCase(),
+    whole: (reading.question || reading.name).toUpperCase().replace(/^:/, ''),
+    answer: reading.value.trim().replace(/^["']|["']$/g, '').toUpperCase(),
   }));
-  const ask: Ask = (question) => questions.find((found) => question.test(found.question))?.answer;
+  const ask: Ask = (question, whole = false) => questions.find((found) => question.test(whole ? found.whole : found.question))?.answer;
   return groupsOf(kind).map(({ path, keys, knobs }) => {
     const title = path.replace('/', ' · ');
     if (keys) {
@@ -200,9 +270,9 @@ export function panelHtml(kind: string, readings: PanelReading[], shown: (value:
     const dials = (knobs ?? []).filter((knob) => panel.knobs[`${path}/${knob}`]);
     if (!dials.length) return '';
     return `<div class="bench-panel-group" data-group="${escapeMarkup(path)}"><span>${escapeMarkup(title)}</span>${dials.map((knob) => {
-      const [question, unit] = panel.knobs[`${path}/${knob}`]!;
+      const [question, unit, whole] = panel.knobs[`${path}/${knob}`]!;
       const pattern = typeof question === 'function' ? question(ask) : question;
-      const answer = pattern ? ask(pattern) : undefined;
+      const answer = pattern ? ask(pattern, whole) : undefined;
       // the load's SET knob takes its unit from the mode
       const measure = unit || (typeof question === 'function' ? LOAD_LEVEL[loadMode(ask) ?? '']?.[1] ?? '' : '');
       const words = answer === undefined ? '—' : PLAIN_UNITS.includes(measure) ? `${shown(answer, '')} ${measure}` : shown(answer, measure);
