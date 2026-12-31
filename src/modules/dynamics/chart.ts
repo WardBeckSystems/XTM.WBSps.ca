@@ -77,7 +77,7 @@ function sidechainControls(sidechain: Sidechain): string {
     `<label><input type="number" data-dyn-band="${band}" data-dyn-field="${key}" value="${+value.toFixed(2)}" min="${lowest}" max="${highest}" step="${step}" aria-label="band ${band + 1} ${label}">${label}</label>`;
   const rows = sidechain.bands.map((band, index) => `<div class="dyn-band"><b>${index + 1}</b><button type="button" class="wbs-key dyn-shape" data-dyn-band="${index}" data-dyn-field="shape" aria-label="band ${index + 1} shape: ${SHAPE_NAMES[band.shape]}, push for the next">${SHAPE_NAMES[band.shape]}</button>${
     field(index, 'frequency_hz', band['frequency_hz'], 'Hz', 20, 20000, 1)}${field(index, 'gain_db', band['gain_db'], 'dB', -18, 18, 0.5)}${field(index, 'q', band['q'], 'Q', 0.1, 10, 0.1)}</div>`).join('');
-  return `<div class="dyn-bands"><button type="button" class="wbs-key${sidechain.on ? ' active' : ''}" data-dyn-side aria-pressed="${sidechain.on}">SIDECHAIN IN</button><div>${rows}</div></div>`;
+  return `<div class="dyn-bands"><button type="button" class="wbs-key${sidechain.on ? ' active' : ''}" data-dyn-side aria-pressed="${sidechain.on === true}">SIDECHAIN IN</button><div>${rows}</div></div>`;
 }
 
 /** Gives the sidechain part: the plot and the Tap's keys. `keyed`: the module has a KEY input, so the Tap can filter it. */
