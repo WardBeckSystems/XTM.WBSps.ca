@@ -7,7 +7,7 @@ says when.
   checks proved goes into the ledger, and the build gets that ledger;
 - a deploy that does not finish its upload, and a dry run, put the ledger back: a revision counts only when it went up.
 
-Used by: deploy.py. Test: tools/check_deploy_revisions.py.
+Used by: deploy.py. Test: tools/check_deploy_failures.py.
 """
 from __future__ import annotations
 
