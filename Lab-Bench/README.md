@@ -1,7 +1,7 @@
 # Lab Test Bench
 
 The `LAB TEST BENCH` footer group of the XTM, in every look: one ten-wide bucket for each usual electronics bench
-instrument. The faces are structure only; no instrument is connected and nothing is measured.
+instrument. With no instrument the faces are structure only: nothing is measured. With one, see Data screens.
 
 | Bucket | Screen |
 |---|---|
@@ -21,6 +21,49 @@ only, ending in `?`). An instrument that SCAN does not find is added by its addr
 `gpib:board:address` for one on a board of this computer; `FORGET` takes it away. The list says why one did not answer.
 A stack that the host does not start is marked `HELD` with the reason. On a meter's screen, `EARLIER READING` marks a
 value that the instrument took before it was asked.
+
+## Data screens
+
+When the lab host lists an instrument of a kind, that kind's bucket shows a screen for it (`web/lab-readings.ts`): who
+it is, its main values (`web/lab-headlines.ts`), its picture (`web/lab-traces.ts`), a copy of its front panel
+(`web/lab-panel.ts`) and every value read.
+
+- **Queries only.** No key or knob of a screen sends a setting, and the host takes none (decided for XTM issue 293 and
+  APK.audio issue 32). Set the instrument at its own front panel.
+- **What the timer asks changes nothing.** Every 30 s the screen asks the host's steady snapshot: only the questions
+  that leave the instrument as it is. A question that changes what the instrument does (which waveform it sends, its
+  measurement source, `READ?`, which starts a measurement) is asked only by `READ ALL`. Its value is marked `READ ON A
+  PRESS`, and `HELD FROM THE LAST PRESS` once a later timed asking kept it.
+- **An older host** has no steady snapshot: the timer then asks it nothing, and the screen says `UPDATE THE HOST FOR THE
+  TIMED REFRESH`.
+- An oscilloscope with digital channels (`MSO`) shows in OSCILLOSCOPE and in LOGIC ANALYZER.
+
+Each bucket was built for one model, the one its APK.audio lab issue names. `fixtures/<bucket>.json` is a snapshot of
+that model from the host's simulated bench (`LAB/simulator` of Testing-and-Measurement-Equipment): the real host asking
+a pretended instrument whose answers were written by hand from the manual. **None is a recording of an instrument, and
+no screen was seen with a real one.** `npm run test:lab-models` draws all twelve from these files.
+
+| Bucket | Model | Commands from | Picture |
+|---|---|---|---|
+| OSCILLOSCOPE | Keysight DSO-X 3034A | the host's own table, from the manual | waveforms, after READ ALL |
+| SPECTRUM ANALYZER | Rigol DSA815 | command file DSA815-TG | trace 1 |
+| MULTIMETER | Keysight 34461A | command file 34461A | |
+| FUNCTION GENERATOR | Agilent 33522A | command file 33522B (one manual for both) | |
+| RF SIGNAL GENERATOR | Keysight N5171B | the host's own table, from the manual | |
+| DC POWER SUPPLY | Rigol DP832 | command file DP832 | |
+| ELECTRONIC LOAD | Rigol DL3021 | the host's own table, from the manual | |
+| LCR METER | Keysight E4980A | the host's own table, from the manual | |
+| LOGIC ANALYZER | Keysight MSO-X 3014T, digital channels | command file MSOX3014T and the host's own table | the level of each line |
+| FREQUENCY COUNTER | Agilent 53220A | command file 53220A | |
+| AUDIO ANALYZER | Rohde & Schwarz UPV | the host's own table, from the manual | |
+| NETWORK ANALYZER | Keysight E5071C | command file E5071C | the trace of formatted data |
+
+To make the fixtures again, in a clone of Testing-and-Measurement-Equipment with the command files installed:
+`LAB_RECORD_SNAPSHOTS=<this folder>/fixtures cargo test --locked --manifest-path LAB/manager/Cargo.toml simulated_bench`.
+
+On the bench, for each instrument: `SCAN` in LAB MANAGER, open its kind's bucket, push `READ ALL`, and compare each
+value with the instrument's own screen. Save the `*IDN?` answer and `GET /api/lab/instruments/<id>/snapshot` as the
+instrument's real fixture.
 
 ## Manual
 
@@ -49,7 +92,7 @@ This bucket shows an oscilloscope of your bench: its trace, its time base and it
 
 #### How it works
 
-With no instrument, this face is only a drawing of a front panel. The keys light and the knobs turn, but nothing is measured. When the lab host finds an oscilloscope, the bucket shows its real trace and settings. The XTM only asks questions, so the oscilloscope keeps its settings.
+With no instrument, this face is only a drawing of a front panel. The keys light and the knobs turn, but nothing is measured. When the lab host finds an oscilloscope, the bucket shows its settings, and its real trace after READ ALL. The XTM only asks questions, so the oscilloscope keeps its settings.
 
 #### On the face
 
@@ -69,11 +112,13 @@ With no instrument, this face is only a drawing of a front panel. The keys light
 | 12 | **CURSORS** | OFF, VOLTS or TIME: the measurement lines. |
 | 13 | **PROBES** | The four inputs CH 1 to CH 4. They are drawings: connect the cable to the real instrument. |
 | 14 | **AUX** | EXT TRIG and PROBE COMP. They are drawings. |
-| 15 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 15 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 16 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 17 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: TIME / DIV, volts per division of CH 1 and CH 2, V PP, FREQUENCY and TRIGGER. EARLIER READING marks a value that is not new. |
-| 18 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 19 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 17 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 18 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: TIME / DIV, volts per division of CH 1 and CH 2, V PP, FREQUENCY, TRIGGER, TRIGGER LEVEL and ACQUISITION (RUN or STOP). EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 19 | **Picture** | When the lab host lists an instrument of this kind. Draws the waveform of each channel at its volts per division and its offset, after READ ALL. NO WAVEFORM shows before that. |
+| 20 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 21 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to read a waveform from the console
 
@@ -91,7 +136,8 @@ With no instrument, this face is only a drawing of a front panel. The keys light
 |---|---|---|
 | The screen shows NOT CONNECTED, but an oscilloscope is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
-| The card shows NO WAVEFORM. | The oscilloscope did not give its trace, for example because no channel is on. | Switch a channel on at the oscilloscope, then push READ ALL. |
+| The card shows NO WAVEFORM. | The timer does not ask for waveforms, or no channel is on at the oscilloscope. | Push READ ALL. If the card still shows it, switch a channel on at the oscilloscope. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH SPECTRUM ANALYZER
 
@@ -101,7 +147,7 @@ This bucket shows a spectrum analyzer of your bench. Use it to read its centre, 
 
 #### How it works
 
-With no instrument, this face is only a drawing of a front panel. It shows how the keys of such an instrument are arranged. When the lab host finds a spectrum analyzer, the bucket shows its settings and MARKER 1. The XTM draws no spectrum here and changes nothing on the instrument.
+With no instrument, this face is only a drawing of a front panel. It shows how the keys of such an instrument are arranged. When the lab host finds a spectrum analyzer, the bucket shows its settings, MARKER 1 and trace 1. The XTM changes nothing on the instrument.
 
 #### On the face
 
@@ -118,11 +164,13 @@ With no instrument, this face is only a drawing of a front panel. It shows how t
 | 9 | **SWEEP** | CONTINUOUS or SINGLE. |
 | 10 | **RF** | The input RF IN 50 Ω and the output TRACK OUT. They are drawings. |
 | 11 | **REFERENCE jacks** | 10 MHz IN and 10 MHz OUT, for a common clock. They are drawings. |
-| 12 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 12 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 13 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 14 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: CENTER, SPAN, RESOLUTION BANDWIDTH, REFERENCE LEVEL, MARKER 1 AT and MARKER 1 LEVEL. EARLIER READING marks a value that is not new. |
-| 15 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 16 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 14 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 15 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: CENTER, SPAN, RESOLUTION BANDWIDTH, REFERENCE LEVEL, MARKER 1 AT and MARKER 1 LEVEL. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 16 | **Picture** | When the lab host lists an instrument of this kind. Draws trace 1 with the reference level at the top line. The line below it gives the start and stop frequency, the top and the scale. |
+| 17 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 18 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to read the peak of a transmitter
 
@@ -141,6 +189,7 @@ With no instrument, this face is only a drawing of a front panel. It shows how t
 | The screen shows NOT CONNECTED, but a spectrum analyzer is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
 | MARKER 1 has no value. | The marker is off at the instrument. | Switch the marker on at the instrument, then push READ ALL. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH MULTIMETER
 
@@ -166,11 +215,12 @@ With no instrument, this face is only a drawing of a front panel. A FUNCTION key
 | 8 | **SENSE 4W** | HI and LO, for a measurement of a small resistance with four wires. Drawings. |
 | 9 | **INPUT** | The terminals V Ω and COM. Drawings. |
 | 10 | **CURRENT** | The terminals 3 A and 10 A. Drawings. |
-| 11 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 11 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 12 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 13 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: FUNCTION, CONFIGURATION, READING and TERMINALS. EARLIER READING marks a value that is not new. |
-| 14 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 15 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 13 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 14 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: FUNCTION, CONFIGURATION, READING and TERMINALS. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 15 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 16 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to read a voltage from the console
 
@@ -197,6 +247,7 @@ With no instrument, this face is only a drawing of a front panel. A FUNCTION key
 | The screen shows NOT CONNECTED, but a multimeter is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
 | A meter on a serial port is not found. | The port has other settings than 9600 bit/s, 7 bits, even parity and 2 stop bits. | Set the meter to these values, or write its settings in the file that the LAB README names. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH FUNCTION GENERATOR
 
@@ -222,11 +273,12 @@ With no instrument, this face is only a drawing of a front panel. The keys light
 | 8 | **TRIGGER** | INTERNAL, EXTERNAL or MANUAL: what starts a sweep or a burst. |
 | 9 | **CH 1 and CH 2** | OFF or ON: the outputs. |
 | 10 | **JACKS** | CH 1, CH 2, SYNC and TRIG IN. Drawings. |
-| 11 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 11 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 12 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 13 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: SHAPE, FREQUENCY, AMPLITUDE, OFFSET and OUTPUT. EARLIER READING marks a value that is not new. |
-| 14 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 15 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 13 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 14 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: SHAPE, FREQUENCY, AMPLITUDE, OFFSET and OUTPUT. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 15 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 16 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to make sure of the test signal before a measurement
 
@@ -245,6 +297,7 @@ With no instrument, this face is only a drawing of a front panel. The keys light
 | The screen shows NOT CONNECTED, but a function generator is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
 | AMPLITUDE is two times the level at the object, or half of it. | The load setting of the generator is different from the real load. | Select 50 Ω or HIGH Z at the generator. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH RF SIGNAL GENERATOR
 
@@ -254,7 +307,7 @@ This bucket shows a radio frequency generator of your bench: its carrier, level 
 
 #### How it works
 
-With no instrument, this face is only a drawing of a front panel. It sends no carrier. When the lab host finds an RF generator, the bucket shows its carrier, level, modulation and output state. This kind has no copy of the front panel, only the values.
+With no instrument, this face is only a drawing of a front panel. It sends no carrier. When the lab host finds an RF generator, the bucket shows its carrier, level, modulation and output state. The panel copy shows its unit, modulation type, depth, rate and sweep.
 
 #### On the face
 
@@ -269,10 +322,12 @@ With no instrument, this face is only a drawing of a front panel. It sends no ca
 | 7 | **SWEEP** | OFF, FREQUENCY, LEVEL or LIST. |
 | 8 | **RF** | RF OFF or RF ON: the output. |
 | 9 | **JACKS** | RF OUT 50 Ω, MOD IN and 10 MHz. Drawings. |
-| 10 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 10 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 11 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 12 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: CARRIER, LEVEL, MODULATION and OUTPUT. EARLIER READING marks a value that is not new. |
-| 13 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 12 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 13 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: CARRIER, LEVEL, MODULATION and OUTPUT. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 14 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 15 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to make sure that the carrier is off before you connect a receiver
 
@@ -290,6 +345,7 @@ With no instrument, this face is only a drawing of a front panel. It sends no ca
 |---|---|---|
 | The screen shows NOT CONNECTED, but an RF generator is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH DC POWER SUPPLY
 
@@ -316,11 +372,12 @@ With no instrument, this face is only a drawing of a front panel. It gives no po
 | 9 | **SENSE** | LOCAL or REMOTE: where the supply measures its voltage. |
 | 10 | **RECALL** | M1 to M4: the memories. |
 | 11 | **ALL** | ALL OFF or ALL ON. |
-| 12 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 12 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 13 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 14 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: VOLTS, AMPS, SET VOLTS, SET AMPS and OUTPUT. EARLIER READING marks a value that is not new. |
-| 15 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 16 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 14 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 15 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: VOLTS, AMPS, SET VOLTS, SET AMPS and OUTPUT. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 16 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 17 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to see how much current an object takes
 
@@ -338,6 +395,7 @@ With no instrument, this face is only a drawing of a front panel. It gives no po
 | The screen shows NOT CONNECTED, but a power supply is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
 | VOLTS is lower than SET VOLTS. | The object takes all the current that SET AMPS permits. | Look for a short circuit, or set more current at the supply. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH ELECTRONIC LOAD
 
@@ -362,11 +420,12 @@ With no instrument, this face is only a drawing of a front panel. It takes no cu
 | 7 | **INPUT** | OFF or ON. |
 | 8 | **TERMINALS** | The + and − terminals. Drawings. |
 | 9 | **SENSE** | S+ and S−, to measure at the object. Drawings. |
-| 10 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 10 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 11 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 12 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: VOLTS, AMPS, WATTS, MODE and INPUT. EARLIER READING marks a value that is not new. |
-| 13 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 14 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 12 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 13 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: VOLTS, AMPS, WATTS, MODE and INPUT. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 14 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 15 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to test a power supply under load
 
@@ -385,6 +444,7 @@ With no instrument, this face is only a drawing of a front panel. It takes no cu
 | The screen shows NOT CONNECTED, but an electronic load is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
 | AMPS stays at zero. | INPUT is off at the load, or the supply is off. | Read INPUT here, then OUTPUT on the DC POWER SUPPLY page. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH LCR METER
 
@@ -409,11 +469,12 @@ With no instrument, this face is only a drawing of a front panel. The two readou
 | 7 | **CIRCUIT** | SERIES or PARALLEL: how the meter calculates the part. |
 | 8 | **CALIBRATE** | OPEN, SHORT or LOAD. |
 | 9 | **4 TERMINAL** | H CUR, H POT, L POT and L CUR. Drawings. |
-| 10 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 10 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 11 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 12 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: PRIMARY, SECONDARY, TEST FREQUENCY and TEST LEVEL. EARLIER READING marks a value that is not new. |
-| 13 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 14 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 12 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 13 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: PRIMARY and SECONDARY with their values, TEST FREQUENCY and TEST LEVEL. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 14 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 15 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to measure a capacitor
 
@@ -432,6 +493,7 @@ With no instrument, this face is only a drawing of a front panel. The two readou
 | The screen shows NOT CONNECTED, but an LCR meter is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
 | The value is far from the value on the part. | The test frequency does not agree with the data of the part. | Select the frequency of the data sheet at the meter, then push READ ALL. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH LOGIC ANALYZER
 
@@ -441,7 +503,7 @@ This bucket shows the front panel of a logic analyzer. It is a drawing only: the
 
 #### How it works
 
-The keys light one at a time in their group, and the knob turns. Nothing is captured, and nothing goes to an instrument. The lab host has no kind of device for a logic analyzer, so the screen always shows NOT CONNECTED.
+With no instrument, this face is only a drawing of a front panel. Nothing is captured. An oscilloscope with digital channels shows here and in OSCILLOSCOPE. The bucket then shows its thresholds, its sample rate, its trigger and the level of each line. The captured traces stay on the instrument.
 
 #### On the face
 
@@ -454,6 +516,13 @@ The keys light one at a time in their group, and the knob turns. Nothing is capt
 | 5 | **BUS** | UART, I²C, SPI, CAN or I²S: the serial bus to decode. |
 | 6 | **THRESHOLD** | 1.8 V, 3.3 V or 5 V: the level between low and high. |
 | 7 | **INPUTS** | D0-7, D8-15, CLK and GND. Drawings. |
+| 8 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
+| 9 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
+| 10 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 11 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: the two thresholds, SAMPLE RATE, TIME / DIV, TRIGGER, BUS and ACQUISITION (RUN or STOP). EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 12 | **Picture** | When the lab host lists an instrument of this kind. Shows the lines D15 to D0 as lamps. A lit lamp is a line that is high now, and an underlined name is a line that had edges. |
+| 13 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 14 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to learn the panel before you use a real analyzer
 
@@ -468,8 +537,10 @@ The keys light one at a time in their group, and the knob turns. Nothing is capt
 
 | What you see or hear | Why | What to do |
 |---|---|---|
-| RUN is lit, but no line shows. | The page is a drawing. It does not capture. | Use the software of your logic analyzer. |
-| SCAN found the analyzer, but this page stays blank. | The console has no readings for this kind of instrument. | Open its own bucket from LAB MANAGER. You can ask it single questions there. |
+| The screen shows NOT CONNECTED, but an oscilloscope with digital channels is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
+| You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
+| The lamps show levels, but no trace over time. | The instrument sends captured traces as bytes, and the lab host reads text only. | Read the traces on the screen of the instrument. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH FREQUENCY COUNTER
 
@@ -492,11 +563,12 @@ With no instrument, this face is only a drawing of a front panel. CHANNEL A and 
 | 5 | **Trigger LEVEL** | TRIGGER: the level that the counter counts. |
 | 6 | **INPUTS** | A, B and C RF. Drawings. |
 | 7 | **REFERENCE** | 10 MHz IN: the clock of the counter. Drawing. |
-| 8 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 8 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 9 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 10 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: READING. EARLIER READING marks a value that is not new. |
-| 11 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 12 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 10 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 11 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: READING. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 12 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 13 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to compare a 10 MHz clock
 
@@ -515,6 +587,7 @@ With no instrument, this face is only a drawing of a front panel. CHANNEL A and 
 | The screen shows NOT CONNECTED, but a counter is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
 | READING changes much each time. | The trigger level of the instrument is at a wrong place, or the gate is short. | Set the trigger level and a longer gate at the counter. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH AUDIO ANALYZER
 
@@ -524,7 +597,7 @@ This bucket shows the front panel of a stand-alone audio analyzer. It is a drawi
 
 #### How it works
 
-The keys light one at a time in their group, and the knobs turn. No tone is made and nothing is measured. The lab host has no kind of device for an audio analyzer, so the screen always shows NOT CONNECTED.
+With no instrument, this face is only a drawing of a front panel. No tone is made and nothing is measured. When the lab host finds an audio analyzer, the bucket shows its measurement function, its last results and its generator settings. The unit of a result follows the function, so the page writes none.
 
 #### On the face
 
@@ -538,6 +611,12 @@ The keys light one at a time in their group, and the knobs turn. No tone is made
 | 6 | **PLOT** | RESPONSE, FFT, SCOPE or METERS. |
 | 7 | **OUTPUTS** | OUT L and OUT R. Drawings. |
 | 8 | **INPUTS** | IN L and IN R. Drawings. |
+| 9 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
+| 10 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
+| 11 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 12 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: FUNCTION, RESULT 1, RESULT 2, INPUT LEVEL, FREQUENCY, WEIGHTING, GENERATOR and GENERATOR LEVEL. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 13 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 14 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to make a real audio measurement
 
@@ -551,8 +630,10 @@ The keys light one at a time in their group, and the knobs turn. No tone is made
 
 | What you see or hear | Why | What to do |
 |---|---|---|
-| You turn LEVEL, but you hear no tone. | The page is a drawing. | Use the NORCY bucket in ANALYZERS. |
-| The page stays NOT CONNECTED after a SCAN. | The console has no readings for this kind of instrument. | Open the own bucket of the instrument from LAB MANAGER. |
+| The screen shows NOT CONNECTED, but an audio analyzer is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
+| You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
+| You turn LEVEL, but you hear no tone. | The page only reads the instrument. | Set the generator at the instrument, or use the NORCY bucket in ANALYZERS. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH NETWORK ANALYZER
 
@@ -562,7 +643,7 @@ This bucket shows a network analyzer of your bench. It measures filters, cables 
 
 #### How it works
 
-With no instrument, this face is only a drawing of a front panel. When the lab host finds a network analyzer, the bucket shows its START and STOP frequency, and all other values that it gives. The curve itself stays on the instrument.
+With no instrument, this face is only a drawing of a front panel. When the lab host finds a network analyzer, the bucket shows its START and STOP frequency and its selected parameter. It draws the trace of that parameter, scaled to fit.
 
 #### On the face
 
@@ -575,11 +656,13 @@ With no instrument, this face is only a drawing of a front panel. When the lab h
 | 5 | **TRACE** | LOG MAG, PHASE, SWR (standing wave ratio), SMITH or DELAY. |
 | 6 | **STANDARD** | OPEN, SHORT, LOAD or THRU: the parts for the calibration. |
 | 7 | **TEST** | PORT 1 and PORT 2. Drawings. |
-| 8 | **READ ALL** | When the lab host lists an instrument of this kind. Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading. |
+| 8 | **READ ALL** | When the lab host lists an instrument of this kind. Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing. |
 | 9 | **Instrument name** | When the lab host lists an instrument of this kind. Opens the bucket of that instrument. |
-| 10 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: START and STOP. EARLIER READING marks a value that is not new. |
-| 11 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
-| 12 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
+| 10 | **Identity line** | When the lab host lists an instrument of this kind. Shows the maker, the serial number and the firmware that the instrument answered. |
+| 11 | **Main values** | When the lab host lists an instrument of this kind. Show what the instrument answered: START, STOP, PARAMETER and SWEEP TIME. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks. |
+| 12 | **Picture** | When the lab host lists an instrument of this kind. Draws the trace of the selected parameter, scaled to fit. The line below it gives the parameter, the frequencies, the top and the scale. |
+| 13 | **Panel copy** | When the lab host lists an instrument of this kind. Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing. |
+| 14 | **Progress line** | When the lab host lists an instrument of this kind. Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was. |
 
 #### How to make sure of the range before a filter test
 
@@ -597,6 +680,7 @@ With no instrument, this face is only a drawing of a front panel. When the lab h
 |---|---|---|
 | The screen shows NOT CONNECTED, but a network analyzer is on the bench. | The lab host does not run, or it has not found the instrument. | Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN. |
 | You turn a knob here, but the instrument does not change. | The XTM only reads instruments. It never sets them. | Set the instrument at its own front panel, then push READ ALL. |
+| The card shows UPDATE THE HOST FOR THE TIMED REFRESH. | The lab host on this computer is older than this page. | Install the lab host again as its README says. Until then, push READ ALL for each reading. |
 
 ### BENCH LAB MANAGER
 

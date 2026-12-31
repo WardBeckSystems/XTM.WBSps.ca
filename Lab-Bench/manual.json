@@ -5,7 +5,7 @@
       "name": "OSCILLOSCOPE",
       "view": "benchscope",
       "purpose": "This bucket shows an oscilloscope of your bench: its trace, its time base and its trigger. Use it to read the oscilloscope from the console.",
-      "works": "With no instrument, this face is only a drawing of a front panel. The keys light and the knobs turn, but nothing is measured. When the lab host finds an oscilloscope, the bucket shows its real trace and settings. The XTM only asks questions, so the oscilloscope keeps its settings.",
+      "works": "With no instrument, this face is only a drawing of a front panel. The keys light and the knobs turn, but nothing is measured. When the lab host finds an oscilloscope, the bucket shows its settings, and its real trace after READ ALL. The XTM only asks questions, so the oscilloscope keeps its settings.",
       "controls": [
         {
           "name": "Screen",
@@ -108,7 +108,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -116,9 +116,19 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: TIME / DIV, volts per division of CH 1 and CH 2, V PP, FREQUENCY and TRIGGER. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: TIME / DIV, volts per division of CH 1 and CH 2, V PP, FREQUENCY, TRIGGER, TRIGGER LEVEL and ACQUISITION (RUN or STOP). EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
+        },
+        {
+          "name": "Picture",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Draws the waveform of each channel at its volts per division and its offset, after READ ALL. NO WAVEFORM shows before that."
         },
         {
           "name": "Panel copy",
@@ -157,8 +167,13 @@
         },
         {
           "sign": "The card shows NO WAVEFORM.",
-          "cause": "The oscilloscope did not give its trace, for example because no channel is on.",
-          "remedy": "Switch a channel on at the oscilloscope, then push READ ALL."
+          "cause": "The timer does not ask for waveforms, or no channel is on at the oscilloscope.",
+          "remedy": "Push READ ALL. If the card still shows it, switch a channel on at the oscilloscope."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -167,7 +182,7 @@
       "name": "SPECTRUM ANALYZER",
       "view": "benchspectrum",
       "purpose": "This bucket shows a spectrum analyzer of your bench. Use it to read its centre, span and marker while you work at the console.",
-      "works": "With no instrument, this face is only a drawing of a front panel. It shows how the keys of such an instrument are arranged. When the lab host finds a spectrum analyzer, the bucket shows its settings and MARKER 1. The XTM draws no spectrum here and changes nothing on the instrument.",
+      "works": "With no instrument, this face is only a drawing of a front panel. It shows how the keys of such an instrument are arranged. When the lab host finds a spectrum analyzer, the bucket shows its settings, MARKER 1 and trace 1. The XTM changes nothing on the instrument.",
       "controls": [
         {
           "name": "Screen",
@@ -249,7 +264,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -257,9 +272,19 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: CENTER, SPAN, RESOLUTION BANDWIDTH, REFERENCE LEVEL, MARKER 1 AT and MARKER 1 LEVEL. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: CENTER, SPAN, RESOLUTION BANDWIDTH, REFERENCE LEVEL, MARKER 1 AT and MARKER 1 LEVEL. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
+        },
+        {
+          "name": "Picture",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Draws trace 1 with the reference level at the top line. The line below it gives the start and stop frequency, the top and the scale."
         },
         {
           "name": "Panel copy",
@@ -300,6 +325,11 @@
           "sign": "MARKER 1 has no value.",
           "cause": "The marker is off at the instrument.",
           "remedy": "Switch the marker on at the instrument, then push READ ALL."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -383,7 +413,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -391,9 +421,14 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: FUNCTION, CONFIGURATION, READING and TERMINALS. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: FUNCTION, CONFIGURATION, READING and TERMINALS. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
         },
         {
           "name": "Panel copy",
@@ -443,6 +478,11 @@
           "sign": "A meter on a serial port is not found.",
           "cause": "The port has other settings than 9600 bit/s, 7 bits, even parity and 2 stop bits.",
           "remedy": "Set the meter to these values, or write its settings in the file that the LAB README names."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -526,7 +566,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -534,9 +574,14 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: SHAPE, FREQUENCY, AMPLITUDE, OFFSET and OUTPUT. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: SHAPE, FREQUENCY, AMPLITUDE, OFFSET and OUTPUT. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
         },
         {
           "name": "Panel copy",
@@ -577,6 +622,11 @@
           "sign": "AMPLITUDE is two times the level at the object, or half of it.",
           "cause": "The load setting of the generator is different from the real load.",
           "remedy": "Select 50 Ω or HIGH Z at the generator."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -585,7 +635,7 @@
       "name": "RF SIGNAL GENERATOR",
       "view": "benchsignal",
       "purpose": "This bucket shows a radio frequency generator of your bench: its carrier, level and modulation. RF is radio frequency.",
-      "works": "With no instrument, this face is only a drawing of a front panel. It sends no carrier. When the lab host finds an RF generator, the bucket shows its carrier, level, modulation and output state. This kind has no copy of the front panel, only the values.",
+      "works": "With no instrument, this face is only a drawing of a front panel. It sends no carrier. When the lab host finds an RF generator, the bucket shows its carrier, level, modulation and output state. The panel copy shows its unit, modulation type, depth, rate and sweep.",
       "controls": [
         {
           "name": "CARRIER, LEVEL and MODULATION",
@@ -653,7 +703,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -661,9 +711,19 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: CARRIER, LEVEL, MODULATION and OUTPUT. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: CARRIER, LEVEL, MODULATION and OUTPUT. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
         },
         {
           "name": "Progress line",
@@ -694,6 +754,11 @@
           "sign": "You turn a knob here, but the instrument does not change.",
           "cause": "The XTM only reads instruments. It never sets them.",
           "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -784,7 +849,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -792,9 +857,14 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: VOLTS, AMPS, SET VOLTS, SET AMPS and OUTPUT. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: VOLTS, AMPS, SET VOLTS, SET AMPS and OUTPUT. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
         },
         {
           "name": "Panel copy",
@@ -834,6 +904,11 @@
           "sign": "VOLTS is lower than SET VOLTS.",
           "cause": "The object takes all the current that SET AMPS permits.",
           "remedy": "Look for a short circuit, or set more current at the supply."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -910,7 +985,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -918,9 +993,14 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: VOLTS, AMPS, WATTS, MODE and INPUT. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: VOLTS, AMPS, WATTS, MODE and INPUT. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
         },
         {
           "name": "Panel copy",
@@ -961,6 +1041,11 @@
           "sign": "AMPS stays at zero.",
           "cause": "INPUT is off at the load, or the supply is off.",
           "remedy": "Read INPUT here, then OUTPUT on the DC POWER SUPPLY page."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -1037,7 +1122,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -1045,9 +1130,14 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: PRIMARY, SECONDARY, TEST FREQUENCY and TEST LEVEL. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: PRIMARY and SECONDARY with their values, TEST FREQUENCY and TEST LEVEL. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
         },
         {
           "name": "Panel copy",
@@ -1088,6 +1178,11 @@
           "sign": "The value is far from the value on the part.",
           "cause": "The test frequency does not agree with the data of the part.",
           "remedy": "Select the frequency of the data sheet at the meter, then push READ ALL."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -1096,7 +1191,7 @@
       "name": "LOGIC ANALYZER",
       "view": "benchlogic",
       "purpose": "This bucket shows the front panel of a logic analyzer. It is a drawing only: the XTM cannot read a logic analyzer.",
-      "works": "The keys light one at a time in their group, and the knob turns. Nothing is captured, and nothing goes to an instrument. The lab host has no kind of device for a logic analyzer, so the screen always shows NOT CONNECTED.",
+      "works": "With no instrument, this face is only a drawing of a front panel. Nothing is captured. An oscilloscope with digital channels shows here and in OSCILLOSCOPE. The bucket then shows its thresholds, its sample rate, its trigger and the level of each line. The captured traces stay on the instrument.",
       "controls": [
         {
           "name": "Screen",
@@ -1146,6 +1241,41 @@
           "match": [
             "[data-title=\"INPUTS\"]"
           ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: the two thresholds, SAMPLE RATE, TIME / DIV, TRIGGER, BUS and ACQUISITION (RUN or STOP). EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
+        },
+        {
+          "name": "Picture",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the lines D15 to D0 as lamps. A lit lamp is a line that is high now, and an underlined name is a line that had edges."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
         }
       ],
       "tasks": [
@@ -1162,14 +1292,24 @@
       ],
       "faults": [
         {
-          "sign": "RUN is lit, but no line shows.",
-          "cause": "The page is a drawing. It does not capture.",
-          "remedy": "Use the software of your logic analyzer."
+          "sign": "The screen shows NOT CONNECTED, but an oscilloscope with digital channels is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
         },
         {
-          "sign": "SCAN found the analyzer, but this page stays blank.",
-          "cause": "The console has no readings for this kind of instrument.",
-          "remedy": "Open its own bucket from LAB MANAGER. You can ask it single questions there."
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "The lamps show levels, but no trace over time.",
+          "cause": "The instrument sends captured traces as bytes, and the lab host reads text only.",
+          "remedy": "Read the traces on the screen of the instrument."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -1232,7 +1372,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -1240,9 +1380,14 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: READING. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: READING. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
         },
         {
           "name": "Panel copy",
@@ -1283,6 +1428,11 @@
           "sign": "READING changes much each time.",
           "cause": "The trigger level of the instrument is at a wrong place, or the gate is short.",
           "remedy": "Set the trigger level and a longer gate at the counter."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -1291,7 +1441,7 @@
       "name": "AUDIO ANALYZER",
       "view": "benchaudio",
       "purpose": "This bucket shows the front panel of a stand-alone audio analyzer. It is a drawing only. Use the analyzer in ANALYZERS, NORCY for a real measurement in the browser.",
-      "works": "The keys light one at a time in their group, and the knobs turn. No tone is made and nothing is measured. The lab host has no kind of device for an audio analyzer, so the screen always shows NOT CONNECTED.",
+      "works": "With no instrument, this face is only a drawing of a front panel. No tone is made and nothing is measured. When the lab host finds an audio analyzer, the bucket shows its measurement function, its last results and its generator settings. The unit of a result follows the function, so the page writes none.",
       "controls": [
         {
           "name": "Screen",
@@ -1348,6 +1498,36 @@
           "match": [
             "[data-title=\"INPUTS\"]"
           ]
+        },
+        {
+          "name": "READ ALL",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
+        },
+        {
+          "name": "Instrument name",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Opens the bucket of that instrument."
+        },
+        {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
+          "name": "Main values",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Show what the instrument answered: FUNCTION, RESULT 1, RESULT 2, INPUT LEVEL, FREQUENCY, WEIGHTING, GENERATOR and GENERATOR LEVEL. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
+        },
+        {
+          "name": "Panel copy",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the keys and knobs as the instrument says they are set. It is a display: it sets nothing."
+        },
+        {
+          "name": "Progress line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows NOT READ YET, READING with a count, the number of values, or how long ago the reading was."
         }
       ],
       "tasks": [
@@ -1363,14 +1543,24 @@
       ],
       "faults": [
         {
-          "sign": "You turn LEVEL, but you hear no tone.",
-          "cause": "The page is a drawing.",
-          "remedy": "Use the NORCY bucket in ANALYZERS."
+          "sign": "The screen shows NOT CONNECTED, but an audio analyzer is on the bench.",
+          "cause": "The lab host does not run, or it has not found the instrument.",
+          "remedy": "Open LAB MANAGER in the footer group LAB TEST BENCH and push SCAN."
         },
         {
-          "sign": "The page stays NOT CONNECTED after a SCAN.",
-          "cause": "The console has no readings for this kind of instrument.",
-          "remedy": "Open the own bucket of the instrument from LAB MANAGER."
+          "sign": "You turn a knob here, but the instrument does not change.",
+          "cause": "The XTM only reads instruments. It never sets them.",
+          "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "You turn LEVEL, but you hear no tone.",
+          "cause": "The page only reads the instrument.",
+          "remedy": "Set the generator at the instrument, or use the NORCY bucket in ANALYZERS."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
@@ -1379,7 +1569,7 @@
       "name": "NETWORK ANALYZER",
       "view": "benchnetwork",
       "purpose": "This bucket shows a network analyzer of your bench. It measures filters, cables and antennas. It has nothing to do with a computer network.",
-      "works": "With no instrument, this face is only a drawing of a front panel. When the lab host finds a network analyzer, the bucket shows its START and STOP frequency, and all other values that it gives. The curve itself stays on the instrument.",
+      "works": "With no instrument, this face is only a drawing of a front panel. When the lab host finds a network analyzer, the bucket shows its START and STOP frequency and its selected parameter. It draws the trace of that parameter, scaled to fit.",
       "controls": [
         {
           "name": "Screen",
@@ -1433,7 +1623,7 @@
         {
           "name": "READ ALL",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Reads all instruments of this kind again. Without it, each one is read again 30 s after the last reading."
+          "does": "Asks all instruments of this kind every question, also those that change what the instrument does. Without it, the timer asks every 30 s only the questions that change nothing."
         },
         {
           "name": "Instrument name",
@@ -1441,9 +1631,19 @@
           "does": "Opens the bucket of that instrument."
         },
         {
+          "name": "Identity line",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Shows the maker, the serial number and the firmware that the instrument answered."
+        },
+        {
           "name": "Main values",
           "where": "When the lab host lists an instrument of this kind",
-          "does": "Show what the instrument answered: START and STOP. EARLIER READING marks a value that is not new."
+          "does": "Show what the instrument answered: START, STOP, PARAMETER and SWEEP TIME. EARLIER READING marks a value that is not new. READ ON A PRESS and HELD FROM THE LAST PRESS mark a value that only READ ALL asks."
+        },
+        {
+          "name": "Picture",
+          "where": "When the lab host lists an instrument of this kind",
+          "does": "Draws the trace of the selected parameter, scaled to fit. The line below it gives the parameter, the frequencies, the top and the scale."
         },
         {
           "name": "Panel copy",
@@ -1479,6 +1679,11 @@
           "sign": "You turn a knob here, but the instrument does not change.",
           "cause": "The XTM only reads instruments. It never sets them.",
           "remedy": "Set the instrument at its own front panel, then push READ ALL."
+        },
+        {
+          "sign": "The card shows UPDATE THE HOST FOR THE TIMED REFRESH.",
+          "cause": "The lab host on this computer is older than this page.",
+          "remedy": "Install the lab host again as its README says. Until then, push READ ALL for each reading."
         }
       ]
     },
