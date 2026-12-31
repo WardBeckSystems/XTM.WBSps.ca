@@ -59,11 +59,11 @@ export function revisionHtml(ledger: Ledger | null, card: Named | null): string 
   const revision = revisionOf(ledger, card);
   if (!ledger || !revision) return '';
   const points = strengthOf(ledger, revision), builds = survived(ledger, revision);
-  const value = (label: string, text: string, title: string) => `<div title="${escapeMarkup(title)}"><dt>${label}</dt><dd class="notranslate">${escapeMarkup(text)}</dd></div>`;
+  const value = (label: string, text: string, title: string) => `<div title="${escapeMarkup(title)}"><dt>${escapeMarkup(label)}</dt><dd class="notranslate">${escapeMarkup(text)}</dd></div>`;
   return `<dl class="pcb-revision">${value('REVISION', String(revision.revision), `the files of this module: ${revision.hash}`)
     }${value('SINCE', `${hoursSince(revision.time)} h`, `hours since the last revision: ${revision.time}`)
     }${value('BUILT', revision.site ?? 'NOT YET', revision.site ? `site version ${revision.site}, commit ${revision.commit}` : 'no build carried this revision yet')
     }${value('STRENGTH', given(points), `the points that are proven; it survived ${builds} later builds`)
     }${value('SURVIVED', `${builds} ${builds === 1 ? 'BUILD' : 'BUILDS'}`, 'the later builds without a new revision')
-    }</dl><ul class="pcb-points" aria-label="build strength">${points.map((point) => `<li class="${point.given ? 'given' : ''}" title="${escapeMarkup(point.why)}" aria-label="${escapeMarkup(point.why)}">${point.name}</li>`).join('')}</ul>`;
+    }</dl><ul class="pcb-points" aria-label="build strength">${points.map((point) => `<li class="${point.given ? 'given' : ''}" title="${escapeMarkup(point.why)}" aria-label="${escapeMarkup(point.why)}">${escapeMarkup(point.name)}</li>`).join('')}</ul>`;
 }
