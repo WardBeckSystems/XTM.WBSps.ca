@@ -81,11 +81,14 @@ const SERVED_BY_TAP: boolean = (() => {
   } catch { return false; }
 })();
 
+/** The settings that name another Tap, the first one wins. A .WBS file does not carry them (config/config-whole.ts). */
+export const TAP_ADDRESS_KEYS = ['xtm.tap', 'xtm.params.tap', 'xtm.logic.tap'];
+
 /** The Tap address. Computed one time (see the rules at the top). */
 const BASE: string = (() => {
   if (SERVED_BY_TAP) return location.origin;
   try {
-    const set = localStorage.getItem('xtm.tap') || localStorage.getItem('xtm.params.tap') || localStorage.getItem('xtm.logic.tap');
+    const set = TAP_ADDRESS_KEYS.map((key) => localStorage.getItem(key)).find(Boolean);
     if (set) return set.replace(/\/$/, '');
   } catch { /* no localStorage (a test, or blocked storage) */ }
   return LOCAL_TAP;

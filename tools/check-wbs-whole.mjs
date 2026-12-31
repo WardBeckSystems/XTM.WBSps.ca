@@ -84,6 +84,11 @@ restore({ selectors: { 'xtm.faders.names': { 1: 'HOST "A" <- on', 2: "TERRY'S ON
 check(written.size === 1, 'a name with quotes was refused');
 restore({ selectors: { 'xtm.faders.names': { 1: '" '.repeat(120000) } } });
 check(written.size === 1, 'a long name with many quotes was refused');
+// the address of the Tap is of this browser: another person's file must not send the page to another Tap
+for (const key of ['xtm.tap', 'xtm.params.tap', 'xtm.logic.tap']) {
+  restore({ selectors: { [key]: 'http://elsewhere.test:8467', 'xtm.x': 1 } });
+  check([...written.keys()].join() === 'xtm.x', `the file changed the address of the Tap: ${key}`);
+}
 // the TAP's files of a shared file are checked too: the TAP gives their names back to the pages
 const refusedFiles = [];
 const safe = wbsWhole.safeTapSettings({ files: { 'crew.json': { name: '<img src=x onerror=alert(1)>' }, 'router.json': { names: ['STUDIO <- A'] } } }, refusedFiles);

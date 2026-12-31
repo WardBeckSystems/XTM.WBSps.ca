@@ -24,7 +24,7 @@
 
 import { CONSENT_KEY, CONFIGURATION_STORAGE_KEY } from './config-types';
 import { holdsMarkup, withKeptSecret, withoutSecret } from './config-safety';
-import { tapBase } from '../core/tap-base';
+import { tapBase, TAP_ADDRESS_KEYS } from '../core/tap-base';
 import { fetchConfirmed } from '../core/tap-confirm';
 
 /** The local TAP's address. Why: the TAP's saved state comes from, and goes back to, its /api/settings. */
@@ -39,8 +39,10 @@ const GROUPS: [string, RegExp][] = [
   ['look', /theme|skin|lamp|mode|knob|needle|mccurdy|mxl|lang|rosetta/i],
   ['selectors', /./],
 ];
-/** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), caches. Why: these must not go into the file or come back from it. */
-const SKIP = (key: string) => key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
+/** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), caches,
+ * and the address of the Tap. Why: these must not go into the file or come back from it. A file from another person must not
+ * send this page to their Tap. */
+const SKIP = (key: string) => key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || TAP_ADDRESS_KEYS.includes(key) || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
 /** The greatest length of a stored value that goes into the file (512 KiB). Why: big caches must not fill the file. */
 const BIG = 512 * 1024;
 /**
