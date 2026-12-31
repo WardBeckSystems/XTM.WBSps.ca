@@ -148,6 +148,9 @@ hold is `TAP_LIMIT_MILLISECONDS`, 300 ms. The Stream Deck keeps the same rule an
 | A click without a pointer (a screen reader) | `tap_or_hold`: turns over. `hold_only`: nothing |
 | A second finger on the same key | Ignored |
 
+The TALK row in the footer (four talk groups of the intercom, XTM #435) is under this rule: `mountTalkRow(host)` of
+the COMS module, placed by `src/app/talk-row.ts`. It moves to the meter bridge when that exists.
+
 The lamp is lit both ways. The tooltip says "TAP: STAYS ON · HOLD: WHILE HELD".
 
 | Manner | Keys |
