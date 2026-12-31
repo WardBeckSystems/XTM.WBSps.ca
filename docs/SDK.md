@@ -330,11 +330,12 @@ node tools/gen-types.mjs --check
 ## 2.8 MIDI 2.0 profile
 
 `midi/profile.json` and `midi/README.md` are generated. Do not edit them by hand. The generator is
-`tools/midi2_profiles.py` of the WBSps.ca workspace. It reads `module.json` and `GET /api/params` of a running Tap.
+`midi2_profiles.py` of [WBSps.ca-Site-building-tools](https://github.com/WardBeckSystems/WBSps.ca-Site-building-tools), the
+`PRIVATE - SITE BUILDING TOOLS` folder of the WBSps.ca workspace. It reads `module.json` and `GET /api/params` of a running Tap.
 
 ```sh
-python3 tools/midi2_profiles.py --dry-run
-python3 tools/midi2_profiles.py
+python3 "PRIVATE - SITE BUILDING TOOLS/midi2_profiles.py" --dry-run
+python3 "PRIVATE - SITE BUILDING TOOLS/midi2_profiles.py"
 ```
 
 A profile holds, for each plugin of the card: `bucket`, `bucket_identifier`, `profile_identifier`, `resources`, and
@@ -342,7 +343,7 @@ the parameter paths with their kind and range. The profile is a **draft**.
 
 A new plugin needs a bucket. The bucket table is in three places. Keep them the same:
 
-- `tools/midi2_profiles.py` (`PLUGIN_BUCKETS`)
+- `midi2_profiles.py` of the site building tools (`PLUGIN_BUCKETS`)
 - `rust/src/bucket_midi.rs` of the MIDI module (`bucket_of`)
 - `rust/src/midi2_node.rs` of the MIDI module (the list of bucket names)
 

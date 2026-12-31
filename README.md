@@ -151,7 +151,7 @@ Many modules have their own repository, which is a submodule here. For the desig
   (example: [Trim](Trim.WBSps.ca/midi/README.md)).
 - The profiles are **drafts**. They use the development manufacturer identifier `7D`. Nothing is registered with the
   MIDI Association.
-- `tools/midi2_profiles.py` in the WBSps.ca workspace writes these files. Do not edit them by hand.
+- `midi2_profiles.py` of [WBSps.ca-Site-building-tools](https://github.com/WardBeckSystems/WBSps.ca-Site-building-tools) writes these files. Do not edit them by hand.
 - Two submodules have no profile: `Carousel-Player.WBSps.ca` and `Rosetta.WBSps.ca`.
 
 ---

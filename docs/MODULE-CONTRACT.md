@@ -102,8 +102,8 @@ To prove it: rename one Rust field (Faders `sens_db`). The tests of the crate fa
 
 ## MIDI 2.0 profiles
 
-Each module repository has `midi/profile.json` and `midi/README.md`. `tools/midi2_profiles.py` of the WBSps.ca
-workspace writes them from `module.json` and from `GET /api/params` of a running Tap. Do not edit them by hand. Run the
+Each module repository has `midi/profile.json` and `midi/README.md`. `midi2_profiles.py` of [WBSps.ca-Site-building-tools](https://github.com/WardBeckSystems/WBSps.ca-Site-building-tools)
+writes them from `module.json` and from `GET /api/params` of a running Tap. Do not edit them by hand. Run the
 tool again after a change to a card or to a parameter.
 
 - Status: **draft**, development manufacturer identifier `7D`. Nothing is registered.
