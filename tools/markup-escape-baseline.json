@@ -2104,7 +2104,7 @@
   "safeKey": 1,
   "safeKey.replace('<button ', '<button disabled ')": 1,
   "sendIndex": 2,
-  "sendKnob(send, sendIndex, faders.online)": 1,
+  "sendKnob(send, sendIndex, faders.online, cutRule(send, channel, sendIndex))": 1,
   "sendRotation(position)": 1,
   "sends": 1,
   "sensitivityRotation(channel.sens_db ?? 0)": 1,
@@ -2128,6 +2128,11 @@
  },
  "SUB MODULE - Faders.WBSps.ca/web/aux-pan.ts": {
   "strip.stereo": 1
+ },
+ "SUB MODULE - Faders.WBSps.ca/web/before-fader-rule.ts": {
+  "BEFORE_FADER_RULES[word].says": 1,
+  "BEFORE_FADER_RULES[word].window": 1,
+  "word": 1
  },
  "SUB MODULE - Faders.WBSps.ca/web/console-inserts.ts": {
   "channel": 2
@@ -2223,14 +2228,16 @@
   "maskingTape(auxiliaryNames, String(masterNumber), '', { className: 'mf-name sg-auxtape', attributes: ` data-am-name=\"${masterNumber}\"` })": 1,
   "maskingTape(names, String(groupNumber), group.label ? group.label.toUpperCase().slice(0, 12) : `GROUP ${groupNumber}`, { className: 'mf-name', attributes: ` data-sg-name=\"${groupNumber}\"` })": 1,
   "master.level_db": 1,
-  "masterNumber": 4,
+  "masterNumber": 6,
   "meterOf(group, escapeMarkup(width))": 1,
   "options": 1,
   "pgCapAttribute(names.colours[String(groupNumber)])": 1,
   "pick(group)": 1,
+  "printedName(masterNumber, master.pre_rule)": 1,
   "rows": 1,
+  "rule": 1,
   "sendIndex": 1,
-  "sendKnob(send, sendIndex, faders.online)": 1,
+  "sendKnob(send, sendIndex, faders.online, cutRule(send, group, sendIndex))": 1,
   "squareVuSvg(undefined, 'crop')": 1,
   "top": 2,
   "winkKey(`data-mf-key=\"am${masterNumber}\"`, master.on, 'green', 'ON', `AUX ${masterNumber} ON`)": 1,
