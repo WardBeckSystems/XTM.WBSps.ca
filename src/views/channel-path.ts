@@ -21,6 +21,7 @@
  */
 
 import type { MapEdge, MapNode } from './graph-layout';
+import type { SignalType } from '../core/signal-types';
 
 
 /** One node of /api/graph with its hop: the inputs (another flow, or a signal from outside the Tap) and the steps. */
@@ -60,6 +61,29 @@ export type PathHop =
   | { kind: 'gap'; role: PathRole; title: string; why: string; hard: boolean }
   /** More hops than the rack shows: their count and ids. */
   | { kind: 'more'; role: PathRole; ids: string[]; why: string };
+
+/**
+ * The flow ids that the Tap gives the buses and the insert sends of the faders, and the type of signal of each.
+ * Why: the Tap declares these ids; the words of a flow's label are never read for a type.
+ */
+const FLOW_SIGNAL_TYPES: [RegExp, SignalType][] = [
+  [/^wbs-faders-master$/, 'main'],
+  [/^wbs-faders-(sub|s\d+)$/, 'group'],
+  [/^wbs-faders-(aux|a\d+)$/, 'aux'],
+  [/^wbs-faders-g?filt-\d/, 'equaliser'],
+  [/^wbs-faders-g?comp-\d/, 'dynamics'],
+];
+
+/**
+ * Gives the type of signal of a flow of the path: from its Tap id, else from its place in the path (a source of the
+ * channel is an input, a sub-group is a group). Nothing when neither tells it.
+ */
+export function flowSignalType(id: string, role: PathRole): SignalType | undefined {
+  const known = FLOW_SIGNAL_TYPES.find(([pattern]) => pattern.test(id))?.[1];
+  if (known) return known;
+  if (role === 'source') return 'input';
+  return role === 'group' ? 'group' : undefined;
+}
 
 /** The levels above the channel's source that the path climbs. Why: a source of a source of a source is another path. */
 const UP_DEPTH = 2;

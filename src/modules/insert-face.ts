@@ -11,6 +11,7 @@
 
 import type { RackModule } from '../audio/engine/racks';
 import type { TapeStore } from './masking-tape';
+import type { SignalType } from '../core/signal-types';
 
 /** The value of one setting of a module. */
 export type Setting = number | boolean | string;
@@ -37,6 +38,8 @@ export type Control = KnobControl | StepsControl | KeyControl | ChoiceControl;
 /** One insert module face, as data. Why: each rack folder describes its modules with it. */
 export interface InsertFace {
   id: string;
+  /** The type of signal that the module works on (src/core/signal-types.ts): the colour of its red dot-matrix screens. */
+  signalType?: SignalType;
   /** The model number on the face, when it is not the id of its DSP (Digital Signal Processing): the M466S DSP on the M401 face. */
   model?: string;
   /**

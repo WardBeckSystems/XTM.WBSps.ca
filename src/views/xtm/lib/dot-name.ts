@@ -19,6 +19,7 @@ export { fitDots };
 import { onLanguage } from '../../../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
 import { DOMAIN_SHAPES } from '../../../core/domains';
 import { escapeMarkup } from '../../../core/escape-markup';
+import { signalTypeAttribute, type SignalType } from '../../../core/signal-types';
 
 /**
  * The cache of drawn screens (user, 2026-12-11: "render one, copy it paste it"). The same name on the same screen is
@@ -206,9 +207,12 @@ export function dotRow(text: string, columns = 16, colour: DotColour = 'red'): s
   return `<span class="dm-name" style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span><svg viewBox="-0.8 -0.8 ${width.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, columns).padEnd(columns), 0, 0, 1, on, off, DOT_MATRIX_TALL, DOT_MATRIX_RADIUS)}${east(columns, off, on)}</svg></span>`;
 }
 
-/** Gives a dot-matrix name as an element. Why: the text stays readable for screen readers and as the tooltip. */
-export function dotName(text: string, columns = 16, className = '', colour: DotColour = 'red'): string {
-  return `<span class="dm-name${className ? ` ${className}` : ''}" style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}" title="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span>${dotNameSvg(text, columns, colour)}</span>`;
+/**
+ * Gives a dot-matrix name as an element. `signalType`: the type of the signal, when the caller knows it
+ * (src/core/signal-types.ts). Why: the text stays readable for screen readers and as the tooltip.
+ */
+export function dotName(text: string, columns = 16, className = '', colour: DotColour = 'red', signalType?: SignalType): string {
+  return `<span class="dm-name${className ? ` ${className}` : ''}"${signalTypeAttribute(signalType)} style="--dm-cols:${columns}" data-dm="${escapeMarkup(text)}" title="${escapeMarkup(text)}"><span class="dm-sr">${escapeMarkup(text)}</span>${dotNameSvg(text, columns, colour)}</span>`;
 }
 
 /**

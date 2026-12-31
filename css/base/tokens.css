@@ -11,6 +11,25 @@
   --accent-amber: #ffb43a;
   --accent-red: #ff3b30;
   --accent-blue: #38bdf8;
+  /* The colour of each type of signal on a dot-matrix screen (src/core/signal-types.ts). */
+  --signal-type-input: #ff3b2f;
+  --signal-type-main: #ff3b2f;
+  --signal-type-vca-master: #ff3b2f;
+  --signal-type-equaliser: #22e0d0;
+  --signal-type-group: #22e0d0;
+  --signal-type-dynamics: #d877ff;
+  --signal-type-automixer: #d877ff;
+  --signal-type-talkback: #d877ff;
+  --signal-type-aux: #8ee03c;
+  --signal-type-layer-a: #8ee03c;
+  --signal-type-vca-slave: #8ee03c;
+  --signal-type-track: #5b95ff;
+  --signal-type-assign: #5b95ff;
+  --signal-type-layer-b: #ffe94d;
+  --signal-type-fader-touch: #ffe94d;
+  --signal-type-stereo-width: #ffe94d;
+  --signal-type-monitor: #ff7a14;
+  --signal-type-mix-minus: #ff7a14;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
