@@ -12213,6 +12213,7 @@
        "… 7 more"
       ],
       "capture": false,
+      "follow_mix": true,
       "state": "off",
       "in": "",
       "out": "",
@@ -12228,8 +12229,13 @@
       "chunk_s": 600,
       "overlap_s": 1,
       "lock": false,
-      "ntp_offset": "",
-      "…": "8 more keys"
+      "av": {
+       "running": false,
+       "phase": "idle",
+       "alarm": false,
+       "alarms": []
+      },
+      "…": "9 more keys"
      },
      "status": 200,
      "examples": [
@@ -12243,6 +12249,13 @@
       {
        "body": {
         "capture": false
+       },
+       "status": 200,
+       "same": true
+      },
+      {
+       "body": {
+        "av": false
        },
        "status": 200,
        "same": true

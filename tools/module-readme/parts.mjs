@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDevice } from '../build-module-cards.mjs';
 import { fold, json, table } from './render.mjs';
+import { shortName } from '../module-name.mjs';
 import { crates, dataHooks, files, firstSentence, rustItems, rustLatency, typescriptExports, usedBy } from './source.mjs';
 
 const GITHUB = 'https://github.com/';
@@ -96,7 +97,7 @@ export function made({ xtm, dir: directory, path, repo: repository, card, facts,
   byModel.build = buildPart({ dir: directory, path, repo: repository, own });
   byModel.reuse = reusePart({ xtm, dir: directory, path, repo: repository, own, cards, facts, inserts, plugins, mine });
   byModel.test = existsSync(join(directory, 'TEST.md'))
-    ? `The tests and the procedure by hand: [TEST.md](TEST.md).${existsSync(join(directory, 'test/module-test.json')) ? ` From the XTM's folder:\n\n\`\`\`sh\nnode tools/module-test.mjs ${path.split('/').pop()}\n\`\`\`` : ''}` : '';
+    ? `The tests and the procedure by hand: [TEST.md](TEST.md).${existsSync(join(directory, 'test/module-test.json')) ? ` From the XTM's folder:\n\n\`\`\`sh\nnode tools/module-test.mjs ${shortName(path)}\n\`\`\`` : ''}` : '';
   return byModel;
 }
 

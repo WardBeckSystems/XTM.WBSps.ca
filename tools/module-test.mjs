@@ -119,6 +119,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { brokenLinks } from './module-links.mjs';
+import { findModule, shortName } from './module-name.mjs';
 import { createProofs } from './proofs.mjs';
 
 const HELP = `usage: node tools/module-test.mjs <Repo>... | --all [options]
@@ -175,7 +176,7 @@ async function main() {
   else {
     // a private module's own clone (git-ignored, not a submodule: IMS-M4000.WBSps.ca) counts when it has its test
     const own = (path) => { const name = path.replace(/\/$/, ''); return existsSync(join(XTM, name, 'test', 'module-test.json')) ? name : undefined; };
-    repositories = positionals.map((path) => all.find((repository) => repository === path.replace(/\/$/, '') || base(repository) === path.replace(/\/$/, '')) ?? all.find((repository) => base(repository).toLowerCase() === `${path}.wbsps.ca`.toLowerCase()) ?? all.find((repository) => base(repository).toLowerCase().startsWith(path.toLowerCase())) ?? own(path));
+    repositories = positionals.map((path) => findModule(all, path) ?? all.find((repository) => shortName(repository).toLowerCase().startsWith(path.toLowerCase())) ?? own(path));
     const bad = positionals.filter((name, index) => !repositories[index]);
     if (!positionals.length || bad.length) { console.error(bad.length ? `not a module repo: ${bad.join(', ')}` : HELP); return 2; }
   }

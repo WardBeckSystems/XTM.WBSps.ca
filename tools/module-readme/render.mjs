@@ -7,6 +7,7 @@
  *  - what stands before the first heading stays at the top, after the made links;
  *  - a heading of the standard (Controls, API (Application Programming Interface), Parameters, Test …) keeps its text in its own place;
  *  - each other heading stays, in its old order, after Test. The licence is the last.
+ *  - a made part of another tool (made:blocks, the block diagrams) stays as it is, directly under the title.
  * So the tool can run again on its own output and change nothing.
  *
  * Used by: ../module-readme.mjs.
@@ -22,10 +23,13 @@ const LAST = /^(licen[cs]e|copyright)/i;
 /** A paragraph of a person that only points to TEST.md, or only says the same as the made parts: merged into them. */
 const MERGED = /^(?:Test(?:s| procedure| procedure and link check)?: )?\[TEST\.md\]\(TEST\.md\)\.?$/;
 
-/** Splits a README into { title, intro, sections: [{ heading, text }] } without its made parts. */
+/** The names of the made parts that this tool writes; every other made part belongs to another tool. */
+const OWN = new Set(['top', ...PLAN.map(([name]) => name)]);
+
+/** Splits a README into { title, intro, sections: [{ heading, text }], others } without its made parts. `others`: the made parts of other tools, whole. */
 export function parse(md) {
-  const text = md.replace(/\r\n/g, '\n').replace(/<!-- made:([\w-]+) -->\n[\s\S]*?<!-- \/made:\1 -->\n?/g, '');
-  const out = { title: '', intro: '', sections: [] };
+  const out = { title: '', intro: '', sections: [], others: [] };
+  const text = md.replace(/\r\n/g, '\n').replace(/<!-- made:([\w-]+) -->\n[\s\S]*?<!-- \/made:\1 -->\n?/g, (part, name) => { if (!OWN.has(name)) out.others.push(part.trim()); return ''; });
   let fence = null, at = null, buffered = [];
   const flush = () => { const text = buffered.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd(); if (at === null) out.intro = text; else out.sections.push({ heading: at, text: text }); buffered = []; };
   for (const line of text.split('\n')) {
@@ -83,7 +87,7 @@ export function compose(old, made, title) {
     made = { ...made, reuse: keep.join('\n') };
   }
   const block = (section) => `<!-- made:${section} -->\n${made[section].trim()}\n<!-- /made:${section} -->`;
-  const out = [`# ${parsed.title || title}`];
+  const out = [`# ${parsed.title || title}`, ...parsed.others];
   if (made.top) out.push(block('top'));
   if (intro) out.push(intro);
   for (const [name, heading] of PLAN) {
