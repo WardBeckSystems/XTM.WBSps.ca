@@ -233,6 +233,14 @@ Each M470F has a yellow name screen over its foot keys (dot keyboard, localStora
 for column) in the other bucket: up top when the faders are at the bottom, and the other way round; FADER there puts that
 bucket back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 
+**A held fader** (XTM #440): while a GCA master is off, or at the 70 mark (−55 dB) or below, the pages do not move the
+faders of its channels. The cap is dim, the range is read only (never `disabled`: the keyboard reaches it and hears
+why), and the first try of each touch says why at the foot, with a GCAS key. The rule lives in the page (Faders
+`web/group-state.ts`, pure; `FadersView.send`): the Tap refuses nothing, so a surface, a control protocol, a recall
+and the automation still move a held channel. A sign in the corner of the GCA key, and on the channel's number on the
+M470G, shows a bar (held), ▲ (fader plus master over +15 dB) or ▼ (the sum at −80 dB or less): steady, in the group
+function's colour, because it is no fault.
+
 **The fader cap** (user, 2026-12-16): one drawing for every P&G fader (M470F, SUMMING, GCA, AUTOFADER, AMS-81),
 `PG_CAP` in `src/modules/pg-fader.ts`, its colours in `css/components/pg-fader.css`; never a second cap drawn elsewhere.
 - **Sides:** cupped a little for the fingers, `)(`: 4.5 of the cap's 80.5 units in at the middle.
