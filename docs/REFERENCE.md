@@ -24417,6 +24417,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.member | `xtm.member.build` | src/views/members/member-build.ts |
 | xtm.members | `xtm.members.screens` | src/views/members/console-page.ts, src/views/members/members-view.ts |
 | xtm.members | `xtm.members.screens.published` | src/views/members/console-page.ts |
+| xtm.meter | `xtm.meter.chosen` | SUB MODULE - VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.apk` | SUB MODULE - VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.leitch` | SUB MODULE - VU.WBSps.ca/web/settings/meter-style.ts |
 | xtm.meter | `xtm.meter.v2.mccurdyDark` | SUB MODULE - VU.WBSps.ca/web/settings/meter-style.ts |
@@ -24475,7 +24476,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.quad | `xtm.quad.sash-h.v1` | src/app/switcher/window-layout.ts |
 | xtm.quad | `xtm.quad.sash.v1` | src/app/switcher/window-layout.ts |
 | xtm.rack-report | `xtm.rack-report` | SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report.ts |
-| xtm.recent | `xtm.recent.changes` | src/app/recent-changes.ts |
+| xtm.recent | `xtm.recent.changes` | src/app/recent-changes-store.ts |
+| xtm.recent | `xtm.recent.cleared` | src/app/recent-changes-store.ts |
 | xtm.restartTap | `xtm.restartTap` | src/app/version-prompt.ts |
 | xtm.reverb | `xtm.reverb` | SUB MODULE - Reverb.WBSps.ca/web/index.ts |
 | xtm.rewindle | `xtm.rewindle.client` | src/app/rewindle.ts |
@@ -24913,6 +24915,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/transport-stream-output` | POST | { [action]: !value } | TransportStream/web/output.ts, TransportStream/web/transport-stream-output.ts |
 | `/api/tsig` | GET |  | MXL-Video/TEST-SIGNALS/web/index.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts |
 | `/api/tsig` | POST |  | MXL-Video/TEST-SIGNALS/web/index.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts |
+| `/api/two-presses` | GET |  | src/core/two-presses.ts |
 | `/api/v1/channels` |  |  | MXL-Video/CONDITIONING/web/api-types.ts |
 | `/api/v1/companion/modules/connection` |  |  | MXL-Video/COMPANIONS/web/companions.ts |
 | `/api/v1/status` |  |  | MXL-Video/CONDITIONING/web/api-types.ts |
@@ -28239,6 +28242,23 @@ COMS rack: what a part of the rack asks of the view: a module in its slot and a 
 Why: one job in each file (web/index.ts says what the rack is).
 ```
 
+### SUB MODULE - COMS.WBSps.ca/web/view/held-keys.ts
+
+```text
+The talk keys of the COMS rack under the console's one rule (XTM (Ward-Beck XTM console) issue 405,
+src/core/tap-or-hold.ts): a tap latches, a hold is momentary.
+
+- `tap_or_hold`: OPERATOR and PRODUCER talk and the `to_…` keys of the M451; `talk`, `to_…`, `from_…`, `talk_all` and
+  `listen_all` of the line panels (M494, M7880, M7888).
+- `hold_only`: TALKBACK of a turret (M7886). It is on only while held (user, 2026-12-12: "talkback is not latching,
+  momentary"): a tap must not leave a microphone open.
+- Unchanged, a click: the microphone keys ON and OFF, SLATE, PARTY, NDI (Network Device Interface), CUE, the page keys.
+
+An ALL key that is let go turns off only the crosspoints that this press turned on: one that was on before stays.
+
+Why a separate file: which key is held and what it sets is one job, apart from the clicks and drags (controls.ts).
+```
+
 ### SUB MODULE - COMS.WBSps.ca/web/view/knobs.ts
 
 ```text
@@ -29195,6 +29215,17 @@ channel has three (before the equaliser, before the fader, after the fader); a s
 
 Why a separate file: the M470R and the M473 have the same INSERT point, and its return is a ROUTER destination with
 its own listener for the page. M470F.ts re-exports `insKey` and `insRx`. Used by: M470F.ts, summing.ts.
+```
+
+### SUB MODULE - Faders.WBSps.ca/web/listen-keys.ts
+
+```text
+The listen keys of a fader strip under the one rule of the console: a tap latches, a hold is momentary (XTM (Ward-Beck
+XTM console) issue 405, src/core/tap-or-hold.ts). The keys are SOLO, PFL (pre-fader listen) and AFL (after-fader
+listen). SOLO SAFE is a setting, so it stays a click.
+
+Why a separate file: the strip (index.ts) and the M524A of the Status Computer both hold these keys.
+Used by: index.ts, SUB MODULE - Status.WBSps.ca/web/m524a.ts.
 ```
 
 ### SUB MODULE - Faders.WBSps.ca/web/lost-source.ts
@@ -31369,6 +31400,9 @@ setting of the monitor module"), as the signal path of a strip with the four PFL
 
 Why a separate file: the settings are the console's (GET and POST /api/faders), not the M475A's own (/api/headphones).
 A key lights only from the TAP's reply. A TAP without the listen busses gets dead keys that say so.
+
+SOLO IN PLACE on while a show is ON AIR takes two presses: the first arms the key and says PRESS AGAIN (XTM (Ward-Beck
+XTM console) issue 400, src/core/two-presses.ts). MONITOR ONLY, and the PFL places, always take one press.
 ```
 
 ### SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts
@@ -33247,9 +33281,9 @@ Why: the user asked for it (MXL (Media eXchange Layer), EBU (European Broadcasti
 languages … EBU … FRENCH, GERMAN, DUTCH", "UKRAINIAN", "I would like this EBU languages to cover a list of words
 like a rosetta stone").
 
-In the MXL theme the page shows the language chosen in the XTM (Ward-Beck XTM console) Settings, MXL Language. The MXL logo does not change the
-language (XTM#334: a click on a badge must not change what an operator reads on air). A change into MXL from another
-theme keeps the language chosen. The other themes are always English.
+The page shows the language chosen in the XTM (Ward-Beck XTM console) Settings, Language, in every theme. No logo changes the language
+(XTM#334: a click on a badge must not change what an operator reads on air): not the MXL logo, and not a change of
+theme by another logo. Until a language is chosen, every theme is in English.
 
 The engine works word by word, the longest phrase first, and keeps the case of the original (KEY LABELS stay
 capitals). It changes all that the page shows: its text, titles and aria labels (a MutationObserver follows the
@@ -33737,7 +33771,8 @@ channel, a number then `GRP SUB` that sub-group: its numbers blink. With a chann
 `GRP B` put it on that group, or take it off; the red `CH` key turns its ON, `S` its SOLO; `S/OFF` turns every SOLO off.
 `PFL` (pre-fader listen) and `AFL` (after-fader listen) are the picked channel's listen keys, `S SAFE` its solo safe,
 and `P/OFF` takes every PFL and AFL out. While solo in place is on, `S` reads `SIP` and the glass says so. A TAP
-without the listen busses leaves PFL, AFL and `P/OFF` dead.
+without the listen busses leaves PFL, AFL and `P/OFF` dead. `S`, `PFL` and `AFL` are held keys: a tap leaves the key
+on, a hold is on only while held (src/core/tap-or-hold.ts).
 `CLR` clears the number, `ADV` (`GRP SUB`, nothing typed) steps to the next one; the keypad's `GRP B` with nothing
 typed is `EXIT`: it lets go of the pick. The lower window: `SWITCHER SOURCE` (the pick's source), `MODE` (A number ·
 B number), `PRE-SET` (the number typed), `CH/GRP` (the pick).
@@ -34709,8 +34744,11 @@ Why: the face of Ward-Beck.ca (meter-style.ts). Used by: faces/index.ts.
 ```text
 The meter style (the VU (Volume Unit) face) of each theme, and the METER STYLE and VU BALLISTICS selectors.
 
-Why: each theme has its default face and remembers its own choice. Used by: the XTM's (Ward-Beck XTM console) src/app.ts (initialiseMeterStyle,
-applyModeMeter) and src/app/model-bindings.ts (getMeterKey).
+Why: each theme has its own face, and the operator can choose one face for every theme. Until the operator chooses a
+face (METER MOVEMENT in Settings, or the logo on a dial), the theme picks it. After that the chosen face shows in every
+theme, so a footer logo never changes the scale that the operator reads (XTM (Ward-Beck XTM console) #334). THEME OWN in
+the selector takes the choice back.
+Used by: the XTM's src/app.ts (initialiseMeterStyle, applyModeMeter) and src/app/model-bindings.ts (chooseMeter, meterChoiceValue).
 ```
 
 ### SUB MODULE - VU.WBSps.ca/web/skins/mccurdy/vu-badge.ts
@@ -35791,8 +35829,9 @@ No banner asks on arrival any more (user, 2026-12-17: "every time i go to a doma
 are overwhelming"; each family domain has its own storage, so each asked again). A page starts SESSION ONLY in
 effect: until ALLOW MEMORY, the storage guard first in index.html sends every localStorage write to the session, so
 nothing is kept but the consent itself and LOGIC's programs (xtm.logic.*), as the card says (#172). ALLOW MEMORY is a
-line in the card of the key under the coffee cup (src/views/install-key.ts). Settings keeps ALLOW, SESSION ONLY and
-RESET.
+line in the card of the key under the coffee cup (src/views/install-key.ts), and a key beside CHANGE in SETTINGS ▸
+CONSOLE MEMORY, where the NOT KEPT mark leads (#304). An answer shows at once in every window. FORGET, in the same
+place, takes what is kept off the computer: CHANGE only stops the keeping.
 
 Why it is a separate file: the consent is one job, and src/app.ts starts it. Used by: src/app.ts.
 ```
@@ -35993,7 +36032,9 @@ The Tap's own copy (localhost, a LAN (Local Area Network) address) uses neither:
 The connection to Drive, the remote cold storage (user, 2026-12-17: "indicate success and failure"): sw.js keeps the
 last answer from Drive (and tests the link when it is over a minute old). The lamp follows that answer: green when
 Drive answered, red when it failed; the gear's title says why, and the browser's console logs each change.
-Used by: src/app.ts.
+The same in plain words (XTM (Ward-Beck XTM console) #308): SETTINGS shows one line under the version, `sourceWords`,
+so that a refusal by Google can be read without the pointer or the browser's console.
+Used by: src/app.ts, src/app/settings-modules.ts.
 ```
 
 ### src/app/input-assign.ts
@@ -36096,10 +36137,11 @@ Used by: lamp-memory.ts.
 ### src/app/language-setting.ts
 
 ```text
-The MXL LANGUAGE row of Settings: the language that the console shows in the MXL (Media eXchange Layer) theme.
+The LANGUAGE row of Settings: the language that the console shows, in every theme.
 
-Why: the MXL logo no longer changes the language (XTM (Ward-Beck XTM console) #334: a click on a badge changed what the operator reads on
-air), so it is chosen here. Used by: src/app.ts.
+Why: no logo changes the language (XTM (Ward-Beck XTM console) #334: a click on a badge changed what the operator reads on
+air). The MXL (Media eXchange Layer) logo did it, and later the MXL theme alone showed the chosen language, so a push
+on that logo still changed the words. Now the language is chosen here and shows in every theme. Used by: src/app.ts.
 ```
 
 ### src/app/lazy-mount.ts
@@ -36682,11 +36724,28 @@ Each stage of The Rack gets --rack-z (the zoom) and --rack-rows, and .rack-casca
 Ten modules make a rack. More modules go to another tab (PER_RACK, below).
 ```
 
+### src/app/recent-changes-store.ts
+
+```text
+THE KEPT CHANGES: where the list of recent changes is stored, how much of it, and how it is cleared (XTM (Ward-Beck XTM
+console) issue 304).
+
+Why: the operator could not find a change made yesterday. The list was kept for one window only.
+
+- Memory allowed: the browser's localStorage keeps the last 200 changes, at most 7 days old, for every window.
+- Memory not allowed (not asked, or SESSION ONLY): sessionStorage keeps the last ten, for this window only. The storage
+  guard first in index.html sends localStorage there too. This file also asks for the consent itself: a write between
+  the answer in another window and its news here must not reach the disk.
+- Storage full or refused: the list stays in this window, and `storageRefused` lets the list say so.
+
+Why it is a separate file: it is one job (the storage). recent-changes.ts reads the sources and draws the list.
+```
+
 ### src/app/recent-changes.ts
 
 ```text
-RECENT CHANGES: the last ten changes with their times, one press away on the CHANGES key of the footer (XTM (Ward-Beck
-XTM console) issue 328).
+RECENT CHANGES: the last changes with their dates and times, one press away on the CHANGES key of the footer (XTM
+(Ward-Beck XTM console) issues 328 and 304).
 
 Why: the operator could not check what they already did. The line at the foot goes after some seconds, and the API
 (Application Programming Interface) card of a control lists only the changes of that one parameter.
@@ -36696,9 +36755,10 @@ Two sources, one list, newest first:
   itself. The Tap keeps 5 minutes, so this window reads the log each minute and keeps what it read.
 - The routes that a hand made in this window (WebRouter calls noteChange): the log of the Tap does not hold them.
 
-The list is kept in sessionStorage: a reload keeps it, a new window starts its own.
+When the user allows memory, the browser keeps the list for days and for every window; else a reload keeps the last
+ten and a new window starts its own (recent-changes-store.ts). CLEAR empties it.
 
-Used by: app.ts (wires the key) and WebRouter (routes).
+Used by: app.ts (wires the key, and passes on the answer to the memory question) and WebRouter (routes).
 ```
 
 ### src/app/rewindle.ts
@@ -37193,6 +37253,7 @@ clock senders keep sending (Ward-Beck-Audio-Tap#31).
 - A click sends POST /api/profile {test_mode}. The Tap takes it only from this machine (loopback); otherwise the
   key keeps its state and says why in its tooltip.
 - No Tap: the key is disabled, NO TAP in its tooltip.
+- While a show is ON AIR, TEST MODE on takes two presses: the first arms the key, PRESS AGAIN (src/core/two-presses.ts).
 
 Why a separate file: the key is one job. Used by: src/app/settings-drawer.ts (the start-up hook of SETTINGS).
 ```
@@ -38186,6 +38247,34 @@ Used by: src/core/local-network.ts (the fetch hook). SUB MODULE - WebRouter/src/
 local-network.ts.
 ```
 
+### src/core/tap-or-hold.ts
+
+```text
+TAP LATCHES, HOLD IS MOMENTARY: the one rule of every listen key and talk key (XTM (Ward-Beck XTM console) issue 405).
+
+A key acts when it goes down. A press shorter than `TAP_LIMIT_MILLISECONDS` leaves the key on (a tap latches). A longer
+press ends when the key is let go (a hold is momentary). A key that is lit goes off when it is let go, after any time.
+A `hold_only` key (a microphone that must never stay open) is on only while it is held.
+
+| Case                                      | Result                                                        |
+|-------------------------------------------|---------------------------------------------------------------|
+| Dark key goes down                        | On at once                                                    |
+| Let go within the limit                   | Stays on; nothing more is sent                                |
+| Let go later                              | Off                                                           |
+| Lit key, or `hold_only`: let go           | Off, after any time                                           |
+| Pointer cancelled, page hidden or closed  | Off at once; a key that was latched before stays on           |
+| Space or Enter                            | The same; repeats are ignored                                 |
+| The window loses the focus                | Ends a keyboard press only                                    |
+| Click without a pointer (screen reader)   | `tap_or_hold`: turns over. `hold_only`: nothing               |
+| Second finger on the same key             | Ignored                                                       |
+
+Why the release is heard on the window and the `HeldKey` is kept, not the element: a module draws itself again
+while a key is held, and the element that went down is then gone. The click that follows a press is stopped, so the
+module's own click code never acts on these keys.
+
+Used by: the listen keys (SOLO, PFL, AFL) of the fader strips and the M524A, and the talk keys.
+```
+
 ### src/core/tap-version.ts
 
 ```text
@@ -38200,6 +38289,39 @@ Why a separate file: one read for the whole page, and the faces that show the Ta
 - No read while the browser tab is hidden.
 
 Used by: src/app.ts (startTapVersionCheck), SUB MODULE - WebRouter/src/profile-face.ts (onTapVersion: the alarm on its screen).
+```
+
+### src/core/two-presses.ts
+
+```text
+TWO PRESSES ON AIR: the one table of what takes a second press while a show is ON AIR (XTM (Ward-Beck XTM console)
+issue 400). Nothing is refused: the first press arms the key and says PRESS AGAIN, the same key within three
+seconds acts.
+
+The table is the Audio Tap's (GET /api/two-presses, Module-Core plugin/src/two_presses.rs), so that every page asks
+for the same actions. The state is the state of the shows (shows.ts, issue 399): for a row that the shows share
+(`state_of: "console"`) the strictest state, for a row of one strip (`state_of: "show"`) the state of the show that
+owns the strip.
+
+| Case                                       | Result                              |
+|--------------------------------------------|-------------------------------------|
+| OFF AIR or REHEARSE                        | One press                           |
+| ON AIR, first press                        | Nothing is sent; the key is armed   |
+| The same key within the window             | Acts                                |
+| Later, or another key                      | Arms that one                       |
+| A held key that repeats                    | Not a second press                  |
+| Two windows                                | Each arms by itself; a reload disarms |
+| An older Tap (no table), or no Tap         | One press, as before                |
+| A row that the Tap's table does not have   | One press                           |
+
+Turning a thing off, or lowering it, always takes one press: the caller asks `mayAct` only before it turns a thing
+on. LOGIC and the control protocols act at once, on one message: the Tap never reads the table.
+
+Why no drawing here: this file is the rule, so that a test can run it (tools/check-two-presses.mjs). The armed key
+is drawn by src/views/xtm/lib/press-again-key.ts, which `onArmed` calls.
+
+Used by: src/app/test-mode-key.ts, src/modules/ctrl-reset.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts
+and every later face that turns on a thing of the table.
 ```
 
 ### src/core/version-match.ts
@@ -38439,6 +38561,9 @@ so that one hook gives every knob the same key, and each rack keeps its own idea
 
 - The press does not start a drag: the hook catches it first (capture) and stops it.
 - The click after it, and the context menu (CONTROL + click on a Mac), do nothing.
+- While the show of a strip is ON AIR, a CONTROL + click that would raise its fader to unity takes two presses
+  (issue 400, src/core/two-presses.ts). A fader of no strip follows the console. A fader at or above unity, a knob
+  and a send fader never ask. A plain double-click is two clicks already, and never asks.
 
 Used by: index.html (installControlReset, with the other page-wide hooks).
 ```
@@ -39051,7 +39176,7 @@ The circuit board behind a module: one panel for every module (docs/MODULE-PCB.m
 
   IN        One bar for each input channel, the vane VU (Volume Unit) of the loudest one, the flow's name. GAIN, DRIVE and the
             RECEIVER stay here where the module has them.
-  GUIDE     The steps, from the module's card.
+  GUIDE     The steps, from the module's card, and its revision, the hours since and its build strength (module-revision.ts).
   CIRCUIT   The measured curve (or what the face shows there), and the signal path. BACK END turns it to the card edge.
             Four keys at its foot: ARCHIVE, CODE, BACK END, CLOSE.
   SETTINGS  Each setting, its exact value and range. A module with none gives the space to CIRCUIT.
@@ -39117,6 +39242,17 @@ standard is docs/MODULE-PCB.md.
 Why a separate file: this is all that loads at launch. The panel (module-board.ts), its CSS (Cascading Style Sheets), the cards and the meters
 load on the first hold.
 Used by: src/app.ts (initialiseModulePage).
+```
+
+### src/modules/module-revision.ts
+
+```text
+The revision of a module as the page shows it: its number, the build that carried it, the hours since, and how well it is
+proven (XTM (Ward-Beck XTM console) #396).
+
+Why: the site has one version for everything. public/module-revisions.json (tools/module-revisions.mjs) has one revision
+for each module, given by the deploy. The hours are worked out here, when they are shown, so they are never old.
+Used by: module-board.ts (the GUIDE board), views/members/members-view.ts (the catalogue).
 ```
 
 ### src/modules/nielsen-rack.ts
@@ -41543,6 +41679,21 @@ comes from a flow it should be circled together").
 - Wheel zooms about the pointer, a drag moves the canvas.
 
 Why a window: the red list was too small to show everything. Used by: dot-select.ts (a long list of flows).
+```
+
+### src/views/xtm/lib/press-again-key.ts
+
+```text
+PRESS AGAIN on a key that is armed for its second press (XTM (Ward-Beck XTM console) issue 400, src/core/two-presses.ts).
+
+- The key shows PRESS AGAIN in plain green dots that blink: green blink is "Confirm now" (docs/MASTER-GUIDE.md).
+  It is not inverted. Reduced motion stops the blink.
+- The line at the foot of the window names the action, also for a screen reader.
+- A face that draws its keys again loses the element: the words are drawn again on the key that the selector finds
+  (`paintArmed`, and a look every 250 milliseconds while a key is armed).
+
+Why a separate file: the rule (two-presses.ts) has no drawing, so that a test can run it.
+Used by: src/app.ts (`installPressAgain`).
 ```
 
 ### src/views/xtm/lib/refused-key.ts
