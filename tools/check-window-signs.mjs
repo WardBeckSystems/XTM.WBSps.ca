@@ -128,6 +128,16 @@ check(signOf(state('nominal', [state('dead', undefined, { away: true }), state('
   check(lamp.dataset.sign === 'offline' && lamp.dataset.seen === undefined, 'data-seen goes when it is not given');
   setSign(lamp, 'plain');
   check(!lamp.hasAttribute('data-sign') && !lamp.hasAttribute('data-seen'), 'plain removes both');
+  // a face paints plain at each poll: a screen that says NO TAP stays offline until the link is gone
+  const noTapKey = document.createElement('button'), noTapScreen = document.createElement('span');
+  noTapKey.append(noTapScreen);
+  noTapKey.dataset.noTap = '';
+  setSign(noTapScreen, 'offline');
+  setSign(noTapScreen, 'plain');
+  check(noTapScreen.dataset.sign === 'offline', 'plain does not take the sign of a NO TAP screen away');
+  delete noTapKey.dataset.noTap;
+  setSign(noTapScreen, 'plain');
+  check(!noTapScreen.hasAttribute('data-sign'), 'the sign goes when the Tap is back');
 }
 
 // ---------------------------------------------------------------- the sign `:`

@@ -101,12 +101,15 @@ export function signOf(state: ModuleState): Sign {
 /**
  * Writes the sign on a window, on its control or on its lamp: the attributes data-sign and data-seen. `plain` removes
  * both. `seen` is true when the user acknowledged an error: only the blink stops (XTM #421). Never put a sign on a whole
- * module. It writes only what changed, so that a watch of the page sees no change at each poll.
+ * module. It writes only what changed, so that a watch of the page sees no change at each poll. `plain` on a screen
+ * that says NO TAP leaves it offline.
  * Why: css/components/function-colours.css draws the sign; no face draws its own.
  */
 export function setSign(element: HTMLElement | null | undefined, sign: Sign, seen = false): void {
   if (!element) return;
-  const wanted = sign === 'plain' ? null : sign;
+  // a screen that says NO TAP is offline until the Tap is back (src/app/no-tap.ts): a face that paints `plain` at each
+  // poll does not take that sign away
+  const wanted = sign === 'plain' ? (element.closest('[data-no-tap]') ? 'offline' : null) : sign;
   if (element.getAttribute('data-sign') !== wanted) { if (wanted) element.setAttribute('data-sign', wanted); else element.removeAttribute('data-sign'); }
   const wantedSeen = wanted && seen ? '1' : null;
   if (element.getAttribute('data-seen') !== wantedSeen) { if (wantedSeen) element.setAttribute('data-seen', wantedSeen); else element.removeAttribute('data-seen'); }
