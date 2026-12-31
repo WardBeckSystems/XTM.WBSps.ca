@@ -56,6 +56,15 @@ test('microphone: a channel on its second input reads the source and the microph
   assert.equal(readSource('mic', answers, [3]).words, 'HOST');
 });
 
+test('microphone: a channel on playback is open, but it is no live microphone (XTM #430)', () => {
+  const channel = { ch: 3, on: true, flow: 'a', level_db: 0, label: 'HOST', dbfs: [-20], replay: true, replay_flow: 'wbs-sprockets-strip-3' };
+  const answers = { ...noAnswers(), faders: { channels: [channel] } };
+  assert.equal(readSource('mic', answers, [3]).lit, false);
+  assert.equal(readSource('channel:3', answers, []).words, 'PLAYBACK');
+  channel.replay = false;
+  assert.equal(readSource('mic', answers, [3]).words, 'HOST');
+});
+
 test('telephone: ringing blinks; on air only when connected, on air and not held', () => {
   const answers = { ...noAnswers(), telephone: { lines: [line({ call: 'ringing' }), line({ call: 'connected', on_air: true, held: true })] } };
   assert.equal(readSource('line:1', answers, []).blink, true);

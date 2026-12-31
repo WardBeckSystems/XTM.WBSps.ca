@@ -2064,11 +2064,11 @@
   "automationKeys(channelIdentifier(channel.ch))": 1,
   "auxiliaryHtml": 1,
   "buses": 1,
-  "channel.ch": 5,
+  "channel.ch": 6,
   "channelInsertKeys(channel)": 1,
   "channelNumber": 2,
   "channelOn(channel)": 1,
-  "columns": 1,
+  "columns": 2,
   "faderCapPosition(decibels)": 1,
   "faderCapPosition(levelOf(channel))": 1,
   "faderPage(channel).replace('class=\"pgf mf-pg\"', `class=\"pgf mf-pg\"${pgCapAttribute(names.colours[String(channelNumber)])}`)": 1,
@@ -2183,6 +2183,26 @@
  },
  "SUB MODULE - Faders.WBSps.ca/web/routing-circuit.ts": {
   "text": 1
+ },
+ "SUB MODULE - Faders.WBSps.ca/web/second-input-board.ts": {
+  "SENSITIVITY_MAXIMUM": 1,
+  "SENSITIVITY_MINIMUM": 1,
+  "action": 1,
+  "attribute": 1,
+  "boardKey('fall_back', 'FALL BACK', channel.fall_back, 'FALL BACK: input 2 is heard while input 1 is silent (under −60 dBFS for 3 s); back after 1 s of sound on input 1')": 1,
+  "boardKey('link', 'LINK', channel.trims_linked, 'LINK: the two SENS trims move by the same step, and stop when either reaches its end')": 1,
+  "boardKey('pick', `IN ${shown}`, shown === 2, !second.flow ? 'Give input 2 a source first' : fellBack(channel) ? 'FALL BACK: input 2 is heard. Push: stay on input 2' : `Input ${shown} is heard. Push: fade to input ${3 - shown}`)": 1,
+  "channelNumber": 4,
+  "lost.option": 1,
+  "on": 1,
+  "options": 1,
+  "sensitivity": 1,
+  "text": 1
+ },
+ "SUB MODULE - Faders.WBSps.ca/web/second-input.ts": {
+  "channel.ch": 1,
+  "shown": 3,
+  "title": 1
  },
  "SUB MODULE - Faders.WBSps.ca/web/strip-keys.ts": {
   "attributes": 2,
