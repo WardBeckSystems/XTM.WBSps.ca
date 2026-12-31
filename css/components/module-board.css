@@ -91,11 +91,20 @@ html body .pcb-host .ir-pcb .wbs-mod-top > span:last-child,
 html body .pcb-host .ir-pcb .wbs-mod-top > span:first-child::before { font-size: 13px !important; }
 .pcb-host .ir-deep-rx > .ir-rx { display: block; position: static; margin: 4px 0 0; box-shadow: none; }
 
-/* GUIDE: the steps, large enough to read from the chair */
-.pcb-does { margin: 4px 0 2px; font: 800 17px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
+/* GUIDE: what the module is for, then one job of its manual on a page */
+.pcb-purpose { flex: none; margin: 4px 0 6px; font: 500 14px/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.pcb-guide-text { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.pcb-does { flex: none; margin: 0; font: 800 17px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 .pcb-steps { flex: 1 1 auto; margin: 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; }
-.pcb-steps li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; font: 600 19px/1.22 'Helvetica Neue', Helvetica, Arial, sans-serif; }
-.pcb-steps li::before { content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; font-weight: 800; font-size: 17px; }
+.pcb-steps li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 8px; font: 600 15px/1.25 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.pcb-steps li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; font-weight: 800; font-size: 14px; }
+.pcb-tight, .pcb-tight .pcb-steps { gap: 2px; }
+.pcb-tight .pcb-steps li { font-size: 13px; line-height: 1.15; }
+.pcb-tight .pcb-steps li::before { width: 24px; height: 24px; font-size: 12px; }
+.pcb-tight .pcb-result { font-size: 13px; line-height: 1.2; margin-bottom: 2px; }
+html body .pcb-guide > .wbs-key { flex: none; width: 100%; height: 30px; margin-top: 4px; }
+html body .pcb-guide > .wbs-key b { font: 800 14px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.pcb-result { flex: none; margin: 0 0 6px; font: 500 14px/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 
 /* CIRCUIT: what the face shows there, the signal path as silk screen, the four keys */
 .pcb-front { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; }

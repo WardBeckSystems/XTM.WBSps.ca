@@ -25,6 +25,7 @@ import '../../css/components/module-board.css';
 import { pinPiece, placeOf, ONLY, REFERENCE_HEIGHT, REFERENCE_WIDTH } from '../app/rack-ratio';
 import { setDotName } from '../views/xtm/lib/dot-name';
 import { board, boardAddress, heldOf, type Extra, type Part } from './board-parts';
+import { fillGuide, turnGuide } from './board-guide';
 import { backHtml, type Lineage } from './board-back';
 import { audio } from '../audio/audio-engine';
 import { BoardMeters, pageHeard, type Card, type Parameter, type Side } from './board-meters';
@@ -150,9 +151,8 @@ function pathHtml(opened: Open): string {
   return `<ol class="pcb-path" aria-label="signal path">${end('in')}${(stages.includes('*') ? stages : stages.length ? ['*', ...stages] : ['*']).map(box).join('')}${end('out')}</ol>`;
 }
 
-/** Gives the guide: the steps of the card. */
-const guideHtml = (card: Card | null): string =>
-  `<p class="pcb-does">${escapeMarkup(card?.does || card?.name || '')}</p>${card?.guide?.length ? `<ol class="pcb-steps notranslate">${card.guide.map((step) => `<li>${escapeMarkup(step)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}<button type="button" class="wbs-key" data-pcb-key="manual" title="The whole manual of this module, beside it (the ? key)"><b>MANUAL</b></button>`;
+/** The GUIDE board before its manual is read (board-guide.ts fills it). */
+const GUIDE = `<p class="pcb-purpose notranslate"></p><div class="pcb-guide-text notranslate"></div>${PAGES}<button type="button" class="wbs-key" data-pcb-key="manual" title="The whole manual of this module, beside it (the ? key)"><b>MANUAL</b></button>`;
 
 /** Gives the four keys at the foot of CIRCUIT. `a`: the archive module and whether the module only descends from it. */
 function keysHtml(card: Card | null, archive: Archive | null): string {
@@ -392,12 +392,13 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
   const opened: Open = open = { moduleElement, stage, place: inBucket ? { at: place!.at, part: place!.part } : null, id, model: held?.model ?? text, name: text, host, extra, card, stops: [], page: 0, meters: new BoardMeters(card, nth, extra, redraw, [...new Set([moduleElement, ...moduleElement.querySelectorAll<HTMLElement>('[data-flow-ring]')].map((element) => element.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing ?? '').filter(Boolean))], () => { const current = now(opened); return [current, ...current.querySelectorAll<HTMLElement>('[data-bs-flow], [data-batch-flow]')].map((element) => element.dataset.bsFlow ?? element.dataset.batchFlow ?? '').filter(Boolean); }, pageLevels) };
   const data = (io: 'in' | 'out') => !!card?.io?.[io] && card.io[io] !== 'audio';
   host.innerHTML = `<div class="pcb-row">${section('in', 1, 'IN', `${meterHtml('in', data('in'))}<div class="pcb-own"></div>`, 'INPUT', look)
-    }${section('guide', 2, 'GUIDE', guideHtml(card), 'GUIDE', look)
+    }${section('guide', 2, 'GUIDE', GUIDE, 'GUIDE', look)
     }${section('circuit', 3, 'CIRCUIT', `<div class="pcb-front"><div class="pcb-own"></div>${pathHtml(opened)}</div><div class="pcb-back" hidden></div>${keysHtml(card, archive)}`, 'CIRCUIT', look)
     }${section('settings', 2, 'SETTINGS', `<div class="pcb-own ir-deep-set"></div>${PAGES}`, 'SETTINGS', look)
     }${section('out', 1, 'OUT', `${meterHtml('out', data('out'))}<div class="pcb-own"></div>`, 'OUTPUT', look)}</div>`;
   if (inBucket) { stage!.after(host); pinPiece(stage!, opened.place); } else document.body.append(host);
   board.changed = redraw;
+  void fillGuide(host, now(opened));
   redraw();
   layout(opened);
   extra?.wire?.(host);
@@ -420,6 +421,7 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
     }
     const pg = target.closest<HTMLElement>('[data-pcb-page]');
     if (pg) {
+      if (pg.closest('.pcb-guide')) return turnGuide(host, +pg.dataset.pcbPage!);
       const io = pg.closest<HTMLElement>('.pcb-meter')?.dataset.io as 'in' | 'out' | undefined;
       return io ? opened.meters.turn(io, +pg.dataset.pcbPage!) : settingsPage(opened, +pg.dataset.pcbPage!);
     }
