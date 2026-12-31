@@ -8,7 +8,7 @@
  * sees the name as it was sent. tools/check-markup-escape.mjs finds a value with no escape in the source; this test
  * shows what the browser makes of it.
  *
- * Views: DISCOVERY, REMOTE PANEL, TELEPHONE, LIGHTING PLACEMENT, the masking tape and the dot keyboard, which the names
+ * Views: DISCOVERY, REMOTE PANEL, TELEPHONE, LIGHTING PLACEMENT, OBS (Open Broadcaster Software), the masking tape and the dot keyboard, which the names
  * of the transmitters use. A stand-in Tap answers here, never a Tap.
  *
  * Usage: node tools/check-hostile-text.mjs
@@ -27,6 +27,7 @@ const page = await load(`
   export { RemotePanelView } from './src/views/remote-panel-view';
   export { TelephoneView } from './Telephone/web';
   export { mount as mountLighting } from './MXL-Video/LIGHTING-PLACEMENT/web';
+  export { ObsView } from './SUB MODULE - Ward-Beck-OBS-Plugin/web';
   export { maskingTape } from './src/modules/masking-tape';
   export { openDotKeyboard } from './src/views/xtm/lib/dot-keyboard';
 `);
@@ -102,6 +103,26 @@ test('LIGHTING PLACEMENT', async () => {
   assert.ok(await until(() => document.querySelector('[data-lp-patch]')?.textContent.includes('A&')), 'no name');
   clean('the patch');
   shows('[data-lp-patch]', HOSTILE, 'the name of the studio');
+});
+
+test('OBS', async () => {
+  // the tag of the release comes from GitHub, the names of the streams from OBS through the Tap
+  const stream = (number) => ({ id: `${HOSTILE}${number}`, label: `OBS ${HOSTILE}${number}`, channels: 2, rate: 48000 });
+  answers = {
+    '/repos/WardBeckSystems/Ward-Beck-OBS-Plugin/releases/latest': { tag_name: HOSTILE },
+    '/api/racks': { modules: {} },
+    '/api/racks/flows': { flows: [stream(1), stream(2), { id: 'wbs-faders-master', label: HOSTILE, channels: HOSTILE }] },
+  };
+  new page.ObsView(host()).build();
+  const meters = () => [...document.querySelectorAll('[data-obs-vu-flow]')].filter((element) => element.dataset.obsVuFlow === `${HOSTILE}1`);
+  assert.ok(await until(() => meters().length === 2), 'no meters of the stream');
+  assert.ok(await until(() => document.querySelector('.obs-ver')?.title === HOSTILE.toUpperCase()), 'no version');
+  clean('the modules');
+  shows('.obs-ver', HOSTILE.toUpperCase(), 'the version');
+  shows('.obs-link .dm-name', `${HOSTILE}2`, 'the stream');
+  assert.equal(meters()[0].title, `OBS ${HOSTILE}1 L`);
+  shows('.obs-vu-lbl', 'A&AMP;B"', 'the name under the meter');
+  assert.equal(document.querySelector('.obs-get').getAttribute('href').split('/releases/')[0], 'https://github.com/WardBeckSystems/Ward-Beck-OBS-Plugin');
 });
 
 test('the masking tape', () => {

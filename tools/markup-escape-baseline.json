@@ -4689,6 +4689,21 @@
  "SUB MODULE - Visualizers.WBSps.ca/web/screen.ts": {
   "id": 1
  },
+ "SUB MODULE - Ward-Beck-OBS-Plugin/web/index.ts": {
+  "REPOSITORY_URL": 1,
+  "dotName(offer, 12, '', 'red')": 1,
+  "dotName(version || 'RELEASES', 12, 'obs-ver', version ? 'green' : 'red')": 1,
+  "link": 1,
+  "meterModules": 1,
+  "plugin": 1,
+  "rows": 1
+ },
+ "SUB MODULE - Ward-Beck-OBS-Plugin/web/meters.ts": {
+  "SQVU_DEFINITIONS": 1,
+  "cells": 1,
+  "ch.channel": 1,
+  "squareVuSvg(undefined, 'crop')": 1
+ },
  "SUB MODULE - WebRTC.WBSps.ca/web/index.ts": {
   "TOP(RECEIVER_MODEL)": 3,
   "TOP(TRANSMITTER_MODEL)": 1,

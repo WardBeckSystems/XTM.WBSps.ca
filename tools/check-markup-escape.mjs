@@ -16,7 +16,8 @@
  * The list is what was there when the check was added: it is not a proof that each entry is safe.
  *
  * The TypeScript and JavaScript files of this repository and of the module repositories that are checked out
- * (git submodules, also nested) are read. A submodule that is not checked out is not read, and its entries stay.
+ * (git submodules, also nested) are read. A submodule that is not checked out is not read: its entries stay, also with
+ * --update, and the check names it, because nobody has looked at its values.
  *
  * Usage:
  *     node tools/check-markup-escape.mjs            check
@@ -144,6 +145,12 @@ export function unusedEntries(baseline, now, unread) {
     .map(([words, count]) => `${file}: \${${words.slice(0, 120)}} (${count} in the list, ${now[file]?.[words] ?? 0} in the file)`));
 }
 
+/** Gives the list to write: the values `now`, and the entries of each `unread` file as they were. */
+export function updated(baseline, now, unread) {
+  const kept = Object.entries(baseline).filter(([file]) => !now[file] && unread(file));
+  return Object.fromEntries([...Object.entries(now), ...kept].sort(([first], [second]) => (first < second ? -1 : 1)));
+}
+
 // the check checks itself first
 assert.deepEqual(valuesOf('sample.ts', 'const a = `<p title="${name}">${escapeMarkup(name)} ${list.map((one) => `<i>${one.label}</i>`).join("")} ${count.toFixed(1)}</p>`;'), { name: 1, 'one.label': 1 });
 assert.deepEqual(valuesOf('sample.ts', 'const a = `value=\'${name}\'`, b = `<p>${[escapeMarkup(one)].join(separator)}</p>`;'), { name: 1, separator: 1 });
@@ -154,6 +161,7 @@ assert.deepEqual(valuesOf('sample.ts', 'const a = "<b>" + name + "</b>", b = lab
 assert.deepEqual(valuesOf('sample.ts', 'box.textContent = name; box.innerHTML = "<p>" + `<i>${name}</i>`;'), { name: 1 });
 assert.deepEqual(unusedEntries({ 'a.ts': { name: 2, label: 1 }, 'gone.ts': { name: 1 }, 'elsewhere/b.ts': { name: 1 } }, { 'a.ts': { name: 1, label: 1 } }, (file) => file.startsWith('elsewhere/')),
   ['a.ts: ${name} (2 in the list, 1 in the file)', 'gone.ts: ${name} (1 in the list, 0 in the file)']);
+assert.deepEqual(updated({ 'gone.ts': { name: 1 }, 'elsewhere/b.ts': { name: 1 } }, { 'f.ts': { label: 1 } }, (file) => file.startsWith('elsewhere/')), { 'elsewhere/b.ts': { name: 1 }, 'f.ts': { label: 1 } });
 
 const files = execFileSync('git', ['-C', ROOT, 'ls-files', '--recurse-submodules', '-z', '*.ts', '*.js', '*.mjs'], { encoding: 'utf8', maxBuffer: 1 << 26 })
   .split('\0').filter((file) => file && !SKIPPED.test(file) && existsSync(join(ROOT, file)));
@@ -163,11 +171,17 @@ for (const file of files.sort()) {
   if (Object.keys(counts).length) now[file] = Object.fromEntries(Object.entries(counts).sort(([first], [second]) => (first < second ? -1 : 1)));
 }
 
+// `-` before a submodule: it is not checked out
+const unreadFolders = execFileSync('git', ['-C', ROOT, 'submodule', 'status', '--recursive'], { encoding: 'utf8', maxBuffer: 1 << 26 })
+  .split('\n').filter((line) => line.startsWith('-')).map((line) => line.replace(/^-\S+ /, ''));
+if (unreadFolders.length) console.log(`check-markup-escape: not read, because not checked out:\n  ${unreadFolders.join('\n  ')}`);
+
+const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
 if (process.argv.includes('--update')) {
-  writeFileSync(BASELINE, `${JSON.stringify(now, null, 1)}\n`);
-  console.log(`check-markup-escape: list written for ${Object.keys(now).length} files`);
+  const list = updated(baseline, now, notCheckedOut);
+  writeFileSync(BASELINE, `${JSON.stringify(list, null, 1)}\n`);
+  console.log(`check-markup-escape: list written for ${Object.keys(list).length} files`);
 } else {
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
   const faults = [];
   for (const [file, counts] of Object.entries(now)) {
     for (const [words, count] of Object.entries(counts)) {
