@@ -7,7 +7,7 @@ IS-07 store and out as TSL UMD.
 |---|---|---|---|
 | X738 | TALLY MASTER | 2 | The state screen: LIVE (green), REHEARSAL (yellow), NO MIXER or NO TAP. A 4 × 4 grid of lamps, each with a yellow source name. PUSH a lamp, then use the SOURCE ring to map it. LIVE / REH / TEST ALL. |
 | X739 | TSL OUT (× 8) | 1 each | The destination's yellow name (dot keyboard), ON with a SEND lamp, TSL 3.1 / 5, UDP / TCP, an ADDRESS ring (the first display address; lamp n goes to ADDRESS + n − 1), and HOST and PORT screens (dot keyboard). A send error shows as an alarm on the HOST screen. |
-| X754 | CAMERA FOLLOW | 3 | The automatic camera director: AUTO, the camera and fader of each A566 microphone, the wide shot, the slate and the times. A manual cut at the switcher ends AUTO. Hidden on a Tap without it. |
+| X754 | CAMERA FOLLOW | 3 | The automatic camera director: AUTO, the camera and fader of each A566 microphone, the wide shot, the slate and the times. The switcher is an ATEM of X750 or the MXL VISION MIXER. A manual cut at the switcher ends AUTO. Hidden on a Tap without it. |
 
 The lamp colours are:
 
@@ -22,6 +22,10 @@ TEST ALL lights every lamp: red in LIVE, amber in REH.
 
 <!-- made:manual -->
 The same manual is in the console: put the pointer on the module and press **?**.
+
+- X738 Tally Master
+- X739 TSL Output
+- X754 Camera Follow
 
 ### X738 Tally Master
 
@@ -134,6 +138,64 @@ The module sends TSL UMD, the tally protocol of Television Systems Limited for U
 #### Good to know
 
 - In rehearsal the module sends amber, not red.
+
+### X754 Camera Follow
+
+#### What it is for
+
+The X754 is an automatic camera director. With AUTO on, the video switcher cuts to the person who talks. Use it for a talk programme with one camera for each person and one wide shot.
+
+#### How it works
+
+The Audio Tap reads the speech lamps of the A566 automatic mixer and the faders. It puts the camera of the talker on preview, then it cuts. It does not cut again before the minimum shot time is over. When two people talk together, it goes to the wide shot. When nobody talks, it goes to the wide shot after the hold time, or to the slate when no microphone is open. The switcher is an ATEM of the X750 or the VISION MIXER. A cut that somebody makes at the switcher ends AUTO, and the shot stays. The Tap writes each shot and each talker with timecode in a log.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **AUTO** | Starts and stops the director. It is off when the Tap starts. This page holds it: when the page is lost, AUTO goes off and the shot stays. |
+| 2 | **State** | Shows what is on air and the next shot, or why AUTO went off. |
+| 3 | **Microphone lamps** | Light green when the person talks, and red when the camera of that person is on air. |
+| 4 | **Level** | Shows the level of the microphone, NO SOURCE or NO SIGNAL. |
+| 5 | **Camera keys** | Pick the switcher input for each microphone. NONE means that the microphone moves no camera. |
+| 6 | **Fader keys** | Set the console fader of each microphone. 0 means none. A fader that starts brings its camera when nobody talks. |
+| 7 | **Switcher** | Picks the switcher and its mix effect: an ATEM of the X750, or the VISION MIXER. |
+| 8 | **WIDE** | Picks the input of the wide shot. |
+| 9 | **SLATE** | Picks the input that shows when no microphone is open. |
+| 10 | **TWO WIDE** | Sends the wide shot when two people talk together. When it is off, the shot stays. |
+| 11 | **MIN SHOT, HOLD, WIDE EVERY** | Set the times in seconds: the shortest shot, the wait after speech, and how often a close shot gives way to the wide shot. |
+
+#### How to let the switcher follow the talkers
+
+1. Push the switcher key under SHOTS and pick the ATEM or the VISION MIXER.
+2. Push the camera key of each microphone and pick its input.
+3. Push WIDE and pick the wide shot.
+4. Push AUTO.
+
+**Result:** The state screen shows ON AIR and the input of the person who talks.
+
+#### How to take the picture back by hand
+
+1. Cut to an input at the switcher.
+2. Look at the state screen.
+
+**Result:** AUTO goes off and the state screen shows AUTO OFF: MANUAL CUT. Your shot stays.
+
+#### How to make the cuts slower
+
+1. Push MIN SHOT.
+2. Type a longer time in seconds.
+
+**Result:** No shot is shorter than this time.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| AUTO does not light. | No microphone has a camera, or the switcher or the A566 does not answer. | Read the state screen, give one microphone its camera, and connect the switcher. |
+| The state screen shows X737 AUDIO FOLLOW HAS THE MIXER. | The AUTO-FOLLOW of the X737 cuts the VISION MIXER. | Switch AUTO-FOLLOW off at the X737. |
+| AUTO went off during the programme. | Somebody cut at the switcher, or the switcher, the microphones or this page was lost. | Read the reason on the state screen, then push AUTO again. |
+| The module is not shown. | The Tap is older and has no camera director. | Install the current Audio Tap. |
 <!-- /made:manual -->
 
 ## The Tap side

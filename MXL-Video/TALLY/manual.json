@@ -222,6 +222,143 @@
       "notes": [
         "In rehearsal the module sends amber, not red."
       ]
+    },
+    {
+      "model": "X754",
+      "name": "Camera Follow",
+      "purpose": "The X754 is an automatic camera director. With AUTO on, the video switcher cuts to the person who talks. Use it for a talk programme with one camera for each person and one wide shot.",
+      "works": "The Audio Tap reads the speech lamps of the A566 automatic mixer and the faders. It puts the camera of the talker on preview, then it cuts. It does not cut again before the minimum shot time is over. When two people talk together, it goes to the wide shot. When nobody talks, it goes to the wide shot after the hold time, or to the slate when no microphone is open. The switcher is an ATEM of the X750 or the VISION MIXER. A cut that somebody makes at the switcher ends AUTO, and the shot stays. The Tap writes each shot and each talker with timecode in a log.",
+      "controls": [
+        {
+          "name": "AUTO",
+          "does": "Starts and stops the director. It is off when the Tap starts. This page holds it: when the page is lost, AUTO goes off and the shot stays.",
+          "match": [
+            "[data-cf-auto]",
+            "AUTO"
+          ]
+        },
+        {
+          "name": "State",
+          "does": "Shows what is on air and the next shot, or why AUTO went off.",
+          "match": [
+            "[data-cf-state]"
+          ]
+        },
+        {
+          "name": "Microphone lamps",
+          "does": "Light green when the person talks, and red when the camera of that person is on air.",
+          "match": [
+            "[data-cf-talks]"
+          ]
+        },
+        {
+          "name": "Level",
+          "does": "Shows the level of the microphone, NO SOURCE or NO SIGNAL.",
+          "match": [
+            "[data-cf-level]"
+          ]
+        },
+        {
+          "name": "Camera keys",
+          "does": "Pick the switcher input for each microphone. NONE means that the microphone moves no camera.",
+          "match": [
+            "[data-cf-input]"
+          ]
+        },
+        {
+          "name": "Fader keys",
+          "does": "Set the console fader of each microphone. 0 means none. A fader that starts brings its camera when nobody talks.",
+          "match": [
+            "[data-cf-fader]"
+          ]
+        },
+        {
+          "name": "Switcher",
+          "does": "Picks the switcher and its mix effect: an ATEM of the X750, or the VISION MIXER.",
+          "match": [
+            "[data-cf-device]"
+          ]
+        },
+        {
+          "name": "WIDE",
+          "does": "Picks the input of the wide shot.",
+          "match": [
+            "[data-cf-shot=\"wide\"]"
+          ]
+        },
+        {
+          "name": "SLATE",
+          "does": "Picks the input that shows when no microphone is open.",
+          "match": [
+            "[data-cf-shot=\"slate\"]"
+          ]
+        },
+        {
+          "name": "TWO WIDE",
+          "does": "Sends the wide shot when two people talk together. When it is off, the shot stays.",
+          "match": [
+            "[data-cf-two]",
+            "TWO WIDE"
+          ]
+        },
+        {
+          "name": "MIN SHOT, HOLD, WIDE EVERY",
+          "does": "Set the times in seconds: the shortest shot, the wait after speech, and how often a close shot gives way to the wide shot.",
+          "match": [
+            "[data-cf-time]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "let the switcher follow the talkers",
+          "steps": [
+            "Push the switcher key under SHOTS and pick the ATEM or the VISION MIXER.",
+            "Push the camera key of each microphone and pick its input.",
+            "Push WIDE and pick the wide shot.",
+            "Push AUTO."
+          ],
+          "result": "The state screen shows ON AIR and the input of the person who talks."
+        },
+        {
+          "title": "take the picture back by hand",
+          "steps": [
+            "Cut to an input at the switcher.",
+      "Look at the state screen."
+          ],
+          "result": "AUTO goes off and the state screen shows AUTO OFF: MANUAL CUT. Your shot stays."
+        },
+        {
+          "title": "make the cuts slower",
+          "steps": [
+            "Push MIN SHOT.",
+            "Type a longer time in seconds."
+          ],
+          "result": "No shot is shorter than this time."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "AUTO does not light.",
+          "cause": "No microphone has a camera, or the switcher or the A566 does not answer.",
+          "remedy": "Read the state screen, give one microphone its camera, and connect the switcher."
+        },
+        {
+          "sign": "The state screen shows X737 AUDIO FOLLOW HAS THE MIXER.",
+          "cause": "The AUTO-FOLLOW of the X737 cuts the VISION MIXER.",
+          "remedy": "Switch AUTO-FOLLOW off at the X737."
+        },
+        {
+          "sign": "AUTO went off during the programme.",
+          "cause": "Somebody cut at the switcher, or the switcher, the microphones or this page was lost.",
+          "remedy": "Read the reason on the state screen, then push AUTO again."
+        },
+        {
+          "sign": "The module is not shown.",
+          "cause": "The Tap is older and has no camera director.",
+          "remedy": "Install the current Audio Tap."
+        }
+      ]
     }
   ]
 }

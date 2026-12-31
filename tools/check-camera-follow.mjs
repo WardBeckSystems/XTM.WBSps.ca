@@ -9,6 +9,7 @@
  *   auto     the AUTO key sends this page as the controller; it says that it is still there; it tells that it closes; it
  *            stops when AUTO is off
  *   map      a picked input and a typed time go to the Tap
+ *   mixer    the switcher key offers each ATEM and the VISION MIXER; an older Tap is not sent the word it refuses
  *   moving   a new level does not draw the keys again
  *   hidden   a Tap without the plugin: the module is not shown
  *
@@ -54,7 +55,7 @@ const replacements = {
     export const openDotKeyboard = (keyboard) => globalThis.cameraFollowOpened.push(keyboard);` : undefined),
 };
 const out = await build({ input: 'MXL-Video/TALLY/web/camera-follow.ts', plugins: [replacements], write: false, output: { format: 'esm', codeSplitting: false }, logLevel: 'silent' });
-const { CameraFollow, cameraFollowHtml, levelWords, stateWords, inputName } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
+const { CameraFollow, cameraFollowHtml, levelWords, stateWords, inputName, switcherWords } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;
 /** Prints a fault and counts it. */
@@ -110,6 +111,20 @@ opened[1].done('4.5');
 opened[1].done('X');
 await settle();
 check(JSON.stringify(posts.slice(3)) === '[{"microphone":2,"input":1},{"hold_seconds":4.5}]', `map: what is picked and typed goes to the Tap (${JSON.stringify(posts.slice(3))})`);
+
+check(switcherWords(tapState) === 'ATEM 1 ME 1' && switcherWords({ ...tapState, device: 0 }) === 'NO SWITCHER' && switcherWords({ ...tapState, mixer: 'vision-mixer', mix_effect: 2 }) === 'VISION MIXER ME 2', 'mixer: the words on the key');
+section.querySelector('[data-cf-device]').click();
+check(opened[2]?.current === '1 1' && opened[2].choices.length === 1 + 8 * 4 + 4, 'mixer: the list has each ATEM and the VISION MIXER');
+opened[2].pick('vision 3');
+opened[2].pick('2 1');
+tapState.mixer = 'vision-mixer';
+face.poll();
+await settle();
+section.querySelector('[data-cf-device]').click();
+check(opened[3]?.current === 'vision 1', 'mixer: the VISION MIXER is the lit choice');
+opened[3].pick('2 4');
+await settle();
+check(JSON.stringify(posts.slice(5)) === '[{"mixer":"vision-mixer","mix_effect":3},{"device":2,"mix_effect":1},{"mixer":"atem","device":2,"mix_effect":4}]', `mixer: what is picked goes to the Tap (${JSON.stringify(posts.slice(5))})`);
 
 there = false;
 face.poll();
