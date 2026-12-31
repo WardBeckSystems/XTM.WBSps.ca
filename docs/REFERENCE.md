@@ -24370,7 +24370,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.faders | `xtm.faders` | SUB MODULE - Faders.WBSps.ca/web/tape-stack.ts, src/core/placement-console.ts |
 | xtm.faders | `xtm.faders.auxpage` | SUB MODULE - Faders.WBSps.ca/web/M470F.ts |
 | xtm.faders | `xtm.faders.flip` | SUB MODULE - Faders.WBSps.ca/web/index.ts |
-| xtm.faders | `xtm.faders.mics` | SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts, src/core/placement-console.ts, src/views/onair/onair-feed.ts, src/views/xtm/lib/pool-manager.ts |
+| xtm.faders | `xtm.faders.mics` | SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/core/placement-console.ts, src/views/onair/onair-feed.ts, src/views/xtm/lib/pool-manager.ts |
 | xtm.faders | `xtm.faders.names` | SUB MODULE - Faders.WBSps.ca/web/tape-stack.ts, src/core/placement-console.ts |
 | xtm.faders | `xtm.faders.tapeflow` | SUB MODULE - Faders.WBSps.ca/web/tape-stack.ts |
 | xtm.faders | `xtm.faders.tapes` | src/views/xtm/lib/pool-manager.ts |
@@ -24644,8 +24644,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/ember` | POST | { [data.em]: !on } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
 | `/api/ember` | POST | { connect: { addr: this.address, path: this.pick, target, sources: [source], operation: 'connect' } } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
 | `/api/ember` | POST | { test: this.address \|\| '127.0.0.1:9000' } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
-| `/api/faders` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/faders` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/force_speakers` |  |  | SUB MODULE - WebRouter/src/router/routing.ts |
 | `/api/gateways` | GET |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/gateways` | POST |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
@@ -24856,6 +24856,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/sports/outputs` | POST |  | SUB MODULE - Timer.WBSps.ca/web/sports/outputs.ts, src/app/newer-tap.ts |
 | `/api/sprockets` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/clock.ts, SUB MODULE - Sprockets.WBSps.ca/web/FILM.ts, SUB MODULE - Sprockets.WBSps.ca/web/index.ts, SUB MODULE - Sprockets.WBSps.ca/web/sprockets.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
 | `/api/sprockets` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/clock.ts, SUB MODULE - Sprockets.WBSps.ca/web/FILM.ts, SUB MODULE - Sprockets.WBSps.ca/web/index.ts, SUB MODULE - Sprockets.WBSps.ca/web/sprockets.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
+| `/api/sprockets/declaration` | POST | { sources } | SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts |
 | `/api/st2138` | GET |  | SUB MODULE - SMPTE-ST2138.WBSps.ca/web/index.ts |
 | `/api/st2138` | POST |  | SUB MODULE - SMPTE-ST2138.WBSps.ca/web/index.ts |
 | `/api/st2138` | POST | { [data.st]: !on } | SUB MODULE - SMPTE-ST2138.WBSps.ca/web/index.ts |
@@ -28401,7 +28402,7 @@ would like a library module manager", "this handles the save and the playlists a
   PLAYLIST   The playlist that the PL400s play, on a red screen. A click shows the list of playlists. BACK / NEXT
              step through them. SAVE keeps each playlist in the TAP (on while some changes are not kept). SAVE AS
              names a copy on the dot keyboard and plays it. DELETE, pushed two times, removes the playlist. MATCH makes
-             each cart start at the same loudness (the Tap measures each file, ITU-R BS.1770).
+             each cart start at the same loudness (the Tap measures each file, ITU-R BS.1770). The PL400s show each gain.
   LIBRARY    The files in the library folder (~/Music/Carts on the computer of the TAP), one red line each. The
              picked file is green. ◀ ▶ change the page. ADD puts the picked file at the end of the playlist. RESCAN
              reads the folder again.
@@ -33545,6 +33546,22 @@ Why a separate file: FILM, TRANSPORT, M411 and the rack use the same helpers. Th
 XTM (Ward-Beck XTM console) shell (src/modules/router-flows.ts).
 ```
 
+### SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts
+
+```text
+Sends the microphones that are picked on the FADERS strips to the recorder, so that a recording says on what
+microphone it was made, with nothing to type (WardBeckSystems/WBSps.ca-Site-building-tools#142).
+
+Why here: the pick of each strip is kept in this browser, by the number of the strip
+(Faders.WBSps.ca/web/mic-panel.ts). The Tap cannot read it. A recording needs it by the source, so this joins the pick
+to the flow that the strip has now.
+
+- The declaration says that it is a pick (`picked_on`). What an operator declared at the Tap stays.
+- Only what was picked goes: with no pattern picked, no pattern is sent, although the strip draws one.
+- Two strips with one flow and different microphones: nobody knows which one is right, so none is sent.
+- A browser with no picks sends nothing and takes nothing back: the picks can be in another browser.
+```
+
 ### SUB MODULE - Sprockets.WBSps.ca/web/sprockets.ts
 
 ```text
@@ -36832,6 +36849,15 @@ Lower Console Bay, module: the fit of the keys and rows of the side panels.
 
 Why: one job of the view switcher in one file; src/app/lower-unit-switcher.ts is the door the rest of the console uses.
 Acronyms: XTM (Ward-Beck XTM console).
+```
+
+### src/app/switcher/side-key.ts
+
+```text
+The face of one key in a side panel's list: its lamp and its name.
+
+Why it is a separate file: the name comes from the footer's key, and can be the title of a show that somebody
+declared. It is text, never markup (tools/check-outside-text.mjs).
 ```
 
 ### src/app/switcher/side-layout.ts

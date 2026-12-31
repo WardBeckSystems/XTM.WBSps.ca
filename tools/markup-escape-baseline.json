@@ -2956,6 +2956,8 @@
   "section('STAGED', opened.staged)": 1
  },
  "SUB MODULE - NMOS-IS-07.WBSps.ca/web/index.ts": {
+  "CSS.escape(this.pickGroup)": 1,
+  "active.getAttribute('aria-label')": 1,
   "chunk": 1,
   "chunkIndex": 1,
   "extra": 1,
