@@ -79,6 +79,7 @@ test('no Tap and an older Tap give no row', async () => {
   for (const kind of ['none', 'older']) {
     const unmount = await mounted(kind);
     assert.equal(row.hidden, true, kind);
+    assert.equal(row.childElementCount, 0, `${kind}: no key is made before a Tap with talk groups answers`);
     unmount();
   }
 });
