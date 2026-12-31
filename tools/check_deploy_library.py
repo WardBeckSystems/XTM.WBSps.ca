@@ -148,7 +148,7 @@ def check_drive_list():
     # with no key a browser cannot read Drive: the list is empty, and the deploy says so
     count, listed, warnings = drive_list([good], key=' ')
     assert count == 0 and listed['files'] == {} and listed['key'] is None and 'XTM_DRIVE_KEY' in warnings, (listed, warnings)
-    # the key of the .env file counts when the shell has none (XTM #308); the one of the shell wins
+    # the key of the .env file counts when the shell has none (XTM (Ward-Beck XTM console) #308); the one of the shell wins
     count, listed, warnings = drive_list([good], key=' ', file_key='file key')
     assert count == 1 and listed['key'] == 'file key' and not warnings, (listed, warnings)
     assert drive_list([good], key='shell key', file_key='file key')[1]['key'] == 'shell key'

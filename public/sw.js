@@ -14,7 +14,7 @@
 // The link itself (user, 2026-12-17: "indicate success and failure on the connection to remote cold storage"): every
 // Drive answer is kept as the last result (ok, when, file, why it failed) and logged here once per change; the page asks
 // with xtm-source? and, when the last result is over a minute old, the worker asks Drive for one file's metadata first.
-// A refusal (XTM#308): the reason is Google's own words where its answer has them (an API key that this address may not
+// A refusal (XTM (Ward-Beck XTM console) #308): the reason is Google's own words where its answer has them (an API key that this address may not
 // use, a quota), and after a failure Drive is left alone for a minute, so a refused or blocked Drive costs one request
 // and not one wait for each file.
 
