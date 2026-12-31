@@ -30,11 +30,14 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "X-State",
+        "X-ParameterList",
+        "X-Blocks"
       ],
       "parameters": [
         {
           "path": "meter-sacn/address",
+          "group": "parameter",
           "kind": "number",
           "min": 1.0,
           "max": 512.0,
@@ -43,6 +46,7 @@
         },
         {
           "path": "meter-sacn/colours",
+          "group": "parameter",
           "kind": "enum",
           "options": [
             "CLASSIC",
@@ -51,18 +55,27 @@
         },
         {
           "path": "meter-sacn/dest",
+          "group": "parameter",
           "kind": "text"
         },
         {
           "path": "meter-sacn/enabled",
+          "group": "parameter",
+          "kind": "bool"
+        },
+        {
+          "path": "meter-sacn/every_flow",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "meter-sacn/interface",
+          "group": "parameter",
           "kind": "text"
         },
         {
           "path": "meter-sacn/law",
+          "group": "parameter",
           "kind": "enum",
           "options": [
             "POD-22",
@@ -72,6 +85,7 @@
         },
         {
           "path": "meter-sacn/level",
+          "group": "parameter",
           "kind": "number",
           "min": 0.0,
           "max": 100.0,
@@ -79,7 +93,17 @@
           "unit": "%"
         },
         {
+          "path": "meter-sacn/max_universes",
+          "group": "parameter",
+          "kind": "number",
+          "min": 1.0,
+          "max": 1024.0,
+          "step": 1.0,
+          "unit": ""
+        },
+        {
           "path": "meter-sacn/mode",
+          "group": "parameter",
           "kind": "enum",
           "options": [
             "RGB",
@@ -89,6 +113,7 @@
         },
         {
           "path": "meter-sacn/priority",
+          "group": "parameter",
           "kind": "number",
           "min": 0.0,
           "max": 200.0,
@@ -96,7 +121,13 @@
           "unit": ""
         },
         {
+          "path": "meter-sacn/readdress",
+          "group": "parameter",
+          "kind": "action"
+        },
+        {
           "path": "meter-sacn/scale",
+          "group": "parameter",
           "kind": "enum",
           "options": [
             "STD",
@@ -106,6 +137,7 @@
         },
         {
           "path": "meter-sacn/universe",
+          "group": "parameter",
           "kind": "number",
           "min": 1.0,
           "max": 63999.0,
@@ -114,6 +146,7 @@
         },
         {
           "path": "meter-sacn/unlit",
+          "group": "parameter",
           "kind": "number",
           "min": 0.0,
           "max": 100.0,
