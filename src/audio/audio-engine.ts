@@ -16,14 +16,12 @@
 import { WasmDspEngine, type WasmDspResult } from '../dsp/wasm-dsp';
 import {
   createCurrentLevels,
-  createLufsState,
   createPhaseState,
   createPpmState,
   createVuMovements,
   createVuState,
   createWasmResult,
   type CurrentLevelsState,
-  type LufsState,
   type PhaseCorrelationState,
   type PpmStateChannel,
   type SourceType,
@@ -51,7 +49,7 @@ import * as graph from './engine/graph';
 configureGenerators({ ensureAudioGraph: graph.ensureAudioGraph, resumeAudio });
 import * as chain from './engine/signal-chain';
 import * as reference from './engine/reference';
-import { resetLoudness } from '../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
+import { resetLoudness, type LoudnessMeter } from '../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
 import { processWasmBlock } from './engine/wasm-levels';
 import { processJavaScriptBlock } from './engine/js-levels';
 import { createTruePeakState, type TruePeakState } from './engine/true-peak';
@@ -61,8 +59,6 @@ export type {
   VuStateChannel,
   PpmStateChannel,
   PhaseCorrelationState,
-  BiquadState,
-  LufsState,
   CurrentLevelsState
 } from './engine/types';
 
@@ -138,7 +134,7 @@ export class XtmAudioEngine {
   domain: 'analog' | 'digital' = 'analog'; // 'analog' (+4 dBu = 0 VU) or 'digital' (-20 dBFS = 0 VU)
 
   // The loudness state (ITU-R BS.1770 / EBU (European Broadcasting Union) R128).
-  lufsState: LufsState = createLufsState();
+  loudnessMeter: LoudnessMeter | null = null;
   // The true peak interpolators of the JavaScript path (BS.1770-4 Annex 2, issue #116).
   truePeakState: [TruePeakState, TruePeakState] = [createTruePeakState(), createTruePeakState()];
   // The meter values now. The views read them in each animation frame.
@@ -166,20 +162,8 @@ export class XtmAudioEngine {
   ppmAttackCoefficient: number = 0;
   ppmDecayCoefficient: number = 0;
 
-  shelfFilterFeedforward0: number = 0;
-  shelfFilterFeedforward1: number = 0;
-  shelfFilterFeedforward2: number = 0;
-  shelfFilterFeedback1: number = 0;
-  shelfFilterFeedback2: number = 0;
 
-  highPassFilterFeedforward0: number = 0;
-  highPassFilterFeedforward1: number = 0;
-  highPassFilterFeedforward2: number = 0;
-  highPassFilterFeedback1: number = 0;
-  highPassFilterFeedback2: number = 0;
 
-  lufsAlphaMomentary: number = 0;
-  lufsAlphaShortTerm: number = 0;
 
   // The WASM DSP and its result object (one object, used again for each block).
   wasmDsp: WasmDspEngine = new WasmDspEngine();

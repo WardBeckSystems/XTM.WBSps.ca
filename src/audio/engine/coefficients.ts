@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Computes again each set of coefficients that depends on the sample rate: VU (Volume Unit), PPM (Peak Programme Meter), phase, K-weighting, loudness.
+ * Computes again each set of coefficients that depends on the sample rate: VU (Volume Unit), PPM (Peak Programme Meter), phase. The loudness meter (loudness.ts) makes its own.
  *
- * Why: a new AudioContext can have a new sample rate. A separate file, because it calls the DSP (Digital Signal Processing) of four meter repositories.
+ * Why: a new AudioContext can have a new sample rate. A separate file, because it calls the DSP (Digital Signal Processing) of three meter repositories.
  *
  * Used by: context.ts, src/audio/audio-engine.ts.
  */
@@ -11,8 +11,6 @@ import type { XtmAudioEngine } from '../audio-engine';
 import { computeVuCoefficients } from '../../../SUB MODULE - VU.WBSps.ca/web/ballistics/vu';
 import { computeDefaultPpmCoefficients } from '../../../SUB MODULE - PPM.WBSps.ca/web/ballistics/ppm';
 import { computePhaseAlpha } from '../../../SUB MODULE - Phase.WBSps.ca/web/dsp/phase-correlation';
-import { computeLoudnessWeightingCoefficients } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/k-weighting';
-import { computeLufsTimeConstants } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
 
 /**
  * Gives the rate of the samples the meters get: the MXL (Media eXchange Layer) feed's rate while a feed meters, else the context's rate
@@ -32,6 +30,4 @@ export function calculateCoefficients(engine: XtmAudioEngine): void {
   computeVuCoefficients(engine, sampleRate);
   computeDefaultPpmCoefficients(engine, sampleRate);
   computePhaseAlpha(engine, sampleRate);
-  computeLoudnessWeightingCoefficients(engine, sampleRate);
-  computeLufsTimeConstants(engine, sampleRate);
 }

@@ -8,6 +8,7 @@
  * Used by: src/config/config-manager.ts.
  */
 
+import { loudnessStandardName } from '../../SUB MODULE - Loudness.WBSps.ca/web/dbfs/loudness-standards';
 import type { XtmModel } from '../models/xtm-model';
 import type { XtmAudioEngine } from '../audio/audio-engine';
 import type { Pod22View } from '../../SUB MODULE - POD22.WBSps.ca/web/pod22-view';
@@ -110,6 +111,11 @@ export function applyScopeSection(configuration: WbsConsoleConfiguration, dbfsVi
     }
     if (typeof configuration.scope.logWarpBeta === 'number') {
       dbfsView.setBeta(configuration.scope.logWarpBeta);
+    }
+
+    if (configuration.scope.loudnessStandard) {
+      dbfsView.loudnessStandard = loudnessStandardName(configuration.scope.loudnessStandard);
+      dbfsView.graphDirty = true;
     }
 
     if (configuration.scope.traces) {

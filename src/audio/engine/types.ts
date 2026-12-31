@@ -53,36 +53,6 @@ export interface PhaseCorrelationState {
   lissajousPairs: Float32Array;
 }
 
-/** The last two inputs and outputs of a biquad filter. */
-export interface BiquadState {
-  x1: number;
-  x2: number;
-  y1: number;
-  y2: number;
-}
-
-/** The loudness state: the two K-weighting stages of each channel, the mean squares (M, S), the gated energy and the short-term history. */
-export interface LufsState {
-  stage1: [BiquadState, BiquadState];
-  stage2: [BiquadState, BiquadState];
-  meanSquareMomentaryLeft: number;
-  meanSquareMomentaryRight: number;
-  meanSquareShortTermLeft: number;
-  meanSquareShortTermRight: number;
-  sumEnergy: number;
-  blockCount: number;
-  /** The short-term values for the LRA (Loudness Range) in LUFS (Loudness Units relative to Full Scale), oldest first: one each 100 milliseconds, at most 5 minutes (EBU (European Broadcasting Union) Tech 3342). */
-  shortTermHistory: number[];
-  /** The same values, sorted from low to high. Why: the LRA percentiles need no full sort (XTM (Ward-Beck XTM console) issue 80). */
-  shortTermSorted: number[];
-  /** The sum of the mean-square energies of shortTermHistory. Why: the relative gate (−20 LU) of the LRA. */
-  shortTermSumOfEnergies: number;
-  /** The audio time (seconds) since the last short-term value. Why: a value goes into the history each 100 milliseconds, not each block. */
-  shortTermAge: number;
-  /** The loudness range (LU) from the last value in the history. */
-  lra: number;
-}
-
 /** The meter values now, for the views. Why: the views read one object in each frame. */
 export interface CurrentLevelsState {
   vu: [number, number];
@@ -145,25 +115,6 @@ export function createPpmState(): [PpmStateChannel, PpmStateChannel] {
 /** Gives the start state of the phase correlation (+1, LAG, an empty trace). */
 export function createPhaseState(): PhaseCorrelationState {
   return { smoothedLeftSquared: 0, smoothedRightSquared: 0, smoothedLeftRight: 0, correlation: 1.0, led: 7, smoothedLeftByRightChange: 0, smoothedLeftSquaredSide: 0, smoothedRightChangeSquared: 0, previousRight: 0, side: 1, lissajousPairs: new Float32Array(2 * LISSAJOUS_POINTS) };
-}
-
-/** Gives the start state of the loudness (all zero). */
-export function createLufsState(): LufsState {
-  return {
-    stage1: [{ x1: 0, x2: 0, y1: 0, y2: 0 }, { x1: 0, x2: 0, y1: 0, y2: 0 }],
-    stage2: [{ x1: 0, x2: 0, y1: 0, y2: 0 }, { x1: 0, x2: 0, y1: 0, y2: 0 }],
-    meanSquareMomentaryLeft: 0,
-    meanSquareMomentaryRight: 0,
-    meanSquareShortTermLeft: 0,
-    meanSquareShortTermRight: 0,
-    sumEnergy: 0,
-    blockCount: 0,
-    shortTermHistory: [],
-    shortTermSorted: [],
-    shortTermSumOfEnergies: 0,
-    shortTermAge: 0,
-    lra: 0
-  };
 }
 
 /** Gives the meter values of silence. Why: the views read them before the first block. */

@@ -64,6 +64,7 @@ export function buildScopeSection(dbfsView: DbfsView): WbsConsoleConfiguration['
     captureLengthSeconds: dbfsView.captureLength,
     captureSpeedFps: dbfsView.captureSpeed,
     logWarpBeta: dbfsView.beta,
+    loudnessStandard: dbfsView.loudnessStandard,
     traces: {
       channelA: dbfsView.showLeftChannel,
       channelB: dbfsView.showRightChannel,

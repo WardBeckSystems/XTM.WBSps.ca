@@ -88,6 +88,7 @@ const ROWS: Record<string, Rows> = {
   selectPodColors: { auto: ['AUTO', 'THEME'], classic: ['BROADCST', 'GREEN'], mxl_blue: ['MXL', 'BLUE'] },
   selectPodDecay: { type2: ['TYPE 2', '3.0 S'], type1: ['TYPE 1', '1.5 S'], vu: ['VU', '300 MS'], instant: ['INSTANT', '45 DB/S'] },
   selectVfdMetric: { lufs: ['LUFS', 'INTEG'], lus: ['LU S', '3 S'], lum: ['LU M', '400 MS'], lui: ['LU I', 'TARGET'], lra: ['LRA', 'RANGE'] },
+  selectLoudnessStandard: { a85: ['A/85', '-24 LKFS'], r128: ['R128', '-23 LUFS'] },
   selectScopeLogWarp: { '15': ['STANDARD', 'BETA 15'], '30': ['HIGH', 'BETA 30'], '60': ['SUPER', 'BETA 60'], '120': ['ULTRA', 'BETA 120'], '8': ['GENTLE', 'BETA 8'] },
 };
 
@@ -805,6 +806,7 @@ function definitions(): Definition[] {
           knob(body, $('hfFadeSlider'), $('hfFadeVal'), ['10%', 'FULL']);
           return ok;
         }],
+        ['STANDARD', 'loudness standard target true peak limit ebu r128 atsc a/85 lufs lkfs', (body) => choice(body, $('selectLoudnessStandard'), 'Loudness standard')],
         // the chart's four switches, one column (user, 2026-12-13: the module 2 wide)
         ['CHART', 'scope phase plot across time 0 dbfs red ceiling line hover telemetry hud floating cursor trace line crosshair readout', (body) => {
           body.classList.add('set-keys');

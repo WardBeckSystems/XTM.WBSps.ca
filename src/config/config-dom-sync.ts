@@ -28,6 +28,8 @@ export function syncDrawerDomFromConfiguration(configuration: WbsConsoleConfigur
     if (input) input.value = String(checked);
   };
 
+  setValue('selectLoudnessStandard', configuration.scope?.loudnessStandard);
+
   // The traces of the scope.
   if (configuration.scope?.traces) {
     setChecked('chkShowChA', configuration.scope.traces.channelA);

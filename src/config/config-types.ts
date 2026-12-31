@@ -67,6 +67,7 @@ export interface WbsConsoleConfiguration {
     captureLengthSeconds: number;
     captureSpeedFps: number;
     logWarpBeta: number;
+    loudnessStandard?: 'a85' | 'r128';
     traces: {
       channelA: boolean;
       channelB: boolean;

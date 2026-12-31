@@ -11,8 +11,8 @@ import type { XtmAudioEngine } from '../audio-engine';
 import { VU_AVERAGE_SCALE, vuDecibelsOf, vuStep } from '../../../SUB MODULE - VU.WBSps.ca/web/ballistics/vu';
 import { ppmDecibelsToFraction, ppmEnvelopeToDecibels, ppmStep } from '../../../SUB MODULE - PPM.WBSps.ca/web/ballistics/ppm';
 import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../SUB MODULE - Phase.WBSps.ca/web/dsp/phase-correlation';
-import { highPassFilterStep, shelfFilterStep } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/k-weighting';
-import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
+import { meterLoudness } from '../../../SUB MODULE - Loudness.WBSps.ca/web/dsp/loudness';
+import { meterRate } from './coefficients';
 import { referenceCalibrationGain } from './reference';
 import { rmsDecibelsOf } from './block-rms';
 import { truePeakStep } from './true-peak';
@@ -28,15 +28,12 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
 
   const vuLeft = engine.vuState[0], vuRight = engine.vuState[1];
   const ppmLeft = engine.ppmState[0], ppmRight = engine.ppmState[1];
-  const shelfStageLeft = engine.lufsState.stage1[0], shelfStageRight = engine.lufsState.stage1[1];
-  const highPassStageLeft = engine.lufsState.stage2[0], highPassStageRight = engine.lufsState.stage2[1];
 
   let hasSignal = false;
   let peakLeft = false, peakRight = false;
   let largestLeft = 0, largestRight = 0, largestSum = 0, largestDifference = 0;
   let largestTruePeakLeft = 0, largestTruePeakRight = 0;
   const truePeakLeft = engine.truePeakState[0], truePeakRight = engine.truePeakState[1];
-  let weightedSumOfSquaresLeft = 0, weightedSumOfSquaresRight = 0;
   let rawSumOfSquaresLeft = 0, rawSumOfSquaresRight = 0;
 
   // One loop over the samples. The VU comes first in each step, for the fastest response.
@@ -71,12 +68,6 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
 
     if (rectifiedLeft > 0.0001 || rectifiedRight > 0.0001) hasSignal = true;
 
-    // The K-weighting: the shelf, then the RLB (Revised Low-frequency B-weighting) high-pass.
-    const weightedLeft = highPassFilterStep(engine, highPassStageLeft, shelfFilterStep(engine, shelfStageLeft, inputLeft[sampleIndex]));
-    const weightedRight = highPassFilterStep(engine, highPassStageRight, shelfFilterStep(engine, shelfStageRight, inputRight[sampleIndex]));
-    weightedSumOfSquaresLeft += weightedLeft * weightedLeft;
-    weightedSumOfSquaresRight += weightedRight * weightedRight;
-
     // 2. The PPM ballistics (IEC (International Electrotechnical Commission) 60268-10 quasi-peak).
     ppmStep(engine, ppmLeft, rectifiedLeft);
     ppmStep(engine, ppmRight, rectifiedRight);
@@ -99,19 +90,8 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
   const phaseLed = phaseLedOf(correlation, hasSignal);
   engine.phaseState.led = phaseLed;
 
-  // The loudness integration (ITU-R BS.1770 / EBU (European Broadcasting Union) R128).
-  const loudnessState = engine.lufsState;
-  integrateMomentaryShort(engine, weightedSumOfSquaresLeft / sampleCount, weightedSumOfSquaresRight / sampleCount, hasSignal, sampleCount);
-
-  const lufsMomentary = toLufs(loudnessState.meanSquareMomentaryLeft + loudnessState.meanSquareMomentaryRight);
-  const lufsShortTerm = toLufs(loudnessState.meanSquareShortTermLeft + loudnessState.meanSquareShortTermRight);
-  const lufsIntegrated = integratedLufs(loudnessState);
-  const lufsMomentaryLeft = toLufs(loudnessState.meanSquareMomentaryLeft);
-  const lufsMomentaryRight = toLufs(loudnessState.meanSquareMomentaryRight);
-
-  // A value goes in each 100 milliseconds of audio, and the LRA (Loudness Range) is calculated only then (XTM (Ward-Beck XTM console)#80).
-  pushShortTerm(loudnessState, lufsShortTerm, sampleCount / (engine.mxlFeed ? engine.mxlRate : (engine.audioContext?.sampleRate ?? 48000)));
-  const lra = loudnessState.lra;
+  // The loudness (ITU-R BS.1770 / EBU (European Broadcasting Union) R128).
+  const lufs = meterLoudness(engine, inputLeft, inputRight, meterRate(engine) ?? 48000);
 
   // Write the meter values.
   engine.currentLevels = {
@@ -121,14 +101,7 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
     ppmDecibels: [ppmDecibelsLeft, ppmDecibelsRight],
     dbfs: [peakDbfs(largestLeft), peakDbfs(largestRight), peakDbfs(largestSum), peakDbfs(largestDifference)],
     truePeak: [peakDbfs(largestTruePeakLeft), peakDbfs(largestTruePeakRight)],
-    lufs: {
-      momentary: lufsMomentary,
-      shortTerm: lufsShortTerm,
-      integrated: lufsIntegrated,
-      lra: lra,
-      momentaryLeft: lufsMomentaryLeft,
-      momentaryRight: lufsMomentaryRight
-    },
+    lufs,
     rmsDecibels: [rmsDecibelsOf(rawSumOfSquaresLeft, sampleCount), rmsDecibelsOf(rawSumOfSquaresRight, sampleCount)],
     phaseCorrelation: correlation,
     phaseLed: phaseLed,
