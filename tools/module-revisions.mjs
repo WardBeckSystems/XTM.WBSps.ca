@@ -156,13 +156,18 @@ function filesElsewhere(card, read, folders) {
   return card.repo === SHELL ? [...core, ...take(SHELL, SHELL_FACES[card.view] ?? [])] : core;
 }
 
+/** Whether a stored snapshot shows the face of this card. Why: a repository passes with the snapshots it has, also when a face is in none. */
+export const inGolden = (card, snapshots) => snapshots.some((snapshot) => String(snapshot.view).split(/[-+]/)[0] === card.view
+  && (snapshot.modules ?? []).some(({ model }) => (card.model ? model === card.model || String(model ?? '').replace(/(?:[ -]?\d+|[ -][A-Z])$/, '') === card.model : !model)));
+
 /**
  * The modules and the shared code as they are in the checkout now:
- * { modules: Map of key → { hash, files, owner }, shared: { hash, files }, faults }.
+ * { modules: Map of key → { hash, files, owner, inGolden }, shared: { hash, files }, faults }.
  */
 export function readNow(root = ROOT) {
   const repositories = moduleRepositories(root), folders = new Map(repositories.map(({ repo: repository, path }) => [repository, path]));
   const read = reader(root), modules = new Map(), faults = [], owned = new Set();
+  const goldenOf = (path) => read.filesOf(path).filter((file) => /^test\/golden\/.*\.json$/.test(file)).map((file) => JSON.parse(readFileSync(join(root, path, file), 'utf8')));
   for (const { path } of repositories) read.filesOf(path); // each must be there: a missing one would retire its modules
   const { modules: cards, missing } = readCards(root);
   faults.push(...missing.map((entry) => `${entry.path}: ${entry.why}`));
@@ -177,7 +182,7 @@ export function readNow(root = ROOT) {
       if (modules.has(key)) faults.push(`${key}: two cards have this key`);
       if (!ownFiles.length) faults.push(`${key}: no file of its own is known: add its view to SHELL_FACES (tools/module-revisions.mjs)`);
       for (const entry of ownFiles) owned.add(join(entry.path, entry.file));
-      modules.set(key, { hash: hashAll(read, ownFiles, JSON.stringify(card)), files: ownFiles, owner: path });
+      modules.set(key, { hash: hashAll(read, ownFiles, JSON.stringify(card)), files: ownFiles, owner: path, inGolden: inGolden(card, goldenOf(path)) });
     });
   }
   const shell = repositories.find((repository) => repository.repo === SHELL);
@@ -244,17 +249,18 @@ const POINT_PARTS = { unit: ['rust', 'checks'], golden: ['golden'], tap: ['api']
 /**
  * Records what the checks proved for the revision of today's files. `resultOf(owner, part)` gives the stored result of
  * exactly these files, or null. A pass gives the point, a failure takes it away. A part that was skipped or not run gives
- * nothing, and leaves a point that the same hash earned before.
+ * nothing, and leaves a point that the same hash earned before. The results are those of the whole repository; the golden
+ * one counts only for a card that a snapshot shows.
  */
 export function recordProofs(ledger, now, site, resultOf) {
-  for (const [key, { owner }] of now.modules) {
+  for (const [key, { owner, inGolden: shown }] of now.modules) {
     const { proven } = ledger.modules[key].revisions[0];
     proven.build ??= site;
     for (const [point, parts] of Object.entries(POINT_PARTS)) {
       const results = parts.map((part) => resultOf(owner, part)).filter(Boolean);
       const passed = results.filter((result) => result.status === 'pass');
       if (results.some((result) => result.status === 'fail')) delete proven[point];
-      else if (passed.length) proven[point] ??= passed.map((result) => result.date).sort().at(-1);
+      else if (passed.length && (point !== 'golden' || shown)) proven[point] ??= passed.map((result) => result.date).sort().at(-1);
     }
   }
 }

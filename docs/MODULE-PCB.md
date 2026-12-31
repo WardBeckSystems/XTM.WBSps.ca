@@ -172,7 +172,8 @@ one by hand. The GUIDE board shows it under the steps, and the module catalogue 
 
 The five points: BUILD (a deploy built it), TESTS (`rust` or `checks` of `module-test.mjs`), FACE (the golden snapshot),
 TAP (`api` of `module-test.mjs`, with a running Tap) and TIME (it survived 5 later deploys). Only a stored pass of exactly
-these files gives a point. A skipped check gives none, and a failure takes the point away. A new revision starts at zero.
+these files gives a point. A skipped check gives none, and a failure takes the point away. TESTS and TAP are
+results of the whole repository of the module; FACE needs a snapshot that shows the module. A new revision starts at zero.
 
 - Each card is one module, so a variant has its own revision. The own files of a card: the head of `tools/module-revisions.mjs`.
   `node tools/module-revisions.mjs files M462` lists them.
