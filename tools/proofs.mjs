@@ -74,7 +74,7 @@ export function viewOwners(root = ROOT) {
   const owners = {};
   const paths = ['', 'SUB MODULE - Placements.WBSps.ca/'].flatMap((parent) => {
     const file = join(root, parent, '.gitmodules');
-    return existsSync(file) ? [...readFileSync(file, 'utf8').matchAll(/^\s*path\s*=\s*(\S+)/gm)].map((match) => parent + match[1]) : [];
+    return existsSync(file) ? [...readFileSync(file, 'utf8').matchAll(/^\s*path\s*=\s*"?(.+?)"?\s*$/gm)].map((match) => parent + match[1]) : [];
   });
   for (const path of paths.sort()) for (const view of readJson(join(root, path, 'test', 'module-test.json'))?.views ?? []) owners[view.view] ??= path;
   return owners;

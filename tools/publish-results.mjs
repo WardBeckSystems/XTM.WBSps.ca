@@ -34,7 +34,7 @@ function git(directory, argumentList, { input, environment } = {}) {
 }
 
 const submodulePaths = (directory) => (existsSync(join(directory, '.gitmodules'))
-  ? [...readFileSync(join(directory, '.gitmodules'), 'utf8').matchAll(/^\s*path\s*=\s*(\S+)/gm)].map((match) => match[1]) : []);
+  ? [...readFileSync(join(directory, '.gitmodules'), 'utf8').matchAll(/^\s*path\s*=\s*"?(.+?)"?\s*$/gm)].map((match) => match[1]) : []);
 
 const show = (directory, commit, path) => { const found = git(directory, ['show', `${commit}:${path}`]); return found.ok ? found.out : null; };
 

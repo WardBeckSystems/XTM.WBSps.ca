@@ -53,7 +53,7 @@ def module_repositories(repository: Path) -> dict[str, list[str]]:
         modules_file = repository / parent / '.gitmodules'
         if not modules_file.is_file():
             continue
-        for folder in re.findall(r'^\s*path\s*=\s*(\S+)', modules_file.read_text(encoding='utf-8'), re.MULTILINE):
+        for folder in re.findall(r'^\s*path\s*=\s*"?(.+?)"?\s*$', modules_file.read_text(encoding='utf-8'), re.MULTILINE):
             specification = repository / parent / folder / 'test' / 'module-test.json'
             if specification.is_file():
                 views = json.loads(specification.read_text(encoding='utf-8')).get('views') or []
