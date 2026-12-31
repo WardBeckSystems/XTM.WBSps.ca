@@ -24371,7 +24371,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.faders | `xtm.faders` | SUB MODULE - Faders.WBSps.ca/web/tape-stack.ts, src/core/placement-console.ts |
 | xtm.faders | `xtm.faders.auxpage` | SUB MODULE - Faders.WBSps.ca/web/M470F.ts |
 | xtm.faders | `xtm.faders.flip` | SUB MODULE - Faders.WBSps.ca/web/index.ts |
-| xtm.faders | `xtm.faders.mics` | SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/core/placement-console.ts, src/views/onair/onair-feed.ts, src/views/xtm/lib/pool-manager.ts |
+| xtm.faders | `xtm.faders.microphones.second` | SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts, SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/core/placement-console.ts |
+| xtm.faders | `xtm.faders.mics` | SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts, SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/core/placement-console.ts |
 | xtm.faders | `xtm.faders.names` | SUB MODULE - Faders.WBSps.ca/web/tape-stack.ts, src/core/placement-console.ts |
 | xtm.faders | `xtm.faders.tapeflow` | SUB MODULE - Faders.WBSps.ca/web/tape-stack.ts |
 | xtm.faders | `xtm.faders.tapes` | src/views/xtm/lib/pool-manager.ts |
@@ -24648,9 +24649,9 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/ember` | POST | { [data.em]: !on } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
 | `/api/ember` | POST | { connect: { addr: this.address, path: this.pick, target, sources: [source], operation: 'connect' } } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
 | `/api/ember` | POST | { test: this.address \|\| '127.0.0.1:9000' } | SUB MODULE - Ember-Plus.WBSps.ca/web/index.ts, src/views/remote-panel-view.ts |
-| `/api/faders` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/faders` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/faders` | POST | { listen_clear: true } | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/faders` | POST | { listen_clear: true } | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/force_speakers` |  |  | SUB MODULE - WebRouter/src/router/routing.ts |
 | `/api/gateways` | GET |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/gateways` | POST |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
@@ -29172,6 +29173,20 @@ pan and then be an override". A strip has no room for eight more knobs.
 Used by: index.ts. Style: faders.css (.mf-auxpan).
 ```
 
+### SUB MODULE - Faders.WBSps.ca/web/before-fader-rule.ts
+
+```text
+The rule of one auxiliary master (M479) for its sends before the fader, printed PRE on the faces (XTM (Ward-Beck XTM
+console) #433): a click or a right click on the printed name of the master opens this small panel. It says when the
+PRE-FADER sends into the bus are cut: by CHANNEL ON only (the rule at the start), also while the fader is closed, or
+also while the fader is open.
+
+Why a panel: the M479 has no room for a window for each of its four masters. The TAP applies the rule in the mix
+(rust/src/before_fader_rule.rs), so it holds with no page open and is the same in two windows.
+
+Used by: summing.ts. Style: faders.css (.mf-auxpan, the panel of aux-pan.ts).
+```
+
 ### SUB MODULE - Faders.WBSps.ca/web/console-inserts.ts
 
 ```text
@@ -29244,6 +29259,23 @@ racks, handles the clicks and the drags, and paints the faders and meters. fader
 Used by: src/app.ts (FadersView, for the FADERS and FADER ROUTE racks).
 ```
 
+### SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts
+
+```text
+The input of a strip that is heard now, for the readers outside the faces (XTM (Ward-Beck XTM console) #429).
+
+A strip has two inputs. What a reader wants of a strip (its source, the name of it, its microphone) is that of the
+input in use: input 2 while it is picked, or while the strip fell back to it. A reply of an Audio Tap from before
+the second input has no `input_in_use`: then it is input 1.
+
+A strip on playback (REPLAY, XTM #430: `replay` true) hears no input: its source is the playback flow of the
+recorder, its name is PLAYBACK, and no microphone of it is live.
+
+Why a separate file: it has no import and reads no state, so a view, a tool and a test can all use it.
+Used by: src/views/onair/onair-state.ts, src/views/onair/onair-feed.ts, src/views/xtm/lib/pool-manager.ts,
+src/core/placement-console.ts, second-input.ts, test/second-input.test.mjs.
+```
+
 ### SUB MODULE - Faders.WBSps.ca/web/insert-return.ts
 
 ```text
@@ -29293,6 +29325,9 @@ board (src/modules/module-board.ts) has:
 
 The catalogue is public/microphones.json (tools/build-mics.mjs makes it from microphones/microphones.json of the XTM). The face gets it the first time a microphone panel opens. This browser keeps the microphone of each channel, as its
 name. Used by: index.ts, tape-stack.ts, src/modules/venue/editor.ts.
+
+A strip has two inputs (XTM #429), and each has its own microphone: input 1 under `xtm.faders.mics` (as before the
+second input), input 2 under `xtm.faders.microphones.second`. A function without `input` means input 1.
 ```
 
 ### SUB MODULE - Faders.WBSps.ca/web/placed.ts
@@ -29329,6 +29364,41 @@ Why a separate file: M470F.ts draws the face and is large. The layout is shared 
 (src/modules/routing-board.ts); this file gives it the state of one channel of the rack and sends its changes.
 
 Used by: index.ts.
+```
+
+### SUB MODULE - Faders.WBSps.ca/web/second-input-board.ts
+
+```text
+INPUT 2 on the circuit board of a strip (hold the model number, or push a dim IN 1 key; XTM (Ward-Beck XTM console) #429).
+
+It stands at the top of SETTINGS:
+- SOURCE: the flow of input 2 (any flow, as the source window of the strip).
+- SENS: the trim of input 2. With LINK it moves the trim of input 1 by the same step.
+- LEVEL: the level of each input after its trim, as the Audio Tap meters it.
+- IN 1 / IN 2: the pick. LINK: the two trims move together. FALL BACK: input 2 is heard while input 1 is silent.
+
+The microphone of input 2 is on the MICROPHONE side of the board while the strip hears input 2 (mic-panel.ts).
+
+Why a separate file: second-input.ts is what the faces of every strip load; the board loads when one opens.
+Used by: index.ts.
+```
+
+### SUB MODULE - Faders.WBSps.ca/web/second-input.ts
+
+```text
+The second input of a strip on its faces (XTM (Ward-Beck XTM console) #429): the key IN 1 / IN 2, what the source
+window and SENS show, and the linked trims.
+
+- The key names the input that is heard. A press picks the other one: the TAP fades between them in 10 milliseconds,
+  and the equaliser, the dynamics, the fader and the routes stay.
+- The source window and SENS of the strip show the input that the key names, and change that input.
+- With no second source the key is dim, and a press opens the circuit board of the strip, where INPUT 2 is set
+  (second-input-board.ts).
+- Fallen back (FALL BACK on, input 1 silent): the key reads IN 2 with the watch sign.
+- An Audio Tap from before the second input has no `second` in its reply: then no key shows.
+
+Why a separate file: M470F.ts and index.ts are the faces of every strip; this is one feature of them.
+Used by: M470F.ts, index.ts, second-input-board.ts.
 ```
 
 ### SUB MODULE - Faders.WBSps.ca/web/strip-keys.ts
@@ -33735,6 +33805,8 @@ to the flow that the strip has now.
 - Only what was picked goes: with no pattern picked, no pattern is sent, although the strip draws one.
 - Two strips with one flow and different microphones: nobody knows which one is right, so none is sent.
 - A browser with no picks sends nothing and takes nothing back: the picks can be in another browser.
+- A strip has two inputs (XTM (Ward-Beck XTM console) #429), each with its own source and its own pick. The pick of
+  input 2 goes with the source of input 2, also while the strip hears input 1.
 ```
 
 ### SUB MODULE - Sprockets.WBSps.ca/web/sprockets.ts
