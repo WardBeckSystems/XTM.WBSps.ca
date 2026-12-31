@@ -5,8 +5,8 @@
  * Why a separate file: these are plain functions of a reply of the Audio Tap, tested without a page
  * (tools/check-asset-catalogue.mjs). The names of the fields are those of the Tap's docs/HTTP-API.md.
  *
- * Acronyms: UUID (Universally Unique Identifier), LUFS (Loudness Units relative to Full Scale), TP (True Peak, in
- * decibels relative to full scale).
+ * Acronyms: UUID (Universally Unique Identifier), LUFS (Loudness Units relative to Full Scale). PEAK is the true peak
+ * in decibels relative to full scale; its unit does not fit the screen and is in the manual.
  */
 
 /** One value of a data type in the catalogue, as GET /api/catalogue?uuid= gives it. */
@@ -74,7 +74,7 @@ const readingWords = (reading: unknown, unit: string): string => {
 /** The stored loudness in one line, or why there is none. Nothing is guessed. */
 export function loudnessWords(entry: Entry | undefined): string {
   if (!entry) return 'NOT MEASURED';
-  const loudness = readingWords(entry.value.integrated_loudness, 'LUFS'), peak = readingWords(entry.value.true_peak, 'TP');
+  const loudness = readingWords(entry.value.integrated_loudness, 'LUFS'), peak = readingWords(entry.value.true_peak, '').trim();
   return [loudness, peak ? `PEAK ${peak}` : ''].filter(Boolean).join(' ') || `NOT MEASURED: ${String((record(entry.value.integrated_loudness) as Reading).reason ?? 'no reason given')}`;
 }
 
