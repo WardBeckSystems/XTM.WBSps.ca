@@ -1,0 +1,4 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* TONE OFF, in the footer under CHANGES (src/app/tone-off-key.ts, #403). Lit: tone is on a path of the console. */
+.tone-off-key.active { background: #7a4b00; border-color: #ffb020; color: #ffe2a8; }
+.tone-off-key:disabled { cursor: default; opacity: 0.5; }

@@ -385,7 +385,7 @@ SOFT START, SHORTCUTS and RACK REPORT belong to this browser. TEST MODE belongs 
 | 1 | **SOFT START** | Protects ears and loudspeakers. Each feed fades up from −40 dB in 3 s, and a limiter then holds it under CEILING. It is in at the start. |
 | 2 | **SHORTCUTS** | Lets single keys of the keyboard work the meters: M, S, D, U, H, P, T and the arrows. It is in at the start. |
 | 3 | **RACK REPORT** | Tells the Tap which rack is on the screen and its alarms, so that a monitoring system can read them. It is in at the start. |
-| 4 | **TEST MODE** | Lets the test transmitters go on the network. Lit means that tones and other test streams can be on air. |
+| 4 | **TEST MODE** | Lets the test transmitters go on the network. Lit means that tones and other test streams can be on air. While a show is ON AIR, turning it on takes two presses: the first press makes the key say PRESS AGAIN, and the second press within 3 seconds turns it on. |
 
 #### How to make the console safe for air
 
@@ -2760,7 +2760,7 @@ Each part of the screen is a tile, and you can move, size and change each one. A
 | 1 | **STATION NAME** | Shows words that you type. |
 | 2 | **TIME** | Shows the time of this computer. |
 | 3 | **ON AIR** | Lights red when any on-air source is on. It then counts the time since it came on. |
-| 4 | **MIC** | Lights amber when a microphone is open: its channel is ON, has a source, and its fader is above −80 dB. |
+| 4 | **MIC** | Lights amber when a microphone is open: its channel has a source and its signal reaches the master. The Audio Tap works this out from CHANNEL ON, the fader, the assigns, the sub-group and the GCA. |
 | 5 | **PHONE** | Lights green when any telephone line is in use. |
 | 6 | **WARNING** | Shows the alarms of the console. A touch stops the blinking. |
 | 7 | **HOLD TO EDIT** | Opens the edit keys. Hold it, or push Enter on it, so that a short touch on air changes nothing. |

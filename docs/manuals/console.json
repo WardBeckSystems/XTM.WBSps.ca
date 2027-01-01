@@ -272,7 +272,7 @@
         {"name": "SOFT START", "does": "Protects ears and loudspeakers. Each feed fades up from −40 dB in 3 s, and a limiter then holds it under CEILING. It is in at the start.", "match": ["Soft start"]},
         {"name": "SHORTCUTS", "does": "Lets single keys of the keyboard work the meters: M, S, D, U, H, P, T and the arrows. It is in at the start.", "match": ["Single-key shortcuts"]},
         {"name": "RACK REPORT", "does": "Tells the Tap which rack is on the screen and its alarms, so that a monitoring system can read them. It is in at the start.", "match": ["Rack report"]},
-        {"name": "TEST MODE", "does": "Lets the test transmitters go on the network. Lit means that tones and other test streams can be on air.", "match": [".test-mode-key"]}
+        {"name": "TEST MODE", "does": "Lets the test transmitters go on the network. Lit means that tones and other test streams can be on air. While a show is ON AIR, turning it on takes two presses: the first press makes the key say PRESS AGAIN, and the second press within 3 seconds turns it on.", "match": [".test-mode-key"]}
       ],
       "tasks": [
         {

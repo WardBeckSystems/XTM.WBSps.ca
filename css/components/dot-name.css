@@ -157,6 +157,13 @@ select.dm-hidden-select { display: none !important; }
 .dm-key-alarm.dm-alarm { position: absolute; inset: 0; z-index: 2; padding: 1px 2px; gap: 1px; align-items: center; justify-content: center; pointer-events: none; }
 .dm-key-alarm.dm-alarm .dm-alarm-line { width: auto; max-width: 100%; height: calc(50% - 0.5px); }
 .dm-key-alarm.dm-alarm .dm-alarm-line svg { display: block; }
+/* A key armed for its second press while ON AIR (press-again-key.ts, #400): PRESS AGAIN in plain green dots over the
+   key, blinking ("Confirm now"); not inverted. Clicks go through to the key. Reduced motion stops the blink (.health-blink). */
+.dm-key-arming { position: relative; }
+.dm-key-armed { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 1px 2px; pointer-events: none; background: #050805; border-radius: inherit; }
+.dm-key-armed svg { display: block; max-width: 100%; max-height: 100%; }
+/* On a fader the words stand at its top, so that the cap stays in view. */
+.pgf.dm-key-arming > .dm-key-armed { inset: 0 0 auto 0; height: 26px; }
 
 /* A window that the user can change starts with `:` (XTM #428): two lit dots in two columns of their own, left of the
    first cell. src/app/editable-screens.ts marks each such screen with dm-edit and its window with dm-can-change, makes

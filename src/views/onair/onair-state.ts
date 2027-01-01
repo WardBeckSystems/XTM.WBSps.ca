@@ -83,12 +83,22 @@ export type Microphones = readonly number[] | MicrophoneStrips;
 const bothInputs = (microphones: Microphones): MicrophoneStrips => ('first' in microphones ? microphones : { first: microphones, second: [] });
 
 /**
- * The console channels for which `wanted` is true and that are open: the input in use has a source, the channel is ON
- * and its fader is up. The words are the name of the source in use (XTM (Ward-Beck XTM console) #429).
+ * True when a console channel is open. The Audio Tap works it out from the whole path (`on_air`: source, CHANNEL ON,
+ * fader, assigns, sub-group, GCA (group control amplifier), solo in place; issue 401). An older Tap gives no `on_air`:
+ * then the rule of before holds (the input in use has a source, the channel is ON and its fader is up).
+ */
+export function channelOpen(channel: Pick<Faders['channels'][number], 'on' | 'flow' | 'level_db'> & Partial<Pick<Faders['channels'][number], 'on_air' | 'input_in_use' | 'second' | 'replay' | 'replay_flow'>>): boolean {
+  if (typeof channel.on_air === 'boolean') return channel.on_air;
+  return channel.on && !!flowInUse(channel as Parameters<typeof flowInUse>[0]) && channel.level_db > FADER_CLOSED_DECIBELS;
+}
+
+/**
+ * The console channels for which `wanted` is true and that are open (`channelOpen`). The words are the name of the
+ * source in use (XTM (Ward-Beck XTM console) #429).
  */
 function channelHits(answers: Answers, wanted: (channel: Faders['channels'][number]) => boolean): Hit[] {
   return (answers.faders?.channels ?? [])
-    .filter((channel) => wanted(channel) && channel.on && !!flowInUse(channel) && channel.level_db > FADER_CLOSED_DECIBELS)
+    .filter((channel) => wanted(channel) && channelOpen(channel))
     .map((channel) => ({ words: labelInUse(channel) || `CHANNEL ${channel.ch}`, level: channel.dbfs.length ? Math.max(...channel.dbfs) : null }));
 }
 

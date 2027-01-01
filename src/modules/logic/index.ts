@@ -83,7 +83,7 @@ export class LogicView {
       { title: 'PROGRAM', columns: 2, keys: [
         { label: 'NEW', title: 'A new, empty program', attributes: { 'data-lg': 'new' } },
         { label: 'NAME', title: 'Name this program', attributes: { 'data-lg': 'rename' } },
-        { label: 'GENERATE', title: 'Make the example programs from the tallies the TAP holds now: ON AIR, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a group', attributes: { 'data-lg': 'generate' } },
+        { label: 'GENERATE', title: 'Make the example programs from the tallies the TAP holds now: MIC LIVE, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a group', attributes: { 'data-lg': 'generate' } },
         { label: 'DELETE', title: 'Delete this program (asks first)', attributes: { 'data-lg': 'delete' } },
       ] },
       { title: 'MODE', columns: 1, keys: [

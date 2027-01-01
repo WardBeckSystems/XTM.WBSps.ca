@@ -8,8 +8,10 @@
  * Used by: ../onair-view.ts.
  */
 import { tapBase } from '../../core/tap-base';
-import { ShownTimer } from '../../modules/visible-loop';
-import { PATHS, noAnswers, type Answers, type Endpoint } from './onair-state';
+import { ShownTimer, onShown } from '../../modules/visible-loop';
+import { PATHS, noAnswers, type Answers, type Endpoint, type Tile } from './onair-state';
+import { RECEIPTS_PATH, nothingTold, receiptBody } from './onair-receipts';
+import { clientName } from '../../app/rewindle';
 import { MICROPHONE_KEYS, microphoneStrips, type MicrophoneStrips } from '../../../SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts';
 
 const POLL_MILLISECONDS = 500;
@@ -51,4 +53,27 @@ export function toggle(source: string, answers: Answers): void {
     : channel ? { path: PATHS.faders, body: { ch: number, on: !channel.on } } : null;
   if (!change) return;
   void fetch(`${tapBase()}${change.path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change.body) }).catch(() => {});
+}
+
+/**
+ * Makes the receipts of the screen in `element`. The function that it gives is called after each paint.
+ *
+ * Why: the view paints; this keeps what was told, sends the POST and leaves the book when the screen hides.
+ */
+export function screenReceipts(element: Element): (tiles: Tile[], answers: Answers) => void {
+  const name = `screen-${clientName().replace(/[^a-z0-9]+/gi, '-').replace(/^xtm-/, '')}`;
+  let told = nothingTold(), absent = false;
+  const post = (body: Record<string, unknown>): void => {
+    void fetch(`${tapBase()}${RECEIPTS_PATH}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
+      .then((response) => { if (response.status === 404) absent = true; })
+      .catch(() => { /* no Tap: the next declaration tries again */ });
+  };
+  // a hidden screen shows nothing: it leaves the book
+  onShown(element, (shown) => { if (!shown && told.paths && !absent) { post({ owner: name, receivers: [] }); told = nothingTold(); } });
+  return (tiles, answers) => {
+    if (absent) return;
+    const next = receiptBody(name, 'ON AIR SCREEN', tiles, answers, told, Date.now());
+    told = next.told;
+    if (next.body) post(next.body);
+  };
 }

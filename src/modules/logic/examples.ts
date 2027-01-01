@@ -39,9 +39,14 @@ const workspace = (...tops: BlockJson[]) => ({ blocks: { languageVersion: 0, blo
 const ifElse = (condition: BlockJson, yes: BlockJson, no: BlockJson): BlockJson => ({ ...block('controls_if', {}, { IF0: condition, DO0: yes, ELSE: no }), extraState: { hasElse: true } });
 const program = (name: string, workspaceJson: BlockJson): Program => ({ id: id(), name, mode: 'off', ws: workspaceJson });
 
-/** Gives the channel-on keys to watch: the CHANNEL ON of the console (or any ON), as a pattern. Why: the ON AIR example needs a real path. */
-function onAirPattern(): string {
-  const paths = [...inventory.tallies.keys()];
+/**
+ * Gives the tallies to watch for a live microphone, as a pattern: the on-air tally that the Audio Tap works out for each
+ * channel from the whole path (source, CHANNEL ON, fader, assigns, sub-group, GCA (group control amplifier), solo in
+ * place; issue 401). An older Tap has none: then the CHANNEL ON of the console (or any ON), as before.
+ * Why: the example of the live microphone needs a real path. It fires for any channel: narrow the path to the microphones.
+ */
+export function microphoneLivePattern(paths: readonly string[] = [...inventory.tallies.keys()]): string {
+  if (paths.some((tallyPath) => /^faders\/\d+\/on_air$/.test(tallyPath))) return 'faders/*/on_air';
   for (const want of [/^faders\/[^/]+\/CH ON$/, /^a566\/[^/]+\/CH ON$/, /\/CH ON$/, /\/ON$/]) {
     const hit = paths.find((tallyPath) => want.test(tallyPath));
     if (hit) { const parts = hit.split('/'); return `${parts[0]}/*/${parts.slice(2).join('/')}`; }
@@ -52,9 +57,10 @@ function onAirPattern(): string {
 /** Gives the example programs. Why: index.ts adds them when the user asks for examples. */
 export function examples(): Program[] {
   const out: Program[] = [];
-  const air = onAirPattern();
-  const onAir = () => block('wbs_set_tally', { NAME: 'ON AIR' }, { V: block('wbs_any_of', { HOW: 'any', PATH: air }) });
-  out.push(program('ON AIR', workspace(
+  // Named for the live microphone, not ON AIR: ON AIR is the state of the show (issue 399), and its light follows the venue (issue 450).
+  const air = microphoneLivePattern();
+  const onAir = () => block('wbs_set_tally', { NAME: 'MIC LIVE' }, { V: block('wbs_any_of', { HOW: 'any', PATH: air }) });
+  out.push(program('MIC LIVE', workspace(
     top(block('wbs_when_start', {}, {}, onAir()), 30, 30),
     top(block('wbs_when_tally', { PATH: air, EDGE: 'change' }, {}, onAir()), 30, 200))));
 

@@ -27,7 +27,7 @@ stays ARMED across a restart.
 | `src/modules/logic/inventory.ts` | tallies (`/api/is07`, deltas), WILD, IS-12 devices and objects, PARAMETERS (`readParams`); Tap address `localStorage xtm.logic.tap` (tests) |
 | `src/modules/logic/blocks.ts` | block definitions, theme (Scratch hues, the theme's bay / plate / ink), palette and the generated categories |
 | `src/modules/logic/engine.ts` | the link to the Tap's engine: programs, save (debounced), modes, PANIC, LEARN, log and fired blocks as deltas |
-| `src/modules/logic/examples.ts` | ON AIR, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a tally group |
+| `src/modules/logic/examples.ts` | MIC LIVE, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a tally group |
 | `src/modules/logic/index.ts` | the view: program keys, modes, PANIC, NAME, DELETE (asks), the canvas, status and log; Blockly loaded on first show |
 
 ---
@@ -196,6 +196,51 @@ pub struct Param {
   (`faders/solo_in_place`). An undo never presses one again (XTM #398). `GET /api/params` gives the mark as
   `"without_undo": true`.
 - Changes to one path by one client within 1 s are one entry (a fader drag is one line).
+
+**TWO PRESSES ON AIR (2026-12-31, #400).**
+- One table in the Tap names the actions that take a second press while a show is ON AIR: `GET /api/two-presses`
+  gives `{window_milliseconds: 3000, rows: [{row, label, state_of}]}` (Module-Core `plugin/src/two_presses.rs`).
+  A module marks a parameter with `.two_presses("<row>")`; `GET /api/params` then gives `"two_presses": "<row>"`.
+  Marked today: `faders/solo_in_place` (row `solo_mode`).
+- The second press belongs to the page: `mayAct` in `src/core/two-presses.ts`. The first press arms the key (PRESS
+  AGAIN in blinking green dots), the same key within the window acts. Turning a thing off takes one press. OFF AIR
+  and in REHEARSE all takes one press.
+- The Tap never reads the mark: `POST /api/params`, LOGIC, MIDI, OSC, Ember+ and every other control protocol act at
+  once, on one message. A LOGIC program that sets a marked parameter is not asked.
+- `state_of` says whose state counts: `console` (the strictest state of the shows, `shows/console/state`) or `show`
+  (the show that owns the strip). The states are in #399.
+- `tone_to_main`: CH ON of a channel that carries line-up tone (`faders/<n>/tone`, #403) and is assigned to a master
+  or a sub-group. The Faders face asks; the parameter `faders/<n>/on` has no mark, because most channels carry no tone.
+- Rows that wait for their feature: `talkback_to_main` (the talk keys of INTERCOM), `strips_to_playback`,
+  `tally_test`, `fade_rehearsal`, `clock_return`.
+
+**LINE-UP TONE AND TONE OFF (2026-12-31, #403).**
+- A hop of the signal path says what it carries: `Hop.carries` (Module-Core `plugin/src/path.rs`), in
+  `GET /api/graph` as `"carries": ["tone"]`. A test generator that runs marks its flow `tone`. `marked_upstream`
+  walks back from a flow and gives the nearest marked flows.
+- The Faders engine looks each second: `faders/<n>/tone`, `faders/group/<n>/tone` and `faders/tone` are read-only
+  boolean parameters with a tally. `GET /api/faders/tone` gives `{on_console, channels, groups, left, looked}`.
+- `faders/tone_off` is an action parameter, so LOGIC, a control surface and each control protocol can press it. It
+  closes the channels (CH ON off) and the sub-group inputs with tone. It never stops a generator.
+
+**THE RECEIPTS OF THE TALLIES (2026-12-31, #451).**
+- A tally that has a receiver that can confirm has a second tally, `<path>/received`: true while each such receiver
+  confirmed the value that the tally has now. Each receiver has its own, `<path>/received/<receiver>`. LOGIC reads
+  them as any tally ("when tally", "tally is on"), and each control protocol can subscribe to them.
+- The states are `none`, `cannot`, `waiting`, `received` and `not_received` (`GET /api/is07/receipts`). The wait is 1
+  second at the start. A receipt for an old value does not count, and a receipt has no receipt of its own.
+- The proof is `sent`, `taken` or `shown`. TSL OUT and sACN are `sent` only. A WebSocket receiver is `taken` (its
+  pong). A tally lamp that reports its light, TALLY IN and the ON AIR screen are `shown`.
+- `tally/device/<n>/receipt` says the receipt of tally lamp n in one word: `sent`, `waiting`, `shown` or
+  `not_received`.
+- A LOGIC program is not a receiver yet: what it reads is not confirmed.
+
+**THE ON-AIR TALLIES OF THE CONSOLE (2026-12-31, #401).**
+- `faders/<n>/on_air` (n = 1 to 128), `faders/group/<n>/on_air` (n = 1 to 8) and `faders/on_air` are read-only
+  boolean parameters. The Faders engine works them out at each change: a strip is on air when it has a source and its
+  gain to MASTER 1 or 2 is open, directly or through a sub-group. It opens at -75 dB and closes below -78 dB.
+- The engine sets the tally itself, at the change (parameter mark `own_tally`), so a quick on, off, on gives three
+  events. The registry's later read only repairs a tally that was lost.
 - Who: the XTM sends `X-WBS-Client` (its window name, `xtm#3f2c`) with each POST, else the Tap takes the peer address.
   A change with no POST before it is `tap`; LOGIC's own sets are `logic`; an undo is `undo` with `undoes` and `by`.
 - The statebase (`Statebase.WBSps.ca`, `want`) writes its key changes into the same log as `state/<key>`. A renamed
@@ -288,10 +333,15 @@ pub struct Param {
 Four programs generated from the live tally list, to ship as examples. Paths are today's scraped ones; with the
 registry they become the clean ones on the right.
 
-1. **ON AIR light**
-   `when any of ⟨faders/*/CH ON⟩ changes` → `set my tally [ON AIR] to ⟨any of faders/*/CH ON⟩` →
-   other systems subscribe to `logic/on-air/ON AIR`.
-   (`faders/M470F fader COHOST/CH ON` → `faders/cohost/on`)
+1. **MIC LIVE** (before 2026-12-31: ON AIR light)
+   `when any of ⟨faders/*/on_air⟩ changes` → `set my tally [MIC LIVE] to ⟨any of faders/*/on_air⟩` →
+   other systems subscribe to `logic/mic-live/MIC LIVE`.
+   `faders/<n>/on_air` is worked out by the Audio Tap from the whole path: a source, CHANNEL ON, the fader, the
+   assigns, the sub-group, the GCA and solo in place (#401). It opens at -75 dB and closes below -78 dB. The example
+   fires for any channel: narrow the path to the channels that have a microphone. An older Tap has no such tally;
+   the example then watches `faders/*/CH ON`, as before. A saved program stays as it is.
+   The name ON AIR now means the state of the show (`shows/<slot>/state`, #399); the ON AIR light of a venue follows
+   `venue/<name>/on_air` (#450), not a fader.
 2. **Signal lost alarm**
    `when signal on [wbs-arena-mix] drops for 2000 ms` → `show [NO ARENA] on [ARENA] screen` (dot alarm) →
    `set my tally [ARENA LOST] to true`; `when signal appears` → clear both.
