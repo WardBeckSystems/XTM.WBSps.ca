@@ -1474,6 +1474,7 @@
   "key('grab-zero', 'GRAB ZERO', 'Make this time the local zero')": 1,
   "key('local-zero', 'LOCAL ZERO', 'Show every time counted from the local zero')": 1,
   "key('locate', 'LOCATE', 'Go to the typed time code')": 1,
+  "key('machine-control', 'MMC', 'MIDI Machine Control: stop, play, record and locate go to the picked MIDI output, and are obeyed from every MIDI input')": 1,
   "key('next-cue', 'NEXT', 'Go to the next cue marker')": 1,
   "key('notes', 'NOTES', 'Listen for notes in the audio')": 1,
   "key('previous-cue', 'PREVIOUS', 'Go to the cue marker before')": 1,

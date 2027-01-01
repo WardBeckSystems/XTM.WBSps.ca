@@ -11,8 +11,8 @@ operate it is in its [manual](https://github.com/WardBeckSystems/AudioAutomation
 
 ## Where it stands
 
-State of the `main` branches on 2026-12-28. Checked against a fake Audio Tap in headless Chrome; not on a desk, with real
-audio or with a control surface.
+State on 2026-12-31. Checked against a fake Audio Tap and against a test Audio Tap (a dry run with its own port) in
+headless Chrome; not on a desk, with real audio or with a control surface.
 
 **Name and place.** The design calls it CAPTURE. It is built as **AUTOMATION**, directly after SPROCKETS in the
 **RECORDING** drop-up (which was itself called CAPTURE until 2026-12-23): SPROCKETS, AUTOMATION, STATEBASE, LOGGING
@@ -36,23 +36,36 @@ SPROCKETS owns time and audio; CAPTURE owns what was done to the console.
 
 | Step of the order of work | State |
 |---|---|
-| 1. Event list and journal, keyframes, chase (#347) | Built: the editor's event list and journal in the browser, chase on locate, and the Audio Tap's command journal beside the audio, which TAKES loads with **TAP LOG** and plays back (moves of the console, rack modules, router, matrix and parameters; other commands are listed only). The journal has one keyframe, at the start. The Tap does not journal what is changed inside it without a request (LOGIC, hardware control surfaces, network control protocols). |
+| 1. Event list and journal, keyframes, chase (#347) | Built: the editor's event list and journal in the browser, chase on locate, and the Audio Tap's command journal beside the audio, which TAKES loads with **TAP LOG** and plays back (moves of the console, rack modules, router, matrix and parameters; other commands are listed only). The journal has a keyframe at the start, one for each new audio file and one each ten minutes; the editor takes the state at any time from the nearest one before it. It also holds what is changed inside the Tap without a request (LOGIC, hardware control surfaces, network control protocols), each change one time, with who made it. The fade of a snapshot recall is one ramp for each fader (start level, end level, length), and playback moves the fader along it. What a module does by itself is in it as a record that is never played back: the DUCKER of a P160 taking the programme down and letting it back, an input of the A566 automatic mixer turned down by the talk and coming back; the Tap looks four times a second. Not in it: the gain of an automatic mixer, a leveller, a limiter or a compressor from sample to sample. |
 | 2. The bucket: TRANSPORT, EDL, TAKES | Built. |
-| 3. `OFF`, `READ`, `WRITE`, `TOUCH`, pass, Abort, start presets (#348) | Built, in the editor and on the console strips. |
+| 3. `OFF`, `READ`, `WRITE`, `TOUCH`, pass, Abort, start presets (#348) | Built, in the editor and on the console strips. A touch is a pointer held down on a fader or a knob of the console page; a turn of the wheel or an arrow, page, Home or End key on one is a touch too, which ends after 0.6 s with no further step (`src/core/hand-on-control.ts`). A hardware control surface does not tell the editor of a touch. |
 | 4. `LATCH`, both offsets, window, null readout | LATCH and both offsets are built, the offset as a trim layer that can be folded in. A write window and a null readout are not. |
 | 5. Editing modules, versions, undo | Built. A kept pass saves a version by itself. |
 | 6. Intercom, turrets, key panels | Recorded and played back through the Tap; talk keys only when armed. |
-| 7. Found notes and chords, `.mid` export, MTC (MIDI (Musical Instrument Digital Interface) Time Code), MMC (MIDI Machine Control) | Notes (listened for while RECORD is on), chords, the `.mid` export and MTC out are built. MMC is not. |
+| 7. Found notes and chords, `.mid` export, MTC (MIDI (Musical Instrument Digital Interface) Time Code), MMC (MIDI Machine Control) | Notes (listened for while RECORD is on, in the master output or in the flow picked in the list beside NOTES), chords, the `.mid` export, MTC out and MMC both ways (stop, play, record, locate) are built. |
 | 8. The full-screen pop-out | Built: POP OUT gives a window of its own, FULL SCREEN fills the screen. |
 
 Every pass notes its time of day, so the exported time codes and the `.mid` file line up with the SPROCKETS audio files
-after a stop or a locate too.
+after a stop or a locate too. Measured against a test Tap (the editor's `test/midi-alignment.mjs`: tone bursts in two audio
+files, a stop and a locate between them): in two runs each console move of the `.mid` file stood 0.01 to 0.15 s after
+its sound in the Broadcast WAVE file, each found note within 0.2 s of it, and both within 0.23 s of the command in the
+Tap's journal; the test allows 0.3 s.
+It is not sample accurate: the editor asks the Tap for the console ten times a second and stamps a move when it sees it.
+The Tap's own journal (TAP LOG) has the sample time of each command.
 
 Not built:
 
-- **Per-strip arm** (change 5 below). There is no arm step: with RECORD on, a control put into WRITE is written at once.
-- **AES31-3** export: its syntax needs the standard, which has not been bought.
-- **Live note and control change output** on a MIDI port, and **following incoming MTC**.
+- **Per-strip arm** (change 5 below). There is no arm step, and none is wanted: the mode key of a strip is its arming.
+  With RECORD on, a control put into WRITE is written at once.
+- **AES31-3** export: its syntax needs the standard, which has not been bought. The open exports are the `.edl.jsonl`
+  master (its fields are in the editor's `docs/API.md`), a text EDL in the manner of CMX 3600, CSV, OpenTimelineIO
+  and `.mid`.
+- **Live note and control change output** on a MIDI port: the map of the `.mid` file uses thirteen ports, and one MIDI
+  output carries one.
+- **Following incoming MTC** in the editor's page. The chase clock that reads MTC exists for programs
+  (`sdk/timecode.ts`); the page runs on the SPROCKETS clock.
+- A fade as one ramp **in the editor's own recording**: RECORD in the editor writes the levels it sees ten times a
+  second. The ramp is in the journal of the Tap (TAP LOG).
 - A `.mid` file written **beside each take** by itself: MIDI is a key in TAKES that downloads the file.
 - Parts of the snapshot rules (see [Snapshots and console recalls](#snapshots-and-console-recalls)).
 
