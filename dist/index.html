@@ -146,8 +146,68 @@
   <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the
        full console never flashes up first (user, 2026-12-07: "i see the vu meters then other things render then layers")
        — src/app/rack-ratio.ts shows it; the same tests as src/app/switcher/panel-windows.ts PANEL -->
-  <style>html.xtm-panel-boot body{visibility:hidden}</style>
+  <style>html.xtm-panel-boot body{visibility:hidden}html.xtm-dark{background:#000}html.xtm-dark body>:not(.screen-dark-cover){visibility:hidden!important}</style>
+  <!-- First in this script, DARK (#448): the first touch of a dark screen only wakes it. Its window listeners are set
+       here, before any script that listens on the window, so that they are the first; a reload while dark comes back
+       dark (sessionStorage xtm.dark). It shares a script element so that the page has no element more at launch.
+       The cover and the key: src/core/screen-dark.ts, src/app/dark-key.ts. -->
   <script>
+    // DARK (XTM (Ward-Beck XTM console) issue 448): the first touch of a dark screen only lights it. These listeners are on the window before
+    // all others (capture), so a touch, a click or a key of the waking gesture reaches nothing of the page. The state
+    // and the cover are in src/core/screen-dark.ts, which loads after the first paint; this part works without it.
+    (function () {
+      var STORE = 'xtm.dark', SETTLE_MILLISECONDS = 400;
+      var root = document.documentElement, held = {}, timer = 0;
+      var guard = window.xtmDarkGuard = { dark: false, guarding: false, onLit: null, onSettled: null, onIdle: null };
+      try { guard.dark = !!window.sessionStorage.getItem(STORE); } catch (problem) {}
+      if (guard.dark) root.classList.add('xtm-dark');
+      var holderOf = function (event) {
+        if (event.type.indexOf('key') === 0) return 'key ' + (event.code || event.key);
+        if (event.type.indexOf('pointer') === 0) return 'pointer ' + event.pointerId;
+        return event.type.indexOf('mouse') === 0 ? 'mouse' : '';
+      };
+      var DOWN = { pointerdown: 1, mousedown: 1, keydown: 1 }, UP = { pointerup: 1, pointercancel: 1, mouseup: 1, keyup: 1 };
+      // What lights a dark screen: something that goes down, the wheel, and a click that no pointer made (a screen
+      // reader). The end of the press that made the screen dark (its release, its click) is swallowed and lights nothing.
+      var WAKES = { pointerdown: 1, mousedown: 1, touchstart: 1, keydown: 1, wheel: 1 };
+      var anyHeld = function () { for (var holder in held) return true; return false; };
+      // after the last finger and key are up, and 400 milliseconds more, the guard opens: the next touch works
+      var settleSoon = function () {
+        window.clearTimeout(timer);
+        if (anyHeld()) return;
+        timer = window.setTimeout(function () { guard.guarding = false; if (guard.onSettled) guard.onSettled(); }, SETTLE_MILLISECONDS);
+      };
+      // Lights the screen at once, and guards the rest of the gesture.
+      guard.light = function () {
+        if (!guard.dark) return;
+        guard.dark = false; guard.guarding = true;
+        root.classList.remove('xtm-dark');
+        try { window.sessionStorage.removeItem(STORE); } catch (problem) {}
+        if (guard.onLit) guard.onLit();
+        settleSoon();
+      };
+      // True while a pointer or a key is down. DARK waits for the release, so a held TALK key or fader gets its end.
+      guard.held = anyHeld;
+      var hear = function (event) {
+        var holder = holderOf(event);
+        if (holder && DOWN[event.type]) held[holder] = 1;
+        if (holder && UP[event.type]) delete held[holder];
+        if (!guard.dark && !guard.guarding) {
+          if (guard.onIdle && !anyHeld()) { var idle = guard.onIdle; guard.onIdle = null; idle(); }
+          return;
+        }
+        event.stopImmediatePropagation();
+        if (event.cancelable && event.type.indexOf('touch') !== 0 && event.type !== 'wheel') event.preventDefault();
+        if (!guard.dark) settleSoon();
+        else if (WAKES[event.type] || (event.type === 'click' && event.detail === 0)) guard.light();
+      };
+      ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'keydown', 'keyup', 'keypress']
+        .forEach(function (type) { window.addEventListener(type, hear, true); });
+      ['touchstart', 'touchend', 'touchcancel', 'wheel']
+        .forEach(function (type) { window.addEventListener(type, hear, { capture: true, passive: true }); });
+      // a window that loses the focus gets no release: nothing counts as held then
+      window.addEventListener('blur', function () { held = {}; if (guard.guarding) settleSoon(); if (guard.onIdle && !guard.dark) { var idle = guard.onIdle; guard.onIdle = null; idle(); } });
+    })();
     (function() {
       var port = +location.port;
       if ((port > 7880 && port < 7889) || (port > 7890 && port < 7899) || /\/(M494|M7880|M7886)\.[1-8]\/?$/i.test(location.pathname) || /[?&]panel=/.test(location.search)) {
@@ -488,51 +548,53 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-CTG6UTvM.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/ask-3yU-DmDI.js">
-  <link rel="modulepreload" crossorigin href="./assets/page-id-BtGAKr5d.js">
-  <link rel="modulepreload" crossorigin href="./assets/tap-flow-pu7gPAoa.js">
+  <script type="module" crossorigin src="./assets/main-BsBwep6W.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/ask-CCqCo_kw.js">
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/knob-drag-B67QrlXb.js">
-  <link rel="modulepreload" crossorigin href="./assets/statebase-Fw6BJoag.js">
-  <link rel="modulepreload" crossorigin href="./assets/frame-batch-j87Xu_3b.js">
-  <link rel="modulepreload" crossorigin href="./assets/shows-CNjpQQop.js">
+  <link rel="modulepreload" crossorigin href="./assets/shows-BojZQuwT.js">
+  <link rel="modulepreload" crossorigin href="./assets/statebase-CXhFiiX3.js">
+  <link rel="modulepreload" crossorigin href="./assets/frame-batch-DL35Mtcn.js">
   <link rel="modulepreload" crossorigin href="./assets/inserts-DTkyEK-O.js">
   <link rel="modulepreload" crossorigin href="./assets/lamp-mode-BTkEacfl.js">
-  <link rel="modulepreload" crossorigin href="./assets/flow-list-CnlBREZ6.js">
-  <link rel="modulepreload" crossorigin href="./assets/lazy-options-QVSoXVs3.js">
-  <link rel="modulepreload" crossorigin href="./assets/visible-loop-BxwTT-uT.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-upXbNkgU.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-step-DOMoLo9M.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-keyboard-BW34SQrH.js">
-  <link rel="modulepreload" crossorigin href="./assets/sacn-api-CVjtz5dy.js">
-  <link rel="modulepreload" crossorigin href="./assets/web-qhaJixr2.js">
+  <link rel="modulepreload" crossorigin href="./assets/flow-list-CwNCqQEP.js">
+  <link rel="modulepreload" crossorigin href="./assets/lazy-options-BDe2738d.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-C-MfRt2o.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-step-GbtTPwP_.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-keyboard-CGPxoJ3h.js">
+  <link rel="modulepreload" crossorigin href="./assets/sacn-api-Cse0RC7w.js">
+  <link rel="modulepreload" crossorigin href="./assets/web-TieUpKuv.js">
   <link rel="modulepreload" crossorigin href="./assets/square-vu-6a7sZO9E.js">
   <link rel="modulepreload" crossorigin href="./assets/wbs-logo-C0_-H-X8.js">
   <link rel="modulepreload" crossorigin href="./assets/partly-lit-Cxt1pCbh.js">
-  <link rel="modulepreload" crossorigin href="./assets/insert-panel-B2Pzq3Xb.js">
-  <link rel="modulepreload" crossorigin href="./assets/announce-C8BPsY60.js">
-  <link rel="modulepreload" crossorigin href="./assets/rewindle-HIvxgzbJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/insert-panel-d6iLNHco.js">
+  <link rel="modulepreload" crossorigin href="./assets/consent-Dt0xbcn0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-confirm-BensXu87.js">
-  <link rel="modulepreload" crossorigin href="./assets/consoles-C73-KQM9.js">
+  <link rel="modulepreload" crossorigin href="./assets/announce-C8BPsY60.js">
+  <link rel="modulepreload" crossorigin href="./assets/foot-line-L1TdGEsD.js">
+  <link rel="modulepreload" crossorigin href="./assets/rewindle-DDGk6Cc2.js">
+  <link rel="modulepreload" crossorigin href="./assets/consoles-DAI1i0Wq.js">
   <link rel="modulepreload" crossorigin href="./assets/board-parts-Can5vVtN.js">
-  <link rel="modulepreload" crossorigin href="./assets/foot-title-DBS9WERX.js">
-  <link rel="modulepreload" crossorigin href="./assets/wbs-module-Cm09qH9s.js">
-  <link rel="modulepreload" crossorigin href="./assets/faders-B-ttIcW1.js">
-  <link rel="modulepreload" crossorigin href="./assets/console-size-DU4z9MP4.js">
+  <link rel="modulepreload" crossorigin href="./assets/foot-title-ChkZJtqQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/wbs-module-DhTbnd1G.js">
+  <link rel="modulepreload" crossorigin href="./assets/listen-clear-DyiBITow.js">
+  <link rel="modulepreload" crossorigin href="./assets/faders-CdTRkjVJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/console-size-BNbeMROI.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-names-CVhwmXC-.js">
-  <link rel="modulepreload" crossorigin href="./assets/editable-screens-DBv0My9-.js">
+  <link rel="modulepreload" crossorigin href="./assets/racks-B4mox2OG.js">
+  <link rel="modulepreload" crossorigin href="./assets/pick-presence-DW36ZiC2.js">
+  <link rel="modulepreload" crossorigin href="./assets/editable-screens-NK4iUJ22.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-CWv9LQc9.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-B331CL5P.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-gZAEHnII.js">
-  <link rel="modulepreload" crossorigin href="./assets/intercom-show-CB_JDeqN.js">
-<script>(function(){var themes={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-TCNBfszD.css","mxl":"./assets/theme-mxl-V_ZBTVj8.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-obCgfEkv.css","leitch":"./assets/theme-leitch-FC1XNDTe.css","wireframe":"./assets/theme-wireframe-yoagh2j-.css","autocad":"./assets/theme-autocad-nATvHi4Z.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-oLWyWBFq.css"};["./assets/xtm-critical-sHeOk8pd.css",themes[xtmBootSkin()]||themes['wbs-dark']].forEach(function(address){var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=address;preload.setAttribute('fetchpriority','high');document.head.appendChild(preload);});})();</script>
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-DpUqHXUR.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-DPkNpcG7.js">
+  <link rel="modulepreload" crossorigin href="./assets/intercom-show-BNJxkosI.js">
+<script>(function(){var themes={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-TCNBfszD.css","mxl":"./assets/theme-mxl-V_ZBTVj8.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-obCgfEkv.css","leitch":"./assets/theme-leitch-FC1XNDTe.css","wireframe":"./assets/theme-wireframe-Y9h--Erq.css","autocad":"./assets/theme-autocad-nATvHi4Z.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-oLWyWBFq.css"};["./assets/xtm-critical-LI28IM5I.css",themes[xtmBootSkin()]||themes['wbs-dark']].forEach(function(address){var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=address;preload.setAttribute('fetchpriority','high');document.head.appendChild(preload);});})();</script>
     <link rel="stylesheet" crossorigin href="./assets/web-sPXMgYAx.css">
-  <link rel="stylesheet" crossorigin href="./assets/rewindle-C7Y6KrBp.css">
-  <link rel="stylesheet" crossorigin href="./assets/editable-screens-JFk29xy7.css">
+  <link rel="stylesheet" crossorigin href="./assets/foot-line-C7Y6KrBp.css">
+  <link rel="stylesheet" crossorigin href="./assets/editable-screens-BDgz5Pth.css">
     <meta name="wbs-web-dsp" content="./assets/wbs-web-dsp-0bf950a9.wasm">
-  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-TCNBfszD.css","mxl":"./assets/theme-mxl-V_ZBTVj8.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-obCgfEkv.css","leitch":"./assets/theme-leitch-FC1XNDTe.css","wireframe":"./assets/theme-wireframe-yoagh2j-.css","autocad":"./assets/theme-autocad-nATvHi4Z.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-oLWyWBFq.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-7Hy7R8K7.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-sHeOk8pd.css";window.XTM_MAIN_CSS="./assets/main-C5cNY2zZ.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-TCNBfszD.css","mxl":"./assets/theme-mxl-V_ZBTVj8.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-obCgfEkv.css","leitch":"./assets/theme-leitch-FC1XNDTe.css","wireframe":"./assets/theme-wireframe-Y9h--Erq.css","autocad":"./assets/theme-autocad-nATvHi4Z.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-oLWyWBFq.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-7Hy7R8K7.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-LI28IM5I.css";window.XTM_MAIN_CSS="./assets/main-Mh5aSzzE.css";xtmThemeCss(xtmBootSkin(),true);</script>
 </head>
 <body class="">
 
@@ -872,9 +934,15 @@
       <div class="meter-unit routing-unit" id="swimmingStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
+      <!-- AUX SENDS (Faders.WBSps.ca auxiliary-sends.ts, XTM #431): the sends of each channel to one picked auxiliary bus, on faders -->
+      <div class="meter-unit routing-unit" id="auxiliarySendsStage" style="display: none;"></div>
+      <!-- PINS (src/app/switcher/pinned-dock.ts, XTM #441): one to four pinned strips at the right end of the console bucket; not a view -->
+      <div class="meter-unit routing-unit pinned-stage" id="pinnedStage" aria-label="PINS: the pinned strips" hidden></div>
       <!-- CH PATH (src/views/channel-path-view.ts): one channel's whole signal path from the SDPs, opened from the M526 glass -->
       <div class="meter-unit routing-unit" id="channelPathStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="snapshotsStage" style="display: none;"></div>
+      <!-- OWN CONTROLS (src/views/own-controls-view.ts, XTM #442): eight free knobs and eight free keys, copied from any face -->
+      <div class="meter-unit routing-unit" id="ownControlsStage" style="display: none;"></div>
       <!-- A566 (A566.WBSps.ca): the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 -->
       <div class="meter-unit routing-unit" id="summingStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="consoleEqStage" style="display: none;"></div>
@@ -1242,9 +1310,17 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">FADER ROUTE</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewAuxiliarySends" data-view="auxiliarysends" data-does="The sends to one AUX bus, on faders" role="menuitemradio" aria-checked="false" title="AUX SENDS: eight M470S strips a bank whose only fader is the send to the picked AUX; the M479S picks AUX 1-8 and has its master. The channel faders do not change">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">AUX SENDS</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewChannelPath" data-view="channelpath" data-does="One channel's whole signal path, module by module" role="menuitemradio" aria-checked="false" title="CH PATH: one channel's whole signal path, its real modules in signal order, read hop by hop from the Tap's SDPs; a channel number on the M526 CHANNEL STATUS glass opens it, BACK or Escape goes back">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">CH PATH</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewOwnControls" data-view="owncontrols" data-does="Eight knobs and eight keys copied from any face" role="menuitemradio" aria-checked="false" title="OWN CONTROLS: eight free knobs and eight free keys; push a free one, then touch a control on any face, and it is copied there. Kept in this browser">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">OWN CONTROLS</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewSnapshots" data-view="snapshots" data-does="Store and recall the console, with a cue list" role="menuitemradio" aria-checked="false" title="SNAPSHOTS: store the console under a number and a name, recall it with two presses, undo a recall with one, keep parts safe, and step a cue list with GO and BACK">
             <span class="footer-view-led"></span>
@@ -2056,7 +2132,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.31-5</span>
+            <span class="build-stamp">v27.1.1</span>
           </div>
         </div>
       </div>
