@@ -13,6 +13,5 @@
 .screen-dark-lamp { position: absolute; right: 10px; bottom: 10px; width: 6px; height: 6px; border-radius: 50%;
   background: var(--wbs-fault, #b91c1c); opacity: 0.55; pointer-events: none; }
 .screen-dark-lamp[hidden], .screen-dark-lit .screen-dark-lamp { display: none; }
-/* the DARK key of the footer stands in the column of CHANGES (src/app/dark-key.ts) */
-/* beside CHANGES, in a column of its own: under the other keys it would make the footer taller and move every rack */
-.footer-changes-column > .screen-dark-key { grid-column: 3; grid-row: 1; margin-left: 3px; }
+/* the DARK key of the footer: its place in the column of CHANGES is in css/components/footer-bar.css, which the
+   page has at the first paint */

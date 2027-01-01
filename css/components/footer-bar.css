@@ -12,6 +12,11 @@
 /* NOT KEPT under CHANGES, only while memory is not allowed (#327): the column is no wider than CHANGES */
 .footer-changes-column { display: grid; flex: none; grid-template-columns: auto auto; align-items: stretch; row-gap: 2px; }
 .footer-changes-column > * { grid-column: 1; }
+/* DARK beside CHANGES (src/app/dark-key.ts, #448), in a column of its own: under the other keys it would make the
+   footer taller and move every rack. The key is made after the first paint, so its place is kept from the first paint
+   by a word that is not seen and is no element: the modules beside the column do not move when the key comes. */
+.footer-changes-column::after { content: 'DARK'; visibility: hidden; padding: 3px 5px; border: 1px solid transparent; font: 800 9.5px/1 ui-monospace, monospace; letter-spacing: 0.3px; }
+.footer-changes-column::after, .footer-changes-column > .screen-dark-key { grid-column: 3; grid-row: 1; margin-left: 3px; }
 .not-kept-mark {
   cursor: pointer; padding: 1px 0; border: 0; border-radius: 3px; background: #7a4b00; color: #ffe2a8;
   font: 800 8.5px/1.2 ui-monospace, monospace; white-space: nowrap;
