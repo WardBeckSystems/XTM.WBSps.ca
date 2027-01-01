@@ -6,7 +6,7 @@
  *   SITE UPDATE  the prompt stays with the reason, its keys work again, and Close puts it away
  *   COMPANIONS   the screen shows the reason of the Tap, else the number of its answer
  *   TEST MODE    the key keeps its state, and its tooltip has the reason; else its tooltip names the timecode and clock
- *                senders, which TEST MODE does not hold
+ *                senders, which TEST MODE does not hold, and (off) the announcements of Discovery, which it does hold
  *   RESTART TAP  the prompt says that the Tap did not restart, and why
  *   TAP MODULES  the line says NOT CHANGED with the reason, and APPLY works again
  *   PROFILE      the screen says REFUSED with the reason, and the profile stays
@@ -109,7 +109,7 @@ test('TEST MODE: a refusal keeps the state and says why', async () => {
     const lit = () => button.getAttribute('aria-pressed') === 'true';
     assert.equal(lit(), on);
     // TEST MODE holds test signals only: an operator who holds them must not think that the timecode stops
-    assert.match(button.title, on ? /^TEST MODE on: .*Timecode and clock senders send with TEST MODE on or off\./ : /^TEST MODE off: .*Timecode and clock senders keep sending\./);
+    assert.match(button.title, on ? /^TEST MODE on: .*Timecode and clock senders send with TEST MODE on or off\./ : /^TEST MODE off: .*Discovery announces none of its wrapped streams\. Timecode and clock senders keep sending\./);
     button.click();
     assert.ok(await until(() => button.title === 'TEST MODE not switched: refused on the <b>Tap</b>'), button.title);
     assert.equal(lit(), on, `the key went ${other}`);
