@@ -119,9 +119,12 @@ export function podsMixer(answer: JsonObject): Mixer {
       title: pod.id, ...taped('xtm.p160', pod.id, pod.in1_label), flow: pod.in1 ?? '', body: `{id: "${pod.id}"}`, out: pod.out_flow, dbfs: peak(pod.out_dbfs),
       controls: [{ ...readBack('in2', cut(pod.in2 || '—', 18)), feed: !!pod.in2 }, selector('mode', pod.mode), keySwitch('manual', pod.manual), selector('select', pod.select),
         { kind: 'pot', key: 'fader', value: pod.fader === null || pod.fader === undefined ? 'AUTO' : String(+(+pod.fader).toFixed(2)), fraction: pod.fader ?? 0.5 },
-        pot('time_s', pod.time_s, 0, 5, 's'), keySwitch('duck', pod.duck), { ...readBack('duck_in', cut(pod.duck_in || '—', 18)), feed: !!pod.duck_in }],
+        pot('time_s', pod.time_s, 0, 5, 's'),
+        // OUT, the time of the input that falls (XTM (Ward-Beck XTM console) #446): 0 is "the same as IN". An older Tap does not give it, and then no pot stands here.
+        ...(typeof pod.time_out_s === 'number' ? [{ ...pot('time_out_s', pod.time_out_s || pod.time_s, 0, 5, 's'), ...(pod.time_out_s ? {} : { value: '= IN' }) }] : []),
+        keySwitch('duck', pod.duck), { ...readBack('duck_in', cut(pod.duck_in || '—', 18)), feed: !!pod.duck_in }],
     })),
-    foot: 'IN 2 AND THE DUCK KEY ARE FLOWS TOO: POST {id, in2: flow} · {id, duck_in: flow}. FADER NULL = THE AUTOMATIC FADE.',
+    foot: 'IN 2 AND THE DUCK KEY ARE FLOWS TOO: POST {id, in2: flow} · {id, duck_in: flow}. FADER NULL = THE AUTOMATIC FADE. TIME_S = IN, TIME_OUT_S = OUT (0 = AS IN).',
   };
 }
 

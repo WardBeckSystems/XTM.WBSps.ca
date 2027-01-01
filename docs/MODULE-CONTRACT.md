@@ -179,6 +179,15 @@ file is larger than 1.5 MB, or when the page asks another origin. The self-test 
 </div>
 ```
 
+**A control names its parameter** (XTM #442). A control that sets a parameter of the Audio Tap's registry says which
+one: `data-parameter="faders/3/pan"` on the control or on a parent that holds only that control. The path is the
+registry's (`GET /api/params`), never a made one. A key that only turns a page of the face (a bank, a view) carries
+`data-view-key` and no `data-parameter`. Why: TOUCH THE CONTROL of the OWN CONTROLS bucket copies a control only when
+it is sure which parameter it is, and the API card shows that parameter and not a guess from the control's words. A
+face without it still works where its rack registers a card (`registerApiHover`) whose call fits exactly one `set`
+of the registry; a knob's card gives the range of its face in `range_limits`. The Faders faces are the pattern
+(`web/parameter-names.ts` and its test against `tools/module-readme/facts.json`).
+
 ## Rules
 
 1. **Only modules.** No panel header, title, subtitle, status line or details text. A control that was in a header goes

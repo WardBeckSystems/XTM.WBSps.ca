@@ -1372,6 +1372,32 @@
         {"sign": "The module is not on the screen.", "cause": "No stream is picked.", "remedy": "Click a row in a list of streams."},
         {"sign": "The player opens the file, but stays silent.", "cause": "The multicast of the stream does not arrive at this computer.", "remedy": "Check the network port and the multicast settings of the switch."}
       ]
+    },
+    {
+      "model": "M5206",
+      "name": "Own Controls Module",
+      "purpose": "The M5206 has eight free knobs and eight free keys. Use it to put the few controls of this show in one place, copied from any face.",
+      "works": "A place holds a copy of one control. The copy shows the value of its source and changes it. The source stays where it is and works as before. The choices stay in this browser, and the console file carries them. A knob takes a level or a choice. A key takes a switch or an action. A control that is on only while held, such as a talk key, is a held key here too.",
+      "controls": [
+        {"name": "Free place (+)", "does": "Starts the copy. Push it, then touch a control on any face. The place blinks yellow while it waits. Push it again, or Escape, to end.", "match": [".own-add"]},
+        {"name": "Knob", "does": "Changes the copied level or choice. It turns from where it is and never jumps. A frequency turns in equal musical steps.", "match": ["[data-own-knob]"]},
+        {"name": "Key", "does": "Turns the copied switch on or off, or starts the copied action. It is lit while the switch is on.", "match": ["[data-own-key]"]},
+        {"name": "Window", "does": "Shows the name of the copy and its value now. OFFLINE shows when the source is gone or no Audio Tap answers.", "match": [".own-window"]},
+        {"name": "EDIT", "does": "Changes what a touch on a used place does. It opens a list: RENAME, PICK AGAIN, FROM LIST and CLEAR.", "match": ["[data-own-edit]"]}
+      ],
+      "tasks": [
+        {"title": "copy a control to a free knob", "steps": ["Open the OWN CONTROLS bucket.", "Push a free knob.", "Go to the face that has the control. The bank keys and the view keys still work.", "Touch the control.", "Make sure that the window of the knob shows its name."], "result": "The knob now changes that control. The control on its own face did not move when you touched it."},
+        {"title": "give a copy your own name", "steps": ["Push EDIT.", "Touch the place.", "Touch RENAME and type the name.", "Push EDIT again."], "result": "The window shows your name. An empty name shows the name of the source again."}
+      ],
+      "faults": [
+        {"sign": "The foot line says that the control does not name its parameter.", "cause": "The face of that control does not say which parameter it is, so no copy is made from a guess.", "remedy": "Push EDIT, touch the place, and pick the control with FROM LIST."},
+        {"sign": "A place is dim and its window shows OFFLINE.", "cause": "The module of the source is gone, or no Audio Tap answers.", "remedy": "Start the Audio Tap or the module. The copy works again by itself."},
+        {"sign": "The foot of the module says UPDATE THIS AUDIO TAP.", "cause": "The Audio Tap is too old to have a list of parameters.", "remedy": "Install the Audio Tap of today."}
+      ],
+      "notes": [
+        "A copied fader level turns evenly in decibels. It does not have the taper of the fader.",
+        "The windows of one browser share the choices."
+      ]
     }
   ]
 }

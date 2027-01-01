@@ -219,9 +219,17 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">FADER ROUTE</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewAuxiliarySends" data-view="auxiliarysends" data-does="The sends to one AUX bus, on faders" role="menuitemradio" aria-checked="false" title="AUX SENDS: eight M470S strips a bank whose only fader is the send to the picked AUX; the M479S picks AUX 1-8 and has its master. The channel faders do not change">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">AUX SENDS</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewChannelPath" data-view="channelpath" data-does="One channel's whole signal path, module by module" role="menuitemradio" aria-checked="false" title="CH PATH: one channel's whole signal path, its real modules in signal order, read hop by hop from the Tap's SDPs; a channel number on the M526 CHANNEL STATUS glass opens it, BACK or Escape goes back">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">CH PATH</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewOwnControls" data-view="owncontrols" data-does="Eight knobs and eight keys copied from any face" role="menuitemradio" aria-checked="false" title="OWN CONTROLS: eight free knobs and eight free keys; push a free one, then touch a control on any face, and it is copied there. Kept in this browser">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">OWN CONTROLS</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewSnapshots" data-view="snapshots" data-does="Store and recall the console, with a cue list" role="menuitemradio" aria-checked="false" title="SNAPSHOTS: store the console under a number and a name, recall it with two presses, undo a recall with one, keep parts safe, and step a cue list with GO and BACK">
             <span class="footer-view-led"></span>

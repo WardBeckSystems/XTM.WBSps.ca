@@ -1,0 +1,6 @@
+/* The PINS bucket (src/app/switcher/pinned-dock.ts, XTM #441): the pinned strips at the right end of the console bucket.
+   The host stage keeps its box and gives up a padding at its right; this stage stands over that padding, placed by the
+   script (left, top, width, height). A line and a small legend part it from the bank beside it. */
+.meter-unit.routing-unit.pinned-stage { position: fixed; z-index: 3; margin: 0; padding: 0; box-sizing: border-box; overflow: hidden; display: block; width: auto; box-shadow: inset 2px 0 0 var(--function-pinned, #38bdf8); }
+.meter-unit.routing-unit.pinned-stage[hidden] { display: none !important; }
+.pinned-stage::after { content: 'PINS'; position: absolute; left: 4px; top: 0; padding: 0 4px; border-radius: 0 0 3px 3px; background: var(--function-pinned, #38bdf8); color: #0b1016; font: 800 9px/13px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.12em; pointer-events: none; z-index: 2; }
