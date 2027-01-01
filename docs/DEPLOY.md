@@ -227,9 +227,11 @@ Procedure:
 
 The deploy does the build, the checks and the upload (FTP over TLS). Then it commits the build and the workspace
 pointer, and pushes them. A small change is checked less fully when the CI run of the commit is a success already.
-After the check of the live sites it removes from the server the hashed assets that no build of the last 30 days
-used (`deploylib/prune.py`). `--prune-dry-run` only lists them. `--no-prune` removes nothing. `--no-verify` removes nothing also.
-`tools/deploy-xtm.sh` accepts `--prune-dry-run` and `--no-prune`.
+After the check of the live sites it lists the hashed assets on the server that no build of the last 30 days
+used (`deploylib/prune.py`). It removes them only with `--prune`: read one list first (the first files can be listed
+about 2027-01-27), then ask for the removal. `--prune-dry-run` lists only, also with `--prune`. `--no-prune` lists
+nothing and removes nothing. With `--no-verify` nothing is removed.
+`tools/deploy-xtm.sh` accepts `--prune`, `--prune-dry-run` and `--no-prune`.
 `python3 deploy.py --full` runs all checks. `python3 deploy.py` alone uploads, but does not commit.
 
 | Stop message about | What to do |

@@ -56,8 +56,9 @@ Usage:
   python3 deploy.py --dry-run --no-bump  # build and test the modules only, upload nothing
   python3 deploy.py --golden-ok "why"    # the faces changed on purpose: deploy, the reason goes in the commit message
   python3 deploy.py --ignore-ci "why"    # the checks are not green: deploy anyway, the reason goes in the commit message
-  python3 deploy.py --prune-dry-run      # deploy, and only list the old assets that would be removed
-  python3 deploy.py --no-prune           # deploy and remove nothing from the server
+  python3 deploy.py --prune             # deploy, and remove the old assets from the server (the default only lists them)
+  python3 deploy.py --prune-dry-run      # deploy, and only list the old assets that would be removed (the default)
+  python3 deploy.py --no-prune           # deploy, list nothing and remove nothing from the server
   python3 deploy.py --drive-only         # only keep the current dist/ on Google Drive, as a new release folder
   python3 deploy.py --help
 """
@@ -199,11 +200,15 @@ def main():
     parser.add_argument("--lanes", type=int, default=4, metavar="N", help="FTPS connections uploading at once (default 4)")
     parser.add_argument("--all-files", action="store_true",
                         help="Upload every file, also those the server's deploy-manifest.json says it has (deploylib/unchanged.py)")
+    parser.add_argument("--prune", action="store_true",
+                        help=f"Remove from the server the old assets that no build of the last {prune.KEEP_DAYS} days used "
+                             "(deploylib/prune.py). Without this option a deploy only lists them: removal is asked for, "
+                             "after a person has read one such list")
     parser.add_argument("--no-prune", action="store_true",
-                        help=f"Remove no old assets from the server (by default those no build of the last {prune.KEEP_DAYS} days used go: "
-                             "deploylib/prune.py)")
+                        help="List no old assets and remove none (the history of the assets is still kept)")
     parser.add_argument("--prune-dry-run", action="store_true",
-                        help="Upload as usual, but only list the old assets that would be removed (--dry-run lists none: it does not connect)")
+                        help="Upload as usual, but only list the old assets that would be removed, also with --prune "
+                             "(--dry-run lists none: it does not connect)")
     parser.add_argument("--remote-ci", action="store_true",
                         help="Upload only when GitHub's CI on HEAD is success (waits for it), also when every check runs here")
     parser.add_argument("--no-local-ci", action="store_true",
@@ -511,10 +516,14 @@ def upload_build(options, stage: Path, scratch: Path, live: list) -> str:
 
 
 def clear_old_assets(options, remote_target: str) -> None:
-    """Removes the server's assets that no build of the last prune.KEEP_DAYS days used. Never fails the deploy."""
+    """Lists the server's assets that no build of the last prune.KEEP_DAYS days used; removes them with --prune. Never fails the deploy.
+
+    Why list by default: removal has never run on the real server (tools issue 135). A person reads one list first,
+    then asks for the removal with --prune.
+    """
     def reconnect():
         return connect(options.host, options.port, options.user, options.password, quiet=True)
-    action = prune.LIST if options.prune_dry_run else prune.KEEP if options.no_prune else prune.REMOVE
+    action = prune.KEEP if options.no_prune else prune.REMOVE if options.prune and not options.prune_dry_run else prune.LIST
     if options.no_verify and action == prune.REMOVE:
         print("Old assets kept: the live sites were not checked (--no-verify).", flush=True)
         action = prune.KEEP
