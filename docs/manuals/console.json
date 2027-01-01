@@ -529,6 +529,58 @@
       ]
     },
     {
+      "model": "M5219",
+      "name": "Meter Bridge",
+      "purpose": "The M5219 puts meters, keys and clocks in a strip above the two rows of a monitor. Use it to keep the same few things in view on each screen.",
+      "works": "You build the bridge in the PRESERVATIONALISTS builder. It has 12 columns, and each part takes some of them. The parts run live when the monitor shows its console. Each monitor has its own bridge, and the bridge is saved with the layout. A bridge never changes the sound by itself: INPUT 1 to 4 only picks what its meters show.",
+      "controls": [
+        {"name": "+ BRIDGE and − BRIDGE", "does": "Adds a bridge to a monitor, or takes it away. − BRIDGE takes two presses. No module of the rows is lost.", "match": [".mb-bridgekey"]},
+        {"name": "+ on a free column", "does": "Opens BRIDGE PARTS. The part that you pick goes to that column.", "match": ["[data-bridge-free]"]},
+        {"name": "Part", "does": "Opens the width and the settings of the part, the height of the bridge and TAKE OUT. Drag the part to move it, also to another monitor.", "match": ["[data-bridge-cell]"]},
+        {"name": "×", "does": "Takes the part out.", "match": ["[data-bridge-x]"]}
+      ],
+      "tasks": [
+        {
+          "title": "add a meter bridge to a monitor",
+          "steps": [
+            "Push + BRIDGE above the monitor.",
+            "Push a + on the bridge.",
+            "Pick a part from BRIDGE PARTS.",
+            "Push the part and set it.",
+            "Push SHOW on that monitor."
+          ],
+          "result": "The part runs above the two rows of the monitor."
+        },
+        {
+          "title": "choose what the meters of a bridge show",
+          "steps": [
+            "Put the part with INPUT 1 to 4 on the bridge.",
+            "Push that part and pick a flow for each input.",
+            "Set the meters to follow the source of the bridge.",
+            "Push SHOW.",
+            "Push INPUT 1, 2, 3 or 4."
+          ],
+          "result": "The meters of this bridge show the flow of that input. The sound does not change."
+        },
+        {
+          "title": "take a bridge away",
+          "steps": [
+            "Push − BRIDGE above the monitor.",
+            "Push it again while it says REMOVE?."
+          ],
+          "result": "The bridge and its parts go. The modules of the rows stay."
+        }
+      ],
+      "faults": [
+        {"sign": "A part says NO TAP.", "cause": "The Audio Tap does not run or does not answer.", "remedy": "Start the Audio Tap."},
+        {"sign": "A part does not go on the bridge.", "cause": "There are too few free columns. The status line says how many the part needs.", "remedy": "Make another part narrower or take one out."},
+        {"sign": "A cell says NOT IN THIS VERSION.", "cause": "The layout comes from a newer console.", "remedy": "Load the page again to get the newest version, or take the part out."}
+      ],
+      "notes": [
+        "An older page shows the layout without its bridge, and drops the bridge at the next change."
+      ]
+    },
+    {
       "model": "M490U",
       "name": "Audio Input",
       "purpose": "The M490U selects the sound that the meters of the console measure. Use it first when you open the console.",

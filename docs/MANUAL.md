@@ -19,6 +19,7 @@ The same manual is in the console: put the pointer on the module and press **?**
 - M5216 PPM Settings
 - M5217 Bargraph Settings
 - M5218 Footer Buckets
+- M5219 Meter Bridge
 - M490U Audio Input
 - M490Y System Audio
 - M437S Loudness Chart Settings
@@ -668,6 +669,64 @@ The module shows only on a console of a member, with the coffee cup filled. Each
 | The text NO CONSOLE YET shows. | The Tap has no console with a name. | Fill the cup and name a console, then push SAVE TO CONSOLE again. |
 | The text NOT SAVED shows. | The Tap did not accept the save, or it does not run. | Read the reason in the text, then start the Tap and push the key again. |
 | The module is not in SETTINGS. | The coffee cup of this console is empty. | Fill the cup to become a member. |
+
+### M5219 Meter Bridge
+
+#### What it is for
+
+The M5219 puts meters, keys and clocks in a strip above the two rows of a monitor. Use it to keep the same few things in view on each screen.
+
+#### How it works
+
+You build the bridge in the PRESERVATIONALISTS builder. It has 12 columns, and each part takes some of them. The parts run live when the monitor shows its console. Each monitor has its own bridge, and the bridge is saved with the layout. A bridge never changes the sound by itself: INPUT 1 to 4 only picks what its meters show.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **+ BRIDGE and − BRIDGE** | Adds a bridge to a monitor, or takes it away. − BRIDGE takes two presses. No module of the rows is lost. |
+| 2 | **+ on a free column** | Opens BRIDGE PARTS. The part that you pick goes to that column. |
+| 3 | **Part** | Opens the width and the settings of the part, the height of the bridge and TAKE OUT. Drag the part to move it, also to another monitor. |
+| 4 | **×** | Takes the part out. |
+
+#### How to add a meter bridge to a monitor
+
+1. Push + BRIDGE above the monitor.
+2. Push a + on the bridge.
+3. Pick a part from BRIDGE PARTS.
+4. Push the part and set it.
+5. Push SHOW on that monitor.
+
+**Result:** The part runs above the two rows of the monitor.
+
+#### How to choose what the meters of a bridge show
+
+1. Put the part with INPUT 1 to 4 on the bridge.
+2. Push that part and pick a flow for each input.
+3. Set the meters to follow the source of the bridge.
+4. Push SHOW.
+5. Push INPUT 1, 2, 3 or 4.
+
+**Result:** The meters of this bridge show the flow of that input. The sound does not change.
+
+#### How to take a bridge away
+
+1. Push − BRIDGE above the monitor.
+2. Push it again while it says REMOVE?.
+
+**Result:** The bridge and its parts go. The modules of the rows stay.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| A part says NO TAP. | The Audio Tap does not run or does not answer. | Start the Audio Tap. |
+| A part does not go on the bridge. | There are too few free columns. The status line says how many the part needs. | Make another part narrower or take one out. |
+| A cell says NOT IN THIS VERSION. | The layout comes from a newer console. | Load the page again to get the newest version, or take the part out. |
+
+#### Good to know
+
+- An older page shows the layout without its bridge, and drops the bridge at the next change.
 
 ### M490U Audio Input
 
