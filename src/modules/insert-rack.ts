@@ -39,6 +39,7 @@ import type { Control, InsertFace, PanelKnob, Setting } from './insert-face';
 import { KNOB_WHEEL, knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
 import { formatOf, travelOf, valueAtTravel, knobSvg, controlHtml, oneStep, knobTransform, moveVane, moveReverberationTime, panelHtml, installKnobDefinitions } from './insert-panel';
 import { escapeMarkup } from '../core/escape-markup';
+import { pairFootKeyHtml, pairKeyHtml } from './insert-pair';
 import type { ControlRange } from '../core/own-controls';
 
 /** Gives the range of a knob of a face as numbers, or nothing for another control. Why: a copy of the knob (OWN CONTROLS, #442) turns over the range of the face when the Audio Tap gives an open one. */
@@ -210,8 +211,8 @@ function faceHtml(face: InsertFace, adjusting?: string): string {
   return `<div class="ir-slot${receiverOpen.has(face.id) ? ' ir-rx-open' : ''}" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}${face.rackBreak ? ` data-rack-break="${face.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${face.id}"${signalTypeAttribute(face.signalType)} aria-label="${escapeMarkup(`${faceId(face.id).replace('.', ' #')} ${moduleInformation?.name ?? face.label}`)}" title="${escapeMarkup(`${moduleInformation?.name ?? face.label}${moduleInformation ? ` (${moduleInformation.year}|${moduleInformation.year - 1967})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span${face.homage ? ` data-homage="${escapeMarkup(face.homage)}"` : ''}>${escapeMarkup(face.model ?? modelOf(face.id))}</span></div>
     <div class="wbs-mod-does">${escapeMarkup(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
-    ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(face, face.panel, settings, face.html?.(settings, adjusting))}</div>` : `${lamps}${groups}
-    <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
+    ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(face, face.panel, settings, face.html?.(settings, adjusting), pairKeyHtml(face, faceId(face.id)))}</div>` : `${lamps}${groups}
+    <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}${pairFootKeyHtml(face, faceId(face.id))}</div>`}
   </section></div>`;
 }
 

@@ -77,5 +77,10 @@ No test in this repository checks the MIDI 2.0 profiles against the code. The Ru
    each monitor with its bridge. Open a link from before: unchanged. Unplug a screen and press SCAN once: the monitor
    stays, with a line that says what is not here; plug it in and press SCAN. Try a phone and every look. Open three
    windows with four meters each and watch the processor load.
+9. A and B of an equaliser (#445; needs a Tap with the pairs). Put a low tone, then speech, then music through an
+   M462B with a strong boost on A and a strong cut on B. Press the A / B key slowly, then fast: no click. Check each of
+   the ten equaliser faces in each look: the key is on the panel and covers nothing. On the circuit board press COPY
+   once (nothing happens), twice (A and B are the same). STORE a snapshot, change both settings, RECALL, UNDO RECALL.
+   Recall 24 channels at once and watch the processor load. Try touch and the keyboard.
 
 Last test by hand: not recorded yet.

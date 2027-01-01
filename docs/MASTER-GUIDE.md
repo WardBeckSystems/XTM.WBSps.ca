@@ -375,3 +375,38 @@ node tools/check-bridge-parts.mjs     # each part, the live bridge, the feed, th
 node tools/check-member-bridge.mjs    # the parts in a member's build
 ```
 
+## 9. A and B settings of an equaliser
+
+Each equaliser (M402B, M402G, M462, M462A, M462B, M462D, M462N, M462P, M462S, M462T) has two settings, A and B
+(XTM #445). The Audio Tap keeps both and changes between them with no click.
+
+| Where | Control | Result |
+|---|---|---|
+| The face, right end of the IN row | A square white key that shows `A` or `B` | A press uses the other letter |
+| The circuit board (hold the model number), SETTINGS | `A`, `B` | That letter |
+| The circuit board, SETTINGS | `COPY A → B` | Two presses: the setting in use goes over the other one |
+
+Rules:
+
+- A setting is every control of the module, its input and output stage, and its IN key. B can be in while A is out.
+- The first press of B makes B as a copy of A: the sound does not change until you turn a control.
+- The knobs always show and set the setting in use. The other one is changed only by COPY or by a recall.
+- The change: 40 milliseconds of the old sound while the new filters settle, then a crossfade of 20 milliseconds.
+  With no source, or with both settings out, it is direct.
+- The key shows only when the Tap tells of the pair (`pair` in `GET /api/racks`). With no Tap, an older Tap, or
+  another model there is no key. The page never keeps a B of its own.
+- Two windows show the same letter; the last press wins.
+- One press is one line of CHANGES and one UNDO (the parameter `racks/<id>/pair` `covers` its module).
+- A snapshot keeps both settings and the letter (part `eq`). A snapshot from before writes into the setting in use.
+- The automation's view of the Tap journal shows the press, and the controls that changed with it.
+- A channel preset and COPY of a strip read and write the setting in use only.
+
+The rack places the key (`src/modules/insert-pair.ts`), so a face needs no code for it. A face whose IN row is full
+names another place with `pairAt` (the McCurdy EQ155 and EQ150).
+
+The Tap's side, the addresses and the stored forms: Audio Tap `docs/HTTP-API.md`, "A and B settings of an equaliser".
+
+```bash
+node tools/check-equaliser-pair.mjs    # the key, its place on the ten faces, the board, an older Tap
+```
+

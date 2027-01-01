@@ -657,8 +657,9 @@ export const FACE_BUMP = (2 * 25.4) / 72;
  * Gives the HTML of the panel of a module, with each part where its repository puts it.
  *
  * Why: the faces with a panel (the 400-series and others) show the real front panel of the module.
+ * `extra`: markup that the rack itself puts on the panel (the A / B key of an equaliser, insert-pair.ts).
  */
-export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: Record<string, Setting>, html?: Record<string, string>): string {
+export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: Record<string, Setting>, html?: Record<string, string>, extra = ''): string {
   ownKnobs = OWN_KNOBS.test(face.id);
   mcCurdyKnobsWanted(face.id);
   const span = panel.top - panel.bottom;
@@ -707,7 +708,7 @@ export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: 
     }
   }).join('');
   return `<div class="ir-panel" style="--u:min(calc(100cqw / ${panel.width}), calc(100cqh / ${span}))">`
-    + `${parts}</div>`;
+    + `${parts}${extra}</div>`;
 }
 
 /** Puts the gradients of the knobs and of the VUs into the document, one time. Why: the faces of other racks draw with them too. */
