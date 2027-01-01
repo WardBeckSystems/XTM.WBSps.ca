@@ -424,7 +424,7 @@
       "guide": [
         "WATCH CLOCK MASTER: who gives the time.",
         "WATCH SAMPLING CLOCK: the rate of the sound.",
-        "WATCH BUFFER OVERRUNS. 0 DROPS is good."
+        "WATCH the list. The clock in use lights."
       ]
     },
     {

@@ -1,4 +1,5 @@
 [
+  { "card": "M5219", "view": "members", "why": "a meter bridge is drawn only on a screen that got one in the builder: the page of this check has none (XTM (Ward-Beck XTM console) issue 454)" },
   { "card": "M5202", "view": "discovery", "why": "no Tap serves /api/midi2 yet, so the MIDI 2.0 tab is not shown (XTM (Ward-Beck XTM console) issue 263); take this entry out when the tab comes back" },
   { "card": "TX-8", "view": "mxl", "why": "the TRANSMITTERS view draws each transmitter in the module of its group (data-stream-view.ts); the TX-8 face is on the Tap page" },
   { "card": "M776", "view": "ndi", "words": ["VIDEO"], "why": "the VIDEO key, lamp and screen are drawn only with a Tap that gives video: the page of this check has no Tap" },
