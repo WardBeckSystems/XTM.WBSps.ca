@@ -7,7 +7,7 @@
  */
 import { escapeMarkup } from '../../core/escape-markup';
 import { healthOf, motionOf, MOTION_CLASS } from '../../modules/module-behaviour';
-import { readSource, warnings, type Answers, type Endpoint, type Tile } from './onair-state';
+import { readSource, warnings, type Answers, type Endpoint, type Microphones, type Tile } from './onair-state';
 
 /** The second lights of the clock. */
 const SECONDS = 60;
@@ -77,7 +77,7 @@ export class Timers {
   shown(key: string, now: number): string { const start = this.since.get(key); return start === undefined ? '' : duration(now - start); }
 }
 
-export function paintLamp(element: HTMLElement, tile: Tile, answers: Answers, microphones: readonly number[], timers: Timers): void {
+export function paintLamp(element: HTMLElement, tile: Tile, answers: Answers, microphones: Microphones, timers: Timers): void {
   const found = readSource(tile.source, answers, microphones), now = performance.now();
   timers.note(tile.key, found.known, found.lit, now);
   element.classList.toggle('lit', found.lit);

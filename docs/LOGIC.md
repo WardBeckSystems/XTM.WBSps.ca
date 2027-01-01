@@ -325,7 +325,12 @@ registry they become the clean ones on the right.
 4. **Timecode rehearsal loop**
    `at timecode [10:00:00:00]` → `repeat 4` → `press [carts/PL400 1/PLAY]` → `wait until ⟨carts/PL400 1/END⟩` → end.
    (TC100 UTC, `ltc/MXL clock/TC100 TAI RUN`)
-5. **SOLO TO MONITOR** (built, XTM #452; `src/modules/logic/solo-program.ts`)
+5. **A light at each of the two microphones of a channel** (XTM #429)
+   `when ⟨faders/3/first/on_air⟩ changes` → `set my tally [HOST MIC A] to ⟨faders/3/first/on_air⟩`; the same with
+   `faders/3/second/on_air` and `[HOST MIC B]`. Only the input in use is on air, so the light follows the pick and
+   the fall back. `set [faders/3/input_pick] to [2]` changes to the spare microphone (needs ARM: on-air); read
+   `faders/3/input_in_use` for the input that is heard.
+6. **SOLO TO MONITOR** (built, XTM #452; `src/modules/logic/solo-program.ts`)
    `when started` and `when ⟨faders/listen/*fl⟩ changes` → `if ⟨faders/listen/pfl⟩` `POST /api/headphones
    {"solo_control": "pfl"}` → `else if ⟨faders/listen/afl⟩` the same with `"afl"` → `else` the same with `"off"`.
    See "The solo inputs" below.

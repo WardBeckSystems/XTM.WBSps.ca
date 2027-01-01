@@ -43,6 +43,7 @@
  * - faders:     the FADERS rack: ten M470F faders, FADER and ROUTE pages (Faders.WBSps.ca)
  * - summing:    the SUMMING rack: eight M473 sub-groups, any width in, onto the masters and auxes (Faders.WBSps.ca)
  * - consoleeq:  the channels' equaliser racks, M462B / M462A / M462 by bank of eight (Faders.WBSps.ca console-inserts.ts)
+ * - auxiliarysends: the sends of each channel to one picked auxiliary bus on faders (Faders.WBSps.ca auxiliary-sends.ts, #431)
  * - gca:        GCA (Group Control Amplifier) 1-8, the M470G GCA masters over the strips' faders (Faders.WBSps.ca gca.ts)
  * - summingfx:  the sub-groups' M462B equaliser and M466 compressor + M466M meter (Faders.WBSps.ca console-inserts.ts)
  * - a566:       the A566 rack: the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 (A566.WBSps.ca)
@@ -121,6 +122,7 @@ import { buildCornerRacks } from './switcher/corner-racks';
 import { buildSidePanels } from './switcher/side-panels';
 import { buildSideLayout } from './switcher/side-layout';
 import { buildViewEvents } from './switcher/view-events';
+import { buildAuxiliarySends } from './switcher/auxiliary-sends';
 import { buildRackTabs } from './switcher/rack-tabs';
 import { buildLaunchAddress } from './switcher/launch-address';
 import { buildWindowHooks } from './switcher/window-hooks';
@@ -154,6 +156,7 @@ export function initialiseLowerUnitSwitcher(): void {
   buildSidePanels(switcher);
   buildSideLayout(switcher);
   buildViewEvents(switcher);
+  buildAuxiliarySends(switcher);
   buildRackTabs(switcher);
   buildLaunchAddress(switcher);
   buildWindowHooks(switcher);

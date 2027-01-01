@@ -257,6 +257,56 @@ Each M470F has a yellow name screen over its foot keys (dot keyboard, localStora
 for column) in the other bucket: up top when the faders are at the bottom, and the other way round; FADER there puts that
 bucket back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 
+**AUX SENDS** (XTM #431): a bucket of its own (view `auxiliarysends`, stage `auxiliarySendsStage`, group CONSOLE), so
+the channel faders never change their job. Eight M470S strips a bank, each with one fader: the send of its channel to
+the auxiliary bus that the M479S picks (`data-mf-send`, never `data-mf="lvl"`; it writes only `{ch, aux, …}` and never
+moves the map). The face is read from across the room: a band and the caps in `--function-auxiliary` (fallback
+`#b9a3ff`), `A3` on each cap, a screen `AUX 3`, and a scale of its own class (`send-scale`, true decibels, 0 three
+quarters up) that every look shows. The picked bus is a view of one window (`sessionStorage`
+`xtm.window.auxiliarysends.v1`, never in a `.WBS` file). The SENDS key of the M470B sends `xtm-auxiliary-sends`;
+`src/app/switcher/auxiliary-sends-turn.ts` (pure) picks the bucket: with one bucket it turns, with two the other bucket
+turns and FADERS stays, and SENDS on the lit key gives the bucket back. The view is in `CONSOLE_BANKED`, so its bank
+moves with FADERS; `keepLastView` leaves it out, so a new start never opens on it. A touch on the printed `A3` of an
+M470R or `AUX 3` of an M479 (`data-auxiliary-open`) opens it on that bus.
+
+**OWN CONTROLS** (XTM #442): one module, the M5206, in a bucket of its own (view `owncontrols`, stage
+`ownControlsStage`, group CONSOLE; built when it first shows). Eight free knobs and eight free keys; a place holds a
+*copy* of a parameter of the Audio Tap's registry, so the source stays where it is. The choices are in
+`xtm.own-controls.v1` (`src/core/own-controls.ts`, pure: a list that is not sure gives free places), in each browser,
+and the console file carries them. TOUCH THE CONTROL (`src/app/control-pick.ts`): a clear shield over the racks (below
+the footer, so the bucket menu still works) takes the press; the control under it is found with `elementsFromPoint`,
+so nothing moves and nothing is sent. A key that only turns a page (`data-view-key`, a bank key) is passed on. The
+parameter comes from `data-parameter` on the control (the Faders faces write it: `web/parameter-names.ts`), else from
+the call of the control's API card when exactly one parameter has that call
+(`src/core/parameter-of-control.ts`); never from a guess: a control that is not sure says why and the picking goes
+on. A knob takes a number or a choice, a key a switch or an action. Values: `src/core/parameter-link.ts` reads
+`GET /api/params?path=<parents>&since=<revision>` four times a second while the bucket shows, reads all again after a
+failed read or a lower revision, and sends one `POST /api/params` for each path at a time. A knob turns from where it
+is (the page-wide knob law) and a reading never moves it in the hand; a frequency turns in equal musical steps. A
+`momentary` parameter is a held key (`tapOrHold`, `hold_only`). A source that is gone: the place keeps its name,
+shows OFFLINE and cannot be pressed. A Tap without `/api/params`: UPDATE THIS AUDIO TAP. Checks:
+`npm run test:own-controls` (pure) and `node tools/check-own-controls-bucket.mjs --dir <build>`.
+
+**Pinned strips** (XTM #441): one to four strips stay in a PINS bucket at the right end of the console bucket while
+the banks change. The PIN key of the M470B fills it (a list: the pinned strips, then the channels of that bank). The
+bucket is a stage of its own (`pinnedStage`), not a view: no menu key, no address. `src/app/switcher/pinned-dock.ts`
+stands it right of FADERS, or else of FADER ROUTE, or else of the console equalisers; that host keeps its box and gives
+up a padding (`data-rack-reserve`), so the side panel stays right of the pins, and console buckets stacked with the
+host give up the same room. `pinnedLayout` (`src/app/rack-lay.ts`, pure) gives the width and `data-rack-least`: the
+modules get a little smaller in place of a bank lost. A pinned strip is the normal M470F of its channel, so it and the
+strip in its bank are one channel; its ROUTE key is its home bank (a press turns the console there), its EQ key is
+UNPIN. The list is a view, like the bank: one for each window (`sessionStorage` `xtm.window.pinned.v1`, never in a
+`.WBS` file), and the last list of a main window starts a new window (`localStorage` `xtm.pinned.start.v1`). No bucket
+with nothing pinned, in another view, for one module in its own window, or below 700 pixels of width.
+
+**A held fader** (XTM #440): while a GCA master is off, or at the 70 mark (−55 dB) or below, the pages do not move the
+faders of its channels. The cap is dim, the range is read only (never `disabled`: the keyboard reaches it and hears
+why), and the first try of each touch says why at the foot, with a GCAS key. The rule lives in the page (Faders
+`web/group-state.ts`, pure; `FadersView.send`): the Tap refuses nothing, so a surface, a control protocol, a recall
+and the automation still move a held channel. A sign in the corner of the GCA key, and on the channel's number on the
+M470G, shows a bar (held), ▲ (fader plus master over +15 dB) or ▼ (the sum at −80 dB or less): steady, in the group
+function's colour, because it is no fault.
+
 **The fader cap** (user, 2026-12-16): one drawing for every P&G fader (M470F, SUMMING, GCA, AUTOFADER, AMS-81),
 `PG_CAP` in `src/modules/pg-fader.ts`, its colours in `css/components/pg-fader.css`; never a second cap drawn elsewhere.
 - **Sides:** cupped a little for the fingers, `)(`: 4.5 of the cap's 80.5 units in at the middle.
@@ -903,6 +953,9 @@ CONSOLE buckets as wide as they are (user, 2026-12-14: "if there are this many m
 APK.audio's buckets (index.html setApkRacks, user 2026-12-14): a push of its logo = two buckets; CTRL + push steps 2 → 3 → 3 with the XTM meter bridge and the POD-22 over them → 4 → 2 (html.xtm-apk-three / xtm-apk-meters / xtm-apk-quad, localStorage xtm.apk.racks). A side panel shorter than its keys (quadrants, three or four high) closes its rows, then shows two columns in a wider panel (--apk-side-w 172 px), then the closest rows (fitSideRows); no key is ever cut off.
 M470F: three knobs, PAN (left … right), PUSH (depth, far … near), LIFT (the height of the sound); PAN and PUSH are the placement position n's x and depth, both ways; LIFT kept by the TAP for an immersive mix (user, 2026-12-09).
 SUMMING ends with the M479 (AUX SUMMING): AUX 4 … 1, each ON, its level and meter, after the sum (user, 2026-12-09: "aux 1234 need an M479 aux summing module"). Two windows on one TAP mirror each other: every fader, knob and key is drawn from the TAP each frame; the placement's names / levels / positions are used only while its TAP answers ("say i have two windows... and one local core... they should be mirrored no?").
+M479: each AUX master has a PRE rule (XTM #433): its PRE sends are cut by CH ON only (`channel_on`, the start, as before), also while the fader is closed (`cut_when_closed`, a foldback that stops with the fader) or also while the fader is open (`cut_when_open`, a cue feed that stops on air). The TAP applies it in the mix (Faders `rust/src/before_fader_rule.rs`), with the two levels of `on_air.rs` (open from −75 dB, closed below −78 dB, the GCA counted). A click or a right click on the printed name AUX n opens the rule (the M479 has no room for a window); a send that its rule cuts shows a ring in its knob on the M470R and the M473, and is left out of the signal path. Parameter `faders/aux/<n>/pre_rule`, the last of the list; in a snapshot it is part "buses".
+M470F and M470R: each channel has two inputs (XTM #429), each with its own source, SENS and microphone (browser keys `xtm.faders.mics` for input 1, `xtm.faders.microphones.second` for input 2). The key IN 1 / IN 2 names the input that is heard; a push fades to the other in 10 ms (480 samples, linear) before the inserts, so the EQ, the dynamics, the fader and the routes stay. The source window and SENS show the input that the key names. Dim with no second source: a push opens the board, where INPUT 2 has SOURCE, SENS, LEVEL, LINK (the two SENS move by the same step; the page sends both in one POST, the TAP does not link them) and FALL BACK (off at the start: input 2 while input 1 is under −60 dBFS for 3 s, back after 1 s of sound; the key then shows IN 2 with the watch sign). The TAP does it (Faders `rust/src/second_input.rs`): GET /api/faders gives `input`, `input_in_use`, `second`, `trims_linked`, `fall_back`, `input_dbfs`, `inputs_on_air` for each channel; parameters `faders/<n>/second/input`, `second/sens`, `input_pick`, `trims_linked`, `fall_back`, `input_in_use`, `first/on_air`, `second/on_air`. A reader of a strip's source takes the input in use (Faders `web/input-in-use.ts`): ON AIR, the pool manager, the channel path, the recorder's picked microphones, the automation's console source. A snapshot recall writes both sources before the pick. An older TAP has no `second`: no key.
+REPLAY (XTM #430), the part that is built: each channel has `replay_set` (in the set, saved) and `replay` (on playback now, never saved; a Tap restart is live); playback is its own source `wbs-sprockets-strip-<n>`, not input 2, and `Strip::source()` gives it. A channel on playback says PLAYBACK in its source window (PLAY/BACK on the M470R; GONE when the recorder does not play) and its module has a steady striped edge: no fault, not inverted. No snapshot holds `faders/replay`, `faders/<n>/replay_set`, `faders/<n>/replay`. SPROCKETS: `record_strips` puts each strip with a source on its own tracks (the sidecar names `strip` and `side`), and `GET /api/sprockets/replay?day=` lists the captures of a day as joined recordings. Not built: the file player and its flows, the place of the playback flows in the mix with the fade, the REPLAY key and its module, SET, the second press when a show is ON AIR.
 M470F: SOLO beside CH ON, the tape at the foot under the page key, the fader larger (cap 56 px) (user, 2026-12-09).
 
 ### STATEBASE: one copy of names and picks

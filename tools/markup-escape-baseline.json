@@ -2065,15 +2065,16 @@
   "automationKeys(channelIdentifier(channel.ch))": 1,
   "auxiliaryHtml": 1,
   "buses": 1,
-  "channel.ch": 5,
-  "channel.sens_db": 1,
+  "channel.ch": 6,
   "channelInsertKeys(channel)": 1,
   "channelNumber": 2,
   "channelOn(channel)": 1,
-  "columns": 1,
+  "columns": 2,
   "faderCapPosition(decibels)": 1,
   "faderCapPosition(levelOf(channel))": 1,
   "faderPage(channel).replace('class=\"pgf mf-pg\"', `class=\"pgf mf-pg\"${pgCapAttribute(names.colours[String(channelNumber)])}`)": 1,
+  "homeBank(channelNumber)": 1,
+  "inputKey(channel)": 2,
   "insertReturn.className": 1,
   "insertReturn.html": 1,
   "key": 1,
@@ -2086,6 +2087,7 @@
   "listen('pfl', channel.pfl, 'amber', 'PFL: the monitor hears the channel before its fader')": 1,
   "listenKeys(channel)": 1,
   "lost.option": 1,
+  "mark": 1,
   "maximum": 1,
   "meterOf(channel, 'mf-bars mf-route-bars')": 1,
   "meterOf(channel, 'mf-bars')": 1,
@@ -2104,11 +2106,13 @@
   "routePage(channel)": 1,
   "safeKey": 1,
   "safeKey.replace('<button ', '<button disabled ')": 1,
-  "sendIndex": 2,
-  "sendKnob(send, sendIndex, faders.online)": 1,
+  "sendIndex": 3,
+  "sendKnob(send, sendIndex, faders.online, cutRule(send, channel, sendIndex))": 1,
   "sendRotation(position)": 1,
   "sends": 1,
-  "sensitivityRotation(channel.sens_db ?? 0)": 1,
+  "sensitivity": 1,
+  "sensitivityRotation(sensitivity)": 1,
+  "sign.attribute": 1,
   "solo": 1,
   "stackedTapes(channelNumber, name)": 1,
   "subIndex": 1,
@@ -2116,6 +2120,7 @@
   "tap": 1,
   "text": 1,
   "title": 1,
+  "turnKeys(channelNumber, route, pinned)": 1,
   "winkKey('data-mf-key=\"mic\"', false, 'amber', 'MIC', 'TRANSDUCER: pick this channel\\'s microphone (maker, model, type, pattern) from the microphone list').replace(' disabled', '')": 1,
   "winkRow('M1', wink('data-mf-key=\"m1\"', channel.m1, 'MASTER 1 (left)', true), wink('data-mf-key=\"m2\"', channel.m2, 'MASTER 2 (right)', 'green'), 'M2')": 1
  },
@@ -2130,6 +2135,31 @@
  "SUB MODULE - Faders.WBSps.ca/web/aux-pan.ts": {
   "strip.stereo": 1
  },
+ "SUB MODULE - Faders.WBSps.ca/web/auxiliary-sends.ts": {
+  "PG_CAP": 1,
+  "SEND_SCALES": 1,
+  "SQVU_DEFINITIONS": 1,
+  "auxiliary": 10,
+  "auxiliaryMasterRow(auxiliary)": 1,
+  "bank": 1,
+  "blocked": 2,
+  "channelNumber": 3,
+  "kept": 1,
+  "keys": 1,
+  "maskingTape(names, String(channelNumber), name, { className: 'mf-name', attributes: ` data-mf-name=\"${channelNumber}\"` })": 1,
+  "sendFader({ ...channel, aux: channel.aux.length >= auxiliary ? channel.aux : [...channel.aux, ...Array.from({ length: auxiliary - channel.aux.length }, () => send)] }, auxiliary)": 1,
+  "sendFaderPosition(decibels)": 1,
+  "side": 1,
+  "text": 1,
+  "this.modules(auxiliary)": 1,
+  "winkKey('data-mf-key=\"pre\"', !!send.pre, 'amber', 'PRE', send.pre ? 'PRE: the send is taken before the fader; push for after the fader' : 'PRE: the send is taken after the fader; push for before the fader')": 1,
+  "winkKey('data-mf-key=\"send\"', on, 'green', 'SEND', `SEND: CH ${channelNumber} to AUX ${auxiliary} is ${on ? 'on' : 'off'}; push to switch it ${on ? 'off' : 'on'}`)": 1
+ },
+ "SUB MODULE - Faders.WBSps.ca/web/before-fader-rule.ts": {
+  "BEFORE_FADER_RULES[word].says": 1,
+  "BEFORE_FADER_RULES[word].window": 1,
+  "word": 1
+ },
  "SUB MODULE - Faders.WBSps.ca/web/console-inserts.ts": {
   "channel": 2
  },
@@ -2139,6 +2169,7 @@
   "PG_CAP": 1,
   "amplifierNumber": 3,
   "faderCapPosition(amplifier.level_db)": 1,
+  "mark": 1,
   "maskingTape(gcaNames, String(amplifierNumber), `GCA ${amplifierNumber}`, { className: 'mf-name', attributes: ` data-gca-name=\"${amplifierNumber}\"` })": 1,
   "pgCapAttribute(gcaNames.colours[String(amplifierNumber)])": 1,
   "strips": 1
@@ -2147,7 +2178,6 @@
   "channelNumber": 1,
   "match[2]": 1,
   "mods": 1,
-  "open.replace(/^<section /, '<section data-mf-shell ')": 1,
   "winked.channelNumber": 1,
   "winked.keyName": 1
  },
@@ -2165,6 +2195,9 @@
   "screw": 2,
   "winkKey('data-mf-key=\"ins\"', !!owner.ins, 'red', 'INS', title)": 1
  },
+ "SUB MODULE - Faders.WBSps.ca/web/lazy-banks.ts": {
+  "open.replace(/^<section /, '<section data-mf-shell ')": 1
+ },
  "SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts": {
   "(renderPatterns as (bodyDrawing: string, patternDrawings: string[], options?: object) => string)(body, pattern ? [pattern] : [], { idPrefix: `mtape${channelNumber}` })": 1,
   "drawing(channelNumber, microphone)": 1,
@@ -2176,8 +2209,36 @@
   "stepHtml('PATTERN', 'pattern', `${name} polar pattern`)": 1,
   "title": 1
  },
+ "SUB MODULE - Faders.WBSps.ca/web/parameter-names.ts": {
+  "attribute": 5,
+  "auxiliary": 3,
+  "base": 2,
+  "channelNumber": 3,
+  "end": 2,
+  "master": 2
+ },
  "SUB MODULE - Faders.WBSps.ca/web/routing-circuit.ts": {
   "text": 1
+ },
+ "SUB MODULE - Faders.WBSps.ca/web/second-input-board.ts": {
+  "SENSITIVITY_MAXIMUM": 1,
+  "SENSITIVITY_MINIMUM": 1,
+  "action": 1,
+  "attribute": 1,
+  "boardKey('fall_back', 'FALL BACK', channel.fall_back, 'FALL BACK: input 2 is heard while input 1 is silent (under −60 dBFS for 3 s); back after 1 s of sound on input 1')": 1,
+  "boardKey('link', 'LINK', channel.trims_linked, 'LINK: the two SENS trims move by the same step, and stop when either reaches its end')": 1,
+  "boardKey('pick', `IN ${shown}`, shown === 2, !second.flow ? 'Give input 2 a source first' : fellBack(channel) ? 'FALL BACK: input 2 is heard. Push: stay on input 2' : `Input ${shown} is heard. Push: fade to input ${3 - shown}`)": 1,
+  "channelNumber": 4,
+  "lost.option": 1,
+  "on": 1,
+  "options": 1,
+  "sensitivity": 1,
+  "text": 1
+ },
+ "SUB MODULE - Faders.WBSps.ca/web/second-input.ts": {
+  "channel.ch": 1,
+  "shown": 3,
+  "title": 1
  },
  "SUB MODULE - Faders.WBSps.ca/web/strip-keys.ts": {
   "attributes": 2,
@@ -2224,14 +2285,16 @@
   "maskingTape(auxiliaryNames, String(masterNumber), '', { className: 'mf-name sg-auxtape', attributes: ` data-am-name=\"${masterNumber}\"` })": 1,
   "maskingTape(names, String(groupNumber), group.label ? group.label.toUpperCase().slice(0, 12) : `GROUP ${groupNumber}`, { className: 'mf-name', attributes: ` data-sg-name=\"${groupNumber}\"` })": 1,
   "master.level_db": 1,
-  "masterNumber": 4,
+  "masterNumber": 7,
   "meterOf(group, escapeMarkup(width))": 1,
   "options": 1,
   "pgCapAttribute(names.colours[String(groupNumber)])": 1,
   "pick(group)": 1,
+  "printedName(masterNumber, master.pre_rule)": 1,
   "rows": 1,
+  "rule": 1,
   "sendIndex": 1,
-  "sendKnob(send, sendIndex, faders.online)": 1,
+  "sendKnob(send, sendIndex, faders.online, cutRule(send, group, sendIndex))": 1,
   "squareVuSvg(undefined, 'crop')": 1,
   "top": 2,
   "winkKey(`data-mf-key=\"am${masterNumber}\"`, master.on, 'green', 'ON', `AUX ${masterNumber} ON`)": 1,
@@ -6381,6 +6444,24 @@
   "INSIDE[tile.kind](tile)": 1,
   "ring": 1,
   "second": 1
+ },
+ "src/views/own-controls-view.ts": {
+  "ELMA_GAIN": 1,
+  "columns": 1,
+  "kind": 1,
+  "lit": 1,
+  "name": 1,
+  "off": 2,
+  "open": 3,
+  "picking": 1,
+  "place": 2,
+  "says": 1,
+  "steps": 1,
+  "this.editing": 1,
+  "this.placeHtml('keys', place)": 1,
+  "this.placeHtml('knobs', place)": 1,
+  "this.windowOf(control, parameter)": 2,
+  "this.windowOf(null, null)": 1
  },
  "src/views/pdf-pages.ts": {
   "svg": 1

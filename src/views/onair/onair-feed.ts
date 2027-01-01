@@ -10,16 +10,14 @@
 import { tapBase } from '../../core/tap-base';
 import { ShownTimer } from '../../modules/visible-loop';
 import { PATHS, noAnswers, type Answers, type Endpoint } from './onair-state';
+import { MICROPHONE_KEYS, microphoneStrips, type MicrophoneStrips } from '../../../SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts';
 
 const POLL_MILLISECONDS = 500;
 /** An answer later than this is no answer. */
 const PATIENCE_MILLISECONDS = 2000;
-/** The key under which the FADERS rack keeps the microphone picked for each console channel. */
-const MICROPHONES_KEY = 'xtm.faders.mics';
-
-/** The console channels that have a microphone picked in this browser. */
-export function microphoneChannels(): number[] {
-  try { return Object.keys(JSON.parse(localStorage.getItem(MICROPHONES_KEY) || '{}')).map(Number); } catch { return []; }
+/** The console channels that have a microphone picked in this browser, for each of their two inputs. */
+export function microphoneChannels(): MicrophoneStrips {
+  return microphoneStrips(localStorage.getItem(MICROPHONE_KEYS[1]), localStorage.getItem(MICROPHONE_KEYS[2]));
 }
 
 async function ask(endpoint: Endpoint): Promise<unknown> {

@@ -46,7 +46,7 @@ export function fadersMixer(answer: JsonObject): Mixer {
         ...(channel.aux ?? []).map((auxiliary: JsonObject) => ({ on: !!auxiliary.on && auxiliary.level_db > -60, text: decibelText(auxiliary.level_db), takenBeforeFader: !!auxiliary.pre }))],
       dbfs: peak(channel.dbfs),
     })),
-    foot: 'AUX SENDS: POST {ch, aux: 1…4, level_db?, pre?, on?}; EACH A PRE / POST SELECTOR (PRE TAPPED ABOVE THE LEVEL POT), THE LEVEL WRITTEN AT THE CROSSING.',
+    foot: 'AUX SENDS: POST {ch, aux: 1…4, level_db?, pre?, on?}; EACH A PRE / POST SELECTOR (PRE TAPPED ABOVE THE LEVEL POT), THE LEVEL WRITTEN AT THE CROSSING. A PRE SEND IS CUT BY CH ON, AND BY THE PRE RULE OF ITS M479: POST {aux_master, pre_rule}.',
   };
 }
 
@@ -56,6 +56,9 @@ export function fadersMixer(answer: JsonObject): Mixer {
  *
  * Why: the user asked for it (user, 2026-12-09: "master bus outputs are M477 and M479 now").
  */
+/** The words of the PRE rule of an M479 (Faders rust/src/before_fader_rule.rs, XTM (Ward-Beck XTM console) #433); the rule of the start has none. */
+const BEFORE_FADER_RULE_WORDS: Record<string, string> = { cut_when_closed: 'PRE SENDS ALSO CUT WHILE THE FADER IS CLOSED', cut_when_open: 'PRE SENDS ALSO CUT WHILE THE FADER IS OPEN' };
+
 function rackBuses(answer: JsonObject, subs: boolean): Bus[] {
   const outputs: JsonObject[] = answer.outs ?? [];
   const outOf = (bus: string, busNumber: number) => outputs.find((output) => output.bus === bus && output.n === busNumber)?.flow;
@@ -64,7 +67,7 @@ function rackBuses(answer: JsonObject, subs: boolean): Bus[] {
     { name: 'M477 MASTER 1', flow: answer.buses?.master?.flow, controls: [], dbfs: peak(answer.buses?.master?.dbfs) },
     { name: 'M477 MASTER 2', flow: answer.buses?.master?.flow, also: '(THE SAME MASTER, ITS 2ND PAIR)', controls: [] },
     ...(subs ? Array.from({ length: 8 }, (_, subIndex) => ({ name: `SUB ${subIndex + 1}`, flow: outOf('sub', subIndex + 1) ?? `${answer.buses?.sub?.flow ?? 'wbs-faders-sub'} CH ${subIndex + 1}`, also: '→ SUMMING M473', controls: [] as Control[], dbfs: peak(answer.buses?.sub?.dbfs?.[subIndex]) })) : []),
-    ...Array.from({ length: 8 }, (_, auxiliaryIndex) => ({ name: `M479 AUX ${auxiliaryIndex + 1}`, flow: outOf('aux', auxiliaryIndex + 1) ?? `${answer.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${auxiliaryIndex + 1}`, body: `{aux_master: ${auxiliaryIndex + 1}}`,
+    ...Array.from({ length: 8 }, (_, auxiliaryIndex) => ({ name: `M479 AUX ${auxiliaryIndex + 1}`, flow: outOf('aux', auxiliaryIndex + 1) ?? `${answer.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${auxiliaryIndex + 1}`, body: `{aux_master: ${auxiliaryIndex + 1}}`, also: BEFORE_FADER_RULE_WORDS[am[auxiliaryIndex]?.pre_rule],
       controls: [pot('level_db', am[auxiliaryIndex]?.level_db ?? 0), keySwitch('on', am[auxiliaryIndex]?.on ?? true)], dbfs: peak(answer.buses?.aux?.dbfs?.[auxiliaryIndex]) })),
   ];
 }
@@ -116,9 +119,12 @@ export function podsMixer(answer: JsonObject): Mixer {
       title: pod.id, ...taped('xtm.p160', pod.id, pod.in1_label), flow: pod.in1 ?? '', body: `{id: "${pod.id}"}`, out: pod.out_flow, dbfs: peak(pod.out_dbfs),
       controls: [{ ...readBack('in2', cut(pod.in2 || '—', 18)), feed: !!pod.in2 }, selector('mode', pod.mode), keySwitch('manual', pod.manual), selector('select', pod.select),
         { kind: 'pot', key: 'fader', value: pod.fader === null || pod.fader === undefined ? 'AUTO' : String(+(+pod.fader).toFixed(2)), fraction: pod.fader ?? 0.5 },
-        pot('time_s', pod.time_s, 0, 5, 's'), keySwitch('duck', pod.duck), { ...readBack('duck_in', cut(pod.duck_in || '—', 18)), feed: !!pod.duck_in }],
+        pot('time_s', pod.time_s, 0, 5, 's'),
+        // OUT, the time of the input that falls (XTM (Ward-Beck XTM console) #446): 0 is "the same as IN". An older Tap does not give it, and then no pot stands here.
+        ...(typeof pod.time_out_s === 'number' ? [{ ...pot('time_out_s', pod.time_out_s || pod.time_s, 0, 5, 's'), ...(pod.time_out_s ? {} : { value: '= IN' }) }] : []),
+        keySwitch('duck', pod.duck), { ...readBack('duck_in', cut(pod.duck_in || '—', 18)), feed: !!pod.duck_in }],
     })),
-    foot: 'IN 2 AND THE DUCK KEY ARE FLOWS TOO: POST {id, in2: flow} · {id, duck_in: flow}. FADER NULL = THE AUTOMATIC FADE.',
+    foot: 'IN 2 AND THE DUCK KEY ARE FLOWS TOO: POST {id, in2: flow} · {id, duck_in: flow}. FADER NULL = THE AUTOMATIC FADE. TIME_S = IN, TIME_OUT_S = OUT (0 = AS IN).',
   };
 }
 

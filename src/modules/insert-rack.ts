@@ -39,6 +39,13 @@ import type { Control, InsertFace, PanelKnob, Setting } from './insert-face';
 import { KNOB_WHEEL, knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
 import { formatOf, travelOf, valueAtTravel, knobSvg, controlHtml, oneStep, knobTransform, moveVane, moveReverberationTime, panelHtml, installKnobDefinitions } from './insert-panel';
 import { escapeMarkup } from '../core/escape-markup';
+import type { ControlRange } from '../core/own-controls';
+
+/** Gives the range of a knob of a face as numbers, or nothing for another control. Why: a copy of the knob (OWN CONTROLS, #442) turns over the range of the face when the Audio Tap gives an open one. */
+function limitsOf(control: Control | undefined): ControlRange | undefined {
+  if (control?.kind !== 'knob') return undefined;
+  return { minimum: control.minimum, maximum: control.maximum, ...(control.step ? { step: control.step } : {}), ...(control.unit ? { unit: control.unit } : {}), ...(control.log ? { logarithmic: true } : {}) };
+}
 
 export type { Setting, Cap, KnobControl, StepsControl, KeyControl, ChoiceControl, Control, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
 export { vuSize, fitVuMeters, travelOf, valueAtTravel, vuMeterSvg, ribbedEdge, elmaKnobSvg, moveVane, FACE_BUMP, panelHtml, installKnobDefinitions } from './insert-panel';
@@ -360,7 +367,7 @@ export class InsertRack {
     else if (control && control.kind === 'steps') range = `0 … ${control.legends.length - 1}: ${control.legends.join(' · ')}`;
     else if (control && control.kind === 'choice') range = control.choices.map(([choice]) => choice).join(' | ');
     const label = control?.label ?? (element as HTMLElement).getAttribute('aria-label') ?? key;
-    return { module, does, control: label, value: String(now ?? '—'), range,
+    return { module, does, control: label, value: String(now ?? '—'), range, range_limits: limitsOf(control),
       method: 'POST', path: '/api/racks',
       ...(key === 'key_db' ? { body: { id, key_db: send }, read: `/api/racks → racks["${id}"].key_db` }
         : { body: { id, settings: { [key]: send } }, read: `/api/racks → racks["${id}"].settings.${key}` }) };
