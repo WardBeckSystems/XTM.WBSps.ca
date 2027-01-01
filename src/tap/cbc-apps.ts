@@ -108,8 +108,11 @@ export class CbcApps {
   /** Calls a service of the test stack through the Tap (/api/cbc/svc/<name>/<path>). */
   private service(name: string, path: string, body?: unknown): Promise<any> { return tapCall(`/api/cbc/svc/${name}${path}`, body); }
 
-  /** Gives the receiver's flows by kind, none first; a flow that names no kind is audio (the Ward-Beck test signals). */
-  private kinds(): { v: any[]; a: any[]; x: any[] } {
+  /**
+   * Gives the receiver's flows by kind, none first; a flow that names no kind is audio (the Ward-Beck test signals).
+   * The keys are the letters of the ring names in the markup (`wr-v`, `wr-a`, `wr-x`): video, audio, ancillary.
+   */
+  private kinds(): Record<'v' | 'a' | 'x', any[]> {
     const flows = this.receiver.flows, video = flows.filter((flow) => role(flow).includes('video')), ancillary = flows.filter((flow) => role(flow).includes('ancillary'));
     return { v: [null, ...video], a: [null, ...flows.filter((flow) => !video.includes(flow) && !ancillary.includes(flow))], x: [null, ...ancillary] };
   }
@@ -128,24 +131,24 @@ export class CbcApps {
     this.player.status = this.up('player') ? await this.service('player', '/pipeline/status').catch(() => null) : null;
     this.receiver.status = this.up('webrtc') ? await this.service('webrtc', '/pipeline/status').catch(() => null) : null;
     // An application that came up: read its choices once.
-    if (this.player.status && !wasUp.player) void this.plDomains();
+    if (this.player.status && !wasUp.player) void this.playerDomains();
     if (this.receiver.status && !wasUp.receiver) void this.receiverDomains(false);
     this.render();
   }
 
   /** Reads the player's domains and files. */
-  private async plDomains(): Promise<void> {
+  private async playerDomains(): Promise<void> {
     try { this.player.domains = (await this.service('player', '/domains')).domains ?? []; } catch { this.player.domains = []; }
-    await this.plFiles();
+    await this.playerFiles();
   }
   /** Reads the player's media files, then probes the picked one. */
-  private async plFiles(): Promise<void> {
+  private async playerFiles(): Promise<void> {
     try { this.player.files = ((await this.service('player', '/files')).files ?? []).filter((fileName: string) => MEDIA.test(fileName)); } catch { this.player.files = []; }
     this.player.fileIndex = Math.min(this.player.fileIndex, Math.max(0, this.player.files.length - 1));
-    await this.plProbe();
+    await this.playerProbe();
   }
   /** Reads what the picked file holds (video, audio). */
-  private async plProbe(): Promise<void> {
+  private async playerProbe(): Promise<void> {
     const file = this.player.files[this.player.fileIndex];
     this.player.probe = null; this.player.error = '';
     if (file) try { this.player.probe = await this.service('player', `/files/probe?path=${encodeURIComponent(file)}`); } catch (probeError) { this.player.error = (probeError as Error).message; }
@@ -179,7 +182,7 @@ export class CbcApps {
         const list = this.pats(data.ring), patternIndex = list.indexOf(tapStatus?.[`${data.ring}_pattern`]);
         void this.act('generator', '/api/cbc/pattern', { target: data.ring, pattern: list[step(list.length, patternIndex, direction)] });
       } else if (data.ring === 'pl-d') { this.player.domainIndex = step(this.player.domains.length, this.player.domainIndex, direction); this.render(); }
-      else if (data.ring === 'pl-f') { this.player.fileIndex = step(this.player.files.length, this.player.fileIndex, direction); void this.plProbe(); }
+      else if (data.ring === 'pl-f') { this.player.fileIndex = step(this.player.files.length, this.player.fileIndex, direction); void this.playerProbe(); }
       else if (data.ring === 'wr-d') { this.receiver.domainIndex = step(this.receiver.domains.length, this.receiver.domainIndex, direction); void this.receiverFlows(); }
       else { const key = data.ring.slice(3) as 'v' | 'a' | 'x'; this.receiver[key] = step(kinds[key].length, this.receiver[key], direction); this.render(); }
       return;
@@ -193,7 +196,7 @@ export class CbcApps {
       }
       case 'run': void this.act('generator', tapStatus?.running ? '/api/cbc/pipeline/stop' : '/api/cbc/pipeline/start', {}); return;
       case 'panic': void this.panic(); return;
-      case 'pl-refresh': void this.plFiles(); return;
+      case 'pl-refresh': void this.playerFiles(); return;
       case 'pl-start': {
         const probe = this.player.probe ?? {};
         void this.act('player', '/api/cbc/pipeline/start', { service: 'player', domain: this.player.domains[this.player.domainIndex]?.path, file: this.player.files[this.player.fileIndex], grouphint: 'Clip-Player',

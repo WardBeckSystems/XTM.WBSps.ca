@@ -166,10 +166,10 @@ class VideoRouter {
     }
     const sourceKey = target.closest<HTMLElement>('[data-vr-src]');
     if (sourceKey?.dataset.vrSrc) { videoRouter.send({ source: sourceKey.dataset.vrSrc }); return; }
-    const pg = target.closest<HTMLElement>('[data-vr-page]');
-    if (pg && state) {
+    const pageKey = target.closest<HTMLElement>('[data-vr-page]');
+    if (pageKey && state) {
       const pages = Math.max(1, Math.ceil(state.sources.length / PAGE));
-      this.page = (this.page + +pg.dataset.vrPage! + pages) % pages;
+      this.page = (this.page + +pageKey.dataset.vrPage! + pages) % pages;
       this.paint();
       return;
     }

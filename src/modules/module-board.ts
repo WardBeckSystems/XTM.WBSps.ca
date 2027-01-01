@@ -425,11 +425,11 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
       keyElement.setAttribute('aria-pressed', String(on));
       return;
     }
-    const pg = target.closest<HTMLElement>('[data-pcb-page]');
-    if (pg) {
-      if (pg.closest('.pcb-guide')) return turnGuide(host, +pg.dataset.pcbPage!);
-      const io = pg.closest<HTMLElement>('.pcb-meter')?.dataset.io as 'in' | 'out' | undefined;
-      return io ? opened.meters.turn(io, +pg.dataset.pcbPage!) : settingsPage(opened, +pg.dataset.pcbPage!);
+    const pageKey = target.closest<HTMLElement>('[data-pcb-page]');
+    if (pageKey) {
+      if (pageKey.closest('.pcb-guide')) return turnGuide(host, +pageKey.dataset.pcbPage!);
+      const io = pageKey.closest<HTMLElement>('.pcb-meter')?.dataset.io as 'in' | 'out' | undefined;
+      return io ? opened.meters.turn(io, +pageKey.dataset.pcbPage!) : settingsPage(opened, +pageKey.dataset.pcbPage!);
     }
     const flag = target.closest<HTMLElement>('button[data-pcb-param]');
     if (flag) void opened.meters.set(flag.dataset.pcbParam!, flag.getAttribute('aria-pressed') !== 'true');

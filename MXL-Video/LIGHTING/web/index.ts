@@ -212,11 +212,11 @@ class LightingBucket {
     const fresh = performance.now() - this.touched > 800;
     if (seconds && fresh) {
       seconds.floors.forEach((floor, index) => {
-        const fl = this.element.querySelector<HTMLElement>(`.lx-chan[data-floor="${index}"]`);
-        const nameElement = fl?.querySelector<HTMLElement>('.lx-floor');
+        const floorElement = this.element.querySelector<HTMLElement>(`.lx-chan[data-floor="${index}"]`);
+        const nameElement = floorElement?.querySelector<HTMLElement>('.lx-floor');
         if (nameElement && nameElement.dataset.dm !== floor.name) { nameElement.dataset.dm = floor.name; nameElement.innerHTML = dotNameSvg(floor.name.slice(0, 8), 8, 'yellow'); }
-        floor.channels.forEach((channel, channelIndex) => this.drawKelvin(fl?.querySelector<HTMLElement>(`[data-lx-kelvin="${index}/${channelIndex}"]`), channel.kelvin));
-        floor.channels.forEach((channelName, index) => this.setFader(fl?.querySelector<HTMLInputElement>(`[data-lx-ch="${index}"]`), channelName.level, `${floor.name} ${channelName.name} ${Math.round(channelName.level * 100)} % · ${channelName.kelvin} K`));
+        floor.channels.forEach((channel, channelIndex) => this.drawKelvin(floorElement?.querySelector<HTMLElement>(`[data-lx-kelvin="${index}/${channelIndex}"]`), channel.kelvin));
+        floor.channels.forEach((channelName, index) => this.setFader(floorElement?.querySelector<HTMLInputElement>(`[data-lx-ch="${index}"]`), channelName.level, `${floor.name} ${channelName.name} ${Math.round(channelName.level * 100)} % · ${channelName.kelvin} K`));
       });
       this.element.querySelectorAll<HTMLElement>('[data-lx-break]').forEach((module) => {
         const [floor, channel] = module.dataset.lxBreak!.split('/').map(Number) as [number, number];

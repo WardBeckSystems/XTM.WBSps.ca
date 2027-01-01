@@ -897,11 +897,11 @@ let loudnessPanel: ((open: boolean) => void) | null = null;
  * click comes here).
  */
 function go(moduleElement: HTMLElement): void {
-  const pg = moduleElement.dataset.setPage as Page;
-  if (pg === 'INPUTS') { showMode('browser'); flash(moduleElement); return; }
-  if (pg === 'LOUDNESS') { loudnessPanel?.(true); flash(moduleElement); return; }
+  const pageName = moduleElement.dataset.setPage as Page;
+  if (pageName === 'INPUTS') { showMode('browser'); flash(moduleElement); return; }
+  if (pageName === 'LOUDNESS') { loudnessPanel?.(true); flash(moduleElement); return; }
   // the tab the rack put it on (rack-ratio.ts data-rack-page), else its card's, one rack a tab, before a first fit
-  const page = moduleElement.dataset.rackPage !== undefined ? +moduleElement.dataset.rackPage : PAGES.indexOf(pg as typeof PAGES[number]);
+  const page = moduleElement.dataset.rackPage !== undefined ? +moduleElement.dataset.rackPage : PAGES.indexOf(pageName as typeof PAGES[number]);
   const key = document.querySelector<HTMLElement>(page > 0 ? `[data-view="settings"][data-page="${page}"]` : '[data-view="settings"]:not([data-page])');
   key?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   flash(moduleElement);
@@ -1085,12 +1085,12 @@ export function initialiseSettingsModules(): void {
   bay.setAttribute('aria-label', 'Settings');
   const away: Record<'INPUTS' | 'LOUDNESS', HTMLElement[]> = { INPUTS: [], LOUDNESS: [] };
   let page: Page | '' = '';
-  const put = (moduleElement: HTMLElement, pg: Page) => {
-    moduleElement.dataset.setPage = pg;
+  const put = (moduleElement: HTMLElement, pageName: Page) => {
+    moduleElement.dataset.setPage = pageName;
     // (the chart's settings are in LOUDNESS's panel only, not in METERS; user, 2026-12-16)
-    if (pg === 'INPUTS' || pg === 'LOUDNESS') { moduleElement.dataset.findIn = pg; away[pg].push(moduleElement); return; }
+    if (pageName === 'INPUTS' || pageName === 'LOUDNESS') { moduleElement.dataset.findIn = pageName; away[pageName].push(moduleElement); return; }
     // each card its own rack, named: a tab holds as many whole racks as fit one above the other (rack-ratio.ts groups)
-    if (pg !== page) { moduleElement.dataset.rackBreak = 'rack'; moduleElement.dataset.rackGroup = pg; moduleElement.dataset.rackGroupName = pg; page = pg; }
+    if (pageName !== page) { moduleElement.dataset.rackBreak = 'rack'; moduleElement.dataset.rackGroup = pageName; moduleElement.dataset.rackGroupName = pageName; page = pageName; }
     bay.append(moduleElement);
   };
   // the modules by tab, each tab's in their own order: a CONSOLE module written after the meters (MEMORY) still stands

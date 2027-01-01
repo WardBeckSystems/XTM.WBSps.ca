@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The P&G fader that all fader modules share (css/components/pg-fader.css).
+ * The P&G (Penny & Giles) fader that all fader modules share (css/components/pg-fader.css).
  *
  * The fader has a long black slot and a black cap with ribs across it. The cap has a flat top and
  * bottom that fall sharply to the panel, and its sides are cupped. A white line goes across its middle, and this line sits on the mark. The cap is 0.64 as wide as it is tall.
@@ -25,7 +25,7 @@ import { TAPE_COLOURS } from './masking-tape';
  * elements, and the page has many faders (#65). Custom properties set what is different on each cap:
  * --cap-fill (the body), --cap-line and --cap-line-edge (the middle line: black on the white cap) and --cap-grime (the specks of the worn cream cap).
  */
-const PG_CAP_ART = (() => {
+const PENNY_AND_GILES_CAP_ART = (() => {
   // Three grooves each side of the middle line, then the fall (user, 2026-12-16: "middle, three grooves, then the sharp fall off").
   // The grooves: a light ridge, then its shadow, from the drawing. The middle groove is the white line,
   // always 3 times as thick as the others (6 to 2; user, 2026-12-16: "the middle line is always 3x the other ones"), centred on the mark.
@@ -78,14 +78,14 @@ export function pgCapAttribute(tapeColour?: string): string {
   return ` data-cap="${name.toLowerCase()}"`;
 }
 /** The SVG definitions of the cap: gradients and the symbol. Why: the page has many caps, so the ids are in the page one time only. */
-const PG_CAP_DEFINITIONS = `<svg id="pgf-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>`
+const PENNY_AND_GILES_CAP_DEFINITIONS = `<svg id="pgf-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>`
   + `<linearGradient id="pgfCapBody"><stop offset="0" stop-color="#1c1c1c"/><stop offset=".18" stop-color="#262626"/><stop offset=".5" stop-color="#222"/><stop offset=".82" stop-color="#262626"/><stop offset="1" stop-color="#191919"/></linearGradient>`
   + `<linearGradient id="pgfCapFall" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`
   + `<linearGradient id="pgfCapFallB" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></linearGradient>`
   + `<linearGradient id="pgfCapShade"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".2" stop-color="#000" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset=".8" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>`
-  + PG_CAP_ART
+  + PENNY_AND_GILES_CAP_ART
   + `</defs></svg>`;
 /** Puts the definitions of the cap into the document, one time. Why: each fader face calls it before it draws a cap. */
 export function installPgDefinitions(): void {
-  if (!document.getElementById('pgf-defs')) document.body.insertAdjacentHTML('beforeend', PG_CAP_DEFINITIONS);
+  if (!document.getElementById('pgf-defs')) document.body.insertAdjacentHTML('beforeend', PENNY_AND_GILES_CAP_DEFINITIONS);
 }
