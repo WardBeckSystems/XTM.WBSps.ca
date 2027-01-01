@@ -54,8 +54,11 @@ ${why:+$why
   git push -q origin HEAD || { echo "git push failed in $PWD"; return 1; }
   git push -q local HEAD 2>/dev/null || true
   cd "$workspace_folder" || return 1
+  # the submodule by the name of its folder: the workspace renamed it (it was XTM.WBSps.ca)
+  local pointer
+  pointer=$(basename "$xtm_folder")
   # nothing to commit when the pointer is recorded already
-  git diff --quiet --ignore-submodules=dirty HEAD -- XTM.WBSps.ca || git commit -q -m "Submodule pointer: XTM $version deployed ($what)" -- XTM.WBSps.ca || { echo "the pointer commit failed in $PWD"; return 1; }
+  git diff --quiet --ignore-submodules=dirty HEAD -- "$pointer" || git commit -q -m "Submodule pointer: XTM $version deployed ($what)" -- "$pointer" || { echo "the pointer commit failed in $PWD"; return 1; }
   pull_rebase || return 1
   git push -q || { echo "git push failed in $PWD"; return 1; }
 }
@@ -65,25 +68,25 @@ store_results() {
   cd "$xtm_folder" || return 0
   timeout 900 node tools/publish-results.mjs 2>&1 | tee -a "$log_file" || echo "test results not stored (see $log_file)"
 }
-exec 9>$deploy_cache/deploy.lock
+exec 9>"$deploy_cache/deploy.lock"
 flock 9
-cd $xtm_folder || exit 1
+cd "$xtm_folder" || exit 1
 pull_rebase && git push -q origin HEAD || { echo "DEPLOY FAILED: git pull or push in $xtm_folder; nothing built or uploaded"; exit 1; }
 git push -q local HEAD 2>/dev/null || true
 log_file=$deploy_cache/deploy-$(date +%H%M%S)-$$.log
 message_file=${log_file%.log}.msg
 # 45 minutes: the module tests of 91 repositories come before the upload
-timeout 2700 python3 deploy.py "${gate[@]}" --message-file "$message_file" > $log_file 2>&1
+timeout 2700 python3 deploy.py "${gate[@]}" --message-file "$message_file" > "$log_file" 2>&1
 deploy_status=$?
 # 3: uploaded, but the check of the live sites failed (CHECK_AFTER_UPLOAD_FAILED in deploy.py)
 if [ $deploy_status -ne 0 ] && [ $deploy_status -ne 3 ]; then
-  echo "DEPLOY FAILED (log $log_file):"; grep -iE "error|✘|❌|failed" $log_file | cut -c1-400 | tail -15
+  echo "DEPLOY FAILED (log $log_file):"; grep -iE "error|✘|❌|failed" "$log_file" | cut -c1-400 | tail -15
   store_results; exit 1
 fi
 if [ $deploy_status -eq 0 ]; then
-  grep -q "Deployment Complete" $log_file || { echo "DEPLOY DID NOT COMPLETE (log $log_file)"; grep -iE "error|✘|failed" $log_file | head -15; exit 1; }
+  grep -q "Deployment Complete" "$log_file" || { echo "DEPLOY DID NOT COMPLETE (log $log_file)"; grep -iE "error|✘|failed" "$log_file" | head -15; exit 1; }
 fi
-cp $log_file $deploy_cache/deploy-last.log
+cp "$log_file" "$deploy_cache/deploy-last.log"
 version=$(python3 -c "import json;print(json.load(open('dist/version.json'))['version'])")
 why=$(cat "$message_file")
 recorded=yes
@@ -94,7 +97,7 @@ local_site_folder=$HOME/.local/share/ward-beck-audio-tap
 if [ -d "$local_site_folder/site" ]; then
   rm -rf "$local_site_folder/site.new"
   rsync -a --delete "$xtm_folder/dist/" "$local_site_folder/site.new/"
-  printf '{"xtm_version":"%s","xtm_commit":"%s","built":"%s"}\n' "$version" "$(git -C $xtm_folder rev-parse HEAD)" "$(date -u +%FT%TZ)" > "$local_site_folder/site.new/site-version.json"
+  printf '{"xtm_version":"%s","xtm_commit":"%s","built":"%s"}\n' "$version" "$(git -C "$xtm_folder" rev-parse HEAD)" "$(date -u +%FT%TZ)" > "$local_site_folder/site.new/site-version.json"
   rm -rf "$local_site_folder/site.prev"; mv "$local_site_folder/site" "$local_site_folder/site.prev"; mv "$local_site_folder/site.new" "$local_site_folder/site"
   rm -rf "$local_site_folder/site.prev"   # no earlier build is kept (user, 2026-12-25)
   echo "LOCAL SITE $version ($local_site_folder/site)"
@@ -102,7 +105,7 @@ fi
 # the lines below start with DEPLOY FAILED: the deploy window (tools/deploy-tui.py) takes its result line from them
 failed=no
 if [ $deploy_status -eq 3 ]; then
-  grep -E "✗|⚠|❌" $log_file | cut -c1-400 | tail -15
+  grep -E "✗|⚠|❌" "$log_file" | cut -c1-400 | tail -15
   echo "DEPLOY FAILED the check after the upload: $version is on the server (log $log_file)"; failed=yes
 fi
 if [ $recorded = no ]; then
