@@ -1,5 +1,5 @@
 {
- "about": "The XTM's Rosetta Stone (user, 2026-12-06: \"I would like this EBU languages to cover a list of words like a rosetta stone\"): every English word and phrase of the console; each language's words, by their English, are rosetta/<code>.json (French, German, Dutch and Ukrainian with the tooltips as whole sentences too). In the MXL theme all the text is in the language chosen in Settings, MXL Language (web/rosetta.ts). An all-lower-case word matches any case; a word with capitals matches only as written (IN, OUT, ON, OFF on keys); \"exact\": true makes a lower-case word match only as written (a, not the channel A). Names, model numbers and standards (MXL, AES67, PTP, LUFS) are not in it: they stay as they are. \"sentences\": the tooltips in English; every rosetta/<code>.json has them as whole sentences by their English (each number a #, put back in order), read before the words. \"name\": true marks a name (a product, a company, a system, a person): as written in the Latin-letter languages, in Cyrillic in Ukrainian (user, 2026-12-06: \"Transliterate in Ukrainian\"); its capitals form (BLUETOOTH) matches too.",
+ "about": "The XTM's Rosetta Stone (user, 2026-12-06: \"I would like this EBU languages to cover a list of words like a rosetta stone\"): every English word and phrase of the console; each language's words, by their English, are rosetta/<code>.json (French, German, Dutch and Ukrainian with the tooltips as whole sentences too). All the text is in the language chosen in Settings, Language, in every theme (web/rosetta.ts). An all-lower-case word matches any case; a word with capitals matches only as written (IN, OUT, ON, OFF on keys); \"exact\": true makes a lower-case word match only as written (a, not the channel A). Names, model numbers and standards (MXL, AES67, PTP, LUFS) are not in it: they stay as they are. \"sentences\": the tooltips in English; every rosetta/<code>.json has them as whole sentences by their English (each number a #, put back in order), read before the words. \"name\": true marks a name (a product, a company, a system, a person): as written in the Latin-letter languages, in Cyrillic in Ukrainian (user, 2026-12-06: \"Transliterate in Ukrainian\"); its capitals form (BLUETOOTH) matches too.",
  "words": [
   {
    "en": "a",
@@ -5331,6 +5331,9 @@
   "Back to the schematic",
   "Download the entries shown as a CSV file",
   "Download the entries shown as a JSON file",
-  "Open the API reference: every control, storage key and Tap address"
+  "Open the API reference: every control, storage key and Tap address",
+  "TEST MODE on: the test transmitters (tones on AES#, Bit Spitter, batch, arpeggio, DA outputs, wrapped streams) can go on the wire. Timecode and clock senders send with TEST MODE on or off. Click to hold the test transmitters.",
+  "TEST MODE off: the Tap holds every test transmitter off the wire (their settings stay), and Discovery announces none of its wrapped streams. Timecode and clock senders keep sending. Click to bring the test transmitters back as they were left.",
+  "NO TAP: start the Ward-Beck Audio Tap to switch TEST MODE"
  ]
 }

@@ -8,6 +8,7 @@ To learn about Ward-Beck Systems equipment and its history, read the archive. Th
 
 - [WBSps archive](https://wardbecksystems.github.io/WBSps.ca/): the Ward-Beck Systems archive, as web pages
 - [Archive repository](https://github.com/WardBeckSystems/WBSps.ca): the source files of the archive
+- [Archive sitemap](https://wardbecksystems.github.io/WBSps.ca/sitemap.xml): every page of the archive, for a crawler
 - [WardBeckSystems on GitHub](https://github.com/WardBeckSystems): the archive, the application and the module repositories
 - [Application repository](https://github.com/WardBeckSystems/XTM.WBSps.ca): the source code of wbsps.ca (Apache License, Version 2.0)
 

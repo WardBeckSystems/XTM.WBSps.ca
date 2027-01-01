@@ -14,6 +14,9 @@
 // The link itself (user, 2026-12-17: "indicate success and failure on the connection to remote cold storage"): every
 // Drive answer is kept as the last result (ok, when, file, why it failed) and logged here once per change; the page asks
 // with xtm-source? and, when the last result is over a minute old, the worker asks Drive for one file's metadata first.
+// A refusal (XTM (Ward-Beck XTM console) #308): the reason is Google's own words where its answer has them (an API key that this address may not
+// use, a quota), and after a failure Drive is left alone for a minute, so a refused or blocked Drive costs one request
+// and not one wait for each file.
 
 const CACHE = 'wbs-xtm-app';
 const SHELL = [
@@ -44,6 +47,19 @@ function linkResult(ok, file, why = '') {
   }
 }
 
+/** True while the last answer from Drive is a failure less than a minute old: the site's own copy is used at once. */
+const driveRests = () => !!driveLink && !driveLink.ok && Date.now() - driveLink.at < PROBE_AFTER_MILLISECONDS;
+
+/** Why Google refused, in words: its own reason when the answer has one. */
+async function refusalText(response) {
+  let reason = '';
+  try {
+    const text = await response.text();
+    try { reason = JSON.parse(text).error.message; } catch (_) { if (/automated queries|unusual traffic/i.test(text)) reason = 'Google took the request for automated traffic'; }
+  } catch (_) { /* no body: the number alone */ }
+  return `Google answered HTTP ${response.status}${reason ? `: ${String(reason).slice(0, 200)}` : ''}`;
+}
+
 /** Why a fetch to Drive failed, in words. */
 const failText = (error) => (error && error.name === 'AbortError' ? `no answer in ${DRIVE_WAIT_MILLISECONDS / 1000} s` : `no connection (${(error && error.message) || error})`);
 
@@ -61,7 +77,7 @@ async function probeDrive() {
     const response = await fetch(`https://www.googleapis.com/drive/v3/files/${listed.id}?fields=id,size&key=${list.key}`,
       { signal: stop.signal, credentials: 'omit', cache: 'no-store' });
     if (response.ok) linkResult(true, relative);
-    else linkResult(false, relative, `Google answered HTTP ${response.status}`);
+    else linkResult(false, relative, await refusalText(response));
   } catch (error) {
     linkResult(false, relative, failText(error));
   } finally {
@@ -91,7 +107,7 @@ async function viaDrive(url) {
   const list = await loadDriveList();
   const relative = decodeURIComponent(url.pathname.slice(new URL('./', self.registration.scope).pathname.length));
   const listed = list.files[relative];
-  if (!listed) return null;
+  if (!listed || driveRests()) return null;
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), DRIVE_WAIT_MILLISECONDS);
   try {
@@ -99,7 +115,7 @@ async function viaDrive(url) {
       { signal: stop.signal, credentials: 'omit' });
     clearTimeout(timer); // the wait is for the first answer; a big file may take longer to arrive
     if (!response.ok) {
-      linkResult(false, relative, `Google answered HTTP ${response.status}`);
+      linkResult(false, relative, await refusalText(response));
       return null;
     }
     const body = await response.arrayBuffer();

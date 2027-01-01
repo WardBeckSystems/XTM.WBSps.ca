@@ -2321,6 +2321,9 @@
   "Back to the schematic": "Назад до схеми",
   "Download the entries shown as a CSV file": "Завантажити показані записи як файл CSV",
   "Download the entries shown as a JSON file": "Завантажити показані записи як файл JSON",
-  "Open the API reference: every control, storage key and Tap address": "Відкрити довідник API: кожен елемент керування, ключ сховища й адреса Tap"
+  "Open the API reference: every control, storage key and Tap address": "Відкрити довідник API: кожен елемент керування, ключ сховища й адреса Tap",
+  "TEST MODE on: the test transmitters (tones on AES#, Bit Spitter, batch, arpeggio, DA outputs, wrapped streams) can go on the wire. Timecode and clock senders send with TEST MODE on or off. Click to hold the test transmitters.": "ТЕСТ РЕЖИМ увімкнено: тестові передавачі (тони на AES#, Bit Spitter, пакет, арпеджіо, виходи DA, обгорнуті потоки) можуть виходити в лінію. Передавачі тайм-коду та синхронізації працюють незалежно від того, увімкнено ТЕСТ РЕЖИМ чи ні. Клацніть, щоб утримати тестові передавачі.",
+  "TEST MODE off: the Tap holds every test transmitter off the wire (their settings stay), and Discovery announces none of its wrapped streams. Timecode and clock senders keep sending. Click to bring the test transmitters back as they were left.": "ТЕСТ РЕЖИМ вимкнено: Tap утримує всі тестові передавачі поза лінією (їхні налаштування зберігаються), а Discovery не оголошує жодного зі своїх обгорнутих потоків. Передавачі тайм-коду та синхронізації продовжують працювати. Клацніть, щоб повернути тестові передавачі такими, якими їх залишили.",
+  "NO TAP: start the Ward-Beck Audio Tap to switch TEST MODE": "НЕМАЄ TAP: запустіть Ward-Beck Audio Tap, щоб перемкнути ТЕСТ РЕЖИМ"
  }
 }

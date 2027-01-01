@@ -2321,6 +2321,9 @@
   "Back to the schematic": "Terug naar het schema",
   "Download the entries shown as a CSV file": "De getoonde items als CSV-bestand downloaden",
   "Download the entries shown as a JSON file": "De getoonde items als JSON-bestand downloaden",
-  "Open the API reference: every control, storage key and Tap address": "De API-referentie openen: elke bediening, opslagsleutel en Tap-adres"
+  "Open the API reference: every control, storage key and Tap address": "De API-referentie openen: elke bediening, opslagsleutel en Tap-adres",
+  "TEST MODE on: the test transmitters (tones on AES#, Bit Spitter, batch, arpeggio, DA outputs, wrapped streams) can go on the wire. Timecode and clock senders send with TEST MODE on or off. Click to hold the test transmitters.": "TEST MODUS aan: de testzenders (tonen op AES#, Bit Spitter, batch, arpeggio, DA-uitgangen, verpakte streams) mogen de kabel op. Timecode- en klokzenders zenden, of TEST MODUS nu aan of uit staat. Klik om de testzenders vast te houden.",
+  "TEST MODE off: the Tap holds every test transmitter off the wire (their settings stay), and Discovery announces none of its wrapped streams. Timecode and clock senders keep sending. Click to bring the test transmitters back as they were left.": "TEST MODUS uit: de Tap houdt elke testzender van de kabel (de instellingen blijven bewaard), en Discovery kondigt geen van zijn verpakte streams aan. Timecode- en klokzenders blijven zenden. Klik om de testzenders terug te brengen zoals ze waren achtergelaten.",
+  "NO TAP: start the Ward-Beck Audio Tap to switch TEST MODE": "GEEN TAP: start de Ward-Beck Audio Tap om TEST MODUS te schakelen"
  }
 }

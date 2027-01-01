@@ -2321,6 +2321,9 @@
   "Back to the schematic": "Retour au schéma",
   "Download the entries shown as a CSV file": "Télécharger les entrées affichées dans un fichier CSV",
   "Download the entries shown as a JSON file": "Télécharger les entrées affichées dans un fichier JSON",
-  "Open the API reference: every control, storage key and Tap address": "Ouvrir la référence de l'API : chaque commande, clé de stockage et adresse du Tap"
+  "Open the API reference: every control, storage key and Tap address": "Ouvrir la référence de l'API : chaque commande, clé de stockage et adresse du Tap",
+  "TEST MODE on: the test transmitters (tones on AES#, Bit Spitter, batch, arpeggio, DA outputs, wrapped streams) can go on the wire. Timecode and clock senders send with TEST MODE on or off. Click to hold the test transmitters.": "TEST MODE activé : les émetteurs de test (tonalités sur AES#, Bit Spitter, lot, arpège, sorties DA, flux encapsulés) peuvent émettre en ligne. Les émetteurs de timecode et d'horloge émettent, que TEST MODE soit activé ou non. Cliquer pour retenir les émetteurs de test.",
+  "TEST MODE off: the Tap holds every test transmitter off the wire (their settings stay), and Discovery announces none of its wrapped streams. Timecode and clock senders keep sending. Click to bring the test transmitters back as they were left.": "TEST MODE désactivé : le Tap retient tous les émetteurs de test hors ligne (leurs réglages sont conservés), et Discovery n'annonce aucun de ses flux encapsulés. Les émetteurs de timecode et d'horloge continuent d'émettre. Cliquer pour rétablir les émetteurs de test tels qu'ils ont été laissés.",
+  "NO TAP: start the Ward-Beck Audio Tap to switch TEST MODE": "AUCUN TAP : démarrer le Ward-Beck Audio Tap pour commuter TEST MODE"
  }
 }
