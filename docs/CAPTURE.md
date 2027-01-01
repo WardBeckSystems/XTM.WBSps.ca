@@ -47,8 +47,9 @@ SPROCKETS owns time and audio; CAPTURE owns what was done to the console.
 
 Every pass notes its time of day, so the exported time codes and the `.mid` file line up with the SPROCKETS audio files
 after a stop or a locate too. Measured against a test Tap (the editor's `test/midi-alignment.mjs`: tone bursts in two audio
-files, a stop and a locate between them): each console move and each found note of the `.mid` file stood within 0.16 s
-of its sound in the Broadcast WAVE file, and within 0.21 s of its command in the Tap's journal; the test allows 0.3 s.
+files, a stop and a locate between them): in two runs each console move of the `.mid` file stood 0.01 to 0.15 s after
+its sound in the Broadcast WAVE file, each found note within 0.2 s of it, and both within 0.23 s of the command in the
+Tap's journal; the test allows 0.3 s.
 It is not sample accurate: the editor asks the Tap for the console ten times a second and stamps a move when it sees it.
 The Tap's own journal (TAP LOG) has the sample time of each command.
 
