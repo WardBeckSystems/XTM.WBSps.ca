@@ -10,9 +10,9 @@ Function  The server holds deploy-asset-history.json beside the site: for each a
 Deletes   Only a file that is all of these: under assets/, named with a content hash, not in the build just uploaded,
           and in the history with a last use more than KEEP_DAYS days ago. A file the history does not know yet is
           written into it as used now, so nothing goes before the history has covered KEEP_DAYS days.
-Note      A fault here is a warning, never a failed deploy. `deploy.py --prune-dry-run` lists and removes nothing;
-          `deploy.py --no-prune` removes nothing and only keeps the history, and so does
-          `--no-verify` (no live site was checked).
+Note      A fault here is a warning, never a failed deploy. A deploy only lists what it would remove; `deploy.py --prune`
+          removes it (`--prune-dry-run` lists also with `--prune`). `deploy.py --no-prune` lists nothing, removes
+          nothing and only keeps the history. With `--no-verify` (no live site was checked) nothing is removed.
 
 Used by: deploy.py.
 """

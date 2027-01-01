@@ -313,7 +313,7 @@ def check_no_password_option_and_no_plain_ftp():
     shown = subprocess.run([sys.executable, '-B', str(ROOT / 'deploy.py'), '--help'], capture_output=True, text=True,
                            timeout=60, check=True).stdout
     assert '--host' in shown and '--password' not in shown and '--insecure-ftp' not in shown, shown
-    assert '--no-prune' in shown and '--prune-dry-run' in shown, shown
+    assert '--no-prune' in shown and '--prune-dry-run' in shown and '--prune ' in shown, shown
     refused = ssl.SSLCertVerificationError('stand-in: bad certificate')
     with mock.patch.object(ftplib.FTP_TLS, 'connect'), mock.patch.object(ftplib.FTP_TLS, 'getwelcome', return_value=''), \
             mock.patch.object(ftplib.FTP_TLS, 'auth', side_effect=refused), \
@@ -537,8 +537,8 @@ def check_the_build_is_noted_before_the_upload():
 
 
 def check_the_script_passes_the_prune_options():
-    """tools/deploy-xtm.sh hands --no-prune and --prune-dry-run on to deploy.py."""
-    for option in ('--no-prune', '--prune-dry-run'):
+    """tools/deploy-xtm.sh hands --prune, --no-prune and --prune-dry-run on to deploy.py."""
+    for option in ('--prune', '--no-prune', '--prune-dry-run'):
         status, output, uploaded, _pushed = run_script(options=(option,))
         assert status == 0 and uploaded, (option, output)
 
@@ -566,14 +566,17 @@ def check_old_assets_stay_after_a_failed_check():
 
 
 def check_old_assets_need_a_checked_site():
-    """With --no-verify no live site was checked, so nothing is removed; a dry run still lists."""
-    for no_verify, prune_dry_run, no_prune, action in ((False, False, False, prune.REMOVE), (True, False, False, prune.KEEP),
-                                                       (True, True, False, prune.LIST), (False, False, True, prune.KEEP)):
-        options = mock.Mock(no_verify=no_verify, prune_dry_run=prune_dry_run, no_prune=no_prune)
+    """A deploy only lists the old assets; --prune removes them, but never with --no-verify (no live site was checked)."""
+    for no_verify, asked, prune_dry_run, no_prune, action in (
+            (False, False, False, False, prune.LIST), (True, False, False, False, prune.LIST),
+            (False, True, False, False, prune.REMOVE), (True, True, False, False, prune.KEEP),
+            (False, True, True, False, prune.LIST), (True, False, True, False, prune.LIST),
+            (False, False, False, True, prune.KEEP), (False, True, False, True, prune.KEEP)):
+        options = mock.Mock(no_verify=no_verify, prune=asked, prune_dry_run=prune_dry_run, no_prune=no_prune)
         with mock.patch.object(deploy, 'release_entries', return_value=[]), mock.patch.object(prune, 'settle') as settled, \
                 mock.patch('builtins.print'):
             deploy.clear_old_assets(options, '/XTM')
-        assert settled.call_args.kwargs['action'] == action, (no_verify, prune_dry_run, no_prune)
+        assert settled.call_args.kwargs['action'] == action, (no_verify, asked, prune_dry_run, no_prune)
 
 
 if __name__ == '__main__':
