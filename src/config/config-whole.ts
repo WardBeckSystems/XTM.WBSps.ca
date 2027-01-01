@@ -42,10 +42,17 @@ const GROUPS: [string, RegExp][] = [
 ];
 /** The access tokens of the page, such as the GitHub token of the placements editor. Why: a console file is made to be shared. */
 const ACCESS_TOKEN = /[._-](token|secret|password)$/i;
-/** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), caches,
- * access tokens, the address of the Tap, and the Tap's shows with their on-air states (issue 399). Why: these must not go into the
- * file or come back from it. A file from another person must not send this page to their Tap, and must not put a show ON AIR. */
-const SKIP = (key: string) => ACCESS_TOKEN.test(key) || key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || TAP_ADDRESS_KEYS.includes(key) || key === SHARED_SHOWS_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
+/**
+ * The saved console that this browser's settings came from: its name and its revision (config/consoles.ts).
+ * Why here: it is about this browser, so it must not go into a console or come back from one (SKIP).
+ */
+export const CONSOLE_BASE_KEY = 'xtm.console.base';
+/** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), the base of
+ * the console, caches, access tokens, the address of the Tap, and the Tap's shows with their on-air states (issue 399). Why: these
+ * must not go into the file or come back from it. A file from another person must not send this page to their Tap, and must not put a show ON AIR. */
+const SKIP = (key: string) => WINDOW_ONLY.test(key) || ACCESS_TOKEN.test(key) || key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || key === CONSOLE_BASE_KEY || TAP_ADDRESS_KEYS.includes(key) || key === SHARED_SHOWS_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
+/** The keys of one window only (its pinned strips, #441; its picked auxiliary bus, #431): a view, like the bank, so never in the file. */
+const WINDOW_ONLY = /^xtm\.window\./;
 /** The greatest length of a stored value that goes into the file (512 KiB). Why: big caches must not fill the file. */
 const BIG = 512 * 1024;
 /** Tells if a stored value goes into the file. Why: the MEMORY module names the settings that are too large. */

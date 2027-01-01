@@ -1524,8 +1524,8 @@ body.theme-wbs-uk .sp-mod.wbs-mod > .wbs-mod-grp + .wbs-mod-grp { padding-top: 0
 /* M445 CHANGEOVER sources (Changeover/web/changeover.css): the line between groups takes no room, so that each screen stands where it does in wbs-ca */
 body.theme-wbs-uk .co-sources.wbs-mod > .wbs-mod-grp + .wbs-mod-grp { border-top: 0; padding-top: 0; box-shadow: 0 -1px 0 rgba(126, 139, 150, 0.75); }
 
-/* M775 WEB RTC and M490W / M470W BROWSER (WebRTC/web/webrtc.css, Browser/web/browser.css): the same, so that each lamp, VU and key stands where it does in wbs-ca */
-body.theme-wbs-uk :is(.rtc-mod, .bw-mod).wbs-mod > .wbs-mod-grp + .wbs-mod-grp { border-top: 0; padding-top: 0; box-shadow: 0 -1px 0 rgba(126, 139, 150, 0.75); }
+/* M775 WEB RTC, M490W / M470W BROWSER and the ASSETS face (WebRTC/web/webrtc.css, Browser/web/browser.css, Asset-Catalogue/web): the same, so that each lamp, VU and key stands where it does in wbs-ca */
+body.theme-wbs-uk :is(.rtc-mod, .bw-mod, .ac-mod).wbs-mod > .wbs-mod-grp + .wbs-mod-grp { border-top: 0; padding-top: 0; box-shadow: 0 -1px 0 rgba(126, 139, 150, 0.75); }
 
 /* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
 body.theme-wbs-uk :is(.pool-win, .sm-menu) { --pool-bg: #edeae0; --pool-head: linear-gradient(#dcd9cb, #c6c3b3); --pool-line: #b5b2a2; --pool-ink: #2a2b2a; --pool-sub: #4f5560; --pool-on: #c2410c; --pool-on-ink: #fff; --pool-box: rgba(42, 43, 42, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
@@ -1537,3 +1537,18 @@ body.theme-wbs-uk clipPath[id^="xmc"] > rect, body.theme-wbs-uk .xtm-meter-group
    metal in this bucket"). The pale faces show no metal; the navy racks and loudness bucket do. */
 body.theme-wbs-uk { --wbs-seam: linear-gradient(transparent 0 100%); }
 body.theme-wbs-uk :is(.meter-unit.routing-unit, #dbfsStage, #routerStage, #hardwareStage) { --wbs-seam: linear-gradient(#000 0 0); }
+
+/* ═════ Partly on (XTM #409, css/components/wbs-modules.css) ═════
+   The ivory cap sits down as a latched key, and half of its window lights, with a slanted end. */
+body.theme-wbs-uk .wbs-key[aria-pressed="mixed"] {
+  color: #7a1c18; text-shadow: none; transform: translateY(1px);
+  --uk-window: clamp(1px, calc((var(--wbs-key, 17px) - 8px) / 3), 3px);
+  padding-top: calc(var(--uk-window) + 1px);
+  background:
+    linear-gradient(120deg, #86efac 0%, #22c55e calc(100% - 4px), transparent calc(100% - 4px)) left 2px top 0 / 50% var(--uk-window) no-repeat,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 4px),
+    linear-gradient(180deg, #e3ddce 0%, #d2ccbb 60%, #b3ac9a 100%);
+  border-color: #8a8474;
+  box-shadow: 0 0 0 1px #12161b, 0 1px 0 #0a0c0f, 0 0 7px rgba(74, 222, 128, 0.45);
+}
+body.theme-wbs-uk .set-tape .wbs-key[aria-pressed="mixed"] { padding-top: 6px; }

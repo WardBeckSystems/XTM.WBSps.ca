@@ -865,6 +865,30 @@
       ]
     },
     {
+      "model": "M5206",
+      "name": "Own Controls Module",
+      "foot": "OWN CONTROLS",
+      "does": "EIGHT KNOBS AND EIGHT KEYS COPIED FROM ANY FACE",
+      "view": "owncontrols",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/XTM.WBSps.ca",
+        "path": "src/views/own-controls-view.ts",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH a FREE place on this module.",
+        "PUSH the control to copy, on any face.",
+        "WATCH its name show in the window."
+      ]
+    },
+    {
       "model": "SNAPSHOTS",
       "name": "Snapshots",
       "does": "STORE AND RECALL THE CONSOLE",
@@ -1291,6 +1315,174 @@
         "WATCH ON AIR light and the meters."
       ],
       "foot": "STREAM OUT"
+    },
+    {
+      "model": null,
+      "name": "Assets",
+      "does": "FINDS TAKES AND SAYS WHY",
+      "view": "assets",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/catalogue/src",
+        "crate": "wbs-catalogue"
+      },
+      "engine": {
+        "plugin": "catalogue",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH the WORDS screen and type.",
+        "PUSH FIND.",
+        "PUSH a take in the list.",
+        "WATCH WHY say how it was found."
+      ],
+      "foot": "ASSETS"
+    },
+    {
+      "model": null,
+      "name": "Asset Details",
+      "does": "ONE ASSET: WHAT IT IS AND WHERE",
+      "view": "assets",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/catalogue/src",
+        "crate": "wbs-catalogue"
+      },
+      "engine": {
+        "plugin": "catalogue",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH a take in the list beside.",
+        "PUSH the TITLE screen and type.",
+        "PUSH FROM for where it came from.",
+        "WATCH LOCKED mark what stays."
+      ],
+      "foot": "DETAILS"
+    },
+    {
+      "model": null,
+      "name": "Asset Audition",
+      "does": "PLAYS IT, EQUALLY LOUD, A AGAINST B",
+      "view": "assets",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/recording-player/src",
+        "crate": "wbs-recording-player-app"
+      },
+      "engine": {
+        "plugin": "recording-player",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "audio"
+      },
+      "guide": [
+        "PUSH LOAD, then PLAY.",
+        "PUSH MATCH for equal loudness.",
+        "PUSH COMPARE, then A or B.",
+        "LISTEN to the two versions."
+      ],
+      "foot": "AUDITION"
+    },
+    {
+      "model": null,
+      "name": "Asset Notes",
+      "does": "REVIEW NOTES ON THE WAVEFORM",
+      "view": "assets",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/catalogue/src",
+        "crate": "wbs-catalogue"
+      },
+      "engine": {
+        "plugin": "catalogue",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH the waveform at the place.",
+        "PUSH WRITE and type the note.",
+        "PUSH a note, then ANSWER or DONE.",
+        "WATCH the mark on the waveform."
+      ],
+      "foot": "NOTES"
+    },
+    {
+      "model": null,
+      "name": "Unregistered Files",
+      "does": "FILES THE CATALOGUE DOES NOT KNOW",
+      "view": "assets",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/catalogue/src",
+        "crate": "wbs-catalogue"
+      },
+      "engine": {
+        "plugin": "catalogue",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH LOOK.",
+        "PUSH a file in the list.",
+        "PUSH REGISTER.",
+        "WATCH the file leave the list."
+      ],
+      "foot": "UNREGISTERED"
+    },
+    {
+      "model": null,
+      "name": "Asset Store",
+      "does": "IMPORT, LEDGER, TIERS AND LEGAL HOLD",
+      "view": "assets",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/catalogue/src",
+        "crate": "wbs-catalogue"
+      },
+      "engine": {
+        "plugin": "catalogue",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "WATCH IMPORT, LEDGER and TIERS.",
+        "PUSH the QUARANTINE screen for its files.",
+        "PUSH SET HOLD and type who and why.",
+        "WATCH the HOLD screen."
+      ],
+      "foot": "STORE"
     },
     {
       "model": null,

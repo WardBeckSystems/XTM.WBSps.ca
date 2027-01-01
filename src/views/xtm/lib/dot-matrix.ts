@@ -21,7 +21,7 @@ import { escapeMarkup } from '../../../core/escape-markup';
 export function renderDotMatrix(text: string, left: number, top: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   // The group keeps the English text and the position, so that a language change draws it again at the same place (below).
   const at = escapeMarkup(JSON.stringify([text, left, top, pitch, onColor, offColor, tall, rf]));
-  // --dm-ink and --dm-wide: an editable window draws its bits inverted with them (css/components/dot-name.css).
+  // --dm-ink and --dm-wide: a window in error or offline draws its bits inverted with them (css/components/function-colours.css).
   const inverted = escapeMarkup(`--dm-ink:${onColor};--dm-wide:${(2 * rf * pitch * DOT_MATRIX_LIT).toFixed(2)}px${/^#0[0-9a-f]/i.test(onColor) ? ';--dm-paper:#dfe6e2' : ''}`);
   return `<g class="dm-text" style="${inverted}" data-dm="${at}">${dotsOf(text, left, top, pitch, onColor, offColor, tall, rf)}</g>`;
 }

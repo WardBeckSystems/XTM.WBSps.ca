@@ -113,16 +113,27 @@
           });
           else if (session) Object.keys(moved).forEach(function (key) {
             var value = raw.get.call(sessionStore, key);
-            if (value === null) raw.remove.call(diskStore, key); else raw.set.call(diskStore, key, value);
+            if (keepDisk && raw.get.call(diskStore, key) !== null) return; // another window allowed it and has written: its value stays
+            if (value === null) { if (!keepDisk) raw.remove.call(diskStore, key); } else raw.set.call(diskStore, key, value);
           });
           if (!on) { moved = {}; raw.remove.call(sessionStore, LIST); }
         } catch (problem) {}
         session = !!on;
       };
-      try {
-        var consent = raw.get.call(diskStore, CONSENT);
-        if (consent !== 'allowed') window.wbsSessionOnly(true, consent !== 'session_only');
-      } catch (problem) {}
+      // A list that the user clears goes from the session and from the disk, so that an older visit does not bring it back.
+      window.wbsForget = function (key) {
+        [sessionStore, diskStore].forEach(function (store) { try { raw.remove.call(store, key); } catch (problem) {} });
+      };
+      var follow = function () {
+        try {
+          var consent = raw.get.call(diskStore, CONSENT);
+          if (consent !== 'allowed') window.wbsSessionOnly(true, consent !== 'session_only');
+          else if (session) window.wbsSessionOnly(false, true);
+        } catch (problem) {}
+      };
+      follow();
+      // The answer is for the whole browser: a press in another window counts here at once, before the page's own listeners.
+      window.addEventListener('storage', function (event) { if (event.key === CONSENT || event.key === null) follow(); });
     })();
   </script>
   <!-- The opening screen (user, 2026-12-20: "this should be the loading screen above the opening do you want to allow
@@ -227,7 +238,7 @@
   <script>
     // Acronyms: MXL (Media eXchange Layer), CSS (Cascading Style Sheets)
     /** The skin the page opens in. Domain self-awareness:
-          a link's skin wins; a language path (/fr-CA) is MXL (the Rosetta Stone speaks only in MXL);
+          a link's skin wins; a language path (/fr-CA) is MXL (user, 2026-12-06; the language itself shows in every theme);
           wbsps.ca opens in the viewer's last skin; mediaexchangelayer.com is MXL (user, 2026-12-05);
           ward-beck.ca / wardbeck.ca the vintage M600 aluminium; ward-beck.com / wardbeck.com / wbsps.ca the modern dark;
           mccurdyradio.com / mccurdy.com the ATS-100 cream; mccurdyradio.ca / mccurdy.ca the McCurdy dark;
@@ -379,6 +390,66 @@
   </script>
   <meta name="description" content="Precision broadcast mastering visualizers: Ward-Beck Systems Precision Mastering Visualizers and Loudness Metering. With the Ward-Beck Systems archive of the Ward-Beck Systems Preservation Society (WBSps.ca).">
   <link rel="canonical" href="https://wbsps.ca/">
+  <!-- For the search engines and link previews (XTM#359): who publishes this page, what it is, and where the archive is.
+       The same facts as public/llms.txt. Check: npm run test:crawler-files. -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wbsps.ca/">
+  <meta property="og:site_name" content="Ward-Beck Systems Preservation Society (WBSps.ca)">
+  <meta property="og:title" content="Ward-Beck Systems XTM: VU and PPM meters, and the Ward-Beck Systems archive">
+  <meta property="og:description" content="A broadcast audio console in the web browser, and the way to the Ward-Beck Systems archive of the Ward-Beck Systems Preservation Society.">
+  <meta property="og:image" content="https://wbsps.ca/icon-512.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://wbsps.ca/#organization",
+      "name": "Ward-Beck Systems Preservation Society",
+      "alternateName": "WBSps",
+      "url": "https://wbsps.ca/",
+      "logo": "https://wbsps.ca/icon-512.png",
+      "sameAs": ["https://github.com/WardBeckSystems", "https://wardbecksystems.github.io/WBSps.ca/"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://wbsps.ca/#website",
+      "url": "https://wbsps.ca/",
+      "name": "Ward-Beck Systems XTM",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://wbsps.ca/#organization" }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://wbsps.ca/#application",
+      "url": "https://wbsps.ca/",
+      "name": "Ward-Beck Systems XTM",
+      "description": "A broadcast audio console in the web browser: VU and PPM meters, a loudness meter and audio modules.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any, in a web browser",
+      "isAccessibleForFree": true,
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" },
+      "publisher": { "@id": "https://wbsps.ca/#organization" }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://wardbecksystems.github.io/WBSps.ca/",
+      "url": "https://wardbecksystems.github.io/WBSps.ca/",
+      "name": "WBSps archive: the Ward-Beck Systems archive",
+      "description": "Documents, drawings and equipment records of Ward-Beck Systems, kept by the Ward-Beck Systems Preservation Society.",
+      "isPartOf": { "@id": "https://wbsps.ca/#website" },
+      "publisher": { "@id": "https://wbsps.ca/#organization" },
+      "sameAs": ["https://github.com/WardBeckSystems/WBSps.ca"]
+    }
+  ]
+}
+  </script>
+  <!-- Site verification for the search engines (XTM#359). Paste the whole tag that each console gives, on its own line
+       below this comment, then deploy:
+         Google Search Console, "HTML tag":   a meta tag named google-site-verification
+         Bing Webmaster Tools, "HTML Meta Tag":   a meta tag named msvalidate.01
+       Nothing else belongs here: npm run test:crawler-files fails on any other tag. -->
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" >
   <link rel="apple-touch-icon" href="icon-192.png" >
   <link rel="manifest" href="manifest.json" >
@@ -417,46 +488,51 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-CnC8nwDL.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/looks-4sanoZv4.js">
+  <script type="module" crossorigin src="./assets/main-CTG6UTvM.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/ask-3yU-DmDI.js">
   <link rel="modulepreload" crossorigin href="./assets/page-id-BtGAKr5d.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-flow-pu7gPAoa.js">
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/knob-drag-B67QrlXb.js">
-  <link rel="modulepreload" crossorigin href="./assets/statebase-BHd0TcWQ.js">
-  <link rel="modulepreload" crossorigin href="./assets/frame-batch-CaYOaTZT.js">
+  <link rel="modulepreload" crossorigin href="./assets/statebase-Fw6BJoag.js">
+  <link rel="modulepreload" crossorigin href="./assets/frame-batch-j87Xu_3b.js">
+  <link rel="modulepreload" crossorigin href="./assets/shows-CNjpQQop.js">
+  <link rel="modulepreload" crossorigin href="./assets/inserts-DTkyEK-O.js">
   <link rel="modulepreload" crossorigin href="./assets/lamp-mode-BTkEacfl.js">
   <link rel="modulepreload" crossorigin href="./assets/flow-list-CnlBREZ6.js">
-  <link rel="modulepreload" crossorigin href="./assets/lazy-options-DV3N9a4f.js">
+  <link rel="modulepreload" crossorigin href="./assets/lazy-options-QVSoXVs3.js">
   <link rel="modulepreload" crossorigin href="./assets/visible-loop-BxwTT-uT.js">
-  <link rel="modulepreload" crossorigin href="./assets/preload-helper-DGH-slqK.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-DdlpzWjw.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-step-bKW-BHPR.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-keyboard-Cs0dLdjp.js">
-  <link rel="modulepreload" crossorigin href="./assets/sacn-api-mTPJfU1m.js">
-  <link rel="modulepreload" crossorigin href="./assets/web-D8EnEyKp.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-upXbNkgU.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-step-DOMoLo9M.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-keyboard-BW34SQrH.js">
+  <link rel="modulepreload" crossorigin href="./assets/sacn-api-CVjtz5dy.js">
+  <link rel="modulepreload" crossorigin href="./assets/web-qhaJixr2.js">
   <link rel="modulepreload" crossorigin href="./assets/square-vu-6a7sZO9E.js">
   <link rel="modulepreload" crossorigin href="./assets/wbs-logo-C0_-H-X8.js">
-  <link rel="modulepreload" crossorigin href="./assets/insert-panel-CtM0UsZC.js">
+  <link rel="modulepreload" crossorigin href="./assets/partly-lit-Cxt1pCbh.js">
+  <link rel="modulepreload" crossorigin href="./assets/insert-panel-B2Pzq3Xb.js">
+  <link rel="modulepreload" crossorigin href="./assets/announce-C8BPsY60.js">
+  <link rel="modulepreload" crossorigin href="./assets/rewindle-HIvxgzbJ.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-confirm-BensXu87.js">
-  <link rel="modulepreload" crossorigin href="./assets/consoles-D4SYjKY3.js">
+  <link rel="modulepreload" crossorigin href="./assets/consoles-C73-KQM9.js">
   <link rel="modulepreload" crossorigin href="./assets/board-parts-Can5vVtN.js">
-  <link rel="modulepreload" crossorigin href="./assets/foot-title-Dy7lJZ_a.js">
-  <link rel="modulepreload" crossorigin href="./assets/wbs-module-DdQUaDzT.js">
-  <link rel="modulepreload" crossorigin href="./assets/faders-CrkxlkIA.js">
-  <link rel="modulepreload" crossorigin href="./assets/console-size-BA-q8B4w.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-C_eBBOrp.js">
+  <link rel="modulepreload" crossorigin href="./assets/foot-title-DBS9WERX.js">
+  <link rel="modulepreload" crossorigin href="./assets/wbs-module-Cm09qH9s.js">
+  <link rel="modulepreload" crossorigin href="./assets/faders-B-ttIcW1.js">
+  <link rel="modulepreload" crossorigin href="./assets/console-size-DU4z9MP4.js">
+  <link rel="modulepreload" crossorigin href="./assets/flow-names-CVhwmXC-.js">
+  <link rel="modulepreload" crossorigin href="./assets/editable-screens-DBv0My9-.js">
   <link rel="modulepreload" crossorigin href="./assets/sine-Ch3Pmgen.js">
   <link rel="modulepreload" crossorigin href="./assets/bitbuddy-generator-CWv9LQc9.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-C11ljRka.js">
-  <link rel="modulepreload" crossorigin href="./assets/ask-Cd2IbDWV.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-DHPBFGC-.js">
-  <link rel="modulepreload" crossorigin href="./assets/intercom-show-AcibT_gb.js">
-<script>(function(){var themes={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-pXfUezve.css","mxl":"./assets/theme-mxl-H90I0I6U.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-Q9wda13b.css","leitch":"./assets/theme-leitch-FC1XNDTe.css","wireframe":"./assets/theme-wireframe-28fDbSqd.css","autocad":"./assets/theme-autocad-JOs2fVTr.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-JAWB-7Hc.css"};["./assets/xtm-critical-sRiIGI_a.css",themes[xtmBootSkin()]||themes['wbs-dark']].forEach(function(address){var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=address;preload.setAttribute('fetchpriority','high');document.head.appendChild(preload);});})();</script>
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-B331CL5P.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-gZAEHnII.js">
+  <link rel="modulepreload" crossorigin href="./assets/intercom-show-CB_JDeqN.js">
+<script>(function(){var themes={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-TCNBfszD.css","mxl":"./assets/theme-mxl-V_ZBTVj8.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-obCgfEkv.css","leitch":"./assets/theme-leitch-FC1XNDTe.css","wireframe":"./assets/theme-wireframe-yoagh2j-.css","autocad":"./assets/theme-autocad-nATvHi4Z.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-oLWyWBFq.css"};["./assets/xtm-critical-sHeOk8pd.css",themes[xtmBootSkin()]||themes['wbs-dark']].forEach(function(address){var preload=document.createElement('link');preload.rel='preload';preload.as='style';preload.href=address;preload.setAttribute('fetchpriority','high');document.head.appendChild(preload);});})();</script>
     <link rel="stylesheet" crossorigin href="./assets/web-sPXMgYAx.css">
-  <link rel="stylesheet" crossorigin href="./assets/ams81-JFk29xy7.css">
+  <link rel="stylesheet" crossorigin href="./assets/rewindle-C7Y6KrBp.css">
+  <link rel="stylesheet" crossorigin href="./assets/editable-screens-JFk29xy7.css">
     <meta name="wbs-web-dsp" content="./assets/wbs-web-dsp-0bf950a9.wasm">
-  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-pXfUezve.css","mxl":"./assets/theme-mxl-H90I0I6U.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-Q9wda13b.css","leitch":"./assets/theme-leitch-FC1XNDTe.css","wireframe":"./assets/theme-wireframe-28fDbSqd.css","autocad":"./assets/theme-autocad-JOs2fVTr.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-JAWB-7Hc.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-7Hy7R8K7.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-sRiIGI_a.css";window.XTM_MAIN_CSS="./assets/main-CYrGgcaW.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-l8bdgvF-.css","wbs-dark":"./assets/theme-wbs-dark-TCNBfszD.css","mxl":"./assets/theme-mxl-V_ZBTVj8.css","apk":"./assets/theme-apk-g08S_Yup.css","wbs-uk":"./assets/theme-wbs-uk-obCgfEkv.css","leitch":"./assets/theme-leitch-FC1XNDTe.css","wireframe":"./assets/theme-wireframe-yoagh2j-.css","autocad":"./assets/theme-autocad-nATvHi4Z.css","mccurdy-dark":"./assets/theme-mccurdy-dark-c3EsijVm.css","mccurdy-light":"./assets/theme-mccurdy-light-oLWyWBFq.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-7Hy7R8K7.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-sHeOk8pd.css";window.XTM_MAIN_CSS="./assets/main-C5cNY2zZ.css";xtmThemeCss(xtmBootSkin(),true);</script>
 </head>
 <body class="">
 
@@ -809,6 +885,8 @@
       <div class="meter-unit routing-unit" id="transportStreamStage" style="display: none;"></div>
       <!-- TELEPHONE (Telephone/web): the M447 SIP (Session Initiation Protocol) telephone lines (#266) -->
       <div class="meter-unit routing-unit" id="telephoneStage" style="display: none;"></div>
+      <!-- ASSETS (Asset-Catalogue/web): the face of the production asset management of the Audio Tap (WBSps.ca-Site-building-tools #136) -->
+      <div class="meter-unit routing-unit" id="assetsStage" style="display: none;"></div>
       <!-- CHANGEOVER (Changeover/web): the M445 A/V automatic changeover, audio first (#269) -->
       <div class="meter-unit routing-unit" id="changeoverStage" style="display: none;"></div>
       <!-- MATRIX (Matrix-Mixer.WBSps.ca): the M826 Matrix Mixer, 16 flows in × 16 out, mix-minus and press feeds (#131) -->
@@ -928,14 +1006,20 @@
             </svg>
             <span class="drawer-gear-label" id="footerViewCurrentName">loudness</span>
           </button>
-          <!-- CHANGES: the last ten changes with their times (src/app/recent-changes.ts, #328) -->
+          <!-- CHANGES: the last changes with their dates and times (src/app/recent-changes.ts, #328, #304) -->
           <span class="footer-changes-column">
-            <button type="button" class="recent-changes-key" id="btnRecentChanges" title="Recent changes: the last ten, with times" aria-label="Recent changes" aria-haspopup="dialog" aria-expanded="false">CHANGES</button>
+            <button type="button" class="recent-changes-key" id="btnRecentChanges" title="Recent changes, with their dates and times" aria-label="Recent changes" aria-haspopup="dialog" aria-expanded="false">CHANGES</button>
             <!-- MANUAL: a ? on each module, then its manual (src/modules/module-help.ts) -->
             <button type="button" class="recent-changes-key" id="btnModuleManuals" title="The manual of a module: pick the module, or press ? over it" aria-label="Module manuals">MANUAL</button>
             <!-- shows while memory is not allowed, so that a lost setting has a cue (#327; src/app/consent-banner.ts) -->
+            <!-- the on-air state of the console: the strictest state of its shows (src/app/show-state-mark.ts, #399) -->
+            <span class="show-state-mark" id="footerShowState" role="status" data-show-state="off_air" hidden></span>
             <button type="button" class="not-kept-mark" id="btnSettingsNotKept" title="SETTINGS NOT KEPT: this browser forgets them when the page closes. Click to open SETTINGS, where memory is allowed" aria-label="Settings are not kept: open Settings" hidden>NOT KEPT</button>
+            <!-- lit while a listening check of the monitor is on; a press clears each check (#436; src/app/monitor-check-mark.ts) -->
+            <button type="button" class="not-kept-mark monitor-check-mark" id="btnMonitorCheck" aria-label="A listening check of the monitor is on: clear each check" hidden></button>
           </span>
+          <!-- TALK: four talk groups of the intercom (#435; src/app/talk-row.ts). Hidden until a Tap with talk groups answers -->
+          <span class="footer-talk-row" id="footerTalkRow" hidden onclick="event.stopPropagation();"></span>
           <!-- Settings drop-up: The Rack's views (loudness is always the default on load) + Settings drawer -->
           <nav class="views-nav" aria-label="Buckets">
           <div class="footer-view-menu" id="footerViewMenu" role="menu" tabindex="-1" aria-label="The bucket" onclick="event.stopPropagation();">
@@ -1268,6 +1352,10 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">AUTOMATION</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewAssets" data-view="assets" data-does="Finds, describes, auditions and reviews the recordings in the catalogue" role="menuitemradio" aria-checked="false" title="ASSETS: the production asset management of the Audio Tap: find takes, one asset with its lineage, audition with MATCH and A/B, review notes on the waveform, unregistered files, import, ledger, tiers and legal hold">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">ASSETS</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewScanalyzers" data-view="scanalyzers" data-does="Live chords, key, notes, tempo and a guitar tuner" role="menuitemradio" aria-checked="false" title="SCANALYZERS: the Scanalyzer's song analyzer, live on what is metered: chords and key, the notes, the rhythm and tempo, a guitar tuner; each with its history">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MUSIC</span>
@@ -1576,9 +1664,9 @@
               <option value="autocad">Generic Bland</option>
             </select>
           </div>
-          <!-- the language of the MXL theme: no logo changes it (XTM#334; src/app/language-setting.ts fills the list) -->
+          <!-- the language of every theme: no logo changes it (XTM#334; src/app/language-setting.ts fills the list) -->
           <div class="drawer-row">
-            <label for="selectLanguage">MXL Language</label>
+            <label for="selectLanguage">Language</label>
             <select id="selectLanguage" class="ctrl-select"></select>
           </div>
           <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
@@ -1603,7 +1691,9 @@
           <div class="drawer-section-sub">ANALOG VU METERS</div>
           <div class="drawer-row">
             <label for="selectMeterStyle">VU Meter Movement</label>
+            <!-- THEME OWN: the theme picks the meter; any other choice shows in every theme, also after a footer logo (XTM#334) -->
             <select id="selectMeterStyle" class="ctrl-select">
+              <option value="theme">Theme Own (each theme shows its own meter)</option>
               <option value="pimson">Pimson 42V400C (Ampex Vintage Teardrop)</option>
               <option value="fisam" selected>Fisam Director 14 (AL29 Tapered Wand)</option>
               <option value="wbs_m405">Ward-Beck M405 (S4 Vintage Dial)</option>
@@ -1944,6 +2034,8 @@
             <div style="font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;padding:4px 0;">
               <span>Memory Storage: <strong id="consentStatusText" style="color:#22c55e;">Checking...</strong></span>
               <button type="button" class="scope-clear-btn" id="btnResetConsent" style="background:#1e293b;border-color:#64748b;color:#cbd5e1;padding:2px 8px;font-size:10px;">CHANGE PERMISSION</button>
+              <!-- FORGET: takes the kept settings off this computer, two presses (src/app/consent-banner.ts, #304) -->
+              <button type="button" class="scope-clear-btn" id="btnForgetKept" title="Remove the settings that this browser keeps on this computer: two presses. This window keeps its settings until it closes" style="background:#1e293b;border-color:#64748b;color:#cbd5e1;padding:2px 8px;font-size:10px;">FORGET</button>
             </div>
           </div>
 
@@ -1964,7 +2056,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.31-3</span>
+            <span class="build-stamp">v26.12.31-5</span>
           </div>
         </div>
       </div>
@@ -2137,7 +2229,7 @@
       </div>
     </div>
     <div class="consent-buttons">
-      <button type="button" id="btnConsentAllow" class="btn-consent-allow">ALLOW MEMORY</button>
+      <button type="button" id="btnConsentAllow" class="btn-consent-allow" title="Keep your calibration, meter ballistics, input routing and last settings in this browser">ALLOW MEMORY</button>
       <button type="button" id="btnConsentSession" class="btn-consent-session">SESSION ONLY</button>
     </div>
   </div>
@@ -2389,9 +2481,9 @@
       setMode(next);
       return;
     }
-    // A logo changes the look only: no push resets or cycles the meter scale or the language, which are chosen in
-    // Settings (XTM#334). Why: a click on a badge changed what the operator reads on air. Each theme keeps its own
-    // meter scale, and the themes other than MXL are in English.
+    // A logo changes the look only: no push changes the meter scale or the language that the operator chose in
+    // Settings (XTM#334). Why: a click on a badge changed what the operator reads on air. Until the operator chooses a
+    // meter, each theme shows its own (docs/DESIGN.md §4, rules 3 and 5).
     var isCurrent = !isApkLayout() && (
       (targetMode === 'wbs-ca' && document.body.classList.contains('theme-wbs-ca')) ||
       (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark')) ||

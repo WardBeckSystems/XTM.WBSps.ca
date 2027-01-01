@@ -4,7 +4,7 @@
 .dm-name {
   /* never too small to read (user, 2026-12-05: "cant read this dot matrix it should never be this small"): at
      least 10 px a character where there is room, so a letter stands about 12 px tall */
-  display: block; width: 100%; max-width: max(calc(var(--dm-cols, 16) * 0.62em), calc(var(--dm-cols, 16) * 10px)); aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 9.1;
+  display: block; width: 100%; max-width: max(calc((var(--dm-cols, 16) + var(--dm-lead, 0) / 6.2) * 0.62em), calc((var(--dm-cols, 16) + var(--dm-lead, 0) / 6.2) * 10px)); aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4 + var(--dm-lead, 0)) / 9.1;
   padding: 2px 3px; box-sizing: content-box; border-radius: 2px; background: #060606; overflow: hidden;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55);
   font-size: 11px; line-height: 0; text-decoration: none !important; cursor: inherit;
@@ -18,7 +18,7 @@
    The width leaves room for the padding (content-box), so the screen does not overflow its row. */
 :where(.wbs-mod) .dm-name { max-width: none; width: calc(100% - 6px); }
 /* two lines (setDotName rows 2): the screen twice as tall, a line under the other */
-.dm-name.dm-rows2 { aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 19.2; display: flex; flex-direction: column; justify-content: space-between; }
+.dm-name.dm-rows2 { aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4 + var(--dm-lead, 0)) / 19.2; display: flex; flex-direction: column; justify-content: space-between; }
 .dm-name.dm-rows2 .dm-line { display: block; flex: 1 1 0; min-height: 0; }
 .dm-name .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dm-name .dm-run { transform: translateX(0); }
@@ -142,14 +142,14 @@ select.dm-hidden-select { display: none !important; }
 .dm-kbd-key.dm-kbd-pic .dm-kbd-glyph .dm-dots { stroke-width: 0.92px; }
 .dm-kbd-mode.on { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15), 0 2px 0 #0c0e10, 0 0 0 2px #22c55e; }
 
-/* A fault on a screen (dot-name.ts setDotAlarm): two lines of big bright yellow, blinking */
+/* A fault on a screen (dot-name.ts setDotAlarm): two lines of big letters. The screen carries the sign `error`
+   (or `offline` for NO TAP), so css/components/function-colours.css inverts it in the colour of its function and
+   blinks an error (XTM #428). */
 .dm-alarm { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 4px 5px; box-sizing: border-box; border-radius: 2px; background: #0a0806;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 10px rgba(255, 210, 31, 0.25); line-height: 0; }
-.dm-alarm .dm-alarm-line { display: block; width: 100%; aspect-ratio: calc(var(--dm-cols, 10) * 6.2 + 0.4) / 9.1; animation: dm-blink 1s steps(1, end) infinite; }
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55); line-height: 0; }
+.dm-alarm .dm-alarm-line { display: block; width: 100%; aspect-ratio: calc(var(--dm-cols, 10) * 6.2 + 0.4) / 9.1; }
 .dm-alarm .dm-alarm-line svg { display: block; width: 100%; height: 100%; }
 .dm-alarm .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@keyframes dm-blink { 50% { opacity: 0.12; } }
-@media (prefers-reduced-motion: reduce) { .dm-alarm .dm-alarm-line { animation: none; } }
 
 /* A key that the Tap refused (refused-key.ts, Tap #10): the alarm covers the key, its two lines fit the key's height.
    Clicks go through to the key. */
@@ -165,26 +165,32 @@ select.dm-hidden-select { display: none !important; }
 /* On a fader the words stand at its top, so that the cap stays in view. */
 .pgf.dm-key-arming > .dm-key-armed { inset: 0 0 auto 0; height: 26px; }
 
-/* A window that the user can edit or pick from draws its bits inverted (user, 2026-12-29: "in all windows that are user
-   editable or a selection it should be bit inverted"): the letters are the blank dots, and every other dot is lit.
-   src/app/editable-screens.ts marks each such screen with dm-edit. Read-outs do not change. */
-.dm-east-inverted { display: none; }
-.dm-edit .dm-text > .dm-dots:not(.dm-lit) { stroke: var(--dm-ink) !important; stroke-width: var(--dm-wide) !important; }
-.dm-edit .dm-text > .dm-dots.dm-lit { stroke: var(--dm-paper, #0a0606) !important; stroke-width: var(--dm-wide) !important; filter: none !important; }
-.dm-edit .dm-east { display: none; }
-.dm-edit .dm-east-inverted { display: inline; }
-.dm-edit .dm-text > .dm-gap { stroke: var(--dm-ink); stroke-width: var(--dm-wide); }
-/* the state of a window (editable-screens.ts): orange nothing picked, green flowing, red dead */
-.dm-edit.dm-edit.dm-state-none .dm-text { --dm-ink: #ff9a1f !important; }
-.dm-edit.dm-edit.dm-state-flowing .dm-text { --dm-ink: #35f56a !important; }
-.dm-edit.dm-edit.dm-state-dead .dm-text { --dm-ink: #ff2a1f !important; }
-/* dead: one solid red block, the letters cut out of it, with a margin so that they read */
-.dm-edit.dm-state-dead { background: #ff2a1f; padding-block: 3px; box-sizing: border-box; border-radius: 2px; }
+/* A window that the user can change starts with `:` (XTM #428): two lit dots in two columns of their own, left of the
+   first cell. src/app/editable-screens.ts marks each such screen with dm-edit and its window with dm-can-change, makes
+   the view box wider by the two columns, and writes where the two dots stand (src/app/window-lead.ts leadStyle). The
+   dots are the background of the screen: the sign adds no element to the page. A window without the sign is a
+   read-out. No window is inverted because it can be changed: inverted dots mean error or offline
+   (css/components/function-colours.css). */
+svg.dm-edit {
+  --dm-lead-ink: var(--dm-lead-own, #ff3b2f);
+  --dm-lead-dot: radial-gradient(closest-side, var(--dm-lead-ink) 88%, transparent);
+  background-image: var(--dm-lead-dot), var(--dm-lead-dot); background-repeat: no-repeat;
+  background-size: var(--dm-lead-size, 0 0); background-position: var(--dm-lead-first, 0 0), var(--dm-lead-second, 0 0);
+}
+/* a screen of two rows has the sign on its first row only */
+.dm-line ~ .dm-line svg.dm-edit { background-image: none; }
+/* a screen that declares its type of signal: the sign in the colour of the type, as its name */
+[data-signal-type] svg.dm-edit[data-lead-ink="#ff3b2f"]:not([data-sign] *) { --dm-lead-ink: var(--signal-ink, #ff3b2f); }
+/* the window grows by the two columns, so that no letter is lost */
+.dm-name { --dm-lead: 0; }
+.dm-name.dm-can-change { --dm-lead: 2; }
+.dm-step .dm-step-scr.dm-can-change { aspect-ratio: 52 / 20.1; }
+.dm-step.dm-step-one .dm-step-scr.dm-can-change { aspect-ratio: 52 / 9.1; }
 
 /* The type of signal that a screen declares (src/core/signal-types.ts; user, 2026-12-31: "these colours to be added to
    the LED dot matrix"): the lit dots of a red name screen take the colour of the type. The declaration is on the screen
-   or on an element that holds it; the nearest one counts. A status colour wins: a window that the user can pick or edit
-   (.dm-edit), a green, yellow, blue or domain screen, and NO TAP keep their colour. */
+   or on an element that holds it; the nearest one counts. It wins over the colour of the function (data-function,
+   css/components/function-colours.css). A green, yellow, blue or domain screen and NO TAP keep their colour. */
 [data-signal-type="input"] { --signal-ink: var(--signal-type-input, #ff3b2f); }
 [data-signal-type="main"] { --signal-ink: var(--signal-type-main, #ff3b2f); }
 [data-signal-type="vca-master"] { --signal-ink: var(--signal-type-vca-master, #ff3b2f); }
@@ -203,4 +209,4 @@ select.dm-hidden-select { display: none !important; }
 [data-signal-type="stereo-width"] { --signal-ink: var(--signal-type-stereo-width, #ff3b2f); }
 [data-signal-type="monitor"] { --signal-ink: var(--signal-type-monitor, #ff3b2f); }
 [data-signal-type="mix-minus"] { --signal-ink: var(--signal-type-mix-minus, #ff3b2f); }
-[data-signal-type] .dm-text:not(.dm-edit *):not([data-dm^="no tap" i] *) > .dm-dots.dm-lit[fill="#ff3b2f"] { fill: var(--signal-ink, #ff3b2f); stroke: var(--signal-ink, #ff3b2f); }
+[data-signal-type] .dm-text:not([data-sign] *):not([data-dm^="no tap" i] *) > .dm-dots.dm-lit[fill="#ff3b2f"] { fill: var(--signal-ink, #ff3b2f); stroke: var(--signal-ink, #ff3b2f); }

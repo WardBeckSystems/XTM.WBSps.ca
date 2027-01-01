@@ -53,13 +53,15 @@ function measure(folder) {
       nativeTextFields: count(code, /<textarea\b|<input\b(?![^>]*type=["'](?:hidden|file|range|checkbox|radio|color)["'])/g),
       otherBlinkTimes: blinks.filter(({ value }) => { const seconds = /(?<![\w-])(\d*\.?\d+)s\b/.exec(value); return !!seconds && !BLINK_SECONDS.includes(Number(seconds[1])); }).length,
       blinkFilesWithNoReducedMotion: new Set(blinks.filter(({ file }) => !file.text.includes('prefers-reduced-motion')).map(({ file }) => file.path)).size,
+      // a health colour that the module paints itself: colour says the function now (XTM (Ward-Beck XTM console) #428), so this may only fall
+      ownStateColours: count(files.map((file) => file.text).join('\n'), /var\(--health-(?:dead|degraded|caution|nominal)\b|\bLAMP_HUE\b|\bDOT_INK\b/g),
     },
   };
 }
 
 const found = Object.fromEntries(moduleFolders().map((folder) => [folder.slice(root.length + 1), measure(folder)]).sort(([left], [right]) => left.localeCompare(right)));
 const total = (register, name) => Object.values(register).reduce((sum, module) => sum + module.debts[name], 0);
-const debtNames = ['browserPrompts', 'nativeTextFields', 'otherBlinkTimes', 'blinkFilesWithNoReducedMotion'];
+const debtNames = ['browserPrompts', 'nativeTextFields', 'otherBlinkTimes', 'blinkFilesWithNoReducedMotion', 'ownStateColours'];
 
 if (process.argv.includes('--update')) {
   writeFileSync(registerFile, `${JSON.stringify(found, null, 1)}\n`);

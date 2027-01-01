@@ -179,6 +179,15 @@ file is larger than 1.5 MB, or when the page asks another origin. The self-test 
 </div>
 ```
 
+**A control names its parameter** (XTM #442). A control that sets a parameter of the Audio Tap's registry says which
+one: `data-parameter="faders/3/pan"` on the control or on a parent that holds only that control. The path is the
+registry's (`GET /api/params`), never a made one. A key that only turns a page of the face (a bank, a view) carries
+`data-view-key` and no `data-parameter`. Why: TOUCH THE CONTROL of the OWN CONTROLS bucket copies a control only when
+it is sure which parameter it is, and the API card shows that parameter and not a guess from the control's words. A
+face without it still works where its rack registers a card (`registerApiHover`) whose call fits exactly one `set`
+of the registry; a knob's card gives the range of its face in `range_limits`. The Faders faces are the pattern
+(`web/parameter-names.ts` and its test against `tools/module-readme/facts.json`).
+
 ## Rules
 
 1. **Only modules.** No panel header, title, subtitle, status line or details text. A control that was in a header goes
@@ -259,6 +268,10 @@ file is larger than 1.5 MB, or when the page asks another origin. The self-test 
 19. **A module behaves as the master guide says** ([MASTER-GUIDE.md](MASTER-GUIDE.md); user, 2026-12-29): states, states
     of states, lists and lists of lists (`src/modules/module-behaviour.ts`). `node tools/check-behaviour.mjs` fails when a
     module moves away from it.
+    Colour says the function, inverted dots say error or offline (`setSign`, `data-sign`), and a leading `:` says that
+    a window can be changed (XTM #428). A module paints no health colour, inverts no window and draws no `:` of its
+    own. A key that is on for only some of its parts is partly on: `litOf` and `aria-pressed="mixed"`
+    (`src/modules/partly-lit.ts`, XTM #409). `npm run test:window-signs` and `npm run test:partly-lit` hold both.
 
 20. **A listen key and a talk key are held keys** ([MASTER-GUIDE.md](MASTER-GUIDE.md) §6): a tap latches, a hold is
     momentary. Use `tapOrHold` of `src/core/tap-or-hold.ts`; write no press, release or timer code of your own for

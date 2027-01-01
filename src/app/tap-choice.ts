@@ -66,6 +66,17 @@ export function neededBy(catalogue: CatalogueRow[], picked: Set<string>): Map<st
   return needed;
 }
 
+/**
+ * Gives how lit the key of `bucket` is, and how many of its modules the Tap carries: on when each one is picked, partly
+ * when some are picked or needed by a picked one, else off (partly-lit.ts, XTM (Ward-Beck XTM console) #409).
+ * Why: the key of a bucket read off while the Tap carried some of its modules.
+ */
+export function bucketLit(catalogue: CatalogueRow[], bucket: string, picked: Set<string>): { lit: boolean | 'partly'; carried: number; all: number } {
+  const names = namesIn(catalogue, bucket), needed = neededBy(catalogue, picked);
+  const carried = names.filter((name) => picked.has(name) || needed.has(name)).length;
+  return { lit: names.every((name) => picked.has(name)) ? true : carried ? 'partly' : false, carried, all: names.length };
+}
+
 /** The names to save: [] for everything, a bucket's name when all of it is ticked, else its ticked modules. */
 export function namesToSave(catalogue: CatalogueRow[], picked: Set<string>): string[] {
   const buckets = bucketsOf(catalogue);

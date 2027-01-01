@@ -12,8 +12,9 @@
      </div>
    Rules: modules side by side, no gaps, no padding, no titles or details, never a scroll bar (fit the bay). */
 
-/* The health colours and motions of every module (docs/MASTER-GUIDE.md): one colour for each health; a pulse is in
-   progress, a blink wants an act, a fast blink is a hard fault. */
+/* The motions of every module (docs/MASTER-GUIDE.md): a pulse is in progress, a blink wants an act, a fast blink is a
+   hard fault. The --health-* colours are of before XTM #428, for the lamps that still read them: colour now says the
+   function (css/components/function-colours.css), and a fault is a sign (inverted dots), not a colour. */
 :root { --health-nominal: #39ff6e; --health-caution: #ffd21f; --health-degraded: #ff8a00; --health-dead: #ff3b2f; }
 .health-pulse { animation: health-pulse 1s ease-in-out infinite; }
 .health-blink { animation: health-off 0.5s steps(1, end) infinite; }
@@ -22,12 +23,20 @@
 @keyframes health-off { 50% { opacity: 0.12; } }
 @media (prefers-reduced-motion: reduce) { .health-pulse, .health-blink, .health-fast-blink { animation: none; } }
 
-/* A field that the user types in draws inverted too: dark letters on a lit field, as an editable dot screen
-   (docs/MASTER-GUIDE.md: "Can I change it?"). One rule for every module, so no module draws its own. */
+/* A field that the user types in is a window that can be changed: dark glass, letters in the colour of its function,
+   and the sign `:` at its left edge, as on a dot screen (docs/MASTER-GUIDE.md: "Can I change it?", XTM #428). The sign
+   is drawn as a background and is never part of the text. The text starts after it (text-indent, which changes no
+   size). It is not inverted: inverted means error or offline. One rule for every module, so no module draws its own.
+   A field that is disabled or read-only has no sign. */
 .routing-unit :where(input:not([type]), input[type="text"], input[type="number"], input[type="search"], input[type="password"], textarea):where(:not(:disabled, [readonly])) {
-  background-color: #e6e4da; color: #0a0606; caret-color: #0a0606;
+  background-color: #0a0606; color: var(--function-ink, #e6e4da); caret-color: currentColor; text-indent: 7px;
+  background-image: radial-gradient(circle, currentColor 0 1px, transparent 1.4px), radial-gradient(circle, currentColor 0 1px, transparent 1.4px);
+  background-size: 4px 4px; background-repeat: no-repeat; background-position: 2px calc(50% - 3px), 2px calc(50% + 3px);
 }
-.routing-unit :where(input, textarea)::placeholder { color: #5c5a52; }
+.routing-unit :where(input, textarea)::placeholder { color: color-mix(in srgb, currentColor 45%, transparent); }
+/* a field in error or offline inverts, as a window does (css/components/function-colours.css) */
+.routing-unit :where(input, textarea):is([data-sign="offline"], [data-sign="error"], [aria-invalid="true"]) { background-color: var(--function-ink, #e6e4da); color: #0a0606; }
+.routing-unit :where(input, textarea):is([data-sign="error"], [aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--function-ink, #e6e4da), inset 0 0 0 2.5px #0a0606; }
 
 .wbs-bay {
   /* theme tokens: css/skins/data-themes.css (--wbs-rail-*, --wbs-bay-bg, --wbs-plate, --wbs-ink, --wbs-legend) */
@@ -107,7 +116,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
   box-shadow: 0 0 0 1px #0c0e11, 0 2px 0 #060709;
   transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.16s ease;
 }
-.wbs-key:hover:not(.active):not([aria-pressed="true"]) { color: #cbd5e1; transform: translateY(0.5px); }
+.wbs-key:hover:not(.active):not([aria-pressed="true"]):not([aria-pressed="mixed"]) { color: #cbd5e1; transform: translateY(0.5px); }
 .wbs-key:focus-visible { outline: 2px solid var(--focus-ring, #38bdf8); outline-offset: 1px; }
 .wbs-key:active { transform: translateY(1.5px); filter: brightness(0.92); }
 .wbs-key.active, .wbs-key[aria-pressed="true"] {
@@ -120,6 +129,33 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
   box-shadow: 0 0 0 1px #0c0e11, 0 0 8px rgba(74, 222, 128, 0.55), 0 1px 0 #060709;
 }
 .wbs-key svg { display: none; } /* the label is the key: no icons on the caps */
+
+/* Partly on (XTM #409, docs/MASTER-GUIDE.md section 2, src/modules/partly-lit.ts): a key or a lamp that is on for only
+   some of its parts. It is lit in its own colour, and its upper left corner is cut away: a dark triangle with a thin
+   light line on the cut. The cut is a shape, so it reads without colour and without motion, in every look. It is a
+   background layer, not a new element (an element that comes later stops the update in place of a module) and not a
+   clip-path (which cuts the focus ring). It is steady and never inverted: inverted means error or offline (XTM #428).
+   One rule for [aria-pressed="mixed"], [aria-checked="mixed"] and .partly; a look or a module that paints its own
+   lit background adds only --partly-lit (its lit background) or its own rule. */
+:root { --partly-dark: #0a0c0f; --partly-edge: rgba(255, 255, 255, 0.85); }
+.wbs-key[aria-pressed="mixed"], .wbs-sel[aria-pressed="mixed"]::after, :is(.ir-led, .ir-push, .wbs-lamp):is(.partly, [aria-pressed="mixed"]), .sm-tick[aria-checked="mixed"]::before {
+  --partly-cut-image: linear-gradient(to bottom right, var(--partly-dark) calc(50% - 1px), var(--partly-edge) calc(50% - 1px) 50%, transparent 50%);
+  background: var(--partly-cut-image) left top / var(--partly-cut, 12px) 100% no-repeat, var(--partly-lit);
+}
+.wbs-key[aria-pressed="mixed"] {
+  transform: translateY(1px); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); border-color: #86efac;
+  box-shadow: 0 0 0 1px #0c0e11, 0 0 8px rgba(74, 222, 128, 0.55), 0 1px 0 #060709;
+  --partly-lit: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 3px), linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08) 25%, transparent 60%, rgba(0, 0, 0, 0.22)), linear-gradient(180deg, #4ade80 0%, #22c55e 35%, #15803d 100%);
+}
+.wbs-sel[aria-pressed="mixed"]::after {
+  top: calc(50% - var(--wbs-key, 17px) / 2 + 1px); --partly-cut: 10px;
+  --partly-lit: radial-gradient(circle at 45% 35%, #e6ffb8, #8fe33a 60%, #4c8f13);
+  box-shadow: 0 0 7px rgba(157, 255, 58, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 1px 0 #0c0e10;
+}
+/* a lamp, a round push and a tick box: the cut takes the whole width */
+:is(.ir-led, .wbs-lamp):is(.partly, [aria-pressed="mixed"]) { --partly-cut: 100%; --partly-lit: radial-gradient(circle at 40% 35%, var(--ir-led-hi, #75ffad) 0%, var(--ir-led, #12a84e) 60%, var(--ir-led-off, #062812) 100%); box-shadow: 0 0 5px 1px var(--ir-glow, rgba(34, 197, 94, 0.75)); }
+.ir-push:is(.partly, [aria-pressed="mixed"]) { --partly-cut: 100%; --partly-lit: radial-gradient(circle at 40% 35%, #75ffad 0%, #12a84e 60%, #062812 100%); }
+.sm-tick[aria-checked="mixed"]::before { --partly-cut: 100%; --partly-dark: transparent; --partly-edge: var(--pool-ink, #fff); --partly-lit: linear-gradient(var(--pool-on), var(--pool-on)); border-color: var(--pool-on); }
 
 /* a narrow blank module between sections: trims, a screw top and bottom */
 .wbs-spacer {

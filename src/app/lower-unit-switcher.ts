@@ -18,6 +18,7 @@
  * - trim:       the TRIM rack: ten M425 Trim Modules, gain / MUTE / polarity per channel (Trim.WBSps.ca)
  * - transportstream: the M448 transport stream input (TransportStream/web, #268)
  * - telephone: the M447 telephone lines (Telephone/web, #266)
+ * - assets:    the production asset management of the Tap: find, details, audition, notes, unregistered files, store (Asset-Catalogue/web)
  * - changeover: the M445 A/V automatic changeover, primary and secondary (Changeover/web, #269)
  * - shuffler:   the SHUFFLER rack: five M468S Channel Shufflers, a crosspoint matrix per flow (Channel-Shuffler.WBSps.ca)
  * - level:      the LEVEL rack: ten M466L Limiters in TRUE PEAK, look-ahead on the true peak (Compressor.WBSps.ca), ten M406L Levelers,
@@ -42,6 +43,7 @@
  * - faders:     the FADERS rack: ten M470F faders, FADER and ROUTE pages (Faders.WBSps.ca)
  * - summing:    the SUMMING rack: eight M473 sub-groups, any width in, onto the masters and auxes (Faders.WBSps.ca)
  * - consoleeq:  the channels' equaliser racks, M462B / M462A / M462 by bank of eight (Faders.WBSps.ca console-inserts.ts)
+ * - auxiliarysends: the sends of each channel to one picked auxiliary bus on faders (Faders.WBSps.ca auxiliary-sends.ts, #431)
  * - gca:        GCA (Group Control Amplifier) 1-8, the M470G GCA masters over the strips' faders (Faders.WBSps.ca gca.ts)
  * - summingfx:  the sub-groups' M462B equaliser and M466 compressor + M466M meter (Faders.WBSps.ca console-inserts.ts)
  * - a566:       the A566 rack: the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 (A566.WBSps.ca)
@@ -120,6 +122,7 @@ import { buildCornerRacks } from './switcher/corner-racks';
 import { buildSidePanels } from './switcher/side-panels';
 import { buildSideLayout } from './switcher/side-layout';
 import { buildViewEvents } from './switcher/view-events';
+import { buildAuxiliarySends } from './switcher/auxiliary-sends';
 import { buildRackTabs } from './switcher/rack-tabs';
 import { buildLaunchAddress } from './switcher/launch-address';
 import { buildWindowHooks } from './switcher/window-hooks';
@@ -153,6 +156,7 @@ export function initialiseLowerUnitSwitcher(): void {
   buildSidePanels(switcher);
   buildSideLayout(switcher);
   buildViewEvents(switcher);
+  buildAuxiliarySends(switcher);
   buildRackTabs(switcher);
   buildLaunchAddress(switcher);
   buildWindowHooks(switcher);

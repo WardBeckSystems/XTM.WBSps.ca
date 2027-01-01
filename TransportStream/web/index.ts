@@ -8,7 +8,8 @@
  *
  * Top to bottom: the audio meters with the list of packet identifiers on red dot matrix (click a row to take or leave
  * it), the lamps LOCK / ERROR / PROTECT, the programme ring, the address screens (the dot keyboard), the keys RECEIVE /
- * RTP / FEC / RESET, the buffer and offset screens, the error counters, and the SDP (Session Description Protocol) box.
+ * RTP / FEC / RESET, the buffer and offset screens, the last splice cue of SCTE (Society of Cable Telecommunications
+ * Engineers) 35, the error counters, and the SDP (Session Description Protocol) box.
  *
  * The Tap receives (apps/transport-stream-receiver, /api/transport-stream); without it the module stays drawn, unlit.
  */
@@ -61,6 +62,7 @@ function moduleHtml(): string {
         <div class="ts-lamps">${lamp('lock', 'LOCK', 'green')}${lamp('error', 'ERROR', 'red')}${lamp('protect', 'PROTECT', 'green')}</div>
         <span class="dm-name" data-ts-state></span>
         ${SCREENS.map(screen).join('')}
+        <div class="ts-set"><span>LAST CUE</span><span class="dm-name" data-ts-cue></span></div>
         <div class="wbs-keys" style="--wbs-keys:4">${key('RECEIVE', 'enabled', 'Receive the stream')}${key('RTP', 'real_time_protocol', 'The datagrams carry RTP')}${key('FEC', 'forward_error_correction', 'ST 2022-1 FEC on the ports 2 and 4 above')}${key('RESET', 'reset', 'Counters and meters start again')}</div>
         <div class="ts-counts">${COUNTS.map(([label], place) => `<span>${label}<b data-ts-count="${place}">-</b></span>`).join('')}</div>
         <details class="ts-description"><summary>SDP</summary><textarea data-ts-description aria-label="SDP text" spellcheck="false"></textarea><div class="wbs-keys" style="--wbs-keys:1">${key('TAKE', 'take', 'Take the addresses from this SDP')}</div></details>
@@ -162,10 +164,19 @@ export class TransportStreamView {
     const [words, colour]: [string, 'green' | 'red'] = !online ? ['NO TAP', 'red'] : refused ? [refused, 'red'] : !settings.enabled ? ['OFF', 'red'] : reply.locked ? ['LOCKED', 'green'] : reply.online ? ['NO TABLES', 'red'] : ['NO STREAM', 'red'];
     setDotName(query('[data-ts-state]'), fitDots(words.toUpperCase(), 16), 16, colour);
     for (const [name] of SCREENS) setDotName(query(`[data-ts-screen="${name}"]`), online ? fitDots(String(settings[name as 'address'] || '-'), 21) : '-', 21, 'red');
+    this.paintCue(query('[data-ts-cue]'), online ? reply.cues : undefined);
     for (const name of ['enabled', 'real_time_protocol', 'forward_error_correction'] as const) lit(query(`[data-ts="${name}"]`), online && settings[name]);
     lit(query('[data-ts="all"]'), online && settings.packet_identifiers === null);
     COUNTS.forEach(([, group, name], place) => { query(`[data-ts-count="${place}"]`).textContent = online && reply[group][name] !== undefined ? String(reply[group][name]) : '-'; });
     paintStep(query('[data-step="program"]'), programOptions(reply), String(settings.program), (value) => ({ 'ts-step': value }), settings.program > 0);
+  }
+
+  /** The last splice cue in a few words; its times and the counts are in the title. A damaged one is red. */
+  private paintCue(screen: HTMLElement, cues: TransportStreamReply['cues']): void {
+    const last = cues?.recent[0];
+    setDotName(screen, fitDots(last?.summary || '-', 21), 21, last && !last.error ? 'green' : 'red');
+    const wait = last && last.seconds_to_splice !== null ? `, splice at ${last.splice_time_text}, ${last.seconds_to_splice.toFixed(1)} s after the cue` : '';
+    screen.title = last ? `SCTE 35 cue of ${last.time_of_day}${wait}${last.error && `, ${last.error}`}. ${cues!.cues} good, ${cues!.damaged} damaged` : 'The last SCTE 35 splice cue: none yet';
   }
 
   /** What a control is on the Tap: the card a resting pointer opens. */

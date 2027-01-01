@@ -304,6 +304,43 @@
         "PUSH BACK / NEXT for the ADDRESS (or screen).",
         "PUSH ON. The SEND lamp lights while it sends."
       ]
+    },
+    {
+      "model": "X754",
+      "name": "Camera Follow",
+      "does": "CUTS THE SWITCHER TO THE PERSON WHO TALKS",
+      "view": "tally",
+      "archive": null,
+      "from": "InsanityRadio/automix (idea only)",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-camera-follow/src",
+        "crate": "wbs-x-camera-follow"
+      },
+      "engine": {
+        "plugin": "x-camera-follow",
+        "device": "x754"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "A566 speech gates",
+          "faders"
+        ],
+        "outs": [
+          "ATEM preview and cut, through X750",
+          "VISION MIXER preview and cut"
+        ]
+      },
+      "guide": [
+        "PICK the ATEM of X750 or the VISION MIXER under SHOTS.",
+        "PICK the camera of each microphone.",
+        "PICK the WIDE shot and the SLATE.",
+        "SET MIN SHOT and HOLD under TIMES.",
+        "PUSH AUTO. A manual cut ends it.",
+        "WATCH ON AIR follow the green lamps."
+      ]
     }
   ]
 }

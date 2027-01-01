@@ -16,6 +16,7 @@ import type { TallyState } from '../../../MXL-Video/TALLY/web/tally';
 import type { TelephoneReply } from '../../../Telephone/web/telephone';
 import type { Coms as IntercomState } from '../../../SUB MODULE - COMS.WBSps.ca/web/api-types';
 import type { Faders } from '../../../SUB MODULE - Faders.WBSps.ca/web/api-types';
+import { flowInUse, hearsMicrophone, labelInUse, type MicrophoneStrips } from '../../../SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts';
 import type { PresenceState } from '../../../SUB MODULE - Signal-Presence.WBSps.ca/web/presence';
 import type { TapShows } from '../../core/shows';
 
@@ -77,21 +78,28 @@ function turretHits(answers: Answers, number: number | null, open: (station: Int
   return (answers.intercom?.stn ?? []).filter((station) => wanted(number, station.n) && open(station)).map((station) => ({ words: `${words} ${station.n}`, level: station.dbfs ?? null }));
 }
 
+/** The console channels with a microphone: the numbers of input 1 alone (as before the second input), or those of each input. */
+export type Microphones = readonly number[] | MicrophoneStrips;
+const bothInputs = (microphones: Microphones): MicrophoneStrips => ('first' in microphones ? microphones : { first: microphones, second: [] });
+
 /**
  * True when a console channel is open. The Audio Tap works it out from the whole path (`on_air`: source, CHANNEL ON,
  * fader, assigns, sub-group, GCA (group control amplifier), solo in place; issue 401). An older Tap gives no `on_air`:
- * then the rule of before holds (a source is patched, the channel is ON and its fader is up).
+ * then the rule of before holds (the input in use has a source, the channel is ON and its fader is up).
  */
-export function channelOpen(channel: Pick<Faders['channels'][number], 'on' | 'flow' | 'level_db'> & { on_air?: boolean }): boolean {
+export function channelOpen(channel: Pick<Faders['channels'][number], 'on' | 'flow' | 'level_db'> & Partial<Pick<Faders['channels'][number], 'on_air' | 'input_in_use' | 'second' | 'replay' | 'replay_flow'>>): boolean {
   if (typeof channel.on_air === 'boolean') return channel.on_air;
-  return channel.on && !!channel.flow && channel.level_db > FADER_CLOSED_DECIBELS;
+  return channel.on && !!flowInUse(channel as Parameters<typeof flowInUse>[0]) && channel.level_db > FADER_CLOSED_DECIBELS;
 }
 
-/** The console channels that are open (`channelOpen`). */
-function channelHits(answers: Answers, numbers: readonly number[]): Hit[] {
+/**
+ * The console channels for which `wanted` is true and that are open (`channelOpen`). The words are the name of the
+ * source in use (XTM (Ward-Beck XTM console) #429).
+ */
+function channelHits(answers: Answers, wanted: (channel: Faders['channels'][number]) => boolean): Hit[] {
   return (answers.faders?.channels ?? [])
-    .filter((channel) => numbers.includes(channel.ch) && channelOpen(channel))
-    .map((channel) => ({ words: channel.label || `CHANNEL ${channel.ch}`, level: channel.dbfs.length ? Math.max(...channel.dbfs) : null }));
+    .filter((channel) => wanted(channel) && channelOpen(channel))
+    .map((channel) => ({ words: labelInUse(channel) || `CHANNEL ${channel.ch}`, level: channel.dbfs.length ? Math.max(...channel.dbfs) : null }));
 }
 
 /** The words of one telephone line, or null when it is idle. */
@@ -150,7 +158,7 @@ interface Kind {
   count: number;
   /** The names of its items, for a kind whose items have names and no numbers (`venue:arena`). */
   names?: readonly string[];
-  hits: (answers: Answers, number: number | null, microphones: readonly number[], name: string | null) => Hit[];
+  hits: (answers: Answers, number: number | null, microphones: Microphones, name: string | null) => Hit[];
   /** For a kind that is not known just because the Tap answered: tells if its item is in the answer. */
   known?: (answers: Answers, name: string | null) => boolean;
 }
@@ -167,11 +175,11 @@ const KINDS: Record<string, Kind> = {
   'phone-air': { group: 'ON AIR', label: 'CALLER ON AIR', needs: ['telephone'], count: 0, hits: (answers) => telephoneHits(answers, null, true) },
   mic: {
     group: 'MICROPHONE', label: 'ANY MICROPHONE OPEN', needs: ['intercom', 'faders'], count: 0,
-    hits: (answers, _number, microphones) => [...turretHits(answers, null, (station) => station.mic, 'ANNOUNCER'), ...channelHits(answers, microphones)],
+    hits: (answers, _number, microphones) => [...turretHits(answers, null, (station) => station.mic, 'ANNOUNCER'), ...channelHits(answers, (channel) => hearsMicrophone(channel, bothInputs(microphones)))],
   },
   turret: { group: 'ANNOUNCER MICROPHONE', label: 'ANNOUNCER', needs: ['intercom'], count: 8, hits: (answers, number) => turretHits(answers, number, (station) => station.mic, 'ANNOUNCER') },
   talkback: { group: 'TALKBACK', label: 'ANY TALKBACK', needs: ['intercom'], count: 0, hits: (answers) => turretHits(answers, null, (station) => station.talkback, 'TALKBACK') },
-  channel: { group: 'CONSOLE CHANNEL OPEN', label: 'CHANNEL', needs: ['faders'], count: 128, hits: (answers, number) => channelHits(answers, number === null ? [] : [number]) },
+  channel: { group: 'CONSOLE CHANNEL OPEN', label: 'CHANNEL', needs: ['faders'], count: 128, hits: (answers, number) => channelHits(answers, (channel) => channel.ch === number) },
   phone: { group: 'TELEPHONE', label: 'ANY LINE', needs: ['telephone'], count: 0, hits: (answers) => telephoneHits(answers, null, false) },
   line: { group: 'TELEPHONE', label: 'LINE', needs: ['telephone'], count: 4, hits: (answers, number) => telephoneHits(answers, number, false) },
   alarm: { group: 'ALARM', label: 'ANY ALARM', needs: ['presence'], count: 0, hits: detectorHits },
@@ -210,10 +218,10 @@ export function sourceChoices(): { value: string; group: string; label: string; 
 }
 
 /**
- * What a source shows now. `microphones` are the console channels that have a microphone picked.
+ * What a source shows now. `microphones` are the console channels that have a microphone picked (on the input in use).
  * A source is known when each answer that it needs is there; a lit one is known in any case.
  */
-export function readSource(source: string, answers: Answers, microphones: readonly number[]): Reading {
+export function readSource(source: string, answers: Answers, microphones: Microphones): Reading {
   const found = parsed(source);
   if (!found || !found.kind.needs.length) return { lit: false, known: false, words: '', blink: false, level: null };
   const known = found.kind.needs.every((endpoint) => answers[endpoint] !== null) && (found.kind.known?.(answers, found.name) ?? true);

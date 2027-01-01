@@ -625,3 +625,8 @@ body.theme-wbs-dark .wbs-led-ring circle.mid.on { fill: #ffb43a; filter: drop-sh
 /* The black seam between modules belongs only where the faces have metal edges (user, 2026-12-25: "since there is no
    metal in this bucket"). This look paints its module edges flat. */
 body.theme-wbs-dark { --wbs-seam: linear-gradient(transparent 0 100%); }
+
+/* ═════ Signs and function colours (XTM #428, css/components/function-colours.css) ═════
+   This look takes the function colours. A window with no function declared keeps the green ink of this look, also
+   when a sign inverts it. */
+body.theme-wbs-dark { --sign-ink-plain: #39ff6e; }

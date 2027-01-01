@@ -69,11 +69,14 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the recorder's two tabs, SPROCKETS and `MAG` WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
   // (the bucket was CAPTURE; user, 2026-12-23: "Capture becomes Recording")
-  ['RECORDING', ['sprockets', 'automation', 'statebase', 'logging']],
+  // ASSETS: the catalogue of the recordings (Asset-Catalogue/web)
+  ['RECORDING', ['sprockets', 'automation', 'assets', 'statebase', 'logging']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
+  // the auxiliary sends bucket after FADERS: the sends to one auxiliary bus on faders (#431)
+  // OWN CONTROLS after `CH PATH`: eight knobs and eight keys copied from any face (#442)
   // `CH PATH` after FADERS: one channel's whole path (user, 2026-12-20: "so selecting 1. open up the WHOLE signal path based on the SDP")
-  ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'channelpath', 'snapshots', 'members']],
+  ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'auxiliarysends', 'channelpath', 'owncontrols', 'snapshots', 'members']],
   // the caption and cue encoders: the ANC (ancillary data) rack, with its closed captioner, and the SCTE triggers (user,
   // 2026-12-24: "SCTE and closed captioning encoders should be ina group called CAPTIONING")
   ['CAPTIONING', ['anc', 'scte']],

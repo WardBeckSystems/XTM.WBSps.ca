@@ -1,0 +1,57 @@
+/* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* Colour by function, and the signs of a window and a lamp (XTM #428; docs/MASTER-GUIDE.md section 1).
+   One sheet for every face: no module draws its own.
+   - Colour says what a thing is. A stage, a face or one control declares it with data-function (src/core/functions.ts);
+     the nearest declaration counts. The shade of each function is the token --function-<name> (css/base/tokens.css).
+   - Inverted dots say error or offline, and nothing else: data-sign on a window, its control or its lamp
+     (src/modules/module-behaviour.ts setSign). The colour stays, so it still says where the fault is.
+   - A leading `:` says that a window can be changed (css/components/dot-name.css). */
+[data-function="input"] { --function-ink: var(--function-input); }
+[data-function="equalizer"] { --function-ink: var(--function-equalizer); }
+[data-function="dynamics"] { --function-ink: var(--function-dynamics); }
+[data-function="effects"] { --function-ink: var(--function-effects); }
+[data-function="auxiliary"] { --function-ink: var(--function-auxiliary); }
+[data-function="group"] { --function-ink: var(--function-group); }
+[data-function="main"] { --function-ink: var(--function-main); }
+[data-function="monitor"] { --function-ink: var(--function-monitor); }
+[data-function="communication"] { --function-ink: var(--function-communication); }
+[data-function="system"] { --function-ink: var(--function-system); }
+
+/* The lit dots of a name screen (red) and of a label screen (yellow) take the colour of the function. A green screen
+   (a live setting), a blue screen and a domain screen keep their colour. A type of signal that a screen declares
+   (data-signal-type, css/components/dot-name.css) is the nearer word and wins. */
+[data-function] .dm-text > .dm-dots.dm-lit:is([fill="#ff3b2f"], [fill="#ffd21f"]) { fill: var(--function-ink); stroke: var(--function-ink); }
+[data-function] svg.dm-edit:is([data-lead-ink="#ff3b2f"], [data-lead-ink="#ffd21f"]) { --dm-lead-ink: var(--function-ink); }
+[data-function] .dm-step .dm-step-scr .dm-dots.dm-lit[fill="#ff3b2f"] { filter: drop-shadow(0 0 0.4px var(--function-ink)); }
+
+/* A sign on a window. --sign-ink is the colour of the window, --sign-paper the colour of its glass. A window is a
+   .dm-name, the screen of a ring or of the keyboard, a fault screen, or a screen that a face draws itself and marks
+   with the class dm-window. */
+[data-sign] { --sign-ink: var(--function-ink, var(--sign-ink-plain, #ff3b2f)); }
+/* offline and error: the window is one solid field in its colour, and the letters are cut out of it */
+:is([data-sign="offline"], [data-sign="error"]):is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window),
+:is([data-sign="offline"], [data-sign="error"]) :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-window) { background: var(--sign-ink) !important; }
+:is([data-sign="offline"], [data-sign="error"]) .dm-text > .dm-dots:not(.dm-lit),
+:is([data-sign="offline"], [data-sign="error"]) .dm-east { visibility: hidden; }
+:is([data-sign="offline"], [data-sign="error"]) svg.dm-edit { --dm-lead-ink: var(--sign-paper, #0a0606) !important; }
+:is([data-sign="offline"], [data-sign="error"]) .dm-text > .dm-dots.dm-lit { fill: var(--sign-paper, #0a0606) !important; stroke: var(--sign-paper, #0a0606) !important; stroke-width: var(--dm-wide) !important; filter: none !important; }
+/* error: a double edge (it shows in grey and with reduced motion) and a blink. data-seen stops only the blink (XTM #421). */
+[data-sign="error"]:is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window),
+[data-sign="error"] :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-window) { box-shadow: inset 0 0 0 1px var(--sign-ink), inset 0 0 0 2.5px var(--sign-paper, #0a0606) !important; }
+[data-sign="error"]:not([data-seen]):is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-alarm, .dm-window) > :is(svg, .dm-line, .dm-alarm-line),
+[data-sign="error"]:not([data-seen]) :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-window) > :is(svg, .dm-line) { animation: health-off 0.5s steps(1, end) infinite; }
+/* watch (caution, degraded): plain dots with a pulse; the words say why */
+[data-sign="watch"]:is(.dm-name, .dm-step-scr, .dm-window) > :is(svg, .dm-line), [data-sign="watch"] :is(.dm-name, .dm-step-scr, .dm-window) > :is(svg, .dm-line) { animation: health-pulse 1s ease-in-out infinite; }
+
+/* A sign on a lamp: a lamp has no dots to invert. Offline: the lens unlit, the rim lit. Error: the same rim, blinking. */
+:is(.ir-led, .wbs-lamp, .sign-lamp):is([data-sign="offline"], [data-sign="error"]) {
+  background: var(--sign-paper, #0a0606) !important; border-color: var(--sign-ink) !important;
+  box-shadow: 0 0 0 1px var(--sign-ink), inset 0 0 0 1px var(--sign-paper, #0a0606) !important;
+}
+:is(.ir-led, .wbs-lamp, .sign-lamp)[data-sign="error"] { outline: 1px solid var(--sign-ink); outline-offset: 2px; }
+:is(.ir-led, .wbs-lamp, .sign-lamp)[data-sign="error"]:not([data-seen]) { animation: health-off 0.5s steps(1, end) infinite; }
+:is(.ir-led, .wbs-lamp, .sign-lamp)[data-sign="watch"] { animation: health-pulse 1s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sign], [data-sign] :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .dm-window) > :is(svg, .dm-line), [data-sign] > :is(svg, .dm-line, .dm-alarm-line) { animation: none !important; }
+}

@@ -30,6 +30,21 @@
   --signal-type-stereo-width: #ffe94d;
   --signal-type-monitor: #ff7a14;
   --signal-type-mix-minus: #ff7a14;
+  /* The colour of each function of the console (src/core/functions.ts, XTM #428). A look can give its own shades.
+     The last three are the listen keys of a strip (XTM #398). */
+  --function-input: #2e9e5b;
+  --function-equalizer: #4a8fe0;
+  --function-dynamics: #e0668a;
+  --function-effects: #c04fb8;
+  --function-auxiliary: #b9a3ff;
+  --function-group: #f08a24;
+  --function-main: #f2ead8;
+  --function-monitor: #3fb6c8;
+  --function-communication: #f3b13a;
+  --function-system: #8d9095;
+  --function-pfl: #ffd21f;
+  --function-afl: #39ff6e;
+  --function-solo: #ff8a00;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

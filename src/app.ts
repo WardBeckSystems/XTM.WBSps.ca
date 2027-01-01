@@ -77,6 +77,8 @@ import { initialiseNoTapLinks } from './app/no-tap';
 import { initialiseTapNeeded } from './app/tap-needed';
 import { initialiseBrowserUnzoom } from './app/browser-unzoom';
 import { initialiseNewerTapNotices } from './app/newer-tap';
+import { initialiseMonitorCheckMark } from './app/monitor-check-mark';
+import { initialiseTalkRow } from './app/talk-row';
 import { initialiseModulePage } from './modules/module-page';
 import { initialiseModuleHelp } from './modules/module-help';
 import { initialiseModulePop } from './app/module-pop';
@@ -99,6 +101,7 @@ import { initialiseFlatLook } from './app/flat-look';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initialiseUiScale } from './app/ui-scale';
 import { mountLater, mountLazy } from './app/lazy-mount';
+import { initialisePinnedDock } from './app/switcher/pinned-dock';
 import { markEditableScreens } from './app/editable-screens';
 import { onTapLink } from './core/tap-flow';
 import { tapBase } from './core/tap-base';
@@ -388,6 +391,12 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(fadersStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element).build());
   const fadersRouteStageElement = document.getElementById('fadersRouteStage');
   mountLazy(fadersRouteStageElement, () => import('../SUB MODULE - Faders.WBSps.ca/web'), (loaded, element) => new loaded.FadersView(element, true).build());
+  // OWN CONTROLS (#442): built when the bucket first shows
+  mountLazy(document.getElementById('ownControlsStage'), () => import('./views/own-controls-view'), (loaded, element) => new loaded.OwnControlsView(element).build());
+  // the auxiliary sends bucket (#431): the sends of each channel to one picked auxiliary bus, on faders
+  mountLazy(document.getElementById('auxiliarySendsStage'), () => import('../SUB MODULE - Faders.WBSps.ca/web/auxiliary-sends'), (loaded, element) => new loaded.AuxiliarySendsView(element).build());
+  // PINS (#441): the pinned strips beside the console bucket, built when the first strip is pinned
+  initialisePinnedDock((stage) => { void import('../SUB MODULE - Faders.WBSps.ca/web/pinned-strips').then((loaded) => new loaded.PinnedStripsView(stage).build()); });
   const statebaseStageElement = document.getElementById('statebaseStage');
   mountLazy(statebaseStageElement, () => import('../SUB MODULE - Statebase.WBSps.ca/web'), (loaded, element) => new loaded.StatebaseView(element).build());
   // LOGIC (docs/LOGIC.md): Blockly is big, so it is loaded the first time LOGIC shows
@@ -412,6 +421,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(document.getElementById('telephoneStage'), () => import('../Telephone/web'), (loaded, element) => new loaded.TelephoneView(element).build());
   // TRANSPORT STREAM (MOIP, XTM #268): the M448 transport stream input
   mountLazy(document.getElementById('transportStreamStage'), () => import('../TransportStream/web'), (loaded, element) => new loaded.TransportStreamView(element).build());
+  // ASSETS (RECORDING, WBSps.ca-Site-building-tools #136): the face of the production asset management of the Tap
+  mountLazy(document.getElementById('assetsStage'), () => import('../Asset-Catalogue/web'), (loaded, element) => new loaded.AssetsView(element).build());
   // CHANGEOVER (FILTERS, XTM #269): the M445 A/V automatic changeover
   mountLazy(document.getElementById('changeoverStage'), () => import('../Changeover/web'), (loaded, element) => new loaded.ChangeoverView(element).build());
   // MATRIX (MIXERS, XTM #131): the M826 Matrix Mixer, 16 flows in × 16 out (Matrix-Mixer.WBSps.ca)
@@ -658,6 +669,8 @@ export async function initialiseApplication(): Promise<void> {
   initialiseMemberTouch();
   initialiseLedRings();
   initialiseLowerUnitSwitcher();
+  void initialiseTalkRow(); // TALK: four talk groups in the footer, loaded after the first paint (XTM issue 435)
+  initialiseMonitorCheckMark(); // CHECK: CUT L in the footer while a listening check of the monitor is on (XTM issue 436)
   initialiseNewerTapNotices(); // a view whose endpoint this Tap lacks says so (XTM issue 263); after the switcher, which makes the video buckets' stages
   initialiseTapNeeded(); // the keys of the groups that need a Tap are dim until one answers (#311)
   initialiseSkinny(); // the three rows of a tall, narrow window

@@ -13,7 +13,7 @@
  *   foot     only when one model number (or none) has more than one face: the text at the foot of this card's faces
  *   does     what it does, in a few words; view: the view that shows it
  *   archive  the key of the same module in public/module-lineage.json; from: the archive module it descends from. A product
- *            that is no console module (a POD (Ward-Beck POD console), an AMS (Ward-Beck AMS-81 fold-down module)) is not in that file: then `{ repo, path }` of its folder on GitHub, or
+ *            that is no console module (a POD (Ward-Beck POD console), an AMS (Ward-Beck AMS-81 fold-down module)) is not in that file: then `{ repo, path }` of its folder on GitHub (`{ repo }` with no path: the repository itself), or
  *            { page } on wbsps.ca, that anybody can open. archive "unpublished": a product without a public document
  *   core     `{ repo, path, crate }`: the code that does the work, on GitHub; crate null when it is not Rust
  *   engine   { plugin, device }: the entry of GET /api/plugins and a glob (*) on the id of its devices; a glob that ends

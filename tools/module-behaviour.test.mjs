@@ -2,7 +2,7 @@
 // The behaviour contract (src/modules/module-behaviour.ts, docs/MASTER-GUIDE.md): states of states and lists of lists.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { healthOf, motionOf, flattenChoices } from '../src/modules/module-behaviour.ts';
+import { healthOf, motionOf, flattenChoices, signOf } from '../src/modules/module-behaviour.ts';
 
 const state = (health, parts, redundant) => ({ label: health, health, parts, redundant });
 
@@ -34,4 +34,19 @@ test('colour first: a motion shows only from a state of the colour of its parent
   assert.equal(motionOf(state('nominal', [part('caution', 'pulse'), part('nominal', 'blink')])), 'pulse');
   assert.equal(motionOf(state('nominal', [part('dead', 'fast-blink'), part('caution', 'blink')])), 'fast-blink');
   assert.equal(motionOf(state('nominal', [part('nominal')])), 'steady');
+});
+
+test('the sign of a state: only dead is inverted, and away is offline (XTM #428)', () => {
+  const away = { label: 'gone', health: 'dead', away: true };
+  assert.equal(signOf(state('nominal')), 'plain');
+  assert.equal(signOf(state('off')), 'plain');
+  assert.equal(signOf(state('caution')), 'watch');
+  assert.equal(signOf(state('degraded')), 'watch');
+  assert.equal(signOf(state('dead')), 'error');
+  assert.equal(signOf(away), 'offline');
+  assert.equal(signOf(state('nominal', [away, away])), 'offline');
+  assert.equal(signOf(state('nominal', [away, state('dead')])), 'error');
+  assert.equal(signOf(state('nominal', [away, state('nominal')], true)), 'watch');
+  assert.equal(signOf(state('nominal', [away, away], true)), 'offline');
+  assert.equal(signOf(state('nominal', [state('off'), state('nominal')])), 'plain');
 });

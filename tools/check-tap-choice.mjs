@@ -8,7 +8,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bucketsOf, costOf, namesIn, namesToSave, neededBy, pickedFrom } from '../src/app/tap-choice.ts';
+import { bucketLit, bucketsOf, costOf, namesIn, namesToSave, neededBy, pickedFrom } from '../src/app/tap-choice.ts';
 
 const row = (process, bucket, needs = []) => ({ process, bucket, views: [], needs });
 const catalogue = [row('engine', 'CORE'), row('engine', 'INPUTS'), row('router', 'INPUTS'), row('coms', 'INTERCOM', ['filters']),
@@ -45,4 +45,12 @@ assert.ok(pickedFrom(catalogue, ['PROCESSING']).size);
 assert.deepEqual([...neededBy(catalogue, picked)], [['filters', 'coms']]);
   const one = { awake_percent: 1, asleep_percent: 0.5, megabytes: 10 };
   assert.deepEqual(costOf(catalogue, { engine: one, coms: one, filters: one }, picked), { processes: 3, awake_percent: 3, asleep_percent: 1.5, megabytes: 30 });
+});
+
+test('the key of a bucket: on, partly on, off (XTM #409)', () => {
+  assert.deepEqual(bucketLit(catalogue, 'INPUTS', new Set(['engine', 'router'])), { lit: true, carried: 2, all: 2 });
+  assert.deepEqual(bucketLit(catalogue, 'INPUTS', new Set(['router'])), { lit: 'partly', carried: 1, all: 2 });
+  assert.deepEqual(bucketLit(catalogue, 'INPUTS', new Set(['coms'])), { lit: false, carried: 0, all: 2 });
+  // a module that a picked one needs is carried, but the key is not on: nobody picked it
+  assert.deepEqual(bucketLit(catalogue, 'FILTERS', new Set(['coms'])), { lit: 'partly', carried: 1, all: 1 });
 });

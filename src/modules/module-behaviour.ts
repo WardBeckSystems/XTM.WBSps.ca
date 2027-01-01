@@ -9,7 +9,7 @@
 import type { DotColour } from '../views/xtm/lib/dot-name';
 import type { DotChoice } from '../views/xtm/lib/dot-select';
 
-/** How healthy a thing is. It gives the hue. `off` is a thing that the user turned off: grey, not a fault. */
+/** How healthy a thing is. It gives the sign (signOf), not the colour: colour says the function (src/core/functions.ts, XTM (Ward-Beck XTM console) #428). `off` is a thing that the user turned off: not a fault. */
 export type Health = 'nominal' | 'caution' | 'degraded' | 'dead' | 'off';
 
 /**
@@ -26,8 +26,10 @@ export interface ModuleState {
   health: Health;
   /** Steady when not given. */
   motion?: Motion;
-  /** True when the user can change or pick it: its window draws inverted. */
+  /** True when the user can change or pick it: its window starts with `:` (src/app/editable-screens.ts). */
   editable?: boolean;
+  /** True when a dead thing is dead because it is not there (a source that went away, no Tap): offline, not an error. */
+  away?: boolean;
   /** True when the parts do the same job, so that one good part keeps the whole passing. */
   redundant?: boolean;
   parts?: readonly ModuleState[];
@@ -68,12 +70,60 @@ export function motionOf(state: ModuleState): Motion {
 /** The class of css/components/wbs-modules.css for each motion. */
 export const MOTION_CLASS: Record<Motion, string> = { steady: '', pulse: 'health-pulse', blink: 'health-blink', 'fast-blink': 'health-fast-blink' };
 
-/** The colour of a lamp for each health. */
+/**
+ * What a window or a lamp shows beside its function colour (XTM #428).
+ * - `plain`: nothing. Nominal, off, nothing picked, silent.
+ * - `watch`: plain dots with a pulse and words. Caution and degraded are not errors.
+ * - `offline`: inverted dots, steady. The thing is not there.
+ * - `error`: inverted dots with a double edge and a blink, and words that say why.
+ * Inverted dots mean error or offline, and nothing else.
+ */
+export type Sign = 'plain' | 'watch' | 'offline' | 'error';
+
+/** Gives the dead states of a state of states: each state that is dead by itself. */
+function deadStates(state: ModuleState): ModuleState[] {
+  if (state.health === 'off') return [];
+  return [...(state.health === 'dead' ? [state] : []), ...(state.parts ?? []).flatMap(deadStates)];
+}
+
+/**
+ * Gives the sign of a state of states. Nominal and off are plain. Caution and degraded are a watch. Dead is offline when
+ * each dead state in it is `away`; else it is an error.
+ */
+export function signOf(state: ModuleState): Sign {
+  const health = healthOf(state);
+  if (health === 'nominal' || health === 'off') return 'plain';
+  if (health !== 'dead') return 'watch';
+  const dead = deadStates(state);
+  return dead.length > 0 && dead.every((part) => part.away) ? 'offline' : 'error';
+}
+
+/**
+ * Writes the sign on a window, on its control or on its lamp: the attributes data-sign and data-seen. `plain` removes
+ * both. `seen` is true when the user acknowledged an error: only the blink stops (XTM #421). Never put a sign on a whole
+ * module. It writes only what changed, so that a watch of the page sees no change at each poll. `plain` on a screen
+ * that says NO TAP leaves it offline.
+ * Why: css/components/function-colours.css draws the sign; no face draws its own.
+ */
+export function setSign(element: HTMLElement | null | undefined, sign: Sign, seen = false): void {
+  if (!element) return;
+  // a screen that says NO TAP is offline until the Tap is back (src/app/no-tap.ts): a face that paints `plain` at each
+  // poll does not take that sign away
+  const wanted = sign === 'plain' ? (element.closest('[data-no-tap]') ? 'offline' : null) : sign;
+  if (element.getAttribute('data-sign') !== wanted) { if (wanted) element.setAttribute('data-sign', wanted); else element.removeAttribute('data-sign'); }
+  const wantedSeen = wanted && seen ? '1' : null;
+  if (element.getAttribute('data-seen') !== wantedSeen) { if (wantedSeen) element.setAttribute('data-seen', wantedSeen); else element.removeAttribute('data-seen'); }
+}
+
+/**
+ * The colour of a lamp for each health, before XTM #428. A lamp now keeps its function colour and shows its sign
+ * (setSign). Kept for the faces that still read it.
+ */
 export const LAMP_HUE: Record<Health, 'green' | 'yellow' | 'orange' | 'red' | 'grey'> = { nominal: 'green', caution: 'yellow', degraded: 'orange', dead: 'red', off: 'grey' };
 
 /**
- * The ink of a dot screen for each health. There is no orange dot ink yet: a degraded screen is yellow and says why in
- * words. A screen that is off is red, the ink of a name.
+ * The ink of a dot screen for each health, before XTM #428. A screen now keeps its function colour and shows its sign
+ * (setSign). Kept for the faces that still read it.
  */
 export const DOT_INK: Record<Health, DotColour> = { nominal: 'green', caution: 'yellow', degraded: 'yellow', dead: 'red', off: 'red' };
 

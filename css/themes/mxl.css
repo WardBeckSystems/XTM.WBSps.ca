@@ -813,3 +813,7 @@ body.theme-mxl .set-mod .dm-dots[fill="rgba(255, 255, 255, 0.055)"] { fill: rgba
 /* The black seam between modules belongs only where the faces have metal edges (user, 2026-12-25: "since there is no
    metal in this bucket"). This look paints its module edges flat. */
 body.theme-mxl { --wbs-seam: linear-gradient(transparent 0 100%); }
+
+/* ═════ Partly on (XTM #409, css/components/wbs-modules.css) ═════
+   The blue keys of SETTINGS: the lit blue with the upper left corner cut away. */
+body.theme-mxl .set-mod .wbs-key[aria-pressed="mixed"] { background: var(--partly-cut-image) left top / 12px 100% no-repeat, linear-gradient(180deg, #4fb4ff, #1d6fd1); border-color: #0b3a78; border-top-color: #bfe3ff; color: #fff; box-shadow: 0 0 12px rgba(58, 168, 255, 0.6); }

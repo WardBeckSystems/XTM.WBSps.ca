@@ -1,0 +1,32 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* OWN CONTROLS (src/views/own-controls-view.ts; XTM #442): one module, eight columns, each a knob with its window and a
+   key with its window. A free place is a + to press; while it waits for a touched control it blinks yellow. A copy
+   whose source is gone is dim. The shield of the pick (src/app/control-pick.ts) lies over the racks, below the footer. */
+.own-mod { display: flex; flex-direction: column; }
+.own-columns { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 4px; }
+.own-column { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; min-width: 0; }
+.own-place { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; padding: 6px 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.own-place .own-turn, .own-place .own-turn .wr-elma { width: 56px; height: 56px; }
+.own-place .own-turn { position: relative; flex: 0 0 auto; }
+.own-key { min-width: 64px; min-height: 40px; padding: 0 4px; }
+.own-key > b { font: 800 0.6rem/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.own-add { width: 56px; height: 56px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, 0.35); background: transparent; color: var(--wbs-ink, #e6eaee); font: 300 1.6rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; cursor: pointer; }
+.own-keys .own-add { border-radius: 4px; width: 64px; height: 40px; }
+.own-add:focus-visible, .own-key:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.own-window { width: 100%; box-sizing: border-box; min-height: 2.1rem; padding: 3px 3px; border-radius: 3px; background: #0b0d10; box-shadow: inset 0 0 0 1px #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #9dff3a; text-align: center; }
+.own-window > b { max-width: 100%; font: 800 0.56rem/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.own-window > .own-value { max-width: 100%; font: 700 0.7rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.own-window-free { color: rgba(255, 255, 255, 0.35); }
+.own-window[data-sign="offline"] { color: #94a3b8; }
+.own-offline > :not(.own-window) { opacity: 0.4; }
+.own-place { position: relative; }
+/* the yellow ring of the place that waits is drawn one time and only its opacity blinks (#74) */
+.own-picking::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px #ffd21f; pointer-events: none; animation: own-pick 1s steps(1, end) infinite; }
+@keyframes own-pick { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .own-picking::after { animation: none; } }
+/* EDIT: a touch on a used place opens its list; the knob and the key under it do not work meanwhile */
+.own-editing .own-place:not(.own-free) { cursor: pointer; box-shadow: inset 0 0 0 1px #ffd21f; }
+.own-editing .own-place:not(.own-free) :is(input, .own-key, .own-turn) { pointer-events: none; }
+.own-foot { display: flex; justify-content: flex-end; padding: 0 8px 4px; }
+.own-edit { min-width: 56px; }
+.control-pick-shield { position: fixed; z-index: 900; background: transparent; cursor: crosshair; touch-action: none; }

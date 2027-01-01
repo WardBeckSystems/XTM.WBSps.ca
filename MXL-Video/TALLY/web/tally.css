@@ -66,3 +66,12 @@
 .blackmagic .tsl-body { overflow-y: auto; }
 .blackmagic .tsl-body > * { flex: 0 0 auto; }
 .blackmagic .tsl-inputs .wbs-key { max-width: 12em; overflow: hidden; }
+/* X754 CAMERA FOLLOW */
+.cf-auto { --wbs-keys: 1; }
+.cf-keys { --wbs-keys: 2; }
+.camera-follow .tsl-body > * { flex: 0 0 auto; }
+.camera-follow .tsl-body .tsl-list { flex: 1 1 0; }
+.camera-follow .tsl-inputs .tl-lamp { flex: none; }
+.camera-follow .tsl-inputs .tsl-name { width: 5.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.camera-follow .tsl-inputs .cf-level { flex: 1 1 0; }
+.camera-follow .tsl-inputs .wbs-key { max-width: 5em; overflow: hidden; }

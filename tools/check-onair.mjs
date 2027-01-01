@@ -56,6 +56,33 @@ test('channel: the on-air answer of the Tap decides; an older Tap keeps the rule
   assert.equal(readSource('mic', answers, [4]).words, 'GUEST');
 });
 
+test('microphone: a channel on its second input reads the source and the microphone of that input (XTM #429)', () => {
+  const channel = { ch: 3, on: true, flow: 'a', level_db: 0, label: 'HOST', dbfs: [-20], input_in_use: 2, second: { flow: 'b', label: 'HOST SPARE', sens_db: 0 } };
+  const answers = { ...noAnswers(), faders: { channels: [channel] } };
+  // The microphone of input 1 does not count while input 2 is heard.
+  assert.equal(readSource('mic', answers, [3]).lit, false);
+  assert.equal(readSource('mic', answers, { first: [3], second: [] }).lit, false);
+  assert.equal(readSource('mic', answers, { first: [], second: [3] }).words, 'HOST SPARE');
+  assert.equal(readSource('channel:3', answers, []).words, 'HOST SPARE');
+  // Input 2 lost its source: the channel is not open.
+  channel.second.flow = '';
+  assert.equal(readSource('channel:3', answers, []).lit, false);
+  // Back on input 1, and a reply of a Tap from before the second input.
+  channel.input_in_use = 1;
+  assert.equal(readSource('mic', answers, { first: [3], second: [] }).words, 'HOST');
+  delete channel.input_in_use; delete channel.second;
+  assert.equal(readSource('mic', answers, [3]).words, 'HOST');
+});
+
+test('microphone: a channel on playback is open, but it is no live microphone (XTM #430)', () => {
+  const channel = { ch: 3, on: true, flow: 'a', level_db: 0, label: 'HOST', dbfs: [-20], replay: true, replay_flow: 'wbs-sprockets-strip-3' };
+  const answers = { ...noAnswers(), faders: { channels: [channel] } };
+  assert.equal(readSource('mic', answers, [3]).lit, false);
+  assert.equal(readSource('channel:3', answers, []).words, 'PLAYBACK');
+  channel.replay = false;
+  assert.equal(readSource('mic', answers, [3]).words, 'HOST');
+});
+
 test('telephone: ringing blinks; on air only when connected, on air and not held', () => {
   const answers = { ...noAnswers(), telephone: { lines: [line({ call: 'ringing' }), line({ call: 'connected', on_air: true, held: true })] } };
   assert.equal(readSource('line:1', answers, []).blink, true);
