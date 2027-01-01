@@ -20,6 +20,7 @@
 
 import type { RackFlow } from '../audio/engine/racks';
 import { namedFlows } from '../audio/engine/flow-names';
+import { heldIn, listOf, nameSeen, noteName, windowIn } from './pick-presence';
 import type { DotChoice } from '../views/xtm/lib/dot-select';
 import { tapBase } from '../core/tap-base';
 
@@ -38,7 +39,14 @@ export async function fetchSources(): Promise<RackFlow[] | null> {
  * Gives the choices of the INPUT list: NONE, then each source as "<name> (<channels>)", the form of the other flow
  * pickers, so the STREAM MANAGER groups it in the same way. Why: the rack calls it when an INPUT opens.
  */
-export function sourceChoices(flows: RackFlow[]): DotChoice[] {
+export function sourceChoices(flows: RackFlow[], current = ''): DotChoice[] {
+  flows.forEach((flow) => noteName(flow.id, flow.label));
+  // a source that is gone stays in the list after NONE (pick-presence.ts, XTM issue 444)
+  return heldIn('nielsen', choicesOf(flows), current, nameSeen(current, ''), listOf(flows.map((flow) => flow.id)));
+}
+
+/** Gives NONE and one choice for each flow. */
+function choicesOf(flows: RackFlow[]): DotChoice[] {
   return [{ value: '', label: 'NONE' }, ...flows.map((flow) => ({
     value: flow.id,
     label: `${flow.label} (${flow.channels})`,
@@ -48,5 +56,8 @@ export function sourceChoices(flows: RackFlow[]): DotChoice[] {
 
 /** Gives the name of source `id` for the INPUT screen. Why: the screen shows the name that the list shows. */
 export function sourceName(flows: RackFlow[], id: string): string {
-  return (flows.find((flow) => flow.id === id)?.label ?? id).toUpperCase().slice(0, NAME);
+  const found = flows.find((flow) => flow.id === id);
+  if (found) return found.label.toUpperCase().slice(0, NAME);
+  // gone, or the list is not read yet: the name and GONE, never the id (XTM issue 444)
+  return windowIn(id, nameSeen(id, ''), NAME, 1, listOf(flows.map((flow) => flow.id))).text.toUpperCase();
 }

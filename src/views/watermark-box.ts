@@ -12,6 +12,7 @@
 
 import { watermarkFeed } from '../app/watermark-feed';
 import { escapeMarkup } from '../core/escape-markup';
+import { heldOptionIn, listOf, noteName } from '../modules/pick-presence';
 
 /** The time that the lamp stays lit after the last detection, in milliseconds. Why: one code every few seconds must keep the lamp lit. */
 const LIVE_MILLISECONDS = 15000;
@@ -87,9 +88,16 @@ export class WatermarkBox {
     const flowKeys = flows.map((flow) => flow.flow_id).join('|');
     if (flowKeys !== flowSelector.dataset.key) {
       const keep = flowSelector.value;
-      flowSelector.innerHTML = flows.map((flow) => `<option value="${escapeMarkup(flow.flow_id)}">${escapeMarkup(String(flow.label || flow.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`).join('');
+      // The box keeps its choice while the flow is gone: its name and GONE, and WATCH is off. It never falls back
+      // to the first flow (XTM (Ward-Beck XTM console) issue 444).
+      flows.forEach((flow) => noteName(flow.flow_id, flow.label));
+      const held = heldOptionIn('watermark', keep, '', 16, 1, listOf(flows.map((flow) => flow.flow_id)));
+      flowSelector.innerHTML = held.option + flows.map((flow) => `<option value="${escapeMarkup(flow.flow_id)}">${escapeMarkup(String(flow.label || flow.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`).join('');
       if (keep) flowSelector.value = keep;
       flowSelector.dataset.key = flowKeys;
+      const watchKey = $('wmWatchFlow') as HTMLButtonElement;
+      watchKey.disabled = !!held.option;
+      watchKey.title = held.option ? 'The picked flow is gone: WATCH waits until it returns, or pick another' : '';
     }
 
     const key = JSON.stringify(feed.watches);

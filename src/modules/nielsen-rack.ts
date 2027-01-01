@@ -67,7 +67,7 @@ export class NielsenRack {
       if (!selector) return;
       const decoderIndex = +selector.dataset.nlIn!;
       // Built only now, when the list opens (lazy, #38): the STREAM MANAGER of every flow picker.
-      const choices: DotChoice[] = sourceChoices(this.flows);
+      const choices: DotChoice[] = sourceChoices(this.flows, this.inputs[decoderIndex] ?? '');
       openDotMenu(selector, choices, this.inputs[decoderIndex] ?? '', (picked) => void this.pick(decoderIndex, picked), undefined, `ND-${decoderIndex + 1} input`);
     });
     this.render();

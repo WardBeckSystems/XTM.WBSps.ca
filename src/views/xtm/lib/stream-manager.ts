@@ -279,7 +279,8 @@ export function buildStreamManager(menu: HTMLElement, choices: DotChoice[], curr
   });
   find.addEventListener('keydown', (domEvent) => {
     if (domEvent.key === 'ArrowDown') { domEvent.preventDefault(); (columns && list.hidden ? groups : list).querySelector<HTMLButtonElement>('.dm-opt, .sm-group')?.focus(); }
-    if (domEvent.key === 'Enter') { const only = list.querySelectorAll<HTMLButtonElement>('.dm-opt:not(:disabled)'); if (only.length) only[0].click(); }
+    // Enter with nothing typed picks nothing: the first row is not what the user asked for (XTM (Ward-Beck XTM console) issue 444)
+    if (domEvent.key === 'Enter' && find.value.trim()) { const only = list.querySelectorAll<HTMLButtonElement>('.dm-opt:not(:disabled)'); if (only.length) only[0].click(); }
   });
   // Keys in the list: the arrows move through it. A letter goes to the search.
   menu.addEventListener('keydown', (domEvent) => {

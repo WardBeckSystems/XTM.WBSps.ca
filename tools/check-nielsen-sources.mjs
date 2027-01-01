@@ -66,7 +66,7 @@ for (const id of FLOWS.map((flow) => flow.id)) check(`any: ${id} offered`, value
 const rtr = choices.find((choice) => choice.value === 'wbs-router-out-2');
 check('names: router output by its masking tape', rtr?.label === 'PROGRAM A (6)', rtr?.label);
 check('names: screen shows the same name', sourceName(flows, 'wbs-router-out-2') === 'PROGRAM A');
-check('names: a lost source shows its id', sourceName(flows, 'wbs-gone') === 'WBS-GONE');
+check('names: a lost source shows SOURCE GONE, never its id (XTM issue 444)', sourceName(flows, 'wbs-gone') === 'SOURCE GONE', sourceName(flows, 'wbs-gone'));
 check('names: channel count like the other pickers', choices.find((choice) => choice.value === 'wbs-coms-line3')?.label === 'COMS Line 3 Transmit (1)');
 check('stream: no groups of its own, long enough for the STREAM MANAGER', choices.every((choice) => !choice.group) && choices.length >= STREAM_MANAGER_MINIMUM, `${choices.length} ≥ ${STREAM_MANAGER_MINIMUM}`);
 check('names: the tooltip says which channels decode', /decodes ch 1-2/.test(choices.find((choice) => choice.value === 'wbs-rx3')?.title ?? ''));

@@ -17,8 +17,7 @@ import { wallHtml } from './wall-clock';
 import { demoScrew } from './meter-column';
 import type { Panel, PanelKnob } from '../insert-rack';
 import { panelHtml, vuSize } from '../insert-rack';
-import { racks } from '../../audio/engine/racks';
-import { flowOptions } from '../flow-options';
+import { flowOptions, heldOption } from '../flow-options';
 import { sharedOptions } from '../../views/xtm/lib/lazy-options';
 import { FORMATS, LEVEL, OWN_MIXES, formatDecibels, type PlaceClient, type PlaceProperties } from './client';
 import { PROPERTIES } from './props';
@@ -99,7 +98,8 @@ const masterPanel: Panel = {
 /** Gives a red input selector: any MXL (Media eXchange Layer) flow except the mix of a place. */
 function pick(client: PlaceClient, position: number, current: string, label: string): string {
   const { attribute: attributes, options: options } = flowOptions('venue', (flow) => OWN_MIXES.test(flow.id), current);
-  const lost = current && !racks.flows.some((flow) => flow.id === current) ? `<option value="${escapeMarkup(current)}" selected>${escapeMarkup(label || current)}</option>` : '';
+  // a source that is not in the list stays picked: its name and GONE, never its id (XTM (Ward-Beck XTM console) issue 444)
+  const lost = heldOption('venue', current, label, 8, 2).option;
   return `<select class="ir-rx-pick"${attributes} data-vn-input="${position}" data-dm-cols="8" data-dm-rows="2" aria-label="${escapeMarkup(`POSITION ${position} source`)}"${client.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${client.online ? `POS ${position} —` : 'no TAP'}</option>${lost}${options}</select>`;
 }
 

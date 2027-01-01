@@ -67,6 +67,11 @@ class Racks {
   modules: Record<string, RackModule> = {};
   /** The flows as the TAP gives them. */
   private raw: RackFlow[] = [];
+  /**
+   * The last names of flows that the TAP no longer has, by id (`away` of GET /api/racks/flows; XTM (Ward-Beck XTM console) issue 444). Empty
+   * with an older TAP. Why: a picker of a missing source shows its name and GONE, also after the TAP started again.
+   */
+  away = new Map<string, string>();
   /** Gives each MXL flow with its known name (namedFlows). Why: the faces' pickers list them. */
   get flows(): RackFlow[] { return namedFlows(this.raw); }
   /** True when the TAP answered the last poll. */
@@ -107,6 +112,7 @@ class Racks {
         this.flowsAt = Date.now();
         const flowList = await (await fetch(`${DAEMON}/api/racks/flows`, { cache: 'no-store' })).json();
         this.raw = flowList.flows ?? [];
+        this.away = new Map((Array.isArray(flowList.away) ? flowList.away as { id: string; label: string }[] : []).map((gone) => [String(gone.id), String(gone.label ?? '')]));
         full = true;
       }
     } catch {

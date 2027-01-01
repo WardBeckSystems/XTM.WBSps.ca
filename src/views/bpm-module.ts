@@ -9,6 +9,7 @@
  * The minute sparkles of the scope burst on the tempo of their minute (dbfs/minute-markers.ts).
  */
 
+import { heldOptionIn, listOf, noteName } from '../modules/pick-presence';
 import { bpmFeed } from '../app/bpm-feed';
 import { dotName, setDotName } from './xtm/lib/dot-name';
 import { shownFrames } from '../modules/visible-loop';
@@ -63,8 +64,11 @@ export class BpmModule {
     if (key !== this.selector.dataset.key) {
       const options = flows.map((flow) => `<option value="${escapeMarkup(flow.flow_id)}">${escapeMarkup(String(flow.label || flow.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`);
       // Keep the current flow in the list while the flow is not on the network.
-      if (feed.flow && !flows.some((flow) => flow.flow_id === feed.flow)) options.unshift(`<option value="${escapeMarkup(feed.flow)}">${escapeMarkup(feed.flow)}</option>`);
-      this.selector.innerHTML = `<option value="">OFF</option>` + options.join('');
+      // The name and GONE, never the id; the pick stays, and the feed asks for the same flow (XTM (Ward-Beck XTM console) issue 444).
+      flows.forEach((flow) => noteName(flow.flow_id, flow.label));
+      const held = heldOptionIn('bpm', feed.flow, '', 12, 1, listOf(flows.map((flow) => flow.flow_id)));
+      this.selector.title = held.title;
+      this.selector.innerHTML = `<option value="">OFF</option>${held.option}` + options.join('');
       this.selector.value = feed.flow;
       this.selector.dataset.key = key;
     }
