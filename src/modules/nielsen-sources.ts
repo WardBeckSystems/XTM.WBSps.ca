@@ -8,7 +8,7 @@
  * the list that every other source picker of the XTM (Ward-Beck XTM console) shows: GET /api/racks/flows (src/modules/flow-options.ts), with
  * the same names (namedFlows: a router output by its POD-22 or its masking tape). That is each MXL (Media eXchange Layer) flow of every
  * domain: the router outputs and insert returns, the console's MASTER / AUXILIARY / SUB / A566 / PRE MIX outputs, the
- * INTERCOM lines, panels and IFBs, the places, the generators and test tones, LTC (Linear Timecode), the CLD and cart players, NDI (Network Device Interface) RECEIVE,
+ * INTERCOM lines, panels and IFBs, the places, the generators and test tones, LTC (Linear Timecode), the CLD (Crazy Long Delay) and cart players, NDI (Network Device Interface) RECEIVE,
  * the AES67 receivers (RECEIVE 1 … 16), the WEB BROWSER RECEIVER (wbs-flow-browser-tab) and the WEB BROWSER MICROPHONE
  * (wbs-flow-browser-mic, which carries any sound-card input of the browser). The Tap decodes channels 1 and 2 of the
  * flow (Ward-Beck-Audio-Tap apps/watermark/src/flow.rs).
