@@ -1,0 +1,551 @@
+{
+  "modules": [
+    {
+      "model": null,
+      "name": "Assets",
+      "view": "assets",
+      "purpose": "ASSETS finds recordings in the catalogue of the Audio Tap. It lists the takes that fit your question, the best one first, and says why each one was found.",
+      "works": "With no question, the list has every asset, the last changed one first. A question has words, a category, a tempo or a key. The Audio Tap grades each take. A push on a take picks it for the modules beside. The page keeps no copy of the catalogue.",
+      "controls": [
+        {
+          "name": "Top screen",
+          "does": "Shows READY and the number of assets, NO TAP, a fault of the catalogue, or the result of your last action.",
+          "match": [
+            "[data-ac-screen=\"says\"]"
+          ]
+        },
+        {
+          "name": "WORDS, CATEGORY, TEMPO, KEY",
+          "does": "Each opens the keyboard for one part of the question.",
+          "match": [
+            "[data-ac-screen=\"find-words\"]",
+            "[data-ac-screen=\"find-category\"]",
+            "[data-ac-screen=\"find-tempo\"]",
+            "[data-ac-screen=\"find-key\"]"
+          ]
+        },
+        {
+          "name": "FIND",
+          "does": "Asks the Audio Tap again with the question.",
+          "match": [
+            "[data-ac=\"find-run\"]"
+          ]
+        },
+        {
+          "name": "CLEAR",
+          "does": "Empties the question.",
+          "match": [
+            "[data-ac=\"find-clear\"]"
+          ]
+        },
+        {
+          "name": "TAKES list",
+          "does": "Shows eight takes with their grade and title. A push picks one; the picked take is green.",
+          "match": [
+            "[data-ac=\"find-pick\"]"
+          ]
+        },
+        {
+          "name": "BACK and NEXT",
+          "does": "Show the takes before these, or the next ones.",
+          "match": [
+            "[data-ac=\"find-back\"]",
+            "[data-ac=\"find-next\"]"
+          ]
+        },
+        {
+          "name": "Count screen",
+          "does": "Shows which takes of how many are in the list.",
+          "match": [
+            "[data-ac-screen=\"find-count\"]"
+          ]
+        },
+        {
+          "name": "WHY screens",
+          "does": "Show the three best reasons for the picked take. PRIVATE means that the text may not be shown.",
+          "match": [
+            "[data-ac-screen=\"why-0\"]",
+            "[data-ac-screen=\"why-1\"]",
+            "[data-ac-screen=\"why-2\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Find a take by words",
+          "steps": [
+            "Push the WORDS screen.",
+            "Type one or more words and push ENTER.",
+            "Push a take in the list."
+          ],
+          "result": "WHY shows where the words were found. DETAILS shows the asset."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The top screen says NO TAP and the keys are dark.",
+          "cause": "The page does not reach an Audio Tap.",
+          "remedy": "Start the Audio Tap on this computer, or set its address in the console."
+        },
+        {
+          "sign": "The count screen says NOTHING FOUND.",
+          "cause": "No take fits the question.",
+          "remedy": "Push CLEAR, or type fewer words."
+        }
+      ]
+    },
+    {
+      "model": null,
+      "name": "Asset Details",
+      "view": "assets",
+      "purpose": "DETAILS shows one asset: its titles, people, description, format, loudness, state, legal hold, place and lineage. You can type its title and its description.",
+      "works": "The Audio Tap sends the record of the picked asset. A change goes back with the revision number that was read. When somebody else changed the asset first, the Audio Tap refuses your change and the page reads the asset again. The name of a person shows only when that person agreed.",
+      "controls": [
+        {
+          "name": "Waveform",
+          "does": "Shows the picture of the recording, when the Audio Tap has made one.",
+          "match": [
+            ".ac-wave-box"
+          ]
+        },
+        {
+          "name": "Asset screen",
+          "does": "Shows the short identifier, the role and the revision. The tooltip has the whole identifier.",
+          "match": [
+            "[data-ac-screen=\"asset\"]"
+          ]
+        },
+        {
+          "name": "TITLE and DESCRIBED",
+          "does": "Each opens the keyboard to change that text.",
+          "match": [
+            "[data-ac-screen=\"titles\"]",
+            "[data-ac-screen=\"descriptions\"]"
+          ]
+        },
+        {
+          "name": "PEOPLE",
+          "does": "Shows two people. A push lists all of them. NAME NOT AGREED stands for a person who did not agree.",
+          "match": [
+            "[data-ac-screen=\"people-0\"]",
+            "[data-ac-screen=\"people-1\"]"
+          ]
+        },
+        {
+          "name": "FORMAT, LOUDNESS, RIGHTS",
+          "does": "Show what was measured or declared. PEAK is the true peak in dBTP. They are LOCKED: a push says why.",
+          "match": [
+            "[data-ac-screen=\"formats\"]",
+            "[data-ac-screen=\"loudness\"]",
+            "[data-ac-screen=\"rights\"]"
+          ]
+        },
+        {
+          "name": "STATE, HOLD, PLACE",
+          "does": "Show the state of the life cycle, a legal hold with its reason, and the storage tier with the file.",
+          "match": [
+            "[data-ac-screen=\"state\"]",
+            "[data-ac-screen=\"hold\"]",
+            "[data-ac-screen=\"place\"]"
+          ]
+        },
+        {
+          "name": "FROM and INTO",
+          "does": "Show how many recordings this one was made from, and was made into. A push lists them; a push in the list picks one.",
+          "match": [
+            "[data-ac-screen=\"ancestors\"]",
+            "[data-ac-screen=\"descendants\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Change the title",
+          "steps": [
+            "Push a take at ASSETS.",
+            "Push the TITLE screen.",
+            "Type the new title and push ENTER."
+          ],
+          "result": "The top screen of ASSETS says TITLE KEPT, and the revision is one higher."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The top screen says SOMEBODY ELSE CHANGED THE ASSET.",
+          "cause": "Another person saved a change after you read the asset.",
+          "remedy": "Look at the new text, then type your change again."
+        },
+        {
+          "sign": "A push on FORMAT, LOUDNESS or RIGHTS says LOCKED.",
+          "cause": "These fields are measured, or belong to the rights.",
+          "remedy": "Nothing: they are not typed on this page."
+        }
+      ]
+    },
+    {
+      "model": null,
+      "name": "Asset Audition",
+      "view": "assets",
+      "purpose": "AUDITION plays the picked asset on player 1 of the Audio Tap. MATCH makes recordings equally loud. COMPARE plays two versions of one stack, sample on sample.",
+      "works": "The players run in the Audio Tap, also when this page is closed. MATCH takes its gain from the stored loudness and is held by the true peak. It changes no file. A take that was found as a part of a recording loads only that part.",
+      "controls": [
+        {
+          "name": "Player and position screens",
+          "does": "Show the state of player 1 with the asset that it holds, and the place in the recording.",
+          "match": [
+            "[data-ac-screen=\"player\"]",
+            "[data-ac-screen=\"position\"]"
+          ]
+        },
+        {
+          "name": "LOAD and EMPTY",
+          "does": "LOAD puts the picked asset into player 1. EMPTY takes it out.",
+          "match": [
+            "[data-ac=\"player-load\"]",
+            "[data-ac=\"player-unload\"]"
+          ]
+        },
+        {
+          "name": "PLAY and STOP",
+          "does": "Start and stop the player. With COMPARE, both players start and stop together.",
+          "match": [
+            "[data-ac=\"player-play\"]",
+            "[data-ac=\"player-stop\"]"
+          ]
+        },
+        {
+          "name": "MATCH",
+          "does": "Switches equal loudness on or off. The screen shows the gain, MATCH OFF or NOT MEASURED.",
+          "match": [
+            "[data-ac=\"player-match\"]",
+            "[data-ac-screen=\"match\"]"
+          ]
+        },
+        {
+          "name": "Stack, A and B screens",
+          "does": "Show the version stack of the picked asset and its two members to compare. A push on A or B picks another member.",
+          "match": [
+            "[data-ac-screen=\"stack\"]",
+            "[data-ac-screen=\"first\"]",
+            "[data-ac-screen=\"second\"]"
+          ]
+        },
+        {
+          "name": "COMPARE",
+          "does": "Loads A and B into players 1 and 2 at the same sample.",
+          "match": [
+            "[data-ac=\"stack-compare\"]"
+          ]
+        },
+        {
+          "name": "A and B keys",
+          "does": "Choose which of the two you hear. The switch has no gap.",
+          "match": [
+            "[data-ac=\"choose-first\"]",
+            "[data-ac=\"choose-second\"]"
+          ]
+        },
+        {
+          "name": "Compared screen",
+          "does": "Says if the two are aligned, and by what.",
+          "match": [
+            "[data-ac-screen=\"compared\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Compare two versions",
+          "steps": [
+            "Push a take at ASSETS that is in a stack.",
+            "Push MATCH.",
+            "Push COMPARE, then PLAY.",
+            "Push A and B in turn."
+          ],
+          "result": "You hear the two versions at the same place and equally loud."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The MATCH screen says NOT MEASURED.",
+          "cause": "The Audio Tap has no loudness for this recording yet.",
+          "remedy": "Wait until the recording is measured. It plays at its own level until then."
+        },
+        {
+          "sign": "The stack screen says IN NO STACK.",
+          "cause": "The picked asset is no member of a version stack.",
+          "remedy": "Pick a member of a stack, or play it alone with LOAD and PLAY."
+        }
+      ]
+    },
+    {
+      "model": null,
+      "name": "Asset Notes",
+      "view": "assets",
+      "purpose": "NOTES shows the review notes of the picked asset as marks on its waveform. You can write a note at a sample, answer a note and close it.",
+      "works": "Each note belongs to a sample of a recording. A note on a source of this recording shows here too, at its place in this recording. The Audio Tap keeps the notes. A change names the revision that was read, so nobody is written over.",
+      "controls": [
+        {
+          "name": "Waveform",
+          "does": "Shows a mark for each note. A push sets AT to that place.",
+          "match": [
+            "[data-ac=\"note-place\"]"
+          ]
+        },
+        {
+          "name": "AT",
+          "does": "Shows the sample of a new note. A push opens the keyboard for a sample number.",
+          "match": [
+            "[data-ac-screen=\"at\"]"
+          ]
+        },
+        {
+          "name": "HERE",
+          "does": "Sets AT to the place of player 1.",
+          "match": [
+            "[data-ac=\"note-here\"]"
+          ]
+        },
+        {
+          "name": "WRITE",
+          "does": "Opens the keyboard for a new note at AT.",
+          "match": [
+            "[data-ac=\"note-write\"]"
+          ]
+        },
+        {
+          "name": "NOTES list",
+          "does": "Shows five notes with time, state and text. A push picks one.",
+          "match": [
+            "[data-ac=\"note-pick\"]"
+          ]
+        },
+        {
+          "name": "Count screen",
+          "does": "Shows how many notes there are, and how many are on a part that was cut away.",
+          "match": [
+            "[data-ac-screen=\"note-count\"]"
+          ]
+        },
+        {
+          "name": "BACK and NEXT",
+          "does": "Show the notes before these, or the next ones.",
+          "match": [
+            "[data-ac=\"note-back\"]",
+            "[data-ac=\"note-next\"]"
+          ]
+        },
+        {
+          "name": "Answer screens",
+          "does": "Show the answers to the picked note.",
+          "match": [
+            "[data-ac-screen=\"answer-0\"]",
+            "[data-ac-screen=\"answer-1\"]"
+          ]
+        },
+        {
+          "name": "ANSWER",
+          "does": "Opens the keyboard for an answer to the picked note.",
+          "match": [
+            "[data-ac=\"note-answer\"]"
+          ]
+        },
+        {
+          "name": "DONE",
+          "does": "Closes the picked note. For a closed note the key says REOPEN.",
+          "match": [
+            "[data-ac=\"note-done\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Write a note at a place",
+          "steps": [
+            "Push a take at ASSETS.",
+            "Push the waveform of NOTES at the place.",
+            "Push WRITE.",
+            "Type the note and push ENTER."
+          ],
+          "result": "The note is in the list, and the waveform has a mark at its place."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The top screen of ASSETS says NOTE NOT CHANGED: SOMEBODY ELSE CHANGED OR ANSWERED IT.",
+          "cause": "Another person changed the note after you read it.",
+          "remedy": "Read the note again in the list, then push the key again."
+        },
+        {
+          "sign": "A push on the waveform says THE LENGTH OF THE RECORDING IS NOT KNOWN.",
+          "cause": "The asset declares no length and player 1 does not hold it.",
+          "remedy": "Push AT and type the sample, or push LOAD at AUDITION first."
+        }
+      ]
+    },
+    {
+      "model": null,
+      "name": "Unregistered Files",
+      "view": "assets",
+      "purpose": "UNREGISTERED lists the audio files in the media folders of the Audio Tap that the catalogue does not know. REGISTER puts one of them into the catalogue.",
+      "works": "The Audio Tap looks in its folders when you push LOOK and when the page opens. REGISTER does not change, move or delete the file. A file with no identifier gets one in a record beside it.",
+      "controls": [
+        {
+          "name": "Count screen",
+          "does": "Shows how many files were found. AND MORE means that the list is not complete.",
+          "match": [
+            "[data-ac-screen=\"file-count\"]"
+          ]
+        },
+        {
+          "name": "FILES list",
+          "does": "Shows eight file names. A push picks one. The tooltip has the whole path.",
+          "match": [
+            "[data-ac=\"file-pick\"]"
+          ]
+        },
+        {
+          "name": "BACK and NEXT",
+          "does": "Show the files before these, or the next ones.",
+          "match": [
+            "[data-ac=\"file-back\"]",
+            "[data-ac=\"file-next\"]"
+          ]
+        },
+        {
+          "name": "Folder and facts screens",
+          "does": "Show the folder of the picked file, its size and its identifier.",
+          "match": [
+            "[data-ac-screen=\"file-folder\"]",
+            "[data-ac-screen=\"file-facts\"]"
+          ]
+        },
+        {
+          "name": "LOOK",
+          "does": "Asks the Audio Tap to look in its folders again.",
+          "match": [
+            "[data-ac=\"file-look\"]"
+          ]
+        },
+        {
+          "name": "REGISTER",
+          "does": "Puts the picked file into the catalogue and picks the new asset.",
+          "match": [
+            "[data-ac=\"file-register\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Register a file",
+          "steps": [
+            "Push LOOK.",
+            "Push a file in the list.",
+            "Push REGISTER."
+          ],
+          "result": "The file leaves the list, and DETAILS shows the new asset."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The top screen of ASSETS says NOT REGISTERED and a reason.",
+          "cause": "The Audio Tap could not read the file, or the file is being recorded.",
+          "remedy": "Read the reason. Push LOOK and try again when the recording has stopped."
+        }
+      ]
+    },
+    {
+      "model": null,
+      "name": "Asset Store",
+      "view": "assets",
+      "purpose": "STORE shows the state of the import, the quarantine, the ledger and the storage tiers. It also places and lifts a legal hold on the picked asset.",
+      "works": "All screens are read from the Audio Tap. A legal hold stops every delete and move of an asset. To place one needs your name and a reason. To lift one needs the token of the Audio Tap also. The page asks for the token each time and does not keep it.",
+      "controls": [
+        {
+          "name": "IMPORT screens",
+          "does": "Show how many stores are open, the import jobs that run, and the files that wait in the watch folder.",
+          "match": [
+            "[data-ac-screen=\"stores\"]",
+            "[data-ac-screen=\"jobs\"]",
+            "[data-ac-screen=\"watch\"]"
+          ]
+        },
+        {
+          "name": "QUARANTINE",
+          "does": "Shows how many files the import refused. A push lists them with the reason.",
+          "match": [
+            "[data-ac-screen=\"quarantine\"]"
+          ]
+        },
+        {
+          "name": "LEDGER screens",
+          "does": "Show the state of the ledger, the day of the last check of the recordings, and its mismatches.",
+          "match": [
+            "[data-ac-screen=\"ledger\"]",
+            "[data-ac-screen=\"checked\"]",
+            "[data-ac-screen=\"problems\"]"
+          ]
+        },
+        {
+          "name": "TIERS",
+          "does": "Shows the number of storage tiers and how many are away. A push lists them.",
+          "match": [
+            "[data-ac-screen=\"tiers\"]"
+          ]
+        },
+        {
+          "name": "HOLD screen",
+          "does": "Shows if the picked asset is under a legal hold.",
+          "match": [
+            "[data-ac-screen=\"held\"]"
+          ]
+        },
+        {
+          "name": "SET HOLD",
+          "does": "Places a legal hold on the picked asset. It asks for your name and the reason.",
+          "match": [
+            "[data-ac=\"hold-set\"]"
+          ]
+        },
+        {
+          "name": "LIFT",
+          "does": "Lifts the hold. It asks for your name, the reason and the token of the Audio Tap.",
+          "match": [
+            "[data-ac=\"hold-lift\"]"
+          ]
+        },
+        {
+          "name": "LOOK",
+          "does": "Reads the import, the ledger and the tiers again.",
+          "match": [
+            "[data-ac=\"store-look\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "Place a legal hold",
+          "steps": [
+            "Push a take at ASSETS.",
+            "Push SET HOLD.",
+            "Type your name and push ENTER.",
+            "Type the reason and push ENTER."
+          ],
+          "result": "The HOLD screen says HELD, and DETAILS shows the reason."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "LIFT says NOT LIFTED and that a privileged action needs the token.",
+          "cause": "The token was wrong or empty.",
+          "remedy": "Push LIFT again and type the token of this Audio Tap."
+        },
+        {
+          "sign": "The mismatch screen is red.",
+          "cause": "The last check found recordings that differ from their checksum, are missing or cannot be read.",
+          "remedy": "Read the tooltip, then look at the ledger of the Audio Tap."
+        }
+      ]
+    }
+  ]
+}

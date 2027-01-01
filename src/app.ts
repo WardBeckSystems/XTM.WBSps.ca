@@ -413,6 +413,8 @@ export async function initialiseApplication(): Promise<void> {
   mountLazy(document.getElementById('telephoneStage'), () => import('../Telephone/web'), (loaded, element) => new loaded.TelephoneView(element).build());
   // TRANSPORT STREAM (MOIP, XTM #268): the M448 transport stream input
   mountLazy(document.getElementById('transportStreamStage'), () => import('../TransportStream/web'), (loaded, element) => new loaded.TransportStreamView(element).build());
+  // ASSETS (RECORDING, WBSps.ca-Site-building-tools #136): the face of the production asset management of the Tap
+  mountLazy(document.getElementById('assetsStage'), () => import('../Asset-Catalogue/web'), (loaded, element) => new loaded.AssetsView(element).build());
   // CHANGEOVER (FILTERS, XTM #269): the M445 A/V automatic changeover
   mountLazy(document.getElementById('changeoverStage'), () => import('../Changeover/web'), (loaded, element) => new loaded.ChangeoverView(element).build());
   // MATRIX (MIXERS, XTM #131): the M826 Matrix Mixer, 16 flows in × 16 out (Matrix-Mixer.WBSps.ca)

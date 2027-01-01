@@ -73,7 +73,7 @@ export function footerBucketsFace(body: HTMLElement): boolean {
     save.disabled = true; says.textContent = 'SAVING…';
     const failure = await saveConsole(name);
     save.disabled = false;
-    says.textContent = failure ? `NOT SAVED: ${failure}` : `SAVED TO ${name.toUpperCase()}`;
+    says.textContent = failure ? `NOT SAVED: ${failure}` : `SAVED TO ${(consoleName() || name).toUpperCase()}`;
   });
   // ALL / NONE (user, 2026-12-19: "All / None need toggle keys"): every bucket on, or every bucket off
   const all = (on: boolean) => {

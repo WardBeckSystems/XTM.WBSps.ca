@@ -18,6 +18,7 @@
  * - trim:       the TRIM rack: ten M425 Trim Modules, gain / MUTE / polarity per channel (Trim.WBSps.ca)
  * - transportstream: the M448 transport stream input (TransportStream/web, #268)
  * - telephone: the M447 telephone lines (Telephone/web, #266)
+ * - assets:    the production asset management of the Tap: find, details, audition, notes, unregistered files, store (Asset-Catalogue/web)
  * - changeover: the M445 A/V automatic changeover, primary and secondary (Changeover/web, #269)
  * - shuffler:   the SHUFFLER rack: five M468S Channel Shufflers, a crosspoint matrix per flow (Channel-Shuffler.WBSps.ca)
  * - level:      the LEVEL rack: ten M466L Limiters in TRUE PEAK, look-ahead on the true peak (Compressor.WBSps.ca), ten M406L Levelers,
