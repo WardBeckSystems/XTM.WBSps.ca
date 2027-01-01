@@ -9,10 +9,27 @@ import { initialiseVideoBuckets } from '../video-buckets';
 import { initialiseBenchBuckets } from '../bench-buckets';
 import { initialisePerformerBuckets } from '../performer-buckets';
 import { mountLater } from '../lazy-mount';
-import { warmOnIntent, type LowerUnitMode, MODES, FILLABLE } from './view-table';
+import { warmOnIntent, type LowerUnitMode, MODES, FILLABLE, STAGES } from './view-table';
+import { GROUPS } from './view-groups';
+import { functionOfView } from '../../core/functions';
 import { QUAD_SECOND_RACK_KEY, QUAD_TOP_RIGHT_KEY, QUAD_TOP_LEFT_KEY } from './window-layout';
 import { CONSOLE_BANKED, pageBank } from './view-catalogue';
 import type { Switcher, Slot, Row } from './context';
+
+/**
+ * Writes the function of each view on its stages (data-function, src/core/functions.ts): the footer group says it.
+ * Why: colour guides by function (XTM (Ward-Beck XTM console) #428). A face or one control can declare its own; the nearest one counts.
+ */
+function writeStageFunctions(): void {
+  for (const [group, views] of GROUPS) {
+    for (const view of views) {
+      for (const id of STAGES[view as LowerUnitMode]?.ids ?? []) {
+        const stage = document.getElementById(id);
+        if (stage && !stage.dataset.function) stage.dataset.function = functionOfView(view, group);
+      }
+    }
+  }
+}
 
 /** Makes the stages that are not inside a rack, the menu and its keys, and what each rack shows. Why: initialiseLowerUnitSwitcher calls the parts in order. */
 export function buildStages(switcher: Switcher): void {
@@ -20,6 +37,7 @@ export function buildStages(switcher: Switcher): void {
   initialiseVideoBuckets();
   initialiseBenchBuckets();
   initialisePerformerBuckets();
+  writeStageFunctions();
   const referenceStage = document.getElementById('referenceStage');
   if (referenceStage) document.body.append(referenceStage); // over the racks, not inside one (their zoom)
   mountLater(referenceStage, () => import('../../views/reference-view').then((view) => view.mount(referenceStage!)), () => import('../../views/reference-view'));

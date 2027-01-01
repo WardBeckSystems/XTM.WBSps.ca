@@ -6,46 +6,103 @@ and the display audit are in [DISPLAY-GRAMMAR.html](DISPLAY-GRAMMAR.html). The c
 
 ## 1. A state
 
-Each thing on a face has a state. Four questions, four signals. Do not use one signal for two questions.
+Each thing on a face has a state. Five questions, five signals. Do not use one signal for two questions.
 
 | Question | Signal | Values |
 |---|---|---|
-| Is it healthy? | Hue | See the table below |
-| Can I change it? | Polarity | Inverted bits: yes. Plain: a read-out. Keys do not change |
-| Is colour not enough? | Motion | Steady, then pulse, then blink (below) |
+| What is it? | Colour | The colour of its function. See the table below |
+| Is it in error or offline? | Inverted dots | Inverted: yes. Nothing else inverts a window |
+| Can I change it? | A leading `:` | With `:`: yes. Without: a read-out. Keys do not change |
+| Must I watch or act? | Motion | Steady, then pulse, then blink (below) |
 | Is the name longer than the window? | Scroll | No urgency |
 
-| Health | Hue | Meaning | Quick read |
+This is the rule of 2026-12-31 (XTM #428). It replaces the rule of 2026-12-29, where a window that could be changed was
+inverted and the colour said the health.
+
+### Colour says the function
+
+Colour guides the eye: it says what a thing is. It does not say how healthy the thing is.
+
+| Function | `data-function` | Token | Default shade |
 |---|---|---|---|
-| `dead` | Red | Dead / faulted / hard stop / off-air | Nothing passing; needs intervention |
-| `degraded` | Orange | Degraded / marginal / standby / busy | Alive, but not healthy or not at full state |
-| `caution` | Yellow | Caution / advisory / pending / non-fatal alert | Watch it; usually still passing traffic |
-| `nominal` | Green | Nominal / locked / passing | Good to go |
-| `off` | Grey | Turned off by the user | Not a fault |
+| Input | `input` | `--function-input` | `#2e9e5b` |
+| Equalizer, filter | `equalizer` | `--function-equalizer` | `#4a8fe0` |
+| Dynamics | `dynamics` | `--function-dynamics` | `#e0668a` |
+| Effects | `effects` | `--function-effects` | `#c04fb8` |
+| Auxiliary send | `auxiliary` | `--function-auxiliary` | `#b9a3ff` |
+| Group | `group` | `--function-group` | `#f08a24` |
+| Main output | `main` | `--function-main` | `#f2ead8` |
+| Monitor, meter | `monitor` | `--function-monitor` | `#3fb6c8` |
+| Communication | `communication` | `--function-communication` | `#f3b13a` |
+| System (clock, tally, control, network) | `system` | `--function-system` | `#8d9095` |
+
+- One table for every face: [`src/core/functions.ts`](../src/core/functions.ts) and
+  [`css/components/function-colours.css`](../css/components/function-colours.css). No module keeps a copy.
+- Each stage gets the function of its footer group (`functionOfView`). A face or one control declares its own with
+  `data-function`, for example an AUX send on a channel strip. The nearest declaration counts.
+- The name dots (red) and the label dots (yellow) of a dot screen take the colour. A typed field takes it too.
+- Yellow no longer means "a label of the user". The `:` says that a window can be changed.
+- A green screen is a live setting, and a blue screen is Bluetooth. They keep their colour.
+- A screen that declares its type of signal (`data-signal-type`, [`src/core/signal-types.ts`](../src/core/signal-types.ts))
+  keeps the colour of that type.
+- Each look chooses its own shades. The looks `wireframe`, `autocad` and `mccurdy-light` keep one ink.
+- The listen keys have their own tokens: `--function-pfl`, `--function-afl` and `--function-solo` (XTM #398).
+- The ON AIR light and the tally red are not in the table. Practice outside the console sets them (XTM #450).
+
+### Inverted dots: error or offline, and nothing else
+
+A sign says how a thing is. It goes on a window, on its control or on its lamp, never on a whole module:
+`setSign(element, signOf(state))` writes `data-sign`.
+
+| Health (`healthOf`) | Sign (`signOf`) | Window | Lamp |
+|---|---|---|---|
+| `nominal`, `off` | `plain` | The function colour | As it is |
+| `caution`, `degraded` | `watch` | Plain, with a pulse and words | Pulse |
+| `dead`, and each dead part is `away` | `offline` | Inverted, steady | Lens unlit, rim lit |
+| `dead` | `error` | Inverted, a double edge, a blink, and words | The rim with a second edge, blinking |
+
+- An inverted window is one solid field in its colour, with the letters cut out. The colour stays, so it still says
+  where the fault is.
+- Offline is a thing that is not there: a source that went away (GONE), no Audio Tap (NO TAP). Error is a thing that is
+  there and failed: a refused key, a fault that `setDotAlarm` shows.
+- The double edge tells an error from offline in a grey picture and with reduced motion.
+- `data-seen` stops only the blink of an error that the user acknowledged. The window stays inverted until the fault
+  is gone.
+- Nothing picked is not offline. Silence is not a fault. A list that is not loaded yet is not a fault. All three stay
+  plain.
+- Caution and degraded are not errors. They stay plain, in the function colour, with a pulse and words.
+- With no fault, no window on the console is inverted, in any look.
+
+### A leading `:` means it can be changed
+
+A window that the user can type in, pick from or step starts with `:`. A window without it is a read-out.
+
+- The `:` is two extra columns of dots at the left edge: one column of dots, one blank. The window grows by the two
+  columns, so no name loses a letter.
+- The `:` is the background of the screen (`leadStyle`, `src/app/window-lead.ts`). It adds no element to the page.
+- The `:` is drawn, not typed. It is never part of the name, the alias, the copied text or the text for a screen reader.
+- It stands still while a long name scrolls. It inverts with the window.
+- A control that is disabled, and a window that says NO TAP, have no `:`.
+- Keys keep their look. They are plainly keys.
+- A typed field has the same `:`, dark glass and letters in the function colour. It is not inverted.
+- [`src/app/editable-screens.ts`](../src/app/editable-screens.ts) finds each such window by itself. A module writes
+  nothing for it.
 
 ### Colour first, then pulse, then blink
 
-Use the four colours first. Add motion only when two states have the same colour and the user must tell them apart.
+Add motion only when the colour and the sign cannot say it.
 
 | Motion | Looks | Says |
 |---|---|---|
-| Steady | Still | The colour says it all |
+| Steady | Still | Nothing to do |
 | Pulse | Smooth fade, 1 s | In progress. Watch |
 | Blink | On and off, 0.5 s | Act now |
 | Fast blink | On and off, 0.25 s | Hard fault. Act at once |
 
-| Colour | Steady | Pulse | Blink |
-|---|---|---|---|
-| Green | Locked, passing | Armed, about to go | Confirm now |
-| Yellow | Caution | Pending | Your cue |
-| Orange | Standby, degraded | Switching, recovering | Override wants you |
-| Red | Dead, off-air | Coming back | Latched fault (fast) |
+A parent shows its sign first. Its motion comes only from the parts of that health (`motionOf`, `MOTION_CLASS`).
 
-A parent shows its colour first. Its motion comes only from the parts of that colour (`motionOf`, `MOTION_CLASS`).
-
-- A fault says its words. Colour alone is not enough.
+- A fault says its words. A sign alone is not enough.
 - A pulse and a blink stop under `prefers-reduced-motion`.
-- Dot screens have no orange ink yet: a degraded screen is yellow and says why.
 
 ## 2. A state of states
 
@@ -55,9 +112,9 @@ health, made from its parts (`healthOf`). A module does not make its own rule.
 | Parts | Parent |
 |---|---|
 | Ordinary | The worst part, never better than the parent's own health |
-| Redundant: all good | Green |
-| Redundant: one dead, one or more good | Orange |
-| Redundant: all dead | Red |
+| Redundant: all good | Nominal: plain |
+| Redundant: one dead, one or more good | Degraded: a watch |
+| Redundant: all dead | Dead: error, or offline when each leg is away |
 | Off | Does not count; all off is off |
 
 ```text
@@ -70,7 +127,29 @@ rack
    └─ channel 2           off           → does not count
 ```
 
-The user must be able to go down: a click on a parent that is not green shows the part that made it so.
+The user must be able to go down: a click on a parent that is not plain shows the part that made it so.
+
+### Some on, some off
+
+A key or a lamp that speaks for many things can be on for only some of them: TALK to all lines, SAFE for the selected
+tracks, a bucket of modules. It must not look on, and it must not look off. It is **partly on** (XTM #409).
+
+| Parts | `litOf` | Look | `aria-pressed` |
+|---|---|---|---|
+| None on, or no parts | `false` | Off | `false` |
+| Some on | `'partly'` | Lit in its own colour, with the upper left corner cut away | `mixed` |
+| All on | `true` | On | `true` |
+
+- The code is [`src/modules/partly-lit.ts`](../src/modules/partly-lit.ts): `litOf`, `pressedOf`, `litClass`,
+  `partlyTitle` and `setLit`. `key()` and `selector()` take `on: 'partly'`.
+- The look is one rule in `css/components/wbs-modules.css`, for `[aria-pressed="mixed"]`, `[aria-checked="mixed"]` and
+  `.partly`. The cut is a shape, so it reads without colour and without motion.
+- It is steady and never inverted: inverted dots mean error or offline. It keeps the colour of the control.
+- The tooltip says PARTLY and the count: `TALK to all: PARTLY, 3 of 5`.
+- A partly lit element never has the class `active` or `lit`. Other code reads those as on.
+- A press on a partly lit key turns all parts on. The next press turns all off.
+- The page works the state out from the parts. Nothing is stored, and no parameter gets a third value.
+- `healthOf` says how well the parts work. `litOf` says how many are on. They are two questions.
 
 A state that changes what the operator hears, and that is easy to leave on, has a mark in the footer too. The
 listening checks of the monitor (MONO, CUT L, CUT R, Ø R) light `CHECK: CUT L` there, from each view, and a press
@@ -92,27 +171,36 @@ Rules for each list:
 - The window shows the picked entry before, during and after the pick.
 - Escape keeps the old entry.
 - An entry that is not allowed stays in the list, disabled, and its title says why.
-- A picked entry that is gone stays on the window and is red. The module does not take another one by itself.
+- A picked entry that is gone stays on the window, and the window is offline (inverted). The module does not take
+  another one by itself.
 - A list draws again only when it is closed.
 
 ## 4. The contract of a module
 
-1. Give each thing that can fail a `ModuleState`, and show `healthOf` of it: `LAMP_HUE` for a lamp, `DOT_INK` for a screen.
+1. Give each thing that can fail a `ModuleState`. Show `signOf` of it with `setSign`, on its window or its lamp. Set
+   `away` on a dead thing that is not there.
 2. Give nested things as `parts`. Set `redundant` when one good part keeps the signal.
 3. Give a list of lists as a `ChoiceTree`.
 4. Never call `prompt()`. Do not add a native text field for a name.
-5. Colour first. Pulse smoothly at 1 s; blink at 0.5 s or 0.25 s only. Both stop under reduced motion.
-6. Take the colours from `--health-nominal`, `--health-caution`, `--health-degraded` and `--health-dead`.
+5. Colour says the function. Do not paint a health colour. Take the colour from `--function-ink`, and declare
+   `data-function` where a face has more than one function.
+6. Do not invert a window yourself, and do not draw a `:` yourself. The shared sheet does both.
+7. Pulse smoothly at 1 s; blink at 0.5 s or 0.25 s only. Both stop under reduced motion.
+8. Show a key that is on for only some of its parts with `litOf` and `aria-pressed="mixed"`.
 
 ### How the site binds them
 
 | Rule | Bound by |
 |---|---|
-| Health colours | `--health-*` in `css/components/wbs-modules.css`; lit lamps read them |
+| Function colours | `--function-*` in `css/base/tokens.css`; `css/components/function-colours.css` |
+| Signs | `[data-sign]` in `css/components/function-colours.css`; `setSign` writes it |
+| The leading `:` | `src/app/editable-screens.ts` and `css/components/dot-name.css`; one rule in `css/components/wbs-modules.css` for each typed field |
+| Partly on | One rule in `css/components/wbs-modules.css`; `src/modules/partly-lit.ts` |
 | Motion | `.health-pulse`, `.health-blink`, `.health-fast-blink`; the check holds each module's blink rates |
-| A typed field draws inverted | One rule in `css/components/wbs-modules.css`, for every field in the console |
 | No `prompt()` | The check |
-| All of the above stays | `npm run check:behaviour`, first in `test:units`, which CI runs |
+| Inverted means error or offline; `:` means it can be changed | `npm run test:window-signs` |
+| Partly on has one look | `npm run test:partly-lit` |
+| All of the above stays | `npm run check:behaviour`, `test:window-signs` and `test:partly-lit` are in `test:units` |
 
 ## 5. Where the modules stand
 
@@ -124,10 +212,12 @@ node tools/check-behaviour.mjs            # fails when a debt grew
 node tools/check-behaviour.mjs --update   # after a module paid a debt
 ```
 
-The check reads source text. It does not see which colour a screen shows when it runs, so rules 1 to 3 are checked
-by review.
+The check reads source text. It does not see what a screen shows when it runs, so rules 1 to 3 are checked by review.
+The debt `ownStateColours` counts the places where a module still paints a health colour of its own (`--health-*`,
+`LAMP_HUE`, `DOT_INK`). It may only fall.
 
-Open: red is still the ink of names on most screens. Under this guide red means dead.
+Open: the module faces still hold health colours of their own in their style sheets, lamp by lamp. They go bucket by
+bucket (XTM #428, step 9).
 
 ## 6. Keys that listen or talk: a tap latches, a hold is momentary
 

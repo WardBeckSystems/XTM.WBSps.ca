@@ -67,7 +67,7 @@ function said(element: Element): string {
 
 function valueOf(element: Element): string {
   const pressed = element.getAttribute('aria-pressed') ?? element.getAttribute('aria-checked');
-  if (pressed !== null) return pressed === 'true' ? 'ON' : 'OFF';
+  if (pressed !== null) return pressed === 'true' ? 'ON' : pressed === 'mixed' ? 'PARTLY' : 'OFF'; // mixed: on for only some of its parts (partly-lit.ts, XTM #409)
   if (element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement) return element.value || '—';
   return (element.textContent ?? '').trim().slice(0, 24) || '—';
 }

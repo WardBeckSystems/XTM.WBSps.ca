@@ -14,6 +14,7 @@
  * Channels, Computer and Visualizers.
  */
 import { escapeMarkup } from '../core/escape-markup';
+import { litClass, pressedOf, type Lit } from './partly-lit';
 
 export { fitBays, watchBays } from './bay-fit';
 
@@ -24,7 +25,8 @@ type Attributes = Record<string, string | number | boolean | undefined>;
 export interface WbsKey {
   label: string;
   title?: string;
-  on?: boolean;
+  /** True: lit. 'partly': on for only some of its parts, lit with a cut corner (partly-lit.ts, XTM #409). */
+  on?: Lit;
   /** More classes, for example the hook class of the view. */
   className?: string;
   /** The data-* and aria-* attributes that the view listens for. */
@@ -76,14 +78,17 @@ export const SPACER = '<i class="wbs-spacer" aria-hidden="true"></i>';
 const attributesHtml = (attributeMap?: Attributes): string =>
   attributeMap ? Object.entries(attributeMap).filter(([, value]) => value !== undefined && value !== false).map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${escapeMarkup(value)}"`)).join('') : '';
 
+/** Gives the class of a key for how lit it is, with a space before it. */
+const litWord = (lit: Lit | undefined): string => { const word = litClass(lit, 'active'); return word ? ` ${word}` : ''; };
+
 /** Gives the HTML of one latching key. Why: group() and views draw keys with it. */
 export function key(keyDefinition: WbsKey): string {
-  return `<button type="button" class="wbs-key${keyDefinition.on ? ' active' : ''}${keyDefinition.className ? ` ${keyDefinition.className}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attributes)}>${escapeMarkup(keyDefinition.label)}</button>`;
+  return `<button type="button" class="wbs-key${litWord(keyDefinition.on)}${keyDefinition.className ? ` ${keyDefinition.className}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${pressedOf(keyDefinition.on)}"${attributesHtml(keyDefinition.attributes)}>${escapeMarkup(keyDefinition.label)}</button>`;
 }
 
 /** Gives the HTML of one line of a scribble strip: the words on the strip and its latching key next to it. Why: group() draws strips with it. */
 export function selector(keyDefinition: WbsKey): string {
-  return `<button type="button" class="wbs-sel${keyDefinition.on ? ' active' : ''}${keyDefinition.className ? ` ${keyDefinition.className}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attributes)}><span>${escapeMarkup(keyDefinition.label)}</span></button>`;
+  return `<button type="button" class="wbs-sel${litWord(keyDefinition.on)}${keyDefinition.className ? ` ${keyDefinition.className}` : ''}"${keyDefinition.title ? ` title="${escapeMarkup(keyDefinition.title)}"` : ''} aria-pressed="${pressedOf(keyDefinition.on)}"${attributesHtml(keyDefinition.attributes)}><span>${escapeMarkup(keyDefinition.label)}</span></button>`;
 }
 
 /** Gives the HTML of one group of keys or one scribble strip. Why: module() draws its groups with it. */

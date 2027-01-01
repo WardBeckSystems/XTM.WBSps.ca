@@ -202,7 +202,6 @@ body:not(.xtm-member) .set-mod.fb-mod { display: none !important; }
 .set-mod .tc-grid { display: grid; grid-template-columns: 1fr auto; gap: 4px 6px; align-items: center; align-content: start; overflow-y: auto; min-height: 0; padding: 2px; }
 .set-mod .tc-name { background: none; border: 0; padding: 0; cursor: pointer; text-align: right; font-size: 0.62rem; letter-spacing: 0.06em; }
 .set-mod .tc-name.tc-shown { text-decoration: underline; }
-.set-mod .tc-name.tc-part::before { content: '• '; }
 .set-mod .tc-why { grid-column: 1 / -1; text-align: right; font-size: 0.55rem; opacity: 0.6; }
 .set-mod .tc-grid .mf-wink:disabled { opacity: 0.5; cursor: default; }
 .set-says.set-replace { color: #ef4444; font-weight: 700; }

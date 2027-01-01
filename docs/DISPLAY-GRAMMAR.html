@@ -13,6 +13,7 @@ code{font-size:12.5px;color:#ffd21f}
 </style></head><body><main>
 <h1>Segment and dot matrix grammar</h1>
 <p>What each lit thing on the console means, how you change it, and where the console does not yet follow. Audited 2026-12-29 (XTM and its modules, built copies excluded).</p>
+<p><b>Changed 2026-12-31 (XTM #428).</b> The rule that came out of this audit is in <a style="color:#ffd21f" href="MASTER-GUIDE.md">MASTER-GUIDE.md</a> section 1: colour says the function, inverted dots mean error or offline and nothing else, and a window that can be changed starts with <code>:</code>. Sections 3 to 5 and 8 below show the console as it was audited on 2026-12-29, where hue said the health and an inverted window said "you can change this". They are kept as the record of the audit.</p>
 
 <h2>1. Read a display in five steps</h2>
 <table><thead><tr><th>Step</th><th>Question</th><th>Carried by</th></tr></thead><tbody><tr><td>1</td><td>What kind of thing is it?</td><td>Glyph: lamp, segments, dot matrix or bars</td></tr><tr><td>2</td><td>Is it healthy?</td><td>Hue</td></tr><tr><td>3</td><td>Can I change it?</td><td>Polarity (bits inverted)</td></tr><tr><td>4</td><td>Must I act now?</td><td>Cadence (steady or blinking)</td></tr><tr><td>5</td><td>Is something moving?</td><td>Motion (scroll, meter movement, flow)</td></tr></tbody></table>
@@ -23,13 +24,13 @@ code{font-size:12.5px;color:#ffd21f}
 <p>14-segment glyphs with a perimeter ring (the reference document) are not used in the console: the dot matrix already draws every letter.</p>
 <div class="row"><figure><div class="seven" data-value="12"></div><figcaption>7 segments: the unlit segments stay faintly visible, as on the real part.</figcaption></figure><figure><div class="scr" data-text="CH 24 MIC" data-ink="yellow"></div><figcaption>5 × 7 dots: a user label.</figcaption></figure></div>
 
-<h2>3. Hue: the health theme</h2>
+<h2>3. Hue: the health theme (as audited; replaced by colour by function)</h2>
 <table><thead><tr><th>Hue</th><th>Typical meaning</th><th>Quick read</th></tr></thead><tbody><tr><td><span class="chip" style="background:#ff3b2f"></span>Red</td><td>Dead / faulted / hard stop / off-air</td><td>Nothing passing; needs intervention</td></tr><tr><td><span class="chip" style="background:#ff8a00"></span>Orange</td><td>Degraded / marginal / standby / busy</td><td>Alive, but not healthy or not at full state</td></tr><tr><td><span class="chip" style="background:#ffd21f"></span>Yellow</td><td>Caution / advisory / pending / non-fatal alert</td><td>Watch it; usually still passing traffic</td></tr><tr><td><span class="chip" style="background:#39ff6e"></span>Green</td><td>Nominal / locked / passing</td><td>Good to go</td></tr></tbody></table>
 <p>Redundant paths: both legs up is green, one leg down is orange, both down is red.</p>
 <p><b>Colour alone is not enough.</b> A fault also says its words, or blinks.</p>
 <div class="row"><figure><div class="scr" data-text="ON AIR" data-ink="green"></div><figcaption>Passing.</figcaption></figure><figure><div class="scr" data-text="NO ANSWER" data-ink="red"></div><figcaption>Nothing passing.</figcaption></figure><figure><div class="scr" data-text="PENDING" data-ink="yellow"></div><figcaption>Watch it.</figcaption></figure></div>
 
-<h2>4. Polarity: inverted bits mean "you can change this"</h2>
+<h2>4. Polarity: inverted bits meant "you can change this" (as audited; now error or offline)</h2>
 <p>A read-out lights the letters. A window that you can edit or pick from lights every other dot, and the letters are the dark ones. Keys do not change.</p>
 <div class="row"><figure><div class="scr" data-text="CH 24 MIC" data-ink="yellow"></div><figcaption>Read-out: tells you.</figcaption></figure><figure><div class="scr inv" data-text="CH 24 MIC" data-ink="yellow"></div><figcaption>Inverted as built today: every other dot lit.</figcaption></figure><figure><div class="scr plate" data-text="CH 24 MIC" data-ink="yellow"></div><figcaption>Proposed: a solid lit field with dark dot letters.</figcaption></figure></div>
 <p><b>Finding.</b> As built today an inverted window is hard to read, and worse when small: the gaps between the lit dots are as dark as the letters. A solid field keeps the meaning and gives the letters their edge.</p>

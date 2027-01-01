@@ -1,10 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The yellow dot alarm on a key that the Tap refused: "TEST MODE" when TEST MODE is off (Ward-Beck-Audio-Tap #10).
+ * The dot alarm on a key that the Tap refused: "TEST MODE" when TEST MODE is off (Ward-Beck-Audio-Tap #10).
  *
  * - The Tap answers 409 `{"refused": "<why>"}` to a start that it must not do (TEST MODE off, or an install profile
  *   that allows no transmitter). The face gives that reason here with the key that sent it.
- * - The alarm is two lines of blinking yellow dot matrix (setDotAlarm) over the key. The full reason is the tooltip.
+ * - The alarm is two lines of inverted, blinking dot matrix in the colour of the function (setDotAlarm, the sign `error`, XTM #428) over the key. The full reason is the tooltip.
  * - The face remembers the refused keys. Thus the alarm comes back after the face draws its keys again.
  * - The alarms go when the Tap's status no longer has `refused` (TEST MODE is on again).
  *

@@ -9,11 +9,13 @@
  * Read: GET /api/modules when the face comes on screen (no poll). Written: POST /api/modules (this machine only).
  * Used by: settings-modules.ts. Rules: tap-choice.ts. Keys: SUB MODULE - Faders.WBSps.ca/web/faders.css (.mf-wink).
  */
+import { escapeMarkup } from '../core/escape-markup';
 import { fetchConfirmed } from '../core/tap-confirm';
 import { tapBase } from '../core/tap-base';
 import { readTapVersion } from '../core/tap-version';
 import { onShown } from '../modules/visible-loop';
-import { bucketsOf, costOf, namesIn, namesToSave, neededBy, pickedFrom, type CatalogueRow, type Cost } from './tap-choice';
+import { litClass, partlyTitle, pressedOf, type Lit } from '../modules/partly-lit';
+import { bucketLit, bucketsOf, costOf, namesIn, namesToSave, neededBy, pickedFrom, type CatalogueRow, type Cost } from './tap-choice';
 
 /** The answer of GET /api/modules. */
 interface Answer { catalogue: CatalogueRow[]; costs: Record<string, Cost>; asked: string[]; fixed_by_environment: boolean }
@@ -42,11 +44,14 @@ async function write(modules: string[]): Promise<{ ok: boolean; says: string }> 
   }
 }
 
-/** A silk name and a wink key, lit when `on`. */
-function line(name: string, on: boolean, held: string, select: boolean): string {
+/**
+ * A silk name and a wink key, lit when `on`. 'partly': some of the modules of a bucket are carried, so the key is lit
+ * with a cut corner and says PARTLY (partly-lit.ts, XTM (Ward-Beck XTM console) #409).
+ */
+function line(name: string, on: Lit, held: string, select: boolean, title = `${name}: lit = the Tap carries it`): string {
   return `<button type="button" class="mf-silk tc-name" data-tc-${select ? 'bucket' : 'module'}="${name}">${name.toUpperCase()}</button>`
-    + `<button type="button" class="mf-wink mf-wink-green${on ? ' lit' : ''}" data-tc-toggle="${name}" data-tc-kind="${select ? 'bucket' : 'module'}" aria-pressed="${on}"`
-    + `${held ? ` disabled title="needed by ${held}"` : ` title="${name}: lit = the Tap carries it"`}><span class="mf-lens"></span></button>`;
+    + `<button type="button" class="mf-wink mf-wink-green ${litClass(on, 'lit')}" data-tc-toggle="${name}" data-tc-kind="${select ? 'bucket' : 'module'}" aria-pressed="${pressedOf(on)}"`
+    + `${held ? ` disabled title="needed by ${held}"` : ` title="${escapeMarkup(title)}"`}><span class="mf-lens"></span></button>`;
 }
 
 /** Fills the module's body. */
@@ -68,10 +73,9 @@ export function tapChoiceFace(body: HTMLElement): void {
     const { catalogue, costs } = answer;
     const needed = neededBy(catalogue, picked);
     buckets.innerHTML = bucketsOf(catalogue).map((bucket) => {
-      const names = namesIn(catalogue, bucket);
-      const all = names.every((name) => picked.has(name));
-      const part = !all && names.some((name) => picked.has(name) || needed.has(name));
-      return line(bucket, all, '', true).replace('tc-name', `tc-name${bucket === shown ? ' tc-shown' : ''}${part ? ' tc-part' : ''}`);
+      const { lit, carried, all } = bucketLit(catalogue, bucket, picked);
+      const title = lit === 'partly' ? partlyTitle(`${bucket}: lit = the Tap carries it`, carried, all) : undefined;
+      return line(bucket, lit, '', true, title).replace('tc-name', `tc-name${bucket === shown ? ' tc-shown' : ''}`);
     }).join('');
     modules.innerHTML = namesIn(catalogue, shown).map((name) => {
       const held = picked.has(name) ? '' : needed.get(name) ?? '';
