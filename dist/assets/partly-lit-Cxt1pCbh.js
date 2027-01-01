@@ -1,0 +1,2 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+function e(e){return e.length?e.every(e=>e===!0)?!0:!e.every(e=>e===!1)&&`partly`:!1}function t(e){return e===`partly`?`mixed`:e?`true`:`false`}function n(e,t){return e===`partly`?`partly`:e?t:``}function r(e,t,n){return`${e}: PARTLY, ${t} of ${n}`}export{t as i,e as n,r,n as t};

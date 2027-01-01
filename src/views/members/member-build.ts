@@ -127,7 +127,7 @@ export function openMemberBuild(host: HTMLElement): void {
       if (!name) { say('KEPT IN THIS PAGE. NAME THE CONSOLE TO SAVE IT IN THE TAP'); return; }
       say('SAVING…');
       const saveError = await saveConsole(name);
-      say(saveError ? `KEPT IN THIS PAGE, NOT IN THE TAP: ${saveError}` : `SAVED WITH ${name.toUpperCase()}`);
+      say(saveError ? `KEPT IN THIS PAGE, NOT IN THE TAP: ${saveError}` : `SAVED WITH ${(consoleName() || name).toUpperCase()}`);
     }
   });
   panel.addEventListener('keydown', (keyEvent) => { if (keyEvent.key === 'Escape') { keep(); panel.remove(); } });
