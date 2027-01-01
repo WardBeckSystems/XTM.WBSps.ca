@@ -6249,6 +6249,7 @@
  },
  "src/views/bpm-module.ts": {
   "dotName('---', 5, 'bpm-screen')": 1,
+  "held.option": 1,
   "options": 1
  },
  "src/views/carts-view.ts": {
@@ -6269,6 +6270,7 @@
   "dotName(name, PLATE_COLUMNS, '', 'yellow')": 1,
   "dotName(second, PLATE_COLUMNS, '', colour, signalType)": 1,
   "go": 1,
+  "held.option": 1,
   "hop.channel": 1,
   "module({ model, does: ROLE_WORDS.output, className: 'cp-plate-mod', body: `${domain ? `<i class=\"cp-gem\" aria-hidden=\"true\">${domainSvg(domain)}</i>` : ''}${plateName(session || hop.sender.name, domain ? `domain:${domain}` : hop.sender.running ? 'green' : 'red')}<p class=\"cp-words\">SDP ${escapeMarkup(address || 'no address')}</p><p class=\"cp-words\">${senderWords(hop.sender)}${hop.tags ? '' : ' · NO APP TAG'}</p>`, })": 1,
   "module({ model, does: ROLE_WORDS[hop.role], className: 'cp-plate-mod', body: `${domain ? `<i class=\"cp-gem\" aria-hidden=\"true\">${domainSvg(domain)}</i>` : ''}${plateName(node.label || node.id, node.fault ? 'yellow' : domain ? `domain:${domain}` : 'red', flowSignalType(node.id, hop.role))}<p class=\"cp-words\">${escapeMarkup(words)}</p><p class=\"cp-words cp-ids\">${escapeMarkup(node.id)}</p><div class=\"cp-meter\" data-cp-meter=\"${escapeMarkup(node.id)}\" aria-hidden=\"true\"><i></i></div><p class=\"cp-words cp-level\" data-cp-level=\"${escapeMarkup(node.id)}\"></p>`, })": 1,
@@ -6414,6 +6416,7 @@
   "Array.from({ length: Math.ceil((flow?.channel_count ?? step) / step) }, (_, group) => `<option value=\"${group * step}\">CH ${group * step + 1}${step > 1 ? `-${group * step + 2}` : ''}</option>`)": 1,
   "Array.from({ length: width }, (_, side) => `<div class=\"mb-vu\" data-mb-side=\"${side}\">${squareVuSvg(undefined, 'crop')}<span>${width > 1 ? 'LR'[side] : 'MONO'}</span></div>`)": 1,
   "SQVU_DEFINITIONS": 1,
+  "held.option": 1,
   "index": 4,
   "side": 1,
   "squareVuSvg(undefined, 'crop')": 1
@@ -6879,6 +6882,7 @@
   "this.offsetHtml(clock, clockIndex)": 1
  },
  "src/views/watermark-box.ts": {
+  "held.option": 1,
   "watch.found": 1
  },
  "src/views/xtm-view.ts": {
