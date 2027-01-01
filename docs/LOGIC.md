@@ -186,6 +186,27 @@ pub struct Param {
   LOCAL); LOGIC's PARAMETERS lists the registry module by module (an older Tap without it: raw GET values, as before).
 - Still to do: the scraper's lamps under `xtm/…`, changes on the meter/event stream instead of `?since` polling.
 
+**The solo inputs (XTM #452, #404).**
+- A listen bus of the console is a trigger. Four read-only tallies say what is active, with no page open:
+  `faders/listen/pfl` (a PFL key is in), `faders/listen/afl` (an AFL key is in, or a SOLO while solo in place is off),
+  `faders/listen/active` (either of these) and `faders/listen/solo_in_place` (a SOLO is lit in the solo in place mode;
+  it moves no monitor).
+- SOLO CLEAR is `faders/listen_clear`. It reads as a lamp: true while a SOLO, PFL or AFL key is in. Only true clears:
+  write true (the POST block with `/api/faders` and `{"listen_clear": true}`) and every key goes out. A write of false
+  does nothing, so a control that toggles the switch never clears.
+- Each monitor module has SOLO ASSIGN: `off`, `direct` or `logic` (`headphones/solo_assign` for Cue/HP; `POST
+  /api/headphones {"solo_assign": "logic"}`, with `"sink"` for another output). In `direct` the module plays PFL, else
+  AFL, by itself. In `logic` an ARMED program sends one whole request with the POST block: `/api/headphones` and
+  `{"solo_control": "off" | "pfl" | "afl", "solo_dim": false, "solo_mute": false}` (`"sink"` picks an output).
+- The module plays the asked bus only while its trigger is on. `solo_dim` and `solo_mute` count only while a trigger
+  is on, and they are joined with the MUTE and DIM keys of the operator: the keys do not change.
+- Only an ARMED program may send `solo_control`: the Tap refuses each other client (400). The request is kept in
+  memory, and it counts only while that program is ARMED. LOGIC names its ARMED programs for the monitor modules each
+  second (the file `wbs-logic-armed` beside the rings). If the program stops, or LOGIC stops for 3 s, the module acts
+  as `direct`, and its face reads `DIRECT: NO PROGRAM`. A solo is never lost.
+- Read-only for a program: `headphones/solo_control` (what was asked) and `headphones/solo_by` (`off`, `direct`,
+  `logic` or `fallback`).
+
 **REWINDLE: the change log and UNDO (2026-12-12, built; product review S16, #63).**
 - The registry writes each value change into one log (`plugin/src/rewindle.rs`): `{rev, path, label, old, new, at,
   who}`. The log keeps 5 minutes or 1,000 changes, whichever is less.
@@ -242,7 +263,8 @@ pub struct Param {
 - The engine sets the tally itself, at the change (parameter mark `own_tally`), so a quick on, off, on gives three
   events. The registry's later read only repairs a tally that was lost.
 - Who: the XTM sends `X-WBS-Client` (its window name, `xtm#3f2c`) with each POST, else the Tap takes the peer address.
-  A change with no POST before it is `tap`; LOGIC's own sets are `logic`; an undo is `undo` with `undoes` and `by`.
+  A change with no POST before it is `tap`; LOGIC's own sets are `logic`, and the POST block of a program is
+  `logic:<program id>` (so a monitor module knows which program asked, XTM #452); an undo is `undo` with `undoes` and `by`.
 - The statebase (`Statebase.WBSps.ca`, `want`) writes its key changes into the same log as `state/<key>`. A renamed
   tape or a moved placement is undoable too.
 - Routes (`plugin/src/undo.rs`): `GET /api/params/history[?since=rev][&path=p]` (newest last);
@@ -358,6 +380,10 @@ registry they become the clean ones on the right.
    `faders/3/second/on_air` and `[HOST MIC B]`. Only the input in use is on air, so the light follows the pick and
    the fall back. `set [faders/3/input_pick] to [2]` changes to the spare microphone (needs ARM: on-air); read
    `faders/3/input_in_use` for the input that is heard.
+6. **SOLO TO MONITOR** (built, XTM #452; `src/modules/logic/solo-program.ts`)
+   `when started` and `when ⟨faders/listen/*fl⟩ changes` → `if ⟨faders/listen/pfl⟩` `POST /api/headphones
+   {"solo_control": "pfl"}` → `else if ⟨faders/listen/afl⟩` the same with `"afl"` → `else` the same with `"off"`.
+   See "The solo inputs" below.
 
 ---
 

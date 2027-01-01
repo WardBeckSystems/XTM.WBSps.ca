@@ -2663,7 +2663,7 @@
   "descriptor.identifier": 1,
   "extraClass": 1,
   "inner": 1,
-  "rackModule('M460-BUS', 5, 'BUS & IFB MASTER', renderMasterBuses(state, !rack), 'm460-rack-master')": 1,
+  "rackModule('M460-BUS', 5, 'BUS & IFB MASTER', renderMasterBuses(state, false, rackClearKey(rack.listenKeys ? rack.listenKeys.lit() : null)), 'm460-rack-master')": 1,
   "rackModule('M460-MX', 5, 'ROUTER MATRIX', renderRouterMatrix(state, store.canUndo()), 'm460-rack-matrix')": 1,
   "renderMasterBuses(state, !rack)": 1,
   "renderRouterMatrix(state, store.canUndo())": 1,
@@ -2721,6 +2721,7 @@
  "SUB MODULE - M460-Router.WBSps.ca/web/master-buses.ts": {
   "assignedChannels": 1,
   "cards": 1,
+  "clearKey": 1,
   "interruptControls": 1,
   "label": 1,
   "master.group": 1,
@@ -3007,6 +3008,12 @@
   "number": 5,
   "place": 6,
   "place.toUpperCase()": 3
+ },
+ "SUB MODULE - Monitor.WBSps.ca/web/solo-assign.ts": {
+  "keys": 1,
+  "label": 1,
+  "name": 1,
+  "why": 1
  },
  "SUB MODULE - Monitor.WBSps.ca/web/wheel.ts": {
   "Array.from({ length: 12 }, (_, tickIndex) => `<line x1=\"0\" y1=\"-31\" x2=\"0\" y2=\"-28\" transform=\"rotate(${tickIndex * 30})\" stroke=\"#7d848b\" stroke-width=\"0.8\"/>`)": 1,
@@ -3895,7 +3902,6 @@
   "keyButton('on', 'CH', 'm524-red')": 1,
   "keyButton('safe', 'S SAFE', 'm524-white')": 1,
   "keyButton('solo', inPlace ? 'SIP' : 'S', inPlace ? 'm524-red' : 'm524-amber')": 1,
-  "keyButton('soloff', 'S/OFF', 'm524-amber')": 2,
   "keyButton('status', 'CH/S', 'm524-white')": 1,
   "keyButton('sub', 'GRP<br>SUB', 'm524-cap', 'ADV')": 1,
   "keyButton('swr', 'SWR', 'm524-cap')": 1,
@@ -3903,8 +3909,8 @@
   "kind": 1,
   "label": 3,
   "listenKey('afl', 'AFL', 'm524-white')": 1,
-  "listenKey('listenoff', 'P/OFF', 'm524-amber')": 1,
   "listenKey('pfl', 'PFL', 'm524-amber')": 1,
+  "listenOff": 1,
   "lit": 1,
   "m524aHtml(+module.dataset.m524a!)": 1,
   "number": 1,
@@ -3913,6 +3919,7 @@
   "pickText": 1,
   "picked": 1,
   "rows": 1,
+  "soloOff": 2,
   "subLabel": 1
  },
  "SUB MODULE - Status.WBSps.ca/web/m526.ts": {

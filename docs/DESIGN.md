@@ -212,12 +212,24 @@ Each strip has four keys: SOLO, PFL (pre-fader listen), AFL (after-fader listen)
 - **The keys are of the moment.** A lit SOLO, PFL or AFL is not saved, so a restart never comes back with strips cut.
   No snapshot holds a listen key, the mode or the PFL place. None is in the change log: an undo never presses one
   (`without_undo()`).
-- **The monitor modules have the solo inputs.** Each M475A shows PFL and AFL beside its INPUT, lit while it plays
-  one. A module that does not follow them never plays them. The monitor goes back to its source when the last key
-  goes out. SOLO CLEAR on each M475A puts every SOLO, PFL and AFL out.
+- **The monitor modules have the solo inputs.** Each M475A shows PFL and AFL beside its INPUT. A lamp is amber while
+  a key holds that bus active (its trigger), and green while the module plays it. The monitor goes back to its source
+  when the last key goes out.
+- **SOLO ASSIGN says if a module obeys the solo inputs** (XTM #452): OFF, DIRECT or LOGIC, on the circuit board of
+  each M475A. DIRECT: the module plays PFL, else AFL, by itself. LOGIC: an ARMED program says what it plays, and may
+  ask for DIM or MUTE; these are joined with the keys of the operator, which never change. With no ARMED program the
+  module acts as DIRECT and reads `DIRECT: NO PROGRAM`. At the start the Cue/HP module is DIRECT and each other
+  output is OFF. One rule decides for every monitor module (`solo_now`, Module-Core `utils/rackio/src/listen.rs`).
+  The SOLO IN key on the front turns SOLO ASSIGN to OFF or to DIRECT.
+- **SOLO CLEAR is one action** (XTM #404): `POST /api/faders {"listen_clear": true}` puts every SOLO, PFL and AFL out
+  under one lock. Each door to it is lit while one of them is on, and names the channels in its tooltip: SOLO CLEAR
+  on each M475A, S/OFF on the M524A, SOLO CLEAR on the M460 in the console, and a key of the Stream-Deck. P/OFF on the
+  M524A puts out PFL and AFL only. SOLO SAFE and the mode of SOLO never change.
 - **A tap latches, a hold is momentary** ([MASTER-GUIDE.md](MASTER-GUIDE.md) §6).
 - The parameters: `faders/<n>/solo`, `/pfl`, `/afl`, `/solo_safe`; `faders/solo_in_place` (marked `on_air`);
-  `faders/pfl_point`; `faders/listen_clear`. The two presses for turning solo in place on while a show is ON AIR are
+  `faders/pfl_point`; `faders/listen_clear`; the read-only triggers `faders/listen/pfl`, `/afl`, `/active` and
+  `/solo_in_place`; `headphones/solo_assign`, and the read-only `headphones/solo_control` and `headphones/solo_by`.
+  The two presses for turning solo in place on while a show is ON AIR are
   the work of XTM #400; LOGIC and the control protocols act at once.
 
 ### FADERS (MIX)

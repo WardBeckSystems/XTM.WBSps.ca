@@ -364,7 +364,11 @@ export async function initialiseApplication(): Promise<void> {
     void import('../SUB MODULE - M460-Router.WBSps.ca/web/rack-routing').then((routing) => routing.startRackRouting(tapBase()));
   });
   // The M460 rack: its strips, matrix and master as rack modules, with the Tap's audio only (user, 2026-12-20)
-  mountLazy(document.getElementById('m460Stage'), () => import('../SUB MODULE - M460-Router.WBSps.ca/web'), (router, stage) => router.mountM460Router(stage, { rack: { tapBase: tapBase() } }));
+  // Its SOLO CLEAR key is a door to the one SOLO CLEAR of the console: the client of the faders gives it (XTM issue 404).
+  mountLazy(document.getElementById('m460Stage'), () => Promise.all([import('../SUB MODULE - M460-Router.WBSps.ca/web'), import('../SUB MODULE - Faders.WBSps.ca/web/faders')]), ([router, { faders }], stage) => {
+    faders.watch(stage);
+    return router.mountM460Router(stage, { rack: { tapBase: tapBase(), listenKeys: { lit: () => faders.listenWords(), clear: () => faders.clearListenKeys(), onChange: (listener) => faders.onChange(listener) } } });
+  });
   const stageStageElement = document.getElementById('stageStage');
   mountLazy(stageStageElement, () => import('../SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web'), (loaded, element) => new loaded.StageView(element).build());
   // the places (PLACE.<NAME>.WBSps.ca): each view's code with its first show (#100); a literal import() each, so vite

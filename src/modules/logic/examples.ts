@@ -9,12 +9,14 @@
  *   COUNT IN     When started → repeat 4: flip PULSE, wait 250 milliseconds.
  *   MIDI (Musical Instrument Digital Interface) TALK    MIDI note 60 → flip my tally TALK → the LED of the note follows (MIDI in and MIDI out).
  *   MIDI <group> Each tally of a group → a MIDI note out (note n = tally n of the group), on and off.
+ *   SOLO TO MONITOR  A solo input of the console (PFL, AFL) → the Cue/HP monitor module plays that bus (solo-program.ts).
  *
  * Why a separate file: the examples are data for new users, not the editor. Used by: index.ts.
  */
 
 import { inventory, tallyGroups } from './inventory';
 import type { Program } from './engine';
+import { SOLO_PROGRAM_NAME, soloToMonitorWorkspace } from './solo-program';
 
 /** The counter for the ids. */
 let blockCount = 0;
@@ -88,6 +90,8 @@ export function examples(): Program[] {
 
   const group = tallyGroups().find(([groupName]) => groupName === 'faders') ?? tallyGroups()[0];
   if (group) out.push(midiForGroup(group[0]));
+  // The solo inputs set the monitor module (XTM (Ward-Beck XTM console) issue 452). It needs SOLO ASSIGN on LOGIC on that module.
+  out.push(program(SOLO_PROGRAM_NAME, soloToMonitorWorkspace(id)));
   return out;
 }
 
