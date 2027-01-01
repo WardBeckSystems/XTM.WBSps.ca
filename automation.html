@@ -9,6 +9,11 @@
   <script>
     <!-- include: html/boot/storage-guard.js -->
   </script>
+  <script>
+    <!-- include: html/boot/dark-guard.js -->
+  </script>
+  <!-- DARK for all windows (#448): this editor goes dark and wakes with the console windows (src/core/screen-dark.ts) -->
+  <style>html.xtm-dark { background: black; } html.xtm-dark body > :not(.screen-dark-cover) { visibility: hidden !important; }</style>
   <link rel="icon" href="favicon.svg">
 </head>
 <body>

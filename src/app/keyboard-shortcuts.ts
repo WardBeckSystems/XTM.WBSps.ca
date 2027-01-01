@@ -8,6 +8,7 @@
  * - H: the setup (a hold of MODE).
  * - P: the power.
  * - T: the clock.
+ * - B: DARK, this window goes black (XTM (Ward-Beck XTM console) issue 448); with Shift, all windows of the console.
  *
  * The keys do nothing with Control, Command or Alternate held (those belong to the browser), when a control already used the
  * key, when the focus is on a control that is not on the meter face, or when SETTINGS ▸ SHORTCUTS is off (WCAG (Web
@@ -23,7 +24,7 @@ import type { AudioSync } from './audio-sync';
 const STORE = 'xtm.keyboard.shortcuts';
 
 /** The keys above, in capitals. */
-const SHORTCUT_KEYS = ['M', 'S', 'D', 'U', 'H', 'P', 'T', 'ARROWUP', 'ARROWDOWN'];
+const SHORTCUT_KEYS = ['M', 'S', 'D', 'U', 'H', 'P', 'T', 'B', 'ARROWUP', 'ARROWDOWN'];
 
 /** The meters: a control there may keep the focus, and the shortcuts still act. */
 const METER_FACE = '#visualizerStage, #pod22Wrap';
@@ -82,6 +83,9 @@ export function initialiseKeyboardShortcuts(context: AppContext, sync: AudioSync
       model.togglePower();
     } else if (key === 'T') {
       window.dispatchEvent(new CustomEvent('xtm:toggle-clock'));
+    } else if (key === 'B' && !keyEvent.repeat) {
+      // src/app/dark-key.ts hears it; it waits for the release of the key before the screen goes dark
+      window.dispatchEvent(new CustomEvent('xtm:dark', { detail: { all: !!keyEvent.shiftKey } }));
     }
   });
 }

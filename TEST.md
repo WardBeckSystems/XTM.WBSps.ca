@@ -66,5 +66,10 @@ No test in this repository checks the MIDI 2.0 profiles against the code. The Ru
    COPY CURL key under the pointer.
 5. Hold INPUT 1 (or right-click it). Make sure that the picker shows. Select an input and make sure that the needles move.
 6. Turn off the Tap. Make sure that the buckets show NO TAP and that the page shows no NO SOUND prompt.
+7. DARK (#448; `node tools/check-screen-dark.mjs` cannot prove real touches). On a touch screen press DARK, then
+   tap where ON and a fader are, twenty times: CHANGES must stay empty. Repeat in Chrome, Firefox and Safari, with
+   the full screen refused, and on two screens with a hold of DARK. Leave sound, a recording, an automation pass and a
+   tone running dark for ten minutes: all go on. Stop the Tap while dark: one small red lamp. Try a screen reader
+   (SHOW THE SCREEN).
 
 Last test by hand: not recorded yet.

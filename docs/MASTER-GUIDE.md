@@ -261,3 +261,42 @@ an INPUT key or on the screen of an M7887 opens its list.
 ```bash
 node tools/check-tap-or-hold.mjs   # each row of the table, with 299 and 301 ms, for each listen key
 ```
+
+## 7. DARK: the first touch only wakes
+
+DARK blanks the screens for a dark studio (XTM #448). The audio, the control, the timers and the meters' history go
+on; only the drawing stops. **The first touch or key of a dark screen lights it and presses nothing.**
+
+| Action | Result |
+|---|---|
+| A press of DARK (footer, beside CHANGES), or key `B` | This window goes dark, when no pointer and no key is down |
+| A hold of 600 ms, or `Shift` + `B` | Each console window of this browser goes dark: pop-outs, the automation editor, the studio clock's window |
+| Finger, pen or mouse button down; the wheel; any key | Lit at once |
+| The rest of that gesture: up, click, double click, menu, key repeat | Swallowed |
+| All fingers and keys up, then 400 ms | The next touch works |
+| Mouse movement | Nothing |
+| A screen reader presses SHOW THE SCREEN; the system leaves the full screen | Lit |
+| MIDI, a Stream Deck, control protocols, LOGIC | Act as always; the screen stays dark |
+| A new fault (today: the Audio Tap does not answer) | One small, dim, steady red lamp low in the corner; it goes when the fault goes |
+| A reload | The window comes back dark; a reload that the page itself owes (a new version) waits until it is lit |
+
+Windows that went dark together are lit together. A window darkened alone is lit alone. The state belongs to the
+window (`sessionStorage`, `xtm.dark`): the Audio Tap, snapshots and `.WBS` files do not hold it, and a new window
+opens lit.
+
+For the code: DARK never pretends that the page is hidden. `onShown` and `ShownTimer` are not touched; every
+`ShownFrames` loop pauses (`pauseFrames`, `src/modules/visible-loop.ts`), and the main frame loop leaves out its
+drawing (`framesPaused`). A module that draws in a loop of its own asks `framesPaused()` first. The waking guard is
+`html/boot/dark-guard.js`: its window listeners are set in the page head, before all others. State, cover and
+channel: `src/core/screen-dark.ts`; the key: `src/app/dark-key.ts`.
+
+Limits:
+
+- A page cannot switch a backlight off: an LCD (Liquid Crystal Display) still glows.
+- A window darkened by "all" from another window keeps its title bar: full screen needs a press in the window itself.
+- Other computers and other browsers do not follow.
+- DARK takes the focus, so a half-typed field is committed.
+
+```bash
+node tools/check-screen-dark.mjs   # each row of the table on a stand-in page
+```

@@ -48,8 +48,16 @@
   <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the
        full console never flashes up first (user, 2026-12-07: "i see the vu meters then other things render then layers")
        — src/app/rack-ratio.ts shows it; the same tests as src/app/switcher/panel-windows.ts PANEL -->
-  <style>html.xtm-panel-boot body { visibility: hidden; }</style>
+  <style>html.xtm-panel-boot body { visibility: hidden; }
+    /* DARK (#448): black, and nothing of the page painted; only the cover (a dialog in the top layer) stays */
+    html.xtm-dark { background: black; }
+    html.xtm-dark body > :not(.screen-dark-cover) { visibility: hidden !important; }</style>
+  <!-- First in this script, DARK (#448): the first touch of a dark screen only wakes it. Its window listeners are set
+       here, before any script that listens on the window, so that they are the first; a reload while dark comes back
+       dark (sessionStorage xtm.dark). It shares a script element so that the page has no element more at launch.
+       The cover and the key: src/core/screen-dark.ts, src/app/dark-key.ts. -->
   <script>
+    <!-- include: html/boot/dark-guard.js -->
     <!-- include: html/boot/lone-panel.js -->
   </script>
   <script>

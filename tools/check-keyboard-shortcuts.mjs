@@ -13,7 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const KEYS = ['m', 's', 'd', 'u', 'h', 'p', 't', 'ArrowUp', 'ArrowDown'];
+const KEYS = ['m', 's', 'd', 'u', 'h', 'p', 't', 'b', 'ArrowUp', 'ArrowDown'];
 
 /** A pretend element. `inside` names the ids and classes that hold it. */
 const element = (tagName, inside = []) => ({
@@ -31,7 +31,7 @@ async function start(stored = {}) {
   globalThis.document = { getElementById: (id) => (id === 'chkShortcutKeys' ? checkbox : null) };
   globalThis.window = {
     addEventListener: (_type, handler) => { listener = handler; },
-    dispatchEvent: (customEvent) => calls.push(customEvent.type),
+    dispatchEvent: (customEvent) => calls.push(customEvent.detail?.all ? `${customEvent.type} all` : customEvent.type),
   };
   const { initialiseKeyboardShortcuts } = await import('../src/app/keyboard-shortcuts.ts');
   const model = Object.fromEntries(['pressDown', 'pressUp', 'holdMode', 'togglePower'].map((name) => [name, () => calls.push(name)]));
@@ -69,6 +69,14 @@ test('the keys act with the focus on the meter face; T also in the clock window'
   press('p', { target: element('BUTTON', ['.clock-modal-overlay']) });
   press('t', { target: element('BUTTON', ['.clock-modal-overlay']) });
   assert.deepEqual(calls, ['togglePower', 'MODE', 'xtm:toggle-clock']);
+});
+
+test('B asks for DARK in this window, Shift+B in all; a key repeat asks nothing (#448)', async () => {
+  const { press, calls } = await start();
+  press('b');
+  press('B', { shiftKey: true });
+  press('b', { repeat: true });
+  assert.deepEqual(calls, ['xtm:dark', 'xtm:dark all']);
 });
 
 test('the SETTINGS tick box turns the shortcuts off, and the choice is kept', async () => {
