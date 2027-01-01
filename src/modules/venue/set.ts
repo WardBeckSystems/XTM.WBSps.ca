@@ -373,7 +373,7 @@ export class PlaceSet {
       const metres = this.ppm([worldHorizontal, startVertical, worldDepth]), hgt = tall(position.level_db) * HMAX;
       const [bx, by] = this.project([worldHorizontal, startVertical, worldDepth]), [topHorizontal, ty] = this.project([worldHorizontal, startVertical + hgt, worldDepth]);
       // The depth of the ring on the screen: a radius in the forward direction of the camera, along the floor.
-      const fl = Math.hypot(this.forward[0], this.forward[2]) || 1, far = this.project([worldHorizontal + (ringRadius * this.forward[0]) / fl, startVertical, worldDepth + (ringRadius * this.forward[2]) / fl]);
+      const forwardLength = Math.hypot(this.forward[0], this.forward[2]) || 1, far = this.project([worldHorizontal + (ringRadius * this.forward[0]) / forwardLength, startVertical, worldDepth + (ringRadius * this.forward[2]) / forwardLength]);
       const radiusHorizontal = ringRadius * metres * slim, radiusVertical = Math.max(radiusHorizontal * 0.08, Math.min(radiusHorizontal, Math.hypot(far[0] - bx, far[1] - by) * slim));
       if (position.n <= POSITIONS) this.hits.push({ number: position.n, bx, by, topHorizontal, ty, radiusHorizontal, radiusVertical, ppm: metres }); // a console channel stands, it is not dragged
       // DEMO (demo.ts): a pretended event on each position.

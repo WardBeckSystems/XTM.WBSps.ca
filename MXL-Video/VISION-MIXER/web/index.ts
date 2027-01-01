@@ -420,8 +420,8 @@ class VisionMixer {
     lit(this.query('[data-vm-linkon]'), state.enabled);
     this.query('[data-vm-online]')?.classList.toggle('lit', state.online);
     // X730
-    const pg = this.query('[data-vm-page]');
-    if (pg) pg.textContent = PAGES[ui.page]![2];
+    const pageLabel = this.query('[data-vm-page]');
+    if (pageLabel) pageLabel.textContent = PAGES[ui.page]![2];
     const me = state.me ?? 1;
     for (const button of this.qa<HTMLButtonElement>('[data-vm-me]')) {
       const effect = state.mix_effects?.[+button.dataset.vmMe! - 1];
@@ -512,11 +512,11 @@ class VisionMixer {
     const sc = this.query('[data-step="scene"]');
     if (sc) paintStep(sc, this.optionsOf('scene', state), String(state.scene), (value) => ({ 'vm-step': value }));
     // X736
-    const pl = state.players[state.player - 1]!;
+    const currentPlayer = state.players[state.player - 1]!;
     const pr = this.query('[data-step="player"]');
-    if (pr) paintStep(pr, this.optionsOf('player', state), String(state.player), (value) => ({ 'vm-step': value }), pl.playing);
-    lit(this.query('[data-vm-do="play"]'), pl.playing);
-    lit(this.query('[data-vm-loop]'), pl.looped);
+    if (pr) paintStep(pr, this.optionsOf('player', state), String(state.player), (value) => ({ 'vm-step': value }), currentPlayer.playing);
+    lit(this.query('[data-vm-do="play"]'), currentPlayer.playing);
+    lit(this.query('[data-vm-loop]'), currentPlayer.looped);
     // the knobs (not the one in the hand)
     for (const element of this.qa<HTMLElement>('[data-vm-knob]')) {
       if (element.dataset.vmKnob === this.turning) continue;

@@ -548,9 +548,9 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   if (grouped.length && !pin) {
     const names: string[][] = Array.from({ length: pages }, () => []), keys: string[] = Array(pages).fill('');
     for (const piece of grouped) {
-      const pg = pageOf.get(piece)!;
-      names[pg].push(piece.element.getAttribute('data-rack-group-name') || piece.element.getAttribute('data-rack-group')!);
-      keys[pg] ||= piece.element.getAttribute('data-rack-group')!;
+      const pageNumber = pageOf.get(piece)!;
+      names[pageNumber].push(piece.element.getAttribute('data-rack-group-name') || piece.element.getAttribute('data-rack-group')!);
+      keys[pageNumber] ||= piece.element.getAttribute('data-rack-group')!;
     }
     // A stage that numbers its tabs by range (data-rack-group-range="RECEIVERS"): each tab its first and last number,
     // RECEIVERS 1-2 · 3-4 …, the number keys (data-rack-page-nums) the ranges (user, 2026-12-13: "receivers 1-8 and 9-16")
@@ -575,10 +575,10 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   // (user, 2026-12-05: "when zoomed out this far a blank space can be dropped so the vertical space is grown").
   // The same on each tab when each tab is one short row (DATA | DATA 2: a tab that breaks early is not a rack of blanks).
   const racksOn = new Map<number, Set<number>>(), widest = new Map<number, number>();
-  pageOf.forEach((pg, piece) => {
-    if (!racksOn.has(pg)) racksOn.set(pg, new Set());
-    racksOn.get(pg)!.add(rowOf.get(piece)!);
-    widest.set(pg, (widest.get(pg) ?? 0) + piece.units);
+  pageOf.forEach((pageNumber, piece) => {
+    if (!racksOn.has(pageNumber)) racksOn.set(pageNumber, new Set());
+    racksOn.get(pageNumber)!.add(rowOf.get(piece)!);
+    widest.set(pageNumber, (widest.get(pageNumber) ?? 0) + piece.units);
   });
   const longest = Math.max(0, ...widest.values());
   if (!pin && longest && longest < lay.n && [...racksOn.values()].every((rowSet) => rowSet.size === 1)) {
@@ -591,18 +591,18 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   const partner = quadPartner(stage);
   if (partner?.dataset.rackZn) zoom = Math.min(zoom, +partner.dataset.rackZn);
   const page = pin ? 0 : Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
-  const showing = (pg: number | undefined) => pg !== undefined && pg >= page && pg < page + span;
+  const showing = (pageNumber: number | undefined) => pageNumber !== undefined && pageNumber >= page && pageNumber < page + span;
   // a window of its own fills the window with the bucket that it shows
   const popped = popRows(bays, pieces, (piece) => showing(pageOf.get(piece)), width, Hr, unitHeight, !!pin || lone || span > 1 || (!!solo && solo.part >= 0));
   if (popped) { zoom = popped.zoom; rows = popped.rows; }
   // (toggle: with the pieces from the cache, a piece of the last tab still has its .rack-spill. A toggle to the same
   // state writes nothing.)
-  pageOf.forEach((pg, piece) => { piece.element.classList.toggle('rack-spill', !showing(pg)); });
+  pageOf.forEach((pageNumber, piece) => { piece.element.classList.toggle('rack-spill', !showing(pageNumber)); });
   // Each piece says that a fit has given it a tab. Why (XTM#170): a module with no .rack-spill is on the shown tab only
   // after a fit that had it; before that, FADER ROUTE took all 16 banks as shown and built them all (+45,000 elements).
   pageOf.forEach((_, piece) => { const element = piece.element as HTMLElement; if (!element.dataset.rackSeen) element.dataset.rackSeen = '1'; });
   // Each piece tells its tab (lower-unit-switcher.ts: the tabs of the announcers go to TURRETS).
-  if (!pin) pageOf.forEach((pg, piece) => { (piece.element as HTMLElement).dataset.rackPage = String(pg); });
+  if (!pin) pageOf.forEach((pageNumber, piece) => { (piece.element as HTMLElement).dataset.rackPage = String(pageNumber); });
   // Each piece tells its place, its rack (two rows of five are one rack) and its width (placeOf).
   if (!solo) flat.forEach((piece, index) => { (piece.element as HTMLElement).dataset.rackAt = [index, lay === half ? rowOf.get(piece)! >> 1 : rowOf.get(piece)!, piece.units].join(); });
   // A piece that can grow (data-rack-grow="5": the screen of the MICROCOM III, user, 2026-12-05: "if the space allows,

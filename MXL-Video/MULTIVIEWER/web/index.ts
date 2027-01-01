@@ -173,10 +173,10 @@ class Multiviewer {
     }
     const sourceKey = target.closest<HTMLElement>('[data-mv-src]');
     if (sourceKey?.dataset.mvSrc) { this.route(sourceKey.dataset.mvSrc); return; }
-    const pg = target.closest<HTMLElement>('[data-mv-page]');
-    if (pg) {
+    const pageKey = target.closest<HTMLElement>('[data-mv-page]');
+    if (pageKey) {
       const pages = Math.max(1, Math.ceil(multiviewer.flows.length / PAGE));
-      this.page = (this.page + +pg.dataset.mvPage! + pages) % pages;
+      this.page = (this.page + +pageKey.dataset.mvPage! + pages) % pages;
       this.paint();
       return;
     }
