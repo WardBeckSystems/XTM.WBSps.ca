@@ -325,9 +325,11 @@ export function snapshot(cards, repositories, tap, mine) {
   for (const card of cards) {
     if (!card.core || card.core.repo === card.home || out[coreKey(card.core)]) continue;
     const name = card.core.repo.split('/')[1];
-    const root = card.core.repo === TAP_REPOSITORY ? tap : mine[card.core.repo] ?? (existsSync(join(tap, 'modules', name, card.core.path)) ? join(tap, 'modules', name) : null) ?? clone(repositories, card.core.repo.split('/')[1]);
+    const root = card.core.repo === TAP_REPOSITORY ? tap : mine[card.core.repo] ?? [name, `SUB MODULE - ${name}`].map((folder) => join(tap, 'modules', folder)).find((folder) => existsSync(join(folder, card.core.path))) ?? clone(repositories, card.core.repo.split('/')[1]);
     const at = root && join(root, card.core.path);
     if (!at || !existsSync(at)) { if (!lost.has(coreKey(card.core))) console.log(`core not found: ${coreKey(card.core)} (${card.model ?? card.name})`); lost.add(coreKey(card.core)); continue; }
+    // (a core that is one file of a face, web/obs-bridge.ts, has no Rust items: the face's own exports say it)
+    if (statSync(at).isFile() && !at.endsWith('.rs')) continue;
     out[coreKey(card.core)] = { items: rustItems(at), latency: rustLatency(at) };
   }
   return out;
@@ -347,7 +349,9 @@ export function clone(root, name) {
     if (hit || depth > 5) return;
     let names = [];
     try { names = readdirSync(device); } catch { return; }
-    if (names.includes(name) && statSync(join(device, name)).isDirectory()) { hit = join(device, name); return; }
+    // (in the workspace the folder of a clone has a prefix: "SUB MODULE - " or "SUB MODULE - ONLINE - ")
+    const folder = names.find((candidate) => (candidate === name || (candidate.startsWith('SUB MODULE - ') && candidate.endsWith(` - ${name}`))) && statSync(join(device, candidate)).isDirectory());
+    if (folder) { hit = join(device, folder); return; }
     for (const name of names) if (!['node_modules', 'target', '.git', 'dist'].includes(name) && !name.startsWith('.')) { let step; try { step = statSync(join(device, name)); } catch { continue; } if (step.isDirectory() && /^(WBSps|Github|MODULES|[A-Z]+$|Ward)/.test(name)) walk(join(device, name), depth + 1); }
   };
   walk(root, 0);
