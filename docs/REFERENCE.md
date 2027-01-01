@@ -36447,12 +36447,18 @@ text, and this file saves it. Used by: csv-export.ts.
 
 ```text
 Marks every dot-matrix screen that can be edited, entered or picked from with the class dm-edit, in every window:
-css/components/dot-name.css draws a marked screen with its bits inverted.
+css/components/dot-name.css shows the sign `:` at the left edge of a marked screen (XTM (Ward-Beck XTM console) #428). A screen without the
+sign is a read-out.
 
 A screen is marked when it is, or sits in, a control; when it is one of the pick screens (SCREEN_FIELDS); or when
-the pointer over it is a hand or a text bar. A read-out is none of these.
+the pointer over it is a hand or a text bar. A read-out is none of these. A key is not marked: it is plainly a key.
+A control that is disabled, and a screen that says NO TAP, are not marked: they cannot be changed now.
 
-Why: user, 2026-12-29: "in all windows that are user editable or a selection it should be bit inverted". The faces
+The same watch writes the sign `offline` (inverted dots) on a picker whose flow the Tap no longer has. Inverted dots
+mean error or offline, and nothing else: this file inverts no window because it can be changed.
+
+Why: this replaces the rule of 2026-12-29 ("in all windows that are user editable or a selection it should be bit
+inverted"): most windows were inverted while all was well, so a fault did not stand out (owner, 2026-12-31). The faces
 make their fields in many ways, so one rule reads the drawn page and a list of classes does not.
 
 Used by: app.ts.
@@ -37117,7 +37123,7 @@ computer's system lit (#151).
 
 - One watch finds each screen that says NO TAP, in all views and all module repositories: a dot screen (data-dm), a dot alarm
   (data-dm-alarm) and a line of text. Thus a module only writes NO TAP, and needs no code for the link.
-- The screen keeps its look. It gets a place in the Tab order, and a name for a screen reader.
+- The screen gets the sign `offline` (inverted dots, XTM (Ward-Beck XTM console) #428), a place in the Tab order, and a name for a screen reader.
 - When the Tap comes back, the screen shows a different text. The link goes away, and the screen gets its own role,
   name and press back.
 - A press on the link reaches nothing else. The listeners of the first gesture (input-assign.ts, model-bindings.ts,
@@ -38036,6 +38042,17 @@ Why it is a separate file: all the configuration files of the drawer are one job
 (src/config/config-manager.ts) does the work. Used by: src/app.ts.
 ```
 
+### src/app/window-lead.ts
+
+```text
+The sign `:` of a window that can be changed (XTM (Ward-Beck XTM console) #428): which windows get it, and how a screen shows it.
+
+Why: src/app/editable-screens.ts watches the page; this file holds the rule with no import, so that
+tools/check-window-signs.mjs can run it. The rule is in docs/MASTER-GUIDE.md section 1.
+
+Used by: src/app/editable-screens.ts, tools/check-window-signs.mjs.
+```
+
 ### src/app/xtm-face-api.ts
 
 ```text
@@ -38703,6 +38720,25 @@ The name comes from the field itself, in this order:
 A number at the end keeps each name unique. Nothing else on the field changes.
 
 Used by: src/styleguide/controls.ts (it calls installFormNames once).
+```
+
+### src/core/functions.ts
+
+```text
+The functions of the console, and the colour of each one (XTM (Ward-Beck XTM console) #428).
+
+Why: colour guides the eye. It says what a thing is (an input, an equalizer, a dynamics unit, an auxiliary send, a
+group, a main output). It does not say how healthy the thing is: inverted dots say error or offline, and nothing else
+(src/modules/module-behaviour.ts `signOf`).
+
+One table for every face. A stage, a face or one control declares its function with the attribute data-function. The
+nearest declaration counts. The colour of each function is the token --function-<name> (css/base/tokens.css); a look
+can give its own shade. The renderer is css/components/function-colours.css: it sets --function-ink, and the dot
+screens, typed fields and lamps read it.
+
+The ON AIR light and the tally red are not in this table: practice outside the console sets them (XTM #450).
+
+Used by: src/app/switcher/launch-stages.ts (each stage), the module faces, tools/check-window-signs.mjs.
 ```
 
 ### src/core/hand-on-control.ts
@@ -40003,6 +40039,29 @@ modules show the same TOOLKIT key. A module does not import another module (docs
 imports the parts from this file. Only this file knows where the IS-04 repository is.
 
 Used by: NMOS-IS-05.WBSps.ca, NMOS-IS-07.WBSps.ca, NMOS-IS-12.WBSps.ca and NMOS-BCP-008.WBSps.ca (web/index.ts).
+```
+
+### src/modules/partly-lit.ts
+
+```text
+"Partly on": the state of a key or a lamp that is true for only some of its parts (XTM (Ward-Beck XTM console) #409).
+
+Why: a state that is true for some of its parts must not look on, and must not look off. A key that speaks for many
+things (TALK to all lines, SAFE for the selected tracks, a bucket of modules) was dark while some of them were on.
+One shared state for every key and lamp: lit in its own colour, with its upper left corner cut away, and the word
+PARTLY in the tooltip. The cut is a shape, so it needs no colour and no motion. It is not inverted: inverted dots
+mean error or offline (XTM #428).
+
+- The page works the state out from the parts. Nothing is stored, and no parameter gets a third value.
+- A partly lit element never has the class `active` or `lit`: other code reads those as on.
+- A press on a partly lit key turns all parts on; the next press turns all off.
+- `healthOf` (module-behaviour.ts) says how well the parts work; `litOf` says how many are on.
+
+The look is one rule in css/components/wbs-modules.css: [aria-pressed="mixed"], [aria-checked="mixed"] and .partly.
+This file has no imports, so that a test and a module in its own repository can use it.
+
+Used by: src/modules/wbs-module.ts (key, selector), src/modules/insert-panel.ts, src/app/tap-choice-face.ts,
+src/app/params-api-card.ts and the module faces.
 ```
 
 ### src/modules/patch-in-place.ts
@@ -42394,11 +42453,11 @@ Why a window: the red list was too small to show everything. Used by: dot-select
 ### src/views/xtm/lib/refused-key.ts
 
 ```text
-The yellow dot alarm on a key that the Tap refused: "TEST MODE" when TEST MODE is off (Ward-Beck-Audio-Tap #10).
+The dot alarm on a key that the Tap refused: "TEST MODE" when TEST MODE is off (Ward-Beck-Audio-Tap #10).
 
 - The Tap answers 409 `{"refused": "<why>"}` to a start that it must not do (TEST MODE off, or an install profile
   that allows no transmitter). The face gives that reason here with the key that sent it.
-- The alarm is two lines of blinking yellow dot matrix (setDotAlarm) over the key. The full reason is the tooltip.
+- The alarm is two lines of inverted, blinking dot matrix in the colour of the function (setDotAlarm, the sign `error`, XTM #428) over the key. The full reason is the tooltip.
 - The face remembers the refused keys. Thus the alarm comes back after the face draws its keys again.
 - The alarms go when the Tap's status no longer has `refused` (TEST MODE is on again).
 
