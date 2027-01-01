@@ -121,3 +121,46 @@ body:not(.xtm-member) .footer-view-btn[data-view="members"] { display: none !imp
 .mb-fold { position: fixed; inset: 0; overflow: auto; background: #000; z-index: 50; }
 .mb-fold-monitor { width: 100%; display: grid; grid-template-rows: repeat(2, 1fr); border-bottom: 2px solid #1c1f23; }
 .mb-fold-monitor .mb-arow { min-height: 0; }
+
+/* THE METER BRIDGE (XTM issue 454): one optional strip above the two rows of a monitor, cut into 12 columns. --bridge is
+   its height in percent of the monitor; the rows share what is left. At least 72 px high, so a phone can press its keys. */
+:is(.mb-glass, .mb-active, .mb-fold-monitor).mb-has-bridge { grid-template-rows: max(72px, calc(var(--bridge) * 1%)) repeat(2, minmax(0, 1fr)); }
+.mb-bridge { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; min-height: 0; min-width: 0; padding: 2px;
+  box-sizing: border-box; background: var(--wbs-edge, #0d0e10); border-bottom: 1px solid var(--wbs-edge, #0d0e10); overflow: hidden; container-type: size; }
+/* the metal of the separators between the buckets of the Like.audio layout, at the edges of the bridge */
+html.xtm-apk .mb-bridge { border-top: var(--apk-band-h) solid; border-bottom: 0; border-image: var(--apk-band); padding-bottom: calc(var(--apk-band-h) + 2px); }
+html.xtm-apk .mb-bridge::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--apk-band-h); border-top: var(--apk-band-h) solid; border-image: var(--apk-band); pointer-events: none; }
+.mb-bridge > * { grid-row: 1; min-width: 0; min-height: 0; }
+/* in the builder: each part by its name; a + on each free column */
+.mb-part { position: relative; display: grid; place-items: center; padding: 2px 4px; border: 1px solid var(--wbs-edge, #0d0e10); border-radius: 2px;
+  background: var(--wbs-plate, #2a2d31); color: var(--wbs-ink, #e6eaee); font: 800 min(11px, 34cqh) 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em;
+  cursor: grab; touch-action: none; user-select: none; overflow: hidden; }
+.mb-part b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.mb-part:hover, .mb-part:focus-visible, .mb-part.mb-over, .mb-bfree.mb-over { outline: 2px solid var(--wbs-go, #22c55e); outline-offset: -2px; z-index: 1; }
+.mb-part.mb-unknown { color: var(--wbs-legend, #9aa0a6); border-style: dashed; }
+.mb-part.mb-lifted { opacity: 0.35; }
+.mb-bfree { font-size: min(16px, 60cqh); }
+.mb-bridgekey { min-height: 24px; font-size: 0.6rem; }
+.mb-bfield { display: grid; gap: 2px; margin-bottom: 8px; }
+/* live (SHOW, ACTIVE, the folded window): each cell holds its running part */
+.mb-bcell { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 2px 4px; overflow: hidden; container-type: size;
+  color: var(--wbs-ink, #e6eaee); font: 700 11px 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.mb-bcell.bridge-part-unknown { color: var(--wbs-legend, #9aa0a6); border: 1px dashed var(--wbs-edge, #444); letter-spacing: 0.08em; }
+.bridge-legend { font: 700 min(10px, 16cqh) 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; color: var(--wbs-legend, #9aa0a6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bridge-meters { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; column-gap: 4px; }
+.bridge-meter { position: relative; min-height: 0; display: flex; justify-content: center; overflow: hidden; }
+/* the panel of a part is small: it has a few keys, not the list of every module */
+.mb-picker.mb-bridge-picker { inset: 12% 28% auto; max-height: 76%; }
+@media (max-width: 900px) { .mb-picker.mb-bridge-picker { inset: 6% 4% auto; } }
+.bridge-meter svg { height: 100%; width: auto; max-width: 100%; }
+.bridge-meter span { position: absolute; left: 4px; bottom: 2px; font-size: 9px; color: var(--wbs-legend, #9aa0a6); }
+.bridge-meters > .bridge-legend { grid-column: 1 / -1; text-align: center; }
+.bridge-readout { flex-direction: column; gap: 0; }
+.bridge-readout-digits { font: 700 min(28px, 52cqh, 17cqw) ui-monospace, monospace; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+:is(.bridge-source, .bridge-monitor, .wr-hear-row).mb-bcell { flex-wrap: wrap; align-content: center; }
+.mb-bcell .wbs-key { min-height: min(28px, 60cqh); font-size: 0.6rem; padding: 2px 6px; }
+:is(.bridge-source, .bridge-monitor) > .bridge-legend { flex-basis: 100%; text-align: center; }
+/* a phone: the bridge keeps its 12 columns at a width that can be pressed, and scrolls sideways */
+@media (max-width: 700px) {
+  .mb-bridge-live { overflow-x: auto; grid-template-columns: repeat(12, minmax(60px, 1fr)); }
+}

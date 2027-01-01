@@ -109,6 +109,26 @@
       ]
     },
     {
+      "model": "M5219",
+      "name": "Meter Bridge",
+      "foot": "METER BRIDGE",
+      "does": "METERS, KEYS AND CLOCKS ABOVE THE ROWS OF A MONITOR",
+      "view": "members",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/views/members/bridge-editor.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "none", "out": "none" },
+      "guide": [
+        "PUSH + BRIDGE over a monitor.",
+        "PUSH a + on the bridge.",
+        "PICK a part from BRIDGE PARTS.",
+        "PUSH the part to set it.",
+        "PUSH SHOW on that monitor.",
+        "WATCH the part run above the rows."
+      ]
+    },
+    {
       "model": "M5213",
       "name": "Line and Test Mode",
       "does": "LINE INPUT, SOFT START AND TEST TONES",

@@ -300,3 +300,78 @@ Limits:
 ```bash
 node tools/check-screen-dark.mjs   # each row of the table on a stand-in page
 ```
+
+## 8. The meter bridge: one for each screen, managed in the builder
+
+A monitor of the PRESERVATIONALISTS builder can have one meter bridge above its two rows (XTM #454; model M5219).
+The bridge is cut into 12 columns. A cell takes some columns and holds one **part**.
+
+| Part | Shows | Reads |
+|---|---|---|
+| `meters` | One pair of meters on one flow | `GET /api/mxl/rings` |
+| `source` | INPUT 1 to 4 for the meters of its bridge | Its four settings |
+| `monitor` | MUTE, DIM, MONO of one M475A | `/api/headphones` |
+| `hear` | HEAR 1 to 4 and loudspeakers A / B (XTM #436) | `/api/headphones` |
+| `talk` | The TALK row of the intercom (XTM #435) | `/api/coms/talk-groups` |
+| `clock` | The time of day | This computer |
+| `timer` | Timer A or B | The timer module |
+| `dark` | The DARK key (section 7) | Nothing |
+
+In the builder:
+
+| Action | Result |
+|---|---|
+| `+ BRIDGE` over a monitor | A bridge of 15 % of the monitor; the rows are lower, so they get more slots |
+| `− BRIDGE`, pressed twice | The bridge and its parts go. **No module is lost** |
+| `+` on a free column | BRIDGE PARTS: a pick goes there, as wide as the part usually is or as the room allows |
+| A press of a part (Enter, Space) | Its width, its settings, the bridge's height (10 to 30 %), TAKE OUT |
+| A drag of a part; arrow left / right | It moves, also to the bridge of another monitor; onto another part, the two change places; without room it goes back |
+| `×`, Delete, Backspace | The part is taken out |
+| SCAN with fewer monitors | First `MONITOR 2 IS NOT HERE: 12 MODULES`; only a second press removes it |
+| RESET | The rows are loaded again; the bridge stays |
+| SHOW, ACTIVE, a published link | The bridge runs live on its own monitor; in the one folded window each monitor keeps its bridge |
+| BUILD | The recipe names the parts that the bridges use (`"bridge": ["meters", "clock"]`), so a build has only those |
+
+Rules:
+
+- **INPUT 1 to 4 of a bridge never changes sound.** It picks which of four flows the meters of that bridge show. The
+  pressed number is kept for each monitor in the browser (`xtm.bridge.inputs`), not in the layout.
+- A key of a part lights only from the Tap's answer. With no Tap the meters rest, the keys are off and the part says
+  NO TAP. No value is invented.
+- A part is one `mount` function (`MountPart`, `src/app/bridge/bridge-parts.ts`): it draws itself in the host it is
+  given and gives back the function that stops it. It has no element `id`, so the same part can be in the footer
+  and on two bridges. The TALK row is the same code in both places.
+- All the meters of a window share one read of the Tap, ten times a second, and none while the window is hidden
+  (`src/app/bridge/meter-feed.ts`).
+- Running parts stay through a redraw of the window.
+
+Stored data, optional on each monitor of the layout (`xtm.members.screens`, a saved console, a published link):
+
+```json
+"bridge": {"height": 15, "cells": [
+  {"column": 0, "width": 4, "part": "meters", "settings": {"flow": "source"}},
+  {"column": 4, "width": 2, "part": "clock"}]}
+```
+
+| Stored | Read as |
+|---|---|
+| No `bridge` field | No bridge: a console or a link from before opens unchanged |
+| A bad or overlapping cell | Left out |
+| A part that this version does not know | Kept; its cell reads `NOT IN THIS VERSION` |
+| A layout with a bridge on an older page | Shown without its bridge; the field is dropped at that page's next edit |
+
+The bridge has no Tap plugin. Like the other meter views it reports the first meter of each of the first four bridges
+to the Tap, as the page inputs `inputs/views/bridge-1` to `bridge-4`: `source`, `state` (signal on) and `level_db`.
+A Tap from before the bridge refuses the report; nothing else changes.
+
+The look: in the Like.audio layout the bridge has the metal of the separators at its edges; the wireframe look has
+none. The page without the builder keeps its meter area at the top.
+
+Not built yet: the part `status` (the status line, XTM #421). A layout that names it keeps it.
+
+```bash
+node tools/check-screen-layout.mjs    # slots, fit, scan, stored data, place and move
+node tools/check-bridge-parts.mjs     # each part, the live bridge, the feed, the editor by pointer and keyboard
+node tools/check-member-bridge.mjs    # the parts in a member's build
+```
+

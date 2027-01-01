@@ -1,7 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * BUILD: a member's own build (XTM (Ward-Beck XTM console)#184). The recipe (build.wbs.json) as a checklist: the footer's buckets, the looks,
- * the languages, and extra modules by model number. SAVE keeps it in this page (xtm.member.build, so a named console
+ * the languages, and extra modules by model number. It also names the parts of the console's meter bridges (XTM#454):
+ * they are read from the layout, not picked, so a build has only the parts that its bridges use. SAVE keeps it in this page (xtm.member.build, so a named console
  * holds it: config/consoles.ts) and saves the named console in the TAP; DOWNLOAD gives the recipe file with the one
  * line that builds it (tools/member-build.sh). No build runs in the browser.
  *
@@ -21,9 +22,12 @@ import { LANGUAGES } from '../../../SUB MODULE - Rosetta.WBSps.ca/web/locales';
 import { consoleName, saveConsole } from '../../config/consoles';
 import { isMember } from '../donate-cup';
 import { escapeMarkup } from '../../core/escape-markup';
+import { BRIDGE_PARTS, bridgePart } from '../../app/bridge/bridge-parts';
+import { readLayout } from './console-page';
+import { readScreens } from './screen-layout';
 
 /** A recipe (tools/member-recipe.mjs). */
-export interface Recipe { name: string; buckets: string[]; modules: string[]; looks: string[]; languages: string[]; build?: string }
+export interface Recipe { name: string; buckets: string[]; modules: string[]; looks: string[]; languages: string[]; bridge: string[]; build?: string }
 
 /** Where the recipe is kept in the page: a named console holds every page setting, so it holds this too. */
 export const RECIPE_KEY = 'xtm.member.build';
@@ -45,12 +49,22 @@ function startBuckets(): string[] {
   return viewGroups().map(([group]) => group).filter((group) => !hidden.includes(group));
 }
 
+/**
+ * The parts of the meter bridges of the visitor's own layout, each one time, in the catalogue's order (XTM#454). The
+ * recipe names them, so that a build has only the parts that its bridges use. Parts that this version does not know
+ * are left out: tools/member-recipe.mjs refuses an unknown name.
+ */
+export function bridgePartsInUse(): string[] {
+  const used = new Set(readScreens(readLayout(true)).flatMap((monitor) => monitor.bridge?.cells.map((cell) => cell.part) ?? []));
+  return BRIDGE_PARTS.map((part) => part.identifier).filter((identifier) => used.has(identifier));
+}
+
 /** The recipe kept in this page; a new one: the buckets on the footer now, the look and the language shown. */
 export function loadRecipe(): Recipe {
   try {
     const stored = JSON.parse(localStorage.getItem(RECIPE_KEY) ?? sessionStorage.getItem(RECIPE_KEY) ?? '') as Partial<Recipe>;
     if (stored && Array.isArray(stored.buckets)) {
-      return { name: String(stored.name || consoleName() || 'MEMBER'), buckets: currentBucketNames(stored.buckets), modules: stored.modules ?? [], looks: stored.looks ?? [], languages: stored.languages ?? [] };
+      return { name: String(stored.name || consoleName() || 'MEMBER'), buckets: currentBucketNames(stored.buckets), modules: stored.modules ?? [], looks: stored.looks ?? [], languages: stored.languages ?? [], bridge: bridgePartsInUse() };
     }
   } catch { /* none yet */ }
   const mode = [...document.body.classList].find((className) => className.startsWith('theme-'))?.slice(6);
@@ -60,12 +74,13 @@ export function loadRecipe(): Recipe {
     modules: [],
     looks: mode && looks().some(([value]) => value === mode) ? [mode] : [],
     languages: [...new Set(['en', (document.documentElement.lang || 'en').split('-')[0]!])],
+    bridge: bridgePartsInUse(),
   };
 }
 
 /** The recipe as the file build.wbs.json: its fields, then the line that builds it. */
 export function recipeFile(recipe: Recipe): string {
-  return JSON.stringify({ name: recipe.name, buckets: recipe.buckets, modules: recipe.modules, looks: recipe.looks, languages: recipe.languages, build: COMMAND }, null, 2) + '\n';
+  return JSON.stringify({ name: recipe.name, buckets: recipe.buckets, modules: recipe.modules, looks: recipe.looks, languages: recipe.languages, bridge: recipe.bridge, build: COMMAND }, null, 2) + '\n';
 }
 
 /** Opens the BUILD panel over `host` (the PRESERVATIONALISTS stage). A non-member gets nothing. */
@@ -90,6 +105,7 @@ export function openMemberBuild(host: HTMLElement): void {
         <div class="mb-pgroup"><div class="mb-head">LOOKS</div>${looks().map(([value, name]) => pick('looks', value, name, recipe.looks.includes(value))).join('')}</div>
         <div class="mb-pgroup"><div class="mb-head">LANGUAGES</div>${LANGUAGES.map((language) => pick('languages', language.code, `${language.code} ${language.en}`, language.code === 'en' || recipe.languages.includes(language.code))).join('')}</div>
         <div class="mb-pgroup"><div class="mb-head">MODULES</div><input class="mb-find mb-bmods" type="text" placeholder="M466, M425 …" value="${escapeMarkup(recipe.modules.join(', '))}" aria-label="Extra modules by model number">
+          <div class="mb-head">BRIDGE PARTS</div><p class="mb-note mb-bparts">${recipe.bridge.length ? escapeMarkup(recipe.bridge.map((identifier) => bridgePart(identifier)?.name ?? identifier).join(' · ')) : 'NO METER BRIDGE IN THIS CONSOLE'}</p>
           <div class="mb-head">BUILD</div><code class="mb-bcmd">${escapeMarkup(COMMAND)}</code>
           <p class="mb-note">Run it in the XTM's folder, the Tap's checkout beside it: the page and the Tap with only these buckets, then their modules' tests. Nothing builds in the browser.</p></div>
       </div><p class="mb-status" role="status"></p>`;

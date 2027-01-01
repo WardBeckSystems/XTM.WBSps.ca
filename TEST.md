@@ -71,5 +71,11 @@ No test in this repository checks the MIDI 2.0 profiles against the code. The Ru
    the full screen refused, and on two screens with a hold of DARK. Leave sound, a recording, an automation pass and a
    tone running dark for ten minutes: all go on. Stop the Tap while dark: one small red lamp. Try a screen reader
    (SHOW THE SCREEN).
+8. The meter bridge (#454). Fill the cup, open PRESERVATIONALISTS. Give each of two monitors a bridge with different
+   parts (`+ BRIDGE`, a `+`, a part); SAVE, reload, OPEN the console: both bridges are there. Press SHOW and ACTIVE:
+   each bridge runs on its own monitor. PUBLISH, open the link on a computer with one screen: the folded window shows
+   each monitor with its bridge. Open a link from before: unchanged. Unplug a screen and press SCAN once: the monitor
+   stays, with a line that says what is not here; plug it in and press SCAN. Try a phone and every look. Open three
+   windows with four meters each and watch the processor load.
 
 Last test by hand: not recorded yet.

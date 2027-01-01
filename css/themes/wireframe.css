@@ -348,3 +348,6 @@ body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.wbs-key, .ctrl-btn, .coms-k
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) svg.dm-edit { --dm-lead-ink: #fff !important; background-image: var(--dm-lead-dot), var(--dm-lead-dot) !important; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is([data-sign="offline"], [data-sign="error"]) svg.dm-edit { --dm-lead-ink: #000 !important; }
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) .dm-line ~ .dm-line svg.dm-edit { background-image: none !important; }
+/* the meter bridge of a console (XTM issue 454) has no metal at its edges in this look */
+body.theme-wireframe:not(#wf) .mb-bridge { border-image: none; border-top: 0; padding-bottom: 2px; }
+body.theme-wireframe:not(#wf) .mb-bridge::after { display: none; }
