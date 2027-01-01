@@ -69,7 +69,8 @@ const GROUP_LIST: readonly [string, readonly LowerUnitMode[]][] = [
   // the recorder's two tabs, SPROCKETS and `MAG` WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
   // (the bucket was CAPTURE; user, 2026-12-23: "Capture becomes Recording")
-  ['RECORDING', ['sprockets', 'automation', 'statebase', 'logging']],
+  // ASSETS: the catalogue of the recordings (Asset-Catalogue/web)
+  ['RECORDING', ['sprockets', 'automation', 'assets', 'statebase', 'logging']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
   // the auxiliary sends bucket after FADERS: the sends to one auxiliary bus on faders (#431)
