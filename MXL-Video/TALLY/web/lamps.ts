@@ -21,8 +21,11 @@ import { tapBase } from '../../../src/core/tap-base';
 import { escapeMarkup } from '../../../src/core/escape-markup';
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { venueWords, nextVenue, type LampVenue } from './lamp-venues';
+import { walkWords, type LampWalk } from './lamp-walk';
 
-export interface LampDevice { number: number; name: string; follow: string; brightness: number; state: string; left: string; right: string; heard_seconds: number; battery_volts: number | null; signal_decibel_milliwatts: number | null; stale: boolean; low_battery: boolean; receipt?: string }
+export interface LampDevice { number: number; name: string; follow: string; brightness: number; state: string; left: string; right: string; heard_seconds: number; battery_volts: number | null; signal_decibel_milliwatts: number | null; stale: boolean; low_battery: boolean; receipt?: string;
+  /** The lamp is under a held TEST or is the step of the WALK (XTM (Ward-Beck XTM console) issue 449); missing in an older Tap */
+  test?: boolean }
 export interface LampsState {
   sacn: { on: boolean; universe: number; error: string };
   mqtt: { on: boolean; host: string; port: number; username: string; password_set: boolean; connected: boolean; error: string };
@@ -32,7 +35,12 @@ export interface LampsState {
   lamps: LampDevice[];
   /** Each venue that has a lamp; `state` is '' until the Tap has read it. Missing in an older Tap. */
   venues?: LampVenue[];
+  /** Missing in an older Tap: then the face has no TEST and no WALK. */
+  walk?: LampWalk;
 }
+
+import { heldTestKey } from '../../../src/core/held-test';
+import type { HeldKey } from '../../../src/core/tap-or-hold';
 
 const ROUTE = '/api/tally/lamps';
 /** The most lamp devices (the Tap's `DEVICES`). */
@@ -58,6 +66,16 @@ export function healthWords(lamp: LampDevice): string {
   return parts.filter(Boolean).join(' · ') || 'OK';
 }
 
+/** Gives the TEST and WALK keys and the words of the walk; nothing with an older Tap. */
+function testKeys(state: LampsState, picked: number): string {
+  const walk = state.walk;
+  if (!walk) return '';
+  const tested = state.lamps.find((lamp) => lamp.number === picked)?.test === true;
+  const words = walkWords(walk);
+  return `${key('TEST', 'data-lamp-test', 'the picked lamp shows programme in red (amber in rehearsal) while this key is held; its real state is back when you let go', tested)}${key(walk.running ? 'STOP' : 'WALK', 'data-lamp-walk', `WALK: each lamp in number order for ${walk.seconds} seconds, then the list of the lamps that were not received. It runs in the Tap, with no page needed`, walk.running)}
+      </div><span class="tsl-note${!walk.running && walk.not_received.length ? ' tsl-fault' : ''}" data-lamp-walk-words>${escapeMarkup(words)}</span><div class="wbs-keys tsl-keys">`;
+}
+
 /** Gives the inside of the module for a state and the picked lamp (0 none). */
 export function lampsHtml(state: LampsState, picked: number): string {
   const { sacn, mqtt } = state;
@@ -74,7 +92,7 @@ export function lampsHtml(state: LampsState, picked: number): string {
     <div class="wbs-mod-grp tsl-list" data-title="LAMPS"><ul>${venues}${lamps || '<li class="tsl-note">NONE YET: ADD</li>'}</ul></div>
     <div class="wbs-mod-grp" data-title="LAMP ${picked || '-'}"><div class="wbs-keys tsl-keys">
       ${key('ADD', 'data-lamp-add', 'a new lamp that follows a tally master lamp, a TSL display or a venue (venue arena)')}${key('IDENTIFY', 'data-lamp-identify', 'blink the picked lamp white for five seconds')}${key('FOLLOW', 'data-lamp-follow', 'what the picked lamp follows: lamp 1 … 16, or display screen.index')}
-      ${key('BRIGHT', 'data-lamp-bright', 'brightness of the picked lamp, 0 … 100')}${key('REMOVE', 'data-lamp-remove', 'take the picked lamp away')}${venueKeys}
+      ${key('BRIGHT', 'data-lamp-bright', 'brightness of the picked lamp, 0 … 100')}${key('REMOVE', 'data-lamp-remove', 'take the picked lamp away')}${venueKeys}${testKeys(state, picked)}
     </div></div>`;
 }
 
@@ -117,6 +135,13 @@ export class TallyLamps {
     body.querySelector('.tsl-list ul')!.scrollTop = scrolled;
   }
 
+  /** Gives the held TEST key at `target`, for `tapOrHold`. */
+  testKeyAt(target: Element): HeldKey | null {
+    const lamp = this.picked;
+    if (!lamp || !this.state || !target.closest('[data-lamp-test]')) return null;
+    return heldTestKey({ name: `tally/device/${lamp}/test`, route: ROUTE, body: (on, holder) => ({ test: lamp, on, holder }), answered: (reply) => { if ((reply as LampsState | null)?.lamps) this.paint(reply as LampsState); } });
+  }
+
   private type(title: string, value: string, done: (typed: string) => void): void {
     openDotKeyboard({ title, value, maximum: 40, done });
   }
@@ -139,7 +164,8 @@ export class TallyLamps {
       if (!free) return;
       this.picked = free;
       this.type(`LAMP ${free} FOLLOWS`, `lamp ${Math.min(free, 16)}`, (follow) => this.send({ lamp: free, follow: follow.toLowerCase() }));
-    } else if (data.lampVenueFail !== undefined) this.send({ venue_fail_safe: state.venue_fail_safe === 'off' ? 'programme' : 'off' });
+    } else if (data.lampWalk !== undefined) this.send({ walk: { on: !state.walk?.running, seconds: state.walk?.seconds || 2 } });
+    else if (data.lampVenueFail !== undefined) this.send({ venue_fail_safe: state.venue_fail_safe === 'off' ? 'programme' : 'off' });
     else if (!lamp) return;
     else if (data.lampVenue !== undefined) this.send({ lamp: lamp.number, follow: nextVenue(lamp.follow) });
     else if (data.lampIdentify !== undefined) this.send({ identify: lamp.number });

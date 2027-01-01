@@ -173,6 +173,14 @@ Rules for each list:
 - An entry that is not allowed stays in the list, disabled, and its title says why.
 - A picked entry that is gone stays on the window, and the window is offline (inverted). The module does not take
   another one by itself.
+- A picker of flows follows one rule for a missing source (`src/modules/flow-options.ts`, #444). The window shows the
+  last known name and `GONE`, never the id; with no known name it shows `SOURCE GONE`. The id is in the tooltip. Before
+  the list of the Tap is read, nothing is gone. The list keeps the pick after NONE (`heldPick`, `heldOption`). A flow
+  that the picker's own filter hides is not gone. When the source returns, GONE goes by itself; no face sends a request.
+- A list without the pick focuses itself, not its first row, and in a long list Enter with nothing typed picks
+  nothing: Enter never erases a pick.
+- `tools/check-behaviour.mjs` names the pickers of each module that follow the rule (`flowPickers`), and counts the
+  places with their own search of a flow list (`ownFlowPicks`, a debt that may only fall).
 - A list draws again only when it is closed.
 
 ## 4. The contract of a module

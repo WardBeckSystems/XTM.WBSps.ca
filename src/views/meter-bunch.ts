@@ -12,11 +12,14 @@ import { tapBase } from '../core/tap-base';
 import { squareVuSvg, moveDial, SQVU_DEFINITIONS } from '../modules/square-vu';
 import { shownFrames } from '../modules/visible-loop';
 import { escapeMarkup } from '../core/escape-markup';
+import { heldOptionIn, listOf, noteName } from '../modules/pick-presence';
 
 interface Flow { flow_id: string; label: string; channel_count: number; channels: { rms_db: number }[] }
 interface Pick { flow: string; channel: number }
 
 const STORE = 'xtm.meterbunch';
+/** The master bus of the console, the source of a meter that nobody set. */
+const MASTER_BUS = 'wbs-flow-master-stereo';
 /** The meters of each module, in order: two is stereo, one is mono. */
 const WIDTHS = [2, 2, 2, 2, 2, 1, 1, 1, 1, 1];
 
@@ -37,14 +40,20 @@ export function installMeterBunch(stage: HTMLElement): void {
     <div class="wbs-mod-does">${width > 1 ? 'STEREO VU' : 'MONO VU'}</div>
   </section>`).join('')}</div>`;
   const modules = [...stage.querySelectorAll<HTMLElement>('[data-mb]')];
-  const pickOf = (index: number): Pick => picks[index] ?? { flow: flows[0]?.flow_id ?? '', channel: 0 };
+  // A meter without a pick starts on the master bus, by its fixed id: never on the first flow of the list, which
+  // changes with the list (XTM issue 444).
+  const pickOf = (index: number): Pick => picks[index] ?? { flow: MASTER_BUS, channel: 0 };
 
   /** Fills the two pickers of each module. Why: only when the flows or a pick change, so an open list stays. */
   const fill = () => modules.forEach((module, index) => {
     const pick = pickOf(index), flow = flows.find((candidate) => candidate.flow_id === pick.flow);
     const source = module.querySelector<HTMLSelectElement>('.mb-source')!, channel = module.querySelector<HTMLSelectElement>('.mb-channel')!;
-    source.innerHTML = flows.length ? flows.map((candidate) => `<option value="${escapeMarkup(candidate.flow_id)}">${escapeMarkup(candidate.label)}</option>`).join('') : '<option value="">no TAP</option>';
-    source.value = pick.flow;
+    // a source that is gone stays picked: its name and GONE, never another source
+    flows.forEach((candidate) => noteName(candidate.flow_id, candidate.label));
+    const held = heldOptionIn('meter-bunch', pick.flow, '', 12, 1, listOf(flows.map((candidate) => candidate.flow_id)));
+    source.innerHTML = flows.length ? held.option + flows.map((candidate) => `<option value="${escapeMarkup(candidate.flow_id)}">${escapeMarkup(candidate.label)}</option>`).join('') : '<option value="">no TAP</option>';
+    source.title = held.title;
+    if (flows.length) source.value = pick.flow;
     const step = WIDTHS[index]!;
     channel.innerHTML = Array.from({ length: Math.ceil((flow?.channel_count ?? step) / step) }, (_, group) => `<option value="${group * step}">CH ${group * step + 1}${step > 1 ? `-${group * step + 2}` : ''}</option>`).join('');
     channel.value = String(pick.channel);
@@ -53,7 +62,9 @@ export function installMeterBunch(stage: HTMLElement): void {
     const module = (changeEvent.target as HTMLElement).closest<HTMLElement>('[data-mb]');
     if (!module) return;
     const source = module.querySelector<HTMLSelectElement>('.mb-source')!, channel = module.querySelector<HTMLSelectElement>('.mb-channel')!;
-    picks[+module.dataset.mb!] = { flow: source.value, channel: changeEvent.target === source ? 0 : +channel.value };
+    // with no TAP the source list is empty: a change of channel keeps the pick, it does not store an empty one
+    const index = +module.dataset.mb!;
+    picks[index] = { flow: source.value || pickOf(index).flow, channel: changeEvent.target === source ? 0 : +channel.value };
     localStorage.setItem(STORE, JSON.stringify(picks));
     fill();
   });

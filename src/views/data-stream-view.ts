@@ -11,6 +11,8 @@
  *   generators-view.ts (tab "generators").
  */
 
+import { clockMasterWords, type ClockAnswer, type PtpLeader } from '../core/clock-source';
+import { ClockSourcesBox } from './clock-sources-box';
 import { setDotName, setDotAlarm, clearDotAlarm } from './xtm/lib/dot-name';
 
 /** The widths of the HUD screens, in characters: a value, and the detail under it. */
@@ -75,6 +77,10 @@ function clockDots(target: Element | null, text: string): void {
 }
 
 export class DataStreamView {
+  /** The last answer of GET /api/clock-source, null before the first. Why: CLOCK MASTER names the clock in use. */
+  private clockAnswer: ClockAnswer | null = null;
+  /** The PTP leader that the AES67 streams name. */
+  private ptpLeader: PtpLeader | null = null;
   container: HTMLElement | null;
   context: AppContext | null = null;
   isBuilt: boolean = false;
@@ -273,6 +279,8 @@ export class DataStreamView {
     const clockModule = model(moduleSection('CLOCK', ...boxes), 'M319');
     clockModule.classList.add('tm-clock-mod');
     clockModule.dataset.rackUnits = '2'; // two modules wide (user, 2026-12-13); css/components/timing.css
+    // the clock sources in order, built when a Tap first gives them (XTM issue 447)
+    new ClockSourcesBox(clockModule, (answer) => { this.clockAnswer = answer; this.showClockMaster(); });
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), clockModule));
     // The tempo of a flow, in the Logging rack (user, 2026-12-04).
     const bpm = new BpmModule(() => (this.mxlRings?.flows ?? []).filter((flow: any) => !flow.idle));
@@ -405,7 +413,6 @@ export class DataStreamView {
                 <div class="rc-telemetry-box-title">ZERO-COPY RING STATUS</div>
                 <div class="rc-telemetry-box-body">
                   <div class="rc-telemetry-item"><span>SHM Domain:</span> <strong class="rc-tone-accent">/dev/shm/mxl/domain-wbs-dmf-01</strong></div>
-                  <div class="rc-telemetry-item"><span>Buffer Overruns:</span> <strong class="rc-tone-ok">0 Overruns / 0 Drops</strong></div>
                 </div>
               </div>
               <div class="rc-telemetry-box wm-box" id="rcWatermarkBox"></div>
@@ -708,10 +715,16 @@ export class DataStreamView {
     this.aes67 = Object.fromEntries(reply.transmitters.map((transmitter: any) => [transmitter.flow_id, transmitter]));
     this.aes67At = performance.now();
     // The PTP leader that the AES67 SDPs name. Without PTP, the streams use the (NTP (Network Time Protocol)) clock of this machine.
-    const cm = document.getElementById('rcClockMaster'); // It is a module in the Receivers bay now.
-    const leader = reply.ptp_leader;
-    const text = leader ? `PTP domain ${leader.domain} GM ${leader.identity}` : 'system clock (NTP)';
-    clockDots(cm, text);
+    this.ptpLeader = reply.ptp_leader ?? null;
+    this.showClockMaster();
+  }
+
+  /**
+   * Writes CLOCK MASTER: PTP is the master only when the Tap says that the computer follows it (XTM issue 447). An
+   * older Tap gives "PTP heard".
+   */
+  private showClockMaster(): void {
+    clockDots(document.getElementById('rcClockMaster'), clockMasterWords(this.clockAnswer, this.ptpLeader));
   }
 
   /** Gives the output flow of a rack module (as insert-rack.ts and racks.rs of the TAP name it). */

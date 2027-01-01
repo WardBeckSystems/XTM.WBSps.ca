@@ -1130,16 +1130,18 @@ The M319 Clock tells which clock the console follows. Look here first when strea
 
 #### How it works
 
-The Audio Tap follows a PTP (Precision Time Protocol) grandmaster when it hears one. Without PTP it uses the clock of the computer, which NTP (Network Time Protocol) keeps right. CLOCK MASTER shows which of the two is in use. The other three lines are fixed texts; they do not measure.
+The console has one clock: the clock of the computer. The time service of the computer steers it from a PTP (Precision Time Protocol) grandmaster, from an NTP (Network Time Protocol) server, or from nothing. The Audio Tap reads the time service each 2 s and works out which source is in use; it sets no clock itself. CLOCK MASTER names PTP only when the computer follows it. A grandmaster that is only heard shows as PTP heard, not followed. The footer shows the same in short: CLOCK PTP, CLOCK NETWORK TIME or CLOCK INTERNAL, and it turns red when the clock fell below its first source. The first source is the best one that was in use for a minute, or the one that you chose with FIRST. With an older Audio Tap there is no list and no footer line, and CLOCK MASTER says PTP heard. The other two lines are fixed texts; they do not measure.
 
 #### On the face
 
 | No. | Control | What it does |
 |---|---|---|
-| 1 | **CLOCK MASTER** | Shows the PTP domain and the identity of the grandmaster, or system clock (NTP). |
-| 2 | **SAMPLING CLOCK** | Names the sample rate of the console, 48,000 Hz. This text does not change. |
-| 3 | **SHM DOMAIN** | Names the folder of the shared memory of the flows. This text does not change. |
-| 4 | **BUFFER OVERRUNS** | Always shows 0 Overruns / 0 Drops. Do not use it to judge the system. |
+| 1 | **CLOCK MASTER** | Shows the clock that the computer follows: the PTP domain and the identity of the grandmaster, system clock (NTP), or INTERNAL when it follows nothing. |
+| 2 | **CLOCK SOURCES** | Lists the sources in order. The one in use is lit. Each shows IN USE, READY, LOST or NOT USED. INTERNAL is always last. |
+| 3 | **FIRST** | Makes this source the one that should be in use. A lower source is then an alarm. Use it when PTP was removed on purpose. |
+| 4 | **RETURN** | Returns to the first source. It shows only when the clock list is installed on the computer of the Audio Tap and a source is held. The change of clock can be heard. |
+| 5 | **SAMPLING CLOCK** | Names the sample rate of the console, 48,000 Hz. This text does not change. |
+| 6 | **SHM DOMAIN** | Names the folder of the shared memory of the flows. This text does not change. |
 
 #### How to check which clock is in use
 
@@ -1154,7 +1156,9 @@ The Audio Tap follows a PTP (Precision Time Protocol) grandmaster when it hears 
 | What you see or hear | Why | What to do |
 |---|---|---|
 | CLOCK MASTER shows a dash. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
-| CLOCK MASTER shows system clock (NTP), but the plant has PTP. | The PTP packets do not arrive at this computer. | Check the network port and the multicast settings of the switch. |
+| CLOCK MASTER shows system clock (NTP), but the plant has PTP. | The PTP packets do not arrive at this computer, or its time service does not follow PTP. | Check the network port and the multicast settings of the switch. If the screen says PTP heard, not followed, set up the time service of the computer to follow PTP. |
+| The footer shows CLOCK NETWORK TIME or CLOCK INTERNAL in red. | The first source is lost. The row of that source says LOST, and the red line says why. | Bring the source back. If you removed it on purpose, press FIRST on the source in use. |
+| RETURN answers NOT DONE. | The source to return to is not ready. | Wait until its row says READY, then press RETURN again. |
 | CLOCK MASTER shows the wrong grandmaster. | Another device won the election in this domain. | Correct the priority of your grandmaster, or remove the other device. |
 
 ### M123 NTP Changeover

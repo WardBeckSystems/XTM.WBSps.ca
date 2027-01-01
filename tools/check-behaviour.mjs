@@ -3,6 +3,10 @@
 // counts what the module has (lists, lists of lists, rings, name keyboards) and what it still owes to the guide (debts).
 //   node tools/check-behaviour.mjs           fails when a debt of a module is larger than in docs/module-behaviour.json
 //   node tools/check-behaviour.mjs --update  writes docs/module-behaviour.json
+// A missing source (XTM (Ward-Beck XTM console) issue 444): `flowPickers` names the pickers of a module that follow the
+// one rule (the fixed names in its calls of flowOptions, heldPick, heldOption, heldIn and heldOptionIn, src/modules/flow-options.ts).
+// The debt `ownFlowPicks` counts the places where a module searches a list of flows by id with its own code. The entry
+// CONSOLE covers `src`, which has no module.json.
 // Why a count that may only go down: the modules change to the guide one at a time; no module may go the other way.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -33,6 +37,8 @@ function moduleFolders(folder = root, depth = 0) {
 }
 
 const count = (text, pattern) => (text.match(pattern) ?? []).length;
+/** A search of a list of flows by id that is a module's own code: `flows.some((flow) => flow.id === …)`, `.find(…)`. */
+const OWN_FLOW_PICK = /\bflows(?:\(\))?\.(?:some|find)\(\s*\(?\w+\)?\s*=>\s*\w+\.(?:id|flow_id)\s*===/g;
 
 /** Gives what one module has and what it owes. */
 function measure(folder) {
@@ -47,6 +53,7 @@ function measure(folder) {
       rings: count(code, /\bstepHtml\(/g),
       nameKeyboards: count(code, /\bopenDotKeyboard\(/g),
       contract: /module-behaviour/.test(code),
+      flowPickers: [...new Set([...code.matchAll(/\b(?:flowOptions|heldPick|heldOption|heldIn|heldOptionIn)\(\s*'([^']+)'/g)].map((match) => match[1]))].sort(),
     },
     debts: {
       browserPrompts: count(code, /(?<![\w.])prompt\(|window\.prompt\(/g),
@@ -55,13 +62,14 @@ function measure(folder) {
       blinkFilesWithNoReducedMotion: new Set(blinks.filter(({ file }) => !file.text.includes('prefers-reduced-motion')).map(({ file }) => file.path)).size,
       // a health colour that the module paints itself: colour says the function now (XTM (Ward-Beck XTM console) #428), so this may only fall
       ownStateColours: count(files.map((file) => file.text).join('\n'), /var\(--health-(?:dead|degraded|caution|nominal)\b|\bLAMP_HUE\b|\bDOT_INK\b/g),
+      ownFlowPicks: count(code, OWN_FLOW_PICK),
     },
   };
 }
 
-const found = Object.fromEntries(moduleFolders().map((folder) => [folder.slice(root.length + 1), measure(folder)]).sort(([left], [right]) => left.localeCompare(right)));
+const found = Object.fromEntries([...moduleFolders().map((folder) => [folder.slice(root.length + 1), measure(folder)]), ['CONSOLE', measure(join(root, 'src'))]].sort(([left], [right]) => left.localeCompare(right)));
 const total = (register, name) => Object.values(register).reduce((sum, module) => sum + module.debts[name], 0);
-const debtNames = ['browserPrompts', 'nativeTextFields', 'otherBlinkTimes', 'blinkFilesWithNoReducedMotion', 'ownStateColours'];
+const debtNames = ['browserPrompts', 'nativeTextFields', 'otherBlinkTimes', 'blinkFilesWithNoReducedMotion', 'ownStateColours', 'ownFlowPicks'];
 
 if (process.argv.includes('--update')) {
   writeFileSync(registerFile, `${JSON.stringify(found, null, 1)}\n`);

@@ -124,7 +124,23 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
     menuElement.querySelector<HTMLElement>('.dm-on')?.scrollIntoView({ block: 'center' });
     return;
   }
-  (menuElement.querySelector<HTMLButtonElement>('.dm-on') ?? menuElement.querySelector<HTMLButtonElement>('.dm-opt'))?.focus();
+  // A list without the pick focuses itself, not a row: Enter then picks nothing (XTM (Ward-Beck XTM console) issue
+  // 444: the first row is often NONE, and Enter erased the pick). The arrows go to the rows.
+  menuElement.tabIndex = -1;
+  menuElement.addEventListener('keydown', (keyEvent) => stepRows(menuElement, keyEvent));
+  (menuElement.querySelector<HTMLButtonElement>('.dm-on') ?? menuElement).focus();
+}
+
+/** Moves the focus over the rows of a short list with the up and down arrows; from the list itself to its first or last row. */
+function stepRows(menuElement: HTMLElement, keyEvent: KeyboardEvent): void {
+  if (keyEvent.key !== 'ArrowDown' && keyEvent.key !== 'ArrowUp') return;
+  const rows = [...menuElement.querySelectorAll<HTMLButtonElement>('.dm-opt:not(:disabled)')];
+  if (!rows.length) return;
+  keyEvent.preventDefault();
+  const place = rows.indexOf(keyEvent.target as HTMLButtonElement);
+  const step = keyEvent.key === 'ArrowDown' ? 1 : -1;
+  const next = place < 0 ? (step > 0 ? 0 : rows.length - 1) : Math.min(rows.length - 1, Math.max(0, place + step));
+  rows[next]!.focus();
 }
 
 /** Tells if the list is open from `anchor`. Why: a second click on the anchor closes the list. */

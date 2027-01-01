@@ -30,7 +30,7 @@ import { tapBase } from '../core/tap-base';
 import { DOMAIN_SHAPES, domainSvg } from '../core/domains';
 import { dotName, twoLines, type DotColour } from './xtm/lib/dot-name';
 import { openDotMenu, openSelectList } from './xtm/lib/dot-select';
-import { flowOptions } from '../modules/flow-options';
+import { flowOptions, heldOption } from '../modules/flow-options';
 import { pathStory } from './channel-path-story';
 import { viewOfName } from '../app/lower-unit-switcher';
 import { faders, CHANNELS } from '../../SUB MODULE - Faders.WBSps.ca/web/faders';
@@ -192,7 +192,9 @@ export class ChannelPathView {
     select.hidden = true;
     select.dataset.opts = 'faders-ch';
     select.dataset.mfCh = String(this.channel);
-    select.innerHTML = `<option value="">CH ${this.channel} —</option>${options}`;
+    // a source that is gone stays in the list, so that the list cannot erase it (XTM issue 444)
+    const held = heldOption('channel-path', current, faders.ch(this.channel).label, 16, 1);
+    select.innerHTML = `<option value="">CH ${this.channel} —</option>${held.option}${options}`;
     select.value = current;
     const channel = this.channel;
     select.addEventListener('change', () => setShownSource(channel, select.value));

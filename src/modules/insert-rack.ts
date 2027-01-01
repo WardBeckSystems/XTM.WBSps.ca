@@ -28,7 +28,7 @@ import { patchRack } from './rack-patch';
 import { moveDial } from './square-vu';
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks, type RackFlow } from '../audio/engine/racks';
-import { flowOptions } from './flow-options';
+import { flowOptions, heldOption } from './flow-options';
 import { isShown, onShown, shownFrames } from './visible-loop';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { boardChanged, boardSource, type Extra } from './board-parts';
@@ -146,14 +146,15 @@ function receiverParts(face: InsertFace): { receiver: string; screw: string } {
   // picked flow until it opens (#65).
   const rateTitle = { title: (flow: RackFlow) => `${flow.domain} · ${flow.channels} ch · ${flow.rate / 1000} kHz` };
   const { attribute: optionsAttribute, options: optionsHtml } = flowOptions('ir-rx', () => false, liveModule?.source, rateTitle, own);
-  const lost = liveModule && !racks.flows.some((flow) => flow.id === liveModule.source) ? `<option value="${escapeMarkup(liveModule.source)}" selected>${escapeMarkup(liveModule.source_label || liveModule.source)}</option>` : '';
+  // a source that is not in the list stays picked: its name and GONE, never its id (flow-options.ts, XTM issue 444)
+  const lost = heldOption('ir-rx', liveModule?.source, liveModule?.source_label, 12, 1).option;
   const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: liveModule?.channels || 6 }, (_, channelIndex) => `<i title="${escapeMarkup(channelName(channelIndex, liveModule?.channels || 6))}"></i>`).join('')}</div>`;
   // The receiver is above the module, not on its face (user, 2026-12-03: "this should be above the module").
   // A keyed module (the M467 gate) also has a KEY input: the flow that opens it. It is the module itself unless the
   // user picks a different flow (user, 2026-12-04: "the Gate needs a key input" … "default is itself").
   const keyed = face.keyed || !!liveModule?.keyed;
   const key = liveModule?.key ?? '';
-  const keyLost = key && !racks.flows.some((flow) => flow.id === key) ? `<option value="${escapeMarkup(key)}" selected>${escapeMarkup(liveModule?.key_label || key)}</option>` : '';
+  const keyLost = heldOption('ir-key', key, liveModule?.key_label, 12, 1).option;
   const { attribute: keyAttribute, options: keyOptionsHtml } = flowOptions('ir-key', () => false, key, { ...rateTitle, prefix: 'KEY ' }, own);
   // What the KEY does: it opens the gate (M467), or its detector hears it (the M466 and its parts, XTM (Ward-Beck XTM console)#133).
   const keyDoes = face.keyDoes ?? (face.id.startsWith('M467') ? 'what opens the gate' : 'what its detector hears');

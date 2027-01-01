@@ -20,7 +20,8 @@ export interface TallyState {
   /** lamp number → the show that it follows (its slot, 0: the console state), XTM (Ward-Beck XTM console) issue 399; missing in an older Tap */
   shows?: number[];
   sources: { 'n': number; name: string }[];
-  lamps: { 'n': number; source: number; camera: number; name: string; colour: Colour }[];
+  /** `test`: the lamp is under a held TEST (XTM issue 449); missing in an older Tap, which has no TEST of one lamp */
+  lamps: { 'n': number; source: number; camera: number; name: string; colour: Colour; test?: boolean }[];
   'dests': TallyDestination[];
 }
 

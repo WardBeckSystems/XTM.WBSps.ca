@@ -18,8 +18,8 @@
  * Used by: app.ts.
  */
 
-import { racks } from '../audio/engine/racks';
 import { setSign } from '../modules/module-behaviour';
+import { presenceOf } from '../modules/flow-options';
 import { markScreen } from './window-lead';
 
 /**
@@ -28,8 +28,11 @@ import { markScreen } from './window-lead';
  */
 function flowGone(host: Element): boolean {
   const picker = host.classList.contains('dm-select') ? host.previousElementSibling : null;
-  if (!(picker instanceof HTMLSelectElement) || picker.dataset.flowPick === undefined || !picker.value) return false;
-  return racks.flows.length > 0 && !racks.flows.some((flow) => flow.id === picker.value);
+  // one rule for each flow picker (src/modules/flow-options.ts, XTM issue 444): gone only when the Tap's list is read
+  if (picker instanceof HTMLSelectElement && picker.dataset.flowPick !== undefined) return presenceOf(picker.value) === 'gone';
+  // a dot window that is no <select> carries the id of its pick: data-flow-pick="wbs-rx3"
+  const pick = host.closest<HTMLElement>('[data-flow-pick]')?.dataset.flowPick;
+  return !!pick && presenceOf(pick) === 'gone';
 }
 
 /** Writes the sign `offline` on a picker of flows whose flow is gone, and removes the sign that it wrote before. */
