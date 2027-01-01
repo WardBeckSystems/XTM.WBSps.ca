@@ -22,6 +22,7 @@
  * Used by: members-view.ts. Checked by: tools/check-bridge-parts.mjs.
  */
 import { escapeMarkup } from '../../core/escape-markup';
+import { openDotKeyboard } from '../xtm/lib/dot-keyboard';
 import { BRIDGE_PARTS, bridgePart } from '../../app/bridge/bridge-parts';
 import { BRIDGE_COLUMNS, BRIDGE_HEIGHT_LEAST, BRIDGE_HEIGHT_MOST, BRIDGE_HEIGHT_USUAL, bridgeHeight, freeRun, movePart, placePart, removePart, resizePart, type Bridge, type BridgeCell } from './bridge-layout';
 import { refitRows, type Monitor } from './screen-layout';
@@ -41,6 +42,8 @@ export interface BridgeEditorHost {
 
 /** The step of the height keys, in percent of the monitor. */
 const HEIGHT_STEP = 5;
+/** The longest text of a setting. */
+const SETTING_LENGTH_MOST = 80;
 /** The smallest width of a part; an unknown part can be as narrow as one column. */
 const smallestOf = (part: string): number => bridgePart(part)?.smallestWidth ?? 1;
 
@@ -94,7 +97,7 @@ export class BridgeEditor {
       const value = String(cell.settings?.[setting.key] ?? '');
       const field = setting.kind === 'choice'
         ? `<select class="mb-find" data-bridge-setting="${escapeMarkup(setting.key)}">${(setting.choices ?? []).map(([choice, name]) => `<option value="${escapeMarkup(choice)}"${choice === value ? ' selected' : ''}>${escapeMarkup(name)}</option>`).join('')}</select>`
-        : `<input class="mb-find" type="${setting.kind === 'number' ? 'number' : 'text'}" maxlength="80" data-bridge-setting="${escapeMarkup(setting.key)}" value="${escapeMarkup(value)}">`;
+        : `<button type="button" class="mb-find" data-bridge-type="${escapeMarkup(setting.key)}" title="${escapeMarkup(`Type ${setting.name} on the dot keyboard`)}">${escapeMarkup(value || '–')}</button>`;
       return `<label class="mb-bfield"><span class="mb-head">${escapeMarkup(setting.name)}</span>${field}${setting.hint ? `<small class="mb-note">${escapeMarkup(setting.hint)}</small>` : ''}</label>`;
     }).join('');
     return `<div class="mb-picker mb-bridge-picker" role="dialog" aria-label="${escapeMarkup(`Set ${part?.name ?? cell.part}`)}"><div class="mb-pbar"><b>${escapeMarkup(part?.name ?? `${cell.part}: NOT IN THIS VERSION`)}</b>
@@ -187,6 +190,8 @@ export class BridgeEditor {
       if (wanted !== bridge.height) { bridge.height = wanted; refitRows(monitor); this.host.change(); }
       return true;
     }
+    const typeKey = clicked.closest<HTMLElement>('[data-bridge-type]');
+    if (typeKey) { this.typeSetting(cell, typeKey.dataset.bridgeType ?? ''); return true; }
     if (clicked.closest('[data-bridge-take]')) { removePart(bridge, cell); this.close(); this.host.change(); return true; }
     return false;
   }
@@ -197,21 +202,32 @@ export class BridgeEditor {
     if (line) line.textContent = text;
   }
 
-  /** A setting field of the open settings changed: it is kept in the cell. Gives true when the field was the bridge's. */
+  /** A list of the open settings changed: its pick is kept in the cell. Gives true when the field was the bridge's. */
   settingChanged(field: HTMLElement): boolean {
-    const input = field.closest<HTMLInputElement | HTMLSelectElement>('[data-bridge-setting]');
-    if (!input || !this.open) return false;
-    const { cell } = this.open;
-    const setting = bridgePart(cell.part)?.settings?.find((candidate) => candidate.key === input.dataset.bridgeSetting);
-    if (!setting) return true;
-    const text = input.value.trim().slice(0, 80);
+    const list = field.closest<HTMLSelectElement>('[data-bridge-setting]');
+    if (!list || !this.open) return false;
+    this.keepSetting(this.open.cell, list.dataset.bridgeSetting ?? '', list.value);
+    return true;
+  }
+
+  /** Opens the dot keyboard for a text or a number of the open settings. Why: every name of the console is typed there. */
+  private typeSetting(cell: BridgeCell, key: string): void {
+    const setting = bridgePart(cell.part)?.settings?.find((candidate) => candidate.key === key);
+    if (!setting) return;
+    openDotKeyboard({ title: setting.name, value: String(cell.settings?.[key] ?? ''), maximum: SETTING_LENGTH_MOST, anyCase: true, done: (typed) => this.keepSetting(cell, key, typed) });
+  }
+
+  /** Keeps one setting in the cell; an empty text takes it out, and a text that is no number leaves a number as it was. */
+  private keepSetting(cell: BridgeCell, key: string, typed: string): void {
+    const setting = bridgePart(cell.part)?.settings?.find((candidate) => candidate.key === key);
+    if (!setting) return;
+    const text = typed.trim().slice(0, SETTING_LENGTH_MOST);
     const settings = { ...(cell.settings ?? {}) };
-    if (!text) delete settings[setting.key];
-    else if (setting.kind === 'number') { if (Number.isFinite(Number(text))) settings[setting.key] = Number(text); }
-    else settings[setting.key] = text;
+    if (!text) delete settings[key];
+    else if (setting.kind === 'number') { if (Number.isFinite(Number(text))) settings[key] = Number(text); }
+    else settings[key] = text;
     if (Object.keys(settings).length) cell.settings = settings; else delete cell.settings;
     this.host.change();
-    return true;
   }
 
   /** A key on a part of the builder: Delete takes it out, the arrows move it. Gives true when the key was the bridge's. */

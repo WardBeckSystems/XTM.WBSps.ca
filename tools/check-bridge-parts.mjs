@@ -219,11 +219,14 @@ check(code.runningParts() === 0, 'live: with no bridge nothing runs');
   check(cells(0) === '0+4 meters, 4+2 clock, 6+4 hear' && says.includes('NO ROOM FOR TALK') && says.includes('3 FREE COLUMNS'), `editor: a part without room is not placed, and the status line says what it needs (${says})`);
 
   press('[data-bridge-cell="0,0"]');
-  check(!!builder.querySelector('[data-bridge-setting="flow"]') && !!builder.querySelector('[data-bridge-width]'), 'editor: a press of a part opens its width and its settings');
-  const flowField = builder.querySelector('[data-bridge-setting="flow"]');
-  flowField.value = 'PROGRAM'; flowField.dispatchEvent(new window.Event('change', { bubbles: true }));
-  const channelField = builder.querySelector('[data-bridge-setting="channel"]');
-  channelField.value = '3'; channelField.dispatchEvent(new window.Event('change', { bubbles: true }));
+  check(!!builder.querySelector('[data-bridge-type="flow"]') && !!builder.querySelector('[data-bridge-width]'), 'editor: a press of a part opens its width and its settings');
+  /** Types a setting on the dot keyboard, as an operator does. */
+  const typeSetting = (setting, text) => {
+    press(`[data-bridge-type="${setting}"]`);
+    for (const character of [...text, 'Enter']) window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: character, bubbles: true, cancelable: true }));
+  };
+  typeSetting('flow', 'PROGRAM');
+  typeSetting('channel', '3');
   check(JSON.stringify(layout[0].bridge.cells[0].settings) === '{"flow":"PROGRAM","channel":3}', `editor: the settings are kept in the cell (${JSON.stringify(layout[0].bridge.cells[0].settings)})`);
   press('[data-bridge-width="1"]');
   check(cells(0).startsWith('0+4 meters'), 'editor: WIDER does nothing when the next column is taken');
