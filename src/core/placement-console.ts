@@ -8,7 +8,7 @@
 import { tapBase } from './tap-base';
 
 /** The keys of this browser that are the console's. */
-const PAGE_KEYS = ['xtm.faders', 'xtm.faders.names', 'xtm.faders.mics', 'xtm.summing', 'xtm.summing.aux'];
+const PAGE_KEYS = ['xtm.faders', 'xtm.faders.names', 'xtm.faders.mics', 'xtm.faders.microphones.second', 'xtm.summing', 'xtm.summing.aux'];
 const SETUPS_KEY = 'xtm.placement.console.v1';
 
 interface ConsoleSetup { saved: number; keys: Record<string, string | null>; snapshot: number | null }

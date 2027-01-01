@@ -17,6 +17,7 @@
  */
 
 import { registerApiFallback, type ApiTarget } from './api-hover';
+import { parameterPathOf } from '../core/parameter-of-control';
 import { bodyOf, knownParameters, rangeOf, readParameters, shown, type Parameter } from './params';
 // REWINDLE: the X-WBS-Client header, `Ctrl+Z`, and the last changes on the card.
 import { changeLine, recentOf } from './rewindle';
@@ -96,7 +97,9 @@ registerApiFallback((element) => {
     const knownList = knownParameters(moduleName);
     if (knownList) { known = true; list.push(...knownList); }
   }
-  const parameter = bestParameter(list, said(element));
+  // a control that names its parameter (`data-parameter`, #442) gets that one; else the guess from its words
+  const named = parameterPathOf(element);
+  const parameter = list.find((candidate) => candidate.path === named) ?? bestParameter(list, said(element));
   if (parameter) return parameterCard(parameter);
   if (known && list.length) {
     const moduleName = list[0].module;

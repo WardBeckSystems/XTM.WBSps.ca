@@ -33,6 +33,7 @@ import { drawMachines, readMachines, type Machine } from './network-streams';
 import { CAMERA_SETTINGS_KEY, kindOfFlow, noKnowledge, readVideo } from './pool-kinds';
 import { performerFlows } from '../../../../Performers/web/store';
 import { escapeMarkup } from '../../../core/escape-markup';
+import { MICROPHONE_KEYS, microphoneStrips, type MicrophoneStrips, type StripInputs } from '../../../../SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 /** The radius of a flow's dot and of a derived flow's dot, in canvas units. */
@@ -54,12 +55,13 @@ async function routes(): Promise<Routes> {
   // the masking tapes of the console channels (the M470F's, kept in the TAP's statebase)
   for (const [channelNumber, name] of Object.entries((statebase?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) routeTable.tapes.set(+channelNumber, String(name).trim().toUpperCase());
   routeTable.faders = faders ?? undefined;
-  // an input that plays on a channel with a microphone chosen on its M470R is that microphone (XTM (Ward-Beck XTM console) #207)
-  const microphones = channelMicrophoneNumbers();
-  KNOWLEDGE.channelMicrophones = new Set(((faders?.channels ?? []) as { 'ch': number; flow?: string }[]).filter((channel) => channel.flow && microphones.has(channel.ch)).map((channel) => channel.flow!));
+  // an input that plays on a channel with a microphone chosen on its M470R is that microphone (XTM (Ward-Beck XTM console) #207);
+  // a channel has two inputs, each with its own microphone (XTM #429)
+  KNOWLEDGE.channelMicrophones = microphoneFlows((faders?.channels ?? []) as ConsoleStrip[], channelMicrophoneNumbers());
   routeTable.rackList = Object.values((racksReply?.racks ?? {}) as Record<string, { id: string; source?: string; key?: string; out_flow?: string }>);
-  for (const channel of (faders?.channels ?? []) as { 'ch': number; flow?: string }[]) {
-    if (channel.flow) routeTable.console.set(channel.flow, [...(routeTable.console.get(channel.flow) ?? []), channel.ch]);
+  // both inputs of a channel play on it: the one in use and the one that waits
+  for (const channel of (faders?.channels ?? []) as ConsoleStrip[]) {
+    for (const flow of new Set([channel.flow, channel.second?.flow])) if (flow) routeTable.console.set(flow, [...(routeTable.console.get(flow) ?? []), channel.ch]);
   }
   for (const rack of Object.values((racksReply?.racks ?? {}) as Record<string, { id: string; source?: string; source_label?: string; key?: string; out_flow?: string }>)) {
     for (const source of [rack.source, rack.key]) if (source) routeTable.racks.set(source, [...(routeTable.racks.get(source) ?? []), rack.id]);
@@ -360,10 +362,16 @@ const sourceName = (label: string): string => {
 
 /** What the TAP and the user say about the flows (filled by routes()). */
 const KNOWLEDGE = noKnowledge();
-/** Gives the console channels whose M470R has a microphone chosen (kept in this browser by SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts). */
-const channelMicrophoneNumbers = (): Set<number> => {
-  try { return new Set(Object.keys(JSON.parse(localStorage.getItem('xtm.faders.mics') || '{}')).map(Number)); } catch { return new Set(); }
-};
+/** A console channel of GET /api/faders, as far as the flows are read here. */
+type ConsoleStrip = StripInputs & { 'ch': number };
+/** Gives the flows that are a microphone: the source of each input of a channel that has a microphone chosen on that input. */
+function microphoneFlows(channels: ConsoleStrip[], microphones: MicrophoneStrips): Set<string> {
+  const first = channels.filter((channel) => microphones.first.includes(channel.ch)).map((channel) => channel.flow);
+  const second = channels.filter((channel) => microphones.second.includes(channel.ch)).map((channel) => channel.second?.flow);
+  return new Set([...first, ...second].filter((flow): flow is string => !!flow));
+}
+/** Gives the console channels whose M470R has a microphone chosen, for each input (kept in this browser by SUB MODULE - Faders.WBSps.ca/web/mic-panel.ts). */
+const channelMicrophoneNumbers = (): MicrophoneStrips => microphoneStrips(localStorage.getItem(MICROPHONE_KEYS[1]), localStorage.getItem(MICROPHONE_KEYS[2]));
 /** Tells if a flow id is a UUID (Universally Unique Identifier) (REAPER's tracks over the MXL bridge, the other MXL programs). */
 const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(id);
 /** Gives the kind of a flow of the list (pool-kinds.ts). */

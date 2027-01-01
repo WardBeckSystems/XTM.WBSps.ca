@@ -19,12 +19,8 @@
 import { keepFootTitles, layoutFootTitles } from '../modules/foot-title';
 import { blanksAll, type BlankJob, type Piece } from './rack-blanks';
 
-/** The width / height ratio of a module. */
-const RATIO = 1.6 / 5.25;
-/** The drawn width of one module at zoom 1, in pixels. Why: the module CSS (Cascading Style Sheets) and the other racks use the same size. */
-export const REFERENCE_WIDTH = 175;
-/** The drawn height of one module at zoom 1: 574.2 pixels. */
-export const REFERENCE_HEIGHT = REFERENCE_WIDTH / RATIO;
+import { REFERENCE_WIDTH, REFERENCE_HEIGHT, PER_RACK, rackLay, layWithLeast } from './rack-lay';
+export { REFERENCE_WIDTH, REFERENCE_HEIGHT, PER_RACK } from './rack-lay';
 /** The selector of a module. */
 const MODULE_SELECTOR = '.wbs-mod, .dv-m498';
 /**
@@ -97,7 +93,7 @@ export function pinPiece(stage: HTMLElement, place: { at: number; part: number }
   fit(stage, true);
 }
 
-/** Gives the width of a piece in modules: data-rack-units or --rack-units (CSS), else 1. */
+/** Gives the width of a piece in modules: data-rack-units or --rack-units (CSS (Cascading Style Sheets)), else 1. */
 function units(element: Element, cs: CSSStyleDeclaration): number {
   return Math.max(1, Math.round(+(element.getAttribute('data-rack-units') || cs.getPropertyValue('--rack-units') || 1)));
 }
@@ -174,17 +170,6 @@ function atomKey(stage: HTMLElement): string {
   const own = Array.from(stage.classList).filter((name) => !name.startsWith('rack-')).join(' ');
   return [structureRevision.get(stage) ?? 0, own, pageClasses(), innerWidth, innerHeight].join('|');
 }
-
-/**
- * The number of modules in a rack: 10.
- *
- * Why: user, 2026-12-03: "10 modules per rack the normal … anything above spills to a new tab".
- * - The Rack is ten modules wide. When the window is high enough for one more rack of ten, the next rack is under it.
- * - What the racks of a tab cannot hold goes to the next tab ("routing 2" …). The footer gets a key for each tab
- *   (lower-unit-switcher.ts, from the 'rack-pages' event).
- * - A piece wider than a rack (the router's crosspoint table) has its own rack and scrolls sideways.
- */
-export const PER_RACK = 10;
 
 /**
  * Gives the partner rack: in quadrants, the rack next to this one (quad-a ↔ quad-b), when it shows; in APK.audio,
@@ -374,6 +359,16 @@ function footTitlesSoon(stage: HTMLElement): void {
 /** The smallest size of the modules, against the largest, that a pop-out takes to fill its window with more rows. */
 const POP_KEEP = 0.85;
 /**
+ * Gives the room of a stage for its racks: its size less the width kept free at its right (data-rack-reserve, pixels).
+ *
+ * Why: the pinned strips stand in that room, over the stage's right padding (src/app/switcher/pinned-dock.ts, XTM #441).
+ */
+function roomOf(stage: HTMLElement, size: readonly [number, number]): readonly [number, number] {
+  const reserve = +(stage.dataset.rackReserve || 0);
+  return reserve > 0 ? [Math.max(0, size[0] - reserve), size[1]] : size;
+}
+
+/**
  * Lays a bucket in a window of its own (?popout) in rows that fill the window, or null: the usual fit.
  *
  * Why: the user asked for it (user, 2026-12-19, LEITCH (Leitch Technology) CLOCKS popped out: "make the same bucket take up the screen space
@@ -416,7 +411,7 @@ function popRows(bays: Element[], pieces: Piece[][], shown: (piece: Piece) => bo
 }
 
 function fit(stage: HTMLElement, force = false, size?: readonly [number, number]): void {
-  const [width, height] = size ?? [stage.clientWidth, stage.clientHeight];
+  const [width, height] = size ?? roomOf(stage, [stage.clientWidth, stage.clientHeight]);
   if (width && height) {
     const signature = signatureOf(stage, width, height);
     // It shows again as it was fitted (the same size, tab, theme and modules): lift the masks and measure nothing
@@ -457,11 +452,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   const Hr = height / span - (span > 1 && stage.id === 'settingsStage' ? 12 : 0);
   // Ten modules across (a very small amount less, so that ten always fit in one line). As many racks down as fit at
   // that size, and never higher than the stage.
-  const across = (across: number) => {
-    const widthZoom = width / (across * REFERENCE_WIDTH) * 0.999;
-    const rows = Math.max(1, Math.floor(Hr / (unitHeight * widthZoom) + 0.01));
-    return { n: across, rows, z: Math.min(widthZoom, Hr / rows / unitHeight) };
-  };
+  const across = (across: number) => rackLay(width, Hr, unitHeight, across);
   // A rack splits only at its centre (user, 2026-12-04: "5 and 5 split … always have a center split point"). In a
   // high, narrow window, a rack of ten shows as two rows of five when the halves are bigger. Never 6 + 4, and never a
   // very small row of ten. A tab then holds whole racks (rows in pairs).
@@ -473,6 +464,8 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     half.rows -= half.rows % 2;
     if (half.z > lay.z) lay = half;
   }
+  // (a bucket with the pinned strips beside it keeps the modules across that it had: data-rack-least, pinned-dock.ts)
+  lay = layWithLeast(lay, lone ? 0 : +(stage.dataset.rackLeast || 0), width, Hr, unitHeight);
   // Put each piece of the stage, in order, into rows of `lay.n` (racks of ten, or their halves). A tab holds `rows`.
   const all = fresh ? bays.map(atoms) : kept as Piece[][];
   if (fresh) bays.forEach((bay, index) => keepAtoms(bay, key, all[index]));
@@ -744,7 +737,7 @@ function flushDue(): void {
     for (let round = 0; due.size && round < 8; round++) {
       const ss = [...due];
       due.clear();
-      const sizes = ss.map((shown) => [shown.clientWidth, shown.clientHeight] as const);
+      const sizes = ss.map((shown) => roomOf(shown, [shown.clientWidth, shown.clientHeight]));
       primeAtoms(ss, sizes);
       const jobs: NonNullable<typeof batch> = [];
       batch = jobs;

@@ -41,6 +41,7 @@ The same manual is in the console: put the pointer on the module and press **?**
 - M9875 Streams Wrapped
 - M9875 Wrap
 - M9875 SDP
+- M5206 Own Controls Module
 - X702 Tap API Check
 - X703 SAP Check
 - X704 PTP Check
@@ -1648,6 +1649,58 @@ Each stream has an SDP text: the multicast address, the port, the number of chan
 |---|---|---|
 | The module is not on the screen. | No stream is picked. | Click a row in a list of streams. |
 | The player opens the file, but stays silent. | The multicast of the stream does not arrive at this computer. | Check the network port and the multicast settings of the switch. |
+
+### M5206 Own Controls Module
+
+#### What it is for
+
+The M5206 has eight free knobs and eight free keys. Use it to put the few controls of this show in one place, copied from any face.
+
+#### How it works
+
+A place holds a copy of one control. The copy shows the value of its source and changes it. The source stays where it is and works as before. The choices stay in this browser, and the console file carries them. A knob takes a level or a choice. A key takes a switch or an action. A control that is on only while held, such as a talk key, is a held key here too.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Free place (+)** | Starts the copy. Push it, then touch a control on any face. The place blinks yellow while it waits. Push it again, or Escape, to end. |
+| 2 | **Knob** | Changes the copied level or choice. It turns from where it is and never jumps. A frequency turns in equal musical steps. |
+| 3 | **Key** | Turns the copied switch on or off, or starts the copied action. It is lit while the switch is on. |
+| 4 | **Window** | Shows the name of the copy and its value now. OFFLINE shows when the source is gone or no Audio Tap answers. |
+| 5 | **EDIT** | Changes what a touch on a used place does. It opens a list: RENAME, PICK AGAIN, FROM LIST and CLEAR. |
+
+#### How to copy a control to a free knob
+
+1. Open the OWN CONTROLS bucket.
+2. Push a free knob.
+3. Go to the face that has the control. The bank keys and the view keys still work.
+4. Touch the control.
+5. Make sure that the window of the knob shows its name.
+
+**Result:** The knob now changes that control. The control on its own face did not move when you touched it.
+
+#### How to give a copy your own name
+
+1. Push EDIT.
+2. Touch the place.
+3. Touch RENAME and type the name.
+4. Push EDIT again.
+
+**Result:** The window shows your name. An empty name shows the name of the source again.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The foot line says that the control does not name its parameter. | The face of that control does not say which parameter it is, so no copy is made from a guess. | Push EDIT, touch the place, and pick the control with FROM LIST. |
+| A place is dim and its window shows OFFLINE. | The module of the source is gone, or no Audio Tap answers. | Start the Audio Tap or the module. The copy works again by itself. |
+| The foot of the module says UPDATE THIS AUDIO TAP. | The Audio Tap is too old to have a list of parameters. | Install the Audio Tap of today. |
+
+#### Good to know
+
+- A copied fader level turns evenly in decibels. It does not have the taper of the fader.
+- The windows of one browser share the choices.
 
 ### X702 Tap API Check
 

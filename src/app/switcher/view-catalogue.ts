@@ -22,15 +22,15 @@ const TRANSMITTER_SOURCE: Record<string, LowerUnitMode> = {
  *  them to the module"). */
 export const viewOfName = (name: string): string | undefined => TRANSMITTER_SOURCE[name.toUpperCase()] ?? (MODES.includes(name.toLowerCase() as LowerUnitMode) ? name.toLowerCase() : undefined);
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
-export const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
+export const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders', auxiliarysends: 'faders' };
 /** The CONSOLE's two views of one bank of channels: wherever both show, the same bank (user, 2026-12-10: "these should
  *  always be the right pairs"); FADER ROUTE n over FADERS n, a bank changed on either moves the other */
 export const CONSOLE_PAIR: readonly LowerUnitMode[] = ['fadersroute', 'faders'];
-/** every CONSOLE view of a bank of eight, each with its CHANNELS module (Channels.WBSps.ca): the pair and the `CONSOLE EQ`
+/** every CONSOLE view of a bank of eight, each with its CHANNELS module (Channels.WBSps.ca): the pair, the `CONSOLE EQ` and the auxiliary sends bucket (#431)
  *  (user, 2026-12-12: `"the channel and eq selectors with the EQ as well"`); a bank picked on any moves the others */
-export const CONSOLE_BANKED: readonly LowerUnitMode[] = [...CONSOLE_PAIR, 'consoleeq'];
+export const CONSOLE_BANKED: readonly LowerUnitMode[] = [...CONSOLE_PAIR, 'consoleeq', 'auxiliarysends'];
 /** A console strip's order, top to bottom, for racks stacked one over the other (user, 2026-12-14: `"EQ, compression, routing, then faders"`) */
-export const STRIP_ORDER: readonly LowerUnitMode[] = ['consoleeq', 'compressor', 'fadersroute', 'faders'];
+export const STRIP_ORDER: readonly LowerUnitMode[] = ['consoleeq', 'compressor', 'fadersroute', 'auxiliarysends', 'faders'];
 /** channels to a bank (SUB MODULE - Channels.WBSps.ca/web/channels.ts BANK) */
 const BANK_WIDTH = BANK;
 const consoleStage = (view: LowerUnitMode) => document.getElementById(STAGES[view].ids[0]!);

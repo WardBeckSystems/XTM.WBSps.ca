@@ -9,4 +9,4 @@
  * Used by: SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/console-inserts.ts.
  */
 
-export { channelsHtml, channelsClick, consoleViews, bankOf, BANK, banksPerRow, GAP_HTML, setBanksOnScreen, setBanksAvailable } from '../../SUB MODULE - Channels.WBSps.ca/web/channels';
+export { channelsHtml, channelsClick, consoleViews, bankOf, bankTo, BANK, banksPerRow, GAP_HTML, setBanksOnScreen, setBanksAvailable } from '../../SUB MODULE - Channels.WBSps.ca/web/channels';

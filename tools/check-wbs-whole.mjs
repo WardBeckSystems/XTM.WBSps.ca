@@ -105,6 +105,11 @@ restore({ selectors: { 'xtm.shows.v1': { known: true, shows: [{ id: 'a', state: 
 check([...written.keys()].join() === 'xtm.x', 'the file brought the shows of another Tap');
 localStorage.setItem('xtm.shows.v1', '{"known":true,"shows":[],"ended":[]}');
 check(!Object.values(wbsWhole.browserSettings(tap)).some((group) => 'xtm.shows.v1' in group), 'the shows of the Tap are in the file');
+// what one window shows (its pinned strips, #441; its picked auxiliary, #431) is a view: a file must not set it
+for (const key of ['xtm.window.pinned.v1', 'xtm.window.auxiliarysends.v1']) {
+  restore({ selectors: { [key]: { channels: [1] }, 'xtm.x': 1 } });
+  check([...written.keys()].join() === 'xtm.x', `the file changed a setting of one window: ${key}`);
+}
 // the TAP's files of a shared file are checked too: the TAP gives their names back to the pages
 const refusedFiles = [];
 const safe = wbsWhole.safeTapSettings({ files: { 'crew.json': { name: '<img src=x onerror=alert(1)>' }, 'router.json': { names: ['STUDIO <- A'] } } }, refusedFiles);

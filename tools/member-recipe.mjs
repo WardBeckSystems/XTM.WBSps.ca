@@ -54,7 +54,7 @@ const VIEW_CRATES = {
   filters: ['wbs-racks'], compressor: ['wbs-racks'], echo: ['wbs-racks'], level: ['wbs-racks'], trim: ['wbs-racks'],
   shuffler: ['wbs-racks'], reverb: ['wbs-racks'], longdelay: ['wbs-racks'], crossover: ['wbs-racks'],
   loudspeakers: ['wbs-racks', 'wbs-venues'], cinema: ['wbs-racks', 'wbs-cinema'], summing: ['wbs-faders'],
-  summingfx: ['wbs-faders'], consoleeq: ['wbs-faders'], gca: ['wbs-faders'], ifb: ['wbs-coms'],
+  summingfx: ['wbs-faders'], consoleeq: ['wbs-faders'], gca: ['wbs-faders'], auxiliarysends: ['wbs-faders'], ifb: ['wbs-coms'],
   clocks2: ['wbs-clocks'], timing: ['wbs-ntp'], logging: ['wbs-bpm', 'wbs-watermark-app'],
   pipeline: ['wbs-pipeline', 'wbs-listen'], mxlexplorer: ['wbs-mxl-explorer'], nmosexplorer: ['wbs-nmos'],
   discovery: ['wbs-discovery', 'wbs-nmos'], scanalyzers: ['wbs-spectrolith'], cbc: ['wbs-cbc'],
