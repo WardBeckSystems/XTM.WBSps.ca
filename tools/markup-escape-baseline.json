@@ -7028,12 +7028,10 @@
  "src/views/xtm/lib/dot-matrix.ts": {
   "at": 1,
   "colour": 2,
-  "dots": 1,
   "dotsOf(text, left, top, pitch, on, off, tall ?? 1, rf ?? 0.38)": 1,
   "dotsOf(text, left, top, pitch, onColor, offColor, tall, rf)": 1,
   "gaps": 1,
   "inverted": 1,
-  "onColor": 2,
   "pathsByColour[colour]": 1
  },
  "src/views/xtm/lib/dot-name.ts": {
