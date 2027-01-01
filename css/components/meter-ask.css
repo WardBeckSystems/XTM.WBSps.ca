@@ -1,0 +1,9 @@
+/* MASKING TAPE (src/modules/masking-tape.ts; user, 2026-12-07): a label on a module is a torn piece of masking tape,
+/* The question of a click on a meter (src/modules/meter-ask.ts). */
+.meter-ask { max-width: min(92vw, 460px); padding: 16px; border: 1px solid #3a3a40; border-radius: 4px; background: #141416; color: #eee; }
+.meter-ask::backdrop { background: rgb(0 0 0 / 0.5); }
+.meter-ask p { margin: 0 0 12px; font-weight: 700; }
+.meter-ask .meter-ask-flow { padding: 6px 8px; background: #0a0606; color: #fde047; overflow-wrap: anywhere; }
+.meter-ask select { width: 100%; }
+.meter-ask .wbs-key { min-height: 32px; margin-right: 8px; padding: 0 14px; }
+:is(.ir-vusq, .ir-vu, [data-ir-vu], [data-meter-flow], .nl-vu, .mb-vu, .bridge-meter, .bw-vu, .sg-auxvu, .obs-vu-cell, .strip-bars, .rc-tx-bars, .wr-chbars, .bs-meter, .rc-arp-vu, .rc-shep-bars, .rc-pod-vu, .tcrc-vu) { cursor: pointer; }

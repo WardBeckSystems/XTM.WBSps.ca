@@ -82,6 +82,7 @@ import { initialiseClockLine } from './app/clock-line';
 import { initialiseTalkRow } from './app/talk-row';
 import { afterPaint } from './app/after-paint';
 import { initialiseModulePage } from './modules/module-page';
+import { initialiseMeterAsk } from './modules/meter-ask';
 import { initialiseModuleHelp } from './modules/module-help';
 import { initialiseModulePop } from './app/module-pop';
 import { initialiseDotSelects } from './views/xtm/lib/dot-select';
@@ -689,6 +690,11 @@ export async function initialiseApplication(): Promise<void> {
   initialiseFlatLook(); // GENERIC BLAND: one colour for each gradient, no canvas glow
   initialiseModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
   initialiseModulePage(); // hold any module's model number: its back end, repository, series and consoles
+  // a click on a meter of a module: its flow on the XTM meters, with no INPUT key lit (else the hunt brings that input back)
+  initialiseMeterAsk((flowId) => {
+    model.clearInput();
+    window.dispatchEvent(new CustomEvent('xtm:meter-flow', { detail: { port: 8467, flowId } }));
+  });
   initialiseModuleHelp(); // ? on a module: its manual, the same words as the README of its repository
   initialiseGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initialiseKeysAndGestures(); // FIND 'keys': every key and hidden gesture on one page (#333)

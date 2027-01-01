@@ -57,6 +57,21 @@ export function cardOf(cards: Card[], model: string, footText: string, view: str
   const hit = list.filter((card) => (card.foot ? [card.foot].flat() : model ? [] : [card.name]).map(footKey).includes(foot));
   return pick(hit) ?? (model ? pick(list.filter((card) => !card.foot)) : null) ?? null;
 }
+/** Gives the engine of the module around `inside` and the number of its copy, or null. Why: a click on a meter asks for its flow (meter-ask.ts). */
+export async function cardUnder(inside: Element): Promise<{ engine: (NonNullable<Card['engine']> & { copy: number }) | null } | null> {
+  const moduleElement = inside.closest<HTMLElement>(MODULE), list = (await cards())?.modules ?? [];
+  if (!moduleElement) return null;
+  const { card, copy } = cardAndCopy(moduleElement, list);
+  return { engine: card?.engine ? { ...card.engine, copy } : null };
+}
+/** Gives the card of a module and which copy of its device it is: its number among the modules of the same card (the three SPROCKETS are M411 too, and are no track). */
+function cardAndCopy(moduleElement: HTMLElement, list: Card[]): { card: Card | null; copy: number } {
+  const view = location.hash.slice(1).split(/[/+-]/)[0] ?? '';
+  const cardAt = (candidate: HTMLElement) => { const foot = footOf(candidate); return cardOf(list, modelOf(candidate), foot ? textOf(foot) : '', view, candidate.dataset.card); };
+  const card = cardAt(moduleElement), held = heldOf(moduleElement)?.copy;
+  const mates = held ? [] : [...(moduleElement.closest('.meter-unit') ?? document).querySelectorAll<HTMLElement>(MODULE)].filter((candidate) => nameOf(candidate) && cardAt(candidate) === card);
+  return { card, copy: held ?? Math.max(1, mates.indexOf(moduleElement) + 1) };
+}
 /** The archive document that a key opens: its name, its address ('' when there is none to open) and whether the module only descends from it. `key`: its key in module-lineage.json. */
 interface Archive { code: string; href: string; from: boolean; key?: string }
 /** Gives the archive document of a card, else the one that the model number proves; null for a new module. */
@@ -380,10 +395,7 @@ export async function openBoard(moduleElement: HTMLElement): Promise<void> {
   // (its view drew the bucket again while the files came: the module in the same place)
   if (!moduleElement.isConnected) moduleElement = now({ moduleElement, stage, place: spot && { at: spot.at, part: spot.part } });
   if (mine !== turn || !moduleElement.isConnected) { extra?.closed?.(); return; }
-  const cardAt = (moduleElement: HTMLElement) => { const foot = footOf(moduleElement); return cardOf(list?.modules ?? [], modelOf(moduleElement), foot ? textOf(foot) : '', view, moduleElement.dataset.card); };
-  const card = cardAt(moduleElement);
-  // The copy of its device: its number among the modules of the same card (the three SPROCKETS are M411 too, and are no track).
-  const nth = held?.copy ?? Math.max(1, [...(stage ?? document).querySelectorAll<HTMLElement>(MODULE)].filter((moduleElement) => nameOf(moduleElement) && cardAt(moduleElement) === card).indexOf(moduleElement) + 1);
+  const { card, copy: nth } = cardAndCopy(moduleElement, list?.modules ?? []);
   const archive = archiveFor(card, lineageData, held?.model ?? text);
 
   const place = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(moduleElement) : null;
