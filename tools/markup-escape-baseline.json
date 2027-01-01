@@ -2175,7 +2175,7 @@
   "strips": 1
  },
  "SUB MODULE - Faders.WBSps.ca/web/index.ts": {
-  "channelNumber": 1,
+  "channelNumber": 2,
   "match[2]": 1,
   "mods": 1,
   "winked.channelNumber": 1,
