@@ -52,7 +52,7 @@ test('a screen with no type keeps the colour that it has', () => {
 });
 
 test('a sign and NO TAP win over the type', () => {
-  const painting = styleSheet.split('\n').find((line) => line.startsWith('[data-signal-type] '));
+  const painting = styleSheet.split('\n').find((line) => line.startsWith('[data-signal-type] .dm-text'));
   // XTM (Ward-Beck XTM console) #428: a window that can be changed has no colour of its own any more; a window in error or offline is inverted
   assert.ok(painting.includes(':not([data-sign] *)'), 'a window with a sign keeps the look of the sign');
   assert.ok(painting.includes(':not([data-dm^="no tap" i] *)'), 'NO TAP keeps its colour');
