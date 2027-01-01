@@ -66,5 +66,21 @@ No test in this repository checks the MIDI 2.0 profiles against the code. The Ru
    COPY CURL key under the pointer.
 5. Hold INPUT 1 (or right-click it). Make sure that the picker shows. Select an input and make sure that the needles move.
 6. Turn off the Tap. Make sure that the buckets show NO TAP and that the page shows no NO SOUND prompt.
+7. DARK (#448; `node tools/check-screen-dark.mjs` cannot prove real touches). On a touch screen press DARK, then
+   tap where ON and a fader are, twenty times: CHANGES must stay empty. Repeat in Chrome, Firefox and Safari, with
+   the full screen refused, and on two screens with a hold of DARK. Leave sound, a recording, an automation pass and a
+   tone running dark for ten minutes: all go on. Stop the Tap while dark: one small red lamp. Try a screen reader
+   (SHOW THE SCREEN).
+8. The meter bridge (#454). Fill the cup, open PRESERVATIONALISTS. Give each of two monitors a bridge with different
+   parts (`+ BRIDGE`, a `+`, a part); SAVE, reload, OPEN the console: both bridges are there. Press SHOW and ACTIVE:
+   each bridge runs on its own monitor. PUBLISH, open the link on a computer with one screen: the folded window shows
+   each monitor with its bridge. Open a link from before: unchanged. Unplug a screen and press SCAN once: the monitor
+   stays, with a line that says what is not here; plug it in and press SCAN. Try a phone and every look. Open three
+   windows with four meters each and watch the processor load.
+9. A and B of an equaliser (#445; needs a Tap with the pairs). Put a low tone, then speech, then music through an
+   M462B with a strong boost on A and a strong cut on B. Press the A / B key slowly, then fast: no click. Check each of
+   the ten equaliser faces in each look: the key is on the panel and covers nothing. On the circuit board press COPY
+   once (nothing happens), twice (A and B are the same). STORE a snapshot, change both settings, RECALL, UNDO RECALL.
+   Recall 24 channels at once and watch the processor load. Try touch and the keyboard.
 
 Last test by hand: not recorded yet.

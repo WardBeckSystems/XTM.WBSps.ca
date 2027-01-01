@@ -7,6 +7,8 @@
 
 import type { AppContext } from './app-context';
 import type { TelemetryRecorder } from './telemetry-log';
+import type { MeterFrameTelemetry } from '../types/telemetry';
+import { framesPaused } from '../modules/visible-loop';
 
 /**
  * Starts the loop. In each frame it does these steps, in this order:
@@ -30,6 +32,26 @@ export function startFrameLoop(context: AppContext, recorder: TelemetryRecorder)
   /** The glow class on the viewport now ('' = none). Why: the class is written only when it changes. */
   let glow = '';
 
+  /**
+   * Draws the displays of one frame: the needles first, then the other displays and the glow of the viewport.
+   *
+   * Why: the needles get the levels and set their transforms before all other work. It is one function, so that a
+   * dark screen (XTM issue 448) leaves out all of the drawing with one test.
+   */
+  function drawDisplays(levels: MeterFrameTelemetry) {
+    view.updateNeedles(levels, model.power, model.meterStyle === 'fisam' || model.meterStyle === 'sifam');
+    view.renderSecondary(model, levels);
+    podView.render(model, levels);
+    if (dataView) dataView.render(model, levels);
+    // Requirement 11: the background glow of the viewport follows the momentary LUFS.
+    // More than −24 LUFS: green. −18 LUFS or more: orange. −12 LUFS or more: red.
+    if (!viewportElement) return;
+    const currentLufs = (levels && levels.lufs && typeof levels.lufs.momentary === 'number') ? levels.lufs.momentary : -60;
+    const want = !isFinite(currentLufs) || currentLufs <= -24 ? '' : currentLufs >= -12 ? 'lufs-glow-red' : currentLufs >= -18 ? 'lufs-glow-orange' : 'lufs-glow-green';
+    if (want !== glow) setGlow(viewportElement, glow, want);
+    glow = want;
+  }
+
   function frame(now: number) {
     // Why: tools/perf-launch.mjs reads this mark as firstFrameMs, the time until the needles first move (#101).
     if (first) { first = false; performance.mark('xtm-first-frame'); }
@@ -47,31 +69,16 @@ export function startFrameLoop(context: AppContext, recorder: TelemetryRecorder)
       hasAudio: false
     });
 
-    // The needles get the levels and set their transforms before all other work.
-    view.updateNeedles(levels, model.power, model.meterStyle === 'fisam' || model.meterStyle === 'sifam');
-
-    // =========================================================================
-    // STEP 2: THE OTHER DISPLAYS AND CONTROLS
-    // =========================================================================
     model.isIdle = !levels.hasAudio;
-    view.renderSecondary(model, levels);
-    podView.render(model, levels);
+    // DARK (XTM issue 448): nothing is drawn, but the work that is not drawing goes on.
+    if (!framesPaused()) drawDisplays(levels);
+    // The loudness view records its history and draws nothing while dark; the router makes its automatic fallback.
     if (dbfsView) dbfsView.render(model, levels);
-    if (dataView) dataView.render(model, levels);
     if (webRouter) webRouter.render(levels);
 
     // Requirement 13: record the telemetry for the CSV (Comma-Separated Values) export.
     recorder.recordTelemetry(levels, now);
     recorder.recordTransientEvent(levels);
-
-    // Requirement 11: the background glow of the viewport follows the momentary LUFS.
-    // More than −24 LUFS: green. −18 LUFS or more: orange. −12 LUFS or more: red.
-    if (viewportElement) {
-      const currentLufs = (levels && levels.lufs && typeof levels.lufs.momentary === 'number') ? levels.lufs.momentary : -60;
-      const want = !isFinite(currentLufs) || currentLufs <= -24 ? '' : currentLufs >= -12 ? 'lufs-glow-red' : currentLufs >= -18 ? 'lufs-glow-orange' : 'lufs-glow-green';
-      if (want !== glow) setGlow(viewportElement, glow, want);
-      glow = want;
-    }
 
     // =========================================================================
     // STEP 3: THE FPS DISPLAY (each 500 milliseconds)

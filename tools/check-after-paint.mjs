@@ -7,6 +7,8 @@
  *   cancel    a cancel before the frame or before the task: the callback never runs
  *   pending   inputPending() follows navigator.scheduling.isInputPending, and is false without it
  *   skip      a ShownTimer tick is skipped while input waits; the next tick runs
+ *   pause     pauseFrames(true) stops each ShownFrames loop and pauseFrames(false) brings it back; the timers go on and
+ *             onShown hears nothing (DARK, issue 448)
  *
  * Why: a click's switch must run after the click's frame is painted (interaction to next paint: the user waited 289 milliseconds of presentation
  * delay). If afterPaint ran in the frame, the switch would hold the paint again. Runs the files in Node with a fake
@@ -72,7 +74,7 @@ pending = false;
 check(inputPending() === false, 'pending: false when no input waits');
 
 // skip
-const { ShownTimer } = await load('src/modules/visible-loop.ts');
+const { ShownTimer, ShownFrames, onShown, pauseFrames, framesPaused } = await load('src/modules/visible-loop.ts');
 let polls = 0;
 new ShownTimer(500, () => polls++).watch({});
 check(polls === 1, `skip: the poll runs at once when shown (ran ${polls})`);
@@ -81,6 +83,26 @@ pending = true; tick();
 check(polls === 1, `skip: a tick while a click waits is skipped (ran ${polls})`);
 pending = false; tick();
 check(polls === 2, `skip: the next tick runs (ran ${polls})`);
+
+// pause
+let drawn = 0;
+const shownCalls = [];
+const box = {};
+frames.length = 0;
+new ShownFrames(() => drawn++).watch(box);
+onShown(box, (on) => shownCalls.push(on));
+frame();
+check(drawn === 1, `pause: a frame loop draws while its element shows (drew ${drawn})`);
+pauseFrames(true);
+frame(); frame();
+check(framesPaused() && drawn === 1, `pause: no frame is drawn while paused (drew ${drawn})`);
+const pollsBefore = polls;
+tick();
+check(polls === pollsBefore + 1, 'pause: the timers go on');
+pauseFrames(false);
+frame(); frame();
+check(drawn === 3, `pause: the loop returns (drew ${drawn})`);
+check(shownCalls.join() === 'true', `pause: onShown heard nothing of the pause (${shownCalls.join()})`);
 
 console.log(bad ? `check-after-paint: ${bad} fault(s)` : 'check-after-paint: PASS');
 process.exit(bad ? 1 : 0);

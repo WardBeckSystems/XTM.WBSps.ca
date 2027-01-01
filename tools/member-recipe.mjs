@@ -10,7 +10,9 @@
  *     "buckets":   ["FILTERS"],                   footer groups (src/app/switcher/view-groups.ts GROUP_LIST)
  *     "modules":   ["M466"],                      model numbers of module-cards.json: their views come too
  *     "looks":     ["wbs-ca"],                    themes (tools/theme-css-plugin.mjs THEMES); none: every look
- *     "languages": `["en", "fr"]` }               Rosetta codes; none: every language (`en` always)
+ *     "languages": `["en", "fr"]`,                Rosetta codes; none: every language (`en` always)
+ *     "bridge":    ["meters", "clock"] }          parts of the meter bridges (src/app/bridge/bridge-parts.ts, XTM #454);
+ *                                                 no field (a recipe from before): every part; []: none
  *
  * The page always keeps the views it builds at launch and the ones its code falls back to (ALWAYS): the meters'
  * LOUDNESS, the data tab, the router, the transmitters, SETTINGS and MEMBERS. Their buckets are still off the footer
@@ -121,11 +123,18 @@ export function tapFeatures(tap = process.env.WBS_TAP || resolve(HERE, '../SUB M
   return plugins.length ? { plugins, core: featureList('core') } : null;
 }
 
+/** The identifiers of the parts of a meter bridge, from the catalogue's own source (read, never written). */
+export function bridgePartNames(root = HERE) {
+  const names = [...code(resolve(root, 'src/app/bridge/bridge-parts.ts')).matchAll(/^\s*identifier: '([a-z][a-z0-9-]*)',/gm)].map((match) => match[1]);
+  if (names.length < 3 || !names.includes('meters')) throw new Error(`member-recipe: read ${names.length} bridge parts from src/app/bridge/bridge-parts.ts BRIDGE_PARTS; its shape changed`);
+  return names;
+}
+
 /** Reads and checks a recipe file. */
 export function loadRecipe(file) {
   const recipe = JSON.parse(readFileSync(file, 'utf8'));
   if (!recipe || typeof recipe !== 'object') throw new Error(`${file}: not a recipe object`);
-  for (const key of ['buckets', 'modules', 'looks', 'languages']) {
+  for (const key of ['buckets', 'modules', 'looks', 'languages', 'bridge']) {
     if (recipe[key] !== undefined && !(Array.isArray(recipe[key]) && recipe[key].every((name) => typeof name === 'string'))) throw new Error(`${file}: "${key}" must be a list of names`);
   }
   if (!(recipe.buckets?.length || recipe.modules?.length)) throw new Error(`${file}: no buckets and no modules: nothing to build`);
@@ -138,7 +147,8 @@ export const slug = (text) => String(text || 'member').toLowerCase().replace(/[^
 /**
  * What a recipe builds. Unknown names are errors (a typo would quietly drop a bucket).
  * @returns {{ name: string, buckets: string[], hiddenBuckets: string[], views: string[], droppedViews: string[],
- *   repositories: string[], crates: string[] | null, features: string | null, looks: string[] | null, languages: string[] | null }}
+ *   repositories: string[], crates: string[] | null, features: string | null, looks: string[] | null, languages: string[] | null,
+ *   bridgeParts: string[] | null, droppedBridgeParts: string[] }}
  */
 export function resolveRecipe(recipe, root = HERE, { themes } = {}) {
   const groups = bucketViews(root);
@@ -183,6 +193,14 @@ export function resolveRecipe(recipe, root = HERE, { themes } = {}) {
     for (const language of recipe.languages) if (!codes.includes(language)) bad.push(`language ${language}`);
     languages = [...new Set(['en', ...recipe.languages])];
   }
+  // the parts of the meter bridges: a recipe from before the bridge names none, and keeps every part
+  let bridgeParts = null, droppedBridgeParts = [];
+  if (Array.isArray(recipe.bridge)) {
+    const known = bridgePartNames(root);
+    for (const part of recipe.bridge) if (!known.includes(part)) bad.push(`bridge part ${part}`);
+    bridgeParts = [...new Set(recipe.bridge)];
+    droppedBridgeParts = known.filter((part) => !bridgeParts.includes(part));
+  }
   if (bad.length) throw new Error(`recipe: unknown ${bad.join(', ')}`);
   const keep = [...views].filter((view) => allViews.includes(view));
   return {
@@ -196,11 +214,13 @@ export function resolveRecipe(recipe, root = HERE, { themes } = {}) {
     features: crates ? ['vendors', 'core', ...crates].join(',') : null,
     looks,
     languages,
+    bridgeParts,
+    droppedBridgeParts,
   };
 }
 
 const HELP = `usage: node tools/member-recipe.mjs RECIPE [--features | --repos | --name]
-  RECIPE       build.wbs.json: { name, buckets, modules, looks, languages }
+  RECIPE       build.wbs.json: { name, buckets, modules, looks, languages, bridge }
   --features   the Tap's cargo features: vendors,core,<crates>
   --repos      the module repos to test (tools/module-test.mjs --only), comma separated
   --name       the console's name as a file name

@@ -13,7 +13,8 @@
  *   the curve  FILTERS: a measurement. The DSP (Digital Signal Processing) of the module runs on a private copy
  *              (inserts.response) and shows the frequency response. DYNAMICS: the chart of dynamics/chart.ts (the gain
  *              law at the module's settings, what it does now, its sidechain).
- *   SETTINGS   Each control of the module, with its exact value. The user can type the value.
+ *   SETTINGS   Each control of the module, with its exact value. The user can type the value. An equaliser has its
+ *              A and B settings above them: A, B and COPY (insert-pair.ts).
  *
  * Why a separate file: insert-rack.ts draws the bucket; this file draws the parts of the board, and loads with it.
  * Used by: insert-rack.ts (on the first hold), module-board.ts (screen, pcbOf) and SUB MODULE - Faders.WBSps.ca/web (pcbOf).
@@ -26,6 +27,7 @@ import type { Control, InsertFace, KnobControl, PanelItem, Setting } from './ins
 import { DOT_MATRIX_GREEN, DOT_MATRIX_GREEN_OFF, DOT_MATRIX_RED, DOT_MATRIX_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 import { escapeMarkup } from '../core/escape-markup';
+import { pairBoardHtml } from './insert-pair';
 
 
 /** Gives a year as the archive writes it: YYYY|n, n = YYYY - 1967. */
@@ -147,7 +149,7 @@ export function insertExtra(face: InsertFace, knob: (knobControl: KnobControl, v
         in: `${knobs(IN_CONTROLS)}<div class="ir-deep-rx">${receiverHtml()}</div>`,
         circuit: chart || (!hasResponse(model) ? undefined : `<div class="ir-deep-graph"><b>FREQUENCY RESPONSE</b><em>${escapeMarkup(moduleInformation ? `${moduleInformation.name} · ${yearMark(moduleInformation.year)}` : face.label)}</em></div>
           <svg class="ir-deep-plot" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="response">${grid()}<path class="ir-deep-line" d=""/></svg>`),
-        settings: `${live ? '' : '<p class="pcb-note">PICK its RECEIVER to set it.</p>'}<table>${keys.map((key) => row(id, key, settings[key], controlsByKey.get(key), live)).join('')}</table>`,
+        settings: `${pairBoardHtml(id)}${live ? '' : '<p class="pcb-note">PICK its RECEIVER to set it.</p>'}<table>${keys.map((key) => row(id, key, settings[key], controlsByKey.get(key), live)).join('')}</table>`,
         out: knobs(OUT_CONTROLS),
       };
     },

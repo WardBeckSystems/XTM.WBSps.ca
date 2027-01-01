@@ -12,6 +12,7 @@
  *   new ShownTimer(milliseconds, function)     An interval that runs while ONE OR MORE of its elements show. function runs at once on show.
  *   new ShownFrames(function)        A requestAnimationFrame loop, the same.
  *   shownEvery / shownFrames   The timer / frame loop of one element.
+ *   pauseFrames / framesPaused Stops every frame loop while the screen is dark (DARK, XTM (Ward-Beck XTM console) issue 448). Timers and onShown go on.
  *   putVariable / putText / putAttribute Writes that do nothing when the value is already there.
  *
  * Why a separate file: all racks, views and module faces use the same lazy loops. Used by: src/app.ts, the views,
@@ -188,9 +189,31 @@ export class ShownFrames extends WhileShown {
       console.warn(`XTM: a frame of ${this.work.name || 'a loop'} on ${what} took ${milliseconds.toFixed(0)} ms (budget 4 ms)`, element);
     }
   };
-  protected start(): void { this.frameRequest = requestAnimationFrame(this.frame); }
-  protected stop(): void { cancelAnimationFrame(this.frameRequest); this.frameRequest = 0; }
+  protected start(): void { runningFrames.add(this); if (!paused) this.resume(); }
+  protected stop(): void { runningFrames.delete(this); this.halt(); }
+  /** Asks for the next frame. Why: the start of the loop, and its return after a pause. */
+  resume(): void { if (!this.frameRequest) this.frameRequest = requestAnimationFrame(this.frame); }
+  /** Takes the asked frame back. Why: the stop of the loop, and a pause. */
+  halt(): void { cancelAnimationFrame(this.frameRequest); this.frameRequest = 0; }
 }
+
+/** The frame loops whose elements show now. Why: a pause stops these, and the end of the pause starts them again. */
+const runningFrames = new Set<ShownFrames>();
+/** True while every frame loop is paused. */
+let paused = false;
+/**
+ * Pauses or continues every `ShownFrames` loop of the page. The timers (`ShownTimer`) and `onShown` are not touched:
+ * nothing is told that it is hidden, so the values are right when the drawing returns.
+ *
+ * Why: DARK (XTM issue 448) draws nothing, but the page is not hidden: a hidden page also stops work that must go on.
+ */
+export function pauseFrames(pause: boolean): void {
+  if (pause === paused) return;
+  paused = pause;
+  runningFrames.forEach((loop) => (pause ? loop.halt() : loop.resume()));
+}
+/** True while the frame loops are paused. Why: the main frame loop and the loudness view ask it before they draw. */
+export const framesPaused = (): boolean => paused;
 
 /** Runs function each `milliseconds` while element shows, and at once when it comes. Returns a stop. Why: most racks poll with one element. */
 export const shownEvery = (element: Element, milliseconds: number, work: () => void): (() => void) => new ShownTimer(milliseconds, work).watch(element);

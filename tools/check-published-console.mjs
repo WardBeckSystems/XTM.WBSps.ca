@@ -93,6 +93,26 @@ test('the monitor windows see the console; the ordinary page after it shows the 
   untouched(disk);
 });
 
+test('a link with a meter bridge opens with its bridge; a link from before opens unchanged (#454)', async () => {
+  const { load } = await import('./stand-in-page.mjs');
+  const { readScreens } = await load("export { readScreens } from './src/views/members/screen-layout';");
+  const rows = [{ rack: 'A', slots: ['M462B', null] }, { rack: 'B', slots: [null, 'M475A'] }];
+  const before = [{ name: 'MAIN', w: 1920, h: 1080, x: 0, y: 0, rows }];
+  const bridged = [
+    { name: 'MAIN', w: 1920, h: 1080, x: 0, y: 0, rows, bridge: { height: 15, cells: [{ column: 0, width: 4, part: 'meters', settings: { flow: 'source' } }, { column: 4, width: 2, part: 'clock' }] } },
+    { name: 'RIGHT', w: 1920, h: 1080, x: 1920, y: 0, rows, bridge: { height: 20, cells: [{ column: 0, width: 4, part: 'talk' }, { column: 6, width: 1, part: 'hologram' }] } }];
+  const { disk } = visitor();
+  await open(await consoleLink('Pauline', before));
+  assert.deepEqual(readScreens(readLayout()), before, 'a link from before the bridge');
+  assert.ok(!('bridge' in readScreens(readLayout())[0]));
+  await open(await consoleLink('Pauline', bridged));
+  assert.deepEqual(readScreens(readLayout()), bridged, 'each monitor has its own bridge, an unknown part kept');
+  // the monitor windows and the one folded window read the same layout
+  await open('https://ward-beck.ca/Pauline?popout&screen=1&active#members');
+  assert.deepEqual(readScreens(readLayout())[1].bridge, bridged[1].bridge);
+  untouched(disk);
+});
+
 test('members-view.ts reaches the layout only through console-page.ts', () => {
   const view = readFileSync(new URL('../src/views/members/members-view.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(view, /(local|session)Storage\.(get|set)Item\(KEY/);

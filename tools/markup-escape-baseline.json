@@ -5282,6 +5282,19 @@
   "badge.cast": 1,
   "badge.name": 1
  },
+ "src/app/bridge/parts/meters-part.ts": {
+  "SQVU_DEFINITIONS": 1,
+  "side": 2,
+  "squareVuSvg(undefined, 'crop')": 1
+ },
+ "src/app/bridge/parts/monitor-part.ts": {
+  "key": 1,
+  "legend": 1
+ },
+ "src/app/bridge/parts/source-part.ts": {
+  "input": 2,
+  "on": 1
+ },
  "src/app/cup-hours.ts": {
   "Array.from({ length: shownCount }, (_, cupIndex) => `<span class=\"ch-cup${fresh && cupIndex === shownCount - 1 ? ' ch-new' : ''}\">${MUG}</span>`)": 1,
   "MUG": 1
@@ -5466,6 +5479,7 @@
   "maximum": 1,
   "minimum": 1,
   "name": 1,
+  "pairBoardHtml(id)": 1,
   "receiverHtml()": 1,
   "renderDotMatrix(upperText.padStart(SCREEN_COLUMNS), 0, 0, 1, on, off)": 1,
   "responseUp(mark)": 2,
@@ -5532,6 +5546,17 @@
   "halvesHtml(halves[titleIndex]!)": 1,
   "halvesHtml(layout.halves)": 1
  },
+ "src/modules/insert-pair.ts": {
+  "KEY_SIDE": 2,
+  "key('A')": 1,
+  "key('B')": 1,
+  "letter": 4,
+  "name": 4,
+  "other": 5,
+  "otherLetter(letter)": 2,
+  "place": 1,
+  "state": 1
+ },
  "src/modules/insert-panel.ts": {
   "Array.from({ length: 24 }, (_, ribIndex) => { const angle = (ribIndex * Math.PI) / 12, sine = Math.sin(angle), negativeCosine = -Math.cos(angle); return `M${scaled(40.5 * sine)} ${scaled(40.5 * negativeCosine)}L${scaled(33 * sine)} ${scaled(33 * negativeCosine)}`; })": 1,
   "Array.from({ length: 8 }, (_, fluteIndex) => segment(angle + (fluteIndex / 8) * 2 * Math.PI, 12.1, 15.4))": 1,
@@ -5568,7 +5593,7 @@
   "elmaWings(+scaled(47))": 2,
   "endPointAttributes(angle, innerRadius, '1')": 1,
   "endPointAttributes(angle, outerRadius, '2')": 1,
-  "extra": 1,
+  "extra": 2,
   "extraClass": 1,
   "face.id": 2,
   "flutes": 1,
@@ -5754,8 +5779,9 @@
   "moduleIdHtml(moduleIds.get(face.id))": 3,
   "optionsAttribute": 1,
   "optionsHtml": 1,
+  "pairFootKeyHtml(face, faceId(face.id))": 1,
   "panelHtml(face, face.panel!, drawnSettings(face), face.html?.(drawnSettings(face), adjusting))": 1,
-  "panelHtml(face, face.panel, settings, face.html?.(settings, adjusting))": 1,
+  "panelHtml(face, face.panel, settings, face.html?.(settings, adjusting), pairKeyHtml(face, faceId(face.id)))": 1,
   "receiver": 1,
   "receiverOpen.has(face.id)": 1,
   "receiverOpen.has(id)": 1,
@@ -6376,6 +6402,30 @@
   "DAEMON": 1,
   "levelOf(line)": 1
  },
+ "src/views/members/bridge-editor.ts": {
+  "BRIDGE_COLUMNS": 2,
+  "BRIDGE_HEIGHT_LEAST": 1,
+  "BRIDGE_HEIGHT_MOST": 1,
+  "HEIGHT_STEP": 1,
+  "at.monitorIndex": 1,
+  "bridge.height": 1,
+  "cell.column": 1,
+  "cell.width": 2,
+  "cellIndex": 1,
+  "cells": 1,
+  "column": 3,
+  "field": 1,
+  "fields": 1,
+  "free": 1,
+  "monitorIndex": 5,
+  "part.smallestWidth": 1,
+  "this.target.column": 1
+ },
+ "src/views/members/bridge-live.ts": {
+  "cell.column": 1,
+  "cell.width": 1,
+  "monitorIndex": 2
+ },
  "src/views/members/member-build.ts": {
   "kind": 1,
   "on": 1,
@@ -6386,6 +6436,8 @@
  "src/views/members/members-view.ts": {
   "'<i></i>'.repeat(knobs)": 1,
   "ROWS": 1,
+  "bridgeHtml(monitor.bridge, SOLO)": 1,
+  "bridgeHtml(monitor.bridge, monitorIndex)": 1,
   "dotName(monitor.name || `MONITOR ${mi + 1}`, 12, '', 'yellow')": 1,
   "dotName(name, 16, '', 'yellow')": 1,
   "head": 1,
@@ -6403,6 +6455,9 @@
   "slotIndex": 1,
   "this.activeHtml()": 1,
   "this.activeRows(monitor)": 2,
+  "this.bridges.headKey(monitor, mi)": 1,
+  "this.bridges.html(monitor, mi)": 1,
+  "this.bridges.overlayHtml()": 2,
   "this.face(model)": 1,
   "this.foldedHtml()": 1,
   "this.launcherHtml()": 1,

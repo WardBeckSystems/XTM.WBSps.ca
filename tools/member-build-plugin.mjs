@@ -11,6 +11,9 @@
  *    without that clone does.
  *  - SUB MODULE - Rosetta.WBSps.ca/web/locales.ts: LANGUAGES and CYCLE keep only the recipe's languages; dist/rosetta/<code>.json
  *    of the others go.
+ *  - src/app/bridge/bridge-parts.ts: the import() of each part of the meter bridge that the recipe does not name
+ *    becomes a rejected promise (its cell says NOT IN THIS BUILD), so its code and its module's chunks leave the
+ *    bundle (XTM #454). A recipe from before the bridge has no `bridge` field and keeps every part.
  *  - index.html: the buckets not chosen are off the footer and the side menus (a <style>), the looks not chosen are
  *    not in the THEME choice, and window.XTM_MEMBER_BUILD names the recipe (the BUILD panel shows it).
  *  The looks' stylesheets: vite.config.ts gives tools/theme-css-plugin.mjs the recipe's looks.
@@ -74,6 +77,25 @@ export function dropViewImports(source, dropped, stageToView) {
   return { code: out.join('\n'), gone };
 }
 
+/**
+ * src/app/bridge/bridge-parts.ts with the import() of each dropped part rejected. Gives the code and the parts dropped.
+ * Throws when a dropped part or its import() is not found: a changed catalogue must never give a quiet full build.
+ */
+export function dropBridgeParts(source, droppedParts) {
+  let code = source;
+  const gone = [];
+  for (const part of droppedParts) {
+    const at = code.indexOf(`identifier: '${part}',`);
+    const next = at < 0 ? -1 : code.indexOf("identifier: '", at + 1);
+    const load = at < 0 ? null : /load: \(\) => import\('([^']+)'\)\.then\(\(code\) => code\.\w+\)/.exec(code.slice(at, next < 0 ? undefined : next));
+    if (!load) throw new Error(`member build: the bridge part ${part} or its import() changed in src/app/bridge/bridge-parts.ts; tools/member-build-plugin.mjs must follow it`);
+    const start = at + load.index;
+    code = code.slice(0, start) + `load: () => Promise.reject(new Error(${JSON.stringify(`${part}: not in this member build (WBS_RECIPE)`)}))` + code.slice(start + load[0].length);
+    gone.push(part);
+  }
+  return { code, gone };
+}
+
 /** The import.meta.glob patterns of dropped repositories changed to match nothing; the MXL VIDEO glob to the chosen folders. */
 export function dropGlobs(source, dropped) {
   return source.replace(/(import\.meta\.glob[^;]*?\(\s*)'([^']+)'/g, (all, head, pat) => {
@@ -110,6 +132,11 @@ export function memberBuild(root, recipe) {
         code = withoutViews.code;
         this.info?.(`member build: ${withoutViews.gone.length} view imports left out of src/app.ts`);
       }
+      if (recipe.droppedBridgeParts?.length && is(id, '/src/app/bridge/bridge-parts.ts')) {
+        const withoutParts = dropBridgeParts(code, recipe.droppedBridgeParts);
+        code = withoutParts.code;
+        this.info?.(`member build: ${withoutParts.gone.length} parts of the meter bridge left out`);
+      }
       if (recipe.languages && is(id, '/SUB MODULE - Rosetta.WBSps.ca/web/locales.ts')) {
         const at = code.indexOf(LANG_ANCHOR);
         const end = at < 0 ? -1 : closeOf(code, at + LANG_ANCHOR.length - 1);
@@ -131,7 +158,7 @@ export function memberBuild(root, recipe) {
         }
         const groups = recipe.hiddenBuckets.map((group) => JSON.stringify(group));
         const css = groups.length ? groups.map((group) => `#footerViewMenu .fv-group[data-group=${group}],.apk-side-group[data-group=${group}]`).join(',') + '{display:none!important}' : '';
-        const information = { name: recipe.name, buckets: recipe.buckets, views: recipe.views, looks: recipe.looks, languages: recipe.languages };
+        const information = { name: recipe.name, buckets: recipe.buckets, views: recipe.views, looks: recipe.looks, languages: recipe.languages, bridge: recipe.bridgeParts };
         return { html, tags: [
           { tag: 'style', attrs: { id: 'xtm-member-build' }, children: css, injectTo: 'head' },
           { tag: 'script', children: `window.XTM_MEMBER_BUILD=${JSON.stringify(information)};`, injectTo: 'head' },

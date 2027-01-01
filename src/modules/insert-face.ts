@@ -51,6 +51,11 @@ export interface InsertFace {
   label: string;
   /** The IN switch of the module (a flag in its settings). */
   inKey?: string;
+  /**
+   * Where the A / B key of an equaliser is on its panel, when its usual place (the right end of the IN row,
+   * insert-pair.ts) is taken. The key shows only when the Tap tells of the pair.
+   */
+  pairAt?: At;
   /** The groups of controls, each one below its engraved legend. */
   groups: { title: string; controls: Control[] }[];
   /** The lamps that the meters light: [meter key, legend, colour]. */

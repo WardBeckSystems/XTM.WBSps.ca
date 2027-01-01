@@ -210,6 +210,7 @@ commit is red. When the checks do not all run here, that run must be a success. 
 | `UP` / `DOWN` | `U` / `D`, arrow keys | Changes the sensitivity (reference level) in 1 dB steps. In `SETUP`, sets the filter or the termination. |
 | Power | `P` | Sets the meter power on or off. |
 |  | `T` | Opens the clock. |
+| `DARK` (footer) | `B` | Makes this screen black; the audio and the control go on. Hold the key (or `Shift` + `B`) for all windows of the console. Any touch or key lights the screen again, and presses nothing. |
 | `MANUAL` (footer) | `?` | Opens the manual of the module under the pointer; elsewhere, a `?` on each module to pick one. |
 
 Every key and hidden gesture is listed in the product too: type `keys` in FIND (KEYS AND GESTURES).

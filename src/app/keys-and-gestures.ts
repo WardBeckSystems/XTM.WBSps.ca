@@ -22,6 +22,7 @@ const KEYS: [string, string][] = [
   ['U · D · arrows up and down', 'Sensitivity in 1 dB steps; in SETUP, the filter or the termination'],
   ['P', 'Power'],
   ['T', 'The clock'],
+  ['B · Shift+B', 'DARK: this screen goes black, the audio goes on; with Shift, all windows of the console. Any touch or key lights it again and presses nothing'],
   ['?', 'The manual of the module under the pointer; elsewhere, a ? on each module to pick one'],
   ['Escape', 'Shuts an open list, window or SETTINGS'],
   ['Enter · Space', 'Presses the key or model number that has the focus'],

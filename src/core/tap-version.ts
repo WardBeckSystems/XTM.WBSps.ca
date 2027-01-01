@@ -9,6 +9,7 @@
  * - The reload flag is in sessionStorage (one reload for each Tap site version), so a reload never loops.
  * - A listener gets the Tap's version and the alarm (or null: no Tap).
  * - No read while the browser tab is hidden.
+ * - No reload while the screen is dark (src/core/screen-dark.ts): it comes when the screen is lit again.
  *
  * Used by: src/app.ts (startTapVersionCheck), SUB MODULE - WebRouter/src/profile-face.ts (onTapVersion: the alarm on its screen).
  */
@@ -85,6 +86,11 @@ async function read(): Promise<void> {
   const needed = answer ? await latestTap() : OLDEST_TAP_VERSION;
   const act = versionAct(answer, __APP_VERSION__, servedByTap(), reloadedFor(), needed);
   if (act.act === 'reload') {
+    // A dark screen (DARK, XTM issue 448) is not lit by a reload: the reload waits until the screen is lit again.
+    if (document.documentElement.classList.contains('xtm-dark')) {
+      window.addEventListener('xtm:screen-lit', () => void read(), { once: true });
+      return;
+    }
     try { sessionStorage.setItem(RELOADED_KEY, act.site); } catch { /* no storage: the flag cannot hold, so no reload */ return; }
     location.reload();
     return;

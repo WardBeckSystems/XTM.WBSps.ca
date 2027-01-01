@@ -27,6 +27,9 @@ export function renderClockWindowHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* DARK for all windows (XTM issue 448) */
+    html.xtm-dark, html.xtm-dark body { background: black; cursor: none; }
+    html.xtm-dark body > * { visibility: hidden; }
     html, body {
       background: #07090c;
       color: #f8fafc;
@@ -181,6 +184,29 @@ export function renderClockWindowHtml(
     </div>
   </div>
   <script>
+    // DARK for all windows (XTM issue 448): a short copy of the rule of src/core/screen-dark.ts, because this window
+    // has its own script. It goes dark and is lit with the console windows (channel xtm-dark). The first touch or
+    // key only lights it: these listeners come before the window's other ones, so F and Escape do nothing then.
+    var screenDark = false;
+    (function () {
+      var guarding = false, timer = 0;
+      var channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('xtm-dark') : null;
+      var show = function (dark) { screenDark = dark; document.documentElement.classList.toggle('xtm-dark', dark); };
+      var settle = function () { clearTimeout(timer); timer = setTimeout(function () { guarding = false; }, 400); };
+      if (channel) channel.onmessage = function (message) { if (message.data) show(message.data.dark === true); };
+      ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'keydown', 'keyup', 'wheel'].forEach(function (type) {
+        window.addEventListener(type, function (event) {
+          if (!screenDark && !guarding) return;
+          event.stopImmediatePropagation();
+          if (event.cancelable && type !== 'wheel') event.preventDefault();
+          if (screenDark && (type === 'pointerdown' || type === 'mousedown' || type === 'keydown' || type === 'wheel')) {
+            show(false); guarding = true;
+            if (channel) channel.postMessage({ dark: false });
+          }
+          if (guarding) settle();
+        }, type === 'wheel' ? { capture: true, passive: true } : true);
+      });
+    })();
     var isSmooth = ${isSmooth};
     function toggleFs() {
       if (!document.fullscreenElement) {
@@ -201,6 +227,8 @@ export function renderClockWindowHtml(
     });
 
     function loop() {
+      // dark: nothing is drawn, the loop only waits
+      if (screenDark) { requestAnimationFrame(loop); return; }
       var now = new Date();
       var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds(), ms = now.getMilliseconds();
       var fracS = isSmooth ? (s + ms / 1000) : s;

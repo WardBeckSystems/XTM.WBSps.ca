@@ -14,6 +14,8 @@
  * should become assignable", "you can drop any module anywhere you want"; each monitor named). The members are the
  * people who filled the coffee cup (donate-cup.ts). Code and ids keep "members".
  * BUILD opens the recipe of the member's own build (member-build.ts, XTM (Ward-Beck XTM console)#184).
+ * Each monitor can have one meter bridge above its two rows (XTM#454): the layout rules are in screen-layout.ts and
+ * bridge-layout.ts, the bridge's editor in bridge-editor.ts, its live parts in bridge-live.ts.
  * Used by: src/app.ts (#membersStage), src/app/module-pop.ts (ADD TO CONSOLE). Style: members.css.
  */
 
@@ -29,27 +31,17 @@ import { openMemberBuild } from './member-build';
 import { consoleLink, consoleSlug, publishedConsoleName, readLayout, writeLayout } from './console-page';
 import { escapeMarkup } from '../../core/escape-markup';
 import { revisionLine, type Ledger, type Named } from '../../modules/module-revision';
+import { fitScreens, loaded, missingMonitors, readScreens, resetScreens, ROWS, type Monitor, type Rack, type Seen } from './screen-layout';
+import { BridgeEditor } from './bridge-editor';
+import { bridgeHtml, mountBridges } from './bridge-live';
 
 /** One module of the catalogue (public/module-cards.json). */
 interface Card extends Named { model: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
-/** A rack of the console: its name (a footer group) and its modules, in order. */
-interface Rack { name: string; modules: string[] }
-/** One row of a monitor: the rack loaded into it and its slots (a model number, or null: empty). */
-interface Row { rack: string; slots: (string | null)[] }
-/** One monitor: its name, its size and place on the desktop (CSS (Cascading Style Sheets) pixels), and its two rows. The size and place keep their one-letter names: they are stored in the layout (console-page.ts). */
-type Monitor = { name: string; rows: Row[] } & Record<'w' | 'h' | 'x' | 'y', number>;
-/** A screen of this computer as the browser gives it, with the size and place of a monitor. */
-type Seen = Omit<Monitor, 'name' | 'rows'> & { label: string };
-
 /**
  * Where the visitor's own layout is kept (console-page.ts writes it): in the browser's storage, so a named console
  * (consoles.ts: every page setting) holds it.
  */
 const KEY = 'xtm.members.screens';
-/** The width / height of a module (a 3U panel 1.6 × 5.25: src/app/rack-ratio.ts). */
-const RATIO = 1.6 / 5.25;
-/** The rows on each monitor. */
-const ROWS = 2;
 /** The one monitor of a window popped out by SHOW (?popout&screen=<n>), or -1. */
 const SOLO = (() => { const query = new URLSearchParams(location.search); return query.has('popout') && query.has('screen') ? +query.get('screen')! : -1; })();
 /** True in a window opened by ACTIVE (?popout&screen=<n>&active): the monitor's slots are the live modules. */
@@ -58,9 +50,6 @@ const ACTIVE = SOLO >= 0 && new URLSearchParams(location.search).has('active');
 const BUS = typeof BroadcastChannel === 'function' ? new BroadcastChannel('xtm-members-screens') : null;
 if (SOLO >= 0) BUS?.addEventListener('message', (message) => { if (message.data === 'close') window.close(); });
 
-
-/** The module slots across one row of a monitor `w` × `h`: modules at the full height of the row. */
-const slotsAcross = (width: number, height: number) => Math.max(1, Math.floor(width / ((height / ROWS) * RATIO) + 0.01));
 
 /** The console as it is: a rack for each footer group, its views' modules in order; the views of no group after them. */
 function racksOf(cards: Map<string, Card>): Rack[] {
@@ -71,9 +60,6 @@ function racksOf(cards: Map<string, Card>): Rack[] {
   for (const [view, modules] of byView) if (!seen.has(view)) racks.push({ name: view.toUpperCase(), modules });
   return racks;
 }
-
-/** A row with rack `r` loaded: its first modules in the slots, the rest of the slots empty. */
-const loaded = (rack: Rack | undefined, slotCount: number): Row => ({ rack: rack?.name ?? '', slots: Array.from({ length: slotCount }, (_, slotIndex) => rack?.modules[slotIndex] ?? null) });
 
 /** The monitors this page can see now: every screen (Window Management API, asked once), else this one. */
 async function scanScreens(): Promise<Seen[]> {
@@ -88,31 +74,10 @@ async function scanScreens(): Promise<Seen[]> {
   return [{ w: screenArea.width, h: screenArea.height, x: screenArea.availLeft ?? 0, y: screenArea.availTop ?? 0, label: 'MAIN' }];
 }
 
-/** Fits the kept monitors to the scanned ones: names and slots kept by place, new monitors loaded with the next racks. */
-function fitScreens(kept: Monitor[], seen: Seen[], racks: Rack[]): Monitor[] {
-  return seen.map((found, screenIndex) => {
-    const slotCount = slotsAcross(found.w, found.h), old = kept[screenIndex];
-    const rows = Array.from({ length: ROWS }, (_, rowIndex) => {
-      const oldRow = old?.rows[rowIndex];
-      if (!oldRow) return loaded(racks[screenIndex * ROWS + rowIndex], slotCount);
-      return { rack: oldRow.rack, slots: Array.from({ length: slotCount }, (_, slotIndex) => oldRow.slots[slotIndex] ?? null) };
-    });
-    return { name: old?.name ?? found.label, w: found.w, h: found.h, x: found.x, y: found.y, rows };
-  });
-}
-
 /** The layout as kept ([] before the first): the published console's on its page, else (or with `own`) the visitor's. */
-function loadScreens(own = false): Monitor[] {
-  try {
-    const stored = JSON.parse(readLayout(own) ?? '') as Monitor[];
-    if (Array.isArray(stored)) return stored.filter((monitor) => monitor && Array.isArray(monitor.rows)).map((monitor) => ({
-      name: String(monitor.name ?? ''), w: +monitor.w || 1920, h: +monitor.h || 1080, x: +monitor.x || 0, y: +monitor.y || 0,
-      rows: monitor.rows.slice(0, ROWS).map((row) => ({ rack: String(row.rack ?? ''), slots: (row.slots ?? []).map((slot) => (typeof slot === 'string' ? slot : null)) })),
-    }));
-  } catch { /* none yet */ }
-  return [];
-}
+const loadScreens = (own = false): Monitor[] => readScreens(readLayout(own));
 
+/** Keeps the layout where `loadScreens` reads it. */
 function keepScreens(monitors: Monitor[], own = false): void {
   writeLayout(JSON.stringify(monitors), own);
 }
@@ -121,7 +86,8 @@ function keepScreens(monitors: Monitor[], own = false): void {
 async function loadCards(): Promise<Map<string, Card>> {
   const cards = new Map<string, Card>();
   const catalogue = await (await fetch(`${import.meta.env.BASE_URL}module-cards.json`)).json() as { modules: Card[] };
-  for (const card of catalogue.modules ?? []) if (card?.model && !cards.has(card.model)) cards.set(card.model, card);
+  // the meter bridge (M5219) has a card and no slot: its view is this builder, which would open inside itself (XTM#454)
+  for (const card of catalogue.modules ?? []) if (card?.model && card.view !== 'members' && !cards.has(card.model)) cards.set(card.model, card);
   return cards;
 }
 
@@ -177,8 +143,12 @@ export class MembersView {
   private find = '';
   /** True once a published console has folded all its monitors into this one window (fewer monitors here than it needs). */
   private folded = false;
+  /** The editor of the meter bridges (XTM#454). */
+  private bridges: BridgeEditor;
 
-  constructor(private root: HTMLElement) {}
+  constructor(private root: HTMLElement) {
+    this.bridges = new BridgeEditor({ root, screens: () => this.screens, change: () => this.change(), render: () => this.render(), status: (text) => this.status(text) });
+  }
 
   /** Loads the catalogue, the layout and the saved consoles, then draws. */
   build(): this {
@@ -237,7 +207,7 @@ export class MembersView {
   private activeHtml(): string {
     const monitor = this.screens[SOLO];
     if (!monitor) return '<div class="mb-wait">NO SUCH MONITOR</div>';
-    return `<section class="mb-active" aria-label="${escapeMarkup(`${monitor.name}: active`)}">${this.activeRows(monitor)}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
+    return `<section class="mb-active${monitor.bridge ? ' mb-has-bridge' : ''}" style="--bridge:${escapeMarkup(String(monitor.bridge?.height ?? 0))}" aria-label="${escapeMarkup(`${monitor.name}: active`)}">${monitor.bridge ? bridgeHtml(monitor.bridge, SOLO) : ''}${this.activeRows(monitor)}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
   }
 
   /** The two rows of a monitor with their live modules (an ACTIVE window, or one monitor of the folded window). */
@@ -266,8 +236,8 @@ export class MembersView {
 
   /** Every monitor of the console in this one window, one under the other, each in its own shape. */
   private foldedHtml(): string {
-    return `<section class="mb-fold" aria-label="${escapeMarkup(`${publishedConsoleName()}: all monitors in one window`)}">${this.screens.map((monitor) =>
-      `<div class="mb-fold-monitor" style="aspect-ratio:${monitor.w}/${monitor.h}" aria-label="${escapeMarkup(monitor.name)}">${this.activeRows(monitor)}</div>`).join('')}</section>`;
+    return `<section class="mb-fold" aria-label="${escapeMarkup(`${publishedConsoleName()}: all monitors in one window`)}">${this.screens.map((monitor, monitorIndex) =>
+      `<div class="mb-fold-monitor${monitor.bridge ? ' mb-has-bridge' : ''}" style="aspect-ratio:${monitor.w}/${monitor.h};--bridge:${escapeMarkup(String(monitor.bridge?.height ?? 0))}" aria-label="${escapeMarkup(monitor.name)}">${monitor.bridge ? bridgeHtml(monitor.bridge, monitorIndex) : ''}${this.activeRows(monitor)}</div>`).join('')}</section>`;
   }
 
   /**
@@ -323,13 +293,15 @@ export class MembersView {
       </div>`).join('');
     const head = SOLO >= 0 ? `<button type="button" class="wbs-key mb-full" data-full title="Full screen on this monitor">FULL SCREEN</button>`
       : `<div class="mb-mhead"><button type="button" class="mb-namescreen" data-mname="${mi}" title="Name this monitor">${dotName(monitor.name || `MONITOR ${mi + 1}`, 12, '', 'yellow')}</button>
-        <span class="mb-msize">${monitor.w} × ${monitor.h} · ${ROWS} × ${monitor.rows[0]?.slots.length ?? 0}</span>
+        <span class="mb-msize">${monitor.w} × ${monitor.h} · ${ROWS} × ${monitor.rows[0]?.slots.length ?? 0}${monitor.bridge ? ` · BRIDGE ${escapeMarkup(String(monitor.bridge.height))} %` : ''}</span>
+        ${this.bridges.headKey(monitor, mi)}
         <button type="button" class="wbs-key mb-show" data-show="${mi}" title="${escapeMarkup(`SHOW: these two rows full screen on ${monitor.name}`)}">SHOW</button></div>`;
-    return `<section class="mb-monitor" style="--w:${monitor.w};--h:${monitor.h}" aria-label="${escapeMarkup(monitor.name)}">${head}<div class="mb-glass">${rows}</div></section>`;
+    return `<section class="mb-monitor" style="--w:${monitor.w};--h:${monitor.h}" aria-label="${escapeMarkup(monitor.name)}">${head}<div class="mb-glass${monitor.bridge ? ' mb-has-bridge' : ''}" style="--bridge:${escapeMarkup(String(monitor.bridge?.height ?? 0))}">${this.bridges.html(monitor, mi)}${rows}</div></section>`;
   }
 
   private render(): void {
     queueMicrotask(() => hostModules(this.root)); // the live modules of a console window, once its slots are drawn
+    queueMicrotask(() => mountBridges(this.root, this.screens)); // the live parts of its meter bridges; running parts stay
     if (publishedConsoleName() && SOLO < 0) { this.root.innerHTML = this.folded ? this.foldedHtml() : this.launcherHtml(); return; }
     if (!isMember() && !publishedConsoleName()) {
       this.root.innerHTML = `<div class="mb-lock"><div class="mb-lock-card"><b>PRESERVATIONALISTS</b><p>The console layout is for the preservationalists of the WBSps preservation society: fill the coffee cup beside the 5.1 meters.</p></div></div>`;
@@ -338,7 +310,7 @@ export class MembersView {
     if (ACTIVE) { this.root.innerHTML = this.activeHtml(); return; }
     if (SOLO >= 0) {
       const monitor = this.screens[SOLO];
-      this.root.innerHTML = monitor ? this.monitorHtml(monitor, SOLO) + (this.target ? this.pickerHtml() : '') : '<div class="mb-wait">NO SUCH MONITOR</div>';
+      this.root.innerHTML = monitor ? this.monitorHtml(monitor, SOLO) + (this.target ? this.pickerHtml() : '') + this.bridges.overlayHtml() : '<div class="mb-wait">NO SUCH MONITOR</div>';
       if (this.target) this.root.querySelector<HTMLInputElement>('.mb-find')?.focus();
       return;
     }
@@ -353,7 +325,7 @@ export class MembersView {
         <button type="button" class="wbs-key" data-saveas title="SAVE AS: a new name">SAVE AS</button>
         <button type="button" class="wbs-key mb-activekey" data-active title="ACTIVE: closes the editing windows, opens every monitor with its live modules, full screen">ACTIVE</button>
         <button type="button" class="wbs-key" data-publish title="PUBLISH: a link to this console at ward-beck.ca/<its name>">PUBLISH</button>
-        <button type="button" class="wbs-key" data-scan title="SCAN: find the monitors again (names and modules stay where they were)">SCAN</button>
+        <button type="button" class="wbs-key${this.armed === 'scan' ? ' armed' : ''}" data-scan title="SCAN: find the monitors again (names, modules and bridges stay where they were). A monitor that is not found stays until SCAN is pressed a second time">${this.armed === 'scan' ? 'SCAN?' : 'SCAN'}</button>
         <button type="button" class="wbs-key${this.armed === 'reset' ? ' armed' : ''}" data-reset title="RESET: every row loaded again with the console's buckets (press twice)">${this.armed === 'reset' ? 'RESET?' : 'RESET'}</button>
         <button type="button" class="wbs-key" data-build title="BUILD: your own build's recipe (buckets, looks, languages), SAVE and DOWNLOAD (XTM#184)">BUILD</button>
       </div>
@@ -365,7 +337,7 @@ export class MembersView {
     </section>`;
     this.root.innerHTML = `<div class="mb-wrap">${side}<div class="mb-desk" aria-label="${escapeMarkup(`${name}: the console on its monitors`)}">
       <div class="mb-title">${escapeMarkup(name)}<small>${this.screens.length} MONITORS · ${used} MODULES</small></div>
-      <div class="mb-monitors">${this.screens.map((monitor, monitorIndex) => this.monitorHtml(monitor, monitorIndex)).join('')}</div></div></div>${this.target ? this.pickerHtml() : ''}`;
+      <div class="mb-monitors">${this.screens.map((monitor, monitorIndex) => this.monitorHtml(monitor, monitorIndex)).join('')}</div></div></div>${this.target ? this.pickerHtml() : ''}${this.bridges.overlayHtml()}`;
     if (this.target) this.root.querySelector<HTMLInputElement>('.mb-find')?.focus();
   }
 
@@ -414,10 +386,12 @@ export class MembersView {
       const list = root.querySelector('.mb-picker');
       if (list) { const at = findBox.selectionStart; list.outerHTML = this.pickerHtml(); const findInput = root.querySelector<HTMLInputElement>('.mb-find'); findInput?.focus(); findInput?.setSelectionRange(at, at); }
     });
+    root.addEventListener('change', (changeEvent) => { this.bridges.settingChanged(changeEvent.target as HTMLElement); });
     root.addEventListener('click', (clickEvent) => {
       const clicked = clickEvent.target as HTMLElement;
       const was = this.armed;
-      if (!clicked.closest('[data-reset],[data-open]')) this.armed = '';
+      if (!clicked.closest('[data-reset],[data-open],[data-scan]')) this.armed = '';
+      if (this.bridges.click(clicked)) return;
       if (clicked.closest('[data-full]')) { void document.documentElement.requestFullscreen?.().then(() => { if (ACTIVE) this.render(); }).catch(() => undefined); return; }
       if (clicked.closest('[data-active]')) { this.active(); return; }
       if (clicked.closest('[data-launch]')) { void this.launch(); return; }
@@ -447,10 +421,10 @@ export class MembersView {
       if (clicked.closest('[data-pclose]') || clicked.classList.contains('mb-picker')) { this.target = null; this.render(); return; }
       const show = clicked.closest<HTMLElement>('[data-show]');
       if (show) { this.show(+show.dataset.show!); return; }
-      if (clicked.closest('[data-scan]')) { void this.scan(); return; }
+      if (clicked.closest('[data-scan]')) { void this.scan(was === 'scan'); return; }
       if (clicked.closest('[data-build]')) { openMemberBuild(this.root); return; }
       if (clicked.closest('[data-reset]')) {
-        if (was === 'reset') { this.armed = ''; this.screens = fitScreens([], this.screens.map((monitor) => ({ w: monitor.w, h: monitor.h, x: monitor.x, y: monitor.y, label: monitor.name })), this.racks); this.change(); } else { this.armed = 'reset'; this.render(); }
+        if (was === 'reset') { this.armed = ''; this.screens = resetScreens(this.screens, this.racks); this.change(); } else { this.armed = 'reset'; this.render(); }
         return;
       }
       const open = clicked.closest<HTMLElement>('[data-open]');
@@ -477,17 +451,34 @@ export class MembersView {
       if (card?.view && SOLO < 0) location.hash = `#${card.view}`;
     });
     root.addEventListener('keydown', (keyEvent) => {
+      if (this.bridges.keydown(keyEvent)) return;
       if (keyEvent.key === 'Escape' && this.target) { this.target = null; this.render(); }
       const at = this.slotOf(keyEvent.target as HTMLElement);
       if (at && (keyEvent.target as HTMLElement).closest('.mb-mod') && (keyEvent.key === 'Delete' || keyEvent.key === 'Backspace')) { this.slots(at)[at[2]] = null; this.change(); }
     });
     this.drag();
+    this.bridges.wireDrag();
   }
 
-  /** Finds the monitors again; names and modules stay by place, a new monitor gets the next racks. */
-  private async scan(): Promise<void> {
+  /**
+   * Finds the monitors again; names, modules and bridges stay by place, a new monitor gets the next racks. With fewer
+   * monitors than the console has, the first press only says what is not here (`MONITOR 2 IS NOT HERE: 12 MODULES`)
+   * and keeps it; `confirmed` (the second press) removes it. Why: an unplugged screen went with its modules (XTM#454).
+   */
+  private async scan(confirmed = false): Promise<void> {
     this.status('SCANNING THE MONITORS…');
-    this.screens = fitScreens(this.screens, await scanScreens(), this.racks);
+    const seen = await scanScreens();
+    const missing = missingMonitors(this.screens, seen.length);
+    const fitted = fitScreens(this.screens, seen, this.racks);
+    if (missing.length && !confirmed) {
+      this.screens = [...fitted, ...missing.map((gone) => gone.monitor)];
+      this.armed = 'scan';
+      this.change();
+      this.status(`${missing.map((gone) => gone.says).join(' · ')} · PRESS SCAN AGAIN TO REMOVE`);
+      return;
+    }
+    this.armed = '';
+    this.screens = fitted;
     this.change();
     this.status(`${this.screens.length} MONITOR${this.screens.length === 1 ? '' : 'S'}`);
   }

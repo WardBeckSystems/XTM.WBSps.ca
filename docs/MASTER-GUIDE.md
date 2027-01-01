@@ -269,3 +269,152 @@ an INPUT key or on the screen of an M7887 opens its list.
 ```bash
 node tools/check-tap-or-hold.mjs   # each row of the table, with 299 and 301 ms, for each listen key
 ```
+
+## 7. DARK: the first touch only wakes
+
+DARK blanks the screens for a dark studio (XTM #448). The audio, the control, the timers and the meters' history go
+on; only the drawing stops. **The first touch or key of a dark screen lights it and presses nothing.**
+
+| Action | Result |
+|---|---|
+| A press of DARK (footer, beside CHANGES), or key `B` | This window goes dark, when no pointer and no key is down |
+| A hold of 600 ms, or `Shift` + `B` | Each console window of this browser goes dark: pop-outs, the automation editor, the studio clock's window |
+| Finger, pen or mouse button down; the wheel; any key | Lit at once |
+| The rest of that gesture: up, click, double click, menu, key repeat | Swallowed |
+| All fingers and keys up, then 400 ms | The next touch works |
+| Mouse movement | Nothing |
+| A screen reader presses SHOW THE SCREEN; the system leaves the full screen | Lit |
+| MIDI, a Stream Deck, control protocols, LOGIC | Act as always; the screen stays dark |
+| A new fault (today: the Audio Tap does not answer) | One small, dim, steady red lamp low in the corner; it goes when the fault goes |
+| A reload | The window comes back dark; a reload that the page itself owes (a new version) waits until it is lit |
+
+Windows that went dark together are lit together. A window darkened alone is lit alone. The state belongs to the
+window (`sessionStorage`, `xtm.dark`): the Audio Tap, snapshots and `.WBS` files do not hold it, and a new window
+opens lit.
+
+For the code: DARK never pretends that the page is hidden. `onShown` and `ShownTimer` are not touched; every
+`ShownFrames` loop pauses (`pauseFrames`, `src/modules/visible-loop.ts`), and the main frame loop leaves out its
+drawing (`framesPaused`). A module that draws in a loop of its own asks `framesPaused()` first. The waking guard is
+`html/boot/dark-guard.js`: its window listeners are set in the page head, before all others. State, cover and
+channel: `src/core/screen-dark.ts`; the key: `src/app/dark-key.ts`.
+
+Limits:
+
+- A page cannot switch a backlight off: an LCD (Liquid Crystal Display) still glows.
+- A window darkened by "all" from another window keeps its title bar: full screen needs a press in the window itself.
+- Other computers and other browsers do not follow.
+- DARK takes the focus, so a half-typed field is committed.
+
+```bash
+node tools/check-screen-dark.mjs   # each row of the table on a stand-in page
+```
+
+## 8. The meter bridge: one for each screen, managed in the builder
+
+A monitor of the PRESERVATIONALISTS builder can have one meter bridge above its two rows (XTM #454; model M5219).
+The bridge is cut into 12 columns. A cell takes some columns and holds one **part**.
+
+| Part | Shows | Reads |
+|---|---|---|
+| `meters` | One pair of meters on one flow | `GET /api/mxl/rings` |
+| `source` | INPUT 1 to 4 for the meters of its bridge | Its four settings |
+| `monitor` | MUTE, DIM, MONO of one M475A | `/api/headphones` |
+| `hear` | HEAR 1 to 4 and loudspeakers A / B (XTM #436) | `/api/headphones` |
+| `talk` | The TALK row of the intercom (XTM #435) | `/api/coms/talk-groups` |
+| `clock` | The time of day | This computer |
+| `timer` | Timer A or B | The timer module |
+| `dark` | The DARK key (section 7) | Nothing |
+
+In the builder:
+
+| Action | Result |
+|---|---|
+| `+ BRIDGE` over a monitor | A bridge of 15 % of the monitor; the rows are lower, so they get more slots |
+| `− BRIDGE`, pressed twice | The bridge and its parts go. **No module is lost** |
+| `+` on a free column | BRIDGE PARTS: a pick goes there, as wide as the part usually is or as the room allows |
+| A press of a part (Enter, Space) | Its width, its settings, the bridge's height (10 to 30 %), TAKE OUT |
+| A drag of a part; arrow left / right | It moves, also to the bridge of another monitor; onto another part, the two change places; without room it goes back |
+| `×`, Delete, Backspace | The part is taken out |
+| SCAN with fewer monitors | First `MONITOR 2 IS NOT HERE: 12 MODULES`; only a second press removes it |
+| RESET | The rows are loaded again; the bridge stays |
+| SHOW, ACTIVE, a published link | The bridge runs live on its own monitor; in the one folded window each monitor keeps its bridge |
+| BUILD | The recipe names the parts that the bridges use (`"bridge": ["meters", "clock"]`), so a build has only those |
+
+Rules:
+
+- **INPUT 1 to 4 of a bridge never changes sound.** It picks which of four flows the meters of that bridge show. The
+  pressed number is kept for each monitor in the browser (`xtm.bridge.inputs`), not in the layout.
+- A key of a part lights only from the Tap's answer. With no Tap the meters rest, the keys are off and the part says
+  NO TAP. No value is invented.
+- A part is one `mount` function (`MountPart`, `src/app/bridge/bridge-parts.ts`): it draws itself in the host it is
+  given and gives back the function that stops it. It has no element `id`, so the same part can be in the footer
+  and on two bridges. The TALK row is the same code in both places.
+- All the meters of a window share one read of the Tap, ten times a second, and none while the window is hidden
+  (`src/app/bridge/meter-feed.ts`).
+- Running parts stay through a redraw of the window.
+
+Stored data, optional on each monitor of the layout (`xtm.members.screens`, a saved console, a published link):
+
+```json
+"bridge": {"height": 15, "cells": [
+  {"column": 0, "width": 4, "part": "meters", "settings": {"flow": "source"}},
+  {"column": 4, "width": 2, "part": "clock"}]}
+```
+
+| Stored | Read as |
+|---|---|
+| No `bridge` field | No bridge: a console or a link from before opens unchanged |
+| A bad or overlapping cell | Left out |
+| A part that this version does not know | Kept; its cell reads `NOT IN THIS VERSION` |
+| A layout with a bridge on an older page | Shown without its bridge; the field is dropped at that page's next edit |
+
+The bridge has no Tap plugin. Like the other meter views it reports the first meter of each of the first four bridges
+to the Tap, as the page inputs `inputs/views/bridge-1` to `bridge-4`: `source`, `state` (signal on) and `level_db`.
+A Tap from before the bridge refuses the report; nothing else changes.
+
+The look: in the Like.audio layout the bridge has the metal of the separators at its edges; the wireframe look has
+none. The page without the builder keeps its meter area at the top.
+
+Not built yet: the part `status` (the status line, XTM #421). A layout that names it keeps it.
+
+```bash
+node tools/check-screen-layout.mjs    # slots, fit, scan, stored data, place and move
+node tools/check-bridge-parts.mjs     # each part, the live bridge, the feed, the editor by pointer and keyboard
+node tools/check-member-bridge.mjs    # the parts in a member's build
+```
+
+## 9. A and B settings of an equaliser
+
+Each equaliser (M402B, M402G, M462, M462A, M462B, M462D, M462N, M462P, M462S, M462T) has two settings, A and B
+(XTM #445). The Audio Tap keeps both and changes between them with no click.
+
+| Where | Control | Result |
+|---|---|---|
+| The face, right end of the IN row | A square white key that shows `A` or `B` | A press uses the other letter |
+| The circuit board (hold the model number), SETTINGS | `A`, `B` | That letter |
+| The circuit board, SETTINGS | `COPY A → B` | Two presses: the setting in use goes over the other one |
+
+Rules:
+
+- A setting is every control of the module, its input and output stage, and its IN key. B can be in while A is out.
+- The first press of B makes B as a copy of A: the sound does not change until you turn a control.
+- The knobs always show and set the setting in use. The other one is changed only by COPY or by a recall.
+- The change: 40 milliseconds of the old sound while the new filters settle, then a crossfade of 20 milliseconds.
+  With no source, or with both settings out, it is direct.
+- The key shows only when the Tap tells of the pair (`pair` in `GET /api/racks`). With no Tap, an older Tap, or
+  another model there is no key. The page never keeps a B of its own.
+- Two windows show the same letter; the last press wins.
+- One press is one line of CHANGES and one UNDO (the parameter `racks/<id>/pair` `covers` its module).
+- A snapshot keeps both settings and the letter (part `eq`). A snapshot from before writes into the setting in use.
+- The automation's view of the Tap journal shows the press, and the controls that changed with it.
+- A channel preset and COPY of a strip read and write the setting in use only.
+
+The rack places the key (`src/modules/insert-pair.ts`), so a face needs no code for it. A face whose IN row is full
+names another place with `pairAt` (the McCurdy EQ155 and EQ150).
+
+The Tap's side, the addresses and the stored forms: Audio Tap `docs/HTTP-API.md`, "A and B settings of an equaliser".
+
+```bash
+node tools/check-equaliser-pair.mjs    # the key, its place on the ten faces, the board, an older Tap
+```
+

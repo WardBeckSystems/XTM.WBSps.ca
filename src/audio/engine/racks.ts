@@ -51,7 +51,14 @@ export interface RackModule {
   in_dbfs: number[];
   out_dbfs: number[];
   error: string;
+  /**
+   * The A and B settings of an equaliser (Tap apps/racks/src/pair.rs, XTM (Ward-Beck XTM console) issue 445): the letter
+   * in use, if B was made, and if both are equal. Absent: another model, or a Tap from before the pairs (no key then).
+   */
+  pair?: RackPair;
 }
+/** What the Tap tells of the A and B settings of an equaliser. The names are the Tap's own. */
+export interface RackPair { 'in_use': 'A' | 'B'; made: boolean; same: boolean }
 
 /** The shared rack state and its poll. Why: all faces read one copy, and one poll goes to the TAP. */
 class Racks {
@@ -122,7 +129,7 @@ class Racks {
       this.busy = false;
     }
     // Draw again only when more than the meters changed. A knob that the user turns keeps its element.
-    const shape = JSON.stringify(Object.values(this.modules).map((rackModule) => [rackModule.id, rackModule.on, rackModule.source, rackModule.source_label, rackModule.key, rackModule.key_label, rackModule.key_db, rackModule.sidechain, rackModule.channels, rackModule.out_label, rackModule.error, rackModule.settings]))
+    const shape = JSON.stringify(Object.values(this.modules).map((rackModule) => [rackModule.id, rackModule.on, rackModule.source, rackModule.source_label, rackModule.key, rackModule.key_label, rackModule.key_db, rackModule.pair?.in_use, rackModule.pair?.made, rackModule.pair?.same, rackModule.sidechain, rackModule.channels, rackModule.out_label, rackModule.error, rackModule.settings]))
       + this.raw.map((flow) => flow.id + flow.channels).join();
     if (full && shape !== this.shape) { this.shape = shape; this.emit(); }
   }
@@ -178,6 +185,40 @@ class Racks {
     this.send(id, { sidechain });
   }
 
+  /** Gives the A and B settings of module `id`, or null: another model, no Tap, or a Tap from before the pairs. */
+  pairOf(id: string): RackPair | null {
+    return this.modules[this.tapId(id)]?.pair ?? null;
+  }
+
+  /**
+   * Puts the setting `letter` of an equaliser in use, and shows the letter at once. The Tap changes with no click, and
+   * its answer gives the settings of that letter. Gives null, or the reason it did not.
+   */
+  usePair(id: string, letter: 'A' | 'B'): string | null {
+    const pair = this.pairOf(id);
+    if (!pair) return 'no A and B';
+    if (pair.in_use === letter) return null;
+    pair.in_use = letter;
+    pair.made = true;
+    this.stamp++;
+    this.send(id, { use: letter });
+    this.emit();
+    return null;
+  }
+
+  /** Writes the setting in use of an equaliser over the other one, `to`. Gives null, or the reason it did not. */
+  copyPair(id: string, to: 'A' | 'B'): string | null {
+    const pair = this.pairOf(id);
+    if (!pair) return 'no A and B';
+    if (pair.in_use === to) return `${to} is in use`;
+    pair.made = true;
+    pair.same = true;
+    this.stamp++;
+    this.send(id, { copy_to: to });
+    this.emit();
+    return null;
+  }
+
   /** Changes some controls of the module, and shows them at once. Gives null, or the reason it did not. Why: the face's knobs and keys. */
   set(id: string, changes: Record<string, number | boolean | string>): string | null {
     const rackModule = this.modules[this.tapId(id)];
@@ -190,6 +231,9 @@ class Racks {
     return null;
   }
 }
+
+/** Gives the other letter. */
+export const otherLetter = (letter: 'A' | 'B'): 'A' | 'B' => (letter === 'A' ? 'B' : 'A');
 
 /** The one rack state of the page. Why: the faces share one state and one poll. */
 export const racks = new Racks();
