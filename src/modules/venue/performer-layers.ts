@@ -1,14 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The PERFORMERS and ANTENNA layers of a map: who stands where with which frequency, and the antennas that hear them. They
- * are the ones that the AIR SPACE (Performers/web/air-space-face.ts) put in this venue; here they only show.
+ * are the ones that the AIR SPACE (SUB MODULE - Performers.WBSps.ca/web/air-space-face.ts) put in this venue; here they only show.
  *
  * Why: user, 2027-01-02: "the placement shall then need another layer called performers and another layer called Antenna".
  * Used by: set.ts; drawAntenna also by the AIR SPACE.
  */
-import { antennas, floors, placedPerformers, repeatedFrequencies, type Antenna, type Placed } from '../../../Performers/web/floors';
-import { pointOf } from '../../../Performers/web/spot';
-import { CHANGED, groups } from '../../../Performers/web/store';
+import { antennas, floors, placedPerformers, repeatedFrequencies, type Antenna, type Placed } from '../../../SUB MODULE - Performers.WBSps.ca/web/floors';
+import { pointOf } from '../../../SUB MODULE - Performers.WBSps.ca/web/spot';
+import { CHANGED, groups } from '../../../SUB MODULE - Performers.WBSps.ca/web/store';
 import { shows } from './layers';
 import type { Draw, Place, V3 } from './set';
 import type { Label } from './set-labels';

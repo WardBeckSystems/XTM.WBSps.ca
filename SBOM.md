@@ -11,7 +11,7 @@ This file lists the third-party packages and the module repositories of the XTM.
 
 - `generate_sbom.py` in the WBSps.ca workspace read the committed files. npm read `package-lock.json` only, so the list
   includes the optional packages for all systems. One build installs only some of them.
-- The crate list comes from `Performers/wireless/Cargo.lock` (`cargo metadata`, offline).
+- The crate list comes from `SUB MODULE - Performers.WBSps.ca/wireless/Cargo.lock` (`cargo metadata`, offline).
 - A submodule licence comes from the `LICENSE` file of the submodule.
 - **`sbom.cdx.json` (CycloneDX 1.5) is old.** It is for version `26.12.20-2`, with 180 components. Generate it again
   before you give it to another party.

@@ -26,7 +26,7 @@ const TAP = 'http://localhost:8467';
 openPage('', `${TAP}/`);
 const page = await load(`
   export { initialiseSiteUpdate } from './src/app/site-update';
-  export { companions } from './MXL-Video/COMPANIONS/web/companions';
+  export { companions } from './SUB MODULE - MXL-Video.WBSps.ca/COMPANIONS/web/companions';
   export { initialiseTestModeKey } from './src/app/test-mode-key';
   export { initialiseRestartPrompt } from './src/app/version-prompt';
   export { tapChoiceFace } from './src/app/tap-choice-face';
@@ -94,8 +94,8 @@ test('COMPANIONS: the reason of the Tap is on the screen', async () => {
 });
 
 test('every caller that a Tap can hold is tested here', () => {
-  const callers = execFileSync('grep', ['-rl', '--include=*.ts', '--exclude-dir=node_modules', '--exclude-dir=dist', 'await fetchConfirmed(', 'src', 'MXL-Video', 'Telephone', 'Lab-Bench', 'SUB MODULE - WebRouter/src'], { encoding: 'utf8' }).trim().split('\n').sort();
-  assert.deepEqual(callers, ['MXL-Video/COMPANIONS/web/companions.ts', 'SUB MODULE - WebRouter/src/profile-face.ts', 'src/app/site-update.ts', 'src/app/tap-choice-face.ts', 'src/app/test-mode-key.ts', 'src/app/version-prompt.ts', 'src/config/config-whole.ts']);
+  const callers = execFileSync('grep', ['-rl', '--include=*.ts', '--exclude-dir=node_modules', '--exclude-dir=dist', 'await fetchConfirmed(', 'src', 'SUB MODULE - MXL-Video.WBSps.ca', 'SUB MODULE - Telephone.WBSps.ca', 'SUB MODULE - Lab-Bench.WBSps.ca', 'SUB MODULE - WebRouter/src'], { encoding: 'utf8' }).trim().split('\n').sort();
+  assert.deepEqual(callers, ['SUB MODULE - MXL-Video.WBSps.ca/COMPANIONS/web/companions.ts', 'SUB MODULE - WebRouter/src/profile-face.ts', 'src/app/site-update.ts', 'src/app/tap-choice-face.ts', 'src/app/test-mode-key.ts', 'src/app/version-prompt.ts', 'src/config/config-whole.ts']);
 });
 
 test('TEST MODE: a refusal keeps the state and says why', async () => {

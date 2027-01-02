@@ -12,8 +12,8 @@
  *
  * Used by: onair-feed.ts and ../onair-view.ts.
  */
-import type { TallyState } from '../../../MXL-Video/TALLY/web/tally';
-import type { TelephoneReply } from '../../../Telephone/web/telephone';
+import type { TallyState } from '../../../SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/tally';
+import type { TelephoneReply } from '../../../SUB MODULE - Telephone.WBSps.ca/web/telephone';
 import type { Coms as IntercomState } from '../../../SUB MODULE - COMS.WBSps.ca/web/api-types';
 import type { Faders } from '../../../SUB MODULE - Faders.WBSps.ca/web/api-types';
 import { flowInUse, hearsMicrophone, labelInUse, type MicrophoneStrips } from '../../../SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts';

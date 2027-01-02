@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-camera-follow.mjs: checks the X754 CAMERA FOLLOW face (MXL-Video/TALLY/web/camera-follow.ts) in jsdom, against
+ * check-camera-follow.mjs: checks the X754 CAMERA FOLLOW face (SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/camera-follow.ts) in jsdom, against
  * a stand-in Tap in this file.
  *
  *   words    what the Tap does not know is shown as '-', never as a number; why AUTO went off is shown
@@ -54,7 +54,7 @@ const replacements = {
   load: (identifier) => (identifier.startsWith('stand-in:') ? `export const openDotMenu = (anchor, choices, current, pick) => globalThis.cameraFollowOpened.push({ choices, current, pick });
     export const openDotKeyboard = (keyboard) => globalThis.cameraFollowOpened.push(keyboard);` : undefined),
 };
-const out = await build({ input: 'MXL-Video/TALLY/web/camera-follow.ts', plugins: [replacements], write: false, output: { format: 'esm', codeSplitting: false }, logLevel: 'silent' });
+const out = await build({ input: 'SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/camera-follow.ts', plugins: [replacements], write: false, output: { format: 'esm', codeSplitting: false }, logLevel: 'silent' });
 const { CameraFollow, cameraFollowHtml, levelWords, stateWords, inputName, switcherWords } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;

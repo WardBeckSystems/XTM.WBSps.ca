@@ -25,8 +25,8 @@ const window = openPage('<main></main>');
 const page = await load(`
   export { DiscoveryView } from './src/views/discovery-view';
   export { RemotePanelView } from './src/views/remote-panel-view';
-  export { TelephoneView } from './Telephone/web';
-  export { mount as mountLighting } from './MXL-Video/LIGHTING-PLACEMENT/web';
+  export { TelephoneView } from './SUB MODULE - Telephone.WBSps.ca/web';
+  export { mount as mountLighting } from './SUB MODULE - MXL-Video.WBSps.ca/LIGHTING-PLACEMENT/web';
   export { ObsView } from './SUB MODULE - Ward-Beck-OBS-Plugin/web';
   export { maskingTape } from './src/modules/masking-tape';
   export { openDotKeyboard } from './src/views/xtm/lib/dot-keyboard';

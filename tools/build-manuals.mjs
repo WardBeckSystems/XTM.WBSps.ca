@@ -40,10 +40,10 @@ const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 /** True for a folder that git leaves out: a private clone. Its text must not go into the public console. */
 const isPrivate = (path) => spawnSync('git', ['check-ignore', '-q', path], { cwd: ROOT }).status === 0;
-/** The folders of the XTM that hold modules and are no repositories. */
+/** The folders that hold modules and are no repositories: those of the XTM, and the video modules, which share one repository. */
 function ownFolders() {
   const inside = (parent) => (existsSync(join(ROOT, parent)) ? readdirSync(join(ROOT, parent), { withFileTypes: true }).filter((item) => item.isDirectory()).map((item) => join(parent, item.name)) : []);
-  return [...inside('.').filter((path) => !/^(SUB MODULE|node_modules|dist|src|tools|docs|public|css|html|\.)/.test(path)), ...inside('MXL-Video')]
+  return [...inside('.').filter((path) => !/^(SUB MODULE|node_modules|dist|src|tools|docs|public|css|html|\.)/.test(path)), ...inside('SUB MODULE - MXL-Video.WBSps.ca')]
     .filter((path) => existsSync(join(ROOT, path, 'module.json')) || existsSync(join(ROOT, path, 'manual.json')))
     .filter((path) => !isPrivate(path));
 }
@@ -94,7 +94,7 @@ function manualFiles(path) {
   return existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.json')).sort().map((name) => join(folder, name)) : [];
 }
 let elsewhere = null;
-/** True when a folder of the XTM without a module.json (Changeover, Telephone …) has the manual of this card of the XTM. */
+/** True when a folder of the XTM without a module.json has the manual of this card of the XTM. */
 function coveredElsewhere(card) {
   elsewhere ??= ownFolders().filter((path) => !cardsOf(path)).flatMap((path) => manualFiles(path)).flatMap((file) => { try { return readJson(file).modules; } catch { return []; } });
   return entryFor(elsewhere, card) >= 0;

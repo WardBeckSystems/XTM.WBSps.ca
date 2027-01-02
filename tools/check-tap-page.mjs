@@ -83,7 +83,7 @@ test('racks: the page builds both racks; every request goes to its own origin, a
   const models = (rack) => [...domWindow.document.querySelectorAll(`[data-tap-rack="${rack}"] .wbs-mod:not(.rack-blank)`)]
     .filter((moduleElement) => moduleElement.style.display !== 'none' && !moduleElement.matches('.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-bsset-body *'))
     .map((moduleElement) => moduleElement.querySelector('.wbs-mod-does')?.textContent.trim() || moduleElement.querySelector('.wbs-mod-top > span:last-child')?.textContent.trim());
-  // METERS sACN: the universes and fixtures of the meters as DMX (Digital Multiplex lighting control) (Meter-sACN/web, user 2026-12-19)
+  // METERS sACN: the universes and fixtures of the meters as DMX (Digital Multiplex lighting control) (SUB MODULE - Meter-sACN.WBSps.ca/web, user 2026-12-19)
   assert.deepEqual(models('tap'), ['AES67 TX', 'SET', 'ARP', 'SOUND SERVER', 'PROFILE', 'METERS sACN']);
   assert.equal(domWindow.document.querySelector('[data-tap-rack="tap"] .wr-rx8'), null, 'the Tap page has no RX-8 (XTM #148)');
   assert.deepEqual(models('cbc'), ['TAP API', 'SAP', 'PTP', 'SIP', 'MXL', 'TEST GENERATOR', 'FILE PLAYER', 'WEBRTC RECEIVER', 'MXL INFO']);

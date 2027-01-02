@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The MXL (Media eXchange Layer) VIDEO buckets (XTM (Ward-Beck XTM console) #185): the audio guys' take on video, shown in every look (user,
- * 2026-12-24: "video should be visibale in all the modes"; before that only under MXL and Like.audio). Each bucket is a folder MXL-Video/<FOLDER>/ whose web/index.ts gives
+ * 2026-12-24: "video should be visibale in all the modes"; before that only under MXL and Like.audio). Each bucket is a folder SUB MODULE - MXL-Video.WBSps.ca/<FOLDER>/ whose web/index.ts gives
  *   `export const bucket = { id, title, order }`   and   `export function mount(stage: HTMLElement): void`
  * The footer drop-up VIDEO holds one key per bucket; a key whose folder is not there is hidden (no empty bucket).
  *
@@ -10,7 +10,7 @@
  */
 import { mountLater } from './lazy-mount';
 
-/** One video bucket: its mode id, its folder under MXL-Video/, its key's name. PTZ (Pan-Tilt-Zoom) first (user, 2026-12-19). */
+/** One video bucket: its mode id, its folder under SUB MODULE - MXL-Video.WBSps.ca/, its key's name. PTZ (Pan-Tilt-Zoom) first (user, 2026-12-19). */
 export const VIDEO_BUCKETS = [
   { id: 'ptz', folder: 'PTZ', name: 'PTZ', does: 'robotic cameras: select, joystick, lens, ped / dolly, presets' },
   { id: 'ccu', folder: 'CCU', name: 'CCU', does: 'camera shading: iris, black, gain, gamma, shutter, RGB' },
@@ -43,8 +43,8 @@ export const videoStageId = (id: VideoBucketId): string => `vb${id}Stage`;
 
 interface VideoFace { bucket?: { id: string; title: string; order: number }; mount(stage: HTMLElement): void }
 /** Every bucket's face, loaded only when wanted. */
-const FACES = import.meta.glob<VideoFace>('../../MXL-Video/*/web/index.ts');
-const faceOf = (folder: string) => FACES[`../../MXL-Video/${folder}/web/index.ts`];
+const FACES = import.meta.glob<VideoFace>('../../SUB MODULE - MXL-Video.WBSps.ca/*/web/index.ts');
+const faceOf = (folder: string) => FACES[`../../SUB MODULE - MXL-Video.WBSps.ca/${folder}/web/index.ts`];
 
 /** Tells if a bucket's folder is built (its key shows). */
 export const hasVideoBucket = (id: VideoBucketId): boolean => !!faceOf(VIDEO_BUCKETS.find((bucket) => bucket.id === id)!.folder);

@@ -31,7 +31,7 @@ import { flowUsers } from './flow-users';
 import { blockDiagramSvg, DIAGRAM_WIDTH, SYSTEM_BLOCKS } from './flow-blocks';
 import { drawMachines, readMachines, type Machine } from './network-streams';
 import { CAMERA_SETTINGS_KEY, kindOfFlow, noKnowledge, readVideo } from './pool-kinds';
-import { performerFlows } from '../../../../Performers/web/store';
+import { performerFlows } from '../../../../SUB MODULE - Performers.WBSps.ca/web/store';
 import { escapeMarkup } from '../../../core/escape-markup';
 import { MICROPHONE_KEYS, microphoneStrips, type MicrophoneStrips, type StripInputs } from '../../../../SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts';
 

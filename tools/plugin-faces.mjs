@@ -40,7 +40,7 @@ const CORE_FACES = {
   M402G: ['SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts', 'm402g'], M404F: ['SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts', 'makeFirFilterFace'],
   M467E: ['SUB MODULE - Expander.WBSps.ca/web/M467E.ts', 'makeExpanderFace'], M466R: ['SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts', 'm466r'],
   M406L: ['SUB MODULE - Leveler.WBSps.ca/web/M406L.ts', 'makeLevelerFace'],
-  M466X: ['Multiband-Limiter/web/M466X.ts', 'm466x'],
+  M466X: ['SUB MODULE - Multiband-Limiter.WBSps.ca/web/M466X.ts', 'm466x'],
 };
 const CORE_DIRECTORY = resolve('../Ward-Beck-Plugin-Core/modules/faces');
 /** The names face.json keeps for the panel's fields (a file format that the Rust plugins read, so it is not renamed). */

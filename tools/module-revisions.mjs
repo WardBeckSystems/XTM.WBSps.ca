@@ -76,11 +76,6 @@ const SHELL_FACES = {
   discovery: ['src/views/discovery-view.ts'],
   tap: ['src/tap/cbc-apps.ts', 'src/tap/cbc.css'],
   pipeline: ['src/views/pipeline-graph.ts', 'src/views/pipeline-domains.ts'],
-  level: ['Multiband-Limiter/web'],
-  changeover: ['Changeover/web'],
-  telephone: ['Telephone/web'],
-  assets: ['Asset-Catalogue/web'],
-  transportstream: ['TransportStream/web'],
 };
 
 const sha = (content) => createHash('sha256').update(content).digest('hex');

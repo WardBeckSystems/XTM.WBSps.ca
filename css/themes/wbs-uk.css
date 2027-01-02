@@ -1521,10 +1521,10 @@ body.theme-wbs-uk .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: c
 /* M458S (Signal-Presence.WBSps.ca web/signal-presence.css): British Ward Beck rules a line between groups: the line stays, the caption right under it */
 body.theme-wbs-uk .sp-mod.wbs-mod > .wbs-mod-grp + .wbs-mod-grp { padding-top: 0; }
 
-/* M445 CHANGEOVER sources (Changeover/web/changeover.css): the line between groups takes no room, so that each screen stands where it does in wbs-ca */
+/* M445 CHANGEOVER sources (SUB MODULE - Changeover.WBSps.ca/web/changeover.css): the line between groups takes no room, so that each screen stands where it does in wbs-ca */
 body.theme-wbs-uk .co-sources.wbs-mod > .wbs-mod-grp + .wbs-mod-grp { border-top: 0; padding-top: 0; box-shadow: 0 -1px 0 rgba(126, 139, 150, 0.75); }
 
-/* M775 WEB RTC, M490W / M470W BROWSER and the ASSETS face (WebRTC/web/webrtc.css, Browser/web/browser.css, Asset-Catalogue/web): the same, so that each lamp, VU and key stands where it does in wbs-ca */
+/* M775 WEB RTC, M490W / M470W BROWSER and the ASSETS face (WebRTC/web/webrtc.css, Browser/web/browser.css, SUB MODULE - Asset-Catalogue.WBSps.ca/web): the same, so that each lamp, VU and key stands where it does in wbs-ca */
 body.theme-wbs-uk :is(.rtc-mod, .bw-mod, .ac-mod).wbs-mod > .wbs-mod-grp + .wbs-mod-grp { border-top: 0; padding-top: 0; box-shadow: 0 -1px 0 rgba(126, 139, 150, 0.75); }
 
 /* the POOL MANAGER (components/pool-manager.css): the palette of this theme */

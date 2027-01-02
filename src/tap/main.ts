@@ -36,7 +36,7 @@ import { ArpeggioPanel } from '../../SUB MODULE - Generators.WBSps.ca/web/views/
 import { CbcChecks } from './cbc-checks';
 import { CbcApps } from './cbc-apps';
 import { initialiseRackKeys } from './pages';
-import { mountSacnTapFace } from '../../Meter-sACN/web';
+import { mountSacnTapFace } from '../../SUB MODULE - Meter-sACN.WBSps.ca/web';
 import { racks } from '../audio/engine/racks';
 import { patchRack } from '../modules/rack-patch';
 import { ObsChannelMeterPoller, installObsVuDefs, renderObsMeterModules } from '../../SUB MODULE - Ward-Beck-OBS-Plugin/web/meters';

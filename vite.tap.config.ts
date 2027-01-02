@@ -55,7 +55,7 @@ const inlineTapPage = (): Plugin => ({
 });
 
 /**
- * Leaves the PERFORMERS bucket (Performers/web/index.ts) out of the Tap page.
+ * Leaves the PERFORMERS bucket (SUB MODULE - Performers.WBSps.ca/web/index.ts) out of the Tap page.
  *
  * Why: the Tap page shows no PERFORMERS bucket, but its imports reach it: the report readers' 2 MB of WebAssembly broke
  * the size budget, and its links to other origins broke the single-file rule (tools/check-tap-page.mjs).
@@ -64,7 +64,7 @@ const noPerformers = (): Plugin => ({
   name: 'wbs-no-performers',
   enforce: 'pre',
   load(id) {
-    return /[\\/]Performers[\\/]web[\\/]index\.ts$/.test(id) ? ['mountImport', 'mountEditor', 'mountAirSpace', 'mountGroup'].map((name) => `export function ${name}() {}`).join('\n') : null;
+    return /[\\/]SUB MODULE - Performers\.WBSps\.ca[\\/]web[\\/]index\.ts$/.test(id) ? ['mountImport', 'mountEditor', 'mountAirSpace', 'mountGroup'].map((name) => `export function ${name}() {}`).join('\n') : null;
   },
 });
 

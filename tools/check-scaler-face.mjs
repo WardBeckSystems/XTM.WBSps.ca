@@ -21,7 +21,7 @@
  *     npm run test:scaler-face -- --dir /tmp/build
  *
  * Exit: 0 all good, 1 a case failed, 2 a usage or start error.
- * Related: tools/check-looks.mjs (its server and its Chrome), MXL-Video/CONDITIONING/web/scaler.ts
+ * Related: tools/check-looks.mjs (its server and its Chrome), SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/scaler.ts
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';

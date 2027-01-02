@@ -35,7 +35,7 @@ import { installKnobDefinitions, moveVane, vuSvg } from './insert-panel';
 import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
 import { onShown, shownFrames } from './visible-loop';
 import { onLanguage, rosetta } from '../../SUB MODULE - Rosetta.WBSps.ca/web/rosetta';
-import { mountPod22SacnOut } from '../../Meter-sACN/web';
+import { mountPod22SacnOut } from '../../SUB MODULE - Meter-sACN.WBSps.ca/web';
 import { escapeMarkup } from '../core/escape-markup';
 
 /** A bucket smaller than this (its zoom) has no readable board: the overlay then. */

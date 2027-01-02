@@ -65,7 +65,7 @@ The project keeps the Ward-Beck Systems and McCurdy Radio Industries designs ali
 a whole broadcast plant is run (cameras, switcher, routing, replay, graphics, tally, lighting, intercom). It has shaped
 this project more than any other single source. Its *idea* is the XTM's idea: every control a facility needs, on one
 pane, in one language of keys, lamps and knobs. Its *catalogue* is the XTM's checklist for MXL VIDEO: each of the
-fourteen video buckets in the table (MXL-Video/) has the controls of SPOG modules, rebuilt as Ward-Beck modules over the MXL functions:
+fourteen video buckets in the table (SUB MODULE - MXL-Video.WBSps.ca/) has the controls of SPOG modules, rebuilt as Ward-Beck modules over the MXL functions:
 
 | Bucket | From SPOG |
 |---|---|
@@ -270,7 +270,7 @@ The tests are in [TEST.md](TEST.md).
 | `public/` | Static files served beside `index.html`: icons, the WebAssembly builds, guides, `testimonials.json`, `microphones.json`. |
 | `docs/` | DEPLOY, SDK, REFERENCE, DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, MODULE-PCB, CTRL-CLICK, PERFORMANCE, SPORTS-PLAN and `companions/`. |
 | `deploylib/` | The parts of `deploy.py`: version, module revisions, gates, parallel checks, changed views, Google Drive, FTPS (FTP over TLS) upload. |
-| `Lab-Bench/`, `Performers/`, `Meter-sACN/`, `Norcy-Analyzer/`, `MXL-Video/` | Modules kept in this repository. Some have their own README. |
+| `SUB MODULE - Lab-Bench.WBSps.ca/`, `SUB MODULE - Performers.WBSps.ca/`, `SUB MODULE - Meter-sACN.WBSps.ca/`, `SUB MODULE - Norcy-Analyzer.WBSps.ca/`, `SUB MODULE - MXL-Video.WBSps.ca/` | Submodules also: faces with no Ward-Beck module card, or with more than one module. Each has its own README. |
 | `microphones/` | The microphone catalogue and drawings of the M470R, and their renderer ([README](microphones/README.md)). |
 | `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-looks.mjs` (each control in the same place in each look), `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
 | `<Name>.WBSps.ca/`, `WebRouter/` | Submodules: one public repository for each module or bucket (see `.gitmodules`). |

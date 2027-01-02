@@ -16,10 +16,10 @@
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - trim:       the TRIM rack: ten M425 Trim Modules, gain / MUTE / polarity per channel (Trim.WBSps.ca)
- * - transportstream: the M448 transport stream input (TransportStream/web, #268)
- * - telephone: the M447 telephone lines (Telephone/web, #266)
- * - assets:    the production asset management of the Tap: find, details, audition, notes, unregistered files, store (Asset-Catalogue/web)
- * - changeover: the M445 A/V automatic changeover, primary and secondary (Changeover/web, #269)
+ * - transportstream: the M448 transport stream input (SUB MODULE - TransportStream.WBSps.ca/web, #268)
+ * - telephone: the M447 telephone lines (SUB MODULE - Telephone.WBSps.ca/web, #266)
+ * - assets:    the production asset management of the Tap: find, details, audition, notes, unregistered files, store (SUB MODULE - Asset-Catalogue.WBSps.ca/web)
+ * - changeover: the M445 A/V automatic changeover, primary and secondary (SUB MODULE - Changeover.WBSps.ca/web, #269)
  * - shuffler:   the SHUFFLER rack: five M468S Channel Shufflers, a crosspoint matrix per flow (Channel-Shuffler.WBSps.ca)
  * - level:      the LEVEL rack: ten M466L Limiters in TRUE PEAK, look-ahead on the true peak (Compressor.WBSps.ca), ten M406L Levelers,
  *               slow AGC (Automatic Gain Control) to a loudness target (Leveler.WBSps.ca), five M467E Expanders + five M466R RMS (Root Mean Square) Limiters; src/views/level-view.ts

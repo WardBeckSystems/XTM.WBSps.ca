@@ -1,9 +1,0 @@
-{
-  "views": [
-    {"view": "telephone", "stage": "telephoneStage", "minModules": 4, "models": ["M447"], "selectors": {".tel-mod": 4, "[data-tel=answer]": 4, "[data-tel=on_air]": 4, "[data-tel-meter]": 8, "[data-tel-source]": 16}}
-  ],
-  "rust": {"crates": ["wbs-phone"]},
-  "api": [
-    {"path": "/api/telephone", "keys": ["lines", "chains", "flows"]}
-  ]
-}

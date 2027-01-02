@@ -4,7 +4,7 @@
  * (user, 2026-12-31: "personalities, lap and video should be visible in all themes"; asked for first on 2026-12-24:
  * "I would like buckets for all the average electronics work bench test gear").
  *
- * The list here makes the footer keys and the stages; the faces (Lab-Bench/web) load the first time one shows.
+ * The list here makes the footer keys and the stages; the faces (SUB MODULE - Lab-Bench.WBSps.ca/web) load the first time one shows.
  */
 import { setKeyName } from './menu-key-name';
 import { deviceAt, deviceName, DEVICE_SLOTS, DEVICES_CHANGED } from './bench-devices';
@@ -15,7 +15,7 @@ export const BENCH_GROUP = 'LAB TEST BENCH';
 
 /** One bench bucket: its mode id, its key's name, what the instrument does. */
 export const BENCH_BUCKETS = [
-  // the bench's host first (user, 2026-12-24: "there needs to be a lab manager bucket"): Lab-Bench/web/lab-manager.ts
+  // the bench's host first (user, 2026-12-24: "there needs to be a lab manager bucket"): SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager.ts
   { id: 'manager', name: 'LAB MANAGER', does: 'the docker containers of the instruments; what is on USB, Ethernet and GPIB (General Purpose Interface Bus)' },
   { id: 'scope', name: 'OSCILLOSCOPE', does: 'voltage against time: four channels, time base, trigger, measure' },
   { id: 'spectrum', name: 'SPECTRUM ANALYZER', does: 'level against frequency: span, bandwidth, markers, tracking generator' },
@@ -43,10 +43,10 @@ export const BENCH_STAGES: { mode: BenchMode; stageId: string }[] = [
 ];
 
 /** A category's bucket: its blank front panel until an instrument of the kind is listed, then their data screens. */
-function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number], faces: typeof import('../../Lab-Bench/web')): void {
+function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number], faces: typeof import('../../SUB MODULE - Lab-Bench.WBSps.ca/web')): void {
   let drawn: string | null = null;
   const draw = (): void => {
-    void import('../../Lab-Bench/web/lab-readings').then((readings) => {
+    void import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings').then((readings) => {
       const listed = readings.devicesOfKind(bucket.name).map((device) => device.id).join();
       if (listed === drawn) return;
       drawn = listed;
@@ -60,7 +60,7 @@ function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number
 
 /** A place's key and stage, put in the page as a bench bucket's are; the key shows while an instrument holds the place. */
 function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | null): void {
-  const load = () => import('../../Lab-Bench/web/lab-device');
+  const load = () => import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-device');
   for (const place of DEVICE_PLACES) {
     if (!keys || !stages || document.getElementById(place.stageId)) continue;
     const key = document.createElement('button');
@@ -93,8 +93,8 @@ function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | 
 export function initialiseBenchBuckets(): void {
   const stageAfter = document.getElementById('cbcStage');
   const keyAfter = document.getElementById('btnViewCbc');
-  const load = () => import('../../Lab-Bench/web');
-  const manager = () => import('../../Lab-Bench/web/lab-manager');
+  const load = () => import('../../SUB MODULE - Lab-Bench.WBSps.ca/web');
+  const manager = () => import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager');
   for (const bucket of BENCH_BUCKETS) {
     if (keyAfter && !document.getElementById(`btnView${benchMode(bucket.id)}`)) {
       const key = document.createElement('button');

@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The theme colours that a place is drawn in. Used by: set.ts, and the AIR SPACE of the performers
- * (Performers/web/air-space.ts), so that a floor has the same colours in both.
+ * (SUB MODULE - Performers.WBSps.ca/web/air-space.ts), so that a floor has the same colours in both.
  */
 import type { Colours } from './set';
 

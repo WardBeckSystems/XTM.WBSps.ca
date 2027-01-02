@@ -21,7 +21,7 @@ import { build } from 'rolldown';
 // one bundle: held-test.ts takes the address of the Tap from tap-base.ts, and shares the presses of tap-or-hold.ts
 globalThis.location ??= { protocol: 'http:', hostname: 'localhost', port: '5173', origin: 'http://localhost:5173', pathname: '/', search: '', hash: '' };
 const root = decodeURIComponent(new URL('..', import.meta.url).pathname);
-const files = ['src/core/tap-or-hold.ts', 'src/core/held-test.ts', 'MXL-Video/TALLY/web/lamp-walk.ts'];
+const files = ['src/core/tap-or-hold.ts', 'src/core/held-test.ts', 'SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/lamp-walk.ts'];
 const bundled = join(mkdtempSync(join(tmpdir(), 'tally-test-')), 'tally-test.mjs');
 const entry = { name: 'entry', resolveId: (id) => (id === 'tally-test' ? id : null), load: (id) => (id === 'tally-test' ? files.map((file) => `export * from ${JSON.stringify(`${root}${file}`)};`).join('\n') : null) };
 await build({ input: 'tally-test', plugins: [entry], output: { file: bundled }, logLevel: 'silent' });

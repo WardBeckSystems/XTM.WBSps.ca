@@ -13,7 +13,7 @@
  *   old host    a host with no steady snapshot is asked nothing by the timer, and the screen says so
  *   both        an oscilloscope with digital channels shows in OSCILLOSCOPE and in LOGIC ANALYZER
  *
- * The snapshots are the files of Lab-Bench/fixtures. They were recorded from the simulated bench of
+ * The snapshots are the files of SUB MODULE - Lab-Bench.WBSps.ca/fixtures. They were recorded from the simulated bench of
  * WardBeckSystems/Testing-and-Measurement-Equipment (LAB/manager/src/simulated_bench.rs): the real lab host asking a
  * pretended instrument, whose identity and answers were written by hand from the maker's manual. They are not
  * recordings of an instrument: they prove the spellings and the drawing, not the instrument.
@@ -33,7 +33,7 @@ let bad = 0;
 const check = (good, what) => { if (!good) { console.log(`FAIL ${what}`); bad++; } };
 
 const BUCKETS = ['scope', 'spectrum', 'multimeter', 'function', 'signal', 'supply', 'load', 'impedance', 'logic', 'counter', 'audio', 'network'];
-const fixtures = Object.fromEntries(BUCKETS.map((bucket) => [bucket, JSON.parse(readFileSync(new URL(`../Lab-Bench/fixtures/${bucket}.json`, import.meta.url), 'utf8'))]));
+const fixtures = Object.fromEntries(BUCKETS.map((bucket) => [bucket, JSON.parse(readFileSync(new URL(`../SUB MODULE - Lab-Bench.WBSps.ca/fixtures/${bucket}.json`, import.meta.url), 'utf8'))]));
 // each instrument as the lab host lists it, its identifier the bucket's name
 localStorage.setItem('xtm.bench.devices', JSON.stringify(BUCKETS.map((bucket) => ({ id: bucket, ...fixtures[bucket].instrument, host: '192.168.1.20', link: 'scpi', device: '', through: 'LAN' }))));
 
@@ -60,7 +60,7 @@ let tick;
 window.setInterval = (work) => { tick = work; return 1; };
 window.clearInterval = () => {};
 
-const out = await build({ input: 'Lab-Bench/web/lab-readings.ts', write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty' }, logLevel: 'silent' });
+const out = await build({ input: 'SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings.ts', write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty' }, logLevel: 'silent' });
 const { mountReadings, devicesOfKind } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 /** Lets the answers of the host arrive. */

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-lab-manager.mjs: LAB MANAGER and the bucket of an instrument (Lab-Bench/web/lab-manager.ts, lab-device.ts).
+ * check-lab-manager.mjs: LAB MANAGER and the bucket of an instrument (SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager.ts, lab-device.ts).
  *
  *   address   an instrument is added by its address; a refused address stays in the field with the reason
  *   forget    only an instrument that a person added has FORGET, here and in its bucket; a refusal is said
@@ -23,8 +23,8 @@ Object.defineProperty(window.HTMLElement.prototype, 'offsetParent', { get: () =>
 let tick;
 window.setInterval = (work) => { tick = work; return 1; };
 const { mountManager, mountDevice, slotOf } = await load(`
-  export { mount as mountManager } from './Lab-Bench/web/lab-manager';
-  export { mount as mountDevice } from './Lab-Bench/web/lab-device';
+  export { mount as mountManager } from './SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager';
+  export { mount as mountDevice } from './SUB MODULE - Lab-Bench.WBSps.ca/web/lab-device';
   export { slotOf } from './src/app/bench-devices';
 `);
 

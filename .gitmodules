@@ -269,3 +269,33 @@
 [submodule "AudioAutomation.WBSps.ca"]
 	path = SUB MODULE - AudioAutomation.WBSps.ca
 	url = https://github.com/WardBeckSystems/AudioAutomation.WBSps.ca.git
+[submodule "Asset-Catalogue.WBSps.ca"]
+	path = SUB MODULE - Asset-Catalogue.WBSps.ca
+	url = https://github.com/WardBeckSystems/Asset-Catalogue.WBSps.ca.git
+[submodule "Changeover.WBSps.ca"]
+	path = SUB MODULE - Changeover.WBSps.ca
+	url = https://github.com/WardBeckSystems/Changeover.WBSps.ca.git
+[submodule "Lab-Bench.WBSps.ca"]
+	path = SUB MODULE - Lab-Bench.WBSps.ca
+	url = https://github.com/WardBeckSystems/Lab-Bench.WBSps.ca.git
+[submodule "MXL-Video.WBSps.ca"]
+	path = SUB MODULE - MXL-Video.WBSps.ca
+	url = https://github.com/WardBeckSystems/MXL-Video.WBSps.ca.git
+[submodule "Meter-sACN.WBSps.ca"]
+	path = SUB MODULE - Meter-sACN.WBSps.ca
+	url = https://github.com/WardBeckSystems/Meter-sACN.WBSps.ca.git
+[submodule "Multiband-Limiter.WBSps.ca"]
+	path = SUB MODULE - Multiband-Limiter.WBSps.ca
+	url = https://github.com/WardBeckSystems/Multiband-Limiter.WBSps.ca.git
+[submodule "Norcy-Analyzer.WBSps.ca"]
+	path = SUB MODULE - Norcy-Analyzer.WBSps.ca
+	url = https://github.com/WardBeckSystems/Norcy-Analyzer.WBSps.ca.git
+[submodule "Performers.WBSps.ca"]
+	path = SUB MODULE - Performers.WBSps.ca
+	url = https://github.com/WardBeckSystems/Performers.WBSps.ca.git
+[submodule "Telephone.WBSps.ca"]
+	path = SUB MODULE - Telephone.WBSps.ca
+	url = https://github.com/WardBeckSystems/Telephone.WBSps.ca.git
+[submodule "TransportStream.WBSps.ca"]
+	path = SUB MODULE - TransportStream.WBSps.ca
+	url = https://github.com/WardBeckSystems/TransportStream.WBSps.ca.git

@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * check-performers.mjs: tests what an import does to the list of performers, and where the AIR SPACE puts them
- * (Performers/web). The data here is made up. The parsers of the reports have their own tests (Performers/wireless).
+ * (SUB MODULE - Performers.WBSps.ca/web). The data here is made up. The parsers of the reports have their own tests (SUB MODULE - Performers.WBSps.ca/wireless).
  *
- * Reads:   Performers/web
+ * Reads:   SUB MODULE - Performers.WBSps.ca/web
  * Writes:  nothing
  * Rerun:   safe
  * Needs:   Node 22+, node_modules
@@ -24,7 +24,7 @@ const ENTRY = 'virtual-performers';
 const FILES = ['import', 'preview', 'store', 'floors', 'spot'];
 const { output } = await build({
   input: ENTRY, cwd: ROOT, write: false, output: { format: 'esm' }, logLevel: 'silent', external: [/wireless\/wireless/],
-  plugins: [{ name: 'entry', resolveId: (id) => (id === ENTRY ? id : null), load: (id) => (id === ENTRY ? FILES.map((file) => `export * from ${JSON.stringify(`${ROOT}Performers/web/${file}.ts`)};`).join('\n') : null) }],
+  plugins: [{ name: 'entry', resolveId: (id) => (id === ENTRY ? id : null), load: (id) => (id === ENTRY ? FILES.map((file) => `export * from ${JSON.stringify(`${ROOT}SUB MODULE - Performers.WBSps.ca/web/${file}.ts`)};`).join('\n') : null) }],
 });
 const performers = await import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
 const row = (name, group, frequency, more = {}) => ({ name, group, frequency, ear: false, equipment: '', categories: {}, ...more });

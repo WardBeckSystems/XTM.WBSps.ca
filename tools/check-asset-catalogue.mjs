@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-asset-catalogue.mjs: the ASSETS face (Asset-Catalogue/web) against a stand-in Audio Tap.
+ * check-asset-catalogue.mjs: the ASSETS face (SUB MODULE - Asset-Catalogue.WBSps.ca/web) against a stand-in Audio Tap.
  *
  *   rules         nothing is asked while the face does not show; no POST without a press; every request goes to
  *                 tapBase(); no native text field; the token of a privileged action is sent once and kept nowhere
@@ -41,11 +41,11 @@ class Shown {
 window.IntersectionObserver = globalThis.IntersectionObserver = Shown;
 
 const page = await load(`
-  export { AssetsView } from './Asset-Catalogue/web';
+  export { AssetsView } from './SUB MODULE - Asset-Catalogue.WBSps.ca/web';
   export { tapBase } from './src/core/tap-base';
-  export { lockWords } from './Asset-Catalogue/web/details';
-  export { matchWords } from './Asset-Catalogue/web/audition';
-  export { personWords, formatWords, loudnessWords, reasonWords, clockWords, bytesWords } from './Asset-Catalogue/web/words';
+  export { lockWords } from './SUB MODULE - Asset-Catalogue.WBSps.ca/web/details';
+  export { matchWords } from './SUB MODULE - Asset-Catalogue.WBSps.ca/web/audition';
+  export { personWords, formatWords, loudnessWords, reasonWords, clockWords, bytesWords } from './SUB MODULE - Asset-Catalogue.WBSps.ca/web/words';
 `);
 
 /* ── the stand-in Tap ─────────────────────────────────────────────────────────────────────────────────────────── */

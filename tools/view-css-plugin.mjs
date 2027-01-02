@@ -81,7 +81,7 @@ export const VIEW_CSS = [
   { css: 'SUB MODULE - Sprockets.WBSps.ca/web/sprockets.css', directory: 'SUB MODULE - Sprockets.WBSps.ca/web' },
   { css: 'SUB MODULE - Scanalyzers.WBSps.ca/web/scanalyzers.css', directory: 'SUB MODULE - Scanalyzers.WBSps.ca/web' },
   { css: 'SUB MODULE - RTA.WBSps.ca/web/rta.css', directory: 'SUB MODULE - RTA.WBSps.ca/web' },
-  { css: 'Norcy-Analyzer/web/norcy.css', directory: 'Norcy-Analyzer/web' },
+  { css: 'SUB MODULE - Norcy-Analyzer.WBSps.ca/web/norcy.css', directory: 'SUB MODULE - Norcy-Analyzer.WBSps.ca/web' },
   { css: 'SUB MODULE - Transfer-Function.WBSps.ca/web/tf.css', directory: 'SUB MODULE - Transfer-Function.WBSps.ca/web' },
 ];
 

@@ -7,8 +7,8 @@
  */
 import { setKeyName } from './menu-key-name';
 import { mountLater } from './lazy-mount';
-import { CHANGED, GROUP_SLOTS, groups } from '../../Performers/web/store';
-import '../../Performers/web/performers-group.css';
+import { CHANGED, GROUP_SLOTS, groups } from '../../SUB MODULE - Performers.WBSps.ca/web/store';
+import '../../SUB MODULE - Performers.WBSps.ca/web/performers-group.css';
 
 export const PERFORMER_GROUP = 'PERFORMERS';
 export type PerformerMode = 'performerimport' | 'performereditor' | 'performerairspace' | `performer${number}`;
@@ -31,7 +31,7 @@ function nameKeys(): void {
 /** Puts each performers stage and footer key in the page, and mounts the face the first time it shows. */
 export function initialisePerformerBuckets(): void {
   const stageAfter = document.getElementById('cbcStage'), keyAfter = document.getElementById('btnViewCbc');
-  const load = () => import('../../Performers/web');
+  const load = () => import('../../SUB MODULE - Performers.WBSps.ca/web');
   PERFORMER_MODES.forEach((mode, place) => {
     // the tools come first; the groups' slots follow them
     const tool = TOOLS[place];

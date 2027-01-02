@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-lab-readings.mjs: checks the instrument screens of the LAB TEST BENCH (Lab-Bench/web/lab-readings.ts, issue 293).
+ * check-lab-readings.mjs: checks the instrument screens of the LAB TEST BENCH (SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings.ts, issue 293).
  *
  *   headlines   each kind's large values are filled from the questions its command files ask, in either spelling
  *   panel       the front panel's keys light and its knobs show from the answers, and stay dark with none
@@ -81,7 +81,7 @@ let tick;
 window.setInterval = (work) => { tick = work; return 1; };
 window.clearInterval = () => {};
 
-const out = await build({ input: 'Lab-Bench/web/lab-readings.ts', write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty' }, logLevel: 'silent' });
+const out = await build({ input: 'SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings.ts', write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty' }, logLevel: 'silent' });
 const { mountReadings } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 /** Lets the answers of the host arrive. */

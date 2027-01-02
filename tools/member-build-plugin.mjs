@@ -99,10 +99,10 @@ export function dropBridgeParts(source, droppedParts) {
 /** The import.meta.glob patterns of dropped repositories changed to match nothing; the MXL VIDEO glob to the chosen folders. */
 export function dropGlobs(source, dropped) {
   return source.replace(/(import\.meta\.glob[^;]*?\(\s*)'([^']+)'/g, (all, head, pat) => {
-    if (pat.includes('/MXL-Video/*/web/')) {
+    if (pat.includes('/SUB MODULE - MXL-Video.WBSps.ca/*/web/')) {
       const keep = Object.entries(VIDEO_FOLDER).filter(([view]) => !dropped.has(view)).map(([, folder]) => folder);
       const set = keep.length === 0 ? '__none__' : keep.length === 1 ? keep[0] : `{${keep.join(',')}}`;
-      return `${head}'${pat.replace('/MXL-Video/*/web/', `/MXL-Video/${set}/web/`)}'`;
+      return `${head}'${pat.replace('/SUB MODULE - MXL-Video.WBSps.ca/*/web/', `/SUB MODULE - MXL-Video.WBSps.ca/${set}/web/`)}'`;
     }
     const hit = GLOBS.find(([folder, view]) => pat.includes(folder) && dropped.has(view));
     return hit ? `${head}'${pat.replace(hit[0], '/__not_in_this_member_build__/')}'` : all;

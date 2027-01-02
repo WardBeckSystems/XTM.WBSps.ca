@@ -36,7 +36,7 @@ import { setDotName, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
 import { meterSample, type Tab as MeterTab } from './meters-preview';
-import { mountSacnKey } from '../../Meter-sACN/web';
+import { mountSacnKey } from '../../SUB MODULE - Meter-sACN.WBSps.ca/web';
 import { footerBucketsFace } from './footer-buckets';
 import { onlyHereFace } from './browser-stores-face';
 import { onTapVersion } from '../core/tap-version';
@@ -770,7 +770,7 @@ function definitions(): Definition[] {
         const holdKey = toggle(column, $('chkPodHold'), 'HOLD 1.5 S', 'Peak hold dot (1.5 s hold)');
         return key || holdKey;
       });
-      // METERS AS sACN: the SACN (Streaming Architecture for Control Networks) DMX (Digital Multiplex lighting control) OUTPUT key and its rings (Meter-sACN/web; user, 2026-12-19: "there should be a
+      // METERS AS sACN: the SACN (Streaming Architecture for Control Networks) DMX (Digital Multiplex lighting control) OUTPUT key and its rings (SUB MODULE - Meter-sACN.WBSps.ca/web; user, 2026-12-19: "there should be a
       // button for sacn dmx output"). Every lamp of every meter a DMX fixture, sent by the Tap (docs/SACN.md). The key
       // only: the universes and fixtures are on the Tap page and the POD-22's board (the module must fit the height).
       column(body, 'SACN DMX', (column) => { const box = document.createElement('div'); column.append(box); mountSacnKey(box); return true; });

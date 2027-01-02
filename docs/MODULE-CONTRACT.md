@@ -139,7 +139,7 @@ slot. Thus the list is in one place.
 | — | ARP (arpeggio) | `Generators.WBSps.ca/web/views/arpeggio-panel.ts` | `/api/arpeggio` |
 | `sound` | Sound server | `WebRouter/src/sound-face.ts` | `/api/sound` |
 | `profile` | Profile (a key for each profile, POST on a push) | `WebRouter/src/profile-face.ts` | `/api/profile` |
-| `sacn` | Meters as sACN (Streaming Architecture for Control Networks) | `Meter-sACN/web` | See that module |
+| `sacn` | Meters as sACN (Streaming Architecture for Control Networks) | `SUB MODULE - Meter-sACN.WBSps.ca/web` | See that module |
 | `checks`, `cbc` | CBC (Canadian Broadcasting Corporation) checks and the four CBC faces | `src/tap/cbc-checks.ts`, `src/tap/cbc-apps.ts` | `/api/cbc/…` |
 | (third rack) | OBS (Open Broadcaster Software) channel meters | `Ward-Beck-OBS-Plugin/web/meters` | See that module |
 

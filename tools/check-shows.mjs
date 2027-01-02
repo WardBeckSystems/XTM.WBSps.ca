@@ -31,7 +31,7 @@ globalThis.localStorage = { getItem: (key) => kept.get(key) ?? null, setItem: (k
 globalThis.window = new EventTarget();
 globalThis.location ??= { protocol: 'http:', hostname: 'localhost', port: '5173', origin: 'http://localhost:5173', pathname: '/', search: '', hash: '' };
 const root = decodeURIComponent(new URL('..', import.meta.url).pathname);
-const files = ['src/core/shows.ts', 'src/core/show-sync.ts', 'src/app/show-state-mark.ts', 'SUB MODULE - Timer.WBSps.ca/web/sports/game.ts', 'SUB MODULE - Timer.WBSps.ca/web/sports/show-tap.ts', 'MXL-Video/TALLY/web/lamp-venues.ts', 'src/views/onair/onair-state.ts', 'SUB MODULE - Timer.WBSps.ca/web/sports/profiles.ts'];
+const files = ['src/core/shows.ts', 'src/core/show-sync.ts', 'src/app/show-state-mark.ts', 'SUB MODULE - Timer.WBSps.ca/web/sports/game.ts', 'SUB MODULE - Timer.WBSps.ca/web/sports/show-tap.ts', 'SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/lamp-venues.ts', 'src/views/onair/onair-state.ts', 'SUB MODULE - Timer.WBSps.ca/web/sports/profiles.ts'];
 const bundled = join(mkdtempSync(join(tmpdir(), 'shows-')), 'shows.mjs');
 // one bundle of all: the shows are one state
 const entry = { name: 'entry', resolveId: (id) => (id === 'shows' ? id : null), load: (id) => (id === 'shows' ? files.map((file) => `export * from ${JSON.stringify(`${root}${file}`)};`).join('\n') : null) };

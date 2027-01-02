@@ -424,13 +424,13 @@ export async function initialiseApplication(): Promise<void> {
   const a566StageElement = document.getElementById('a566Stage');
   mountLazy(a566StageElement, () => import('../SUB MODULE - A566.WBSps.ca/web'), (loaded, element) => new loaded.A566View(element).build());
   // TELEPHONE (INTERCOM, XTM #266): the M447, four SIP (Session Initiation Protocol) telephone lines
-  mountLazy(document.getElementById('telephoneStage'), () => import('../Telephone/web'), (loaded, element) => new loaded.TelephoneView(element).build());
+  mountLazy(document.getElementById('telephoneStage'), () => import('../SUB MODULE - Telephone.WBSps.ca/web'), (loaded, element) => new loaded.TelephoneView(element).build());
   // TRANSPORT STREAM (MOIP, XTM #268): the M448 transport stream input
-  mountLazy(document.getElementById('transportStreamStage'), () => import('../TransportStream/web'), (loaded, element) => new loaded.TransportStreamView(element).build());
+  mountLazy(document.getElementById('transportStreamStage'), () => import('../SUB MODULE - TransportStream.WBSps.ca/web'), (loaded, element) => new loaded.TransportStreamView(element).build());
   // ASSETS (RECORDING, WBSps.ca-Site-building-tools #136): the face of the production asset management of the Tap
-  mountLazy(document.getElementById('assetsStage'), () => import('../Asset-Catalogue/web'), (loaded, element) => new loaded.AssetsView(element).build());
+  mountLazy(document.getElementById('assetsStage'), () => import('../SUB MODULE - Asset-Catalogue.WBSps.ca/web'), (loaded, element) => new loaded.AssetsView(element).build());
   // CHANGEOVER (FILTERS, XTM #269): the M445 A/V automatic changeover
-  mountLazy(document.getElementById('changeoverStage'), () => import('../Changeover/web'), (loaded, element) => new loaded.ChangeoverView(element).build());
+  mountLazy(document.getElementById('changeoverStage'), () => import('../SUB MODULE - Changeover.WBSps.ca/web'), (loaded, element) => new loaded.ChangeoverView(element).build());
   // MATRIX (MIXERS, XTM #131): the M826 Matrix Mixer, 16 flows in × 16 out (Matrix-Mixer.WBSps.ca)
   mountLazy(document.getElementById('matrixStage'), () => import('../SUB MODULE - Matrix-Mixer.WBSps.ca/web'), (loaded, element) => new loaded.MatrixView(element).build());
   const schematicStageElement = document.getElementById('schematicStage');
@@ -446,7 +446,7 @@ export async function initialiseApplication(): Promise<void> {
   // `NORCY`: the M439 audio analyzer (`NORCY`'s 1120 AUDIO ANALYZER), measured in the browser (Norcy-Analyzer)
   mountLazy(document.getElementById('meterPanelStage'), () => import('./views/meter-panel'), (loaded, element) => loaded.installMeterPanel(element));
   mountLazy(document.getElementById('meterBunchStage'), () => import('./views/meter-bunch'), (loaded, element) => loaded.installMeterBunch(element));
-  mountLazy(document.getElementById('analyzerStage'), () => import('../Norcy-Analyzer/web'), (analyzerModule, stage) => new analyzerModule.NorcyView(stage).build());
+  mountLazy(document.getElementById('analyzerStage'), () => import('../SUB MODULE - Norcy-Analyzer.WBSps.ca/web'), (analyzerModule, stage) => new analyzerModule.NorcyView(stage).build());
   const timerStageElement = document.getElementById('timerStage');
   mountLazy(timerStageElement, () => import('../SUB MODULE - Timer.WBSps.ca/web'), (loaded, element) => new loaded.TimerView(element).build());
   mountLazy(document.getElementById('updownStage'), () => import('../SUB MODULE - Studio-Clock.WBSps.ca/web'), (loaded, element) => new loaded.ClocksView(element, undefined, true).build());

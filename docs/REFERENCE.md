@@ -24330,7 +24330,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.automation | `xtm.automation.windows` | SUB MODULE - AudioAutomation.WBSps.ca/web/main.ts |
 | xtm.automation | `xtm.automation.writing.v1` | SUB MODULE - AudioAutomation.WBSps.ca/web/strips.ts, SUB MODULE - Faders.WBSps.ca/web/automation-keys.ts |
 | xtm.banks | `xtm.banks.names` | SUB MODULE - Channels.WBSps.ca/web/channels.ts |
-| xtm.bench | `xtm.bench.cables` | Lab-Bench/web/lab-connections.ts |
+| xtm.bench | `xtm.bench.cables` | SUB MODULE - Lab-Bench.WBSps.ca/web/lab-connections.ts |
 | xtm.bench | `xtm.bench.devices` | src/app/bench-devices.ts |
 | xtm.bpm | `xtm.bpm.flow` | src/app/bpm-feed.ts |
 | xtm.bridge | `xtm.bridge.inputs` | src/views/members/bridge-live.ts |
@@ -24357,7 +24357,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.clocks | `xtm.clocks.dtd` | SUB MODULE - Studio-Clock.WBSps.ca/web/dtd.ts |
 | xtm.coms | `xtm.coms` | SUB MODULE - COMS.WBSps.ca/web/panels/panel-parts.ts |
 | xtm.coms | `xtm.coms.keys` | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/intercom.ts, SUB MODULE - COMS.WBSps.ca/web/keys.ts |
-| xtm.coms | `xtm.coms.names` | MXL-Video/VISION-MIXER/web/audio-follow.ts, SUB MODULE - COMS.WBSps.ca/web/names.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-signal-map.ts |
+| xtm.coms | `xtm.coms.names` | SUB MODULE - MXL-Video.WBSps.ca/VISION-MIXER/web/audio-follow.ts, SUB MODULE - COMS.WBSps.ca/web/names.ts, src/modules/venue/coms-gear.ts, src/views/schematic-intercom.ts, src/views/schematic-signal-map.ts |
 | xtm.coms | `xtm.coms.pages` | SUB MODULE - COMS.WBSps.ca/web/keys.ts |
 | xtm.coms | `xtm.coms.super` | SUB MODULE - COMS.WBSps.ca/web/panels/super-panel.ts, src/views/xtm/lib/pool-manager.ts |
 | xtm.coms | `xtm.coms.super2` | SUB MODULE - COMS.WBSps.ca/web/panels/super-panel.ts, src/views/xtm/lib/pool-manager.ts |
@@ -24407,7 +24407,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.leitch | `xtm.leitch.plate` | SUB MODULE - AudioAutomation.WBSps.ca/web/look.ts, src/app/lamp-memory.ts |
 | xtm.level | `xtm.level` | src/views/level-view.ts |
 | xtm.level-window | `xtm.level-window` | src/modules/level-window.ts |
-| xtm.lighting | `xtm.lighting.place` | MXL-Video/LIGHTING-PLACEMENT/web/index.ts |
+| xtm.lighting | `xtm.lighting.place` | SUB MODULE - MXL-Video.WBSps.ca/LIGHTING-PLACEMENT/web/index.ts |
 | xtm.locale | `xtm.locale` | SUB MODULE - Rosetta.WBSps.ca/web/rosetta.ts, src/app/language-setting.ts |
 | xtm.logic | `xtm.logic.` | src/config/browser-stores.ts |
 | xtm.logic | `xtm.logic.programs` | src/config/config-whole.ts, src/modules/logic/engine.ts, src/views/schematic-view.ts |
@@ -24454,7 +24454,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.peppermint | `xtm.peppermint` | SUB MODULE - Peppermint.WBSps.ca/web/index.ts |
 | xtm.peppermint | `xtm.peppermint.cane` | SUB MODULE - Peppermint.WBSps.ca/web/index.ts |
 | xtm.performers | `xtm.performers.` | src/config/browser-stores.ts |
-| xtm.performers | `xtm.performers.v1` | Performers/web/store.ts |
+| xtm.performers | `xtm.performers.v1` | SUB MODULE - Performers.WBSps.ca/web/store.ts |
 | xtm.pinned | `xtm.pinned.start.v1` | src/core/pinned-strips.ts |
 | xtm.place | `xtm.place.bank` | src/modules/venue/layers.ts |
 | xtm.place | `xtm.place.layers` | src/modules/venue/layers.ts |
@@ -24478,8 +24478,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.ppmLamp | `xtm.ppmLamp.v2.wbsuk` | src/app/lamp-mode.ts |
 | xtm.premix | `xtm.premix` | SUB MODULE - PreMix.WBSps.ca/web/M457.ts, src/views/schematic-racks.ts |
 | xtm.premix | `xtm.premix.bus` | SUB MODULE - PreMix.WBSps.ca/web/premix.ts |
-| xtm.ptz | `xtm.ptz.names` | MXL-Video/PTZ/web/state.ts |
-| xtm.ptz | `xtm.ptz.subnet` | MXL-Video/PTZ/web/index.ts |
+| xtm.ptz | `xtm.ptz.names` | SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/state.ts |
+| xtm.ptz | `xtm.ptz.subnet` | SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/index.ts |
 | xtm.quad | `xtm.quad.b.v1` | src/app/switcher/window-layout.ts |
 | xtm.quad | `xtm.quad.l.v1` | src/app/switcher/window-layout.ts |
 | xtm.quad | `xtm.quad.m.v1` | src/app/switcher/window-layout.ts |
@@ -24521,8 +24521,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | xtm.viz | `xtm.viz.2d` | SUB MODULE - Visualizers.WBSps.ca/web/graphs.ts |
 | xtm.viz | `xtm.viz.3d` | SUB MODULE - Visualizers.WBSps.ca/web/cloud.ts |
 | xtm.viz | `xtm.viz.sphere` | SUB MODULE - Visualizers.WBSps.ca/web/sphere.ts |
-| xtm.vlc | `xtm.vlc` | MXL-Video/VLC-REMOTE/web/vlc.ts, src/config/config-safety.ts |
-| xtm.vrouter | `xtm.vrouter.names` | MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| xtm.vlc | `xtm.vlc` | SUB MODULE - MXL-Video.WBSps.ca/VLC-REMOTE/web/vlc.ts, src/config/config-safety.ts |
+| xtm.vrouter | `xtm.vrouter.names` | SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts |
 | xtm.window | `xtm.window.` | SUB MODULE - Faders.WBSps.ca/web/auxiliary-pick.ts |
 | xtm.window | `xtm.window.auxiliarysends.v1` | SUB MODULE - Faders.WBSps.ca/web/auxiliary-pick.ts |
 | xtm.window | `xtm.window.pinned.v1` | src/core/pinned-strips.ts |
@@ -24531,7 +24531,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 
 | Address | Method | Parameters | Files |
 |---|---|---|---|
-| `/api` |  |  | MXL-Video/ENCODE/web/api.ts, MXL-Video/REPLAY/web/api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/intercom.ts, SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/loudspeakers.ts, src/app/rewindle.ts, src/core/local-network.ts, src/core/tap-base.ts, src/modules/logic/defs.ts, src/modules/venue/client.ts, src/modules/venue/pick.ts, src/views/remote-panel-view.ts, src/views/schematic-racks.ts, src/views/schematic-routing.ts, src/views/schematic-sheet-list.ts |
+| `/api` |  |  | SUB MODULE - MXL-Video.WBSps.ca/ENCODE/web/api.ts, SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/intercom.ts, SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STAGE.WBSps.ca/web/loudspeakers.ts, src/app/rewindle.ts, src/core/local-network.ts, src/core/tap-base.ts, src/modules/logic/defs.ts, src/modules/venue/client.ts, src/modules/venue/pick.ts, src/views/remote-panel-view.ts, src/views/schematic-racks.ts, src/views/schematic-routing.ts, src/views/schematic-sheet-list.ts |
 | `/api/a566` | GET |  | SUB MODULE - A566.WBSps.ca/web/a566.ts, SUB MODULE - A566.WBSps.ca/web/api-types.ts, SUB MODULE - A566.WBSps.ca/web/index.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
 | `/api/a566` | POST |  | SUB MODULE - A566.WBSps.ca/web/a566.ts, SUB MODULE - A566.WBSps.ca/web/api-types.ts, SUB MODULE - A566.WBSps.ca/web/index.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts |
 | `/api/aes67` | GET |  | SUB MODULE - COMS.WBSps.ca/web/coms.ts, SUB MODULE - Generators.WBSps.ca/web/views/arpeggio-panel.ts, SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts, SUB MODULE - WebRouter/src/router/api-card.ts, SUB MODULE - WebRouter/src/router/state.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, SUB MODULE - WebRouter/src/rx8.ts, SUB MODULE - WebRouter/src/tx8.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/data-stream-view.ts, src/views/xtm/lib/flow-users.ts |
@@ -24577,7 +24577,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/arpeggio` | GET |  | SUB MODULE - Generators.WBSps.ca/web/views/arpeggio-panel.ts |
 | `/api/arpeggio` | POST |  | SUB MODULE - Generators.WBSps.ca/web/views/arpeggio-panel.ts |
 | `/api/audience` |  |  | SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STUDIOAUDIENCE.WBSps.ca/web/index.ts |
-| `/api/avplayer` |  |  | MXL-Video/AV-PLAYER/web/index.ts, MXL-Video/AV-PLAYER/web/player.ts, src/app/newer-tap.ts |
+| `/api/avplayer` |  |  | SUB MODULE - MXL-Video.WBSps.ca/AV-PLAYER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/AV-PLAYER/web/player.ts, src/app/newer-tap.ts |
 | `/api/batch` | GET |  | SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts |
 | `/api/batch` | POST | { active: !on } | SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-batch-panel.ts |
 | `/api/bcp008` | GET |  | SUB MODULE - NMOS-BCP-008.WBSps.ca/web/index.ts, SUB MODULE - NMOS-BCP-008.WBSps.ca/web/rack-report.ts, src/views/xtm/lib/pool-manager.ts |
@@ -24588,7 +24588,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/bitbuddy/file` | POST | { name: '<file name>', rate: 48000, pcm_b64: '<16-bit stereo PCM, base64>' } | SUB MODULE - Generators.WBSps.ca/web/views/bit-set-panel.ts, SUB MODULE - WebRouter/src/router/generators.ts |
 | `/api/bitspitter` | GET |  | SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts |
 | `/api/bitspitters` | GET |  | SUB MODULE - Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts |
-| `/api/blackmagic` |  |  | MXL-Video/TALLY/web/blackmagic.ts |
+| `/api/blackmagic` |  |  | SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/blackmagic.ts |
 | `/api/bluetooth` | GET |  | SUB MODULE - Monitor.WBSps.ca/web/bluetooth-view.ts |
 | `/api/bluetooth` | POST |  | SUB MODULE - Monitor.WBSps.ca/web/bluetooth-view.ts |
 | `/api/bobsleigh` |  |  | SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.BOBSLEIGH.WBSps.ca/web/index.ts |
@@ -24596,17 +24596,17 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/bpm` |  |  | src/app/bpm-feed.ts, src/modules/insert-rack.ts |
 | `/api/c303` | GET |  | SUB MODULE - Captioner.WBSps.ca/web/api-types.ts, SUB MODULE - Captioner.WBSps.ca/web/index.ts, SUB MODULE - Captioner.WBSps.ca/web/state.ts |
 | `/api/c303` | POST |  | SUB MODULE - Captioner.WBSps.ca/web/api-types.ts, SUB MODULE - Captioner.WBSps.ca/web/index.ts, SUB MODULE - Captioner.WBSps.ca/web/state.ts |
-| `/api/camera-follow` |  |  | MXL-Video/TALLY/web/camera-follow.ts |
+| `/api/camera-follow` |  |  | SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/camera-follow.ts |
 | `/api/captions` | GET |  | SUB MODULE - ANC.WBSps.ca/web/api-types.ts, SUB MODULE - ANC.WBSps.ca/web/captions-face.ts, SUB MODULE - ANC.WBSps.ca/web/captions.ts |
 | `/api/captions` | POST |  | SUB MODULE - ANC.WBSps.ca/web/api-types.ts, SUB MODULE - ANC.WBSps.ca/web/captions-face.ts, SUB MODULE - ANC.WBSps.ca/web/captions.ts |
 | `/api/carts` | GET |  | SUB MODULE - PL400.WBSps.ca/docs/example.ts, SUB MODULE - PL400.WBSps.ca/web/carts.ts, src/modules/carts-client.ts, src/views/carts-view.ts |
 | `/api/carts` | POST |  | SUB MODULE - PL400.WBSps.ca/docs/example.ts, SUB MODULE - PL400.WBSps.ca/web/carts.ts, src/modules/carts-client.ts, src/views/carts-view.ts |
-| `/api/catalogue` |  |  | Asset-Catalogue/web/details.ts, Asset-Catalogue/web/find.ts, Asset-Catalogue/web/index.ts, Asset-Catalogue/web/shared.ts, Asset-Catalogue/web/store.ts, Asset-Catalogue/web/words.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/review-notes.ts, src/app/newer-tap.ts |
-| `/api/catalogue/notes` |  |  | Asset-Catalogue/web/notes.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/review-notes.ts |
-| `/api/catalogue/stacks` |  |  | Asset-Catalogue/web/audition.ts |
-| `/api/catalogue/takes` |  |  | Asset-Catalogue/web/find.ts |
-| `/api/catalogue/tiers` |  |  | Asset-Catalogue/web/store.ts |
-| `/api/catalogue/unregistered` |  |  | Asset-Catalogue/web/unregistered.ts, SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
+| `/api/catalogue` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/details.ts, SUB MODULE - Asset-Catalogue.WBSps.ca/web/find.ts, SUB MODULE - Asset-Catalogue.WBSps.ca/web/index.ts, SUB MODULE - Asset-Catalogue.WBSps.ca/web/shared.ts, SUB MODULE - Asset-Catalogue.WBSps.ca/web/store.ts, SUB MODULE - Asset-Catalogue.WBSps.ca/web/words.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/review-notes.ts, src/app/newer-tap.ts |
+| `/api/catalogue/notes` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/notes.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/review-notes.ts |
+| `/api/catalogue/stacks` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/audition.ts |
+| `/api/catalogue/takes` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/find.ts |
+| `/api/catalogue/tiers` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/store.ts |
+| `/api/catalogue/unregistered` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/unregistered.ts, SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
 | `/api/cbc` |  |  | SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts, src/tap/cbc-bucket.ts, src/tap/face-kit.ts |
 | `/api/cbc/audio_level` | POST | { level_db: parseFloat(hovered.dataset.cbcLvl) } | SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts |
 | `/api/cbc/pattern` | POST | { target, pattern: (hovered as HTMLSelectElement).value \|\| '<name from status.patterns>' } | SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts, src/tap/cbc-apps.ts |
@@ -24618,10 +24618,10 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/cbc/svc` |  |  | src/tap/cbc-apps.ts |
 | `/api/cbc/svc/webrtc/pipeline/start` |  |  | src/tap/cbc-apps.ts |
 | `/api/cbc/svc/webrtc/pipeline/stop` |  |  | src/tap/cbc-apps.ts |
-| `/api/ccu` | GET |  | MXL-Video/CCU/web/api-types.ts, MXL-Video/CCU/web/index.ts |
-| `/api/ccu` | POST |  | MXL-Video/CCU/web/api-types.ts, MXL-Video/CCU/web/index.ts |
-| `/api/changeover` | GET |  | Changeover/web/changeover.ts, Changeover/web/index.ts, src/app/newer-tap.ts |
-| `/api/changeover` | POST |  | Changeover/web/changeover.ts, Changeover/web/index.ts, src/app/newer-tap.ts |
+| `/api/ccu` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/CCU/web/api-types.ts, SUB MODULE - MXL-Video.WBSps.ca/CCU/web/index.ts |
+| `/api/ccu` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/CCU/web/api-types.ts, SUB MODULE - MXL-Video.WBSps.ca/CCU/web/index.ts |
+| `/api/changeover` | GET |  | SUB MODULE - Changeover.WBSps.ca/web/changeover.ts, SUB MODULE - Changeover.WBSps.ca/web/index.ts, src/app/newer-tap.ts |
+| `/api/changeover` | POST |  | SUB MODULE - Changeover.WBSps.ca/web/changeover.ts, SUB MODULE - Changeover.WBSps.ca/web/index.ts, src/app/newer-tap.ts |
 | `/api/cinema` | GET |  | SUB MODULE - B-Chain-EQ.WBSps.ca/web/M419B.ts, SUB MODULE - Cinema-Processor.WBSps.ca/web/cinema.ts, src/views/cinema-view.ts, src/views/schematic-view.ts |
 | `/api/cinema` | POST |  | SUB MODULE - B-Chain-EQ.WBSps.ca/web/M419B.ts, SUB MODULE - Cinema-Processor.WBSps.ca/web/cinema.ts, src/views/cinema-view.ts, src/views/schematic-view.ts |
 | `/api/cld` | GET |  | SUB MODULE - CLD.WBSps.ca/web/api-types.ts, SUB MODULE - CLD.WBSps.ca/web/cld.ts, SUB MODULE - CLD.WBSps.ca/web/index.ts |
@@ -24632,19 +24632,19 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/codec` | GET |  | SUB MODULE - Codec-Link.WBSps.ca/web/codec.ts, SUB MODULE - Codec-Link.WBSps.ca/web/index.ts |
 | `/api/codec` | POST |  | SUB MODULE - Codec-Link.WBSps.ca/web/codec.ts, SUB MODULE - Codec-Link.WBSps.ca/web/index.ts |
 | `/api/codec` | POST | { link: linkNumber, ...body } | SUB MODULE - Codec-Link.WBSps.ca/web/codec.ts, SUB MODULE - Codec-Link.WBSps.ca/web/index.ts |
-| `/api/companions` |  |  | MXL-Video/COMPANIONS/web/companions.ts, src/app/newer-tap.ts |
+| `/api/companions` |  |  | SUB MODULE - MXL-Video.WBSps.ca/COMPANIONS/web/companions.ts, src/app/newer-tap.ts |
 | `/api/computer` | GET |  | SUB MODULE - Computer.WBSps.ca/web/index.ts, src/views/system-meters.ts |
 | `/api/coms` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/intercom.ts, SUB MODULE - COMS.WBSps.ca/web/anc-screen.ts, SUB MODULE - COMS.WBSps.ca/web/api-types.ts, SUB MODULE - COMS.WBSps.ca/web/coms.ts, SUB MODULE - COMS.WBSps.ca/web/index.ts, SUB MODULE - COMS.WBSps.ca/web/view/api-card.ts, SUB MODULE - WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/onair/onair-state.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
 | `/api/coms` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/intercom.ts, SUB MODULE - COMS.WBSps.ca/web/anc-screen.ts, SUB MODULE - COMS.WBSps.ca/web/api-types.ts, SUB MODULE - COMS.WBSps.ca/web/coms.ts, SUB MODULE - COMS.WBSps.ca/web/index.ts, SUB MODULE - COMS.WBSps.ca/web/view/api-card.ts, SUB MODULE - WebRTC.WBSps.ca/web/webrtc.ts, src/modules/logic/core.ts, src/modules/venue/coms-gear.ts, src/views/onair/onair-state.ts, src/views/schematic-intercom.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/flow-blocks.ts |
 | `/api/coms/talk-groups` | GET |  | SUB MODULE - COMS.WBSps.ca/web/talk-row.ts, src/app/bridge/bridge-parts.ts |
 | `/api/coms/talk-groups` | POST |  | SUB MODULE - COMS.WBSps.ca/web/talk-row.ts, src/app/bridge/bridge-parts.ts |
 | `/api/concerthall` |  |  | SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.CONCERTHALL.WBSps.ca/web/index.ts |
-| `/api/conditioning` | GET |  | MXL-Video/CONDITIONING/web/api-types.ts, MXL-Video/CONDITIONING/web/index.ts |
-| `/api/conditioning` | POST |  | MXL-Video/CONDITIONING/web/api-types.ts, MXL-Video/CONDITIONING/web/index.ts |
-| `/api/conditioning/dynamic_range` | GET |  | MXL-Video/CONDITIONING/web/dynamic.ts |
-| `/api/conditioning/dynamic_range` | POST | { unit: `dr${position + 1}`, ...body } | MXL-Video/CONDITIONING/web/dynamic.ts |
-| `/api/conditioning/scaler` | GET |  | MXL-Video/CONDITIONING/web/scaler.ts, src/app/newer-tap.ts |
-| `/api/conditioning/scaler` | POST | { unit: `sc${position + 1}`, ...body } | MXL-Video/CONDITIONING/web/scaler.ts, src/app/newer-tap.ts |
+| `/api/conditioning` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/api-types.ts, SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/index.ts |
+| `/api/conditioning` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/api-types.ts, SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/index.ts |
+| `/api/conditioning/dynamic_range` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/dynamic.ts |
+| `/api/conditioning/dynamic_range` | POST | { unit: `dr${position + 1}`, ...body } | SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/dynamic.ts |
+| `/api/conditioning/scaler` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/scaler.ts, src/app/newer-tap.ts |
+| `/api/conditioning/scaler` | POST | { unit: `sc${position + 1}`, ...body } | SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/scaler.ts, src/app/newer-tap.ts |
 | `/api/confirm` |  |  | src/core/tap-confirm.ts |
 | `/api/console1` | GET |  | SUB MODULE - MIDI.WBSps.ca/web/index.ts |
 | `/api/console1` | POST | { unit: pick[1], [pick[2]]: surface[pick[1]][pick[2]] } | SUB MODULE - MIDI.WBSps.ca/web/index.ts |
@@ -24654,8 +24654,8 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/crowd` |  |  | src/app/newer-tap.ts, src/views/audience-view.ts |
 | `/api/daw` | GET |  | src/app/settings-modules.ts |
 | `/api/diagnostics/bundle` |  |  | src/views/logging-view.ts |
-| `/api/discovery` | GET |  | MXL-Video/GATEWAYS/web/gateways.ts, src/app/find-names.ts, src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/discovery-view.ts, src/views/schematic-view.ts, src/views/xtm/lib/network-streams.ts |
-| `/api/discovery` | POST |  | MXL-Video/GATEWAYS/web/gateways.ts, src/app/find-names.ts, src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/discovery-view.ts, src/views/schematic-view.ts, src/views/xtm/lib/network-streams.ts |
+| `/api/discovery` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/gateways.ts, src/app/find-names.ts, src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/discovery-view.ts, src/views/schematic-view.ts, src/views/xtm/lib/network-streams.ts |
+| `/api/discovery` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/gateways.ts, src/app/find-names.ts, src/audio/engine/sources/xmxl-aoip-flows.ts, src/audio/engine/sources/xmxl-aoip.ts, src/views/discovery-view.ts, src/views/schematic-view.ts, src/views/xtm/lib/network-streams.ts |
 | `/api/discovery/export` | GET |  | src/views/discovery-view.ts |
 | `/api/discovery/sdp` |  |  | src/views/discovery-view.ts |
 | `/api/dist` | GET |  | SUB MODULE - Distribution.WBSps.ca/web/dist.ts, SUB MODULE - Distribution.WBSps.ca/web/index.ts |
@@ -24674,12 +24674,12 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/faders` | POST | { tone_off: true } | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/api-types.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - Faders.WBSps.ca/web/gca.ts, SUB MODULE - Faders.WBSps.ca/web/index.ts, SUB MODULE - Faders.WBSps.ca/web/input-in-use.ts, SUB MODULE - Faders.WBSps.ca/web/insert-return.ts, SUB MODULE - Faders.WBSps.ca/web/summing.ts, SUB MODULE - M460-Router.WBSps.ca/web/m460-circuit.ts, SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Sprockets.WBSps.ca/web/picked-microphones.ts, src/app/tone-off-key.ts, src/modules/logic/defs.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/onair/onair-state.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/faders/tone` | GET |  | src/app/tone-off-key.ts |
 | `/api/force_speakers` |  |  | SUB MODULE - WebRouter/src/router/routing.ts |
-| `/api/gateways` | GET |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/gateways` | POST |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/gateways` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/gateways.ts, SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/gateways` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/gateways.ts, SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/index.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/gathering` |  |  | SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.GATHERING.WBSps.ca/web/index.ts |
-| `/api/gfx` | GET |  | MXL-Video/GRAPHICS/web/gfx.ts |
-| `/api/gfx` | POST |  | MXL-Video/GRAPHICS/web/gfx.ts |
-| `/api/gfx/script` | GET |  | MXL-Video/GRAPHICS/web/gfx.ts |
+| `/api/gfx` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/GRAPHICS/web/gfx.ts |
+| `/api/gfx` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/GRAPHICS/web/gfx.ts |
+| `/api/gfx/script` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/GRAPHICS/web/gfx.ts |
 | `/api/graph` |  |  | src/app.ts, src/app/lower-unit-switcher.ts, src/views/channel-path-view.ts, src/views/channel-path.ts, src/views/graph-layout.ts, src/views/graph-view.ts, src/views/schematic-sheet-list.ts, src/views/schematic-sheets.ts, src/views/schematic-signal-map.ts |
 | `/api/headphones` | GET |  | SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/control-room.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Monitor.WBSps.ca/web/m475a-bank.ts, SUB MODULE - Monitor.WBSps.ca/web/preselect-row.ts, SUB MODULE - Monitor.WBSps.ca/web/room-module.ts, SUB MODULE - Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/app/bridge/bridge-parts.ts, src/app/bridge/parts/monitor-part.ts, src/app/monitor-check-mark.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
 | `/api/headphones` | POST |  | SUB MODULE - Monitor.WBSps.ca/web/console-listen.ts, SUB MODULE - Monitor.WBSps.ca/web/control-room.ts, SUB MODULE - Monitor.WBSps.ca/web/headphones-module.ts, SUB MODULE - Monitor.WBSps.ca/web/m475a-bank.ts, SUB MODULE - Monitor.WBSps.ca/web/preselect-row.ts, SUB MODULE - Monitor.WBSps.ca/web/room-module.ts, SUB MODULE - Monitor.WBSps.ca/web/soft-start.ts, src/app.ts, src/app/bridge/bridge-parts.ts, src/app/bridge/parts/monitor-part.ts, src/app/monitor-check-mark.ts, src/views/xtm/controls/monitor-knob.ts, src/views/xtm/shell/center-console.ts |
@@ -24689,7 +24689,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/hw` | GET |  | SUB MODULE - WebRouter/src/hw-outputs.ts |
 | `/api/hw` | POST | { source, sink, on } | SUB MODULE - WebRouter/src/hw-outputs.ts |
 | `/api/hw` | POST | { source, sink, on: !on } | SUB MODULE - WebRouter/src/hw-outputs.ts |
-| `/api/import` |  |  | Asset-Catalogue/web/store.ts, SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
+| `/api/import` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/store.ts, SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
 | `/api/import/file` |  |  | SUB MODULE - Carousel-Player.WBSps.ca/web/keep.ts |
 | `/api/ingest` |  |  | SUB MODULE - Browser.WBSps.ca/web/browser.ts |
 | `/api/ingest/browser-mic` | GET |  | SUB MODULE - Browser.WBSps.ca/web/index.ts, SUB MODULE - Browser.WBSps.ca/web/mic.ts, SUB MODULE - WebRouter/src/tab-uplink.ts |
@@ -24715,11 +24715,11 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/is12` | POST | { [dataset.is12]: !on } | SUB MODULE - NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
 | `/api/is12` | POST | { set: { href: this.href, oid: this.oid, id: { level: +dataset.is12Set.split('p')[0], index: +dataset.is12Set.split('p')[1] }, value: '…' } } | SUB MODULE - NMOS-IS-12.WBSps.ca/web/index.ts, src/modules/logic/inventory.ts, src/views/remote-panel-view.ts |
 | `/api/journal` |  |  | SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts |
-| `/api/lab` |  |  | Lab-Bench/web/lab-commands.ts, Lab-Bench/web/lab-device.ts, Lab-Bench/web/lab-manager.ts, Lab-Bench/web/lab-puck.ts, Lab-Bench/web/lab-readings.ts |
+| `/api/lab` |  |  | SUB MODULE - Lab-Bench.WBSps.ca/web/lab-commands.ts, SUB MODULE - Lab-Bench.WBSps.ca/web/lab-device.ts, SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager.ts, SUB MODULE - Lab-Bench.WBSps.ca/web/lab-puck.ts, SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings.ts |
 | `/api/laff` |  |  | src/app/newer-tap.ts, src/views/laff-box-view.ts |
-| `/api/ledger` |  |  | Asset-Catalogue/web/store.ts |
-| `/api/lighting` | GET |  | MXL-Video/LIGHTING-PLACEMENT/web/index.ts, MXL-Video/LIGHTING/web/index.ts, src/app/newer-tap.ts |
-| `/api/lighting` | POST |  | MXL-Video/LIGHTING-PLACEMENT/web/index.ts, MXL-Video/LIGHTING/web/index.ts, src/app/newer-tap.ts |
+| `/api/ledger` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/store.ts |
+| `/api/lighting` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/LIGHTING-PLACEMENT/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/LIGHTING/web/index.ts, src/app/newer-tap.ts |
+| `/api/lighting` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/LIGHTING-PLACEMENT/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/LIGHTING/web/index.ts, src/app/newer-tap.ts |
 | `/api/log` | GET | ?since | src/tap/cbc-sheet.ts, src/views/logging-view.ts |
 | `/api/logic` | GET | ?since | src/modules/logic/engine.ts, src/views/schematic-view.ts |
 | `/api/logic` | POST |  | src/modules/logic/engine.ts, src/views/schematic-view.ts |
@@ -24736,9 +24736,9 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/ltc` | POST | { subcarrier: change } | SUB MODULE - LTC.WBSps.ca/web/CDD.ts, SUB MODULE - LTC.WBSps.ca/web/NRC.ts, SUB MODULE - LTC.WBSps.ca/web/SKOTEL.ts, SUB MODULE - LTC.WBSps.ca/web/TCR.ts, SUB MODULE - LTC.WBSps.ca/web/ltc.ts, SUB MODULE - LTC.WBSps.ca/web/tcr-page.ts, SUB MODULE - Time-Frame.WBSps.ca/web/frame.ts, SUB MODULE - Time-Frame.WBSps.ca/web/index.ts |
 | `/api/matrix` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/routing.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Matrix-Mixer.WBSps.ca/web/matrix.ts |
 | `/api/matrix` | POST |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/routing.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Matrix-Mixer.WBSps.ca/web/matrix.ts |
-| `/api/meter-sacn` | GET |  | Meter-sACN/web/sacn-api.ts |
-| `/api/meter-sacn` | POST |  | Meter-sACN/web/sacn-api.ts |
-| `/api/meter-sacn/flows` | GET |  | Meter-sACN/web/sacn-api.ts |
+| `/api/meter-sacn` | GET |  | SUB MODULE - Meter-sACN.WBSps.ca/web/sacn-api.ts |
+| `/api/meter-sacn` | POST |  | SUB MODULE - Meter-sACN.WBSps.ca/web/sacn-api.ts |
+| `/api/meter-sacn/flows` | GET |  | SUB MODULE - Meter-sACN.WBSps.ca/web/sacn-api.ts |
 | `/api/microcom` |  |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/intercom.ts, SUB MODULE - COMS.WBSps.ca/web/mc3-socket.ts, SUB MODULE - COMS.WBSps.ca/web/mc3.ts |
 | `/api/midi` | GET |  | SUB MODULE - MIDI.WBSps.ca/web/index.ts |
 | `/api/midi` | POST | { [selected[1]]: (midi as any)[selected[1]] } | SUB MODULE - MIDI.WBSps.ca/web/index.ts |
@@ -24763,16 +24763,16 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/mos/monitor` | GET | ?since | SUB MODULE - MOS.WBSps.ca/web/index.ts |
 | `/api/mos/monitor` | POST |  | SUB MODULE - MOS.WBSps.ca/web/index.ts |
 | `/api/mos/timeline` | GET | ?since | SUB MODULE - Loudness.WBSps.ca/web/dbfs/mos-marks.ts, SUB MODULE - MOS.WBSps.ca/web/index.ts, src/app/mos-feed.ts |
-| `/api/mv` | GET |  | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mv` | POST |  | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mv` | POST | { bars: { on: true } } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mv` | POST | { recall: +menu } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mv` | POST | { route: { source: '<flow id>' } } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mv` | POST | { store: 1 } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mv` | POST | { tsl: !selector?.tsl.enable } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mv` | POST | { umd: { text: 'CAM 1' } } | MXL-Video/MULTIVIEWER/web/index.ts, MXL-Video/MULTIVIEWER/web/mv.ts |
-| `/api/mxl` | GET |  | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, Performers/web/index.ts, SUB MODULE - M460-Router.WBSps.ca/web/tap-bridge.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/mxl` | GET | ?fields | MXL-Video/GATEWAYS/web/gateways.ts, MXL-Video/MULTIVIEWER/web/mv.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts, Performers/web/index.ts, SUB MODULE - M460-Router.WBSps.ca/web/tap-bridge.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/mv` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { bars: { on: true } } | SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { recall: +menu } | SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { route: { source: '<flow id>' } } | SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { store: 1 } | SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { tsl: !selector?.tsl.enable } | SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts |
+| `/api/mv` | POST | { umd: { text: 'CAM 1' } } | SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts |
+| `/api/mxl` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/gateways.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts, SUB MODULE - MXL-Video.WBSps.ca/TEST-SIGNALS/web/tsig.ts, SUB MODULE - Performers.WBSps.ca/web/index.ts, SUB MODULE - M460-Router.WBSps.ca/web/tap-bridge.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/mxl` | GET | ?fields | SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/gateways.ts, SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts, SUB MODULE - MXL-Video.WBSps.ca/TEST-SIGNALS/web/tsig.ts, SUB MODULE - Performers.WBSps.ca/web/index.ts, SUB MODULE - M460-Router.WBSps.ca/web/tap-bridge.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, src/audio/engine/sources/xmxl-probe.ts, src/modules/nielsen-sources.ts, src/tap/cbc-checks.ts, src/tap/cbc-setup.ts, src/views/data-stream-view.ts, src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/mxl/explorer` | GET |  | SUB MODULE - MXL-Explorer.WBSps.ca/web/explorer.ts, SUB MODULE - MXL-Explorer.WBSps.ca/web/index.ts, SUB MODULE - NMOS-Explorer.WBSps.ca/web/explorer.ts |
 | `/api/mxl/explorer` | GET | ?domain | SUB MODULE - MXL-Explorer.WBSps.ca/web/explorer.ts, SUB MODULE - MXL-Explorer.WBSps.ca/web/index.ts, SUB MODULE - NMOS-Explorer.WBSps.ca/web/explorer.ts |
 | `/api/mxl/explorer/flow` | GET |  | SUB MODULE - MXL-Explorer.WBSps.ca/web/explorer.ts, SUB MODULE - MXL-Explorer.WBSps.ca/web/index.ts, SUB MODULE - NMOS-Explorer.WBSps.ca/web/explorer.ts, src/modules/board-meters.ts |
@@ -24806,10 +24806,10 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/osc/monitor` | POST |  | SUB MODULE - OSC.WBSps.ca/web/index.ts |
 | `/api/paging` | GET |  | SUB MODULE - Paging-Router.WBSps.ca/web/index.ts |
 | `/api/paging` | POST |  | SUB MODULE - Paging-Router.WBSps.ca/web/index.ts |
-| `/api/params` | GET |  | MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - RPC.WBSps.ca/web/index.ts, SUB MODULE - RPC.WBSps.ca/web/rpc.ts, SUB MODULE - Stream-Deck.WBSps.ca/web/deck.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/core/parameter-link.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
-| `/api/params` | GET | ?module | MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - RPC.WBSps.ca/web/index.ts, SUB MODULE - RPC.WBSps.ca/web/rpc.ts, SUB MODULE - Stream-Deck.WBSps.ca/web/deck.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/core/parameter-link.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
-| `/api/params` | POST | { path, value } | MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - RPC.WBSps.ca/web/index.ts, SUB MODULE - RPC.WBSps.ca/web/rpc.ts, SUB MODULE - Stream-Deck.WBSps.ca/web/deck.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/core/parameter-link.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
-| `/api/params` | POST | { path: 'meter-sacn/enabled', value: on } | MXL-Video/LIGHTING/web/index.ts, Meter-sACN/web/index.ts, Meter-sACN/web/sacn-api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - RPC.WBSps.ca/web/index.ts, SUB MODULE - RPC.WBSps.ca/web/rpc.ts, SUB MODULE - Stream-Deck.WBSps.ca/web/deck.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/core/parameter-link.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
+| `/api/params` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/LIGHTING/web/index.ts, SUB MODULE - Meter-sACN.WBSps.ca/web/index.ts, SUB MODULE - Meter-sACN.WBSps.ca/web/sacn-api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - RPC.WBSps.ca/web/index.ts, SUB MODULE - RPC.WBSps.ca/web/rpc.ts, SUB MODULE - Stream-Deck.WBSps.ca/web/deck.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/core/parameter-link.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
+| `/api/params` | GET | ?module | SUB MODULE - MXL-Video.WBSps.ca/LIGHTING/web/index.ts, SUB MODULE - Meter-sACN.WBSps.ca/web/index.ts, SUB MODULE - Meter-sACN.WBSps.ca/web/sacn-api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - RPC.WBSps.ca/web/index.ts, SUB MODULE - RPC.WBSps.ca/web/rpc.ts, SUB MODULE - Stream-Deck.WBSps.ca/web/deck.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/core/parameter-link.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
+| `/api/params` | POST | { path, value } | SUB MODULE - MXL-Video.WBSps.ca/LIGHTING/web/index.ts, SUB MODULE - Meter-sACN.WBSps.ca/web/index.ts, SUB MODULE - Meter-sACN.WBSps.ca/web/sacn-api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - RPC.WBSps.ca/web/index.ts, SUB MODULE - RPC.WBSps.ca/web/rpc.ts, SUB MODULE - Stream-Deck.WBSps.ca/web/deck.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/core/parameter-link.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
+| `/api/params` | POST | { path: 'meter-sacn/enabled', value: on } | SUB MODULE - MXL-Video.WBSps.ca/LIGHTING/web/index.ts, SUB MODULE - Meter-sACN.WBSps.ca/web/index.ts, SUB MODULE - Meter-sACN.WBSps.ca/web/sacn-api.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - RPC.WBSps.ca/web/index.ts, SUB MODULE - RPC.WBSps.ca/web/rpc.ts, SUB MODULE - Stream-Deck.WBSps.ca/web/deck.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/app/api-hover.ts, src/app/params-api-card.ts, src/app/params.ts, src/core/parameter-link.ts, src/modules/board-meters.ts, src/modules/board-parts.ts, src/modules/logic/blocks.ts, src/modules/logic/inventory.ts |
 | `/api/params/history` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/recent-changes.ts, src/app/rewindle.ts |
 | `/api/params/history` | GET | ?path | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/recent-changes.ts, src/app/rewindle.ts |
 | `/api/params/history` | GET | ?since | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/statebase.ts, src/app/recent-changes.ts, src/app/rewindle.ts |
@@ -24828,19 +24828,19 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/profile` | GET |  | SUB MODULE - WebRouter/src/profile-face.ts, src/app/test-mode-key.ts |
 | `/api/programme` | GET |  | SUB MODULE - Loudness.WBSps.ca/web/programme.ts |
 | `/api/programme` | POST |  | SUB MODULE - Loudness.WBSps.ca/web/programme.ts |
-| `/api/proxies/picture` |  |  | Asset-Catalogue/web/details.ts, Asset-Catalogue/web/notes.ts |
-| `/api/ptz` | GET |  | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
-| `/api/ptz` | GET | ?watch | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
-| `/api/ptz` | POST |  | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
-| `/api/ptz` | POST | { fly_s: ptz.status?.fly_s ?? 2 } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
-| `/api/ptz` | POST | { path: !ptz.status?.path_on, camera: cameraNumber } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
-| `/api/ptz` | POST | { select: +select } | MXL-Video/PTZ/web/index.ts, MXL-Video/PTZ/web/state.ts |
+| `/api/proxies/picture` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/details.ts, SUB MODULE - Asset-Catalogue.WBSps.ca/web/notes.ts |
+| `/api/ptz` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/state.ts |
+| `/api/ptz` | GET | ?watch | SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/state.ts |
+| `/api/ptz` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/state.ts |
+| `/api/ptz` | POST | { fly_s: ptz.status?.fly_s ?? 2 } | SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/state.ts |
+| `/api/ptz` | POST | { path: !ptz.status?.path_on, camera: cameraNumber } | SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/state.ts |
+| `/api/ptz` | POST | { select: +select } | SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/state.ts |
 | `/api/ptz/cameras` |  |  | src/views/xtm/lib/pool-kinds.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | GET |  | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST |  | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST | { id, source: (element as HTMLSelectElement).value \|\| '<flow id>' } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST | { id: tapIdentifier(id, racks.console), video } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
-| `/api/racks` | POST | { id: this.tapId(id), ...body } | Multiband-Limiter/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | GET |  | SUB MODULE - Multiband-Limiter.WBSps.ca/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST |  | SUB MODULE - Multiband-Limiter.WBSps.ca/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id, source: (element as HTMLSelectElement).value \|\| '<flow id>' } | SUB MODULE - Multiband-Limiter.WBSps.ca/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id: tapIdentifier(id, racks.console), video } | SUB MODULE - Multiband-Limiter.WBSps.ca/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
+| `/api/racks` | POST | { id: this.tapId(id), ...body } | SUB MODULE - Multiband-Limiter.WBSps.ca/web/M466X.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/pair-lines.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/sources/console.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Channel-Shuffler.WBSps.ca/web/index.ts, SUB MODULE - Echo.WBSps.ca/web/index.ts, SUB MODULE - Expander.WBSps.ca/web/M467E.ts, SUB MODULE - FIR-Filter.WBSps.ca/web/M404F.ts, SUB MODULE - Flanger.WBSps.ca/web/M427.ts, SUB MODULE - Frequency-Shifter.WBSps.ca/web/M428.ts, SUB MODULE - Graphic-EQ.WBSps.ca/web/M402G.ts, SUB MODULE - Leveler.WBSps.ca/web/M406L.ts, SUB MODULE - Long-Delay.WBSps.ca/web/M423.ts, SUB MODULE - Long-Delay.WBSps.ca/web/index.ts, SUB MODULE - Long-Delay.WBSps.ca/web/picture-delay.ts, SUB MODULE - Multi-Tap-Echo.WBSps.ca/web/M465E.ts, SUB MODULE - Parametric-EQ.WBSps.ca/web/M462P.ts, SUB MODULE - Pitch-Shifter.WBSps.ca/web/M426.ts, SUB MODULE - RMS-Limiter.WBSps.ca/web/M466R.ts, SUB MODULE - RTA.WBSps.ca/web/CM-14.ts, SUB MODULE - Transfer-Function.WBSps.ca/web/CM-15.ts, SUB MODULE - Trim.WBSps.ca/web/index.ts, SUB MODULE - Variable-Filter.WBSps.ca/web/M464V.ts, src/audio/engine/racks.ts, src/modules/dynamics/laws.ts, src/modules/dynamics/sidechain.ts, src/modules/insert-rack.ts, src/views/schematic-racks.ts, src/views/schematic-sheet-list.ts, src/views/xtm/lib/pool-manager.ts |
 | `/api/racks/flows` | GET |  | SUB MODULE - Browser.WBSps.ca/web/index.ts, SUB MODULE - Browser.WBSps.ca/web/jitsi/index.ts, SUB MODULE - COMS.WBSps.ca/web/view/api-card.ts, SUB MODULE - P160.WBSps.ca/web/index.ts, SUB MODULE - Paging-Router.WBSps.ca/web/index.ts, SUB MODULE - Sprockets.WBSps.ca/web/index.ts, SUB MODULE - WebRTC.WBSps.ca/web/webrtc.ts, src/audio/engine/flow-names.ts, src/audio/engine/racks.ts, src/modules/board-meters.ts, src/modules/insert-rack.ts, src/modules/nielsen-rack.ts, src/modules/nielsen-sources.ts |
 | `/api/racks/gang` | GET |  | SUB MODULE - Long-Delay.WBSps.ca/web/gang-arithmetic.ts, SUB MODULE - Long-Delay.WBSps.ca/web/gang-delay.ts |
 | `/api/racks/gang` | POST |  | SUB MODULE - Long-Delay.WBSps.ca/web/gang-arithmetic.ts, SUB MODULE - Long-Delay.WBSps.ca/web/gang-delay.ts |
@@ -24850,7 +24850,7 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/radiomix` | POST | { n, ...body } | SUB MODULE - Carousel-Player.WBSps.ca/web/patch.ts, SUB MODULE - PreMix.WBSps.ca/web/M450.ts, SUB MODULE - PreMix.WBSps.ca/web/radio.ts, src/app/newer-tap.ts, src/views/mix-sources.ts |
 | `/api/receiver` | GET |  | SUB MODULE - WebRouter/src/router/api-card.ts, SUB MODULE - WebRouter/src/router/receivers.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, SUB MODULE - WebRouter/src/rx8.ts, src/views/pipeline-graph.ts |
 | `/api/receiver` | POST |  | SUB MODULE - WebRouter/src/router/api-card.ts, SUB MODULE - WebRouter/src/router/receivers.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, SUB MODULE - WebRouter/src/rx8.ts, src/views/pipeline-graph.ts |
-| `/api/recording-player` |  |  | Asset-Catalogue/web/audition.ts, Asset-Catalogue/web/index.ts |
+| `/api/recording-player` |  |  | SUB MODULE - Asset-Catalogue.WBSps.ca/web/audition.ts, SUB MODULE - Asset-Catalogue.WBSps.ca/web/index.ts |
 | `/api/restart` |  |  | src/tap/cbc-checks.ts |
 | `/api/room-response` |  |  | SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-6.WBSps.ca/web/room.ts |
 | `/api/router` | GET |  | SUB MODULE - AudioAutomation.WBSps.ca/web/sources/routing.ts, SUB MODULE - AudioAutomation.WBSps.ca/web/tap-journal.ts, SUB MODULE - Faders.WBSps.ca/web/faders.ts, SUB MODULE - M460-Router.WBSps.ca/web/tap-bridge.ts, SUB MODULE - WebRouter/src/kit.ts, SUB MODULE - WebRouter/src/router/state.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, SUB MODULE - WebRouter/src/sa141-route.ts, SUB MODULE - WebRouter/src/sa141.ts |
@@ -24918,13 +24918,13 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/studio` |  |  | SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.STUDIO.WBSps.ca/web/index.ts |
 | `/api/swimming` |  |  | SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.SWIMMING.WBSps.ca/web/index.ts |
 | `/api/system_volume` | GET |  | src/app.ts, src/views/xtm/controls/monitor-knob.ts |
-| `/api/tally` | GET |  | MXL-Video/TALLY/web/tally.ts, src/views/onair/onair-state.ts |
-| `/api/tally` | POST |  | MXL-Video/TALLY/web/tally.ts, src/views/onair/onair-state.ts |
-| `/api/tally/lamps` |  |  | MXL-Video/TALLY/web/lamps.ts |
-| `/api/tally/tsl` |  |  | MXL-Video/TALLY/web/control.ts |
-| `/api/telephone` | GET |  | Telephone/web/index.ts, Telephone/web/telephone.ts, src/app/newer-tap.ts, src/views/onair/onair-state.ts |
-| `/api/telephone` | POST |  | Telephone/web/index.ts, Telephone/web/telephone.ts, src/app/newer-tap.ts, src/views/onair/onair-state.ts |
-| `/api/telephone` | POST | { line: index + 1, ...wanted } | Telephone/web/index.ts, Telephone/web/telephone.ts, src/app/newer-tap.ts, src/views/onair/onair-state.ts |
+| `/api/tally` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/tally.ts, src/views/onair/onair-state.ts |
+| `/api/tally` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/tally.ts, src/views/onair/onair-state.ts |
+| `/api/tally/lamps` |  |  | SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/lamps.ts |
+| `/api/tally/tsl` |  |  | SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/control.ts |
+| `/api/telephone` | GET |  | SUB MODULE - Telephone.WBSps.ca/web/index.ts, SUB MODULE - Telephone.WBSps.ca/web/telephone.ts, src/app/newer-tap.ts, src/views/onair/onair-state.ts |
+| `/api/telephone` | POST |  | SUB MODULE - Telephone.WBSps.ca/web/index.ts, SUB MODULE - Telephone.WBSps.ca/web/telephone.ts, src/app/newer-tap.ts, src/views/onair/onair-state.ts |
+| `/api/telephone` | POST | { line: index + 1, ...wanted } | SUB MODULE - Telephone.WBSps.ca/web/index.ts, SUB MODULE - Telephone.WBSps.ca/web/telephone.ts, src/app/newer-tap.ts, src/views/onair/onair-state.ts |
 | `/api/tennis` |  |  | SUB MODULE - Placements.WBSps.ca/Places/SUB MODULE - PLACE.TENNIS.WBSps.ca/web/index.ts |
 | `/api/test_tone` | GET |  | SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts, SUB MODULE - WebRouter/src/router/api-card.ts, SUB MODULE - WebRouter/src/router/generators.ts, src/core/tone-identity.ts, src/views/xtm/shell/console-api.ts |
 | `/api/test_tone` | POST |  | SUB MODULE - Generators.WBSps.ca/web/views/generators-view.ts, SUB MODULE - WebRouter/src/router/api-card.ts, SUB MODULE - WebRouter/src/router/generators.ts, src/core/tone-identity.ts, src/views/xtm/shell/console-api.ts |
@@ -24937,31 +24937,31 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/timer` | POST | { chan: id, key: keyCap.key } | SUB MODULE - Timer.WBSps.ca/web/api-types.ts, SUB MODULE - Timer.WBSps.ca/web/index.ts, SUB MODULE - Timer.WBSps.ca/web/timer.ts, src/modules/venue/wall-clock.ts |
 | `/api/touchpanel` | POST |  | SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/index.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts, src/modules/logic/inventory.ts |
 | `/api/touchpanel/values` | GET |  | SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/index.ts, SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/panel.ts |
-| `/api/transport-stream` | GET |  | TransportStream/web/index.ts, TransportStream/web/transport-stream.ts, src/app/newer-tap.ts |
-| `/api/transport-stream` | POST |  | TransportStream/web/index.ts, TransportStream/web/transport-stream.ts, src/app/newer-tap.ts |
-| `/api/transport-stream` | POST | { [action]: !value } | TransportStream/web/index.ts, TransportStream/web/transport-stream.ts, src/app/newer-tap.ts |
-| `/api/transport-stream-output` | GET |  | TransportStream/web/output.ts, TransportStream/web/transport-stream-output.ts |
-| `/api/transport-stream-output` | POST |  | TransportStream/web/output.ts, TransportStream/web/transport-stream-output.ts |
-| `/api/transport-stream-output` | POST | { [action]: !value } | TransportStream/web/output.ts, TransportStream/web/transport-stream-output.ts |
-| `/api/tsig` | GET |  | MXL-Video/TEST-SIGNALS/web/index.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts |
-| `/api/tsig` | POST |  | MXL-Video/TEST-SIGNALS/web/index.ts, MXL-Video/TEST-SIGNALS/web/tsig.ts |
+| `/api/transport-stream` | GET |  | SUB MODULE - TransportStream.WBSps.ca/web/index.ts, SUB MODULE - TransportStream.WBSps.ca/web/transport-stream.ts, src/app/newer-tap.ts |
+| `/api/transport-stream` | POST |  | SUB MODULE - TransportStream.WBSps.ca/web/index.ts, SUB MODULE - TransportStream.WBSps.ca/web/transport-stream.ts, src/app/newer-tap.ts |
+| `/api/transport-stream` | POST | { [action]: !value } | SUB MODULE - TransportStream.WBSps.ca/web/index.ts, SUB MODULE - TransportStream.WBSps.ca/web/transport-stream.ts, src/app/newer-tap.ts |
+| `/api/transport-stream-output` | GET |  | SUB MODULE - TransportStream.WBSps.ca/web/output.ts, SUB MODULE - TransportStream.WBSps.ca/web/transport-stream-output.ts |
+| `/api/transport-stream-output` | POST |  | SUB MODULE - TransportStream.WBSps.ca/web/output.ts, SUB MODULE - TransportStream.WBSps.ca/web/transport-stream-output.ts |
+| `/api/transport-stream-output` | POST | { [action]: !value } | SUB MODULE - TransportStream.WBSps.ca/web/output.ts, SUB MODULE - TransportStream.WBSps.ca/web/transport-stream-output.ts |
+| `/api/tsig` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/TEST-SIGNALS/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/TEST-SIGNALS/web/tsig.ts |
+| `/api/tsig` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/TEST-SIGNALS/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/TEST-SIGNALS/web/tsig.ts |
 | `/api/two-presses` | GET |  | src/core/two-presses.ts |
-| `/api/v1/channels` |  |  | MXL-Video/CONDITIONING/web/api-types.ts |
-| `/api/v1/companion/modules/connection` |  |  | MXL-Video/COMPANIONS/web/companions.ts |
-| `/api/v1/status` |  |  | MXL-Video/CONDITIONING/web/api-types.ts |
+| `/api/v1/channels` |  |  | SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/api-types.ts |
+| `/api/v1/companion/modules/connection` |  |  | SUB MODULE - MXL-Video.WBSps.ca/COMPANIONS/web/companions.ts |
+| `/api/v1/status` |  |  | SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/api-types.ts |
 | `/api/version` | GET |  | SUB MODULE - MOS.WBSps.ca/web/index.ts, SUB MODULE - WebRouter/src/profile-face.ts, SUB MODULE - WebRouter/src/router/tap-client.ts, src/app/newer-tap.ts, src/app/tap-modules.ts, src/app/version-prompt.ts, src/core/local-network.ts, src/core/tap-version.ts, src/core/version-match.ts |
-| `/api/vlc` | POST | { host, port, password, command, value, id: identifier, playlist } | MXL-Video/VLC-REMOTE/web/index.ts, MXL-Video/VLC-REMOTE/web/vlc.ts, src/app/newer-tap.ts |
-| `/api/vmeasure` | GET |  | MXL-Video/VIDEO-MEASURE/web/vmeasure.ts |
-| `/api/vmeasure` | POST |  | MXL-Video/VIDEO-MEASURE/web/vmeasure.ts |
-| `/api/vmix` | GET |  | MXL-Video/VISION-MIXER/web/vmix.ts |
-| `/api/vmix` | POST |  | MXL-Video/VISION-MIXER/web/vmix.ts |
-| `/api/vrouter` | GET |  | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
-| `/api/vrouter` | POST | { fire: +salvoKey } | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
-| `/api/vrouter` | POST | { follow: !state?.follow } | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
-| `/api/vrouter` | POST | { schedule_s: state?.schedule_s ?? 0 } | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
-| `/api/vrouter` | POST | { take: true } | Changeover/web/changeover.ts, MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
-| `/api/vrouter/fabric` | GET |  | MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
-| `/api/vrouter/fabric` | POST | { host_id: '…', mode: 'lazy' } | MXL-Video/VIDEO-ROUTER/web/index.ts, MXL-Video/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vlc` | POST | { host, port, password, command, value, id: identifier, playlist } | SUB MODULE - MXL-Video.WBSps.ca/VLC-REMOTE/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/VLC-REMOTE/web/vlc.ts, src/app/newer-tap.ts |
+| `/api/vmeasure` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/VIDEO-MEASURE/web/vmeasure.ts |
+| `/api/vmeasure` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/VIDEO-MEASURE/web/vmeasure.ts |
+| `/api/vmix` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/VISION-MIXER/web/vmix.ts |
+| `/api/vmix` | POST |  | SUB MODULE - MXL-Video.WBSps.ca/VISION-MIXER/web/vmix.ts |
+| `/api/vrouter` | GET |  | SUB MODULE - Changeover.WBSps.ca/web/changeover.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter` | POST | { fire: +salvoKey } | SUB MODULE - Changeover.WBSps.ca/web/changeover.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter` | POST | { follow: !state?.follow } | SUB MODULE - Changeover.WBSps.ca/web/changeover.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter` | POST | { schedule_s: state?.schedule_s ?? 0 } | SUB MODULE - Changeover.WBSps.ca/web/changeover.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter` | POST | { take: true } | SUB MODULE - Changeover.WBSps.ca/web/changeover.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter/fabric` | GET |  | SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts |
+| `/api/vrouter/fabric` | POST | { host_id: '…', mode: 'lazy' } | SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/index.ts, SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts |
 | `/api/watermark` |  |  | src/app/watermark-feed.ts, src/modules/nielsen-rack.ts |
 | `/api/webrtc` | GET |  | SUB MODULE - Browser.WBSps.ca/web/jitsi/meeting.ts, SUB MODULE - WebRTC.WBSps.ca/web/backup-leg.ts, SUB MODULE - WebRTC.WBSps.ca/web/index.ts, SUB MODULE - WebRTC.WBSps.ca/web/webrtc.ts |
 | `/api/webrtc` | POST | { close: id } | SUB MODULE - Browser.WBSps.ca/web/jitsi/meeting.ts, SUB MODULE - WebRTC.WBSps.ca/web/backup-leg.ts, SUB MODULE - WebRTC.WBSps.ca/web/index.ts, SUB MODULE - WebRTC.WBSps.ca/web/webrtc.ts |
@@ -24969,16 +24969,16 @@ API REFERENCE: every group, button, knob, list, storage key, Tap address and rul
 | `/api/webrtc/video/whip` |  |  | SUB MODULE - WebRTC.WBSps.ca/web/contributor.ts |
 | `/api/webrtc/whep` |  |  | SUB MODULE - Browser.WBSps.ca/web/jitsi/meeting.ts, SUB MODULE - WebRTC.WBSps.ca/web/index.ts |
 | `/api/webrtc/whip` |  |  | SUB MODULE - Browser.WBSps.ca/web/jitsi/meeting.ts, SUB MODULE - WebRTC.WBSps.ca/web/backup-leg.ts, SUB MODULE - WebRTC.WBSps.ca/web/index.ts |
-| `/api/x-clips` |  |  | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
-| `/api/x-encoder` |  |  | MXL-Video/ENCODE/web/api.ts, MXL-Video/ENCODE/web/index.ts |
-| `/api/x-iso` |  |  | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
-| `/api/x-monitor-out` |  |  | MXL-Video/ENCODE/web/api.ts |
-| `/api/x-record` |  |  | MXL-Video/ENCODE/web/api.ts |
-| `/api/x-replay` |  |  | MXL-Video/REPLAY/web/api.ts, MXL-Video/REPLAY/web/index.ts |
+| `/api/x-clips` |  |  | SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/api.ts, SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/index.ts |
+| `/api/x-encoder` |  |  | SUB MODULE - MXL-Video.WBSps.ca/ENCODE/web/api.ts, SUB MODULE - MXL-Video.WBSps.ca/ENCODE/web/index.ts |
+| `/api/x-iso` |  |  | SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/api.ts, SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/index.ts |
+| `/api/x-monitor-out` |  |  | SUB MODULE - MXL-Video.WBSps.ca/ENCODE/web/api.ts |
+| `/api/x-record` |  |  | SUB MODULE - MXL-Video.WBSps.ca/ENCODE/web/api.ts |
+| `/api/x-replay` |  |  | SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/api.ts, SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/index.ts |
 
 ## Logic, file by file
 
-### Asset-Catalogue/web/audition.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/audition.ts
 
 ```text
 AUDITION (the third module of the face): the picked asset on player 1 of the Audio Tap, MATCH, and A/B inside its
@@ -24992,7 +24992,7 @@ reads them each second while it shows.
 Acronyms: UUID (Universally Unique Identifier).
 ```
 
-### Asset-Catalogue/web/details.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/details.ts
 
 ```text
 DETAILS (the second module of the face): one asset. Its waveform, its titles, people and descriptions, its format
@@ -25005,7 +25005,7 @@ shown locked, and a press on it says why. Which is which comes from the Tap (GET
 Acronyms: UUID (Universally Unique Identifier).
 ```
 
-### Asset-Catalogue/web/find.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/find.ts
 
 ```text
 ASSETS (the first module of the face): the question, the ranked takes, and why each one was found.
@@ -25017,7 +25017,7 @@ The status line of the whole face is on this module.
 Acronyms: UUID (Universally Unique Identifier).
 ```
 
-### Asset-Catalogue/web/index.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/index.ts
 
 ```text
 The ASSETS face: production asset management of the Ward-Beck Audio Tap, as six modules in one bay.
@@ -25037,7 +25037,7 @@ The model number slot of each module is empty until the owner gives a number.
 Acronyms: UUID (Universally Unique Identifier).
 ```
 
-### Asset-Catalogue/web/notes.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/notes.ts
 
 ```text
 NOTES (the fourth module of the face): the review notes of the picked asset on its waveform, each at a sample.
@@ -25050,7 +25050,7 @@ the screen types it. A change names the revision that was read, so nobody is wri
 Acronyms: UUID (Universally Unique Identifier).
 ```
 
-### Asset-Catalogue/web/parts.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/parts.ts
 
 ```text
 The parts that the panels of the ASSETS face are built of: a module, a group, a row, a screen and a key.
@@ -25059,7 +25059,7 @@ Why: every part is made as a node, never as markup text, so a title or a name fr
 element (docs/MODULE-CONTRACT.md; tools/check-markup-escape.mjs has nothing to list for this face).
 ```
 
-### Asset-Catalogue/web/shared.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/shared.ts
 
 ```text
 What the panels of the ASSETS face share: the picked asset as the Audio Tap gave it, the status line, the keyboard.
@@ -25070,7 +25070,7 @@ Nothing here is kept after the page: no storage key, no copy of a record (the Ta
 Acronyms: UUID (Universally Unique Identifier).
 ```
 
-### Asset-Catalogue/web/store.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/store.ts
 
 ```text
 STORE (the sixth module of the face): the import and its quarantine, the ledger, the storage tiers, and the legal
@@ -25083,7 +25083,7 @@ token of the Tap, sends the token with that one request and forgets it (WBSps.ca
 Acronyms: UUID (Universally Unique Identifier).
 ```
 
-### Asset-Catalogue/web/tap.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/tap.ts
 
 ```text
 The questions of the ASSETS face to the Ward-Beck Audio Tap: one way to read, one way to act.
@@ -25093,7 +25093,7 @@ Audio Tap's docs/PAM-DESIGN.md, section 8). A GET reads; a POST is sent only fro
 privileged action needs one, goes with that one request and is kept nowhere.
 ```
 
-### Asset-Catalogue/web/unregistered.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/unregistered.ts
 
 ```text
 UNREGISTERED (the fifth module of the face): the audio files in the media folders of the Audio Tap that the
@@ -25103,7 +25103,7 @@ WBSps.ca-Site-building-tools #141). Nothing here deletes, moves or changes a fil
 Acronyms: UUID (Universally Unique Identifier).
 ```
 
-### Asset-Catalogue/web/words.ts
+### SUB MODULE - Asset-Catalogue.WBSps.ca/web/words.ts
 
 ```text
 What the ASSETS face writes on its screens: the words for a title, a person, a format, a loudness, a reason, a time.
@@ -25115,7 +25115,7 @@ Acronyms: UUID (Universally Unique Identifier), LUFS (Loudness Units relative to
 in decibels relative to full scale; its unit does not fit the screen and is in the manual.
 ```
 
-### Changeover/web/changeover.ts
+### SUB MODULE - Changeover.WBSps.ca/web/changeover.ts
 
 ```text
 The state of the M445 face: the poll of GET /api/changeover (and the VIDEO ROUTER's lists for video and ancillary
@@ -25125,7 +25125,7 @@ Why a separate file: index.ts draws; this file talks to the Ward-Beck Audio Tap 
 runs in the Tap whether a page looks or not; the face polls only while it shows.
 ```
 
-### Changeover/web/index.ts
+### SUB MODULE - Changeover.WBSps.ca/web/index.ts
 
 ```text
 The face of the CHANGEOVER (FILTERS ▸ CHANGEOVER): the M445 A/V automatic changeover.
@@ -25143,7 +25143,7 @@ THRESHOLD.
 The Tap runs the changeover (apps/changeover, /api/changeover); without it the modules stay drawn, unlit.
 ```
 
-### Lab-Bench/web/index.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/index.ts
 
 ```text
 The faces of the LAB TEST BENCH: the usual front panel of each bench instrument, ten units wide. They are blank
@@ -25151,7 +25151,7 @@ structure: no instrument is connected and nothing is measured. A mode key lights
 show; a knob turns.
 ```
 
-### Lab-Bench/web/lab-commands.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-commands.ts
 
 ```text
 The COMMANDS module of an instrument's bucket (user, 2026-12-24: "all the nab commands so they bring back the biggest
@@ -25159,7 +25159,7 @@ parameter catch", "there are huge grouped commands that save replies"). The lab 
 queries chained in one message, and sends them; GRAB is the biggest. A model with no groups is asked its known queries.
 ```
 
-### Lab-Bench/web/lab-connections.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-connections.ts
 
 ```text
 The bench's map of cables: which port of which instrument goes where (user, 2026-12-24: "once it sees that it is an
@@ -25167,14 +25167,14 @@ instrument it should offer to map connections and test the known commands"). The
 is switched on to find out.
 ```
 
-### Lab-Bench/web/lab-device.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-device.ts
 
 ```text
 The bucket of one connected instrument: what it is, and a place to ask it questions. Queries only (ending in `?`):
 nothing here changes a setting of the instrument.
 ```
 
-### Lab-Bench/web/lab-headlines.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-headlines.ts
 
 ```text
 The large values of an instrument's data screen (lab-readings.ts): for each kind of instrument, which questions of a
@@ -25182,10 +25182,10 @@ snapshot fill which box. The questions are those of the lab host's command files
 Programmable Instruments), matched in their short or long spelling.
 
 Which were seen answered by an instrument: none. The spellings of each kind are those of the model its fixture
-names (Lab-Bench/fixtures), from that model's command file or manual.
+names (SUB MODULE - Lab-Bench.WBSps.ca/fixtures), from that model's command file or manual.
 ```
 
-### Lab-Bench/web/lab-manager.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager.ts
 
 ```text
 LAB TEST BENCH ▸ LAB MANAGER: the bench's host (user, 2026-12-24: "there needs to be a lab manager bucket", "a module
@@ -25197,7 +25197,7 @@ github.com/WardBeckSystems/Testing-and-Measurement-Equipment (LAB/manager), on t
 off.
 ```
 
-### Lab-Bench/web/lab-panel-tables.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-panel-tables.ts
 
 ```text
 The tables of the LAB TEST BENCH front panels: the screen, modules, keys, knobs and jacks of each instrument. Drawn
@@ -25206,7 +25206,7 @@ blank by index.ts, and with what was read from a connected instrument by lab-pan
 Why one file of tables: the instruments differ only in their groups of keys, knobs and jacks.
 ```
 
-### Lab-Bench/web/lab-panel.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-panel.ts
 
 ```text
 The front panel's keys and knobs on an instrument's data screen, set from what was read (issue 293). A key lights
@@ -25217,14 +25217,14 @@ The questions are those of the lab host's command files, in SCPI (Standard Comma
 in their short or long spelling.
 ```
 
-### Lab-Bench/web/lab-puck.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-puck.ts
 
 ```text
 The bucket's modules of a six-axis puck (user, 2026-12-24: "i see a space navigatoer there too", "we should connect and
 capture it"): its axes and buttons as they move, read from the lab host, and a capture of the motion.
 ```
 
-### Lab-Bench/web/lab-readings.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings.ts
 
 ```text
 What a bench category's bucket shows once instruments of its kind are connected (user, 2026-12-24: "run all the nabs
@@ -25244,7 +25244,7 @@ starts a measurement) is asked only when a person presses READ ALL, and its valu
 steady snapshot is asked nothing by the timer.
 ```
 
-### Lab-Bench/web/lab-traces.ts
+### SUB MODULE - Lab-Bench.WBSps.ca/web/lab-traces.ts
 
 ```text
 The picture on an instrument's data screen (lab-readings.ts), drawn from the points of a snapshot: an oscilloscope's
@@ -25252,7 +25252,7 @@ waveforms, a spectrum analyzer's trace, a network analyzer's trace, and the leve
 Nothing here asks the instrument: the points are those the lab host read.
 ```
 
-### MXL-Video/AV-PLAYER/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/AV-PLAYER/web/index.ts
 
 ```text
 The A/V PLAYER (PLAYOUT): a playlist of picture and sound files with cue, play and next, and a short loop player held
@@ -25268,7 +25268,7 @@ The Tap plays (apps/x-player, /api/avplayer): it writes MXL (Media eXchange Laye
 are on a frame boundary with the sound on its sample. Every key is a wink key.
 ```
 
-### MXL-Video/AV-PLAYER/web/player.ts
+### SUB MODULE - MXL-Video.WBSps.ca/AV-PLAYER/web/player.ts
 
 ```text
 The client of the A/V PLAYER: GET and POST /api/avplayer of the Tap (Ward-Beck-Audio-Tap apps/x-player).
@@ -25277,7 +25277,7 @@ Why a separate file: the face (index.ts) draws; this file talks. The Tap holds t
 keeps nothing.
 ```
 
-### MXL-Video/CCU/web/api-types.ts
+### SUB MODULE - MXL-Video.WBSps.ca/CCU/web/api-types.ts
 
 ```text
 GENERATED by the XTM (Ward-Beck XTM console) tools/gen-types.mjs from rust/schema/ccu.schema.json, rust/schema/ccu-post.schema.json: do not edit.
@@ -25286,7 +25286,7 @@ The types of the Tap API (Application Programming Interface) of this module, fro
 `WBS_SCHEMA_BLESS=1 cargo test schema_is_current` in the Tap, then `node tools/gen-types.mjs` in the XTM.
 ```
 
-### MXL-Video/CCU/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/CCU/web/index.ts
 
 ```text
 The CCU (Camera Control Unit) BUCKET of MXL (Media eXchange Layer) VIDEO (XTM.WBSps.ca#194): camera shading, the RCP
@@ -25306,7 +25306,7 @@ camera's head over VISCA where it has the control, else onto its flow through th
 that nothing takes is dimmed (held). A send's error is the dot alarm on the camera's label. Polled only while shown.
 ```
 
-### MXL-Video/CCU/web/knob.ts
+### SUB MODULE - MXL-Video.WBSps.ca/CCU/web/knob.ts
 
 ```text
 The knobs of the CCU (Camera Control Unit): the barrel Elma over an invisible range (the drag law of src/modules/knob-drag.ts drives it through
@@ -25317,7 +25317,7 @@ the plain barrel for the rest; the same markup as the CINEMA bucket's knobs (SUB
 page-wide knob law, Control + click and the double tap all work on it.
 ```
 
-### MXL-Video/COMPANIONS/web/companions.ts
+### SUB MODULE - MXL-Video.WBSps.ca/COMPANIONS/web/companions.ts
 
 ```text
 The client of COMPANIONS: the catalogue of Bitfocus, and the Tap's importer (Ward-Beck-Audio-Tap apps/x-companions,
@@ -25328,7 +25328,7 @@ rack points straight at it (user, 2026-12-24: "I should be able to point here di
 Downloading and running a plugin is the Tap's job.
 ```
 
-### MXL-Video/COMPANIONS/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/COMPANIONS/web/index.ts
 
 ```text
 The COMPANIONS rack (under NMOS (Networked Media Open Specifications)): the connection plugins written for Bitfocus Companion, run by the Audio Tap with
@@ -25343,7 +25343,7 @@ licences (docs/companions/INDEX.md).
   X792 COMPANION ACTIONS  its actions (a press picks one), the options of the picked action, RUN, and its values
 ```
 
-### MXL-Video/CONDITIONING/web/api-types.ts
+### SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/api-types.ts
 
 ```text
 GENERATED by the XTM (Ward-Beck XTM console) tools/gen-types.mjs from rust/schema/conditioning.schema.json, rust/schema/conditioning-post.schema.json: do not edit.
@@ -25352,7 +25352,7 @@ The types of the Tap API (Application Programming Interface) of this module, fro
 `WBS_SCHEMA_BLESS=1 cargo test schema_is_current` in the Tap, then `node tools/gen-types.mjs` in the XTM.
 ```
 
-### MXL-Video/CONDITIONING/web/dynamic.ts
+### SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/dynamic.ts
 
 ```text
 X729 DYNAMIC RANGE 1, 2 of the CONDITIONING BUCKET (XTM.WBSps.ca#273): conversion between SDR (Standard Dynamic
@@ -25363,7 +25363,7 @@ is behind the bottom screw. The Tap's apps/x-conditioning converts; GET / POST /
 Why a separate file: the converter is the Tap's own function, with its own route and state.
 ```
 
-### MXL-Video/CONDITIONING/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/index.ts
 
 ```text
 The CONDITIONING BUCKET of MXL (Media eXchange Layer) VIDEO (XTM.WBSps.ca#200): make remote video house-ready. Eighteen units:
@@ -25391,7 +25391,7 @@ the unit's label. The bottom screw of each unit brings out its corrector channel
 functions' addresses). Polled only while shown.
 ```
 
-### MXL-Video/CONDITIONING/web/knob.ts
+### SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/knob.ts
 
 ```text
 The CONDITIONING knobs: the barrel Elma over an invisible range (the drag law of src/modules/knob-drag.ts drives it through
@@ -25402,7 +25402,7 @@ the plain barrel for the rest; the same markup as the CINEMA bucket's knobs (SUB
 page-wide knob law, Control + click and the double tap all work on it.
 ```
 
-### MXL-Video/CONDITIONING/web/scaler.ts
+### SUB MODULE - MXL-Video.WBSps.ca/CONDITIONING/web/scaler.ts
 
 ```text
 X728 SCALER 1, 2 of the CONDITIONING BUCKET (XTM.WBSps.ca#272): aspect ratio, crop, scaling, frame rate and scan of one MXL (Media
@@ -25412,7 +25412,7 @@ eXchange Layer) video flow. RATIO, RASTER, RATE and SCAN rings (the INPUT ring i
 Why a separate file: the scaler is the Tap's own function, with its own route and state.
 ```
 
-### MXL-Video/ENCODE/web/api.ts
+### SUB MODULE - MXL-Video.WBSps.ca/ENCODE/web/api.ts
 
 ```text
 The Tap API (Application Programming Interface) of the ENCODE bucket: the three replies and bodies (Ward-Beck-Audio-Tap apps/x-encode, src/types.rs) and the
@@ -25424,7 +25424,7 @@ schemas key for key. No reply carries the SRT (Secure Reliable Transport) passph
 Software) password.
 ```
 
-### MXL-Video/ENCODE/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/ENCODE/web/index.ts
 
 ```text
 The ENCODE bucket of MXL (Media eXchange Layer) VIDEO (shown in the MXL look only): out to the world.
@@ -25450,7 +25450,7 @@ The rings of MONITOR OUT and RECORD only browse; TAKE sends (a monitor route or 
 a turn of a ring). The bucket reads the Tap each 500 milliseconds while it shows; it POSTs on a press only.
 ```
 
-### MXL-Video/GATEWAYS/web/gateways.ts
+### SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/gateways.ts
 
 ```text
 The state of the GATEWAYS bucket: the poll of GET /api/gateways (the Tap's plugin `gateways`,
@@ -25461,7 +25461,7 @@ MANAGER (dot-select.ts: a list of flows).
 Why a separate file: the state is one job, apart from the drawing (index.ts). The types mirror the crate's `State`.
 ```
 
-### MXL-Video/GATEWAYS/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/GATEWAYS/web/index.ts
 
 ```text
 The GATEWAYS bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#199): video in and out of the MXL domain, as control. No picture: the
@@ -25480,7 +25480,7 @@ An IN's video is the gateway's own MXL flow: the POOL MANAGER's V finds it (medi
 as wbs-video-st2110-n / wbs-video-srt-n / wbs-video-sdi-n.
 ```
 
-### MXL-Video/GRAPHICS/web/gfx.ts
+### SUB MODULE - MXL-Video.WBSps.ca/GRAPHICS/web/gfx.ts
 
 ```text
 The client of the Tap's GRAPHICS bucket (Ward-Beck-Audio-Tap apps/x-gfx): GET / POST /api/gfx.
@@ -25490,7 +25490,7 @@ the work: it drives three mxl-browser-sources (OGraf for the `CG`, the Tap's own
 prompter) and keeps the prompter's read.
 ```
 
-### MXL-Video/GRAPHICS/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/GRAPHICS/web/index.ts
 
 ```text
 The GRAPHICS bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#202): graphics on air, driven as keys. Control only: no picture, no
@@ -25509,7 +25509,7 @@ the browser source reaches this Tap at. Control elements after SPOG (Like.audio 
 prompter editors (LikeDotAudio/APK.softapp.SPOG); none of their drawing.
 ```
 
-### MXL-Video/GRAPHICS/web/script-box.ts
+### SUB MODULE - MXL-Video.WBSps.ca/GRAPHICS/web/script-box.ts
 
 ```text
 The box that brings a long script to the X772 PROMPTER (XTM.WBSps.ca#202).
@@ -25518,7 +25518,7 @@ Why: the dot keyboard holds a name, not a script. Text is input, not a picture, 
 paste it (or type it) here, or read it from a text file. KEEP sends it; CANCEL and Escape keep the old script.
 ```
 
-### MXL-Video/LIGHTING-PLACEMENT/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/LIGHTING-PLACEMENT/web/index.ts
 
 ```text
 The LIGHTING PLACEMENT bucket: the studio of a floor in three dimensions with every fixture of the lighting desk hung in
@@ -25531,7 +25531,7 @@ Why: user, 2026-12-24: "for the lighting i would like a second bucket that is th
 Where the fixtures hang is kept in this browser; the levels are the desk's.
 ```
 
-### MXL-Video/LIGHTING-PLACEMENT/web/studio.ts
+### SUB MODULE - MXL-Video.WBSps.ca/LIGHTING-PLACEMENT/web/studio.ts
 
 ```text
 The studio of LIGHTING PLACEMENT: where every fixture hangs and aims, its drawing in three dimensions on a canvas, and
@@ -25541,7 +25541,7 @@ Why a separate file: the geometry and the drawing, apart from the rack's control
 Units are metres: `across` to the camera's right, `up` from the floor, `toCamera` towards the cameras.
 ```
 
-### MXL-Video/LIGHTING/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/LIGHTING/web/index.ts
 
 ```text
 The LIGHTING bucket of the MXL (Media eXchange Layer) VIDEO set (XTM (Ward-Beck XTM console)#206, umbrella #185): the studio rig, by scene and cue.
@@ -25564,7 +25564,7 @@ Every control is an IS-12 parameter of the plugin (lighting/…); GO and BACK ar
 DMX OUTPUT is lit. Without the Tap the controls are disabled and the LIVE screen says NO TAP.
 ```
 
-### MXL-Video/MULTIVIEWER/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/index.ts
 
 ```text
 The MULTIVIEWER bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#197): lay out the monitor wall; the picture stays in the multiviewer
@@ -25584,7 +25584,7 @@ Control elements after SPOG (Like.audio SPOG)'s multi-viewer (LikeDotAudio/APK.s
 its signaling editor (TSL); none of its drawing.
 ```
 
-### MXL-Video/MULTIVIEWER/web/mv.ts
+### SUB MODULE - MXL-Video.WBSps.ca/MULTIVIEWER/web/mv.ts
 
 ```text
 The state of the MULTIVIEWER bucket as the Tap gives it (Ward-Beck-Audio-Tap apps/x-mv: GET /api/mv), the video
@@ -25594,7 +25594,7 @@ Why a file of its own: the face draws; this file talks to the Tap, through tapBa
 The types are written by hand from the crate's lib.rs document until the crate has its types.rs (XTM (Ward-Beck XTM console)#22; see README).
 ```
 
-### MXL-Video/PTZ/web/controls.ts
+### SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/controls.ts
 
 ```text
 The hand controls of the PTZ (Pan-Tilt-Zoom) bucket: the Elma knobs (by the one drag law), the spring-return stick, rocker and
@@ -25611,7 +25611,7 @@ zoom / iris) as elements of control only: no picture, no canvas.
   again every HOLD_MS while held, so the TAP's deadman (1 s) never stops a held move.
 ```
 
-### MXL-Video/PTZ/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/index.ts
 
 ```text
 The PTZ (Pan-Tilt-Zoom) bucket of MXL (Media eXchange Layer) VIDEO (shown in the MXL look only): robotic cameras moved, framed and recalled.
@@ -25636,7 +25636,7 @@ presets with fly-to, SAVE, PATH, LOOK-AT); none of its drawing.
 The bucket polls GET /api/ptz?watch=1 only while it shows (the TAP then reads the heads back each 200 milliseconds).
 ```
 
-### MXL-Video/PTZ/web/state.ts
+### SUB MODULE - MXL-Video.WBSps.ca/PTZ/web/state.ts
 
 ```text
 The view of the Tap of the PTZ (Pan-Tilt-Zoom) bucket: GET /api/ptz while the bucket shows, and the POSTs its keys and knobs send.
@@ -25648,7 +25648,7 @@ The camera names are the user's yellow labels: STATEBASE key `xtm.ptz.names` (th
 the TAP, src/state/statebase.ts), and the same name is sent to the TAP so that the POOL MANAGER lists it.
 ```
 
-### MXL-Video/REPLAY/web/api.ts
+### SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/api.ts
 
 ```text
 The REPLAY / `ISO` (isolated camera record) bucket's Tap API (Application Programming Interface): the three replies and bodies (Ward-Beck-Audio-Tap apps/x-replay, src/types.rs)
@@ -25661,7 +25661,7 @@ generated. Until then these follow the schemas key for key (the crate's test `sc
 The Tap is asked through tapBase() only; a GET while the bucket shows, a POST only on a press.
 ```
 
-### MXL-Video/REPLAY/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/REPLAY/web/index.ts
 
 ```text
 The REPLAY / `ISO` (isolated camera record) bucket of MXL (Media eXchange Layer) VIDEO (shown in the MXL look only): instant replay and `ISO` record as keys and a lever.
@@ -25683,7 +25683,7 @@ replay_position, mark_poi, replay_play, to_air; the `ISO` lanes; RECORD ALL; the
 It reads /api/x-replay, /api/x-iso and /api/x-clips each 500 milliseconds while the bucket shows; it POSTs on a press only.
 ```
 
-### MXL-Video/TALLY/web/blackmagic.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/blackmagic.ts
 
 ```text
 X750 BLACKMAGIC: ATEM switchers, Videohub routers and HyperDeck recorders over the network (XTM (Ward-Beck XTM
@@ -25697,7 +25697,7 @@ CUT and AUTO; for a router each output and its input; for a recorder PLAY, STOP,
 A Tap without the plugin: the module is not shown.
 ```
 
-### MXL-Video/TALLY/web/camera-follow.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/camera-follow.ts
 
 ```text
 X754 CAMERA FOLLOW: an automatic camera director (WardBeckSystems/WBSps.ca-Site-building-tools#197). With AUTO on, a
@@ -25712,7 +25712,7 @@ The page that switches AUTO on holds it: it tells the Tap that it is still there
 that is lost ends AUTO and the shot stays. A Tap without the plugin: the module is not shown.
 ```
 
-### MXL-Video/TALLY/web/control.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/control.ts
 
 ```text
 X748 TSL CONTROL: the TSL (Television Systems Limited tally protocol) that comes in, and where it goes
@@ -25727,7 +25727,7 @@ stands for) and a ROUTE out to a TSL OUT destination, by number or following an 
 A Tap without /api/tally/tsl (an older one): the module is not shown.
 ```
 
-### MXL-Video/TALLY/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/index.ts
 
 ```text
 The TALLY bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#203): who is on air, to everything that lights. Control only.
@@ -25751,7 +25751,7 @@ no page open to work. Control elements after the signaling editor of SPOG (Like.
 programme / preview per camera); none of its drawing.
 ```
 
-### MXL-Video/TALLY/web/lamp-venues.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/lamp-venues.ts
 
 ```text
 The ON AIR lights of the venues on X749 TALLY LAMPS: the words of a venue's line and the venue that the VENUE key
@@ -25763,7 +25763,7 @@ Why a separate file: these are words and rules with no drawing, so that a test c
 Used by: lamps.ts.
 ```
 
-### MXL-Video/TALLY/web/lamps.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/lamps.ts
 
 ```text
 X749 TALLY LAMPS: lamp devices lit from the tally map over sACN (Streaming Architecture for Control Networks) and
@@ -25783,7 +25783,7 @@ NOT RECEIVED (a fault), or SENT for a lamp that cannot confirm. An older Tap giv
 A Tap without /api/tally/lamps (an older one): the module is not shown.
 ```
 
-### MXL-Video/TALLY/web/tally.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TALLY/web/tally.ts
 
 ```text
 The client of the TALLY of the Tap (Ward-Beck-Audio-Tap apps/x-tally): GET / POST /api/tally.
@@ -25793,7 +25793,7 @@ programme and preview from its IS-07 store, lights the lamps (IS-07) and sends T
 protocol) UMD (Under-Monitor Display) v3.1 / v5 to each destination.
 ```
 
-### MXL-Video/TEST-SIGNALS/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TEST-SIGNALS/web/index.ts
 
 ```text
 The TEST SIGNALS bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#201): known video for lining up, as control. No picture, no
@@ -25811,7 +25811,7 @@ Their video is the functions' own MXL flows: the POOL MANAGER's V finds them (me
 the outputs it drives WBS (Ward-Beck Systems) TSG 1 / WBS PLAYER 2.
 ```
 
-### MXL-Video/TEST-SIGNALS/web/tsig.ts
+### SUB MODULE - MXL-Video.WBSps.ca/TEST-SIGNALS/web/tsig.ts
 
 ```text
 The state of the TEST SIGNALS bucket: the poll of GET /api/tsig (the Tap's plugin `tsig`,
@@ -25823,7 +25823,7 @@ The types mirror the crate's `State` (lib.rs); they move to a generated api-type
 (docs/MODULE-CONTRACT.md "Typed API (Application Programming Interface)") when the crate moves into its module repository.
 ```
 
-### MXL-Video/VIDEO-MEASURE/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VIDEO-MEASURE/web/index.ts
 
 ```text
 The VIDEO MEASURE bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#205): numbers, not pictures. No scope trace and no picture here:
@@ -25840,7 +25840,7 @@ The bottom screw of the X775 and X776 opens its settings: the address of its mxl
 meter-input (LikeDotAudio/APK.softapp.SPOG: avg_luma, edits, edit_tempo, SENS) and the mxl-scopes' own settings.
 ```
 
-### MXL-Video/VIDEO-MEASURE/web/vmeasure.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VIDEO-MEASURE/web/vmeasure.ts
 
 ```text
 The client of the Tap's VIDEO MEASURE bucket (Ward-Beck-Audio-Tap apps/x-vmeasure): GET / POST /api/vmeasure.
@@ -25849,7 +25849,7 @@ Why a separate file: the face (index.ts) draws; this file talks to the Tap and h
 the work: it reads the mxl-scopes' Prometheus metrics, counts the edits, and routes and sets the scopes.
 ```
 
-### MXL-Video/VIDEO-ROUTER/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/index.ts
 
 ```text
 The VIDEO ROUTER bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#196): video flows routed the way the audio ROUTER routes sound, with
@@ -25870,7 +25870,7 @@ Control elements after SPOG (Like.audio SPOG: LikeDotAudio/APK.softapp.SPOG): ro
 (rooms → monitors), Routes/Schedule; none of its drawing.
 ```
 
-### MXL-Video/VIDEO-ROUTER/web/vrouter.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VIDEO-ROUTER/web/vrouter.ts
 
 ```text
 The state of the VIDEO ROUTER bucket as the Tap gives it (Ward-Beck-Audio-Tap apps/x-vrouter: GET /api/vrouter and
@@ -25880,7 +25880,7 @@ Why a file of its own: the faces draw; this file talks to the Tap, through tapBa
 The types are written by hand from the crate's lib.rs document until the crate has its types.rs (XTM (Ward-Beck XTM console)#22; see README).
 ```
 
-### MXL-Video/VISION-MIXER/web/audio-follow.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VISION-MIXER/web/audio-follow.ts
 
 ```text
 X737 AUDIO FOLLOW (XTM.WBSps.ca#225, #226): the announcers cut their own cameras. Control only: no picture.
@@ -25899,7 +25899,7 @@ House rules (#185): the scale rule (big keys), setting rings for the long lists,
 drag law (knob-drag.ts).
 ```
 
-### MXL-Video/VISION-MIXER/web/chroma-keyer.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VISION-MIXER/web/chroma-keyer.ts
 
 ```text
 X743 CHROMA KEYER (XTM (Ward-Beck XTM console) #271): the four chroma keys of the outside keyer, a CasparCG server, as keys, knobs and lamps.
@@ -25910,7 +25910,7 @@ No picture on the face: `PICK` takes a colour from anywhere on the screen (the b
 browser's colour chooser where there is no EyeDropper, and the Tap turns it into the hue.
 ```
 
-### MXL-Video/VISION-MIXER/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VISION-MIXER/web/index.ts
 
 ```text
 The VISION MIXER bucket (MXL (Media eXchange Layer) VIDEO, XTM.WBSps.ca#195): the production switcher as keys and levers. Control only: no
@@ -25939,7 +25939,7 @@ Control elements after SPOG (Like.audio SPOG)'s vision-mixer (LikeDotAudio/APK.s
 mePresets, macros, scenes, stills / clips); none of its drawing.
 ```
 
-### MXL-Video/VISION-MIXER/web/video-effects.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VISION-MIXER/web/video-effects.ts
 
 ```text
 X759 DVE (Digital Video Effects) and X744 VIDEO FOLLOW (XTM (Ward-Beck XTM console) #270).
@@ -25951,7 +25951,7 @@ Why a separate file: two modules beside the switcher's own; index.ts places them
 sends what they give.
 ```
 
-### MXL-Video/VISION-MIXER/web/vmix.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VISION-MIXER/web/vmix.ts
 
 ```text
 The client of the Tap's VISION MIXER (Ward-Beck-Audio-Tap apps/x-vmix): GET / POST /api/vmix.
@@ -25960,7 +25960,7 @@ Why a separate file: the face (index.ts) draws; this file talks to the Tap and h
 the work: it drives the FlowXer vision mixer over FlowXer's HTTP (HyperText Transfer Protocol) API (Application Programming Interface) and keeps the IS-07 tallies of `PGM` / `PVW`.
 ```
 
-### MXL-Video/VLC-REMOTE/web/index.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VLC-REMOTE/web/index.ts
 
 ```text
 The VLC REMOTE bucket (MXL (Media eXchange Layer) VIDEO): the keys of one VLC (VideoLAN Client) media player.
@@ -25981,7 +25981,7 @@ its web interface, so this rack is not frame accurate and not loudness matched. 
 Every key is a wink key. The Tap relays (apps/x-vlc, /api/vlc).
 ```
 
-### MXL-Video/VLC-REMOTE/web/vlc.ts
+### SUB MODULE - MXL-Video.WBSps.ca/VLC-REMOTE/web/vlc.ts
 
 ```text
 The client of the VLC (VideoLAN Client) REMOTE: POST /api/vlc of the Tap (Ward-Beck-Audio-Tap apps/x-vlc).
@@ -25990,7 +25990,7 @@ Why a separate file: the face (index.ts) draws; this file talks. VLC gives no cr
 read its web interface; the Tap asks for it. The address and the password stay in this browser, and go with each request.
 ```
 
-### Meter-sACN/web/index.ts
+### SUB MODULE - Meter-sACN.WBSps.ca/web/index.ts
 
 ```text
 METERS AS sACN: the `SACN DMX OUTPUT` key and the settings of the meters' lighting output, sent as SACN (Streaming
@@ -26016,7 +26016,7 @@ Two mounts:
 Without the Tap the key is dark and disabled, and the readout says NO TAP.
 ```
 
-### Meter-sACN/web/sacn-api.ts
+### SUB MODULE - Meter-sACN.WBSps.ca/web/sacn-api.ts
 
 ```text
 The METERS AS sACN (Streaming Architecture for Control Networks) plugin of the Tap as the faces see it: one poll of GET /api/meter-sacn shared by every key and
@@ -26028,7 +26028,7 @@ they must agree and must not poll three times. The key writes through the Tap's 
 a LOGIC block would. The other settings go straight to POST /api/meter-sacn (checked whole by the plugin).
 ```
 
-### Multiband-Limiter/web/M466X.ts
+### SUB MODULE - Multiband-Limiter.WBSps.ca/web/M466X.ts
 
 ```text
 The face of the M466X Multiband Limiter (XTM.WBSps.ca#265): 3, 4 or 5 frequency bands, each limited on its own,
@@ -26048,7 +26048,7 @@ Why a separate folder: a module may not import another; the LEVEL rack (src/view
 tools/plugin-faces.mjs --core writes the same panel for the plugin.
 ```
 
-### Norcy-Analyzer/web/face.ts
+### SUB MODULE - Norcy-Analyzer.WBSps.ca/web/face.ts
 
 ```text
 The face of the M439 audio analyzer: NORCY's "1120 AUDIO ANALYZER", after the user's photos (plan section 6). One
@@ -26068,7 +26068,7 @@ drawing the face again.
 Why a separate file: each module face has its own file. Used by: index.ts.
 ```
 
-### Norcy-Analyzer/web/index.ts
+### SUB MODULE - Norcy-Analyzer.WBSps.ca/web/index.ts
 
 ```text
 The NORCY rack (ANALYZERS → NORCY, #analyzer): one wide module, the M439 audio analyzer, NORCY's "1120 AUDIO
@@ -26087,7 +26087,7 @@ Why: the user's photos of a 1970s audio analyzer (plan section 6, "ANALYZERS: a 
 your photo"). Used by: src/app.ts (NorcyView, mounted lazily on #analyzerStage).
 ```
 
-### Norcy-Analyzer/web/instrument.ts
+### SUB MODULE - Norcy-Analyzer.WBSps.ca/web/instrument.ts
 
 ```text
 The working part of the M439 audio analyzer (NORCY, the "1120 AUDIO ANALYZER" of the face): its state, its keys,
@@ -26114,7 +26114,7 @@ Why: the user's photo of a 1970s audio analyzer (plan section 6): a working anal
 separate file: the face (face.ts) only draws what this holds. Used by: index.ts.
 ```
 
-### Norcy-Analyzer/web/measure.ts
+### SUB MODULE - Norcy-Analyzer.WBSps.ca/web/measure.ts
 
 ```text
 The measurements of the NORCY audio analyzer (the M439), on a block of samples in the browser:
@@ -26139,7 +26139,7 @@ Why a separate file: the arithmetic is apart from the face and the audio, so it 
 instrument.ts.
 ```
 
-### Norcy-Analyzer/web/norcy-logo.ts
+### SUB MODULE - Norcy-Analyzer.WBSps.ca/web/norcy-logo.ts
 
 ```text
 The NORCY logo, an original brand of our own: a small emblem (a red rounded square with a sine wave cut through it)
@@ -26153,7 +26153,7 @@ square, the letters start 76 after it.
 Why a separate file: the drawing is apart from the face (face.ts) that uses it.
 ```
 
-### Performers/web/import.ts
+### SUB MODULE - Performers.WBSps.ca/web/import.ts
 
 ```text
 Reads a list of performers from a coordination report, with this project's own parsers (../wireless/src, built for
@@ -26163,14 +26163,14 @@ Why: user, 2026-12-24: "each should have an import button that loads a list of p
 A program's export has its own words for the columns, so each column has a list of names that it can have.
 ```
 
-### Performers/web/index.ts
+### SUB MODULE - Performers.WBSps.ca/web/index.ts
 
 ```text
 The faces of the PERFORMERS buckets. IMPORT: one module for each source of a list. A group: its performers, each
 with a microphone and an in-ear, and the M495 monitor module (no engine yet: it shows what it would play).
 ```
 
-### Performers/web/store.ts
+### SUB MODULE - Performers.WBSps.ca/web/store.ts
 
 ```text
 The performers and their groups, kept in this browser.
@@ -36078,7 +36078,7 @@ types.ts) are in their own files. The XTM (Ward-Beck XTM console) (src/) and the
 Acronyms: API (Application Programming Interface).
 ```
 
-### Telephone/web/index.ts
+### SUB MODULE - Telephone.WBSps.ca/web/index.ts
 
 ```text
 The face of the TELEPHONE (INTERCOM ▸ TELEPHONE): the M447, one module a line.
@@ -36095,7 +36095,7 @@ sources (a source that carries the caller shows LEFT OUT), the caller chain and 
 The Tap runs the lines (apps/telephone, /api/telephone); without it the modules stay drawn, unlit.
 ```
 
-### Telephone/web/telephone.ts
+### SUB MODULE - Telephone.WBSps.ca/web/telephone.ts
 
 ```text
 The state of the M447 faces: the poll of GET /api/telephone and the POSTs of its keys.
@@ -36104,7 +36104,7 @@ Why a separate file: index.ts draws; this file talks to the Ward-Beck Audio Tap 
 the Tap whether a page looks or not; the face polls only while it shows.
 ```
 
-### TransportStream/web/index.ts
+### SUB MODULE - TransportStream.WBSps.ca/web/index.ts
 
 ```text
 The face of the TRANSPORT STREAM input (MOIP (Media over Internet Protocol) ▸ TRANSPORT STREAM): the M448.
@@ -36121,7 +36121,7 @@ Engineers) 35, the error counters, and the SDP (Session Description Protocol) bo
 The Tap receives (apps/transport-stream-receiver, /api/transport-stream); without it the module stays drawn, unlit.
 ```
 
-### TransportStream/web/output.ts
+### SUB MODULE - TransportStream.WBSps.ca/web/output.ts
 
 ```text
 The face of the TRANSPORT STREAM output (MOIP (Media over Internet Protocol) ▸ TRANSPORT STREAM): the M449.
@@ -36135,7 +36135,7 @@ keys SEND / RTP (Real-time Transport Protocol) / FEC (Forward Error Correction);
 Protocol) text to give to the receiver.
 ```
 
-### TransportStream/web/transport-stream-output.ts
+### SUB MODULE - TransportStream.WBSps.ca/web/transport-stream-output.ts
 
 ```text
 The state of the M449 face: the poll of GET /api/transport-stream-output and the POSTs of its keys.
@@ -36143,7 +36143,7 @@ The state of the M449 face: the poll of GET /api/transport-stream-output and the
 Why a separate file: output.ts draws; this file talks to the Ward-Beck Audio Tap (apps/transport-stream-sender).
 ```
 
-### TransportStream/web/transport-stream.ts
+### SUB MODULE - TransportStream.WBSps.ca/web/transport-stream.ts
 
 ```text
 The state of the M448 face: the poll of GET /api/transport-stream and the POSTs of its keys.
@@ -36335,7 +36335,7 @@ The LAB TEST BENCH buckets: one for each usual instrument of an electronics work
 (user, 2026-12-31: "personalities, lap and video should be visible in all themes"; asked for first on 2026-12-24:
 "I would like buckets for all the average electronics work bench test gear").
 
-The list here makes the footer keys and the stages; the faces (Lab-Bench/web) load the first time one shows.
+The list here makes the footer keys and the stages; the faces (SUB MODULE - Lab-Bench.WBSps.ca/web) load the first time one shows.
 ```
 
 ### src/app/bench-devices.ts
@@ -37029,10 +37029,10 @@ loudness · data · routing · generators · transmitters · timing (then Settin
 - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
 - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
 - trim:       the TRIM rack: ten M425 Trim Modules, gain / MUTE / polarity per channel (Trim.WBSps.ca)
-- transportstream: the M448 transport stream input (TransportStream/web, #268)
-- telephone: the M447 telephone lines (Telephone/web, #266)
-- assets:    the production asset management of the Tap: find, details, audition, notes, unregistered files, store (Asset-Catalogue/web)
-- changeover: the M445 A/V automatic changeover, primary and secondary (Changeover/web, #269)
+- transportstream: the M448 transport stream input (SUB MODULE - TransportStream.WBSps.ca/web, #268)
+- telephone: the M447 telephone lines (SUB MODULE - Telephone.WBSps.ca/web, #266)
+- assets:    the production asset management of the Tap: find, details, audition, notes, unregistered files, store (SUB MODULE - Asset-Catalogue.WBSps.ca/web)
+- changeover: the M445 A/V automatic changeover, primary and secondary (SUB MODULE - Changeover.WBSps.ca/web, #269)
 - shuffler:   the SHUFFLER rack: five M468S Channel Shufflers, a crosspoint matrix per flow (Channel-Shuffler.WBSps.ca)
 - level:      the LEVEL rack: ten M466L Limiters in TRUE PEAK, look-ahead on the true peak (Compressor.WBSps.ca), ten M406L Levelers,
               slow AGC (Automatic Gain Control) to a loudness target (Leveler.WBSps.ca), five M467E Expanders + five M466R RMS (Root Mean Square) Limiters; src/views/level-view.ts

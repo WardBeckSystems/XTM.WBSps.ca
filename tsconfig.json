@@ -12,5 +12,5 @@
     "strict": true,
     "noUncheckedIndexedAccess": false
   },
-  "include": ["src", "MXL-Video/*/web", "Meter-sACN/web"]
+  "include": ["src", "SUB MODULE - MXL-Video.WBSps.ca/*/web", "SUB MODULE - Meter-sACN.WBSps.ca/web"]
 }
