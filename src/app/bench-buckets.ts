@@ -17,6 +17,8 @@ export const BENCH_GROUP = 'LAB TEST BENCH';
 export const BENCH_BUCKETS = [
   // the bench's host first (user, 2026-12-24: "there needs to be a lab manager bucket"): SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager.ts
   { id: 'manager', name: 'LAB MANAGER', does: 'the docker containers of the instruments; what is on USB, Ethernet and GPIB (General Purpose Interface Bus)' },
+  // user, 2027-01-02: "an IP (Internet Protocol) address range and port scanner": SUB MODULE - Lab-Bench.WBSps.ca/web/lab-network.ts
+  { id: 'scanner', name: 'NETWORK SCANNER', does: 'the devices of an IP (Internet Protocol) address range, and their open ports' },
   { id: 'scope', name: 'OSCILLOSCOPE', does: 'voltage against time: four channels, time base, trigger, measure' },
   { id: 'spectrum', name: 'SPECTRUM ANALYZER', does: 'level against frequency: span, bandwidth, markers, tracking generator' },
   { id: 'multimeter', name: 'MULTIMETER', does: 'bench DMM: volts, amps, ohms, continuity, diode, capacitance and more' },
@@ -51,7 +53,7 @@ function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number
       if (listed === drawn) return;
       drawn = listed;
       if (listed) readings.mountReadings(stage, bucket.name);
-      else if (bucket.id !== 'manager') faces.mount(stage, bucket.id);
+      else if (bucket.id !== 'manager' && bucket.id !== 'scanner') faces.mount(stage, bucket.id);
     });
   };
   window.addEventListener(DEVICES_CHANGED, draw);
@@ -94,7 +96,11 @@ export function initialiseBenchBuckets(): void {
   const stageAfter = document.getElementById('cbcStage');
   const keyAfter = document.getElementById('btnViewCbc');
   const load = () => import('../../SUB MODULE - Lab-Bench.WBSps.ca/web');
-  const manager = () => import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager');
+  /** The buckets of the lab host: no instrument of their kind replaces their face. */
+  const hostFaces: Partial<Record<BenchBucketId, () => Promise<{ mount: (stage: HTMLElement) => void }>>> = {
+    manager: () => import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager'),
+    scanner: () => import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-network'),
+  };
   for (const bucket of BENCH_BUCKETS) {
     if (keyAfter && !document.getElementById(`btnView${benchMode(bucket.id)}`)) {
       const key = document.createElement('button');
@@ -116,7 +122,8 @@ export function initialiseBenchBuckets(): void {
       stage.id = benchStageId(bucket.id);
       stage.style.display = 'none';
       stageAfter.parentElement!.appendChild(stage);
-      if (bucket.id === 'manager') mountLater(stage, () => manager().then((face) => face.mount(stage)), manager);
+      const hostFace = hostFaces[bucket.id];
+      if (hostFace) mountLater(stage, () => hostFace().then((face) => face.mount(stage)), hostFace);
       else mountLater(stage, () => load().then((faces) => mountCategory(stage, bucket, faces)), load);
     }
   }

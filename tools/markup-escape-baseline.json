@@ -1440,6 +1440,18 @@
   "units": 2,
   "words": 1
  },
+ "SUB MODULE - Lab-Bench.WBSps.ca/web/lab-network.ts": {
+  "body": 1,
+  "html()": 1,
+  "keyHtml('EXPORT CSV', 'data-network-export', '', 'Save the devices as a CSV (Comma-Separated Values) file')": 1,
+  "keyHtml('SCAN', 'data-network-verb', 'scan', 'SCAN these addresses for these ports')": 1,
+  "keyHtml('STOP', 'data-network-verb', 'stop', 'STOP the scan')": 1,
+  "keyHtml(name, 'data-network-set', ports, title)": 1,
+  "markup": 1,
+  "moduleHtml(3, 'RANGE', `<div class=\"bench-host\" role=\"status\">LOOKING FOR THE LAB HOST</div> <label class=\"bench-field\">ADDRESSES<input data-network-addresses maxlength=\"500\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"192.168.1.1-254\"></label> <div class=\"bench-all\" data-network-list></div> <label class=\"bench-field\">PORTS<input data-network-ports maxlength=\"500\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"80,443,5000-5010\"></label> <div class=\"bench-all\">${PORT_SETS.map(([name, ports, title]) => keyHtml(name, 'data-network-set', ports, title)).join('')}</div> <div class=\"bench-all\">${keyHtml('SCAN', 'data-network-verb', 'scan', 'SCAN these addresses for these ports')}${keyHtml('STOP', 'data-network-verb', 'stop', 'STOP the scan')}</div> <progress class=\"bench-progress\" max=\"1\" value=\"0\" aria-label=\"Progress\"></progress> <div class=\"bench-said\" role=\"status\" data-network-said></div> <div class=\"bench-label bench-risk\">SCAN ONLY A NETWORK THAT YOU MAY TEST</div>`)": 1,
+  "moduleHtml(7, 'DEVICES', `<div class=\"bench-network\"><table><thead><tr><th>ADDRESS</th><th>HARDWARE ADDRESS</th><th>OPEN PORTS, WITH THEIR USUAL USE</th></tr></thead><tbody data-network-devices></tbody></table></div> <div class=\"bench-all\"><span class=\"bench-label\" data-network-count></span>${keyHtml('EXPORT CSV', 'data-network-export', '', 'Save the devices as a CSV (Comma-Separated Values) file')}</div>`)": 1,
+  "portHtml(device.address, port)": 1
+ },
  "SUB MODULE - Lab-Bench.WBSps.ca/web/lab-puck.ts": {
   "axis": 2,
   "axis.toUpperCase()": 1
