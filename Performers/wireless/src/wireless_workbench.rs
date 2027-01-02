@@ -16,8 +16,9 @@ const ZIP_SIGNATURE: &[u8] = b"PK\x03\x04";
 const LONGEST_REFERENCE: usize = 10;
 
 /// One step through the document: an element opens, an element closes, or text.
-enum Step<'document> {
-    Open(&'document str),
+pub(crate) enum Step<'document> {
+    /// The name of the element, and the text of its attributes.
+    Open(&'document str, &'document str),
     Close(&'document str),
     Text(String),
 }
@@ -82,13 +83,13 @@ fn decoded(raw: &str) -> String {
 }
 
 /// The steps of a document. Comments, instructions and the document type are passed over.
-fn steps(document: &str) -> Vec<Step<'_>> {
+pub(crate) fn steps(document: &str) -> Vec<Step<'_>> {
     let mut found = Vec::new();
     let mut rest = document;
     while !rest.is_empty() {
         let start = rest.find('<').unwrap_or(rest.len());
         let (text, markup) = rest.split_at(start);
-        if !text.trim().is_empty() {
+        if !text.is_empty() {
             found.push(Step::Text(decoded(text)));
         }
         rest = markup;
@@ -112,7 +113,7 @@ fn steps(document: &str) -> Vec<Step<'_>> {
             }
             let (tag, closes_itself) = tag.strip_suffix('/').map_or((tag, false), |shorter| (shorter, true));
             let name = &tag[..tag.find(char::is_whitespace).unwrap_or(tag.len())];
-            found.push(Step::Open(name));
+            found.push(Step::Open(name, &tag[name.len()..]));
             if closes_itself {
                 found.push(Step::Close(name));
             }
@@ -125,6 +126,13 @@ fn steps(document: &str) -> Vec<Step<'_>> {
 struct Channel {
     name: String,
     kilohertz: Option<f64>,
+    extra: Vec<(String, String)>,
+}
+
+/// Tells if a field says something: it is not an identifier of the program, and it is not a value for "not set".
+fn says_something(field: &str, value: &str) -> bool {
+    let only_zeros = value.len() >= 8 && value.chars().all(|character| character == '0' || character == '-');
+    field != "id" && !only_zeros && !(field.starts_with("ir_sync") && value == "255")
 }
 
 /// What a device says about itself, and the channels that wait for the device to close.
@@ -133,6 +141,7 @@ struct Device {
     model: String,
     device_name: String,
     zone: String,
+    extra: Vec<(String, String)>,
     channels: Vec<Channel>,
 }
 
@@ -140,7 +149,10 @@ impl Device {
     fn add_rows(self, rows: &mut Vec<Row>) {
         for channel in self.channels {
             if let Some(frequency) = channel.kilohertz.and_then(|kilohertz| usable_frequency(kilohertz / 1000.0)) {
-                rows.push(row(&[&channel.name, &self.device_name], &[&self.zone], frequency, &[&self.model, &self.device_name]));
+                let made = row(&[&channel.name, &self.device_name], &[&self.zone], frequency, &[&self.model, &self.device_name]);
+                // a field of the channel comes after the same field of its device, so the page takes the channel's
+                let extra = self.extra.iter().chain(&channel.extra).filter(|(field, value)| says_something(field, value));
+                rows.push(made.with_extra(extra.map(|(field, value)| (field.as_str(), value.as_str()))));
             }
         }
     }
@@ -175,7 +187,7 @@ impl Reading {
                     match field {
                         "channel_name" => channel.name = value.to_string(),
                         "frequency" => channel.kilohertz = value.parse().ok(),
-                        _ => {}
+                        _ => channel.extra.push((field.to_string(), value.to_string())),
                     }
                 }
             }
@@ -185,7 +197,7 @@ impl Reading {
                         "model" => device.model = value.to_string(),
                         "device_name" => device.device_name = value.to_string(),
                         "zone" => device.zone = value.to_string(),
-                        _ => {}
+                        _ => device.extra.push((field.to_string(), value.to_string())),
                     }
                 }
             }
@@ -200,7 +212,7 @@ fn read_document(document: &str, rows: &mut Vec<Row>) {
     let mut text = String::new();
     for step in steps(document) {
         match step {
-            Step::Open(name) => {
+            Step::Open(name, _) => {
                 text.clear();
                 match name {
                     "device" => reading.devices.push(Device::default()),
@@ -286,6 +298,14 @@ mod tests {
         let minified: String = SHOW.lines().map(str::trim).collect();
         assert_eq!(summary(minified.as_bytes()), expected());
         assert_eq!(summary(&zipped(SHOW)), expected());
+    }
+
+    #[test]
+    fn the_other_fields_are_kept_and_the_values_for_not_set_are_not() {
+        let text = b"<device><id>A1</id><color>3</color><channel><frequency>500000</frequency><tx_power>10</tx_power><tags></tags>\
+            <ir_sync_auto_off>255</ir_sync_auto_off><incl_group>00000000-0000</incl_group></channel></device>";
+        let wanted = [("COLOR", "3"), ("TX POWER", "10")].map(|(field, value)| (field.to_string(), value.to_string()));
+        assert_eq!(parse("show.shw", text).unwrap()[0].extra, wanted);
     }
 
     #[test]

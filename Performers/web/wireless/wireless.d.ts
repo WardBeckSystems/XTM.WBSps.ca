@@ -6,11 +6,17 @@
  */
 export function read_report(source: string, file_name: string, bytes: Uint8Array | number[]): string;
 
+/**
+ * The lines of the first sheet of an Excel workbook, as JSON (JavaScript Object Notation) text.
+ */
+export function read_sheet(bytes: Uint8Array | number[]): string;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly read_report: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly read_sheet: (a: number, b: number) => [number, number, number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;

@@ -1,0 +1,112 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * check-performers.mjs: tests what an import does to the list of performers, and where the AIR SPACE puts them
+ * (Performers/web). The data here is made up. The parsers of the reports have their own tests (Performers/wireless).
+ *
+ * Reads:   Performers/web
+ * Writes:  nothing
+ * Rerun:   safe
+ * Needs:   Node 22+, node_modules
+ * Usage:   node tools/check-performers.mjs
+ */
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { build } from 'rolldown';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const kept = new Map();
+globalThis.localStorage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, value); } };
+globalThis.window = new EventTarget();
+beforeEach(() => kept.clear());
+
+const ENTRY = 'virtual-performers';
+const FILES = ['import', 'preview', 'store', 'floors', 'spot'];
+const { output } = await build({
+  input: ENTRY, cwd: ROOT, write: false, output: { format: 'esm' }, logLevel: 'silent', external: [/wireless\/wireless/],
+  plugins: [{ name: 'entry', resolveId: (id) => (id === ENTRY ? id : null), load: (id) => (id === ENTRY ? FILES.map((file) => `export * from ${JSON.stringify(`${ROOT}Performers/web/${file}.ts`)};`).join('\n') : null) }],
+});
+const performers = await import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
+const row = (name, group, frequency, more = {}) => ({ name, group, frequency, ear: false, equipment: '', categories: {}, ...more });
+const TABLE = 'ZONE,GROUP,DEVICE,NAME,FREQ,COLOUR\n04.NEWS,,Pack PSM900,Ann,513.35,red\n04.NEWS,Desk,Handheld,Ben,600,\n04.NEWS,,Handheld,,601.5,blue\n04.NEWS,,Handheld,Ben,42,blue\n';
+
+test('a table keeps every column: the unknown one is a category, and the zone stands in for an empty group', () => {
+  const table = performers.readTable(TABLE), rows = performers.tableRows(table);
+  assert.deepEqual(table.roles, ['ZONE', 'GROUP', 'TYPE', 'NAME', 'FREQUENCY', 'CATEGORY']);
+  assert.deepEqual(rows.map(({ name, group, frequency, ear }) => [name, group, frequency, ear]),
+    [['Ann', '04.NEWS', '513.350', true], ['Ben', 'Desk', '600.000', false], ['Handheld 601.500', '04.NEWS', '601.500', false], ['Ben', '04.NEWS', '', false]]);
+  assert.deepEqual(rows[0].categories, { EQUIPMENT: 'Pack PSM900', ZONE: '04.NEWS', COLOUR: 'red' });
+});
+
+test('a role for one column goes away from the column that had it', () => {
+  const table = performers.readTable(TABLE), roles = performers.withRole(table.roles, 5, 'GROUP');
+  assert.deepEqual(roles, ['ZONE', 'CATEGORY', 'TYPE', 'NAME', 'FREQUENCY', 'GROUP']);
+  assert.equal(performers.tableRows({ ...table, roles })[0].group, 'red');
+});
+
+test('a file for a different module is refused with the name of its module', () => {
+  const bytes = (text) => new TextEncoder().encode(text);
+  assert.throws(() => performers.checkKind('SOUNDBASE', bytes('%PDF-1.6')), /Use the PDF module/);
+  assert.throws(() => performers.checkKind('CSV', bytes('\uFEFF<?xml version="1.0"?>\n<html>')), /Use the IAS module/);
+  assert.throws(() => performers.checkKind('SOUNDBASE', bytes('PK\u0003')), /Save it in the format/);
+  for (const [source, text] of [['PDF', '%PDF-1.6'], ['IAS', 'PK'], ['WWB', 'PK'], ['CSV', 'PK'], ['WWB', '<show>'], ['CSV', TABLE]]) performers.checkKind(source, bytes(text));
+});
+
+test('each row has its state against the running list', () => {
+  performers.merge([row('Ann', 'Desk', '500.000'), row('Ben', 'Desk', '501.000')]);
+  const rows = [row('ann', 'desk', '500'), row('Ben', 'Desk', '502.000'), row('Cy', 'Desk', '501.000'), row('Di', 'Desk', '503.000')];
+  const found = performers.compare(rows, performers.groups(), '');
+  assert.deepEqual(found.map(({ state, listed }) => [state, listed]), [['SAME', '500.000'], ['CHANGES', '501.000'], ['CLASH', 'Ben (DESK)'], ['NEW', '']]);
+  assert.equal(performers.compare(rows, performers.groups(), 'OTHER')[0].state, 'CLASH', 'in a different group it is a different performer');
+});
+
+test('the preview changes nothing, and the push keeps what the person set', () => {
+  performers.merge([row('Ann', 'Desk', '500.000')]);
+  const all = performers.groups();
+  Object.assign(all[0].performers[0], { microphone: 'flow', role: 'PRESENTER', picture: 'data:' });
+  performers.save(all);
+  const rows = [row('Ann', 'Desk', '510.000', { categories: { COLOUR: 'red' } }), row('Ben', 'Desk', '490.000')], after = performers.listAfter(rows, all, '');
+  assert.deepEqual(after.map(({ name, frequency, added }) => [name, frequency, added]), [['Ben', '490.000', true], ['Ann', '510.000', true]]);
+  assert.equal(performers.groups()[0].performers.length, 1);
+  assert.equal(performers.merge(rows), 2);
+  const { microphone, role, picture, microphoneFrequency, categories } = performers.groups()[0].performers[0];
+  assert.deepEqual([microphone, role, picture, microphoneFrequency, categories], ['flow', 'PRESENTER', 'data:', '510.000', { COLOUR: 'red' }]);
+});
+
+test('the filter needs each word of the search, and the group, state and category', () => {
+  const [one] = performers.compare([row('Ann', 'Desk', '500.000', { categories: { COLOUR: 'red' } })], [], '');
+  const passes = (more) => performers.passes(one, { ...performers.NO_FILTER, ...more });
+  assert.ok(passes({ search: 'ann 500 red' }) && passes({ group: 'DESK', state: 'NEW', category: 'COLOUR: red' }));
+  assert.ok(!passes({ search: 'ann blue' }) && !passes({ state: 'SAME' }) && !passes({ category: 'COLOUR: blue' }));
+});
+
+test('PLACE ALL reads the floor from the name, and leaves a placed group where it is', () => {
+  const group = (name, spot) => ({ name, performers: [], ...(spot && { spot }) }), spot = { floor: '1', across: 0.5, ahead: 0 };
+  const made = performers.placeAll([group('04.NEWS'), group('04.DESK'), group('GUESTS'), group('10 MICS', spot)], performers.floors());
+  const levelOf = (place) => made.floors.find((floor) => floor.id === made.all[place].spot.floor).level;
+  assert.deepEqual([0, 1, 2].map(levelOf), [4, 4, 1]);
+  assert.deepEqual(made.all[3].spot, spot);
+  assert.notDeepEqual(made.all[0].spot, made.all[1].spot, 'two groups of one floor are not on one point');
+});
+
+test('a performer is at the place of the group, or at its own; a venue that is gone gives no place', () => {
+  const person = (name, spot) => ({ ...performers.newPerformer(name), ...(spot && { spot }) }), own = { floor: '1', across: 0, ahead: 1 };
+  const all = [{ name: 'A', spot: { floor: '1', across: 0, ahead: 0 }, performers: [person('one'), person('two', own)] }, { name: 'B', spot: { floor: '9', across: 0, ahead: 0 }, performers: [person('three')] }];
+  assert.deepEqual(performers.placedPerformers(all, performers.floors()).map(({ name, own: alone }) => [name, alone]), [['one', false], ['two', true]]);
+});
+
+test('a frequency of two performers is found, and one of a single performer is not', () => {
+  performers.merge([row('Ann', 'Desk', '500.000'), row('Ann', 'Desk', '500.000', { ear: true }), row('Ben', 'Desk', '501.000'), row('Cy', 'Hall', '501.000')]);
+  assert.deepEqual([...performers.repeatedFrequencies(performers.groups())], [['501.000', ['Ben (DESK)', 'Cy (HALL)']]]);
+});
+
+test('a spot comes back from its point, and stays on the floor', () => {
+  // a round floor, 10 by 6 metres, with its middle at 20 ahead
+  const place = {
+    clamp: (across, ahead) => { const reach = Math.max(1, Math.hypot(across, ahead)); return [across / reach, ahead / reach]; },
+    toWorld: (across, ahead) => [across * 10, 20 + ahead * 6], fromWorld: (across, ahead) => [across / 10, (ahead - 20) / 6],
+  };
+  assert.deepEqual(performers.pointOf(place, { across: 0.5, ahead: -0.5 }), [5, 17]);
+  const back = performers.spotOf(place, 5, 17), edge = performers.spotOf(place, 50, 20);
+  assert.deepEqual([back.across, back.ahead, edge.across, edge.ahead].map((value) => Math.round(value * 1000) / 1000), [0.5, -0.5, 1, 0]);
+});

@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The PERFORMERS buckets, in every look: IMPORT, EDITOR, then one bucket for each group of performers.
- * Why: user, 2026-12-24: "in the APK mode, I would like to add group called Performers inside is ONE bucket per group
+ * The PERFORMERS buckets, in every look: IMPORT, EDITOR, AIR SPACE, then one bucket for each group of performers.
+ * Why: user, 2026-12-24: "in the APK (APK.audio) mode, I would like to add group called Performers inside is ONE bucket per group
  * of performers" and "the performers needs a new bucket called IMPORT".
  * The footer keys and stages are made for all the slots at start; a slot with no group hides its keys.
  */
@@ -11,8 +11,10 @@ import { CHANGED, GROUP_SLOTS, groups } from '../../Performers/web/store';
 import '../../Performers/web/performers-group.css';
 
 export const PERFORMER_GROUP = 'PERFORMERS';
-export type PerformerMode = 'performerimport' | 'performereditor' | `performer${number}`;
-export const PERFORMER_MODES: PerformerMode[] = ['performerimport', 'performereditor', ...Array.from({ length: GROUP_SLOTS }, (_, slot) => `performer${slot}` as const)];
+export type PerformerMode = 'performerimport' | 'performereditor' | 'performerairspace' | `performer${number}`;
+export const PERFORMER_MODES: PerformerMode[] = ['performerimport', 'performereditor', 'performerairspace', ...Array.from({ length: GROUP_SLOTS }, (_, slot) => `performer${slot}` as const)];
+/** The buckets before the groups: the name on the key, and what draws the face. */
+const TOOLS = [{ name: 'import', mount: 'mountImport' }, { name: 'editor', mount: 'mountEditor' }, { name: 'air space', mount: 'mountAirSpace' }] as const;
 export const performerStageId = (mode: PerformerMode): string => `${mode}Stage`;
 
 /** Writes each group's name on its keys (footer and side panel) and hides the keys of the slots with no group. */
@@ -31,8 +33,8 @@ export function initialisePerformerBuckets(): void {
   const stageAfter = document.getElementById('cbcStage'), keyAfter = document.getElementById('btnViewCbc');
   const load = () => import('../../Performers/web');
   PERFORMER_MODES.forEach((mode, place) => {
-    // the two tools come first; the groups' slots follow them
-    const tool = ['import', 'editor'][place];
+    // the tools come first; the groups' slots follow them
+    const tool = TOOLS[place];
     if (keyAfter && !document.getElementById(`btnView${mode}`)) {
       const key = document.createElement('button');
       key.type = 'button';
@@ -41,7 +43,7 @@ export function initialisePerformerBuckets(): void {
       key.dataset.view = mode;
       key.setAttribute('role', 'menuitemradio');
       key.setAttribute('aria-checked', 'false');
-      setKeyName(key, tool ?? '');
+      setKeyName(key, tool?.name ?? '');
       keyAfter.parentElement!.appendChild(key);
     }
     if (stageAfter && !document.getElementById(performerStageId(mode))) {
@@ -50,7 +52,7 @@ export function initialisePerformerBuckets(): void {
       stage.id = performerStageId(mode);
       stage.style.display = 'none';
       stageAfter.parentElement!.appendChild(stage);
-      mountLater(stage, () => load().then((faces) => (tool === 'import' ? faces.mountImport(stage) : tool === 'editor' ? faces.mountEditor(stage) : faces.mountGroup(stage, place - 2))), load);
+      mountLater(stage, () => load().then((faces) => (tool ? faces[tool.mount](stage) : faces.mountGroup(stage, place - TOOLS.length))), load);
     }
   });
   window.addEventListener(CHANGED, nameKeys);

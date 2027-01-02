@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The layers that the M456 shows: four keys in its foot, left of the screw. Each key is lit while the set shows
+ * The layers that the M456 shows: a key for each in its foot, left of the screw. Each key is lit while the set shows
  * what it names (if it glows it goes). This browser keeps them, one set for all places.
  *
  * Why: the user asked for it (user, 2026-12-12: "in the footer of the placement i would like buttons to turn on the
@@ -10,6 +10,8 @@
  *   OUTPUTS    The speakers of the format and the zones of the PA (Public Address).
  *   INTERCOM   The M7880 line panels and the headsets (beltpacks) around the field.
  *   TURRETS    The M7886 announcer turrets, each with its headset.
+ *   PERFORMERS The performers that the AIR SPACE put in this venue, with their frequencies (performer-layers.ts).
+ *   ANTENNA    The antennas that the AIR SPACE put in this venue.
  *   LABELS     The names on the set: the columns, the speakers, the zones, the gear (the words of the floor stay).
  *   ARROWS     The arrows from a name that moved out of the crowd to its item (user, 2026-12-20: "labels on and off.
  *              and arrows on off").
@@ -20,13 +22,15 @@
 import { popOutKeyHtml } from './pop-out';
 
 /** One layer. */
-export type Layer = 'ch' | 'out' | 'ic' | 'tur' | 'lbl' | 'arr';
+export type Layer = 'ch' | 'out' | 'ic' | 'tur' | 'perf' | 'ant' | 'lbl' | 'arr';
 /** The layers: [key, name, tooltip]. */
 export const LAYERS: [Layer, string, string][] = [
   ['ch', 'CHANNELS', 'the channels: every position, its column and what stands there'],
   ['out', 'OUTPUTS', 'the outputs: the speakers of the format and the PA\'s zones'],
   ['ic', 'INTERCOM', 'the intercom: the M7880 panels and the headsets'],
   ['tur', 'TURRETS', 'the M7886 announcer turrets and their headsets'],
+  ['perf', 'PERFORMERS', 'the performers that the AIR SPACE put in this venue, each with its frequency'],
+  ['ant', 'ANTENNA', 'the antennas that the AIR SPACE put in this venue'],
   ['lbl', 'LABELS', 'the names on the set: the columns, the speakers, the zones and the gear'],
   ['arr', 'ARROWS', 'the arrows from a name that moved out of the crowd to its item'],
 ];

@@ -20,7 +20,10 @@ pub(crate) fn parse(text: &str) -> Result<Vec<Row>, String> {
     let channel = |record: StringRecord| {
         let cell = |place: Option<usize>| place.and_then(|place| record.get(place)).unwrap_or("").trim();
         let frequency = record.get(frequency_column).and_then(frequency_in)?;
-        Some(row(&[cell(name)], &[cell(group)], frequency, &[cell(model), cell(preset)]))
+        let known = [Some(frequency_column), group, model, name, preset];
+        let others = names.iter().enumerate().filter(|(place, _)| !known.contains(&Some(*place)));
+        let extra = others.map(|(place, title)| (title.as_str(), record.get(place).unwrap_or("")));
+        Some(row(&[cell(name)], &[cell(group)], frequency, &[cell(model), cell(preset)]).with_extra(extra))
     };
     Ok(reader.records().filter_map(Result::ok).filter_map(channel).collect())
 }
@@ -32,7 +35,7 @@ mod tests {
     #[test]
     fn columns_are_found_by_name_in_any_order() {
         let found = parse("Freq (MHz),Name,Extra,Group,Preset,Model\n566.600,Vox,x,Band,2,Pack\n").unwrap();
-        let expected = Row { name: "Vox".into(), group: "Band".into(), frequency: "566.600".into(), equipment: "Pack 2".into() };
+        let expected = Row { name: "Vox".into(), group: "Band".into(), frequency: "566.600".into(), equipment: "Pack 2".into(), extra: vec![("EXTRA".into(), "x".into())] };
         assert_eq!(found, [expected]);
     }
 

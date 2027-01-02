@@ -265,6 +265,7 @@ fn entry_row(mut entry: Entry, sections: &[Section]) -> Row {
         words.collect::<Vec<_>>().join(" ")
     };
     row(&[&cell("name")], &[&sections[entry.section].group], entry.frequency, &[&cell("model"), &cell("preset")])
+        .with_extra([("band", cell("band").as_str()), ("spacing", cell("spacing").as_str())])
 }
 
 pub(crate) fn parse(bytes: &[u8]) -> Result<Vec<Row>, String> {
@@ -337,6 +338,7 @@ mod tests {
         let found = parse(&report).unwrap();
         let rows: Vec<[&str; 4]> = found.iter().map(|one| [one.name.as_str(), one.group.as_str(), one.frequency.as_str(), one.equipment.as_str()]).collect();
         assert_eq!(rows, [["Mix One", "Band Ears (2 frequencies)", "566.600", "PSM1000 7"], ["Mix Two", "Band Ears (2 frequencies)", "567.200", ""]]);
+        assert_eq!(found[0].extra, [("BAND".to_string(), "G10 - Narrow".to_string())]);
     }
 
     #[test]

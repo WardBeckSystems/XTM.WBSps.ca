@@ -6,8 +6,21 @@
  */
 import type { ImportRow } from './import';
 
-export interface Performer { name: string; microphone: string; auxiliary: number; microphoneFrequency: string; earFrequency: string }
-export interface PerformerGroup { name: string; performers: Performer[] }
+export interface Performer {
+  name: string; microphone: string; auxiliary: number; microphoneFrequency: string; earFrequency: string;
+  /** What the person does in the show: one of PERFORMER_ROLES. */
+  role?: string;
+  /** Where the person is in the venue. With none, the person is at the place of the group. */
+  spot?: Spot;
+  /** A small picture, as a data address. */
+  picture?: string;
+  /** The fields of an imported file that the console has no place for, by name. */
+  categories?: Record<string, string>;
+}
+export const PERFORMER_ROLES = ['TEAM MEMBER', 'PRESENTER', 'PERFORMER', 'PARTICIPANT'];
+export interface PerformerGroup { name: string; performers: Performer[]; /** Where the group is in the venue (AIR SPACE). */ spot?: Spot }
+/** A place in the venue: a floor, and the point on it, each from -1 to 1 (left to right, near to far). */
+export interface Spot { floor: string; across: number; ahead: number }
 
 /** The number of group buckets that the footer holds. */
 export const GROUP_SLOTS = 40;
@@ -22,31 +35,44 @@ export function groups(): PerformerGroup[] {
 }
 
 export function save(all: PerformerGroup[]): void {
-  localStorage.setItem(KEY, JSON.stringify(all));
+  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { throw new Error('This browser has no more room for performers. Remove some pictures or groups.'); }
   window.dispatchEvent(new CustomEvent(CHANGED));
 }
 
 export const newPerformer = (name: string): Performer => ({ name, microphone: '', auxiliary: 0, microphoneFrequency: '', earFrequency: '' });
 
+/** The group that a row goes to: `target`, or with no target the group in the file. */
+export const groupNameOf = (row: ImportRow, target: string): string => target || (row.group || 'PERFORMERS').toUpperCase();
+
+export const findPerformer = (all: PerformerGroup[], groupName: string, name: string): Performer | undefined =>
+  all.find((group) => group.name === groupName)?.performers.find((performer) => performer.name.toLowerCase() === name.toLowerCase());
+
 /**
- * Adds the rows of a list. A performer of the same name in the same group keeps the microphone and auxiliary set here.
- * Gives the number of rows taken; a row for a group past the last slot is not taken.
+ * Gives the list with the rows of a file added, and the number of rows taken. `all` stays as it is. A performer of the
+ * same name in the same group keeps the microphone and auxiliary set here. A row for a group past the last slot is not taken.
  */
-export function merge(rows: ImportRow[]): number {
-  const all = groups();
+export function combine(all: PerformerGroup[], rows: ImportRow[], target = ''): { all: PerformerGroup[]; taken: number } {
+  const combined = structuredClone(all);
   let taken = 0;
   for (const row of rows) {
-    const groupName = (row.group || 'PERFORMERS').toUpperCase();
-    let group = all.find((found) => found.name === groupName);
+    const groupName = groupNameOf(row, target);
+    let group = combined.find((found) => found.name === groupName);
     if (!group) {
-      if (all.length >= GROUP_SLOTS) continue;
-      all.push(group = { name: groupName, performers: [] });
+      if (combined.length >= GROUP_SLOTS) continue;
+      combined.push(group = { name: groupName, performers: [] });
     }
-    let performer = group.performers.find((found) => found.name.toLowerCase() === row.name.toLowerCase());
+    let performer = findPerformer([group], groupName, row.name);
     if (!performer) group.performers.push(performer = newPerformer(row.name));
     if (row.frequency) performer[row.ear ? 'earFrequency' : 'microphoneFrequency'] = row.frequency;
+    if (Object.keys(row.categories).length) performer.categories = { ...performer.categories, ...row.categories };
     taken++;
   }
+  return { all: combined, taken };
+}
+
+/** Adds the rows to the running list and keeps it. Gives the number of rows taken. */
+export function merge(rows: ImportRow[], target = ''): number {
+  const { all, taken } = combine(groups(), rows, target);
   save(all);
   return taken;
 }

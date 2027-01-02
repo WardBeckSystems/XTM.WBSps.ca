@@ -36,6 +36,8 @@ import { names as faderTapes } from '../../../SUB MODULE - Faders.WBSps.ca/web/M
 import { floorNames, labelsNear, labelsOut, type Box, type Label } from './set-labels';
 import { glowBox, held, textPicture, written, type TextBox } from './glow-pics';
 import { drawWallOnSet } from './wall-clock';
+import { readColours } from './colours';
+import { drawPerformerLayers } from './performer-layers';
 
 /** A point in metres: [X across, Y up, Z ahead]. */
 export type V3 = [number, number, number];
@@ -254,19 +256,6 @@ export class PlaceSet {
     return ground ? this.place.clamp(...this.place.fromWorld(ground[0], ground[1])) : null;
   }
 
-  /** Reads the theme colours from the CSS of the canvas. */
-  private readColours(): Colours {
-    const cs = getComputedStyle(this.canvas);
-    const colourOf = (property: string, fallback: string) => cs.getPropertyValue(property).trim() || fallback;
-    return {
-      screen: colourOf('--stage-screen', 'transparent'), /* no black: the plate shows through (user, 2026-12-17: "no black `BG`") */ floor: colourOf('--stage-floor', '#3b2a1d'), board: colourOf('--stage-board', 'rgba(0,0,0,0.35)'),
-      edge: colourOf('--stage-edge', '#1b130c'), drop: colourOf('--stage-drop', '#20120f'), ink: colourOf('--stage-ink', colourOf('--wbs-ink', 'rgba(236,230,214,0.9)')), // the theme's ink ("themed")
-      legend: colourOf('--wbs-legend', '#ea580c'), live: colourOf('--stage-live', '#22c55e'), pick: colourOf('--stage-pick', '#facc15'),
-      off: colourOf('--stage-off', '#6b7280'), speaker: colourOf('--stage-speaker', '#16181b'), field: colourOf('--venue-field', '#1f5130'),
-      seat: colourOf('--venue-seat', '#2a2f38'), glass: colourOf('--venue-glass', 'rgba(150,190,220,0.08)'),
-    };
-  }
-
   /** Draws one frame. Why: PlaceView calls it in each shown frame. */
   draw(): void {
     const canvas = this.canvas, pixelRatio = (this.pixelRatio = window.devicePixelRatio || 1);
@@ -275,7 +264,7 @@ export class PlaceSet {
     if (canvas.width !== canvasWidth || canvas.height !== canvasHeight) { canvas.width = canvasWidth; canvas.height = canvasHeight; }
     const context = this.context;
     const signature = `${document.body.className}|${document.documentElement.className}`;
-    if (this.colours?.signature !== signature) this.colours = { signature, colours: this.readColours() };
+    if (this.colours?.signature !== signature) this.colours = { signature, colours: readColours(this.canvas) };
     const colours = this.colours.colours;
     context.setTransform(1, 0, 0, 1, 0, 0);
     this.fit(canvasWidth, canvasHeight);
@@ -355,6 +344,10 @@ export class PlaceSet {
       zoneNames.push({ text: zone.name, horizontal: screenHorizontal, vertical: screenVertical + boxHeight / 2 + 3 * pixelRatio, anchorHorizontal: screenHorizontal, anchorVertical: screenVertical + boxHeight / 2, font: font(Math.min(14 * pixelRatio, boxWidth * 0.4)), fill: colours.ink, first: false, under: true });
     }
 
+    // The performers and the antennas of the AIR SPACE in this venue (performer-layers.ts).
+    const performerNames: Label[] = [];
+    drawPerformerLayers(draw, this.place, performerNames);
+
     // The turrets and panels of the intercom (coms-gear.ts).
     this.gearHits = drawComsGear(draw, this.place, (point) => this.cam(point)[2], gearSay, this.gearOwn, demoOn() ? Math.max(demoOutputDecibels(0), demoOutputDecibels(1)) : this.client.online ? peak(master.out_dbfs) : -120);
 
@@ -409,6 +402,7 @@ export class PlaceSet {
       labelsNear(context, 'speakers', speakerNames, pixelRatio, canvasWidth, canvasHeight, boxes);
       labelsOut(context, labels, pixelRatio, canvasWidth, canvasHeight, boxes);
       labelsNear(context, 'zones', zoneNames, pixelRatio, canvasWidth, canvasHeight, boxes);
+      labelsNear(context, 'performers', performerNames, pixelRatio, canvasWidth, canvasHeight, boxes);
       labelsNear(context, 'names', gearSay.names, pixelRatio, canvasWidth, canvasHeight, boxes);
     });
     // What the set says and where, for SUB MODULE - Placements.WBSps.ca/tools/check-set-labels.mjs.

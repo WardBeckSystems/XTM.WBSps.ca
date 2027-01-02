@@ -1,541 +1,1198 @@
 {
-  "modules": [
+ "modules": [
+  {
+   "model": "WWB",
+   "name": "WWB IMPORT",
+   "view": "performerimport",
+   "purpose": "WWB IMPORT brings the wireless channels of Shure Wireless Workbench into the console.",
+   "works": "The page reads the file in your browser and sends it nowhere. It takes the name, the group and the frequency of each channel. A channel for an in-ear monitor puts its frequency at IN-EAR.",
+   "controls": [
     {
-      "model": "WWB",
-      "name": "WWB IMPORT",
-      "view": "performerimport",
-      "purpose": "WWB IMPORT brings the wireless channels of Shure Wireless Workbench into the console.",
-      "works": "The page reads the file in your browser and sends it nowhere. It takes the name, the group and the frequency of each channel. A channel for an in-ear monitor puts its frequency at IN-EAR.",
-      "controls": [
-        {
-          "name": "IMPORT",
-          "does": "Opens a file. It takes a show file with .shw at the end, 20 MB at most.",
-          "match": [
-            "[data-performer-import]"
-          ]
-        },
-        {
-          "name": "Status line",
-          "does": "Shows how many rows came in, such as 24 of 26 rows imported. It shows the reason when nothing came in.",
-          "match": [
-            "[role=\"status\"]"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "bring in a show from Wireless Workbench",
-          "steps": [
-            "Save the show in Wireless Workbench.",
-            "Open IMPORT in the footer group PERFORMERS.",
-            "Push IMPORT on the WWB module and pick the file.",
-            "Read the status line.",
-            "Open the EDITOR and look at the list."
-          ],
-          "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "The status line shows No channels found in this file.",
-          "cause": "The file has no channel list, or it comes from a different program.",
-          "remedy": "Export the file again, or use the module for that program."
-        },
-        {
-          "sign": "A name shows two times, the second time with 2 behind it.",
-          "cause": "The file has two channels with this name in one group.",
-          "remedy": "Give the second channel its own name in the EDITOR, or remove it."
-        }
-      ],
-      "notes": [
-        "A performer with the same name and group keeps the microphone flow and the AUX that you picked."
-      ]
+     "name": "OPEN FILE",
+     "does": "Opens a show file with .shw at the end, 20 MB at most. It changes nothing in the list.",
+     "match": [
+      "[data-performer-import]"
+     ]
     },
     {
-      "model": "IAS",
-      "name": "IAS IMPORT",
-      "view": "performerimport",
-      "purpose": "IAS IMPORT brings in a report of IAS (Intermodulation Analysis System), a program that calculates frequencies.",
-      "works": "The page reads the file in your browser and sends it nowhere. It reads the tables of the report. A row for an in-ear monitor puts its frequency at IN-EAR, and all other rows at MICROPHONE.",
-      "controls": [
-        {
-          "name": "IMPORT",
-          "does": "Opens a file. It takes an .html or .htm file, 20 MB at most.",
-          "match": [
-            "[data-performer-import]"
-          ]
-        },
-        {
-          "name": "Status line",
-          "does": "Shows how many rows came in, such as 24 of 26 rows imported. It shows the reason when nothing came in.",
-          "match": [
-            "[role=\"status\"]"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "bring in a coordination report from IAS",
-          "steps": [
-            "Save the report in IAS as HTML.",
-            "Open IMPORT in the footer group PERFORMERS.",
-            "Push IMPORT on the IAS module and pick the file.",
-            "Read the status line.",
-            "Open the EDITOR and look at the list."
-          ],
-          "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "The status line shows No channels found in this file.",
-          "cause": "The file has no channel list, or it comes from a different program.",
-          "remedy": "Export the file again, or use the module for that program."
-        },
-        {
-          "sign": "A name shows two times, the second time with 2 behind it.",
-          "cause": "The file has two channels with this name in one group.",
-          "remedy": "Give the second channel its own name in the EDITOR, or remove it."
-        }
-      ],
-      "notes": [
-        "A performer with the same name and group keeps the microphone flow and the AUX that you picked."
-      ]
+     "name": "Search",
+     "does": "Shows only the rows that have each word that you type. It looks at all data of a row.",
+     "match": [
+      "[data-filter=\"search\"]"
+     ]
     },
     {
-      "model": "SOUNDBASE",
-      "name": "SOUNDBASE IMPORT",
-      "view": "performerimport",
-      "purpose": "SOUNDBASE IMPORT brings in the CSV report of SoundBase, a program for wireless frequencies.",
-      "works": "The page reads the file in your browser and sends it nowhere. It takes the name, the group and the frequency of each channel. When you have the report only as a PDF, use the PDF module.",
-      "controls": [
-        {
-          "name": "IMPORT",
-          "does": "Opens a file. It takes a .csv file, 20 MB at most.",
-          "match": [
-            "[data-performer-import]"
-          ]
-        },
-        {
-          "name": "Status line",
-          "does": "Shows how many rows came in, such as 24 of 26 rows imported. It shows the reason when nothing came in.",
-          "match": [
-            "[role=\"status\"]"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "bring in a report from SoundBase",
-          "steps": [
-            "Export the report in SoundBase as CSV.",
-            "Open IMPORT in the footer group PERFORMERS.",
-            "Push IMPORT on the SOUNDBASE module and pick the file.",
-            "Read the status line.",
-            "Open the EDITOR and look at the list."
-          ],
-          "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "The status line shows No channels found in this file.",
-          "cause": "The file has no channel list, or it comes from a different program.",
-          "remedy": "Export the file again, or use the module for that program."
-        },
-        {
-          "sign": "A name shows two times, the second time with 2 behind it.",
-          "cause": "The file has two channels with this name in one group.",
-          "remedy": "Give the second channel its own name in the EDITOR, or remove it."
-        }
-      ],
-      "notes": [
-        "A performer with the same name and group keeps the microphone flow and the AUX that you picked."
-      ]
+     "name": "GROUP, STATE and CATEGORY",
+     "does": "Show only the rows of one group, one state or one category.",
+     "match": [
+      "[data-filter=\"group\"]"
+     ]
     },
     {
-      "model": "PDF",
-      "name": "PDF IMPORT",
-      "view": "performerimport",
-      "purpose": "PDF IMPORT reads the frequency report of SoundBase as a PDF (Portable Document Format) file. Use it when you do not have the CSV report.",
-      "works": "The page reads the file in your browser and sends it nowhere. It reads the channels from the text of the report. A scan of a printed page has no text, so it gives no rows.",
-      "controls": [
-        {
-          "name": "IMPORT",
-          "does": "Opens a file. It takes a .pdf file, 20 MB at most.",
-          "match": [
-            "[data-performer-import]"
-          ]
-        },
-        {
-          "name": "Status line",
-          "does": "Shows how many rows came in, such as 24 of 26 rows imported. It shows the reason when nothing came in.",
-          "match": [
-            "[role=\"status\"]"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "bring in a PDF report from SoundBase",
-          "steps": [
-            "Open the PDF and make sure that you can select its text.",
-            "Open IMPORT in the footer group PERFORMERS.",
-            "Push IMPORT on the PDF module and pick the file.",
-            "Read the status line.",
-            "Open the EDITOR and look at the list."
-          ],
-          "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "Nothing comes in from a PDF that looks correct.",
-          "cause": "The PDF is a scan: a picture without text.",
-          "remedy": "Ask for the original table, or type the performers in the EDITOR."
-        },
-        {
-          "sign": "The status line shows No channels found in this file.",
-          "cause": "The file has no channel list, or it comes from a different program.",
-          "remedy": "Export the file again, or use the module for that program."
-        },
-        {
-          "sign": "A name shows two times, the second time with 2 behind it.",
-          "cause": "The file has two channels with this name in one group.",
-          "remedy": "Give the second channel its own name in the EDITOR, or remove it."
-        }
-      ],
-      "notes": [
-        "A performer with the same name and group keeps the microphone flow and the AUX that you picked."
-      ]
+     "name": "Rows of the file",
+     "does": "Shows each row, with what the list has now. Push the box of a row to select it, or the box of a group for all its rows that show.",
+     "match": [
+      ".performer-file"
+     ]
     },
     {
-      "model": "CSV",
-      "name": "CSV IMPORT",
-      "view": "performerimport",
-      "purpose": "CSV IMPORT brings in a table from a spreadsheet or a different program.",
-      "works": "The page reads the file in your browser and sends it nowhere. It reads a frequency report, or a plain list. A list needs a NAME column and a GROUP or FREQUENCY column. A TYPE column with in-ear or IEM puts the frequency at IN-EAR. A row without a group goes to the group PERFORMERS.",
-      "controls": [
-        {
-          "name": "IMPORT",
-          "does": "Opens a file. It takes a .csv, .txt or .tsv file, 20 MB at most.",
-          "match": [
-            "[data-performer-import]"
-          ]
-        },
-        {
-          "name": "Status line",
-          "does": "Shows how many rows came in, such as 24 of 26 rows imported. It shows the reason when nothing came in.",
-          "match": [
-            "[role=\"status\"]"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "bring in a table that you made",
-          "steps": [
-            "Write one performer on each line, with column names on the first line.",
-            "Save the table as CSV.",
-            "Open IMPORT in the footer group PERFORMERS.",
-            "Push IMPORT on the CSV module and pick the file.",
-            "Read the status line.",
-            "Open the EDITOR and look at the list."
-          ],
-          "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "The status line shows No column names found.",
-          "cause": "The list has no NAME column, or it has no GROUP and no FREQUENCY column.",
-          "remedy": "Write these names in the line above the first performer, then import again."
-        },
-        {
-          "sign": "A name shows two times, the second time with 2 behind it.",
-          "cause": "The file has two channels with this name in one group.",
-          "remedy": "Give the second channel its own name in the EDITOR, or remove it."
-        }
-      ],
-      "notes": [
-        "A performer with the same name and group keeps the microphone flow and the AUX that you picked."
-      ]
+     "name": "SELECT ALL and SELECT NONE",
+     "does": "Select all rows that the filter shows, or none of them.",
+     "match": [
+      "[data-select=\"all\"]"
+     ]
     },
     {
-      "model": "EDITOR",
-      "name": "PERFORMERS AND GROUPS",
-      "view": "performereditor",
-      "purpose": "The EDITOR shows all performers and groups in one table. Use it to prepare a show before the equipment arrives, and to correct an import.",
-      "works": "Each group gets a bucket in the footer group PERFORMERS, and each performer gets a module in it. This browser keeps the list, so a different computer does not have it. The Audio Tap is necessary only for the list of microphone flows. A change is kept at once.",
-      "controls": [
-        {
-          "name": "New group",
-          "does": "Makes a group. Type a name of 24 letters at most, then push Enter. There can be 40 groups.",
-          "match": [
-            "[data-new-group]"
-          ]
-        },
-        {
-          "name": "Group name",
-          "does": "Changes the name of the group. The page writes it in capitals.",
-          "match": [
-            "[data-group-name]"
-          ]
-        },
-        {
-          "name": "REMOVE GROUP",
-          "does": "Removes the group and its performers. The page asks first.",
-          "match": [
-            "[data-remove-group]"
-          ]
-        },
-        {
-          "name": "PERFORMER",
-          "does": "Changes the name of the performer.",
-          "match": [
-            "[data-field=\"name\"]"
-          ]
-        },
-        {
-          "name": "GROUP",
-          "does": "Moves the performer to a different group.",
-          "match": [
-            "[data-field=\"group\"]"
-          ]
-        },
-        {
-          "name": "MICROPHONE",
-          "does": "Picks the audio flow of the microphone. The field beside it takes its frequency in MHz.",
-          "match": [
-            "[data-field=\"microphone\"]"
-          ]
-        },
-        {
-          "name": "IN-EAR FROM",
-          "does": "Notes which AUX feeds the in-ear monitor: NONE or AUX 1 to AUX 8.",
-          "match": [
-            "[data-field=\"auxiliary\"]"
-          ]
-        },
-        {
-          "name": "IN-EAR MHz",
-          "does": "Takes the frequency of the in-ear monitor.",
-          "match": [
-            "[data-field=\"earFrequency\"]"
-          ]
-        },
-        {
-          "name": "REMOVE",
-          "does": "Removes the performer at once, without a question.",
-          "match": [
-            "[data-place] [data-remove]"
-          ]
-        },
-        {
-          "name": "New performer",
-          "does": "Adds a performer to the group. Type a name of 40 letters at most, then push Enter.",
-          "match": [
-            "[data-new-performer]"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "make a group with its performers",
-          "steps": [
-            "Type the name of the group at New group and push Enter.",
-            "Type the first name at New performer under it and push Enter.",
-            "Do the same for each performer.",
-            "Type the frequencies."
-          ],
-          "result": "The group has a bucket in PERFORMERS, with one module for each name."
-        },
-        {
-          "title": "move a performer to a different group",
-          "steps": [
-            "Find the line of the performer.",
-            "Pick the new group at GROUP."
-          ],
-          "result": "The performer is at the end of the other group, with the same data."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "MICROPHONE has only NONE.",
-          "cause": "The Audio Tap does not run, or it has no audio flow.",
-          "remedy": "Start the Audio Tap, then open the page again. You can type all other data without it."
-        },
-        {
-          "sign": "You picked an AUX, but the performer hears nothing.",
-          "cause": "IN-EAR FROM is a note. It makes no route.",
-          "remedy": "Make the route in the ROUTER, from that AUX to the transmitter of the in-ear monitor."
-        },
-        {
-          "sign": "The list is empty on a different computer.",
-          "cause": "Each browser keeps its own list.",
-          "remedy": "Import the same file there."
-        }
-      ]
+     "name": "PUSH INTO",
+     "does": "Picks where the rows go: the group in the file, or one group that you have.",
+     "match": [
+      "[data-target]"
+     ]
     },
     {
-      "model": "GROUP",
-      "name": "GROUP",
-      "view": "performer0",
-      "purpose": "The GROUP module is the first module in the bucket of a group. It names the group and adds performers. Its foot shows the name of the group.",
-      "works": "The modules to the right are the performers of this group. The EDITOR shows the same data, and a change in one place shows in the other. This browser keeps it.",
-      "controls": [
-        {
-          "name": "GROUP NAME",
-          "does": "Changes the name of the group and of its bucket, 24 letters at most.",
-          "match": [
-            "[data-group-name]"
-          ]
-        },
-        {
-          "name": "NEW PERFORMER",
-          "does": "Adds a performer. Type a name, then push Enter.",
-          "match": [
-            "[data-new-performer]"
-          ]
-        },
-        {
-          "name": "REMOVE GROUP",
-          "does": "Removes the group, its performers and its bucket. The page asks first.",
-          "match": [
-            "[data-remove-group]"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "add a late guest",
-          "steps": [
-            "Open the group in the footer group PERFORMERS.",
-            "Type the name at NEW PERFORMER.",
-            "Push Enter.",
-            "Pick the microphone on the new module."
-          ],
-          "result": "The guest has a module at the end of the group."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "The bucket went away.",
-          "cause": "Somebody removed the group in this browser.",
-          "remedy": "Make the group again in the EDITOR, or import the file again."
-        },
-        {
-          "sign": "A new name does not appear.",
-          "cause": "The field was left empty, or Enter was not pushed.",
-          "remedy": "Type the name and push Enter."
-        }
-      ]
+     "name": "PUSH",
+     "does": "Puts the selected rows in the list. The key shows how many rows are selected.",
+     "match": [
+      "[data-push]"
+     ]
     },
     {
-      "model": "PERF",
-      "name": "PERFORMER",
-      "view": "performer0",
-      "purpose": "A PERF module is the card of one performer. Its foot shows the name. It tells which microphone and which in-ear feed belong to this person.",
-      "works": "The module keeps notes: the flow of the microphone, the AUX of the in-ear monitor and the two frequencies. It moves no sound. Set the levels and the routes on the console itself. Change the frequencies in the EDITOR.",
-      "controls": [
-        {
-          "name": "MICROPHONE",
-          "does": "Picks the audio flow of the microphone, or NONE.",
-          "match": [
-            "[data-field=\"microphone\"]"
-          ]
-        },
-        {
-          "name": "Microphone frequency",
-          "does": "Shows the frequency under the list.",
-          "match": [
-            ".performer-mod label:first-of-type + span"
-          ]
-        },
-        {
-          "name": "IN-EAR FROM",
-          "does": "Notes the AUX that feeds the in-ear monitor: NONE or AUX 1 to AUX 8.",
-          "match": [
-            "[data-field=\"auxiliary\"]"
-          ]
-        },
-        {
-          "name": "In-ear frequency",
-          "does": "Shows the frequency under the list.",
-          "match": [
-            ".performer-mod label ~ label + span"
-          ]
-        },
-        {
-          "name": "REMOVE",
-          "does": "Removes the performer at once, without a question.",
-          "match": [
-            "[data-remove]"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "note the equipment of a performer",
-          "steps": [
-            "Open the group in the footer group PERFORMERS.",
-            "Pick the flow at MICROPHONE.",
-            "Pick the AUX at IN-EAR FROM.",
-            "Read the frequencies and compare them with the equipment."
-          ],
-          "result": "The card has all the data that you need when the performer arrives."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "MICROPHONE has only NONE.",
-          "cause": "The Audio Tap does not run, or it has no audio flow.",
-          "remedy": "Start the Audio Tap, then open the page again. You can type all other data without it."
-        },
-        {
-          "sign": "You picked an AUX, but the performer hears nothing.",
-          "cause": "IN-EAR FROM is a note. It makes no route.",
-          "remedy": "Make the route in the ROUTER, from that AUX to the transmitter of the in-ear monitor."
-        },
-        {
-          "sign": "A performer went away after one click.",
-          "cause": "REMOVE does not ask.",
-          "remedy": "Add the name again on the GROUP module."
-        }
-      ]
+     "name": "Status line",
+     "does": "Shows the number of rows of each state. It shows the reason when a file cannot be read.",
+     "match": [
+      "[role=\"status\"]"
+     ]
     },
     {
-      "model": "M495",
-      "name": "STEREO MONITOR",
-      "view": "performer0",
-      "purpose": "This module will be the monitor of the group. Now it is only a display: it is NOT CONNECTED and gives no sound.",
-      "works": "The module lists each AUX that a performer of the group has at IN-EAR FROM. The Audio Tap has no monitor engine for performers yet, so there is nothing to operate.",
-      "controls": [
-        {
-          "name": "AUX list",
-          "does": "Shows the AUX numbers of the group, such as AUX 1 · AUX 3. It shows NO AUX TIED when no performer has one.",
-          "match": [
-            ".performer-title"
-          ]
-        }
-      ],
-      "tasks": [
-        {
-          "title": "see which AUX the group uses",
-          "steps": [
-            "Pick an AUX at IN-EAR FROM on each PERF module.",
-            "Read the list on this module."
-          ],
-          "result": "The list shows each AUX one time."
-        }
-      ],
-      "faults": [
-        {
-          "sign": "You hear no sound from this module.",
-          "cause": "It is not connected to a monitor engine.",
-          "remedy": "Use the MONITORING buckets to listen to an AUX."
-        }
-      ]
+     "name": "RUNNING LIST",
+     "does": "Shows all frequencies as they will be after the push, the lowest first. PUSH marks a new or changed line.",
+     "match": [
+      "[data-list]"
+     ]
     }
-  ]
+   ],
+   "tasks": [
+    {
+     "title": "bring in a show from Wireless Workbench",
+     "steps": [
+      "Save the show in Wireless Workbench.",
+      "Open IMPORT in the footer group PERFORMERS.",
+      "Push OPEN FILE on the WWB module and pick the file.",
+      "Select the rows that you want.",
+      "Look at RUNNING LIST, then push PUSH."
+     ],
+     "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The status line tells you to use a different module.",
+     "cause": "The file is for a different program.",
+     "remedy": "Open the file on the module that the line names."
+    },
+    {
+     "sign": "Some rows were not pushed.",
+     "cause": "They need a new group, and there can be 40 groups.",
+     "remedy": "Pick one group at PUSH INTO, or remove groups in the EDITOR."
+    },
+    {
+     "sign": "A name shows two times, the second time with 2 behind it.",
+     "cause": "The file has two channels with this name in one group.",
+     "remedy": "Give the second channel its own name in the EDITOR, or remove it."
+    },
+    {
+     "sign": "The status line shows No channels found in this file.",
+     "cause": "The file has no channel list.",
+     "remedy": "Export the file again from the program."
+    }
+   ],
+   "notes": [
+    "NEW is not in the list. CHANGES is in the list with other data. SAME has nothing to change.",
+    "CLASH has a frequency that a different name has. The module does not select it: you decide.",
+    "A performer with the same name and group keeps the microphone flow, the AUX, the picture and the role."
+   ]
+  },
+  {
+   "model": "IAS",
+   "name": "IAS IMPORT",
+   "view": "performerimport",
+   "purpose": "IAS IMPORT brings in a report of IAS (Intermodulation Analysis System), a program that calculates frequencies.",
+   "works": "The page reads the file in your browser and sends it nowhere. It reads the tables of the report, from the HTML page or from a Word file. A row for an in-ear monitor puts its frequency at IN-EAR, and all other rows at MICROPHONE.",
+   "controls": [
+    {
+     "name": "OPEN FILE",
+     "does": "Opens an .html, .htm or .docx file, 20 MB at most. It changes nothing in the list.",
+     "match": [
+      "[data-performer-import]"
+     ]
+    },
+    {
+     "name": "Search",
+     "does": "Shows only the rows that have each word that you type. It looks at all data of a row.",
+     "match": [
+      "[data-filter=\"search\"]"
+     ]
+    },
+    {
+     "name": "GROUP, STATE and CATEGORY",
+     "does": "Show only the rows of one group, one state or one category.",
+     "match": [
+      "[data-filter=\"group\"]"
+     ]
+    },
+    {
+     "name": "Rows of the file",
+     "does": "Shows each row, with what the list has now. Push the box of a row to select it, or the box of a group for all its rows that show.",
+     "match": [
+      ".performer-file"
+     ]
+    },
+    {
+     "name": "SELECT ALL and SELECT NONE",
+     "does": "Select all rows that the filter shows, or none of them.",
+     "match": [
+      "[data-select=\"all\"]"
+     ]
+    },
+    {
+     "name": "PUSH INTO",
+     "does": "Picks where the rows go: the group in the file, or one group that you have.",
+     "match": [
+      "[data-target]"
+     ]
+    },
+    {
+     "name": "PUSH",
+     "does": "Puts the selected rows in the list. The key shows how many rows are selected.",
+     "match": [
+      "[data-push]"
+     ]
+    },
+    {
+     "name": "Status line",
+     "does": "Shows the number of rows of each state. It shows the reason when a file cannot be read.",
+     "match": [
+      "[role=\"status\"]"
+     ]
+    },
+    {
+     "name": "RUNNING LIST",
+     "does": "Shows all frequencies as they will be after the push, the lowest first. PUSH marks a new or changed line.",
+     "match": [
+      "[data-list]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "bring in a coordination report from IAS",
+     "steps": [
+      "Save the report in IAS as HTML.",
+      "Open IMPORT in the footer group PERFORMERS.",
+      "Push OPEN FILE on the IAS module and pick the file.",
+      "Select the rows that you want.",
+      "Look at RUNNING LIST, then push PUSH."
+     ],
+     "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The status line tells you to use a different module.",
+     "cause": "The file is for a different program.",
+     "remedy": "Open the file on the module that the line names."
+    },
+    {
+     "sign": "Some rows were not pushed.",
+     "cause": "They need a new group, and there can be 40 groups.",
+     "remedy": "Pick one group at PUSH INTO, or remove groups in the EDITOR."
+    },
+    {
+     "sign": "A name shows two times, the second time with 2 behind it.",
+     "cause": "The file has two channels with this name in one group.",
+     "remedy": "Give the second channel its own name in the EDITOR, or remove it."
+    },
+    {
+     "sign": "The status line shows No channels found in this file.",
+     "cause": "The file has no channel list.",
+     "remedy": "Export the file again from the program."
+    }
+   ],
+   "notes": [
+    "NEW is not in the list. CHANGES is in the list with other data. SAME has nothing to change.",
+    "CLASH has a frequency that a different name has. The module does not select it: you decide.",
+    "A performer with the same name and group keeps the microphone flow, the AUX, the picture and the role."
+   ]
+  },
+  {
+   "model": "SOUNDBASE",
+   "name": "SOUNDBASE IMPORT",
+   "view": "performerimport",
+   "purpose": "SOUNDBASE IMPORT brings in the CSV report of SoundBase, a program for wireless frequencies.",
+   "works": "The page reads the file in your browser and sends it nowhere. It takes the name, the group and the frequency of each channel. When you have the report only as a PDF, use the PDF module.",
+   "controls": [
+    {
+     "name": "OPEN FILE",
+     "does": "Opens a .csv file, 20 MB at most. It changes nothing in the list.",
+     "match": [
+      "[data-performer-import]"
+     ]
+    },
+    {
+     "name": "Search",
+     "does": "Shows only the rows that have each word that you type. It looks at all data of a row.",
+     "match": [
+      "[data-filter=\"search\"]"
+     ]
+    },
+    {
+     "name": "GROUP, STATE and CATEGORY",
+     "does": "Show only the rows of one group, one state or one category.",
+     "match": [
+      "[data-filter=\"group\"]"
+     ]
+    },
+    {
+     "name": "Rows of the file",
+     "does": "Shows each row, with what the list has now. Push the box of a row to select it, or the box of a group for all its rows that show.",
+     "match": [
+      ".performer-file"
+     ]
+    },
+    {
+     "name": "SELECT ALL and SELECT NONE",
+     "does": "Select all rows that the filter shows, or none of them.",
+     "match": [
+      "[data-select=\"all\"]"
+     ]
+    },
+    {
+     "name": "PUSH INTO",
+     "does": "Picks where the rows go: the group in the file, or one group that you have.",
+     "match": [
+      "[data-target]"
+     ]
+    },
+    {
+     "name": "PUSH",
+     "does": "Puts the selected rows in the list. The key shows how many rows are selected.",
+     "match": [
+      "[data-push]"
+     ]
+    },
+    {
+     "name": "Status line",
+     "does": "Shows the number of rows of each state. It shows the reason when a file cannot be read.",
+     "match": [
+      "[role=\"status\"]"
+     ]
+    },
+    {
+     "name": "RUNNING LIST",
+     "does": "Shows all frequencies as they will be after the push, the lowest first. PUSH marks a new or changed line.",
+     "match": [
+      "[data-list]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "bring in a report from SoundBase",
+     "steps": [
+      "Export the report in SoundBase as CSV.",
+      "Open IMPORT in the footer group PERFORMERS.",
+      "Push OPEN FILE on the SOUNDBASE module and pick the file.",
+      "Select the rows that you want.",
+      "Look at RUNNING LIST, then push PUSH."
+     ],
+     "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The status line tells you to use a different module.",
+     "cause": "The file is for a different program.",
+     "remedy": "Open the file on the module that the line names."
+    },
+    {
+     "sign": "Some rows were not pushed.",
+     "cause": "They need a new group, and there can be 40 groups.",
+     "remedy": "Pick one group at PUSH INTO, or remove groups in the EDITOR."
+    },
+    {
+     "sign": "A name shows two times, the second time with 2 behind it.",
+     "cause": "The file has two channels with this name in one group.",
+     "remedy": "Give the second channel its own name in the EDITOR, or remove it."
+    },
+    {
+     "sign": "The status line shows No channels found in this file.",
+     "cause": "The file has no channel list.",
+     "remedy": "Export the file again from the program."
+    }
+   ],
+   "notes": [
+    "NEW is not in the list. CHANGES is in the list with other data. SAME has nothing to change.",
+    "CLASH has a frequency that a different name has. The module does not select it: you decide.",
+    "A performer with the same name and group keeps the microphone flow, the AUX, the picture and the role."
+   ]
+  },
+  {
+   "model": "PDF",
+   "name": "PDF IMPORT",
+   "view": "performerimport",
+   "purpose": "PDF IMPORT reads the frequency report of SoundBase as a PDF (Portable Document Format) file. Use it when you do not have the CSV report.",
+   "works": "The page reads the file in your browser and sends it nowhere. It reads the channels from the text of the report. A scan of a printed page has no text, so it gives no rows.",
+   "controls": [
+    {
+     "name": "OPEN FILE",
+     "does": "Opens a .pdf file, 20 MB at most. It changes nothing in the list.",
+     "match": [
+      "[data-performer-import]"
+     ]
+    },
+    {
+     "name": "Search",
+     "does": "Shows only the rows that have each word that you type. It looks at all data of a row.",
+     "match": [
+      "[data-filter=\"search\"]"
+     ]
+    },
+    {
+     "name": "GROUP, STATE and CATEGORY",
+     "does": "Show only the rows of one group, one state or one category.",
+     "match": [
+      "[data-filter=\"group\"]"
+     ]
+    },
+    {
+     "name": "Rows of the file",
+     "does": "Shows each row, with what the list has now. Push the box of a row to select it, or the box of a group for all its rows that show.",
+     "match": [
+      ".performer-file"
+     ]
+    },
+    {
+     "name": "SELECT ALL and SELECT NONE",
+     "does": "Select all rows that the filter shows, or none of them.",
+     "match": [
+      "[data-select=\"all\"]"
+     ]
+    },
+    {
+     "name": "PUSH INTO",
+     "does": "Picks where the rows go: the group in the file, or one group that you have.",
+     "match": [
+      "[data-target]"
+     ]
+    },
+    {
+     "name": "PUSH",
+     "does": "Puts the selected rows in the list. The key shows how many rows are selected.",
+     "match": [
+      "[data-push]"
+     ]
+    },
+    {
+     "name": "Status line",
+     "does": "Shows the number of rows of each state. It shows the reason when a file cannot be read.",
+     "match": [
+      "[role=\"status\"]"
+     ]
+    },
+    {
+     "name": "RUNNING LIST",
+     "does": "Shows all frequencies as they will be after the push, the lowest first. PUSH marks a new or changed line.",
+     "match": [
+      "[data-list]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "bring in a PDF report from SoundBase",
+     "steps": [
+      "Open the PDF and make sure that you can select its text.",
+      "Open IMPORT in the footer group PERFORMERS.",
+      "Push OPEN FILE on the PDF module and pick the file.",
+      "Select the rows that you want.",
+      "Look at RUNNING LIST, then push PUSH."
+     ],
+     "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The status line tells you to use a different module.",
+     "cause": "The file is for a different program.",
+     "remedy": "Open the file on the module that the line names."
+    },
+    {
+     "sign": "Some rows were not pushed.",
+     "cause": "They need a new group, and there can be 40 groups.",
+     "remedy": "Pick one group at PUSH INTO, or remove groups in the EDITOR."
+    },
+    {
+     "sign": "Nothing comes in from a PDF that looks correct.",
+     "cause": "The PDF is a scan: a picture without text.",
+     "remedy": "Ask for the original table, or type the performers in the EDITOR."
+    },
+    {
+     "sign": "A name shows two times, the second time with 2 behind it.",
+     "cause": "The file has two channels with this name in one group.",
+     "remedy": "Give the second channel its own name in the EDITOR, or remove it."
+    },
+    {
+     "sign": "The status line shows No channels found in this file.",
+     "cause": "The file has no channel list.",
+     "remedy": "Export the file again from the program."
+    }
+   ],
+   "notes": [
+    "NEW is not in the list. CHANGES is in the list with other data. SAME has nothing to change.",
+    "CLASH has a frequency that a different name has. The module does not select it: you decide.",
+    "A performer with the same name and group keeps the microphone flow, the AUX, the picture and the role."
+   ]
+  },
+  {
+   "model": "CSV",
+   "name": "CSV IMPORT",
+   "view": "performerimport",
+   "purpose": "CSV IMPORT brings in a table from a spreadsheet or a different program.",
+   "works": "The page reads the file in your browser and sends it nowhere. The module finds what each column is from its name. The CSV COLUMNS module shows it, and there you can change it.",
+   "controls": [
+    {
+     "name": "OPEN FILE",
+     "does": "Opens a .csv, .txt, .tsv or .xlsx file, 20 MB at most. It changes nothing in the list.",
+     "match": [
+      "[data-performer-import]"
+     ]
+    },
+    {
+     "name": "Search",
+     "does": "Shows only the rows that have each word that you type. It looks at all data of a row.",
+     "match": [
+      "[data-filter=\"search\"]"
+     ]
+    },
+    {
+     "name": "GROUP, STATE and CATEGORY",
+     "does": "Show only the rows of one group, one state or one category.",
+     "match": [
+      "[data-filter=\"group\"]"
+     ]
+    },
+    {
+     "name": "Rows of the file",
+     "does": "Shows each row, with what the list has now. Push the box of a row to select it, or the box of a group for all its rows that show.",
+     "match": [
+      ".performer-file"
+     ]
+    },
+    {
+     "name": "SELECT ALL and SELECT NONE",
+     "does": "Select all rows that the filter shows, or none of them.",
+     "match": [
+      "[data-select=\"all\"]"
+     ]
+    },
+    {
+     "name": "PUSH INTO",
+     "does": "Picks where the rows go: the group in the file, or one group that you have.",
+     "match": [
+      "[data-target]"
+     ]
+    },
+    {
+     "name": "PUSH",
+     "does": "Puts the selected rows in the list. The key shows how many rows are selected.",
+     "match": [
+      "[data-push]"
+     ]
+    },
+    {
+     "name": "Status line",
+     "does": "Shows the number of rows of each state. It shows the reason when a file cannot be read.",
+     "match": [
+      "[role=\"status\"]"
+     ]
+    },
+    {
+     "name": "RUNNING LIST",
+     "does": "Shows all frequencies as they will be after the push, the lowest first. PUSH marks a new or changed line.",
+     "match": [
+      "[data-list]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "bring in a table that you made",
+     "steps": [
+      "Write one performer on each line, with column names on the first line.",
+      "Save the table as CSV.",
+      "Open IMPORT in the footer group PERFORMERS.",
+      "Push OPEN FILE on the CSV module and pick the file.",
+      "Look at CSV COLUMNS, and correct what a column is.",
+      "Select the rows that you want.",
+      "Look at RUNNING LIST, then push PUSH."
+     ],
+     "result": "Each group has its own bucket in PERFORMERS, with a module for each performer."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The status line tells you to use a different module.",
+     "cause": "The file is for a different program.",
+     "remedy": "Open the file on the module that the line names."
+    },
+    {
+     "sign": "Some rows were not pushed.",
+     "cause": "They need a new group, and there can be 40 groups.",
+     "remedy": "Pick one group at PUSH INTO, or remove groups in the EDITOR."
+    },
+    {
+     "sign": "A name shows two times, the second time with 2 behind it.",
+     "cause": "The file has two channels with this name in one group.",
+     "remedy": "Give the second channel its own name in the EDITOR, or remove it."
+    }
+   ],
+   "notes": [
+    "NEW is not in the list. CHANGES is in the list with other data. SAME has nothing to change.",
+    "CLASH has a frequency that a different name has. The module does not select it: you decide.",
+    "A performer with the same name and group keeps the microphone flow, the AUX, the picture and the role."
+   ]
+  },
+  {
+   "model": "COLUMNS",
+   "name": "CSV COLUMNS",
+   "view": "performerimport",
+   "purpose": "CSV COLUMNS shows what each column of the open CSV file is. Use it to keep the extra categories of a table.",
+   "works": "The module reads the name of each column and picks a use for it. A column with a name that it does not know becomes a CATEGORY, so no data is lost. Each change makes the rows of the CSV module again.",
+   "controls": [
+    {
+     "name": "USE AS",
+     "does": "Picks what the column is. NAME, GROUP, ZONE and FREQUENCY can have one column each. SKIP leaves the column out.",
+     "where": "when a CSV file is open",
+     "match": [
+      "[data-column]"
+     ]
+    },
+    {
+     "name": "Column list",
+     "does": "Shows the name of each column and the first text in it.",
+     "match": [
+      "[data-columns]"
+     ]
+    },
+    {
+     "name": "Extra categories",
+     "does": "Names the columns that stay with each performer as more data.",
+     "match": [
+      "[data-column-words]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "keep an extra category",
+     "steps": [
+      "Open the file on the CSV module.",
+      "Find the column in the list.",
+      "Pick CATEGORY at USE AS.",
+      "Look at CATEGORIES on the CSV module."
+     ],
+     "result": "Each performer has the category in OVERFLOW after the push."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The CSV module shows no rows.",
+     "cause": "No column is the NAME or the FREQUENCY.",
+     "remedy": "Pick NAME or FREQUENCY for the correct column."
+    }
+   ],
+   "notes": [
+    "ZONE gives the group of a row that has no group. It also stays as a category."
+   ]
+  },
+  {
+   "model": "EDITOR",
+   "name": "PERFORMERS AND GROUPS",
+   "view": "performereditor",
+   "purpose": "The EDITOR shows all performers and groups in one table. Use it to prepare a show before the equipment arrives, and to correct an import.",
+   "works": "Each group gets a bucket in the footer group PERFORMERS, and each performer gets a module in it. This browser keeps the list, so a different computer does not have it. The Audio Tap is necessary only for the list of microphone flows. A change is kept at once.",
+   "controls": [
+    {
+     "name": "New group",
+     "does": "Makes a group. Type a name of 40 letters at most, then push Enter. There can be 40 groups.",
+     "match": [
+      "[data-new-group]"
+     ]
+    },
+    {
+     "name": "Group name",
+     "does": "Changes the name of the group. The page writes it in capitals.",
+     "match": [
+      "[data-group-name]"
+     ]
+    },
+    {
+     "name": "REMOVE GROUP",
+     "does": "Removes the group and its performers. The page asks first.",
+     "match": [
+      "[data-remove-group]"
+     ]
+    },
+    {
+     "name": "PERFORMER",
+     "does": "Changes the name of the performer.",
+     "match": [
+      "[data-field=\"name\"]"
+     ]
+    },
+    {
+     "name": "GROUP",
+     "does": "Moves the performer to a different group.",
+     "match": [
+      "[data-field=\"group\"]"
+     ]
+    },
+    {
+     "name": "MICROPHONE",
+     "does": "Picks the audio flow of the microphone. The field beside it takes its frequency in MHz.",
+     "match": [
+      "[data-field=\"microphone\"]"
+     ]
+    },
+    {
+     "name": "IN-EAR FROM",
+     "does": "Notes which AUX feeds the in-ear monitor: NONE or AUX 1 to AUX 8.",
+     "match": [
+      "[data-field=\"auxiliary\"]"
+     ]
+    },
+    {
+     "name": "IN-EAR MHz",
+     "does": "Takes the frequency of the in-ear monitor.",
+     "match": [
+      "[data-field=\"earFrequency\"]"
+     ]
+    },
+    {
+     "name": "REMOVE",
+     "does": "Removes the performer at once, without a question.",
+     "match": [
+      "[data-place] [data-remove]"
+     ]
+    },
+    {
+     "name": "New performer",
+     "does": "Adds a performer to the group. Type a name of 40 letters at most, then push Enter.",
+     "match": [
+      "[data-new-performer]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "make a group with its performers",
+     "steps": [
+      "Type the name of the group at New group and push Enter.",
+      "Type the first name at New performer under it and push Enter.",
+      "Do the same for each performer.",
+      "Type the frequencies."
+     ],
+     "result": "The group has a bucket in PERFORMERS, with one module for each name."
+    },
+    {
+     "title": "move a performer to a different group",
+     "steps": [
+      "Find the line of the performer.",
+      "Pick the new group at GROUP."
+     ],
+     "result": "The performer is at the end of the other group, with the same data."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "MICROPHONE has only NONE.",
+     "cause": "The Audio Tap does not run, or it has no audio flow.",
+     "remedy": "Start the Audio Tap, then open the page again. You can type all other data without it."
+    },
+    {
+     "sign": "You picked an AUX, but the performer hears nothing.",
+     "cause": "IN-EAR FROM is a note. It makes no route.",
+     "remedy": "Make the route in the ROUTER, from that AUX to the transmitter of the in-ear monitor."
+    },
+    {
+     "sign": "The list is empty on a different computer.",
+     "cause": "Each browser keeps its own list.",
+     "remedy": "Import the same file there."
+    }
+   ]
+  },
+  {
+   "model": "FLOORS",
+   "name": "FLOORS",
+   "view": "performerairspace",
+   "purpose": "FLOORS makes the building of the AIR SPACE: which venues there are, and where they are.",
+   "works": "Each line is one venue. Venues with the same floor number are on one floor. A higher number is a higher floor. This browser keeps the building.",
+   "controls": [
+    {
+     "name": "NAME",
+     "does": "Changes the name of the venue.",
+     "match": [
+      "[data-floor-name]"
+     ]
+    },
+    {
+     "name": "VENUE",
+     "does": "Picks the map that the venue has.",
+     "match": [
+      "[data-floor-venue]"
+     ]
+    },
+    {
+     "name": "FLOOR",
+     "does": "Sets the floor, from the lowest number up.",
+     "match": [
+      "[data-floor-number=\"level\"]"
+     ]
+    },
+    {
+     "name": "ACROSS and AHEAD",
+     "does": "Move the venue on its floor. 1 is one venue further.",
+     "match": [
+      "[data-floor-number=\"across\"]"
+     ]
+    },
+    {
+     "name": "Remove key",
+     "does": "Removes the venue at once. What was in it is not placed then.",
+     "match": [
+      "[data-floor-remove]"
+     ]
+    },
+    {
+     "name": "ADD VENUE",
+     "does": "Adds a venue on a new floor at the top.",
+     "match": [
+      "[data-add-floor]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "put two venues on one floor",
+     "steps": [
+      "Push ADD VENUE.",
+      "Type the same number at FLOOR for the two venues.",
+      "Type 1 at ACROSS for one of them."
+     ],
+     "result": "The two venues are beside each other in the drawing."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "Two venues are drawn in one place.",
+     "cause": "They have the same FLOOR, ACROSS and AHEAD.",
+     "remedy": "Change ACROSS or AHEAD of one of them."
+    }
+   ]
+  },
+  {
+   "model": "AIR",
+   "name": "AIR SPACE",
+   "view": "performerairspace",
+   "purpose": "AIR SPACE shows where each frequency is in the building. It draws the performers and the antennas over the venues.",
+   "works": "Each mark is one performer. A red mark has a frequency that a different performer also has. The same performers and antennas show on the PLACEMENT map of that venue. A name that has no room is left out: come nearer to read it.",
+   "controls": [
+    {
+     "name": "Drawing",
+     "does": "Push a group to pick it. Drag a group or an antenna to move it. Drag the empty space to turn the building. Turn the wheel to come nearer.",
+     "match": [
+      ".performer-air"
+     ]
+    },
+    {
+     "name": "Status line",
+     "does": "Shows how many performers have a place.",
+     "match": [
+      "[role=\"status\"]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "give one performer a different place",
+     "steps": [
+      "Push the group in the drawing.",
+      "Drag the mark of the performer."
+     ],
+     "result": "The performer stays there when you move the group."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The building is turned away or too near.",
+     "cause": "The view was changed.",
+     "remedy": "Push two times on the drawing to get the first view."
+    }
+   ]
+  },
+  {
+   "model": "ZONES",
+   "name": "ZONES",
+   "view": "performerairspace",
+   "purpose": "ZONES puts the groups and the performers in the venues.",
+   "works": "Each line is a group. The picked group also shows its performers. A performer is at the place of the group until you pick a venue for that performer.",
+   "controls": [
+    {
+     "name": "Search",
+     "does": "Finds a group, a performer or a frequency.",
+     "match": [
+      "[data-zone-search]"
+     ]
+    },
+    {
+     "name": "Group key",
+     "does": "Picks the group, and shows its performers and their frequencies in the drawing.",
+     "where": "when there is a group",
+     "match": [
+      "[data-zone]"
+     ]
+    },
+    {
+     "name": "VENUE",
+     "does": "Picks the venue of the group or of the performer.",
+     "where": "when there is a group",
+     "match": [
+      "[data-zone-floor]"
+     ]
+    },
+    {
+     "name": "PLACE ALL",
+     "does": "Puts each group without a place in a venue.",
+     "match": [
+      "[data-place-all]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "place all groups after an import",
+     "steps": [
+      "Push PLACE ALL.",
+      "Pick the map of each floor at VENUE on the FLOORS module.",
+      "Drag the groups to their places."
+     ],
+     "result": "Each group has a place on a floor."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "A group is on the wrong floor after PLACE ALL.",
+     "cause": "The name starts with a number that is not its floor.",
+     "remedy": "Pick the correct venue for the group."
+    }
+   ],
+   "notes": [
+    "PLACE ALL reads the number at the start of a group name as its floor: 04.NEWS goes to floor 4. Other groups go to the lowest floor."
+   ]
+  },
+  {
+   "model": "ANTENNA",
+   "name": "ANTENNAS",
+   "view": "performerairspace",
+   "purpose": "ANTENNAS lists the antennas of the wireless equipment.",
+   "works": "An antenna shows in the AIR SPACE and on the ANTENNA layer of the PLACEMENT map. It is a note of the place only.",
+   "controls": [
+    {
+     "name": "NEW ANTENNA",
+     "does": "Adds an antenna to the lowest venue. Type a name, then push Enter.",
+     "match": [
+      "[data-new-antenna]"
+     ]
+    },
+    {
+     "name": "Venue list",
+     "does": "Picks the venue of the antenna.",
+     "where": "when there is an antenna",
+     "match": [
+      "[data-antenna-floor]"
+     ]
+    },
+    {
+     "name": "Remove key",
+     "does": "Removes the antenna at once.",
+     "where": "when there is an antenna",
+     "match": [
+      "[data-antenna-remove]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "add an antenna",
+     "steps": [
+      "Type the name at NEW ANTENNA and push Enter.",
+      "Pick its venue.",
+      "Drag it to its place in the drawing."
+     ],
+     "result": "The antenna shows at that place."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "An antenna does not show.",
+     "cause": "Its venue was removed.",
+     "remedy": "Pick a venue for it again."
+    }
+   ]
+  },
+  {
+   "model": "REPEATED",
+   "name": "SAME FREQUENCY",
+   "view": "performerairspace",
+   "purpose": "SAME FREQUENCY lists each frequency that more than one performer has.",
+   "works": "The module compares the frequencies of all performers. It does not calculate intermodulation. Use a coordination program for that.",
+   "controls": [
+    {
+     "name": "List",
+     "does": "Shows the frequency and who has it.",
+     "match": [
+      "[data-repeated]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "correct a repeated frequency",
+     "steps": [
+      "Read the two names in the list.",
+      "Open the EDITOR.",
+      "Type the correct frequency for one of them."
+     ],
+     "result": "The line goes away."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The same frequency is correct in two places.",
+     "cause": "Two rooms far from each other can use one frequency.",
+     "remedy": "Look at the two places in the AIR SPACE and decide."
+    }
+   ]
+  },
+  {
+   "model": "GROUP",
+   "name": "GROUP",
+   "view": "performer0",
+   "purpose": "The GROUP module is the first module in the bucket of a group. It names the group and adds performers. Its foot shows the name of the group.",
+   "works": "The modules to the right are the performers of this group. The EDITOR shows the same data, and a change in one place shows in the other. This browser keeps it.",
+   "controls": [
+    {
+     "name": "GROUP NAME",
+     "does": "Changes the name of the group and of its bucket, 40 letters at most.",
+     "match": [
+      "[data-group-name]"
+     ]
+    },
+    {
+     "name": "NEW PERFORMER",
+     "does": "Adds a performer. Type a name, then push Enter.",
+     "match": [
+      "[data-new-performer]"
+     ]
+    },
+    {
+     "name": "GROUPS",
+     "does": "Lists all groups, with the number of performers. Push one to open it.",
+     "match": [
+      "[data-open-group]"
+     ]
+    },
+    {
+     "name": "REMOVE GROUP",
+     "does": "Removes the group, its performers and its bucket. The page asks first.",
+     "match": [
+      "[data-remove-group]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "add a late guest",
+     "steps": [
+      "Open the group in the footer group PERFORMERS.",
+      "Type the name at NEW PERFORMER.",
+      "Push Enter.",
+      "Pick the microphone on the new module."
+     ],
+     "result": "The guest has a module at the end of the group."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "The bucket went away.",
+     "cause": "Somebody removed the group in this browser.",
+     "remedy": "Make the group again in the EDITOR, or import the file again."
+    },
+    {
+     "sign": "A new name does not appear.",
+     "cause": "The field was left empty, or Enter was not pushed.",
+     "remedy": "Type the name and push Enter."
+    }
+   ]
+  },
+  {
+   "model": "PERF",
+   "name": "PERFORMER",
+   "view": "performer0",
+   "purpose": "A PERF module is the card of one performer. Its foot shows the name. It tells which microphone and which in-ear feed belong to this person.",
+   "works": "The module keeps notes about the person. It moves no sound. Set the levels and the routes on the console itself. This browser keeps the data and the picture.",
+   "controls": [
+    {
+     "name": "Picture",
+     "does": "Opens a picture file. The module keeps the middle square of it, made small.",
+     "match": [
+      "[data-picture]"
+     ]
+    },
+    {
+     "name": "NAME",
+     "does": "Changes the name.",
+     "match": [
+      "[data-field=\"name\"]"
+     ]
+    },
+    {
+     "name": "GROUP NAME",
+     "does": "Shows the group. Pick a different one to move the performer there.",
+     "match": [
+      "[data-field=\"group\"]"
+     ]
+    },
+    {
+     "name": "ROLE",
+     "does": "Notes what the person does: team member, presenter, performer or participant.",
+     "match": [
+      "[data-field=\"role\"]"
+     ]
+    },
+    {
+     "name": "VENUE",
+     "does": "Puts the performer in a venue of the AIR SPACE. WITH THE GROUP keeps the performer at the place of the group.",
+     "match": [
+      "[data-field=\"floor\"]"
+     ]
+    },
+    {
+     "name": "FREQUENCY MHz",
+     "does": "Takes the frequency of the microphone.",
+     "match": [
+      "[data-field=\"microphoneFrequency\"]"
+     ]
+    },
+    {
+     "name": "MICROPHONE",
+     "does": "Picks the audio flow of the microphone, or NONE.",
+     "match": [
+      "[data-field=\"microphone\"]"
+     ]
+    },
+    {
+     "name": "IN-EAR FROM",
+     "does": "Notes the AUX that feeds the in-ear monitor: NONE or AUX 1 to AUX 8.",
+     "match": [
+      "[data-field=\"auxiliary\"]"
+     ]
+    },
+    {
+     "name": "IN-EAR MHz",
+     "does": "Takes the frequency of the in-ear monitor.",
+     "match": [
+      "[data-field=\"earFrequency\"]"
+     ]
+    },
+    {
+     "name": "OVERFLOW",
+     "does": "Shows all data of the imported file that the console has no field for.",
+     "match": [
+      ".performer-overflow"
+     ]
+    },
+    {
+     "name": "REMOVE",
+     "does": "Removes the performer at once, without a question.",
+     "match": [
+      "[data-remove]"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "note the equipment of a performer",
+     "steps": [
+      "Open the group in the footer group PERFORMERS.",
+      "Push the picture and pick a picture file.",
+      "Pick the role.",
+      "Pick the flow at MICROPHONE.",
+      "Read the frequencies and compare them with the equipment."
+     ],
+     "result": "The card has all the data that you need when the performer arrives."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "MICROPHONE has only NONE.",
+     "cause": "The Audio Tap does not run, or it has no audio flow.",
+     "remedy": "Start the Audio Tap, then open the page again. You can type all other data without it."
+    },
+    {
+     "sign": "You picked an AUX, but the performer hears nothing.",
+     "cause": "IN-EAR FROM is a note. It makes no route.",
+     "remedy": "Make the route in the ROUTER, from that AUX to the transmitter of the in-ear monitor."
+    },
+    {
+     "sign": "A performer went away after one click.",
+     "cause": "REMOVE does not ask.",
+     "remedy": "Add the name again on the GROUP module."
+    }
+   ]
+  },
+  {
+   "model": "M495",
+   "name": "STEREO MONITOR",
+   "view": "performer0",
+   "purpose": "This module will be the monitor of the group. Now it is only a display: it is NOT CONNECTED and gives no sound.",
+   "works": "The module lists each AUX that a performer of the group has at IN-EAR FROM. The Audio Tap has no monitor engine for performers yet, so there is nothing to operate.",
+   "controls": [
+    {
+     "name": "AUX list",
+     "does": "Shows the AUX numbers of the group, such as AUX 1 · AUX 3. It shows NO AUX TIED when no performer has one.",
+     "match": [
+      ".performer-title"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "see which AUX the group uses",
+     "steps": [
+      "Pick an AUX at IN-EAR FROM on each PERF module.",
+      "Read the list on this module."
+     ],
+     "result": "The list shows each AUX one time."
+    }
+   ],
+   "faults": [
+    {
+     "sign": "You hear no sound from this module.",
+     "cause": "It is not connected to a monitor engine.",
+     "remedy": "Use the MONITORING buckets to listen to an AUX."
+    }
+   ]
+  }
+ ]
 }

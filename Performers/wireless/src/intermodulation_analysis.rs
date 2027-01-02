@@ -2,21 +2,26 @@
 //! The HTML (HyperText Markup Language) coordination report of IAS (Intermodulation Analysis System).
 //! The report is a list of paragraphs "Zone: name", each followed by the tables of that zone (class Assignment).
 //! A table's heading cell names its group. A table line holds channels of four cells each:
-//! device, name, one cell that is not used, frequency (in bold).
+//! device, name, preset (its group and channel), frequency (in bold).
 
 use scraper::{ElementRef, Html, Selector};
 
 use crate::{frequency_in, row, Row};
 
 /// The cells that one channel takes in a table line.
-const CELLS_PER_CHANNEL: usize = 4;
+pub(crate) const CELLS_PER_CHANNEL: usize = 4;
 
 fn selector(pattern: &str) -> Result<Selector, String> {
     Selector::parse(pattern).map_err(|failure| format!("The pattern {pattern} is not usable: {failure:?}"))
 }
 
 fn words(element: ElementRef<'_>) -> String {
-    element.text().collect::<String>().trim().to_string()
+    element.text().collect::<String>().split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The preset without the quotation mark that keeps a spreadsheet from reading it as a date.
+pub(crate) fn preset_text(cell: &str) -> &str {
+    cell.trim_start_matches(['\'', '\u{2019}'])
 }
 
 pub(crate) fn parse(text: &str) -> Result<Vec<Row>, String> {
@@ -37,10 +42,10 @@ pub(crate) fn parse(text: &str) -> Result<Vec<Row>, String> {
         for line in block.select(&lines) {
             let line_cells: Vec<ElementRef<'_>> = line.select(&cells).collect();
             for channel in line_cells.chunks_exact(CELLS_PER_CHANNEL) {
-                let (device, name) = (words(channel[0]), words(channel[1]));
+                let (device, name, preset) = (words(channel[0]), words(channel[1]), words(channel[2]));
                 let frequency_cell = channel[3].select(&bold).next().unwrap_or(channel[3]);
                 if let Some(frequency) = frequency_in(&words(frequency_cell)) {
-                    found.push(row(&[&name, &device], &[&group, &zone], frequency, &[&device]));
+                    found.push(row(&[&name, &device], &[&group, &zone], frequency, &[&device]).with_extra([("zone", zone.as_str()), ("preset", preset_text(&preset))]));
                 }
             }
         }

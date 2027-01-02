@@ -64,7 +64,7 @@ const noPerformers = (): Plugin => ({
   name: 'wbs-no-performers',
   enforce: 'pre',
   load(id) {
-    return /[\\/]Performers[\\/]web[\\/]index\.ts$/.test(id) ? ['mountImport', 'mountEditor', 'mountGroup'].map((name) => `export function ${name}() {}`).join('\n') : null;
+    return /[\\/]Performers[\\/]web[\\/]index\.ts$/.test(id) ? ['mountImport', 'mountEditor', 'mountAirSpace', 'mountGroup'].map((name) => `export function ${name}() {}`).join('\n') : null;
   },
 });
 
