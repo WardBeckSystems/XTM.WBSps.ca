@@ -1106,7 +1106,7 @@
   "m479Html(4)": 1,
   "m479Html(8)": 1,
   "maskingTape(auxiliaryNames, String(masterNumber), '', { className: 'mf-name sg-auxtape', attributes: ` data-am-name=\"${masterNumber}\"` })": 1,
-  "maskingTape(names, String(groupNumber), group.label ? group.label.toUpperCase().slice(0, 12) : `GROUP ${groupNumber}`, { className: 'mf-name', attributes: ` data-sg-name=\"${groupNumber}\"` })": 1,
+  "maskingTape(names, String(groupNumber), subGroupFallback(group), { className: 'mf-name', attributes: ` data-sg-name=\"${groupNumber}\"` })": 1,
   "master.level_db": 1,
   "masterNumber": 7,
   "meterOf(group, escapeMarkup(width))": 1,
@@ -5437,7 +5437,8 @@
  "src/app/bus-meters.ts": {
   "SQVU_DEFINITIONS": 1,
   "name": 3,
-  "squareVuSvg(undefined, 'crop')": 1
+  "squareVuSvg(levels.length > 1 ? sqvuNeedle(undefined, RIGHT_COLOUR) + sqvuNeedle() : undefined, 'crop')": 1,
+  "tapes[place]": 1
  },
  "src/app/cup-hours.ts": {
   "Array.from({ length: shownCount }, (_, cupIndex) => `<span class=\"ch-cup${fresh && cupIndex === shownCount - 1 ? ' ch-new' : ''}\">${MUG}</span>`)": 1,

@@ -114,9 +114,9 @@
       <!-- Lower Right Horizontal Brushed Chrome Banner Bar -->
       <g filter="url(#mccurdyBadge-raisedShadow)">
         <path d="M 374,178 L 718,178 L 707,211 L 374,211 A 16.5,16.5 0 0 1 374,178 Z" fill="url(#mccurdyBadge-chromeBarGrad)" stroke="#f8fafc" stroke-width="0.9" />
-        <!-- Recessed Engraved "RADIO" Text (Centered) -->
+        <!-- Recessed Engraved "RADIO" Text (centred on the bar that shows, right of the "m") -->
         <text
-          x="540"
+          x="606"
           y="201.5"
           fill="#0b1320"
           font-family="'Inter', Arial, Helvetica, sans-serif"

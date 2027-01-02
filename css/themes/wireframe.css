@@ -317,6 +317,8 @@ body.theme-wireframe:not(#wf):not(#wf), body.theme-wireframe:not(#wf):not(#wf) :
    first segment of the standard range. The extended range has segments there, so it hides the eye. */
 body.theme-wireframe:not(#wf):not(#wf) .p22-flux:not([hidden]) { display: block; position: absolute; z-index: 2; left: 0; top: 0; width: 13.5%; aspect-ratio: 434 / 192; object-fit: contain; pointer-events: none; }
 /* a small eye draws nothing in silence: its dial stays as two rings */
+/* the eye has the place of MASTER 1 and 2 (src/app/bus-meters.ts) */
+body.theme-wireframe:not(#wf):not(#wf) .bus-masters { display: none; }
 body.theme-wireframe:not(#wf):not(#wf) .p22-flux { background: radial-gradient(circle closest-side, transparent 24%, color-mix(in srgb, var(--wf-ink) 35%, transparent) 25% 28%, transparent 29% 92%, color-mix(in srgb, var(--wf-ink) 35%, transparent) 93% 97%, transparent 98%); }
 /* a lit lamp or lit square key is solid: every fill is stripped above, so lit and dark looked the same (user, 2026-12-30: "i cant see if these are enabled or not") */
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(.ir-led.lit, button.ir-led[aria-pressed="true"]) { background-color: var(--wf-ink, #fff) !important; border-color: var(--wf-ink, #fff) !important; }

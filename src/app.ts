@@ -144,7 +144,7 @@ export async function initialiseApplication(): Promise<void> {
   view.build(model);
   const podView = new Pod22View(podStageElement);
   const busMeterPlace = document.getElementById('pod22Wrap');
-  if (busMeterPlace) initialiseBusMeters(busMeterPlace);
+  if (busMeterPlace) initialiseBusMeters(busMeterPlace, () => podView.extendedLed22);
   const dbfsView = dbfsStageElement ? new DbfsView(dbfsStageElement) : null;
   const dataStageElement = document.getElementById('dataStage');
   const dataView = dataStageElement ? new DataStreamView(dataStageElement) : null;
