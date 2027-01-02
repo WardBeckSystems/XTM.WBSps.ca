@@ -12,6 +12,8 @@
  *   running     the values of the last whole snapshot stay while the next is under way; one found running has no age
  *   select      one instrument of a kind shows at a time, and a key shows another
  *   live        LIVE shows each new reading with its unit, and stops with a mark when the instrument does not answer
+ *   setting     a key and a knob of the panel set the instrument, the answer shows at once, and LIVE goes on after it
+ *   channels    LIVE draws the trace of each channel of an oscilloscope that is on
  *   asking      a refused or failed asking waits its time, and READ ALL does not date old values as new
  *
  * The snapshots here are written by hand in the shape the lab host sends (LAB/manager/src/snapshot.rs of
@@ -36,6 +38,10 @@ const device = (id, model, maker = 'Test') => ({ id, maker, model, serial: '1', 
 localStorage.setItem('xtm.bench.devices', JSON.stringify([device('load', '6060B'), device('scope', '54622D'), device('rigol', 'DS1054Z', 'RIGOL TECHNOLOGIES'), { ...device('meter', '34401A'), link: 'usb' },
   { ...device('counter', '53230A'), link: 'gpib' }, device('spectrum', 'N9010B'), device('network', 'E5071C'), device('supply', '6632B'), device('generator', '33220A'), device('lcr', '4263A'), device('radio', 'SMB100A')]));
 
+// the checks of the timed snapshot are for instruments with LIVE off: the collector asks nothing of these
+const ALL_OFF = JSON.stringify(JSON.parse(localStorage.getItem('xtm.bench.devices')).map(({ id }) => id));
+localStorage.setItem('xtm.bench.liveOff.v1', ALL_OFF);
+
 const answered = (group, question, value) => ({ group, name: group, question, value });
 const SNAPSHOTS = {
   load: [answered('Get_Inp_Shor_Stat', 'INP:SHOR:STAT?', '0'), answered('Get_Inp_Stat', 'INP:STAT?', '1'), answered('Get_Meas_Volt', 'MEAS:VOLT?', '+1.200000E+01')],
@@ -56,7 +62,7 @@ const SNAPSHOTS = {
     answered('load', 'OUTPut:LOAD?', '+9.9E+37'), answered('am', 'AM:STATe?', '0'), answered('fm', 'FM:STATe?', '1'), answered('sweep', 'SWEep:STATe?', '0'), answered('burst', 'BURSt:STATe?', '0'),
     answered('trigger', 'TRIGger:SOURce?', 'BUS'), answered('output', 'OUTPut?', '0'), answered('duty', 'FUNCtion:SQUare:DCYCle?', '50')],
   radio: [answered('frequency', ':FREQuency:CW?', '+1.0E+09'), answered('level', ':POWer:LEVel?', '-10'), answered('modulation', ':OUTPut:MODulation:STATe?', '0'), answered('output', ':OUTPut:STATe?', '1')],
-  lcr: [answered('primary', ':CALCulate1:FORMat?', 'CS'), answered('secondary', ':CALCulate2:FORMat?', 'D'), answered('frequency', ':SOURce:FREQuency?', '+1.000E+03'), answered('level', ':SOURce:VOLTage?', '0.6')],
+  lcr: [answered('primary', ':CALCulate1:FORMat?', 'CS'), answered('secondary', ':CALCulate2:FORMat?', 'D'), answered('frequency', ':SOURce:FREQuency?', '+1.000E+03'), answered('level', ':SOURce:VOLTage?', '0.5')],
 };
 
 /** The pretend host: each instrument's snapshot, and every snapshot asked. */
@@ -65,11 +71,22 @@ const asked = [];
 /** The questions of LIVE, and the answers of the pretend instruments to them. */
 const questions = [];
 let answers = {};
+/** What the pretend host takes as settings, by instrument; every setting asked; and the groups it lists. */
+const controls = {}, settingsAsked = [], groupsOf = {};
+let setAnswer = () => ({ error: 'no answer' });
 globalThis.fetch = async (address, options) => {
-  const live = /instruments\/([^/]+)\/query/.exec(address);
+  const asks = /instruments\/([^/]+)\/(controls|groups|set)$/.exec(address);
+  if (asks?.[2] === 'controls') return { ok: true, status: 200, json: async () => ({ controls: controls[asks[1]] ?? {} }) };
+  if (asks?.[2] === 'groups') return { ok: true, status: 200, json: async () => ({ groups: (groupsOf[asks[1]] ?? []).map((name) => ({ name })) }) };
+  if (asks) {
+    settingsAsked.push({ id: asks[1], ...JSON.parse(options.body) });
+    const answer = await setAnswer(JSON.parse(options.body));
+    return { ok: !answer.error, status: answer.error ? 400 : 200, json: async () => answer };
+  }
+  const live = /instruments\/([^/]+)\/(?:query|nab)/.exec(address);
   if (live) {
     questions.push(`${live[1]} ${options.body}`);
-    const answer = answers[options.body];
+    const given = answers[options.body], answer = typeof given === 'function' ? given() : given;
     return { ok: !!answer, status: answer ? 200 : 502, json: async () => (answer ? { answer } : { error: 'no answer' }) };
   }
   const id = /instruments\/([^/]+)\/snapshot/.exec(address)[1];
@@ -93,7 +110,13 @@ window.setInterval = (work) => { tick = work; return 1; };
 window.clearInterval = () => {};
 
 const out = await build({ input: 'SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings.ts', write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty' }, logLevel: 'silent' });
-const { mountReadings } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
+let { mountReadings } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
+
+/** One file of the module, by itself. `visit` loads it as new, as a visit to the page does. */
+const bundled = async (file, visit = '') => {
+  const built = await build({ input: `SUB MODULE - Lab-Bench.WBSps.ca/web/${file}`, write: false, output: { format: 'esm', codeSplitting: false }, moduleTypes: { '.css': 'empty' }, logLevel: 'silent' });
+  return import(`data:text/javascript;base64,${Buffer.from(`${built.output[0].code}\n// ${visit}`).toString('base64')}`);
+};
 
 /** Lets the answers of the host arrive. */
 const settle = () => new Promise((done) => setTimeout(done, 5));
@@ -241,7 +264,7 @@ await panel('ELECTRONIC LOAD', 'load',
   [answered('mode', 'MODE?', 'CURR'), answered('level', 'CURR?', '1.5'), answered('measured', 'MEAS:CURR?', '1.4'), answered('input', 'INP:STAT?', '1'), answered('transient', 'TRAN:STAT?', '0')]);
 await panel('MULTIMETER', 'meter', { 'VOLTS AMPS/FUNCTION': 'AC V', 'OHMS/FUNCTION': '' }, {}, [answered('function', 'SENSe:FUNCtion?', '"VOLT:AC"')]);
 await panel('OSCILLOSCOPE', 'scope', {}, { 'VERTICAL 1-2/CH 1|VOLTS / DIV': '1 V', 'VERTICAL 1-2/CH 1|POSITION': '1 V', 'VERTICAL 1-2/CH 2|VOLTS / DIV': '—' });
-await panel('LCR METER', 'lcr', { 'MEASURE/PART': 'C', 'MEASURE/SECOND': 'D', 'TEST SIGNAL/FREQUENCY': '1 kHz', 'LEVEL/VOLTS': '0.6 V', 'MODEL/CIRCUIT': 'SERIES' }, {});
+await panel('LCR METER', 'lcr', { 'MEASURE/PART': 'C', 'MEASURE/SECOND': 'D', 'TEST SIGNAL/FREQUENCY': '1 kHz', 'LEVEL/VOLTS': '0.5 V', 'MODEL/CIRCUIT': 'SERIES' }, {});
 await panel('DC POWER SUPPLY', 'supply', { 'SELECTED OUTPUT/OUTPUT': 'ON' }, { 'SELECTED OUTPUT/SET|VOLTAGE': '5 V', 'SELECTED OUTPUT/SET|CURRENT': '—' });
 // nothing answered: every key dark, every knob a dash
 const silent = await panel('ELECTRONIC LOAD', 'load', {}, {}, []);
@@ -301,26 +324,159 @@ for (const header of ['#15', '#3005', '#9000000005', '#0', '']) await drawnAs(`h
 const none = await traceOf(scale, waveform('#11'));
 check(none.line === undefined && none.says === 'NO WAVEFORM', `trace, no points: ${none.says}`);
 
-// LIVE: a multimeter starts it with its key, as READ? starts a measurement; an LCR (inductance, capacitance, resistance) meter is live at once
+// LIVE: with it off nothing is asked, and its key starts the collector; it stops at an instrument that does not answer
+/** Waits until `holds` does. */
+const wait = async (holds) => { for (let count = 0; count < 600 && !holds(); count++) await settle(); };
 /** Waits until the value of a legend is `wanted`. */
-const until = async (view, legend, wanted) => { for (let wait = 0; wait < 200 && view.head(legend) !== wanted; wait++) await settle(); heads(view, 'live', { [legend]: wanted }); };
+const until = async (view, legend, wanted) => { await wait(() => view.head(legend) === wanted); heads(view, 'live', { [legend]: wanted }); };
 const markOf = (view) => view.text('.bench-large small');
+const timesOf = (question) => questions.filter((asking) => asking.endsWith(` ${question}`)).length;
 questions.length = 0;
-answers = { 'FUNCtion?': '"VOLT:AC"', 'READ?': '-2.05948000E-04', 'FETCh?': '+0,+8.87578E-12,+4.39148E-03' };
+answers = { 'FUNCtion?': '"VOLT:AC"', 'READ?': '-2.05948000E-04' };
 const meter = await alone('MULTIMETER', 'meter', SNAPSHOTS.meter);
-check(questions.length === 0, `live: the multimeter was asked '${questions}' with no press`);
+check(questions.length === 0, `live off: the multimeter was asked '${questions}'`);
 const liveKey = meter.stage.querySelector('[data-live]');
 liveKey.dispatchEvent(new Event('click'));
 await until(meter, 'READING', '-205.948 µV AC');
 check(markOf(meter) === 'LIVE' && lit(meter, 'VOLTS AMPS/FUNCTION') === 'AC V' && liveKey.getAttribute('aria-pressed') === 'true', `live: marked '${markOf(meter)}', lit '${lit(meter, 'VOLTS AMPS/FUNCTION')}'`);
+// it has its own question for the reading, and the group of the last reading is not asked: a 34401A beeps at it
+await wait(() => timesOf('READ?') > 3);
+check(timesOf('Fetch_Existing') === 0, 'live: the multimeter was asked for its last reading');
 answers = {};
-for (let wait = 0; wait < 200 && liveKey.getAttribute('aria-pressed') === 'true'; wait++) await settle();
+await wait(() => liveKey.getAttribute('aria-pressed') === 'false');
 check(markOf(meter) === 'LIVE STOPPED' && liveKey.getAttribute('aria-pressed') === 'false', `live: an instrument that does not answer is marked '${markOf(meter)}'`);
-// the answer of an HP 4263A starts with its status
-answers = { 'FETCh?': '+0,+8.87578E-12,+4.39148E-03' };
+
+// connected, with nothing pressed: the collector starts by itself. The answer of an HP 4263A starts with its status
+localStorage.removeItem('xtm.bench.liveOff.v1');
+({ mountReadings } = await bundled('lab-readings.ts', 'the next visit'));
+answers = { 'FETCh?': '+0,+8.87578E-12,+4.39148E-03', primary: 'CS', secondary: 'D', frequency: '+1.000E+03', level: '0.6' };
 const impedance = await alone('LCR METER', 'lcr', SNAPSHOTS.lcr);
 await until(impedance, 'PRIMARY VALUE', '8.87578 pF');
 heads(impedance, 'live', { 'SECONDARY VALUE': '0.00439148' });
+// LIVE off is kept for the next visit
+impedance.stage.querySelector('[data-live]').dispatchEvent(new Event('click'));
+check(localStorage.getItem('xtm.bench.liveOff.v1') === '["lcr"]' && markOf(impedance) === 'LIVE STOPPED', `live off: kept ${localStorage.getItem('xtm.bench.liveOff.v1')}, marked '${markOf(impedance)}'`);
+
+// an oscilloscope that sends its trace in characters already: the trace is asked, and no command goes out
+questions.length = 0;
+answers = { ':WAVeform:FORMat?': 'ASC', ':WAVeform:SOURce?': 'CHAN1', ':WAVeform:DATA?': '0,1,2,1,0,1,2,1,0,1', form: 'ASC', scale: '1' };
+const scoped = await alone('OSCILLOSCOPE', 'scope', [answered('form', ':WAVeform:FORMat?', 'ASC'), answered('scale', ':CHANnel1:SCALe?', '1')]);
+await wait(() => scoped.stage.querySelector('polyline'));
+check(scoped.stage.querySelector('polyline')?.getAttribute('data-channel') === '1', 'live: the trace of the oscilloscope is not drawn');
+check(questions.every((asking) => asking.endsWith('?') || !asking.includes(':')), `live: a command went out: ${questions}`);
+scoped.stage.querySelector('[data-live]').dispatchEvent(new Event('click'));
+
+// what is asked, and how often (lab-watch.ts)
+// the traces of the channels that are on, with no READ ALL before, and not that of one that is off
+groupsOf.scope = ['channel_settings_1', 'waveform_1', 'waveform_2', 'waveform_3'];
+const trace = (level) => `#800000008${level},0,1,0,1,0,1,0,1,0;0;1E-6`;
+answers = { waveform_1: trace(1), waveform_2: trace(2), waveform_3: trace(3) };
+// loaded again: the collector of this oscilloscope starts as on a new visit
+mountReadings = (await bundled('lab-readings.ts', 'channels')).mountReadings;
+const channels = await alone('OSCILLOSCOPE', 'scope', [answered('channel_settings_1', ':CHANnel1:DISPlay?', '1'), answered('channel_settings_2', ':CHANnel2:DISPlay?', '1'), answered('channel_settings_3', ':CHANnel3:DISPlay?', '0')]);
+if (channels.stage.querySelector('[data-live]').getAttribute('aria-pressed') !== 'true') channels.stage.querySelector('[data-live]').click();
+await wait(() => channels.stage.querySelectorAll('polyline').length === 2);
+check([...channels.stage.querySelectorAll('polyline')].map((line) => line.dataset.channel).join() === '1,2', 'channels: the traces of the two channels that are on are not drawn');
+check(timesOf('waveform_3') === 0, 'channels: a channel that is off was asked');
+channels.stage.querySelector('[data-live]').click();
+
+// a key and a knob of the panel set the instrument
+controls.scope = { 'TRIGGER/SWEEP': { keys: ['AUTO', 'NORMAL'] }, 'HORIZONTAL/TIME BASE/TIME / DIV': { number: true, unit: 's' } };
+const panelSet = await alone('OSCILLOSCOPE', 'scope', [answered('sweep', ':TRIGger:SWEep?', 'AUTO'), answered('scale', ':TIMebase:SCALe?', '1E-3')]);
+const keyOf = (group, legend) => [...panelSet.stage.querySelectorAll(`[data-group="${group}"] .bench-key`)].find((key) => key.textContent === legend);
+const timeKnob = panelSet.stage.querySelector('[data-knob="TIME / DIV"]'), timeRange = timeKnob.querySelector('input[type="range"]');
+check(!keyOf('TRIGGER/SWEEP', 'NORMAL').hasAttribute('aria-disabled') && keyOf('TRIGGER/SWEEP', 'SINGLE').hasAttribute('aria-disabled'), 'setting: only the keys that the host takes are live');
+check(!timeRange.disabled && panelSet.stage.querySelector('[data-knob="DELAY"] input').disabled, 'setting: only the knobs that the host takes are live');
+setAnswer = ({ key }) => ({ readings: [{ question: ':TRIGger:SWEep?', value: key === 'NORMAL' ? 'NORM' : 'AUTO' }] });
+keyOf('TRIGGER/SWEEP', 'SINGLE').click();
+keyOf('TRIGGER/SWEEP', 'NORMAL').click();
+await settle();
+check(JSON.stringify(settingsAsked) === JSON.stringify([{ id: 'scope', control: 'TRIGGER/SWEEP', key: 'NORMAL' }]), `setting: asked ${JSON.stringify(settingsAsked)}`);
+check(lit(panelSet, 'TRIGGER/SWEEP') === 'NORMAL', `setting: lit '${lit(panelSet, 'TRIGGER/SWEEP')}', not NORMAL`);
+// the steps of a quick hand join while one setting is under way
+settingsAsked.length = 0;
+let letGo;
+const heldBack = new Promise((done) => { letGo = done; });
+setAnswer = async () => { await heldBack; return { readings: [{ question: ':TIMebase:SCALe?', value: '5E-3' }] }; };
+for (const place of ['1', '2', '4']) { timeRange.value = place; timeRange.dispatchEvent(new Event('input', { bubbles: true })); }
+letGo();
+await settle();
+check(settingsAsked.map(({ steps }) => steps).join() === '1,3', `setting: a turn was sent as steps ${settingsAsked.map(({ steps }) => steps).join()}, not 1,3`);
+check(knob(panelSet, 'HORIZONTAL/TIME BASE', 'TIME / DIV') === '5 ms', `setting: the knob shows ${knob(panelSet, 'HORIZONTAL/TIME BASE', 'TIME / DIV')}, not 5 ms`);
+// a setting of a question that was not read yet shows too
+setAnswer = () => ({ readings: [{ question: ':TRIGger:SWEep?', value: 'NORM' }] });
+const early = await alone('OSCILLOSCOPE', 'scope', []);
+[...early.stage.querySelectorAll('[data-group="TRIGGER/SWEEP"] .bench-key')].find((key) => key.textContent === 'NORMAL').click();
+await settle();
+check(lit(early, 'TRIGGER/SWEEP') === 'NORMAL', 'setting: a key pressed before the first reading stays dark');
+// a written value, and a refusal that the screen says
+setAnswer = () => ({ error: 'outside 5e-9 to 50' });
+const timeKnobNow = early.stage.querySelector('[data-knob="TIME / DIV"]');
+timeKnobNow.querySelector('output').click();
+const field = timeKnobNow.querySelector('.bench-write');
+field.value = '200 s';
+field.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+await settle();
+check(settingsAsked.at(-1).value === 200 && !timeKnobNow.querySelector('.bench-write'), 'setting: the written value was not sent');
+check(/NOT SET · OUTSIDE/.test(early.text('.bench-fault')), `setting: a refusal is not said: '${early.text('.bench-fault')}'`);
+// a value measured before the function was set is not shown with the unit of the new function
+localStorage.setItem('xtm.bench.liveOff.v1', ALL_OFF);
+mountReadings = (await bundled('lab-readings.ts', 'function')).mountReadings;
+controls.meter = { 'OHMS/FUNCTION': { keys: ['Ω 2W'] } };
+let letRead;
+const reading = new Promise((done) => { letRead = done; });
+answers = { 'FUNCtion?': '"VOLT"', 'READ?': '5' };
+const changed = await alone('MULTIMETER', 'meter', [answered('function', 'FUNCtion?', '"VOLT"')]);
+changed.stage.querySelector('[data-live]').click();
+await until(changed, 'READING', '5 V DC');
+const held = globalThis.fetch;
+let waits = 0;
+globalThis.fetch = async (address, options) => { if (options?.body === 'READ?' && !waits++) await reading; return held(address, options); };
+await wait(() => waits > 0);
+setAnswer = () => ({ readings: [{ question: 'FUNCtion?', value: '"RES"' }] });
+[...changed.stage.querySelectorAll('[data-group="OHMS/FUNCTION"] .bench-key')].find((key) => key.textContent === 'Ω 2W').click();
+await settle();
+letRead();
+await settle();
+check(!/5/.test(changed.head('READING')) && lit(changed, 'OHMS/FUNCTION') === 'Ω 2W', `setting: a value from before it shows as '${changed.head('READING')}', lit '${lit(changed, 'OHMS/FUNCTION')}'`);
+answers = { 'FUNCtion?': '"RES"', 'READ?': '7' };
+await until(changed, 'READING', '7 Ω');
+changed.stage.querySelector('[data-live]').click();
+globalThis.fetch = held;
+const { writtenNumber, plainQuestion } = await bundled('lab-settings.ts');
+for (const [words, number] of [['1.5k', 1500], ['10 MHz', 1e7], ['200 mV', 0.2], ['-20 dBm', -20], ['5e-3', 0.005], ['20u', 0.00002], ['', undefined], ['1;*RST', undefined], ['5 m/s', undefined]]) check(writtenNumber(words) === number, `setting: '${words}' is ${writtenNumber(words)}, not ${number}`);
+check(plainQuestion(':SENSe:BWIDth:RESolution?') === plainQuestion(':BANDwidth?') && plainQuestion(':CHANnel1:SCALe?') !== plainQuestion(':CHANnel2:SCALe?'), 'setting: two spellings of one question differ');
+
+const { Watch, LEARNING_ROUNDS, REST_ANSWERS } = await bundled('lab-watch.ts');
+const watch = new Watch();
+const settings = Array.from({ length: 10 }, (_, number) => `setting ${number}`);
+for (const name of [...settings, 'value']) watch.add(name, '0', 0);
+/** One step: each group it names answers; `value` differs each time while it `moves`. */
+const step = (time, moves = true) => { const names = watch.next(); for (const name of names) watch.take(name, name === 'value' && moves ? String(time) : '0', time); return names; };
+let steps = 0;
+while (watch.toLearn && steps < 100) step(++steps);
+check(steps <= (11 * LEARNING_ROUNDS) / 2 + 1 && watch.moving.join() === 'value', `watch: after ${steps} steps it follows '${watch.moving}'`);
+const later = Array.from({ length: 50 }, () => step(++steps));
+check(later.every((names) => names.includes('value')) && later.flat().length === 60, `watch: 50 steps ask ${later.flat().length} groups, not 60`);
+check(settings.every((name) => later.flat().includes(name)), 'watch: a setting was not asked again');
+watch.take('setting 3', 'changed', ++steps);
+check(watch.moving.includes('setting 3'), 'watch: a setting that changed is not followed');
+for (let count = 0; count < REST_ANSWERS + 2; count++) step(++steps, false);
+check(!watch.moving.length, `watch: still follows '${watch.moving}' when nothing changes`);
+check(!watch.fail('value') && watch.fail('value') && watch.size === 10, 'watch: a group with no answer two times is asked again');
+watch.add('value', '0', ++steps);
+check(watch.size === 10, 'watch: a group with no answer came back');
+
+// the graphs and the pictures (lab-history.ts)
+const { History, MOST_POINTS, MOST_LINES, LINE_POINTS } = await bundled('lab-history.ts');
+const history = new History();
+for (let count = 0; count < MOST_POINTS + 5; count++) { history.add('SETTING', 'V', count, 5); history.add('VALUE', 'V', count, count === 9 ? 9.9e37 : count); history.add('READING', 'Hz', count, 7, true); }
+check(history.graphs().map(({ name }) => name).join() === 'VALUE,READING', `history: graphs of '${history.graphs().map(({ name }) => name)}'`);
+check(history.graphs()[0].points.length === MOST_POINTS, 'history: keeps more points than its most');
+check(Number.isNaN(history.graphs()[0].points[4][1]), 'history: a value over the range is drawn');
+for (let count = 0; count < MOST_LINES + 5; count++) history.paint('CHANNEL 1', count, Array.from({ length: 2000 }, (_, place) => (place === 777 ? -9 : 1)));
+const { lines } = history.paintings.get('CHANNEL 1');
+check(lines.length === MOST_LINES && lines[0].points.length === LINE_POINTS && lines[0].points.includes(-9), 'history: the picture is not within its size, or a peak is lost');
 
 console.log(bad ? `${bad} faults` : 'lab readings: all checks pass');
 process.exit(bad ? 1 : 0);

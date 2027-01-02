@@ -20,7 +20,7 @@
     {
       "model": "M5211",
       "name": "Theme",
-      "does": "LOOK, TAPE AND MAGNIFIER",
+      "does": "LOOK, LANGUAGE AND TAPE",
       "view": "settings",
       "archive": null,
       "from": null,

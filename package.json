@@ -118,6 +118,7 @@
     "test:lab-network": "node tools/check-lab-network.mjs",
     "test:lab-readings": "node tools/check-lab-readings.mjs",
     "test:lab-models": "node tools/check-lab-models.mjs",
+    "test:lab-library": "node tools/check-lab-library.mjs",
     "test:module-cards": "node tools/check-module-cards.mjs --self-test && node tools/check-module-cards.mjs",
     "test:module-revisions": "node tools/check-module-revisions.mjs",
     "test:find-names": "node tools/check-find-names.mjs",

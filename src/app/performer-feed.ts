@@ -7,4 +7,4 @@
  *
  * Used by: SUB MODULE - COMS.WBSps.ca/web/panels/turret-panel.ts.
  */
-export { performerOfMicrophone } from '../../SUB MODULE - Performers.WBSps.ca/web/store';
+export { keepSpeaker, performerOfMicrophone } from '../../SUB MODULE - Performers.WBSps.ca/web/store';

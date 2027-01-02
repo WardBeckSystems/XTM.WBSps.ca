@@ -8,8 +8,8 @@
  * module, the control, its value and range, the call that sets it on the Audio Tap (the endpoint, the JSON (JavaScript Object Notation), a curl
  * line to copy), and the GET that reads it back.
  *
- * Why it is a separate file: it is a shell library (docs/DOCUMENTATION.md §4). The module faces import it. The lens,
- * the text and the card are the steps of one hover and share one state (hide() clears all of them), so they stay in
+ * Why it is a separate file: it is a shell library (docs/DOCUMENTATION.md §4). The module faces import it. The
+ * text and the card are the steps of one hover and share one state (hide() clears all of them), so they stay in
  * one file. Used by: most module faces (`web/index.ts`), the XTM (Ward-Beck XTM console) racks, xtm-face-api.ts and params-api-card.ts.
  *
  * Resolvers:
@@ -20,13 +20,12 @@
  * The steps of a hover (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
  * read it better... a zoom in, then after the alternate text, then below all that the API call out window"):
  * 1. At once: the control glows (the legend colour of the theme).
- * 2. After ZOOM_MILLISECONDS, in a menu only: the whole item under the pointer, its words and its key, larger, over its own
- *    place (user, 2026-12-30: "it should only amplify in the menues the whole text its over … a window zoomed in means
- *    nothing"; before, a lens showed a cut-out of the page at 5 ×). Nothing outside a menu is enlarged.
- * 3. After TEXT_MILLISECONDS: the alternate text (title or aria-label), in large text, in a card under the control. The browser's own
+ * 2. After TEXT_MILLISECONDS: the alternate text (title or aria-label), in large text, in a card under the control. The browser's own
  *    tooltip does not show.
- * 4. After API_MILLISECONDS: the API call-out comes below the text (when a rack tells what the control is). The card moves so
+ * 3. After API_MILLISECONDS: the API call-out comes below the text (when a rack tells what the control is). The card moves so
  *    that its COPY CURL key is under the pointer. A click copies the line. When the pointer leaves the key, the card closes.
+ *
+ * Nothing is enlarged (user, 2027-01-02, about the larger copy of a menu item: "this overlay is not helpful").
  *
  * Each control with a title or a rack's resolver gets these steps. A whole module (larger than a control) only glows
  * and shows its text.
@@ -73,24 +72,8 @@ export type ApiResolver = (element: Element) => ApiTarget | null;
 
 /** The address of the Tap in the curl lines. */
 const DAEMON = tapBase();
-/** The times of the steps (zoom, alternate text, API call-out), in milliseconds after the pointer comes. */
-const ZOOM_MILLISECONDS = 600, TEXT_MILLISECONDS = 3000, API_MILLISECONDS = 4500;
-/**
- * The localStorage key of the magnifier (step 2). The magnifier is off until SETTINGS turns it on (Display for
- * Meters → Magnifier). Why: user, 2026-12-08: "shut off the magnifier", "should be a setting to re enable".
- */
-const LENS_KEY = 'xtm.hoverLens';
-/** True when the magnifier is on. */
-let lensOn = (() => { try { return localStorage.getItem(LENS_KEY) === '1'; } catch { return false; } })();
-/** Connects the #chkHoverLens check box to lensOn, one time. Why: the drawer can be in the page later than this file. */
-function wireLensSetting(): void {
-  const checkbox = document.getElementById('chkHoverLens') as HTMLInputElement | null;
-  if (!checkbox || checkbox.dataset.wired) return;
-  checkbox.dataset.wired = '1';
-  checkbox.checked = lensOn;
-  checkbox.addEventListener('change', () => { lensOn = checkbox.checked; try { localStorage.setItem(LENS_KEY, lensOn ? '1' : '0'); } catch { /* A private window. */ } });
-}
-
+/** The times of the steps (alternate text, API call-out), in milliseconds after the pointer comes. */
+const TEXT_MILLISECONDS = 3000, API_MILLISECONDS = 4500;
 /** The resolvers of the racks. */
 const resolvers: ApiResolver[] = [];
 /** The fallbacks. They answer only when no rack's resolver answers for the element or any of its parents. */
@@ -103,14 +86,8 @@ const timers: number[] = [];
 /** The control in its steps, and its title, removed so that the browser does not show its own tooltip. */
 let lit: HTMLElement | null = null;
 let heldTitle: string | null = null;
-/** The titles of its parents, also removed. Why: a module's own title shows as a browser tooltip over the lens. */
+/** The titles of its parents, also removed. Why: a module's own title shows as a browser tooltip over the card. */
 const heldUp: [Element, string][] = [];
-/** The enlarged copy of a menu item, or null. */
-let lens: HTMLElement | null = null;
-/** How much larger a menu item is shown. */
-const LENS_MAGNIFICATION = 2.5;
-/** The space around the item in the copy, pixels. Why: the dot of a key stands just outside its box. */
-const LENS_MARGIN = 8;
 /** The items of the menus: the keys at the foot, the lists beside the racks, the drop menus and their lists. */
 const MENU_ITEMS = '.footer-view-btn, .apk-side-key, .dm-opt, .footer-view-menu button, .dm-menu button, [role^="menuitem"], [role="option"]';
 /** The pointer position. Why: the card moves its COPY CURL key under it. */
@@ -170,18 +147,15 @@ function curl(target: ApiTarget): string {
     : `curl -X POST ${DAEMON}${target.path} -H 'Content-Type: application/json' -d '${JSON.stringify(target.body ?? {})}'`;
 }
 
-/** Removes the card and the lens, stops the timers and puts back the removed titles. Why: each step ends here. */
+/** Removes the card, stops the timers and puts back the removed titles. Why: each step ends here. */
 function hide(): void {
   clearTimeout(timer);
   timers.splice(0).forEach(clearTimeout);
   card?.remove();
   card = null;
-  lens?.remove();
-  lens = null;
   heldUp.splice(0).forEach(([titledElement, title]) => titledElement.setAttribute('title', title));
   if (lit) {
-    lit.classList.remove('hv-glow', 'hv-zoom');
-    lit.style.removeProperty('--hv-scale');
+    lit.classList.remove('hv-glow');
     if (heldTitle !== null) lit.setAttribute('title', heldTitle);
   }
   lit = null;
@@ -192,67 +166,19 @@ function hide(): void {
 const alternativeTextOf = (element: Element) => (element.getAttribute('title') || element.getAttribute('aria-label') || '').trim();
 
 /**
- * Shows the menu item `at`, whole and larger, over its own place.
- *
- * Why: step 2 of the hover. The copy takes no pointer events: the pointer stays on the real item. It keeps its place in
- * the page structure (its ancestors copied shallow, with display: contents), so that all the theme rules still apply.
- */
-function showLens(at: HTMLElement): void {
-  const bounds = at.getBoundingClientRect();
-  if (!bounds.width || !bounds.height) return;
-  const magnification = Math.min(LENS_MAGNIFICATION, (innerWidth - 16) / (bounds.width + 2 * LENS_MARGIN), (innerHeight - 16) / (bounds.height + 2 * LENS_MARGIN));
-  const width = (bounds.width + 2 * LENS_MARGIN) * magnification, height = (bounds.height + 2 * LENS_MARGIN) * magnification;
-  const copy = at.cloneNode(true) as HTMLElement;
-  copy.removeAttribute('id');
-  copy.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
-  // The menu can be drawn smaller than its layout. Copy at layout size and include that ratio.
-  const zoom = magnification * (bounds.width / Math.max(1, at.offsetWidth));
-  Object.assign(copy.style, { position: 'absolute', left: `${LENS_MARGIN * magnification}px`, top: `${LENS_MARGIN * magnification}px`, margin: '0', width: `${at.offsetWidth}px`, height: `${at.offsetHeight}px`,
-    transform: `scale(${zoom})`, transformOrigin: '0 0', scale: 'none', zoom: '1' });
-  let inner: HTMLElement = copy;
-  for (let ancestor = at.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
-    const shell = ancestor.cloneNode(false) as HTMLElement;
-    shell.removeAttribute('id');
-    shell.style.display = 'contents';
-    shell.appendChild(inner);
-    inner = shell;
-  }
-  lens = document.createElement('div');
-  lens.className = 'hv-lens';
-  const inside = (value: number, maximum: number) => Math.min(Math.max(4, value), Math.max(4, maximum));
-  Object.assign(lens.style, { left: `${inside(bounds.left + bounds.width / 2 - width / 2, innerWidth - width - 10)}px`,
-    top: `${inside(bounds.top + bounds.height / 2 - height / 2, innerHeight - height - 10)}px`, width: `${width}px`, height: `${height}px` });
-  // The colour of the menu that the item stands on: most items have none of their own.
-  for (let ancestor: Element | null = at; ancestor; ancestor = ancestor.parentElement) {
-    const colour = getComputedStyle(ancestor).backgroundColor;
-    if (colour && colour !== 'transparent' && !/, 0\)$/.test(colour)) { lens.style.backgroundColor = colour; break; }
-  }
-  lens.appendChild(inner);
-  document.body.appendChild(lens);
-}
-
-/**
- * Moves the card next to the lens, or under the control when there is no lens.
- * Why: the card must never cover the lens or the control. It stays in the window.
+ * Moves the card under the control, or over it when there is no room.
+ * Why: the card must never cover the control. It stays in the window.
  */
 function place(at: Element): void {
   if (!card) return;
   const bounds = at.getBoundingClientRect(), cardWidth = card.offsetWidth, cardHeight = card.offsetHeight;
-  // Next to the lens when it shows (the card never covers the lens). Else under the control.
-  const lensBounds = lens?.getBoundingClientRect();
-  if (lensBounds) {
-    const cardLeft = lensBounds.right + 10 + cardWidth <= innerWidth - 4 ? lensBounds.right + 10 : Math.max(4, lensBounds.left - cardWidth - 10);
-    card.style.left = `${cardLeft}px`;
-    card.style.top = `${Math.min(Math.max(4, lensBounds.top), innerHeight - cardHeight - 4)}px`;
-    return;
-  }
   let cardLeft = bounds.left + bounds.width / 2 - cardWidth / 2, verticalPosition = bounds.bottom + 10;
   cardLeft = Math.min(Math.max(4, cardLeft), innerWidth - cardWidth - 4);
   if (verticalPosition + cardHeight > innerHeight - 4) verticalPosition = Math.max(4, bounds.top - cardHeight - 10);
   card.style.left = `${cardLeft}px`;
   card.style.top = `${verticalPosition}px`;
 }
-/** Adds the alternate text in large text to the top of the card (step 3). Why: the user reads what the control is. */
+/** Adds the alternate text in large text to the top of the card (step 2). Why: the user reads what the control is. */
 function showText(at: Element, text: string): void {
   if (!text) return;
   if (!card) {
@@ -275,7 +201,7 @@ function showManualText(at: Element, words: string): void {
   place(at);
 }
 
-/** Adds the API call-out to the card (step 4) and moves the COPY key under the pointer. Why: the user copies the call. */
+/** Adds the API call-out to the card (step 3) and moves the COPY key under the pointer. Why: the user copies the call. */
 function show(at: Element, target: ApiTarget): void {
   if (!card) {
     card = document.createElement('div');
@@ -332,8 +258,6 @@ function target(element: Element): { at: Element; api: boolean } | null {
 function install(): void {
   if (installed) return;
   installed = true;
-  wireLensSetting();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireLensSetting, { once: true });
   document.addEventListener('pointerover', (pointerEvent) => {
     const element = pointerEvent.target as Element;
     if (card?.contains(element)) return;
@@ -356,16 +280,14 @@ function install(): void {
       if (titleText !== null) { heldUp.push([ancestor, titleText]); ancestor.removeAttribute('title'); }
     }
     const still = () => over === at && at.isConnected;
-    // 2. In a menu: the whole item, larger.
-    if (lensOn && item) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MILLISECONDS));
-    // 3. The alternate text, in large text, under the control.
+    // 2. The alternate text, in large text, under the control.
     timers.push(window.setTimeout(() => {
       if (!still()) return;
       showText(at, text);
       // the manual's own words on this control, under the alternate text
       void helpTextOf(at).then((words) => { if (words && still()) showManualText(at, words); });
     }, TEXT_MILLISECONDS));
-    // 4. The API call-out under the text. Resolve it at that time, so that the value is current.
+    // 3. The API call-out under the text. Resolve it at that time, so that the value is current.
     if (hit?.api) timers.push(window.setTimeout(() => {
       if (!still()) return;
       const now = resolve(at);

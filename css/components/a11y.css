@@ -23,8 +23,8 @@ html:is(.xtm-popout, .xtm-tiny) .skip-link { display: none; } /* no footer there
 
 /* at least 24 px to hit (WCAG 2.5.8) where the key is drawn smaller: a clear pad centred on it, the key as drawn.
    Placed by its insets, not by a transform: a transform's box counted as a jump from 0, 0 at each launch (#158) */
-.apk-side-key { position: relative; } /* the clock's key is placed absolute already */
-:is(.apk-side-key, .timeline-now-time-btn)::before {
+/* the clock's key is placed absolute already. Not for the keys beside the racks: their ::before is the dot, and the pad took it out of its line */
+.timeline-now-time-btn::before {
   content: ''; position: absolute; inset: min(0px, (100% - 24px) / 2);
 }
 

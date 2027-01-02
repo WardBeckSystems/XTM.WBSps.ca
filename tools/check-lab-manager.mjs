@@ -35,6 +35,9 @@ const found = { id: 'scan-1', maker: 'Agilent', model: '34401A', serial: '1', fi
 const added = { id: 'address-10-0-0-5-5025', maker: '', model: '', serial: '', firmware: '', host: '10.0.0.5', link: 'scpi', device: '', through: 'LAN', missed: 2, manual: true, error: HOSTILE };
 const onBoard = { ...added, id: 'address-gpib-0-22', host: '', link: 'gpib', device: 'gpib:0:22', through: 'GPIB BOARD', missed: 0, model: '3458A', error: undefined };
 
+// this check is of the lists: the collector of each instrument is off, as LIVE can switch it
+localStorage.setItem('xtm.bench.liveOff.v1', JSON.stringify([found, added, onBoard, { id: 'one' }, { id: 'two' }].map(({ id }) => id)));
+
 /** What the stand-in host holds, what it was sent, and its answer to the next request that changes something. */
 let instruments, stacks, sent = [], refuse = null, away = false;
 globalThis.fetch = async (address, request = {}) => {

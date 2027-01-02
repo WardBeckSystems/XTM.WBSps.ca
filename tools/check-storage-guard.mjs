@@ -72,14 +72,14 @@ test('unanswered: nothing written is kept on the disk, an older visit is read bu
   const disk = new Map([['xtm.old', '1']]);
   const guarded = guardTab(disk);
   assert.equal(guarded.localStorage.getItem('xtm.old'), '1');
-  guarded.localStorage.setItem('xtm.hoverLens', '1');
+  guarded.localStorage.setItem('xtm.zoom', '1');
   guarded.localStorage.setItem('xtm.logic.prog', 'p');
   guarded.localStorage.removeItem('xtm.old');
-  assert.equal(guarded.localStorage.getItem('xtm.hoverLens'), '1');
+  assert.equal(guarded.localStorage.getItem('xtm.zoom'), '1');
   assert.equal(guarded.localStorage.getItem('xtm.old'), null);
   assert.deepEqual([...disk.keys()].sort(), ['xtm.logic.prog', 'xtm.old']);
   const next = guardTab(disk); // next day: a new session
-  assert.equal(next.localStorage.getItem('xtm.hoverLens'), null);
+  assert.equal(next.localStorage.getItem('xtm.zoom'), null);
 });
 
 test('ALLOW MEMORY moves only the guarded keys back; SESSION ONLY moves off the disk', () => {

@@ -159,9 +159,7 @@ body.theme-wireframe:not(#wf):not(#wf) :is(.mtape, .mtape-chinbox) { background-
 body.theme-wireframe:not(#wf):not(#wf) .mf-lens { filter: none !important; background-color: #000 !important; outline: 1px solid #808080 !important; }
 body.theme-wireframe:not(#wf):not(#wf) .mf-lens::before, body.theme-wireframe:not(#wf):not(#wf) .mf-lens::after { display: none !important; }
 body.theme-wireframe:not(#wf):not(#wf) .mf-wink.lit .mf-lens { background-color: var(--wf-ink, #fff) !important; outline-color: var(--wf-ink, #fff) !important; }
-/* the hover magnifier is a solid lens: black behind the zoomed copy, a white rim, and a white ring on the control it
-   shows (user, 2026-12-23: "wgat is on?", the magnifier drawn see-through over the console) */
-body.theme-wireframe:not(#wf):not(#wf) .hv-lens { background: #000 !important; border: 2px solid var(--wf-ink, #fff) !important; overflow: hidden !important; box-shadow: none !important; }
+/* a white ring on the control under the pointer */
 body.theme-wireframe:not(#wf):not(#wf) .hv-glow { outline-color: var(--wf-ink, #fff) !important; box-shadow: none !important; }
 /* a tape on a selected key stays readable: black words on the white key (user, 2026-12-23: "text of selected buttons") */
 body.theme-wireframe:not(#wf):not(#wf):not(#wf) :is(button, [role="button"]):is(.active, [aria-pressed="true"]) :is(.mtape, .mtape-chinbox) { background-color: var(--wf-ink, #fff) !important; color: #000 !important; }

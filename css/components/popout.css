@@ -18,6 +18,8 @@ html.xtm-panel .xtm-panel-logos .footer-btn-text { color: #c9ccd2 !important; fo
 /* Only one module or one rack in the window (src/app/module-pop.ts, rack-ratio.ts ONLY): in the middle, the plate around it */
 html.xtm-only .routing-unit .wbs-bay { justify-content: center !important; align-content: center !important; }
 html.xtm-only .rack-one-part { width: auto !important; min-width: 0 !important; flex: none !important; }
+/* one module alone is as wide as its window (rack-ratio.ts --rack-alone) */
+html.xtm-only .rack-alone:not(#wf) { width: var(--rack-alone) !important; min-width: var(--rack-alone) !important; max-width: none !important; flex: none !important; }
 /* the question about the memory is the console's, not this window's */
 html.xtm-only #wbsConsentBanner { display: none !important; }
 /* a VU / PPM / BAR module alone copies the console's meters (src/app/meters-preview.ts): they are built, off the screen */

@@ -7,7 +7,8 @@
  * The list here makes the footer keys and the stages; the faces (SUB MODULE - Lab-Bench.WBSps.ca/web) load the first time one shows.
  */
 import { setKeyName } from './menu-key-name';
-import { deviceAt, deviceKind, deviceName, placeName, DEVICE_SLOTS, DEVICES_CHANGED, type BenchDevice } from './bench-devices';
+import { allDevices, deviceAt, deviceKind, deviceName, placeName, DEVICE_SLOTS, DEVICES_CHANGED, type BenchDevice } from './bench-devices';
+import { LAB_CHANNEL, type LabMessage } from '../core/lab-channel';
 import { foldNamed } from './menu-folds';
 import { mountLater } from './lazy-mount';
 
@@ -32,6 +33,11 @@ export const BENCH_BUCKETS = [
   { id: 'counter', name: 'FREQUENCY COUNTER', does: 'frequency, period, ratio, time interval' },
   { id: 'audio', name: 'AUDIO ANALYZER', does: 'distortion, noise and response of audio gear' },
   { id: 'network', name: 'NETWORK ANALYZER', does: 'vector network analyzer: reflection and transmission of two ports' },
+  // user, 2027-01-02, of the instrument library: "be 100% certain all these are here to be used"
+  { id: 'logger', name: 'DATA LOGGER', does: 'scans many channels: volts, ohms, temperature' },
+  { id: 'source', name: 'SOURCE METER', does: 'an SMU (source measure unit): gives volts or amps and measures the other' },
+  { id: 'switch', name: 'SWITCH MATRIX', does: 'relay cards that route signals between instruments' },
+  { id: 'testset', name: 'RADIO TEST SET', does: 'a base station and its measurements for a radio or a telephone' },
 ] as const;
 export type BenchBucketId = (typeof BENCH_BUCKETS)[number]['id'];
 /** The lower unit's mode of a bench bucket. */
@@ -50,6 +56,8 @@ function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number
   let drawn: string | null = null;
   const draw = (): void => {
     void import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings').then((readings) => {
+      // each connected instrument is asked from now on, also one whose screen does not show
+      readings.collectAll();
       const listed = readings.devicesOfKind(bucket.name).map((device) => device.id).join();
       if (listed === drawn) return;
       drawn = listed;
@@ -59,6 +67,17 @@ function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number
   };
   window.addEventListener(DEVICES_CHANGED, draw);
   draw();
+}
+
+/** The automation records the instruments too: when its editor says that it listens, this window asks them (src/core/lab-channel.ts). */
+function listenForAutomation(): void {
+  if (typeof BroadcastChannel === 'undefined') return;
+  const line = new BroadcastChannel(LAB_CHANNEL);
+  line.onmessage = ({ data }: MessageEvent<LabMessage>) => {
+    if (data.kind === 'listening' && allDevices().length) void import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings').then((readings) => readings.answerListener(data.all));
+  };
+  // in a test on Node.js the line does not keep the process running
+  (line as { unref?: () => void }).unref?.();
 }
 
 /** What an instrument's key says: under its kind in the menu, the kind is not said again. */
@@ -169,6 +188,7 @@ export function initialiseBenchBuckets(): void {
     }
   }
   initialiseDevicePlaces(keyAfter?.parentElement ?? null, stageAfter?.parentElement ?? null);
+  listenForAutomation();
   window.addEventListener(DEVICES_CHANGED, foldInstruments);
   foldInstruments();
   // the menu makes its groups after this: the keys fold when the page has settled

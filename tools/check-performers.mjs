@@ -21,12 +21,14 @@ globalThis.window = new EventTarget();
 beforeEach(() => kept.clear());
 
 const ENTRY = 'virtual-performers';
-const FILES = ['import', 'preview', 'store', 'floors', 'spot', 'families', 'picture', 'export', 'spectrum', 'reservations'];
+const FILES = ['import', 'preview', 'store', 'floors', 'spot', 'families', 'picture', 'export', 'spectrum', 'reservations', 'air-look', 'analyzer', 'voice', 'credentials'];
 const { output } = await build({
   input: ENTRY, cwd: ROOT, write: false, output: { format: 'esm' }, logLevel: 'silent', moduleTypes: { '.css': 'empty' }, external: [/wireless\/wireless/],
   plugins: [{ name: 'entry', resolveId: (id) => (id === ENTRY ? id : null), load: (id) => (id === ENTRY ? FILES.map((file) => `export * from ${JSON.stringify(`${ROOT}SUB MODULE - Performers.WBSps.ca/web/${file}.ts`)};`).join('\n') : null) }],
 });
 const performers = await import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
+/** The same code loaded as a new page does: it reads the list of instruments again. */
+const fresh = () => import(`data:text/javascript;base64,${Buffer.from(`${output[0].code}\n// fresh`).toString('base64')}`);
 const row = (name, group, frequency, more = {}) => ({ name, group, frequency, ear: false, equipment: '', categories: {}, ...more });
 const TABLE = 'ZONE,GROUP,DEVICE,NAME,FREQ,COLOUR\n04.NEWS,,Pack PSM900,Ann,513.35,red\n04.NEWS,Desk,Handheld,Ben,600,\n04.NEWS,,Handheld,,601.5,blue\n04.NEWS,,Handheld,Ben,42,blue\n';
 
@@ -196,4 +198,91 @@ test('each group has a mark of its own, and near markers go in a pile', () => {
   assert.equal(new Set(marks).size, performers.GROUP_SLOTS);
   assert.deepEqual(performers.pile([0, 4, 8, 11, 30], 10), [0, 1, 2, 0, 0]);
   assert.deepEqual([470, 475.9, 476, 607, 608, 400].map(performers.televisionChannel), [14, 14, 15, 36, null, null]);
+});
+
+/** A trace of 461 levels: noise near -98 dBm, and a carrier of `over` decibels at `offset` MHz from the middle of 2 MHz. */
+const airTrace = (over, offset = 0) => Array.from({ length: 461 }, (_, place) => -98 + (place % 5) + over * Math.exp(-(((place - 230 - offset * 230) / 10) ** 2)));
+
+test('the air at a frequency is active with a carrier there, and dead with none or with one beside it', () => {
+  const judged = (levels) => performers.judge({ time: 0, megahertz: 518.2, spanMegahertz: 2, levels: performers.keptLevels(levels).join() }).isActive;
+  assert.deepEqual([airTrace(50), airTrace(0), airTrace(50, 0.5), airTrace(8)].map(judged), [true, false, false, false]);
+  assert.ok(performers.keptLevels(airTrace(50)).length <= 241);
+  const look = { time: 0, megahertz: 518.2, spanMegahertz: 2, levels: '1,2,3' };
+  assert.deepEqual([performers.lookAt(look, 518.2), performers.lookAt(look, 518.3), performers.lookAt({ ...look, levels: 'x,y,z' }, 518.2), performers.lookAt(undefined, 1)], [look, null, null, null]);
+});
+
+test('the analyzer gets the centre and then the span, and its trace is read once', async () => {
+  const sent = [];
+  let taken = null;
+  kept.set('xtm.bench.devices', JSON.stringify([{ id: 'sa', model: 'N9340B', link: 'usb' }]));
+  globalThis.fetch = async (address, { body }) => {
+    sent.push(`${address.split('/').at(-1)} ${body}`);
+    const said = address.endsWith('/set') ? { readings: [{ question: ':FREQuency:CENTer?', value: String(taken ?? JSON.parse(body).value) }, { question: ':FREQuency:SPAN?', value: String(JSON.parse(body).value) }] }
+      : { answer: body === ':TRACe1:DATA?' ? airTrace(50).join(',') : '0.001' };
+    return { ok: true, status: 200, json: async () => said };
+  };
+  const { lookWithAnalyzer } = await fresh();
+  const look = await lookWithAnalyzer(518.2);
+  assert.deepEqual(sent, ['set {"control":"FREQUENCY/TUNE/CENTER","value":518200000}', 'set {"control":"FREQUENCY/TUNE/SPAN","value":2000000}', 'query :SENSe:SWEep:TIME?', 'query :TRACe1:DATA?']);
+  assert.ok(performers.judge(look).isActive && look.megahertz === 518.2);
+  taken = 1e9;
+  await assert.rejects(lookWithAnalyzer(518.2), /DID NOT TAKE THE CENTER/);
+});
+
+test('a speaker of the rundown is a performer, and a new name is no second person', () => {
+  assert.equal(performers.keepSpeaker({ name: 'SPEAKER 4', organization: '', title: '' }), true);
+  performers.keepSpeaker({ name: 'ADA', organization: 'WBS', title: 'NOISE' }, 'SPEAKER 4');
+  const [group] = performers.groups();
+  assert.equal(group.name, performers.SPEAKERS);
+  assert.deepEqual(group.performers.map(({ name, role, categories }) => [name, role, categories]), [['ADA', 'PRESENTER', { ORGANIZATION: 'WBS', TITLE: 'NOISE' }]]);
+  performers.keepSpeaker({ name: 'ADA', organization: '', title: 'NOISE' });
+  assert.deepEqual(performers.groups()[0].performers[0].categories, { TITLE: 'NOISE' });
+  performers.save(Array.from({ length: performers.GROUP_SLOTS }, (_, place) => ({ name: `G${place}`, performers: [] })));
+  assert.equal(performers.keepSpeaker({ name: 'BOB', organization: '', title: '' }), false, 'every group is used');
+});
+
+test('a carrier has its offset and its width, and the neighbours are the others', () => {
+  const levels = Array.from({ length: 121 }, () => -100);
+  for (const place of [62, 63, 64]) levels[place] = -40;
+  levels[20] = -60; levels[100] = -50;
+  const look = { time: 1, megahertz: 500, spanMegahertz: 1.2, levels: levels.join() };
+  assert.deepEqual(performers.carrierIn(look), { offset: 20, width: 30 });
+  assert.equal(performers.carrierIn({ ...look, levels: levels.map(() => -100).join() }), null);
+  const wide = { ...look, spanMegahertz: 120 };
+  assert.deepEqual(performers.neighboursIn(wide).map(({ megahertz }) => megahertz), [502, 540, 460]);
+  assert.equal(performers.decidingLook([wide, look]), look);
+});
+
+test('a voice has its level, its pitch and its bands; silence has none', () => {
+  const rate = 48000, samples = new Float32Array(rate * 4);
+  // a tone of 120 hertz with its harmonics for two seconds, then only a little noise
+  for (let place = 0; place < samples.length; place++) {
+    samples[place] = (((place * 7919) % 1000) / 1000 - 0.5) * 1e-4;
+    if (place < rate * 2) for (const harmonic of [1, 2, 3, 4]) samples[place] += (0.1 / harmonic) * Math.sin((2 * Math.PI * 120 * harmonic * place) / rate);
+  }
+  const voice = performers.judgeVoice(samples, rate);
+  assert.ok(voice.hasVoice && Math.abs(voice.pitch - 120) <= 2, `pitch ${voice.pitch}`);
+  assert.ok(Math.abs(voice.level + 21.5) < 1, `level ${voice.level}`);
+  assert.ok(voice.noise < -80, `noise ${voice.noise}`);
+  assert.equal(voice.bands.split(',').length, performers.BANDS.length);
+  assert.equal(voice.bands.split(',')[performers.BANDS.indexOf(125)], '0');
+  assert.match(performers.toneOf(voice), /^LOW VOICE · WARM/);
+  assert.equal(performers.toneOf(performers.judgeVoice(new Float32Array(rate), rate)), 'NO VOICE HEARD');
+});
+
+test('the C2PA data of a picture is read, and a picture with none gives null', () => {
+  const text = (words) => [...new TextEncoder().encode(words)];
+  const box = (type, inside) => { const length = inside.length + 8; return [length >>> 24, (length >> 16) & 255, (length >> 8) & 255, length & 255, ...text(type), ...inside]; };
+  const labelled = (label, ...inside) => box('jumb', [...box('jumd', [...Array(16).fill(0), 3, ...text(label), 0]), ...inside.flat()]);
+  const json = (value) => box('json', text(JSON.stringify(value)));
+  // the claim as CBOR: a map of two texts
+  const word = (words) => [0x78, words.length, ...text(words)];
+  const claim = box('cbor', [0xa2, ...word('dc:title'), ...word('face.png'), ...word('claim_generator'), ...word('Camera_App/2.0 more')]);
+  const store = labelled('c2pa', labelled('urn:one', labelled('c2pa.claim', claim), labelled('c2pa.assertions',
+    labelled('c2pa.actions', json({ actions: [{ action: 'c2pa.created', when: '2026-12-01', digitalSourceType: 'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia' }] })),
+    labelled('stds.schema-org.CreativeWork', json({ author: [{ name: 'Ada' }] })))));
+  const head = [0x89, ...text('PNG'), 13, 10, 26, 10], chunk = (name, inside) => [0, 0, inside.length >> 8, inside.length & 255, ...text(name), ...inside, 0, 0, 0, 0];
+  assert.deepEqual(performers.credentialsIn(Uint8Array.from([...head, ...chunk('IHDR', [1, 2]), ...chunk('caBX', store)])),
+    { title: 'face.png', madeWith: 'Camera App 2.0', signedBy: '', signedAt: '2026-12-01', authors: ['Ada'], actions: ['created'], isFromMachine: true });
+  assert.equal(performers.credentialsIn(Uint8Array.from([...head, ...chunk('IHDR', [1, 2])])), null);
 });

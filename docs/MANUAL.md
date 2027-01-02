@@ -116,11 +116,11 @@ The console holds the quotes. A new quote comes each 12 s while the module shows
 
 #### What it is for
 
-The M5211 sets how the console looks: its theme, its language, its tape and its magnifier. Use it when you set up a screen for a room or for a person.
+The M5211 sets how the console looks: its theme, its language and its tape. Use it when you set up a screen for a room or for a person.
 
 #### How it works
 
-Each choice belongs to this browser only. THEME and LANGUAGE wait for SELECT, so you can look through the lists first. TAPE and MAGNIFIER work at once. The sound does not change. The browser keeps the choices only when the M748C has permission to keep data.
+Each choice belongs to this browser only. THEME and LANGUAGE wait for SELECT, so you can look through the lists first. TAPE works at once. The sound does not change. The browser keeps the choices only when the M748C has permission to keep data.
 
 #### On the face
 
@@ -131,7 +131,6 @@ Each choice belongs to this browser only. THEME and LANGUAGE wait for SELECT, so
 | 3 | **LANGUAGE** | BACK and NEXT step through the list. A click on the red screen opens the whole list. It starts at English. The language shows in every theme. |
 | 4 | **SELECT for LANGUAGE** | Puts the language on the screen to use. The key is lit while your choice waits. |
 | 5 | **HANDWRITTEN, MYDO and SISTER** | Select how all tape labels look. HANDWRITTEN is lit at the start. |
-| 6 | **ZOOM** | Puts the magnifier on or off. When it is on, a control or a meter grows under the pointer. It is off at the start. |
 
 #### How to change the look of the console
 
@@ -161,7 +160,6 @@ Each choice belongs to this browser only. THEME and LANGUAGE wait for SELECT, so
 |---|---|---|
 | You picked a theme, but the console looks the same. | The choice waits for SELECT. | Push the lit SELECT key. |
 | The console has its first look again after a restart. | This browser may not keep data. | Give permission at the M748C Console Memory, then set the theme again. |
-| Controls grow when the pointer goes over them. | The magnifier is on. | Push ZOOM to put it off. |
 
 ### M5212 Downloads
 

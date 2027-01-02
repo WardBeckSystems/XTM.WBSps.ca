@@ -13,6 +13,8 @@ export interface BenchDevice {
   host: string; link: string; device: string; through: string;
   /** The number of a serial port, and the person's own name for its adapter. */
   port?: number; alias?: string;
+  /** A person named its model at the host: the instrument cannot say it. */
+  named?: boolean;
   /** The scans since it last answered: 0 or nothing is found. */
   missed?: number;
   /** A person gave its address: the host keeps it, found or not, until it is told to forget it. */
@@ -43,26 +45,34 @@ export const deviceAt = (slot: number): BenchDevice | null => places[slot] ?? nu
 
 /** What a model is. The names are the bench's own buckets' (bench-buckets.ts), so an instrument reads as one of them. */
 const KINDS: [RegExp, string][] = [
-  [/^(DSO|MSO|TDS|DPO|MDO|DS[0-9]|546[0-9]{2}|548[0-9]{2})/, 'OSCILLOSCOPE'],
+  // the 8960 radio test set answers `8960 Series 10 E5515C`
+  [/^(8960|E5515|VIRTUAL_TESTSET)/, 'RADIO TEST SET'],
+  // the HP 8903, the Audio Precision Portable One, APx, System Two and ATS, and the Rohde & Schwarz UPV, UPP and UPL
+  [/^(UPV|UPP|UPL|8903|U8903|PORTA|APX[0-9]|SYS-?2[0-9]{3}|ATS-?[12])/, 'AUDIO ANALYZER'],
+  [/^(DSO|DSA?OZ|DSA?Z|Z204|MSO|MXO|TDS|TBS|DPO|MDO|LPD|DS[0-9]|DHO|HMO|RTB|RTH|RTM|RTO|RTE|546[0-9]{2}|548[0-9]{2})/, 'OSCILLOSCOPE'],
+  // before the generators: the E4401 to E4411 (ESA) and the E4440 to E4448 (PSA) are analyzers, whatever letter ends them
+  [/^(E44(0[1-9]|11|4[0-9])|E44[0-9]{2}[BC]|N90|N93[0-9]{2}|N99[0-9]{2}|FSV|FSH|FPC|DSA[0-9]|RSA|85[679][0-9])/, 'SPECTRUM ANALYZER'],
   [/^(33[0-9]{3}|AFG|DG[0-9])/, 'FUNCTION GENERATOR'],
-  [/^(E44[0-9]{2}[BC]|N90|N93[0-9]{2}|FSV|DSA[0-9]|RSA)/, 'SPECTRUM ANALYZER'],
-  [/^(3440|3441|3446|DMM|2000|2100)/, 'MULTIMETER'],
-  [/^(E36|E364|N57|N67|66[0-9]{2}|DP[0-9])/, 'DC POWER SUPPLY'],
-  [/^(N33|6060|6063|DL[0-9])/, 'ELECTRONIC LOAD'],
+  [/^(344[0-9]{2}|3458|DMM|DM30|U12[0-9]{2}|2000|2100)/, 'MULTIMETER'],
+  [/^(E36|E364|N57|N67|60[1-3][0-9]A|66[0-9]{2}|DP[0-9]|HMP|NGL|NGM)/, 'DC POWER SUPPLY'],
+  [/^(N33|EL3|6060|6063|DL[0-9])/, 'ELECTRONIC LOAD'],
   [/^(4263|4284|4285|E498)/, 'LCR METER'],
   [/^(532[0-9]{2}|531[0-9]{2})/, 'FREQUENCY COUNTER'],
   [/^(E44[0-9]{2}A$|E82|N51|SMB|SMA)/, 'RF SIGNAL GENERATOR'],
-  [/^(E50[0-9]{2}|8753|N52)/, 'NETWORK ANALYZER'],
+  [/^(E50[0-9]{2}|E836|87[0-9]{2}|N52)/, 'NETWORK ANALYZER'],
+  [/^(349[0-9]{2}|DAQ)/, 'DATA LOGGER'],
+  [/^(24[0-9]{2}|26[0-9]{2}[AB]?$|B29[0-9]{2}|E52[67][0-9])/, 'SOURCE METER'],
+  [/^3235/, 'SWITCH MATRIX'],
   // the logic analyzers that stand alone: the Keysight 16800 and 16900 frames and the Tektronix TLA
   [/^(16[89][0-9]{2}|TLA[0-9])/, 'LOGIC ANALYZER'],
-  // the Rohde & Schwarz UPV, UPP and UPL, the HP and Keysight 8903, and the Audio Precision APx, System Two and ATS
-  [/^(UPV|UPP|UPL|(HP_?)?8903|U8903|APX[0-9]|SYS-?2[0-9]{3}|ATS-?[12])/, 'AUDIO ANALYZER'],
   [/^(E5810)/, 'GPIB GATEWAY'],
   [/^SPACENAVIGATOR/, '3D MOUSE'],
 ];
+/** The model with no word of its maker before it, as the lab host's names.rs takes it: `2400` of `MODEL 2400`, `8560A` of `HP8560A`. */
+const bareModel = (model: string): string => model.trim().toUpperCase().replace(/^MODEL[ _-]*/, '').replace(/^(HEWLETT-PACKARD|AGILENT|KEYSIGHT|HP)[ _-]*(?=E?[0-9])/, '');
 /** The oscilloscopes with digital channels: an MSO (Mixed Signal Oscilloscope) or MDO (Mixed Domain Oscilloscope), and the HP 546xxD. */
 const MIXED_SIGNAL = /^(MSO|MDO|546[0-9]{2}D)/;
-export const deviceKind = (device: BenchDevice): string => KINDS.find(([model]) => model.test(device.model.toUpperCase()))?.[1] ?? 'INSTRUMENT';
+export const deviceKind = (device: BenchDevice): string => KINDS.find(([model]) => model.test(bareModel(device.model)))?.[1] ?? 'INSTRUMENT';
 /** Every bucket an instrument shows in: its kind, and LOGIC ANALYZER too for an oscilloscope with digital channels. */
 export const deviceKinds = (device: BenchDevice): string[] => {
   const kind = deviceKind(device);

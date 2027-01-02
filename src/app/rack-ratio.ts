@@ -16,6 +16,7 @@
  * Each stage of The Rack gets --rack-z (the zoom) and --rack-rows, and .rack-cascade when it has more than 1 row.
  * Ten modules make a rack. More modules go to another tab (PER_RACK, below).
  */
+import { clockAt, CLOCK_LIST } from '../../SUB MODULE - Studio-Clock.WBSps.ca/web/clock-list';
 import { keepFootTitles, layoutFootTitles } from '../modules/foot-title';
 import { blanksAll, type BlankJob, type Piece } from './rack-blanks';
 
@@ -44,8 +45,12 @@ export const ONLY = ((query) => {
   // ?model=M470B: the module of that model number, in whichever stage of the view holds it (the ACTIVE monitors of
   // the preservationalists, src/views/members/members-view.ts: each slot is the live module, user, 2026-12-19)
   const model = (query.get('model') ?? '').trim().toUpperCase();
-  return model ? { stage: '', from: -1, to: -1, across: 0, part: -1, model } : null;
+  if (model) return { stage: '', from: -1, to: -1, across: 0, part: -1, model };
+  // a clock at its own address (/M752C-D): the clocks view draws only that clock, and it fills the window too
+  return clockAt(location.pathname, location.search) ? { stage: 'clocksStage', from: 0, to: CLOCK_LIST.length, across: 0, part: -1, model: '' } : null;
 })(new URLSearchParams(location.search));
+/** The least width, in modules, of a module that fills its own window from side to side. */
+const LEAST_WIDENED_UNITS = 2;
 /** The model number on a module's face (the right end of its top strip). */
 export const modelOf = (module: Element): string => (module.querySelector(':scope > .wbs-mod-top > span:last-child, :scope > .dv-m498-top > span:last-child')?.textContent ?? '').trim().toUpperCase();
 /** Gives the place of the piece in `all` that holds the module of model `model`, and which part of it; null: none. */
@@ -605,6 +610,13 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   if (!pin) pageOf.forEach((pageNumber, piece) => { (piece.element as HTMLElement).dataset.rackPage = String(pageNumber); });
   // Each piece tells its place, its rack (two rows of five are one rack) and its width (placeOf).
   if (!solo) flat.forEach((piece, index) => { (piece.element as HTMLElement).dataset.rackAt = [index, lay === half ? rowOf.get(piece)! >> 1 : rowOf.get(piece)!, piece.units].join(); });
+  // One module alone in a window of its own fills it from side to side (user, 2027-01-02: "any pop out should be huge").
+  // A module one unit wide is a strip: it is as high as the window already, and a wide fader is no fader.
+  if (ONLY && !pin && solo && flat.length === 1 && flat[0].units >= LEAST_WIDENED_UNITS) {
+    const alone = (solo.part >= 0 ? partsOf(flat[0].element)[solo.part] : flat[0].element) as HTMLElement | undefined;
+    alone?.classList.add('rack-alone');
+    alone?.style.setProperty('--rack-alone', `${Math.floor(width / zoom)}px`);
+  }
   // A piece that can grow (data-rack-grow="5": the screen of the MICROCOM III, user, 2026-12-05: "if the space allows,
   // make the terminal larger") takes the free whole modules of its row, up to that number.
   for (const piece of pieces.flat()) {

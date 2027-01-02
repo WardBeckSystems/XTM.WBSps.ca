@@ -31,6 +31,7 @@ const ALLOWED = new Map([
   ['SUB MODULE - Studio-Clock.WBSps.ca -> SUB MODULE - Timer.WBSps.ca', 'the LEITCH CLOCKS bucket shows the UDT-5701 after the analog clock (user, 2026-12-18: "the other 2 spare modules shift left then add this"): U57Face and the Tap timers'],
   ['SUB MODULE - Faders.WBSps.ca -> SUB MODULE - Status.WBSps.ca', 'the FADERS and FADER ROUTE buckets show the STATUS faces beside the strips (M526 CHANNEL STATUS, M524A) until the buckets are put together by the shell'],
   ['SUB MODULE - Status.WBSps.ca -> SUB MODULE - Faders.WBSps.ca', 'the STATUS faces (M526, M524A) show the faders\' state (faders, CHANNELS) until it moves into the shell'],
+  ['SUB MODULE - Performers.WBSps.ca -> SUB MODULE - Visualizers.WBSps.ca', 'the lab report makes the spectrum of a voice with the Fourier transform of the visualizers (web/fft.ts): one copy of the calculation'],
   ['SUB MODULE - AudioAutomation.WBSps.ca -> SUB MODULE - Scanalyzers.WBSps.ca', 'the NOTES tracks of the automation editor run the CM-2 note finder (web/engine.ts in web/worker.ts) on one flow of the Tap until the finder moves into the shell'],
   ['SUB MODULE - Time-Frame.WBSps.ca -> SUB MODULE - LTC.WBSps.ca', 'TIME FRAME compares against the LTC reader and its speaker (ltc, TCR, ltc-speaker) until they move into the shell'],
 ]);

@@ -597,11 +597,11 @@ function definitions(): Definition[] {
         draw();
         body.append(says);
       } },
-    // two modules (user, 2026-12-17: "this needs to be two modules"): the look, the labels and the magnifier here, 2
+    // two modules (user, 2026-12-17: "this needs to be two modules"): the look and the labels here, 2
     // wide; the line, the soft start and the TEST MODE in the next one (M5213).
     // FIND is gone from the rack (user, 2026-12-13: "this is not needed"): the footer's FIND searches, Escape closes.
-    { no: 'M5211', name: 'THEME', foot: 'THEME', units: 2, find: 'theme console look style skin mxl language french german dutch ukrainian rosetta tape style masking labels handwritten magnifier hover lens zoom', page: 'CONSOLE',
-      also: [['THEME', 'theme console look style skin'], ['LANGUAGE', 'mxl language french german dutch ukrainian rosetta'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom']],
+    { no: 'M5211', name: 'THEME', foot: 'THEME', units: 2, find: 'theme console look style skin mxl language french german dutch ukrainian rosetta tape style masking labels handwritten', page: 'CONSOLE',
+      also: [['THEME', 'theme console look style skin'], ['LANGUAGE', 'mxl language french german dutch ukrainian rosetta'], ['TAPE', 'tape style masking labels handwritten']],
       fill: (body, moduleElement) => {
         moduleElement.classList.add('set-meter');
         return [
@@ -617,7 +617,6 @@ function definitions(): Definition[] {
             column.append(key);
             return true;
           }),
-          column(body, 'MAGNIFIER', (column) => toggle(column, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover enlarges a menu item')),
         ].some(Boolean);
       } },
     { no: 'M5213', name: 'LINE', foot: 'LINE TEST MODE', find: 'line input output hardware test mode transmitters tones keyboard shortcuts keys rack report bcp-008 status', page: 'CONSOLE',

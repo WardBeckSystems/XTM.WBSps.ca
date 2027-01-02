@@ -37,6 +37,8 @@ const fixtures = Object.fromEntries(BUCKETS.map((bucket) => [bucket, JSON.parse(
 // each instrument as the lab host lists it, its identifier the bucket's name
 localStorage.setItem('xtm.bench.devices', JSON.stringify(BUCKETS.map((bucket) => ({ id: bucket, ...fixtures[bucket].instrument, host: '192.168.1.20', link: 'scpi', device: '', through: 'LAN' }))));
 
+// this check is of the snapshots: the collector of each instrument is off, as LIVE can switch it
+localStorage.setItem('xtm.bench.liveOff.v1', JSON.stringify(BUCKETS));
 /** The pretend host: what each instrument's last snapshot was, every asking, and whether it knows the steady snapshot. */
 const held = new Map(BUCKETS.map((bucket) => [bucket, { running: false, done: 0, total: 0, readings: [], stopped: '' }]));
 const pressed = new Set();

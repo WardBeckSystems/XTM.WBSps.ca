@@ -700,7 +700,7 @@
   },
   "debts": {
    "browserPrompts": 0,
-   "nativeTextFields": 5,
+   "nativeTextFields": 6,
    "otherBlinkTimes": 0,
    "blinkFilesWithNoReducedMotion": 0,
    "ownStateColours": 0,
@@ -1555,7 +1555,7 @@
   },
   "debts": {
    "browserPrompts": 0,
-   "nativeTextFields": 21,
+   "nativeTextFields": 22,
    "otherBlinkTimes": 0,
    "blinkFilesWithNoReducedMotion": 0,
    "ownStateColours": 0,

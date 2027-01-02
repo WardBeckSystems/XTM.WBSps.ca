@@ -218,7 +218,7 @@ const drawn = new WeakMap<Element, string>();
 function put(element: Element | null, html: string): boolean {
   if (!element || drawn.get(element) === html) return false;
   const active = document.activeElement;
-  if (active && element.contains(active) && active.matches('input, select')) return false;
+  if (active && element.contains(active) && active.matches('input, select, textarea')) return false;
   const keys = 'button, a, select, [tabindex="0"]', at = active && element.contains(active) ? [...element.querySelectorAll(keys)].indexOf(active) : -1;
   element.innerHTML = html;
   drawn.set(element, html);
