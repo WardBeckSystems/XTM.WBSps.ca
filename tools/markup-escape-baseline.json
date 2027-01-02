@@ -1391,6 +1391,7 @@
   "lit": 1,
   "moduleHtml(instrument.title, instrument.units, instrument.title, shown)": 1,
   "moduleHtml(instrument.title, module.units ?? 1, module.name, module.groups.map((group) => groupHtml(group)).join(''))": 1,
+  "moduleHtml(title, CONTROL_UNITS, 'CONTROL', control)": 1,
   "moduleHtml(title, module.units ?? 1, module.name, module.groups.map((group) => groupHtml(group, `${module.name}/${group.title}`)).join(''))": 1,
   "moduleHtml(title, units, title, screen)": 1,
   "units": 2
@@ -1460,11 +1461,26 @@
   "axis.toUpperCase()": 1
  },
  "SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings.ts": {
-  "connectedHtml(kind, units, screenHtml(kind, device, devices), panelModules(kind))": 1,
+  "connectedHtml(kind, units, screenHtml(kind), panelModules(kind), controlHtml(device, devices))": 1,
   "emptyPicture(kind)": 1,
   "legend": 1,
   "pictureHtml(kind, readings, device.maker)": 1,
   "slotOf(device.id)": 1
+ },
+ "SUB MODULE - Lab-Bench.WBSps.ca/web/lab-spectrum.ts": {
+  "Array.from({ length: DIVISIONS + 1 }, (_, row) => `<span style=\"top:${row * DIVISIONS}%\">${Number((this.top - row * this.perDivision).toPrecision(4))}</span>`)": 1,
+  "Array.from({ length: DIVISIONS / 2 + 1 }, (_, place) => `<span style=\"left:${place * 20}%\">${shown(String(this.hertzAt(band, place / 5)), 'Hz', figuresOf(band))}</span>`)": 1,
+  "DIVISIONS": 2,
+  "colour": 1,
+  "down": 1,
+  "hertz": 1,
+  "kind": 1,
+  "lines": 1,
+  "marker": 3,
+  "rules(DIVISIONS)": 1,
+  "says": 1,
+  "shown(String(this.hertzAt(band, place / 5)), 'Hz', figuresOf(band))": 1,
+  "trace": 1
  },
  "SUB MODULE - Lab-Bench.WBSps.ca/web/lab-traces.ts": {
   "DIVISIONS_ACROSS": 1,
@@ -5417,6 +5433,11 @@
  "src/app/bridge/parts/source-part.ts": {
   "input": 2,
   "on": 1
+ },
+ "src/app/bus-meters.ts": {
+  "SQVU_DEFINITIONS": 1,
+  "name": 3,
+  "squareVuSvg(undefined, 'crop')": 1
  },
  "src/app/cup-hours.ts": {
   "Array.from({ length: shownCount }, (_, cupIndex) => `<span class=\"ch-cup${fresh && cupIndex === shownCount - 1 ? ' ch-new' : ''}\">${MUG}</span>`)": 1,

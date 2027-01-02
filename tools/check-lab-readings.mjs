@@ -430,7 +430,7 @@ const { SpectrumGraph, zoomed } = await bundled('lab-spectrum.ts');
   check(near(zoomed({ start: 20, stop: 30 }, 0.5, 0.01, 0, 1000, 5), 22.5, 27.5), 'zoom: narrower than the least span');
   localStorage.setItem('xtm.performers.v1', JSON.stringify([{ name: 'BAND', performers: [{ name: 'Ann <b>', microphoneFrequency: '150', earFrequency: '' }, { name: 'Bo', microphoneFrequency: '950', earFrequency: '' }] }]));
   const face = document.createElement('div');
-  face.innerHTML = '<div class="bench-asks"></div><div class="bench-spectrum"></div>';
+  face.innerHTML = '<div class="bench-graph-keys"></div><div class="bench-spectrum"></div>';
   document.body.append(face);
   const sets = [], limits = { 'FREQUENCY/TUNE/CENTER': { minimum: 0, maximum: 3e9 }, 'FREQUENCY/TUNE/SPAN': { minimum: 1000, maximum: 3e9 } };
   const graph = new SpectrumGraph(face, { takes: () => true, limitsOf: (control) => limits[control] ?? {}, set: (control, value) => sets.push([control, value]) });

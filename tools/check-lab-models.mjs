@@ -117,6 +117,11 @@ const downs = (places) => places.map(([, down]) => down);
 /** Checks that the screen says who the instrument is. */
 function identity(view, bucket, kind) {
   const { maker, model, serial, firmware } = fixtures[bucket].instrument;
+  // the last module is CONTROL: who it is, LIVE and READ ALL, the values over time and the list
+  const modules = [...view.home().querySelectorAll('.bench-mod')], control = modules.at(-1);
+  check(control.querySelector('.wbs-mod-does').textContent === 'CONTROL', `${bucket}: the last module is not CONTROL`);
+  for (const part of ['.bench-open', '.bench-identity', '[data-live]', '[data-read-all]', '.bench-progress', '.bench-age', '.bench-history', '.bench-values'])
+    check(control.querySelector(part) && !modules[0].querySelector(part), `${bucket}: ${part} is not in CONTROL alone`);
   check(view.text('.bench-open') === `${kind} · ${model} · .20`, `${bucket} name: ${view.text('.bench-open')}`);
   check(view.text('.bench-identity') === `${maker} · SERIAL ${serial} · FIRMWARE ${firmware}`, `${bucket} identity: ${view.text('.bench-identity')}`);
 }
