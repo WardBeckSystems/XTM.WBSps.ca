@@ -60,6 +60,13 @@ function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number
   draw();
 }
 
+/** A rack that shows a place whose instrument left the list goes to LAB MANAGER, or the second rack to its next view. */
+function leaveEmptyPlace(key: HTMLElement): void {
+  if (key.classList.contains('active')) { document.getElementById(`btnView${benchMode('manager')}`)?.click(); return; }
+  const first = document.querySelector<HTMLElement>('#footerViewMenu [data-view].active')?.dataset.view;
+  if (key.classList.contains('active-b') && first) (window as unknown as { setLowerUnitMode?: (view: string) => void }).setLowerUnitMode?.(first);
+}
+
 /** A place's key and stage, put in the page as a bench bucket's are; the key shows while an instrument holds the place. */
 function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | null): void {
   const load = () => import('../../SUB MODULE - Lab-Bench.WBSps.ca/web/lab-device');
@@ -81,10 +88,13 @@ function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | 
     mountLater(stage, () => load().then((face) => face.mount(stage, place.slot)), load);
     const show = (): void => {
       const device = deviceAt(place.slot);
+      // out of every list, the steps and the search too (user, 2027-01-02: "exclude it from the list of instruments then")
       key.hidden = !device;
+      key.toggleAttribute('data-unused', !device);
       key.title = device ? `${device.maker} ${device.model} (LAB TEST BENCH)` : '';
       key.dataset.does = device ? `${device.maker} ${device.model}` : '';
       setKeyName(key, device ? deviceName(device).toLowerCase() : '');
+      if (!device) leaveEmptyPlace(key);
     };
     window.addEventListener(DEVICES_CHANGED, show);
     show();

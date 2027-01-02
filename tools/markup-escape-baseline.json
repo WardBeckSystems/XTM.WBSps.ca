@@ -1390,7 +1390,9 @@
   "lines": 1,
   "lit": 1,
   "moduleHtml(instrument.title, instrument.units, instrument.title, shown)": 1,
-  "moduleHtml(instrument.title, module.units ?? 1, module.name, module.groups.map(groupHtml).join(''))": 1,
+  "moduleHtml(instrument.title, module.units ?? 1, module.name, module.groups.map((group) => groupHtml(group)).join(''))": 1,
+  "moduleHtml(title, module.units ?? 1, module.name, module.groups.map((group) => groupHtml(group, `${module.name}/${group.title}`)).join(''))": 1,
+  "moduleHtml(title, units, title, screen)": 1,
   "units": 2
  },
  "SUB MODULE - Lab-Bench.WBSps.ca/web/lab-device.ts": {
@@ -1399,7 +1401,7 @@
   "lampOf(device)": 1,
   "moduleHtml(2, 'COMMANDS', queries ? commandsHtml(device.model) : '<div class=\"bench-host\">NO COMMANDS OVER THIS LINK</div>')": 1,
   "moduleHtml(2, 'CONNECTIONS', `<div class=\"bench-host\">${device.through === 'GPIB' ? `LAN → E5810 → ${escapeMarkup(device.device.toUpperCase())}` : escapeMarkup(device.through)}</div> <div class=\"bench-ports\">${portsOf(device).map((port) => `<label><span>${port}</span><select data-port=\"${port}\" data-dm-up=\"1\"><option value=\"\">NOT CONNECTED</option>${farChoices(device) .map((choice) => `<option value=\"${escapeMarkup(choice.value)}\">${escapeMarkup(choice.words)}</option>`).join('')}</select></label>`).join('') || '<span>NO SIGNAL PORTS</span>'}</div>`)": 1,
-  "moduleHtml(2, 'IDENTITY', `<div class=\"bench-host\">${escapeMarkup(device.model || 'NOT IDENTIFIED')}</div> ${device.error ? `<div class=\"bench-why\" role=\"status\">${escapeMarkup(device.error)}</div>` : ''}<dl class=\"bench-facts\">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeMarkup(value)}</dd>`).join('')}</dl>${device.link === 'serial' ? `<form class=\"bench-ask bench-name\"><input name=\"alias\" maxlength=\"40\" autocomplete=\"off\" spellcheck=\"false\" value=\"${escapeMarkup(device.alias ?? '')}\" placeholder=\"A NAME FOR THIS METER\" aria-label=\"A name for this meter\" /><button type=\"submit\" class=\"wbs-key bench-key\">NAME</button></form> <div class=\"bench-host bench-name-said\" role=\"status\" hidden></div>` : ''}${device.manual ? `<div class=\"bench-all\"><button type=\"button\" class=\"wbs-key bench-key\" data-forget title=\"FORGET this address: the host does not ask it again\">FORGET</button></div> <div class=\"bench-why\" role=\"status\" data-forget-said></div>` : ''}`)": 1,
+  "moduleHtml(2, 'IDENTITY', `<div class=\"bench-host\">${escapeMarkup(device.model || 'NOT IDENTIFIED')}</div> ${panelOf(device) && queries ? '<div class=\"bench-asks\"><button type=\"button\" class=\"wbs-key bench-key\" data-front-panel title=\"Show the FRONT PANEL of this instrument with its readings\">FRONT PANEL</button></div>' : ''} ${device.error ? `<div class=\"bench-why\" role=\"status\">${escapeMarkup(device.error)}</div>` : ''}<dl class=\"bench-facts\">${facts.filter(([, value]) => value).map(([name, value]) => `<dt>${name}</dt><dd>${escapeMarkup(value)}</dd>`).join('')}</dl>${device.link === 'serial' ? `<form class=\"bench-ask bench-name\"><input name=\"alias\" maxlength=\"40\" autocomplete=\"off\" spellcheck=\"false\" value=\"${escapeMarkup(device.alias ?? '')}\" placeholder=\"A NAME FOR THIS METER\" aria-label=\"A name for this meter\" /><button type=\"submit\" class=\"wbs-key bench-key\">NAME</button></form> <div class=\"bench-host bench-name-said\" role=\"status\" hidden></div>` : ''}${device.manual ? `<div class=\"bench-all\"><button type=\"button\" class=\"wbs-key bench-key\" data-forget title=\"FORGET this address: the host does not ask it again\">FORGET</button></div> <div class=\"bench-why\" role=\"status\" data-forget-said></div>` : ''}`)": 1,
   "moduleHtml(2, 'IDENTITY', `<div class=\"bench-host\">${escapeMarkup(device.model)}</div>`)": 1,
   "moduleHtml(2, 'QUERY', queries ? `<div class=\"bench-queries\">${COMMON_QUERIES.map((query) => `<button type=\"button\" class=\"wbs-key bench-key\" data-query=\"${query}\">${query}</button>`).join('')}</div> <form class=\"bench-ask bench-query\"><input name=\"query\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"A QUERY, ENDING IN ?\" aria-label=\"A query for the instrument\" /><button type=\"submit\" class=\"wbs-key bench-key\">ASK</button></form> <ul class=\"bench-list bench-answers\" aria-live=\"polite\"></ul>` : '<div class=\"bench-host\">QUERIES OVER THIS LINK ARE NOT WRITTEN YET</div>')": 1,
   "moduleHtml(4, 'INSTRUMENT', '<div class=\"bench-host\">NO INSTRUMENT HERE: SCAN IN LAB MANAGER</div>')": 1,
@@ -1448,7 +1450,7 @@
   "keyHtml('STOP', 'data-network-verb', 'stop', 'STOP the scan')": 1,
   "keyHtml(name, 'data-network-set', ports, title)": 1,
   "markup": 1,
-  "moduleHtml(3, 'RANGE', `<div class=\"bench-host\" role=\"status\">LOOKING FOR THE LAB HOST</div> <label class=\"bench-field\">ADDRESSES<input data-network-addresses maxlength=\"500\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"192.168.1.1-254\"></label> <div class=\"bench-all\" data-network-list></div> <label class=\"bench-field\">PORTS<input data-network-ports maxlength=\"500\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"80,443,5000-5010\"></label> <div class=\"bench-all\">${PORT_SETS.map(([name, ports, title]) => keyHtml(name, 'data-network-set', ports, title)).join('')}</div> <div class=\"bench-all\">${keyHtml('SCAN', 'data-network-verb', 'scan', 'SCAN these addresses for these ports')}${keyHtml('STOP', 'data-network-verb', 'stop', 'STOP the scan')}</div> <progress class=\"bench-progress\" max=\"1\" value=\"0\" aria-label=\"Progress\"></progress> <div class=\"bench-said\" role=\"status\" data-network-said></div> <div class=\"bench-label bench-risk\">SCAN ONLY A NETWORK THAT YOU MAY TEST</div>`)": 1,
+  "moduleHtml(3, 'RANGE', `<div class=\"bench-host\" role=\"status\">LOOKING FOR THE LAB HOST</div> <label class=\"bench-field\">ADDRESSES<input data-network-addresses maxlength=\"500\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"192.168.1.1-254\"></label> <div class=\"bench-all\" data-network-list></div> <label class=\"bench-field\">PORTS<input data-network-ports maxlength=\"500\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"80,443,5000-5010\"></label> <div class=\"bench-all\">${PORT_SETS.map(([name, ports, title]) => keyHtml(name, 'data-network-set', ports, title)).join('')}</div> <div class=\"bench-all\">${keyHtml('SCAN', 'data-network-verb', 'scan', 'SCAN these addresses for these ports')}${keyHtml('STOP', 'data-network-verb', 'stop', 'STOP the scan')}</div> <progress class=\"bench-scan-progress\" max=\"1\" value=\"0\" aria-label=\"Progress\"></progress> <div class=\"bench-said\" role=\"status\" data-network-said></div> <div class=\"bench-label bench-risk\">SCAN ONLY A NETWORK THAT YOU MAY TEST</div>`)": 1,
   "moduleHtml(7, 'DEVICES', `<div class=\"bench-network\"><table><thead><tr><th>ADDRESS</th><th>HARDWARE ADDRESS</th><th>OPEN PORTS, WITH THEIR USUAL USE</th></tr></thead><tbody data-network-devices></tbody></table></div> <div class=\"bench-all\"><span class=\"bench-label\" data-network-count></span>${keyHtml('EXPORT CSV', 'data-network-export', '', 'Save the devices as a CSV (Comma-Separated Values) file')}</div>`)": 1,
   "portHtml(device.address, port)": 1
  },
@@ -1457,12 +1459,10 @@
   "axis.toUpperCase()": 1
  },
  "SUB MODULE - Lab-Bench.WBSps.ca/web/lab-readings.ts": {
-  "CSS.escape(device.id)": 1,
+  "connectedHtml(kind, units, screenHtml(kind, device, devices), panelModules(kind))": 1,
   "emptyPicture(kind)": 1,
   "legend": 1,
-  "panelHtml(kind, [], shown)": 1,
-  "panelHtml(kind, snapshot.readings, shown)": 1,
-  "pictureHtml(kind, snapshot.readings, device.maker)": 1,
+  "pictureHtml(kind, readings, device.maker)": 1,
   "slotOf(device.id)": 1
  },
  "SUB MODULE - Lab-Bench.WBSps.ca/web/lab-traces.ts": {

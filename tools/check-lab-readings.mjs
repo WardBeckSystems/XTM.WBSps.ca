@@ -10,6 +10,8 @@
  *   age         each screen says how old its values are, from two minutes on in minutes
  *   refresh     a snapshot is taken again after REFRESH_MILLISECONDS, not while one runs, and not while hidden
  *   running     the values of the last whole snapshot stay while the next is under way; one found running has no age
+ *   select      one instrument of a kind shows at a time, and a key shows another
+ *   live        LIVE shows each new reading with its unit, and stops with a mark when the instrument does not answer
  *   asking      a refused or failed asking waits its time, and READ ALL does not date old values as new
  *
  * The snapshots here are written by hand in the shape the lab host sends (LAB/manager/src/snapshot.rs of
@@ -60,7 +62,16 @@ const SNAPSHOTS = {
 /** The pretend host: each instrument's snapshot, and every snapshot asked. */
 const host = new Map(Object.entries(SNAPSHOTS).map(([id, readings]) => [id, { running: false, done: 0, total: 0, readings: [], stopped: '', next: readings }]));
 const asked = [];
+/** The questions of LIVE, and the answers of the pretend instruments to them. */
+const questions = [];
+let answers = {};
 globalThis.fetch = async (address, options) => {
+  const live = /instruments\/([^/]+)\/query/.exec(address);
+  if (live) {
+    questions.push(`${live[1]} ${options.body}`);
+    const answer = answers[options.body];
+    return { ok: !!answer, status: answer ? 200 : 502, json: async () => (answer ? { answer } : { error: 'no answer' }) };
+  }
   const id = /instruments\/([^/]+)\/snapshot/.exec(address)[1];
   const held = host.get(id);
   if (options?.method === 'POST') {
@@ -140,14 +151,21 @@ check(points(2) === '0,7 10,1', `trace 2, no scale of its own: ${points(2)}`);
 check(scope.text('.bench-trace span') === 'CH 2 SCALED TO FIT', `trace: ${scope.text('.bench-trace span')}`);
 check(scope.text('.bench-values').includes('3 POINTS'), 'trace: the list gives the count of points');
 
-heads(await screen('MULTIMETER'), 'multimeter', { FUNCTION: 'VOLT', READING: '2.5' });
+heads(await screen('MULTIMETER'), 'multimeter', { FUNCTION: 'VOLT', READING: '2.5 V DC' });
 heads(await screen('FREQUENCY COUNTER'), 'counter', { READING: '10000000' });
 heads(await screen('SPECTRUM ANALYZER'), 'spectrum', { CENTER: '1 GHz', SPAN: '2 MHz', 'RESOLUTION BANDWIDTH': '3 kHz', 'REFERENCE LEVEL': '-10', 'MARKER 1 AT': '1.5 GHz', 'MARKER 1 LEVEL': '-42' });
 heads(await screen('NETWORK ANALYZER'), 'network', { START: '300 kHz', STOP: '8.5 GHz' });
 heads(await screen('DC POWER SUPPLY'), 'supply', { OUTPUT: '1', 'SET VOLTS': '5 V' });
 
+// two oscilloscopes: one shows at a time, and its key shows the other
+scope.stage.querySelector('[data-select="rigol"]').dispatchEvent(new Event('click'));
+const showRigol = tick;
+for (let turn = 0; turn < 3; turn++) { now += 2000; showRigol(); await settle(); }
+check(!scope.stage.querySelector('[data-device="scope"]') && scope.stage.querySelector('[data-select="rigol"]').getAttribute('aria-pressed') === 'true', 'select: the second oscilloscope does not show');
 const rigol = scope.stage.querySelector('[data-device="rigol"] polyline')?.getAttribute('points');
 check(rigol === '0,4 5,3 10,2', `trace, Rigol offset: ${rigol}`);
+// the later screens look at the first oscilloscope
+scope.stage.querySelector('[data-select="scope"]').dispatchEvent(new Event('click'));
 
 const times = (id) => asked.filter((asking) => asking === id).length;
 /** A screen of the electronic load alone, its host as new but for what is given. */
@@ -199,7 +217,7 @@ await raced.turn();
 check(raced.text('.bench-age') === 'READ 2 S AGO', `READ ALL: ${raced.text('.bench-age')}`);
 
 /** The lit keys of one group of a screen's panel, and what a knob shows. */
-const lit = (view, group) => [...view.stage.querySelectorAll(`[data-group="${group}"] i.lit`)].map((key) => key.textContent).join();
+const lit = (view, group) => [...view.stage.querySelectorAll(`[data-group="${group}"] .bench-key.active`)].map((key) => key.textContent).join();
 const knob = (view, group, name) => view.stage.querySelector(`[data-group="${group}"] [data-knob="${name}"] output`)?.textContent;
 /** Draws a screen of `kind` alone, each host as new, and checks its panel: lit keys, then knobs. */
 async function panel(kind, id, keys, knobs, readings = SNAPSHOTS[id]) {
@@ -227,7 +245,7 @@ await panel('LCR METER', 'lcr', { 'MEASURE/PART': 'C', 'MEASURE/SECOND': 'D', 'T
 await panel('DC POWER SUPPLY', 'supply', { 'SELECTED OUTPUT/OUTPUT': 'ON' }, { 'SELECTED OUTPUT/SET|VOLTAGE': '5 V', 'SELECTED OUTPUT/SET|CURRENT': '—' });
 // nothing answered: every key dark, every knob a dash
 const silent = await panel('ELECTRONIC LOAD', 'load', {}, {}, []);
-check(!silent.stage.querySelector('.bench-panel i.lit') && [...silent.stage.querySelectorAll('.bench-panel output')].every((value) => value.textContent === '—'), 'panel with no answers: something is lit or shown');
+check(!silent.stage.querySelector('[data-group] .bench-key.active') && [...silent.stage.querySelectorAll('[data-knob] output')].every((value) => value.textContent === '—'), 'panel with no answers: something is lit or shown');
 
 // the short spelling of the load's input
 heads(await loadScreen({ next: [answered('input', 'INP?', '1')] }), 'load, short spelling', { INPUT: '1', VOLTS: '—' });
@@ -257,12 +275,12 @@ const earlier = (view) => [...view.stage.querySelectorAll('.bench-heads small:no
 for (const [kind, id, question] of [['MULTIMETER', 'meter', ':FETCh?'], ['MULTIMETER', 'meter', 'DATA?'], ['FREQUENCY COUNTER', 'counter', 'FETC?']]) {
   const kept = answered('fetch', question, '+1.0E+00'), taken = answered('read', ':READ?', '+2.0E+00'), other = answered('other', 'FUNCtion?', '"VOLT"');
   const view = await alone(kind, id, [kept, other]);
-  heads(view, `${kind} with no READ?`, { READING: '1' });
+  heads(view, `${kind} with no READ?`, { READING: kind === 'MULTIMETER' ? '1 V DC' : '1' });
   check(earlier(view) === 'READING: EARLIER READING', `${kind} ${question}: marked '${earlier(view)}'`);
   host.get(id).next = [kept, taken, other];
   await view.turn(30_000);
   await view.turn();
-  heads(view, `${kind} with READ?`, { READING: '2' });
+  heads(view, `${kind} with READ?`, { READING: kind === 'MULTIMETER' ? '2 V DC' : '2' });
   check(earlier(view) === '', `${kind} with READ?: marked '${earlier(view)}'`);
   check(earlier(await alone(kind, id, [other])) === '', `${kind} with no reading: marked`);
 }
@@ -282,6 +300,27 @@ await drawnAs('flat, no scale', '0,4 5,4 10,4', waveform('2,2,2'));
 for (const header of ['#15', '#3005', '#9000000005', '#0', '']) await drawnAs(`header '${header}'`, '0,3 10,5', scale, waveform(`${header}1,-1`));
 const none = await traceOf(scale, waveform('#11'));
 check(none.line === undefined && none.says === 'NO WAVEFORM', `trace, no points: ${none.says}`);
+
+// LIVE: a multimeter starts it with its key, as READ? starts a measurement; an LCR (inductance, capacitance, resistance) meter is live at once
+/** Waits until the value of a legend is `wanted`. */
+const until = async (view, legend, wanted) => { for (let wait = 0; wait < 200 && view.head(legend) !== wanted; wait++) await settle(); heads(view, 'live', { [legend]: wanted }); };
+const markOf = (view) => view.text('.bench-large small');
+questions.length = 0;
+answers = { 'FUNCtion?': '"VOLT:AC"', 'READ?': '-2.05948000E-04', 'FETCh?': '+0,+8.87578E-12,+4.39148E-03' };
+const meter = await alone('MULTIMETER', 'meter', SNAPSHOTS.meter);
+check(questions.length === 0, `live: the multimeter was asked '${questions}' with no press`);
+const liveKey = meter.stage.querySelector('[data-live]');
+liveKey.dispatchEvent(new Event('click'));
+await until(meter, 'READING', '-205.948 µV AC');
+check(markOf(meter) === 'LIVE' && lit(meter, 'VOLTS AMPS/FUNCTION') === 'AC V' && liveKey.getAttribute('aria-pressed') === 'true', `live: marked '${markOf(meter)}', lit '${lit(meter, 'VOLTS AMPS/FUNCTION')}'`);
+answers = {};
+for (let wait = 0; wait < 200 && liveKey.getAttribute('aria-pressed') === 'true'; wait++) await settle();
+check(markOf(meter) === 'LIVE STOPPED' && liveKey.getAttribute('aria-pressed') === 'false', `live: an instrument that does not answer is marked '${markOf(meter)}'`);
+// the answer of an HP 4263A starts with its status
+answers = { 'FETCh?': '+0,+8.87578E-12,+4.39148E-03' };
+const impedance = await alone('LCR METER', 'lcr', SNAPSHOTS.lcr);
+await until(impedance, 'PRIMARY VALUE', '8.87578 pF');
+heads(impedance, 'live', { 'SECONDARY VALUE': '0.00439148' });
 
 console.log(bad ? `${bad} faults` : 'lab readings: all checks pass');
 process.exit(bad ? 1 : 0);

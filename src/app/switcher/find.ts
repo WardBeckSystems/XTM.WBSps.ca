@@ -135,7 +135,7 @@ export function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElem
   const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
   /** every view's own key (its first tab), the NMOS keys and the groups made only of tabs (TURRETS, KEY PANELS:
    *  their key opens them), what each says and where it lives */
-  const index = () => [...menu.querySelectorAll<HTMLElement>('.fv-group:not(.fv-find) [data-view]:not([data-page]), .fv-group [data-nmos], [data-view="settings"], .fv-group:not(.fv-find):not(:has([data-view]:not([data-page]), [data-nmos])) > .fv-group-btn')].filter((key) => !key.closest('[data-left-out]')).map((key) => {
+  const index = () => [...menu.querySelectorAll<HTMLElement>('.fv-group:not(.fv-find) [data-view]:not([data-page]), .fv-group [data-nmos], [data-view="settings"], .fv-group:not(.fv-find):not(:has([data-view]:not([data-page]), [data-nmos])) > .fv-group-btn')].filter((key) => !key.closest('[data-left-out], [data-unused]')).map((key) => {
     const lone = key.classList.contains('fv-group-btn');
     const name = key.querySelector('.footer-view-name')?.textContent?.trim() || key.dataset.view || '';
     const group = lone ? '' : key.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';

@@ -100,7 +100,7 @@ function heads(view, what, wanted) {
 /** Checks the front panel of a screen: the lit keys of each group, and a knob as `MODULE/GROUP|KNOB`. */
 function panel(view, what, keys, knobs = {}) {
   for (const [group, wanted] of Object.entries(keys)) {
-    const lit = [...view.home().querySelectorAll(`[data-group="${group}"] i.lit`)].map((key) => key.textContent).join();
+    const lit = [...view.home().querySelectorAll(`[data-group="${group}"] .bench-key.active`)].map((key) => key.textContent).join();
     check(lit === wanted, `${what} panel ${group}: lit '${lit}', not '${wanted}'`);
   }
   for (const [path, wanted] of Object.entries(knobs)) {
@@ -127,13 +127,13 @@ for (const bucket of BUCKETS) {
 // OSCILLOSCOPE, the Keysight DSO-X 3034A (APK.audio 4): settings by the timer, measurements and waveforms on a press
 const scope = await screen('OSCILLOSCOPE', 'scope');
 identity(scope, 'scope', 'OSCILLOSCOPE');
-check(asked.join() === 'scope steady,logic steady', `oscilloscope: the timer asked '${asked.join()}'`);
+check(asked.join() === 'scope steady', `oscilloscope: the timer asked '${asked.join()}'`);
 heads(scope, 'oscilloscope by the timer', { 'TIME / DIV': '1 ms', 'CH 1 / DIV': '500 mV', 'CH 2 / DIV': '1 V', 'TRIGGER': 'EDGE', 'TRIGGER LEVEL': '250 mV', 'ACQUISITION': 'RUN', 'V PP': '—', 'FREQUENCY': '—' });
 check(scope.text('.bench-trace') === 'NO WAVEFORM', `oscilloscope by the timer: ${scope.text('.bench-trace')}`);
 panel(scope, 'oscilloscope', { 'ACQUIRE/RUN': 'RUN', 'TRIGGER/TYPE': 'EDGE', 'TRIGGER/SWEEP': 'AUTO', 'VERTICAL 1-2/COUPLING': 'DC', 'HORIZONTAL/MODE': 'Y-T', 'ACQUIRE/CURSORS': 'OFF' },
   { 'HORIZONTAL/TIME BASE|TIME / DIV': '1 ms', 'TRIGGER/LEVEL|LEVEL': '250 mV', 'VERTICAL 1-2/CH 2|POSITION': '1.5 V', 'VERTICAL 3-4/CH 3|VOLTS / DIV': '5 V' });
 await scope.readAll();
-check(asked.slice(2).join() === 'scope whole,logic whole', `oscilloscope: READ ALL asked '${asked.slice(2).join()}'`);
+check(asked.slice(1).join() === 'scope whole', `oscilloscope: READ ALL asked '${asked.slice(1).join()}'`);
 heads(scope, 'oscilloscope after a press', { 'V PP': ['2.01 V', 'READ ON A PRESS'], 'FREQUENCY': ['200 Hz', 'READ ON A PRESS'], 'TIME / DIV': '1 ms' });
 const first = placesOf(scope, 'polyline[data-channel="1"]'), second = placesOf(scope, 'polyline[data-channel="2"]');
 // a sine of 1 volt at 0.5 volts a division: two divisions each way about the middle row, 4
@@ -144,7 +144,7 @@ check(scope.home().querySelectorAll('.bench-values li.bench-pressed').length ===
 // the next timed asking is steady again, and keeps what the press read
 await scope.turn(30_000);
 await scope.turn();
-check(asked.slice(4).join() === 'scope steady,logic steady', `oscilloscope: after the refresh time the timer asked '${asked.slice(4).join()}'`);
+check(asked.slice(2).join() === 'scope steady', `oscilloscope: after the refresh time the timer asked '${asked.slice(2).join()}'`);
 heads(scope, 'oscilloscope after the next timed asking', { 'V PP': ['2.01 V', 'HELD FROM THE LAST PRESS'], 'TIME / DIV': '1 ms' });
 check(placesOf(scope, 'polyline[data-channel="1"]').length === 200, 'oscilloscope: the waveform of the press did not stay');
 
@@ -174,12 +174,12 @@ check(/^\d+ POINTS$/.test([...spectrum.home().querySelectorAll('.bench-values li
 // MULTIMETER, the Keysight 34461A (APK.audio 6): the timer shows the reading the meter already holds; READ? is a press
 const meter = await screen('MULTIMETER', 'multimeter');
 identity(meter, 'multimeter', 'MULTIMETER');
-heads(meter, 'multimeter by the timer', { 'FUNCTION': 'VOLT', 'READING': ['4.998709', 'EARLIER READING'], 'TERMINALS': 'FRON' });
+heads(meter, 'multimeter by the timer', { 'FUNCTION': 'VOLT', 'READING': ['4.998709 V DC', 'EARLIER READING'], 'TERMINALS': 'FRON' });
 await meter.readAll();
-heads(meter, 'multimeter after a press', { 'READING': ['4.998712', 'READ ON A PRESS'] });
+heads(meter, 'multimeter after a press', { 'READING': ['4.998712 V DC', 'READ ON A PRESS'] });
 await meter.turn(30_000);
 await meter.turn();
-heads(meter, 'multimeter after the next timed asking', { 'READING': ['4.998712', 'HELD FROM THE LAST PRESS'] });
+heads(meter, 'multimeter after the next timed asking', { 'READING': ['4.998712 V DC', 'HELD FROM THE LAST PRESS'] });
 panel(meter, 'multimeter', { 'VOLTS AMPS/FUNCTION': 'DC V' });
 
 // FUNCTION GENERATOR, the Agilent 33522A with the command file of the 33522B (APK.audio 7)
@@ -211,7 +211,7 @@ panel(load, 'load', { 'MODE/CONSTANT': 'CURRENT', 'INPUT/INPUT': 'ON', 'DYNAMIC/
 // LCR METER, the Keysight E4980A (APK.audio 11): one word names both parts, and the last measurement is fetched
 const impedance = await screen('LCR METER', 'impedance');
 identity(impedance, 'impedance', 'LCR METER');
-heads(impedance, 'impedance', { 'PRIMARY': 'CP', 'SECONDARY': 'D', 'PRIMARY VALUE': '1.0025e-7', 'SECONDARY VALUE': '0.0012', 'TEST FREQUENCY': '1 kHz', 'TEST LEVEL': '1 V' });
+heads(impedance, 'impedance', { 'PRIMARY': 'CP', 'SECONDARY': 'D', 'PRIMARY VALUE': '100.25 nF', 'SECONDARY VALUE': '0.0012', 'TEST FREQUENCY': '1 kHz', 'TEST LEVEL': '1 V' });
 panel(impedance, 'impedance', { 'MEASURE/PART': 'C', 'MEASURE/SECOND': 'D', 'TEST SIGNAL/FREQUENCY': '1 kHz', 'LEVEL/VOLTS': '1 V', 'MODEL/CIRCUIT': 'PARALLEL' });
 
 // FREQUENCY COUNTER, the Agilent 53220A (APK.audio 13)
