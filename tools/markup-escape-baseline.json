@@ -5356,6 +5356,9 @@
   "badge.cast": 1,
   "badge.name": 1
  },
+ "src/app/bench-buckets.ts": {
+  "mode": 1
+ },
  "src/app/bridge/parts/meters-part.ts": {
   "SQVU_DEFINITIONS": 1,
   "side": 2,

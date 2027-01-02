@@ -7,6 +7,7 @@
  *   forget    only an instrument that a person added has FORGET, here and in its bucket; a refusal is said
  *   error     why an instrument did not answer is shown, as text
  *   held      a stack that the host does not start says so with the reason, and its START stays off
+ *   menu      each found instrument is in the menu under its kind, and an empty place is in no list
  *   refusal   a start that the host refuses is said
  *
  * The stand-in host answers in the shapes of LAB/manager of WardBeckSystems/Testing-and-Measurement-Equipment. No
@@ -22,10 +23,11 @@ const window = openPage('<div id="manager"></div><div id="bucket"></div>');
 Object.defineProperty(window.HTMLElement.prototype, 'offsetParent', { get: () => document.body });
 let tick;
 window.setInterval = (work) => { tick = work; return 1; };
-const { mountManager, mountDevice, slotOf } = await load(`
+const { mountManager, mountDevice, slotOf, takeDevices, initialiseBenchBuckets } = await load(`
   export { mount as mountManager } from './SUB MODULE - Lab-Bench.WBSps.ca/web/lab-manager';
   export { mount as mountDevice } from './SUB MODULE - Lab-Bench.WBSps.ca/web/lab-device';
-  export { slotOf } from './src/app/bench-devices';
+  export { slotOf, takeDevices } from './src/app/bench-devices';
+  export { initialiseBenchBuckets } from './src/app/bench-buckets';
 `);
 
 const HOSTILE = 'no answer from "10.0.0.5" <b data-hostile>';
@@ -161,6 +163,29 @@ test('a start that the host refuses is said', async () => {
   start().click();
   assert.ok(await until(() => said('stacks') === ''), 'the next press takes it away');
   assert.deepEqual(sent, Array(2).fill('/stacks/PLUGIN.meter/start'));
+});
+
+test('the menu has each found instrument under its kind', async () => {
+  document.body.insertAdjacentHTML('beforeend', '<div class="fv-group-list"><button id="btnViewCbc"></button></div><div id="cbcStage"></div>');
+  const scope = (id, device) => ({ ...found, id, model: '54641D', link: 'vxi11', device, through: 'GPIB' });
+  takeDevices([]);
+  initialiseBenchBuckets();
+  const list = document.querySelector('.fv-group-list');
+  const names = (place) => [...place.querySelectorAll('[data-view]:not([data-unused])')].map((key) => key.textContent);
+  const folds = () => [...list.querySelectorAll('.menu-fold')].map((fold) => [fold.dataset.fold, ...names(fold)]);
+  assert.deepEqual(folds(), []);
+  assert.ok(!names(list).some((name) => /benchdevice/i.test(name)) && names(list).includes('oscilloscope'));
+  takeDevices([scope('one', 'gpib7,16'), found, scope('two', 'gpib7,6'), { ...found, id: 'box', model: 'E5810', link: 'gateway' }]);
+  assert.deepEqual(folds(), [['OSCILLOSCOPE (2)', 'oscilloscope', '54641d · gpib 16', '54641d · gpib 6'], ['MULTIMETER (1)', 'multimeter', '34401a · .9']]);
+  assert.ok(names(list).includes('gpib gateway · e5810 · .9'), 'an instrument of no bucket stays in the list');
+  list.querySelector('.menu-fold').open = true;
+  takeDevices([scope('two', 'gpib7,6')]);
+  assert.deepEqual(folds(), [['OSCILLOSCOPE (1)', 'oscilloscope', '54641d · gpib 6']]);
+  assert.equal(list.querySelector('.menu-fold').open, true, 'an open kind stays open');
+  takeDevices([]);
+  assert.deepEqual(folds(), []);
+  // the faces of the stages load by themselves: they end before the page closes
+  await new Promise((resolve) => setTimeout(resolve, 500));
 });
 
 test.after(() => window.close());

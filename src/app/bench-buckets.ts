@@ -7,7 +7,8 @@
  * The list here makes the footer keys and the stages; the faces (SUB MODULE - Lab-Bench.WBSps.ca/web) load the first time one shows.
  */
 import { setKeyName } from './menu-key-name';
-import { deviceAt, deviceName, DEVICE_SLOTS, DEVICES_CHANGED } from './bench-devices';
+import { deviceAt, deviceKind, deviceName, placeName, DEVICE_SLOTS, DEVICES_CHANGED, type BenchDevice } from './bench-devices';
+import { foldNamed } from './menu-folds';
 import { mountLater } from './lazy-mount';
 
 /** The name of the footer group. */
@@ -60,6 +61,35 @@ function mountCategory(stage: HTMLElement, bucket: (typeof BENCH_BUCKETS)[number
   draw();
 }
 
+/** What an instrument's key says: under its kind in the menu, the kind is not said again. */
+const keyWords = (device: BenchDevice): string => (BENCH_BUCKETS.some((bucket) => bucket.name === deviceKind(device)) ? placeName(device) : deviceName(device)).toLowerCase();
+
+/**
+ * Puts the keys of the found instruments in the menu under their kind (user, 2027-01-02: "these should be sub elements as
+ * they are found so scopes should contain scopes"): a fold holds the front panel's key and a key for each instrument.
+ * A kind with no instrument keeps its plain key, and an instrument of no bucket stays in the list.
+ */
+function foldInstruments(): void {
+  const list = document.getElementById(`btnView${benchMode('manager')}`)?.closest('.fv-group-list');
+  if (!list) return;
+  const opened = list.querySelector<HTMLElement>('.menu-fold[open]')?.dataset.kind;
+  const old = [...list.querySelectorAll('.menu-fold')];
+  const keyOf = (mode: BenchMode) => list.querySelector<HTMLElement>(`[data-view="${mode}"]`);
+  // each key goes back to its own place first: a fold can go away with its instruments
+  for (const { mode } of BENCH_STAGES) { const key = keyOf(mode); if (key) list.append(key); }
+  for (const fold of old) fold.remove();
+  for (const bucket of BENCH_BUCKETS) {
+    const key = keyOf(benchMode(bucket.id));
+    const found = DEVICE_PLACES.filter(({ slot }) => { const device = deviceAt(slot); return !!device && deviceKind(device) === bucket.name; });
+    if (!key || !found.length) continue;
+    const fold = foldNamed(list, `${bucket.name} (${found.length})`);
+    fold.dataset.kind = bucket.id;
+    fold.open = opened === bucket.id;
+    key.before(fold);
+    fold.append(key, ...found.map(({ mode }) => keyOf(mode)!));
+  }
+}
+
 /** A rack that shows a place whose instrument left the list goes to LAB MANAGER, or the second rack to its next view. */
 function leaveEmptyPlace(key: HTMLElement): void {
   if (key.classList.contains('active')) { document.getElementById(`btnView${benchMode('manager')}`)?.click(); return; }
@@ -93,7 +123,8 @@ function initialiseDevicePlaces(keys: HTMLElement | null, stages: HTMLElement | 
       key.toggleAttribute('data-unused', !device);
       key.title = device ? `${device.maker} ${device.model} (LAB TEST BENCH)` : '';
       key.dataset.does = device ? `${device.maker} ${device.model}` : '';
-      setKeyName(key, device ? deviceName(device).toLowerCase() : '');
+      key.dataset.findMore = device ? deviceKind(device) : '';
+      setKeyName(key, device ? keyWords(device) : '');
       if (!device) leaveEmptyPlace(key);
     };
     window.addEventListener(DEVICES_CHANGED, show);
@@ -138,4 +169,8 @@ export function initialiseBenchBuckets(): void {
     }
   }
   initialiseDevicePlaces(keyAfter?.parentElement ?? null, stageAfter?.parentElement ?? null);
+  window.addEventListener(DEVICES_CHANGED, foldInstruments);
+  foldInstruments();
+  // the menu makes its groups after this: the keys fold when the page has settled
+  setTimeout(foldInstruments, 0);
 }
