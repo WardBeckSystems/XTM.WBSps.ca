@@ -3,10 +3,13 @@
  * The PERFORMERS buckets, in every look: IMPORT, EDITOR, AIR SPACE, then one bucket for each group of performers.
  * Why: user, 2026-12-24: "in the APK (APK.audio) mode, I would like to add group called Performers inside is ONE bucket per group
  * of performers" and "the performers needs a new bucket called IMPORT".
- * The footer keys and stages are made for all the slots at start; a slot with no group hides its keys.
+ * The footer keys and stages are made for all the slots at start; a slot with no group hides its keys. Groups that start
+ * alike (04.ST.50, 04.ST.53) are under one line, 04 (2).
  */
 import { setKeyName } from './menu-key-name';
 import { mountLater } from './lazy-mount';
+import { foldNamed } from './menu-folds';
+import { familiesOf } from '../../SUB MODULE - Performers.WBSps.ca/web/families';
 import { CHANGED, GROUP_SLOTS, groups } from '../../SUB MODULE - Performers.WBSps.ca/web/store';
 import '../../SUB MODULE - Performers.WBSps.ca/web/performers-group.css';
 
@@ -25,6 +28,23 @@ function nameKeys(): void {
       key.toggleAttribute('data-unused', !all[slot]);
       setKeyName(key, all[slot]?.name.toLowerCase() ?? '');
     }
+  }
+}
+
+/** Puts the keys of the groups in the order of their names, those that start alike in one fold. */
+function foldKeys(): void {
+  const list = document.getElementById('btnViewperformer0')?.closest('.fv-group-list');
+  if (!list) return;
+  const opened = list.querySelector<HTMLElement>('.menu-fold[open]')?.dataset.fold;
+  const old = [...list.querySelectorAll('.menu-fold')];
+  const keysOf = (slot: number) => list.querySelectorAll(`[data-view="performer${slot}"]`);
+  // the keys leave the old folds first: a fold can go away with its groups
+  for (let slot = 0; slot < GROUP_SLOTS; slot++) list.append(...keysOf(slot));
+  for (const fold of old) fold.remove();
+  for (const { name, slots } of familiesOf(groups().map((group) => group.name))) {
+    const place = slots.length > 1 ? foldNamed(list, `${name} (${slots.length})`) : list;
+    for (const slot of slots) place.append(...keysOf(slot));
+    if (place instanceof HTMLDetailsElement && place.dataset.fold === opened) place.open = true;
   }
 }
 
@@ -55,8 +75,9 @@ export function initialisePerformerBuckets(): void {
       mountLater(stage, () => load().then((faces) => (tool ? faces[tool.mount](stage) : faces.mountGroup(stage, place - TOOLS.length))), load);
     }
   });
-  window.addEventListener(CHANGED, nameKeys);
-  nameKeys();
+  const refresh = (): void => { nameKeys(); foldKeys(); };
+  window.addEventListener(CHANGED, refresh);
+  refresh();
   // the side panel's keys are copies made after this: name them when the page has settled
-  setTimeout(nameKeys, 0);
+  setTimeout(refresh, 0);
 }

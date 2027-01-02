@@ -13,6 +13,7 @@ import { GROUPS, placeNext, PLACE_VIEWS } from './view-groups';
 import { sidePanelSizes, fitSideKeys, forgetSideKeys } from './side-fit';
 import { headingOfKey } from '../nmos-menu';
 import { sideKeyMarkup } from './side-key';
+import { placeLike } from '../menu-folds';
 import type { Switcher, Row } from './context';
 
 /** Makes the side panels at the right end of each rack. Why: initialiseLowerUnitSwitcher calls the parts in order. */
@@ -80,6 +81,7 @@ export function buildSidePanels(switcher: Switcher): void {
       // another panel's pick still to come goes first (what the racks show is then as this one sees it)
       if (pending && (pending.segment !== segment || pending.row !== row)) flushPick();
       const target = clickEvent.target as Element;
+      if (target.closest('.menu-fold > summary')) return; // it opens or closes its fold, and picks no view
       const item = target.closest<HTMLElement>('.apk-side-list [data-view]');
       if (item) {
         panel.querySelectorAll('.apk-side-group.open').forEach((group) => group.classList.remove('open'));
@@ -133,7 +135,7 @@ export function buildSidePanels(switcher: Switcher): void {
         const on = key.dataset.view === litView && pageOf(key) === litPage;
         listItem.classList.toggle('on', on);
         listItem.innerHTML = sideKeyMarkup(key.querySelector('.footer-view-name')?.textContent ?? key.dataset.view!, on);
-        list.appendChild(listItem);
+        placeLike(key, list, on).appendChild(listItem);
       }
       group.classList.add('open');
     });

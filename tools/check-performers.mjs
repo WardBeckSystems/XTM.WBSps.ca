@@ -21,9 +21,9 @@ globalThis.window = new EventTarget();
 beforeEach(() => kept.clear());
 
 const ENTRY = 'virtual-performers';
-const FILES = ['import', 'preview', 'store', 'floors', 'spot'];
+const FILES = ['import', 'preview', 'store', 'floors', 'spot', 'families', 'picture', 'export'];
 const { output } = await build({
-  input: ENTRY, cwd: ROOT, write: false, output: { format: 'esm' }, logLevel: 'silent', external: [/wireless\/wireless/],
+  input: ENTRY, cwd: ROOT, write: false, output: { format: 'esm' }, logLevel: 'silent', moduleTypes: { '.css': 'empty' }, external: [/wireless\/wireless/],
   plugins: [{ name: 'entry', resolveId: (id) => (id === ENTRY ? id : null), load: (id) => (id === ENTRY ? FILES.map((file) => `export * from ${JSON.stringify(`${ROOT}SUB MODULE - Performers.WBSps.ca/web/${file}.ts`)};`).join('\n') : null) }],
 });
 const performers = await import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
@@ -109,4 +109,36 @@ test('a spot comes back from its point, and stays on the floor', () => {
   assert.deepEqual(performers.pointOf(place, { across: 0.5, ahead: -0.5 }), [5, 17]);
   const back = performers.spotOf(place, 5, 17), edge = performers.spotOf(place, 50, 20);
   assert.deepEqual([back.across, back.ahead, edge.across, edge.ahead].map((value) => Math.round(value * 1000) / 1000), [0.5, -0.5, 1, 0]);
+});
+
+test('groups that start alike are one family, in the order of their names', () => {
+  const names = ['10.ST.41', 'CBC ENG', '04.ST.53', '10 CBC MICS', '.MN', '04.ST.50', "SIMPLE PLAN IEM'S", 'SIMPLE PLAN BACKLINE', '101.HALL'];
+  assert.deepEqual(performers.familiesOf(names).map(({ name, slots }) => [name, slots]),
+    [['04', [5, 2]], ['10', [3, 0]], ['101', [8]], ['CBC', [1]], ['MN', [4]], ['SIMPLE', [7, 6]]]);
+});
+
+test('a link is a web address; a closed site is named, and an open one is asked', () => {
+  const address = performers.webAddress;
+  for (const text of ['javascript:alert(1)', 'data:image/png,x', 'not a link', 'word', '']) assert.equal(address(text), null, text);
+  assert.equal(address('linkedin.com/in/name').href, 'https://linkedin.com/in/name');
+  assert.equal(performers.closedSite(address('https://ca.linkedin.com/in/name')), 'LinkedIn');
+  assert.equal(performers.closedSite(address('https://media.licdn.com/picture.jpg')), undefined, 'the address of a picture is no profile');
+  assert.equal(performers.closedSite(address('https://notlinkedin.com/in/name')), undefined);
+  assert.equal(performers.profileRequest(address('https://github.com/name')).ask, 'https://api.github.com/users/name');
+  assert.equal(performers.profileRequest(address('https://bsky.app/profile/name.example')).field, 'avatar');
+  assert.equal(performers.profileRequest(address('https://social.example/@name')).ask, 'https://social.example/api/v1/accounts/lookup?acct=name');
+  assert.equal(performers.profileRequest(address('https://example.org/picture.png')), null);
+});
+
+test('the exports have each field, and the CSV comes back as rows', () => {
+  const ann = { ...performers.newPerformer('Ann'), microphone: 'flow-1', auxiliary: 2, microphoneFrequency: '500.000', earFrequency: '600.000', role: 'PRESENTER', picture: 'data:image/jpeg;base64,AA', pictureLink: 'https://example.org/a',
+    spot: { floor: '1', across: 0, ahead: 0 }, categories: { ZONE: '=A+1', NAME: 'say "hi", you' } };
+  const all = [{ name: 'DESK', performers: [ann] }], names = { floors: performers.floors(), flows: [['flow-1', 'MIC 1']] };
+  const text = performers.csvText(all, names), [heading, line] = performers.table(text.replace(/^\uFEFF/, ''));
+  assert.deepEqual(heading, ['PICTURE', 'PICTURE LINK', 'NAME', 'GROUP NAME', 'ROLE', 'VENUE', 'FREQUENCY MHz', 'MICROPHONE', 'IN-EAR FROM', 'IN-EAR MHz', 'ZONE', 'OVERFLOW NAME']);
+  assert.deepEqual(line, ['data:image/jpeg;base64,AA', 'https://example.org/a', 'Ann', 'DESK', 'PRESENTER', performers.floors()[0].name, '500.000', 'MIC 1', 'AUX 2', '600.000', "'=A+1", 'say "hi", you']);
+  const [row] = performers.tableRows(performers.readTable(text));
+  assert.deepEqual([row.name, row.group, row.frequency, row.categories.PICTURE], ['Ann', 'DESK', '500.000', undefined]);
+  const [group] = JSON.parse(performers.jsonText(all, names)).groups;
+  assert.deepEqual([group['GROUP NAME'], group.performers[0].NAME, group.performers[0].flow, group.performers[0].OVERFLOW], ['DESK', 'Ann', 'flow-1', ann.categories]);
 });

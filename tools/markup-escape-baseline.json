@@ -3310,6 +3310,7 @@
  "SUB MODULE - Performers.WBSps.ca/web/air-space-face.ts": {
   "antennaHtml(antenna, place, building)": 1,
   "building.map((floor, line) => floorHtml(floor, line, building.length)).reverse()": 1,
+  "chosen.some((one) => one?.group === group.name && one.performer === performer.name)": 1,
   "facesHtml()": 1,
   "number('across', 0.5, 'Across')": 1,
   "number('ahead', 0.5, 'Ahead')": 1,
@@ -3319,7 +3320,21 @@
   "optionsHtml(floorChoices('NOT PLACED'), group.spot?.floor ?? '')": 1,
   "optionsHtml(floorChoices('WITH THE GROUP'), performer.spot?.floor ?? '')": 1,
   "optionsHtml(venueChoices('NOT PLACED', building), antenna.spot?.floor ?? '')": 1,
-  "zonesHtml(groups(), floors(), picked, search)": 1
+  "performerHtml(performer, all, slot, flows)": 1,
+  "zonesHtml(groups(), floors(), picked, chosen, search)": 1
+ },
+ "SUB MODULE - Performers.WBSps.ca/web/editor-face.ts": {
+  "auxiliaryOptions(performer.auxiliary)": 1,
+  "bayHtml(moduleHtml('EDITOR', 10, 'PERFORMERS AND GROUPS', `<div class=\"performer-tools\"> <input data-new-group maxlength=\"${Number(GROUP_LETTERS)}\" placeholder=\"new group, then Enter\" aria-label=\"New group\"${all.length >= GROUP_SLOTS ? ' disabled' : ''}> <button type=\"button\" class=\"wbs-key performer-key\" data-export=\"json\">EXPORT JSON</button><button type=\"button\" class=\"wbs-key performer-key\" data-export=\"csv\">EXPORT CSV</button></div> <div class=\"performer-editor\"><table><thead><tr>${HEADINGS.map((heading) => `<th>${escapeMarkup(heading)}</th>`).join('')}</tr></thead>${wanted.join('')}</table></div>`))": 1,
+  "groupOptions(all, slot)": 1,
+  "markup": 1,
+  "microphoneOptions(flows, performer.microphone)": 1,
+  "pictureHtml(performer)": 1,
+  "roleOptions(performer)": 1,
+  "rowHtml(performer, place, slot, all, flows)": 1,
+  "slot": 1,
+  "venueOptions(performer)": 1,
+  "wanted": 1
  },
  "SUB MODULE - Performers.WBSps.ca/web/face.ts": {
   "body": 1,
@@ -3339,19 +3354,19 @@
   "wordOptionsHtml('AS IN THE FILE', all.map((group) => group.name), target)": 1
  },
  "SUB MODULE - Performers.WBSps.ca/web/index.ts": {
-  "auxiliaryOptions(performer.auxiliary)": 2,
-  "bayHtml(moduleHtml('EDITOR', 10, 'PERFORMERS AND GROUPS', `<div class=\"performer-editor\"> <input data-new-group maxlength=\"${Number(GROUP_LETTERS)}\" placeholder=\"new group, then Enter\" aria-label=\"New group\"${all.length >= GROUP_SLOTS ? ' disabled' : ''}> <table><thead><tr><th>PERFORMER</th><th>GROUP</th><th>MICROPHONE</th><th>IN-EAR FROM</th><th>IN-EAR MHz</th><th></th></tr></thead>${rows}</table></div>`))": 1,
   "bayHtml(moduleHtml('GROUP', 2, group.name, ` <label>GROUP NAME<input data-group-name value=\"${escapeMarkup(group.name)}\" maxlength=\"${Number(GROUP_LETTERS)}\"></label> <label>NEW PERFORMER<input data-new-performer maxlength=\"40\" placeholder=\"name, then Enter\"></label> ${groupListHtml(all, slot)} <button type=\"button\" class=\"wbs-key performer-key\" data-remove-group>REMOVE GROUP</button>`) + performersHtml(group, all, flows) + moduleHtml('M495', 2, 'STEREO MONITOR', `<b class=\"performer-title\">${tied.length ? tied.map((number) => `AUX ${Number(number)}`).join(' · ') : 'NO AUX TIED'}</b> <p>NOT CONNECTED: the Audio Tap has no monitor engine for performers yet.</p>`))": 1,
+  "familiesOf(all.map((group) => group.name)).map(familyHtml)": 1,
   "groupListHtml(all, slot)": 1,
-  "microphoneOptions(flows, performer.microphone)": 2,
-  "number": 1,
-  "optionsHtml([['', 'WITH THE GROUP'], ...floors().map((floor): [string, string] => [floor.id, floor.name])], performer.spot?.floor ?? '')": 1,
-  "optionsHtml(all.map((other, slot) => [String(slot), other.name]), String(all.indexOf(group)))": 1,
+  "slots.map(keyHtml)": 1
+ },
+ "SUB MODULE - Performers.WBSps.ca/web/performer-face.ts": {
+  "auxiliaryOptions(performer.auxiliary)": 1,
+  "groupOptions(all, slot)": 1,
+  "microphoneOptions(flows, performer.microphone)": 1,
   "overflowHtml(performer)": 1,
-  "place": 1,
-  "rows": 1,
-  "slot": 1,
-  "wordOptionsHtml('NONE', PERFORMER_ROLES, performer.role ?? '')": 1
+  "pictureHtml(performer)": 1,
+  "roleOptions(performer)": 1,
+  "venueOptions(performer)": 1
  },
  "SUB MODULE - Phase.WBSps.ca/web/mxl-lissajous.ts": {
   "ID": 3,
@@ -5360,7 +5375,7 @@
   "optionIndex": 1
  },
  "src/app/performer-buckets.ts": {
-  "slot": 1
+  "slot": 2
  },
  "src/app/rack-blanks.ts": {
   "BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(count)": 1,
