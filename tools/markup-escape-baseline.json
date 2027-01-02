@@ -3335,6 +3335,29 @@
   "optionsHtml(venueChoices('NOT PLACED', building), antenna.spot?.floor ?? '')": 1,
   "zonesHtml(groups(), floors(), picked, cards, search)": 1
  },
+ "SUB MODULE - Performers.WBSps.ca/web/analyzer-face.ts": {
+  "HEIGHT": 2,
+  "WIDTH": 1,
+  "field": 2,
+  "lookHtml(look)": 1,
+  "points": 1
+ },
+ "SUB MODULE - Performers.WBSps.ca/web/details-face.ts": {
+  "BANDS[place]": 1,
+  "BANDS_HEIGHT": 1,
+  "HEIGHT": 2,
+  "WIDTH": 2,
+  "airHtml(report, isNow)": 1,
+  "bars": 1,
+  "credentialsHtml(performer)": 1,
+  "fields": 1,
+  "linksHtml(performer)": 1,
+  "lookHtml(look, verdict)": 1,
+  "points": 1,
+  "rowHtml(name, value)": 1,
+  "voice": 1,
+  "waits": 1
+ },
  "SUB MODULE - Performers.WBSps.ca/web/editor-face.ts": {
   "auxiliaryOptions(performer.auxiliary)": 1,
   "bayHtml(moduleHtml('EDITOR', 10, 'PERFORMERS AND GROUPS', `<div class=\"performer-tools\"> <input data-new-group maxlength=\"${Number(GROUP_LETTERS)}\" placeholder=\"new group, then Enter\" aria-label=\"New group\"${all.length >= GROUP_SLOTS ? ' disabled' : ''}> <button type=\"button\" class=\"wbs-key performer-key\" data-export=\"json\">EXPORT JSON</button><button type=\"button\" class=\"wbs-key performer-key\" data-export=\"csv\">EXPORT CSV</button></div> <div class=\"performer-editor\"><table><thead><tr>${HEADINGS.map((heading) => `<th>${escapeMarkup(heading)}</th>`).join('')}</tr></thead>${wanted.join('')}</table></div>`))": 1,
