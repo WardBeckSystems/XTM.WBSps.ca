@@ -164,13 +164,16 @@ panel(logic, 'logic', { 'CAPTURE/RUN': 'RUN', 'TRIGGER/ON': 'RISE', 'DECODE/BUS'
 const spectrum = await screen('SPECTRUM ANALYZER', 'spectrum');
 identity(spectrum, 'spectrum', 'SPECTRUM ANALYZER');
 check(asked.join() === 'spectrum steady', `spectrum: the timer asked '${asked.join()}'`);
-heads(spectrum, 'spectrum', { 'CENTER': '100 MHz', 'SPAN': '20 MHz', 'RESOLUTION BANDWIDTH': '100 kHz', 'REFERENCE LEVEL': '-10', 'MARKER 1 AT': '100 MHz', 'MARKER 1 LEVEL': '-20.1' });
+// its graph fills the screen, so its values stand in the modules beside it
+check(!spectrum.home().querySelector('.bench-heads div'), 'spectrum: values stand over the graph');
 const trace = placesOf(spectrum, 'polyline[data-trace]');
 // the reference level of -10 is the top line, at 10 a division: a peak of about -20 is one division down, a floor of about -85 seven and a half
 const peak = trace.reduce((best, place) => (place[1] < best[1] ? place : best), [0, 99]);
 check(trace.length === 601 && Math.abs(peak[0] - 5) < 0.05 && peak[1] > 0.6 && peak[1] < 1.1 && trace[0][1] > 7.1 && trace[0][1] < 7.6, `spectrum trace: ${trace.length} points, peak at ${peak}, floor at row ${trace[0]?.[1]}`);
-check(spectrum.text('.bench-trace span') === '90 MHz TO 110 MHz · TOP -10 · 10 / DIV', `spectrum trace legend: ${spectrum.text('.bench-trace span')}`);
-panel(spectrum, 'spectrum', { 'BANDWIDTH/TRACE': 'CLEAR', 'MARKER/SWEEP': 'CONTINUOUS' }, { 'FREQUENCY/TUNE|CENTER': '100 MHz', 'FREQUENCY/TUNE|SPAN': '20 MHz', 'AMPLITUDE/LEVEL|ATTEN': '10 dB', 'BANDWIDTH/FILTERS|RBW': '100 kHz' });
+const scale = (side) => [...spectrum.home().querySelectorAll(`.bench-${side} span`)].map((line) => line.textContent).join();
+check(scale('hertz') === '90 MHz,94 MHz,98 MHz,102 MHz,106 MHz,110 MHz', `spectrum scale at the bottom: ${scale('hertz')}`);
+check(scale('levels') === '-10,-20,-30,-40,-50,-60,-70,-80,-90,-100,-110', `spectrum scale on the side: ${scale('levels')}`);
+panel(spectrum, 'spectrum', { 'TRACE/TRACE 1': 'CLEAR', 'BANDWIDTH/SWEEP': 'CONTINUOUS' }, { 'AMPLITUDE/LEVEL|REFERENCE': '-10', 'MARKER/MARKER 1|FREQUENCY': '100 MHz', 'MARKER/MARKER 1|LEVEL': '-20.1', 'MARKER/MARKER 2|FREQUENCY': '—', 'FREQUENCY/TUNE|CENTER': '100 MHz', 'FREQUENCY/TUNE|SPAN': '20 MHz', 'AMPLITUDE/LEVEL|ATTEN': '10 dB', 'BANDWIDTH/FILTERS|RBW': '100 kHz' });
 check(/^\d+ POINTS$/.test([...spectrum.home().querySelectorAll('.bench-values li')].find((row) => row.title.startsWith('trace_data_1'))?.querySelector('b').textContent), 'spectrum: the list writes out the points of the trace');
 
 // MULTIMETER, the Keysight 34461A (APK.audio 6): the timer shows the reading the meter already holds; READ? is a press

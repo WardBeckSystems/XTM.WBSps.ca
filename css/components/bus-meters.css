@@ -1,0 +1,16 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The tiny VU meters of SUB 1-8 and AUX 1-8 under the POD-22 (src/app/bus-meters.ts) */
+.bus-meters { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)) 0.6fr repeat(8, minmax(0, 1fr)); gap: 0 0.35%; align-items: end; padding: 3px 2% 2px; line-height: 0; }
+/* the space between the subs and the auxiliaries */
+.bus-meter:nth-child(9) { grid-column: 10; }
+.bus-meter { min-width: 0; text-align: center; }
+.bus-meters .bus-meter svg { width: 100%; height: auto; }
+.bus-meter svg + svg { margin-top: 1px; }
+.bus-meter span { display: block; overflow: hidden; color: var(--wbs-ink, #2b2d30); font: 800 clamp(7px, 0.62vw, 12px)/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; white-space: nowrap; }
+html:not(.xtm-quad) .pod22-wrap:has(> .bus-meters) > .p22-51 { top: calc(var(--pod-stage, 0px) * 0.06); bottom: auto; height: calc(var(--pod-stage, 0px) * 0.88); }
+html:not(.xtm-quad) .pod22-wrap:has(> .bus-meters) > .wbs-cup { top: calc(var(--pod-stage, 0px) / 2); }
+html:not(.xtm-quad) .pod22-wrap:has(> .bus-meters):not(.cup-gone) > .wbs-install { top: calc(var(--pod-stage, 0px) / 2 + var(--cup-w) / 2 - 6px); right: calc(0.6% + var(--cup-w) * 0.8); width: calc(var(--cup-w) * 0.5); }
+/* the meters have a part of the window's width in the quadrants */
+html.xtm-quad .bus-meter span { font-size: clamp(6px, 0.42vw, 12px); }
+/* a small or a narrow window has no room for the row */
+html:is(.xtm-small, .xtm-tiny, .xtm-apk, .xtm-skinny) .bus-meters { display: none; }

@@ -35,6 +35,7 @@ import { initialiseRosetta } from '../SUB MODULE - Rosetta.WBSps.ca/web/rosetta'
 import { initialiseLanguageSetting } from './app/language-setting';
 import { initialiseVfdMetric } from './app/vfd-metric';
 import { initialiseLikeDials } from './app/like-dials';
+import { initialiseBusMeters } from './app/bus-meters';
 import { initialisePodExtendedRange, initialisePodScaleAndHold, initialisePodDecay, initialisePodColors, initialiseRelativeNeedle } from './app/pod22-options';
 import { initialiseCsvExport } from './app/csv-export';
 import { bindRouterMeterInputs, huntInput, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
@@ -142,6 +143,8 @@ export async function initialiseApplication(): Promise<void> {
   applyModePpmLamp({ model, view });
   view.build(model);
   const podView = new Pod22View(podStageElement);
+  const busMeterPlace = document.getElementById('pod22Wrap');
+  if (busMeterPlace) initialiseBusMeters(busMeterPlace);
   const dbfsView = dbfsStageElement ? new DbfsView(dbfsStageElement) : null;
   const dataStageElement = document.getElementById('dataStage');
   const dataView = dataStageElement ? new DataStreamView(dataStageElement) : null;

@@ -176,7 +176,9 @@ check(scope.text('.bench-values').includes('3 POINTS'), 'trace: the list gives t
 
 heads(await screen('MULTIMETER'), 'multimeter', { FUNCTION: 'VOLT', READING: '2.5 V DC' });
 heads(await screen('FREQUENCY COUNTER'), 'counter', { READING: '10000000' });
-heads(await screen('SPECTRUM ANALYZER'), 'spectrum', { CENTER: '1 GHz', SPAN: '2 MHz', 'RESOLUTION BANDWIDTH': '3 kHz', 'REFERENCE LEVEL': '-10', 'MARKER 1 AT': '1.5 GHz', 'MARKER 1 LEVEL': '-42' });
+const analyzer = await screen('SPECTRUM ANALYZER');
+const beside = (knob) => analyzer.stage.querySelector(`[data-group="${knob.split('|')[0]}"] [data-knob="${knob.split('|')[1]}"] output`)?.textContent;
+for (const [knob, value] of Object.entries({ 'FREQUENCY/TUNE|CENTER': '1 GHz', 'FREQUENCY/TUNE|SPAN': '2 MHz', 'BANDWIDTH/FILTERS|RBW': '3 kHz', 'AMPLITUDE/LEVEL|REFERENCE': '-10', 'MARKER/MARKER 1|FREQUENCY': '1.5 GHz', 'MARKER/MARKER 1|LEVEL': '-42' })) check(beside(knob) === value, `spectrum ${knob}: ${beside(knob)}, not ${value}`);
 heads(await screen('NETWORK ANALYZER'), 'network', { START: '300 kHz', STOP: '8.5 GHz' });
 heads(await screen('DC POWER SUPPLY'), 'supply', { OUTPUT: '1', 'SET VOLTS': '5 V' });
 
@@ -419,6 +421,45 @@ field.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubb
 await settle();
 check(settingsAsked.at(-1).value === 200 && !timeKnobNow.querySelector('.bench-write'), 'setting: the written value was not sent');
 check(/NOT SET · OUTSIDE/.test(early.text('.bench-fault')), `setting: a refusal is not said: '${early.text('.bench-fault')}'`);
+// SPECTRUM ANALYZER: four traces, four markers, the performers, and a zoom that sets the analyzer
+const { SpectrumGraph, zoomed } = await bundled('lab-spectrum.ts');
+{
+  const near = (band, start, stop) => Math.abs(band.start - start) < 1e-6 && Math.abs(band.stop - stop) < 1e-6;
+  check(near(zoomed({ start: 0, stop: 100 }, 0.25, 0.5, 0, 1000, 1), 12.5, 62.5), 'zoom: the frequency under the pointer moves');
+  check(near(zoomed({ start: 0, stop: 100 }, 0, 4, 0, 200, 1), 0, 200), 'zoom: it leaves the limits');
+  check(near(zoomed({ start: 20, stop: 30 }, 0.5, 0.01, 0, 1000, 5), 22.5, 27.5), 'zoom: narrower than the least span');
+  localStorage.setItem('xtm.performers.v1', JSON.stringify([{ name: 'BAND', performers: [{ name: 'Ann <b>', microphoneFrequency: '150', earFrequency: '' }, { name: 'Bo', microphoneFrequency: '950', earFrequency: '' }] }]));
+  const face = document.createElement('div');
+  face.innerHTML = '<div class="bench-asks"></div><div class="bench-spectrum"></div>';
+  document.body.append(face);
+  const sets = [], limits = { 'FREQUENCY/TUNE/CENTER': { minimum: 0, maximum: 3e9 }, 'FREQUENCY/TUNE/SPAN': { minimum: 1000, maximum: 3e9 } };
+  const graph = new SpectrumGraph(face, { takes: () => true, limitsOf: (control) => limits[control] ?? {}, set: (control, value) => sets.push([control, value]) });
+  const reads = (question, value) => ({ group: '', name: '', question, value: String(value) });
+  const state = [reads(':FREQuency:STARt?', 100e6), reads(':FREQuency:STOP?', 200e6), reads(':DISPlay:WINDow:TRACe:Y:RLEVel?', 0), reads(':TRACe1:MODE?', 'WRIT'), reads(':TRACe2:MODE?', 'MAXH'), reads(':TRACe3:MODE?', 'BLAN'),
+    reads(':TRACe1:DATA?', '-50,-40,-50'), reads(':TRACe2:DATA?', '-30,-20,-30'), reads(':TRACe3:DATA?', '-10,-10,-10'), reads(':TRACe4:DATA?', '-547.6,-547.6,-547.6'),
+    reads(':CALCulate:MARKer1:MODE?', 'POS'), reads(':CALCulate:MARKer1:X?', 150e6), reads(':CALCulate:MARKer1:Y?', -40), reads(':CALCulate:MARKer2:MODE?', 'OFF'), reads(':CALCulate:MARKer2:X?', 150e6), reads(':CALCulate:MARKer2:Y?', -200)];
+  graph.show(state);
+  const drawn = (selector) => [...face.querySelectorAll(selector)];
+  check(drawn('polyline').map((line) => line.getAttribute('data-trace')).join() === '1,2', `spectrum: traces ${drawn('polyline').map((line) => line.getAttribute('data-trace'))}, not the two that are on`);
+  check(drawn('[data-marker]').length === 1 && /left:50%;top:40%/.test(drawn('[data-marker]')[0].getAttribute('style')), 'spectrum: the marker is not on its trace');
+  check(drawn('.bench-carriers button').map((name) => name.textContent).join() === 'Ann <b>', 'spectrum: the performers in the band');
+  const plot = face.querySelector('.bench-plot');
+  plot.getBoundingClientRect = () => ({ left: 0, width: 1000 });
+  const mouse = (kind, position) => plot.dispatchEvent(Object.assign(new Event(kind, { bubbles: true }), { clientX: position }));
+  mouse('pointermove', 500);
+  check(face.querySelector('.bench-pointed').textContent === '150 MHz · T1 -40.0 · T2 -20.0 · Ann <b> 150', `spectrum: under the pointer '${face.querySelector('.bench-pointed').textContent}'`);
+  mouse('click', 250);
+  check(JSON.stringify(sets.splice(0)) === '[["MARKER/MARKER 2/FREQUENCY",125000000]]', 'spectrum: a click drops the first marker that is off');
+  const zoom = drawn('button').find((key) => key.textContent === 'ZOOM IN');
+  zoom.click();
+  await new Promise((done) => { setTimeout(done, 20); });
+  check(JSON.stringify(sets.splice(0)) === '[["FREQUENCY/TUNE/SPAN",50000000],["FREQUENCY/TUNE/CENTER",150000000]]', 'spectrum: ZOOM IN sets the span and then the centre');
+  // the old trace stays at its own frequencies until the new one comes
+  check(drawn('polyline')[0].getAttribute('points').startsWith('-5,'), 'spectrum: the trace of the band before is stretched');
+  localStorage.removeItem('xtm.performers.v1');
+  face.remove();
+}
+
 // a value measured before the function was set is not shown with the unit of the new function
 localStorage.setItem('xtm.bench.liveOff.v1', ALL_OFF);
 mountReadings = (await bundled('lab-readings.ts', 'function')).mountReadings;
