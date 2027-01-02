@@ -277,7 +277,8 @@ on; only the drawing stops. **The first touch or key of a dark screen lights it 
 
 | Action | Result |
 |---|---|
-| A press of DARK (footer, beside CHANGES), or key `B` | This window goes dark, when no pointer and no key is down |
+| A press of DARK (footer, beside CHANGES) | The wireframe look, where each control still works; the next press gives the look before |
+| Key `B` | This window goes dark, when no pointer and no key is down |
 | A hold of 600 ms, or `Shift` + `B` | Each console window of this browser goes dark: pop-outs, the automation editor, the studio clock's window |
 | Finger, pen or mouse button down; the wheel; any key | Lit at once |
 | The rest of that gesture: up, click, double click, menu, key repeat | Swallowed |

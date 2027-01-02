@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The PERFORMERS buckets, in every look: IMPORT, EDITOR, AIR SPACE, then one bucket for each group of performers.
+ * The PERFORMERS buckets, in every look: IMPORT, EDITOR, AIR SPACE, SPECTRUM, then one bucket for each group of performers.
  * Why: user, 2026-12-24: "in the APK (APK.audio) mode, I would like to add group called Performers inside is ONE bucket per group
  * of performers" and "the performers needs a new bucket called IMPORT".
  * The footer keys and stages are made for all the slots at start; a slot with no group hides its keys. Groups that start
@@ -14,10 +14,11 @@ import { CHANGED, GROUP_SLOTS, groups } from '../../SUB MODULE - Performers.WBSp
 import '../../SUB MODULE - Performers.WBSps.ca/web/performers-group.css';
 
 export const PERFORMER_GROUP = 'PERFORMERS';
-export type PerformerMode = 'performerimport' | 'performereditor' | 'performerairspace' | `performer${number}`;
-export const PERFORMER_MODES: PerformerMode[] = ['performerimport', 'performereditor', 'performerairspace', ...Array.from({ length: GROUP_SLOTS }, (_, slot) => `performer${slot}` as const)];
+export type PerformerMode = 'performerimport' | 'performereditor' | 'performerairspace' | 'performerspectrum' | `performer${number}`;
+export const PERFORMER_MODES: PerformerMode[] = ['performerimport', 'performereditor', 'performerairspace', 'performerspectrum', ...Array.from({ length: GROUP_SLOTS }, (_, slot) => `performer${slot}` as const)];
 /** The buckets before the groups: the name on the key, and what draws the face. */
-const TOOLS = [{ name: 'import', mount: 'mountImport' }, { name: 'editor', mount: 'mountEditor' }, { name: 'air space', mount: 'mountAirSpace' }] as const;
+const TOOLS = [{ name: 'import', mount: 'mountImport' }, { name: 'editor', mount: 'mountEditor' }, { name: 'air space', mount: 'mountAirSpace' },
+  { name: 'spectrum', mount: 'mountSpectrum' }] as const;
 export const performerStageId = (mode: PerformerMode): string => `${mode}Stage`;
 
 /** Writes each group's name on its keys (footer and side panel) and hides the keys of the slots with no group. */

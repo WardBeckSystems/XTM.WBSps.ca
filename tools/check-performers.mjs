@@ -21,7 +21,7 @@ globalThis.window = new EventTarget();
 beforeEach(() => kept.clear());
 
 const ENTRY = 'virtual-performers';
-const FILES = ['import', 'preview', 'store', 'floors', 'spot', 'families', 'picture', 'export'];
+const FILES = ['import', 'preview', 'store', 'floors', 'spot', 'families', 'picture', 'export', 'spectrum'];
 const { output } = await build({
   input: ENTRY, cwd: ROOT, write: false, output: { format: 'esm' }, logLevel: 'silent', moduleTypes: { '.css': 'empty' }, external: [/wireless\/wireless/],
   plugins: [{ name: 'entry', resolveId: (id) => (id === ENTRY ? id : null), load: (id) => (id === ENTRY ? FILES.map((file) => `export * from ${JSON.stringify(`${ROOT}SUB MODULE - Performers.WBSps.ca/web/${file}.ts`)};`).join('\n') : null) }],
@@ -141,4 +141,22 @@ test('the exports have each field, and the CSV comes back as rows', () => {
   assert.deepEqual([row.name, row.group, row.frequency, row.categories.PICTURE], ['Ann', 'DESK', '500.000', undefined]);
   const [group] = JSON.parse(performers.jsonText(all, names)).groups;
   assert.deepEqual([group['GROUP NAME'], group.performers[0].NAME, group.performers[0].flow, group.performers[0].OVERFLOW], ['DESK', 'Ann', 'flow-1', ann.categories]);
+});
+
+test('the spectrum has each frequency in its venue, and knows a shared one', () => {
+  const person = (name, microphoneFrequency, earFrequency, spot) => ({ ...performers.newPerformer(name), microphoneFrequency, earFrequency, spot });
+  const all = [{ name: 'DESK', spot: { floor: '1', across: 0, ahead: 0 }, performers: [person('Ann', '500.100', '600'), person('Ben', '490,5', '', { floor: '2', across: 0, ahead: 0 })] },
+    { name: 'FIELD', spot: { floor: 'gone', across: 0, ahead: 0 }, performers: [person('Cat', '500.1', 'none')] }];
+  const carriers = performers.carriersOf(all, [{ id: '1' }, { id: '2' }]);
+  assert.deepEqual(carriers.map(({ megahertz, performer, kind, floor, slot }) => [megahertz, performer, kind, floor, slot]),
+    [[490.5, 'Ben', 'microphone', '2', 0], [500.1, 'Ann', 'microphone', '1', 0], [500.1, 'Cat', 'microphone', '', 1], [600, 'Ann', 'ear', '1', 0]]);
+  assert.deepEqual([...performers.sharedFrequencies(carriers)], [500.1]);
+  assert.equal(carriers.filter((carrier) => performers.isShown(carrier, { groups: ['FIELD'], floors: ['2'], kinds: ['ear'] })).length, 1);
+});
+
+test('each group has a mark of its own, and near markers go in a pile', () => {
+  const marks = Array.from({ length: performers.GROUP_SLOTS }, (_, slot) => JSON.stringify(performers.markOf(slot)));
+  assert.equal(new Set(marks).size, performers.GROUP_SLOTS);
+  assert.deepEqual(performers.pile([0, 4, 8, 11, 30], 10), [0, 1, 2, 0, 0]);
+  assert.deepEqual([470, 475.9, 476, 607, 608, 400].map(performers.televisionChannel), [14, 14, 15, 36, null, null]);
 });

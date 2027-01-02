@@ -3310,7 +3310,7 @@
  "SUB MODULE - Performers.WBSps.ca/web/air-space-face.ts": {
   "antennaHtml(antenna, place, building)": 1,
   "building.map((floor, line) => floorHtml(floor, line, building.length)).reverse()": 1,
-  "chosen.some((one) => one?.group === group.name && one.performer === performer.name)": 1,
+  "cards.has(group.name, performer.name)": 1,
   "facesHtml()": 1,
   "number('across', 0.5, 'Across')": 1,
   "number('ahead', 0.5, 'Ahead')": 1,
@@ -3320,8 +3320,7 @@
   "optionsHtml(floorChoices('NOT PLACED'), group.spot?.floor ?? '')": 1,
   "optionsHtml(floorChoices('WITH THE GROUP'), performer.spot?.floor ?? '')": 1,
   "optionsHtml(venueChoices('NOT PLACED', building), antenna.spot?.floor ?? '')": 1,
-  "performerHtml(performer, all, slot, flows)": 1,
-  "zonesHtml(groups(), floors(), picked, chosen, search)": 1
+  "zonesHtml(groups(), floors(), picked, cards, search)": 1
  },
  "SUB MODULE - Performers.WBSps.ca/web/editor-face.ts": {
   "auxiliaryOptions(performer.auxiliary)": 1,
@@ -3359,6 +3358,9 @@
   "groupListHtml(all, slot)": 1,
   "slots.map(keyHtml)": 1
  },
+ "SUB MODULE - Performers.WBSps.ca/web/performer-cards.ts": {
+  "performerHtml(performer, all, slot, flows)": 1
+ },
  "SUB MODULE - Performers.WBSps.ca/web/performer-face.ts": {
   "auxiliaryOptions(performer.auxiliary)": 1,
   "groupOptions(all, slot)": 1,
@@ -3367,6 +3369,21 @@
   "pictureHtml(performer)": 1,
   "roleOptions(performer)": 1,
   "venueOptions(performer)": 1
+ },
+ "SUB MODULE - Performers.WBSps.ca/web/spectrum-face.ts": {
+  "Boolean(layer.open)": 1,
+  "facesHtml()": 1,
+  "heading('CARRIERS')": 1,
+  "heading('FLOORS')": 1,
+  "heading('GROUPS')": 1,
+  "heading('VENUES')": 1,
+  "markHtml(layer.slot)": 1,
+  "rows(KINDS.map(([name, label]) => ({ kind: 'kinds', names: [name], label, count: carriers.filter(({ kind }) => kind === name).length })))": 1,
+  "rows(floorLayers(building, carriers))": 1,
+  "rows(groupLayers(all, carriers, opened))": 1,
+  "rows(lanes.map(({ id, name }) => ({ kind: 'floors', names: [id], label: name, count: carriers.filter(({ floor }) => floor === id).length })))": 1,
+  "shape": 1,
+  "unfold": 1
  },
  "SUB MODULE - Phase.WBSps.ca/web/mxl-lissajous.ts": {
   "ID": 3,

@@ -2,8 +2,8 @@
 /**
  * The part `dark` of a meter bridge: the DARK key (XTM (Ward-Beck XTM console) issues 448 and 454).
  *
- * It is the key of the footer (`makeDarkKey`, src/app/dark-key.ts): a press darkens this window, a hold of 600
- * milliseconds each console window of this browser; any touch wakes.
+ * It is the key of the footer (`makeDarkKey`, src/app/dark-key.ts): a press gives the wireframe look, a hold of 600
+ * milliseconds darkens each console window of this browser; any touch wakes.
  */
 import { makeDarkKey } from '../../dark-key';
 import { startScreenDark } from '../../../core/screen-dark';

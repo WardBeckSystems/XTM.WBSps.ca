@@ -13,7 +13,7 @@
  *   held      a fader held when "all" arrives gets its release first, then the window goes dark
  *   together  windows that went dark together wake together; a window darkened alone wakes alone
  *   lamp      a fault that comes while dark lights the lamp; it goes with the fault; an older fault lights nothing
- *   key       a press of DARK darkens this window, a hold of 600 milliseconds all windows
+ *   key       a press of DARK gives the wireframe look and the next one the look before, a hold of 600 milliseconds all windows
  *   drawing   while dark the main loop moves no needle, and the telemetry, the loudness history and the router go on
  *   reload owed  the Tap's version asks for a reload while dark: no reload until the screen is lit
  *
@@ -43,6 +43,7 @@ async function page({ kept = '', blocked = false } = {}) {
   const window = openPage(PAGE);
   globalThis.document = window.document;
   Object.defineProperty(globalThis, 'sessionStorage', { value: window.sessionStorage, configurable: true, writable: true });
+  Object.defineProperty(globalThis, 'localStorage', { value: window.localStorage, configurable: true, writable: true });
   if (kept) window.sessionStorage.setItem('xtm.dark', kept);
   if (blocked) {
     Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('blocked'); }, configurable: true });
@@ -231,11 +232,14 @@ await gesture('two fingers', [['on', 'pointerdown', { pointerId: 1 }], ['fader',
   other.onmessage = (message) => told.push(message.data.dark);
   const key = code.wireDarkKey();
   check(key?.textContent === 'DARK' && key.title.includes('ANY TOUCH WAKES') && key.parentElement.className === 'footer-changes-column', 'key: DARK stands in the column of CHANGES, and its tooltip says ANY TOUCH WAKES');
-  send(key, 'pointerdown'); send(key, 'pointerup'); send(key, 'click');
-  await wait(100);
-  check(marked() && told.length === 0 && window.sessionStorage.getItem('xtm.dark') === 'window', 'key: a press darkens this window only');
-  send(element('on'), 'pointerdown'); send(element('on'), 'pointerup');
-  await wait(450);
+  const press = async () => { send(key, 'pointerdown'); send(key, 'pointerup'); send(key, 'click'); await wait(20); };
+  const looks = [];
+  window.setMode = (look) => { looks.push(look); window.localStorage.setItem('xtm.look.worn', look); window.document.body.classList.toggle('theme-wireframe', look === 'wireframe'); };
+  window.localStorage.setItem('xtm.look.worn', 'apk');
+  await press();
+  check(looks.join() === 'wireframe' && key.getAttribute('aria-pressed') === 'true' && !marked() && told.length === 0, 'key: a press gives the wireframe look, and no window goes dark');
+  await press();
+  check(looks.join() === 'wireframe,apk' && key.getAttribute('aria-pressed') === 'false', 'key: the next press gives the look before');
   send(key, 'pointerdown');
   await wait(code.HOLD_FOR_ALL_MILLISECONDS + 80);
   check(!marked(), 'key: during the hold nothing is dark (the key is still down)');

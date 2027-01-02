@@ -121,7 +121,7 @@ export const BRIDGE_PARTS: readonly BridgePart[] = [
     load: () => import('./parts/timer-part').then((code) => code.mountTimer),
   },
   {
-    identifier: 'dark', name: 'DARK', does: 'The DARK key: this screen black, the audio untouched', smallestWidth: 1, usualWidth: 1,
+    identifier: 'dark', name: 'DARK', does: 'The DARK key: the wireframe look; hold for black screens, the audio untouched', smallestWidth: 1, usualWidth: 1,
     load: () => import('./parts/dark-part').then((code) => code.mountDark),
   },
 ];
