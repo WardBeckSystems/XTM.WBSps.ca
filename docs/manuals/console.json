@@ -66,14 +66,6 @@
             "Push the lit SELECT key."
           ],
           "result": "The words of the console change to your language."
-        },
-        {
-          "title": "make small controls easier to read",
-          "steps": [
-            "Push ZOOM.",
-            "Rest the pointer on a control or a meter."
-          ],
-          "result": "The control grows while the pointer rests on it."
         }
       ],
       "faults": [

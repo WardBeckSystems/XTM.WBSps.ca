@@ -147,13 +147,6 @@ Each choice belongs to this browser only. THEME and LANGUAGE wait for SELECT, so
 
 **Result:** The words of the console change to your language.
 
-#### How to make small controls easier to read
-
-1. Push ZOOM.
-2. Rest the pointer on a control or a meter.
-
-**Result:** The control grows while the pointer rests on it.
-
 #### If something is wrong
 
 | What you see or hear | Why | What to do |
