@@ -3382,6 +3382,26 @@
   "roleOptions(performer)": 1,
   "venueOptions(performer)": 1
  },
+ "SUB MODULE - Performers.WBSps.ca/web/reservations-face.ts": {
+  "channelsHtml(way)": 1,
+  "keys": 1,
+  "lists": 1,
+  "name": 4,
+  "newRuleHtml()": 1,
+  "optionsHtml(EFFECTS.map((effect): [string, string] => [effect, effect]), rule.effect)": 1,
+  "optionsHtml(EFFECTS.slice(0, 3).map((effect): [string, string] => [effect, effect]), 'RESERVED')": 1,
+  "optionsHtml([['', 'ALL PERFORMERS'], ...floors().map(({ id, name }): [string, string] => [id, name])], last!.venue ?? '')": 1,
+  "optionsHtml([['', choices.length ? 'NONE PICKED' : 'NONE YET'], ...choices.map(({ id, name }): [string, string] => [id, name])], way[depth]?.id ?? '')": 1,
+  "own.map(ruleHtml)": 1,
+  "placeHtml(all)": 1,
+  "remove": 1,
+  "rulesHtml(all, carriers(), opened)": 1,
+  "shown": 1,
+  "used": 1,
+  "users": 1,
+  "venue": 1,
+  "wordOptionsHtml('RULE', KINDS_OF_RULE.slice(1), '')": 1
+ },
  "SUB MODULE - Performers.WBSps.ca/web/spectrum-face.ts": {
   "Boolean(layer.open)": 1,
   "facesHtml()": 1,
