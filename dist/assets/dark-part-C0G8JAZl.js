@@ -1,2 +1,0 @@
-/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-import{makeDarkKey as e}from"./dark-key-DJS7LIzn.js";import{n as t}from"./screen-dark-CRDKh7AU.js";var n=n=>{t();let r=e(n);return()=>r.remove()};export{n as mountDark};

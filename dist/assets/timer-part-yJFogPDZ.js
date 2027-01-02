@@ -1,2 +1,0 @@
-/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-import{n as e,t}from"./timer-feed-EBoa6eaJ.js";import{mountReadout as n}from"./clock-part-CjgZQXV1.js";var r=(r,i)=>{let a=String(i.settings.timer??`a`).toLowerCase()===`b`;return e(r),n(r,a?`TIMER B`:`TIMER A`,a?`Timer B`:`Timer A`,()=>t(+!!a))};export{r as mountTimer};
