@@ -1546,7 +1546,7 @@
  },
  "SUB MODULE - Performers.WBSps.ca": {
   "has": {
-   "lists": 19,
+   "lists": 24,
    "listsOfLists": 0,
    "rings": 0,
    "nameKeyboards": 0,
@@ -1555,7 +1555,7 @@
   },
   "debts": {
    "browserPrompts": 0,
-   "nativeTextFields": 17,
+   "nativeTextFields": 21,
    "otherBlinkTimes": 0,
    "blinkFilesWithNoReducedMotion": 0,
    "ownStateColours": 0,

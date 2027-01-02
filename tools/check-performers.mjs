@@ -21,7 +21,7 @@ globalThis.window = new EventTarget();
 beforeEach(() => kept.clear());
 
 const ENTRY = 'virtual-performers';
-const FILES = ['import', 'preview', 'store', 'floors', 'spot', 'families', 'picture', 'export', 'spectrum'];
+const FILES = ['import', 'preview', 'store', 'floors', 'spot', 'families', 'picture', 'export', 'spectrum', 'reservations'];
 const { output } = await build({
   input: ENTRY, cwd: ROOT, write: false, output: { format: 'esm' }, logLevel: 'silent', moduleTypes: { '.css': 'empty' }, external: [/wireless\/wireless/],
   plugins: [{ name: 'entry', resolveId: (id) => (id === ENTRY ? id : null), load: (id) => (id === ENTRY ? FILES.map((file) => `export * from ${JSON.stringify(`${ROOT}SUB MODULE - Performers.WBSps.ca/web/${file}.ts`)};`).join('\n') : null) }],
@@ -152,6 +152,43 @@ test('the spectrum has each frequency in its venue, and knows a shared one', () 
     [[490.5, 'Ben', 'microphone', '2', 0], [500.1, 'Ann', 'microphone', '1', 0], [500.1, 'Cat', 'microphone', '', 1], [600, 'Ann', 'ear', '1', 0]]);
   assert.deepEqual([...performers.sharedFrequencies(carriers)], [500.1]);
   assert.equal(carriers.filter((carrier) => performers.isShown(carrier, { groups: ['FIELD'], floors: ['2'], kinds: ['ear'] })).length, 1);
+});
+
+test('a place has the rules of the places around it, and can change them', () => {
+  const edit = (change) => { const all = performers.reservations(); change(all); performers.saveReservations(all); return performers.reservations(); };
+  const at = (megahertz, venue = '') => performers.verdictOf(megahertz, performers.rulesInVenue(performers.reservations(), venue)).effect;
+  assert.equal(at(100), null, 'with no country there are no rules');
+  edit((all) => { all.here = 'canada/ontario'; });
+  assert.deepEqual([at(100), at(2420), at(500)], ['RESERVED', 'SHARED', null], 'a province has the bands of its country');
+  edit((all) => { performers.addPlace(all, 'TORONTO'); performers.pushChannel(all, '19'); });
+  edit((all) => performers.addPlace(all, 'ARENA'));
+  assert.deepEqual([at(502), at(507)], ['RESERVED', null], 'a building has the television channels of its city');
+  const arena = edit((all) => performers.pushChannel(all, '19')).here;
+  assert.equal(at(502), null, 'an inherited channel goes off in the building only');
+  edit((all) => performers.addRule(all, { kind: 'RULE', name: 'LICENCE', from: 452, to: 451, effect: 'OPEN' }));
+  assert.deepEqual([at(451.5), at(453)], ['OPEN', 'RESERVED'], 'an open rule frees its own part of a reserved band');
+  edit((all) => { performers.addPlace(all, 'STAGE'); performers.setVenue(all, '2'); performers.addRule(all, { kind: 'ANTENNA', name: 'MAST', from: 451.5, to: 451.5, effect: 'RESERVED' }); });
+  edit((all) => { all.here = arena; });
+  assert.deepEqual([at(451.5, '1'), at(451.5, '2')], ['OPEN', 'RESERVED'], 'a zone acts in its own venue only');
+  edit((all) => { all.here = all.places.find(({ name }) => name === 'TORONTO').id; });
+  assert.deepEqual([at(502), at(451.5)], ['RESERVED', 'RESERVED'], 'the city stays as it was');
+  const left = edit((all) => performers.removePlace(all));
+  assert.deepEqual([left.here, left.places.some(({ name }) => name === 'ARENA' || name === 'STAGE')], ['canada/ontario', false]);
+  assert.throws(() => edit((all) => performers.addRule(all, { kind: 'RULE', name: 'NO', from: 0, to: 5, effect: 'OPEN' })), /MHz/);
+  edit((all) => performers.setEffect(all, 'canada:FM Broadcast', 'OFF'));
+  assert.equal(at(100), null);
+  kept.set('xtm.performers.reservations.v1', '{"places":[{"id":"canada"},5],"here":"gone"}');
+  assert.equal(performers.reservations().here, '');
+});
+
+test('the channels and bands of the data are right', () => {
+  const channel = (country, name) => performers.channelsOn([{ id: country, rules: [], effects: {} }]).find((one) => one.name === name);
+  for (const [country, name, from, to] of [['canada', '14', 470, 476], ['canada', '36', 602, 608], ['united-kingdom', '21', 470, 478], ['australia', '28', 526, 533]])
+    assert.deepEqual([channel(country, name).from, channel(country, name).to], [from, to], `${country} ${name}`);
+  for (const country of performers.reservations().places.filter(({ parent }) => !parent)) {
+    const rules = performers.rulesOn([country]);
+    assert.ok(rules.length >= 12 && rules.every(({ from, to }) => from > 0 && to >= from), country.name);
+  }
 });
 
 test('each group has a mark of its own, and near markers go in a pile', () => {
